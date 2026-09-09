@@ -31,6 +31,7 @@ import type {
 	Fate,
 	SessionState,
 	StreamElement,
+	Verdict,
 } from './types.js';
 
 /**
@@ -187,8 +188,8 @@ function judgeClaim(
 	// boundary, rather than being treated as interchangeable.
 	const trueExtent = element.end - element.start;
 	return freezeInPlace<ClaimVerdicts>({
-		elementKind: 'attested',
-		extent: claim.extent === trueExtent ? 'attested' : 'diverging',
+		elementKind: verdictOf(claim.elementKind === element.kind),
+		extent: verdictOf(claim.extent === trueExtent),
 		oneMore: null,
 	});
 }
@@ -376,6 +377,16 @@ function isMarked(element: InputElement): boolean {
 		);
 	}
 	return false;
+}
+
+/**
+ * One field's judgement as the two named semantic roles (`./README.md`
+ * § Glossary, _verdict_). Every field is judged the same way — a comparison
+ * against the element at the cursor — so naming the conversion once lets each
+ * field at the call site read as the comparison it actually is.
+ */
+function verdictOf(agrees: boolean): Verdict {
+	return agrees ? 'attested' : 'diverging';
 }
 
 /**

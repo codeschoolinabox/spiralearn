@@ -157,14 +157,14 @@ describe('spellme core', () => {
 			).toBe('attested');
 		});
 
-		it.skip('diverges when a boolean is claimed as a literal kind', () => {
+		it('diverges when a boolean is claimed as a literal kind', () => {
 			expect(
 				spellmeCore.judgeClaim(streamOf('true'), 0, claim('StringLiteral', 4))
 					.elementKind,
 			).toBe('diverging');
 		});
 
-		it.skip('leaves the one-more verdict absent when the claim carried no answer', () => {
+		it('leaves the one-more verdict absent when the claim carried no answer', () => {
 			expect(
 				spellmeCore.judgeClaim(
 					streamOf('const x'),

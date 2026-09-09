@@ -107,7 +107,7 @@ points are settled.
     / ScopeVariable / Scope markers — each with a feasibility probe first (can
     loose invent a declaration id or a scope-introducing block at all?
     candidates `const = 5`, `function () {`) — feasibility now CONFIRMED for the
-    definition/variable cases [measured 2026-09-09, the S2 AR-5 reviewer's
+    definition/variable cases [relayed 2026-09-09: the S2 AR-5 reviewer's
     probes: `const = 5` → loose invents the declarator id, an Identifier `✖`
     with isDummy true; `function () {}` → invented function id; the
     scope-introducer case still needs its own probe], so the unmarked-definition

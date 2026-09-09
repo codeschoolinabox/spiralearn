@@ -41,12 +41,13 @@ unit.
    error event) before yield. Input: wire messages plus the io flag's stream
    half. Output: enriched events in worker order.
 6. **Settle** (async, exactly once) — map the machinery's settlement under the
-   precedence (step 0 splits cancel/fail; the io flag; the stop record's throw
-   with its attributed call site; the engine-made error; the natural end; the
-   defensive defect), accumulate the joins (records counted, every event joined,
-   null keys excluded), deep-freeze, fulfill. Input: the engine settlement plus
-   the io flag and the fail record. Output: intercept's result under the
-   reference vocabulary.
+   precedence (step 0 splits cancel/fail; the io flag; the ENGINE-authored stop
+   record, read from the origin; the worker stop record's throw with its
+   attributed call site; the engine-made error; the natural end; the defensive
+   defect), accumulate the joins (records counted, every event joined, null keys
+   excluded), deep-freeze, fulfill. Input: the engine settlement plus the io
+   flag and the fail record. Output: intercept's result under the reference
+   vocabulary.
 
 ### Data flow
 
@@ -94,14 +95,30 @@ flowchart TD
   inputs** — everything else is the carried settlement; the consumer's stop
   outranks both directions (step 0: cancel route → `'cancel'`, fail route →
   `'fail'`).
-- **The stop record is narrowed exactly once, thread-side** — anything failing
-  the narrowing routes to the defensive defect arm.
+- **The WORKER's stop record is narrowed exactly once, thread-side** — anything
+  failing the narrowing routes to the defensive defect arm. The engine's own
+  stop record is a different record with a different author, so it carries its
+  own single narrowing at its own step rather than passing through the worker's
+  — and that narrowing validates only the two members its arm reads, never
+  reaching for `isLocShaped`, which gates a field on the other record entirely.
+- **Which side authored a payload is read from `haltOrigin`, never from the
+  payload's shape** — the engine's contract states it (HR-25), the field exists
+  so no consumer needs to sniff, and the origin step precedes the worker
+  record's narrowing for exactly that reason.
 - **The wire record is deep-frozen at the narrowing site** — the engine's
   freeze-at-yield is shallow, so interior freezing of `args`/`loc` lives in
   `narrow-record-message`; enrichment separately builds and owns the delivered
   event.
-- **Engine spellings never reach the result** — the defect-cause mirror is
-  compile-locked inbound; the mapper speaks reference vocabulary only.
+- **Engine spellings never reach the result** — as intercept's OWN words. No
+  engine outcome value is ever an intercept outcome. Quoting is not answering,
+  and three things the rule does not forbid: the machinery's free text, quoted
+  rather than reworded (the timeout and defect arms echo an `EngineError`'s own
+  `name` and `message`, and the refused-posing arm quotes an `EngineHalt`'s);
+  the settlement's raw outcome named INSIDE a message, where an arm reports a
+  settlement rather than a program, which both defect messages do; and the three
+  mirrored cause values, spelled identically to the machinery's on purpose,
+  which is what makes the mirror lockable. Locked inbound by that mirror, and
+  outbound for intercept's own values (run's rule, mirrored).
 - **The deep freeze is intercept's** — with the accessors as the named, scoped
   no-mutable-closures exception: installed at enrichment before the machinery's
   freeze-at-yield, never written after yield.
@@ -129,10 +146,18 @@ flowchart TD
   stack-parse position's conversion landed worker-side (human ruling
   2026-09-01). Both stay out of this sketch's own phases.
 - run's surfaces, the engine's internals, the deprecated region, `danger`.
-- The creation-gate halt (`haltOrigin: 'engine'`) — unreachable today (the
-  engine sets the field nowhere); the increment that wires the engine's creation
-  gate to intercept's `'module'` axis owes the mapper a decision about surfacing
-  it as a learner error rather than the defensive arm.
+- WIRING the engine's creation gate — the gate itself is the engine's own
+  increment and sets `haltOrigin` nowhere today, so the mapper's refused-posing
+  arm stays unreached until it lands. What is NO LONGER out of scope is the
+  mapper's decision about that record: this sketch previously deferred it to
+  "the increment that wires the engine's creation gate to intercept's `'module'`
+  axis", and it is now answered above — a deliberate defect arm chosen by
+  reading the origin, naming the event rather than the blame. Nothing is lost
+  from the deferred bullet but the deferral itself; its one substantive
+  qualifier, that the arm is unreachable while the engine sets the field
+  nowhere, is kept in the first clause here. The premise it rested on — that the
+  record is unreachable under a `'function'` axis — was wrong: intercept is
+  level-blind and serves both axes (README.md § The evaluator object).
 - The error-phase mechanism beyond the declared vocabulary (E2 landed as the run
   chain's opener; the phase rows run live against it).
 - `sandbox.html` until the chain's own increments (HR-15 cadence; the deprecated

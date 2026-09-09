@@ -257,15 +257,25 @@ export type InterceptEvent =
 
 /**
  * The `'defect'` arm's discriminant — intercept's own mirror of the
- * machinery's causes minus its timeout value, plus `'unreachable-outcome'`
- * for a condition it refuses to guess about. Mirrored with run's
- * citation; locked inbound by a compile-time probe in the tests.
+ * machinery's causes minus its timeout value, plus two of its own.
+ * `'unreachable-outcome'` for a condition it refuses to guess about, and
+ * `'posed-source-refused'` for the engine's creation gate refusing the
+ * source intercept posed, thread-side, before any worker existed.
+ *
+ * Both follow the arm's rule: the `kind` carries the blame, the `cause`
+ * carries the EVENT. The refusal names what the machinery did, never who
+ * is at fault for it — attribution is a claim the seam cannot make, since
+ * the region holds instrumentation assumed-sound (human ruling
+ * 2026-08-12) while a lens may pose an axis the facts' own goal does not
+ * match. Mirrored with run's citation; locked inbound by a compile-time
+ * probe in the tests, and intercept's own values locked outbound.
  */
 export type InterceptDefectCause =
 	| 'worker-error'
 	| 'call-error'
 	| 'hook-error'
-	| 'unreachable-outcome';
+	| 'unreachable-outcome'
+	| 'posed-source-refused';
 
 /**
  * The program's own failure. Carries the ATTRIBUTED CALL SITE — the

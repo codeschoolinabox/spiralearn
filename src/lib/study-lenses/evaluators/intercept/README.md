@@ -319,14 +319,18 @@ same record the handle carries), `visitCounts`, and `eventsByNode`.
   discriminant `kind`, reference spellings; `'io'` as the same named
   ADDITION-with-supersede (citing run's row) with intercept's own `source`
   field; the defect record shape mirrored with citation (`cause` = the
-  machinery's causes minus timeout, plus `'unreachable-outcome'`), the mirror
-  compile-locked inbound — and differs where intercept is richer: the
-  `'javascript'` arm carries the ATTRIBUTED CALL SITE (error `line` restored ON
-  intercept, its escalated ruled row — the wrap-style span, richer than the
-  reference's line): the wrap's recorded innermost live call for an in-wrap
-  throw, or the one sanctioned stack-parse position for the no-live-frame
-  residual (§ The seam carries the exception and its constraint). The
-  `'javascript'` arm's phase is run's convergence (`ErrorPhase`, the one arm
+  machinery's causes minus timeout, plus `'unreachable-outcome'` and
+  `'posed-source-refused'` — the engine's creation gate refusing the source
+  intercept posed, thread-side, before any worker existed; the `kind` carries
+  the blame and the `cause` carries the EVENT, so the arm says what the
+  machinery did and never who is at fault for it), the mirror compile-locked
+  inbound and intercept's own values outbound — and differs where intercept is
+  richer: the `'javascript'` arm carries the ATTRIBUTED CALL SITE (error `line`
+  restored ON intercept, its escalated ruled row — the wrap-style span, richer
+  than the reference's line): the wrap's recorded innermost live call for an
+  in-wrap throw, or the one sanctioned stack-parse position for the
+  no-live-frame residual (§ The seam carries the exception and its constraint).
+  The `'javascript'` arm's phase is run's convergence (`ErrorPhase`, the one arm
   where it varies; the rows run live against the landed E2 split). The
   reference's `line?`/`phase` on the timeout and iteration-limit arms do not
   return — run's phase convergence covers the phase halves, and those arms'
@@ -364,16 +368,32 @@ engine, and RECORDS the engaged mode — intercept's ask posture reads it (itera
 → pending interactions; batch → the structural HR-7 cancel). `stop()` is the
 machinery's cancel; `result` is the settlement mapping's output.
 
-The settlement precedence is run's six steps, mirrored with citation, plus
+The settlement precedence is run's seven steps, mirrored with citation, plus
 intercept's fail door: step 0 splits — a consumer-ended run settles `'cancel'`
 on the cancel route and `'fail'` (with the recorded reason) on the fail route,
 outranking the io flag either way; the machinery's `'failed'` outcome is REAL
 here (the source's stop speaks the engine's own `fail` when the fail door closed
-it — the plumbing in § The handle) and maps to `'fail'`. Steps 1–5 are run's:
-the io flag; the worker stop record's throw (the trip, or `'javascript'` with
-the attributed call site); the engine-made error; the natural end; the defensive
-defect. The stop record is narrowed once, thread-side; engine spellings never
-reach the result.
+it — the plumbing in § The handle) and maps to `'fail'`. Steps 1–6 are run's:
+the io flag; the ENGINE-authored stop record; the worker stop record's throw
+(the trip, or `'javascript'` with the attributed call site); the engine-made
+error; the natural end; the defensive defect.
+
+The engine step reads `settlement.haltOrigin` before any shape-narrowing of the
+payload. `'engine'` means the creation gate refused the source intercept posed,
+on the thread, with no worker to author a record — the defect arm with cause
+`'posed-source-refused'`. WHICH side authored a payload is always read from the
+origin and never from the payload's shape (HR-25), so the two stop records are
+narrowed at their own steps, each exactly once, and a payload claiming
+`'engine'` that is not an `EngineHalt` takes the defensive arm, where the
+"cannot map" message is true. The step is subordinate to steps 0 and 1 by
+governance rather than physics: those precedences are ruled (human ruling
+2026-08-19) and this seam holds no ruling to reorder them.
+
+Intercept is level-blind and serves BOTH execution axes (§ The evaluator
+object), so the gate's `'module'` path is intercept's too; what keeps the arm
+unreached today is that the engine's gate is unimplemented, never the axis.
+Engine spellings never reach the result as intercept's own words — quoting is
+not answering, and the machinery's own report is quoted rather than reworded.
 
 **Attribution, and the one sanctioned stack parse** (human ruling 2026-08-19): a
 throw inside a live wrapped frame is attributed by the wrap's recorded innermost

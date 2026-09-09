@@ -147,6 +147,18 @@ specified consequences:
   learner's error — except instrumentation's own failures, which present as the
   learner's under the assumed-sound premise (the region model carries the cost;
   the wrap is part of that premise).
+- The machine reads the source it is posed before it builds anything, and it can
+  refuse it right there — on the thread, with no worker, no wrapped calls, and
+  no program. That refusal is its own discriminated defect, and the machine
+  tells it apart from a worker's stop by asking WHICH SIDE wrote the record,
+  never by looking at the record's shape.
+- The source it refuses is the one IT was posed, which is not the source the
+  learner wrote: the wrapped calls and the guard's counters are already in it.
+  So the machine reports what happened and stops there. It does not say the
+  learner's program has a syntax error, and it does not blame the wrapping
+  either — a lens may pose an execution axis the program's own goal does not
+  match, and then the refusal really is about the learner's program. The machine
+  cannot tell those apart, so it claims neither.
 - The result is the whole archive: every delivered event, the echoes, the joins.
   One shot — a settled stream does not replay; the `events` array is the record.
 
@@ -163,7 +175,15 @@ specified consequences:
 - Never shows a native dialog and never forwards to the native console.
 - Never replays a settled stream, and never serves data through a torn-down
   handle — a released ask's late answer is inert.
-- Never lets the machinery's spellings reach the result.
+- Never ANSWERS in the machinery's words. However the machinery spelled how the
+  run ended, what a reader gets back is one of intercept's own six outcomes. But
+  the machine quotes as well as answers, and quoting is not answering. Two
+  separate habits, not one: when it reports on a settlement rather than on a
+  program, its message says the machinery's own word for that settlement, in
+  quotes; and wherever the machinery wrote a sentence of its own, that sentence
+  is handed back unreworded. The arm that says it could not make sense of a
+  settlement does the first without the second — there was nothing left to
+  quote, which is what it is reporting.
 
 ## Predictions worth making
 

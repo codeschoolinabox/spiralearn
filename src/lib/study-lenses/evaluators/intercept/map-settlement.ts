@@ -5,7 +5,7 @@
  * evaluator-owned classification input — intercept's io flag — never a
  * switch on the outcome label: the engine reports five outcomes, but which
  * of them a settlement *is* answers less than what it *carries*
- * (README.md § The seam, step 0 plus run's steps 1–5 mirrored). Step 0
+ * (README.md § The seam, step 0 plus run's steps 1–6 mirrored). Step 0
  * splits on the consumer's stop: the cancel route settles `'cancel'`
  * (HR-7's structural drain-cancel arrives on this route too, carrying the
  * events delivered before the unanswered ask), and the fail route settles
@@ -24,13 +24,25 @@
  * run's trip check (the I5 ar-3 round's deepening, human ruling
  * 2026-09-02: this loc has no upstream verb vouching for its leaves, so
  * the record path's leaf-finiteness depth applies); anything less routes
- * to the defensive defect arm rather than being read field by field. An
- * engine-authored halt (`haltOrigin: 'engine'`, the creation-gate
- * refusal — unreachable under intercept's `'function'` axis) carries no
- * `natural` member and fails this narrowing into the defensive arm by
- * construction, so `haltOrigin` is deliberately not consulted. Engine
- * spellings never reach the result — the mapper speaks the reference
- * vocabulary only.
+ * to the defensive defect arm rather than being read field by field.
+ *
+ * WHICH SIDE authored a payload is read from `haltOrigin` and never from
+ * the payload's shape (HR-25, and `engine/DOCS.md § Structural
+ * constraints` forbids the alternative). An engine-authored record — the
+ * creation gate refusing the source intercept posed, on the thread,
+ * before any worker existed — is a second record with a second author,
+ * and it carries its own single narrowing at its own step, ahead of this
+ * one. Intercept is level-blind and serves BOTH execution axes
+ * (README.md § The evaluator object, human ruling 2026-08-12), so the
+ * gate's `'module'` path is intercept's too; what keeps the arm
+ * unreached today is that the gate is unimplemented, never the axis.
+ *
+ * Engine spellings never reach the result as intercept's OWN words — no
+ * engine outcome value is ever an intercept outcome. Quoting is not
+ * answering, and the mapper quotes: the machinery's error text rides the
+ * timeout and defect arms unreworded, and both defect messages name the
+ * settlement's raw outcome, because those two report on a settlement
+ * rather than on a program (run's rule, mirrored).
  *
  * This is also where intercept's result-side joins are assembled from the
  * DELIVERED events (HR-12): `visitCounts` counts RECORDS (a console call
@@ -58,7 +70,11 @@
 import freezeInPlace from '@utils/freeze-in-place.js';
 
 import type { Entwined, NodePath } from '../../embody/types.js';
-import type { EngineError, EngineSettlement } from '../../lib/engine/types.js';
+import type {
+	EngineError,
+	EngineHalt,
+	EngineSettlement,
+} from '../../lib/engine/types.js';
 
 import type {
 	InterceptEvent,
@@ -146,7 +162,14 @@ export default function mapSettlement(
 		});
 	}
 
-	// 2. a well-formed worker halt recording a throw — the guard's trip
+	// 2. a stop record the ENGINE authored — read the origin, never the
+	// payload's shape (HR-25); the gate refused the posed source before any
+	// worker existed to author one
+	if (settlement.haltOrigin === 'engine') {
+		return posedSourceRefused(settlement, base);
+	}
+
+	// 3. a well-formed worker halt recording a throw — the guard's trip
 	// when present (structural, never a message match), else the program's
 	// own throw carrying its attributed call site
 	const halt = narrowHalt(settlement.halt);
@@ -181,7 +204,7 @@ export default function mapSettlement(
 		);
 	}
 
-	// 3. an engine-made error — the budget when that is its structured
+	// 4. an engine-made error — the budget when that is its structured
 	// cause, the machinery defect otherwise
 	if (settlement.error !== undefined) {
 		const error = fromEngineError(
@@ -196,7 +219,7 @@ export default function mapSettlement(
 		);
 	}
 
-	// 4. a completed run carrying its natural halt
+	// 5. a completed run carrying its natural halt
 	if (settlement.outcome === 'completed' && halt !== null) {
 		return freezeInPlace<InterceptResult>({
 			...base,
@@ -206,7 +229,7 @@ export default function mapSettlement(
 		});
 	}
 
-	// 5. every remaining combination is the defensive defect arm
+	// 6. every remaining combination is the defensive defect arm
 	return unreachableOutcome(settlement.outcome, base);
 }
 
@@ -273,6 +296,79 @@ function isRecord(event: InterceptEvent): boolean {
 		event.event === 'alert' ||
 		event.event === 'confirm'
 	);
+}
+
+/**
+ * The deliberate arm for a stop record the ENGINE authored: its creation
+ * gate refused the source intercept posed — thread-side, before any
+ * worker existed, so no `serializeHalt` of intercept's ever ran. Chosen
+ * by reading `settlement.haltOrigin` structurally (HR-25), never by
+ * inspecting the payload. run's arm, mirrored with its reasoning intact:
+ *
+ * `name` is the machinery's own, as on every other defect record — never
+ * the engine record's, because a `'SyntaxError'` sitting in a result's
+ * `name` reads as the learner's own error, and the refused text is the
+ * INSTRUMENTED source, wrapped call expressions and all. The engine's
+ * `name` and `message` ride the message as quoted evidence; acorn writes
+ * its position into that message already, so no coordinate is asserted.
+ * `phase`, `line`, and `column` go unread — and note that intercept's own
+ * deeper narrowing has no business here either: `isLocShaped` gates the
+ * WORKER record's attributed call site, a different field on a different
+ * record.
+ *
+ * The cause names the EVENT, never the blame — the arm's `kind` already
+ * carries that. Attribution would be a claim this seam cannot make: the
+ * region holds instrumentation assumed-sound (human ruling 2026-08-12),
+ * and a lens may pose an axis the facts' own goal does not match, which
+ * refuses a learner's own program for the learner's own reason.
+ *
+ * A payload claiming `'engine'` that is not an `EngineHalt` is a
+ * settlement the mapper genuinely cannot answer — the defensive arm,
+ * whose message is then true.
+ */
+function posedSourceRefused(
+	settlement: EngineSettlement,
+	base: AssembledBase,
+): InterceptResult {
+	const record = narrowEngineHalt(settlement.halt);
+	if (record === null) {
+		return unreachableOutcome(settlement.outcome, base);
+	}
+
+	console.warn(
+		`intercept: the engine refused the source intercept posed (outcome "${settlement.outcome}"). The posed source is the instrumented text, not the learner's own.`,
+	);
+	return freezeInPlace<InterceptResult>({
+		...base,
+		outcome: 'error',
+		ok: false,
+		error: {
+			kind: 'defect',
+			name: 'Error',
+			message: `intercept posed a source the engine refused before any worker ran (outcome "${settlement.outcome}") — ${record.name}: ${record.message}`,
+			cause: 'posed-source-refused',
+		},
+	});
+}
+
+/**
+ * The ENGINE record's narrowing — a second site, and not a second reading
+ * of the same data: {@link narrowHalt} owns the worker-authored stop
+ * record, which crosses the wire, while this one is authored thread-side
+ * and never clones. `haltOrigin` has already classified; this only
+ * validates the two members the arm reads, so a malformed payload can
+ * never put `undefined` machine words in front of a learner. The optional
+ * members go unchecked because they go unread — including any field that
+ * merely LOOKS like the worker record's attributed call site.
+ */
+function narrowEngineHalt(payload: unknown): EngineHalt | null {
+	if (typeof payload !== 'object' || payload === null) {
+		return null;
+	}
+	const { name, message } = payload as Partial<EngineHalt>;
+	return typeof name === 'string' && typeof message === 'string'
+		? (payload as EngineHalt)
+		: null;
 }
 
 /**

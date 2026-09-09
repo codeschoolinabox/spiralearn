@@ -31,10 +31,36 @@
  * one node counting once) kills a per-event counter. The entwined
  * fixture is a real record off the embody pipeline; `naturalHaltOf`,
  * `throwHaltOf`, `settlementOf`, `flagOf`, and the event builders are
- * wiring, and each row still names its own data. The final row is a
- * COMPILE-TIME probe: the cast widens its static type to the whole
- * machinery-cause union, so a new engine cause not mirrored into
- * `InterceptDefectCause` fails the build here, loudly.
+ * wiring, and each row still names its own data.
+ *
+ * The halt-origin block carries a burden the others do not. Its rows must
+ * fail an implementation that classifies by the payload's SHAPE rather
+ * than by `haltOrigin`, which is why one hands a worker-origin settlement
+ * an engine-shaped payload and another hands an engine-origin settlement
+ * a worker-shaped one — either mistake answers correctly on the happy
+ * path and wrongly there. A third PAIR hangs a `loc` off an engine-origin
+ * payload: `EngineHalt` carries no such member (its own are `name`,
+ * `message`, and the three optionals), so both fixtures are deliberately
+ * malformed clone data. The pairing is what makes them bite. A
+ * well-formed span alone proves only that an extra field does not derail
+ * routing — a mapper that validated `loc` through `isLocShaped` would
+ * pass it and go unnoticed (measured: that mutant survived the single
+ * row). The MALFORMED span is the kill-shot: it separates a field that
+ * goes unread from one that is merely tolerated, and it pins that the new
+ * step never reaches for a depth belonging to the worker record alone —
+ * which run's sibling suite has no occasion to guard.
+ *
+ * No row poses an execution axis, deliberately. `mapSettlement` never
+ * receives `spec.execution`, so a "module-axis" row would differ from the
+ * plain engine-origin row in name only and pin nothing (the I5 halt-origin
+ * ar-3 round). That intercept serves both axes is recorded in prose, where
+ * it is checkable, rather than staged as a test that cannot fail.
+ *
+ * The last two rows are COMPILE-TIME probes pointing opposite ways: the
+ * inbound one widens its cast to the whole machinery-cause union, so a new
+ * engine cause not mirrored into `InterceptDefectCause` fails the build;
+ * the outbound one assigns intercept's OWN value, so losing it from the
+ * published union fails the build too.
  */
 
 import { describe, expect, it, vi } from 'vitest';
@@ -43,6 +69,7 @@ import deriveFacts from '../../../embody/derive-facts.js';
 import type { Entwined, NodePath } from '../../../embody/types.js';
 import type {
 	EngineError,
+	EngineHalt,
 	EngineSettlement,
 } from '../../../lib/engine/types.js';
 import mapSettlement from '../map-settlement.js';
@@ -89,6 +116,17 @@ function throwHaltOf(
 		iterationCount: 0,
 		phase: 'evaluation',
 		loc: null,
+		...overrides,
+	};
+}
+
+function engineHaltOf(overrides: Partial<EngineHalt> = {}): EngineHalt {
+	return {
+		name: 'SyntaxError',
+		message: 'Unexpected token (1:8)',
+		phase: 'creation',
+		line: 1,
+		column: 8,
 		...overrides,
 	};
 }
@@ -804,6 +842,472 @@ describe('mapSettlement', () => {
 			expect(Object.isFrozen(limitArmOf(mapped).error.trip.loc.start)).toBe(
 				true,
 			);
+		});
+	});
+
+	describe('a stop record the engine authored', () => {
+		it('an engine-authored record maps to the defect arm, carrying the machinery name and the engine words', () => {
+			const entwined = entwinedOf('let x = 1;\n');
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+					durationMs: 0,
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwined,
+			);
+			warn.mockRestore();
+
+			expect(mapped).toStrictEqual({
+				outcome: 'error',
+				ok: false,
+				events: [],
+				code: 'let x = 1;\n',
+				options: { seconds: 3 },
+				entwined,
+				visitCounts: {},
+				eventsByNode: {},
+				error: {
+					kind: 'defect',
+					name: 'Error',
+					message:
+						'intercept posed a source the engine refused before any worker ran (outcome "errored") — SyntaxError: Unexpected token (1:8)',
+					cause: 'posed-source-refused',
+				},
+			});
+		});
+
+		it('a worker-origin settlement carrying an engine-shaped payload maps to unreachable-outcome — the origin classifies, never the shape', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: { name: 'SyntaxError', message: 'Unexpected token (1:8)' },
+					haltOrigin: 'worker',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'unreachable-outcome');
+		});
+
+		it('a worker-origin settlement whose payload fails the worker narrowing maps to unreachable-outcome', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: { natural: 'yes' },
+					haltOrigin: 'worker',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'unreachable-outcome');
+		});
+
+		it('a settlement carrying no origin at all maps as it always did — the worker step never requires the field', () => {
+			const mapped = mapSettlement(
+				settlementOf({ halt: naturalHaltOf(4) }),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+
+			expect(mapped).toHaveProperty('iterationCount', 4);
+		});
+
+		it.each([
+			['SyntaxError', 'Unexpected token (1:8)'],
+			['RangeError', 'Maximum call stack size exceeded'],
+		])('the arm quotes the engine words it was given — %s', (name, message) => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: engineHaltOf({ name, message }),
+					haltOrigin: 'engine',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty(
+				'error.message',
+				`intercept posed a source the engine refused before any worker ran (outcome "errored") — ${name}: ${message}`,
+			);
+		});
+
+		it('a cancelled outcome outranks an engine-authored record', () => {
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'cancelled',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+
+			expect(mapped).toHaveProperty('outcome', 'cancel');
+		});
+
+		it('a failed outcome outranks an engine-authored record, carrying the consumer reason', () => {
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'failed',
+					failReason: 'the consumer said stop',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+
+			expect(failArmOf(mapped).reason).toBe('the consumer said stop');
+		});
+
+		it('a set io flag outranks an engine-authored record', () => {
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+				}),
+				flagOf(),
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+
+			expect(mapped).toHaveProperty('error.kind', 'io');
+		});
+
+		it('an engine-authored record carrying neither phase nor position still reaches the posed-source-refused cause', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: { name: 'SyntaxError', message: 'the parser refused it' },
+					haltOrigin: 'engine',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'posed-source-refused');
+		});
+
+		it('a completed outcome carrying an engine-authored record still reaches the posed-source-refused cause — the origin alone gates the step', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'completed',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'posed-source-refused');
+		});
+
+		it('the arm carries the settlement outcome, so a contradictory settlement stays visible', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'timed-out',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty(
+				'error.message',
+				'intercept posed a source the engine refused before any worker ran (outcome "timed-out") — SyntaxError: Unexpected token (1:8)',
+			);
+		});
+
+		it('an engine-authored record outranks a coexisting engine error', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+					error: {
+						cause: 'worker-error',
+						name: 'EngineWorkerError',
+						message: 'the worker crashed',
+					},
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'posed-source-refused');
+		});
+
+		it('an engine-origin settlement carrying a worker-shaped natural payload never reaches the complete arm', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'completed',
+					halt: naturalHaltOf(3),
+					haltOrigin: 'engine',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'unreachable-outcome');
+		});
+
+		it('an engine-origin payload carrying a span-shaped extra field is still routed by the origin, never by the worker record loc narrowing', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: {
+						...engineHaltOf(),
+						loc: { start: { line: 1, column: 0 }, end: { line: 1, column: 9 } },
+					},
+					haltOrigin: 'engine',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'posed-source-refused');
+		});
+
+		it('an engine-origin payload whose span-shaped field is MALFORMED still reaches the posed-source-refused cause — the field is unread, not merely tolerated', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: { ...engineHaltOf(), loc: { start: {}, end: 'garbage' } },
+					haltOrigin: 'engine',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'posed-source-refused');
+		});
+
+		it('an engine-origin settlement whose payload is null maps to unreachable-outcome', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: null,
+					haltOrigin: 'engine',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'unreachable-outcome');
+		});
+
+		it('an engine-origin settlement whose payload is not an object maps to unreachable-outcome', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: 'Unexpected token (1:8)',
+					haltOrigin: 'engine',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'unreachable-outcome');
+		});
+
+		it('an engine-origin payload missing its name maps to unreachable-outcome', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: { message: 'Unexpected token (1:8)' },
+					haltOrigin: 'engine',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'unreachable-outcome');
+		});
+
+		it('an engine-origin payload missing its message maps to unreachable-outcome', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: { name: 'SyntaxError' },
+					haltOrigin: 'engine',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'unreachable-outcome');
+		});
+
+		it('the arm warns exactly once', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			const warned = warn.mock.calls.length;
+			warn.mockRestore();
+
+			expect(warned).toBe(1);
+		});
+
+		it('the arm rides frozen through its error record', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			warn.mockRestore();
+
+			expect(Object.isFrozen(errorArmOf(mapped).error)).toBe(true);
+		});
+
+		it('the arm carries the given entwined by reference', () => {
+			const entwined = entwinedOf('let x = 1;\n');
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+				}),
+				null,
+				[],
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwined,
+			);
+			warn.mockRestore();
+
+			expect(mapped.entwined).toBe(entwined);
+		});
+
+		it('the arm carries the delivered events by reference', () => {
+			const events = [consoleEventOf(1, 'body/0' as NodePath)];
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+				}),
+				null,
+				events,
+				'let x = 1;\n',
+				{ seconds: 3 },
+				entwinedOf('let x = 1;\n'),
+			);
+			warn.mockRestore();
+
+			expect(mapped.events).toBe(events);
 		});
 	});
 
@@ -1600,6 +2104,12 @@ describe('mapSettlement', () => {
 	});
 
 	describe('the engine contract', () => {
+		it("intercept's own posed-source-refused cause is an InterceptDefectCause", () => {
+			const probe: InterceptDefectCause = 'posed-source-refused';
+
+			expect(probe).toBe('posed-source-refused');
+		});
+
 		it('every engine machinery cause lands in InterceptDefectCause', () => {
 			const probe: InterceptDefectCause = 'worker-error' as Exclude<
 				EngineError['cause'],

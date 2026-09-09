@@ -1,7 +1,6 @@
 // ported from src/lib/study-lenses--deprecated-architecture/lib/quizzing/tests/v6b-const-update.test.ts
 // @ blob 800bdbd21eae07bf95250358d82f1992761192a8
 // rewires: embody-facts fixtures, classifying depth, classify-from-facts
-// cspell:ignore distractors
 import { describe, expect, it } from 'vitest';
 
 import embody from '../../../../embody/index.js';

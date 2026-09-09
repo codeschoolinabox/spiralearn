@@ -1,5 +1,3 @@
-// cspell:ignore distractor distractors misordered pzzz
-
 import { describe, expect, it } from 'vitest';
 
 import evaluateLineOrder from '../lib/evaluate-line-order.js';

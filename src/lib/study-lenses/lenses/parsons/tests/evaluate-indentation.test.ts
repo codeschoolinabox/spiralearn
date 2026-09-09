@@ -1,5 +1,3 @@
-// cspell:ignore distractor
-
 import { describe, expect, it } from 'vitest';
 
 import evaluateIndentation from '../lib/evaluate-indentation.js';

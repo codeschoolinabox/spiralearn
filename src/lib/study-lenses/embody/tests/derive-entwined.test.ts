@@ -1,5 +1,3 @@
-// cspell:ignore quasis unlengthened
-
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import deriveAst from '../derive-ast.js';

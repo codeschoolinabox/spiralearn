@@ -1,5 +1,3 @@
-// cspell:ignore lises lise
-
 import { describe, expect, it } from 'vitest';
 
 import bestLiseInverseIndices from '../lib/best-lise-inverse-indices.js';

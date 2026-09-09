@@ -1,4 +1,3 @@
-// cspell:ignore keymap
 import { EditorState } from '@codemirror/state';
 import { describe, expect, it } from 'vitest';
 

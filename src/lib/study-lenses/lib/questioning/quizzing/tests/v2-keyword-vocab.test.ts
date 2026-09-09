@@ -1,7 +1,6 @@
 // ported from src/lib/study-lenses--deprecated-architecture/lib/quizzing/tests/v2-keyword-vocab.test.ts
 // @ blob d3f1c39549640660bcc1d48e127ee5b40bb8a800
 // rewires: embody-facts fixtures, classifying depth, classify-from-facts
-// cspell:ignore distractor reassignable
 import { describe, expect, it } from 'vitest';
 
 import embody from '../../../../embody/index.js';

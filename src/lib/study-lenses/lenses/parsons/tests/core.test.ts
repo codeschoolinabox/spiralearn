@@ -1,5 +1,3 @@
-// cspell:ignore distractors
-
 import { describe, expect, it } from 'vitest';
 
 import embody from '../../../embody/index.js';

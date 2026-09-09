@@ -1,5 +1,3 @@
-/* cspell:ignore antwoord genegeerd standaard vraag zeker */
-
 /**
  * @file The worker-side seam suite: the globals run injects (the guard pair
  * plus the three dialog traps, HR-9), the cap the base projects from the

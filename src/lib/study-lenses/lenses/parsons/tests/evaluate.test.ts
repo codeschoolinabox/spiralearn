@@ -1,5 +1,3 @@
-// cspell:ignore distractor distractors misordered
-
 import { describe, expect, it } from 'vitest';
 
 import buildEvaluation from '../lib/evaluate.js';

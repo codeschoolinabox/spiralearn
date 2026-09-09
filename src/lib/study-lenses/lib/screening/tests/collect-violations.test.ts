@@ -1,5 +1,3 @@
-// cspell:ignore quasis
-
 import { parse, type Program } from 'acorn';
 import { describe, expect, it } from 'vitest';
 

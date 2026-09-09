@@ -1,7 +1,6 @@
 // ported from src/lib/study-lenses--deprecated-architecture/lib/quizzing/tests/v6-kind-semantics.test.ts
 // @ blob 59eb23688109cb8da9208d1e9ebdf74561ffb5a9
 // rewires: embody-facts fixtures, classifying depth, classify-from-facts, why-comment vocabulary
-// cspell:ignore misimplementation reassignable
 import { describe, expect, it } from 'vitest';
 
 import embody from '../../../../embody/index.js';

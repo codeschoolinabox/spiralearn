@@ -1,4 +1,3 @@
-// cspell:ignore unmocked
 import { describe, expect, it } from 'vitest';
 
 import deriveFacts from '../../../embody/derive-facts.js';

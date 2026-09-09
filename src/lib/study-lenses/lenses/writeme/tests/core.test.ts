@@ -1,4 +1,3 @@
-// cspell:ignore tokenizable
 import { describe, expect, it } from 'vitest';
 
 import embody from '../../../embody/index.js';

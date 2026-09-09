@@ -1,4 +1,3 @@
-// cspell:ignore kapot
 import { describe, expect, it } from 'vitest';
 
 import type { InterceptWorkerConfig } from '../../../intercept/types.js';

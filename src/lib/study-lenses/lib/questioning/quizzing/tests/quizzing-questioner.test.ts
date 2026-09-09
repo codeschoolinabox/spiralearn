@@ -1,5 +1,3 @@
-// cspell:ignore quizzing socratizing
-
 import { describe, expect, it } from 'vitest';
 
 import embody from '../../../../embody/index.js';

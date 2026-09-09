@@ -1,5 +1,3 @@
-// cspell:ignore distractor distractors npostamble postamble
-
 import { describe, expect, it } from 'vitest';
 
 import extractHints from '../lib/extract-hints.js';

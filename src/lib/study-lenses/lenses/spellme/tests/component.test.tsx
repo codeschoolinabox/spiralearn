@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// cspell:ignore spellme
 
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import React from 'react';

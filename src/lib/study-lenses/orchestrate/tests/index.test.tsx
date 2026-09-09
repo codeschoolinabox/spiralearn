@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// cspell:ignore affordances editless entrancy
 
 import { EditorView } from '@codemirror/view';
 import {

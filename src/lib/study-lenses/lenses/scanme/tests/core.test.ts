@@ -1,8 +1,3 @@
-// cspell:ignore scanme spellme IdentifierName Punctuator NumericLiteral
-// cspell:ignore PrivateIdentifier DivPunctuator RightBracePunctuator
-// cspell:ignore StringLiteral TemplateSubstitutionTail RegularExpressionLiteral
-// cspell:ignore HashbangComment LineTerminator
-
 import { describe, expect, it } from 'vitest';
 
 import embody from '../../../embody/index.js';

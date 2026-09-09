@@ -1,5 +1,3 @@
-// cspell:ignore footgun
-
 import { describe, expect, it } from 'vitest';
 
 import indentLine from '../lib/indent-line.js';

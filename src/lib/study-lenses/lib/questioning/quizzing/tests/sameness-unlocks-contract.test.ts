@@ -1,7 +1,6 @@
 // ported from src/lib/study-lenses--deprecated-architecture/lib/quizzing/tests/sameness-unlocks-contract.test.ts
 // @ blob a84b71e1d2c42613253da6e05dd3051babf1418b
 // rewires: embody-facts fixtures, classifying depth, classify-from-facts
-// cspell:ignore formedness
 import { describe, expect, it } from 'vitest';
 
 import embody from '../../../../embody/index.js';

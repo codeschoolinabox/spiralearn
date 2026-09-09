@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// cspell:ignore distractor distractors colour
 
 /**
  * Component tests for the `parsons` lens component.

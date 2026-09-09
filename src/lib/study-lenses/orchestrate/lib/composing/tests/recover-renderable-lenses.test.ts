@@ -1,5 +1,3 @@
-// cspell:ignore renderable
-
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import recoverRenderableLenses from '../recover-renderable-lenses.js';

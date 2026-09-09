@@ -1,4 +1,3 @@
-// cspell:ignore tripwire
 /**
  * Type-contract assertions for the kind's contract (Phase-0 test artifact:
  * type-level claims, live-green, enforced by tsc — an unused @ts-expect-error

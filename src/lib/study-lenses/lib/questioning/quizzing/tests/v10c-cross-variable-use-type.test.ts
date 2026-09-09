@@ -1,7 +1,6 @@
 // ported from src/lib/study-lenses--deprecated-architecture/lib/quizzing/tests/v10c-cross-variable-use-type.test.ts
 // @ blob 2884382ef47cb84246ebe35cf0775f8063a23d06
 // rewires: embody-facts fixtures, classifying depth, classify-from-facts
-// cspell:ignore dedups
 import { describe, expect, it } from 'vitest';
 
 import embody from '../../../../embody/index.js';

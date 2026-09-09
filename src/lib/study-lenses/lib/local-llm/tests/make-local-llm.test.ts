@@ -611,14 +611,36 @@ describe('makeLocalLlm', () => {
 			});
 		});
 
-		it.skip('an empty model name is the pick-for-me request, not unknown', async () => {
+		it('an empty model name is the pick-for-me request, not unknown', async () => {
 			const llm = makeLocalLlm({
 				adapters: { webllm: countedAdapter() },
 				catalog: FAKE_CATALOG,
 				capabilityProbe: fakeProbe(),
 			});
 			const result = await llm.load({ model: '' });
-			expect(result.ok === true && result.resolvedId).toBe(WEBLLM_ID);
+			expect(result.ok && result.resolvedId).toBe(WEBLLM_ID);
+		});
+
+		it('an empty model name over a multi-candidate catalog resolves via the real default policy', async () => {
+			const webllm = scriptedAdapter({ [DESCENT_DEFAULT_URL]: 'ok' });
+			const wllama = scriptedAdapter({});
+			const llm = makeLocalLlm({
+				adapters: { webllm, wllama },
+				catalog: DESCENT_CATALOG,
+				capabilityProbe: fakeProbe(),
+			});
+			const result = await llm.load({ model: '' });
+			expect(result.ok && result.resolvedId).toBe('gpu-default');
+		});
+
+		it('an empty model name over an empty catalog is no-feasible-model, not unknown-model', async () => {
+			const llm = makeLocalLlm({
+				adapters: { webllm: countedAdapter() },
+				catalog: [],
+				capabilityProbe: fakeProbe(),
+			});
+			const result = await llm.load({ model: '' });
+			expect(result.ok === false && result.cause).toBe('no-feasible-model');
 		});
 	});
 

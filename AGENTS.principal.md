@@ -258,7 +258,8 @@ rules:
 
 - Tests in `tests/` subdirectories; `.test.ts` suffix (never `.spec.ts`)
 - Explicit vitest imports; inline test data only; no shared fixtures; one
-  assertion per `it`; no comments in tests; `.toThrow()` for errors
+  assertion per `it`; no comments in tests beyond DEV.md's sanctioned
+  exceptions; `.toThrow()` for errors
 - **ZOMBIES order** (Zero → One → Many → Boundaries → Interfaces → Exceptions →
   Simple); triangulate the first test before implementing — if a hardcoded
   return could pass it, the second test must make that impossible

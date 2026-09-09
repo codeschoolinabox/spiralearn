@@ -240,6 +240,7 @@ dependency-order coverage. Quick agent-facing rules:
 - Explicit vitest imports (no globals); inline test data only; no shared
   fixtures
 - One assertion per `it`; nest `describe` for grouping; no comments in tests
+  beyond DEV.md's sanctioned exceptions
 - ZOMBIES sequencing: Zero → One → Many → Boundaries → Interfaces → Exceptions →
   Simple. Triangulate the first test before writing the implementation.
 - `.toThrow()` for errors (no try-catch in tests)

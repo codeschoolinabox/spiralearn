@@ -1983,9 +1983,28 @@ it.each([
 
 #### No Comments in Tests
 
-Test names and describe blocks are executable documentation. One sanctioned
-exception: the `// PINNED(<reason>)` marker (next section) — it is a
-machine-checked expectation guard, not commentary.
+Test names and describe blocks are executable documentation. Three sanctioned
+exceptions — the first machine-checked, the other two adopted by the ruling that
+resolved the accumulating precedent two AR reviewers had routed to the human
+(human ruling 2026-09-09):
+
+- **The `// PINNED(<reason>)` marker** (next section) — a machine-checked
+  expectation guard, not commentary.
+- **A hazard-context header** — a module-scope header comment placed above the
+  construct it explains (the mock, the guard, the `describe`), on a test file
+  whose method or existence is not readable from its rows alone (a mock-forced
+  defect suite, a source-form guard): it records why the file exists and the
+  limits it was accepted with. The criterion governs — the first instances,
+  under `src/lib/study-lenses/embody/tests/` (`derive-tokens-defect.test.ts`,
+  `derive-ast-defect.test.ts`, `derive-tokens-drain-guard.test.ts`), are ruled
+  cases, not a whitelist.
+- **A WHY comment, inline or module-scope** — the why-not-what rule
+  ([§ Codebase Conventions](#codebase-conventions) **Comments**) applies inside
+  tests too: a constraint the assertion cannot state (why the inline test data
+  is shaped as it is, what a passing run actually proves). Judge the comment as
+  a whole — a WHAT clause that exists to carry its WHY is part of it; a comment
+  that is only WHAT, narrating the next line or restating its test's name,
+  remains the defect this section exists to catch.
 
 #### Assertions that pass without asserting
 

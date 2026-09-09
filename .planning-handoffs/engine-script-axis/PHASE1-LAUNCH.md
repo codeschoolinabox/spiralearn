@@ -27,7 +27,7 @@ ran the Fable review HR-27 owed. Repo:
    list: every deferral there names the step that owes it, and several are owed
    by YOUR increments.
 4. Rulings of record — cite, never re-litigate:
-   `git grep -n "HR-23\|HR-24\|HR-25\|HR-26\|HR-27" -- .planning-handoffs/evaluators-api-restoration/LOSS-LEDGER.md`.
+   `git grep -n "HR-23\|HR-24\|HR-25\|HR-26\|HR-27\|HR-28" -- .planning-handoffs/evaluators-api-restoration/LOSS-LEDGER.md`.
 5. The banked suite you will un-skip: `tests/evaluate.test.ts` (19 gate rows),
    `tests/fake-transport.test.ts` (6), and
    `tests/conformance/transport/script-execution.browser.test.ts` (17 + 1 live)
@@ -36,36 +36,26 @@ ran the Fable review HR-27 owed. Repo:
 HEAD will have moved since this was written; the campaign SHA ledger and the
 engine's own history are what matter, not any HEAD pin.
 
-## 1. What still gates you — two things, neither optional
+## 1. What gated you — both gates are now OPEN (verified 2026-09-09)
 
-- **Prerequisite 2, the classic-worker test tier, gates the script-running half
-  of Phase 1** — the 13 script rows (increment 4, and the flip in increment 6):
-  no classic worker, no red test for those (HR-27 — its ledger text states the
-  gate without a per-increment scope; the scope here is this handoff's, derived
-  from which rows need the tier). Its launch brief is § B of the resumption file
-  `~/.claude/plans/claude-plans-read-the-repo-root-claude-peaceful-possum.md`
-  (outside the repo — if it is gone, the tier's settled shape is recorded in
-  `BRIEF.md § 6` + `§ 11.7`: esbuild-IIFE the engine's own
-  `testing/test-worker-entry.ts`, spawn it classic in the existing browser
-  vitest project; acceptance = a spawned classic worker where `importScripts` is
-  callable). The 25 stub-transport rows (19 + 6) do NOT wait on it — the gate
-  sits above the transport seam.
-- **Prerequisite 1's Phase 1 — the worker built-ins latch, 27 skipped rows —
-  must be GREEN before any axis code commits** (HR-23, restated at HR-24). Check
-  its state on arrival:
+- **Prerequisite 2, the classic-worker test tier, is DONE** — landed at
+  `0d1dbe74` (2026-09-09). The browser vitest project spawns a classic worker
+  from `testing/test-worker-entry.bundle.js`, an esbuild IIFE that
+  `vitest.workspace.ts`'s `engine-classic-worker-bundle` plugin regenerates at
+  every server start (gitignored, never committed). The live evidence, and the
+  factory expression the flip in increment 6 copies, is
+  `tests/conformance/transport/classic-worker-tier.browser.test.ts` — note its
+  `{ type: 'classic' }` WHY comment; carry that comment with the expression. The
+  13 script rows can now go RED. The 25 stub-transport rows (19 + 6) never
+  waited on it — the gate sits above the transport seam.
+- **Prerequisite 1's Phase 1 — the worker built-ins latch — is GREEN.**
+  Re-verify on arrival (a non-zero sum re-blocks the axis's code commits,
+  HR-23):
   `grep -c "it.skip(" src/lib/study-lenses/lib/engine/tests/latched-built-ins*.test.ts`
-  — sum the two printed counts; a non-zero sum means it has not run and the
-  axis's code commits are blocked behind it. **As of 2026-09-02 the sum is 27:
-  this gate is CLOSED, and it is the first wall you hit.** It has no dedicated
-  launch brief — its spec IS its approved Phase 0 (`8621bfa5`, `0547a734`,
-  approved at HR-24): the committed skipped suite, `worker/README.md § Realms`
-  (the rule and per-module capture sets), and `worker/DOCS.md § Latching`
-  (capture order, what counts as compliant). Whether this session executes it
-  first or the human launches it separately is the **human's sequencing call at
-  launch** — it is independent of prerequisite 2 and can run before or alongside
-  it. Model note for the human: it is mechanical TDD against a pinned, committed
-  row set — Opus 5, or Sonnet 5 workers under an Opus orchestrator, with the
-  ar-5 inheritance caveat from § 5.
+  — the sum read **0 and 0 on 2026-09-09** [measured then; re-measure, don't
+  trust]. Its Phase-1 rulings are recorded as **HR-28** in the loss ledger — the
+  highest ruling is now HR-28, and any text elsewhere implying HR-27 is the
+  ceiling predates it.
 
 ## 2. The build, increment by increment (ZOMBIES order within each cluster)
 
@@ -133,6 +123,37 @@ implementing, a FRESH round whenever rows change. `ar-4` stays per increment.
   matches (`let x = ;` → `{line:1, column:8}`; `return`/`new.target` refused at
   the script goal; `let NaN` parses; top-level await parses at the module goal).
 
+Handed forward by prerequisite 2 (2026-09-09, the tier unit):
+
+- **The six-site sweep, owed by increment 4.** Six places assert the vitest
+  browser tier produces module workers — `types.ts:50`, `types.ts:108`,
+  `README.md:46`, `README.md:99-100`, `notional-machine.md:153`,
+  `worker/types.ts:31-32` [measured 2026-09-09: grep — line numbers drift,
+  re-locate by the phrase "module workers"]. Since the tier landed, each states
+  a REASON that is no longer universally true under a CONCLUSION that still is
+  (the `'script'` path does not exist). Increment 4 makes the conclusions false
+  too and rewrites all six together — a sweep is verified, not intended; do not
+  fix them one at a time.
+- **`worker/DOCS.md` § "Why a typed module, not an inlined script" — one
+  inference to amend, bundled with increment 4's § Capture order amendment.**
+  Its "Blob-URL workers cannot import modules" ground stays true; the inference
+  that module workers are what keep the layer a single typed module is now
+  partial — the classic tier carries the same typed module through a bundler,
+  which is also how production webpack ships it.
+- **Dynamic `import()` works in a classic worker here — measured.** The tier
+  unit ran the full `evaluate()` round-trip at `execution: 'module'` inside the
+  classic worker: `[['function'], 'completed']` [measured 2026-09-09, probe run
+  since deleted]. Increment 4 need not treat module-in-classic as an unknown.
+- **Observation for increment 2 (do not act early):** `worker/types.ts` declares
+  `execution` on both `SetupMessage` and `ExecuteMessage`, but
+  `worker/transport.ts`'s `setup` literal does not send it — the execute literal
+  does. This locates the production site of § 12's "required field no compiler
+  enforces" bullet.
+- **The bundle-rebuild story:** the workspace plugin owns regeneration; every
+  fresh `vitest run` rebuilds. Watch-mode residual: `buildStart` fires once per
+  dev-server lifecycle, so a mid-watch `worker/` edit runs against the bundle
+  from server start — restart the runner after worker-source edits.
+
 ## 4. Governance for the receiving session
 
 - The axis unit is INSIDE the evaluators-api-restoration campaign: **ceremony:
@@ -146,10 +167,15 @@ implementing, a FRESH round whenever rows change. `ar-4` stays per increment.
   it.
 - Commit ledger discipline: campaign SHA list, never `baseline..HEAD`; every
   commit announced; push is the human's.
-- Baselines to expect [measured 2026-09-02 — re-measure on arrival]: engine
-  suites unit **171 passed / 33 skipped**, browser **89 passed / 36 skipped**,
-  zero Errors (grep all three summary lines); `npx tsc --noEmit` → 13 errors,
-  all foreign (aithor + local-llm); markdownlint FROM THE REPO ROOT with
+- Baselines: numbers rot in days here — measure them on arrival instead of
+  trusting any recorded value, under `bash -lc` (the default shell's node is
+  below the engines floor):
+  `npx vitest run --project unit "src/lib/study-lenses/lib/engine/"` and
+  `--project browser` (read ALL THREE summary lines — Test Files, Tests, Errors
+  — an Unhandled Error fails the file, not any test), and `npx tsc --noEmit` (13
+  errors on 2026-09-09, all foreign: aithor + local-llm). The 42 banked skips
+  are the invariant worth checking by count: `grep -c "it.skip("` → evaluate 19
+  / fake-transport 6 / script-execution 17. markdownlint FROM THE REPO ROOT with
   `--no-globs`; `cspell` retired, absence is not breakage.
 
 ## 5. Model guidance (for the human launching this)

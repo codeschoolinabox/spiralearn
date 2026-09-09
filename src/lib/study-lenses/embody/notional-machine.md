@@ -127,9 +127,9 @@ A **recovered tree** — the grammar failure's account — is a second instrumen
 output: a **recovering reader**, not the machine this document models. Its
 shapes are data the region publishes, so they are modeled in the data twin
 ([`data-model.md`](./data-model.md)) and labeled at the contract (README §
-Failure grammar). The reader itself is not modeled here because it is not
-installed; like the stages this file names without modeling, it owes its own
-section of this document when it is — extension, not inheritance.
+Failure grammar). The reader itself is modeled in its own section below
+([§ The recovering reader](#the-recovering-reader)) — extension, not
+inheritance.
 
 ### What the grammar's shape predicts
 
@@ -177,6 +177,44 @@ the leaf's README:
   one still is — § When the scanner stops) — the phases below tokens close on a
   program V8 runs. The spellme campaign's embody flags record this as F4, with
   the measured cases.
+
+## The recovering reader
+
+A second instrument, not the machine. The **recovering reader** is the
+instrument a grammar failure brings in (human ruling 2026-09-01: one derivation
+pass per instrument — the machine parses once, and a failed parse may be re-read
+once by the reader; twin section, human ruling 2026-09-09): when the program
+lexes but does not parse, it re-reads the source a single time, mirroring the
+machine's own reading options, and bridges what the source lacks by **inventing
+the least structure that lets reading continue**. It is not the machine the rest
+of this document models, and its output never enters a trustworthy value: the
+recovered tree, its entwined binding, and the analyzer's reading over it publish
+only as the failure arms' accounts (README § Failure grammar; the shapes
+themselves are modeled in the data twin).
+
+The bounded model of the reader:
+
+- **It reads only what the machine refused.** The reader runs exactly when the
+  tokens stage succeeds and the parse fails — never on a tokens failure (no
+  recovered account exists anywhere in that embodiment), never beside a
+  successful parse.
+- **It invents two shapes, both zero-width.** Where the grammar demands
+  something the source lacks, an identifier — the reader's generic placeholder
+  for any missing atom, a missing initializer expression as readily as a missing
+  name — and where it demands a source string, a string literal; each supplied
+  at the stopping point with no characters of its own. The published account
+  enumerates every invention beside the tree, and the environment account marks
+  the elements that rest on one. A reading the reader bridges without inventing
+  enumerates none — an empty enumeration beside a published tree is a legal
+  state.
+- **It does not stop.** Where a turn the machine cannot finish ends the
+  machine's reading, the reader bridges and continues to the end of the source:
+  a recovered tree spans its whole input, or the region treats the reader as
+  broken as an instrument and degrades the account rather than publish a partial
+  binding.
+- **Its paren record is its own.** What it recovered of grouping parentheses —
+  possibly nothing — and a missing entry there is the reader's silence, never an
+  assertion about the source (human ruling 2026-09-02).
 
 ## Spec correspondence
 

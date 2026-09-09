@@ -127,7 +127,18 @@ points are settled.
     section's trigger has fired, and the twin's "not installed" sentence is now
     false of the tree. The twin edit itself is HUMAN-GATED (a Phase-0 artifact;
     the C5 precedent): recorded here so the debt is tracked, flagged to the
-    human in the session report.
+    human in the session report. **DISCHARGED 2026-09-09** — the human approved
+    the edit; `notional-machine.md` gained § The recovering reader [read:
+    notional-machine.md § The recovering reader] (the bounded model: runs only
+    between a tokens success and a parse failure, two zero-width invention
+    shapes, never stops short, its paren record its own), the stale 'not
+    installed' sentence now points there, and the README glossary's parallel
+    debt parenthetical updated with it. The C5-flagged data-model wording was
+    approved and landed in the same commit [read: data-model.md § Invariants,
+    the carry-chain and one-account bullets]: the carry chain extended to
+    `environment`, and the one-account invariant now states the single-gate rule
+    (the environment's reading derives exactly when the recovered binding is
+    present).
 
 ## Where the BRIEF's short-circuit enumeration was discharged (AR-5 concern 3)
 

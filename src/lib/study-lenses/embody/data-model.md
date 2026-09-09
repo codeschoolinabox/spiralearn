@@ -123,10 +123,11 @@ The type system cannot state these; the derivers enforce them:
   the source are products of a single tokenizer pass — the scanning leaf's
   input-coherence precondition, satisfied by construction because only the
   derivation that produced all three ever calls the leaf.
-- **The carry chain**: `entwined.ok` implies `ast.ok` implies `tokens.ok`, and a
-  downstream failure carries the _earliest_ failing stage's cause object by
-  reference. Phase accessibility leans on this chain — a hand-assembled Facts
-  breaking it would under-bar silently.
+- **The carry chain**: `environment.ok` implies `entwined.ok` implies `ast.ok`
+  implies `tokens.ok`, and a downstream failure carries the _earliest_ failing
+  stage's cause object by reference (chain extended to `environment`, human
+  ruling 2026-09-09). Phase accessibility leans on this chain — a hand-assembled
+  Facts breaking it would under-bar silently.
 - **Co-derivation**: the entwined graph's `byPath` holds paths for the very node
   objects the tree it entwined holds — the machine's tree, or the recovered
   tree, whichever arm carries it; the environment stage's node→path reversal
@@ -158,6 +159,11 @@ The type system cannot state these; the derivers enforce them:
   element marked as resting on invention corresponds to a node the ast arm
   enumerates as invented. Present only when the program lexes and does not parse
   — never beside a tokens failure, whose barred ast phase could render nothing.
+  Down the account, presence gates on presence: the environment's reading
+  derives exactly when the recovered binding is present — the entwined account's
+  presence is the single gate, since co-derivation makes it imply the recovered
+  tree — and a degraded binding leaves the reading absent, the cause carried
+  alone (human ruling 2026-09-09).
 
 ## What is never written down
 

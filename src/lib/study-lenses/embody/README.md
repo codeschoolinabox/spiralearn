@@ -427,8 +427,9 @@ this region owns.
   a reader that re-reads the source the machine's parse refused, bridging what
   the source lacks by inventing the least structure that lets reading continue.
   Not the machine — its output is an account, never a trustworthy value, and the
-  machine twin models the machine alone (the reader owes its own section there
-  when it is installed).
+  machine twin models the machine apart from it (the reader has its own section
+  there,
+  [notional-machine.md § The recovering reader](./notional-machine.md#the-recovering-reader)).
 - **recovered tree** — the recovering reader's tree over a program that lexes
   but does not parse: the ast failure arm's `value`, with its invented nodes
   enumerated beside it (human ruling 2026-09-01: admissible only as this

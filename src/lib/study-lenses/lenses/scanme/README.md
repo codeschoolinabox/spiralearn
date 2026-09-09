@@ -50,6 +50,15 @@ The vocabulary is inherited unchanged — _input element_, _element kind_,
 _trivia_, _tiling_ and _run collapsing_ are all that leaf's, and this lens uses
 all five as it finds them.
 
+**It reads a second fact, and 0.1 owes the reason.** The elements tile only what
+the account reaches, so on a partial reading they cannot supply the text of the
+unaccounted read or of the remainder. That text comes from `facts.source.value`,
+which is a `StageSuccess` and therefore always present — no gate condition
+follows from reading it. On a **whole** reading the two agree by the tiling
+invariant, and the source is still what the surface draws from, because one
+source of truth for the characters is cheaper to reason about than two that
+happen to coincide.
+
 **"Derives no element" is not "derives nothing."** This lens derives a **fate**
 and a **mark** per element, exactly as `spellme` does, and the mark reads a
 comment's own text. The line being held is that no _element_ — no boundary, no
@@ -472,6 +481,13 @@ resolved here rather than left to collide.**
   count. This document never uses the width sense, and `data-extent`, which
   `spellme` carries, is deliberately absent from this contract.
 
+  ⚠ **`DOCS.md`, `types.ts` and `core.ts` call this same thing _the account's
+  boundary_, and the two names are one concept.** They prefer the longer phrase
+  because it says what the number is rather than borrowing a word the sibling
+  has already spent; this document keeps _extent_ because it is embody's own
+  word, and embody is what it is quoting. There is **no field** named either —
+  the boundary is derived from the walk.
+
 - **a reading** — what the tokens stage published about this program, and the
   value behind `data-reading`. A **whole reading** covers the source; a
   **partial reading** is an account's bounded prefix, published on a failed
@@ -482,6 +498,11 @@ resolved here rather than left to collide.**
   besides its cause. For the tokens stage that is the tokens and comments
   completed when the failing turn was reached, plus the bounded element sequence
   over them. This lens reads an account and never builds one.
+- **the scan** — everything this lens derives from one embodiment, in one shape:
+  the reading, the program's text, the walk, and — on a stopped scan — the
+  machine's reported offset and its own words. Distinct from _a reading_, which
+  is only the whole/partial answer; the scan is what the surface is a rendering
+  of. The word is this lens's, and it is why the module is called what it is.
 - **the walk** — the element sequence as this lens holds it: every input element
   carrying the fate its kind implies and, where it has one, its mark. On a
   partial reading the walk is the account's bounded sequence, and it ends at the

@@ -44,6 +44,13 @@ document exists to worry at, and it is not settled below.
 +------------------------------------------------------------+
 ```
 
+⚠ **The caption inside the frame is this document's prose, not a region.** No
+`data-*` hook carries "nothing has been read yet", and the DOM contract has no
+place for it. It is drawn here to say what the state _is_; whether the surface
+should say so out loud is an open question for a running surface, and inventing
+a region for it in ASCII would be exactly the move these frames refuse
+elsewhere.
+
 **The program is plain.** Not greyed, not dimmed, not "pending" — plain, exactly
 as the learner wrote it. On a **whole** reading, position 0 is the only state in
 which this surface shows no reading at all, and it is the baseline every later
@@ -80,7 +87,6 @@ open treatment `spellme` gives its vocabulary.
 |                                                            |
 |  = became a token   ~ evaporated   : set aside             |
 |  ? read, no fate     . reached by nothing                  |
-|  (blank = the scanner has not read it yet)                 |
 |  (blank = the scanner has not read it yet)                 |
 +------------------------------------------------------------+
 |  [ < step back ]                       [ step forward > ]  |

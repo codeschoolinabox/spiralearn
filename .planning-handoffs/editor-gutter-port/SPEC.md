@@ -150,23 +150,50 @@ instrument yields a true total. [read: `FIDELITY-METHOD` § Channel A — *"A co
 here is false precision, and false precision in an audit is worse than an
 admitted gap"*]. The list is seeded into `LEDGER.md` as `policy: inline` rows.
 
-### ⚠ The row count WRAPS — a line-anchored grep undercounts
+### ⚠ The row count undercounted — and prettier was NOT why
 
-`prettier --write` reflows long table rows, so a row's `| edt-NNN` stops
-starting its line. **Measured 2026-09-09 on this campaign's own ledger:
-`grep -cE '^\| edt-[0-9]{3}'` returned 28 where 31 rows exist**; three rows had
-wrapped. The Pass-1 gate asserts against a row count, so the line-anchored form
-would have passed a ledger missing three rows.
+**This section asserted the wrong cause for six days, and the wrong cause was
+load-bearing.** It said `prettier --write` reflows long table rows, so a row's
+`| edt-NNN` stops starting its line — and `LEDGER.md` § Working rules built its
+`⛔ NO COMMAND COUNTS THE WALKED ROWS` rule on that ground.
 
-Count ids, not line starts:
+**Prettier does not wrap table rows. It pads them; it wraps prose** [measured
+2026-09-09: an 813-character table row through `npx prettier --parser markdown`
+returns as one 813-character line; the ledger's committed rows were 955–964
+characters and unwrapped]. `.prettierrc` sets `printWidth: 80` with
+`proseWrap: "always"`, and the second is what did the damage.
+
+The real cause was a **blank line inside the `## Rows` table**. A blank line
+terminates a GFM table, so rows `edt-028`…`edt-031` were never table rows at all
+— they were a paragraph, and `proseWrap: always` word-wrapped them. They had
+been so since the commit that authored them [measured 2026-09-09: the
+whitespace-collapsed blob is byte-identical at `6ce88df9`, `2a9d9ea7` and the
+commit preceding the repair]. Over that state `prettier --check` reported _"All
+matched files use Prettier code style!"_ and `markdownlint-cli2` reported
+`Summary: 0 error(s)`.
+
+**That is a third burial mechanism**, beyond the unclosed fence and the
+unterminated HTML comment `_TEMPLATE.md § The structural-integrity check` tracks
+— and that section licenses the response in its own words: _"a third mechanism,
+if one is ever found, is an argument for asserting on rendered output rather
+than for a fourth arm."_ The license is exercised as instrument A; the three
+gate scripts now live on disk at `.planning-handoffs/editor-gutter-port/gates/`,
+and `LEDGER.md` § Gate order is the authority on all three. **This SPEC does not
+restate them.**
+
+⚠ **A boundary note for the `lens-migration` campaign, which owns
+`_TEMPLATE.md`:** the third mechanism is real, was found outside that campaign's
+tree, and its structural-integrity check is blind to it — over the broken ledger
+the adapted awk reported `live-rows=28 buried-rows=0`, exit 0 [measured
+2026-09-09]. No edit is made to that tree from here (R-B's shape, applied to a
+different recipient); this paragraph is the hand-off.
+
+Count ids, not line starts — this form needs no table structure at all and is
+the one that held throughout:
 
 ```bash
 grep -oE 'edt-[0-9]{3}' .planning-handoffs/editor-gutter-port/LEDGER.md | sort -u | wc -l
 ```
-
-This is the same class as `_TEMPLATE.md`'s prettier row-count rule and as the
-house lesson that a wrapped commit settings line defeats a single-line grep. It
-is recorded here because it fired on the instrument written to prevent it.
 
 ### Every lister carries a floor
 

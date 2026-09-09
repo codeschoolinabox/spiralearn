@@ -79,11 +79,20 @@ for (const { name, code, options, max } of CORPUS) {
 			name,
 			code,
 			options,
-			error: { name: error?.constructor?.name ?? 'Error', message: String(error?.message ?? error) },
+			error: {
+				name: error?.constructor?.name ?? 'Error',
+				message: String(error?.message ?? error),
+			},
 		});
 	}
 }
 
-const out = join(dirname(fileURLToPath(import.meta.url)), 'klve-differential.json');
-writeFileSync(out, `${JSON.stringify({ generatedFrom: QUARRY_DIST, entries }, null, '\t')}\n`);
+const out = join(
+	dirname(fileURLToPath(import.meta.url)),
+	'klve-differential.json',
+);
+writeFileSync(
+	out,
+	`${JSON.stringify({ generatedFrom: QUARRY_DIST, entries }, null, '\t')}\n`,
+);
 console.log(`wrote ${out} (${entries.length} entries)`);

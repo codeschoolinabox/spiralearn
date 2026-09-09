@@ -44,7 +44,11 @@ and every ported file's header (§ Attribution).
 ## What lives here
 
 One concept per file; transported files keep their tested shapes (high-fidelity
-reuse is ruled — copied exactly, adapted minimally, never simplified):
+reuse is ruled — copied exactly, adapted minimally, never simplified). An
+END-STATE map, the 0.1 convention: entries without a file on disk land with
+Phase 1's increments — the same files `runtime/README.md` marks _(Phase 1)_,
+plus the seam stages, the plan/path minting, the event builders, and the babel
+declaration:
 
 ```text
 step-instrumentation/

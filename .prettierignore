@@ -12,3 +12,8 @@ src/plugins/study-lenses/tests/fixtures/malformed-json/lenses.json
 # files (parsons distractors, JS-with-blanks); prettier choking on them
 # pollutes format:check signal.
 spiralearn/welcome-to-programming/
+
+# Generated-once differential oracle (step-instrumentation, klve-121):
+# regeneration must diff only on real reference drift — prettier reflow
+# would bury that signal in formatting churn.
+src/lib/study-lenses/evaluators/lib/step-instrumentation/tests/fixtures/klve-differential.json

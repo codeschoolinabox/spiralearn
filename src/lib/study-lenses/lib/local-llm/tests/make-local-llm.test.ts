@@ -645,7 +645,7 @@ describe('makeLocalLlm', () => {
 	});
 
 	describe('generation outcome (the wrapper over the adapter)', () => {
-		it.skip('a successful generate resolves ok true carrying the decomposed result', async () => {
+		it('a successful generate resolves ok true carrying the decomposed result', async () => {
 			const canned: RuntimeAdapter = () => Promise.resolve(fakeModel('reply'));
 			const llm = makeLocalLlm({
 				adapters: { webllm: canned },
@@ -656,6 +656,22 @@ describe('makeLocalLlm', () => {
 			if (!loaded.ok) throw new Error('expected a loaded model');
 			const outcome = await loaded.model.generate('a prompt');
 			expect(outcome.ok === true && outcome.result.raw).toBe('reply');
+		});
+
+		it('a different adapter reply produces a matching, not a canned, result', async () => {
+			const canned: RuntimeAdapter = () =>
+				Promise.resolve(fakeModel('a reply the test never used before'));
+			const llm = makeLocalLlm({
+				adapters: { webllm: canned },
+				catalog: FAKE_CATALOG,
+				capabilityProbe: fakeProbe(),
+			});
+			const loaded = await llm.load();
+			if (!loaded.ok) throw new Error('expected a loaded model');
+			const outcome = await loaded.model.generate('a prompt');
+			expect(outcome.ok === true && outcome.result.raw).toBe(
+				'a reply the test never used before',
+			);
 		});
 
 		it.skip('a pre-aborted signal settles aborted', async () => {

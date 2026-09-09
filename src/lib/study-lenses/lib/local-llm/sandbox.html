@@ -841,14 +841,23 @@ Write a JavaScript function that returns the nth Fibonacci number.</textarea
 				progressEl.classList.remove('muted');
 				progressEl.textContent = 'generating…';
 				try {
-					const gen = await loadedModel.generate(prompt);
-					log('generate: return', {
-						rawChars: gen.raw.length,
-						codeChars: gen.code.length,
-						hasThinkTrace: gen.thinkTrace !== undefined,
-					});
-					render('generation', gen);
-					progressEl.textContent = 'generation complete.';
+					const outcome = await loadedModel.generate(prompt);
+					if (outcome.ok) {
+						log('generate: ok', {
+							rawChars: outcome.result.raw.length,
+							codeChars: outcome.result.code.length,
+							hasThinkTrace: outcome.result.thinkTrace !== undefined,
+						});
+						render('generation', outcome.result);
+						progressEl.textContent = 'generation complete.';
+					} else {
+						log('generate: failure', {
+							cause: outcome.cause,
+							detail: outcome.detail,
+						});
+						render('generation failure', outcome);
+						progressEl.textContent = `generation failed: ${outcome.cause}.`;
+					}
 				} catch (err) {
 					log('generate: THROW', { message: err?.message ?? String(err) });
 					render('throw', err);

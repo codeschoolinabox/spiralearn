@@ -18,7 +18,9 @@ import selectFeasible from './feasibility.js';
 import probeCapabilities from './probe-capabilities.js';
 import promoteTerminal from './promote-terminal-cause.js';
 import type {
+	AdapterModel,
 	DeviceCapabilities,
+	GenerationSuccess,
 	LoadAttempt,
 	LoadedModel,
 	LoadProgress,
@@ -114,9 +116,15 @@ export default function makeLocalLlm(config: LocalLlmConfig): LocalLlm {
 			// entry appears at most once). The get-then-set is synchronous (no await
 			// between), so concurrent loads arriving together dedup to one bring-up
 			// under the JS single-thread model; an await inserted here would break it.
+			// The WRAPPED model is what the cache holds: wrapping inside the cached
+			// promise is what gives every holder of one id the same LoadedModel
+			// instance (the shared-instance premise), not a fresh wrapper per load().
 			const inFlight = cache.get(candidate.entry.id);
 			const bringUp =
-				inFlight ?? adapter(candidate.load, candidate.fetchUrl, reportProgress);
+				inFlight ??
+				adapter(candidate.load, candidate.fetchUrl, reportProgress).then(
+					wrapAdapterModel,
+				);
 			if (inFlight === undefined) cache.set(candidate.entry.id, bringUp);
 
 			try {
@@ -185,6 +193,21 @@ export default function makeLocalLlm(config: LocalLlmConfig): LocalLlm {
 // and runtime-agnostic by design (the fallback is silent). The trailing
 // character is a real ellipsis (…), not periods.
 const SETUP_NARRATIVE = 'Setting up your local AI…';
+
+/**
+ * Wrap the adapter's model into the public {@link LoadedModel}. Outcome
+ * construction lives HERE, in one place, never per adapter (DOCS § Structural
+ * constraints): the adapter resolves the raw decomposed reply and lets faults
+ * escape; the wrapper turns the reply into the `ok` outcome union.
+ */
+function wrapAdapterModel(adapterModel: AdapterModel): LoadedModel {
+	return freezeInPlace({
+		async generate(prompt) {
+			const result = await adapterModel.generate(prompt);
+			return freezeInPlace({ ok: true, result } satisfies GenerationSuccess);
+		},
+	});
+}
 
 // The per-entry rejection diagnosis surfaced by selectFeasible (internal to
 // feasibility.ts — derived here rather than imported, keeping that file's

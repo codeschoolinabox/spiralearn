@@ -167,15 +167,28 @@ function positionCursor(
  * The one-more-character verdict compares the shown extent against the
  * element's own — longest match, from the sequence already derived —
  * and never consults a table of punctuators.
+ *
+ * The cursor is trusted rather than guarded. `positionCursor` is this
+ * module's only writer of it and comes to rest only on a claimable
+ * element, and the surface renders no claim form when nothing is
+ * claimable — so an out-of-range cursor is a caller bug inside this
+ * module, not a boundary this function stands on. That is the
+ * difference from `readStream`, which is handed facts from outside the
+ * module and therefore re-checks them.
  */
 function judgeClaim(
-	_stream: ReadonlyArray<StreamElement>,
-	_cursor: number,
-	_claim: Claim,
+	stream: ReadonlyArray<StreamElement>,
+	cursor: number,
+	claim: Claim,
 ): ClaimVerdicts {
+	const { element } = stream[cursor];
+	// The claim carries a WIDTH and the element a half-open `[start, end)` pair
+	// (`./README.md` § Glossary, _extent_). The two are converted here, at the
+	// boundary, rather than being treated as interchangeable.
+	const trueExtent = element.end - element.start;
 	return freezeInPlace<ClaimVerdicts>({
 		elementKind: 'attested',
-		extent: 'attested',
+		extent: claim.extent === trueExtent ? 'attested' : 'diverging',
 		oneMore: null,
 	});
 }

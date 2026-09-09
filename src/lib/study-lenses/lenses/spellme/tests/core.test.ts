@@ -137,7 +137,7 @@ describe('spellme core', () => {
 			).toBe('attested');
 		});
 
-		it.skip('diverges on the extent while attesting the kind', () => {
+		it('diverges on the extent while attesting the kind', () => {
 			expect(
 				spellmeCore.judgeClaim(
 					streamOf('const x'),
@@ -147,7 +147,7 @@ describe('spellme core', () => {
 			).toBe('diverging');
 		});
 
-		it.skip('judges a reserved word an IdentifierName', () => {
+		it('judges a reserved word an IdentifierName', () => {
 			expect(
 				spellmeCore.judgeClaim(
 					streamOf('if (a) {}'),

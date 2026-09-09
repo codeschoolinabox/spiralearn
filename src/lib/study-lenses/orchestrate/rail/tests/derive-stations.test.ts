@@ -179,7 +179,7 @@ describe('deriveStations', () => {
 			).toEqual(['environment', 'evaluation']);
 		});
 
-		it('an entwined failure leaves the same two stations waiting as an ast failure', () => {
+		it('an entwined failure bars the same stations as an ast failure, because the standing never reads the stage', () => {
 			const study = buildStudy(
 				{},
 				{

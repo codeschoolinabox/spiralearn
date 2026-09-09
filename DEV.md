@@ -604,6 +604,30 @@ function createResult(steps, meta) {
 }
 ```
 
+**Freezing does not type-check the shape it freezes, and a union arm needs its
+own annotation.** `freezeInPlace<T>(value: T)` infers `T` from whatever it is
+handed, so `return freezeInPlace({ ... })` gets **no** excess-property check — a
+stray field on the literal is silently legal. Where the return type is a
+discriminated union, annotate each arm at construction:
+
+```typescript
+// ✅ — the annotation is the guard; a stray field here is a compile error
+const bare: Station = { phase, standing: 'bare' };
+return freezeInPlace(bare);
+
+// ✅ — equivalent, one line
+return freezeInPlace({ phase, standing: 'bare' } satisfies Station);
+
+// ❌ — infers through the generic; `bogus` type-checks clean
+return freezeInPlace({ phase, standing: 'bare', bogus: 1 });
+```
+
+The annotation reaches **object literals only**. A spread of the same wrong
+shape — `{ ...source, standing }` — type-checks clean either way, so where a
+union arm is built by spreading, a runtime test is the only guard. Measured
+against three region derivers, which had three different idioms and no rule
+distinguishing them (`orchestrate ux`, 2026-09-09).
+
 ## Directory Structure
 
 **Convention**: One concept per file, named after its default export.

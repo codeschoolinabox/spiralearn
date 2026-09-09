@@ -63,6 +63,22 @@ flowchart TD
   neither sorts nor inserts. It knows the five phase NAMES, because it keys copy
   against that vocabulary; knowing the names is not knowing the ORDER, and the
   order has exactly one truth, elsewhere.
+- **Two inputs are deliberately absent from the diagram above, and their absence
+  is a rule rather than an oversight.** The phase-order constant is one, on the
+  same ground that keeps `../display-labels.ts` off it: a static, input-free
+  vocabulary is not a data state, and every surface that draws the lifecycle
+  reads it. The other is the recovery's own defect report, which belongs to the
+  library that emits it (§ Out of scope). Recorded because a reader who cannot
+  see where the order comes from will keep asking, and because the two-tier
+  autonomy trigger — "a file is added to the data flow" — is supposed to be
+  mechanical rather than a judgment re-made per increment.
+- **The `roster` edge is CONDITIONAL, and the diagram draws it unconditional.**
+  A barred phase never consults the roster at all: the reachability guard
+  returns before the recovery is called, so a barred phase's stale attached ref
+  cannot fire the recovery's defect report. The edge is drawn plain because a
+  per-phase condition is below the diagram's grain, not because the recovery is
+  unconditional — and the ordering it describes is a real constraint on the
+  deriver, not an incidental one, since barring is total over kit.
 - **The caption resolves its precedence BEFORE it has anything to draw.** One
   slot, two producers, a total order between them — a render path that consults
   both producers and then chooses between two rendered strings is a structural

@@ -820,6 +820,30 @@ the sixth resolves an AR-3 verdict.**
 | **R-AV** | **Type-tightening a settled test-support helper is AUTHORISED, and it is a third category the scope rule did not name.** The Phase-1 scope line authorises additive tests and reserves deletions and renames for the human; a change that adds only a TYPE — no assertion touched, no runtime behaviour altered — is neither, and two reviewers flagged the gap rather than resolving it. It ships. **The instance that prompted it**: `buildStations` in `derive-caption.test.ts` returned its station literals from an unannotated `.map()` callback, so a stray field on a built station was invisible to `tsc`; with `: Station` on the callback it is `TS2353` [measured both directions, restored byte-identical]. The latitude covers future type-only hardening of settled test-support code on the same three conditions.                                                                                      |
 | **R-AW** | **The five propose-not-write items owed across the `derive-stations` lane are batched into ONE docs commit, taken before C2 opens.** Four touch `rail/DOCS.md`, an architectural contract, and one touches `DEV.md`, governance surface — **this ruling is the explicit in-conversation instruction that rule requires**. The items: the phase-order constant's deliberate invisibility on the data-flow diagram; the `ROSTER → STATIONS` edge being drawn unconditional where a barred phase never consults the roster; a rename for the non-triangulating entwined test; consolidating two logically-entailed absence checks; and a `DEV.md` note on when a union arm needs a typed intermediate. **The ground is re-derivation cost**: the first item had been independently raised by three separate AR-4s, each spending review budget rediscovering an unrecorded decision.                                       |
 
+**R-AW's five items, and what each resolved to.** Discharged in one docs commit
+before C2 opened, so the outcomes are recorded beside the ruling rather than
+scattered across five commit bodies. (1) and (2) landed as two new bullets in
+`rail/DOCS.md` § Structural constraints: the phase-order constant and the
+recovery's defect report are deliberately absent from the data-flow diagram, on
+the same ground that keeps `display-labels.ts` off it; and the `roster` edge is
+drawn unconditional while a barred phase never consults the roster at all. (3)
+landed as a rename — the entwined test now says what it pins for THIS function,
+cause-independence, rather than restating a `derive-accessibility` invariant it
+does not own. (5) landed in `DEV.md` § 13 as a companion note: `freezeInPlace`
+infers its type parameter and performs no excess-property check, so a union arm
+needs its own annotation, and the annotation reaches literals only.
+
+**(4) resolved as NO CHANGE, and the reasoning is recorded because declining is
+also a decision.** The two absence checks `carries no label of its own` and
+`carries no short label either` are logically entailed by the bare arm's
+exhaustive `Object.keys` pin — no implementation fails either while passing that
+one, so they add zero detection power. They stay because their NAMES carry the
+why (the label is keyed at render, not carried), which a key-array assertion
+cannot say, and `DEV.md` § No Comments in Tests makes the test name the only
+place that explanation can live. Deleting them would trade documentation for
+nothing; consolidating them into the `Object.keys` test would lose the same
+thing more quietly.
+
 **What R-AT defers, enumerated so the deferral is checkable rather than a
 gesture.** Four items, none of them a live defect — every shipped value in
 `display-labels.ts` verified correct. (1) Five keyed families are pinned by a

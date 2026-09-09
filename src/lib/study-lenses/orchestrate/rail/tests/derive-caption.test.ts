@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { LifecyclePhaseName, StageCause } from '../../../embody/types.js';
-import type { Station } from '../../types.js';
+import type { EmptyCount, Station } from '../../types.js';
 import deriveCaption from '../derive-caption.js';
 
 const ORDER: ReadonlyArray<LifecyclePhaseName> = [
@@ -107,7 +107,7 @@ describe('deriveCaption', () => {
 		});
 	});
 
-	describe.skip('several accessible phases are empty (Many)', () => {
+	describe('several accessible phases are empty (Many)', () => {
 		it('the count reads how many stations stand bare', () => {
 			const stations = buildStations([
 				'openable',
@@ -118,6 +118,29 @@ describe('deriveCaption', () => {
 			]);
 			const caption = deriveCaption(stations, null);
 			expect(caption.holds === 'count' && caption.empty).toBe(4);
+		});
+
+		it.each<{
+			standings: ReadonlyArray<Station['standing']>;
+			empty: EmptyCount;
+		}>([
+			{
+				standings: ['bare', 'openable', 'bare', 'openable', 'openable'],
+				empty: 2,
+			},
+			{ standings: ['bare', 'openable', 'bare', 'openable', 'bare'], empty: 3 },
+		])(
+			'the count reads $empty however the bare stations are scattered',
+			({ standings, empty }) => {
+				const caption = deriveCaption(buildStations(standings), null);
+				expect(caption.holds === 'count' && caption.empty).toBe(empty);
+			},
+		);
+
+		it('the count reads five when every station stands bare', () => {
+			const stations = buildStations(['bare', 'bare', 'bare', 'bare', 'bare']);
+			const caption = deriveCaption(stations, null);
+			expect(caption.holds === 'count' && caption.empty).toBe(5);
 		});
 	});
 

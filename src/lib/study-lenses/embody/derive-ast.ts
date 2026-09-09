@@ -1,5 +1,5 @@
 import { parse } from 'acorn';
-import type { Node, ParenthesizedExpression, Program } from 'acorn';
+import type { Literal, Node, ParenthesizedExpression, Program } from 'acorn';
 import { isDummy, parse as looseParse } from 'acorn-loose';
 
 import ECMA_VERSION from './ecma-version.js';
@@ -247,12 +247,34 @@ function enumerateInventions(recovered: Program): ReadonlyArray<Node> {
 }
 
 function collectInventions(node: Node, invented: Set<Node>): void {
-	if (isDummy(node)) {
+	if (isInvented(node)) {
 		invented.add(node);
 	}
 	for (const child of childNodes(node)) {
 		collectInventions(child, invented);
 	}
+}
+
+// the reader builds two invention shapes, and its public isDummy() only
+// recognizes the first: an Identifier named '✖', and a Literal whose raw and
+// value are both '✖' — supplied where a source string is missing (an
+// import's source, for one). The Literal convention is the library's private
+// sentinel, inferable from its source but not promised by isDummy's
+// contract, so this predicate names both shapes itself (human ruling
+// 2026-09-09: the two-shape predicate, over a zero-width alternative that
+// would need its own false-positive probe).
+function isInvented(node: Node): boolean {
+	if (isDummy(node)) {
+		return true;
+	}
+	return isLiteral(node) && node.raw === '✖' && node.value === '✖';
+}
+
+// narrows by the type tag, the same idiom as isGroupingParens — a genuine
+// source literal's raw always carries its delimiters, so the bare sentinel
+// is unreachable from real source
+function isLiteral(node: Node): node is Literal {
+	return node.type === 'Literal';
 }
 
 // a node's direct child nodes, from object-valued and array-valued slots

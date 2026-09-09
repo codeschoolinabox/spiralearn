@@ -170,6 +170,12 @@ describe('failure accounts', () => {
 			expect(invented.length === 2 && new Set(invented).size === 2).toBe(true);
 		});
 
+		it('an invention bridging a missing source string is enumerated too', () => {
+			const { facts } = embody('import x from');
+			const invented = facts.ast.ok ? [] : (facts.ast.invented ?? []);
+			expect(invented.some((node) => node.type === 'Literal')).toBe(true);
+		});
+
 		it.skip('a tokens failure publishes no recovered tree', () => {
 			const { facts } = embody('@');
 			expect(!facts.ast.ok && facts.ast.value === undefined).toBe(true);

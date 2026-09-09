@@ -1702,6 +1702,35 @@ was a status sentence and no non-status comment rotted.
 
 A body cannot be amended, so each correction lives here.
 
+- **`58e3f780` and `4a5dc674`** both say the visible-verdicts clause was "struck
+  … from all three documents". **It was struck from TWO** — `README.md` and
+  `ux/user-journeys.md`'s Journey 5 — and correctly RETAINED in
+  `ux/wireframes.md`, which draws it and whose own pre-existing frame states the
+  same thing [measured 2026-09-09: `git grep -n "against the field" 58e3f780 --
+  src/lib/study-lenses/lenses/spellme/` → three hits, two in `ux/wireframes.md`
+  and one pre-existing in `spellme.css`; zero in `README.md` and
+  `ux/user-journeys.md`]. ⚠ **And the same commit REINTRODUCED the proposition a
+  third time**, in the Journey 5 item it added: "A visible verdict sits beside
+  the field it judges" [read: `ux/user-journeys.md`, the design-review list's
+  item 8]. So the bodies' trailing claim — that the announced channel now
+  asserts nothing about the visible one — is false of the twin set as a whole.
+  **The actions were right and only the report was wrong**, which is this
+  campaign's own named pattern landing on its own fix round: `ar-1` and `ar-2`
+  found it independently on re-verification, and neither found a defect in the
+  code.
+
+- **`4a5dc674`** tags its ruling-bullet count
+  `[measured … grep -cE on the committed file for the anchored ruling citation]`
+  **without publishing the pattern**, which `DEV.md` § Sourced claims' first
+  rule requires — derive the number by running the string you publish. The count
+  itself is right and reproduces: **41**, with the pattern this file publishes
+  elsewhere, `grep -cE "^- \((human|orchestrator) ruling"` — 40 `human` plus 1
+  `orchestrator` [measured 2026-09-09, on the committed blob]. ⚠ **A reviewer
+  read it as unreproducible and was wrong**, having tried three `human`-only
+  patterns and got 40 from each; the `orchestrator` alternation is the whole
+  delta. Recorded because an unpublished regex invited exactly that, and because
+  an `ar-N` verdict is itself a claim.
+
 - **`bbcb291e`** (the `scan-stepper` brief's partial-data redirect) carries two
   `[read:]` tags **with their evidence deleted**: "StageFailure<Value = never>
   now carries \n [read: embody/types.ts]" and "derive-tokens.ts fills it — \n
@@ -1955,10 +1984,14 @@ the form; `spellme.css` records the question as open in live source — "This fi
 must not invent a banner and thereby settle by default what no one has ruled";
 and the amended `DOCS.md` phase 7 said the per-field verdicts are **in** the
 live region, contradicting the README sentence. A wave-5 implementer would have
-had two illegal moves and no legal one. **Struck** from all three documents; the
-announced channel stands on "a live region has no adjacency to read" without
-asserting anything about the visible one. **Where a verdict sits remains
-unruled**, and `spellme.css` remains its record.
+had two illegal moves and no legal one. **Struck from `README.md` and from
+`ux/user-journeys.md`'s Journey 5 — two documents, not three.** It is retained
+in `ux/wireframes.md`, and that retention is CORRECT: a wireframe describing its
+own drawing is the legitimate source, and striking it there would have set that
+document against its own pre-existing frame. What was wrong was promoting a
+twin's drawing into the DOM-contract document. **Where a verdict sits remains
+unruled**, and `spellme.css` remains the record of that — as does
+`ux/wireframes.md`, which draws it.
 
 **Ten further findings were batch-fixed in the same commit**: a Mermaid edge
 label carrying the diagram's own revision history _and_ a variable name where
@@ -1972,18 +2005,20 @@ neighbour and says why this one is not called that; the twins' `⚠` doubt sigil
 applied to a settled ruling; two superlatives falsified by their own sections;
 three bare `§` citations; and this section's own migration list.
 
-**Recorded, not fixed — four things, and none of them wave 4's:**
+**Recorded, not fixed — five things, and none of them wave 4's:**
 
 1. ⚠ **`scanme`'s twin cites the superseded contract as evidence.**
    `lenses/scanme/ux/user-journeys.md` argues "an attribute is not an
    announcement: `spellme`'s verdicts region is contracted as `aria-live` and
    carries no text content, so it announces nothing". The **lesson survives** —
    it is now this ruling's own rationale — but the example is false. **Not
-   touched**, because `scanme` is a live peer campaign: its `README.md` is
-   modified and six paths under it are untracked [measured 2026-09-09: `git
-   status --porcelain -- src/lib/study-lenses/lenses/scanme/`], and its most
-   recent commit landed hours earlier. Editing another campaign's canon twin
-   mid-cycle is cross-module and the human's.
+   touched**, because `scanme` is a live peer campaign with **uncommitted work
+   in flight** — modified tracked files and untracked new ones, its most recent
+   commit hours old. Editing another campaign's canon twin mid-cycle is
+   cross-module and the human's. ⚠ **No count is given, deliberately.** An
+   earlier revision published one and it was wrong on both halves within the
+   hour: a peer's working tree moves by the minute, so a `[measured:]` count of
+   it is stale before a reader reaches it. The decision survives any number.
 2. ⚠ **A green test in this module already claims the behaviour the region does
    not have.** `tests/component.test.tsx`'s
    `announces verdicts in a live region` asserts only
@@ -1993,10 +2028,25 @@ three bare `§` citations; and this section's own migration list.
    locks already re-routed there.
 3. **No shared visually-hidden mechanism exists anywhere in this package.**
    `orchestrate` contracts **two** hidden nodes and carries no stylesheet at
-   all, and the only clipping recipe in the tree sits in a deprecated sandbox
-   page. So whichever module implements first is answering a package question,
-   not a module one.
-4. **Two edge cases the announced channel does not cover**, both contract-level
+   all, and the tree holds exactly one clipping recipe — a correct, copyable
+   `.sr-only` at `embody/lib/evaluating/trace/semantics/sandbox.html`. ⚠ An
+   earlier revision called that page **deprecated**; nothing in the tree marks
+   it so, and the word made an available answer look unavailable. So whichever
+   module implements first answers a package question rather than a module one,
+   and it has a recipe to start from.
+4. **`judgeClaim` trusts its cursor rather than guarding it** — raised by `ar-4`
+   at increment 2, and decided rather than absorbed. `noUncheckedIndexedAccess`
+   is not set, so the compiler offers nothing on `stream[cursor]`. The JSDoc now
+   STATES the precondition: `positionCursor` is this module's only cursor writer
+   and comes to rest only on a claimable element, so an out-of-range cursor is a
+   caller bug inside the module rather than a boundary this function stands on —
+   which is the difference from `readStream`, handed facts from outside the
+   module and therefore re-checking them. **The alternative stays open**: guard,
+   throw a `RangeError`, and author the test that reaches it, the shape
+   `readStream` already uses with its own dedicated test file. That is an
+   authored test, so it fires `ar-3`, and it most likely belongs to the wave
+   where `judgeClaim` first gets a real caller.
+5. **Two edge cases the announced channel does not cover**, both contract-level
    and neither answered here. A **hand-over** changes no verdict, so a learner
    who is not looking hears nothing when an element is handed to the machine and
    the cursor advances — Journey 3 is the skip journey and Journey 5 the

@@ -29,11 +29,12 @@ type FeasibilityInput = {
 	readonly selection?: Selection;
 };
 
-/** The selection core's result — the feasible set, the chosen entry + its resolved runtime (null iff none chosen), the per-entry rejection diagnosis, and the ordered fallback chain. */
+/** The selection core's result — the feasible set, the chosen entry + its resolved runtime (null iff none chosen), the pre-flight unknown-name report (the requested id when a non-empty name is absent from the catalog, else null — kept distinct from present-but-infeasible), the per-entry rejection diagnosis, and the ordered fallback chain. */
 type FeasibilityResult = {
 	readonly feasible: readonly ModelCatalogEntry[];
 	readonly chosen: ModelCatalogEntry | null;
 	readonly chosenRuntime: RuntimeKind | null;
+	readonly unknownModelId: string | null;
 	readonly rejections: readonly EntryRejection[];
 	readonly chain: readonly Candidate[];
 };
@@ -86,9 +87,10 @@ type EntryRejection = {
  * Resolves the feasible set and the cost-aware pick for a device.
  *
  * @param input - Catalog, capabilities, registered adapters, optional preference + selection.
- * @returns A frozen {@link FeasibilityResult}.
- * @throws If `selection.model` is a non-empty id absent from the catalog (a
- *   programmer error), evaluated before any feasibility reasoning.
+ * @returns A frozen {@link FeasibilityResult}. A non-empty named model absent
+ *   from the catalog is reported as `unknownModelId` (human ruling 2026-08-26:
+ *   a returned refusal, no longer a throw), decided before any feasibility
+ *   reasoning.
  */
 export default function selectFeasible(
 	input: FeasibilityInput,
@@ -101,14 +103,14 @@ export default function selectFeasible(
 		selection = {},
 	} = input;
 
-	// 1. Membership precondition — fail loud BEFORE any feasibility reasoning, so
-	//    a typo never masquerades as "your device can't run it".
+	// 1. Membership report — decided against the RAW catalog BEFORE any
+	//    feasibility reasoning, so a typo never masquerades as "your device can't
+	//    run it" (and a present-but-infeasible name never trips it).
 	const named = selection.model;
-	if (isNamed(named) && !catalog.some((entry) => entry.id === named)) {
-		throw new Error(
-			`selectFeasible: unknown model id "${named}" (not in the catalog)`,
-		);
-	}
+	const unknownModelId =
+		isNamed(named) && !catalog.some((entry) => entry.id === named)
+			? named
+			: null;
 
 	// 2. Narrow to entries feasible on a registered runtime, resolving each to its
 	//    runtime (browser-first). The webgpu gate lives inside the webllm branch.
@@ -130,6 +132,7 @@ export default function selectFeasible(
 		feasible: Object.freeze(picks.map((pick) => pick.entry)),
 		chosen: chosen === null ? null : chosen.entry,
 		chosenRuntime: chosen === null ? null : chosen.runtime,
+		unknownModelId,
 		rejections: diagnoseRejections(catalog, picks, capabilities, adapters),
 		chain: buildChain(picks, chosen, isNamed(named)),
 	});

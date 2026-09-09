@@ -324,6 +324,56 @@ describe('selectFeasible', () => {
 			).not.toThrow();
 		});
 
+		it('an unknown model id is captured on the result', () => {
+			const result = selectFeasible({
+				catalog: [webllmEntry({ id: 'real', vramRequiredMB: 1000 })],
+				capabilities: fakeCaps(),
+				adapters: WEBLLM,
+				selection: { model: 'ghost' },
+			});
+			expect(result.unknownModelId).toBe('ghost');
+		});
+
+		it('the captured id tracks the requested name, not a fixed value', () => {
+			const result = selectFeasible({
+				catalog: [webllmEntry({ id: 'real', vramRequiredMB: 1000 })],
+				capabilities: fakeCaps(),
+				adapters: WEBLLM,
+				selection: { model: 'nonexistent-id' },
+			});
+			expect(result.unknownModelId).toBe('nonexistent-id');
+		});
+
+		it('an empty model name does not set unknownModelId', () => {
+			const result = selectFeasible({
+				catalog: [webllmEntry({ id: 'real', vramRequiredMB: 1000 })],
+				capabilities: fakeCaps(),
+				adapters: WEBLLM,
+				selection: { model: '' },
+			});
+			expect(result.unknownModelId).toBeNull();
+		});
+
+		it('an unknown model id is captured even against an empty catalog', () => {
+			const result = selectFeasible({
+				catalog: [],
+				capabilities: fakeCaps(),
+				adapters: WEBLLM,
+				selection: { model: 'ghost' },
+			});
+			expect(result.unknownModelId).toBe('ghost');
+		});
+
+		it('an unknown model id leaves chosen null', () => {
+			const result = selectFeasible({
+				catalog: [webllmEntry({ id: 'real', vramRequiredMB: 1000 })],
+				capabilities: fakeCaps(),
+				adapters: WEBLLM,
+				selection: { model: 'ghost' },
+			});
+			expect(result.chosen).toBeNull();
+		});
+
 		it('a present-but-infeasible model → chosen null (not a throw)', () => {
 			const fits = webllmEntry({
 				id: 'fits',
@@ -354,6 +404,22 @@ describe('selectFeasible', () => {
 				selection: { model: 'oversized' },
 			});
 			expect(result.feasible).toEqual([fits]);
+		});
+
+		it('a present-but-infeasible model does not set unknownModelId', () => {
+			const fits = webllmEntry({
+				id: 'fits',
+				sizeClass: 'small',
+				vramRequiredMB: 1000,
+			});
+			const oversized = webllmEntry({ id: 'oversized', sizeClass: 'mid' });
+			const result = selectFeasible({
+				catalog: [fits, oversized],
+				capabilities: fakeCaps(),
+				adapters: WEBLLM,
+				selection: { model: 'oversized' },
+			});
+			expect(result.unknownModelId).toBeNull();
 		});
 	});
 

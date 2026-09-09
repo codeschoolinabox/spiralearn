@@ -108,13 +108,23 @@ separates them.
 Compliance has two halves, and they are verified by different instruments. A
 reader who conflates them will believe the audit checks more than it does.
 
-**Placement — mechanized, and exhaustive.** A worker-realm module places its
-captures correctly when it makes **no value reference to an ambient name from
-inside a function body**. Every ambient name it uses resolves at module scope;
-every function reads a module-scope binding. The predicate is mechanical rather
-than an argument about which reads a program could reach: it discharges an
-already-compliant module with no special case, and it catches a future edit that
-reaches for a fresh global inside a function on the day that edit lands.
+**Placement — mechanized, and exhaustive over ambient identifier references.** A
+worker-realm module places its captures correctly when it makes **no value
+reference to an ambient name from inside a function body**. Every ambient name
+it uses resolves at module scope; every function reads a module-scope binding.
+The predicate is mechanical rather than an argument about which reads a program
+could reach: it discharges an already-compliant module with no special case, and
+it catches a future edit that reaches for a fresh global inside a function on
+the day that edit lands.
+
+Read that qualifier literally: exhaustive over ambient identifier
+**references**, not over reachable globals. A function body that pivots through
+an already-captured object — `GLOBAL_SCOPE.Reflect` — reaches a never-latched
+global live, at call time, and this predicate reports the file compliant,
+because what it sees is a locally-resolved const and a property name. That is
+the one bare-object capture's residual and it is named in
+[README.md § What the rule does not reach](./README.md#what-the-rule-does-not-reach),
+which is where this section's limits live.
 
 One name is exempt and only one. `undefined` is read free but cannot be rebound
 — its global property is non-writable and non-configurable — so reading it live

@@ -2091,6 +2091,24 @@ describe('deriveEntwined', () => {
 				expect(!stage.ok && stage.cause === tokensCause).toBe(true);
 			});
 
+			it('a tokens failure wins even over an ast failure carrying a recovered tree', () => {
+				const tokensCause = { stage: 'tokens', message: 'sentinel' } as const;
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const { ast, parenSpansByNode } = deriveAst(
+					snippet,
+					deriveTokens(snippet),
+				);
+				const stage = deriveEntwined(
+					snippet.source,
+					{ ok: false, cause: tokensCause },
+					ast,
+					parenSpansByNode,
+				);
+				expect(
+					!stage.ok && stage.value === undefined && stage.cause === tokensCause,
+				).toBe(true);
+			});
+
 			it('reports nothing to console.error when carrying', () => {
 				const errorSpy = vi
 					.spyOn(console, 'error')

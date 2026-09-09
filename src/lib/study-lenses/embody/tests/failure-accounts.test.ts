@@ -186,7 +186,7 @@ describe('failure accounts', () => {
 			expect(!facts.ast.ok && facts.ast.invented === undefined).toBe(true);
 		});
 
-		it.skip('a tokens failure publishes no recovered binding', () => {
+		it('a tokens failure publishes no recovered binding', () => {
 			const { facts } = embody('@');
 			expect(!facts.entwined.ok && facts.entwined.value === undefined).toBe(
 				true,

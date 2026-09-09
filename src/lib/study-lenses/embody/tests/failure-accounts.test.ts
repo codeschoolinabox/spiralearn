@@ -176,9 +176,14 @@ describe('failure accounts', () => {
 			expect(invented.some((node) => node.type === 'Literal')).toBe(true);
 		});
 
-		it.skip('a tokens failure publishes no recovered tree', () => {
+		it('a tokens failure publishes no recovered tree', () => {
 			const { facts } = embody('@');
 			expect(!facts.ast.ok && facts.ast.value === undefined).toBe(true);
+		});
+
+		it('a tokens failure enumerates no inventions either', () => {
+			const { facts } = embody('@');
+			expect(!facts.ast.ok && facts.ast.invented === undefined).toBe(true);
 		});
 
 		it.skip('a tokens failure publishes no recovered binding', () => {

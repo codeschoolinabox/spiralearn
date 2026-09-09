@@ -28,7 +28,8 @@ ran the Fable review HR-27 owed. Repo:
    by YOUR increments.
 4. Rulings of record — cite, never re-litigate:
    `git grep -n "HR-23\|HR-24\|HR-25\|HR-26\|HR-27\|HR-28" -- .planning-handoffs/evaluators-api-restoration/LOSS-LEDGER.md`.
-5. The banked suite you will un-skip: `tests/evaluate.test.ts` (19 gate rows),
+5. The banked suite you will un-skip (paths relative to the engine directory in
+   item 2): `tests/evaluate.test.ts` (19 gate rows),
    `tests/fake-transport.test.ts` (6), and
    `tests/conformance/transport/script-execution.browser.test.ts` (17 + 1 live)
    — **read its header comment first; it now carries the flip constraint.**
@@ -43,11 +44,16 @@ engine's own history are what matter, not any HEAD pin.
   from `testing/test-worker-entry.bundle.js`, an esbuild IIFE that
   `vitest.workspace.ts`'s `engine-classic-worker-bundle` plugin regenerates at
   every server start (gitignored, never committed). The live evidence, and the
-  factory expression the flip in increment 6 copies, is
+  factory expression the `scriptRun` flip copies, is
   `tests/conformance/transport/classic-worker-tier.browser.test.ts` — note its
-  `{ type: 'classic' }` WHY comment; carry that comment with the expression. The
-  13 script rows can now go RED. The 25 stub-transport rows (19 + 6) never
-  waited on it — the gate sits above the transport seam.
+  `{ type: 'classic' }` WHY comment; carry that comment with the expression.
+  **The flip is INCREMENT 4's** — BRIEF § 12's pin bullet owes it to "Phase 1's
+  first script increment", and increment 4's 13 rows cannot go green without it;
+  an earlier revision of this line said increment 6, which was wrong. The 13
+  script rows can now go RED. The 25 stub-transport rows (19 + 6) never waited
+  on it — the gate sits above the transport seam (HR-27 states the gate without
+  a per-increment scope; this per-row scoping is this handoff's, derived from
+  which rows need the tier).
 - **Prerequisite 1's Phase 1 — the worker built-ins latch — is GREEN.**
   Re-verify on arrival (a non-zero sum re-blocks the axis's code commits,
   HR-23):
@@ -129,26 +135,36 @@ Handed forward by prerequisite 2 (2026-09-09, the tier unit):
   browser tier produces module workers — `types.ts:50`, `types.ts:108`,
   `README.md:46`, `README.md:99-100`, `notional-machine.md:153`,
   `worker/types.ts:31-32` [measured 2026-09-09: grep — line numbers drift,
-  re-locate by the phrase "module workers"]. Since the tier landed, each states
-  a REASON that is no longer universally true under a CONCLUSION that still is
-  (the `'script'` path does not exist). Increment 4 makes the conclusions false
-  too and rewrites all six together — a sweep is verified, not intended; do not
-  fix them one at a time.
+  re-locate by the phrase "vitest browser", which reproduces exactly these six
+  sites; "module worker(s)" both under-matches (two sites use the singular) and
+  over-matches (the glossary and DOCS entries it hits are already
+  script-path-aware and must NOT be rewritten)]. Since the tier landed, each
+  states a REASON that is no longer universally true under a CONCLUSION that
+  still is (the `'script'` path does not exist). Increment 4 makes the
+  conclusions false too and rewrites all six together — a sweep is verified, not
+  intended; do not fix them one at a time.
 - **`worker/DOCS.md` § "Why a typed module, not an inlined script" — one
-  inference to amend, bundled with increment 4's § Capture order amendment.**
-  Its "Blob-URL workers cannot import modules" ground stays true; the inference
-  that module workers are what keep the layer a single typed module is now
-  partial — the classic tier carries the same typed module through a bundler,
-  which is also how production webpack ships it.
+  inference to amend, folded into increment 4's doc pass beside the six-site
+  sweep.** (§ Capture order's enumeration is ALREADY amended in the tree — the
+  0.3 deferral was discharged — so it is not a ride vehicle; do not wait for
+  one.) Its "Blob-URL workers cannot import modules" ground stays true; the
+  inference that module workers are what keep the layer a single typed module is
+  now partial — the classic tier carries the same typed module through a
+  bundler, which is also how production webpack ships it.
 - **Dynamic `import()` works in a classic worker here — measured.** The tier
   unit ran the full `evaluate()` round-trip at `execution: 'module'` inside the
-  classic worker: `[['function'], 'completed']` [measured 2026-09-09, probe run
-  since deleted]. Increment 4 need not treat module-in-classic as an unknown.
+  classic worker — the program was `emit(typeof globalThis.emit);`, and
+  `[items, settlement.outcome]` from the handle's result read
+  `[['function'], 'completed']` [measured 2026-09-09, probe row since deleted —
+  re-measure by re-adding one row on the classic-tier factory at `execution:
+  'module'` if you need it fresh]. Increment 4 need not treat module-in-classic
+  as an unknown.
 - **Observation for increment 2 (do not act early):** `worker/types.ts` declares
   `execution` on both `SetupMessage` and `ExecuteMessage`, but
   `worker/transport.ts`'s `setup` literal does not send it — the execute literal
-  does. This locates the production site of § 12's "required field no compiler
-  enforces" bullet.
+  does. This corroborates § 12's "required field no compiler enforces" bullet
+  (which already names all three construction sites) and adds the
+  setup-vs-execute literal contrast at the production site.
 - **The bundle-rebuild story:** the workspace plugin owns regeneration; every
   fresh `vitest run` rebuilds. Watch-mode residual: `buildStart` fires once per
   dev-server lifecycle, so a mid-watch `worker/` edit runs against the bundle
@@ -175,8 +191,9 @@ Handed forward by prerequisite 2 (2026-09-09, the tier unit):
   — an Unhandled Error fails the file, not any test), and `npx tsc --noEmit` (13
   errors on 2026-09-09, all foreign: aithor + local-llm). The 42 banked skips
   are the invariant worth checking by count: `grep -c "it.skip("` → evaluate 19
-  / fake-transport 6 / script-execution 17. markdownlint FROM THE REPO ROOT with
-  `--no-globs`; `cspell` retired, absence is not breakage.
+  / fake-transport 6 / script-execution 17.
+  `npx markdownlint-cli2 --no-globs "<changed .md>"` FROM THE REPO ROOT;
+  `cspell` retired, absence is not breakage.
 
 ## 5. Model guidance (for the human launching this)
 
@@ -185,13 +202,14 @@ Handed forward by prerequisite 2 (2026-09-09, the tier unit):
 - **Axis Phase 1** (implementation against a locked, reviewed contract): **Opus
   5 as the orchestrator is the right default.** Fable 5 is justified for
   increment 1 (the gate) if you want maximum care at the one increment with
-  novel semantics (abstain handling); increments 2–4 are contract-transcription.
-  Workers under fan-out may ride Sonnet 5 for mechanical clusters — but note the
-  inheritance: **`ar-5` (and `ar-2`, if a contract change ever triggers one)
-  carry no model pin and inherit the session's tier**
-  (`DEV.md § Sub-model dispatch`), so whichever tier runs the closing session is
-  the tier that pre-merge-reviews the whole axis. If Phase 1 runs on
-  Opus/Sonnet, consider returning to Fable 5 for the closing AR-5 + built-bundle
-  gate session.
+  novel semantics (abstain handling); increments 2–3 are contract-transcription,
+  while increment 4 carries the flip hazard, the six-site sweep, and the
+  typed-module doc amendment. Workers under fan-out may ride Sonnet 5 for
+  mechanical clusters — but note the inheritance: **`ar-5` (and `ar-2`, if a
+  contract change ever triggers one) carry no model pin and inherit the
+  session's tier** (`DEV.md § Sub-model dispatch`), so whichever tier runs the
+  closing session is the tier that pre-merge-reviews the whole axis. If Phase 1
+  runs on Opus/Sonnet, consider returning to Fable 5 for the closing AR-5 +
+  built-bundle gate session.
 - `ar-3`/`ar-4` carry their own frontmatter pins — never pass a `model`
   parameter when spawning ARs.

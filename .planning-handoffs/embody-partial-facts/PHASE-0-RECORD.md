@@ -140,6 +140,23 @@ points are settled.
     (the environment's reading derives exactly when the recovered binding is
     present).
 
+12. **The scanning leaf's `Array.from(tokens.keys())` is an unanswered bundle
+    question** (drain-guard AR-3 concern 5, 2026-09-09):
+    `lib/scanning/derive-input-elements.ts` calls `Array.from` over an
+    Array-iterator with no `.length`, reachable from both arms of
+    `deriveTokens`. The S1 A3 bundle inspection verified only the tokenizer
+    drain's compiled form — nothing confirms or rules out loose mode mishandling
+    `Array.from` over a non-array-like iterable generally. The drain guard is
+    deliberately file-scoped to `derive-tokens.ts` and cannot see it. OPEN:
+    point the A3-style 🔍 bundle inspection at this call and record the answer
+    either way; proposed to the human, not silently closed. The guard's own
+    recorded limits: string-literal/block-comment stripper blind spot (named in
+    the guard's header); one exotic for-of residual — a default-valued
+    destructure in the for-head evades the regex, judged non-blocking by the
+    raising reviewer, and the guard is source-form — the compiled defect stays
+    invisible to this harness by construction, so a DOCS data-flow bullet is
+    honestly n/a for it.
+
 ## Where the BRIEF's short-circuit enumeration was discharged (AR-5 concern 3)
 
 `f67a7891`'s body carried "the short-circuit-site enumeration" to 0.3. It was

@@ -3360,6 +3360,29 @@ describe('deriveEnvironment', () => {
 				).toBe(null);
 			});
 		});
+
+		describe('the invention marker', () => {
+			it("the machine's reading never carries it", () => {
+				const snippet = { source: 'let x = 1; y;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast, parenSpansByNode } = deriveAst(snippet, tokens);
+				const entwined = deriveEntwined(
+					snippet.source,
+					tokens,
+					ast,
+					parenSpansByNode,
+				);
+				const stage = deriveEnvironment(snippet.type, ast, entwined);
+				const root = stage.ok ? stage.value.root : undefined;
+				const references = root
+					? [root, ...root.childScopes].flatMap((scope) => scope.references)
+					: [];
+				expect(
+					references.length > 0 &&
+						references.every((reference) => !('invented' in reference)),
+				).toBe(true);
+			});
+		});
 	});
 
 	describe('failure arm', () => {

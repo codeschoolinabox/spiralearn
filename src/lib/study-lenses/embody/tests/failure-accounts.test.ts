@@ -266,7 +266,7 @@ describe('failure accounts', () => {
 			);
 		});
 
-		it.skip('an environment element resting on invention is marked', () => {
+		it('an environment element resting on invention is marked', () => {
 			const { facts } = embody('const x = ;');
 			const root = facts.environment.ok
 				? undefined
@@ -277,6 +277,20 @@ describe('failure accounts', () => {
 						scope.references.some((reference) => reference.invented === true),
 					),
 			).toBe(true);
+		});
+
+		it('a real reference beside an invention stays unmarked', () => {
+			const { facts } = embody('const x = ; y;');
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const references = root
+				? [root, ...root.childScopes].flatMap((scope) => scope.references)
+				: [];
+			const marked = references.filter(
+				(reference) => reference.invented === true,
+			);
+			expect(references.length === 3 && marked.length === 1).toBe(true);
 		});
 
 		it.skip('the accounts freeze with their arms', () => {

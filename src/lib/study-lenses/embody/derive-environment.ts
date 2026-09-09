@@ -54,7 +54,9 @@ export default function deriveEnvironment(
 	try {
 		return {
 			ok: true,
-			value: projectEnvironment(type, ast.value, entwined.value),
+			// the machine's tree carries no inventions by construction — the
+			// empty set keeps its reading unmarked, per the types' contract
+			value: projectEnvironment(type, ast.value, entwined.value, new Set()),
 		};
 	} catch (error) {
 		// a throw here is an embody-integration defect (the analysis or the
@@ -94,7 +96,12 @@ function toRecoveredReading(
 		return {
 			ok: false,
 			cause: ast.cause,
-			value: projectEnvironment(type, ast.value, entwined.value),
+			value: projectEnvironment(
+				type,
+				ast.value,
+				entwined.value,
+				new Set(ast.invented),
+			),
 		};
 	} catch (error) {
 		console.error(
@@ -112,6 +119,7 @@ function projectEnvironment(
 	type: SnippetType,
 	program: Program,
 	entwined: Entwined,
+	invented: ReadonlySet<Node>,
 ): Environment {
 	const manager = analyze(program, {
 		sourceType: type,
@@ -139,10 +147,27 @@ function projectEnvironment(
 	stampReferences(intern, pathOf, eagerlyInvoked);
 	stampDefinitions(intern, pathOf);
 	stampExports(root, program, type);
+	stampInventedReferences(intern, invented);
 
 	const byPath = indexByPath(root, pathOf);
 
 	return { root, byPath };
+}
+
+// the invention marker, stamped only where a row forces it: a reference
+// whose identifier is a node the ast arm enumerates as invented. The
+// machine path passes no inventions by construction, so its reading never
+// marks. The definition, variable, and scope markers land with their own
+// rows (each needs its own discriminating fixture).
+function stampInventedReferences(
+	intern: Interner,
+	invented: ReadonlySet<Node>,
+): void {
+	for (const reference of intern.references.values()) {
+		if (invented.has(reference.identifier)) {
+			reference.invented = true;
+		}
+	}
 }
 
 /**
@@ -442,6 +467,7 @@ type BuildingReference = {
 	usedBeforeBound: UsedBeforeBound;
 	writeExpr?: Node | null;
 	path?: NodePath;
+	invented?: true;
 };
 
 // transient build-time interning, keyed by the analyzer's object identities —

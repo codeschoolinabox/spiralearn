@@ -98,6 +98,18 @@ points are settled.
    an empty `invented` is a legal, reachable state no row pins. Candidate
    boundary row for a later increment; not landed at B3, recorded so it is not
    lost.
+10. **Invention-marker carries from C6** (S2 C6 AR-3/AR-4, 2026-09-09): only the
+    ScopeReference marker is implemented and pinned (the discriminating fixture
+    `const x = ; y;` — three references, exactly one marked — plus the
+    machine-path never-marks pin). Deliberately absent, each needing its own
+    discriminating fixture before it lands: (a) the Many-marked case
+    (`const x = ; const y = ;` → two marked references); (b) the ScopeDefinition
+    / ScopeVariable / Scope markers — each with a feasibility probe first (can
+    loose invent a declaration id or a scope-introducing block at all?
+    candidates `const = 5`, `function () {`), and the definition marker must pin
+    WHICH node field keys it (`name` vs `node`). Recorded so they are not lost;
+    recovered-arm parenSpans and token/comment tie coverage rides the same open
+    list (C4's carry).
 
 ## Where the BRIEF's short-circuit enumeration was discharged (AR-5 concern 3)
 

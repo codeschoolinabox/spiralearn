@@ -71,11 +71,22 @@ describe('deriveCaption', () => {
 		});
 	});
 
-	describe.skip('one accessible phase is empty (One)', () => {
+	describe('one accessible phase is empty (One)', () => {
 		it('the caption holds the count line', () => {
 			const stations = buildStations([
 				'openable',
 				'bare',
+				'openable',
+				'openable',
+				'openable',
+			]);
+			expect(deriveCaption(stations, null).holds).toBe('count');
+		});
+
+		it('a bare phase other than tokens still holds the count line', () => {
+			const stations = buildStations([
+				'bare',
+				'openable',
 				'openable',
 				'openable',
 				'openable',

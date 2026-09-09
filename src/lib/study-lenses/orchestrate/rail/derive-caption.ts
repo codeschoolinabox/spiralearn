@@ -25,10 +25,10 @@
 import freezeInPlace from '@utils/freeze-in-place.js';
 
 import type { StageCause } from '../../embody/types.js';
-import type { Caption, Station } from '../types.js';
+import type { Caption, EmptyCount, Station } from '../types.js';
 
 export default function deriveCaption(
-	_stations: ReadonlyArray<Station>,
+	stations: ReadonlyArray<Station>,
 	_cause: StageCause | null,
 ): Caption {
 	// Every arm is annotated `: Caption` before it is returned. That annotation
@@ -36,10 +36,37 @@ export default function deriveCaption(
 	// infers its own type parameter from whatever it is handed and validates
 	// nothing, and the annotation reaches literals only — a spread of the same
 	// wrong shape type-checks clean.
-	//
-	// Nothing else is decided yet. The count arm arrives with the one-empty-phase
-	// cluster and the cause arm with the barring geometry; until then no station
-	// can send the caption anywhere but here.
-	const nothing: Caption = { holds: 'nothing' };
-	return freezeInPlace(nothing);
+	const empty = stations.filter(
+		(station) => station.standing === 'bare',
+	).length;
+
+	if (empty === 0) {
+		const nothing: Caption = { holds: 'nothing' };
+		return freezeInPlace(nothing);
+	}
+
+	const count: Caption = { holds: 'count', empty: narrowEmptyCount(empty) };
+	return freezeInPlace(count);
+}
+
+// The count line's domain, as a value: `EmptyCount`'s own members, so a
+// member added to the type without a copy line here fails `satisfies`.
+const EMPTY_COUNTS = [
+	1, 2, 3, 4, 5,
+] as const satisfies ReadonlyArray<EmptyCount>;
+
+// Counting stations yields a `number`, and the count line's copy is keyed by a
+// literal domain, so the number is narrowed rather than cast. The throw is
+// unreachable by contract — five phases cannot yield a sixth bare one — and it
+// is reported loudly for the same reason an unrecoverable attached lens is: a
+// broken invariant is a defect, not something to paper over.
+function narrowEmptyCount(count: number): EmptyCount {
+	const withinDomain = EMPTY_COUNTS.find((candidate) => candidate === count);
+	if (withinDomain === undefined) {
+		throw new Error(
+			`deriveCaption: ${count} accessible-and-empty phases is outside the count line's domain`,
+		);
+	}
+
+	return withinDomain;
 }

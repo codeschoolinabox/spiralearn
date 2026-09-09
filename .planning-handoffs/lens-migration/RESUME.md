@@ -46,13 +46,12 @@ The second pattern, equally reproducible:
 > naming a lens `scanning` when the lens is `spellme` and `lib/scanning` is a
 > library.
 
-AR-1's own process note, which is correct and cheap: **after any fix pass,
-verify the diff — every sentence the fix touched, plus every sentence that cites
-it.** That alone would have caught three of round 3's blockers in minutes.
-
 Third, and it applies to reviewers too: **a reviewer's count is a hypothesis.**
 Of the reviewer-supplied numbers accepted this campaign, several did not
 reproduce and were corrected rather than adopted. Re-measure before you write.
+
+**The count rule governing this whole file, and the rules for writing § The AR
+trail, live at § How this file is written.**
 
 ## What is committed
 
@@ -207,13 +206,13 @@ wrong one."_ Here the table is right and the heading is wrong.
 **The units, in this order, ONE SESSION EACH. The order is ruled — it is not the
 reading session's to re-pick, and neither is collapsing them into one session.**
 
-|             | unit                                                                                                                                                                   | why it sits here                                                                                                                                                                                                                               |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ~~STEP 1a~~ | ~~the Gen-1 second-root read and the ledger append~~                                                                                                                   | **DONE at `fd6066b3`** — 33 rows appended, `048`–`080`. Struck rather than ticked                                                                                                                                                              |
-| ~~STEP 1b~~ | ~~the re-investigation half of the twin pilot~~                                                                                                                        | **DONE — `7c3da9aa`, `1478049f`, `390e8d54`.** Ledger 80 → **120 rows**. Struck rather than ticked                                                                                                                                             |
-| **STEP 1c** | [the `quoted`/`reasoned` migration](#-start-here--step-1c-is-the-migration-the-twin-is-blocked-behind-it) — **template half DONE; the LEDGER half is where you start** | a human ruling of 2026-08-20 changes the row shape of all eight ledgers, and **the twin is blocked behind it**                                                                                                                                 |
-| **STEP 1d** | the `parsons` twin itself, co-authored                                                                                                                                 | AR-1 forbids drafting it from the ledger as it stands — see the blocker below                                                                                                                                                                  |
-| **STEP 2**  | [the template amendments](#step-2--three-template-amendments-then-_family-fmd), then `_family-f.md`'s inventory shape                                                  | ⚠️ ~~now **seven**, not three. STEP 1c lands two of them; five remain~~ — **STRUCK: no number here.** § The template amendments is THE list and rules that no number anywhere is to be transcribed; this cell transcribed three, all now wrong |
+|             | unit                                                                                                                                                                   | why it sits here                                                                                                                                                                                                                                                                |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~STEP 1a~~ | ~~the Gen-1 second-root read and the ledger append~~                                                                                                                   | **DONE at `fd6066b3`** — 33 rows appended, `048`–`080`. Struck rather than ticked                                                                                                                                                                                               |
+| ~~STEP 1b~~ | ~~the re-investigation half of the twin pilot~~                                                                                                                        | **DONE — `7c3da9aa`, `1478049f`, `390e8d54`.** Ledger 80 → **120 rows**. Struck rather than ticked                                                                                                                                                                              |
+| **STEP 1c** | [the `quoted`/`reasoned` migration](#-start-here--step-1c-is-the-migration-the-twin-is-blocked-behind-it) — **template half DONE; the LEDGER half is where you start** | a human ruling of 2026-08-20 changes the row shape of all eight ledgers, and **the twin is blocked behind it**                                                                                                                                                                  |
+| **STEP 1d** | the `parsons` twin itself, co-authored                                                                                                                                 | AR-1 forbids drafting it from the ledger as it stands — see the blocker below                                                                                                                                                                                                   |
+| **STEP 2**  | [the template amendments](#step-2--three-template-amendments-then-_family-fmd), then `_family-f.md`'s inventory shape                                                  | ⚠️ ~~now **seven**, not three. STEP 1c lands two of them; five remain~~ — **STRUCK: no number here.** § The template amendments is THE list, and the count rule at § How this file is written forbids transcribing a number from it; this cell transcribed three, all now wrong |
 
 ## ⛔ START HERE — STEP 1c is the migration; the twin is blocked behind it
 
@@ -233,9 +232,8 @@ which is the one class this campaign's own invariant 13 exists to stop.
 >
 > ⚠️ **This line has carried a wrong count twice** — "seven" when it was ten,
 > then "eleven" when the table listed ten — each caught by a context-free reader
-> rather than by any gate. **The list is the record; a count beside a list is a
-> second statement of the same fact, and this file has repeatedly demonstrated
-> that the second one goes stale.** Derive it:
+> rather than by any gate. **This list is the record** — see the count rule at §
+> How this file is written. Derive it:
 > `git log --oneline 23f4555b..HEAD -- .planning-handoffs/lens-migration/`.
 >
 > ⛔ **EIGHT OF THEM ARE ALREADY PUSHED, AND NOT BY THIS CAMPAIGN.** See § The
@@ -250,7 +248,7 @@ which is the one class this campaign's own invariant 13 exists to stop.
 > | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 > | 1     | `### The structural-integrity check` — NEW. Burial by fence **and** by HTML comment                                                                                                                                                            |
 > | 2     | `### The transport check` — cell-scoped, proven a byte-identical no-op first                                                                                                                                                                   |
-> | 3     | **AR-2** — its rounds repeatedly found their defect in the code the previous round's fix had just written. This cell is a sample and not the record; its outcomes are in § The AR trail, which is where each gate's outcome is recorded        |
+> | 3     | **AR-2** — its rounds repeatedly found their defect in the code the previous round's fix had just written. This cell is a sample and not the record; its outcomes are in § The AR trail, which is where each review's outcome is recorded      |
 > | 4     | `### The Gen-1 arm` — NEW, and RUN against the quarry. Found 15 non-transporting quotations where the campaign recorded 8, plus a 16th of another class                                                                                        |
 > | 5     | **AR-1** — floors the arm did not have; a SET arm counting mentions not distinct names. This cell is a sample and not the record; its outcomes are in § The AR trail                                                                           |
 > | 6     | **Two context-free validations** — both found defects no gate could see, including that the target state this file prescribes failed the gate this file built                                                                                  |
@@ -263,13 +261,12 @@ which is the one class this campaign's own invariant 13 exists to stop.
 > closed a partial-split hole in the Gen-1 arm. Both are reflected in this
 > block.
 >
-> ### The gates you must run, in this order — the list is the count
+> ### The gates you must run, in this order
 >
 > ⚠️ **This heading said "all FOUR of them" until 2026-08-26 and the list was
 > already short by one.** The count is gone rather than corrected: § The
-> amendment gate rules that tables are **named, never numbered**, because a
-> number beside a list is a second statement of the same fact and this campaign
-> has watched the second one go stale in every review round it has run.
+> amendment gate rules that tables are **named, never numbered** — the count
+> rule at § How this file is written is the general form.
 >
 > | #   | gate                     | where                                           | when                                                                     |
 > | --- | ------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------ |
@@ -417,7 +414,7 @@ converging on nothing]. Long paragraphs carrying bold spans re-wrap badly inside
 that blockquote whatever they contain. **Put prose there only if it is short
 enough not to re-wrap, and run `prettier --write` three times and diff.**
 
-### ⛔ The AR trail — which gates closed, and the one that did not
+### ⛔ The AR trail — which reviews closed, and the one that did not
 
 | review                             | outcome                                                                                                                                                       |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -431,41 +428,25 @@ rather than recounted.** The `rounds` column carried a round count beside a
 verdict cell listing the same rounds, and both were short — the round over
 `78b93ada` had already run. The `status` column's `SETTLED` half restated what
 the `outcome` cell already carries, and asserted a standing that goes stale; its
-re-fire triggers were not derivable from `outcome`. For the gates that closed,
+re-fire triggers were not derivable from `outcome`. For the reviews that closed,
 the `rounds` column and the `SETTLED` half both restated what the `outcome` cell
-says. This file's own rule governs, under § START HERE — STEP 1c: _"The list is
-the record; a count beside a list is a second statement of the same fact …"_
-This table has now watched that second statement go stale.
+says. **The count rule at § How this file is written governs**, and this table
+has now watched a restatement of its own `outcome` cell go stale.
 
-A review is SETTLED when a round of it returned PROCEED or CONSIDER; PAUSE never
-settles it. AR-5 is OPEN because no round has. The context-free validation
-returns findings rather than a verdict; applying them settles its round. AR-1's
-and AR-2's CONSIDER verdicts over the template half are read out of `3517e58f`'s
-body [measured 2026-09-02: `git show -s --format=%B 3517e58f`].
+AR-5 is OPEN: no round of it has returned PROCEED or CONSIDER. AR-1's and AR-2's
+CONSIDER verdicts over the template half are read out of `3517e58f`'s body
+[measured 2026-09-02: `git show -s --format=%B 3517e58f`]. **When a review
+counts as settled, and when each re-fires, are stated at § How this file is
+written.**
 
-⛔ **AR-5 rounds are keyed on the commit that CLOSED them, not on an ordinal.**
-An ordinal renumbers when a round is inserted, and it collides with the other
-gates' sequences — the AR-1 series in this file are not one sequence: § AR-1
-rounds 3 and 4 numbers a different one. A closing SHA does neither, and it is
-read out of an immutable body rather than inferred from ordering.
+⛔ **This table keys its rounds on the commit that CLOSED them, per § How this
+file is written.** The AR-1 series in this file are not one sequence: § AR-1
+rounds 3 and 4 numbers a different one, so an ordinal here would collide with
+it.
 
-⛔ **Standing rule for this section: no bare count in prose** (human ruling
-2026-08-31). Where a figure would go, name the set instead. **Exempt**: SHAs;
-the gate names AR-1, AR-2 and AR-5; any figure carried inside a `[measured:]` or
-`[read:]` tag, which invariant 13 requires; any figure quoted from or corrected
-against an immutable commit body inside a ⛔ errata paragraph; and enumerations,
-which are what the rule asks for in a count's place. ⚠️ **It is enforced by
-review only, and no gate can check it.** No pattern fires on prose numerals
-alone — this section's subject is gates literally named AR-1/AR-2/AR-5, its keys
-are hex SHAs, and its errata paragraphs deliberately carry corrected figures; a
-pattern narrow enough to spare those spares the prose too. **Replace a count
-with a weaker word, never a stronger quantifier** — `repeatedly` is the model;
-`every` and `each round` are the failure.
-
-A row's `closed by` names the commit that fixed that round's blockers. That
-commit cannot name itself, so the row lands empty. **An empty cell is a pending
-back-fill until a campaign commit lands after the closing commit; only then is
-it a missed one.** Derive the candidates with
+A row's `closed by` names the commit that fixed that round's blockers, and lands
+empty in the commit that fixes them — **pending or missed per § How this file is
+written.** Derive the candidates with
 `git log --oneline 23f4555b..HEAD -- .planning-handoffs/lens-migration/`, run
 from the repository root for the reason § What is committed gives.
 
@@ -478,27 +459,27 @@ from the repository root for the reason § What is committed gives.
 | `78b93ada`   | PAUSE, and every blocker sat in `b7459ffd`'s own new text: a ⛔ extraction warning describing an invocation the same diff had deleted (obeying it truncated `fragdiff` into a syntax error); a count struck from § The gate arguments and left live in the pointer to it inside § The gates you must run; the `elided` fixture figures not reproducing from a self-contradicting prose recipe; and wrong counts in the immutable commit body                                                                                                                                                                                                                                                                                                                                                                                                    |
 | _(none yet)_ | ⛔ **AR-5 stays OPEN. This round reviewed `78b93ada`.** PAUSE: a `local` enumeration naming a variable the same diff had deleted and omitting the one it added; a stale AR-5 round count contradicted by a sibling table; a line-count citation; and a count beside a list inside the ⚠️ note that corrected a count beside a list. **Its blockers are closed.** Its remaining findings — an unverifiable universal in § The gates you must run, a document count standing beside a shorter list, `mkfixture`/`qfrags`/`fragdiff` on no trigger list, and `fragdiff` converting a `diff` error into a clean pass — are the next commit's unit. Its MINORs are recorded in no campaign commit body I searched, and the round has no closing commit that could carry them [measured 2026-09-02: `git show -s --format=%B` over the campaign SHAs] |
 
-⛔ **`78b93ada` stands in the table above both as the commit that closed one
-round and as the commit the last row's round reviewed.** Its body records that
-its own round's blockers all sat in `b7459ffd`'s new text [read: `78b93ada`'s
-body — _"four blockers, every one in that commit's own new text"_], and the
-round that has not closed found the same of `78b93ada`. That is why the round
-over this commit goes to a fresh session.
+⛔ **`78b93ada` stands in the `closed by` table both as the commit that closed
+one round and as the commit the `_(none yet)_` row's round reviewed.** Its body
+records that its own round's blockers all sat in `b7459ffd`'s new text [read:
+`78b93ada`'s body — _"four blockers, every one in that commit's own new text"_],
+and the round that has not closed found the same of `78b93ada`. That is why the
+round over this commit goes to a fresh session.
 
 ⛔ **The immutable bodies number these rounds; this table keys them on their
-closing commit instead**, per the ruling above. `4e85d50d`, `b30016ce`,
-`b7459ffd` and `78b93ada` open by naming the AR-5 round they close, in the
-literal form `AR-5 round N`; `daf2bb84` names none [measured 2026-09-02:
+closing commit instead**, per § How this file is written. `4e85d50d`,
+`b30016ce`, `b7459ffd` and `78b93ada` open by naming the AR-5 round they close,
+in the literal form `AR-5 round N`; `daf2bb84` names none [measured 2026-09-02:
 `git show -s --format=%B <sha> | /usr/bin/grep -oE 'AR-5 round [0-9]+'` over
-every keyed row above], so a reader holding an ordinal resolves it by reading
-those bodies rather than from a second keyed list published here. ⚠️ **Cautions:
-the predicate axis, and the round with no ordinal.** A body also numbers rounds
-on a **predicate** axis, and those figures do not resolve against this table —
-`b30016ce` calls itself _"the FIFTH round on one predicate"_ in the commit that
-closes `AR-5 round 3`, and `4e85d50d` calls itself _"the THIRD consecutive round
-to break this one line"_ in the commit that closes `AR-5 round 2`. And the round
-that has not closed **has no closing commit, and none of the bodies this table
-keys names an ordinal for it.**
+every row this table keys], so a reader holding an ordinal resolves it by
+reading those bodies rather than from a second keyed list published here. ⚠️
+**Cautions: the predicate axis, and the round with no ordinal.** A body also
+numbers rounds on a **predicate** axis, and those figures do not resolve against
+this table — `b30016ce` calls itself _"the FIFTH round on one predicate"_ in the
+commit that closes `AR-5 round 3`, and `4e85d50d` calls itself _"the THIRD
+consecutive round to break this one line"_ in the commit that closes
+`AR-5 round 2`. And the round that has not closed **has no closing commit, and
+none of the bodies this table keys names an ordinal for it.**
 
 ⛔ **`b7459ffd`'s body carries numbers that are wrong, and it cannot be
 amended.** Corrected here so a reader who greps the body does not inherit them
@@ -518,8 +499,8 @@ section, never by line count -- \"47 lines above\" was 67 by the next day"_.
 (`FIDELITY-METHOD.md` § Columns states the same rule for quarry citations in the
 `evidence` column; a commit body is neither.) Without the offset the finding is
 **a count struck from § The gate arguments, left live in the pointer to it
-inside § The gates you must run**; the strike record is that section's own ⚠️
-note.
+inside § The gates you must run**; the strike record is the ⚠️ note in § The
+gates you must run.
 
 **AR-5 must still close over the campaign's unpushed SHAs before any push.**
 
@@ -531,15 +512,107 @@ says to stop — _"a learned lesson repeats as an error"_. The round over
 `78b93ada` then ran fresh and still found its blockers inside that commit, which
 is why a fresh context is necessary and not sufficient.
 
+### How this file is written
+
+The record points; this section holds. A passage anywhere in this file may
+**apply** one of the rules below and cite it here; of these rules, only this
+section **states** them.
+
+⛔ **THE COUNT RULE — it governs this whole file, not this section** (human
+ruling 2026-08-31, re-scoped 2026-09-02). Where a figure would go, name the set
+instead: **the list is the record; a count beside a list is a second statement
+of the same fact, and this file has watched the second one go stale.**
+**Exempt**: SHAs; the review names AR-1, AR-2 and AR-5; any figure carried
+inside **or immediately adjacent to** an evidence tag that sources it —
+`measured`, `read` or `relayed`, in any of the forms this file uses; any figure
+quoted from or corrected against an immutable commit body inside a ⛔ errata
+paragraph; and enumerations, which are what the rule asks for in a count's
+place. **Replace a count with a weaker word, never a stronger quantifier** —
+`repeatedly` is the model; `every` and `each round` are the failure.
+
+⚠️ **It is enforced by review only, and no gate can check it.** No pattern can
+tell a bare count from a review name or an enumeration; one narrow enough to
+spare those spares the prose too. ⛔ **The file is NOT swept.** The rule binds
+every line this or any later round touches; **the size of the remainder is not
+published here** — derive it with the count-rule census this section publishes,
+which counts candidate lines, not violations:
+
+````bash
+awk '/^[ \t]*```/{f=!f;next} f{next}
+ {l=tolower($0); gsub(/`[^`]*`/,"",l)
+  if (l ~ /\[measured|\[read:|\[relayed:/) next
+  if (l ~ /(^|[^a-z])(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|once|twice|pair)([^a-z]|$)/ \
+   || l ~ /(^|[^a-z0-9`])[0-9]+([^a-z0-9]|$)/) c++} END{print c+0}' \
+  .planning-handoffs/lens-migration/RESUME.md
+````
+
+⛔ **A count is not an enumeration.** § The template amendments is THE list for
+the amendments, and defers to this rule for the counting.
+
+**Rounds are keyed on the commit that CLOSED them, never on an ordinal.** An
+ordinal renumbers when a round is inserted and collides with the other reviews'
+sequences. A closing SHA neither renumbers nor collides, and it is read out of
+an immutable body rather than inferred from ordering.
+
+**A review is SETTLED when a round of it returned PROCEED or CONSIDER; PAUSE
+never settles it.** The context-free validation returns findings rather than a
+verdict; applying them settles its round.
+
+**When each review re-fires:** AR-2 wherever a structural artifact changes; AR-1
+on each documentation commit-group; the context-free validation at every handoff
+boundary; AR-5 before any push, at the last commit before a handoff, and on a
+mid-session tier downgrade with work not yet reviewed. ⛔ **This states the
+trigger and makes no claim that it has been honoured** — whether one has fired
+unanswered is derived at read time, never published, because a cell holding it
+goes stale exactly as the `status` column did.
+
+**The back-fill predicate.** A `closed by` cell lands empty because a commit
+cannot name itself. It is a **pending** back-fill until a campaign commit lands
+after the closing commit; only then is it a **missed** one.
+
+⛔ **`gate` names an instrument; `review` names AR-N or the context-free
+validation.** **The verb is unrestricted** — _gates the push_, _gates a partial
+split_ are correct.
+
+**The floors on writing this file:**
+
+- **The landing check.** Read every sentence a fix touched, **and every sentence
+  that cites one**, as if the commit had already landed. ⛔ **And read every
+  note's headline against its own body** — a paragraph whose opening claim its
+  own later sentences falsify is invisible to every other check here.
+- **A heading insertion — or a rule crossing one — is a scope change.** Before
+  inserting a heading or moving a rule across one, grep the region and the moved
+  text for `above`, `below`, `else`, `this section`, `that section`,
+  `that note`, and for positional references like `the last row`, which re-point
+  silently the moment a row is inserted. **Name a target by its subject, never
+  by its position**; cite § The AR trail by that substring, never by its
+  heading's tail.
+
+- **Run the string you publish.** A command published in this file is extracted
+  from the file and **run** before any figure is written beside it — from the
+  repository root, which is where this file's commands run. Instruments in this
+  campaign have **repeatedly** been correct as reasoned and wrong as published;
+  each was caught by running, none by reading.
+- **The retraction sweep.** When a claim is retracted, grep this file for its
+  words: prose gets rewritten wholesale, but tables get patched cell by cell, so
+  a retracted claim survives in whichever cell nobody reopened. The list of
+  retracted phrases is cumulative and append-only, and every hit is read before
+  it is acted on — **publish the disposition, never a count.** ⛔ **A round that
+  retracts a claim appends its words to the list in the same edit, and carries
+  the list forward in its handoff — so the successor inherits it rather than
+  re-deriving it.**
+
 ### The measured baseline you inherit
 
-**Everything else is measured green** on the tree you inherit — **and "green" is
-not the same as "covered", which is what the paragraph below is for.** The
-programs are named, never counted: `firstblock`, `glossterm`, the Pass-1 gate,
-the structural check, the transport check, the Gen-1 arm, `qfrags`/`fragdiff`.
-All extract and run except the **Pass-1 gate**, which does **not** `bash -n` as
-published — its `L=`, `LENS=` and `CENSUS=` placeholder assignments contain `<`,
-a shell redirect; substitute them first [measured 2026-08-26]. Then:
+**Apart from the open AR-5 review, the Pass-1 gate exception this paragraph
+states, and the `cspell` figure, whose wiring is a deferred unit, the tree you
+inherit is measured green** — **and "green" is not the same as "covered", which
+is what the transport-check refusal paragraph is for.** The programs are named,
+never counted: `firstblock`, `glossterm`, the Pass-1 gate, the structural check,
+the transport check, the Gen-1 arm, `qfrags`/`fragdiff`. All extract and run
+except the **Pass-1 gate**, which does **not** `bash -n` as published — its
+`L=`, `LENS=` and `CENSUS=` placeholder assignments contain `<`, a shell
+redirect; substitute them first [measured 2026-08-26]. Then:
 `parsons rows=120 parsed=57 nocite=76 unreachable=76 provless=76` and
 `writeme-019 UNQUOTED (1 of 2 cited)` unmoved; Gen-1 `findings=27` decomposing
 as **17 QUOTE-ABSENT + 9 REFUSED + 1 GEN1-COUNT**; the structural check exit 0
@@ -586,7 +659,8 @@ else can catch a wrong header row.
 ⚠️ **This heading said "all seven" and the seven were the distinct argument
 _values_, not the gates** — a reader counting table rows found four and took the
 heading for stale. It was not; it is now, because gate 5 adds two more. **Struck
-rather than recounted**, for the reason § The gates you must run above states.
+rather than recounted**, for the reason the count rule at § How this file is
+written gives.
 
 Run from the repository root.
 
@@ -887,14 +961,14 @@ exactly that span and a table there trips its walk-column check). It covers the
 from a bare grep, which returns 21 — and it **records an observation about the
 port and never fills a disposition**; that is Pass 2's.
 
-### The template amendments — THE list, because a count is not an enumeration
+### The template amendments — THE list
 
 ⚠️ **This file has published the count five ways** — "three" twice, "FOUR",
 "FIVE", "seven" — and `e447ab91` then declared seven while pointing at no list
 that could be counted, which is the same defect one level up. **Counting the
 amendments actually named across this file yields EIGHT** [measured 2026-08-20
-by AR-5, reproduced]. **This is the list. Every other site defers to it, and no
-number anywhere is to be transcribed.**
+by AR-5, reproduced]. **This is the list.** The count rule at § How this file is
+written governs what may be published beside it.
 
 | #         | amendment                                                                                                                                                                | state                                                                                                                     |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
@@ -1210,8 +1284,8 @@ added on 2026-08-20 are: the `quoted`/`reasoned` split, the per-cohort `pass`
 column, and the `<em>`-versus-code-span hazard — a quotation carrying
 significant whitespace, an emphasis character or a bare `_` must go in a code
 span, because `<em>` lets prettier silently rewrite it. **Do not transcribe any
-of these numbers; count the enumerated list.** A count published in four places
-has no count, which is this canon's own ruling one document over.
+of these numbers; count the enumerated list**, per the count rule at § How this
+file is written.
 
 ⚠️ **THERE ARE NOW FOUR, and the heading above still says three.** Two were
 added by STEP 1a (`fd6066b3`) and are recorded here rather than absorbed

@@ -799,7 +799,7 @@ its **home of record**, twice, which is the rule firing rather than the rule
 breaking. Receipt-rule amendment 4 does **not** fire: no `also asserts` column
 widens.
 
-### Rulings taken 2026-09-04/05 — Phase 1's opening gates
+### Rulings taken 2026-09-04 onward — Phase 1's opening gates
 
 (Human rulings 2026-09-04, with R-AT on 2026-09-05 and R-AV/R-AW on 2026-09-09.)
 **Nine**, and the table below is the count of record — an earlier revision of

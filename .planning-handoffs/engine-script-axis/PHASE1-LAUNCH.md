@@ -180,10 +180,8 @@ Handed forward by prerequisite 2 (2026-09-09, the tier unit):
 
 ## 5. Model guidance (for the human launching this)
 
-- **Prerequisite 2** (shared-config decisions, infrastructure with no red-green
-  cycle, runs in the orchestrator): **Fable 5 or Opus 5**. It makes one or two
-  shared-configuration calls (`vitest.workspace.ts` vs a committed artifact)
-  that the human gates; judgment matters more than volume.
+- ~~**Prerequisite 2**~~ — DONE at `0d1dbe74` (see § 1); no launch decision
+  remains here.
 - **Axis Phase 1** (implementation against a locked, reviewed contract): **Opus
   5 as the orchestrator is the right default.** Fable 5 is justified for
   increment 1 (the gate) if you want maximum care at the one increment with

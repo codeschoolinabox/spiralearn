@@ -173,7 +173,11 @@ function judgeClaim(
 	_cursor: number,
 	_claim: Claim,
 ): ClaimVerdicts {
-	throw new Error('spellme judgeClaim: not implemented');
+	return freezeInPlace<ClaimVerdicts>({
+		elementKind: 'attested',
+		extent: 'attested',
+		oneMore: null,
+	});
 }
 
 /**

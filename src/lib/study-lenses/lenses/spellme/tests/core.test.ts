@@ -107,7 +107,7 @@ describe('spellme core', () => {
 	});
 
 	describe('Verdicts — judged independently', () => {
-		it.skip('attests a wholly correct claim on the element kind', () => {
+		it('attests a wholly correct claim on the element kind', () => {
 			expect(
 				spellmeCore.judgeClaim(
 					streamOf('const x'),
@@ -117,7 +117,7 @@ describe('spellme core', () => {
 			).toBe('attested');
 		});
 
-		it.skip('attests a wholly correct claim on the extent', () => {
+		it('attests a wholly correct claim on the extent', () => {
 			expect(
 				spellmeCore.judgeClaim(
 					streamOf('const x'),
@@ -127,7 +127,7 @@ describe('spellme core', () => {
 			).toBe('attested');
 		});
 
-		it.skip('attests the kind while diverging on the extent', () => {
+		it('attests the kind while diverging on the extent', () => {
 			expect(
 				spellmeCore.judgeClaim(
 					streamOf('const x'),

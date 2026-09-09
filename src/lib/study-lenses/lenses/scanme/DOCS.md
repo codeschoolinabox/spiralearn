@@ -13,7 +13,7 @@ shape a correct implementation must take.
 | `types.ts`   | shared       | the domain model; no configuration contract, because there is none          |
 | `core.ts`    | pure         | the gate, the scan, the split of a stopped scan, the step, and the standing |
 | `index.tsx`  | component    | the surface, and the frozen lens object that is the identity                |
-| `scanme.css` | presentation | the arrangement, which this module owns rather than inherits                |
+| `scanme.css` | presentation | the arrangement, which this module owns rather than inherits — **Phase 2**  |
 | `ux/`        | twin         | the user twin — journeys and wire-frames                                    |
 
 ## Architectural sketch
@@ -36,7 +36,7 @@ consumer.
 The program's text is the **only** source of characters. The walk supplies each
 element's boundaries, its kind and its mark, and never its characters. That
 makes a whole reading the degenerate case of a stopped one — the boundary at the
-end of the text, no reported offset, no middle region — rather than a second
+end of the text, no reported offset, no unaccounted read — rather than a second
 drawing rule for the same surface.
 
 ### Execution phases
@@ -71,17 +71,17 @@ drawing rule for the same surface.
    tiles the source cut at it, so the boundary is the end of the walk's last
    element, and the start of the text on an empty walk.
 
-   **One rule covers every case: the middle region runs from the boundary to the
-   reported offset where one lies past it, and the remainder runs from whichever
-   of the two is later.** So a whole reading yields neither region; a stopped
-   scan whose offset lies past the boundary yields a middle region of trivia the
-   scanner completed; and a stopped scan with no reported offset, or one whose
-   offset falls **at or before** the boundary, yields no middle region and a
-   remainder running from the boundary — which is then the failing turn **plus**
-   whatever trivia the account could not represent. Stating it as one rule
-   rather than a case list is what keeps the regions tiling on the two branches
-   a fixed formula gets wrong. **Input:** the scan. **Output:** the two regions,
-   each a slice of the program's text.
+   **One rule covers every case: the unaccounted read runs from the boundary to
+   the reported offset where one lies past it, and the remainder runs from
+   whichever of the two is later.** So a whole reading yields neither region; a
+   stopped scan whose offset lies past the boundary yields an unaccounted read
+   of trivia the scanner completed; and a stopped scan with no reported offset,
+   or one whose offset falls **at or before** the boundary, yields no
+   unaccounted read and a remainder running from the boundary — which is then
+   the failing turn **plus** whatever trivia the account could not represent.
+   Stating it as one rule rather than a case list is what keeps the regions
+   tiling on the two branches a fixed formula gets wrong. **Input:** the scan.
+   **Output:** the two regions, each a slice of the program's text.
 
    **This is a phase rather than render-local formatting** because it names two
    domain regions and carries the degenerate cases above. Putting it in the
@@ -122,10 +122,13 @@ drawing rule for the same surface.
    comparing only span text and span count does not witness it — it passes on a
    surface where every space has collapsed.
 
-   **The explanation is the component's copy, not a derived value.** Phase 2
-   carries the machine's own words; the learner-worded sentence is written here,
-   from those facts, and stays light enough that the drawing above it remains
-   the subject.
+   **The explanation is the component's copy, not a derived value** (human
+   ruling 2026-09-08). Phase 2 carries the machine's own words; the
+   learner-worded sentence is written here, from those facts. This lens
+   **explains** rather than relays — but the explanation is **light**, a
+   sentence rather than a panel, and the parse's visual clarity comes first. A
+   stop region that competes with the drawing above it has inverted this lens's
+   priority.
 
    **Input:** the scan, the two regions, the standings, and the position.
    **Output:** the rendered surface — nothing returns.
@@ -210,7 +213,7 @@ embodiment.
   stronger than the sibling's, deliberately, and § Decisions says why.
 - **Standing is binary and `aria-current` carries the singleton.** No `data-*`
   hook duplicates the accessible attribute.
-- **The middle region of a stopped scan carries no fate, no standing and no
+- **The unaccounted read of a stopped scan carries no fate, no standing and no
   mark**, and is **absent rather than empty** where it has no characters. Each
   absence is a statement: nothing published says what became of those
   characters; presence is the state; and naming which of them carry a mark would
@@ -218,11 +221,26 @@ embodiment.
 - **The legend is a plain region, not a disclosure.** The sibling collapses its
   equivalent because a learner can play without knowing the destinations; here
   the destinations are the whole content.
-- **Nothing is judged.** No claim, no verdict, no score, no attempts, no way
-  past. The learner predicts silently and the surface answers by drawing.
+- **Nothing is judged, and silent prediction is what the lens is for** (human
+  ruling 2026-09-08). No claim, no verdict, no score, no attempts, no way past.
+  The learner predicts what the next step will do, in their head; nothing asks
+  them, records it or judges it, and the surface answers by drawing. This is why
+  the parse must be legible at a glance: a surface you cannot read cannot be
+  predicted against.
 - **There is no asynchronous seam.** Every phase is synchronous. If a transition
   is ever added to the re-colouring, phase 5 to phase 6 is the boundary it would
   sit on, and it is the only place this module could acquire one.
+- **Display content renders safely.** The source spans, the two further regions
+  and the stop's text — which carries the machine's own words — render as
+  framework-escaped text; never `dangerouslySetInnerHTML`. Both siblings in this
+  directory carry the same clause, and this surface has the larger
+  untrusted-text surface of the three: it draws per-character treatment over
+  learner source and renders a parser message.
+- **Everything the pure layer returns is deep-frozen**, per the region's
+  convention — the scan, its walk, and the two regions. `core.ts` itself stays
+  unfrozen at module scope; `index.tsx` freezes the composed lens object, which
+  is the consumer-facing boundary. `readonly` is compile-time only and is not
+  what this constraint is about.
 - **Selectors bind to attributes, never to label text.**
 
 ### Out of scope
@@ -254,8 +272,8 @@ embodiment.
   lens the roster already names, and its share is unsettled. The provisional
   seam is show versus ask; this lens shows.
 - **Redefining the account's boundary.** Extending it to the machine's reported
-  offset would dissolve the middle region and is the better fix; it is embody's
-  contract and its own Phase 0, and this lens only names the seam.
+  offset would dissolve the unaccounted read and is the better fix; it is
+  embody's contract and its own Phase 0, and this lens only names the seam.
 
 **What callers are responsible for.**
 

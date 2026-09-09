@@ -35,6 +35,14 @@ function forward(container: HTMLElement): void {
 	fireEvent.click(control);
 }
 
+function walkToEnd(container: HTMLElement): void {
+	let control = container.querySelector<HTMLElement>('[data-scanme-forward]');
+	while (control) {
+		fireEvent.click(control);
+		control = container.querySelector<HTMLElement>('[data-scanme-forward]');
+	}
+}
+
 function back(container: HTMLElement): void {
 	const control = container.querySelector<HTMLElement>('[data-scanme-back]');
 	if (!control) throw new Error('missing the back control');
@@ -43,15 +51,15 @@ function back(container: HTMLElement): void {
 
 describe('scanme surface', () => {
 	describe('the lens object', () => {
-		it.skip('is named for the module', () => {
+		it('is named for the module', () => {
 			expect(scanmeLens.name).toBe('scanme');
 		});
 
-		it.skip('declares the tokens phase', () => {
+		it('declares the tokens phase', () => {
 			expect(scanmeLens.phase).toBe('tokens');
 		});
 
-		it.skip('is frozen at construction', () => {
+		it('is frozen at construction', () => {
 			expect(Object.isFrozen(scanmeLens)).toBe(true);
 		});
 
@@ -128,7 +136,9 @@ describe('scanme surface', () => {
 		});
 
 		it.skip('renders no verdict region, because nothing is judged', () => {
-			expect(renderLens('const x = 1').querySelector('[aria-live]')).toBeNull();
+			expect(
+				renderLens('const x = 1').querySelector('[data-scanme-verdicts]'),
+			).toBeNull();
 		});
 	});
 
@@ -292,6 +302,14 @@ describe('scanme surface', () => {
 			).toBe(false);
 		});
 
+		it.skip('the unaccounted read carries no mark', () => {
+			expect(
+				renderLens('const x = 1; "')
+					.querySelector<HTMLElement>('[data-scanme-unaccounted]')
+					?.hasAttribute('data-marked'),
+			).toBe(false);
+		});
+
 		it.skip('renders the remainder', () => {
 			expect(
 				renderLens('const x = 1; "').querySelector('[data-scanme-remainder]'),
@@ -339,6 +357,48 @@ describe('scanme surface', () => {
 		});
 	});
 
+	describe('the end of the walk', () => {
+		it.skip('the forward control is absent at the last position', () => {
+			const container = renderLens('const x = 1');
+			walkToEnd(container);
+			expect(container.querySelector('[data-scanme-forward]')).toBeNull();
+		});
+
+		it.skip('every span is scanned at the last position', () => {
+			const container = renderLens('const x = 1');
+			walkToEnd(container);
+			expect(
+				elements(container).every(
+					(span) => span.dataset.standing === 'scanned',
+				),
+			).toBe(true);
+		});
+
+		it.skip('the position counts every element at the end', () => {
+			const container = renderLens('const x = 1');
+			walkToEnd(container);
+			expect(root(container).dataset.position).toBe('7');
+		});
+
+		it.skip('a whole reading draws no stop at the last position', () => {
+			const container = renderLens('const x = 1');
+			walkToEnd(container);
+			expect(container.querySelector('[data-scanme-stop]')).toBeNull();
+		});
+
+		it.skip('a partial reading draws the stop at the last position', () => {
+			const container = renderLens('const x = 1; "');
+			walkToEnd(container);
+			expect(container.querySelector('[data-scanme-stop]')).toBeTruthy();
+		});
+
+		it.skip('an empty walk draws the stop at its only position', () => {
+			expect(
+				renderLens('\n\n\n"').querySelector('[data-scanme-stop]'),
+			).toBeTruthy();
+		});
+	});
+
 	describe('keyboard and assistive technology', () => {
 		it.skip('the forward control is a button', () => {
 			expect(
@@ -359,7 +419,11 @@ describe('scanme surface', () => {
 			const container = renderLens('const x = 1');
 			forward(container);
 			expect(
-				elements(container).some((span) => span.dataset.standing === 'current'),
+				elements(container).some((span) =>
+					Object.keys(span.dataset).some((key) =>
+						key.toLowerCase().includes('current'),
+					),
+				),
 			).toBe(false);
 		});
 	});

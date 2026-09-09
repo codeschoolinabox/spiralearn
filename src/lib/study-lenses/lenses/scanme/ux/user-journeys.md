@@ -248,7 +248,10 @@ assuming an attribute speaks.
 6. **The characters between the extent and the reported offset** now have their
    own treatment — read, no fate — but the reason they need one is an upstream
    definition this lens can only name.
-7. **Nothing is designed for a screen reader** beyond `aria-current`.
+7. **Nothing is designed for a screen reader** beyond `aria-current`. ⚠ The
+   contract now says so explicitly rather than banning the mechanism: it forbids
+   a _verdict_ region, since nothing is judged, and leaves a fate-announcing
+   live region an open question pointing back at this item.
 
 None of the first four is a bug; they are the shape of an exercise that asks
 nothing, which is what a design review is for. **Items 5 and 7 are different** —

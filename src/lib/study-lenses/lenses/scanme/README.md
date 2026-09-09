@@ -178,18 +178,27 @@ is later)", handed to the same scanning leaf under its unchanged tiling contract
 So the surface has **three** regions, not one, and the middle one is the
 correction this design most needed:
 
-- **the walk** — `[0, extent)`. The published elements, tiled over the account's
-  extent, stepped exactly as a whole reading is.
-- **the unaccounted read** — `[extent, offset)`. Characters the scanner read
-  **cleanly** that the account's extent does not reach. Drawn as **scanned**,
-  and deliberately carrying **no fate**, which is precisely true: the scanner
-  passed here, and nothing published says what became of it.
-- **the remainder** — `[offset, source.length)`. The failing turn and everything
-  after it, covered by no element and reached by nothing. ⚠ **Where the machine
-  reports no offset** the remainder is instead everything past the extent — the
-  failing turn _plus_ whatever trivia the account could not represent — so on
-  that branch alone it is not purely "reached by nothing", and calling it that
-  would re-commit the error this section exists to correct.
+**One rule places all three, and a fixed formula does not.** The middle region
+runs **from the extent to the reported offset, where one lies past it**; the
+remainder runs **from whichever of the two is later**, to the end of the text.
+
+- **the walk** — the published elements, tiled up to the account's extent,
+  stepped exactly as a whole reading is.
+- **the unaccounted read** — characters the scanner read **cleanly** that the
+  extent does not reach. Drawn as **scanned**, and deliberately carrying **no
+  fate**, which is precisely true: the scanner passed here, and nothing
+  published says what became of it. Absent where the extent and the offset
+  coincide, and absent where no offset is reported.
+- **the remainder** — the failing turn and everything after it, covered by no
+  element.
+
+⚠ **Two branches are why the rule is stated as a rule.** Where the machine
+reports **no offset**, and where an inconsistent account reports one **at or
+before** the extent, the remainder starts at the extent instead — so it then
+carries the failing turn _plus_ whatever trivia the account could not represent,
+and calling it purely "reached by nothing" would re-commit the error this
+section exists to correct. Writing the regions as fixed spans off the offset
+gets both branches wrong: one is undefined, and the other overlaps the walk.
 
 ⚠ **The middle region exists because the extent is defined by tokens and
 comments alone**, and trivia produces neither: the account's extent is "the end
@@ -430,7 +439,20 @@ the hook for drawing it are the same thing."
 
 **Not carried, and the absences are the point:** no `data-claimed`, no
 `data-attempts`, no `data-*-verdict`, no `data-extent`, no element-kind picker,
-no submit control, no `aria-live` region. There is no claim to announce.
+no submit control, and **no verdict region** — nothing is judged, so there is no
+judgement to announce.
+
+⚠ **That is a narrower statement than "no `aria-live` anywhere", deliberately.**
+[`ux/user-journeys.md`](./ux/user-journeys.md) Journey 5 raises a different
+question this ban must not foreclose: **an attribute is not an announcement**,
+so a learner using a screen reader is told which element is current and never
+what became of it — on a surface whose entire visible content is a colour
+change. Announcing a **fate** is not announcing a judgement. Whether this lens
+gains a polite live region carrying the current element's fate is **open**, and
+it is item 7 of what that document asks of a design review; the sibling's own
+recorded defect — a live region contracted with no text content, which therefore
+announces nothing — is the warning about how to do it badly, not a reason not to
+do it.
 
 The `data-lens` attribute plus the `data-scanme-*` family, `data-position`,
 `data-reading`, `data-element-kind`, `data-fate`, `data-standing` and
@@ -528,15 +550,20 @@ resolved here rather than left to collide.**
 - **mark** — one property, and only this one: the syntactic grammar reads a line
   break here. Two elements carry it. It is never a judgement of anything a
   learner did.
-- **the unaccounted read** — on a partial reading, the source between the
+- **the unaccounted read** — also called **the middle region**, positionally,
+  where three are being counted at once; that alias is prose and never a
+  contract name, and it stops meaning anything on a reading that draws two
+  regions rather than three. On a partial reading, the source between the
   account's extent and the machine's reported offset. The scanner read these
   characters cleanly; the account simply does not reach them, because the extent
   is fixed by the last token or set-aside comment and trivia is neither.
   Scanned, and carrying no fate.
-- **the remainder** — on a partial reading, the source from the machine's
-  reported offset onward: the failing turn and everything after it, covered by
-  no element. Where the machine reports no offset, the remainder absorbs the
-  unaccounted read and there is no middle region.
+- **the remainder** — on a partial reading, the source from **whichever of the
+  extent and the machine's reported offset is later**, to the end of the text:
+  the failing turn and everything after it, covered by no element. Where no
+  offset is reported, or where an inconsistent account reports one at or before
+  the extent, the remainder starts at the extent and absorbs the unaccounted
+  read, which is then not drawn at all.
 - **the stop** — the last position of a partial reading, where the surface
   reports that the scan ended and what the machine said about it. Reached by
   walking into it; never announced ahead of time.
@@ -582,6 +609,10 @@ resolved here rather than left to collide.**
   as scanned and carry no fate, because nothing published says what became of
   them. Measured up to six characters on ordinary sources, and it can contain a
   **marked** element.
+- **A partial reading whose reported offset falls at or before the extent** — an
+  inconsistent account. There is no unaccounted read, and the remainder runs
+  from the extent. This lens draws it as best it can and **does not report it**:
+  it reads the account it was given and never audits it.
 - **A partial reading whose cause reports no offset** — the walk still ends at
   the account's own extent, which is defined regardless, and the stop reports
   the message without pointing at a character.

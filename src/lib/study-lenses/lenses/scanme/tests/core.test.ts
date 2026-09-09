@@ -50,6 +50,42 @@ describe('scanme core', () => {
 				expect(scanmeCore.applicability(embody('').facts)).toBe(true);
 			});
 		});
+
+		describe('declines a reading with no sequence, on either arm', () => {
+			it.skip('a successful stage whose enrichment threw → false', () => {
+				expect(
+					scanmeCore.applicability({
+						...embody('x').facts,
+						tokens: { ok: true, value: { tokens: [], comments: [] } },
+					}),
+				).toBe(false);
+			});
+
+			it.skip('a failed stage whose account degraded → false', () => {
+				expect(
+					scanmeCore.applicability({
+						...embody('x').facts,
+						tokens: {
+							ok: false,
+							cause: { stage: 'tokens', message: 'unterminated' },
+							value: { tokens: [], comments: [] },
+						},
+					}),
+				).toBe(false);
+			});
+
+			it.skip('a failed stage carrying no account at all → false', () => {
+				expect(
+					scanmeCore.applicability({
+						...embody('x').facts,
+						tokens: {
+							ok: false,
+							cause: { stage: 'tokens', message: 'unterminated' },
+						},
+					}),
+				).toBe(false);
+			});
+		});
 	});
 
 	describe('reading the scan', () => {
@@ -107,14 +143,19 @@ describe('scanme core', () => {
 			['IdentifierName', 'x'],
 			['PrivateIdentifier', 'class A { #a }'],
 			['Punctuator', 'a = b'],
+			['DivPunctuator', 'a / b'],
+			['RightBracePunctuator', 'x = { }'],
 			['NumericLiteral', '1'],
 			['StringLiteral', "'a'"],
 			['Template', '`a`'],
+			['TemplateSubstitutionTail', '`a${b}c`'],
+			['RegularExpressionLiteral', 'a = /ab+c/gi'],
 		])('%s lands on the token tape', (kind, source) => {
+			const fates = walkOf(source)
+				.filter((step) => step.element.kind === kind)
+				.map((step) => step.fate);
 			expect(
-				walkOf(source)
-					.filter((step) => step.element.kind === kind)
-					.every((step) => step.fate === 'token-tape'),
+				fates.length > 0 && fates.every((fate) => fate === 'token-tape'),
 			).toBe(true);
 		});
 

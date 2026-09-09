@@ -132,10 +132,11 @@ design — not by the kind contract here.
 ## The roster
 
 Lenses such as annotate, blanks, parsons, writeme, and quiz serve the `source`
-phase; spellme serves the `tokens` phase, putting the learner where the scanner
-stands; the error-interpreting lens speaks the parser's voice across both parse
-phases; the run lens staffs the `evaluation` phase, driving the evaluators. Each
-lens documents itself in its own directory.
+phase; spellme and scanme serve the `tokens` phase — spellme putting the learner
+where the scanner stands, scanme walking them through what the scanner did; the
+error-interpreting lens speaks the parser's voice across both parse phases; the
+run lens staffs the `evaluation` phase, driving the evaluators. Each lens
+documents itself in its own directory.
 
 **The parse phases are not only an error channel.** The package's phase table
 glosses `tokens` by what goes wrong there, which was true while the
@@ -143,6 +144,14 @@ error-interpreting lens was the only candidate. spellme is the first lens of
 those phases that is not about an error, and the family it opens — the
 goal-symbol question, the scanner's stopping point, one-character sabotage — is
 not either.
+
+**The family's two members ask and show the same sequence.**
+[`spellme/`](./spellme/README.md) asks the learner to claim each input element
+before the machine confirms it; [`scanme/`](./scanme/README.md) asks nothing and
+draws what became of each one, in place, as the learner steps forward and back.
+Both explain a tokenization that stopped early, and the boundary between them is
+the **trigger** — scanme on passive arrival, spellme only if and after a learner
+mispredicts (human ruling 2026-09-05).
 
 ## Glossary — region terms
 

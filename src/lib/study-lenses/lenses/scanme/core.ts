@@ -87,16 +87,16 @@ function readScan(_facts: Facts): Scan {
  * Both regions are slices of the program's text, which is the only
  * source of characters in this lens.
  *
- * **One rule covers every case: the middle region runs from the
+ * **One rule covers every case: the unaccounted read runs from the
  * boundary to the reported offset where one lies past it, and the
  * remainder runs from whichever of the two is later.** So:
  *
  * - a **whole** reading — both empty; the walk covers the program;
  * - a **stopped** scan whose reported offset lies past the boundary —
- *   the middle region is the text between them, always trivia the
+ *   the unaccounted read is the text between them, always trivia the
  *   scanner completed;
  * - a **stopped** scan with no reported offset, or one whose offset
- *   falls **at or before** the boundary — the middle region is empty
+ *   falls **at or before** the boundary — the unaccounted read is empty
  *   and the remainder runs from the boundary, which is then the
  *   failing turn **plus** whatever trivia the account could not
  *   represent.

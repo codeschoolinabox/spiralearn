@@ -2,11 +2,13 @@ import type { Comment, Node, Program, Token } from 'acorn';
 
 import isNode from './is-node.js';
 import type {
+	AstFailure,
 	Entwined,
 	FactStage,
 	NodePath,
 	ParenSpan,
 	ParenSpansByNode,
+	StageSuccess,
 	Tokens,
 } from './types.js';
 
@@ -19,9 +21,13 @@ import type {
  * @remarks
  * A failed upstream stage short-circuits: the entwined stage carries the
  * first upstream failure's cause unchanged — spelling precedes grammar, and
- * the origin stays named. A tree that does not span its whole source is an
- * embody defect, not learner data: loud to the developer, a tagged
- * `entwined` cause to the learner — never a throw.
+ * the origin stays named. Where the ast failure carries the recovered tree
+ * (README § Failure grammar), the same walk binds it with the real token
+ * stream and the reader's own paren record, published as this stage's
+ * failure arm's value — the ast cause still carried by identity. A machine
+ * tree that does not span its whole source is an embody defect, not learner
+ * data: loud to the developer, a tagged `entwined` cause to the learner —
+ * never a throw.
  *
  * Every entwined node holds the very node the parse built, by reference —
  * never a copy — and `byPath` holds the same entwined objects the walk wired:
@@ -47,16 +53,17 @@ import type {
 export default function deriveEntwined(
 	source: string,
 	tokens: FactStage<Tokens>,
-	ast: FactStage<Program>,
+	ast: StageSuccess<Program> | AstFailure,
 	parenSpansByNode: ParenSpansByNode,
 ): FactStage<Entwined> {
 	// spelling precedes grammar — the first upstream failure's cause carries,
-	// its origin still named; nothing derives past it
+	// its origin still named; a tokens failure derives nothing (no recovered
+	// account exists anywhere in that embodiment)
 	if (!tokens.ok) {
 		return { ok: false, cause: tokens.cause };
 	}
 	if (!ast.ok) {
-		return { ok: false, cause: ast.cause };
+		return toRecoveredBinding(source, tokens.value, ast, parenSpansByNode);
 	}
 
 	// a valid tree spans its whole source — byOffset's no-hole guarantee rests
@@ -75,15 +82,66 @@ export default function deriveEntwined(
 		};
 	}
 
+	return {
+		ok: true,
+		value: entwineTree(tokens.value, ast.value, parenSpansByNode),
+	};
+}
+
+/**
+ * The entwined account over a grammar failure: where the ast failure arm
+ * carries the recovered tree, the same walk that binds the machine's tree
+ * binds the reader's — with the real token stream and set-aside comments
+ * (the program lexes on this path) and the reader's own paren record —
+ * published as this stage's failure arm's value, the ast cause carried by
+ * identity, never re-originated. An ast failure without a value (a degraded
+ * account) carries the cause alone. A recovered tree that does not span its
+ * source never publishes a binding at all — a reader whose tree does not
+ * cover its own input is broken as an instrument, whatever the program was
+ * (data-model.md § Invariants: index totality) — so the account degrades:
+ * cause kept, member absent, and the report speaks of the account failing,
+ * never of a broken machine invariant.
+ */
+function toRecoveredBinding(
+	source: string,
+	tokens: Tokens,
+	ast: AstFailure,
+	parenSpansByNode: ParenSpansByNode,
+): FactStage<Entwined> {
+	if (ast.value === undefined) {
+		return { ok: false, cause: ast.cause };
+	}
+
+	if (ast.value.start !== 0 || ast.value.end !== source.length) {
+		console.error(
+			`deriveEntwined: the recovered tree spans [${ast.value.start}, ${ast.value.end}) over a source ${source.length} long — the account degrades without its binding`,
+		);
+		return { ok: false, cause: ast.cause };
+	}
+
+	return {
+		ok: false,
+		cause: ast.cause,
+		value: entwineTree(tokens, ast.value, parenSpansByNode),
+	};
+}
+
+// one walk serves both trees: the machine's on the success arm, the
+// recovered tree on the failure arm — same wrappers, same indices, same ties
+function entwineTree(
+	tokens: Tokens,
+	program: Program,
+	parenSpansByNode: ParenSpansByNode,
+): Entwined {
 	const byPath: Record<NodePath, BuildingNode> = {};
-	const root = entwineNode(ast.value, '$', null, byPath);
+	const root = entwineNode(program, '$', null, byPath);
 	const byOffset = indexByOffset(root);
 	const parenSpans = indexParenSpans(byPath, parenSpansByNode);
-	const tokenTies = tieTokens(tokens.value.tokens, byOffset, root);
-	const commentTies = tieComments(tokens.value.comments, byOffset, root);
+	const tokenTies = tieTokens(tokens.tokens, byOffset, root);
+	const commentTies = tieComments(tokens.comments, byOffset, root);
 	wireCommentNeighbors(commentTies, tokenTies);
 
-	return { ok: true, value: { root, byPath, byOffset, parenSpans } };
+	return { root, byPath, byOffset, parenSpans };
 }
 
 // the parent↔children graph is cyclic, so nodes build by local mutation and

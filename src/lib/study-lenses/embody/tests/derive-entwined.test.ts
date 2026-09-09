@@ -2091,6 +2091,61 @@ describe('deriveEntwined', () => {
 				expect(!stage.ok && stage.cause === tokensCause).toBe(true);
 			});
 
+			it('a non-spanning recovered tree degrades the account without a binding', () => {
+				vi.spyOn(console, 'error').mockImplementation(() => {});
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast, parenSpansByNode } = deriveAst(snippet, tokens);
+				const stage =
+					!ast.ok &&
+					ast.value !== undefined &&
+					deriveEntwined(
+						snippet.source,
+						tokens,
+						{ ok: false, cause: ast.cause, value: { ...ast.value, end: 999 } },
+						parenSpansByNode,
+					);
+				expect(stage && !stage.ok && stage.value).toBeUndefined();
+			});
+
+			it('a degraded account keeps the ast cause by identity', () => {
+				vi.spyOn(console, 'error').mockImplementation(() => {});
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast, parenSpansByNode } = deriveAst(snippet, tokens);
+				const stage =
+					!ast.ok &&
+					ast.value !== undefined &&
+					deriveEntwined(
+						snippet.source,
+						tokens,
+						{ ok: false, cause: ast.cause, value: { ...ast.value, end: 999 } },
+						parenSpansByNode,
+					);
+				expect(stage && !stage.ok && stage.cause === ast.cause).toBe(true);
+			});
+
+			it('a degraded account reports the account, not a machine invariant', () => {
+				const errorSpy = vi
+					.spyOn(console, 'error')
+					.mockImplementation(() => {});
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast, parenSpansByNode } = deriveAst(snippet, tokens);
+				const degraded =
+					!ast.ok &&
+					ast.value !== undefined &&
+					deriveEntwined(
+						snippet.source,
+						tokens,
+						{ ok: false, cause: ast.cause, value: { ...ast.value, end: 999 } },
+						parenSpansByNode,
+					);
+				expect(degraded !== false && errorSpy).toHaveBeenCalledWith(
+					expect.stringContaining('the account degrades'),
+				);
+			});
+
 			it('a tokens failure wins even over an ast failure carrying a recovered tree', () => {
 				const tokensCause = { stage: 'tokens', message: 'sentinel' } as const;
 				const snippet = { source: 'const x = ;', type: 'module' } as const;

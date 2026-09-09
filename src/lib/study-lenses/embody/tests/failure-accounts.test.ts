@@ -200,12 +200,26 @@ describe('failure accounts', () => {
 			).toBe(true);
 		});
 
-		it.skip('the entwined account binds the recovered tree, not another', () => {
+		it('the entwined account binds the recovered tree, not another', () => {
 			const { facts } = embody('const x = ;');
 			const recovered = facts.ast.ok ? undefined : facts.ast.value;
 			expect(!facts.entwined.ok && facts.entwined.value?.root.node).toBe(
 				recovered,
 			);
+		});
+
+		it('the recovered binding resolves a path to its very node', () => {
+			const { facts } = embody('const x = ;');
+			const recovered = facts.ast.ok ? undefined : facts.ast.value;
+			const declaration = recovered?.body[0];
+			const id =
+				declaration?.type === 'VariableDeclaration'
+					? declaration.declarations[0]?.id
+					: undefined;
+			const bound = facts.entwined.ok
+				? undefined
+				: facts.entwined.value?.byPath['$.body.0.declarations.0.id']?.node;
+			expect(id !== undefined && bound === id).toBe(true);
 		});
 
 		it.skip('the recovered binding indexes every source offset', () => {

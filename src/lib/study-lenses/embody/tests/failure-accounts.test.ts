@@ -193,7 +193,7 @@ describe('failure accounts', () => {
 			);
 		});
 
-		it.skip('a tokens failure publishes no environment account', () => {
+		it('a tokens failure publishes no environment account', () => {
 			const { facts } = embody('@');
 			expect(
 				!facts.environment.ok && facts.environment.value === undefined,

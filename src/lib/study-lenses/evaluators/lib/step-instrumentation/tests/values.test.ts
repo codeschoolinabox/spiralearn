@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import describeValue from '../runtime/describe.js';
 import representValue from '../runtime/represent-value.js';
 import type { ResolveEvent } from '../types.js';
+import undescribeSteps from '../undescribe-steps.js';
 import undescribe from '../undescribe.js';
 
 import traceInNode from './pipeline-harness.js';
@@ -210,5 +211,21 @@ describe('logs and dt', () => {
 			.filter((event) => event.semantics === 'resolve')
 			.map((event) => event.dt ?? 0);
 		expect(dts.toSorted((left, right) => left - right)).toEqual(dts);
+	});
+});
+
+describe('the finish pass', () => {
+	it.skip('structural marks ride through undescribeSteps untouched', () => {
+		const { events } = traceInNode('let x = 1; let y = x;');
+		const finished = undescribeSteps(events);
+		expect(JSON.stringify(finished)).toContain('"unreadable":"tdz"');
+	});
+
+	it.skip('non-snapshot events pass the finish pass unchanged', () => {
+		const { events } = traceInNode('1 + 1;', {
+			data: { scopes: false },
+			scopes: false,
+		});
+		expect(undescribeSteps(events)).toEqual(events);
 	});
 });

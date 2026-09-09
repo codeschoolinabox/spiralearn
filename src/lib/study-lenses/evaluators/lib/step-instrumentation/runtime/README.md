@@ -2,9 +2,10 @@
 
 The PROGRAM-REALM half of [step-instrumentation](../README.md): everything the
 instrumented text touches while running — in a hosted worker, this is the worker
-chunk. The realm split is an import direction (the module DOCS' structural
-constraint): nothing here may import a thread-side module; thread-side modules
-may import this half's types.
+chunk. The realm split is a VALUE-import direction (the module DOCS' structural
+constraint): nothing here may value-import a thread-side module; the root
+`../types.ts` is realm-neutral (type-only imports are erased), and thread-side
+modules may import this half's types.
 
 - [`create-collector.ts`](./create-collector.ts) — one run's collector:
   counting, recording, caps, latched intrinsics, log parking, the anchor family.

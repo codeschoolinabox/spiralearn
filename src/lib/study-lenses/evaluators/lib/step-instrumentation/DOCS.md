@@ -35,14 +35,17 @@ Vocabulary, the contracts, and the correspondence tables:
    baked unconditionally. A real parse/codegen failure and a `with` program
    throw the typed failure; empty code does not.
 
-4. **Collect** (the host executes; the collector accumulates) — the instrumented
-   text runs wherever the host runs it, touching the collector through the baked
-   calls: counting at every observation point, recording what the plan admitted,
-   representing values at capture, describing snapshot legs through latched
-   reads, parking and attaching logs, tripping caps as marked throws, and
-   minting the anchor family from the program stamp at creation. The residual
-   runtime gates (names, range, dt/logs shaping) apply at emission; ordinals are
-   minted at emission, so the delivered stream is contiguous.
+4. **Collect** (the host executes; the collector accumulates) — two moments,
+   deliberately distinct. CREATION: `createCollector` takes the namespace, the
+   stamp, the residual bundle, and the caps; latches the intrinsics, mints the
+   anchor family from the stamp, seeds the counters, zeroes `t0` — all before
+   learner code runs. ACCUMULATION: the instrumented text runs wherever the host
+   runs it, touching the collector through the baked calls — counting at every
+   observation point, recording what the plan admitted, representing values at
+   capture, describing snapshot legs through latched reads, parking and
+   attaching logs, tripping caps as marked throws. The residual runtime gates
+   (names, range, dt/logs shaping) apply at emission; ordinals are minted at
+   emission, so the delivered stream is contiguous.
 
 5. **Finish** (sync, thread side) — the recorded events in; the final emitted
    data out: snapshot legs undescribed into re-minted values, structural marks
@@ -51,28 +54,29 @@ Vocabulary, the contracts, and the correspondence tables:
 
 ### Data flow
 
-Nodes are data states; the two subgraphs are the REALM BOUNDARY — an enforced
-import direction (program-realm modules may never import thread-realm ones), not
-just a directory:
+Nodes are data states; everything outside the PROGRAM subgraph is thread-realm.
+The boundary is an enforced VALUE-import direction (program-realm modules never
+value-import thread-realm ones; the root types module is realm-neutral —
+type-only imports are erased), not just a directory:
 
 ```mermaid
 flowchart TD
     RAW[raw options] -->|resolve — sync, throws on invalid surface| RES[resolved options — frozen, shorthand-free]
     RES -->|derive — pure, discarded after use| PLAN[capture plan]
-    subgraph THREAD [thread realm]
-        SRC[learner text + parse goal] -->|pre-walk — pure| KINDS[binding-kind map]
-        KINDS -->|instrument — pure, one pass, typed failure on parse or with| OUT[instrumented text + namespace + declines manifest + program stamp]
-    end
-    PLAN --> KINDS
+    SRC[learner text + parse goal] -->|pre-walk — pure| KINDS[parsed program + binding-kind map]
+    KINDS -->|instrument — pure, one pass, typed failure on parse or with| OUT[instrumented text + namespace + declines manifest + program stamp]
+    PLAN -->|instrument — the same pass consumes the plan's admissions| OUT
+    NS[namespace — settable, defaulted] -->|instrument — baked into every touch, returned| OUT
     subgraph PROGRAM [program realm — the instrumented text's world]
         OUT -->|the host executes| RUN[running program touching the collector]
         STAMP[program stamp] -->|mint at creation| ANCHORS[lifecycle anchors]
         RUN -->|count · represent · describe via latched reads · park logs| ACC[accumulating events + counters]
-        ANCHORS --> ACC
+        ANCHORS -->|record — asserted, one ratified count for the family| ACC
         ACC -->|residual gates then emission — ordinal minted, frozen| WIRE[recorded trace events — wire-safe, VR-valued]
         RUN -->|a cap exceeded| TRIP[marked throw into the program]
     end
-    OUT --> STAMP
+    OUT -->|hand to createCollector — the pairing-by-construction pair| STAMP
+    RES -->|hand to createCollector — the residual runtime half: filters · range · logs/dt| WIRE
     WIRE -->|finish — thread side, snapshot legs undescribed| FINAL[final emitted data]
 ```
 
@@ -87,11 +91,19 @@ flowchart TD
 - **Capture decisions are final at transform time.** No post-filter exists; the
   collector's residual gates shape only what the plan already admitted (names,
   range, dt/logs), never node/subkind admission.
-- **The realm boundary is an import direction.** Program-realm modules (the
+- **The realm boundary is a value-import direction.** Program-realm modules (the
   collector, the event builders, the value representer, the snapshot describer,
-  the trip classifier, the coercion legs, the scope runtime) import thread-realm
-  modules NEVER; thread-realm modules may import program-realm types. Trip
-  classification is in-realm (the marker does not survive a structured clone).
+  the trip classifier, the coercion legs, the scope runtime) value-import
+  thread-realm modules NEVER; thread-realm modules may import program-realm
+  types. The root `types.ts` is realm-neutral: type-only imports are erased at
+  compile time and put no thread code in a program chunk, so both realms import
+  it freely. Trip classification is in-realm (the marker does not survive a
+  structured clone).
+- **Arming precedes execution.** Collector CREATION is its own moment:
+  `createCollector` latches the intrinsics, mints the anchor family from the
+  stamp, seeds the counters, and zeroes `t0` — all before any learner code can
+  run or redefine. Accumulation is everything after. (The `maxTime` consequence
+  of `t0`-at-creation is documented in the machine twin.)
 - **Counting is unconditional; recording is configured.** Every text-derived
   observation point counts (a gated-off point keeps its bare count touch);
   synthetic events emit without counting; the anchor family contributes exactly
@@ -118,6 +130,11 @@ flowchart TD
 - The engine and the evaluator kind: nothing here imports either.
 - The wrapper ecosystem, language routing, and cache ids that did not cross
   (README § What does not cross).
+- The caller's same-resolution pairing: the residual bundle handed to
+  `createCollector` must come from the SAME resolution the text was instrumented
+  with. Pairing-by-construction covers namespace + stamp (both returned); the
+  residual is the caller's half of the obligation — the library cannot detect a
+  mismatched resolution (data-model.md names the invariant).
 - D1 provenance minting, D2 chain walks, D3 async/generator/class moments, D4
   caught-throw observation, D5 increment sub-events, D6 switch/labels, D7
   destructuring/defaults, D8 module scope — contracts carried or absences named;

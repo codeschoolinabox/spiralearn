@@ -6,12 +6,15 @@ import type {
 	DeclinedSite,
 	FinalTraceEvent,
 	LifecycleAnchorEvent,
+	ResolvedNameFilter,
+	ResolvedStepInstrumentationOptions,
 	ResolveEvent,
 	TraceEvent,
 } from '../types.js';
 
 type Expect<T extends true> = T;
 type Extends<A, B> = A extends B ? true : false;
+type Equal<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 
 describe('compile probes — the contract pins (live)', () => {
 	it('an anchor is a complete BaseEvent with the lifecycle layer', () => {
@@ -50,6 +53,25 @@ describe('compile probes — the contract pins (live)', () => {
 			witnesses: [true, true],
 			trip: 'sites',
 			decline: 'typeof-operand',
+		});
+	});
+
+	it('a resolved filter carries mode and names (the ar-2 blocker pin)', () => {
+		type VariablesFilterResolved = Expect<
+			Equal<
+				ResolvedStepInstrumentationOptions['expression']['variables']['filter'],
+				ResolvedNameFilter
+			>
+		>;
+		const excluding: ResolvedNameFilter = {
+			mode: 'exclude',
+			names: ['secret'],
+		};
+		const witness: VariablesFilterResolved = true;
+		expect({ witness, mode: excluding.mode, names: excluding.names }).toEqual({
+			witness: true,
+			mode: 'exclude',
+			names: ['secret'],
 		});
 	});
 });

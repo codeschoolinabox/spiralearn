@@ -37,8 +37,23 @@ export default function traceInNode(
 	const collector = createCollector({
 		namespace: program.namespace,
 		programStamp: program.programStamp,
-		data: resolved.data,
-		range: resolved.range,
+		// The residual bundle is drawn from the SAME resolution the text was
+		// baked from — the caller's half of the pairing obligation.
+		residual: {
+			filters: {
+				expression: {
+					variables: resolved.expression.variables.filter,
+					operators: resolved.expression.operators.filter,
+					properties: resolved.expression.properties.filter,
+					functions: resolved.expression.functions.filter,
+				},
+				statements: {
+					variables: resolved.statements.variables.filter,
+				},
+			},
+			range: resolved.range,
+			data: { logs: resolved.data.logs, dt: resolved.data.dt },
+		},
 		maxSites: caps.maxSites ?? null,
 		maxTime: caps.maxTime ?? null,
 		maxIterations: caps.maxIterations ?? null,

@@ -146,9 +146,13 @@ between — owns execution, posing, budgets, and delivery:
    declined absence is STATED incompleteness a consumer can check, never an
    invisible hole in a data model where absence argues (§ The transform
    contract).
-3. `createCollector({ namespace, programStamp, data, maxSites, maxTime, maxIterations })`
-   — one run's collector. The host injects `collector.global` under the returned
-   namespace and executes the instrumented text wherever it runs things.
+3. `createCollector({ namespace, programStamp, residual, maxSites, maxTime, maxIterations })`
+   — one run's collector. `residual` is the runtime-residual half of the SAME
+   resolution the text was baked from (the resolved per-site name filters, the
+   `range` window, the `logs`/`dt` slice — exactly the per-leg table's COLLECTOR
+   column; the transform-side legs never reach it). The host injects
+   `collector.global` under the returned namespace and executes the instrumented
+   text wherever it runs things.
 4. `collector.events()` — the recorded trace events (already
    ValueRepresentation-typed, wire-safe, frozen at emission);
    `collector.visitCounts()` — per-nodePath traced-evaluation counts;
@@ -191,8 +195,12 @@ shape, enumerated** (each a named delta in § Correspondence):
 `expression.literals.array`/`.object` · `expression.functions.define` ·
 `expression.this` · `statements.expressionStatement` · `statements.try` ·
 `statements.return` · `scopes.function` · `scopes.catch` · the `comma`/sequence
-operator subkind arm · the `data` legs and `range` re-homes. Boolean shorthand
-per layer expands at the seam (the transported pipeline).
+operator subkind arm · the `data` legs and `range` re-homes. One named asymmetry
+rides the widening: `resolve.kinds` keeps the adopted ten arms exactly — the
+widened `this`/`define` resolve kinds get no kinds toggle; their resolve legs
+are dependent-co-gated by `expression.this` and `expression.functions.define`
+(klve-011's default posture). Boolean shorthand per layer expands at the seam
+(the transported pipeline).
 
 - **Where each gate applies — the per-leg table** (the design's single ruled
   posture, launch ruling 5, stated once):
@@ -717,7 +725,14 @@ instrument); guarded-worker-base owns halt core/finisher. This module's terms:
 - **capture / meta-control** — config-gated observation vs unconditional
   mechanics (counting, caches, the return wrap, the error wrap).
 - **capture plan** — resolved options translated into the transform's
-  per-node/per-subkind decisions (`derive-capture-plan.ts`).
+  per-node/per-subkind decisions (`derive-capture-plan.ts`). **binding-kind
+  map** — the variableKinds pre-walk's output: per-scope name → declaration kind
+  (var/let/const/function/param/catch), consumed by the instrumenting pass to
+  bake the spec-correct declare/initialize bursts.
+- **the residual bundle** — the runtime-residual half of one resolution
+  (resolved name filters · `range` · `logs`/`dt`), handed to `createCollector`
+  and applied at emission; the per-leg table's COLLECTOR column as a typed
+  member (`ResidualOptions`).
 - **collector** — one run's accumulation state behind the injected namespace:
   events, counters, visit counts, parked logs, latched intrinsics. Per-run
   disposable; the declared mutable-state exception.

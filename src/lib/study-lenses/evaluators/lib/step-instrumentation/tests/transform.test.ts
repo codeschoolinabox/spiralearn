@@ -170,6 +170,24 @@ describe('the transform contract', () => {
 		expect(events.some((event) => event.category === 'operator')).toBe(true);
 	});
 
+	it.skip('events outside the range window drop at emission', () => {
+		const { events } = traceInNode('let a = 1;\nlet b = 2;', {
+			range: { start: 1, end: 1 },
+			scopes: false,
+		});
+		expect(
+			events.some((event) => (event as { name?: string }).name === 'b'),
+		).toBe(false);
+	});
+
+	it.skip('visit counts ignore the range window (the pre-gate rule)', () => {
+		const inWindow = traceInNode('let a = 1;\nlet b = 2;', {
+			range: { start: 1, end: 1 },
+		});
+		const unwindowed = traceInNode('let a = 1;\nlet b = 2;');
+		expect(inWindow.visitCounts).toEqual(unwindowed.visitCounts);
+	});
+
 	it.skip('loc matches the source span', () => {
 		const code = 'let x = 1;';
 		const { events } = traceInNode(code);

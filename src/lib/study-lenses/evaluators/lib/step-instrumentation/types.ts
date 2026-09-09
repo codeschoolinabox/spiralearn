@@ -182,6 +182,13 @@ export type ResolveOptions = {
 	readonly kinds?: boolean | ResolveKindsOptions;
 };
 
+/**
+ * The adopted ten arms exactly. The two widened `ResolveKind` arms (`this`,
+ * `define`) deliberately have NO toggle here — their resolve legs are
+ * dependent-co-gated by their expression-layer gates (`expression.this`,
+ * `expression.functions.define`), klve-011's default posture. A named
+ * asymmetry, not an omission.
+ */
 export type ResolveKindsOptions = {
 	readonly variable?: boolean;
 	readonly literal?: boolean;
@@ -346,12 +353,21 @@ export type StepInstrumentationOptions = {
 	readonly data?: DataOptions;
 };
 
+/** A name filter's seam-normalized form: one explicit mode (`'none'` when no
+ * list was provided — an empty list does not count as provided) and a
+ * deduplicated names list, empty exactly when the mode is `'none'`. */
+export type ResolvedNameFilter = {
+	readonly mode: 'include' | 'exclude' | 'none';
+	readonly names: readonly string[];
+};
+
 /**
  * The seam's output — expanded, defaults-filled, validated, frozen; no
  * shorthand survives, every gate present as a boolean, every filter
- * normalized. The only options form downstream code accepts (compile-checked
- * — nothing re-validates). Deeply readonly VIEW of the expanded shape; the
- * JSON schema is the authority for the expanded structure.
+ * normalized to `ResolvedNameFilter`. The only options form downstream code
+ * accepts (compile-checked — nothing re-validates). Deeply readonly VIEW of
+ * the expanded shape; the JSON schema is the authority for the expanded
+ * structure.
  */
 export type ResolvedStepInstrumentationOptions = {
 	readonly resolve: Readonly<Required<ResolveOptions>> & {
@@ -365,14 +381,18 @@ export type ResolvedStepInstrumentationOptions = {
 	readonly data: Readonly<Required<DataOptions>>;
 };
 
-/** Every optional gate resolved to its boolean/object form, recursively;
- * filters normalized to a resolved mode + set-like list. */
+/** Every optional gate resolved to its boolean/object form, recursively.
+ * `filter` keys are special-cased to `ResolvedNameFilter` — the generic
+ * mapping mangles the raw XOR shape (no `mode`, boolean-ified lists), so the
+ * resolved filter form is named explicitly rather than derived. */
 type DeepResolved<T> = {
-	readonly [K in keyof T]-?: T[K] extends boolean | infer O | undefined
-		? O extends object
-			? DeepResolved<O>
-			: boolean
-		: T[K];
+	readonly [K in keyof T]-?: K extends 'filter'
+		? ResolvedNameFilter
+		: T[K] extends boolean | infer O | undefined
+			? O extends object
+				? DeepResolved<O>
+				: boolean
+			: T[K];
 };
 
 // ============================================================================
@@ -657,8 +677,13 @@ export type ScopeEvent = BaseEvent & {
 	readonly reason?: ScopePopReason;
 };
 
-// --- Conditionals (adopted) ---
+// --- Conditionals (adopted; D6 names the kind-widening path) ---
 
+/**
+ * D6 (deliberate closed union, the widening path named): `kind` widens
+ * beyond `'if' | 'ternary'` when switch lands (with a statement-layer
+ * semantics arm); consumers should narrow with a default arm.
+ */
 export type ConditionalEvent = BaseEvent & {
 	readonly category: 'conditional';
 	readonly scopeCreationStep?: number;
@@ -1014,12 +1039,40 @@ export type InstrumentInput = {
 // The collector contract
 // ============================================================================
 
+/**
+ * The runtime-residual half of one resolution — exactly the gates the ruled
+ * per-leg table places at COLLECTOR (the per-site name filters, the range
+ * window, dt/logs shaping), applied at emission. The transform-side legs
+ * (`data.scopes`, `data.value`, every layer/subkind toggle) never reach the
+ * collector: they are baked, or absent, in the text. MUST come from the SAME
+ * resolution the text was instrumented with — pairing-by-construction covers
+ * namespace + stamp; the residual is the caller's half of that obligation.
+ */
+export type ResidualOptions = {
+	/** The resolved name filters, by their option address (the five sites). */
+	readonly filters: {
+		readonly expression: {
+			readonly variables: ResolvedNameFilter;
+			readonly operators: ResolvedNameFilter;
+			readonly properties: ResolvedNameFilter;
+			readonly functions: ResolvedNameFilter;
+		};
+		readonly statements: {
+			readonly variables: ResolvedNameFilter;
+		};
+	};
+	/** Events outside the window drop at emission; visit counts are bumped
+	 * before it (the pre-gate rule). */
+	readonly range: SourceRange | null;
+	/** The residual-only data slice — dt/logs are runtime facts, shaped at
+	 * emission. */
+	readonly data: { readonly logs: boolean; readonly dt: boolean };
+};
+
 export type CollectorInput = {
 	readonly namespace: string;
 	readonly programStamp: ProgramStamp;
-	/** The residual runtime half: dt/logs shaping + name/range gates. */
-	readonly data: Readonly<Required<DataOptions>>;
-	readonly range: SourceRange | null;
+	readonly residual: ResidualOptions;
 	/** The site cap — observation points, anchor-family-inclusive (the B1
 	 * ruling; klve's `_steps.length` basis). null = unlimited. */
 	readonly maxSites: number | null;

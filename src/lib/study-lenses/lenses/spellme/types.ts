@@ -163,6 +163,12 @@ export type FallenElement = {
  * configured thresholds are read against it. `lastVerdicts` is `null`
  * until the first submitted claim — the surface treats that absence as
  * "unclaimed" rather than as a state.
+ *
+ * (human ruling 2026-09-09) It is **kept across an advance**: settling
+ * records the verdicts just produced whether or not the element fell, and
+ * handing an element over threads the existing value through untouched,
+ * because a hand-over judges nothing. So after a fall the field describes
+ * the last claim submitted rather than the element now at the cursor.
  */
 export type SessionState = {
 	readonly cursor: number;

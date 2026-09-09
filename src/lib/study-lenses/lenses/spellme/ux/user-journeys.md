@@ -193,15 +193,18 @@ browser default rather than a property of this lens, and it is package-wide.
 Both are open; neither is a defect this lens introduced.
 
 The verdicts land in an `aria-live` region, so they are announced rather than
-only coloured — verdicts, never "marks". ⚠ **As contracted, that region cannot
-announce**: it carries three `data-*` attributes and no text content, and
-assistive technology observes a live region through its accessible CONTENT.
-Whether it gains text is an open contract question, owed by the wave that
-produces a verdict to announce. (human ruling 2026-08-20) A _mark_ in this lens
-names one property and only this one: the syntactic grammar reads a line break
-here. Two elements carry it — a comment containing a terminator, and a consumed
-line terminator itself — and neither is a judgement of anything the learner did.
-The three fates carry a border style as well as a hue.
+only coloured — verdicts, never "marks". (human ruling 2026-09-09) **The region
+carries a visually-hidden sentence alongside its three `data-*` attributes, and
+the sentence is what announces.** Assistive technology observes a live region
+through its accessible CONTENT, and a `data-*` mutation is not content — so a
+region carrying attributes alone could never speak, however correct they were.
+The sentence exists because a live region has no adjacency to read, and every
+submitted claim produces one — a repeated sentence is silence. (human ruling
+2026-08-20) A _mark_ in this lens names one property and only this one: the
+syntactic grammar reads a line break here. Two elements carry it — a comment
+containing a terminator, and a consumed line terminator itself — and neither is
+a judgement of anything the learner did. The three fates carry a border style as
+well as a hue.
 
 > ⚠ **doubt.** The one place this may still break is the falling animation:
 > motion is the reward the whole loop is built around, and a learner who has
@@ -240,13 +243,21 @@ And one that only shows up over a whole program rather than at any single claim:
    caption belongs to the orchestrator rather than to this lens, so this
    document records the cost rather than proposing the fix.
 
+8. **The non-visual learner parses a sentence where the sighted one reads
+   adjacency.** A visible verdict sits beside the field it judges, so a sighted
+   learner reads _which half was wrong_ without reading a sentence at all. A
+   live region has no adjacency, so the announced channel must say it in words.
+   The asymmetry is booked here rather than absorbed: no arrangement can give a
+   live region what proximity gives a visible verdict.
+
 None of the first six is a bug, and all six are the shape of the exercise —
 which is what a design review is for. **The seventh is the exception twice
 over**: it is a defect rather than a shape, and the fix belongs to the
 orchestrator rather than to this lens; and it is a cost this lens's design
 **accepts** (human ruling 2026-08-19) rather than a tension it leaves open. It
 also has no journey above, because in that state the learner never reaches this
-lens — there is no one to write from where they sit.
+lens — there is no one to write from where they sit. **The eighth is a shape
+again**, and one the medium imposes rather than the design.
 
 ## Navigation
 

@@ -126,6 +126,9 @@ below is the evidence.
 
 Verdicts sit against the fields they judge, not in a banner. The learner reads
 _which half was wrong_ without parsing a sentence, and reasons about one thing.
+That is the **visible** channel; the announced one is a sentence by necessity —
+see
+[§ What has no wireframe, deliberately](#what-has-no-wireframe-deliberately).
 
 Nothing about the correct answer appears — not the right extent, not a hint, not
 a nudge toward longer or shorter. The element simply did not move.
@@ -234,6 +237,17 @@ doubt below.
 > rather than rare, which is what this counter needed it not to be. The first
 > half stands. The mark stays for now (human ruling 2026-09-02); its density is
 > an open question, not a settled design.
+
+**The announcement**, and this one has no wireframe because it has no visual.
+(human ruling 2026-09-09) The verdicts region carries a **visually-hidden
+sentence** beside its three `data-*` attributes — the channel a learner who is
+not looking at the surface receives, and what
+[user-journeys.md § Journey 5](./user-journeys.md#journey-5--the-learner-who-does-not-use-a-mouse)'s
+announcement claim names. It is deliberately **not** a redrawing of the frame
+under [§ After a wrong claim](#after-a-wrong-claim): the visible verdicts say
+which half was wrong by sitting against the field they judge, and a live region
+has no adjacency to sit against, so it says the same thing in words instead. Two
+channels, one judgement.
 
 **The declined state**, and for a sharper reason: there is no surface to draw.
 When the embodiment's input-element derivation defects, applicability declines

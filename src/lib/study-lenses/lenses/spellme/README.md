@@ -320,6 +320,7 @@ answered here.
     <button data-spellme-skip>            — once attempts reach skipAfter
   <div data-spellme-verdicts aria-live="polite"
        data-element-kind-verdict data-extent-verdict data-one-more-verdict>
+    <span data-spellme-announcement>      — visually hidden; the sentence
   <details data-spellme-fates>            — the three fates, collapsed
   <div data-spellme-legend>               — the ten element kinds; open on first mount
 </div>
@@ -344,6 +345,36 @@ The three `data-*-verdict` attributes carry `attested` or `diverging` — the
 glossary's word for a per-field judgement, so the surface and the prose use one
 term and not two. They are **absent until the first submitted claim**; treat
 absence as "unclaimed", not as a state.
+
+(human ruling 2026-09-09) **The region carries a visually-hidden sentence, and
+that sentence is what announces.** The three attributes stay exactly what they
+are — harness selectors and CSS hooks. What assistive technology observes in a
+live region is its accessible **content**, and a `data-*` mutation is not
+content, so a region carrying attributes alone can never speak, however correct
+they are.
+
+**Every submitted claim produces an announcement — including one whose verdicts
+repeat the previous claim's.** That is the requirement; the wording is not. A
+live region speaks when its content _changes_, and `ClaimVerdicts` has twelve
+possible values across a whole session, so a sentence built from the verdicts
+alone is byte-identical whenever the pattern repeats — and two consecutive wrong
+claims on one element routinely share a pattern. A learner submitting a second
+time would hear nothing, which is the same silence this contract exists to end.
+What the sentence says beyond the floor below is open; whatever it says must
+satisfy this.
+
+**The floor.** It names each field the claim carried and that field's verdict,
+in the Glossary's vocabulary. No score, no aggregate, and never the correct
+answer. It is **absent until the first submitted claim**, on the same rule as
+the attributes.
+
+**It leaves the visual surface and stays in the accessibility tree.** Any
+technique that takes it out of that tree is barred — `display: none`, the
+`hidden` attribute and `visibility: hidden` alike — because each silences the
+only channel the sentence exists to serve, and silences it _quietly_: the node
+is still in the DOM, so an assertion on its text passes over its own defeat.
+Clipping satisfies the rule. The requirement is the accessibility tree, not any
+one recipe.
 
 (human ruling 2026-08-26) **Which element kind is currently selected rides
 `aria-pressed` on the picker's buttons, and no `data-*` hook carries it.** The
@@ -395,6 +426,13 @@ unchanged. The sequence itself is embody's to publish —
 states its optionality, and embody's own glossary names the concept _input
 elements_. These are this lens's own.
 
+- **announcement** — the visually-hidden sentence the verdicts region carries:
+  the channel a learner who is not looking at the surface receives. Named for
+  what is said rather than for what says it, which is where it differs from
+  [`orchestrate`](../../orchestrate/README.md)'s **announcer** — that is a
+  permanently-mounted region of the orchestrator's own chrome, where this is a
+  sentence inside a region this lens already contracts. One package, two words,
+  and the difference is region-versus-utterance rather than an oversight.
 - **attempt** — one submitted claim that did not make the element fall. Attempts
   are counted per element and reset when the cursor advances; both configured
   thresholds are read against that count.

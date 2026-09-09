@@ -85,14 +85,26 @@ upward, no persisted state, no value returned to a consumer.
    attest, and the one-more verdict never blocks it. Any blocking field
    diverging moves nothing and raises the attempt count. Handing an element to
    the machine moves it named and unclaimed once attempts reach the way-past
-   threshold. **Input:** the verdicts and the attempt count. **Output:** the
-   next session state.
+   threshold. (human ruling 2026-09-09) **The last verdicts are kept across an
+   advance:** both branches record the verdicts just produced, and a hand-over
+   threads the existing value through untouched, because it judges nothing.
+   **Input:** the verdicts and the attempt count. **Output:** the next session
+   state.
 
 7. **Render** _(sync)_ — the input tape, the token tape, the jar, the claim form
    carrying whichever fields the attempt count has opened, the per-field
-   verdicts in a live region, and the two **static** regions: the fates panel,
-   collapsed, and the legend, open. Absence of a verdict attribute is the
-   unclaimed state and is rendered as absence, never as a falsy value.
+   verdicts in a live region — **three `data-*` attributes and a visually-hidden
+   sentence, the sentence being what actually announces** (human ruling
+   2026-09-09) — and the two **static** regions: the fates panel, collapsed, and
+   the legend, open. Absence of a verdict attribute is the unclaimed state and
+   is rendered as absence, never as a falsy value; the sentence is absent on the
+   same rule.
+
+   **The sentence is a render-layer projection and owes a component test rather
+   than a core one** — the same division the clear-on-step rule takes below. And
+   because the last verdicts are kept across an advance (phase 6), it describes
+   the last claim submitted rather than the element now at the cursor: after a
+   fall it persists, unchanged, against a different element.
 
    **The two static regions read no state at all** — not the stream, not the
    session, not the configuration. They are vocabulary the surface teaches
@@ -125,7 +137,7 @@ flowchart TD
     Seq["input-element sequence<br/>(derived upstream, tiling the source)"]
     Stream["the stream<br/>(each element carrying its fate,<br/>and its mark where it has one)"]
     Session[("session state:<br/>cursor · attempts on this element ·<br/>what has fallen and whose doing it was ·<br/>the last verdicts, absent until the first claim")]
-    Surface["input tape · token tape · jar ·<br/>claim form and its per-field verdicts ·<br/>the fates panel and the legend — static,<br/>reading no state"]
+    Surface["input tape · token tape · jar ·<br/>claim form and its per-field verdicts<br/>(attributes plus a visually-hidden sentence) ·<br/>the fates panel and the legend — static,<br/>reading no state"]
     Form[("the claim in progress:<br/>stepper extent · selected element kind ·<br/>the pending one-more answer")]
     Submission(["the learner submits, or hands it over"])
     Claim["a submitted claim<br/>(element kind · extent · the one-more<br/>answer, once that field is open)"]
@@ -137,7 +149,7 @@ flowchart TD
     Seq -->|"derive each fate from its element kind, and mark<br/>wherever the grammar reads a line break —<br/>a terminator by kind, a comment by its text, pure"| Stream
     Stream -->|"seed at the first claimable element, pure"| Session
     Stream -->|"read directly at render — an element's kind, its text and<br/>its mark are the stream's, and the session carries none of them"| Surface
-    Session -->|"render the tapes, the jar, and the form<br/>with the verdicts of the last claim"| Surface
+    Session -->|"render the tapes, the jar, and the form<br/>with the verdicts of the last claim — one source<br/>builds both the attributes and the announced sentence"| Surface
     Thresholds -->|"open the one-more field, then the way past,<br/>at the attempt count each names"| Surface
     Surface -->|"the learner steps the extent, or picks a kind"| Form
     Form -->|"draw the proposed run and its data-extent, and press<br/>the selected kind — before anything is judged, pure"| Surface
@@ -216,7 +228,16 @@ flowchart TD
   in two different shapes rather than one.
 - **The jar is never emptied**, and trivia are never claimed.
 - **Selectors bind to attributes, never to label text.** A verdict attribute is
-  absent before the first submitted claim, and absence is the state.
+  absent before the first submitted claim, and absence is the state — and the
+  announced sentence is absent on that same rule.
+- **One sentence enumerating verdicts is not an aggregate.** The announced
+  sentence names each field beside its own verdict; it never combines them into
+  a judgement of the claim, a count or a score. Enumeration and combination are
+  different acts and only the second contradicts the gate.
+- **The announced sentence leaves the visual surface and stays in the
+  accessibility tree**, and every submitted claim produces one — including a
+  claim whose verdicts repeat the previous claim's, because a live region speaks
+  on a change of content and a repeated sentence is silence.
 
 ### Out of scope
 

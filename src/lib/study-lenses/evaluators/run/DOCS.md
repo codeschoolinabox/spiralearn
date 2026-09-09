@@ -28,8 +28,9 @@ unit.
    flag on any io failure, and routes. Input: an ask. Output: the validated
    answer written back, or the flagged end of the run.
 5. **Settle** (async, exactly once) — map the machinery's settlement under the
-   precedence (step 0 cancel; the io flag; the halt's throw; the engine-made
-   error; the natural end; the defensive defect), narrow the halt once,
+   precedence (step 0 cancel; the io flag; the engine-authored stop record, read
+   from the origin; the worker halt's throw; the engine-made error; the natural
+   end; the defensive defect), narrow each authoring side's record once,
    deep-freeze, fulfill. Input: the engine settlement plus the io flag. Output:
    run's result under the reference vocabulary.
 
@@ -58,7 +59,7 @@ flowchart TD
     ANS -->|"written back; the program continues"| ASK
     ASK -->|"no mock · invalid · mock threw"| FLG
     FLG -->|"the flagged run ends through the<br/>machinery's call-error route"| STL
-    ASM -->|"natural end · throw · trip · budget · cancel"| STL
+    ASM -->|"natural end · throw · trip · budget · cancel ·<br/>the gate's refusal of the posed source"| STL
     STL -->|"map under the precedence,<br/>reference vocabulary only"| RES
     RES -->|"fulfills .result — memoized"| HND
 ```
@@ -71,10 +72,31 @@ flowchart TD
   to arm selection); the flag is recorded closure-side, at run's wrapper, before
   the machinery can mislabel an io failure as a machinery defect; and the
   consumer's cancel outranks it (precedence step 0).
-- **The halt is narrowed exactly once, thread-side** — anything failing the
-  narrowing routes to the defensive defect arm, never read field by field.
-- **Engine spellings never reach the result** — the mapper speaks the reference
-  vocabulary only; the defect-cause mirror is compile-locked inbound.
+- **The WORKER's halt is narrowed exactly once, thread-side** — anything failing
+  the narrowing routes to the defensive defect arm, never read field by field.
+  The engine's own stop record is a different record with a different author, so
+  it carries its own single narrowing rather than passing through the worker's.
+- **Which side authored a payload is read from `haltOrigin`, never from the
+  payload's shape** — the engine's contract states it (HR-25), the field exists
+  so no consumer needs to sniff, and the origin step precedes the worker
+  record's narrowing for exactly that reason.
+- **Engine spellings never reach the result** — as run's OWN words. No engine
+  outcome value is ever a run `outcome`: the mapper answers `'complete'`,
+  `'cancel'`, `'timeout'`, `'iteration-limit'`, `'error'`, and never
+  `'completed'` or `'timed-out'`. That is the whole of the rule, and it is
+  narrower than it reads. Three things it does not forbid, each of them standing
+  behavior rather than this seam's invention:
+  - the machinery's free text, quoted rather than reworded — the timeout and
+    defect arms echo an `EngineError`'s own `name` and `message`, and the
+    refused-posing arm quotes an `EngineHalt`'s;
+  - the settlement's raw outcome named INSIDE a message, where an arm reports a
+    settlement rather than a program — both defect messages do this, quoting the
+    word rather than adopting it as an answer;
+  - the three mirrored cause values, spelled identically to the machinery's on
+    purpose, which is what makes the mirror lockable at all.
+
+  The mirror is compile-locked inbound, and run's own cause values outbound.
+
 - **The deep freeze is run's** — the machinery freezes only its own floor; run's
   mapper deep-freezes the result it authors.
 - **The consumption laws are the library's** — inert creation, two-touch

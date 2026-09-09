@@ -255,12 +255,33 @@ carries no phase: a broken machine is not a phase of the learner's program.
 - **`'defect'`** — the machinery broke; never the learner's error. The
   discriminant literal is the kind's pin (`MachineryDefectKind`); the record is
   run's: `name`, `message`, and a `cause` mirroring the machinery's structured
-  causes minus its timeout value, plus run's own `'unreachable-outcome'` for a
-  condition it refuses to guess about — a settlement combination the mapper
-  cannot answer, or an assemble-time dev condition where no machine ran and no
-  machinery cause would be honest. The mirror is locked by a compile-time probe
-  in the suite, inbound: a new machinery cause fails the build loudly (the
-  deprecated port's own net, restored).
+  causes minus its timeout value, plus two of run's own. `'unreachable-outcome'`
+  for a condition it refuses to guess about — a settlement combination the
+  mapper cannot answer, or an assemble-time dev condition where no machine ran
+  and no machinery cause would be honest. And `'posed-source-refused'` for the
+  engine's creation gate refusing the source run posed, thread-side, before any
+  worker existed to run it. The mirror is locked by a compile-time probe in the
+  suite, inbound: a new machinery cause fails the build loudly (the deprecated
+  port's own net, restored); a second probe locks the outbound half, that run's
+  own values are members of the union it publishes.
+
+  **The `kind` carries the blame; the `cause` carries the event.** That is
+  already how `'worker-error'`, `'call-error'`, and `'hook-error'` read, and it
+  is what `'posed-source-refused'` is named for: the arm says WHAT the machinery
+  did, never WHO is at fault for it. Attribution is a claim this seam cannot
+  make. The source the engine refused is the instrumented text rather than the
+  learner's own — but the region holds instrumentation assumed-sound
+  ([`../README.md`](../README.md) § Constraints, human ruling 2026-08-12), and a
+  lens is free to pose an execution axis the facts' own parse goal does not
+  match, which refuses a learner's own program for the learner's own reason. The
+  event is true in both cases; an attribution would be false in one.
+
+  The record's `name` is the machinery's own, as on every other defect record —
+  never the engine record's. A `'SyntaxError'` sitting in a result's `name`
+  reads as the learner's own error. The engine's `name` and `message` ride the
+  `message` instead, as quoted evidence, which is also how the refusal's
+  position reaches a reader: acorn writes it into its own message already, so no
+  arm asserts a coordinate of its own.
 
 No arm carries a source `line`: the reference's numbers came from an untested
 stack parse, the region ruling forbids stack parsing, and run has no wrap layer
@@ -286,13 +307,32 @@ knows the exchange it interrupted. The precedence, in order:
 1. **The io flag answers next** — whatever the machinery's cause says, a flagged
    run settles `'error'` with the `'io'` arm. (An io failure arrives AS an
    engine call-error; without this step the arm would be unreachable.)
-2. A well-formed worker halt recording a throw wins next — the guard's trip when
+2. **An ENGINE-authored stop record answers next**, read from
+   `settlement.haltOrigin` before any shape-narrowing of the payload: the
+   creation gate refused the source run posed, on the thread, so no worker ever
+   existed to author a record of its own. It maps to `'defect'` with cause
+   `'posed-source-refused'`. WHICH side authored a payload is always read from
+   the origin and never from the payload's shape (HR-25) — the engine's own
+   contract states it, and a mapper that decided by shape would be reading the
+   one thing that field exists to make unnecessary. A payload claiming
+   `'engine'` that is not an `EngineHalt` takes step 5's defensive arm instead,
+   where the "cannot map" message is true.
+
+   This step is subordinate to steps 0 and 1 deliberately, and the reason is
+   governance rather than physics: both are ruled precedences (human ruling
+   2026-08-19) and this seam holds no ruling to reorder them. It is expressly
+   NOT justified by the collision being unreachable — that reasoning is what let
+   the mapper fall a contract behind in the first place, and the suite carries a
+   row for each collision so the order is a decision on the record rather than
+   an accident.
+
+3. A well-formed worker halt recording a throw wins next — the guard's trip when
    classification attributed one (structural, never a message match), else the
    program's own throw.
-3. Else an engine-made error answers — the budget when that is its structured
+4. Else an engine-made error answers — the budget when that is its structured
    cause, the machinery defect otherwise.
-4. Else a completed run carrying its natural halt is `'complete'`.
-5. Every remaining combination is the defensive defect arm — including the
+5. Else a completed run carrying its natural halt is `'complete'`.
+6. Every remaining combination is the defensive defect arm — including the
    machinery's `'failed'` outcome, which run's surface cannot produce (run
    installs no `fail`): it maps to `'defect'` with cause
    `'unreachable-outcome'`, loudly, never a guess.
@@ -360,7 +400,7 @@ and narrow one.
   surfaced as the result's `iterationCount`. The guard's own glossary owns the
   term; run adds only the surfacing rule.
 - **the mapper** — run's settlement seam: engine settlement in, run result out,
-  by the six-step precedence above (numbered 0-5, and the prose means those
+  by the seven-step precedence above (numbered 0-6, and the prose means those
   numbers literally).
 - **resolved options** — `ResolvedRunOptions`, the options record echoed on the
   handle: `seconds` always populated, `iterations` and `io` as given.
@@ -485,8 +525,8 @@ section). NOT discharged here, named for honesty: HR-5, HR-7, HR-12
   HR-4 exception above — the row itself stays a restore.
 - machinery-defect discrimination — the `'defect'` arm; discriminant
   kind-pinned, record run's own, causes mirrored minus timeout plus
-  `'unreachable-outcome'` (pins run:272, run:289), the mirror compile-locked
-  inbound.
+  `'unreachable-outcome'` (pins run:272, run:289) and `'posed-source-refused'`,
+  the mirror compile-locked inbound and run's own values locked outbound.
 - `result.ast` on every parsed outcome — restored; under the gate, every outcome
   is a parsed outcome.
 - `rejections` (JeJ violations) — drop-as-loss, resolved upstream; run's suite

@@ -5,11 +5,19 @@
  * evaluator-owned classification input — run's io flag — never a switch
  * on the outcome label: the engine reports five outcomes, but which of
  * them a settlement *is* answers less than what it *carries*
- * (README.md § The seam, steps 0-5). The worker-authored halt payload
+ * (README.md § The seam, steps 0-6). The worker-authored halt payload
  * crosses the wire untyped and is narrowed exactly ONCE, here; anything
  * failing the narrowing routes to the defensive defect arm rather than
- * being read field by field. Engine spellings never reach the result —
- * the mapper speaks the reference vocabulary only (T1's composition).
+ * being read field by field. WHICH payload a settlement carries is read
+ * from `haltOrigin` and never from the payload's shape (HR-25): a stop
+ * record the engine authored on the thread is a second, separately
+ * narrowed record, and its step precedes the worker record's narrowing.
+ * Engine spellings never reach the result as run's OWN words — no engine
+ * outcome value is ever a run outcome (T1's composition). Quoting is not
+ * answering, and the mapper quotes: the machinery's error text rides the
+ * timeout and defect arms unreworded, and both defect messages name the
+ * settlement's raw outcome, because those two report on a settlement
+ * rather than on a program.
  *
  * This is also where run's deep freeze lands (the machinery freezes only
  * its own floor). The interior asymmetries are deliberate: the trip
@@ -24,7 +32,11 @@ import type { Program } from 'acorn';
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { EngineError, EngineSettlement } from '../../lib/engine/types.js';
+import type {
+	EngineError,
+	EngineHalt,
+	EngineSettlement,
+} from '../../lib/engine/types.js';
 
 import type {
 	LimitTrip,
@@ -42,14 +54,23 @@ import type {
  * whatever else happened — the explicit stop outranks even the io flag
  * (human ruling 2026-08-19). The io flag answers next: an io failure
  * reaches the machinery as its generic call-error cause, so without this
- * step the `'io'` arm would be unreachable. Then a well-formed worker
- * halt recording a throw — the guard's trip when present (structural,
- * never a message match), else the program's own throw. Then an
- * engine-made error — the budget when that is its structured cause, the
- * machinery defect otherwise. Then a completed run carrying its natural
- * halt is `'complete'`. Every remaining combination is the defensive
- * defect arm with cause `'unreachable-outcome'` — including the
- * machinery's `'failed'` outcome, which run's surface cannot produce.
+ * step the `'io'` arm would be unreachable. Then an ENGINE-authored stop
+ * record, read from `haltOrigin` before any shape-narrowing of the
+ * payload: the creation gate refused the source run posed, so no worker
+ * ever ran. Then a well-formed worker halt recording a throw — the
+ * guard's trip when present (structural, never a message match), else the
+ * program's own throw. Then an engine-made error — the budget when that
+ * is its structured cause, the machinery defect otherwise. Then a
+ * completed run carrying its natural halt is `'complete'`. Every
+ * remaining combination is the defensive defect arm with cause
+ * `'unreachable-outcome'` — including the machinery's `'failed'` outcome,
+ * which run's surface cannot produce.
+ *
+ * The engine step's subordination to steps 0 and 1 is deliberate and
+ * governed: those precedences are ruled (human ruling 2026-08-19) and this
+ * seam holds no ruling to reorder them. It is NOT justified by the
+ * collision being unreachable — that reasoning is what let this mapper
+ * fall behind the settlement contract in the first place.
  *
  * @param settlement - The engine's settlement, with whatever it carried.
  * @param ioFlag - run's closure-side io classification record, or `null`
@@ -84,7 +105,14 @@ export default function mapSettlement(
 		});
 	}
 
-	// 2. a well-formed worker halt recording a throw — the guard's trip when
+	// 2. a stop record the ENGINE authored — read the origin, never the
+	// payload's shape (HR-25); the gate refused the posed source before any
+	// worker existed to author one
+	if (settlement.haltOrigin === 'engine') {
+		return posedSourceRefused(settlement, ast);
+	}
+
+	// 3. a well-formed worker halt recording a throw — the guard's trip when
 	// present (structural, never a message match), else the program's own
 	const halt = narrowHalt(settlement.halt);
 	if (halt !== null && !halt.natural) {
@@ -117,7 +145,7 @@ export default function mapSettlement(
 		);
 	}
 
-	// 3. an engine-made error — the budget when that is its structured
+	// 4. an engine-made error — the budget when that is its structured
 	// cause, the machinery defect otherwise
 	if (settlement.error !== undefined) {
 		const error = fromEngineError(
@@ -132,7 +160,7 @@ export default function mapSettlement(
 		);
 	}
 
-	// 4. a completed run carrying its natural halt
+	// 5. a completed run carrying its natural halt
 	if (settlement.outcome === 'completed' && halt !== null) {
 		return freezeInPlace<RunResult>({
 			outcome: 'complete',
@@ -142,8 +170,80 @@ export default function mapSettlement(
 		});
 	}
 
-	// 5. every remaining combination is the defensive defect arm
+	// 6. every remaining combination is the defensive defect arm
 	return unreachableOutcome(settlement.outcome, ast);
+}
+
+/**
+ * The deliberate arm for a stop record the ENGINE authored: its creation
+ * gate refused the source run posed — thread-side, before any worker
+ * existed, so no `serializeHalt` of run's ever ran. Chosen by reading
+ * `settlement.haltOrigin` structurally (HR-25), never by inspecting the
+ * payload, which is the technique `engine/DOCS.md § Structural
+ * constraints` forbids.
+ *
+ * The words are split by what the arm may honestly claim. `name` is the
+ * machinery's own, as on every other defect record — never the engine
+ * record's, because a `'SyntaxError'` sitting in a result's `name` reads
+ * as the learner's own error, and the refused text is the INSTRUMENTED
+ * source. The engine's `name` and `message` ride the message instead, as
+ * quoted evidence; acorn writes its position into that message already, so
+ * no coordinate is asserted here. `phase`, `line`, and `column` go unread:
+ * only lines survive instrumentation 1:1, and run carries no position on
+ * any arm.
+ *
+ * The cause names the EVENT, never the blame — the arm's `kind` already
+ * carries that. Attribution would be a claim this seam cannot make: the
+ * region holds instrumentation assumed-sound (human ruling 2026-08-12),
+ * and a lens may pose an axis the facts' own goal does not match, which
+ * refuses a learner's own program for the learner's own reason.
+ *
+ * A payload claiming `'engine'` that is not an `EngineHalt` is a
+ * settlement the mapper genuinely cannot answer — the defensive arm, whose
+ * message is then true.
+ */
+function posedSourceRefused(
+	settlement: EngineSettlement,
+	ast: Program,
+): RunResult {
+	const record = narrowEngineHalt(settlement.halt);
+	if (record === null) {
+		return unreachableOutcome(settlement.outcome, ast);
+	}
+
+	console.warn(
+		`run: the engine refused the source run posed (outcome "${settlement.outcome}"). The posed source is the instrumented text, not the learner's own.`,
+	);
+	return freezeInPlace<RunResult>({
+		outcome: 'error',
+		ok: false,
+		ast,
+		error: {
+			kind: 'defect',
+			name: 'Error',
+			message: `run posed a source the engine refused before any worker ran (outcome "${settlement.outcome}") — ${record.name}: ${record.message}`,
+			cause: 'posed-source-refused',
+		},
+	});
+}
+
+/**
+ * The ENGINE record's narrowing — a second site, and not a second reading
+ * of the same data: {@link narrowHalt} owns the worker-authored payload,
+ * which crosses the wire, while this one is authored thread-side and never
+ * clones. `haltOrigin` has already classified; this only validates the two
+ * members the arm reads, so a malformed payload can never put `undefined`
+ * machine words in front of a learner. The optional members go unchecked
+ * because they go unread.
+ */
+function narrowEngineHalt(payload: unknown): EngineHalt | null {
+	if (typeof payload !== 'object' || payload === null) {
+		return null;
+	}
+	const { name, message } = payload as Partial<EngineHalt>;
+	return typeof name === 'string' && typeof message === 'string'
+		? (payload as EngineHalt)
+		: null;
 }
 
 /**

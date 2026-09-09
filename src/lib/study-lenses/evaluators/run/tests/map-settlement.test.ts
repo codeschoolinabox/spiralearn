@@ -1,12 +1,13 @@
 /**
  * @file R3's truth table over synthetic engine settlements — every arm the
- * six-step precedence can reach, including the combinations run's own
+ * seven-step precedence can reach, including the combinations run's own
  * surface cannot produce, which the mapper must answer loudly rather than
  * guess at. Transported from the deprecated port's suite onto the
  * committed RunResult contract: the port's `ended` × `reason` vocabulary
  * retires, and the reference outcomes answer (the region README's T1
  * composes the mapping); extended with the io-flag steps, the phase
- * carriage, and the deep-freeze rows this contract adds.
+ * carriage, the halt-origin step, and the deep-freeze rows this contract
+ * adds.
  *
  * The settlements are built by hand rather than driven through a real
  * run: that is the point of a truth table. The rows that matter most are
@@ -15,11 +16,23 @@
  * through run's own wiring, because the mapper's contract is totality
  * over the type it accepts, not over the subset today's engine happens
  * to emit. The ast fixture is a real parsed Program off the embody
- * pipeline; `naturalHaltOf`, `throwHaltOf`, `settlementOf`, and `flagOf`
- * are wiring, and each row still names its own data. The final row is a
- * COMPILE-TIME probe, not a runtime check: the cast widens its static
- * type to the whole machinery-cause union, so a new engine cause that is
- * not mirrored into `RunDefectCause` fails the build here, loudly.
+ * pipeline; `naturalHaltOf`, `throwHaltOf`, `engineHaltOf`,
+ * `settlementOf`, and `flagOf` are wiring, and each row still names its
+ * own data.
+ *
+ * The origin rows carry a burden the others do not: they must fail an
+ * implementation that classifies by the payload's SHAPE rather than by
+ * `haltOrigin`, which is why one row hands a worker-origin settlement an
+ * engine-shaped payload and another hands an engine-origin settlement a
+ * worker-shaped one. Either mistake produces the right answer on the
+ * happy path and the wrong one here.
+ *
+ * The last two rows are COMPILE-TIME probes, not runtime checks, and they
+ * point in opposite directions. The inbound one casts to the whole
+ * machinery-cause union, so a new ENGINE cause that is not mirrored fails
+ * the build; the outbound one assigns run's OWN value, so losing it from
+ * the published union fails the build too. Neither is redundant with the
+ * other.
  */
 
 import type { Program } from 'acorn';
@@ -28,6 +41,7 @@ import { describe, expect, it, vi } from 'vitest';
 import deriveFacts from '../../../embody/derive-facts.js';
 import type {
 	EngineError,
+	EngineHalt,
 	EngineSettlement,
 } from '../../../lib/engine/types.js';
 import mapSettlement from '../map-settlement.js';
@@ -67,6 +81,17 @@ function throwHaltOf(
 		trip: null,
 		iterationCount: 0,
 		phase: 'evaluation',
+		...overrides,
+	};
+}
+
+function engineHaltOf(overrides: Partial<EngineHalt> = {}): EngineHalt {
+	return {
+		name: 'SyntaxError',
+		message: 'Unexpected token (1:8)',
+		phase: 'creation',
+		line: 1,
+		column: 8,
 		...overrides,
 	};
 }
@@ -361,6 +386,355 @@ describe('mapSettlement', () => {
 					loc: { start: { line: 3, column: 1 }, end: { line: 5, column: 2 } },
 				},
 			});
+		});
+	});
+
+	describe('a halt the engine authored', () => {
+		it('an engine-authored halt maps to the defect arm, carrying the machinery name and the engine words', () => {
+			const ast = programOf('let x = 1;\n');
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+					durationMs: 0,
+				}),
+				null,
+				ast,
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped).toStrictEqual({
+				outcome: 'error',
+				ok: false,
+				ast,
+				error: {
+					kind: 'defect',
+					name: 'Error',
+					message:
+						'run posed a source the engine refused before any worker ran (outcome "errored") \u2014 SyntaxError: Unexpected token (1:8)',
+					cause: 'posed-source-refused',
+				},
+			});
+		});
+
+		it('a worker-origin settlement carrying an engine-shaped payload maps to unreachable-outcome \u2014 the origin classifies, never the shape', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: { name: 'SyntaxError', message: 'Unexpected token (1:8)' },
+					haltOrigin: 'worker',
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'unreachable-outcome');
+		});
+
+		it('a worker-origin settlement whose payload fails the worker narrowing maps to unreachable-outcome', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: { natural: 'yes' },
+					haltOrigin: 'worker',
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'unreachable-outcome');
+		});
+
+		it('a settlement carrying no origin at all maps as it always did \u2014 the worker step never requires the field', () => {
+			const ast = programOf('let x = 1;\n');
+			expect(
+				mapSettlement(settlementOf({ halt: naturalHaltOf(4) }), null, ast, 3),
+			).toStrictEqual({
+				outcome: 'complete',
+				ok: true,
+				ast,
+				iterationCount: 4,
+			});
+		});
+
+		it.each([
+			['SyntaxError', 'Unexpected token (1:8)'],
+			['RangeError', 'Maximum call stack size exceeded'],
+		])(
+			'the arm quotes the engine words it was given \u2014 %s',
+			(name, message) => {
+				const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+				const mapped = mapSettlement(
+					settlementOf({
+						outcome: 'errored',
+						halt: engineHaltOf({ name, message }),
+						haltOrigin: 'engine',
+					}),
+					null,
+					programOf('let x = 1;\n'),
+					3,
+				);
+				warn.mockRestore();
+
+				expect(mapped).toHaveProperty(
+					'error.message',
+					`run posed a source the engine refused before any worker ran (outcome "errored") \u2014 ${name}: ${message}`,
+				);
+			},
+		);
+
+		it('a cancelled outcome outranks an engine-authored record', () => {
+			const ast = programOf('let x = 1;\n');
+			expect(
+				mapSettlement(
+					settlementOf({
+						outcome: 'cancelled',
+						halt: engineHaltOf(),
+						haltOrigin: 'engine',
+					}),
+					null,
+					ast,
+					3,
+				),
+			).toStrictEqual({ outcome: 'cancel', ok: false, ast });
+		});
+
+		it('a set io flag outranks an engine-authored record', () => {
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+				}),
+				flagOf(),
+				programOf('prompt("your name?");\n'),
+				3,
+			);
+
+			expect(mapped).toHaveProperty('error.kind', 'io');
+		});
+
+		it('an engine-authored record carrying neither phase nor position still reaches the posed-source-refused cause', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: { name: 'SyntaxError', message: 'the parser refused it' },
+					haltOrigin: 'engine',
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'posed-source-refused');
+		});
+
+		it('a completed outcome carrying an engine-authored record still reaches the posed-source-refused cause \u2014 the origin alone gates the step', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'completed',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'posed-source-refused');
+		});
+
+		it('the arm carries the settlement outcome, so a contradictory settlement stays visible', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'timed-out',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty(
+				'error.message',
+				'run posed a source the engine refused before any worker ran (outcome "timed-out") \u2014 SyntaxError: Unexpected token (1:8)',
+			);
+		});
+
+		it('an engine-authored record outranks a coexisting engine error', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+					error: {
+						cause: 'worker-error',
+						name: 'EngineWorkerError',
+						message: 'the worker crashed',
+					},
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'posed-source-refused');
+		});
+
+		it('an engine-origin settlement carrying a worker-shaped natural payload never reaches the complete arm', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'completed',
+					halt: naturalHaltOf(3),
+					haltOrigin: 'engine',
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'unreachable-outcome');
+		});
+
+		it('an engine-origin settlement whose payload is null maps to unreachable-outcome', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: null,
+					haltOrigin: 'engine',
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'unreachable-outcome');
+		});
+
+		it('an engine-origin settlement whose payload is not an object maps to unreachable-outcome', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: 'Unexpected token (1:8)',
+					haltOrigin: 'engine',
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'unreachable-outcome');
+		});
+
+		it('an engine-origin payload missing its name maps to unreachable-outcome', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: { message: 'Unexpected token (1:8)' },
+					haltOrigin: 'engine',
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'unreachable-outcome');
+		});
+
+		it('an engine-origin payload missing its message maps to unreachable-outcome', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: { name: 'SyntaxError' },
+					haltOrigin: 'engine',
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.cause', 'unreachable-outcome');
+		});
+
+		it('the arm warns exactly once', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			const warned = warn.mock.calls.length;
+			warn.mockRestore();
+
+			expect(warned).toBe(1);
+		});
+
+		it('the arm rides frozen through its error record', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			warn.mockRestore();
+
+			expect(Object.isFrozen(errorArmOf(mapped).error)).toBe(true);
+		});
+
+		it('the arm carries the given ast by reference', () => {
+			const ast = programOf('let x = 1;\n');
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: engineHaltOf(),
+					haltOrigin: 'engine',
+				}),
+				null,
+				ast,
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped.ast).toBe(ast);
 		});
 	});
 
@@ -708,7 +1082,7 @@ describe('mapSettlement', () => {
 			expect(warned).toBe(1);
 		});
 
-		it('a reachable arm never warns', () => {
+		it('the complete arm never warns', () => {
 			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 			mapSettlement(
 				settlementOf({ halt: naturalHaltOf() }),
@@ -769,6 +1143,12 @@ describe('mapSettlement', () => {
 			>;
 
 			expect(probe).toBe('worker-error');
+		});
+
+		it("run's own posed-source-refused cause is a RunDefectCause", () => {
+			const probe: RunDefectCause = 'posed-source-refused';
+
+			expect(probe).toBe('posed-source-refused');
 		});
 	});
 });

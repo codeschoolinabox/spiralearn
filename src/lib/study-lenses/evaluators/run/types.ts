@@ -102,15 +102,24 @@ export type IoVerb = 'prompt' | 'alert' | 'confirm';
  * settlement combination the mapper cannot answer (including the
  * machinery's `'failed'` outcome, which run's surface cannot produce),
  * or an assemble-time dev condition where no machine ran and no
- * machinery cause would be honest (pin run:289). The mirror is locked by
- * a compile-time probe in the tests, inbound: a new machinery cause
- * fails the build loudly.
+ * machinery cause would be honest (pin run:289) — and run's own
+ * `'posed-source-refused'` for the engine's creation gate refusing the
+ * source run posed, thread-side, before any worker existed. The two
+ * run-owned values follow the arm's rule: the `kind` carries the blame,
+ * the `cause` carries the EVENT — so this one names what the machinery
+ * did, never who is at fault for it. Attribution would be a claim the
+ * mapper cannot make: the posed source is the instrumented text, and the
+ * region holds instrumentation assumed-sound (human ruling 2026-08-12),
+ * while a lens is free to pose an axis the facts' own goal does not
+ * match. The mirror is locked by a compile-time probe in the tests,
+ * inbound: a new machinery cause fails the build loudly.
  */
 export type RunDefectCause =
 	| 'worker-error'
 	| 'call-error'
 	| 'hook-error'
-	| 'unreachable-outcome';
+	| 'unreachable-outcome'
+	| 'posed-source-refused';
 
 /**
  * The program's own failure: a runtime throw, or a construction failure.

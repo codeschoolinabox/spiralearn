@@ -106,9 +106,22 @@ decides whether tripping ends the run. Consequences a holder can predict:
   where it varies; every other learner-facing arm is mid-run by construction,
   and the defect arm carries none: a broken machine is not a phase of the
   learner's program.
-- No machine ran → no machinery cause is honest: a failure before the sandbox
-  existed, or a settlement shape run cannot answer, surfaces as the defect arm's
-  own `'unreachable-outcome'` — loud, never a guess dressed as a learner error.
+- No machine ran → no machinery cause is honest: a settlement shape run cannot
+  answer surfaces as the defect arm's own `'unreachable-outcome'` — loud, never
+  a guess dressed as a learner error.
+- One failure before the sandbox existed has a name of its own. The machine
+  reads the posed source before it builds anything, and it can refuse it there —
+  on the thread, with no worker, no globals, and no program. That refusal is the
+  defect arm's `'posed-source-refused'`, and the machine tells the two apart by
+  asking WHICH SIDE wrote the stop record, never by looking at the record's
+  shape.
+- The machine refuses the source IT was posed, which is not the source the
+  learner wrote: the guard's counters are already spliced into it by then. So
+  the arm reports what happened and stops there. It does not say the learner's
+  program has a syntax error, and it does not name the instrumentation as the
+  culprit either — a lens may pose an execution axis the program's own goal does
+  not match, and then the refusal really is about the learner's program. The
+  machine cannot tell those apart, so it claims neither.
 - A run can end with no consumer action: `seconds` absent means the machinery's
   default budget applies, and the resolved number is echoed on `options.seconds`
   either way.
@@ -120,7 +133,16 @@ decides whether tripping ends the run. Consequences a holder can predict:
 - Never shows a native dialog, and never lets an unmocked verb hang the run.
 - Never renumbers or re-times anything: the halt is authored where the program
   ran, and the mapping adds vocabulary, never facts.
-- Never lets the machinery's spellings reach the result.
+- Never ANSWERS in the machinery's words. However the machinery spelled how the
+  run ended, what a reader gets back is one of run's own five outcomes. But the
+  machine quotes as well as answers, and quoting is not answering. Two separate
+  habits, not one: when it reports on a settlement rather than on a program, its
+  message says the machinery's own word for that settlement, in quotes; and
+  wherever the machinery wrote a sentence of its own, that sentence is handed
+  back unreworded. The arm that says it could not make sense of a settlement
+  does the first without the second — there was nothing left to quote, which is
+  what it is reporting. A reader sees those words either way; they just never
+  arrive as the answer.
 - Never starts from any touch outside the closed list, and never runs twice from
   one handle.
 

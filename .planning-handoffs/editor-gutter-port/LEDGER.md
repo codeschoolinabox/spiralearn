@@ -13,12 +13,13 @@ Columns and disposition vocabulary cut from the ratified code parent
 ## Pass banner
 
 **PASS 2 — IN PROGRESS, 2026-09-09.** Walked end-to-end, **every file including
-`README.md` and `DOCS.md`**: `lib/linting/` (4 files), `lib/formatting-editor/`
-(4 files) and `lib/completing/` (12 files). Walked earlier, source only:
-`orchestrate/lib/editing/interpreted-diagnostics/` (all three), plus
-`build-extensions.ts`'s linter/gutter wiring and `assemble-doc-table.ts` — those
-packages' own `README.md`/`DOCS.md` are **still un-walked** and are read with
-their package. Everything else remains Pass-1 seed.
+`README.md` and `DOCS.md`**: `lib/linting/` (4), `lib/formatting-editor/` (4),
+`lib/completing/` (12), `lib/documenting/` (14) and `orchestrate/lib/editing/`
+(18, including `sandbox.html` and `vite.sandbox.config.ts`). **Still
+un-walked:** `orchestrate/lib/error-interpreting/` (19 files), and quarry
+`orchestrate/index.tsx` (1197 lines) — which **no package contains**, which
+`SPEC.md` § The generations does not name, and which `edt-008` and `edt-011`
+cite and nothing else.
 
 ⚠ **A package's two markdown documents are where its affordances actually
 live.** `lib/formatting-editor/` is 29 lines of source and 348 of documentation,

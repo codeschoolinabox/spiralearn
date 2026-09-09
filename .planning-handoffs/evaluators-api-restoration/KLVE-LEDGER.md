@@ -462,7 +462,11 @@ title appears in a passing run" is Phase 1's bar):
   now carries its supersede; four discharge cells' "DOCS §" labels re-point to
   README where the heading lives; the root README file tree gains its Phase-1
   annotations; the reviewer's test-side discriminant-helper counter-proposal
-  rides the Phase-1 pointer, not this changeset.)_
+  rides the Phase-1 pointer, not this changeset.)_ _(The Phase-0 → Phase-1 gate
+  PASSED, human "lgtm. proceed!" 2026-09-09: the § I rows klve-098–123 are
+  RATIFIED — the § I heading's "ratified at the Phase-0 → Phase-1 gate" clause
+  is now discharged fact — and Phase 1 is approved to launch as a FRESH session
+  from KLVE-PORT-PHASE0-GATE.md; the render-check offer was not taken.)_
 - Further ratification rulings land here when taken.
 
 ### r10 feasibility — the instrument-time configuration rework (answered 2026-09-05)

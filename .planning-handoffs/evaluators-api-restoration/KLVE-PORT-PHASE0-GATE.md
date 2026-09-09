@@ -1,11 +1,16 @@
 # klve instrumentation-port — the Phase-0 → Phase-1 gate record
 
+> **GATE PASSED 2026-09-09** (human: "lgtm. proceed!") — § I rows klve-098–123
+> are RATIFIED and the Phase-0 → Phase-1 transition is APPROVED; the ruling is
+> recorded in KLVE-LEDGER § Rulings of record. A fresh Phase-1 session may
+> launch from this file per § The Phase-1 pointer. The render-check offer was
+> not taken.
+
 Written at the human gate, 2026-09-09, by the Phase-0 session (Fable). Phase 0
 of the migration half is COMPLETE per
 [KLVE-PORT-PHASE0-LAUNCH.md](./KLVE-PORT-PHASE0-LAUNCH.md); this file is the
-gate presentation a fresh Phase-1 session launches from — after, and only after,
-the human approves the gate. **Phase 1 is NOT approved until the human says so
-at this gate.**
+gate presentation a fresh Phase-1 session launches from. The two asks below were
+put to the human and ruled as the banner records.
 
 ## What exists (the record)
 

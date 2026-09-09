@@ -691,6 +691,25 @@ describe('makeLocalLlm', () => {
 			expect(outcome).toStrictEqual({ ok: false, cause: 'aborted' });
 		});
 
+		it('an unfired signal is a no-op — the generation still resolves ok', async () => {
+			const canned: RuntimeAdapter = () =>
+				Promise.resolve(fakeModel('a reply behind an unfired signal'));
+			const llm = makeLocalLlm({
+				adapters: { webllm: canned },
+				catalog: FAKE_CATALOG,
+				capabilityProbe: fakeProbe(),
+			});
+			const loaded = await llm.load();
+			if (!loaded.ok) throw new Error('expected a loaded model');
+			const controller = new AbortController();
+			const outcome = await loaded.model.generate('a prompt', {
+				signal: controller.signal,
+			});
+			expect(outcome.ok === true && outcome.result.raw).toBe(
+				'a reply behind an unfired signal',
+			);
+		});
+
 		it.skip('a pre-aborted call never engages the adapter model', async () => {
 			let engaged = 0;
 			const counting: RuntimeAdapter = () =>

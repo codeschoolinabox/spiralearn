@@ -1,3 +1,4 @@
+import { build } from 'esbuild';
 import path from 'node:path';
 import { defineWorkspace } from 'vitest/config';
 
@@ -73,6 +74,33 @@ export default defineWorkspace([
 						res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
 						res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
 						next();
+					});
+				},
+			},
+			// WHY a build step in test config: the engine's classic-worker test
+			// tier needs its worker entry as an import-free classic script, and
+			// Vite dev serves worker files as ES modules with no classic format.
+			// So the entry is pre-bundled to an IIFE at server start — generated
+			// here rather than committed so it can never go stale against the
+			// worker sources it inlines. The bundle is gitignored; see
+			// src/lib/study-lenses/lib/engine/testing/DOCS.md for the rationale.
+			{
+				name: 'engine-classic-worker-bundle',
+				async buildStart() {
+					await build({
+						entryPoints: [
+							path.resolve(
+								__dirname,
+								'src/lib/study-lenses/lib/engine/testing/test-worker-entry.ts',
+							),
+						],
+						bundle: true,
+						format: 'iife',
+						target: 'es2022',
+						outfile: path.resolve(
+							__dirname,
+							'src/lib/study-lenses/lib/engine/testing/test-worker-entry.bundle.js',
+						),
 					});
 				},
 			},

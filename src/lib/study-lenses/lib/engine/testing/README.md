@@ -7,13 +7,14 @@ evaluators without knowing anything about them.
 
 ## Structure
 
-| Path                        | Purpose                                                                |
-| --------------------------- | ---------------------------------------------------------------------- |
-| `reference-worker-setup.ts` | Config-driven worker logic: emit/call/getConfig globals, halt stamping |
-| `reference-thread-logic.ts` | Drop-a-sentinel / yield-the-rest, echo calls, limit-shape refiner      |
-| `test-worker-entry.ts`      | The thin-entry pattern: bootstrap wired to the reference setup         |
-| `failing-worker-entry.ts`   | A deliberately-throwing entry: pins the worker-crash settlement path   |
-| `fake-transport.ts`         | The same-thread reference double: clones every payload, sync calls     |
+| Path                          | Purpose                                                                |
+| ----------------------------- | ---------------------------------------------------------------------- |
+| `reference-worker-setup.ts`   | Config-driven worker logic: emit/call/getConfig globals, halt stamping |
+| `reference-thread-logic.ts`   | Drop-a-sentinel / yield-the-rest, echo calls, limit-shape refiner      |
+| `test-worker-entry.ts`        | The thin-entry pattern: bootstrap wired to the reference setup         |
+| `test-worker-entry.bundle.js` | GENERATED, gitignored — the entry above as a classic-loadable IIFE     |
+| `failing-worker-entry.ts`     | A deliberately-throwing entry: pins the worker-crash settlement path   |
+| `fake-transport.ts`           | The same-thread reference double: clones every payload, sync calls     |
 
 ## Navigation
 

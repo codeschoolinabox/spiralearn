@@ -1953,6 +1953,21 @@ that each field is judged independently with no field inferred from another. The
 only instruments are the Refactor step and `ar-4`, so it is named in the `ar-4`
 prompt for the one-more increments rather than left to be noticed.
 
+⚠ **SHARPENED at increment 3 by `ar-4`, and the sharpening is worth more than
+the original note: the ban covers reusing the shared BOOLEAN, not only the
+`Verdict` string.** Increment 3 extracted a `verdictOf(agrees: boolean)` helper,
+which does **not** make the shortcut easier to reach in the sense above — there
+is no natural place in a single-expression-per-field object literal to read a
+sibling's `Verdict` back. What it does create is an adjacent temptation:
+hoisting `claim.elementKind === element.kind` into one named boolean and reusing
+**that** across the kind verdict and the one-more arm. The result is identical
+by construction, and it is the same inference the sketch bars — each field
+recomputes its own comparison rather than sharing a computed quantity with
+another, a boolean included. ⚠ It is also why `verdictOf` takes a **boolean**
+rather than a `(claimed, actual)` pair: the one-argument form forces every call
+site to spell its own comparison out in plain sight, where a two-argument form
+would bury it and make the sharing reachable by reference.
+
 #### The contract amendment's AR round — TWO PAUSES, both on the agent's own follow-ons
 
 `ar-1` and `ar-2` reviewed the amendment before it landed and **both returned

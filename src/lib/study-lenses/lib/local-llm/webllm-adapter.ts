@@ -13,7 +13,7 @@ import { CreateMLCEngine, prebuiltAppConfig } from '@mlc-ai/web-llm';
 import freezeInPlace from '@utils/freeze-in-place.js';
 
 import decompose from './decompose.js';
-import type { LoadProgress, LoadedModel, RuntimeAdapter } from './types.js';
+import type { AdapterModel, LoadProgress, RuntimeAdapter } from './types.js';
 
 type MakeWebllmAdapterDeps = {
 	readonly createEngine?: typeof CreateMLCEngine;
@@ -26,9 +26,11 @@ type Sampling = { readonly temperature: number; readonly max_tokens: number };
 /**
  * Builds the WebLLM {@link RuntimeAdapter}: it validates a webllm load against
  * the app config, brings the model up via `CreateMLCEngine` (reporting the
- * one-time fetch through `onProgress`), and returns a LoadedModel whose
- * `generate` sends the finished prompt as a single user message (no system
- * prompt) with the per-family sampling defaults, then decomposes the reply.
+ * one-time fetch through `onProgress`), and returns an {@link AdapterModel}
+ * whose `generate` sends the finished prompt as a single user message (no
+ * system prompt) with the per-family sampling defaults, then resolves the
+ * decomposed reply — the raw seam the module wraps into the public
+ * LoadedModel (outcome construction is the wrapper's, not this adapter's).
  *
  * @param deps - Injectable seams; default to the real WebLLM engine + app config.
  * @returns A {@link RuntimeAdapter} for the `webllm` runtime kind.
@@ -41,7 +43,7 @@ export default function makeWebllmAdapter({
 		load,
 		_fetchUrl,
 		onProgress,
-	): Promise<LoadedModel> {
+	): Promise<AdapterModel> {
 		// fetchUrl is unused: WebLLM resolves weights from its app config by
 		// modelId, so the catalog's per-runtime URL is not consumed here.
 		if (load.runtime !== 'webllm') {

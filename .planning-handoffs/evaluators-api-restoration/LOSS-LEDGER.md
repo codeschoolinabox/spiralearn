@@ -1476,9 +1476,11 @@ execution and never holds one alone.
     error is worth naming: "the row that replaces this member cannot
     discriminate it" was widened to "this name cannot be discriminated", across
     a scope the measurement never covered.
+  - **Four items are carried OPEN at the unit's close** — see
+    [§ Open items carried into execution](#open-items-carried-into-execution).
   - Recorded here per HR-21. Encoded at
-    `src/lib/study-lenses/lib/engine/tests/latched-built-ins{,.browser}.test.ts`
-    and `worker/README.md`.
+    `src/lib/study-lenses/lib/engine/tests/latched-built-ins{,.browser}.test.ts`,
+    `worker/README.md` and `worker/DOCS.md`.
 
 - **The klve unit's fidelity rows live in their own ledger (2026-09-05).** The
   SUPERSEDED-BY-KLVE unit's member-by-member classification — `restore`-default
@@ -1587,6 +1589,43 @@ contradicts it. No pin fell outside the vocabulary.
 | intercept:504 | flat charge arithmetic; a floor of 500 is meaningful                                            | retained    | same note                                                                                                                                                                                                                              |
 
 ## Open items carried into execution
+
+- **Four items carried out of prerequisite 1's Phase 1, the worker built-ins
+  latch (2026-09-09).** None is owed by that unit and none is a defect it
+  introduced; it closed AR-5-cleared with HR-23's gate open. Provenance differs
+  per item and is stated rather than blanketed — the first two were recorded in
+  `12ced0c9`'s body, the second two surfaced while drafting this entry, from a
+  fresh read of the twin and of `README.md` against `DOCS.md`'s post-`12ced0c9`
+  wording.
+  - **`worker/DOCS.md § What counts as compliant` still says "only a minority of
+    the captured set is reachable by a program after it starts", and that is
+    probably false**
+    `[read: worker/DOCS.md § What counts as compliant, closing paragraph]`. A
+    hand classification across `bootstrap.ts`, `read-call-response.ts` and
+    `create-buffer-views.ts` puts **ten of twenty** capture sites reachable
+    after the program starts — half, not a minority
+    `[relayed: ar-4, which traced all twenty call sites and reproduced the split independently; explicitly a read-and-reason trace, NOT a scripted sweep]`.
+    It reads stale on REACHABILITY alone, independent of the coverage rows
+    `e916439f` added, since reachable and discriminated are different
+    properties. **Correcting it needs the by-site sweep `worker/README.md`'s
+    Atomics map now demonstrates, produced by a script** — publishing a fresh
+    count without one is the defect this unit committed four times and had
+    caught four times, every one by a reviewer rather than by its author. Its
+    own unit, not a touch-up. Recorded at `12ced0c9`.
+  - **Nothing in-repo pins the `GLOBAL_SCOPE.Reflect` residual as a regression
+    guard**
+    `[measured: grep -rn "Reflect" over engine/ -> prose only, in DOCS.md and README.md, never a test file; confirmed by ar-4]`.
+    The one bare-object capture defeats both instruments and only prose says so.
+    A row belongs with the unit above. Recorded at `12ced0c9`.
+  - **The twin has no row for `globalThis.Atomics = null`**, though three
+    behavioral rows in `tests/latched-built-ins.browser.test.ts` now use exactly
+    that shape
+    `[read: notional-machine.md — its table carries the member-mutation case only]`.
+    Pre-existing. Surfaced 2026-09-09, not previously recorded anywhere.
+  - **`worker/README.md`'s residual bullet re-derives what `DOCS.md` now states
+    plainly**, since `12ced0c9` moved the qualifier to the site of the claim
+    `[read: README.md § What the rule does not reach, the bare-object bullet]`.
+    Cosmetic. Surfaced 2026-09-09, not previously recorded anywhere.
 
 - **The engine's yield-charge opt-out** — raised first by the semantics tracer,
   re-raised by intercept (human ruling 2026-08-04): the engine deducts a flat

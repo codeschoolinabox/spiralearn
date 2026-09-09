@@ -36,7 +36,7 @@ Vocabulary, the contracts, and the correspondence tables:
    throw the typed failure; empty code does not.
 
 4. **Collect** (the host executes; the collector accumulates) — two moments,
-   deliberately distinct. CREATION: `createCollector` takes the namespace, the
+   deliberately distinct. CREATION: collector creation takes the namespace, the
    stamp, the residual bundle, and the caps; latches the intrinsics, mints the
    anchor family from the stamp, seeds the counters, zeroes `t0` — all before
    learner code runs. ACCUMULATION: the instrumented text runs wherever the host
@@ -75,8 +75,8 @@ flowchart TD
         ACC -->|residual gates then emission — ordinal minted, frozen| WIRE[recorded trace events — wire-safe, VR-valued]
         RUN -->|a cap exceeded| TRIP[marked throw into the program]
     end
-    OUT -->|hand to createCollector — the pairing-by-construction pair| STAMP
-    RES -->|hand to createCollector — the residual runtime half: filters · range · logs/dt| WIRE
+    OUT -->|hand at collector creation — the pairing-by-construction pair| STAMP
+    RES -->|the residual runtime half — held from collector creation, consumed by the residual gates: filters · range · logs/dt| WIRE
     WIRE -->|finish — thread side, snapshot legs undescribed| FINAL[final emitted data]
 ```
 
@@ -99,11 +99,11 @@ flowchart TD
   compile time and put no thread code in a program chunk, so both realms import
   it freely. Trip classification is in-realm (the marker does not survive a
   structured clone).
-- **Arming precedes execution.** Collector CREATION is its own moment:
-  `createCollector` latches the intrinsics, mints the anchor family from the
-  stamp, seeds the counters, and zeroes `t0` — all before any learner code can
-  run or redefine. Accumulation is everything after. (The `maxTime` consequence
-  of `t0`-at-creation is documented in the machine twin.)
+- **Arming precedes execution.** Collector CREATION is its own moment: the
+  creation call latches the intrinsics, mints the anchor family from the stamp,
+  seeds the counters, and zeroes `t0` — all before any learner code can run or
+  redefine. Accumulation is everything after. (The `maxTime` consequence of
+  `t0`-at-creation is documented in the machine twin.)
 - **Counting is unconditional; recording is configured.** Every text-derived
   observation point counts (a gated-off point keeps its bare count touch);
   synthetic events emit without counting; the anchor family contributes exactly
@@ -130,10 +130,10 @@ flowchart TD
 - The engine and the evaluator kind: nothing here imports either.
 - The wrapper ecosystem, language routing, and cache ids that did not cross
   (README § What does not cross).
-- The caller's same-resolution pairing: the residual bundle handed to
-  `createCollector` must come from the SAME resolution the text was instrumented
-  with. Pairing-by-construction covers namespace + stamp (both returned); the
-  residual is the caller's half of the obligation — the library cannot detect a
+- The caller's same-resolution pairing: the residual bundle handed at collector
+  creation must come from the SAME resolution the text was instrumented with.
+  Pairing-by-construction covers namespace + stamp (both returned); the residual
+  is the caller's half of the obligation — the library cannot detect a
   mismatched resolution (data-model.md names the invariant).
 - D1 provenance minting, D2 chain walks, D3 async/generator/class moments, D4
   caught-throw observation, D5 increment sub-events, D6 switch/labels, D7

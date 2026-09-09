@@ -727,8 +727,9 @@ instrument); guarded-worker-base owns halt core/finisher. This module's terms:
 - **capture plan** — resolved options translated into the transform's
   per-node/per-subkind decisions (`derive-capture-plan.ts`). **binding-kind
   map** — the variableKinds pre-walk's output: per-scope name → declaration kind
-  (var/let/const/function/param/catch), consumed by the instrumenting pass to
-  bake the spec-correct declare/initialize bursts.
+  (var/let/const/class/function/param/catch — richer than the event-side
+  `BindingKind`, which rides the catch binding on `param`), consumed by the
+  instrumenting pass to bake the spec-correct declare/initialize bursts.
 - **the residual bundle** — the runtime-residual half of one resolution
   (resolved name filters · `range` · `logs`/`dt`), handed to `createCollector`
   and applied at emission; the per-leg table's COLLECTOR column as a typed

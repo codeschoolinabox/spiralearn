@@ -1041,7 +1041,7 @@ export type InstrumentInput = {
 
 /**
  * The runtime-residual half of one resolution — exactly the gates the ruled
- * per-leg table places at COLLECTOR (the per-site name filters, the range
+ * per-leg table places at COLLECTOR (the per-address name filters, the range
  * window, dt/logs shaping), applied at emission. The transform-side legs
  * (`data.scopes`, `data.value`, every layer/subkind toggle) never reach the
  * collector: they are baked, or absent, in the text. MUST come from the SAME
@@ -1049,7 +1049,8 @@ export type InstrumentInput = {
  * namespace + stamp; the residual is the caller's half of that obligation.
  */
 export type ResidualOptions = {
-	/** The resolved name filters, by their option address (the five sites). */
+	/** The resolved name filters, by their option address (the five filter
+	 * addresses; "site" stays reserved for observation points). */
 	readonly filters: {
 		readonly expression: {
 			readonly variables: ResolvedNameFilter;

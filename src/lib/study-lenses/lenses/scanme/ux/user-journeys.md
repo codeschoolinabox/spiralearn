@@ -59,17 +59,24 @@ past whitespace on its own while they are looking at their own answer.
 more presses. They have now seen all three fates and the rhythm is: press, look,
 press, look.
 
-> ⚠ **doubt, and the biggest one.** By press eight there is nothing new. Every
-> remaining press confirms a rule the learner already holds — a letter run
-> becomes a token, a space evaporates, a comment is set aside — and confirmation
-> is not learning. `spellme` has the same shape and answers it badly (its own
-> twin says claims six through fifteen "ask a lookup, not a question"), but
-> `spellme` at least has a wrong answer available. **Here there is no wrong
-> answer at all, so there is not even the friction of being asked.** The two
-> candidate answers are both unbuilt: choose programs for this lens rather than
-> letting it run on any program, or give the walk somewhere to arrive — which is
-> what the stop does on a broken program, and what a whole program does not
-> have.
+> ⚠ **doubt, and it was the biggest one until 2026-09-08.** By press eight there
+> is nothing new to be _shown_. Every remaining press confirms a rule the
+> learner already holds — a letter run becomes a token, a space evaporates, a
+> comment is set aside — and confirmation is not learning. `spellme` has the
+> same shape and answers it badly (its own twin says claims six through fifteen
+> "ask a lookup, not a question"), but `spellme` at least has a wrong answer
+> available.
+>
+> **The ruling answers it, and the answer is that the question is the learner's
+> to ask.** This lens is for **silent prediction**: press twenty is not the
+> twentieth showing, it is the twentieth self-set question, and a learner who
+> predicts before pressing gets friction without a gate. That is a real answer
+> and it is not a complete one — **it relocates the risk rather than removing
+> it.** A learner who does not predict sees a slideshow, and nothing on the
+> surface prompts them to start. **What the design now owes is whatever makes
+> predicting the obvious thing to do**, and no wireframe draws it. The two older
+> candidates stand as fallbacks: choose programs for this lens, or give the walk
+> somewhere to arrive.
 
 **1:00 — the comment.** They reach `// hi`. It is marked set aside, in place.
 They did not have to do anything, and it stayed visible — which is the same
@@ -141,34 +148,54 @@ open the `tokens` phase to see what the machine makes of it.
 **0:00.** The lens is offered — which is already the difference from `spellme`,
 which would not be. The source is drawn whole, nothing coloured.
 
-**0:10 — they walk.** `const`, space, `x`, space, `=`, space. Six presses, six
+**0:10 — they walk.** `const`, space, `x`, space, `=`. **Five** presses, five
 ordinary elements, exactly as on a working program. Nothing warns them.
 
+⚠ The walk ends on the `=` — a token — and it could not have ended anywhere
+else. [`../README.md`](../README.md) states the structural reason: on a partial
+reading the walk's last element is **always a token or a set-aside comment,
+never trivia**, because the account's extent is fixed by the last of those two.
+An earlier revision of this journey had them press six times and stop on a
+space, which is a state the contract forbids.
+
 **0:25 — the forward button is gone.** They pressed it and now it is not there.
-Where the walk ended, the surface says the scan stopped here, and reports what
-the machine said: _unterminated string constant_. The rest of their program sits
-below, uncoloured, marked as never reached.
+Where the walk ended, the surface says the scan stopped here, in a **quiet**
+region below the source — a sentence, not a panel, because the drawing is still
+the subject. The rest of their program sits below in two parts: **the space
+after the `=`, the newline and the indent** — all of which the scanner read
+cleanly, drawn as read but carrying no fate; and from the open quote onward,
+reached by nothing. [measured on this program shape: five elements, extent 9,
+offset 14, so the unaccounted read is the space, the newline and the three
+spaces of indent — the space belongs to that region and not to the walk.]
 
 **They were not told at the start and they were not interrupted.** They walked
 into it. The last thing they did before finding out was watch a perfectly
 ordinary `=` become a token, which is the honest account of what the machine
 did: it was fine, and then it was not.
 
-> ⚠ **doubt.** A learner who opens a broken program and presses forward six
+> ⚠ **doubt.** A learner who opens a broken program and presses forward five
 > times before learning it is broken may reasonably feel the lens wasted their
-> time. The counter is that those six presses **are the answer to "how far did
+> time. The counter is that those five presses **are the answer to "how far did
 > it get"**, and a banner at the top would replace an experience with a fact.
 > The author believes the counter and records that he may be wrong about it,
 > because the person best placed to say is a learner in a hurry.
 
 And one that is about the arrangement rather than the pacing:
 
-> ⚠ **doubt, sharper.** The walk ends at the account's extent and the machine's
-> complaint points at an offset which may sit **later**. The characters in
-> between belong to the turn that failed — they are neither walked nor plainly
-> "never reached". Nothing in the arrangement distinguishes them today, and a
-> learner asking "so what happened to _those_ characters?" is asking a good
-> question the surface cannot answer.
+> ⚠ **doubt, sharper — and ANSWERED since this document was first written, with
+> a residual.** The walk ends at the account's extent and the machine's
+> complaint points at an offset which may sit **later**. An earlier revision of
+> this paragraph said the characters in between "belong to the turn that
+> failed"; that was **measured false**. The extent is fixed by the last token or
+> set-aside comment, and trivia is neither — so those characters are **trivia
+> the scanner read cleanly** and the account cannot represent. Measured up to
+> six of them, and they can carry a mark.
+>
+> The arrangement now distinguishes them: read, and carrying no fate. **The
+> residual is that "read, and we cannot say what became of it" is a strange
+> thing to show a learner**, and it exists only because the account's extent is
+> defined the way it is. The honest fix is upstream, in embody, and is not this
+> lens's to take.
 
 ## Journey 5 — the learner who does not use a mouse
 
@@ -201,9 +228,12 @@ assuming an attribute speaks.
 1. **The reward is a colour change**, where the sibling's is motion, and this
    lens gave up the motion on purpose. Journey 1's doubt is the largest risk in
    the design.
-2. **Confirmation sets in around press eight** and nothing in the lens answers
-   it. Both candidate answers — curating programs, or giving the walk somewhere
-   to arrive — are outside what is being built.
+2. **Confirmation sets in around press eight**, and the silent-prediction ruling
+   answers it by **relocating** it rather than removing it: a learner who
+   predicts is answering self-set questions, and a learner who does not sees a
+   slideshow. What the design now owes is whatever makes predicting the obvious
+   thing to do, and nothing draws that yet. Curating programs and giving the
+   walk somewhere to arrive stand as fallbacks.
 3. **The back button's justification is thin** and is the author's reasoning
    rather than an observation.
 4. **Run collapsing looks like a skip.** The fix is a label, not a partition,
@@ -215,13 +245,37 @@ assuming an attribute speaks.
    element's kind would cost one line of the arrangement. It is deliberately not
    in the DOM contract, because whether this lens teaches the vocabulary or only
    the destinations is a scope question rather than a layout one.
-6. **The characters between the extent and the reported offset** are drawn as
-   though they were never reached, and they were not exactly never reached.
+6. **The characters between the extent and the reported offset** now have their
+   own treatment — read, no fate — but the reason they need one is an upstream
+   definition this lens can only name.
 7. **Nothing is designed for a screen reader** beyond `aria-current`.
 
 None of the first four is a bug; they are the shape of an exercise that asks
 nothing, which is what a design review is for. **Items 5 and 7 are different** —
 each names something the surface could carry and does not, and each is cheap.
+
+## The control this document considered and refused
+
+Three separate doubts above — the back button's thin justification, the missing
+way home, and the keyboard learner's one key repeated — are all answered at once
+by a single position control: a slider from `0` to `n`. One tab stop, both
+directions from the arrow keys, random access, and `data-position` becomes the
+control's own value rather than a derived attribute. Naming it is owed, because
+a twin that raises three doubts one control resolves and never mentions that
+control has not finished its analysis.
+
+**It is refused, and the ground is this lens's whole purpose.** A slider invites
+scrubbing, and scrubbing past a transition is exactly what this surface exists
+to prevent — the sibling's twin already records that a learner watching the
+wrong place misses the evaporation, and a scrubber makes missing it the default.
+It also destroys silent prediction: you cannot predict the next step while
+dragging through forty of them. **One press, one turn of the machine** is the
+interaction, and a continuous control is not that.
+
+The sub-option — buttons for stepping **plus** a slider as a scrubber, which is
+what a video player does — is refused for the same reason and recorded so it is
+not re-proposed as new. If the way-home problem is ever worth solving, a
+**return-to-start** control is the shape to try first, because it is discrete.
 
 ## Navigation
 

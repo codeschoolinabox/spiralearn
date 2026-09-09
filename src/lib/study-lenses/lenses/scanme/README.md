@@ -88,9 +88,27 @@ is marked as evaporated while still occupying its column. That is the whole
 difference in the surface, and it is what lets this lens draw the one thing
 `spellme` cannot — see § UI structure.
 
-**The fate table and the mark predicate are this module's own copies, and that
-is a decision rather than an oversight** — see [`DOCS.md`](./DOCS.md) §
-Decisions for the grounds and for the trigger that would extract them.
+**The fate table, the mark predicate and the per-element wrapper shape are this
+module's own copies, and that is a decision rather than an oversight.** Three
+artifacts, not two, because a future extraction has to move all three.
+
+The grounds, stated here where the design gate can see them rather than deferred
+to `DOCS.md`: extracting the table needs the ten-kind union on the shared side,
+and that union is `spellme`'s `ClaimableKind` — "which kinds this exercise asks
+about is **this lens's decision**" [read:
+[`../spellme/types.ts`](../spellme/types.ts), the `ClaimableKind` doc] — so a
+shared module would have to invent a derivation-side concept and `spellme`'s
+value pin would go tautological. And migrating `spellme` changes `spellme`'s own
+contract, which is Phase-0 work for that module, owing its own design review.
+
+⚠ **The cost of copying is that a divergence between the two tables is
+invisible, and here it is paid down rather than accepted.** This module pins
+**every** row by value — not only the ten whose fate is the token tape, which is
+all `spellme`'s own intersection covers. The four trivia rows are precisely the
+ones this lens exists to draw and `spellme` never asks about, so a divergence
+there would compile clean on both sides today; pinned, it is a type error in
+whichever module diverges. The extraction trigger, if it ever fires, is a
+**third** consumer.
 
 ## What the learner does
 
@@ -99,10 +117,24 @@ at. Stepping forward reads one more input element; the source re-colours to show
 what became of it. Stepping back un-reads it.
 
 **The position is a count, not an index, and there are `n + 1` of them over `n`
-elements.** Position `0` is **before the scanner has read anything** — the whole
-source plain, nothing yet become of anything. At position `k`, the scanner has
-read `k` elements, and **the element it most recently read is the current one**:
-the one whose fate just resolved, and the one the learner is looking at.
+elements.** Position `0` is **before the scanner has read anything**: every
+element of the walk unscanned, nothing yet become of anything. ⚠ On a
+**partial** reading that is not the same as "the whole source plain" — the
+unaccounted read and the remainder are properties of the account rather than of
+the position, so they are drawn at position `0` exactly as at the last one, and
+on a program whose extent is `0` they are the only thing drawn. At position `k`,
+the scanner has read `k` elements, and **the element it most recently read is
+the current one**: the one whose fate just resolved, and the one the learner is
+looking at.
+
+**The learner predicts, silently, and nothing checks them** (human ruling
+2026-09-08). Before each press there is a question worth asking — what is the
+next element, and what becomes of it — and this lens never puts it into words.
+Pressing forward answers it. That is why the confirmation risk this exercise
+carries is smaller than it looks: a learner who predicts before every press is
+not being shown the same thing twenty times, they are answering twenty self-set
+questions. It is also why the drawing has to be legible at a glance: a
+prediction is only worth making against an answer you can read.
 
 **Every element is stepped onto, trivia included, and that is the design
 point.** `spellme`'s cursor advances past whitespace, line terminators and
@@ -134,34 +166,73 @@ is later)", handed to the same scanning leaf under its unchanged tiling contract
 [read: [`../../embody/README.md`](../../embody/README.md) § Failure grammar].
 **It still tiles; it tiles a prefix.**
 
-So the surface has two regions instead of one:
+So the surface has **three** regions, not one, and the middle one is the
+correction this design most needed:
 
-- **the walk** — the published elements, tiled over the account's extent,
-  stepped exactly as a whole reading is;
-- **the remainder** — the source past that extent, covered by **no element**. It
-  is not "the rest of the program the learner has not reached yet". It is the
-  turn the scanner was in the middle of when it gave up, plus everything after.
+- **the walk** — `[0, extent)`. The published elements, tiled over the account's
+  extent, stepped exactly as a whole reading is.
+- **the unaccounted read** — `[extent, offset)`. Characters the scanner read
+  **cleanly** that the account's extent does not reach. Drawn as **scanned**,
+  and deliberately carrying **no fate**, which is precisely true: the scanner
+  passed here, and nothing published says what became of it.
+- **the remainder** — `[offset, source.length)`. The failing turn and everything
+  after it, covered by no element and reached by nothing. ⚠ **Where the machine
+  reports no offset** the remainder is instead everything past the extent — the
+  failing turn _plus_ whatever trivia the account could not represent — so on
+  that branch alone it is not purely "reached by nothing", and calling it that
+  would re-commit the error this section exists to correct.
+
+⚠ **The middle region exists because the extent is defined by tokens and
+comments alone**, and trivia produces neither: the account's extent is "the end
+of the last token or set-aside comment, whichever is later", so **every run of
+trailing whitespace or line terminators the scanner completed falls outside
+it**. That run is not the failing turn and it was not never-reached — it is
+scanner work that happened and that the account cannot represent. It is
+unbounded in length, and it can contain a **marked** element, which is one of
+only two properties this lens draws.
+
+**A consequence worth stating, because it is what makes the walk end well:** on
+a partial reading the walk's last element is **always a token or a set-aside
+comment, never trivia** — a direct result of how the extent is defined. The last
+thing a learner steps onto is always something that _became_ something.
+
+**Where the machine reports no offset**, the last two regions collapse into one
+and the surface draws the remainder alone.
+
+⚠ **The better fix is upstream and is deliberately not taken here.** Redefining
+the account's extent as `cause.offset` where the cause reports one would make
+the middle region disappear, and it is what a learner asking "how far did it
+get?" is actually asking. But that extent is a 2026-09-01 human ruling in
+embody's own documents, so changing it is **embody's Phase 0, owing its own
+AR-1**. `scanme` is the first consumer that can see the seam; naming it is the
+most this lens should do.
 
 **The learner reaches the stop by walking into it, and the explanation is there
 when they arrive** (human ruling 2026-09-05). Nothing is announced up front and
 nothing interrupts: the last forward step lands on the last published element,
-and at that position — and only there — the surface says where the scan stopped
-and reports the machine's own message.
+and at that position — and only there — the surface says where the scan stopped.
 
-**This lens explains a stopped scan; it does not ask anyone to predict one.**
-That is the boundary with `spellme`, and the same ruling draws it: both lenses
-explain a failed tokenization, and the difference is the trigger — **`scanme`
-explains on passive arrival, `spellme` explains only if and after a learner
-mispredicts.** Neither is the other's subset.
+**The explanation is light, and the parse stays the subject** (human ruling
+2026-09-08). This lens **explains** rather than relays — embody withholds
+learner-worded explanation on purpose, "The cause keeps the parser's voice —
+learner-worded explanation is lens work" [read:
+[`../../embody/types.ts`](../../embody/types.ts), the `StageCause` doc] — but
+the explanation is a **quiet** region, not the surface's centre of gravity. What
+must be visually clear first and foremost is the parse itself. An explanation
+that competes with the drawing for attention has inverted this lens's whole
+priority, and a learner who cannot read the three fates at a glance is not
+helped by better prose about the one thing that went wrong.
+
+**The boundary with `spellme` is the trigger, not the content** (human ruling
+2026-09-05). Both lenses explain a stopped scan; `scanme` explains on **passive
+arrival**, `spellme` only **if and after a learner mispredicts**. Neither is the
+other's subset.
 
 ⚠ **The extent is the account's own, and it is not `cause.offset`.** "Where the
 cause reports an `offset`, the extent sits at or before it — the offset is the
 machine's report; the extent is the account's own, defined even when the machine
 reports none" [read: [`../../embody/README.md`](../../embody/README.md) §
-Failure grammar]. The walk ends at the extent. The machine's complaint points at
-the offset, which may sit **later**, and the characters in between are inside
-the turn that failed. The surface must not draw the offset as the walk's end,
-and it must still work when the machine reports no offset at all.
+Failure grammar]. The walk ends at the extent, never at the offset.
 
 ⚠ **`ok: false` is "a discriminant, not a wall — an accepted cost, weighed"**
 (human ruling 2026-09-01): under one shared `value` name, "a read that skips the
@@ -241,31 +312,74 @@ lens teach less. If one is ever owed, it arrives with a reason and a default.
     <span data-scanme-element           — one per element, in sequence order
           data-element-kind="…"
           data-fate="token-tape|set-aside|consumed"
-          data-standing="scanned|current|unscanned"
+          data-standing="scanned|unscanned"
           data-marked                   — presence only
           aria-current="true">          — on the current element alone
-    <span data-scanme-remainder>        — partial readings only: the source
-                                          past the walk's extent
+    <span data-scanme-unaccounted>      — a partial reading whose extent is
+                                          before the reported offset; absent
+                                          otherwise. NO data-fate, NO
+                                          data-standing, NO data-marked
+    <span data-scanme-remainder>        — partial readings: the failing turn
+                                          and everything after it
   <nav data-scanme-controls>
     <button data-scanme-back>           — absent at position 0
     <button data-scanme-forward>        — absent at the last position
   <div data-scanme-stop>                — partial readings, last position only
-  <div data-scanme-legend>              — the three fates
+  <div data-scanme-legend>              — the three fates, plus the two
+                                          partial-reading treatments wherever
+                                          the surface draws them
 </div>
 ```
+
+**The middle region carries `data-scanme-unaccounted` and nothing else, and each
+absence is load-bearing.** No `data-fate`, because nothing published says what
+became of those characters. No `data-standing`, because presence is the state
+and standing is derived from an element's place in the walk — which this span
+does not have, and on which it would report the same value at every position. No
+`data-marked`: the region **can** contain a marked element, but saying which
+characters would mean deriving elements over source the account does not cover,
+which this lens must not do.
+
+**It is absent when nothing lies between the extent and the offset.** The two
+can coincide — measured, a program ending in an unterminated template opened
+directly after a semicolon and a space gives an extent and an offset of 14 — and
+the span is then not drawn at all, rather than drawn empty.
 
 **The characters never move, and that is the contract.** One span per element,
 in sequence order, holding that element's verbatim text; stepping changes
 `data-standing` and `data-position` and **nothing else**. The span count does
 not change, no span's text changes, and no span is added or removed by walking.
 A test that steps and then asserts the span count and each span's text are
-unchanged is the test that this lens does what it says.
+unchanged is **necessary and not sufficient** — it passes on a surface where
+every space has collapsed to nothing and every character has moved. Witnessing
+the contract needs rendered geometry or computed style, not span text.
+
+⚠ **Whitespace preservation is a structural constraint of the source region, not
+tidiness.** A span holding a run of spaces or line terminators collapses in
+default HTML rendering, and a space with no width cannot be drawn as evaporated
+— which is this lens's central moment. `spellme.css` already carries the same
+rule in its own voice, calling `white-space: pre-wrap` load-bearing rather than
+tidiness, and a region that renders one span per element needs it more, not
+less. A `LineTerminator` run element is additionally a **multi-line** span,
+whose inline box fragments across line boundaries; how a fate is drawn on it is
+the hardest drawing in this surface, and it is deferred to a sandbox checkpoint
+rather than settled here.
 
 **`data-position`, and deliberately not `data-cursor`.** `spellme`'s
 `data-cursor` indexes **elements** and rests on the element being asked about.
 This is a **count of elements read**, over `n + 1` values, and its zero means
 _before anything_. Two different quantities must not share one attribute name —
 the package glossary's own rule against homonyms, applied to a selector.
+
+**`data-standing` is BINARY, and `aria-current` alone marks the current
+element.** Read / not read is true of every element; which one is current is a
+singleton pointer. Those have different cardinalities and must not share one
+enum. A three-valued standing would make `[data-standing='scanned']` **false of
+the current element**, which has been scanned — so a selector for "everything
+the scanner has read" would always miss the most interesting one — and it would
+duplicate `aria-current`, which the paragraph below forbids. CSS binds
+`[aria-current='true']` for the current treatment, on `spellme`'s own
+`[aria-pressed='true']` precedent.
 
 **`data-standing` is the axis `spellme` has no analogue for**, and it is what
 "highlighted in place depending on what becomes of it" actually needs. The fate
@@ -290,6 +404,13 @@ leaves a presence-only `data-spellme-break` on the token tape — two shapes for
 one property, because there are two regions. Here there is one region, so there
 is one shape, and it is the presence-only one: the same absence-is-the-state
 rule the family already follows.
+
+⚠ **Across the family that makes a bare `[data-marked]` ambiguous**, and a
+second lens over one sequence is exactly what invites a shared test helper.
+`spellme` renders `data-marked="false"` on unmarked jar entries, so
+`[data-marked]` selects every jar entry there and only marked elements here.
+Within either lens the design is coherent; a helper written against both must
+key on the value, not on the attribute's presence.
 
 **`aria-current` carries the current element, and no `data-*` hook duplicates
 it.** A moving position signals nothing to a screen reader, and `aria-current`
@@ -319,8 +440,8 @@ The package glossary owns the shared meanings;
 kind_, _trivia_, _tiling_ and _run collapsing_, and this lens uses all five
 unchanged. These are this lens's own.
 
-⚠ **Two words in this module's neighbourhood are homonyms, and both are resolved
-here rather than left to collide.**
+⚠ **Three words in this module's neighbourhood are homonyms, and all three are
+resolved here rather than left to collide.**
 
 - **_gate_** — in `spellme` this is a **learner-facing rule**: the stream
   advances only on a correct claim. **This lens has no such thing.** Where this
@@ -333,11 +454,34 @@ here rather than left to collide.**
   The human's seed sentence for this lens says "without prediction", and **that
   sentence is the seed, not the glossary**: read in package vocabulary it would
   say this lens is not for frogrammers, which is the opposite of true. What this
-  lens lacks is a **claim**, a **verdict** and a way to be **wrong** — and a
-  learner is welcome, and expected, to predict what the next step will do before
-  taking it. Nothing here judges the prediction, which is the difference from
-  `spellme`.
+  lens lacks is a **claim**, a **verdict** and a way to be **wrong**.
 
+  **Silent prediction is what this lens is FOR** (human ruling 2026-09-08). The
+  learner predicts what the next step will do, in their head, and presses
+  forward to see. Nothing asks them, nothing records it, and nothing judges it —
+  which is the entire difference from `spellme`, where the same prediction is
+  submitted as a claim and gated. This is why the parse must be **visually clear
+  first and foremost**: a surface you cannot read at a glance cannot be
+  predicted against.
+
+- **_extent_** — in this document, embody's sense: the **boundary** of a partial
+  reading's account, at the end of the last token or set-aside comment. ⚠
+  `spellme` defines the same word as a **width** — "how far the learner claims
+  the element reaches, as a count of characters" — over the very same sequence.
+  A reader arriving from that lens will read "the walk ends at the extent" as a
+  count. This document never uses the width sense, and `data-extent`, which
+  `spellme` carries, is deliberately absent from this contract.
+
+- **a reading** — what the tokens stage published about this program, and the
+  value behind `data-reading`. A **whole reading** covers the source; a
+  **partial reading** is an account's bounded prefix, published on a failed
+  stage. The word is embody's and `lib/scanning`'s before it is this lens's;
+  what this lens adds is the whole/partial distinction as a contract value the
+  surface draws.
+- **the account** — embody's term, used unchanged: what a failed stage carries
+  besides its cause. For the tokens stage that is the tokens and comments
+  completed when the failing turn was reached, plus the bounded element sequence
+  over them. This lens reads an account and never builds one.
 - **the walk** — the element sequence as this lens holds it: every input element
   carrying the fate its kind implies and, where it has one, its mark. On a
   partial reading the walk is the account's bounded sequence, and it ends at the
@@ -348,9 +492,11 @@ here rather than left to collide.**
 - **step** — one move of the position, forward or back, by exactly one. It is
   clamped: stepping back at `0` and forward at the last position do nothing, and
   the control that would do nothing is **absent** rather than disabled.
-- **standing** — where the scanner stands relative to one element: `scanned`,
-  `current`, or `unscanned`. Derived from the position and the element's own
-  place in the walk; never stored, and never a judgement of anything.
+- **standing** — whether the scanner has read one element: `scanned` or
+  `unscanned`, and nothing else. Derived from the position and the element's own
+  place in the walk; never stored, and never a judgement of anything. **Binary
+  on purpose** — which element is _current_ is a separate, singleton fact and
+  rides `aria-current`.
 - **the current element** — the one the scanner **most recently read**, and the
   one whose fate the learner is looking at. There is none at position `0`,
   because nothing has been read.
@@ -361,9 +507,15 @@ here rather than left to collide.**
 - **mark** — one property, and only this one: the syntactic grammar reads a line
   break here. Two elements carry it. It is never a judgement of anything a
   learner did.
-- **the remainder** — on a partial reading, the source past the walk's extent,
-  covered by no element. The turn the scanner was inside when it stopped, plus
-  everything after it.
+- **the unaccounted read** — on a partial reading, the source between the
+  account's extent and the machine's reported offset. The scanner read these
+  characters cleanly; the account simply does not reach them, because the extent
+  is fixed by the last token or set-aside comment and trivia is neither.
+  Scanned, and carrying no fate.
+- **the remainder** — on a partial reading, the source from the machine's
+  reported offset onward: the failing turn and everything after it, covered by
+  no element. Where the machine reports no offset, the remainder absorbs the
+  unaccounted read and there is no middle region.
 - **the stop** — the last position of a partial reading, where the surface
   reports that the scan ended and what the machine said about it. Reached by
   walking into it; never announced ahead of time.
@@ -394,12 +546,21 @@ here rather than left to collide.**
   worth seeing.
 - **A program that does not lex** — served as a partial reading, ending at the
   stop. See § When the scan stops early.
-- **A partial reading whose prefix is empty** — the account is published on
-  **every** tokens failure, and "a stop before any complete turn yields empty
-  channels", so a source failing on its first character produces a walk of zero
-  elements with a remainder covering everything. The surface is then the stop
-  and nothing else: no spans, no step controls, and an explanation of why. **The
-  reason there is nothing to draw is the entire content.**
+- **A partial reading whose extent is 0** — no token and no set-aside comment
+  completed. ⚠ **This is NOT only "failed on the first character"**, which is
+  how an earlier revision of this section had it: the extent is fixed by tokens
+  and comments alone, so a program of nothing but trivia followed by a bad
+  character reaches it too — `"\n\n\n\""` fails on its **fourth** character and
+  still has an extent of `0`. The walk is empty, and the surface is the stop
+  plus whatever the scanner did read, drawn as unaccounted. **What there is to
+  say is that the scanner completed no token, not that it read nothing** — those
+  are different statements and only the first is true of a program with leading
+  blank lines.
+- **A partial reading whose unaccounted read is non-empty** — the scanner
+  completed runs of trivia the account's extent does not reach. They are drawn
+  as scanned and carry no fate, because nothing published says what became of
+  them. Measured up to six characters on ordinary sources, and it can contain a
+  **marked** element.
 - **A partial reading whose cause reports no offset** — the walk still ends at
   the account's own extent, which is defined regardless, and the stop reports
   the message without pointing at a character.
@@ -464,8 +625,17 @@ are stated here rather than left upstream.
   lens of the spellme family" as its reader. The 2026-09-05 ruling above settles
   the `scanme`/`spellme` half of a three-way seam; **the third lens's share is
   unsettled and is nobody's to claim by writing a README.** What this lens does
-  is show where a scan ended while walking a program. Whether asking a learner
-  _where the scanner stopped, and why_ is a separate exercise remains open.
+  is show where a scan ended while walking a program.
+
+  **The provisional seam, stated because this lens's own rules already imply it
+  and leaving it unsaid invites a re-derivation:** the family's discriminator is
+  **show versus ask**. This lens shows where the scan ended; a stopping-point
+  lens would **ask** a learner where it stopped and why. That axis is what the
+  2026-09-05 ruling uses to separate `scanme` from `spellme`, and it separates
+  `scanme` from a third lens the same way. It is **provisional** — nobody has
+  ruled it — and it is written down as the reading to argue with rather than as
+  a boundary this document drew.
+
 - **The empty-phase caption.** When the published member is absent altogether
   this lens declines, as every lens of this family does, and the phase draws its
   own empty-station reason. That caption belongs to the orchestrator, and
@@ -502,7 +672,8 @@ are stated here rather than left upstream.
 - **The user twin** (`twin-doc: user`, human ruling 2026-09-05):
   [`ux/`](./ux/user-journeys.md) — a journey document and wire-frames. Those two
   because this exercise's two live risks are **pacing** (is the twelfth step
-  still worth taking?) and **arrangement** (one region carrying three fates and
-  three standings at once).
+  still worth taking?) and **arrangement** (one region carrying three fates, a
+  binary standing, and — on a partial reading — two further treatments that are
+  not fates at all).
 - Kind contract: [`../types.ts`](../types.ts).
 - Embodiment contract: [`../../embody/types.ts`](../../embody/types.ts).

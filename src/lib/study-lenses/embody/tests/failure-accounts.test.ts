@@ -317,9 +317,21 @@ describe('failure accounts', () => {
 			).toBe(true);
 		});
 
-		it.skip('the cause still names the failing stage beside its account', () => {
+		it('the cause still names the failing stage beside its account', () => {
 			const { facts } = embody('const x = ;');
 			expect(!facts.ast.ok && facts.ast.cause.stage).toBe('ast');
+		});
+
+		it('the cause still reports the stopping point beside its account', () => {
+			const { facts } = embody('const x = ;');
+			expect(!facts.ast.ok && facts.ast.cause.offset).toBe(10);
+		});
+
+		it("the cause still speaks in the parser's voice beside its account", () => {
+			const { facts } = embody('const x = ;');
+			expect(!facts.ast.ok && facts.ast.cause.message).toContain(
+				'Unexpected token',
+			);
 		});
 
 		it.skip('phase accessibility is unchanged by an account', () => {

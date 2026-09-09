@@ -15,7 +15,7 @@ const ORDER: ReadonlyArray<LifecyclePhaseName> = [
 function buildStations(
 	standings: ReadonlyArray<Station['standing']>,
 ): ReadonlyArray<Station> {
-	return standings.map((standing, index) => {
+	return standings.map((standing, index): Station => {
 		const phase = ORDER[index];
 		if (standing === 'openable') {
 			return {
@@ -62,7 +62,7 @@ const AST_BARRED = buildStations([
 	'waiting',
 ]);
 
-describe.skip('deriveCaption', () => {
+describe('deriveCaption', () => {
 	describe('every phase served and none barred (Zero)', () => {
 		it('the caption holds nothing', () => {
 			expect(deriveCaption(buildStations(ALL_OPENABLE), null).holds).toBe(
@@ -71,7 +71,7 @@ describe.skip('deriveCaption', () => {
 		});
 	});
 
-	describe('one accessible phase is empty (One)', () => {
+	describe.skip('one accessible phase is empty (One)', () => {
 		it('the caption holds the count line', () => {
 			const stations = buildStations([
 				'openable',
@@ -96,7 +96,7 @@ describe.skip('deriveCaption', () => {
 		});
 	});
 
-	describe('several accessible phases are empty (Many)', () => {
+	describe.skip('several accessible phases are empty (Many)', () => {
 		it('the count reads how many stations stand bare', () => {
 			const stations = buildStations([
 				'openable',
@@ -110,7 +110,7 @@ describe.skip('deriveCaption', () => {
 		});
 	});
 
-	describe('a barring edge is drawn (Boundaries)', () => {
+	describe.skip('a barring edge is drawn (Boundaries)', () => {
 		it('the cause line takes the caption', () => {
 			expect(deriveCaption(TOKENS_BARRED, TOKENS_BREAK).holds).toBe('cause');
 		});
@@ -132,7 +132,7 @@ describe.skip('deriveCaption', () => {
 		});
 	});
 
-	describe('the two arms differ in shape (Interfaces)', () => {
+	describe.skip('the two arms differ in shape (Interfaces)', () => {
 		it('the cause arm carries its cause and its unreached count', () => {
 			expect(
 				Object.keys(deriveCaption(AST_BARRED, AST_BREAK)).toSorted(
@@ -163,7 +163,7 @@ describe.skip('deriveCaption', () => {
 		});
 	});
 
-	describe('the stage crosses the boundary (Exceptions)', () => {
+	describe.skip('the stage crosses the boundary (Exceptions)', () => {
 		it('carries the machine own message unrewritten', () => {
 			const caption = deriveCaption(AST_BARRED, AST_BREAK);
 			expect(caption.holds === 'cause' && caption.cause.message).toBe(
@@ -219,7 +219,7 @@ describe.skip('deriveCaption', () => {
 		});
 	});
 
-	describe('what it owns (Simple)', () => {
+	describe.skip('what it owns (Simple)', () => {
 		it('freezes the caption', () => {
 			const stations = buildStations([
 				'openable',

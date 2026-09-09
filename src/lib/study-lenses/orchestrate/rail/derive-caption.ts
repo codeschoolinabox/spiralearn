@@ -20,10 +20,9 @@
  * cause and the standings disagree, which is a defect of the same class as an
  * attached lens the roster cannot recover: reported loudly rather than
  * papered over.
- *
- * Phase 0 stub: the surface is the contract this unit locks; the body lands
- * in Phase 1, un-skipping its suite one cluster at a time.
  */
+
+import freezeInPlace from '@utils/freeze-in-place.js';
 
 import type { StageCause } from '../../embody/types.js';
 import type { Caption, Station } from '../types.js';
@@ -32,5 +31,15 @@ export default function deriveCaption(
 	_stations: ReadonlyArray<Station>,
 	_cause: StageCause | null,
 ): Caption {
-	throw new Error('deriveCaption: not implemented');
+	// Every arm is annotated `: Caption` before it is returned. That annotation
+	// is what makes a stray field an excess-property error: `freezeInPlace`
+	// infers its own type parameter from whatever it is handed and validates
+	// nothing, and the annotation reaches literals only — a spread of the same
+	// wrong shape type-checks clean.
+	//
+	// Nothing else is decided yet. The count arm arrives with the one-empty-phase
+	// cluster and the cause arm with the barring geometry; until then no station
+	// can send the caption anywhere but here.
+	const nothing: Caption = { holds: 'nothing' };
+	return freezeInPlace(nothing);
 }

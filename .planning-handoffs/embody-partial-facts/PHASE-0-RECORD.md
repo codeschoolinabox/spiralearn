@@ -106,12 +106,28 @@ points are settled.
     (`const x = ; const y = ;` → two marked references); (b) the ScopeDefinition
     / ScopeVariable / Scope markers — each with a feasibility probe first (can
     loose invent a declaration id or a scope-introducing block at all?
-    candidates `const = 5`, `function () {`), and the definition marker must pin
+    candidates `const = 5`, `function () {`) — feasibility now CONFIRMED for the
+    definition/variable cases [measured 2026-09-09, the S2 AR-5 reviewer's
+    probes: `const = 5` → loose invents the declarator id, an Identifier `✖`
+    with isDummy true; `function () {}` → invented function id; the
+    scope-introducer case still needs its own probe], so the unmarked-definition
+    state is REACHABLE today (`embody('const = 5')` publishes
+    definition/variable elements resting on invention unmarked; no consumer
+    reads the environment account yet) — and the definition marker must pin
     WHICH node field keys it (`name` vs `node`). Recorded so they are not lost;
     recovered-arm parenSpans and token/comment tie coverage rides the same open
     list (C4's carry), as does failure-arm freeze coverage for the entwined and
     environment accounts (C7's AR-3 concern 4, 2026-09-09 — the tokens and ast
     accounts are now pinned element-deep; those two arms have none).
+11. **The machine twin owes its recovering-reader section** (S2 AR-5 concern 1,
+    2026-09-09): `notional-machine.md` § When the scanner stops says the reader
+    "is not installed; … it owes its own section of this document when it is —
+    extension, not inheritance", and the README glossary records the same debt.
+    Since B1 (`870c8f34`) the reader IS installed and operating — the owed
+    section's trigger has fired, and the twin's "not installed" sentence is now
+    false of the tree. The twin edit itself is HUMAN-GATED (a Phase-0 artifact;
+    the C5 precedent): recorded here so the debt is tracked, flagged to the
+    human in the session report.
 
 ## Where the BRIEF's short-circuit enumeration was discharged (AR-5 concern 3)
 

@@ -275,3 +275,61 @@ workaround.
    constrained-JS, real intended entrant) before any Phase 0.
 7. Complex-systems course: confirm it is a peer/seam course, not an extension
    of data-shapes-processes-relationships.
+
+## 8. Coda — the je\* future-stance (human's stated position, 2026-09-09)
+
+Recorded as the human's stated stance in discussion, not a ratified repo
+ruling. It reframes what the whole track and study-lenses are for.
+
+**The stance.** Learning a programming language is learning to shape and
+express computational thoughts; writing large codebases will be LLM-delegated;
+a language's NM matters more than its syntax. Therefore intro courses should
+NOT teach warty professional languages (JS, Python) — they should teach
+**je\* languages**: purpose-built, SL-supported, each capped at its conceptual
+learning objective with no need to grow beyond it.
+
+**Why the old counterargument fails now** (agreed in discussion): pedagogical
+languages historically lost to professional ones on economics — employability
+pressure and the cost of building teaching environments. LLM delegation
+dissolves the first (the new professional skill is data thinking +
+frogramming/vibetoading, not syntax fluency); LLMs + owned interpreters
+collapse the second (building a je\* language plus lenses is now cheap). The
+constraint that made warty languages the intro default is removed by the same
+technology the stance assumes. Every mature discipline teaches with
+instruments designed for teaching; industrial-tool-first intro CS was the
+anomaly.
+
+**Sequence resolution of the audit problem** (human's ruling-in-discussion):
+delegation increases the need to READ professional languages, but that is a
+LATER course, taken after learners understand the NM↔language relationship.
+Terminal shape of the track: je\* languages first → lenses over unconstrained
+professional code last — possibly never writing it unaided.
+
+**NM fragmentation** (a family of je\* languages = a family of NMs, and
+misconceptions travel between models): accepted as a DESIGN OBLIGATION, not a
+defeater — the spiral is designed as an explicit NM progression with bridging
+instruments (the two-notations-one-machine experiment is such a bridge).
+
+**Designed syntax removes misconceptions by construction.** Example the human
+named: `<-` for assignment instead of the overloaded `=` (precedent: R, APL,
+early Smalltalk), buying back time for concepts. **Tension to resolve before
+adopting it here**: `take-1/README.md`'s declared anchor is `x = x + 1` — "a
+contradiction as mathematics, routine as code" — a lesson whose ENGINE is
+exactly the wart `<-` removes. Either the anchor changes, or the collision is
+staged deliberately (e.g., a lens that re-renders `<-` code in `=`-notation:
+under notation-as-rendering, a wart becomes a museum exhibit you visit, not
+air the learner breathes daily).
+
+**Decision rule (agreed):** CARVE a je\* language out of a professional one
+(JEJ) when the professional NM is itself the learning objective — F&V
+qualifies (its subject is the JS-ish machine and the dev/user split). BUILD
+FRESH when the thought is the objective and the host's warts are overhead —
+the data-thoughts and systems courses qualify.
+
+**The SL reframe (human: "the bigger vision I always dreamt towards"):**
+study-lenses' identity shifts from "a JavaScript study environment" to **an NM
+instrumentation platform that ships with languages** — which is what the § 3
+fork architecture already implements. A je\* language is itself "a lens made
+of grammar"; the stack recurses: SL lenses → grammars → conceptions of
+computation → data reflecting the world (that last layer is where the
+reality-check seam lands).

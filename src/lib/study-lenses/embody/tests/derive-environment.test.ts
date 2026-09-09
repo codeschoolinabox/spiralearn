@@ -3409,6 +3409,38 @@ describe('deriveEnvironment', () => {
 				expect(!stage.ok && stage.cause === cause).toBe(true);
 			});
 
+			it("the environment account requires entwined's own account, not just ast's", () => {
+				const entwinedCause = {
+					stage: 'entwined',
+					message: 'sentinel — span-guard degraded',
+				} as const;
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast } = deriveAst(snippet, tokens);
+				const stage = deriveEnvironment(snippet.type, ast, {
+					ok: false,
+					cause: entwinedCause,
+				});
+				expect(
+					!ast.ok && ast.value !== undefined && !stage.ok && stage.value,
+				).toBeUndefined();
+			});
+
+			it('a valueless binding leaves the ast cause carried alone', () => {
+				const entwinedCause = {
+					stage: 'entwined',
+					message: 'sentinel — span-guard degraded',
+				} as const;
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast } = deriveAst(snippet, tokens);
+				const stage = deriveEnvironment(snippet.type, ast, {
+					ok: false,
+					cause: entwinedCause,
+				});
+				expect(!ast.ok && !stage.ok && stage.cause === ast.cause).toBe(true);
+			});
+
 			it('the ast guard checks first — two distinct fabricated failures', () => {
 				const astCause = {
 					stage: 'ast',

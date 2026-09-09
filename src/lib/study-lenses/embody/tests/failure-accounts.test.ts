@@ -251,10 +251,18 @@ describe('failure accounts', () => {
 			).toBe(true);
 		});
 
-		it.skip('the environment account reads the recovered tree', () => {
+		it('the environment account reads the recovered tree', () => {
 			const { facts } = embody('const x = ;');
 			expect(!facts.environment.ok && facts.environment.value?.root.type).toBe(
 				'global',
+			);
+		});
+
+		it('the environment account holds the very recovered tree ast built', () => {
+			const { facts } = embody('const x = ;');
+			const recovered = facts.ast.ok ? undefined : facts.ast.value;
+			expect(!facts.environment.ok && facts.environment.value?.root.block).toBe(
+				recovered,
 			);
 		});
 

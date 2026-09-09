@@ -6,12 +6,14 @@ import { analyze } from 'eslint-scope';
 import ECMA_VERSION from './ecma-version.js';
 import toStageCause from './to-stage-cause.js';
 import type {
+	AstFailure,
 	Entwined,
 	Environment,
 	FactStage,
 	NodePath,
 	ScopeAccess,
 	SnippetType,
+	StageSuccess,
 	UsedBeforeBound,
 } from './types.js';
 
@@ -27,56 +29,33 @@ import type {
  * objects never cross the boundary — embody projects the fields its contract
  * exposes into plain objects its freeze can actually reach; the analyzer's
  * private bookkeeping stays off the contract. A failed upstream stage
- * short-circuits, carrying its cause unchanged — the origin stays named. A
- * throw inside the analysis or the projection is an embody defect, not
- * learner data: loud to the developer, a tagged `environment` cause to the
- * learner — never a throw.
+ * short-circuits, carrying its cause unchanged — the origin stays named,
+ * and where the entwined failure carries the recovered binding (README §
+ * Failure grammar) the same projection reads the recovered tree, published
+ * as this stage's failure arm's value with the ast cause still carried by
+ * identity. A throw inside the analysis or the projection over the
+ * machine's valid tree is an embody defect, not learner data: loud to the
+ * developer, a tagged `environment` cause to the learner — never a throw.
  */
 export default function deriveEnvironment(
 	type: SnippetType,
-	ast: FactStage<Program>,
+	ast: StageSuccess<Program> | AstFailure,
 	entwined: FactStage<Entwined>,
 ): FactStage<Environment> {
 	// the first upstream failure's cause carries, its origin still named —
-	// ast's cause already carries a tokens origin, entwined's carries both
+	// a grammar failure may carry the recovered account downstream
 	if (!ast.ok) {
-		return { ok: false, cause: ast.cause };
+		return toRecoveredReading(type, ast, entwined);
 	}
 	if (!entwined.ok) {
 		return { ok: false, cause: entwined.cause };
 	}
 
 	try {
-		const manager = analyze(ast.value, {
-			sourceType: type,
-			ecmaVersion: ECMA_VERSION,
-		});
-		// the analyzer's published types are stale (@types/eslint-scope omits
-		// fields and types nodes as estree) — embody reads the manager through
-		// its own structural view: one documented untyped-library boundary read
-		const foreignRoot = manager.globalScope as unknown as ForeignScope;
-		const intern = newInterner();
-		const root = projectScope(foreignRoot, intern);
-
-		// ast and entwined must be co-derived from one snippet: byPath reads
-		// paths for the very nodes this tree holds. Build the node→path reversal
-		// once and share it between the cross-link stamp and the scope index.
-		const pathOf = new Map<Node, NodePath>();
-		const eagerlyInvoked = new Set<Node>();
-		for (const tied of Object.values(entwined.value.byPath)) {
-			pathOf.set(tied.node, tied.path);
-			collectEagerInvocation(tied.node, eagerlyInvoked);
-		}
-
-		// second pass over the interned records — every reference is resolved by
-		// now: stamp each identifier's path and derive usedBeforeBound
-		stampReferences(intern, pathOf, eagerlyInvoked);
-		stampDefinitions(intern, pathOf);
-		stampExports(root, ast.value, type);
-
-		const byPath = indexByPath(root, pathOf);
-
-		return { ok: true, value: { root, byPath } };
+		return {
+			ok: true,
+			value: projectEnvironment(type, ast.value, entwined.value),
+		};
 	} catch (error) {
 		// a throw here is an embody-integration defect (the analysis or the
 		// projection over a valid tree) — loud to the developer, graceful data
@@ -88,6 +67,82 @@ export default function deriveEnvironment(
 		);
 		return { ok: false, cause: toStageCause(error, 'environment') };
 	}
+}
+
+/**
+ * The environment account over a grammar failure: the analyzer's reading of
+ * the recovered tree, derived exactly when the recovered binding is — the
+ * entwined account's presence is the sufficient gate, since co-derivation
+ * makes it imply the recovered tree (data-model.md § Invariants) — and
+ * published as this stage's failure arm's value, the ast cause carried by
+ * identity, never re-originated. A degraded or absent binding leaves the
+ * account absent, the cause carried alone. A throw while deriving the
+ * account degrades the account alone — cause kept, member absent, and the
+ * report speaks of the account failing, never of a broken machine
+ * invariant (README § Failure grammar).
+ */
+function toRecoveredReading(
+	type: SnippetType,
+	ast: AstFailure,
+	entwined: FactStage<Entwined>,
+): FactStage<Environment> {
+	if (entwined.ok || entwined.value === undefined || ast.value === undefined) {
+		return { ok: false, cause: ast.cause };
+	}
+
+	try {
+		return {
+			ok: false,
+			cause: ast.cause,
+			value: projectEnvironment(type, ast.value, entwined.value),
+		};
+	} catch (error) {
+		console.error(
+			`deriveEnvironment: deriving the environment account threw over the recovered tree — the account degrades without its reading (${
+				error instanceof Error ? error.message : String(error)
+			})`,
+		);
+		return { ok: false, cause: ast.cause };
+	}
+}
+
+// one projection serves both trees: the machine's on the success arm, the
+// recovered tree on the failure arm — same analysis, same stamps, same index
+function projectEnvironment(
+	type: SnippetType,
+	program: Program,
+	entwined: Entwined,
+): Environment {
+	const manager = analyze(program, {
+		sourceType: type,
+		ecmaVersion: ECMA_VERSION,
+	});
+	// the analyzer's published types are stale (@types/eslint-scope omits
+	// fields and types nodes as estree) — embody reads the manager through
+	// its own structural view: one documented untyped-library boundary read
+	const foreignRoot = manager.globalScope as unknown as ForeignScope;
+	const intern = newInterner();
+	const root = projectScope(foreignRoot, intern);
+
+	// the tree and its binding must be co-derived from one snippet: byPath
+	// reads paths for the very nodes this tree holds. Build the node→path
+	// reversal once and share it between the cross-link stamp and the index.
+	const pathOf = new Map<Node, NodePath>();
+	const eagerlyInvoked = new Set<Node>();
+	for (const tied of Object.values(entwined.byPath)) {
+		pathOf.set(tied.node, tied.path);
+		collectEagerInvocation(tied.node, eagerlyInvoked);
+	}
+
+	// second pass over the interned records — every reference is resolved by
+	// now: stamp each identifier's path and derive usedBeforeBound
+	stampReferences(intern, pathOf, eagerlyInvoked);
+	stampDefinitions(intern, pathOf);
+	stampExports(root, program, type);
+
+	const byPath = indexByPath(root, pathOf);
+
+	return { root, byPath };
 }
 
 /**

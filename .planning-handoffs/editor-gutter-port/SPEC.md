@@ -26,9 +26,12 @@ no longer read _"THE NEXT ACTION IS THE HUMAN'S 0.2-CLOSE REVIEW"_.
 | quarry failing tests     | **5 files**, all under `embody/` (aithor ×2, trace/variables ×2, embody-trace-variable-lifecycle) — **none in the six ported packages**. 151 files pass, 3463 tests pass. | `npx vitest run --project unit src/lib/study-lenses--deprecated-architecture/` |
 | foreign dirty files      | **42** across ~6 peer campaigns                                                                                                                                           | `git status --porcelain \| wc -l`                                              |
 
-⚠ HEAD moved three times during the planning session (`dd8b85cb` → `3a8eb19b` →
-`b98e746b`). Every worker brief carries the foreign-dirty list, or a worker
-reads a peer's edit as its own breakage.
+⚠ **This tree moves fast.** 102 commits landed between this SPEC's baseline
+`b98e746b` and 2026-09-09 [measured: `git rev-list --count b98e746b..HEAD`], and
+HEAD changed again mid-validation that same day. **Nothing in this table is
+current; re-run `node scripts/repo-facts.mjs` at session start.** Every worker
+brief carries the foreign-dirty list, or a worker reads a peer's edit as its own
+breakage.
 
 ## The generations
 
@@ -39,7 +42,10 @@ reads a peer's edit as its own breakage.
 
 Six ported packages: `orchestrate/lib/editing/`,
 `orchestrate/lib/error-interpreting/`, `lib/linting/`, `lib/documenting/`,
-`lib/completing/`, `lib/formatting-editor/`. 41 non-test source files.
+`lib/completing/`, `lib/formatting-editor/`. **42** non-test source files
+[measured 2026-09-09; the earlier figure of 41 was wrong — it silently dropped
+`orchestrate/lib/editing/vite.sandbox.config.ts`, which is a build config and is
+excluded from the C1 census on purpose, but is not absent from the tree].
 
 ## Why this ledger exists, and what is adopted
 
@@ -169,7 +175,13 @@ quarry file does not resolve. Mutation-tested 2026-09-03: run against an empty
 input the C1 arms print `0` and **exit 0**. A census reports; a floor refuses
 [read: `_TEMPLATE.md` § The transport check].
 
-## The four supersede-authorizing quotations — captured verbatim
+## The four load-bearing greenfield quotations — captured verbatim
+
+⚠ **They are not all supersede-authorizing, and treating them as if they were is
+how an overridden sentence gets invoked.** Q1 and Q4 authorize a supersede. Q2
+is the same ruling restated from the level side — corroboration, not a second
+authorization. **Q3 is OVERRIDDEN by human ruling R1** and authorizes nothing;
+it is captured so the override can be recorded against its actual words.
 
 Captured now because all four live in files `orchestrate-ux` 0.3 will rewrite.
 R-2 demands _the words, in the document, in quotation marks, in the row_.

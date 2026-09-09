@@ -18,6 +18,10 @@ plus `build-extensions.ts`'s linter/gutter wiring and `assemble-doc-table.ts`.
 Rows from those files are adjudicated below and marked **walked**. Everything
 else remains Pass-1 seed.
 
+**WALKED SET — 8 rows, maintained by hand (see § Working rules for why no
+command is published):** `edt-003` · `edt-006` · `edt-016` · `edt-017` ·
+`edt-028` · `edt-029` · `edt-030` · `edt-031`.
+
 **PASS 1 — SEEDED, 2026-09-03.** Listers C1–C4 run and mutation-tested; census
 recorded in `SPEC.md`. Rows below are the seed set: the risks the design passes
 identified, plus the C4 policy list. **No row is adjudicated yet** — Pass 2
@@ -49,14 +53,60 @@ Adopt `_TEMPLATE.md`'s verbatim, plus two this port needs:
 
 ## Gate order — structural-integrity check FIRST
 
-This ledger carries `bash` fences containing three-backtick lines. That is the
-exact hazard class `_TEMPLATE.md § The structural-integrity check` was built
+`SPEC.md` carries eight `bash` fences [measured 2026-09-09: `grep -c '```'
+SPEC.md` returns 8; this ledger returns 0 — the hazard lives in the SPEC, not
+here, and an earlier revision of this paragraph asserted the opposite]. That is
+the exact hazard class `_TEMPLATE.md § The structural-integrity check` was built
 for: it once caught 418 rows buried inside a four-backtick fence while
 markdownlint, prettier, the Pass-1 gate and the transport check all reported
 clean. Run it path-scoped before every commit — the pre-commit hook runs
 `prettier --write` and no linter.
 
 Then: Pass-1 gate (`CENSUS=59`, `LENS=edt`, `[ "$n" -gt 0 ]`) → C1–C4.
+
+## Working rules for Pass 2
+
+**Next free row id: 032** (written without the `edt-` prefix on purpose — the
+id-counting command below matches `edt-NNN` anywhere in the file, and spelling
+it in full here made the counter return 32 for 31 rows [measured 2026-09-09]. An
+instrument that counts its own instructions is the same defect class as the
+line-anchored form it replaced.) Ids are stable forever; never renumber.
+
+**⚠ SIX packages are in scope, not four.** `SPEC.md` § The generations names
+them. `lib/formatting-editor/` (`format-jej.ts`, 29 lines) is **UN-WALKED and
+has no row of its own** — it appears once, as evidence on `edt-014`. Walking it
+is part of Pass 2 and it is the package most easily skipped, being the smallest.
+
+**Two tables, two schemas.** `## Rows` below uses
+`id | member | disposition | policy | rationale | evidence | discharged by`. The
+`### C4 seed` table uses `id | site | the decision, unnamed` and holds
+`edt-018`…`edt-027` — 10 of 31 rows. **Adjudicating a C4 row means promoting it
+into `## Rows`** with the full seven columns, its `disposition` set (typically
+`restore` with `policy: named`, since the point is that an inline decision
+becomes a named value), and its `discharged by` naming where the value is
+written. Leave the C4 stub in place with `→ promoted to ## Rows` so the id is
+findable from both tables.
+
+**Counting rows: count ids, not line starts.** `prettier --write` wraps long
+rows. `grep -oE 'edt-[0-9]{3}' LEDGER.md | sort -u | wc -l` → 31; the
+line-anchored form → 28.
+
+**⛔ NO COMMAND COUNTS THE WALKED ROWS, AND ONE IS NOT PUBLISHED HERE.**
+`prettier --write` wraps table rows so badly that a row's `| edt-NNN |` opening
+token routinely does not start its line and is split by whitespace. Four
+instruments were tried on 2026-09-09 and returned **9, 5, 30-and-7, and 28** —
+every one of them a plausible-looking number, none of them right. The true
+figure is **8**, established by reading.
+
+So the walked set is maintained **as a list, by hand, in the pass banner above**
+— the same Channel-A discipline `FIDELITY-METHOD` applies to policy findings: _a
+count asserts closure, and a count here has now asserted it wrongly four times._
+When you walk a row, add its id to the banner's list in the same edit.
+
+The id census (`grep -oE 'edt-[0-9]{3}' | sort -u | wc -l` → 31) is safe only
+because it matches the bare token anywhere in the file, needing no table
+structure at all. Any check that depends on the table's SHAPE is unreliable
+here.
 
 ## Rows
 

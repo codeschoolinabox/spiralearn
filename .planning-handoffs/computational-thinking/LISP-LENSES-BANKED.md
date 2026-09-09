@@ -7,18 +7,22 @@ options, and one superseded" — it does not reopen or supersede that section on
 its own. Every ruling cited there still binds until the human rules otherwise.
 
 Read this when: (a) the RESUME.md language decision is next worked, (b) a
-complex-systems / data+systems lateral-entry course is scoped, or (c) anyone
-proposes multi-language support in `src/lib/study-lenses/`.
+complex-systems / data+systems lateral-entry course is scoped, (c) anyone
+proposes multi-language support in `src/lib/study-lenses/`, or (d) anyone
+proposes a new je\* language or works study-lenses' platform identity (§ 8).
 
 ---
 
 ## 1. What was asked
 
-Three questions, refined across the conversation:
+Four questions (the fourth a same-day late addition), refined across the
+conversation:
 
 Jargon used throughout: L|R = Lisp/Racket; NM = notional machine; JEJ = Just
 Enough JavaScript (the curated JS slice, `src/lib/study-lenses/language-levels/jej/`);
-HtDP = How to Design Programs (Felleisen et al., § 6).
+je\* = the "just enough \*" family of purpose-built teaching languages
+(defined in § 8); F&V = the Frogramming & Vibetoading course; HtDP = How to
+Design Programs (Felleisen et al., § 6).
 
 1. Is it meaningful/feasible to extend study-lenses infrastructure to support
    Lisp/Racket alongside JS (`embody/js/` + `embody/lisp/`, editor swapping,
@@ -30,6 +34,11 @@ HtDP = How to Design Programs (Felleisen et al., § 6).
    expression/statement-split experiment?
 3. Would Lisp + lenses serve an extension toward complex-systems thinking for
    beginners?
+4. (Late addition, same day) Could an L-like substrate express models of
+   computation that professional languages don't surface — distributed,
+   information transfer/embedding across systems — with the NM lensed from
+   the head position of `(…)`? The human: "that would be a real argument for
+   it in this course."
 
 ## 2. Human positions stated this session (inputs, not yet rulings)
 
@@ -50,6 +59,11 @@ HtDP = How to Design Programs (Felleisen et al., § 6).
   research-defined gap (see § 6).
 - Recursion AND iteration both exist in L|R, so two process-shapes against one
   machine come free, each with its own NM visualization.
+- The substrate should also be judged on the OTHER models of computation it
+  can host (distributed, information transfer/embedding across systems), with
+  the NM possibly dispatched from the head position of `(…)` — proposed as
+  the potential "real argument" for L|R in this course. (Assessment in § 4;
+  the session's synthesis was: NM per level, head symbol as the LENS gate.)
 
 ## 3. Feasibility findings (session's Explore survey of `src/lib/study-lenses/`)
 
@@ -126,7 +140,9 @@ With the split dropped, single-notation L|R, lateral entry, no JEJ prior:
   process is a shape being rewritten until it is a value" — essentially the
   course thesis, operationalized); `quote` makes shape-vs-process a
   one-character grammatical distinction; DrRacket's algebraic stepper is the
-  existence proof that this NM is teachable.
+  existence proof that this NM is teachable. (The one-grammar-many-machines
+  and three-kinds→three-machines bullets below STRENGTHEN these grounds —
+  they don't replace them.)
 - **Recursion + iteration (human's point, § 2)**: both live in L|R (recursion;
   `do`/named-let/`for` forms), giving two process-shapes over one machine in
   one notation — arguably a better fit for the course than the JS
@@ -134,6 +150,50 @@ With the split dropped, single-notation L|R, lateral entry, no JEJ prior:
   subject. Substitution view fits recursion; environment/state view fits
   iteration; and tail-call = iteration-on-the-machine is itself a first-class
   NM lesson (the substitution trace that stops growing).
+- **One grammar, many machines — the substrate argument (question 4).** The
+  s-expression commits to almost nothing; the evaluator supplies the model of
+  computation, and the Lisp lineage has repeatedly hosted machines mainstream
+  languages can't surface: actors/distribution (Scheme was born from Steele &
+  Sussman trying to express Hewitt's actor model; Termite Scheme; LFE),
+  relations/constraints (miniKanren; Sussman & Radul's propagator model —
+  computation as information accumulating and flowing between cells, nearly
+  verbatim "information transfer/embedding across systems"), nondeterminism
+  (SICP's `amb`), streams, probabilistic computation (Church), register
+  machines. SICP chs. 3–5 are the existence proof of one grammar traversing a
+  SEQUENCE of machines by swapping the evaluator — the spiral's shape, done
+  with lenses instead of prose. (Citations: § 6, one-grammar cluster — all
+  from memory, unfetched.)
+- **The sharpest form of that argument for THIS course: three kinds, three
+  machines.** The thesis's three kinds of data thoughts — shape, relational,
+  procedural — but mainstream languages give beginners a machine only for the
+  PROCEDURAL kind. A propagator/constraint evaluator is the computational
+  model OF relationships: relational thoughts become runnable and their
+  predictions checkable, which is what the course demands of every notation
+  it teaches (spreadsheets are the informal proof that non-programmers can
+  operate relational computation). The real argument is not "Lisp can express
+  more models" but "the course's own kinds each need a machine, and only a
+  je\* family can afford one per kind."
+- **Head-position NM dispatch — two designs, one synthesis.** Per-level NM
+  (the `#lang`/SICP way: one machine per je\* level, whole-program) preserves
+  the course's own "hold the machine fixed" epistemology — the learner always
+  knows which machine they are predicting. Per-form dispatch (head symbol
+  selects the model mid-program, as Lisp special forms do) blurs exactly that
+  prediction target. Synthesis adopted in discussion: **NM per level; the
+  head symbol gates the LENS** — which fact family and visualization attach
+  to a form (`(send …)` → channel-event lenses, `(define …)` → binding
+  lenses) while the machine stays fixed. Model-MIXING then becomes a later,
+  deliberate lesson: the `(send …)` boundary where the substitution world
+  meets the message world is the information-transfer exhibit, taught as a
+  seam rather than breathed as ambient semantics.
+- **What the shared grammar does and does not amortize.** Amortized across
+  machines: the reader, editor support, source↔tree entwining, lens plumbing.
+  NOT amortized: each NM is its own facts vocabulary, stepper, and lens
+  family — a campaign each; which machines earn a course must come from the
+  concept objectives (the three kinds), not from what is fun to implement.
+  The uniquely ownable instrument: a REPLAYABLE scheduler — stepping
+  deterministically through message interleavings is the only humane way to
+  teach distributed nondeterminism, and it is buildable only because the
+  evaluator is owned.
 - **The honest weakness for a DATA course**: the world's shape notation is
   JSON/tables and its relational notation is infix; prefix distances
   relational thoughts from school algebra, and the CDSP seam (Collaborative
@@ -141,8 +201,9 @@ With the split dropped, single-notation L|R, lateral entry, no JEJ prior:
   seams table and `take-1/kinds.svg`; no directory exists) lands in
   table-world. Mitigations: Bootstrap showed the prefix↔algebra
   correspondence is scaffoldable and claims transfer TO algebra (§ 6); and
-  bespoke means first-class table/record LITERALS inside the one-production
-  grammar.
+  bespoke means first-class table/record LITERALS beside the one compound
+  production (strictly, literals are added productions — "near-one-production"
+  is the honest form of the grammar claim).
 - What was replaced by dropping the split should be named in the course
   design: the thought-vs-expression separability device. Lisp's cheap
   substitutes: quote duality, and the stepper's rewrite trace as a de-facto
@@ -202,8 +263,9 @@ table chapters + Bootstrap:Data Science's unit structure.
 
 ## 6. Lit review (banked per the human's request)
 
-Verification status: titles/venues verified by web search 2026-09-09; paper
-CONTENTS unfetched except where the repo already read them. Same discipline as
+Verification status: titles/venues verified by web search 2026-09-09 — EXCEPT
+the one-grammar cluster at the end, which is unsearched; paper CONTENTS
+unfetched throughout except where the repo already read them. Same discipline as
 `computational-thinking--to-merge/README.md`'s unfetched-citations flag.
 
 **Syntax is a measurable novice barrier:**
@@ -248,6 +310,25 @@ CONTENTS unfetched except where the repo already read them. Same discipline as
 - Fisler, Krishnamurthi, Lerner, Politz, "A Data-Centric Introduction to
   Computing." <https://dcic-world.org/>
 
+**One grammar, many machines (ALL from session memory, UNFETCHED and
+unsearched — verify titles before citing onward):**
+
+- Sussman & Steele (1975), "Scheme: An Interpreter for Extended Lambda
+  Calculus" — Scheme's origin in trying to express Hewitt's actor model; the
+  actors≡closures discovery.
+- Abelson & Sussman, SICP chs. 3–5 — streams, the `amb` nondeterministic
+  evaluator, the metacircular evaluator, register machines: one notation
+  traversing a sequence of computational models.
+- Radul & Sussman (~2009), "The Art of the Propagator" — computation as
+  information accumulating in cells and flowing through a network; the
+  candidate machine for the RELATIONAL kind.
+- Byrd/Friedman et al., miniKanren — relational/logic programming embedded in
+  Scheme.
+- Goodman, Mansinghka, Roy, Bonawitz, Tenenbaum (~2008), Church — a
+  probabilistic Scheme; the NM is sampling.
+- Germain et al., Termite Scheme — Erlang-style distributed actors on Gambit;
+  LFE (Lisp-Flavored Erlang) — actors in s-expressions.
+
 **The gap this positions lenses in:** syntax friction blocks concept access
 (Stefik); the field's answer is modality-swap to blocks (Weintrop/Wilensky,
 NetTango), which lowers entry but caps out and complicates the return to text
@@ -275,6 +356,12 @@ workaround.
    constrained-JS, real intended entrant) before any Phase 0.
 7. Complex-systems course: confirm it is a peer/seam course, not an extension
    of data-shapes-processes-relationships.
+8. Which machines earn a course: does the three-kinds→three-machines mapping
+   (shape → data literals/levels, procedural → substitution/state evaluator,
+   relational → propagator/constraint evaluator) become the track's spine, or
+   does the relational machine wait for a later course?
+9. Ratify or reject the § 4 synthesis: NM fixed per je\* level, head symbol
+   gates the lens (never the machine); per-form model dispatch stays out.
 
 ## 8. Coda — the je\* future-stance (human's stated position, 2026-09-09)
 
@@ -308,7 +395,8 @@ professional code last — possibly never writing it unaided.
 **NM fragmentation** (a family of je\* languages = a family of NMs, and
 misconceptions travel between models): accepted as a DESIGN OBLIGATION, not a
 defeater — the spiral is designed as an explicit NM progression with bridging
-instruments (the two-notations-one-machine experiment is such a bridge).
+instruments (the two-notations-one-machine experiment is such a bridge — IF
+it survives open question 1, or wherever in the track it is rehomed).
 
 **Designed syntax removes misconceptions by construction.** The human's
 illustration (explicitly a THROWAWAY example, not a proposal — do not
@@ -327,8 +415,10 @@ the data-thoughts and systems courses qualify.
 
 **The SL reframe (human: "the bigger vision I always dreamt towards"):**
 study-lenses' identity shifts from "a JavaScript study environment" to **an NM
-instrumentation platform that ships with languages** — which is what the § 3
-fork architecture already implements. A je\* language is itself "a lens made
+instrumentation platform that ships with languages** — plural in MACHINES, not
+just surface grammars (§ 4's one-grammar-many-machines argument) — which is
+what the § 3 fork architecture is designed to deliver (designed only; nothing
+is built). A je\* language is itself "a lens made
 of grammar"; the stack recurses: SL lenses → grammars → conceptions of
 computation → data reflecting the world (that last layer is where the
 reality-check seam lands).

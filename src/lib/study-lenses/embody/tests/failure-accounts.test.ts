@@ -222,12 +222,33 @@ describe('failure accounts', () => {
 			expect(id !== undefined && bound === id).toBe(true);
 		});
 
-		it.skip('the recovered binding indexes every source offset', () => {
+		it('the recovered binding indexes every source offset', () => {
 			const source = 'const x = ;';
 			const { facts } = embody(source);
 			expect(!facts.entwined.ok && facts.entwined.value?.byOffset.length).toBe(
 				source.length,
 			);
+		});
+
+		it('the recovered binding resolves an offset to its deepest node', () => {
+			const { facts } = embody('const x = ;');
+			const binding = facts.entwined.ok ? undefined : facts.entwined.value;
+			expect(
+				binding !== undefined &&
+					binding.byOffset[6] === binding.byPath['$.body.0.declarations.0.id'],
+			).toBe(true);
+		});
+
+		it('an invented node covers no offset — its ancestor stands', () => {
+			const { facts } = embody('const x = ;');
+			const invented = facts.ast.ok ? [] : (facts.ast.invented ?? []);
+			const binding = facts.entwined.ok ? undefined : facts.entwined.value;
+			expect(
+				invented.length > 0 &&
+					binding !== undefined &&
+					binding.byOffset[10] === binding.byPath['$.body.0'] &&
+					invented.every((node) => binding.byOffset[10]?.node !== node),
+			).toBe(true);
 		});
 
 		it.skip('the environment account reads the recovered tree', () => {

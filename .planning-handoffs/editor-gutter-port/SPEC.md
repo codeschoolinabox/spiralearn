@@ -144,6 +144,24 @@ instrument yields a true total. [read: `FIDELITY-METHOD` § Channel A — *"A co
 here is false precision, and false precision in an audit is worse than an
 admitted gap"*]. The list is seeded into `LEDGER.md` as `policy: inline` rows.
 
+### ⚠ The row count WRAPS — a line-anchored grep undercounts
+
+`prettier --write` reflows long table rows, so a row's `| edt-NNN` stops
+starting its line. **Measured 2026-09-09 on this campaign's own ledger:
+`grep -cE '^\| edt-[0-9]{3}'` returned 28 where 31 rows exist**; three rows had
+wrapped. The Pass-1 gate asserts against a row count, so the line-anchored form
+would have passed a ledger missing three rows.
+
+Count ids, not line starts:
+
+```bash
+grep -oE 'edt-[0-9]{3}' .planning-handoffs/editor-gutter-port/LEDGER.md | sort -u | wc -l
+```
+
+This is the same class as `_TEMPLATE.md`'s prettier row-count rule and as the
+house lesson that a wrapped commit settings line defeats a single-line grep. It
+is recorded here because it fired on the instrument written to prevent it.
+
 ### Every lister carries a floor
 
 `[ "$n" -gt 0 ]` — **exit 1 when it matches nothing**, and refuse when any cited

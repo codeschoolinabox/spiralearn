@@ -710,7 +710,7 @@ describe('makeLocalLlm', () => {
 			);
 		});
 
-		it.skip('a pre-aborted call never engages the adapter model', async () => {
+		it('a pre-aborted call never engages the adapter model', async () => {
 			let engaged = 0;
 			const counting: RuntimeAdapter = () =>
 				Promise.resolve({

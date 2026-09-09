@@ -131,18 +131,27 @@ implementing, a FRESH round whenever rows change. `ar-4` stays per increment.
 
 Handed forward by prerequisite 2 (2026-09-09, the tier unit):
 
-- **The six-site sweep, owed by increment 4.** Six places assert the vitest
-  browser tier produces module workers — `types.ts:50`, `types.ts:108`,
-  `README.md:46`, `README.md:99-100`, `notional-machine.md:153`,
-  `worker/types.ts:31-32` [measured 2026-09-09: grep — line numbers drift,
-  re-locate by the phrase "vitest browser", which reproduces exactly these six
-  sites; "module worker(s)" both under-matches (two sites use the singular) and
-  over-matches (the glossary and DOCS entries it hits are already
-  script-path-aware and must NOT be rewritten)]. Since the tier landed, each
-  states a REASON that is no longer universally true under a CONCLUSION that
-  still is (the `'script'` path does not exist). Increment 4 makes the
-  conclusions false too and rewrites all six together — a sweep is verified, not
-  intended; do not fix them one at a time.
+- **The module-worker sweep, owed by increment 4 — six vitest-tier sites plus
+  three universal-claim sites.** Six places assert the vitest browser tier
+  produces module workers — `types.ts:50`, `types.ts:108`, `README.md:46`,
+  `README.md:99-100`, `notional-machine.md:153`, `worker/types.ts:31-32`
+  [measured 2026-09-09: grep — line numbers drift, re-locate THESE SIX by the
+  phrase "vitest browser", which reproduces exactly them and nothing else].
+  THREE MORE sites state the module-worker claim universally, with no tier
+  qualifier and no shared locator phrase — take them by path:
+  `worker/transport.ts` (the `@file` line: "spawns a module worker"),
+  `worker/types.ts` (the `workerFactory` JSDoc: "Constructs the run's module
+  worker", and the `Transport` doc: "spawns a module worker") [measured
+  2026-09-09: grep -rni "module worker" — the first two are already
+  non-universal today, since the tier's live row runs the real transport with a
+  classic worker]. The REMAINING "module worker(s)" hits are safe over-match —
+  the engine README glossary, engine `DOCS.md`, and `testing/DOCS.md` entries
+  are already script-path- or classic-tier-aware; check before touching, but
+  expect no rewrite. Since the tier landed, each swept site states a REASON that
+  is no longer universally true under a CONCLUSION that still is (the `'script'`
+  path does not exist). Increment 4 makes the conclusions false too and rewrites
+  all nine together — a sweep is verified, not intended; do not fix them one at
+  a time.
 - **`worker/DOCS.md` § "Why a typed module, not an inlined script" — one
   inference to amend, folded into increment 4's doc pass beside the six-site
   sweep.** (§ Capture order's enumeration is ALREADY amended in the tree — the

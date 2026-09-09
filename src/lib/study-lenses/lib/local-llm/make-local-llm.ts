@@ -20,6 +20,7 @@ import promoteTerminal from './promote-terminal-cause.js';
 import type {
 	AdapterModel,
 	DeviceCapabilities,
+	GenerationFailure,
 	GenerationSuccess,
 	LoadAttempt,
 	LoadedModel,
@@ -202,7 +203,16 @@ const SETUP_NARRATIVE = 'Setting up your local AI…';
  */
 function wrapAdapterModel(adapterModel: AdapterModel): LoadedModel {
 	return freezeInPlace({
-		async generate(prompt) {
+		async generate(prompt, options) {
+			// A signal already aborted at call time settles before the adapter is
+			// ever engaged — `aborted` is deliberately bare (no detail; the aborter
+			// already knows why).
+			if (options?.signal?.aborted) {
+				return freezeInPlace({
+					ok: false,
+					cause: 'aborted',
+				} satisfies GenerationFailure);
+			}
 			const result = await adapterModel.generate(prompt);
 			return freezeInPlace({ ok: true, result } satisfies GenerationSuccess);
 		},

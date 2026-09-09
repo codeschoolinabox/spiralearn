@@ -674,7 +674,7 @@ describe('makeLocalLlm', () => {
 			);
 		});
 
-		it.skip('a pre-aborted signal settles aborted', async () => {
+		it('a pre-aborted signal settles aborted', async () => {
 			const canned: RuntimeAdapter = () => Promise.resolve(fakeModel('reply'));
 			const llm = makeLocalLlm({
 				adapters: { webllm: canned },
@@ -688,7 +688,7 @@ describe('makeLocalLlm', () => {
 			const outcome = await loaded.model.generate('a prompt', {
 				signal: controller.signal,
 			});
-			expect(outcome.ok === false && outcome.cause).toBe('aborted');
+			expect(outcome).toStrictEqual({ ok: false, cause: 'aborted' });
 		});
 
 		it.skip('a pre-aborted call never engages the adapter model', async () => {

@@ -99,10 +99,24 @@ for (const [name, list] of [
 		fail(`FAIL RENDER-DUPLICATE-ROW: ${name} defines ${dup.join(',')} twice`);
 }
 
-const flat = src.replace(/\s+/g, ' ');
+// The stub is looked for in the C4 RECORD -- the flattened text from this id's
+// delimiter up to the next row's -- not in a pipe-free window after it. An
+// earlier form used `[^|]*`, which forbids the two cells a C4 row actually has
+// between the id and the stub, and so FAILED a correctly-stubbed ledger. It had
+// been mutation-tested only in the stub-ABSENT direction [measured 2026-09-09].
+// LINE-ANCHORED, because `### C4 seed` and `## Not rows` are both named in this
+// ledger's own § Working rules prose. A bare substring split took the text
+// between the PROSE mention and the real heading -- i.e. the `## Rows` table --
+// and read a promoted row's own cells as its C4 stub [measured 2026-09-09].
+const c4m = /^### C4 seed[\s\S]*?$([\s\S]*?)^## Not rows/m.exec(src);
+const c4span = c4m ? c4m[1] : '';
+const c4flat = c4span.replace(/\s+/g, ' ');
+const c4parts = c4flat.split(new RegExp(`\\| (${PFX}-\\d{3}) \\|`)).slice(1);
+const c4rec = {};
+for (let k = 0; k + 1 < c4parts.length; k += 2) c4rec[c4parts[k]] = c4parts[k + 1];
 const promoted = rows.filter((i) => c4.includes(i));
 for (const id of promoted) {
-	if (!new RegExp(`\\|\\s*${id}\\s*\\|[^|]*→ promoted to ## Rows`).test(flat))
+	if (!/→ promoted to ## Rows/.test(c4rec[id] || ''))
 		fail(
 			`FAIL RENDER-PROMOTION-STUB: ${id} is in both tables but its C4 stub does not read "→ promoted to ## Rows"`,
 		);

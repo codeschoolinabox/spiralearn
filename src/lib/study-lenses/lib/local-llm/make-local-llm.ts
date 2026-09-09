@@ -67,12 +67,21 @@ export default function makeLocalLlm(config: LocalLlmConfig): LocalLlm {
 		onProgress?: (progress: LoadProgress) => void,
 	): Promise<LoadResult> {
 		const capabilities = await capabilityProbe();
-		// Throws on an unknown model name — a programmer error, deliberately NOT
-		// inside the descent below (an unknown name is never a returned LoadFailure).
-		const { chosen, feasible, rejections, chain } = select(
+		// Pre-flight refusals, membership first (a typo never masquerades as a
+		// device limit — the report is decided before any feasibility reasoning),
+		// then the empty feasible set. The chain never runs for either; neither
+		// carries an attempts ledger.
+		const { chosen, feasible, rejections, chain, unknownModelId } = select(
 			capabilities,
 			selection,
 		);
+		if (unknownModelId !== null) {
+			return freezeInPlace({
+				ok: false,
+				cause: 'unknown-model',
+				detail: `unknown model id "${unknownModelId}" (not in the catalog)`,
+			});
+		}
 		if (chosen === null) {
 			return freezeInPlace({
 				ok: false,

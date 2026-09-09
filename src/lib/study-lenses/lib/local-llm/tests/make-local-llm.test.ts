@@ -577,7 +577,7 @@ describe('makeLocalLlm', () => {
 	});
 
 	describe('unknown model name', () => {
-		it.skip('resolves the unknown-model refusal, not a throw', async () => {
+		it('resolves the unknown-model refusal, not a throw', async () => {
 			const llm = makeLocalLlm({
 				adapters: { webllm: countedAdapter() },
 				catalog: FAKE_CATALOG,
@@ -585,6 +585,30 @@ describe('makeLocalLlm', () => {
 			});
 			const result = await llm.load({ model: 'ghost-model' });
 			expect(result.ok === false && result.cause).toBe('unknown-model');
+		});
+
+		it('an unknown name over an empty catalog is unknown-model, not no-feasible-model', async () => {
+			const llm = makeLocalLlm({
+				adapters: { webllm: countedAdapter() },
+				catalog: [],
+				capabilityProbe: fakeProbe(),
+			});
+			const result = await llm.load({ model: 'ghost' });
+			expect(result.ok === false && result.cause).toBe('unknown-model');
+		});
+
+		it('a different unknown name resolves the refusal naming that id', async () => {
+			const llm = makeLocalLlm({
+				adapters: { webllm: countedAdapter() },
+				catalog: FAKE_CATALOG,
+				capabilityProbe: fakeProbe(),
+			});
+			const result = await llm.load({ model: 'totally-different-ghost' });
+			expect(result).toEqual({
+				ok: false,
+				cause: 'unknown-model',
+				detail: expect.stringContaining('totally-different-ghost'),
+			});
 		});
 
 		it.skip('an empty model name is the pick-for-me request, not unknown', async () => {

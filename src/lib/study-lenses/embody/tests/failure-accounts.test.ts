@@ -334,12 +334,30 @@ describe('failure accounts', () => {
 			);
 		});
 
-		it.skip('phase accessibility is unchanged by an account', () => {
+		it('phase accessibility is unchanged by an account', () => {
 			const { study } = embody('const x = ;');
 			expect(
 				study.ast.accessible &&
 					!study.environment.accessible &&
 					!study.evaluation.accessible,
+			).toBe(true);
+		});
+
+		it('a barred phase carries the very upstream cause at the public surface', () => {
+			const { facts, study } = embody('const x = ;');
+			expect(
+				!facts.entwined.ok &&
+					!study.environment.accessible &&
+					study.environment.cause === facts.entwined.cause,
+			).toBe(true);
+		});
+
+		it('the evaluation door carries the same upstream cause', () => {
+			const { facts, study } = embody('const x = ;');
+			expect(
+				!facts.entwined.ok &&
+					!study.evaluation.accessible &&
+					study.evaluation.cause === facts.entwined.cause,
 			).toBe(true);
 		});
 	});

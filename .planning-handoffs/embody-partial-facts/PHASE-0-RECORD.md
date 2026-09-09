@@ -155,7 +155,24 @@ points are settled.
     destructure in the for-head evades the regex, judged non-blocking by the
     raising reviewer, and the guard is source-form — the compiled defect stays
     invisible to this harness by construction, so a DOCS data-flow bullet is
-    honestly n/a for it.
+    honestly n/a for it. **ANSWERED 2026-09-09 — NO HAZARD** [measured this
+    session: the A3-style 🔍 over a fresh `npm run build` (exit 0); freshness
+    guaranteed by a pre-build mtime marker (21:07:51Z), which every matched
+    chunk postdates (21:08:19Z) — the stale Sep-2 `build/` superseded, and the
+    build ran over a dirty shared worktree with `derive-input-elements.ts`
+    itself clean at HEAD]: the durable anchor `deriveInputElements needs`
+    matches exactly three chunks — `build/assets/js/17896441.5f611e1c.js`,
+    `1f391b9e.c8675feb.js`, `44c3c0f5.6e19c0f3.js` — and in ALL three the call
+    compiles verbatim as `var e=Array.from(n.keys())`, a plain untransformed
+    method call 113 characters after the anchor, its result sliced per span
+    (`tokenIndices:e.slice(t,r)`); no `[].concat(` and no
+    indexed-loop-over-a-non-array at the site. Counts taken with
+    `grep -o … | wc -l` because a minified chunk is one line and `grep -c`
+    saturates at 1: anchor = 1 and `.keys()` = 1 in each chunk, so the inspected
+    site is the only candidate. Loose mode rewrites iteration syntax (spread,
+    `for…of`) — a plain call has no compilation class, the same argument that
+    ruled the drain's `getToken()` loop, and the measurement confirms no rewrite
+    occurred. The leaf stays untouched; nothing to fix.
 
 ## Where the BRIEF's short-circuit enumeration was discharged (AR-5 concern 3)
 

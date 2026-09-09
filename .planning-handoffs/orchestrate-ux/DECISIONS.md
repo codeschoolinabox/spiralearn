@@ -801,12 +801,14 @@ widens.
 
 ### Rulings taken 2026-09-04/05 — Phase 1's opening gates
 
-(Human rulings 2026-09-04, and R-AT on 2026-09-05.) Six, all asked before any
-code was written, on the same precedent as the two sets above: recorded in the
-commit that OPENS Phase 1, because every increment after it cites them. **Three
-of the six were asked because the Phase-0 → Phase-1 launch prompt named them as
-open; two more were found in the tree during planning and had no answer at all;
-the sixth resolves an AR-3 verdict.**
+(Human rulings 2026-09-04, with R-AT on 2026-09-05 and R-AV/R-AW on 2026-09-09.)
+**Nine**, and the table below is the count of record — an earlier revision of
+this paragraph said six and was true only of the day it was written, before
+three more were taken. They are recorded in the commits that TAKE them, because
+every increment after each one cites it. **Three were asked because the Phase-0
+→ Phase-1 launch prompt named them as open; two were found in the tree during
+planning and had no answer at all; the remaining four resolve reviewer verdicts
+or scope questions the reviews surfaced mid-lane.**
 
 | #        | ruling                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

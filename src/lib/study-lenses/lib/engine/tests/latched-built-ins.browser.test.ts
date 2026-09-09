@@ -302,6 +302,38 @@ describe('latched built-ins', () => {
 			]);
 		});
 
+		it('nulling the whole Atomics namespace still completes a call round trip', async () => {
+			const { worker, views, next } = await startRun(
+				{},
+				'globalThis.Atomics = null;\nemit(call("ping"));',
+			);
+			const request = await within(next);
+			writeCallResponse(views, 'pong');
+			const emitted = await within(next);
+			worker.terminate();
+
+			expect([request, emitted]).toEqual([
+				{ kind: 'call', request: 'ping' },
+				{ kind: 'message', message: 'pong' },
+			]);
+		});
+
+		it('nulling the whole Atomics namespace still decodes a boolean response', async () => {
+			const { worker, views, next } = await startRun(
+				{},
+				'globalThis.Atomics = null;\nemit(call("ping"));',
+			);
+			const request = await within(next);
+			writeCallResponse(views, true);
+			const emitted = await within(next);
+			worker.terminate();
+
+			expect([request, emitted]).toEqual([
+				{ kind: 'call', request: 'ping' },
+				{ kind: 'message', message: true },
+			]);
+		});
+
 		it('nulling URL still revokes the blob and reaches the natural end', async () => {
 			const { worker, next } = await startRun(
 				{ omitSerializeHalt: true },

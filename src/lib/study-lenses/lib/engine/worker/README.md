@@ -120,40 +120,45 @@ lose one.
   references**, not over reachable globals. Named, not covered, like the
   `Error[Symbol.hasInstance]` residual above.
 - **What each tier can and cannot separate, per SITE — among the `Atomics`
-  reads.** That family is where the two tiers diverge; every other capture's
+  calls.** That family is where the two tiers diverge; every other capture's
   status is stated in its own in-code WHY. Across the twelve worker-realm
-  `Atomics` reads the split is by call site rather than by name — a name is not
-  uniformly covered just because one of its sites is. Every capture below fails
-  the placement predicate when un-latched, so the structural tier reaches all of
-  them; what varies is whether a behavioral row does too.
-  - **Discriminated behaviorally:** `Atomics.notify` and `emitPausing`'s two
-    `.store` reads — all three run before the emission is posted, so un-latching
-    any one of them costs the program its message. Also `callBlocking`'s `.load`
-    and `read-call-response`'s `.load`: un-latching either alone costs the
-    program the response to its own call.
-  - `.notify` is discriminated **only by the row that rebinds the whole
+  `Atomics` call sites — reads, writes and the one wake signal alike — the split
+  is by call site rather than by name: a name is not uniformly covered just
+  because one of its sites is. Every capture below fails the placement predicate
+  when un-latched, so the structural tier reaches all of them; what varies is
+  whether a behavioral row does too.
+  - **Discriminated behaviorally — ten of the twelve.** `Atomics.notify` and
+    `emitPausing`'s two `.store` calls: all three run before the emission is
+    posted, so un-latching any one of them costs the program its message. And
+    every call the round trip passes through — `callBlocking`'s `.store`,
+    `.load` and `.wait`, plus `read-call-response`'s `.store` and its three
+    `.load` reads: un-latching any one of them costs the program the response to
+    its own call. Two rows reach all seven, and it takes two: the response TYPE
+    picks which decode branch runs, so a string response never executes the
+    value-flag read and a boolean one never executes the byte-length read.
+  - `.notify` is discriminated **only by a row that rebinds the whole
     namespace**, never by one that replaces the member alone: a missed wake is
     unobservable — nothing anywhere waits on the event-ready slot, and the
     thread side, being the main realm, cannot call `Atomics.wait` at all — but a
     failed read is not. The two are different failures and only the second is
-    visible here.
-  - **Not discriminated behaviorally:** `callBlocking`'s `.store`,
-    `read-call-response`'s `.store`, `Atomics.wait`, and the pause loop's own
-    `.load`. For these four the placement predicate **is** the instrument. Note
-    that `.load` and `.store` each appear on both lists — which is the point of
-    reading this map by site rather than by name.
-  - **Two of those four CANNOT be covered; two merely ARE NOT.** `.wait` and the
-    pause loop's `.load` are inherent: see the equivalence argument below. The
-    two `.store` reads are a gap in the row set, not a limit — no committed row
-    combines a broken `.store` with a `call()`, and one that did
-    (`globalThis.Atomics = null` followed by `emit(call(…))`) would throw at
-    `callBlocking`'s store before its request is posted and move both into the
-    discriminated column. Writing it is a live option, not a closed door.
-  - `.wait` is undiscriminable for a different reason than the rest, and the
-    reason is worth keeping: not unreachability but **equivalence** — a
-    busy-spin substitute holds the single-threaded worker exactly as
-    unresponsive as a genuine block, so no observation from the thread can tell
-    them apart.
+    visible here. `callBlocking`'s `.store` and `.wait` and
+    `read-call-response`'s `.store` are the same shape: reachable only through a
+    whole-namespace rebind. The sites a MEMBER-replacing row reaches are
+    `emitPausing`'s two `.store`, `callBlocking`'s `.load` and
+    `read-call-response`'s `.load`.
+  - **Not discriminated behaviorally — two, and both are inherent rather than
+    unwritten.** Both are in `emitPausing`'s pause loop: its `.load` and its
+    `.wait`. For these the placement predicate **is** the instrument, and it
+    does catch them. There is no row left to write: the limit is equivalence,
+    not an absent test — a busy-spin substitute holds the single-threaded worker
+    exactly as unresponsive as a genuine block, so no observation from the
+    thread can tell them apart. `callBlocking`'s `.wait` is NOT in this
+    category, because a call that never signals costs the program a response the
+    thread can see.
+  - So `.load` and `.wait` each appear on both lists, and `.wait`'s two sites
+    land on opposite sides — which is the point of reading this map by site
+    rather than by name. `.store` is the one name now covered at every one of
+    its four sites.
 
 ## Discharges
 

@@ -1860,10 +1860,16 @@ wave-3 close's forward list and the wave-4 brief both said wave 4 closes the
   `aria-live` region, so they are announced rather than only coloured"]. The
   human chose making the twin true over correcting it. It is the reviewer's
   counter-proposal of 2026-08-30, adopted. **→ migrates to** `README.md` § UI
-  structure, `DOCS.md` §§ Execution phases 7 and Data flow, and
-  `ux/user-journeys.md` Journey 5. ⚠ **The RENDERING is wave 5's**, by the
-  ruling above — wave 4 lands the contract only, and a contract amendment ships
-  as its own commit (human ruling 2026-07-30).
+  structure and § Glossary, `DOCS.md` §§ Execution phases 7, Data flow and
+  Structural constraints, `ux/user-journeys.md` Journey 5, **and
+  `ux/wireframes.md`** § What has no wireframe, deliberately. ⚠ **That last file
+  was missing from this list until the `ar-1` that reviewed the amendment**,
+  which noticed the changeset touching a fourth file the record did not name.
+  Editing it was right — `twin-doc: user` puts both twins on the README's
+  footing — so the record was what was incomplete, and a later audit of "did the
+  ruling land where it said?" would have found an unexplained file. ⚠ **The
+  RENDERING is wave 5's**, by the ruling above — wave 4 lands the contract only,
+  and a contract amendment ships as its own commit (human ruling 2026-07-30).
 
 - (human ruling 2026-09-09) **The un-skip order for `core.test.ts` is plain file
   order** — `Verdicts` → `The one-more-character question` → `Fall or wait` →
@@ -1917,6 +1923,86 @@ and passes all 22, and it violates `DOCS.md` § Execution phases 5's requirement
 that each field is judged independently with no field inferred from another. The
 only instruments are the Refactor step and `ar-4`, so it is named in the `ar-4`
 prompt for the one-more increments rather than left to be noticed.
+
+#### The contract amendment's AR round — TWO PAUSES, both on the agent's own follow-ons
+
+`ar-1` and `ar-2` reviewed the amendment before it landed and **both returned
+PAUSE**, reaching the same blocker independently and by different routes.
+Neither paused on the human's ruling.
+
+⛔ **The blocker: the contract as first written guaranteed silence on a
+learner's second wrong claim.** The amendment closed the sentence's content to
+"each field the claim carried and that field's verdict … **and nothing else**" —
+a closure the ruling does not contain and the implementing agent added.
+`ClaimVerdicts` is three fields over a two-value `Verdict` with a nullable
+third, so it has **twelve** values in a whole session; a sentence built from
+them alone is byte-identical whenever the pattern repeats, and a live region
+speaks only on a change of content. The twin supplies its own counterexamples:
+Journey 2's two consecutive wrong claims are both `{attested, diverging, null}`
+— announced once — and Journey 1's "Four claims, all correct" would announce
+once and fall silent for three successes. **The amendment reproduced, one level
+down, the defect it was ruled to fix.** The fix was to state the **guarantee**
+rather than the string: every submitted claim produces an announcement,
+including one whose verdicts repeat, with the three prohibitions kept as a floor
+rather than a ceiling.
+
+⛔ **The second blocker: an unruled placement promoted into the DOM contract.**
+The amendment asserted that the announced channel "does not replace the visible
+verdicts, **which stay against the fields they judge**". Three measurements
+against it: `README.md` § UI structure's `<form>` names five children and **no
+verdict node**, the only carrier being the `data-spellme-verdicts` sibling after
+the form; `spellme.css` records the question as open in live source — "This file
+must not invent a banner and thereby settle by default what no one has ruled";
+and the amended `DOCS.md` phase 7 said the per-field verdicts are **in** the
+live region, contradicting the README sentence. A wave-5 implementer would have
+had two illegal moves and no legal one. **Struck** from all three documents; the
+announced channel stands on "a live region has no adjacency to read" without
+asserting anything about the visible one. **Where a verdict sits remains
+unruled**, and `spellme.css` remains its record.
+
+**Ten further findings were batch-fixed in the same commit**: a Mermaid edge
+label carrying the diagram's own revision history _and_ a variable name where
+the node beside it already had the domain phrase; `DOCS.md` mirroring neither of
+`README.md`'s two new constraints, which would have had every `ar-4` audit the
+smaller of two contracts for the third time in this campaign; a hiding rule
+written as an enumeration that `visibility: hidden` walks straight through, now
+stated as the invariant it always was; no Glossary entry for the concept, while
+`orchestrate` next door already owns **announcer** — the entry now names the
+neighbour and says why this one is not called that; the twins' `⚠` doubt sigil
+applied to a settled ruling; two superlatives falsified by their own sections;
+three bare `§` citations; and this section's own migration list.
+
+**Recorded, not fixed — four things, and none of them wave 4's:**
+
+1. ⚠ **`scanme`'s twin cites the superseded contract as evidence.**
+   `lenses/scanme/ux/user-journeys.md` argues "an attribute is not an
+   announcement: `spellme`'s verdicts region is contracted as `aria-live` and
+   carries no text content, so it announces nothing". The **lesson survives** —
+   it is now this ruling's own rationale — but the example is false. **Not
+   touched**, because `scanme` is a live peer campaign: its `README.md` is
+   modified and six paths under it are untracked [measured 2026-09-09: `git
+   status --porcelain -- src/lib/study-lenses/lenses/scanme/`], and its most
+   recent commit landed hours earlier. Editing another campaign's canon twin
+   mid-cycle is cross-module and the human's.
+2. ⚠ **A green test in this module already claims the behaviour the region does
+   not have.** `tests/component.test.tsx`'s
+   `announces verdicts in a live region` asserts only
+   `getAttribute('aria-live') === 'polite'` [read: that file]. It is the false
+   confidence this ruling exists to remove, wearing the right name. **A wave-5
+   obligation, and NOT one of the five committed skips** — it joins the two
+   locks already re-routed there.
+3. **No shared visually-hidden mechanism exists anywhere in this package.**
+   `orchestrate` contracts **two** hidden nodes and carries no stylesheet at
+   all, and the only clipping recipe in the tree sits in a deprecated sandbox
+   page. So whichever module implements first is answering a package question,
+   not a module one.
+4. **Two edge cases the announced channel does not cover**, both contract-level
+   and neither answered here. A **hand-over** changes no verdict, so a learner
+   who is not looking hears nothing when an element is handed to the machine and
+   the cursor advances — Journey 3 is the skip journey and Journey 5 the
+   non-visual one, and nobody has crossed them. And a **fall** announces two
+   attestations and says nothing about the element falling or the cursor moving,
+   which Journey 5 already books as unavailable to reduced-motion learners.
 
 ## Traps, each of which has already cost something
 

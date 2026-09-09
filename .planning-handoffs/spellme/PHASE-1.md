@@ -23,10 +23,21 @@ things stand carries the SHA list; the status lives here, not elsewhere.
 2026-08-25 and 2026-09-05).** Waves 4 and 5 remain: the claim loop's core, then
 the five component tests that drive it.
 
-▶ **NEXT IS WAVE 4 — `judgeClaim`, `handOver` and `settle`, the 22 remaining
-`core.test.ts` skips. NO BRIEF EXISTS FOR IT YET.** Wave 5 is the five
+▶ **WAVE 4 IS UNDER WAY as of 2026-09-09** — `judgeClaim`, `handOver` and
+`settle`, the 22 remaining `core.test.ts` skips. It launched from
+[`./PHASE1-WAVE-4-BRIEF.md`](./PHASE1-WAVE-4-BRIEF.md) and is **scoped by the
+rulings of 2026-09-09 below, which correct that brief in two places** — read the
+rulings section, not the brief, for what wave 4 owes. Wave 5 is the five
 `component.test.tsx` skips that drive the claim loop, and they are named in the
 wave-3 close section below.
+
+⚠ **This banner read "NEXT IS WAVE 4 … NO BRIEF EXISTS FOR IT YET" while that
+brief was tracked in this very directory** — the **fifth** instance of the
+stale-next-banner defect the paragraph below documents about itself, and the
+first where the falsified clause was not the "next" word but a companion absence
+claim. **An absence claim in a banner expires exactly as fast as the banner
+does**, and this one was refutable by `git ls-files` on the directory the banner
+sits in.
 
 ⚠ **`PHASE1-WAVE-3-BRIEF.md` and `PHASE1-WAVE-3-RESUME.md` are now CLOSED
 RECORDS, not live status.** Both describe a wave that finished 2026-09-05; the
@@ -1657,9 +1668,20 @@ was a status sentence and no non-status comment rotted.
   `ux/user-journeys.md` Journey 5 says it does. In wave 3 `lastVerdicts` is
   permanently null and an empty region is CORRECT, so the lock could not be
   written. **Do not let the wave that fills those attributes believe the job is
-  done.**
+  done.** ⛔ **CORRECTED 2026-09-09 — the wave that WIRES judging is wave 5, not
+  wave 4**; the contract question this bullet leaves open was answered at the
+  wave-4 gate (ruling R2 below). See § the rulings of 2026-09-09.
 - **`data-attempts` cannot be locked until `attempts` can move** — the mutant
-  survives by construction. Kept and disclosed; wave 4 closes it.
+  survives by construction. Kept and disclosed. ⛔ **"wave 4 closes it" was
+  FALSE, corrected 2026-09-09**, and it contradicted this same file's own
+  measured paragraph two sections up — "no test can tell the real read from the
+  constant **until the claim loop lands**". Wave 4 makes the value move in
+  `core.ts`; the rendered attribute stays frozen at 0, because `index.tsx` holds
+  `session` in a setter-less `useState` and both buttons are inert [measured
+  2026-09-09: `grep -n "setSession\|useState<SessionState>\|onSubmit\|onClick"
+  src/lib/study-lenses/lenses/spellme/index.tsx` returns exactly two lines, 79
+  and 230, the second being the kind picker's]. **Wave 5 closes it**, as an
+  authored test — see § the rulings of 2026-09-09.
 - **The per-element consumed run** — `README.md` § UI structure promises "an
   evaporating one hatched" and that signal has no carrier, because every
   consumed element's text is joined into one span. A DOM-contract question, the
@@ -1792,6 +1814,109 @@ that contradicts it.** The campaign already names the class — the fix round is
 where new defects enter — and wave 3 has now reproduced it three times in one
 session. What caught each was re-verifying with the reviewer that raised the
 finding, never the author re-reading their own body.
+
+### The `spellme` LENS's rulings (2026-09-09, wave 4 gate)
+
+**Four**, all the human's, taken at wave 4's launch gate before any edit. Two
+have end-state homes and migrate there; two govern process and have none. ⚠
+**Two of the four correct a document rather than settling something new** — the
+wave-3 close's forward list and the wave-4 brief both said wave 4 closes the
+`data-attempts` lock, and it does not.
+
+- (human ruling 2026-09-09) **Wave 4 is PURE CORE — `core.ts` and
+  `tests/core.test.ts` only, and neither owed lock is written here.** The
+  orchestrator brought a measurement rather than a preference: implementing the
+  three functions moves `attempts` and `lastVerdicts` in the **core**, and both
+  owed locks are **DOM** locks. `index.tsx` holds its session in a setter-less
+  `React.useState` and the only `onClick` in the component is the kind picker's,
+  so submit and skip are inert [measured 2026-09-09: `grep -n
+  "setSession\|useState<SessionState>\|onSubmit\|onClick"` over `index.tsx` →
+  exactly lines 79 and 230]; and `renderLens` accepts only a source and config
+  overrides [read: `tests/component.test.tsx` — the helper's two parameters], so
+  no test can inject a non-zero `attempts` either. The consequence is that a
+  `textContent` assertion on the verdicts region written in wave 4 would assert
+  `""` — which does not merely fail to catch the defect, it **pins** it.
+  **Consequences, all part of the ruling:** both locks re-route to wave 5 as
+  **authored** tests, firing `ar-3` there (human ruling 2026-08-25); and wave 4
+  takes **no 🔍 checkpoint** on any increment, because the rendered surface is
+  byte-identical, which is the one legitimate skip `DEV.md` § Sandbox
+  Checkpoints names.
+
+  ⚠ **And wave 5's five committed skips cover neither lock**, so neither wave
+  gets them for free: those five assert `data-cursor`, the claim form's
+  presence, the `[data-spellme-element]` count and a summary's absence, and
+  **none** reads `data-attempts`, a verdict attribute, or the region's
+  `textContent` [read: `tests/component.test.tsx`, the five `it.skip` bodies].
+  Recorded because wave 5 will otherwise look at five green skips and conclude
+  the job is done — which is the failure this file already warns about one
+  section up.
+
+- (human ruling 2026-09-09) **The verdicts region GAINS a visually-hidden text
+  node**, built from `lastVerdicts`, leaving the three `data-*` attributes as
+  harness and CSS hooks. This settles the Phase-0 contract gap wave 3 handed
+  forward: the region as contracted carries three attributes and no text content
+  ever, so it can never announce, while `ux/user-journeys.md` Journey 5 states
+  the opposite as canon [read: `ux/user-journeys.md` — "The verdicts land in an
+  `aria-live` region, so they are announced rather than only coloured"]. The
+  human chose making the twin true over correcting it. It is the reviewer's
+  counter-proposal of 2026-08-30, adopted. **→ migrates to** `README.md` § UI
+  structure, `DOCS.md` §§ Execution phases 7 and Data flow, and
+  `ux/user-journeys.md` Journey 5. ⚠ **The RENDERING is wave 5's**, by the
+  ruling above — wave 4 lands the contract only, and a contract amendment ships
+  as its own commit (human ruling 2026-07-30).
+
+- (human ruling 2026-09-09) **The un-skip order for `core.test.ts` is plain file
+  order** — `Verdicts` → `The one-more-character question` → `Fall or wait` →
+  `The way past`. The 2026-08-26 ZOMBIES-over-lettered-blocks ruling governs
+  `component.test.tsx` and does not reach these four, which are unlettered; both
+  prior order rulings close with the same sentence, that the blocks they move
+  past are unlettered, so there is no ZOMBIES position here to reorder.
+  **Dependency decides it instead, and the second edge is the one nobody had
+  named:** the gate's six tests each build their verdicts by _calling_
+  `judgeClaim`, so `judgeClaim` must be real first — and the one-more block must
+  land before the gate too, because `falls despite a diverging one-more answer`
+  is the only test that the one-more verdict never blocks, and under a
+  `judgeClaim` whose `oneMore` is still a constant `null` that test passes with
+  no diverging answer in it at all, permanently, with nothing later to re-red
+  it.
+
+- (human ruling 2026-09-09) **`lastVerdicts` is KEPT across an advance.**
+  `settle` records the verdicts just produced on **both** branches — fall and
+  wait alike — and `handOver` threads the existing value through untouched,
+  producing none. Nothing in the tree pinned this: no document rules on it, and
+  `lastVerdicts` held permanently `null` passes all 22 skips [measured
+  2026-09-09: `grep -n "lastVerdicts"` over all three test files → one hit,
+  `core.test.ts:13`, inside the `emptySession` fixture; positive control, four
+  hits in `index.tsx` and two in `types.ts`]. The two canonical documents pull
+  opposite ways — `ux/wireframes.md` § After a wrong claim puts verdicts
+  "against the fields they judge", `DOCS.md` § Data flow's render edge says "the
+  verdicts of the **last** claim" — and `twin-doc: user` puts the twin on
+  `DOCS.md`'s footing, which is why it went to the human rather than being
+  decided. ⚠ **The orchestrator recommended the opposite** (clear on advance,
+  arguing that `handOver` must clear under any reading so one advance should not
+  have two rules). **Recorded as ruled, not as argued for.** **→ migrates to**
+  `types.ts` § `SessionState` and `DOCS.md` § Execution phases 6.
+
+⚠ **Three mutants survive all 22 un-skips and therefore survive the whole
+wave**, which is why wave 4 carries six authored regression locks under a single
+`ar-3` rather than closing on the un-skips alone. **A single-step cursor** —
+advancing by `state.cursor + 1` without `positionCursor` — passes, because the
+gate's and the way past's cursor tests assert only `toBeGreaterThan(0)` and the
+one test whose correct answer is genuinely `cursor + 1` cannot discriminate; so
+an implementation parking the cursor on trivia ships green against `README.md` §
+Glossary's _cursor_, which says it rests only on claimable elements.
+**`lastVerdicts` held constant** passes, per the measurement in the ruling
+above. And **`fallen` replaced rather than appended** passes, because every call
+in the suite starts from an empty `fallen` and asserts only its first entry.
+Wave 5 closes none of the three.
+
+⚠ **And one shortcut is STRUCTURAL, so no test can ever see it.** The one-more
+answer's equal-length arm may be written against the `elementKind` **verdict**
+rather than against the kind the learner claimed. It is behaviorally identical
+and passes all 22, and it violates `DOCS.md` § Execution phases 5's requirement
+that each field is judged independently with no field inferred from another. The
+only instruments are the Refactor step and `ar-4`, so it is named in the `ar-4`
+prompt for the one-more increments rather than left to be noticed.
 
 ## Traps, each of which has already cost something
 

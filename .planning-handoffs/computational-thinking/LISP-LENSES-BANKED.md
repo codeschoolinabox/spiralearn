@@ -310,15 +310,14 @@ misconceptions travel between models): accepted as a DESIGN OBLIGATION, not a
 defeater — the spiral is designed as an explicit NM progression with bridging
 instruments (the two-notations-one-machine experiment is such a bridge).
 
-**Designed syntax removes misconceptions by construction.** Example the human
-named: `<-` for assignment instead of the overloaded `=` (precedent: R, APL,
-early Smalltalk), buying back time for concepts. **Tension to resolve before
-adopting it here**: `take-1/README.md`'s declared anchor is `x = x + 1` — "a
-contradiction as mathematics, routine as code" — a lesson whose ENGINE is
-exactly the wart `<-` removes. Either the anchor changes, or the collision is
-staged deliberately (e.g., a lens that re-renders `<-` code in `=`-notation:
-under notation-as-rendering, a wart becomes a museum exhibit you visit, not
-air the learner breathes daily).
+**Designed syntax removes misconceptions by construction.** The human's
+illustration (explicitly a THROWAWAY example, not a proposal — do not
+over-index on it): something like `<-` for assignment instead of the
+overloaded `=`, buying back time for concepts. The general check it
+illustrates: any de-warting choice should first ask which existing lessons
+lean on the wart — e.g., `take-1/README.md`'s anchor `x = x + 1` is a lesson
+whose engine IS the `=` wart — and a removed wart can still be taught as a
+staged, lens-rendered exhibit rather than the learner's daily syntax.
 
 **Decision rule (agreed):** CARVE a je\* language out of a professional one
 (JEJ) when the professional NM is itself the learning objective — F&V

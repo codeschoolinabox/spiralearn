@@ -109,7 +109,9 @@ points are settled.
     candidates `const = 5`, `function () {`), and the definition marker must pin
     WHICH node field keys it (`name` vs `node`). Recorded so they are not lost;
     recovered-arm parenSpans and token/comment tie coverage rides the same open
-    list (C4's carry).
+    list (C4's carry), as does failure-arm freeze coverage for the entwined and
+    environment accounts (C7's AR-3 concern 4, 2026-09-09 — the tokens and ast
+    accounts are now pinned element-deep; those two arms have none).
 
 ## Where the BRIEF's short-circuit enumeration was discharged (AR-5 concern 3)
 

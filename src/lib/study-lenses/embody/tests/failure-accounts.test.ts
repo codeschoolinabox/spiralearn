@@ -105,6 +105,16 @@ describe('failure accounts', () => {
 			expect(!stage.ok && stage.value?.inputElements?.length).toBe(14);
 		});
 
+		it('a failing prefix freezes its own token while the singleton type stays untouched', () => {
+			const { facts } = embody('let @');
+			const prefix = facts.tokens.ok ? undefined : facts.tokens.value;
+			expect(
+				prefix !== undefined &&
+					Object.isFrozen(prefix.tokens[0]) &&
+					!Object.isFrozen(prefix.tokens[0].type),
+			).toBe(true);
+		});
+
 		it('bounded element token indices stay inside the prefix', () => {
 			const stage = deriveTokens({
 				source: "let a = 1; let b = 'oops",
@@ -293,10 +303,18 @@ describe('failure accounts', () => {
 			expect(references.length === 3 && marked.length === 1).toBe(true);
 		});
 
-		it.skip('the accounts freeze with their arms', () => {
+		it('the accounts freeze with their arms', () => {
 			const { facts } = embody('const x = ;');
 			const recovered = facts.ast.ok ? undefined : facts.ast.value;
 			expect(recovered !== undefined && Object.isFrozen(recovered)).toBe(true);
+		});
+
+		it('an invented node freezes with the recovered tree that holds it', () => {
+			const { facts } = embody('const x = ;');
+			const invented = facts.ast.ok ? [] : (facts.ast.invented ?? []);
+			expect(
+				invented.length > 0 && invented.every((node) => Object.isFrozen(node)),
+			).toBe(true);
 		});
 
 		it.skip('the cause still names the failing stage beside its account', () => {

@@ -350,6 +350,23 @@ describe('failure accounts', () => {
 			).toBe(true);
 		});
 
+		it('the recovered binding freezes with its arm', () => {
+			const { facts } = embody('const x = ;');
+			const binding = facts.entwined.ok ? undefined : facts.entwined.value;
+			expect(
+				binding !== undefined &&
+					Object.isFrozen(binding) &&
+					Object.isFrozen(binding.root),
+			).toBe(true);
+		});
+
+		it('an entry inside the recovered binding freezes with the arm too', () => {
+			const { facts } = embody('const x = ;');
+			const binding = facts.entwined.ok ? undefined : facts.entwined.value;
+			const entry = binding?.byPath['$.body.0.declarations.0.id'];
+			expect(entry !== undefined && Object.isFrozen(entry)).toBe(true);
+		});
+
 		it('the cause still names the failing stage beside its account', () => {
 			const { facts } = embody('const x = ;');
 			expect(!facts.ast.ok && facts.ast.cause.stage).toBe('ast');

@@ -367,6 +367,58 @@ describe('failure accounts', () => {
 			expect(entry !== undefined && Object.isFrozen(entry)).toBe(true);
 		});
 
+		it('the environment reading freezes with its arm', () => {
+			const { facts } = embody('const x = ;');
+			const reading = facts.environment.ok
+				? undefined
+				: facts.environment.value;
+			expect(
+				reading !== undefined &&
+					Object.isFrozen(reading) &&
+					Object.isFrozen(reading.root),
+			).toBe(true);
+		});
+
+		it('a variable inside the environment reading freezes with the arm too', () => {
+			const { facts } = embody('const x = ;');
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const variables = root
+				? [root, ...root.childScopes].flatMap((scope) => scope.variables)
+				: [];
+			expect(
+				variables.length > 0 &&
+					variables.every((variable) => Object.isFrozen(variable)),
+			).toBe(true);
+		});
+
+		it('a definition inside the environment reading freezes with the arm too', () => {
+			const { facts } = embody('const x = ;');
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const variables = root
+				? [root, ...root.childScopes].flatMap((scope) => scope.variables)
+				: [];
+			const definition = variables[0]?.defs[0];
+			expect(definition !== undefined && Object.isFrozen(definition)).toBe(
+				true,
+			);
+		});
+
+		it('a reference inside the environment reading freezes with the arm too', () => {
+			const { facts } = embody('const x = ;');
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const variables = root
+				? [root, ...root.childScopes].flatMap((scope) => scope.variables)
+				: [];
+			const reference = variables[0]?.references[0];
+			expect(reference !== undefined && Object.isFrozen(reference)).toBe(true);
+		});
+
 		it('the cause still names the failing stage beside its account', () => {
 			const { facts } = embody('const x = ;');
 			expect(!facts.ast.ok && facts.ast.cause.stage).toBe('ast');

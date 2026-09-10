@@ -21,6 +21,8 @@ import type {
 	AdapterModel,
 	DeviceCapabilities,
 	GenerationFailure,
+	GenerationOutcome,
+	GenerationResult,
 	GenerationSuccess,
 	LoadAttempt,
 	LoadedModel,
@@ -204,18 +206,67 @@ const SETUP_NARRATIVE = 'Setting up your local AI…';
 function wrapAdapterModel(adapterModel: AdapterModel): LoadedModel {
 	return freezeInPlace({
 		async generate(prompt, options) {
+			const signal = options?.signal;
 			// A signal already aborted at call time settles before the adapter is
 			// ever engaged — `aborted` is deliberately bare (no detail; the aborter
 			// already knows why).
-			if (options?.signal?.aborted) {
+			if (signal?.aborted) {
 				return freezeInPlace({
 					ok: false,
 					cause: 'aborted',
 				} satisfies GenerationFailure);
 			}
-			const result = await adapterModel.generate(prompt);
-			return freezeInPlace({ ok: true, result } satisfies GenerationSuccess);
+			if (signal === undefined) {
+				try {
+					const result = await adapterModel.generate(prompt);
+					return freezeInPlace({
+						ok: true,
+						result,
+					} satisfies GenerationSuccess);
+				} catch (error) {
+					// Both generate paths reject identically: a non-Error escape is
+					// normalized to an Error on either (parity with settleRejected).
+					throw error instanceof Error ? error : new Error(String(error));
+				}
+			}
+			return raceAdapterAgainstAbort(adapterModel, prompt, signal);
 		},
+	});
+}
+
+/**
+ * A fired signal settles `aborted` whatever the adapter's promise then does —
+ * a late resolution and a rejection are discarded alike (the two-argument
+ * `then` marks the losing arm handled, so a discarded rejection never
+ * surfaces as unhandled). The abort listener resolves DIRECTLY, with no added
+ * microtask hops — that is what makes abort win a same-turn race with the
+ * adapter's settlement; `once` plus the explicit removals keeps nothing
+ * attached to a long-lived signal after the call settles.
+ */
+function raceAdapterAgainstAbort(
+	adapterModel: AdapterModel,
+	prompt: string,
+	signal: AbortSignal,
+): Promise<GenerationOutcome> {
+	return new Promise<GenerationOutcome>(function raceAbort(resolve, reject) {
+		function settleAborted() {
+			resolve(
+				freezeInPlace({
+					ok: false,
+					cause: 'aborted',
+				} satisfies GenerationFailure),
+			);
+		}
+		function settleResolved(result: GenerationResult) {
+			signal.removeEventListener('abort', settleAborted);
+			resolve(freezeInPlace({ ok: true, result } satisfies GenerationSuccess));
+		}
+		function settleRejected(error: unknown) {
+			signal.removeEventListener('abort', settleAborted);
+			reject(error instanceof Error ? error : new Error(String(error)));
+		}
+		signal.addEventListener('abort', settleAborted, { once: true });
+		adapterModel.generate(prompt, signal).then(settleResolved, settleRejected);
 	});
 }
 

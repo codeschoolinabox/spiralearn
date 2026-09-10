@@ -732,7 +732,11 @@ describe('makeLocalLlm', () => {
 			expect(engaged).toBe(0);
 		});
 
-		it.skip('a mid-flight abort settles aborted even when the adapter later resolves', async () => {
+		// The mid-flight tests call abort() and then settle the adapter in the
+		// SAME synchronous turn on purpose: they pin the worst-case ordering (a
+		// fired signal must win however promptly the adapter's answer lands), so
+		// a passing run proves abort-priority, not just abort-handling.
+		it('a mid-flight abort settles aborted even when the adapter later resolves', async () => {
 			let release = (_result: { raw: string; code: string }) => {};
 			const hanging: RuntimeAdapter = () =>
 				Promise.resolve({
@@ -755,7 +759,28 @@ describe('makeLocalLlm', () => {
 			controller.abort();
 			release({ raw: 'late partial', code: 'late partial' });
 			const outcome = await pending;
-			expect(outcome.ok === false && outcome.cause).toBe('aborted');
+			expect(outcome).toStrictEqual({ ok: false, cause: 'aborted' });
+		});
+
+		it('a mid-flight abort settles aborted promptly even when the adapter never settles', async () => {
+			const neverSettling: RuntimeAdapter = () =>
+				Promise.resolve({
+					generate: () => new Promise<{ raw: string; code: string }>(() => {}),
+				});
+			const llm = makeLocalLlm({
+				adapters: { webllm: neverSettling },
+				catalog: FAKE_CATALOG,
+				capabilityProbe: fakeProbe(),
+			});
+			const loaded = await llm.load();
+			if (!loaded.ok) throw new Error('expected a loaded model');
+			const controller = new AbortController();
+			const pending = loaded.model.generate('a prompt', {
+				signal: controller.signal,
+			});
+			controller.abort();
+			const outcome = await pending;
+			expect(outcome).toStrictEqual({ ok: false, cause: 'aborted' });
 		});
 
 		it.skip('a mid-flight abort settles aborted even when the adapter then rejects', async () => {

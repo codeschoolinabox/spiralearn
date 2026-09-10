@@ -97,7 +97,9 @@ points are settled.
    dummy nodes [measured: the B3 reviewer's live probe] — a recovered tree with
    an empty `invented` is a legal, reachable state no row pins. Candidate
    boundary row for a later increment; not landed at B3, recorded so it is not
-   lost.
+   lost. Probe re-confirmed 2026-09-09 [measured: this session's live
+   `loose.parse` + `isDummy` walk]: `foo(1,2` recovers spanning [0,7) with zero
+   inventions; the row lands in the follow-ons session's item C.
 10. **Invention-marker carries from C6** (S2 C6 AR-3/AR-4, 2026-09-09): only the
     ScopeReference marker is implemented and pinned (the discriminating fixture
     `const x = ; y;` — three references, exactly one marked — plus the
@@ -119,6 +121,33 @@ points are settled.
     list (C4's carry), as does failure-arm freeze coverage for the entwined and
     environment accounts (C7's AR-3 concern 4, 2026-09-09 — the tokens and ast
     accounts are now pinned element-deep; those two arms have none).
+    **Follow-ons item-C findings (2026-09-09)** [measured: live acorn-loose
+    8.5.2 + eslint-scope probes this session]: (a) the campaign AR-5's minor-3
+    candidate (the prefix freezes with its arm) was ALREADY DISCHARGED at
+    `2dd57b22` — the 'a failing prefix freezes its own token while the singleton
+    type stays untouched' row plus index.test.ts's 'a failing prefix leaves
+    acorn token types unfrozen' — do not duplicate it. (b) The scope-introducer
+    probe is ANSWERED NEGATIVE: a ten-shape sweep (`function () {`, `if (x`,
+    `{ let x = 1;`, `class {`, `class extends { }`, a bare `x =>`,
+    `try { } catch`, `switch (x`, `with (x`, `for (const of y) {}`) invents only
+    zero-width Identifiers, never a scope-introducing node, and the type-level
+    argument closes the door: the reader's two invention shapes
+    (Identifier/Literal — notional-machine.md § The recovering reader) can never
+    be a scope's `block` node, so `invented.has(scope.block)` is unsatisfiable
+    today. The `Scope` element's `invented` field stays declared but
+    unstampable, and no Scope-marker implementation lands (the C6
+    no-discriminating-fixture precedent). (c) Fixture numbers for the marker
+    rows: `const x = ; const y = ;` → eslint-scope records four references,
+    exactly two on dummies; `const = 5` → the Definition's `name` IS the dummy
+    Identifier while its `node` (the declarator) is real — name-keying is the
+    discriminating direction, and the reverse divergence (name real, node
+    invented) is unreachable under the two-shape model, since a Definition's
+    `node` is never an Identifier or Literal. (d) The ScopeVariable doc's
+    "resolves through" leg is extensionally entangled with its identifiers leg:
+    `✖` (U+2716, category So) is not ID_Start/ID_Continue, so no real source
+    introduces a variable a marked reference could resolve to — any variable
+    reached through a marked reference is itself dummy-introduced, and the
+    identifiers leg subsumes the disjunction today.
 11. **The machine twin owes its recovering-reader section** (S2 AR-5 concern 1,
     2026-09-09): `notional-machine.md` § When the scanner stops says the reader
     "is not installed; … it owes its own section of this document when it is —

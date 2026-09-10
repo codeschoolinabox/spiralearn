@@ -149,6 +149,7 @@ function projectEnvironment(
 	stampExports(root, program, type);
 	stampInventedReferences(intern, invented);
 	stampInventedDefinitions(intern, invented);
+	stampInventedVariables(intern, invented);
 
 	const byPath = indexByPath(root, pathOf);
 
@@ -156,13 +157,17 @@ function projectEnvironment(
 }
 
 // the invention markers, stamped only where a row forces each: a reference
-// whose identifier is a node the ast arm enumerates as invented, and a
+// whose identifier is a node the ast arm enumerates as invented, a
 // definition whose declared name is such a node — the name keys it, never
 // the declaring node, whose subtree may hold an invention the binding does
-// not rest on. The machine path passes no inventions by construction, so
-// its reading never marks. The variable marker lands with its own row; the
-// scope marker is unreachable under the reader's two zero-width invention
-// shapes (a scope's block is never an Identifier or Literal).
+// not rest on — and a variable any of whose identifiers is invented. The
+// variable doc's resolves-through leg is subsumed by the identifiers leg:
+// '✖' is not ID_Start, so no real source introduces a variable a marked
+// reference could resolve to (measured: the dummy read in 'const x = ;'
+// resolves to nothing). The machine path passes no inventions by
+// construction, so its reading never marks. The scope marker is
+// unreachable under the reader's two zero-width invention shapes (a
+// scope's block is never an Identifier or Literal).
 function stampInventedReferences(
 	intern: Interner,
 	invented: ReadonlySet<Node>,
@@ -183,6 +188,17 @@ function stampInventedDefinitions(
 			if (invented.has(definition.name)) {
 				definition.invented = true;
 			}
+		}
+	}
+}
+
+function stampInventedVariables(
+	intern: Interner,
+	invented: ReadonlySet<Node>,
+): void {
+	for (const variable of intern.variables.values()) {
+		if (variable.identifiers.some((identifier) => invented.has(identifier))) {
+			variable.invented = true;
 		}
 	}
 }
@@ -461,6 +477,7 @@ type BuildingVariable = {
 	references: BuildingReference[];
 	defs: BuildingDefinition[];
 	exportedNames: string[];
+	invented?: true;
 };
 
 // mutable during the build so the post-projection pass can stamp `path`; the

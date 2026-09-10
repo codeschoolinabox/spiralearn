@@ -535,6 +535,80 @@ describe('failure accounts', () => {
 			).toBe(true);
 		});
 
+		it('an invention-free recovery marks no variable', () => {
+			const { facts } = embody('const a = 1; foo(1,2');
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const variables = root
+				? [root, ...root.childScopes].flatMap((scope) => scope.variables)
+				: [];
+			expect(
+				variables.length > 0 &&
+					variables.every((variable) => !('invented' in variable)),
+			).toBe(true);
+		});
+
+		it('a variable introduced by invention is marked', () => {
+			const { facts } = embody('const = 5');
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const variables = root
+				? [root, ...root.childScopes].flatMap((scope) => scope.variables)
+				: [];
+			const marked = variables.filter((variable) => variable.invented === true);
+			expect(variables.length === 1 && marked.length === 1).toBe(true);
+		});
+
+		it('a real variable beside an invented one stays unmarked', () => {
+			const { facts } = embody('const = 5; const z = 1;');
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const variables = root
+				? [root, ...root.childScopes].flatMap((scope) => scope.variables)
+				: [];
+			const marked = variables.filter((variable) => variable.invented === true);
+			expect(variables.length === 2 && marked.length === 1).toBe(true);
+		});
+
+		it('a real variable over an invented initializer stays unmarked', () => {
+			// negative control, not a leg-discriminator: the dummy read resolves
+			// to nothing, so the identifiers and resolves-through legs agree here
+			const { facts } = embody('const x = ;');
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const variables = root
+				? [root, ...root.childScopes].flatMap((scope) => scope.variables)
+				: [];
+			expect(
+				variables.length === 1 &&
+					variables.every((variable) => !('invented' in variable)),
+			).toBe(true);
+		});
+
+		it('a marked variable rests on an enumerated invention itself', () => {
+			const { facts } = embody('const = 5');
+			const invented = facts.ast.ok ? [] : (facts.ast.invented ?? []);
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const variables = root
+				? [root, ...root.childScopes].flatMap((scope) => scope.variables)
+				: [];
+			const marked = variables.filter((variable) => variable.invented === true);
+			expect(
+				marked.length > 0 &&
+					marked.every((variable) =>
+						variable.identifiers.some((identifier) =>
+							invented.includes(identifier),
+						),
+					),
+			).toBe(true);
+		});
+
 		it('an invention on the declaration source leaves its binding unmarked', () => {
 			// the invented Literal sits on the declaration's source, never on the
 			// binding's own name or node — silence by design, not missed coverage

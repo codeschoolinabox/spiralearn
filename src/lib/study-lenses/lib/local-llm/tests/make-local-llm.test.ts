@@ -807,7 +807,7 @@ describe('makeLocalLlm', () => {
 			expect(received).toBe(controller.signal);
 		});
 
-		it.skip('a mid-flight abort settles aborted even when the adapter then rejects', async () => {
+		it('a mid-flight abort settles aborted even when the adapter then rejects', async () => {
 			let breakCall = (_error: Error) => {};
 			const tearing: RuntimeAdapter = () =>
 				Promise.resolve({
@@ -830,7 +830,7 @@ describe('makeLocalLlm', () => {
 			controller.abort();
 			breakCall(new Error('backend tore down on interrupt'));
 			const outcome = await pending;
-			expect(outcome.ok === false && outcome.cause).toBe('aborted');
+			expect(outcome).toStrictEqual({ ok: false, cause: 'aborted' });
 		});
 
 		it.skip('an abort after settlement is a no-op — the next generate proceeds', async () => {

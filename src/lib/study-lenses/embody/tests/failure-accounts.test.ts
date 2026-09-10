@@ -318,6 +318,34 @@ describe('failure accounts', () => {
 			});
 		});
 
+		it('the recovered root ties every token of the reading', () => {
+			const { facts } = embody('const x = ;');
+			const binding = facts.entwined.ok ? undefined : facts.entwined.value;
+			const published = facts.tokens.ok
+				? facts.tokens.value.tokens.length
+				: undefined;
+			expect(
+				published !== undefined && binding?.root.tokens.length === published,
+			).toBe(true);
+		});
+
+		it('a recovered declarator ties only the tokens it spans', () => {
+			const { facts } = embody('const x = ;');
+			const binding = facts.entwined.ok ? undefined : facts.entwined.value;
+			const declarator = binding?.byPath['$.body.0.declarations.0'];
+			expect(declarator?.tokens.length).toBe(2);
+		});
+
+		it('the recovered binding ties the very tokens the machine read', () => {
+			const { facts } = embody('const x = ;');
+			const binding = facts.entwined.ok ? undefined : facts.entwined.value;
+			const tied = binding?.root.tokens[0]?.token;
+			const published = facts.tokens.ok
+				? facts.tokens.value.tokens[0]
+				: undefined;
+			expect(published !== undefined && tied === published).toBe(true);
+		});
+
 		it('the environment account reads the recovered tree', () => {
 			const { facts } = embody('const x = ;');
 			expect(!facts.environment.ok && facts.environment.value?.root.type).toBe(

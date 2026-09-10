@@ -3383,6 +3383,29 @@ describe('deriveEnvironment', () => {
 						references.every((reference) => !('invented' in reference)),
 				).toBe(true);
 			});
+
+			it("the machine's reading never marks a definition", () => {
+				const snippet = { source: 'let x = 1; y;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast, parenSpansByNode } = deriveAst(snippet, tokens);
+				const entwined = deriveEntwined(
+					snippet.source,
+					tokens,
+					ast,
+					parenSpansByNode,
+				);
+				const stage = deriveEnvironment(snippet.type, ast, entwined);
+				const root = stage.ok ? stage.value.root : undefined;
+				const definitions = root
+					? [root, ...root.childScopes].flatMap((scope) =>
+							scope.variables.flatMap((variable) => variable.defs),
+						)
+					: [];
+				expect(
+					definitions.length > 0 &&
+						definitions.every((definition) => !('invented' in definition)),
+				).toBe(true);
+			});
 		});
 	});
 

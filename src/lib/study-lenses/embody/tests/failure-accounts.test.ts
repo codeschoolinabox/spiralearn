@@ -449,6 +449,112 @@ describe('failure accounts', () => {
 			expect(references.length === 4 && marked.length === 2).toBe(true);
 		});
 
+		it('an invention-free recovery marks no definition', () => {
+			const { facts } = embody('const a = 1; foo(1,2');
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const definitions = root
+				? [root, ...root.childScopes].flatMap((scope) =>
+						scope.variables.flatMap((variable) => variable.defs),
+					)
+				: [];
+			expect(
+				definitions.length > 0 &&
+					definitions.every((definition) => !('invented' in definition)),
+			).toBe(true);
+		});
+
+		it('a definition resting on invention is marked', () => {
+			const { facts } = embody('const = 5');
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const definitions = root
+				? [root, ...root.childScopes].flatMap((scope) =>
+						scope.variables.flatMap((variable) => variable.defs),
+					)
+				: [];
+			const marked = definitions.filter(
+				(definition) => definition.invented === true,
+			);
+			expect(definitions.length === 1 && marked.length === 1).toBe(true);
+		});
+
+		it('a real definition beside an invented one stays unmarked', () => {
+			const { facts } = embody('const = 5; const z = 1;');
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const definitions = root
+				? [root, ...root.childScopes].flatMap((scope) =>
+						scope.variables.flatMap((variable) => variable.defs),
+					)
+				: [];
+			const marked = definitions.filter(
+				(definition) => definition.invented === true,
+			);
+			expect(definitions.length === 2 && marked.length === 1).toBe(true);
+		});
+
+		it('a real definition over an invented initializer stays unmarked', () => {
+			// the declared name is real while the declarator's subtree holds the
+			// invention — a marker keyed on the declaring node would wrongly mark
+			const { facts } = embody('const x = ;');
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const definitions = root
+				? [root, ...root.childScopes].flatMap((scope) =>
+						scope.variables.flatMap((variable) => variable.defs),
+					)
+				: [];
+			expect(
+				definitions.length === 1 &&
+					definitions.every((definition) => !('invented' in definition)),
+			).toBe(true);
+		});
+
+		it('the marked definitions rest on the enumerated inventions by name', () => {
+			const { facts } = embody('const = 5');
+			const invented = facts.ast.ok ? [] : (facts.ast.invented ?? []);
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const definitions = root
+				? [root, ...root.childScopes].flatMap((scope) =>
+						scope.variables.flatMap((variable) => variable.defs),
+					)
+				: [];
+			const marked = definitions.filter(
+				(definition) => definition.invented === true,
+			);
+			expect(
+				marked.length === invented.length &&
+					marked.every((definition) => invented.includes(definition.name)),
+			).toBe(true);
+		});
+
+		it('an invention on the declaration source leaves its binding unmarked', () => {
+			// the invented Literal sits on the declaration's source, never on the
+			// binding's own name or node — silence by design, not missed coverage
+			const { facts } = embody('import x from');
+			const invented = facts.ast.ok ? [] : (facts.ast.invented ?? []);
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const definitions = root
+				? [root, ...root.childScopes].flatMap((scope) =>
+						scope.variables.flatMap((variable) => variable.defs),
+					)
+				: [];
+			expect(
+				invented.length > 0 &&
+					definitions.length === 1 &&
+					definitions.every((definition) => !('invented' in definition)),
+			).toBe(true);
+		});
+
 		it('the marked references rest on the enumerated inventions themselves', () => {
 			const { facts } = embody('const x = ; const y = ;');
 			const invented = facts.ast.ok ? [] : (facts.ast.invented ?? []);

@@ -148,17 +148,21 @@ function projectEnvironment(
 	stampDefinitions(intern, pathOf);
 	stampExports(root, program, type);
 	stampInventedReferences(intern, invented);
+	stampInventedDefinitions(intern, invented);
 
 	const byPath = indexByPath(root, pathOf);
 
 	return { root, byPath };
 }
 
-// the invention marker, stamped only where a row forces it: a reference
-// whose identifier is a node the ast arm enumerates as invented. The
-// machine path passes no inventions by construction, so its reading never
-// marks. The definition, variable, and scope markers land with their own
-// rows (each needs its own discriminating fixture).
+// the invention markers, stamped only where a row forces each: a reference
+// whose identifier is a node the ast arm enumerates as invented, and a
+// definition whose declared name is such a node — the name keys it, never
+// the declaring node, whose subtree may hold an invention the binding does
+// not rest on. The machine path passes no inventions by construction, so
+// its reading never marks. The variable marker lands with its own row; the
+// scope marker is unreachable under the reader's two zero-width invention
+// shapes (a scope's block is never an Identifier or Literal).
 function stampInventedReferences(
 	intern: Interner,
 	invented: ReadonlySet<Node>,
@@ -166,6 +170,19 @@ function stampInventedReferences(
 	for (const reference of intern.references.values()) {
 		if (invented.has(reference.identifier)) {
 			reference.invented = true;
+		}
+	}
+}
+
+function stampInventedDefinitions(
+	intern: Interner,
+	invented: ReadonlySet<Node>,
+): void {
+	for (const variable of intern.variables.values()) {
+		for (const definition of variable.defs) {
+			if (invented.has(definition.name)) {
+				definition.invented = true;
+			}
 		}
 	}
 }
@@ -456,6 +473,7 @@ type BuildingDefinition = {
 	parent: Node | null;
 	index: number | null;
 	path?: NodePath;
+	invented?: true;
 };
 
 type BuildingReference = {

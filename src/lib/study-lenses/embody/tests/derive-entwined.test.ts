@@ -1,3 +1,4 @@
+import type { Program } from 'acorn';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import deriveAst from '../derive-ast.js';
@@ -2142,6 +2143,117 @@ describe('deriveEntwined', () => {
 				expect(degraded !== false && errorSpy).toHaveBeenCalledWith(
 					expect.stringContaining('the account degrades'),
 				);
+			});
+
+			it('a walk throw over the recovered tree degrades the account alone', () => {
+				vi.spyOn(console, 'error').mockImplementation(() => {});
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast, parenSpansByNode } = deriveAst(snippet, tokens);
+				// the getter passes the span guard, then defects inside the walk —
+				// the one state no real reader output can reach; invented: [] only
+				// keeps the value⇄invented co-derivation invariant on the
+				// fabrication, unread before the throw fires
+				const poisoned = {
+					type: 'Program',
+					start: 0,
+					end: snippet.source.length,
+					get body(): never {
+						throw new Error('forced walk defect');
+					},
+				} as unknown as Program;
+				const stage =
+					!ast.ok &&
+					deriveEntwined(
+						snippet.source,
+						tokens,
+						{ ok: false, cause: ast.cause, value: poisoned, invented: [] },
+						parenSpansByNode,
+					);
+				expect(stage && !stage.ok && stage.value).toBeUndefined();
+			});
+
+			it('a walk throw keeps the ast cause by identity', () => {
+				vi.spyOn(console, 'error').mockImplementation(() => {});
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast, parenSpansByNode } = deriveAst(snippet, tokens);
+				const poisoned = {
+					type: 'Program',
+					start: 0,
+					end: snippet.source.length,
+					get body(): never {
+						throw new Error('forced walk defect');
+					},
+				} as unknown as Program;
+				const stage =
+					!ast.ok &&
+					deriveEntwined(
+						snippet.source,
+						tokens,
+						{ ok: false, cause: ast.cause, value: poisoned, invented: [] },
+						parenSpansByNode,
+					);
+				expect(stage && !stage.ok && stage.cause === ast.cause).toBe(true);
+			});
+
+			it('a walk throw is loud — reported once', () => {
+				const errorSpy = vi
+					.spyOn(console, 'error')
+					.mockImplementation(() => {});
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast, parenSpansByNode } = deriveAst(snippet, tokens);
+				const poisoned = {
+					type: 'Program',
+					start: 0,
+					end: snippet.source.length,
+					get body(): never {
+						throw new Error('forced walk defect');
+					},
+				} as unknown as Program;
+				const stage =
+					!ast.ok &&
+					deriveEntwined(
+						snippet.source,
+						tokens,
+						{ ok: false, cause: ast.cause, value: poisoned, invented: [] },
+						parenSpansByNode,
+					);
+				expect(stage !== false && errorSpy.mock.calls.length === 1).toBe(true);
+			});
+
+			it('a walk throw names the walk, not the span or a machine invariant', () => {
+				const errorSpy = vi
+					.spyOn(console, 'error')
+					.mockImplementation(() => {});
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast, parenSpansByNode } = deriveAst(snippet, tokens);
+				const poisoned = {
+					type: 'Program',
+					start: 0,
+					end: snippet.source.length,
+					get body(): never {
+						throw new Error('forced walk defect');
+					},
+				} as unknown as Program;
+				const stage =
+					!ast.ok &&
+					deriveEntwined(
+						snippet.source,
+						tokens,
+						{ ok: false, cause: ast.cause, value: poisoned, invented: [] },
+						parenSpansByNode,
+					);
+				expect(
+					stage !== false &&
+						errorSpy.mock.calls.some((call) =>
+							String(call[0]).includes(
+								'the walk threw over the recovered tree',
+							),
+						),
+				).toBe(true);
 			});
 
 			it('a tokens failure wins even over an ast failure carrying a recovered tree', () => {

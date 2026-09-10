@@ -98,9 +98,10 @@ export default function deriveEntwined(
  * account) carries the cause alone. A recovered tree that does not span its
  * source never publishes a binding at all — a reader whose tree does not
  * cover its own input is broken as an instrument, whatever the program was
- * (data-model.md § Invariants: index totality) — so the account degrades:
- * cause kept, member absent, and the report speaks of the account failing,
- * never of a broken machine invariant.
+ * (data-model.md § Invariants: index totality) — and a throw while walking
+ * the recovered tree is the same degradation class: in either case the
+ * account degrades alone — cause kept, member absent, and the report speaks
+ * of the account failing, never of a broken machine invariant.
  */
 function toRecoveredBinding(
 	source: string,
@@ -119,11 +120,20 @@ function toRecoveredBinding(
 		return { ok: false, cause: ast.cause };
 	}
 
-	return {
-		ok: false,
-		cause: ast.cause,
-		value: entwineTree(tokens, ast.value, parenSpansByNode),
-	};
+	try {
+		return {
+			ok: false,
+			cause: ast.cause,
+			value: entwineTree(tokens, ast.value, parenSpansByNode),
+		};
+	} catch (error) {
+		console.error(
+			`deriveEntwined: the walk threw over the recovered tree — the account degrades without its binding (${
+				error instanceof Error ? error.message : String(error)
+			})`,
+		);
+		return { ok: false, cause: ast.cause };
+	}
 }
 
 // one walk serves both trees: the machine's on the success arm, the

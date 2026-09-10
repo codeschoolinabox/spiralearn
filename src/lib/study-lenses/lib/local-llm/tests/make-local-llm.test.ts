@@ -833,7 +833,7 @@ describe('makeLocalLlm', () => {
 			expect(outcome).toStrictEqual({ ok: false, cause: 'aborted' });
 		});
 
-		it.skip('an abort after settlement is a no-op — the next generate proceeds', async () => {
+		it('an abort after settlement is a no-op — the next signal-less generate proceeds', async () => {
 			const canned: RuntimeAdapter = () => Promise.resolve(fakeModel('reply'));
 			const llm = makeLocalLlm({
 				adapters: { webllm: canned },
@@ -846,7 +846,26 @@ describe('makeLocalLlm', () => {
 			await loaded.model.generate('one', { signal: controller.signal });
 			controller.abort();
 			const next = await loaded.model.generate('two');
-			expect(next.ok).toBe(true);
+			expect(next.ok === true && next.result.raw).toBe('reply');
+		});
+
+		it('a fresh signal on the next call is unaffected by an earlier late-fired abort', async () => {
+			const canned: RuntimeAdapter = () => Promise.resolve(fakeModel('reply'));
+			const llm = makeLocalLlm({
+				adapters: { webllm: canned },
+				catalog: FAKE_CATALOG,
+				capabilityProbe: fakeProbe(),
+			});
+			const loaded = await llm.load();
+			if (!loaded.ok) throw new Error('expected a loaded model');
+			const firstController = new AbortController();
+			await loaded.model.generate('one', { signal: firstController.signal });
+			firstController.abort();
+			const secondController = new AbortController();
+			const next = await loaded.model.generate('two', {
+				signal: secondController.signal,
+			});
+			expect(next.ok === true && next.result.raw).toBe('reply');
 		});
 
 		it.skip('the model stays usable after an aborted call', async () => {

@@ -978,7 +978,10 @@ describe('makeLocalLlm', () => {
 			});
 		});
 
-		it.skip('a GPU drop mid-generation settles device-lost', async () => {
+		// device-lost is consumer-facing HERE only: the same spelling load-side is
+		// per-candidate diagnostic and folds terminal (see 'a chain of device-lost
+		// and undiagnosed failures refuses with all-candidates-exhausted').
+		it('a GPU drop mid-generation settles device-lost', async () => {
 			const dropping: RuntimeAdapter = () =>
 				Promise.resolve({
 					generate: () =>
@@ -992,7 +995,35 @@ describe('makeLocalLlm', () => {
 			const loaded = await llm.load();
 			if (!loaded.ok) throw new Error('expected a loaded model');
 			const outcome = await loaded.model.generate('a prompt');
-			expect(outcome.ok === false && outcome.cause).toBe('device-lost');
+			expect(outcome).toEqual({
+				ok: false,
+				cause: 'device-lost',
+				detail: expect.stringContaining('device lost'),
+			});
+		});
+
+		it('a GPU drop behind an unfired signal also settles device-lost', async () => {
+			const dropping: RuntimeAdapter = () =>
+				Promise.resolve({
+					generate: () =>
+						Promise.reject(new Error('GPU lost mid-stream behind a signal')),
+				});
+			const llm = makeLocalLlm({
+				adapters: { webllm: dropping },
+				catalog: FAKE_CATALOG,
+				capabilityProbe: fakeProbe(),
+			});
+			const loaded = await llm.load();
+			if (!loaded.ok) throw new Error('expected a loaded model');
+			const controller = new AbortController();
+			const outcome = await loaded.model.generate('a prompt', {
+				signal: controller.signal,
+			});
+			expect(outcome).toEqual({
+				ok: false,
+				cause: 'device-lost',
+				detail: expect.stringContaining('GPU lost'),
+			});
 		});
 	});
 

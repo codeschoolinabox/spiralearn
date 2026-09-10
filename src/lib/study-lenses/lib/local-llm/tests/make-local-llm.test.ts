@@ -954,6 +954,30 @@ describe('makeLocalLlm', () => {
 			});
 		});
 
+		it('an escaped adapter fault behind an unfired signal also settles generation-failed', async () => {
+			const broken: RuntimeAdapter = () =>
+				Promise.resolve({
+					generate: () =>
+						Promise.reject(new Error('backend broke behind a live signal')),
+				});
+			const llm = makeLocalLlm({
+				adapters: { webllm: broken },
+				catalog: FAKE_CATALOG,
+				capabilityProbe: fakeProbe(),
+			});
+			const loaded = await llm.load();
+			if (!loaded.ok) throw new Error('expected a loaded model');
+			const controller = new AbortController();
+			const outcome = await loaded.model.generate('a prompt', {
+				signal: controller.signal,
+			});
+			expect(outcome).toEqual({
+				ok: false,
+				cause: 'generation-failed',
+				detail: expect.stringContaining('backend broke behind a live signal'),
+			});
+		});
+
 		it.skip('a GPU drop mid-generation settles device-lost', async () => {
 			const dropping: RuntimeAdapter = () =>
 				Promise.resolve({

@@ -238,7 +238,9 @@ function wrapAdapterModel(adapterModel: AdapterModel): LoadedModel {
  * reuse of its duck-typing: a GPU drop stays `device-lost`; every other fault
  * is the undiscriminated `generation-failed`, with the classifier's bounded
  * `detail` carried through. Runs only for faults with no fired signal (a
- * fired signal already settled `aborted`).
+ * fired signal already settled `aborted`). Never throws for any input — both
+ * call sites depend on that (a throw from the raced path's rejection handler
+ * would hang the call, not reject it).
  */
 function classifyGenerationError(error: unknown): GenerationFailure {
 	const { cause, detail } = classifyLoadError(error);
@@ -251,19 +253,21 @@ function classifyGenerationError(error: unknown): GenerationFailure {
 
 /**
  * A fired signal settles `aborted` whatever the adapter's promise then does —
- * a late resolution and a rejection are discarded alike (the two-argument
- * `then` marks the losing arm handled, so a discarded rejection never
- * surfaces as unhandled). The abort listener resolves DIRECTLY, with no added
- * microtask hops — that is what makes abort win a same-turn race with the
- * adapter's settlement; `once` plus the explicit removals keeps nothing
- * attached to a long-lived signal after the call settles.
+ * a late resolution or rejection OF THAT CALL is discarded alike (the
+ * two-argument `then` marks the losing arm handled, so a discarded rejection
+ * never surfaces as unhandled; this function's own promise only ever
+ * resolves — a non-abort fault becomes a classified value, not a rejection).
+ * The abort listener resolves DIRECTLY, with no added microtask hops — that
+ * is what makes abort win a same-turn race with the adapter's settlement;
+ * `once` plus the explicit removals keeps nothing attached to a long-lived
+ * signal after the call settles.
  */
 function raceAdapterAgainstAbort(
 	adapterModel: AdapterModel,
 	prompt: string,
 	signal: AbortSignal,
 ): Promise<GenerationOutcome> {
-	return new Promise<GenerationOutcome>(function raceAbort(resolve, reject) {
+	return new Promise<GenerationOutcome>(function raceAbort(resolve) {
 		function settleAborted() {
 			resolve(
 				freezeInPlace({
@@ -278,10 +282,10 @@ function raceAdapterAgainstAbort(
 		}
 		function settleRejected(error: unknown) {
 			signal.removeEventListener('abort', settleAborted);
-			// INTERIM (one increment): an escaped non-abort fault on this path
-			// still rejects; the companion red test routes it through
-			// classifyGenerationError next, restoring path parity.
-			reject(error instanceof Error ? error : new Error(String(error)));
+			// A fired signal already settled `aborted`, making this resolve a
+			// no-op — so classification runs exactly for faults with no fired
+			// signal, with no explicit fired-check needed.
+			resolve(classifyGenerationError(error));
 		}
 		signal.addEventListener('abort', settleAborted, { once: true });
 		adapterModel.generate(prompt, signal).then(settleResolved, settleRejected);

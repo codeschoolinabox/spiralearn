@@ -346,6 +346,53 @@ describe('failure accounts', () => {
 			expect(published !== undefined && tied === published).toBe(true);
 		});
 
+		it('the recovered root ties every comment the machine set aside', () => {
+			const { facts } = embody('// c\nconst x = ;');
+			const binding = facts.entwined.ok ? undefined : facts.entwined.value;
+			const published = facts.tokens.ok
+				? facts.tokens.value.comments.length
+				: undefined;
+			expect(
+				published !== undefined &&
+					published > 0 &&
+					binding?.root.comments.length === published,
+			).toBe(true);
+		});
+
+		it('a recovered declarator ties only the comment inside its span', () => {
+			const { facts } = embody('const x = /* c */ ;');
+			const binding = facts.entwined.ok ? undefined : facts.entwined.value;
+			const declarator = binding?.byPath['$.body.0.declarations.0'];
+			expect(declarator?.comments.length).toBe(1);
+		});
+
+		it('the comment stays off the recovered id beside it', () => {
+			const { facts } = embody('const x = /* c */ ;');
+			const binding = facts.entwined.ok ? undefined : facts.entwined.value;
+			const id = binding?.byPath['$.body.0.declarations.0.id'];
+			expect(id?.comments.length).toBe(0);
+		});
+
+		it('the recovered binding ties the very comment the machine set aside', () => {
+			const { facts } = embody('// c\nconst x = ;');
+			const binding = facts.entwined.ok ? undefined : facts.entwined.value;
+			const tied = binding?.root.comments[0]?.comment;
+			const published = facts.tokens.ok
+				? facts.tokens.value.comments[0]
+				: undefined;
+			expect(published !== undefined && tied === published).toBe(true);
+		});
+
+		it('a leading comment on the recovered arm sits before the first token', () => {
+			const { facts } = embody('// c\nconst x = ;');
+			const binding = facts.entwined.ok ? undefined : facts.entwined.value;
+			const tie = binding?.root.comments[0];
+			const first = binding?.root.tokens[0];
+			expect(
+				first !== undefined && tie?.previous === null && tie?.next === first,
+			).toBe(true);
+		});
+
 		it('the environment account reads the recovered tree', () => {
 			const { facts } = embody('const x = ;');
 			expect(!facts.environment.ok && facts.environment.value?.root.type).toBe(

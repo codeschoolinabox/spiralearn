@@ -174,6 +174,39 @@ describe('failure accounts', () => {
 			).toBe(true);
 		});
 
+		it('a recovery inventing nothing enumerates the empty account', () => {
+			const { facts } = embody('foo(1,2');
+			expect(
+				!facts.ast.ok &&
+					facts.ast.value !== undefined &&
+					facts.ast.invented?.length === 0,
+			).toBe(true);
+		});
+
+		it('the accounts still derive over an invention-free recovery', () => {
+			const { facts } = embody('foo(1,2');
+			expect(
+				!facts.entwined.ok &&
+					facts.entwined.value !== undefined &&
+					!facts.environment.ok &&
+					facts.environment.value !== undefined,
+			).toBe(true);
+		});
+
+		it('an invention-free recovery marks nothing', () => {
+			const { facts } = embody('foo(1,2');
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const references = root
+				? [root, ...root.childScopes].flatMap((scope) => scope.references)
+				: [];
+			expect(
+				references.length > 0 &&
+					references.every((reference) => !('invented' in reference)),
+			).toBe(true);
+		});
+
 		it('a reading inventing twice enumerates both inventions distinctly', () => {
 			const { facts } = embody('const x = ; const y = ;');
 			const invented = facts.ast.ok ? [] : (facts.ast.invented ?? []);

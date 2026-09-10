@@ -2455,5 +2455,250 @@ describe('deriveEntwined', () => {
 				expect(stage && !stage.ok && 'position' in stage.cause).toBe(false);
 			});
 		});
+
+		describe('a walk throw over a valid tree is an embody defect', () => {
+			it('originates an entwined cause', () => {
+				vi.spyOn(console, 'error').mockImplementation(() => {});
+				const snippet = { source: 'let x = 1', type: 'script' } as const;
+				const tokens = deriveTokens(snippet);
+				// the getter passes the span guard (start 0, end = source length),
+				// then defects inside the walk; the empty paren record is inert by
+				// construction — the walk throws before parenSpans is ever read
+				const poisoned = {
+					type: 'Program',
+					start: 0,
+					end: snippet.source.length,
+					get body(): never {
+						throw new Error('forced walk defect');
+					},
+				} as unknown as Program;
+				const stage = deriveEntwined(
+					snippet.source,
+					tokens,
+					{ ok: true, value: poisoned },
+					new Map(),
+				);
+				expect(!stage.ok && stage.cause.stage).toBe('entwined');
+			});
+
+			it('the cause carries the thrown message', () => {
+				vi.spyOn(console, 'error').mockImplementation(() => {});
+				const snippet = { source: 'let x = 1', type: 'script' } as const;
+				const tokens = deriveTokens(snippet);
+				// the getter passes the span guard (start 0, end = source length),
+				// then defects inside the walk; the empty paren record is inert by
+				// construction — the walk throws before parenSpans is ever read
+				const poisoned = {
+					type: 'Program',
+					start: 0,
+					end: snippet.source.length,
+					get body(): never {
+						throw new Error('forced walk defect');
+					},
+				} as unknown as Program;
+				const stage = deriveEntwined(
+					snippet.source,
+					tokens,
+					{ ok: true, value: poisoned },
+					new Map(),
+				);
+				expect(!stage.ok && stage.cause.message).toContain(
+					'forced walk defect',
+				);
+			});
+
+			it('the defect is loud — reported once', () => {
+				const errorSpy = vi
+					.spyOn(console, 'error')
+					.mockImplementation(() => {});
+				const snippet = { source: 'let x = 1', type: 'script' } as const;
+				const tokens = deriveTokens(snippet);
+				// the getter passes the span guard (start 0, end = source length),
+				// then defects inside the walk; the empty paren record is inert by
+				// construction — the walk throws before parenSpans is ever read
+				const poisoned = {
+					type: 'Program',
+					start: 0,
+					end: snippet.source.length,
+					get body(): never {
+						throw new Error('forced walk defect');
+					},
+				} as unknown as Program;
+				const stage = deriveEntwined(
+					snippet.source,
+					tokens,
+					{ ok: true, value: poisoned },
+					new Map(),
+				);
+				expect(!stage.ok && errorSpy.mock.calls.length === 1).toBe(true);
+			});
+
+			it('the report names the deriver and the walk', () => {
+				const errorSpy = vi
+					.spyOn(console, 'error')
+					.mockImplementation(() => {});
+				const snippet = { source: 'let x = 1', type: 'script' } as const;
+				const tokens = deriveTokens(snippet);
+				// the getter passes the span guard (start 0, end = source length),
+				// then defects inside the walk; the empty paren record is inert by
+				// construction — the walk throws before parenSpans is ever read
+				const poisoned = {
+					type: 'Program',
+					start: 0,
+					end: snippet.source.length,
+					get body(): never {
+						throw new Error('forced walk defect');
+					},
+				} as unknown as Program;
+				const stage = deriveEntwined(
+					snippet.source,
+					tokens,
+					{ ok: true, value: poisoned },
+					new Map(),
+				);
+				expect(
+					!stage.ok &&
+						errorSpy.mock.calls.some((call) =>
+							String(call[0]).includes(
+								'deriveEntwined: the walk threw over a valid tree',
+							),
+						),
+				).toBe(true);
+			});
+
+			it('the report speaks the machine invariant', () => {
+				const errorSpy = vi
+					.spyOn(console, 'error')
+					.mockImplementation(() => {});
+				const snippet = { source: 'let x = 1', type: 'script' } as const;
+				const tokens = deriveTokens(snippet);
+				// the getter passes the span guard (start 0, end = source length),
+				// then defects inside the walk; the empty paren record is inert by
+				// construction — the walk throws before parenSpans is ever read
+				const poisoned = {
+					type: 'Program',
+					start: 0,
+					end: snippet.source.length,
+					get body(): never {
+						throw new Error('forced walk defect');
+					},
+				} as unknown as Program;
+				const stage = deriveEntwined(
+					snippet.source,
+					tokens,
+					{ ok: true, value: poisoned },
+					new Map(),
+				);
+				expect(
+					!stage.ok &&
+						errorSpy.mock.calls.some((call) =>
+							String(call[0]).includes('broken embody invariant'),
+						),
+				).toBe(true);
+			});
+
+			it('the report never speaks of an account', () => {
+				const errorSpy = vi
+					.spyOn(console, 'error')
+					.mockImplementation(() => {});
+				const snippet = { source: 'let x = 1', type: 'script' } as const;
+				const tokens = deriveTokens(snippet);
+				// the getter passes the span guard (start 0, end = source length),
+				// then defects inside the walk; the empty paren record is inert by
+				// construction — the walk throws before parenSpans is ever read
+				const poisoned = {
+					type: 'Program',
+					start: 0,
+					end: snippet.source.length,
+					get body(): never {
+						throw new Error('forced walk defect');
+					},
+				} as unknown as Program;
+				const stage = deriveEntwined(
+					snippet.source,
+					tokens,
+					{ ok: true, value: poisoned },
+					new Map(),
+				);
+				expect(
+					!stage.ok &&
+						errorSpy.mock.calls.every(
+							(call) => !String(call[0]).includes('the account degrades'),
+						),
+				).toBe(true);
+			});
+
+			it('the cause carries no offset', () => {
+				vi.spyOn(console, 'error').mockImplementation(() => {});
+				const snippet = { source: 'let x = 1', type: 'script' } as const;
+				const tokens = deriveTokens(snippet);
+				// the getter passes the span guard (start 0, end = source length),
+				// then defects inside the walk; the empty paren record is inert by
+				// construction — the walk throws before parenSpans is ever read
+				const poisoned = {
+					type: 'Program',
+					start: 0,
+					end: snippet.source.length,
+					get body(): never {
+						throw new Error('forced walk defect');
+					},
+				} as unknown as Program;
+				const stage = deriveEntwined(
+					snippet.source,
+					tokens,
+					{ ok: true, value: poisoned },
+					new Map(),
+				);
+				expect(!stage.ok && 'offset' in stage.cause).toBe(false);
+			});
+
+			it('the cause carries no position', () => {
+				vi.spyOn(console, 'error').mockImplementation(() => {});
+				const snippet = { source: 'let x = 1', type: 'script' } as const;
+				const tokens = deriveTokens(snippet);
+				// the getter passes the span guard (start 0, end = source length),
+				// then defects inside the walk; the empty paren record is inert by
+				// construction — the walk throws before parenSpans is ever read
+				const poisoned = {
+					type: 'Program',
+					start: 0,
+					end: snippet.source.length,
+					get body(): never {
+						throw new Error('forced walk defect');
+					},
+				} as unknown as Program;
+				const stage = deriveEntwined(
+					snippet.source,
+					tokens,
+					{ ok: true, value: poisoned },
+					new Map(),
+				);
+				expect(!stage.ok && 'position' in stage.cause).toBe(false);
+			});
+
+			it('publishes no binding', () => {
+				vi.spyOn(console, 'error').mockImplementation(() => {});
+				const snippet = { source: 'let x = 1', type: 'script' } as const;
+				const tokens = deriveTokens(snippet);
+				// the getter passes the span guard (start 0, end = source length),
+				// then defects inside the walk; the empty paren record is inert by
+				// construction — the walk throws before parenSpans is ever read
+				const poisoned = {
+					type: 'Program',
+					start: 0,
+					end: snippet.source.length,
+					get body(): never {
+						throw new Error('forced walk defect');
+					},
+				} as unknown as Program;
+				const stage = deriveEntwined(
+					snippet.source,
+					tokens,
+					{ ok: true, value: poisoned },
+					new Map(),
+				);
+				expect(!stage.ok && stage.value === undefined).toBe(true);
+			});
+		});
 	});
 });

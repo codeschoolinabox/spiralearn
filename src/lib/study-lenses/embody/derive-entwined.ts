@@ -1,6 +1,7 @@
 import type { Comment, Node, Program, Token } from 'acorn';
 
 import isNode from './is-node.js';
+import toStageCause from './to-stage-cause.js';
 import type {
 	AstFailure,
 	Entwined,
@@ -25,9 +26,9 @@ import type {
  * (README § Failure grammar), the same walk binds it with the real token
  * stream and the reader's own paren record, published as this stage's
  * failure arm's value — the ast cause still carried by identity. A machine
- * tree that does not span its whole source is an embody defect, not learner
- * data: loud to the developer, a tagged `entwined` cause to the learner —
- * never a throw.
+ * tree that does not span its whole source, or a throw while walking a
+ * valid one, is an embody defect, not learner data: loud to the developer,
+ * a tagged `entwined` cause to the learner — never a throw.
  *
  * Every entwined node holds the very node the parse built, by reference —
  * never a copy — and `byPath` holds the same entwined objects the walk wired:
@@ -82,10 +83,21 @@ export default function deriveEntwined(
 		};
 	}
 
-	return {
-		ok: true,
-		value: entwineTree(tokens.value, ast.value, parenSpansByNode),
-	};
+	try {
+		return {
+			ok: true,
+			value: entwineTree(tokens.value, ast.value, parenSpansByNode),
+		};
+	} catch (error) {
+		// a throw here is an embody-integration defect (the walk over a valid
+		// tree) — loud to the developer, graceful data to the learner
+		console.error(
+			`deriveEntwined: the walk threw over a valid tree — broken embody invariant (${
+				error instanceof Error ? error.message : String(error)
+			})`,
+		);
+		return { ok: false, cause: toStageCause(error, 'entwined') };
+	}
 }
 
 /**

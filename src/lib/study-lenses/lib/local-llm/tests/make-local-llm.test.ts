@@ -868,7 +868,7 @@ describe('makeLocalLlm', () => {
 			expect(next.ok === true && next.result.raw).toBe('reply');
 		});
 
-		it.skip('the model stays usable after an aborted call', async () => {
+		it('the model stays usable after a pre-aborted call — a signal-less call proceeds', async () => {
 			const canned: RuntimeAdapter = () => Promise.resolve(fakeModel('reply'));
 			const llm = makeLocalLlm({
 				adapters: { webllm: canned },
@@ -881,7 +881,57 @@ describe('makeLocalLlm', () => {
 			controller.abort();
 			await loaded.model.generate('one', { signal: controller.signal });
 			const next = await loaded.model.generate('two');
-			expect(next.ok).toBe(true);
+			expect(next.ok === true && next.result.raw).toBe('reply');
+		});
+
+		it('the model stays usable after a pre-aborted call — a fresh-signal call proceeds', async () => {
+			const canned: RuntimeAdapter = () => Promise.resolve(fakeModel('reply'));
+			const llm = makeLocalLlm({
+				adapters: { webllm: canned },
+				catalog: FAKE_CATALOG,
+				capabilityProbe: fakeProbe(),
+			});
+			const loaded = await llm.load();
+			if (!loaded.ok) throw new Error('expected a loaded model');
+			const firstController = new AbortController();
+			firstController.abort();
+			await loaded.model.generate('one', { signal: firstController.signal });
+			const secondController = new AbortController();
+			const next = await loaded.model.generate('two', {
+				signal: secondController.signal,
+			});
+			expect(next.ok === true && next.result.raw).toBe('reply');
+		});
+
+		it('the model stays usable after a mid-flight abort — a fresh-signal call proceeds', async () => {
+			let calls = 0;
+			const hangsThenAnswers: RuntimeAdapter = () =>
+				Promise.resolve({
+					generate: () => {
+						calls += 1;
+						return calls === 1
+							? new Promise<{ raw: string; code: string }>(() => {})
+							: Promise.resolve({ raw: 'reply', code: 'reply' });
+					},
+				});
+			const llm = makeLocalLlm({
+				adapters: { webllm: hangsThenAnswers },
+				catalog: FAKE_CATALOG,
+				capabilityProbe: fakeProbe(),
+			});
+			const loaded = await llm.load();
+			if (!loaded.ok) throw new Error('expected a loaded model');
+			const firstController = new AbortController();
+			const pending = loaded.model.generate('one', {
+				signal: firstController.signal,
+			});
+			firstController.abort();
+			await pending;
+			const secondController = new AbortController();
+			const next = await loaded.model.generate('two', {
+				signal: secondController.signal,
+			});
+			expect(next.ok === true && next.result.raw).toBe('reply');
 		});
 
 		it.skip('an escaped adapter fault settles generation-failed', async () => {

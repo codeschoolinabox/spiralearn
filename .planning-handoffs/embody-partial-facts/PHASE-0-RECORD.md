@@ -91,7 +91,22 @@ points are settled.
    increment that reads the recovered account.
 8. **A degradation row is deliberately absent** (AR-5 concern 7): no skipped row
    pins "defect while deriving an account → member absent, cause kept" — left to
-   the per-un-skip AR-3s, chosen rather than missed.
+   the per-un-skip AR-3s, chosen rather than missed. **DISCHARGED 2026-09-09
+   (follow-ons item C)**: the environment account's defect path is pinned at
+   `10f5e676` (six rows — the recovered-arm catch's degradation trio plus the
+   previously-untested `entwined.ok` guard disjunct, fabricated inputs, no
+   module mock), and the entwined account's at `197b38a9` (red-first: a walk
+   throw over the recovered tree PROPAGATED out of `deriveEntwined` before the
+   increment — the catch now degrades the account alone, cause kept by identity,
+   distinct wording 'the walk threw over the recovered tree'). The tokens and
+   ast halves were already row-covered (`derive-tokens-defect`,
+   `derive-ast-defect`). ⚠ NEW HUMAN ITEM surfaced by both H2 reviewers,
+   deliberately NOT fixed (outside this pointer's ruled scope): the MACHINE
+   arm's own `entwineTree` call has the symmetric gap — no catch over a valid
+   tree, while README § Failure grammar promises a loud report and data-model.md
+   § Invariants says machine-arm violations are runtime-guarded; only the span
+   check guards today, and `deriveEnvironment` catches on BOTH arms. Needs a
+   ruling; proposed as its own increment.
 9. **Zero-dummy boundary row deliberately absent** (S2 B3 AR-3 concern 3,
    2026-09-03): `foo(1,2` throws under acorn yet recovers under loose with ZERO
    dummy nodes [measured: the B3 reviewer's live probe] — a recovered tree with
@@ -99,7 +114,13 @@ points are settled.
    boundary row for a later increment; not landed at B3, recorded so it is not
    lost. Probe re-confirmed 2026-09-09 [measured: this session's live
    `loose.parse` + `isDummy` walk]: `foo(1,2` recovers spanning [0,7) with zero
-   inventions; the row lands in the follow-ons session's item C.
+   inventions; the row lands in the follow-ons session's item C. **DISCHARGED
+   2026-09-09** at `c4c2eca4`: three rows pin the boundary — empty enumeration
+   present (not absent), both accounts still derive, zero marked references —
+   with the marker-family Zero rows for definitions and variables following at
+   `6dc6dec7`/`6255d2fb` over the def-bearing fixture `const a = 1; foo(1,2`
+   (probed: one definition, zero dummies — the def-less `foo(1,2` would have
+   made those rows vacuous).
 10. **Invention-marker carries from C6** (S2 C6 AR-3/AR-4, 2026-09-09): only the
     ScopeReference marker is implemented and pinned (the discriminating fixture
     `const x = ; y;` — three references, exactly one marked — plus the
@@ -147,7 +168,30 @@ points are settled.
     `✖` (U+2716, category So) is not ID_Start/ID_Continue, so no real source
     introduces a variable a marked reference could resolve to — any variable
     reached through a marked reference is itself dummy-introduced, and the
-    identifiers leg subsumes the disjunction today.
+    identifiers leg subsumes the disjunction today. **DISCHARGED 2026-09-09
+    (follow-ons item C)**: (a) the Many-marked case landed at `41fc5b40` (count
+    AND the membership-identity row — marked identifiers ARE members of the
+    enumeration); the C4 carry landed as recovered-arm parenSpans (`95b81b5f` —
+    content, freeze, and the two-pair fixture whose second pair wraps the
+    expression resting on the invention), token ties (`422097bf` — count,
+    declarator containment, identity) and comment ties (`2a1a5f1c` — count,
+    containment, sibling exclusion, identity, chain edge); the C7 carry landed
+    element-deep at `3932f19a` (entwined) and `322ff983` (environment: variable,
+    definition, reference depths). (b) The definition marker landed at
+    `6dc6dec7` — NAME-keyed, with the node-descendant-keying killer and the
+    import-Literal silence row — and the variable marker at `6255d2fb` —
+    identifiers leg only, OPTION 3: the resolves-through leg is EMPIRICALLY
+    unforceable [measured: the raising AR-3's live probe — the dummy read in
+    `const x = ;` resolves to nothing], so the stamp comment carries the
+    entanglement and no untestable branch shipped. The Scope marker stays
+    unstampable per (b) above. ⚠ NEW HUMAN ITEM (I3 AR-4 minor 1): types.ts's
+    `ScopeVariable` doc still says "or resolves through" — it now overclaims
+    relative to the coded identifiers leg, and nothing forces a future
+    invented-shape change in `derive-ast.ts` to re-litigate the closure
+    argument. Options proposed: narrow the doc sentence (types.ts is locked
+    contract surface — human edit), or add a shape-closure guard test to
+    derive-ast coverage that fails loudly if a third invented shape or a
+    differently-spelled dummy ever lands.
 11. **The machine twin owes its recovering-reader section** (S2 AR-5 concern 1,
     2026-09-09): `notional-machine.md` § When the scanner stops says the reader
     "is not installed; … it owes its own section of this document when it is —

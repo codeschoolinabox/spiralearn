@@ -14,6 +14,7 @@ type FakeRequest = {
 	messages: readonly { role: string; content: string }[];
 	temperature?: number;
 	max_tokens?: number;
+	stream?: boolean;
 };
 
 const webllmLoad = (modelId: string): RuntimeLoad => ({
@@ -21,6 +22,20 @@ const webllmLoad = (modelId: string): RuntimeLoad => ({
 	modelId,
 	quant: 'q4f16_1',
 });
+
+// The fake streams every reply the way the measured real backend does: the
+// content is split across chunks AT LINE BOUNDARIES (a fenced reply straddles
+// chunks, so a keep-one-chunk or wrong-join accumulator breaks decomposition)
+// and every stream ends with a mandatory TERMINAL chunk whose delta has NO
+// content key — the real engine's unconditional last chunk; an accumulator
+// checking content === null instead of ?? '' leaks the string "undefined".
+function* streamOfChunks(reply: string | null) {
+	const pieces = reply === null || reply === '' ? [] : reply.split(/(?<=\n)/);
+	for (const piece of pieces) {
+		yield { choices: [{ delta: { content: piece }, index: 0 }] };
+	}
+	yield { choices: [{ delta: {}, finish_reason: 'stop', index: 0 }] };
+}
 
 const createFakeWebllm = (
 	options: { reply?: string | null; modelIds?: readonly string[] } = {},
@@ -32,7 +47,7 @@ const createFakeWebllm = (
 
 	const create = (request: FakeRequest) => {
 		requests.push(request);
-		return Promise.resolve({ choices: [{ message: { content: reply } }] });
+		return Promise.resolve(streamOfChunks(reply));
 	};
 
 	const createEngine = ((
@@ -147,6 +162,25 @@ describe('makeWebllmAdapter', () => {
 			const model = await makeAdapter(fake)(webllmLoad(id), 'url');
 			await model.generate('x');
 			expect(fake.requests[0]?.max_tokens).toBe(512);
+		});
+	});
+
+	describe('backend consumption', () => {
+		it('sends the request with stream true', async () => {
+			const fake = createFakeWebllm({ modelIds: ['m-MLC'] });
+			const model = await makeAdapter(fake)(webllmLoad('m-MLC'), 'url');
+			await model.generate('hello');
+			expect(fake.requests[0]?.stream).toBe(true);
+		});
+
+		it('a content-less terminal chunk does not leak into the assembled result', async () => {
+			const fake = createFakeWebllm({
+				modelIds: ['m-MLC'],
+				reply: 'clean tail',
+			});
+			const model = await makeAdapter(fake)(webllmLoad('m-MLC'), 'url');
+			const result = await model.generate('x');
+			expect(result.raw).toBe('clean tail');
 		});
 	});
 

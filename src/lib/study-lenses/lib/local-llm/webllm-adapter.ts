@@ -66,12 +66,26 @@ export default function makeWebllmAdapter({
 
 		return freezeInPlace({
 			async generate(prompt) {
-				const reply = await engine.chat.completions.create({
+				// Always stream from the backend: WebLLM's cooperative interrupt is
+				// one engine-global flag that only a STREAMING entry clears
+				// unconditionally — the non-streaming path checks it before entry and
+				// can never clear it, so a single interrupt would poison every later
+				// non-streaming call. Streaming internally keeps each call
+				// self-healing; nothing of the stream crosses this boundary.
+				const chunks = await engine.chat.completions.create({
 					messages: [{ role: 'user', content: prompt }],
 					temperature: sampling.temperature,
 					max_tokens: sampling.max_tokens,
+					stream: true,
 				});
-				return decompose(reply.choices[0]?.message.content ?? '');
+				// ?? '' guards BOTH the explicit-null content and the terminal chunk
+				// whose delta has no content key at all (the engine's mandatory last
+				// chunk) — a null-only check would concatenate "undefined".
+				let raw = '';
+				for await (const chunk of chunks) {
+					raw += chunk.choices[0]?.delta.content ?? '';
+				}
+				return decompose(raw);
 			},
 		});
 	};

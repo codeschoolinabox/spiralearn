@@ -44,10 +44,14 @@ const createFakeWebllm = (
 	const modelIds = options.modelIds ?? ['known-model-MLC'];
 	const engineCalls: string[] = [];
 	const requests: FakeRequest[] = [];
+	const interrupts: number[] = [];
 
 	const create = (request: FakeRequest) => {
 		requests.push(request);
 		return Promise.resolve(streamOfChunks(reply));
+	};
+	const interruptGenerate = () => {
+		interrupts.push(interrupts.length + 1);
 	};
 
 	const createEngine = ((
@@ -71,14 +75,17 @@ const createFakeWebllm = (
 			text: 'Loading model to GPU',
 			timeElapsed: 0,
 		});
-		return Promise.resolve({ chat: { completions: { create } } });
+		return Promise.resolve({
+			chat: { completions: { create } },
+			interruptGenerate,
+		});
 	}) as unknown as RealCreateEngine;
 
 	const appConfig = {
 		model_list: modelIds.map((modelId) => ({ model_id: modelId })),
 	} as unknown as RealAppConfig;
 
-	return { createEngine, appConfig, engineCalls, requests };
+	return { createEngine, appConfig, engineCalls, requests, interrupts };
 };
 
 const makeAdapter = (fake: ReturnType<typeof createFakeWebllm>) =>
@@ -181,6 +188,40 @@ describe('makeWebllmAdapter', () => {
 			const model = await makeAdapter(fake)(webllmLoad('m-MLC'), 'url');
 			const result = await model.generate('x');
 			expect(result.raw).toBe('clean tail');
+		});
+	});
+
+	describe('cooperative abort', () => {
+		it('an aborted signal calls interruptGenerate', async () => {
+			const fake = createFakeWebllm({ modelIds: ['m-MLC'] });
+			const model = await makeAdapter(fake)(webllmLoad('m-MLC'), 'url');
+			const controller = new AbortController();
+			const pending = model.generate('x', controller.signal);
+			controller.abort();
+			await pending;
+			expect(fake.interrupts.length).toBe(1);
+		});
+
+		it('an abort after the call settled does not fire interruptGenerate', async () => {
+			const fake = createFakeWebllm({ modelIds: ['m-MLC'] });
+			const model = await makeAdapter(fake)(webllmLoad('m-MLC'), 'url');
+			const controller = new AbortController();
+			await model.generate('x', controller.signal);
+			controller.abort();
+			expect(fake.interrupts.length).toBe(0);
+		});
+
+		it('sequential calls with their own signals interrupt independently', async () => {
+			const fake = createFakeWebllm({ modelIds: ['m-MLC'] });
+			const model = await makeAdapter(fake)(webllmLoad('m-MLC'), 'url');
+			const first = new AbortController();
+			await model.generate('one', first.signal);
+			const second = new AbortController();
+			const pending = model.generate('two', second.signal);
+			second.abort();
+			await pending;
+			first.abort();
+			expect(fake.interrupts.length).toBe(1);
 		});
 	});
 

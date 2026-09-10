@@ -64,28 +64,47 @@ export default function makeWebllmAdapter({
 				}),
 		});
 
+		// Honor the per-call signal with the backend's one cooperative lever.
+		// Fire-and-forget by design (worker-mode interruptGenerate crosses
+		// postMessage); {once} plus the finally-removal keeps a late abort from
+		// arming the engine-global flag with nothing in flight. A signal already
+		// aborted at entry is deliberately unhandled: pre-aborted calls settle in
+		// the wrapper without engaging any adapter (the LoadedModel contract).
+		function interrupt() {
+			void engine.interruptGenerate();
+		}
+
 		return freezeInPlace({
-			async generate(prompt) {
-				// Always stream from the backend: WebLLM's cooperative interrupt is
-				// one engine-global flag that only a STREAMING entry clears
-				// unconditionally — the non-streaming path checks it before entry and
-				// can never clear it, so a single interrupt would poison every later
-				// non-streaming call. Streaming internally keeps each call
-				// self-healing; nothing of the stream crosses this boundary.
-				const chunks = await engine.chat.completions.create({
-					messages: [{ role: 'user', content: prompt }],
-					temperature: sampling.temperature,
-					max_tokens: sampling.max_tokens,
-					stream: true,
-				});
-				// ?? '' guards BOTH the explicit-null content and the terminal chunk
-				// whose delta has no content key at all (the engine's mandatory last
-				// chunk) — a null-only check would concatenate "undefined".
-				let raw = '';
-				for await (const chunk of chunks) {
-					raw += chunk.choices[0]?.delta.content ?? '';
+			async generate(prompt, signal) {
+				signal?.addEventListener('abort', interrupt, { once: true });
+				try {
+					// Always stream from the backend: WebLLM's cooperative interrupt is
+					// one engine-global flag that only a STREAMING entry clears
+					// unconditionally — the non-streaming path checks it before entry
+					// and can never clear it, so a single interrupt would poison every
+					// later non-streaming call. Streaming internally keeps each call
+					// self-healing; nothing of the stream crosses this boundary.
+					const chunks = await engine.chat.completions.create({
+						messages: [{ role: 'user', content: prompt }],
+						temperature: sampling.temperature,
+						max_tokens: sampling.max_tokens,
+						stream: true,
+					});
+					// ?? '' guards BOTH the explicit-null content and the terminal
+					// chunk whose delta has no content key at all (the engine's
+					// mandatory last chunk) — a null-only check would concatenate
+					// "undefined". The loop DRAINS to the stream's (possibly
+					// interrupt-shortened) natural end, never breaking early: the
+					// backend releases its per-model lock only at that natural end, so
+					// an early break would hang every later call on this model.
+					let raw = '';
+					for await (const chunk of chunks) {
+						raw += chunk.choices[0]?.delta.content ?? '';
+					}
+					return decompose(raw);
+				} finally {
+					signal?.removeEventListener('abort', interrupt);
 				}
-				return decompose(raw);
 			},
 		});
 	};

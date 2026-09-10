@@ -435,6 +435,38 @@ describe('failure accounts', () => {
 			expect(references.length === 3 && marked.length === 1).toBe(true);
 		});
 
+		it('a reading inventing twice marks each resting reference, no other', () => {
+			const { facts } = embody('const x = ; const y = ;');
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const references = root
+				? [root, ...root.childScopes].flatMap((scope) => scope.references)
+				: [];
+			const marked = references.filter(
+				(reference) => reference.invented === true,
+			);
+			expect(references.length === 4 && marked.length === 2).toBe(true);
+		});
+
+		it('the marked references rest on the enumerated inventions themselves', () => {
+			const { facts } = embody('const x = ; const y = ;');
+			const invented = facts.ast.ok ? [] : (facts.ast.invented ?? []);
+			const root = facts.environment.ok
+				? undefined
+				: facts.environment.value?.root;
+			const references = root
+				? [root, ...root.childScopes].flatMap((scope) => scope.references)
+				: [];
+			const marked = references.filter(
+				(reference) => reference.invented === true,
+			);
+			expect(
+				marked.length === invented.length &&
+					marked.every((reference) => invented.includes(reference.identifier)),
+			).toBe(true);
+		});
+
 		it('the accounts freeze with their arms', () => {
 			const { facts } = embody('const x = ;');
 			const recovered = facts.ast.ok ? undefined : facts.ast.value;

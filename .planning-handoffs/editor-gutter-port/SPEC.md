@@ -47,6 +47,21 @@ Six ported packages: `orchestrate/lib/editing/`,
 `orchestrate/lib/editing/vite.sandbox.config.ts`, which is a build config and is
 excluded from the C1 census on purpose, but is not absent from the tree].
 
+### ⚠ A SEVENTH reading unit, in none of the six packages
+
+Quarry **`orchestrate/index.tsx` — 1197 lines** [measured 2026-09-09: `wc -l`].
+`LEDGER.md`'s `edt-008` and `edt-011` cite it **and nothing else**, and the six
+packages above do not contain it, so a reader working the package list alone
+cannot reach either row. It holds the orchestrator half of the interpreted-
+diagnostics seam: the `EMPTY_DIAGNOSTICS` sentinel, the memoized derivation and
+its two staleness guards, the 200 ms `LIVE_REEMBODY_DEBOUNCE_MS`, and the
+three-prop editor boundary. **Walked end-to-end 2026-09-09**; rows `edt-097`…
+`edt-102` come from it.
+
+⚠ It is **`orchestrate-ux` territory**, not this campaign's. It is read here and
+never edited (R-B), and rows sourced from it name that campaign as the recipient
+wherever they ask for a change.
+
 ## Why this ledger exists, and what is adopted
 
 **The obligation already binds — no adoption ceremony.**

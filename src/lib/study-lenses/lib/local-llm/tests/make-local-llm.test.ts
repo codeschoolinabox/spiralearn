@@ -934,7 +934,7 @@ describe('makeLocalLlm', () => {
 			expect(next.ok === true && next.result.raw).toBe('reply');
 		});
 
-		it.skip('an escaped adapter fault settles generation-failed', async () => {
+		it('an escaped adapter fault settles generation-failed', async () => {
 			const broken: RuntimeAdapter = () =>
 				Promise.resolve({
 					generate: () => Promise.reject(new Error('backend broke')),
@@ -947,7 +947,11 @@ describe('makeLocalLlm', () => {
 			const loaded = await llm.load();
 			if (!loaded.ok) throw new Error('expected a loaded model');
 			const outcome = await loaded.model.generate('a prompt');
-			expect(outcome.ok === false && outcome.cause).toBe('generation-failed');
+			expect(outcome).toEqual({
+				ok: false,
+				cause: 'generation-failed',
+				detail: expect.stringContaining('backend broke'),
+			});
 		});
 
 		it.skip('a GPU drop mid-generation settles device-lost', async () => {

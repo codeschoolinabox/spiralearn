@@ -224,14 +224,29 @@ function wrapAdapterModel(adapterModel: AdapterModel): LoadedModel {
 						result,
 					} satisfies GenerationSuccess);
 				} catch (error) {
-					// Both generate paths reject identically: a non-Error escape is
-					// normalized to an Error on either (parity with settleRejected).
-					throw error instanceof Error ? error : new Error(String(error));
+					return classifyGenerationError(error);
 				}
 			}
 			return raceAdapterAgainstAbort(adapterModel, prompt, signal);
 		},
 	});
+}
+
+/**
+ * Classify an escaped adapter fault into the generation-failure vocabulary —
+ * the generation-side sibling of the load chain's error classification, and a
+ * reuse of its duck-typing: a GPU drop stays `device-lost`; every other fault
+ * is the undiscriminated `generation-failed`, with the classifier's bounded
+ * `detail` carried through. Runs only for faults with no fired signal (a
+ * fired signal already settled `aborted`).
+ */
+function classifyGenerationError(error: unknown): GenerationFailure {
+	const { cause, detail } = classifyLoadError(error);
+	return freezeInPlace({
+		ok: false,
+		cause: cause === 'device-lost' ? 'device-lost' : 'generation-failed',
+		...(detail === undefined ? {} : { detail }),
+	} satisfies GenerationFailure);
 }
 
 /**
@@ -263,6 +278,9 @@ function raceAdapterAgainstAbort(
 		}
 		function settleRejected(error: unknown) {
 			signal.removeEventListener('abort', settleAborted);
+			// INTERIM (one increment): an escaped non-abort fault on this path
+			// still rejects; the companion red test routes it through
+			// classifyGenerationError next, restoring path parity.
 			reject(error instanceof Error ? error : new Error(String(error)));
 		}
 		signal.addEventListener('abort', settleAborted, { once: true });

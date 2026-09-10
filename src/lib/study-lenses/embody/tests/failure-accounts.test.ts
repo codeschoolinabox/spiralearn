@@ -294,6 +294,30 @@ describe('failure accounts', () => {
 			).toBe(true);
 		});
 
+		it('the recovered binding carries the paren record the reader made', () => {
+			const { facts } = embody('const x = (1 + 2); const y = ;');
+			const binding = facts.entwined.ok ? undefined : facts.entwined.value;
+			expect(binding?.parenSpans['$.body.0.declarations.0.init']).toEqual([
+				{ start: 10, end: 17 },
+			]);
+		});
+
+		it('a paren span on the recovered arm freezes with its record', () => {
+			const { facts } = embody('const x = (1 + 2); const y = ;');
+			const binding = facts.entwined.ok ? undefined : facts.entwined.value;
+			const spans = binding?.parenSpans['$.body.0.declarations.0.init'];
+			expect(spans !== undefined && Object.isFrozen(spans[0])).toBe(true);
+		});
+
+		it('two pairs key the record, one over an expression resting on invention', () => {
+			const { facts } = embody('const a = (1); const y = (2 + ;');
+			const binding = facts.entwined.ok ? undefined : facts.entwined.value;
+			expect(binding?.parenSpans).toEqual({
+				'$.body.0.declarations.0.init': [{ start: 10, end: 13 }],
+				'$.body.1.declarations.0.init': [{ start: 25, end: 30 }],
+			});
+		});
+
 		it('the environment account reads the recovered tree', () => {
 			const { facts } = embody('const x = ;');
 			expect(!facts.environment.ok && facts.environment.value?.root.type).toBe(

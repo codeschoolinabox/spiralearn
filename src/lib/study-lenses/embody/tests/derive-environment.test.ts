@@ -7,6 +7,7 @@ import deriveAst from '../derive-ast.js';
 import deriveEntwined from '../derive-entwined.js';
 import deriveEnvironment from '../derive-environment.js';
 import deriveTokens from '../derive-tokens.js';
+import type { Entwined } from '../types.js';
 
 afterEach(() => {
 	vi.restoreAllMocks();
@@ -3464,6 +3465,39 @@ describe('deriveEnvironment', () => {
 				expect(!ast.ok && !stage.ok && stage.cause === ast.cause).toBe(true);
 			});
 
+			it('an ok entwined beside a failed ast leaves the account absent', () => {
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast } = deriveAst(snippet, tokens);
+				const stage = ast.ok
+					? undefined
+					: deriveEnvironment(snippet.type, ast, {
+							ok: true,
+							value: null as unknown as Entwined,
+						});
+				expect(
+					stage !== undefined && !stage.ok && stage.value === undefined,
+				).toBe(true);
+			});
+
+			it('an ok entwined beside a failed ast still carries the ast cause', () => {
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast } = deriveAst(snippet, tokens);
+				const stage = ast.ok
+					? undefined
+					: deriveEnvironment(snippet.type, ast, {
+							ok: true,
+							value: null as unknown as Entwined,
+						});
+				expect(
+					!ast.ok &&
+						stage !== undefined &&
+						!stage.ok &&
+						stage.cause === ast.cause,
+				).toBe(true);
+			});
+
 			it('the ast guard checks first — two distinct fabricated failures', () => {
 				const astCause = {
 					stage: 'ast',
@@ -3705,6 +3739,114 @@ describe('deriveEnvironment', () => {
 					entwined,
 				);
 				expect(!stage.ok && 'position' in stage.cause).toBe(false);
+			});
+		});
+
+		describe('a throw over the recovered tree degrades the account alone', () => {
+			it('publishes the arm without its reading', () => {
+				vi.spyOn(console, 'error').mockImplementation(() => {});
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast, parenSpansByNode } = deriveAst(snippet, tokens);
+				const entwined = deriveEntwined(
+					snippet.source,
+					tokens,
+					ast,
+					parenSpansByNode,
+				);
+				// invented: [] only keeps the value⇄invented co-derivation
+				// invariant on the fabrication; it is unread before the throw fires
+				const stage = ast.ok
+					? undefined
+					: deriveEnvironment(
+							snippet.type,
+							{ ...ast, value: null as unknown as Program, invented: [] },
+							entwined,
+						);
+				expect(
+					stage !== undefined && !stage.ok && stage.value === undefined,
+				).toBe(true);
+			});
+
+			it('keeps the ast cause by identity', () => {
+				vi.spyOn(console, 'error').mockImplementation(() => {});
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast, parenSpansByNode } = deriveAst(snippet, tokens);
+				const entwined = deriveEntwined(
+					snippet.source,
+					tokens,
+					ast,
+					parenSpansByNode,
+				);
+				const stage = ast.ok
+					? undefined
+					: deriveEnvironment(
+							snippet.type,
+							{ ...ast, value: null as unknown as Program, invented: [] },
+							entwined,
+						);
+				expect(
+					!ast.ok &&
+						stage !== undefined &&
+						!stage.ok &&
+						stage.cause === ast.cause,
+				).toBe(true);
+			});
+
+			it('the degradation is loud — reported once', () => {
+				const errorSpy = vi
+					.spyOn(console, 'error')
+					.mockImplementation(() => {});
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast, parenSpansByNode } = deriveAst(snippet, tokens);
+				const entwined = deriveEntwined(
+					snippet.source,
+					tokens,
+					ast,
+					parenSpansByNode,
+				);
+				const stage = ast.ok
+					? undefined
+					: deriveEnvironment(
+							snippet.type,
+							{ ...ast, value: null as unknown as Program, invented: [] },
+							entwined,
+						);
+				expect(stage !== undefined && errorSpy.mock.calls.length === 1).toBe(
+					true,
+				);
+			});
+
+			it('the report speaks of the account, never a machine invariant', () => {
+				const errorSpy = vi
+					.spyOn(console, 'error')
+					.mockImplementation(() => {});
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const tokens = deriveTokens(snippet);
+				const { ast, parenSpansByNode } = deriveAst(snippet, tokens);
+				const entwined = deriveEntwined(
+					snippet.source,
+					tokens,
+					ast,
+					parenSpansByNode,
+				);
+				const stage = ast.ok
+					? undefined
+					: deriveEnvironment(
+							snippet.type,
+							{ ...ast, value: null as unknown as Program, invented: [] },
+							entwined,
+						);
+				expect(
+					stage !== undefined &&
+						errorSpy.mock.calls.some((call) =>
+							String(call[0]).includes(
+								'the account degrades without its reading',
+							),
+						),
+				).toBe(true);
 			});
 		});
 	});

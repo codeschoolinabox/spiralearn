@@ -485,3 +485,40 @@ are now met** — the gate has passed and settle-item 7 is answered
 resumption per SEQUENCING § Rulings carried. Phase 1 of THIS campaign is a later
 session (per those same rulings: on Opus): its TODO is the 4 declared-red
 implementation errors + the 13 un-skips, one at a time, AR-3 each.
+
+### Phase-1 rulings (human — durable home per DEV.md § Ruling provenance's interim-home clause)
+
+Recorded here because README/DOCS/types are flag-only surfaces this campaign;
+the close agenda offers moving these into the module docs as dated
+parentheticals. Ruled in the Phase-1 session (Fable 5, launched 2026-09-03).
+
+- **Three evidence-pin tests beyond the committed 13 (human ruling 2026-09-03,
+  at plan approval):** (a) an unfired provided signal still resolves ok; (b) the
+  wrapper forwards the per-call signal to the adapter — the SAME signal object,
+  identity-asserted; (c) an aborted signal calls `engine.interruptGenerate`
+  (unit lane). Each rides the increment it guards.
+- **Increment-1 AR-3 PAUSE resolution (human ruling 2026-09-09, "fix all"):**
+  the pre-flight report field lands as `unknownModelId` on the internal
+  FeasibilityResult (raw-catalog membership, before feasibility reasoning),
+  pinned by the captured/tracks-name/empty-catalog/chosen-null/
+  kept-distinct/empty-string test set.
+- **Increment-2 AR-3 PAUSE resolution (human ruling 2026-09-09, "approved"):**
+  the reviewer's two-test counter-proposal — pre-flight precedence (unknown name
+  over an empty catalog is `unknown-model`, never `no-feasible-model`) and
+  second-name full-object refusal with the detail naming the id.
+- **Increment-4 AR-3 PAUSE resolution (human ruling 2026-09-09, "agreed"):** the
+  reply-varying triangulation test adopted; the Zero-first un-skip swap DECLINED
+  — the wrapper's non-abort path must exist typed for either opening test, so
+  Zero-first would land the ok-wrap as an untested Fake-It branch; the deviation
+  from DEV.md step 5's Zero-first letter is recorded in `6685d986`'s body.
+- **The never-settles liveness pin (increment 7, CONSIDER adoption):** 'a
+  mid-flight abort settles aborted promptly even when the adapter never settles'
+  machine-checks the Phase-0 "whatever the adapter's promise then does"
+  commitment; both AR-3 and AR-4 judged CONSIDER-level adoption the right
+  ceremony (no new design question) — an agent adoption under a standing
+  commitment, not a fresh human ruling.
+- **PINNED markers deferred, all Phase-1 ruled tests:** the pinned-guard hook is
+  unregistered in both settings files (guard DOWN), and a guard-down period
+  accepts no new pins (human ruling 2026-08-06) — the markers are OWED when the
+  guard re-arms; until then the ruling citations live here and in the
+  increments' commit bodies.

@@ -783,6 +783,30 @@ describe('makeLocalLlm', () => {
 			expect(outcome).toStrictEqual({ ok: false, cause: 'aborted' });
 		});
 
+		it('the wrapper hands its per-call signal to the adapter', async () => {
+			let received: AbortSignal | undefined;
+			const recording: RuntimeAdapter = () =>
+				Promise.resolve({
+					generate: (_prompt: string, signal?: AbortSignal) => {
+						received = signal;
+						return Promise.resolve({ raw: '', code: '' });
+					},
+				});
+			const llm = makeLocalLlm({
+				adapters: { webllm: recording },
+				catalog: FAKE_CATALOG,
+				capabilityProbe: fakeProbe(),
+			});
+			const loaded = await llm.load();
+			if (!loaded.ok) throw new Error('expected a loaded model');
+			const controller = new AbortController();
+			await loaded.model.generate('a prompt', { signal: controller.signal });
+			// Identity, not truthiness: the SAME signal object must cross the seam —
+			// a derived/relinked signal still aborts but adds a hop the abort-race
+			// timing can't afford, and toBeDefined() would miss it.
+			expect(received).toBe(controller.signal);
+		});
+
 		it.skip('a mid-flight abort settles aborted even when the adapter then rejects', async () => {
 			let breakCall = (_error: Error) => {};
 			const tearing: RuntimeAdapter = () =>

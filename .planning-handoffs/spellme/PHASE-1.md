@@ -1915,22 +1915,28 @@ wave-3 close's forward list and the wave-4 brief both said wave 4 closes the
   no diverging answer in it at all, permanently, with nothing later to re-red
   it.
 
-- (human ruling 2026-09-09) **`lastVerdicts` is KEPT across an advance.**
-  `settle` records the verdicts just produced on **both** branches — fall and
-  wait alike — and `handOver` threads the existing value through untouched,
-  producing none. Nothing in the tree pinned this: no document rules on it, and
-  `lastVerdicts` held permanently `null` passes all 22 skips [measured
-  2026-09-09: `grep -n "lastVerdicts"` over all three test files → one hit,
-  `core.test.ts:13`, inside the `emptySession` fixture; positive control, four
-  hits in `index.tsx` and two in `types.ts`]. The two canonical documents pull
-  opposite ways — `ux/wireframes.md` § After a wrong claim puts verdicts
-  "against the fields they judge", `DOCS.md` § Data flow's render edge says "the
-  verdicts of the **last** claim" — and `twin-doc: user` puts the twin on
-  `DOCS.md`'s footing, which is why it went to the human rather than being
-  decided. ⚠ **The orchestrator recommended the opposite** (clear on advance,
-  arguing that `handOver` must clear under any reading so one advance should not
-  have two rules). **Recorded as ruled, not as argued for.** **→ migrates to**
-  `types.ts` § `SessionState` and `DOCS.md` § Execution phases 6.
+- (human ruling 2026-09-09) **The last judged claim is KEPT across an advance.**
+  ⚠ **This ruling was taken against a field named `lastVerdicts`, which no
+  longer exists** — the ruling of the same date recording the claim beside its
+  verdicts renamed it `lastJudged` and widened what it holds. The substance is
+  untouched; the name is updated here so `git grep` over the tree and over this
+  record find the same thing, per DEV.md § Ruling provenance. Read the rest of
+  this bullet with that rename applied. `settle` records the verdicts just
+  produced on **both** branches — fall and wait alike — and `handOver` threads
+  the existing value through untouched, producing none. Nothing in the tree
+  pinned this: no document rules on it, and `lastVerdicts` held permanently
+  `null` passes all 22 skips [measured 2026-09-09: `grep -n "lastVerdicts"` over
+  all three test files → one hit, `core.test.ts:13`, inside the `emptySession`
+  fixture; positive control, four hits in `index.tsx` and two in `types.ts`].
+  The two canonical documents pull opposite ways — `ux/wireframes.md` § After a
+  wrong claim puts verdicts "against the fields they judge", `DOCS.md` § Data
+  flow's render edge says "the verdicts of the **last** claim" — and
+  `twin-doc: user` puts the twin on `DOCS.md`'s footing, which is why it went to
+  the human rather than being decided. ⚠ **The orchestrator recommended the
+  opposite** (clear on advance, arguing that `handOver` must clear under any
+  reading so one advance should not have two rules). **Recorded as ruled, not as
+  argued for.** **→ migrates to** `types.ts` § `SessionState` and `DOCS.md` §
+  Execution phases 6.
 
 ⚠ **Three mutants survive all 22 un-skips and therefore survive the whole
 wave**, which is why wave 4 carries six authored regression locks under a single
@@ -1967,6 +1973,91 @@ another, a boolean included. ⚠ It is also why `verdictOf` takes a **boolean**
 rather than a `(claimed, actual)` pair: the one-argument form forces every call
 site to spell its own comparison out in plain sight, where a two-argument form
 would bury it and make the sharing reachable by reference.
+
+### The `spellme` LENS's rulings (2026-09-11)
+
+**One, the human's**, taken when `ar-2`'s re-verification returned PAUSE on a
+blocker the 2026-09-09 fix round had created.
+
+- (human ruling 2026-09-11) **The session records the cursor a claim was judged
+  at, alongside the claim and its verdicts.** `SessionState.lastVerdicts`
+  becomes `lastJudged`, a `JudgedClaim` holding all three, and `settle` takes
+  that triple as one parameter. **Grounds, and they are measured rather than
+  argued:** `Claim` carries **no element identity** — it says what was
+  _asserted_, never of _which_ element — so the 2026-09-09 invariant's carve-out
+  ("unless the two claims were byte-identical") licensed silence across an
+  element boundary. `bracketR` is absent from the scanning leaf's seven-entry
+  `KIND_BY_TOKEN_TYPE`, so `]` takes §12.8's catch-all, and acorn emits two
+  one-character `]` tokens for `a[b[c]]` [measured 2026-09-11: `node -e` over
+  the installed acorn at `ecmaVersion: 2024`]. A learner would claim one
+  bracket, watch it fall, claim the next correctly, and hear nothing. **→
+  migrated to** `types.ts` (`JudgedClaim`, `SessionState`), `core.ts`
+  (`settle`), `README.md` § UI structure and § Glossary, `DOCS.md` §§ Execution
+  phases 6 and 7, Data flow and Structural constraints, and
+  `ux/user-journeys.md` Journey 5. Landed in `ad1c4267`.
+
+  ⚠ **The cursor and not an ordinal**, which `ar-1` also offered: an ordinal
+  changes on every submission, so it would announce an unchanged resubmission
+  and make the carve-out unreachable. ⚠ **The cursor and not the element**:
+  carrying the element would put its true kind and text inside the announced
+  value, one slip from telling the learner the answer.
+
+⛔ **OPEN, AND THE HUMAN'S — should an unchanged resubmission announce?** The
+two reviewers disagree and neither position is obviously wrong. `ar-1`: a
+non-visual learner who presses submit twice — which is exactly what someone
+unsure the first press registered does — cannot tell "nothing new to say" from
+"nothing happened", and the **attempt count always rises in precisely that
+case** (the cursor is unchanged only when the element did not fall, which means
+a blocking field diverged), so naming it would close the gap without touching
+`JudgedClaim`. `ar-2`, in an earlier round, rejected that same instrument: an
+attempt ordinal is "a running count of wrong claims spoken aloud — the score the
+gate forbids, arriving through the accessibility channel", and `DOCS.md` now
+bars the sentence from carrying "a count or a score". **Recorded rather than
+settled.**
+
+#### Five rounds on one contract, and what they cost
+
+The announcement contract took **five review rounds** across `ar-1` and `ar-2`.
+Every round closed its predecessor's blocker and found a new one, and **every
+new one was in the author's prose rather than in the code** — the finding wave 3
+handed forward, reproduced five times running.
+
+The perimeter moved three times before it closed: silence **within** one element
+(the closed content list); an invariant **no projection of `SessionState` could
+satisfy**; and silence **across** an element boundary (`Claim` has no element
+identity). Each fix was correct for the hole it was aimed at and opened the next
+one over.
+
+⚠ **The transferable finding is narrower and sharper than "the fix round is
+dangerous": a fix applied to a SUBSET and reported as complete.** Three
+instances, all in this campaign:
+
+1. "Struck from all three documents" — struck from two, correctly retained in
+   the third, and **reintroduced** by the same commit in a fourth place. Reached
+   an immutable body before either reviewer caught it.
+2. The cursor added to five sites and not three, leaving `DOCS.md` phase 7
+   asserting the ground `README.md` had just disowned — a live contradiction in
+   the document `ar-4` is held against.
+3. The false `surround` attribution fixed at one of its two sites.
+
+**The third was caught by the author, before the commit, and the instrument is
+worth more than the fix:** a grep for the retired word **with a positive control
+on its replacement**. `git grep -c 'made at'` → 0 beside `judged at` → 4 is a
+claim that reproduces; "I fixed it" is not.
+
+⚠ **And a cross-module vocabulary trap, found twice in one Glossary entry** —
+the entry written to fix a naming collision kept introducing one. Round 4 said
+`orchestrate` reserves **chrome**; it is `writeme`'s CodeMirror frame and
+`orchestrate` merely declined the word. Round 5 said `orchestrate` chose
+**surround**; it chose **house token**, and _surround_ occurs once in that file,
+inside a sentence about what a token may colour [measured 2026-09-11: four
+occurrences of the two-word name it chose, against one of _surround_]. Both
+reviewers named the same cause: **importing a neighbour's vocabulary from the
+first line that matches rather than from the line that defines it.**
+
+⚠ **Two reviewers died mid-response to one API error** (the machine slept) and
+were **resumed from their transcripts with full context**. A death is not a
+skip; resuming cost one message each and lost nothing.
 
 #### The contract amendment's AR round — TWO PAUSES, both on the agent's own follow-ons
 

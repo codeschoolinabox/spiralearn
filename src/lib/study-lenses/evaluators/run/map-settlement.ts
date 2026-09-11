@@ -325,11 +325,17 @@ function narrowEngineHalt(payload: unknown): NarrowedEngineHalt | null {
  * abstain rule produces: an undecided parse authors no engine record at
  * all and the run proceeds to the worker as though the path were ungated,
  * so that rule routes the undecided AWAY from this arm rather than into
- * it. Nor is it why `line`/`column` are optional on the engine's record —
- * they are optional for the worker-side default author, which leaves them
- * unfilled and stamps `haltOrigin: 'worker'`, so its records never reach
- * here. A gate-authored record without a position would be a contract
- * violation; this handles it rather than trusting it.
+ * it. HR-26 went further and CONSIDERED a positionless engine halt
+ * explicitly, declining it — "Two alternatives were posed and declined — a
+ * positionless engine halt (refuses a program it never judged) and a
+ * `worker-error` engine defect" — so this is a quotation rather than an
+ * inference. The optionality of `line`/`column` belongs to the worker-side
+ * default author, which leaves them unfilled and stamps
+ * `haltOrigin: 'worker'`, so its records never reach here; HR-26 noted the
+ * shape also absorbs a positionless payload at no extra cost, while barring
+ * the gate from emitting one. A gate-authored record without a position
+ * would therefore be a contract violation; this handles it rather than
+ * trusting it.
  */
 type NarrowedEngineHalt = {
 	readonly name: string;

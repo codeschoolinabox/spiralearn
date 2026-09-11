@@ -207,8 +207,9 @@ launching on Sonnet means the pre-merge review runs on Sonnet too.
 
 ## 8. Execution record and CORRECTIONS (2026-09-09/10)
 
-This unit is executed. FOUR commits carry it, and the count matters because a
-reader handed a short list reconstructs a different unit:
+This unit is executed. FIVE commits carry it, and the count matters because a
+reader handed a short list reconstructs a different unit — a lesson this very
+section learned twice, having first said two and then four:
 
 - **`eb41fb9e`** — run's mapper
 - **`812079fd`** — intercept's mapper
@@ -218,6 +219,10 @@ reader handed a short list reconstructs a different unit:
   this one and the region contract both mappers consume looks unchanged.
 - **`a48bcf43`** — the `ar-1`/`ar-2`/`ar-5` findings, including the position
   decision below.
+- **`b817da9c`** — `ar-5`'s second pass: the HR-26 inversion recorded below, the
+  region twin's own carve-out, and the commit that first put this section in the
+  repo. Omit it and a reader reconstructs a unit whose region twin still carries
+  the unqualified assumed-sound rule and whose suites have no zero-column rows.
 
 Commit bodies are immutable, so the corrections here are the record — read them
 WITH those bodies, never instead of them.

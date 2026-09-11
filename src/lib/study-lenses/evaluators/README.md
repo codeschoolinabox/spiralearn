@@ -226,10 +226,11 @@ Three channels, never mixed:
   the blame, and its `cause` carries the EVENT, so an arm may report what the
   machinery did without asserting who is at fault for it. The kind pins the
   discriminant literal (`'defect'`, `MachineryDefectKind`); the record behind it
-  is per-evaluator seam material. No engine OUTCOME value ever appears on a
-  result; the three mirrored causes are spelled identically to the machinery's
-  on purpose, which is what makes the mirror lockable, and the machinery's free
-  text is quoted rather than reworded.
+  is per-evaluator seam material. No engine outcome value is ever a result's
+  `outcome`; the machinery's free text is quoted rather than reworded; both
+  defect messages name the settlement's raw outcome inside their own text; and
+  the three mirrored causes are spelled identically to the machinery's on
+  purpose, which is what makes the mirror lockable.
 
 Errors carry a two-value phase: `'creation' | 'evaluation'` — did the program
 fail before it ran, or while running (human ruling 2026-08-13). Nuance within
@@ -271,7 +272,8 @@ describes the buffer — the plain-data `nodePath` is the durable attribution.
   iteration count, guards always splice so that count is real wherever a stop
   record exists, and a `0` meaning "unknown" is banned outright — an honest
   absence is readable and a fake zero is not. Where the machinery refuses the
-  posed source before any worker exists, no stop record exists, so there is no
+  posed source before any worker exists, no WORKER's stop record exists — the
+  machinery authors one of its own, and it carries no count — so there is no
   count to put there and no honest way to fill the arm. The failure takes a
   machinery arm naming the EVENT — what the machinery did — rather than
   attributing it to anyone.
@@ -279,14 +281,17 @@ describes the buffer — the plain-data `nodePath` is the durable attribution.
   Note what the boundary is NOT. It is not "the program never ran": a
   learner-facing arm describing a program that failed before running is ordinary
   here, and `ErrorPhase`'s `'creation'` value exists to say exactly that. The
-  discriminant is whether a stop record with a real count exists.
+  discriminant is whether a WORKER's stop record, carrying a real iteration
+  count, exists. Said with the glossary's precision, because "stop record" is
+  the genus and a creation-gate refusal authors one too: what is missing on that
+  route is the worker's species of it, and the count only that species carries.
 
   This is also why the same failure answers differently on the two execution
   axes — a consequence of that data, not a rule about axes. On `'function'` the
   construction failure happens INSIDE the worker, so a stop record exists and
   its `iterationCount: 0` is a TRUE zero: zero guarded iterations ran. On
-  `'module'` the refusal is thread-side, no stop record exists, and a `0` there
-  would be the fake zero the region bans. One rule, two machineries.
+  `'module'` the refusal is thread-side, no worker's stop record exists, and a
+  `0` there would be the fake zero the region bans. One rule, two machineries.
 
 - **Creation inert.** No learner code executes and no worker spawns before first
   consumption (the closed three-touch list in § The caller protocol).

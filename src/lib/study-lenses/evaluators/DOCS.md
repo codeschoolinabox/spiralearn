@@ -98,9 +98,10 @@ only its consequences reach the settlement.
   instrumentation defect; when the premise is violated, the failure presents as
   the learner's own — the cost is stated, not hidden. One structural exception
   (human ruling 2026-09-10): where the machinery refuses the posed source before
-  any worker exists, no stop record exists, so the learner-facing arm's required
-  iteration count has no honest value — and a fake zero is banned. The failure
-  takes a machinery arm naming the event instead. The boundary is "does a stop
+  any worker exists, no WORKER's stop record exists — the machinery authors one
+  of its own, carrying no count — so the learner-facing arm's required iteration
+  count has no honest value, and a fake zero is banned. The failure takes a
+  machinery arm naming the event instead. The boundary is "does a WORKER's stop
   record with a real count exist", NOT "did the program run" — a learner-facing
   arm for a program that failed before running is ordinary, and `ErrorPhase`'s
   `'creation'` value is exactly that. See README.md § Rules every evaluator

@@ -450,8 +450,9 @@ function narrowEngineHalt(payload: unknown): NarrowedEngineHalt | null {
  * projection, never `EngineHalt` itself (run's rule, mirrored). `null`
  * rather than absent purely defensively — a total narrowing must answer
  * for an absent optional. HR-26's abstain routes an undecided parse AWAY
- * from this arm, authoring no record at all, and `line`/`column` are
- * optional for the worker-side default author whose records never reach
+ * from this arm, authoring no record at all, and it declined a
+ * positionless engine halt by name. The optionality of `line`/`column`
+ * belongs to the worker-side default author, whose records never reach
  * here. A gate-authored record without a position would be a contract
  * violation, handled rather than trusted.
  */

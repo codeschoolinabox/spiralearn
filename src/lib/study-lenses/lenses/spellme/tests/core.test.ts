@@ -251,7 +251,7 @@ describe('spellme core', () => {
 			).toBeGreaterThan(0);
 		});
 
-		it.skip('moves nothing when a blocking field diverges', () => {
+		it('moves nothing when a blocking field diverges', () => {
 			const stream = streamOf('const x');
 			const submitted = claim('IdentifierName', 3);
 			const verdicts = spellmeCore.judgeClaim(stream, 0, submitted);

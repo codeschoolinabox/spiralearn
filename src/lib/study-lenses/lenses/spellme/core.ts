@@ -216,8 +216,19 @@ function judgeClaim(
 function settle(
 	state: SessionState,
 	stream: ReadonlyArray<StreamElement>,
-	_judged: JudgedClaim,
+	judged: JudgedClaim,
 ): SessionState {
+	// The gate reads the two BLOCKING fields and never `oneMore`, which is judged
+	// and announced and costs nothing but the saying (`./README.md` § One more
+	// character, human ruling 2026-08-14). Naming both fields here rather than
+	// testing the verdicts object as a whole is what keeps that rule visible at
+	// the one place it could be broken.
+	const blocked =
+		judged.verdicts.elementKind !== 'attested' ||
+		judged.verdicts.extent !== 'attested';
+	if (blocked) {
+		return state;
+	}
 	return freezeInPlace<SessionState>({
 		...state,
 		cursor: positionCursor(stream, state.cursor + 1),

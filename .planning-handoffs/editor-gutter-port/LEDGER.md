@@ -99,33 +99,33 @@ the bodies of **`8a7ccd71`** and **`393ee2d6`** and **nowhere else** — neither
 Those are two of the local, unpushed commits this campaign contemplates as
 droppable. Read them before touching the gates.
 
-**COMMIT LEDGER — sixteen SHAs.** `9cb9b5b2` · `b65882c6` · `b72d3729` ·
-`16d9b7a6` · `d7961209` · `f1616c17` · `b9950085` · `03182368` · `34afa0b5` ·
-`dd1e157e` · `da9b90e6` · `8a7ccd71` · `393ee2d6` · `3092ed5a` · _(this
-commit)_.
-
-⚠ **An earlier revision of this block said "twelve" and stopped at `da9b90e6`,
-omitting the entire AR-5 correction round** (`8a7ccd71`, `393ee2d6`) **and the
-human-rulings commit** (`3092ed5a`) — the three most consequential of the set —
-while the plan file instructed readers to treat this list as authoritative.
-Found by a context-free handoff validator, 2026-09-11.
-
-✅ **And the claim that a reader "has no other way to reconstruct the set" was
-false.** Path-scope the log and it returns exactly this set:
+**COMMIT LEDGER — NO ENUMERATION IS KEPT HERE. Run the command.**
 
 ```text
-git log --reverse --format=%h a91ad79b..HEAD -- .planning-handoffs/editor-gutter-port/
+git log --reverse --format='%h %s' a91ad79b..HEAD -- .planning-handoffs/editor-gutter-port/
 ```
 
-⚠ **`--reverse` is load-bearing** — `git log` is newest-first and this list is
-oldest-first; without it the sets match and the order does not.
+⛔ **A hand-maintained SHA list cannot name its own closing commit, so it is
+stale the instant it is written — and this one was corrected twice for exactly
+that.** It stopped at **twelve**, omitting the entire AR-5 correction round; it
+was brought to fifteen and immediately omitted the commit that closed a gate
+fail-open. Each correction became a SHA the corrected list lacked. **The
+enumeration is therefore retired** in favour of the command above, which is
+always current and which reproduces the set exactly — the claim that a reader
+_"has no other way to reconstruct the set"_ was itself false.
 
-⚠ **NO RANGE SIZE IS PUBLISHED HERE, and two attempts to publish one were both
-wrong.** The unscoped `a91ad79b..HEAD` is not the inventory — most of it is
-concurrent sessions' work — but the figure **moves while you read it**: it was
-stated as "22+", corrected to 83, and measured at **85** minutes later, because
-peer sessions commit continuously and because the correcting commit is itself in
-the range. **Run the scoped command; do not quote a total.**
+⚠ **`--reverse` is load-bearing** — `git log` is newest-first and this
+campaign's order is oldest-first.
+
+⚠ **The UNSCOPED range is not the inventory.** `a91ad79b..HEAD` is mostly
+concurrent sessions' work in a shared worktree. **No total is published**: two
+attempts were both wrong ("22+", then 83, measured at 85 minutes later), because
+peer sessions commit continuously and because the measuring commit is itself in
+the range. Scope the path; do not quote a size.
+
+⚠ **The baseline `a91ad79b` is the one durable token.** It was HEAD when Pass 2
+opened. Everything above is recoverable from it; nothing above is recoverable
+without it.
 
 **WALKED SET — maintained by hand; this list is canonical (see § Working
 rules):** `edt-003` · `edt-006` · `edt-016` · `edt-017` · `edt-018` · `edt-019`

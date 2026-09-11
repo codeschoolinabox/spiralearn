@@ -448,8 +448,12 @@ function narrowEngineHalt(payload: unknown): NarrowedEngineHalt | null {
  * What the arm gets from an engine record: the two words it always has,
  * and the position when the parser reached a verdict with one. A
  * projection, never `EngineHalt` itself (run's rule, mirrored). `null`
- * rather than absent where the parser failed without a coordinate, which
- * the engine's abstain rule makes a real case.
+ * rather than absent purely defensively — a total narrowing must answer
+ * for an absent optional. HR-26's abstain routes an undecided parse AWAY
+ * from this arm, authoring no record at all, and `line`/`column` are
+ * optional for the worker-side default author whose records never reach
+ * here. A gate-authored record without a position would be a contract
+ * violation, handled rather than trusted.
  */
 type NarrowedEngineHalt = {
 	readonly name: string;

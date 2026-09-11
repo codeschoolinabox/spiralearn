@@ -158,7 +158,9 @@ export type EvaluationOutcome =
  * without asserting who is at fault for it. Pinned kind-level
  * for the same anti-drift reason as the outcome vocabulary; the record
  * behind it — causes, names, messages — is per-evaluator seam material. The
- * engine's cause spellings never appear on results.
+ * engine's OUTCOME values never appear on results; the three mirrored
+ * causes are spelled identically to the machinery's on purpose, which is
+ * what makes the mirror lockable.
  */
 export type MachineryDefectKind = 'defect';
 

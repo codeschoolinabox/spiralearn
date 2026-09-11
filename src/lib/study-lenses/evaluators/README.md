@@ -226,8 +226,10 @@ Three channels, never mixed:
   the blame, and its `cause` carries the EVENT, so an arm may report what the
   machinery did without asserting who is at fault for it. The kind pins the
   discriminant literal (`'defect'`, `MachineryDefectKind`); the record behind it
-  is per-evaluator seam material, and the engine's cause spellings never appear
-  on results.
+  is per-evaluator seam material. No engine OUTCOME value ever appears on a
+  result; the three mirrored causes are spelled identically to the machinery's
+  on purpose, which is what makes the mirror lockable, and the machinery's free
+  text is quoted rather than reworded.
 
 Errors carry a two-value phase: `'creation' | 'evaluation'` — did the program
 fail before it ran, or while running (human ruling 2026-08-13). Nuance within

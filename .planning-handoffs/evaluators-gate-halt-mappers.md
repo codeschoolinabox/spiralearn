@@ -202,3 +202,123 @@ the run is scoped to `run`'s mapper alone with the arm shape pre-decided by the
 human. Note the inheritance cost either way: `ar-2` (if a contract change
 triggers it) and `ar-5` carry no model pin and inherit the session's tier —
 launching on Sonnet means the pre-merge review runs on Sonnet too.
+
+---
+
+## 8. Execution record and CORRECTIONS (2026-09-09/10)
+
+This unit is executed. FOUR commits carry it, and the count matters because a
+reader handed a short list reconstructs a different unit:
+
+- **`eb41fb9e`** — run's mapper
+- **`812079fd`** — intercept's mapper
+- **`99ddde0f`** — the REGION qualification (`evaluators/README.md`, `DOCS.md`,
+  `types.ts`, and the region twin): the assumed-sound rule of 2026-08-12 gains
+  its one carve-out, and `MachineryDefectKind` is widened at its owner. Omit
+  this one and the region contract both mappers consume looks unchanged.
+- **`a48bcf43`** — the `ar-1`/`ar-2`/`ar-5` findings, including the position
+  decision below.
+
+Commit bodies are immutable, so the corrections here are the record — read them
+WITH those bodies, never instead of them.
+
+### Corrections to `eb41fb9e`'s body
+
+- **A `[measured:]` tag is false at the anchor it names.** The body opens with
+  `[measured: git grep -c "haltOrigin" -- src/lib/study-lenses/evaluators/ at the campaign's start -> zero hits]`.
+  At the campaign baseline `23008809` that command returns **four hits across
+  three files**
+  `[measured 2026-09-10: git grep -c "haltOrigin" 23008809 -- src/lib/study-lenses/evaluators/ → intercept/DOCS.md:1, intercept/map-settlement.ts:2, intercept/tests/create-intercept-handle.test.ts:1]`.
+  Zero was true only at the HANDOFF's HEAD `4caba21c`, when
+  `intercept/map-settlement.ts` was still untracked and therefore invisible to
+  `git grep` — the exact trap § 3 of this file warns about. The tag should have
+  read `[relayed: this handoff, measured 2026-09-02 at 4caba21c]`. A relayed
+  number was re-published under a fresh measurement anchor, and that zero is
+  what hid intercept's pre-existing `haltOrigin` prose, which increment 2 then
+  had to overturn.
+- **The suite baseline is one too high.** The body says "Suite 41 -> 61 rows".
+  The destination is right; the baseline is **40** [measured 2026-09-10: 38 test
+  blocks at eb41fb9e^, plus one three-case it.each = 40; the post-change 61
+  reproduces against the runner]. The `it.each` header was counted once AND its
+  cases added.
+- **"the two `'unreachable-outcome'` sites in `create-run-handle.ts`" is one
+  site.**
+  `[measured 2026-09-10: grep -n "cause: 'unreachable-outcome'" run/create-run-handle.ts → one hit]`.
+  The file has two fallback THUNKS, only one of which carries the cause. The
+  adjudication itself stands: neither thunk receives an `EngineSettlement`, so
+  neither can read an origin.
+
+### Corrections to `812079fd`'s body
+
+- **The suite baseline is one too high**, same arithmetic. The body says "Suite
+  73 -> 97 rows"; the baseline is **72** [measured 2026-09-10: 70 test blocks at
+  812079fd^, plus one three-case it.each].
+
+### Standing rulings, so a later reader need not re-derive them
+
+The rulings this unit ran under are recorded in the commit bodies as R-1…R-5. In
+brief: the existing `'defect'` arm gains a new cause rather than a new outcome
+arm; both mappers are in scope; `ceremony: full`; the cause names the EVENT and
+never instrumentation BLAME; and the spelling is `'posed-source-refused'`. R-4
+is cited in-tree in four places; R-1 and R-5 have no dated in-tree
+parenthetical, their homes being the union shape and the literal itself.
+
+**R-4 was amended the next day and the amendment is the operative state.** As
+first taken (2026-09-09) it said the region's assumed-sound ruling was NOT
+superseded. On 2026-09-10, after `ar-1` and `ar-2` independently found that the
+arm contradicted that rule, the human ruled to QUALIFY it at the region rather
+than change the arm: the exception is "except where the learner-facing arm
+cannot be filled", and it landed in `99ddde0f`. A reader consulting this section
+to avoid re-deriving the question needs the amendment, not the first form.
+
+Two further rulings, both 2026-09-10: carry the refusal's position structurally
+as `PosedPosition` rather than leaving it inside a quoted parser message (HR-25
+had rejected discarding it, and the original arm inverted the ruling it cited);
+and run `ar-1`/`ar-2` rather than declaring them `n/a`, `ceremony: full` naming
+them and neither having fired.
+
+**§ 4 of this file is SUPERSEDED.** It instructed the receiving session that
+intercept's documented `haltOrigin` non-consult stands and not to "fix a peer's
+recorded design position". That instruction rested on a premise measured false —
+intercept is level-blind and serves both execution axes — and § 4's own escape
+clause anticipated the case. The human ruled intercept into scope. Cite the
+ruling; do not re-derive it from § 4.
+
+### What remains true and unverified
+
+The engine's creation gate is still unimplemented and no production code writes
+`haltOrigin`, so both arms are unreached and neither has run against a real
+refusal. Any drift between the gate's eventual output and the shape these seams
+narrow stays invisible until the `'script'` axis campaign's Phase 1 un-skips its
+rows.
+
+### A third correction, to `a48bcf43`'s body and to `99ddde0f`'s settings line
+
+- `a48bcf43`'s body says the narrowing "returns `null` for the abstain case the
+  machinery documents as reachable". That inverts HR-26. An undecided parse
+  authors NO engine record and the run proceeds to the worker as though the path
+  were ungated, so the abstain rule routes the undecided AWAY from that arm
+  rather than into it; and `line`/`column` are optional on the engine's record
+  for the WORKER-side default author, whose records carry `haltOrigin: 'worker'`
+  and never reach the arm. The `null` is defensive — a total narrowing must
+  answer for an absent optional — and both mappers' comments now say so. Caught
+  by `ar-5`, one round after `ar-1` caught the same species on HR-25.
+- `99ddde0f`'s settings line says "this commit touches the region, whose own
+  twin is unchanged". That was wrong: `evaluators/notional-machine.md` carried
+  the unqualified 2026-08-12 rule in two places and needed the carve-out. It is
+  qualified now.
+
+### The pattern, for whoever takes the deferred work
+
+Every fix round in this unit introduced a defect in its own new prose — four
+rounds, each in the paragraph AROUND text a reviewer had quoted, and twice the
+defect was a RULING cited for the opposite of what it says (HR-25, then HR-26).
+Two instruments, both cheap: re-read the whole paragraph around each edit rather
+than the quoted line, and before committing a sentence that cites a ruling, open
+the ruling and read the sentence it actually contains.
+
+Deferred, with homes rather than dropped: reporting the refusal in the learner's
+own coordinates on intercept (its assembly site already builds a per-line delta
+table across the guard splice; extending it across the wrap is its own
+increment) — recorded in `intercept/DOCS.md § Out of scope`; and `ar-2`'s §
+Decisions / § Out of scope restructuring plus its data-flow label work.

@@ -320,10 +320,16 @@ function narrowEngineHalt(payload: unknown): NarrowedEngineHalt | null {
  * `phase` stays unread because the origin already said everything the
  * classification needed.
  *
- * `position` is `null` rather than absent when the parser failed without
- * one, which `HaltPhase`'s abstain rule makes a real case: both members
- * are optional on the engine's record precisely because a parser can fail
- * without reaching a coordinate.
+ * `position` is `null` rather than absent purely defensively — a total
+ * narrowing must answer for an absent optional. It is NOT a case HR-26's
+ * abstain rule produces: an undecided parse authors no engine record at
+ * all and the run proceeds to the worker as though the path were ungated,
+ * so that rule routes the undecided AWAY from this arm rather than into
+ * it. Nor is it why `line`/`column` are optional on the engine's record —
+ * they are optional for the worker-side default author, which leaves them
+ * unfilled and stamps `haltOrigin: 'worker'`, so its records never reach
+ * here. A gate-authored record without a position would be a contract
+ * violation; this handles it rather than trusting it.
  */
 type NarrowedEngineHalt = {
 	readonly name: string;

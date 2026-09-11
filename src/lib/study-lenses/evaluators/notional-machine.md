@@ -113,7 +113,14 @@ stateDiagram-v2
   defect, discriminated — EXCEPT that instrumentation is assumed sound (human
   ruling 2026-08-12): no contract surface reports an instrumentation defect, and
   when that premise is violated the failure presents as the learner's own. The
-  model carries the cost so nobody rediscovers it as a surprise.
+  model carries the cost so nobody rediscovers it as a surprise. That exception
+  has its own exception (human ruling 2026-09-10): where the machine refuses the
+  source it was posed before any worker exists, there is no stop record and so
+  no honest count to put on the arm that blames the learner — a fake zero is
+  banned — so the failure surfaces as a machinery defect naming the EVENT
+  instead. Predict it by asking whether a stop record exists, not by asking
+  whether the program ran: an arm for a program that failed before running is
+  ordinary here.
 
 ## Laziness is a law; mode symmetry is not
 
@@ -218,7 +225,9 @@ A holder of this model should be able to answer, before running:
   the durable attribution).
 - How a broken machine surfaces (a discriminated machinery defect — unless the
   defect is instrumentation's own, which presents as the learner's error under
-  the assumed-sound premise, cost stated above).
+  the assumed-sound premise, cost stated above; and unless no worker ever ran,
+  where the arm that would blame the learner cannot be filled and the defect
+  answers instead).
 
 ## Navigation
 

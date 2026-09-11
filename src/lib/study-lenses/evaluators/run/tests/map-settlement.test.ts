@@ -724,6 +724,54 @@ describe('mapSettlement', () => {
 			expect(mapped).not.toHaveProperty('error.posedPosition');
 		});
 
+		it('a zero column rides the arm as zero, never dropped', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: engineHaltOf({
+						message: 'Unexpected token (1:0)',
+						line: 1,
+						column: 0,
+					}),
+					haltOrigin: 'engine',
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty('error.posedPosition', {
+				line: 1,
+				column: 0,
+			});
+		});
+
+		it('a zero-column rendering is still stripped from the quoted words', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: engineHaltOf({
+						message: 'Unexpected token (1:0)',
+						line: 1,
+						column: 0,
+					}),
+					haltOrigin: 'engine',
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped).toHaveProperty(
+				'error.message',
+				'run posed a source the engine refused before any worker ran (outcome "errored") — SyntaxError: Unexpected token',
+			);
+		});
+
 		it('the arm warns exactly once', () => {
 			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 			mapSettlement(

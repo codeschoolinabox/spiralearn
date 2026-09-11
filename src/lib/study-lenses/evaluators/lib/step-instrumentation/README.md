@@ -112,9 +112,6 @@ step-instrumentation/
 │                            survive a structured clone
 ├── undescribe.ts            snapshot codec, thread side
 ├── undescribe-steps.ts      the thread-side finishing pass over snapshots
-├── babel-standalone.d.ts    the @babel/standalone declaration, transported
-│                            from the klve package and extended (292 lines
-│                            at transport)
 ├── sandbox.html             the hand-test page — dev infrastructure, not
 │                            module surface: the per-feature 🔍 panels of
 │                            § The sandbox cadence

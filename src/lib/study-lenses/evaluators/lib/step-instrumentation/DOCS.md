@@ -189,11 +189,15 @@ KLVE-LEDGER § Rulings of record).
   drift), never silent.
 - **Why latching** — learner reassignment must not undo ruled repairs; the
   engine's own discipline, with its binding-not-object caveat inherited.
-- **Why the babel-standalone declaration transports** — the klve package's
-  292-line `@babel/standalone` declaration is the proven minimal surface;
-  extended as the port needs. The dependency itself lands with Phase 1's first
-  importing code (the ledger's deferral bullet; a shared-configuration change,
-  human-approved when it lands).
+- **Why no babel-standalone declaration transports** (superseded 2026-09-11,
+  human-approved at the increment-2 gate) — the Phase-0 decision to transport
+  the klve package's 292-line declaration was premised on Babel 7's types-less
+  `@babel/standalone`; the installed `@babel/standalone@8` ships its own
+  `types.d.ts` (`packages.parser`/`generator`/`types` typed against
+  `@babel/core`), which supersedes the vendored copy — the ruled intent (a
+  proven typed surface for the transform) is satisfied natively. The dependency
+  landed with Phase 1's first importing code, exactly per the ledger's deferral
+  bullet.
 - **D-numbered deferrals** (each an absence named in the contract, never
   silent): **D1** provenance ids (fields carried; minting later); **D2** chain
   walks (PROVISIONAL, transported as marked; inferred when built); **D3**

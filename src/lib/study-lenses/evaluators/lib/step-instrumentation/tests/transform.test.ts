@@ -83,7 +83,7 @@ describe('the transform contract', () => {
 		);
 	});
 
-	it.skip('a with program is a typed instrument failure', () => {
+	it('a with program is a typed instrument failure', () => {
 		let failure: unknown;
 		try {
 			instrument({
@@ -94,10 +94,27 @@ describe('the transform contract', () => {
 		} catch (error) {
 			failure = error;
 		}
+		expect(failure).toMatchObject({
+			reason: 'with-statement',
+			loc: { line: 1, column: 0 },
+		});
+	});
+
+	it('a nested with is refused too', () => {
+		let failure: unknown;
+		try {
+			instrument({
+				code: 'function f() { if (true) { with (Math) { PI; } } } f();',
+				sourceType: 'script',
+				options: resolveOptions({}),
+			});
+		} catch (error) {
+			failure = error;
+		}
 		expect(failure).toMatchObject({ reason: 'with-statement' });
 	});
 
-	it.skip("a parse failure carries Babel's own position", () => {
+	it("a parse failure carries Babel's own position", () => {
 		let failure: unknown;
 		try {
 			instrument({
@@ -108,10 +125,13 @@ describe('the transform contract', () => {
 		} catch (error) {
 			failure = error;
 		}
-		expect(failure).toMatchObject({ reason: 'parse' });
+		expect(failure).toMatchObject({
+			reason: 'parse',
+			loc: { line: 1, column: 6 },
+		});
 	});
 
-	it.skip('instrumented output is legal in both modes', () => {
+	it('instrumented output is legal in both modes', () => {
 		const program = instrument({
 			code: 'let x = 1; x;',
 			sourceType: 'script',
@@ -121,7 +141,7 @@ describe('the transform contract', () => {
 		expect(() => new Function(`"use strict";\n${program.code}`)).not.toThrow();
 	});
 
-	it.skip("strictness rides the learner's text untouched", () => {
+	it("strictness rides the learner's text untouched", () => {
 		const program = instrument({
 			code: '"use strict";\nlet x = 1;',
 			sourceType: 'script',
@@ -130,7 +150,7 @@ describe('the transform contract', () => {
 		expect(program.code.startsWith('"use strict"')).toBe(true);
 	});
 
-	it.skip('module nodes instrument under the module goal', () => {
+	it('module nodes instrument under the module goal', () => {
 		const program = instrument({
 			code: 'export const a = 1;',
 			sourceType: 'module',
@@ -139,7 +159,41 @@ describe('the transform contract', () => {
 		expect(program.code).toContain('export');
 	});
 
-	it.skip('the namespace is settable and returned', () => {
+	it('the namespace defaults to __V__ when omitted', () => {
+		const program = instrument({
+			code: 'let x = 1;',
+			sourceType: 'script',
+			options: resolveOptions({}),
+		});
+		expect(program.namespace).toBe('__V__');
+	});
+
+	it('the programStamp carries the whole-program legs', () => {
+		const code = 'let x = 1;';
+		const program = instrument({
+			code,
+			sourceType: 'script',
+			options: resolveOptions({}),
+		});
+		expect(program.programStamp).toEqual({
+			loc: { start: { line: 1, column: 0 }, end: { line: 1, column: 10 } },
+			start: 0,
+			end: 10,
+			source: code,
+		});
+	});
+
+	it('code merely containing the word with does not refuse', () => {
+		expect(() =>
+			instrument({
+				code: 'let width = 1; width;',
+				sourceType: 'script',
+				options: resolveOptions({}),
+			}),
+		).not.toThrow();
+	});
+
+	it('the namespace is settable and returned', () => {
 		const program = instrument({
 			code: 'let x = 1;',
 			sourceType: 'script',

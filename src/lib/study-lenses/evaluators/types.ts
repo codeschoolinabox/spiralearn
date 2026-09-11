@@ -150,8 +150,12 @@ export type EvaluationOutcome =
 
 /**
  * The machinery-defect discriminant: the added error kind naming a broken
- * machine, discriminated from the learner's own error (the reference
- * disguised the former as a learner-shaped WorkerError). Pinned kind-level
+ * machine — or a machinery that could not proceed on what it was posed —
+ * discriminated from the learner's own error (the reference disguised the
+ * former as a learner-shaped WorkerError). The second clause is deliberate
+ * (human ruling 2026-09-10): the kind carries the blame, and the record's
+ * `cause` carries the EVENT, so an arm can report what the machinery did
+ * without asserting who is at fault for it. Pinned kind-level
  * for the same anti-drift reason as the outcome vocabulary; the record
  * behind it — causes, names, messages — is per-evaluator seam material. The
  * engine's cause spellings never appear on results.
@@ -168,6 +172,32 @@ export type MachineryDefectKind = 'defect';
  * spelling does not return.
  */
 export type ErrorPhase = 'creation' | 'evaluation';
+
+/**
+ * A position in the POSED source — the instrumented text an evaluator
+ * handed the machinery, never the learner's own. Acorn's conventions
+ * verbatim: `line` 1-based, `column` 0-based, converted by whoever draws a
+ * caret rather than here.
+ *
+ * The coordinate space is in the NAME because it is the whole point.
+ * Instrumentation preserves lines 1:1 but not columns, so a reader who
+ * takes this for a position in the learner's text is being misled — and
+ * that exact mistake is the defect HR-25 was opened to fix. Carrying it
+ * structurally rather than leaving it inside a quoted parser message is
+ * that ruling's own instruction: the consumer gets the data labelled, so
+ * it can convert, suppress, or ignore it deliberately (human ruling
+ * 2026-09-10).
+ *
+ * Region-rooted for the reason every shared vocabulary type is: its
+ * meaning is identical at the machinery layer for every evaluator, so two
+ * identically-shaped per-evaluator copies would be two names for one
+ * concept. The defect CAUSES stay per-evaluator; a coordinate space is not
+ * a cause.
+ */
+export type PosedPosition = {
+	readonly line: number;
+	readonly column: number;
+};
 
 /**
  * The protocol for an ask nobody answered: the event carries `respond`, so

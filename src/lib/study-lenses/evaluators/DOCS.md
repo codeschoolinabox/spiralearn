@@ -96,7 +96,15 @@ only its consequences reach the settlement.
   level admits.
 - **Instrumentation is assumed sound.** No contract surface reports an
   instrumentation defect; when the premise is violated, the failure presents as
-  the learner's own — the cost is stated, not hidden.
+  the learner's own — the cost is stated, not hidden. One structural exception
+  (human ruling 2026-09-10): where the machinery refuses the posed source before
+  any worker exists, no stop record exists, so the learner-facing arm's required
+  iteration count has no honest value — and a fake zero is banned. The failure
+  takes a machinery arm naming the event instead. The boundary is "does a stop
+  record with a real count exist", NOT "did the program run" — a learner-facing
+  arm for a program that failed before running is ordinary, and `ErrorPhase`'s
+  `'creation'` value is exactly that. See README.md § Rules every evaluator
+  obeys.
 - **Loud failure vs. graceful degradation:** a machinery defect is loud —
   discriminated, never disguised as a learner error; an unmocked ask degrades
   gracefully into the evaluator's declared posture; an unanswered interaction

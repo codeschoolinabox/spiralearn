@@ -219,11 +219,15 @@ Three channels, never mixed:
   needing a value beyond the six extends the union in its own types. Each
   evaluator states its own `ok` truth table; the tables genuinely differ (run:
   `ok` iff `'complete'`; intercept: `ok` on `'complete' | 'cancel' | 'fail'`).
-- **Machinery defects** — an added error kind discriminating a broken machine
-  from a learner error; the reference disguised the former as a learner-shaped
-  `WorkerError`. The kind pins the discriminant literal (`'defect'`,
-  `MachineryDefectKind`); the record behind it is per-evaluator seam material,
-  and the engine's cause spellings never appear on results.
+- **Machinery defects** — an added error kind discriminating a broken machine,
+  or a machinery that could not proceed on what it was posed, from a learner
+  error; the reference disguised the former as a learner-shaped `WorkerError`.
+  The second clause is deliberate (human ruling 2026-09-10): the kind carries
+  the blame, and its `cause` carries the EVENT, so an arm may report what the
+  machinery did without asserting who is at fault for it. The kind pins the
+  discriminant literal (`'defect'`, `MachineryDefectKind`); the record behind it
+  is per-evaluator seam material, and the engine's cause spellings never appear
+  on results.
 
 Errors carry a two-value phase: `'creation' | 'evaluation'` — did the program
 fail before it ran, or while running (human ruling 2026-08-13). Nuance within
@@ -258,7 +262,30 @@ describes the buffer — the plain-data `nodePath` is the durable attribution.
 - **Instrumentation is assumed sound.** Tracer authors carry the guarantee that
   instrumentation introduces no errors of its own; no contract surface reports
   instrumentation defects, and when the premise is violated the failure presents
-  as the learner's own (human ruling 2026-08-12).
+  as the learner's own (human ruling 2026-08-12) — **except where the
+  learner-facing arm cannot be filled** (human ruling 2026-09-10). The exception
+  is narrow, and its boundary is enforced by the types rather than argued: the
+  arm that attributes a failure to the learner's own program REQUIRES an
+  iteration count, guards always splice so that count is real wherever a stop
+  record exists, and a `0` meaning "unknown" is banned outright — an honest
+  absence is readable and a fake zero is not. Where the machinery refuses the
+  posed source before any worker exists, no stop record exists, so there is no
+  count to put there and no honest way to fill the arm. The failure takes a
+  machinery arm naming the EVENT — what the machinery did — rather than
+  attributing it to anyone.
+
+  Note what the boundary is NOT. It is not "the program never ran": a
+  learner-facing arm describing a program that failed before running is ordinary
+  here, and `ErrorPhase`'s `'creation'` value exists to say exactly that. The
+  discriminant is whether a stop record with a real count exists.
+
+  This is also why the same failure answers differently on the two execution
+  axes — a consequence of that data, not a rule about axes. On `'function'` the
+  construction failure happens INSIDE the worker, so a stop record exists and
+  its `iterationCount: 0` is a TRUE zero: zero guarded iterations ran. On
+  `'module'` the refusal is thread-side, no stop record exists, and a `0` there
+  would be the fake zero the region bans. One rule, two machineries.
+
 - **Creation inert.** No learner code executes and no worker spawns before first
   consumption (the closed three-touch list in § The caller protocol).
   Evaluator-owned eager derivation at creation — echo fields, capability
@@ -364,9 +391,25 @@ this region owns, and resolve its homonyms.
   ceiling.
 - **io mocks** — per-evaluator dialog answers, consumed at per-evaluator seams
   with per-evaluator no-mock postures (human ruling 2026-08-06).
-- **machinery defect** — the added error kind for a broken machine,
-  discriminated from learner errors; its discriminant literal is pinned
-  kind-level (`'defect'`), its record shape per evaluator.
+- **the posed source** — the fully instrumented text an evaluator hands the
+  machinery: the learner's own text with whatever that evaluator splices or
+  wraps into it. Distinct from the learner's own text, which is what an
+  evaluator's `code` echo carries. The posed source is what the machinery's
+  creation gate reads — never the learner's own, which is why a refusal there
+  attributes nothing. Positions in it are a different coordinate space, carried
+  as `PosedPosition` and never as bare numbers.
+- **authoring side** — which side wrote a stop record, read from the
+  settlement's `haltOrigin` and never inferred from the record's shape: the
+  worker for every worker-side stop, the machinery itself for a creation-gate
+  refusal. "Stop record" is the genus; a per-evaluator entry calling it
+  worker-authored names the worker's species of it.
+- **creation gate** — the machinery's parse of the posed source, thread-side,
+  before any worker exists. It can refuse; a refusal is the defect arm's
+  `'posed-source-refused'`.
+- **machinery defect** — the added error kind for a broken machine, or for a
+  machinery that could not proceed on what it was posed, discriminated from
+  learner errors; its discriminant literal is pinned kind-level (`'defect'`),
+  its record shape per evaluator.
 - **error phase** — `'creation' | 'evaluation'`: failed before running, or while
   running. Distinct from embody's lifecycle phase, whose fifth name it
   deliberately reuses.

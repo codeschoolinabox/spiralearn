@@ -274,10 +274,15 @@ sentence is absent.
 > never converts, having no source text of its own.
 
 → supersedes `positionToOffset` (`lint-jej.ts:120-134`). ⚠ **It RELOCATES who
-computes line/column; it does not delete them.** All 20 `EXPLANATIONS` patterns
-embed `{{line}}` in authored prose. A worker reading Q4 as a mandate to strip
-`{{line}}` commits the single largest silent loss available in this port. That
-is a `re-home` row, never a rewrite of the prose.
+computes line/column; it does not delete them.** **18 of the 20** `EXPLANATIONS`
+patterns embed `{{line}}` in authored prose [measured 2026-09-11; this sentence
+said "All 20" until then, and `{{column}}` — which it also named — appears in
+**none** of them, only in the file header's advertised-placeholder list]. The
+two without it, `range-error-call-stack` and `internal-error-recursion`, are
+placeless **on purpose**: a stack overflow has no meaningful single line. A
+worker reading Q4 as a mandate to strip `{{line}}` commits the single largest
+silent loss available in this port. That is a `re-home` row (`edt-001`), never a
+rewrite of the prose.
 
 ## Rulings of record
 
@@ -304,6 +309,15 @@ is a `re-home` row, never a rewrite of the prose.
 ```text
 work: software · twin-doc: user · ceremony: full · prospective
 ```
+
+⚠ **Where the `user` twin lives, and when it is due.** `twin-doc: user` means a
+`ux/user-journeys.md` beside the ported module —
+`src/lib/study-lenses/orchestrate/editor/ux/` — following the sibling precedent
+at `lenses/scanme/ux/user-journeys.md` and `lenses/spellme/ux/user-journeys.md`.
+**It is produced at Phase 0 step 0.2**, and Phase 0 is shut by human ruling R6,
+so **its absence today is not-yet-due rather than missing**. Recorded because at
+AR-5 those two states are indistinguishable without it, and a reviewer otherwise
+has to re-derive the ambiguity (raised by AR-5, 2026-09-11).
 
 L1 (the frozen-data transport) only:
 `ceremony: full (AR-3 n/a · AR-4 n/a — frozen-data transport, docs-only precedent 2026-07-30, followed 2026-08-05)`.

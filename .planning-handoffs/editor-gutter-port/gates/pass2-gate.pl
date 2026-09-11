@@ -55,6 +55,48 @@ for my $i (@promoted) {
     unless $c4rec->{$i} =~ /\x{2192} promoted to \#\# Rows/;
 }
 
+# C4-UNPROMOTED - the direction the promotion arm never checked. It asked "if an
+# id is in BOTH tables, does the stub say so?" and never "did this C4 id reach
+# ## Rows at all?", so four un-promoted rows sat live while the census printed
+# `promoted=6 c4=10` and exited 0 for four commits [measured 2026-09-11, AR-5].
+for my $i (@$c4ord) {
+  next if exists $rec->{$i};
+  fail("FAIL GATE-C4-UNPROMOTED: $i has no ## Rows record and no deferral marker\n")
+    unless $c4rec->{$i} =~ /DEFERRED|not adjudicated/;
+}
+
+# STALE-CENSUS - the ledger's LIVE SELF-DESCRIPTION, checked against the ledger.
+# No gate read prose, so a census block asserting `open=21` survived eleven
+# commits while every body beneath it printed the climbing figure [AR-5,
+# 2026-09-11].
+# ⚠ SCOPED TO THE PASS BANNER ON PURPOSE. A ledger that records its own
+# corrections necessarily quotes the wrong OLD numbers -- "it returned 30 of 31",
+# "rows-table fell to 0" -- and a whole-file scan flags every one of them. The
+# arm therefore reads only the banner's census paragraph, which is the one place
+# the document asserts what is true NOW. History elsewhere is left alone.
+{
+  my ($banner_census) = $src =~ /(\x{26a0}[^\n]*Walked is not closed.*?)\n\n/s;
+  if (defined $banner_census) {
+    # ⚠ `open` MUST be in this hash. An earlier revision matched `open=NN` in
+    # the pattern and omitted the key, so `next unless exists` skipped every
+    # hit and the arm was DEAD -- caught by planting a stale figure, which is
+    # the direction a one-directional plant never reaches.
+    my $open_now = grep { my @c = cells($rec->{$_}); ($c[5] // '') =~ /\x{2b1c}/ } @$ord;
+    my %live = (ids => scalar(@all), rows => scalar(@$ord),
+                c4 => scalar(@$c4ord), open => $open_now);
+    while ($banner_census =~ /\b(ids|rows|c4|open)=(\d+)/g) {
+      my ($k, $v) = ($1, $2);
+      next unless exists $live{$k};
+      fail("FAIL GATE-STALE-CENSUS: the pass banner says $k=$v, live census says $k=$live{$k}\n")
+        if $v != $live{$k};
+    }
+    my ($claimed_rows) = $banner_census =~ /All (\d+)\s*\n?`## Rows` records/;
+    $claimed_rows = $1 if !defined $claimed_rows && $banner_census =~ /All\s+(\d+)\s+.{0,12}Rows/s;
+    fail("FAIL GATE-STALE-CENSUS: the pass banner says $claimed_rows rows, live census says " . scalar(@$ord) . "\n")
+      if defined $claimed_rows && $claimed_rows != scalar(@$ord);
+  }
+}
+
 # RAGGED - seven columns is six inner cells plus the trailing empty field.
 sub cells { my @c = split /(?<!\\)\|/, $_[0], -1; return @c }
 for my $i (@$ord) {
@@ -88,6 +130,31 @@ fail("FAIL GATE-WALK-UNLISTED: $_ is marked walked in its row but is absent from
   for grep { !$listed{$_} } sort keys %marked;
 fail("FAIL GATE-WALK-UNMARKED: $_ is in the banner list but its disposition cell does not say walked\n")
   for grep { !$marked{$_} } sort keys %listed;
+
+# PKG-COUNT - the banner's `pkg/` (N) pairs against the tree. This is the check
+# that caught six unread test files by hand; mechanised so the next drift does
+# not wait for an audit that happened to run. ⚠ It is a PROXY: a matching count
+# certifies the files EXIST, never that they were read end-to-end -- the four
+# packages whose counts already matched were shallow-walked too.
+# ⚠ SCOPED TO THE `**PASS 2` PARAGRAPH, for the same reason as STALE-CENSUS: the
+# paragraph below it deliberately quotes the two counts that WERE wrong.
+{
+  my ($banner) = $src =~ /(\*\*PASS 2 \x{2014} IN PROGRESS.*?)\n\n/s;
+  if (defined $banner) {
+    my $Q = 'src/lib/study-lenses--deprecated-architecture';
+    my %pkg = map { $_ => 1 } qw(lib/linting lib/formatting-editor lib/completing
+                                 lib/documenting orchestrate/lib/editing
+                                 orchestrate/lib/error-interpreting);
+    while ($banner =~ /`(lib\/[a-z-]+|orchestrate\/lib\/[a-z-]+)\/`\s*\(\*{0,2}(\d+)\*{0,2}\)/g) {
+      my ($name, $claimed) = ($1, $2);
+      next unless $pkg{$name};
+      my @f = `find $Q/$name -type f 2>/dev/null`;
+      my $actual = scalar @f;
+      fail("FAIL GATE-PKG-COUNT: banner says $name has $claimed files, tree has $actual\n")
+        if $actual && $claimed != $actual;
+    }
+  }
+}
 
 # CENSUS - reports; never a floor.
 # Field layout after the id delimiter is consumed: 0 member, 1 disposition,

@@ -81,7 +81,8 @@ const fail = (m) => {
 	bad = 1;
 };
 
-if (!('Rows' in sec)) fail('FAIL RENDER-NO-ROWS-TABLE: no rendered table row under `## Rows`');
+if (!('Rows' in sec))
+	fail('FAIL RENDER-NO-ROWS-TABLE: no rendered table row under `## Rows`');
 
 const homed = new Set([...rows, ...c4]);
 const unhomed = all.filter((i) => !homed.has(i));
@@ -113,7 +114,8 @@ const c4span = c4m ? c4m[1] : '';
 const c4flat = c4span.replace(/\s+/g, ' ');
 const c4parts = c4flat.split(new RegExp(`\\| (${PFX}-\\d{3}) \\|`)).slice(1);
 const c4rec = {};
-for (let k = 0; k + 1 < c4parts.length; k += 2) c4rec[c4parts[k]] = c4parts[k + 1];
+for (let k = 0; k + 1 < c4parts.length; k += 2)
+	c4rec[c4parts[k]] = c4parts[k + 1];
 const promoted = rows.filter((i) => c4.includes(i));
 for (const id of promoted) {
 	if (!/→ promoted to ## Rows/.test(c4rec[id] || ''))
@@ -123,7 +125,8 @@ for (const id of promoted) {
 }
 
 for (const [id, n] of cellCounts)
-	if (n !== 7) fail(`FAIL RENDER-RAGGED-ROW: ${id} renders ${n} cells, expected 7`);
+	if (n !== 7)
+		fail(`FAIL RENDER-RAGGED-ROW: ${id} renders ${n} cells, expected 7`);
 
 if (rows.length === 0)
 	fail(

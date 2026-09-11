@@ -19,6 +19,15 @@ packages — `lib/linting/` (**6**), `lib/formatting-editor/` (4),
 quarry `orchestrate/index.tsx` (1197 lines), a **seventh** reading unit no
 package contains. **All ten `### C4 seed` rows are promoted.**
 
+⛔ **DO NOT REWORD THE LINE ABOVE — IT IS A GATE ANCHOR.**
+`gates/structure-check.sh` matches `/^\*\*PASS 2 — IN PROGRESS/` literally.
+Renaming it to "COMPLETE" does **not** fail the check; it silently drops
+`buried-banner` from 2 to 1 and the PASS-2 arm stops finding its subject while
+five other arms keep the exit code at 1. That is the degradation § Gate order's
+⛔ invariant forbids, reached by an edit that looks like housekeeping [measured
+2026-09-11 by a context-free validator]. Change the wording only together with
+the arm.
+
 ⚠ **Two of those counts were WRONG until 2026-09-09 and the error was a real
 gap, not a typo.** The banner claimed `lib/linting/` (4) and
 `orchestrate/lib/editing/` (18); the tree holds **6** and **19** [measured:
@@ -42,34 +51,54 @@ of them.
 ⛔ **SIX HUMAN RULINGS LANDED 2026-09-11 AT THE PASS-2 CLOSE — R-E…R-J, in
 `SPEC.md` § Human rulings of 2026-09-11.** Every one of this ledger's undecided
 rows is now ruled: **zero rows remain `⬜ undecided`** [measured: instrument C,
-`unadjudicated-disposition=5`, all five of them Pass-1 `(proposed)` values for
-AR-1 rather than open questions]. The popup **carries** the rich `DocEntry`
-(R-E); the interpreted feed **is in scope** (R-F); whole-document reformat
-**ports as-is with its keybinding** (R-G); the sandbox is **rebuilt against the
-real adapters** (R-H); the interpreted feed **converts to offsets** (R-I); the
-StrictMode cancellation test **is written** (R-J). **Do not relitigate these** —
-a worker that disagrees raises it with the human directly.
+`unadjudicated-disposition=5`]. ⚠ **THOSE FIVE ARE A DIFFERENT SET FROM THE FIVE
+THE HUMAN RULED.** The **ruled** five were `edt-006` `edt-014` `edt-079`
+`edt-096` `edt-108`, all previously `⬜ undecided`. The five the gate still
+counts are `edt-002` `edt-004` `edt-005` `edt-013` `edt-015` — Pass-1
+`(proposed)` values the walks support and **AR-1 confirms**, never put to the
+human. The two sets are **disjoint**, and `SPEC.md` § Human rulings opens on
+_"the ledger's five undecided rows"_, which is the first set. Conflating them
+would have a reader believe AR-1 has nothing left to decide. The popup
+**carries** the rich `DocEntry` (R-E); the interpreted feed **is in scope**
+(R-F); whole-document reformat **ports as-is with its keybinding** (R-G); the
+sandbox is **rebuilt against the real adapters** (R-H); the interpreted feed
+**converts to offsets** (R-I); the StrictMode cancellation test **is written**
+(R-J). **Do not relitigate these** — a worker that disagrees raises it with the
+human directly.
 
 ⚠ **R-F has the widest blast radius.** Everything `edt-007`, `edt-008`,
 `edt-071`, `edt-095`, `edt-107` and `edt-111` held conditionally on _"if the
 feed lands"_ is now unconditional.
 
-**COMMIT LEDGER — twelve SHAs, and `git log` is NOT this inventory.** The
-campaign's commits are `9cb9b5b2` · `b65882c6` · `b72d3729` · `16d9b7a6` ·
-`d7961209` · `f1616c17` · `b9950085` · `03182368` · `34afa0b5` · `dd1e157e` ·
-`da9b90e6` · _(this commit)_. ⚠ **`git log a91ad79b..HEAD` spans 22+ commits,
-half of them concurrent sessions' work in the shared worktree** [measured
-2026-09-11]. Use these SHAs, or
-`git diff a91ad79b..HEAD -- .planning-handoffs/editor-gutter-port/`. Recorded
-here because a future reader has no other way to reconstruct the set, and
-because [read: `project_evaluators_w4_wave_complete` precedent — the SHA list is
-the record, never a count].
+**COMMIT LEDGER — fifteen SHAs.** `9cb9b5b2` · `b65882c6` · `b72d3729` ·
+`16d9b7a6` · `d7961209` · `f1616c17` · `b9950085` · `03182368` · `34afa0b5` ·
+`dd1e157e` · `da9b90e6` · `8a7ccd71` · `393ee2d6` · `3092ed5a` · _(this
+commit)_.
+
+⚠ **An earlier revision of this block said "twelve" and stopped at `da9b90e6`,
+omitting the entire AR-5 correction round** (`8a7ccd71`, `393ee2d6`) **and the
+human-rulings commit** (`3092ed5a`) — the three most consequential of the set —
+while the plan file instructed readers to treat this list as authoritative.
+Found by a context-free handoff validator, 2026-09-11.
+
+✅ **And the claim that a reader "has no other way to reconstruct the set" was
+false.** Path-scope the log and it returns exactly this set, in order:
+
+```text
+git log --format=%h a91ad79b..HEAD -- .planning-handoffs/editor-gutter-port/
+```
+
+What is true is narrower: **the unscoped range is not the inventory.**
+`a91ad79b..HEAD` spans **83** commits [measured 2026-09-11]; the rest are
+concurrent sessions' work in the shared worktree. A prior revision said "22+",
+which was true at an earlier baseline and had been re-stamped with a fresh date
+— the campaign's own signature failure, in the sentence warning about it.
 
 **WALKED SET — maintained by hand; this list is canonical (see § Working
 rules):** `edt-003` · `edt-006` · `edt-016` · `edt-017` · `edt-018` · `edt-019`
 · `edt-028` · `edt-029` · `edt-030` · `edt-031` · `edt-032` · `edt-033` ·
 `edt-034` · `edt-035` · `edt-036` · `edt-037` · `edt-038` · `edt-039` ·
-`edt-040` · `edt-041` · `edt-042` · `edt-043` · **`edt-014`** · `edt-044` ·
+`edt-040` · `edt-041` · `edt-042` · `edt-043` · `edt-014` · `edt-044` ·
 `edt-045` · `edt-046` · `edt-047` · `edt-048` · `edt-049` · `edt-050` ·
 `edt-051` · `edt-052` · `edt-053` · `edt-054` · `edt-055` · `edt-056` ·
 `edt-057` · `edt-058` · `edt-059` · `edt-060` · `edt-061` · `edt-062` ·
@@ -79,12 +108,11 @@ rules):** `edt-003` · `edt-006` · `edt-016` · `edt-017` · `edt-018` · `edt-
 `edt-081` · `edt-082` · `edt-083` · `edt-084` · `edt-085` · `edt-086` ·
 `edt-087` · `edt-088` · `edt-089` · `edt-090` · `edt-091` · `edt-092` ·
 `edt-093` · `edt-094` · `edt-095` · `edt-096` · `edt-024` · `edt-025` ·
-`edt-026` · `edt-027` · **`edt-001`** · `edt-097` · `edt-098` · `edt-099` ·
-`edt-100` · `edt-101` · `edt-102` · **`edt-007`** · **`edt-008`** ·
-**`edt-010`** · **`edt-011`** · **`edt-038`** · **`edt-044`** · `edt-103` ·
-`edt-104` · `edt-020` · `edt-021` · `edt-022` · `edt-023` · `edt-105` ·
-`edt-106` · `edt-107` · `edt-108` · `edt-109` · `edt-110` · `edt-111` ·
-`edt-112`.
+`edt-026` · `edt-027` · `edt-001` · `edt-097` · `edt-098` · `edt-099` ·
+`edt-100` · `edt-101` · `edt-102` · `edt-007` · `edt-008` · `edt-010` ·
+`edt-011` · `edt-103` · `edt-104` · `edt-020` · `edt-021` · `edt-022` ·
+`edt-023` · `edt-105` · `edt-106` · `edt-107` · `edt-108` · `edt-109` ·
+`edt-110` · `edt-111` · `edt-112`.
 
 ⚠ **Walked is not closed, and every row in this ledger is OPEN.** All 112
 `## Rows` records carry `⬜` in `discharged by`, the walked ones included

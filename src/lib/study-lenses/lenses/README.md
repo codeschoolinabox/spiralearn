@@ -119,6 +119,25 @@ design — not by the kind contract here.
 - **Gates are cheap and pure.** Applicability is synchronous and budgeted to the
   Facts it reads — no derived-model construction inside a gate. Heavy derivation
   belongs in the lens core, at render, from the facts and the configuration.
+
+  **One exception stands, it is narrow, and it is to the budget alone** (human
+  ruling 2026-09-10): a gate may **exceed its Facts budget and walk the whole
+  program** where **admission to a language level is itself a whole-program
+  property**, so that no cheaper predicate answers the same question. ⚠ **The
+  ban on derived-model construction is untouched and absolute** — the excepted
+  case consults a level and keeps nothing, and no lens may cite this exception
+  to build a model in a gate.
+
+  Two conditions bound it, and both are conditions rather than reassurances. The
+  first is the whole-program-property test above — a gate wanting a walk for its
+  own convenience is the case this rule still refuses. The second is that the
+  lens **declares a phase**, so embody asks its gate exactly once per settled
+  program; a panel-excluded lens's applicability runs at mount and again on the
+  reachability judgment, which is computed per render while the lens is open, so
+  nothing bounds how often and the exception does not reach it. `quiz` takes
+  this exception; see
+  [quiz/README.md § The gate, and why it costs what it costs](./quiz/README.md#the-gate-and-why-it-costs-what-it-costs).
+
 - **Consultation is private.** A lens may import a language level's validator,
   documentation, or model builders; evaluation-phase lenses import and drive
   evaluators behind refusal-as-data. Both stay internal — no contract field

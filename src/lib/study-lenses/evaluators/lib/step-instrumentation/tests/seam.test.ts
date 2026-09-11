@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import resolveOptions from '../resolve-options.js';
 
 describe('resolveOptions — the one validation boundary', () => {
-	it.skip('empty options yields the unfiltered shape', () => {
+	it('empty options yields the unfiltered shape', () => {
 		const resolved = resolveOptions({});
 		expect(resolved.data).toEqual({
 			scopes: true,
@@ -13,7 +13,36 @@ describe('resolveOptions — the one validation boundary', () => {
 		});
 	});
 
-	it.skip('boolean layer shorthand expands recursively', () => {
+	describe('the defaults', () => {
+		it('a resolve kind defaults on', () => {
+			expect(resolveOptions({}).resolve.kinds.variable).toBe(true);
+		});
+
+		it('a scope lifecycle gate defaults on', () => {
+			expect(resolveOptions({}).scopes.script.create).toBe(true);
+		});
+
+		it('errors defaults on', () => {
+			expect(resolveOptions({}).errors).toBe(true);
+		});
+
+		it('range defaults to null', () => {
+			expect(resolveOptions({}).range).toBeNull();
+		});
+
+		it('an absent filter resolves to mode none', () => {
+			expect(resolveOptions({}).expression.variables.filter).toEqual({
+				mode: 'none',
+				names: [],
+			});
+		});
+
+		it('the resolved form is deeply frozen', () => {
+			expect(Object.isFrozen(resolveOptions({}).statements.while)).toBe(true);
+		});
+	});
+
+	it('boolean layer shorthand expands recursively', () => {
 		const resolved = resolveOptions({ statements: false });
 		expect(resolved.statements.while).toEqual({
 			test: false,
@@ -21,7 +50,7 @@ describe('resolveOptions — the one validation boundary', () => {
 		});
 	});
 
-	it.skip('shorthand and explicit forms resolve identically', () => {
+	it('shorthand and explicit forms resolve identically', () => {
 		expect(resolveOptions({ expression: { literals: true } })).toEqual(
 			resolveOptions({
 				expression: {
@@ -41,7 +70,7 @@ describe('resolveOptions — the one validation boundary', () => {
 		);
 	});
 
-	it.skip('an unknown key refuses at any level', () => {
+	it('an unknown key refuses at any level', () => {
 		expect(() =>
 			resolveOptions({
 				statements: { whlie: true } as never,
@@ -49,7 +78,7 @@ describe('resolveOptions — the one validation boundary', () => {
 		).toThrow(/unknown/i);
 	});
 
-	it.skip('both lists on one filter refuse', () => {
+	it('both lists on one filter refuse', () => {
 		expect(() =>
 			resolveOptions({
 				expression: {
@@ -59,18 +88,19 @@ describe('resolveOptions — the one validation boundary', () => {
 		).toThrow(/mutually exclusive/i);
 	});
 
-	it.skip('an empty include list filters nothing; empty + exclude is legal', () => {
+	it('an empty include list filters nothing; empty + exclude is legal', () => {
 		const resolved = resolveOptions({
 			expression: {
 				variables: { filter: { include: [], exclude: ['secret'] } },
 			},
 		});
-		expect(resolved.expression.variables.filter).toMatchObject({
+		expect(resolved.expression.variables.filter).toEqual({
 			mode: 'exclude',
+			names: ['secret'],
 		});
 	});
 
-	it.skip('duplicate names in a list refuse', () => {
+	it('duplicate names in a list refuse', () => {
 		expect(() =>
 			resolveOptions({
 				expression: { variables: { filter: { include: ['a', 'a'] } } },
@@ -78,7 +108,7 @@ describe('resolveOptions — the one validation boundary', () => {
 		).toThrow(/unique/i);
 	});
 
-	it.skip('template evaluation without begin refuses (the co-gate)', () => {
+	it('template evaluation without begin refuses (the co-gate)', () => {
 		expect(() =>
 			resolveOptions({
 				expression: { templates: { begin: false, evaluation: true } },
@@ -86,15 +116,47 @@ describe('resolveOptions — the one validation boundary', () => {
 		).toThrow(/begin/i);
 	});
 
-	it.skip('data.value off with resolve on refuses (a value-less resolve is content-free)', () => {
+	it('data.value off with resolve on refuses (a value-less resolve is content-free)', () => {
 		expect(() =>
 			resolveOptions({ resolve: true, data: { value: false } }),
 		).toThrow(/value/i);
 	});
 
-	it.skip('expression off with dependent resolves refuses', () => {
+	it('expression off with dependent resolves refuses', () => {
 		expect(() =>
 			resolveOptions({ expression: false, resolve: { dependent: true } }),
 		).toThrow(/dependent/i);
+	});
+
+	it('data.value off refuses even when resolve is left to default', () => {
+		expect(() => resolveOptions({ data: { value: false } })).toThrow(/value/i);
+	});
+
+	it('template end without begin refuses (the co-gate covers both sub-events)', () => {
+		expect(() =>
+			resolveOptions({
+				expression: {
+					templates: { begin: false, evaluation: false, end: true },
+				},
+			}),
+		).toThrow(/begin/i);
+	});
+
+	it('data.value off refuses while a widened resolve leg is on', () => {
+		expect(() =>
+			resolveOptions({ resolve: { kinds: false }, data: { value: false } }),
+		).toThrow(/value/i);
+	});
+
+	it('an unknown key refuses at a deeper level', () => {
+		expect(() =>
+			resolveOptions({ scopes: { script: { craete: true } } } as never),
+		).toThrow(/unknown/i);
+	});
+
+	it('a wrong-typed layer refuses rather than coercing', () => {
+		expect(() => resolveOptions({ statements: 'yes' } as never)).toThrow(
+			/expected object/i,
+		);
 	});
 });

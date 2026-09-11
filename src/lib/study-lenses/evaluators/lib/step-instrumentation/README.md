@@ -72,7 +72,7 @@ step-instrumentation/
 │                            the orphaned configuring/ copy is not the
 │                            source) with the widened schema (ajv;
 │                            cross-field checks incl. the template
-│                            begin/evaluation co-gate)
+│                            begin/evaluation/end co-gate)
 ├── options-schema.ts        the JSON Schema for the widened options shape
 ├── derive-capture-plan.ts   resolved options → the transform's per-node,
 │                            per-subkind capture decisions (the gate map;

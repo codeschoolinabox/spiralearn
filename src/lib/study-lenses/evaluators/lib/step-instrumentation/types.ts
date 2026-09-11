@@ -997,6 +997,25 @@ export type FinalTraceEvent =
 			readonly scopes?: readonly FinishedScope[];
 	  });
 
+/**
+ * SEAM-INTERNAL: the minimal structural node the options seam's schema
+ * walkers consume (expand-shorthand's recursion, fill-defaults' and
+ * verify-options' ajv passes). Not consumer surface — the consumer-facing
+ * options contract is {@link StepInstrumentationOptions} above; this type
+ * exists here because module types live in types.ts and the schema value
+ * file exports exactly one thing (its schema).
+ */
+export type SchemaNode = {
+	readonly type?: string;
+	readonly properties?: Readonly<Record<string, SchemaNode>>;
+	readonly required?: readonly string[];
+	readonly additionalProperties?: boolean;
+	readonly items?: SchemaNode;
+	readonly uniqueItems?: boolean;
+	readonly default?: unknown;
+	readonly oneOf?: readonly SchemaNode[];
+};
+
 // ============================================================================
 // The instrument outputs
 // ============================================================================

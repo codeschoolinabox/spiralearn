@@ -264,7 +264,7 @@ describe('spellme core', () => {
 			).toBe(0);
 		});
 
-		it.skip('raises the attempt count when a blocking field diverges', () => {
+		it('raises the attempt count when a blocking field diverges', () => {
 			const stream = streamOf('const x');
 			const submitted = claim('IdentifierName', 3);
 			const verdicts = spellmeCore.judgeClaim(stream, 0, submitted);
@@ -277,7 +277,7 @@ describe('spellme core', () => {
 			).toBe(1);
 		});
 
-		it.skip('falls despite a diverging one-more answer, which never blocks', () => {
+		it('falls despite a diverging one-more answer, which never blocks', () => {
 			const stream = streamOf('a+++b');
 			const submitted = claim('Punctuator', 2, 'same-kind');
 			const verdicts = spellmeCore.judgeClaim(stream, 1, submitted);

@@ -227,7 +227,10 @@ function settle(
 		judged.verdicts.elementKind !== 'attested' ||
 		judged.verdicts.extent !== 'attested';
 	if (blocked) {
-		return state;
+		return freezeInPlace<SessionState>({
+			...state,
+			attempts: state.attempts + 1,
+		});
 	}
 	return freezeInPlace<SessionState>({
 		...state,

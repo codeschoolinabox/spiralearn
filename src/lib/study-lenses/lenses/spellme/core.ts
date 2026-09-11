@@ -191,7 +191,7 @@ function judgeClaim(
 	return freezeInPlace<ClaimVerdicts>({
 		elementKind: verdictOf(claim.elementKind === element.kind),
 		extent: verdictOf(claim.extent === trueExtent),
-		oneMore: null,
+		oneMore: claim.oneMore === null ? null : 'attested',
 	});
 }
 

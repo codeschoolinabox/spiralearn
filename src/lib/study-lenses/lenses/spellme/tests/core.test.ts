@@ -176,7 +176,7 @@ describe('spellme core', () => {
 	});
 
 	describe('The one-more-character question', () => {
-		it.skip('attests not-an-element when the shown extent already exceeds the true one', () => {
+		it('attests not-an-element when the shown extent already exceeds the true one', () => {
 			expect(
 				spellmeCore.judgeClaim(
 					streamOf('a+++b'),
@@ -186,7 +186,7 @@ describe('spellme core', () => {
 			).toBe('attested');
 		});
 
-		it.skip('attests not-an-element at the true extent of a maximal munch', () => {
+		it('attests not-an-element at the true extent of a maximal munch', () => {
 			expect(
 				spellmeCore.judgeClaim(
 					streamOf('a+++b'),

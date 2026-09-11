@@ -196,7 +196,7 @@ describe('spellme core', () => {
 			).toBe('attested');
 		});
 
-		it.skip('diverges on a different-kind answer where no table row would help', () => {
+		it('diverges on a different-kind answer where no table row would help', () => {
 			expect(
 				spellmeCore.judgeClaim(
 					streamOf('a?.5:b'),
@@ -206,7 +206,7 @@ describe('spellme core', () => {
 			).toBe('diverging');
 		});
 
-		it.skip('attests same-kind where the run is exactly the element and the kind matches', () => {
+		it('attests same-kind where the run is exactly the element and the kind matches', () => {
 			expect(
 				spellmeCore.judgeClaim(
 					streamOf('a+++b'),
@@ -216,7 +216,7 @@ describe('spellme core', () => {
 			).toBe('attested');
 		});
 
-		it.skip('attests different-kind where the run is exactly the element but the kind does not match', () => {
+		it('attests different-kind where the run is exactly the element but the kind does not match', () => {
 			expect(
 				spellmeCore.judgeClaim(
 					streamOf('a+++b'),
@@ -226,7 +226,7 @@ describe('spellme core', () => {
 			).toBe('attested');
 		});
 
-		it.skip('diverges on a same-kind answer where the run falls short of the element', () => {
+		it('diverges on a same-kind answer where the run falls short of the element', () => {
 			expect(
 				spellmeCore.judgeClaim(
 					streamOf('1_000'),

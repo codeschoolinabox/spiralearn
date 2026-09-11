@@ -30,6 +30,7 @@ import type {
 	ClaimVerdicts,
 	Fate,
 	JudgedClaim,
+	OneMoreAnswer,
 	SessionState,
 	StreamElement,
 	Verdict,
@@ -191,7 +192,12 @@ function judgeClaim(
 	return freezeInPlace<ClaimVerdicts>({
 		elementKind: verdictOf(claim.elementKind === element.kind),
 		extent: verdictOf(claim.extent === trueExtent),
-		oneMore: claim.oneMore === null ? null : 'attested',
+		oneMore:
+			claim.oneMore === null
+				? null
+				: verdictOf(
+						claim.oneMore === oneMoreAnswerOf(element, claim, trueExtent),
+					),
 	});
 }
 
@@ -384,6 +390,45 @@ function isMarked(element: InputElement): boolean {
 		);
 	}
 	return false;
+}
+
+/**
+ * The answer the element sequence gives to "the extent on the stepper, plus one
+ * more character — what would that be?" (`./README.md` § One more character).
+ *
+ * The run being asked about is the claimed extent **plus one**; judging against
+ * the claimed extent itself is off by one exactly where the question is most
+ * worth asking, at a stepper resting on the boundary. Nothing re-tokenizes and
+ * no table of punctuators is consulted — the sequence already carries the true
+ * extent, which is the whole reason a table cannot do this job: in `a?.5:b` the
+ * element is `?` alone, because optional chaining is barred before a digit by a
+ * restriction no table has a row for.
+ *
+ * ⚠ **The equal arm compares the kind the LEARNER CLAIMED against the element's
+ * own, computed freshly here.** It must never read the `elementKind` verdict,
+ * and must never share a hoisted boolean with the comparison that produces it:
+ * either gives an identical result by construction, both are the inference
+ * `./DOCS.md` § Execution phases 5 bars, and **no test in this module can catch
+ * either**. `trueExtent` IS shared across two fields and that is safe for a
+ * reason worth keeping visible — it is a *fact* about the element, where the
+ * kind comparison is a *judgement* of a claim against one.
+ */
+function oneMoreAnswerOf(
+	element: InputElement,
+	claim: Claim,
+	trueExtent: number,
+): OneMoreAnswer {
+	const shownRun = claim.extent + 1;
+	if (shownRun !== trueExtent) {
+		// One answer, two reasons, and only the second is approximate. LONGER than
+		// the element is sound by longest match: had those characters formed a
+		// legal element under the goal in force, the scanner would have taken
+		// them. SHORTER is the one place `./README.md` says the answer is
+		// approximate — a proper prefix is occasionally a legal element by itself,
+		// as `1` is inside `1_000`.
+		return 'not-an-element';
+	}
+	return claim.elementKind === element.kind ? 'same-kind' : 'different-kind';
 }
 
 /**

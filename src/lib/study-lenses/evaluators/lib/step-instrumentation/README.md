@@ -115,6 +115,17 @@ step-instrumentation/
 ├── babel-standalone.d.ts    the @babel/standalone declaration, transported
 │                            from the klve package and extended (292 lines
 │                            at transport)
+├── sandbox.html             the hand-test page — dev infrastructure, not
+│                            module surface: the per-feature 🔍 panels of
+│                            § The sandbox cadence
+├── vite.sandbox.config.ts   the page's dev server (COOP/COEP headers;
+│                            usage comment in-file)
+├── sandbox-driver.ts        the page's thread-side host stand-in: builds
+│                            the engine light-case spec, returns the handle
+├── sandbox-worker-entry.ts  the page's worker entry (wires the engine
+│                            bootstrap to the sandbox worker setup)
+├── sandbox-worker-setup.ts  the page's worker logic (the console trap;
+│                            grows a collector arm as features land)
 └── tests/                   the behavioral suite + compile probes
 ```
 
@@ -123,9 +134,11 @@ undescribe half); the realm split is the directory split, the engine's own
 fix-realms-by-import-graph discipline, and `runtime/` + `runtime/events/` carry
 their own README/DOCS pair at 0.3 per the every-directory rule.
 
-`sandbox.html` + `vite.sandbox.config.ts` land beside these files in Phase 1
-(the run/intercept precedent; § The sandbox cadence). No barrel; consumers
-import each verb under its own name.
+The `sandbox-*` files and their page are dev infrastructure OUTSIDE the
+library's import surface (the run/intercept precedent; § The sandbox cadence):
+the page, its driver, and its worker pair import the engine — and, as features
+land, the library — never the reverse; no library module imports a `sandbox-*`
+file. No barrel; consumers import each verb under its own name.
 
 ## The pipeline
 

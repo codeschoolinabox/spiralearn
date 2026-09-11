@@ -454,8 +454,9 @@ function narrowEngineHalt(payload: unknown): NarrowedEngineHalt | null {
  * positionless engine halt by name. The optionality of `line`/`column`
  * belongs to the worker-side default author, whose records never reach
  * here; HR-26 noted the shape also absorbs a positionless payload at no
- * extra cost, while barring the gate from emitting one. A gate-authored record without a position would be a contract
- * violation, handled rather than trusted.
+ * extra cost, while barring the gate from emitting one. A gate-authored
+ * record without a position would therefore be a contract violation,
+ * handled rather than trusted.
  */
 type NarrowedEngineHalt = {
 	readonly name: string;

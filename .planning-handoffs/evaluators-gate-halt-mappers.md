@@ -334,15 +334,27 @@ instruments, all cheap, in the order they earned their place:
 Instrument 3 has two failure modes, and this unit hit both in the round that
 adopted it. A naive `grep` missed a phrase prettier had WRAPPED across a line
 break, and a case-sensitive pattern missed a bullet beginning with the word. The
-form that works is DEV.md § Sourced claims': flatten first, then match
-case-insensitively —
+form is DEV.md § Sourced claims' flatten-first rule, with one correction this
+unit had to measure: a flattened file is ONE line, so `grep -n` is vacuous and a
+single hit prints the whole file — 34,952 bytes here. Bounded extraction does
+not rescue it either; `grep -oE "[^.]{0,90}PATTERN[^.]{0,90}"` exceeds this
+repo's ugrep complexity limit. What is actually adjudicable, and therefore what
+this section publishes, is the form that was run:
 
 ```bash
-tr '\n' ' ' < FILE | tr -s ' ' | grep -niE 'PATTERN'
+python3 - <<'SWEEP'
+import re, pathlib
+pat = re.compile(r'PATTERN', re.I)
+for f in pathlib.Path('DIRECTORY').rglob('*.md'):
+    flat = re.sub(r'\s+', ' ', f.read_text(encoding='utf-8'))
+    for m in pat.finditer(flat):
+        print(f"{f}: ...{flat[max(0, m.start() - 70):m.end() + 70]}...")
+SWEEP
 ```
 
 Run that way over the two rules this unit re-scoped, it found a false claim in a
-test-file comment that six review rounds had never opened.
+test-file comment that six review rounds had never opened, and it prints enough
+context around each hit to adjudicate without opening the file.
 
 Deferred, with homes rather than dropped: reporting the refusal in the learner's
 own coordinates on intercept (its assembly site already builds a per-line delta

@@ -90,13 +90,19 @@ src/lib/study-lenses/lenses/scanme/tests/ | wc -l` → **118**, plus **one**
 `it.skip.each`.] That single `it.each` in `tests/core.test.ts` carries **ten
 rows** — the fate table — so un-skipping it brings ten tests live in one edit,
 which `DEV.md` § Phase 1's "exactly one test goes red per increment" does not
-obviously admit. **Do not guess.** Put it to the human with the wave plan: one
-AR-3 for the table as a unit, or split the table. The table is pinned by value
-in `types.ts`, and splitting it costs part of what that pin buys.
+obviously admit. ✅ **ANSWERED — human ruling 2026-09-11: the table is
+un-skipped AS ONE UNIT, under one AR-3.** Splitting it was refused: it scatters
+the ten-kind enumeration that makes a missing row visible at all, it mirrors
+`PinnedFateTable` in `types.ts` where the same totality is enforced by type, and
+it would mean ten rewrites of a committed 0.3 artifact rather than ten un-skips.
+Do not re-open it.
 
 ⚠ **119 un-skips with an AR-3 each is a wave-planning number, not a footnote.**
-Plan waves by cluster and say so to the human; this campaign's sibling visibly
-batched by cluster rather than running a review per test.
+✅ **ANSWERED — human ruling 2026-09-11: one increment is one
+`describe`-cluster** — 9 in `core.test.ts` and 9 in `component.test.tsx`, so 18
+un-skip increments, each with its own AR-3, AR-4 and commit. `ceremony: full` is
+unchanged; what the ruling settles is what counts as an increment, not which
+reviews fire.
 
 ⚠ **Order.** Within a `describe`, follow the file's order — it is already
 ZOMBIES in `reading the scan` (`Zero`/`One`/`Many`) and deliberate elsewhere.
@@ -108,6 +114,21 @@ phase 5 (_Stand_) covers both `standingAt` and `currentIndex`; phase 6
 (_Render_) is `ScanmeMain`. Do not size waves off the phase list.
 
 ## Rulings carried — re-confirm, never re-open
+
+### Taken 2026-09-11, at the Phase-1 launch — three, all the human's
+
+Recorded here rather than in the module because two of the three govern
+**process** and have no end-state home in a contract document; the third's home
+is `README.md` / `DOCS.md` and it **migrates there in the registration commit**,
+when the tree it describes exists [read: `DEV.md` § Ruling provenance — "A
+ruling whose end-state home does not exist yet rides its campaign's own durable
+artifact … and moves into that document when it is written"].
+
+1. **Register `scanme` in the built-in roster during Phase 1** — see the 🔍
+   section below, which carries the obligations and the order.
+2. **The fate-table `it.skip.each` is un-skipped as one unit, under one AR-3.**
+3. **One increment is one `describe`-cluster**, not one un-skip — 18 un-skip
+   increments plus the registration commit.
 
 ⚠ **These nine are NOT all human rulings, and the distinction is the point.**
 Six are the human's. Two were **delegated** to the implementing agent by the
@@ -251,9 +272,17 @@ lint → refactor → **AR-4** → quality checks → **🔍 checkpoint** → co
   the commit.**
 - ⚠ **🔍-bearing increments never fan out** — they run in the orchestrator,
   where checkpoint continuity lives.
-- ⚠ **Run the checkpoint before `ar-4`, not after.** The sibling campaign
-  recorded getting this order wrong and said what it cost: the human was shown a
-  surface that could still have moved under them.
+- ⚠ **Run the checkpoint AFTER `ar-4`, not before** [read: `DEV.md` § Sandbox
+  Checkpoints — 🔍 is "inserted into the cycle **between step i (quality checks
+  green) and step j (the commit)**", and the cycle it draws lists `h. AR-4` and
+  `i. Quality checks` above the 🔍 line]. ⚠ **An earlier revision of this bullet
+  said the exact opposite, and it was FALSE against governance.** The sibling
+  record it was drawn from says the reverse of what this prompt made of it
+  [read: `.planning-handoffs/spellme/PHASE-1.md` — "⚠ **The checkpoint ran
+  BEFORE this increment's `ar-4`, not after it.** … The order was the agent's
+  slip, not a ruling."]. What that slip cost is why the order matters, and it is
+  the one part worth keeping: the human was shown a surface that could still
+  have moved under them.
 
 ⛔ **AND THERE IS A COLLISION YOU MUST RAISE BEFORE THE FIRST COMPONENT
 INCREMENT, NOT DISCOVER AT IT.** `scanme` is **registered nowhere** [measured:
@@ -262,14 +291,39 @@ grep -v 'lenses/scanme'` → no output, where the same grep for `spellme` return
 the orchestrator's tests]. Registration is a **Phase-2** obligation and is not
 yours. So a mandatory human gate fires on a lens **no page renders**.
 
-**Do not invent a waiver** — checkpoints are gate points and only the human
-skips. **Put the three options to the human at the start of Phase 1** and let
-them choose: waive checkpoints for Phase 1; defer the whole component cluster
-until registration; or stand up a sandbox injection to render against, which is
-how the sibling did it (`spiralearn/sandbox/orchestrate/index.mdx`) — ⚠ and if
-that route is taken, a lens that is injected **and** later registered puts one
-name on the roster twice and joining throws, so the injection must be removed in
-the same commit that registers it. The dev server is `npm start`.
+✅ **ANSWERED — human ruling 2026-09-11: REGISTER `scanme` in the built-in
+roster during Phase 1**, in the human's words, "register it in study lenses then
+I can sandbox test it in context". This **supersedes the standing 2026-09-05
+Phase-2-registration deferral for Phase 1**, and it takes none of the three
+options offered — there is **no sandbox injection**, because a lens that is
+injected **and** registered puts one name on the roster twice and
+`joinLensRoster` throws by name.
+
+**What the ruling obliges, and the order is load-bearing.** Registration lands
+**after** the first component increment renders a surface, never before: a
+registered lens with a throwing `main` appears in the Tokens station and crashes
+when opened. It is its own commit, and it touches four things beyond this module
+— `orchestrate/lib/composing/built-in-lenses.ts`; that module's
+`tests/join-lens-roster.test.ts`, where **two expectations pin the roster by
+value** and go red on registration [measured 2026-09-11: line 10
+`expect(joinLensRoster([])).toEqual([parsonsLens, writemeLens])`, and the same
+list plus `highlight` at lines 82–86]; the "registration is a **Phase-2**
+obligation" sentences in this module's `README.md` § The lens object and
+`DOCS.md` § Out of scope, which become false and are where this ruling gets its
+end-state home; and `spiralearn/sandbox/orchestrate/index.mdx`, whose prose
+enumerates what is mounted. The dev server is `npm start`, and the page is
+`http://localhost:3000/spiralearn/sandbox/orchestrate`.
+
+⚠ **What a Phase-1 checkpoint cannot do, stated so an unstyled surface is not
+read as a verdict on the design.** `scanme.css` does not exist and `DOCS.md` §
+Modules marks it **Phase 2**, so `white-space` defaults to `normal`: every
+whitespace run collapses, and a space with no width cannot be drawn as
+evaporated — which `README.md` calls this lens's central moment. A checkpoint
+here can judge control presence and absence, region structure, the stop's
+arrival and keyboard reach. It cannot discharge any of the three questions
+`ux/wireframes.md` explicitly defers to a running surface: whether standing and
+fate can share one strip, how a fate draws on a multi-line `LineTerminator`
+span, and whether a colour change needs motion to be noticed.
 
 **This is not ceremony — it is where this family's real defects were found.**
 The sibling's Phase-1 record carries **seven** checkpoints [measured: `grep -c

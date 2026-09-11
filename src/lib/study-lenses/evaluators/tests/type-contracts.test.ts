@@ -184,7 +184,7 @@ describe('type-contracts', () => {
 		});
 
 		it("rejects the engine's cause spelling as the defect discriminant", () => {
-			// @ts-expect-error — 'worker-error' is an engine cause, not the kind's defect discriminant; engine spellings never appear on results
+			// @ts-expect-error — 'worker-error' is an engine cause, not the kind's defect discriminant; no engine outcome value is ever a result's own outcome
 			const wrong: MachineryDefectKind = 'worker-error';
 			expect(wrong).toBe('worker-error');
 		});

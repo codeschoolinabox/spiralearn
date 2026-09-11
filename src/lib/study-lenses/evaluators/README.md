@@ -269,13 +269,13 @@ describes the buffer — the plain-data `nodePath` is the durable attribution.
   learner-facing arm cannot be filled** (human ruling 2026-09-10). The exception
   is narrow, and its boundary is enforced by the types rather than argued: the
   arm that attributes a failure to the learner's own program REQUIRES an
-  iteration count, guards always splice so that count is real wherever a stop
-  record exists, and a `0` meaning "unknown" is banned outright — an honest
-  absence is readable and a fake zero is not. Where the machinery refuses the
-  posed source before any worker exists, no WORKER's stop record exists — the
-  machinery authors one of its own, and it carries no count — so there is no
-  count to put there and no honest way to fill the arm. The failure takes a
-  machinery arm naming the EVENT — what the machinery did — rather than
+  iteration count, guards always splice so that count is real wherever a
+  worker's stop record exists, and a `0` meaning "unknown" is banned outright —
+  an honest absence is readable and a fake zero is not. Where the machinery
+  refuses the posed source before any worker exists, no WORKER's stop record
+  exists — the machinery authors one of its own, and it carries no count — so
+  there is no count to put there and no honest way to fill the arm. The failure
+  takes a machinery arm naming the EVENT — what the machinery did — rather than
   attributing it to anyone.
 
   Note what the boundary is NOT. It is not "the program never ran": a

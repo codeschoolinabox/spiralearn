@@ -207,9 +207,12 @@ launching on Sonnet means the pre-merge review runs on Sonnet too.
 
 ## 8. Execution record and CORRECTIONS (2026-09-09/10)
 
-This unit is executed. FIVE commits carry it, and the count matters because a
-reader handed a short list reconstructs a different unit — a lesson this very
-section learned twice, having first said two and then four:
+This unit is executed. The commits below carry it, plus whichever one carries
+this section when you read it — stated that way deliberately. A count written
+into a file is stale the instant the next commit lands, and this section proved
+it by being wrong three times in a row (two, then four, then five). The list
+matters because a reader handed a short one reconstructs a different unit; the
+FORM matters because a number here cannot stay true on its own:
 
 - **`eb41fb9e`** — run's mapper
 - **`812079fd`** — intercept's mapper
@@ -315,12 +318,31 @@ rows.
 
 ### The pattern, for whoever takes the deferred work
 
-Every fix round in this unit introduced a defect in its own new prose — four
-rounds, each in the paragraph AROUND text a reviewer had quoted, and twice the
-defect was a RULING cited for the opposite of what it says (HR-25, then HR-26).
-Two instruments, both cheap: re-read the whole paragraph around each edit rather
-than the quoted line, and before committing a sentence that cites a ruling, open
-the ruling and read the sentence it actually contains.
+Every fix round in this unit introduced a defect in its own new prose — six
+rounds, every one in the paragraph AROUND text a reviewer had quoted. Twice the
+defect was a RULING cited for the opposite of what it says (HR-25, then HR-26);
+twice it was a TERM used in a sense the same changeset had just redefined. Three
+instruments, all cheap, in the order they earned their place:
+
+1. Re-read the whole paragraph around each edit, not the quoted line.
+2. Before committing a sentence that cites a ruling, open the ruling and read
+   the sentence it actually contains.
+3. When a changeset redefines a term or re-scopes a rule, SWEEP THE CORPUS for
+   it and adjudicate every hit — this is the only one of the three that does not
+   depend on remembering to look.
+
+Instrument 3 has two failure modes, and this unit hit both in the round that
+adopted it. A naive `grep` missed a phrase prettier had WRAPPED across a line
+break, and a case-sensitive pattern missed a bullet beginning with the word. The
+form that works is DEV.md § Sourced claims': flatten first, then match
+case-insensitively —
+
+```bash
+tr '\n' ' ' < FILE | tr -s ' ' | grep -niE 'PATTERN'
+```
+
+Run that way over the two rules this unit re-scoped, it found a false claim in a
+test-file comment that six review rounds had never opened.
 
 Deferred, with homes rather than dropped: reporting the refusal in the learner's
 own coordinates on intercept (its assembly site already builds a per-line delta

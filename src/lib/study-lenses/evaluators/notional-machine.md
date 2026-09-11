@@ -162,8 +162,12 @@ the gap is named, not papered over.
 - Never hangs the settle channel on its own account — the one sanctioned hang is
   the consumer's: an iterate ignition that neither responds nor cancels holds
   the run, because ceasing to pull is not a stop (human ruling 2026-08-19).
-- Never lets the engine's spellings reach a result — seam vocabulary is mapped,
-  per evaluator, into the reference vocabulary above.
+- Never ANSWERS in the engine's words — seam vocabulary is mapped, per
+  evaluator, into the reference vocabulary above, so no engine outcome value is
+  ever a result's own. Quoting is not answering, and the machines do quote: the
+  machinery's error text rides a result unreworded, and a message reporting on a
+  settlement rather than on a program names that settlement's raw outcome inside
+  its own words.
 
 ## The black box, and who opens it
 

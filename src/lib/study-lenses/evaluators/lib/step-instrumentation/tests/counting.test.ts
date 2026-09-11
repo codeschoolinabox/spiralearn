@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import readCapTrip from '../runtime/read-cap-trip.js';
 
-import traceInNode from './pipeline-harness.js';
+import traceInNode, { narrowEvent } from './pipeline-harness.js';
 
 describe('counting and caps', () => {
 	it.skip('maxSites N admits N observation points', () => {
@@ -64,7 +64,9 @@ describe('counting and caps', () => {
 			(event) =>
 				event.semantics === 'expression' && event.category === 'assignment',
 		);
-		expect(visitCounts[(assignment as { nodePath: string }).nodePath]).toBe(2);
+		expect(
+			visitCounts[narrowEvent(assignment, { category: 'assignment' }).nodePath],
+		).toBe(2);
 	});
 
 	it.skip('a learner catch can catch a trip; the marker survives for readCapTrip', () => {

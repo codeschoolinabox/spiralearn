@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import undescribeSteps from '../undescribe-steps.js';
 
-import traceInNode from './pipeline-harness.js';
+import traceInNode, { matchesEvent } from './pipeline-harness.js';
 
 type FixtureEntry = {
 	readonly name: string;
@@ -49,10 +49,8 @@ describe('the differential floor (the committed klve fixture is the oracle; delt
 			(candidate) => candidate.name === 'while-loop',
 		) as FixtureEntry;
 		const { events } = traceInNode(entry.code);
-		const portTests = events.filter(
-			(event) =>
-				event.category === 'loop' &&
-				(event as { event: string }).event === 'test',
+		const portTests = events.filter((event) =>
+			matchesEvent(event, { category: 'loop', event: 'test' }),
 		).length;
 		const fixtureTests = (entry.steps ?? []).filter(
 			(step) =>
@@ -68,10 +66,8 @@ describe('the differential floor (the committed klve fixture is the oracle; delt
 		const { events } = traceInNode(entry.code, {
 			expression: { variables: { read: false } },
 		});
-		const portReads = events.filter(
-			(event) =>
-				event.category === 'variable' &&
-				(event as { event: string }).event === 'read',
+		const portReads = events.filter((event) =>
+			matchesEvent(event, { category: 'variable', event: 'read' }),
 		).length;
 		const fixtureReads = (entry.steps ?? []).filter(
 			(step) => step['type'] === 'Identifier',
@@ -86,10 +82,8 @@ describe('the differential floor (the committed klve fixture is the oracle; delt
 		const { events } = traceInNode(entry.code, {
 			expression: { variables: { filter: { include: ['a'] } } },
 		});
-		const portNamedReads = events.filter(
-			(event) =>
-				event.category === 'variable' &&
-				(event as { event: string }).event === 'read',
+		const portNamedReads = events.filter((event) =>
+			matchesEvent(event, { category: 'variable', event: 'read' }),
 		).length;
 		const fixtureNamedReads = (entry.steps ?? []).filter(
 			(step) =>
@@ -137,10 +131,8 @@ describe('the differential floor (the committed klve fixture is the oracle; delt
 	it.skip('a loop test maps to a before leg each iteration', () => {
 		const { events } = traceInNode('let i = 0; while (i < 2) { i = i + 1; }');
 		expect(
-			events.filter(
-				(event) =>
-					event.category === 'loop' &&
-					(event as { event: string }).event === 'test',
+			events.filter((event) =>
+				matchesEvent(event, { category: 'loop', event: 'test' }),
 			).length,
 		).toBe(3);
 	});

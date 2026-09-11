@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import traceInNode from './pipeline-harness.js';
+import traceInNode, { matchesEvent, narrowEvent } from './pipeline-harness.js';
 
 describe('the split and the expression layer', () => {
 	it.skip("a resolve is the next event on its expression's nodePath", () => {
@@ -10,7 +10,8 @@ describe('the split and the expression layer', () => {
 		);
 		expect(events[operatorIndex + 1]).toMatchObject({
 			semantics: 'resolve',
-			nodePath: (events[operatorIndex] as { nodePath: string }).nodePath,
+			nodePath: narrowEvent(events[operatorIndex], { category: 'operator' })
+				.nodePath,
 		});
 	});
 
@@ -29,17 +30,18 @@ describe('the split and the expression layer', () => {
 		expect(
 			events
 				.filter((event) => event.category === 'operator')
-				.map((event) => (event as { subkind: string }).subkind),
+				.map(
+					(event) =>
+						narrowEvent(event, { category: 'operator', kind: 'pure' }).subkind,
+				),
 		).toEqual(['addition']);
 	});
 
 	it.skip('a sequence expression events under comma', () => {
 		const { events } = traceInNode('(1, 2);');
 		expect(
-			events.some(
-				(event) =>
-					event.category === 'operator' &&
-					(event as { subkind?: string }).subkind === 'comma',
+			events.some((event) =>
+				matchesEvent(event, { category: 'operator', subkind: 'comma' }),
 			),
 		).toBe(true);
 	});
@@ -47,10 +49,8 @@ describe('the split and the expression layer', () => {
 	it.skip('an array literal events with its kind', () => {
 		const { events } = traceInNode('[1, 2];');
 		expect(
-			events.some(
-				(event) =>
-					event.category === 'literal' &&
-					(event as { kind: string }).kind === 'array',
+			events.some((event) =>
+				matchesEvent(event, { category: 'literal', kind: 'array' }),
 			),
 		).toBe(true);
 	});
@@ -60,38 +60,28 @@ describe('the split and the expression layer', () => {
 		const templateEvents = events.filter(
 			(event) => event.category === 'template',
 		);
-		expect(
-			new Set(
-				templateEvents.map((event) => (event as { nodePath: string }).nodePath),
-			).size,
-		).toBe(1);
+		expect(new Set(templateEvents.map((event) => event.nodePath)).size).toBe(1);
 	});
 
 	it.skip('a doWhile body events before its first test', () => {
 		const { events } = traceInNode(
 			'let i = 0; do { i = i + 1; } while (i < 1);',
 		);
-		const doEvent = events.find(
-			(event) =>
-				event.category === 'loop' &&
-				(event as { event: string }).event === 'do',
+		const doEvent = events.find((event) =>
+			matchesEvent(event, { category: 'loop', event: 'do' }),
 		);
-		const test = events.find(
-			(event) =>
-				event.category === 'loop' &&
-				(event as { event: string }).event === 'test',
+		const test = events.find((event) =>
+			matchesEvent(event, { category: 'loop', event: 'test' }),
 		);
-		expect((doEvent as { step: number }).step).toBeLessThan(
-			(test as { step: number }).step,
-		);
+		expect(
+			narrowEvent(doEvent, { category: 'loop', event: 'do' }).step,
+		).toBeLessThan(narrowEvent(test, { category: 'loop', event: 'test' }).step);
 	});
 
 	it.skip('an if test carries its value and coerced result', () => {
 		const { events } = traceInNode('if ("truthy") { 1; }');
-		const test = events.find(
-			(event) =>
-				event.category === 'conditional' &&
-				(event as { event: string }).event === 'test',
+		const test = events.find((event) =>
+			matchesEvent(event, { category: 'conditional', event: 'test' }),
 		);
 		expect(test).toMatchObject({
 			value: { type: 'string', value: 'truthy' },
@@ -108,20 +98,16 @@ describe('the split and the expression layer', () => {
 	it.skip('a this read events with its resolved value', () => {
 		const { events } = traceInNode('this;');
 		expect(
-			events.some(
-				(event) =>
-					event.category === 'this' &&
-					(event as { event: string }).event === 'read',
+			events.some((event) =>
+				matchesEvent(event, { category: 'this', event: 'read' }),
 			),
 		).toBe(true);
 	});
 
 	it.skip('a return statement events with its written value', () => {
 		const { events } = traceInNode('function f() { return 7; } f();');
-		const returnEvent = events.find(
-			(event) =>
-				event.category === 'function' &&
-				(event as { event: string }).event === 'return',
+		const returnEvent = events.find((event) =>
+			matchesEvent(event, { category: 'function', event: 'return' }),
 		);
 		expect(returnEvent).toMatchObject({ value: { type: 'number', value: 7 } });
 	});
@@ -133,10 +119,8 @@ describe('the split and the expression layer', () => {
 		const propertyIndex = events.findIndex(
 			(event) => event.category === 'property',
 		);
-		const callIndex = events.findIndex(
-			(event) =>
-				event.category === 'function' &&
-				(event as { event: string }).event === 'call',
+		const callIndex = events.findIndex((event) =>
+			matchesEvent(event, { category: 'function', event: 'call' }),
 		);
 		expect(propertyIndex).toBeLessThan(callIndex);
 	});
@@ -165,10 +149,8 @@ describe('the split and the expression layer', () => {
 			'let hits = 0; for (let i = 0; i < 3; i = i + 1) { if (i === 1) { continue; } hits = hits + 1; }',
 		);
 		expect(
-			events.findLast(
-				(event) =>
-					event.category === 'assignment' &&
-					(event as { target: string }).target === 'hits',
+			events.findLast((event) =>
+				matchesEvent(event, { category: 'assignment', target: 'hits' }),
 			),
 		).toMatchObject({ value: { type: 'number', value: 2 } });
 	});
@@ -184,20 +166,16 @@ describe('the split and the expression layer', () => {
 
 	it.skip('postfix returns old value', () => {
 		const { events } = traceInNode('let n = 5; n++;');
-		const increment = events.find(
-			(event) =>
-				event.semantics === 'resolve' &&
-				(event as { kind: string }).kind === 'increment',
+		const increment = events.find((event) =>
+			matchesEvent(event, { semantics: 'resolve', kind: 'increment' }),
 		);
 		expect(increment).toMatchObject({ value: { type: 'number', value: 5 } });
 	});
 
 	it.skip('prefix returns new value', () => {
 		const { events } = traceInNode('let n = 5; ++n;');
-		const increment = events.find(
-			(event) =>
-				event.semantics === 'resolve' &&
-				(event as { kind: string }).kind === 'increment',
+		const increment = events.find((event) =>
+			matchesEvent(event, { semantics: 'resolve', kind: 'increment' }),
 		);
 		expect(increment).toMatchObject({ value: { type: 'number', value: 6 } });
 	});
@@ -212,11 +190,12 @@ describe('the split and the expression layer', () => {
 	it.skip('a sync arrow reports define', () => {
 		const { events } = traceInNode('const f = () => 1;');
 		expect(
-			events.some(
-				(event) =>
-					event.category === 'function' &&
-					(event as { event: string }).event === 'define' &&
-					(event as { arrow?: true }).arrow === true,
+			events.some((event) =>
+				matchesEvent(event, {
+					category: 'function',
+					event: 'define',
+					arrow: true,
+				}),
 			),
 		).toBe(true);
 	});
@@ -235,10 +214,8 @@ describe('the split and the expression layer', () => {
 
 	it.skip('a function expression reports define', () => {
 		const { events } = traceInNode('const f = function named() {};');
-		const define = events.find(
-			(event) =>
-				event.category === 'function' &&
-				(event as { event: string }).event === 'define',
+		const define = events.find((event) =>
+			matchesEvent(event, { category: 'function', event: 'define' }),
 		);
 		expect(define).toMatchObject({ name: 'named' });
 	});
@@ -246,11 +223,8 @@ describe('the split and the expression layer', () => {
 	it.skip("an assignment's LHS identifier yields no read step; its computed key does", () => {
 		const { events } = traceInNode('const a = [0]; let k = 0; a[k] = 1;');
 		expect(
-			events.some(
-				(event) =>
-					event.category === 'variable' &&
-					(event as { event: string }).event === 'read' &&
-					(event as { name: string }).name === 'k',
+			events.some((event) =>
+				matchesEvent(event, { category: 'variable', event: 'read', name: 'k' }),
 			),
 		).toBe(true);
 	});
@@ -278,10 +252,8 @@ describe('the split and the expression layer', () => {
 
 	it.skip('a shortCircuited operator says so outright', () => {
 		const { events } = traceInNode('true || missing;');
-		const operator = events.find(
-			(event) =>
-				event.category === 'operator' &&
-				(event as { kind: string }).kind === 'shortCircuiting',
+		const operator = events.find((event) =>
+			matchesEvent(event, { category: 'operator', kind: 'shortCircuiting' }),
 		);
 		expect(operator).toMatchObject({ shortCircuited: true });
 	});

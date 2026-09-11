@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import instrument from '../instrument.js';
 import resolveOptions from '../resolve-options.js';
 
-import traceInNode from './pipeline-harness.js';
+import traceInNode, { matchesEvent, narrowEvent } from './pipeline-harness.js';
 
 describe('the transform contract', () => {
 	it.skip('statements.variableDeclaration false bakes no wrapper', () => {
@@ -154,12 +154,10 @@ describe('the transform contract', () => {
 			expression: { variables: { filter: { include: ['x'] } } },
 		});
 		const readNames = events
-			.filter(
-				(event) =>
-					event.category === 'variable' &&
-					(event as { event: string }).event === 'read',
+			.filter((event) =>
+				matchesEvent(event, { category: 'variable', event: 'read' }),
 			)
-			.map((event) => (event as { name: string }).name);
+			.map((event) => narrowEvent(event, { category: 'variable' }).name);
 		expect(readNames).toEqual(['x']);
 	});
 
@@ -175,9 +173,9 @@ describe('the transform contract', () => {
 			range: { start: 1, end: 1 },
 			scopes: false,
 		});
-		expect(
-			events.some((event) => (event as { name?: string }).name === 'b'),
-		).toBe(false);
+		expect(events.some((event) => matchesEvent(event, { name: 'b' }))).toBe(
+			false,
+		);
 	});
 
 	it.skip('visit counts ignore the range window (the pre-gate rule)', () => {
@@ -200,10 +198,8 @@ describe('the transform contract', () => {
 	it.skip('each while iteration yields a test step', () => {
 		const { events } = traceInNode('let i = 0; while (i < 2) { i = i + 1; }');
 		expect(
-			events.filter(
-				(event) =>
-					event.category === 'loop' &&
-					(event as { event: string }).event === 'test',
+			events.filter((event) =>
+				matchesEvent(event, { category: 'loop', event: 'test' }),
 			).length,
 		).toBe(3);
 	});

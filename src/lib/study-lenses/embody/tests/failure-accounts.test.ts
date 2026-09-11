@@ -575,7 +575,8 @@ describe('failure accounts', () => {
 
 		it('a real variable over an invented initializer stays unmarked', () => {
 			// negative control, not a leg-discriminator: the dummy read resolves
-			// to nothing, so the identifiers and resolves-through legs agree here
+			// to nothing, so the identifiers leg and the subsumed resolves-through
+			// reading agree here
 			const { facts } = embody('const x = ;');
 			const root = facts.environment.ok
 				? undefined

@@ -161,7 +161,7 @@ function projectEnvironment(
 // definition whose declared name is such a node — the name keys it, never
 // the declaring node, whose subtree may hold an invention the binding does
 // not rest on — and a variable any of whose identifiers is invented. The
-// variable doc's resolves-through leg is subsumed by the identifiers leg:
+// variable doc's former resolves-through leg is subsumed by the identifiers leg:
 // '✖' is not ID_Start, so no real source introduces a variable a marked
 // reference could resolve to (measured: the dummy read in 'const x = ;'
 // resolves to nothing). The machine path passes no inventions by

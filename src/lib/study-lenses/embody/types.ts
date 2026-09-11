@@ -510,7 +510,7 @@ export type ScopeVariable = {
 	 * leaves the module is read from outside it, whatever a consumer makes of that.
 	 */
 	readonly exportedNames: ReadonlyArray<string>;
-	/** Present only within a recovered account: this binding is introduced by, or resolves through, an invented node of the recovered tree (human ruling 2026-09-01: invention marked in the structure). Never present in the machine's reading. */
+	/** Present only within a recovered account: this binding is introduced by an invented node of the recovered tree — one of its identifiers is an enumerated invention (human ruling 2026-09-01: invention marked in the structure; human ruling 2026-09-10: the identifiers leg carries the contract — a binding a marked reference resolves through is itself invention-introduced, since '✖' names no real binding). Never present in the machine's reading. */
 	readonly invented?: true;
 };
 

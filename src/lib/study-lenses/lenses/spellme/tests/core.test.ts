@@ -238,7 +238,7 @@ describe('spellme core', () => {
 	});
 
 	describe('Fall or wait — the gate', () => {
-		it.skip('advances the cursor when kind and extent both attest', () => {
+		it('advances the cursor when kind and extent both attest', () => {
 			const stream = streamOf('const x');
 			const submitted = claim('IdentifierName', 5);
 			const verdicts = spellmeCore.judgeClaim(stream, 0, submitted);

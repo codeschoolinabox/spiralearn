@@ -214,11 +214,14 @@ function judgeClaim(
  * claim, verdicts and a cursor that were never about each other.
  */
 function settle(
-	_state: SessionState,
-	_stream: ReadonlyArray<StreamElement>,
+	state: SessionState,
+	stream: ReadonlyArray<StreamElement>,
 	_judged: JudgedClaim,
 ): SessionState {
-	throw new Error('spellme settle: not implemented');
+	return freezeInPlace<SessionState>({
+		...state,
+		cursor: positionCursor(stream, state.cursor + 1),
+	});
 }
 
 /**

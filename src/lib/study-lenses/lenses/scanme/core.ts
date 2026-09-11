@@ -36,8 +36,8 @@ import type { Scan, Standing, StepDirection, TailRegions } from './types.js';
  * No syntax tree is read, so a program that lexes but does not parse is
  * served in full.
  */
-function applicability(_facts: Facts): boolean {
-	throw new Error('scanme applicability: not implemented');
+function applicability(facts: Facts): boolean {
+	return facts.tokens.value?.inputElements !== undefined;
 }
 
 /**

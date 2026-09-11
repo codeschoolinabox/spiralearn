@@ -23,31 +23,31 @@ function markOfFirst(source: string) {
 describe('scanme core', () => {
 	describe('the gate', () => {
 		describe('serves a reading that carries the sequence', () => {
-			it.skip('a program that lexes and parses → true', () => {
+			it('a program that lexes and parses → true', () => {
 				expect(scanmeCore.applicability(embody('const x = 1').facts)).toBe(
 					true,
 				);
 			});
 
-			it.skip('a program that lexes but does not parse → true', () => {
+			it('a program that lexes but does not parse → true', () => {
 				expect(scanmeCore.applicability(embody('const 1 = x').facts)).toBe(
 					true,
 				);
 			});
 
-			it.skip('a program that does not lex → true, because the account is published', () => {
+			it('a program that does not lex → true, because the account is published', () => {
 				expect(scanmeCore.applicability(embody('const x = 1; "').facts)).toBe(
 					true,
 				);
 			});
 
-			it.skip('an empty program → true', () => {
+			it('an empty program → true', () => {
 				expect(scanmeCore.applicability(embody('').facts)).toBe(true);
 			});
 		});
 
 		describe('declines a reading with no sequence, on either arm', () => {
-			it.skip('a successful stage whose enrichment threw → false', () => {
+			it('a successful stage whose enrichment threw → false', () => {
 				expect(
 					scanmeCore.applicability({
 						...embody('x').facts,
@@ -56,7 +56,7 @@ describe('scanme core', () => {
 				).toBe(false);
 			});
 
-			it.skip('a failed stage whose account degraded → false', () => {
+			it('a failed stage whose account degraded → false', () => {
 				expect(
 					scanmeCore.applicability({
 						...embody('x').facts,
@@ -69,7 +69,7 @@ describe('scanme core', () => {
 				).toBe(false);
 			});
 
-			it.skip('a failed stage carrying no account at all → false', () => {
+			it('a failed stage carrying no account at all → false', () => {
 				expect(
 					scanmeCore.applicability({
 						...embody('x').facts,

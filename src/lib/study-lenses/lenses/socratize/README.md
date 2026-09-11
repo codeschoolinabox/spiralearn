@@ -11,6 +11,36 @@ ones about the whole program — sit in an always-visible **shelf**.
 lens never sees the answer. Where its sibling asks a question with a key behind
 it, this one asks a question that has no key at all.
 
+## Who this lens is for
+
+A learner who can already write JavaScript that runs, and has never been asked
+why they wrote it the way they did. Concretely: they can declare, branch, loop
+and call; they reach for `let` where `const` would do; their names are one or
+two characters because typing is work; they write `==` by reflex; they pick a
+ternary because it is shorter. Nothing is broken, which is exactly the problem —
+**working code is what stops a learner looking at code.**
+
+⚠ **Every habit in that list has an analyzer behind it, and that is a constraint
+on who this section may describe.** An earlier revision named `var` as the
+defining habit. **No analyzer in the catalog reads `var`** [measured 2026-09-11:
+`grep -rn "'var'"` over the analyzers → **0 hits**], because the declaration
+view this engine is built on keeps only `let` and `const` bindings and filters
+`var` out [read:
+[`../../lib/scoping/derive-scope-usage.ts`](../../lib/scoping/derive-scope-usage.ts)].
+A persona defined by the one habit the lens is blind to would have sent Phase 1
+looking for questions that cannot be generated.
+
+They are not a beginner, because a beginner has no decisions to examine yet, and
+not an expert, because an expert has internalised the questions this lens asks
+and will find them slow.
+
+⚠ **That last clause is an expertise claim, and it is where this lens's one
+configuration knob comes from** — `disclosure: 'all'` exists for a cohort past
+the point where staged disclosure helps. It is defined and unbuilt in v1, so v1
+serves one reader well and the others as they come.
+[`ux/user-journeys.md`](./ux/user-journeys.md) runs on this reader throughout; §
+Navigation records why a separate persona document is not held.
+
 ## Why this lens exists
 
 Every line of a program is a pile of decisions that stopped being visible the
@@ -38,9 +68,19 @@ this module owes precisely because no test here can answer it.
 ## Who judges the answer
 
 This is the open / Socratic register. Its complement is the closed / gradable
-register — the `quiz` lens over
-[`lib/questioning/quizzing`](../../lib/questioning/quizzing/README.md) — and the
+register over
+[`lib/questioning/quizzing`](../../lib/questioning/quizzing/README.md), and the
 line between them is a single question: **who judges the answer.**
+
+⚠ **The `quiz` lens landed while this document was being written, and is a real
+sibling now** [measured 2026-09-11: `ls src/lib/study-lenses/lenses/` → `quiz`
+present, 18 tracked files; `git log --date=iso` → `3dea9800` at 08:36:35, **87
+seconds** after this lens's own first commit]. It is at its own Phase 0 step
+0.3, one step ahead of this one. ⚠ An earlier revision of this line carried a
+`[measured:]` tag asserting it did **not** exist — a day-old finding re-stamped
+with a new date instead of re-run, which is the one thing that tag is supposed
+to make impossible. Comparisons below cite
+[`../quiz/README.md`](../quiz/README.md) and say so.
 
 |                         | `socratize`                         | `quiz`                          |
 | ----------------------- | ----------------------------------- | ------------------------------- |
@@ -78,6 +118,55 @@ because there is nothing to get past.
 inside a ternary lands inside both the operator's question and the whole
 ternary's. Both open, as tabs; see § UI structure.
 
+## What it reads, and what it must not derive
+
+Three facts, and the third one owes a reason.
+
+- **`facts.source.value`** — the program's own text. Drawn, never branched on.
+- **the embodiment**, handed whole to the engine's entry, which reads the syntax
+  tree and the scope environment itself. **This lens never walks the tree.**
+  Every question it shows was generated upstream; it chooses none of them,
+  filters none of them, and derives none of them.
+- **`facts.tokens.value.inputElements`** — the published element tiling, and the
+  one this section owes a reason for.
+
+**Why the tiling, and why not a partition of its own.** The surface has to turn
+a press into a source offset, which means the program must be drawn as
+addressable pieces rather than as one opaque block. The tiling is exactly that
+and is already published: one named element per span, covering
+`[0, source.length)` with **no gaps, no overlaps, and nothing of zero width**
+[read: [`../../embody/types.ts`](../../embody/types.ts), the
+`Tokens.inputElements` doc — that is the normative statement of the guarantee].
+`../scanme/` already draws one span per element over the same sequence.
+
+⚠ **That guarantee is the success arm's.** Within a **failed** tokens stage the
+same member carries a bounded sequence — the source cut at the account's extent
+— tiling only as far as the scanner reached. This lens never meets that case,
+because the gate's `facts.ast.ok` already excludes it; the guarantee is quoted
+above in its unconditional form, and it would be wrong for anything that read
+this member without that conjunct. Stated so the gate's redundancy reads as
+deliberate rather than as belt-and-braces.
+
+Deriving a partition here instead would mean inventing a second answer to a
+question the region has already answered, and inventing it badly: a
+token-derived one would cover tokens and not the whitespace between them, so
+presses in the gaps would land nowhere at all.
+
+**What the pieces are for, and what they are not.** They exist to produce an
+offset, and nothing more. Questions are **node-anchored** — a whole ternary, a
+whole function, a single operator — so they nest, and no flat tiling of the text
+can be the same population. **No anchor boundary can fall strictly inside an
+element** — node boundaries are token boundaries, and an element is a token or a
+run between them — so every offset inside one element has an identical
+containment set and element-granularity offsets are lossless [measured
+2026-09-11: containment counted at every offset of an 82-character program; the
+set is constant within each of its 42 elements]. The picked span is drawn from
+the resolved **question's** anchor, not from the piece that was pressed.
+
+**What it must not derive:** the questions, the anchors, the tiling, or any
+model of the program's structure. Everything this lens draws is either the
+program's own text or something an upstream module published about it.
+
 ## The Feedback Ladder
 
 Each question carries one to three prompts, each tagged with a **rung**:
@@ -86,11 +175,29 @@ Each question carries one to three prompts, each tagged with a **rung**:
 - **`pointed`** — the same question with scaffolding.
 - **`comparative`** — the same question against a named alternative.
 
-A **reveal** control escalates through the rungs the analyzer actually emitted,
-in that order, skipping any it did not. A question with one rung shows no reveal
-control, because there is nothing to escalate to. Each prompt's `hints` sit
-behind a `<details>` **inside** its rung — a sub-disclosure, not a rung between
-`open` and `pointed`.
+A **reveal** control escalates one rung at a time. A question with one rung
+shows no reveal control, because there is nothing to escalate to. Each prompt's
+`hints` sit behind a `<details>` **inside** its rung — a sub-disclosure, not a
+rung between `open` and `pointed`.
+
+**The lens sorts the rungs; the engine does not emit them in order.** This is
+the one place the lens re-orders something the engine gave it, and it is
+deliberate. Measured over the whole catalog [measured 2026-09-11,
+bracket-matched census of every `questions: [...]` literal under
+`lib/questioning/socratizing/analyzers/`: 57 literals carrying rungs — 26
+`open>pointed`, 12 `open>comparative`, 11 `pointed>open`, 4
+`open>pointed>comparative`, 2 `pointed` alone, 1 `pointed>open>comparative`, 1
+`comparative` alone]:
+
+- **15 of 57 (26%) do not emit `open` first**, so array order is not ladder
+  order and cannot be rendered as if it were.
+- **3 of 57 carry no `open` rung at all.** For those the first rung shown is
+  `pointed` or `comparative`.
+
+So the rule is: **the first rung shown is the lowest _present_ rung, which is
+usually `open` and is not always `open`.** An earlier revision of this document
+asserted both "array order" and "`open` first, always"; on a quarter of the
+catalog those two contradict each other, and neither survived measurement.
 
 The discipline is the EDM-2024 result the engine's own docs rest on: learning
 gain is highest when the least information is revealed. So the surface reveals
@@ -122,6 +229,53 @@ is planned; it must skip this lens. Stated in this file, as this lens's own
 end-state position, because a sweep reads the module it is about to change and
 not a campaign document.
 
+## The partition
+
+The model splits in two: questions about the whole program go to the shelf,
+questions about some element of it are reachable by picking inside their anchor.
+
+**The discriminant is `question.nodeType === 'Program'`** — the string the
+engine sets on a whole-program question, not a boolean. ⚠ **`CodeQuestion`
+carries no flag of any kind**; an earlier revision of this document called it
+"the engine's own whole-program flag", which named a field that does not exist.
+
+**It is a convention, not an invariant, and the difference matters.** The engine
+documents it on its program-analyzer contract and nothing enforces it: a program
+analyzer returns questions with any `nodeType` it likes. So the split is not
+"exact" — an earlier revision claimed that too. What is true is narrower and
+checkable:
+
+**The split is sound today.** No point analyzer can emit `nodeType: 'Program'` —
+every one guards on a specific node type before returning — and all 8
+program-analyzer emission sites do set it.
+
+[measured 2026-09-11: `grep -rn "nodeType: 'Program'"` over the analyzers → 8
+sites — `comprehension-generic.ts` 3, `consistency.ts` 4, `voice-profile.ts` 1 —
+matching the 8 registered program analyzers.]
+
+**Why a string convention beats the obvious alternative anyway.** The tempting
+predicate is "its anchor spans about the whole source", and it is wrong: a
+question about a statement that happens to _be_ the whole program spans the
+whole source too. The generation-time mark separates the two populations where a
+span heuristic cannot.
+
+**What a mid-size anchor does.** A question about a whole function is not marked
+program-level, so it is element-scoped and reachable by picking anywhere inside
+that function. ⚠ The alternative — a size threshold promoting
+large-but-not-whole anchors to the shelf — is **REJECTED**: it reintroduces
+exactly the heuristic the mark exists to avoid.
+
+**The partition carries each question's model index.** Not the questions alone —
+each partitioned entry keeps the position the question held in the model.
+
+⚠ **This is a contract obligation, not a convenience, and it is invisible until
+it is a bug.** Two different positions are in play: reveal state keys on the
+**model** index (§ Edge cases explains why it cannot key on the question's
+`id`), while a keyboard walk over the element-scoped questions keys on a
+position within **that arm**. If the partition returned bare question arrays,
+the two would diverge silently and a walk would escalate the wrong card.
+Carrying the index through the split is what makes them the same number.
+
 ## The lens object
 
 The module's default export is a frozen `Lens` per [`../types.ts`](../types.ts):
@@ -131,8 +285,20 @@ The module's default export is a frozen `Lens` per [`../types.ts`](../types.ts):
   surface. `name` is machine vocabulary and no surface may draw it.
 - `main` — the React component: `<div data-lens="socratize">`, the program, the
   panel a pick opens, the shelf, and the cards.
-- `applicability(facts)` — **`facts.ast.ok && facts.environment.ok`.** Both, and
-  the second one is the whole point of this bullet.
+- `applicability(facts)` —
+  **`facts.ast.ok && facts.environment.ok && facts.tokens.ok && facts.tokens.value.inputElements !== undefined`.**
+  Four reads. The first two are what the engine needs; the last two are what the
+  surface needs.
+
+  ⚠ **`facts.tokens.ok` is written out even though `facts.ast.ok` already
+  implies it** — the AST derivation short-circuits on a failed tokens stage, so
+  the first conjunct cannot hold while the third fails. It is redundant on
+  purpose. A failed tokens stage still publishes an element sequence, but a
+  **bounded** one — the source cut at the account's own extent — so a conjunct
+  reading `facts.tokens.value?.inputElements` alone would admit that prefix by
+  its own terms and be correct only through an implication living in another
+  module. A gate the kind contract calls cheap can afford one redundant boolean;
+  an unstated cross-module implication is a defect nobody can see.
 
   **⚠ This corrects a standing ruling.** The campaign spec ruled the gate
   `facts.ast.ok` alone, in three places [read:
@@ -152,16 +318,60 @@ The module's default export is a frozen `Lens` per [`../types.ts`](../types.ts):
   That breaks the kind's own Totality rule [read: [`../README.md`](../README.md)
   § Totality — _"Once mounted, main may assume its gate held … refusal-as-data
   is realized at the gate, before any component exists"_], and would force back
-  the very unparseable-fallback branch this lens deleted. The failing state is
-  reachable rather than theoretical: the environment derivation returns a
-  failure arm when its own upstream failed, and again if the projection throws
-  over a valid tree.
+  the very unparseable-fallback branch this lens deleted.
 
-  Two boolean reads, well inside the region's "gates are cheap and pure, no
+  **The failing state is reachable in code, not merely typed**, by two
+  non-throwing paths: the entwined derivation returns a failure arm when a valid
+  tree does not span its source, and the environment derivation short-circuits
+  on it; separately, a throw inside the environment projection is caught and
+  returned as that stage's failure arm. (An earlier revision of this paragraph
+  said "when its own upstream failed" — true but weightless, since `ast` is
+  already the first conjunct. The two paths above are the ones that carry it.)
+
+  ⚠ **The envelope's agreement is EVIDENCE, not authority — do not import it.**
+  Making this gate `socratizingQuestioner.serves` was proposed and **refused**
+  (AR-1, 2026-09-11) on three grounds, the third decisive: lenses consume their
+  engine directly and the envelope serves the family's roster consumers; the
+  libraries make no promises about any lens's gate; and `serves` was given a
+  name distinct from `applicability` precisely so that a questioner is not
+  structurally assignable into embody's `Gateable` roster [read:
+  [`../../lib/questioning/DOCS.md`](../../lib/questioning/DOCS.md) § Decisions,
+  human ruling 2026-08-18]. Assigning it in by value would re-open what that
+  ruling closed by name. The predicate is therefore written out here and kept
+  aligned by a **test**, not by a dependency: the core suite pins
+  `applicability(facts)` against `analyzeMicroDecisions(embodiment).ok` over
+  fixtures spanning both refusal arms.
+
+  **The last two conjuncts are the surface's, not the engine's.** The pickable
+  program is drawn from the published element tiling (§ What it reads), which is
+  absent exactly when its own derivation defected. Without it there is nothing
+  to draw the program out of. Gating is `../scanme/`'s choice for the same
+  member, and it is taken here for the same reason: the alternative is a branch
+  in `main` that the kind's Totality rule pushes to the gate anyway (human
+  ruling 2026-09-11).
+
+  Four boolean reads, well inside the region's "gates are cheap and pure, no
   derived-model construction" rule. **The decline is silent** — no logging, no
   side effect — and the function is pure and synchronous over the facts alone.
 
-- `config` — **present.** One knob; see § Configuration.
+  ⚠ **The four declines do not all mean the same thing, and an earlier revision
+  said they did** ("never a property of the learner's program"). Two of them
+  are: a failed scope environment and an absent element sequence are embody's
+  own machinery reporting a defect at its own site. **The other two are the
+  learner's program** — the tokens and AST stages fail when a program does not
+  lex or does not parse [read: [`../../embody/types.ts`](../../embody/types.ts),
+  the `Facts` remarks — _"`tokens` and `ast` fail when the program does not
+  parse (spelling, then grammar). `entwined` and `environment` fail only as
+  embody defects"_], which is a beginner's commonest failure and the case § Edge
+  cases names.
+
+- `config` — **present**, and it is a **factory**, not a record: a pure function
+  from the cascade's merged overrides to the complete configuration, defaults
+  included [read: [`../types.ts`](../types.ts)]. ⚠ The resolved value that
+  reaches `main` is the wide `LensConfig` — a flat record of `SerializableValue`
+  — so the prop type has forgotten that `disclosure` is one of two strings.
+  **The narrowing therefore happens twice**: once in the factory, and again at
+  render. One knob; see § Configuration.
 - `recommend` — **absent.** This lens proposes no next study step, and the
   optional field is omitted rather than implemented as an empty result. The
   campaign spec specified a frozen `[]`; that predates the field becoming
@@ -169,12 +379,53 @@ The module's default export is a frozen `Lens` per [`../types.ts`](../types.ts):
   current precedent. A real recommendation here would map the delivered
   questions' BLOCK cells onto next steps — see § Future direction.
 
+### The pure core
+
+Per the region's two-layer shape, `core.ts` holds the pure layer and imports no
+React; `index.tsx` holds the component and the frozen `Lens`. The core's
+surface:
+
+- **`applicability(facts)`** — the gate above.
+- **`config(overrides?)`** — the factory above.
+- **`readModel(embodiment)`** — the single seam to the engine: call it, narrow
+  the answer, return the questions. Called behind the gate, so the refusal arm
+  is unreachable; it **throws** rather than carrying a dead branch no test can
+  reach, which is `../scanme/`'s precedent for the same situation.
+- **`partitionByScope(model)`** — the split of § The partition, carrying model
+  indices through it.
+- **`itemsAt(elementScoped, offset)`** — containment resolution. **Half-open**:
+  `start <= offset && offset < end`, so an offset exactly on a span's `end`
+  belongs to the enclosing span. Returns innermost-first, per § The tab strip.
+
+  ⚠ **One behavioural property of this function is worth pinning and is easy to
+  miss, because it is a property of the surface rather than of one call:
+  consecutive elements within one statement resolve the identical set.**
+  Measured runs of 10, 6 and 16 across three programs, with 70–95% of elements
+  sitting in a run of two or more. It is pure, it needs no DOM, and it is the
+  largest single fact about how this lens behaves — so it belongs in the core
+  suite as a pinned expectation, not only in the sandbox observations.
+
+- **`presentRungs(question)`** — the distinct rungs a question actually carries,
+  sorted into ladder order, per § The Feedback Ladder.
+
 **How it reaches a learner.** ⚠ Registration is a **Phase-2 obligation**: a lens
 with no working `main` cannot join a roster a learner meets, and this module's
 Phase 0 writes no implementation. While it is being built it reaches a browser
 by **injection** into the sandbox harness, never by registration — injected
 **and** registered puts one name on the roster twice and `joinLensRoster`
 throws.
+
+**Three named observations are owed at the first checkpoint**, and they are
+named here because each is a question the measurements raised and no test can
+settle:
+
+1. **Pick the `0` in `d.length > 0` on a nine-line program.** Expect **eight**
+   tabs, every one labelled `clarity`. Is the strip usable, or has the surface
+   just produced eight identical-looking doors?
+2. **Load `const x = 1;`.** Expect the program drawn, **no shelf**, no panel,
+   and **no** empty notice — arrival state (b). Does the surface read as broken?
+3. **Load any program and look before pressing anything.** Does the un-colorized
+   code read as pressable at all, or as a screenshot?
 
 ## Configuration
 
@@ -216,11 +467,26 @@ naming them alike would be the third homonym in a module that already has two.
                                         — one tab per co-anchored question.
                                           PRESENT ONLY when a pick resolves
                                           more than one.
+                                        ⚠ FLOOR ONLY: no role="tabpanel", no
+                                          aria-controls, no id linkage, no
+                                          roving tabindex. Deferred, not
+                                          forgotten — a keyboard walk needs the
+                                          tabindex management this contract
+                                          does not yet carry, and a panel
+                                          opening is a context change currently
+                                          announced to nobody. ../quiz/ carries
+                                          the other half of this in ITS
+                                          contract (an aria-live verdict region,
+                                          with the rule that a live region is
+                                          worth only what its text content
+                                          says) — so when an announcement lands
+                                          here it is contracted WITH its text.
       <button data-socratize-tab role="tab" aria-selected="true|false">
                                         — labelled by the question's category.
     — the active tab's card, and only that one.
   <section data-socratize-overview>     — the shelf: whole-program questions.
-                                          Always present when any exist.
+                                          ABSENT when the program has none —
+                                          which is common. See below.
   <div data-socratize-empty>            — parsed, nothing to ask. Neutral, not
                                           an alert.
 </div>
@@ -242,12 +508,46 @@ card — one question, IDENTICAL whether it is a panel tab's body or a shelf ent
 </article>
 ```
 
-**Sixteen `data-socratize-*` attributes, and the seventeenth was deleted rather
-than lost.** The design this lens is built from carried a
-`data-socratize-fallback` alert for an unparseable program. It is gone, because
-that case is now the **gate's**: a lens that cannot serve is never offered, so
-there is no component to render a fallback in. Named here so the next reader
-counting attributes against the source design does not go looking for it.
+**Sixteen `data-socratize-*` attributes against the source design's seventeen,
+and the diff is three changes, not one.** A document that calls renaming a
+contract change owes all three:
+
+1. **`-fallback` is deleted.** It was an alert for an unparseable program. That
+   case is now the **gate's** — a lens that cannot serve is never offered, so
+   there is no component to render a fallback in. 17 − 1 = 16.
+2. **`-editor` is renamed `-source`.** The old name presumes the surface is an
+   editor view; § How an element is picked ruled it is not, and a name that
+   presumes a shape the lens did not take would be wrong in the one place a
+   harness reads.
+3. **`-tab` loses its value.** The source design wrote
+   `data-socratize-tab="<itemId>"`. The engine's ids are stable per analyzer and
+   not per question — measured, three questions carrying `literal-type` on one
+   nine-line program — so the value would not have identified a tab. The
+   attribute stays, presence-only.
+
+**⚠ The shelf is program-dependent, and there are THREE arrival states, not
+two.** Whether any program-level question exists is a property of the learner's
+program, not of the design: the whole-program questions come from consistency
+checks, the voice profile and generic comprehension, all of which need a program
+with something to say about it. Measured [2026-09-11, the same probe]:
+
+| program                   | questions | program-level | element-scoped |
+| ------------------------- | --------- | ------------- | -------------- |
+| `const x = 1;`            | 4         | **0**         | 4              |
+| nine lines of beginner JS | 23        | 3             | 20             |
+| empty, or trivia only     | 0         | 0             | 0              |
+
+So the three arrival states are: **(a)** questions including program-level ones
+— program, shelf, no panel; **(b)** questions but **none** program-level —
+program drawn, **no shelf**, no panel, and **no** `data-socratize-empty`,
+because the model is not empty; **(c)** no questions at all — the neutral empty
+state.
+
+**(b) is the common case on short programs and it is the hardest one**, because
+the surface arrives looking inert: everything it has to offer is behind a press,
+and nothing on screen says so. It is the sharpest form of the discoverability
+doubt in [`ux/wireframes.md`](./ux/wireframes.md), and it is the second of this
+lens's named sandbox observations.
 
 **`data-lens="socratize"` on the root** is the region-wide invariant. The
 `data-socratize-*` family are harness selectors and CSS hooks; renaming any is a
@@ -255,13 +555,73 @@ contract change. **Selectors bind to attributes, never to label text.**
 
 **The tablist nests inside the panel**, above the active card — not beside it.
 
-**Tab labels are descriptive, and that is safe _here_.** Each tab is labelled by
-its question's category — `voice`, `clarity`, `consistency`, `caution`, `trap`,
-`easter-egg`. ⚠ `quiz` labels its tabs with answer-neutral indices for a reason:
-a descriptive label over a gradable item leaks the answer. **The open register
-has no answer to leak**, so the informative label is free — and it is what lets
-a learner choose which of three co-anchored questions to read. Do not carry
-`quiz`'s rule across; it is solving a problem this lens does not have.
+### The tab strip — order, label, selection, cap
+
+Four decisions, all four measured rather than assumed, because the shape of a
+co-anchored pick is not what a reader would guess.
+
+**Measured first** [measured 2026-09-11, a probe over `embody()` +
+`analyzeMicroDecisions()` on nine lines of ordinary beginner JavaScript — 23
+questions, 3 program-level, 20 element-scoped; containment counted at every one
+of the program's 139 offsets]:
+
+| co-anchored questions at one offset | 0   | 3   | 4   | 5   | 6   | 7   | 8   |
+| ----------------------------------- | --- | --- | --- | --- | --- | --- | --- |
+| offsets                             | 3   | 20  | 32  | 36  | 29  | 18  | 1   |
+
+**Three is the floor wherever any question exists at all, five is the mode, and
+eight occurs.** One tab is not a case that arises on real code; the single-card
+panel is the rare shape, not the common one.
+
+**Order: innermost first** — descending `start`, ties broken by ascending `end`,
+and the model index as the final tiebreak so the order is total and stable. The
+learner pressed a character, not the loop containing it, so the question about
+the character comes first.
+
+⚠ **The model's own order is the opposite**, and this is a real re-ordering the
+lens performs. `filterQuestions` sorts ascending `start`, tie-broken by
+ascending `end` [read:
+[`../../lib/questioning/socratizing/filter-questions.ts`](../../lib/questioning/socratizing/filter-questions.ts)],
+so the **outermost** span comes first in the model — measured at the worst
+offset, first is the whole `if`/`else` at `[21,95)` and last is the single
+character at `[36,37)`. A surface that showed resolved questions in model order
+would open on the most general question every time.
+
+**Selection: the first tab**, which under that order is the innermost question.
+
+**Label: the question's category — and it does not always distinguish.** ⚠ At
+the worst measured offset **all eight tabs read `clarity`** [measured: the same
+probe — category counts `{clarity: 8}`], because every question resolved at that
+offset came from a control-flow, an operator or a data analyzer, and all of
+those carry `clarity`. An earlier revision of this document claimed the label
+"lets a learner choose which of three co-anchored questions to read"; that is
+false on the measured evidence and is withdrawn.
+
+**The engine has no per-question title, and that is the actual gap** (human
+ruling 2026-09-11: record it, ship the degradation). `CodeQuestion` carries
+`category`, `feature`, `kind` and a machine-vocabulary `id`; none is a phrase a
+learner can read, and `id` fails the kind contract's own label test. So the
+strip degrades — repeated labels are numbered within their run — and **the card
+carries the disambiguation**, which it can, because the card has the question's
+own framing prose in it. `feature` was considered as the label source and is not
+enough either: at the same offset it gives five `controlFlow`, two `operators`
+and one `data`. A per-question title belongs in the engine, and it is named in §
+Future direction.
+
+**Cap: none. The strip scrolls.** Dropping a co-anchored question drops the
+exercise — the eight-tab offset is the one where a character belongs to the most
+things at once, which is the most interesting thing the surface has to show, not
+an overflow to be trimmed. ⚠ Whether an eight-tab strip is usable is a question
+for a running surface, and it is the first of this lens's named sandbox
+observations (§ How it reaches a learner).
+
+⚠ The `quiz` lens labels its tabs with answer-neutral indices, and its own
+document calls that _"**load-bearing** rather than minimal"_ [read:
+[`../quiz/README.md`](../quiz/README.md) § UI structure]: a descriptive label
+over a gradable item leaks the answer. **The open register has no answer to
+leak**, so a descriptive label is permitted here — it just turns out not to be
+very descriptive. Do not carry `quiz`'s rule across; it solves a problem this
+lens does not have, and it is not the reason the label is weak.
 
 **Whitespace preservation is structural, not tidiness.** The source region draws
 the program in place, and default HTML rendering collapses runs of spaces and
@@ -279,55 +639,93 @@ the `CodeQuestion.context` doc]. v1 renders the asterisks as the characters they
 are. Rendering them as emphasis is § Future direction, and it must never become
 "parse the bold to recover the tags".
 
-## The named open build question — how an element is picked
+## How an element is picked
 
-**This document does not decide it.** Two shapes can carry "pick an element",
-the choice is consequential, and it is put to the design review rather than
-settled here.
+**Ruled 2026-09-11 (AR-1), after this document had carried it as the campaign's
+named open build question.** Both candidate shapes are recorded here because the
+ruling's ground is the comparison, and a later reader deciding whether to
+revisit it needs what was weighed.
 
-The pure resolution is the same under both: **a pick becomes a source offset,
-and the offset resolves to every element-scoped question whose span contains
-it.** Nothing downstream of the offset knows or cares how the offset was
-produced, which is why the type contract can lock before this is answered.
+**The program is drawn as elements** — one per published input element (§ What
+it reads), each carrying its own offset — and a press on one is an ordinary DOM
+event. **Not** an editor view with the press read from screen coordinates.
 
-**Option A — plain elements, one span per drawn region.** The program is drawn
-as React elements carrying offsets; a press is an ordinary DOM event.
+The ground is this region's own precedent for the identical trade. `../spellme/`
+chose its stepper over a drag control because the stepper is _"keyboard-native
+and testable without a browser — where drag is neither"_, and named
+`../parsons/`'s drag as a gap it declined to inherit [read:
+`../spellme/README.md`, § The claim contract]. Coordinates are the drag here:
+they need layout, which the unit test environment does not have, so the press
+path would be unexercisable where this region's tests live. Choosing them would
+have inherited that gap a third time.
 
-- _For:_ it is what this family already does — `../spellme/` draws its tapes as
-  spans with press handlers, `../parsons/` its lines, `../scanme/` one span per
-  element. It is fully exercisable in jsdom, so the entire pick path is covered
-  by ordinary component tests. Un-colorized comes free: there is no highlighter
-  to omit.
-- _Against:_ the questions are **node-anchored and nest**, so no flat partition
-  of the source can be the pickable population. The drawn spans and the resolved
-  questions would be two different things, related only through the offset. And
-  a token-derived partition **does not tile the source** — it covers tokens, not
-  the whitespace between them — so presses in the gaps resolve nothing, which is
-  correct behaviour but needs the gaps drawn as something.
+⚠ **An earlier revision added a second ground — that coordinates have "no
+keyboard path at all" — and it is false.** The sibling `quiz` lens chose the
+editor shape _and_ contracted a keyboard path inside it: _"every syntax element
+is a focus target, in source order, behind a SINGLE stop; focus moves between
+them from there. Activating the focused element picks it … the same span a click
+resolves to"_ [read: [`../quiz/README.md`](../quiz/README.md) § UI structure].
+The editor's keyboard story is its **elements**, not its coordinates;
+coordinates were only ever how a pointer arrives. The testability ground above
+carries this ruling on its own.
 
-**Option B — a read-only editor, with the pick read from coordinates.** The
-source design's worked recipe: an editor view with editing off and no language
-extension, a press mapped to a document offset, and the picked span drawn by a
-decoration field.
+What the editor shape would have bought, and what it costs: it draws the picked
+span with its own decoration machinery, which lands on any anchor regardless of
+nesting, and it shares a substrate with the `quiz` lens where a two-register
+view would have to live. ⚠ **That substrate argument is weaker than it looks,
+and it points the other way**: `quiz`'s own § Future direction keeps the
+element-drawn surface open as _"a structural constraint rather than a plan"_ —
+_"the click-to-offset resolution is the editor's only load-bearing contribution,
+and both anchor resolutions are independent of it — so a surface drawing one
+span per element would reuse them unchanged"_ [read:
+[`../quiz/README.md`](../quiz/README.md) § Future direction]. The convergence
+path runs **quiz towards elements**, not this lens towards an editor, so the
+co-anchored view is not stranded by this ruling. Against that, the press path
+would be unexercisable in the ordinary component tests, and the test tier that
+could reach it does not currently accept this kind of test file [read: the
+repo-root `vitest.workspace.ts`, the browser project's `include`]. Drawing the
+picked span without that machinery is the cost this lens accepts: it re-segments
+the program at the resolved anchor's boundaries, which the un-colorized ruling
+makes cheap — there is one mark and one colour to place.
 
-- _For:_ it is the recipe this lens was designed against, in full detail. The
-  decoration idiom is already landed and tested in this region
-  (`../writeme/lib/`). It shares a substrate with the future `quiz` lens, which
-  is where a co-anchored two-register view would have to live.
-- _Against, and this is the strongest single fact on either side:_ mapping
-  coordinates to an offset **needs layout, and jsdom has none** —
-  `../writeme/`'s own tests say so about their own editor. So the pick path is
-  untestable in the unit project. And the browser project's include pattern
-  reaches `.browser.test.ts` only, not `.tsx` [read: the repo-root
-  `vitest.workspace.ts`, the browser project's `include`], so a browser-tier
-  component test for this lens **has no home today**. Choosing B means either
-  building that home or shipping the pick path uncovered.
+⚠ **A keyboard path is required, and it is designed next door rather than
+undesigned.** An earlier revision of this paragraph said making every drawn
+element a tab stop would be "two hundred stops on a two-hundred-element
+program", and offered that as the reason this shape had no usable keyboard path.
+**The sibling solves exactly that**, with the ordinary roving-tabindex pattern
+for a composite widget: every element is a focus target _behind a single stop_,
+and focus moves between them from there [read:
+[`../quiz/README.md`](../quiz/README.md) § UI structure]. **The pattern
+transfers; the population does not.** An earlier revision said "verbatim", which
+hid an open decision.
 
-⚠ **If the review declines to rule** — and it reasonably might, since the honest
-instrument for "which of these reads better" is a human at a running surface —
-then the type contract still locks, the shelf and the ladder still build, and
-what defers is this section plus the component tests that press the source. Say
-so out loud rather than discovering it mid-build.
+⚠ **`element` means different things in the two lenses**, and the sequences are
+different lengths. This lens draws embody's published input elements — tokens
+**plus whitespace runs and comments**. The sibling draws `lib/classifying`'s
+classified tokens, which are tokens only, further narrowed by a clickable
+allow-list. Measured on one 82-character program [measured 2026-09-11]:
+
+| sequence                                   | count  |
+| ------------------------------------------ | ------ |
+| input elements (what this lens draws)      | **42** |
+| classified tokens (what the sibling walks) | **27** |
+| element-scoped questions                   | **11** |
+
+The roving-tabindex mechanism transfers, and in fact transfers _more_ easily
+here: this lens renders plain DOM, while the sibling must place focus targets
+inside an editor view that owns its own focus model. What does not transfer is
+which sequence to step through, and that is a **three-way** choice for Phase 1 —
+the input elements (sibling-shaped but not sibling-identical, and a large share
+of stops are whitespace repeating the enclosing set), the tokens alone (genuine
+parity), or the questions (never repeats, but a keyboard learner then traverses
+a different population from the one a pointer learner presses).
+
+What remains genuinely open is which sequence the walk steps through — the
+**elements**, as the sibling does, or the **questions** in source order, which
+[`ux/user-journeys.md`](./ux/user-journeys.md) Journey 6 sketches and which
+reaches every question in as many presses as there are questions. That choice is
+Phase-1 design. What either choice obliges of the contract is recorded in § The
+partition, above.
 
 ## Glossary — lens terms
 
@@ -350,8 +748,62 @@ here rather than left to collide.**
 - **Roster registration** — putting a lens on the built-in list. Unrelated to
   both, and this document says _registration_ and never _register_ for it.
 
+⚠ **`rung` is a FOURTH name for the first sense, and it must never become a
+type.** The engine's field is `Question.register`, typed `QuestionRegister`; the
+campaign brief calls it the inner rhetorical rung; this document's prose calls
+it a **rung**; and the DOM contract keeps `data-socratize-register`. Two names
+for one thing is a translation prose can carry. Three that all appear in
+**code** would be permanent, so: `types.ts` imports `QuestionRegister` from the
+engine and **does not mint a `Rung` type**. The attributes keep `register`
+because selectors bind to the engine's field name; only the prose translates.
+
+⚠ **`ladder` is a homonym too, and this document created one of the three.**
+
+- **the Feedback Ladder** — the rhetorical rungs. This lens's sense.
+- **the difficulty ladder** — ordering a delivered stream concrete-to-abstract
+  by each item's most-concrete BLOCK cell. Carried and unbuilt at the family
+  parent; **nothing here orders questions by difficulty**.
+- **`disclosure: 'ladder'`** — the config value this document mints. It names
+  the **Feedback** Ladder and never the difficulty one.
+
 The lens's own terms:
 
+- **question** — one whole unit the engine emits, typed `CodeQuestion`: a
+  framing plus one to three prompts, an anchor, a category, and its BLOCK cells.
+  ⚠ **The family parent deliberately avoids this word unqualified**, calling
+  such a unit an _item_, "because socratizing has an inner `Question` type two
+  levels down" [read:
+  [`../../lib/questioning/README.md`](../../lib/questioning/README.md) §
+  Glossary]. This document reverses that locally and on purpose: inside one lens
+  over one engine there is no second register to disambiguate from, and _item_
+  would be the vaguer word in the document where the thing is most concrete. The
+  inner type is called a **prompt** here, so the collision the parent was
+  avoiding does not arise.
+- **prompt** — one of a question's one-to-three phrasings, typed `Question` by
+  the engine. Renamed here for the reason above. Carries its rung, its text, and
+  optionally its hints.
+- **category** — which family of concern a question belongs to: `voice`,
+  `clarity`, `consistency`, `caution`, `trap`, `easter-egg`. ⚠ An unrelated
+  `Category` exists in `lib/classifying` over token kinds; this lens reads the
+  engine's and never that one, and anything importing both aliases at the
+  import.
+- **context** — a question's framing prose, which the card shows above the
+  prompts. Rendered as plain text; see § UI structure for why its markdown is
+  not interpreted.
+- **hints** — tool references attached to a prompt ("try reading line 3 aloud"),
+  never answers. ⚠ Rare in practice: 3 of 116 prompt literals carry any
+  [measured 2026-09-11, summing per-file counts over the analyzers: `grep -rc
+  "hints:" | awk -F: '{s+=$2} END {print s}'` → 3, and the same form over
+  `register: '` → 116], and the nine-line probe program produced none at all. A
+  card with a hints disclosure is the exception, not the shape to design around.
+- **the gate** — `applicability`, and whether the lens is offered at all. There
+  is no learner-facing gate in this lens: nothing is withheld pending a correct
+  answer, because nothing here is answered.
+- **element** — one entry of embody's published input-element tiling: a token, a
+  run of whitespace, or a comment. This lens draws one per element and every one
+  is pickable. ⚠ Narrower elsewhere: the sibling `quiz` lens uses _element_ for
+  a **classified token**, which excludes whitespace and comments — 27 against
+  this lens's 42 on the same program.
 - **anchor** — the source span a question is about: a half-open `[start, end)`
   offset range the engine puts on every question. Questions are
   **node-anchored** — a whole ternary, a whole function, a single operator — so
@@ -374,13 +826,16 @@ The lens's own terms:
   Not to be confused with a `<details>`, which is a **hints** sub-disclosure
   inside a single rung.
 - **the model** — every question the engine had to say about this program, in
-  source order. Consumed as-is; never edited, re-ordered or re-derived.
+  source order. Consumed as-is: the lens never edits a question, never drops
+  one, never re-derives one, and never changes the model's own order. ⚠ **That
+  rule is about the model, not about the prompts inside a question** — those the
+  lens **does** sort, into ladder order, because the engine does not emit them
+  in it. See § The Feedback Ladder.
 - **the partition** — the model split into **program-level** and
-  **element-scoped**, on the engine's own whole-program flag.
-- **program-level** — a question about the whole program. The engine tags these
-  at generation time [measured 2026-09-10: 8 sites across the consistency, voice
-  profile and generic-comprehension analyzers], which is what makes the split
-  exact.
+  **element-scoped**, on `question.nodeType === 'Program'`. See § The partition.
+- **program-level** — a question about the whole program, which no single
+  element can carry. See § The partition for what marks one and how far that
+  mark can be trusted.
 - **element-scoped** — everything else: reachable by picking inside its anchor.
 - **the model index** — a question's position in the model, and **the only
   collision-free per-card identity this lens has**. See § Edge cases.
@@ -397,16 +852,45 @@ The lens's own terms:
   because there is no component.
 - **A program that parses but whose scope environment failed.** Also declined —
   this is the second arm of the corrected gate, and the reason it exists.
-- **A pick that resolves nothing** — whitespace, or an element no analyzer
-  reached. The panel closes and no span is drawn. **The shelf is unaffected**,
-  because it never depended on a pick.
+- **A pick on whitespace _inside_ an anchor resolves that anchor.** The space
+  between `d.length` and `>` sits inside the comparison's anchor, inside the
+  `if`'s, and inside every enclosing node's, so pressing it opens the full
+  enclosing set — exactly as pressing the `>` would. ⚠ An earlier revision
+  listed "whitespace" flatly among the things that resolve nothing; that is true
+  only outside every anchor.
+- **A comment is pickable, and opens the code around it.** The tiling includes
+  comments, and a comment's offset sits inside whatever node encloses it, so
+  pressing `// explain this` opens the enclosing statement's questions.
+  Defensible — a comment is _about_ the code it sits in — but nothing else in
+  this document would have led a reader to expect it.
+- **Indentation is pickable, and opens the enclosing block.** The run of spaces
+  before a statement is an element like any other, which nobody predicted and
+  which the sandbox checkpoint should look at. ⚠ An earlier revision added that
+  "a large share of the pickable surface is indentation"; measured, indentation
+  specifically is 0–7%. **The true and larger claim is about whitespace overall:
+  33–43% of what a learner can press is whitespace or a line terminator, and
+  almost all of it opens the code around it** [measured 2026-09-11 over three
+  programs: 14/42, 11/30, 19/44].
+- **A pick that resolves nothing is RARE** — whitespace outside every
+  element-scoped anchor, which in practice means the line terminators at
+  statement boundaries. Measured: **2 of 42 elements** on an 82-character
+  program [measured 2026-09-11, containment counted at every element's start
+  offset; whitespace elements split 12 resolving / 2 not]. The panel closes and
+  no span is drawn. **The shelf is unaffected**, because it never depended on a
+  pick.
+
+  ⚠ This is a consequence of drawing the program as elements over the published
+  tiling. A coordinate-read surface can land in the margin or past end-of-line,
+  where "resolves nothing" is common; over an exact tiling it is **2–13% across
+  three programs** [measured 2026-09-11: 2/42, 4/30, 1/44].
+
 - **Nested anchors.** Expected, not exceptional. One pick, several questions,
   one tab each.
 - **A question anchored to a whole function.** It is element-scoped — the
-  whole-program flag is not set on it — so it is reachable by picking anywhere
+  whole-program mark is not set on it — so it is reachable by picking anywhere
   inside that function. ⚠ **The alternative was considered and REJECTED:** a
   size threshold promoting large-but-not-whole-program spans to the shelf would
-  reintroduce exactly the span heuristic the flag exists to avoid.
+  reintroduce exactly the span heuristic the mark exists to avoid.
 - **A question with a single rung.** Its card shows that prompt and no reveal
   control.
 - **A prompt with no hints.** No `<details>` is rendered — absence is the state.
@@ -435,9 +919,11 @@ The lens's own terms:
 Beyond the region-wide conventions in [`../README.md`](../README.md):
 
 - **No grading, no verdict, no mastery, no answer key.** The open register is
-  non-gradable by charter. `quiz`'s option buttons, confirm control, verdict
-  region and mastery decorations have no analogue here, and an implementer
-  reading across from that lens will find no seam to attach them to.
+  non-gradable by charter. The `quiz` lens's option buttons, confirm control,
+  verdict region and mastery decorations — all four contracted in its own § UI
+  structure [read: [`../quiz/README.md`](../quiz/README.md)] — have no analogue
+  here, and an implementer reading across from it will find no seam to attach
+  them to.
 - **No mutation of the program.** The view is read-only, and the lens never
   writes to the orchestrator's snippet. Single-writer, as everywhere.
 - **No question generation or filtering.** The engine's output is consumed
@@ -451,6 +937,10 @@ Beyond the region-wide conventions in [`../README.md`](../README.md):
 
 ## Future direction
 
+- **A per-question title in the engine.** `CodeQuestion` carries no phrase a
+  learner can read, which is why the tab strip degrades (§ The tab strip). The
+  fix belongs upstream, in the engine's own contract, and would serve any
+  consumer that has to name a question in one line.
 - **Rendering the framing prose's emphasis** as emphasis rather than asterisks —
   from the markup, never by parsing bold to recover PBSI tags.
 - **Forwarding a build-time filter** so an educator can prune categories or
@@ -461,8 +951,10 @@ Beyond the region-wide conventions in [`../README.md`](../README.md):
 - **Durable adaptive fading**, keyed on the engine's per-analyzer id — the
   granularity that id was designed for. Per-mount today; anything durable is a
   cross-session concern this lens does not own.
-- **Co-anchoring with `quiz`** on a shared offset, so one picked element can
-  show both registers. Reachable because the anchors are native offsets in both.
+- **Co-anchoring with the `quiz` lens**, on a shared offset, so one picked
+  element can show both registers. Reachable because the anchors are native
+  offsets in both — and reachable from _its_ side too: its § Future direction
+  keeps an element-drawn surface open as a structural constraint.
 
 ## Navigation
 
@@ -475,10 +967,18 @@ Beyond the region-wide conventions in [`../README.md`](../README.md):
   show that thinking happened?) and **arrangement** (a source view, an appearing
   panel, a conditional tablist, an always-visible shelf, and two independent
   disclosure mechanisms inside one card). **Personas, user stories and story
-  sequencing are not held**, and each absence is a position: the questions
-  self-level through the engine's own leveling and this lens applies no learner
-  model; the two arguable capabilities are settled as rulings above and pinned
-  as tests; and the build order is ZOMBIES order.
+  sequencing are not held**, and each absence is a position. **Personas** — ⚠
+  not on the ground an earlier revision gave ("this lens applies no learner
+  model"), which is false on this document's own face: § Configuration justifies
+  `disclosure: 'all'` as _"the expertise-reversal case"_ and § Future direction
+  names adaptive fading, both of which are claims about readers differing in
+  what they can already do. The real ground is narrower: **`'all'` is
+  defined-only and unbuilt in v1**, so v1 ships no surface that varies by
+  expertise, and a persona document would model a differentiation the code
+  cannot yet make. When `'all'` is built that ground expires and the row is
+  re-asked. **User stories** — the two arguable capabilities are settled as
+  rulings above and pinned as tests, which is a stronger record than a
+  Given/When/Then. **Story sequencing** — the build order is ZOMBIES order.
 - The questions' source:
   [`../../lib/questioning/socratizing/README.md`](../../lib/questioning/socratizing/README.md).
 - The family and its shared vocabulary:

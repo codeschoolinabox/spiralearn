@@ -209,7 +209,7 @@ points are settled.
     2026-09-10 ruling grep "hits exactly this line" — TRUE only scoped to embody
     (`git grep 'human ruling 2026-09-10' -- src/lib/study-lenses/embody/` →
     types.ts alone); the UNSCOPED run hits nine lines, because the concurrent
-    evaluators campaign landed the same dated string in seven of its files
+    evaluators campaign landed the same dated string across its own files
     minutes before the body froze — the shared-worktree counting trap, again.
     (2) `fbc883db`'s body relays "24 call sites" under a [measured:] tag — the
     AR-5's own recount is 23 call occurrences (19 dummyIdent + 4 dummyString) in

@@ -203,7 +203,20 @@ points are settled.
     with the fixture-scoped boundary control: a valid template's real zero-width
     TemplateElement is never enumerated), and the doc narrowing at `baa7fa4c`
     (introduced-by only, the subsumption parenthetical, both dated ruling
-    parentheticals; the two ordinary comment surfaces tense-fixed with it).
+    parentheticals; the two ordinary comment surfaces tense-fixed with it). ⚠
+    TWO IMMUTABLE-BODY CLAIM CORRECTIONS (J-batch AR-5, 2026-09-10; the de2c0fc8
+    precedent — never amend, correct here): (1) `baa7fa4c`'s body says the
+    2026-09-10 ruling grep "hits exactly this line" — TRUE only scoped to embody
+    (`git grep 'human ruling 2026-09-10' -- src/lib/study-lenses/embody/` →
+    types.ts alone); the UNSCOPED run hits nine lines, because the concurrent
+    evaluators campaign landed the same dated string in seven of its files
+    minutes before the body froze — the shared-worktree counting trap, again.
+    (2) `fbc883db`'s body relays "24 call sites" under a [measured:] tag — the
+    AR-5's own recount is 23 call occurrences (19 dummyIdent + 4 dummyString) in
+    acorn-loose@8.5.2, and the number was the J2 AR-4's measurement, not the
+    author's; the oracle argument it decorates (dummyNode end = start,
+    Identifier/Literal only) is intact and was verified by both reviewers
+    independently.
 11. **The machine twin owes its recovering-reader section** (S2 AR-5 concern 1,
     2026-09-09): `notional-machine.md` § When the scanner stops says the reader
     "is not installed; … it owes its own section of this document when it is —

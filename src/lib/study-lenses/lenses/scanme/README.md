@@ -116,8 +116,10 @@ invisible, and here it is paid down rather than accepted.** This module pins
 all `spellme`'s own intersection covers. The four trivia rows are precisely the
 ones this lens exists to draw and `spellme` never asks about, so a divergence
 there would compile clean on both sides today; pinned, it is a type error in
-whichever module diverges. The extraction trigger, if it ever fires, is a
-**third** consumer.
+whichever module diverges (delegated by the human 2026-09-05; the grounds are
+this campaign's, and the first one recorded was measured false by AR-1 before
+these replaced it). The extraction trigger, if it ever fires, is a **third**
+consumer.
 
 ## What the learner does
 
@@ -126,7 +128,8 @@ at. Stepping forward reads one more input element; the source re-colours to show
 what became of it. Stepping back un-reads it.
 
 **The position is a count, not an index, and there are `n + 1` of them over `n`
-elements.** Position `0` is **before the scanner has read anything**: every
+elements** (human ruling 2026-09-05: the visualization has to start at
+_before_). Position `0` is **before the scanner has read anything**: every
 element of the walk unscanned, nothing yet become of anything. ⚠ On a
 **partial** reading that is not the same as "the whole source plain" — the
 unaccounted read and the remainder are properties of the account rather than of
@@ -612,7 +615,8 @@ resolved here rather than left to collide.**
 - **A partial reading whose reported offset falls at or before the extent** — an
   inconsistent account. There is no unaccounted read, and the remainder runs
   from the extent. This lens draws it as best it can and **does not report it**:
-  it reads the account it was given and never audits it.
+  it reads the account it was given and never audits it (adopted 2026-09-09
+  under AR-2's challenge, and endorsed by AR-5; not separately ruled).
 - **A partial reading whose cause reports no offset** — the walk still ends at
   the account's own extent, which is defined regardless, and the stop reports
   the message without pointing at a character.

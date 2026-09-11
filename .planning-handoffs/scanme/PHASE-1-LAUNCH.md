@@ -27,7 +27,21 @@ git show 32c5312a   # 0.1 README + 0.2 the user twin
 git show 184b5e98   # the AR-1 fix round — 11 findings
 git show 60821386   # 0.3 types.ts + the DOCS sketch + the suite
 git show de2c0fc8   # the AR-5 fix round — 2 blockers + 7 important
+git show 29dd64ef   # a PEER's commit that edited BOTH scanme test files
+git show d81e6bff   # this launch prompt, and the gaps a cold reader found in it
 ```
+
+⚠ **`29dd64ef` is not this campaign's and is easy to miss — read it anyway.** A
+peer session deleted six `cspell:ignore` lines from `tests/core.test.ts` and
+`tests/component.test.tsx` [measured: `git show --stat -M 29dd64ef --
+src/lib/study-lenses/lenses/scanme/` → 2 files, 6 deletions]. Its body carries
+the ruling that **cspell is retired and pragmas in test files are now
+violations**. It is the most recent change to the files you are about to edit,
+so any reviewer you hand a SHA list must get it too.
+
+⚠ **Do not copy this document's own first line into a source file.** It carries
+a `cspell:ignore` pragma, which `29dd64ef` retired. This prompt is a handoff,
+not a style exemplar.
 
 ⚠ **Foreign commits land between these fast** [measured 2026-09-11: `git
 rev-list --count 32c5312a..HEAD` → **118**, of which 4 are this campaign's; it
@@ -70,15 +84,41 @@ Six functions in `core.ts` throw `'not implemented'`, and `index.tsx`'s
 | `currentIndex`  | the element most recently read, or `null` at position 0          |
 | `ScanmeMain`    | the surface, per `README.md` § UI structure                      |
 
-⚠ **131 tests (3 live, 128 skipped) un-skipped one at a time with an AR-3 each
-is a wave-planning number, not a footnote.** Plan waves by cluster and say so to
-the human; this campaign's sibling visibly batched by cluster rather than
-running 128 reviews.
+⚠ **The un-skip budget is 119 EDITS, not 128 tests, and the difference hides a
+gate you must settle.** [measured: `git grep -ohF 'it.skip(' --
+src/lib/study-lenses/lenses/scanme/tests/ | wc -l` → **118**, plus **one**
+`it.skip.each`.] That single `it.each` in `tests/core.test.ts` carries **ten
+rows** — the fate table — so un-skipping it brings ten tests live in one edit,
+which `DEV.md` § Phase 1's "exactly one test goes red per increment" does not
+obviously admit. **Do not guess.** Put it to the human with the wave plan: one
+AR-3 for the table as a unit, or split the table. The table is pinned by value
+in `types.ts`, and splitting it costs part of what that pin buys.
+
+⚠ **119 un-skips with an AR-3 each is a wave-planning number, not a footnote.**
+Plan waves by cluster and say so to the human; this campaign's sibling visibly
+batched by cluster rather than running a review per test.
+
+⚠ **Order.** Within a `describe`, follow the file's order — it is already
+ZOMBIES in `reading the scan` (`Zero`/`One`/`Many`) and deliberate elsewhere.
+Across files, **`core.test.ts` before `component.test.tsx`**: the component
+tests render the real lens, so they need the core green beneath them.
+
+⚠ **The stub table below is 6 sketch phases → 7 stubs, not 1:1.** `DOCS.md`'s
+phase 5 (_Stand_) covers both `standingAt` and `currentIndex`; phase 6
+(_Render_) is `ScanmeMain`. Do not size waves off the phase list.
 
 ## Rulings carried — re-confirm, never re-open
 
-All are homed as dated `(human ruling …)` parentheticals. **Five files carry
-them** — `README.md`, `DOCS.md`, `ux/wireframes.md`, `types.ts` and `core.ts`.
+⚠ **These nine are NOT all human rulings, and the distinction is the point.**
+Six are the human's. Two were **delegated** to the implementing agent by the
+human, so the grounds are this campaign's and are recorded beside them. One was
+**adopted under an AR's challenge and never separately ruled**. Each carries its
+own form in the tree — `(human ruling …)`, `(delegated by the human …)`, or
+`(adopted … under AR-2's challenge; not separately ruled)`. **Re-confirm any of
+them; re-open none without the human.**
+
+All are homed as dated parentheticals in five files — `README.md`, `DOCS.md`,
+`ux/wireframes.md`, `types.ts` and `core.ts`.
 
 ⚠ **`git grep -n 'human ruling' -- '*scanme*'` UNDERCOUNTS, and this prompt will
 not publish a command that lies.** The parentheticals wrap, so a line-anchored
@@ -135,10 +175,17 @@ not a home here.]
 | my directory                     | clean                                 | `git status --porcelain -- src/lib/study-lenses/lenses/scanme/`    |
 | foreign commits since `32c5312a` | **118**                               | `git rev-list --count 32c5312a..HEAD`                              |
 
-⚠ **The whole-repo failing-file count is UNSTABLE — do not quote it, measure
-it.** Three different values inside one hour on 2026-09-09: 8, then 10, then 9.
-None were scanme's. `npx vitest run --project unit` and compare against the
-documented baseline in `spellme/PHASE1-WAVE-2-BRIEF.md` § Measured baselines.
+⚠ **The whole-repo failing-file count is UNSTABLE — measure it, and take your
+own baseline first.** Three different values inside one hour on 2026-09-09: 8,
+then 10, then 9. None were this campaign's.
+
+Run `npx vitest run --project unit` **before you touch anything** and compare
+later runs against **that**. ⛔ Do **not** compare against
+`.planning-handoffs/spellme/PHASE1-WAVE-2-BRIEF.md`, which an earlier revision
+of this prompt pointed at: its own banner reads "**CLOSED 2026-08-25 — this is a
+RECORD, not live status** … Do not launch anything against this file", and its
+failing-file number was true in August.
+
 `orchestrate/tests/index.test.tsx` is a **known flake** — re-run it **alone**
 before reporting anything, and do NOT try to discriminate it by the
 `getClientRects` TypeError, which corroborates nothing.
@@ -171,7 +218,10 @@ un-skips**; leave them alone.
   substantially wrong. Re-measure before acting — and one AR-2 finding here
   corrected a value the author had measured _correctly on the wrong subject_.
 - ⚠ **`.every()` over a filtered array passes vacuously** when the filter
-  matches nothing. This module shipped one such test.
+  matches nothing. This module shipped one such test and **it is already
+  guarded** — the fate-table `it.each` in `tests/core.test.ts` now reads
+  `fates.length > 0 && fates.every(…)`. Keep the guard; do not hunt a live
+  defect.
 - ⚠ **Node is v20.11.0 against engines `>=22.11.0`.** Both tools run. Proceed.
 - ⚠ **`eslint` bare** on `.ts`/`.tsx` — after a pipe `$?` is the tail's. Never
   `eslint --fix`. `markdownlint-cli2` needs `--no-globs` **and a quoted file**;
@@ -204,6 +254,22 @@ lint → refactor → **AR-4** → quality checks → **🔍 checkpoint** → co
 - ⚠ **Run the checkpoint before `ar-4`, not after.** The sibling campaign
   recorded getting this order wrong and said what it cost: the human was shown a
   surface that could still have moved under them.
+
+⛔ **AND THERE IS A COLLISION YOU MUST RAISE BEFORE THE FIRST COMPONENT
+INCREMENT, NOT DISCOVER AT IT.** `scanme` is **registered nowhere** [measured:
+`grep -rn 'scanme' src/lib/study-lenses/ --include=*.ts --include=*.tsx -l |
+grep -v 'lenses/scanme'` → no output, where the same grep for `spellme` returns
+the orchestrator's tests]. Registration is a **Phase-2** obligation and is not
+yours. So a mandatory human gate fires on a lens **no page renders**.
+
+**Do not invent a waiver** — checkpoints are gate points and only the human
+skips. **Put the three options to the human at the start of Phase 1** and let
+them choose: waive checkpoints for Phase 1; defer the whole component cluster
+until registration; or stand up a sandbox injection to render against, which is
+how the sibling did it (`spiralearn/sandbox/orchestrate/index.mdx`) — ⚠ and if
+that route is taken, a lens that is injected **and** later registered puts one
+name on the roster twice and joining throws, so the injection must be removed in
+the same commit that registers it. The dev server is `npm start`.
 
 **This is not ceremony — it is where this family's real defects were found.**
 The sibling's Phase-1 record carries **seven** checkpoints [measured: `grep -c
@@ -263,6 +329,24 @@ it cannot be reached through the `scanOf()` helper — every acorn tokenizer err
 carries a position. Witnessing it needs a hand-built `Facts` fixture; the
 decline tests show the technique (spread a real embodiment, override one stage —
 **no cast**).
+
+## Where the paths below point
+
+**Every unqualified `lenses/…` path in this document is relative to
+`src/lib/study-lenses/`.** So `lenses/parsons/` means
+`src/lib/study-lenses/lenses/parsons/`.
+
+⚠ **`src/lib/study-lenses--deprecated-architecture/` also contains `lenses/`
+with `parsons/`, `writeme/` and more.** It is a different architecture and
+**nothing in it is your precedent** [measured: `ls -d
+src/lib/study-lenses*/lenses/parsons/` → two directories]. Every `lenses/…`
+reference here resolves in the LIVE tree only.
+
+Handoff paths (`.planning-handoffs/…`) are relative to the repo root, including
+`.planning-handoffs/spellme/PHASE-1.md` and this campaign's superseded launch
+brief at `.planning-handoffs/scan-stepper/BRIEF.md` — **which predates every
+ruling above and is history, not instructions.** It is named here only because
+open question 1 below cites a ruling that lives in it.
 
 ## Where to read, and in what order
 

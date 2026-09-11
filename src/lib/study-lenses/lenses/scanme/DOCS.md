@@ -32,12 +32,13 @@ second**. The gate receives the facts. **Outbound contract.** A rendered surface
 and nothing else: no callback upward, no persisted state, no value returned to a
 consumer.
 
-**One coordinate system, and it is the invariant everything below rests on.**
-The program's text is the **only** source of characters. The walk supplies each
-element's boundaries, its kind and its mark, and never its characters. That
-makes a whole reading the degenerate case of a stopped one — the boundary at the
-end of the text, no reported offset, no unaccounted read — rather than a second
-drawing rule for the same surface.
+**One coordinate system, and it is the invariant everything below rests on**
+(adopted 2026-09-09 under AR-2's challenge; not separately ruled). The program's
+text is the **only** source of characters. The walk supplies each element's
+boundaries, its kind and its mark, and never its characters. That makes a whole
+reading the degenerate case of a stopped one — the boundary at the end of the
+text, no reported offset, no unaccounted read — rather than a second drawing
+rule for the same surface.
 
 ### Execution phases
 
@@ -207,7 +208,8 @@ embodiment.
   cause.** No fact publishes it. An account whose reported offset falls _before_
   the derived boundary is upstream-inconsistent; the split treats that as no
   middle region rather than producing a negative-width one, and does not report
-  it — this lens does not audit the account it was given.
+  it — this lens does not audit the account it was given (adopted 2026-09-09
+  under AR-2's challenge, and endorsed by AR-5; not separately ruled).
 - **Every fate row is pinned by value.** Totality over the fourteen kinds
   catches a missing row; the three intersections catch a wrong one. This is
   stronger than the sibling's, deliberately, and § Decisions says why.
@@ -300,8 +302,8 @@ embodiment.
   Phase-0 work for that module. What the copy would otherwise cost — an
   undetectable divergence — is bought back by pinning **every** row by value,
   which makes a disagreement a type error in whichever module diverges. **The
-  extraction trigger is a third consumer**, and this sentence is where it is
-  recorded.
+  extraction trigger is a third consumer** (delegated by the human 2026-09-05),
+  and this sentence is where it is recorded.
 - **The pinned table's type lives in `types.ts`, where the sibling declares its
   equivalent inline at the value.** A deliberate departure: the fate partition
   is this module's central domain rule, and this region's convention is that

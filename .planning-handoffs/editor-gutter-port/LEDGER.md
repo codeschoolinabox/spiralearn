@@ -99,7 +99,7 @@ the bodies of **`8a7ccd71`** and **`393ee2d6`** and **nowhere else** — neither
 Those are two of the local, unpushed commits this campaign contemplates as
 droppable. Read them before touching the gates.
 
-**COMMIT LEDGER — fifteen SHAs.** `9cb9b5b2` · `b65882c6` · `b72d3729` ·
+**COMMIT LEDGER — sixteen SHAs.** `9cb9b5b2` · `b65882c6` · `b72d3729` ·
 `16d9b7a6` · `d7961209` · `f1616c17` · `b9950085` · `03182368` · `34afa0b5` ·
 `dd1e157e` · `da9b90e6` · `8a7ccd71` · `393ee2d6` · `3092ed5a` · _(this
 commit)_.

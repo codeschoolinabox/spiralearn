@@ -51,7 +51,7 @@ awk -v lens="${2:-}" '
   /^## Rows[ \t]*$/             { isledger=1; if (buried) bslice++; else lslice++ }
   /^## Close conditions[ \t]*$/ {             if (buried) bslice++; else lslice++ }
   /^\*\*PASS 1 — SEEDED/        { if (buried) bbanner++ }
-  /^\*\*PASS 2 — IN PROGRESS/   { if (buried) bbanner++ }
+  /^\*\*PASS 2 — (IN PROGRESS|CLOSED)/   { if (buried) bbanner++ }
 
   # CHANGE 1 -- bare ids. LITERAL PREFIX, never an interpolated regex: a prefix
   # of `.*` must not satisfy the STRUCT-ZERO-ROWS floor.

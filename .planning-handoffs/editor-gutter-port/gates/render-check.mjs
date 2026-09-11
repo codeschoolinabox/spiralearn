@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // A · render-check <doc.md> <row-id-prefix>
 //
 // Asserts on RENDERED OUTPUT, not on line shape. Run from the repository root.

@@ -75,7 +75,14 @@ for my $i (@$c4ord) {
 # arm therefore reads only the banner's census paragraph, which is the one place
 # the document asserts what is true NOW. History elsewhere is left alone.
 {
-  my ($banner_census) = $src =~ /(\x{26a0}[^\n]*Walked is not closed.*?)\n\n/s;
+  # ⛔ LINE-ANCHORED (/^…/ms). Unanchored, these re-bind onto § Gate order's own
+  # prose ABOUT them -- the document quotes both anchor strings -- so a renamed
+  # banner resolves to a paragraph with no figures in it and the arm passes
+  # VACUOUSLY while ANCHOR-LOST stays quiet, because the anchor did resolve, just
+  # onto the wrong subject. Measured 2026-09-11: with the banner renamed, a
+  # planted wrong package count exited 0. A quoted anchor is not a lost anchor
+  # and the guard cannot tell them apart -- so anchor the pattern instead.
+  my ($banner_census) = $src =~ /^(\x{26a0}[^\n]*Walked is not closed.*?)\n\n/ms;
   # ⛔ AN ARM THAT CANNOT LOCATE ITS SUBJECT MUST SAY SO AND FAIL. A prose anchor
   # is exactly what prettier reflows away, and a silently-unanchored arm is
   # indistinguishable from a passing one -- the shape every one of this
@@ -148,7 +155,7 @@ fail("FAIL GATE-WALK-UNMARKED: $_ is in the banner list but its disposition cell
 # ⚠ SCOPED TO THE `**PASS 2` PARAGRAPH, for the same reason as STALE-CENSUS: the
 # paragraph below it deliberately quotes the two counts that WERE wrong.
 {
-  my ($banner) = $src =~ /(\*\*PASS 2 \x{2014} IN PROGRESS.*?)\n\n/s;
+  my ($banner) = $src =~ /^(\*\*PASS 2 \x{2014} (?:IN PROGRESS|CLOSED).*?)\n\n/ms;
   fail("FAIL GATE-PKG-ANCHOR-LOST: the `**PASS 2` paragraph did not resolve -- this arm is OFF\n")
     unless defined $banner;
   if (defined $banner) {

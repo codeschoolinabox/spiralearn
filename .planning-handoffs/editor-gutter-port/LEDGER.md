@@ -12,21 +12,42 @@ Columns and disposition vocabulary cut from the ratified code parent
 
 ## Pass banner
 
-**PASS 2 — IN PROGRESS, 2026-09-09.** Walked end-to-end, **every file**: all six
+**PASS 2 — CLOSED, 2026-09-11.** Walked end-to-end, **every file**: all six
 packages — `lib/linting/` (**6**), `lib/formatting-editor/` (4),
 `lib/completing/` (12), `lib/documenting/` (14), `orchestrate/lib/editing/`
-(**19**) and `orchestrate/lib/error-interpreting/` (19), **74 files** — plus
-quarry `orchestrate/index.tsx` (1197 lines), a **seventh** reading unit no
-package contains. **All ten `### C4 seed` rows are promoted.**
+(**19**) and `orchestrate/lib/error-interpreting/` (19), **74 files** — **plus
+TWO units no package contains**: quarry `orchestrate/index.tsx` (1197 lines) and
+quarry `orchestrate/editor/` (4 files, 1576 lines). **All ten `### C4 seed` rows
+are promoted.**
 
-⛔ **DO NOT REWORD THE LINE ABOVE — IT IS A GATE ANCHOR.**
-`gates/structure-check.sh` matches `/^\*\*PASS 2 — IN PROGRESS/` literally.
-Renaming it to "COMPLETE" does **not** fail the check; it silently drops
-`buried-banner` from 2 to 1 and the PASS-2 arm stops finding its subject while
-five other arms keep the exit code at 1. That is the degradation § Gate order's
-⛔ invariant forbids, reached by an edit that looks like housekeeping [measured
-2026-09-11 by a context-free validator]. Change the wording only together with
-the arm.
+⚠ **An earlier revision said "a SEVENTH reading unit" and named only
+`index.tsx`.** Quarry `orchestrate/editor/` is the eighth — it sits inside C3's
+own scope, was never walked until AR-5 caught a greenfield path inside a quarry
+census, and produced `edt-105`…`edt-112`, all eight of which are in the WALKED
+SET. A banner that undercounts its own walk is the same class as the package
+counts below.
+
+⛔ **DO NOT REWORD THE LINE ABOVE WITHOUT RE-ANCHORING THE ARMS — AND THE ARMS
+ARE IN `pass2-gate.pl`, NOT `structure-check.sh`.**
+
+⚠ **An earlier revision of this warning named the wrong instrument and a
+degradation that does not exist.** It claimed a rename _"silently drops
+`buried-banner` from 2 to 1"_ in B. Measured 2026-09-11 by a context-free
+validator: B's output is **byte-identical** before and after, `buried-banner=0`
+both times, exit 0 both times — because B's arm counts _buried_ banners only, so
+a **missing** one is invisible to it by construction.
+
+**The real degradation was in C, and it was a genuine fail-open.** Both census
+arms matched their anchor **unanchored**, and § Gate order quotes both anchor
+strings in its own prose — so a renamed banner re-bound `GATE-PKG-COUNT` onto a
+paragraph with no `pkg/ (N)` pairs and it passed **vacuously**, while
+`GATE-PKG-ANCHOR-LOST` stayed quiet because the anchor _did_ resolve, just onto
+the wrong subject. Measured: with the banner renamed, a planted wrong package
+count exited **0**; with it intact, the same plant exited 1. ⚠ **A quoted anchor
+is not a lost anchor, and the guard cannot tell them apart** — so the patterns
+are now line-anchored (`/^…/ms`) and both accept `IN PROGRESS` or `CLOSED`.
+Commit `393ee2d6`'s recorded claim that _"all three of AR-5's plants now exit
+1"_ was **false for that plant** and is corrected here.
 
 ⚠ **Two of those counts were WRONG until 2026-09-09 and the error was a real
 gap, not a typo.** The banner claimed `lib/linting/` (4) and
@@ -70,6 +91,14 @@ human directly.
 `edt-071`, `edt-095`, `edt-107` and `edt-111` held conditionally on _"if the
 feed lands"_ is now unconditional.
 
+⚠ **THE AR-5 RECORD EXISTS ONLY IN COMMIT BODIES.** Its two verdicts (PAUSE,
+then CONSIDER), the three blockers, the ten further findings, and the invariant
+_"an arm that cannot locate its subject must say so and fail"_ are written in
+the bodies of **`8a7ccd71`** and **`393ee2d6`** and **nowhere else** — neither
+`grep -n 'PAUSE\|CONSIDER'` over this file nor over `SPEC.md` returns a hit.
+Those are two of the local, unpushed commits this campaign contemplates as
+droppable. Read them before touching the gates.
+
 **COMMIT LEDGER — fifteen SHAs.** `9cb9b5b2` · `b65882c6` · `b72d3729` ·
 `16d9b7a6` · `d7961209` · `f1616c17` · `b9950085` · `03182368` · `34afa0b5` ·
 `dd1e157e` · `da9b90e6` · `8a7ccd71` · `393ee2d6` · `3092ed5a` · _(this
@@ -82,17 +111,21 @@ while the plan file instructed readers to treat this list as authoritative.
 Found by a context-free handoff validator, 2026-09-11.
 
 ✅ **And the claim that a reader "has no other way to reconstruct the set" was
-false.** Path-scope the log and it returns exactly this set, in order:
+false.** Path-scope the log and it returns exactly this set:
 
 ```text
-git log --format=%h a91ad79b..HEAD -- .planning-handoffs/editor-gutter-port/
+git log --reverse --format=%h a91ad79b..HEAD -- .planning-handoffs/editor-gutter-port/
 ```
 
-What is true is narrower: **the unscoped range is not the inventory.**
-`a91ad79b..HEAD` spans **83** commits [measured 2026-09-11]; the rest are
-concurrent sessions' work in the shared worktree. A prior revision said "22+",
-which was true at an earlier baseline and had been re-stamped with a fresh date
-— the campaign's own signature failure, in the sentence warning about it.
+⚠ **`--reverse` is load-bearing** — `git log` is newest-first and this list is
+oldest-first; without it the sets match and the order does not.
+
+⚠ **NO RANGE SIZE IS PUBLISHED HERE, and two attempts to publish one were both
+wrong.** The unscoped `a91ad79b..HEAD` is not the inventory — most of it is
+concurrent sessions' work — but the figure **moves while you read it**: it was
+stated as "22+", corrected to 83, and measured at **85** minutes later, because
+peer sessions commit continuously and because the correcting commit is itself in
+the range. **Run the scoped command; do not quote a total.**
 
 **WALKED SET — maintained by hand; this list is canonical (see § Working
 rules):** `edt-003` · `edt-006` · `edt-016` · `edt-017` · `edt-018` · `edt-019`
@@ -120,9 +153,11 @@ rules):** `edt-003` · `edt-006` · `edt-016` · `edt-017` · `edt-018` · `edt-
 open — [read: `FIDELITY-METHOD.md` § At AR-5 — _"A row is open when any of these
 holds: 1. its `discharged by` cell is empty — on any disposition"_] — **all 112
 rows are open.** `walked` records that the cited file was read end-to-end; it
-records nothing about discharge. Ten rows are additionally marked walked while
-their disposition is still `⬜ undecided` or `(proposed)` — C counts those
-separately as `unadjudicated-disposition`.
+records nothing about discharge. **Zero** rows carry `⬜` in `disposition` at
+all. The five C counts as `unadjudicated-disposition` are `(proposed)` values,
+and **none of them is in the WALKED SET list** — so the count of rows marked
+walked while unadjudicated is **0**, not the ten an earlier revision claimed
+[measured 2026-09-11].
 
 ⛔ **This block asserted `open=21` and "all 31 rows are open" for eleven
 commits** while every commit body beneath it printed the climbing figure (30 →

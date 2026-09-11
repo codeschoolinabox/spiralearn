@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import traceInNode from './pipeline-harness.js';
 
 describe('the lifecycle-anchor family', () => {
-	it.skip('a trace opens with the four lifecycle anchors', () => {
+	it('a trace opens with the four lifecycle anchors', () => {
 		const { events } = traceInNode('let x = 1;');
 		expect(
 			events
@@ -12,7 +12,7 @@ describe('the lifecycle-anchor family', () => {
 		).toEqual(['source', 'tokens', 'ast', 'environment']);
 	});
 
-	it.skip('the anchor family passes every filter', () => {
+	it('the anchor family passes every filter', () => {
 		const { events } = traceInNode('let x = 1;', {
 			expression: false,
 			statements: false,
@@ -24,23 +24,35 @@ describe('the lifecycle-anchor family', () => {
 		).toHaveLength(4);
 	});
 
-	it.skip('anchors carry the whole-program stamp at nodePath $', () => {
+	it('anchors carry the whole-program stamp at nodePath $', () => {
 		const code = 'let x = 1;';
 		const { events } = traceInNode(code);
-		expect(events[0]).toMatchObject({
-			nodePath: '$',
-			start: 0,
-			end: code.length,
-		});
+		expect(events.slice(0, 4)).toMatchObject([
+			{
+				step: 1,
+				semantics: 'lifecycle',
+				category: 'lifecycle',
+				phase: 'source',
+				nodePath: '$',
+				type: 'Program',
+				loc: { start: { line: 1, column: 0 }, end: { line: 1, column: 10 } },
+				start: 0,
+				end: 10,
+				source: code,
+			},
+			{ step: 2, phase: 'tokens', category: 'lifecycle', nodePath: '$' },
+			{ step: 3, phase: 'ast', category: 'lifecycle', nodePath: '$' },
+			{ step: 4, phase: 'environment', category: 'lifecycle', nodePath: '$' },
+		]);
 	});
 
-	it.skip('empty code traces to the anchor family', () => {
+	it('empty code traces to the anchor family', () => {
 		const { events } = traceInNode('', { scopes: false });
-		expect(events.map((event) => event.semantics)).toEqual([
-			'lifecycle',
-			'lifecycle',
-			'lifecycle',
-			'lifecycle',
+		expect(events).toMatchObject([
+			{ semantics: 'lifecycle', start: 0, end: 0, source: '' },
+			{ semantics: 'lifecycle', start: 0, end: 0, source: '' },
+			{ semantics: 'lifecycle', start: 0, end: 0, source: '' },
+			{ semantics: 'lifecycle', start: 0, end: 0, source: '' },
 		]);
 	});
 });

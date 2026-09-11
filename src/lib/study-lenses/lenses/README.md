@@ -150,12 +150,12 @@ design — not by the kind contract here.
 
 ## The roster
 
-Lenses such as annotate, blanks, parsons, writeme, and quiz serve the `source`
-phase; spellme and scanme serve the `tokens` phase — spellme putting the learner
-where the scanner stands, scanme walking them through what the scanner did; the
-error-interpreting lens speaks the parser's voice across both parse phases; the
-run lens staffs the `evaluation` phase, driving the evaluators. Each lens
-documents itself in its own directory.
+Lenses such as annotate, blanks, parsons, writeme, quiz, and socratize serve the
+`source` phase; spellme and scanme serve the `tokens` phase — spellme putting
+the learner where the scanner stands, scanme walking them through what the
+scanner did; the error-interpreting lens speaks the parser's voice across both
+parse phases; the run lens staffs the `evaluation` phase, driving the
+evaluators. Each lens documents itself in its own directory.
 
 **The parse phases are not only an error channel.** The package's phase table
 glosses `tokens` by what goes wrong there, which was true while the
@@ -163,6 +163,14 @@ error-interpreting lens was the only candidate. spellme is the first lens of
 those phases that is not about an error, and the family it opens — the
 goal-symbol question, the scanner's stopping point, one-character sabotage — is
 not either.
+
+**Two `source`-phase lenses ask about the same program, and the line between
+them is who judges the answer.** [`quiz/`](./quiz/README.md) asks what kind of
+element something is and grades the answer against a key;
+[`socratize/`](./socratize/README.md) asks why the code is written the way it
+is, and has no key at all — the answer is reflection, a human judges it, and
+escalating reveals another question rather than a solution. A learner moving
+between them is meant to.
 
 **The family's two members ask and show the same sequence.**
 [`spellme/`](./spellme/README.md) asks the learner to claim each input element

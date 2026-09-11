@@ -120,9 +120,8 @@ ternary's. Both open, as tabs; see § UI structure.
 
 ## What it reads, and what it must not derive
 
-Three facts, and the third one owes a reason.
+Two facts, and the second one owes a reason.
 
-- **`facts.source.value`** — the program's own text. Drawn, never branched on.
 - **the embodiment**, handed whole to the engine's entry, which reads the syntax
   tree and the scope environment itself. **This lens never walks the tree.**
   Every question it shows was generated upstream; it chooses none of them,
@@ -138,6 +137,25 @@ and is already published: one named element per span, covering
 [read: [`../../embody/types.ts`](../../embody/types.ts), the
 `Tokens.inputElements` doc — that is the normative statement of the guarantee].
 `../scanme/` already draws one span per element over the same sequence.
+
+**The tiling is also the only source of characters, and `facts.source.value` is
+therefore not read.** Each element carries its own verbatim source slice and the
+sequence tiles the whole program, so the pieces rejoin the source exactly
+[measured 2026-09-11 over three programs]. Reading the program's text as well
+would be a second fact nothing consults. ⚠ **This is a deliberate divergence
+from `../scanme/`**, whose rule is that the program's text is the only source of
+characters — that rule exists there because a **bounded** tiling does not cover
+the program it was cut from, and that lens's whole subject is the case where it
+does not. This gate excludes the bounded arm (§ The lens object), so here the
+tiling covers the source.
+
+⚠ **`../scanme/`'s second ground this lens honours rather than departs from.**
+That lens gives two: the bounded one above, and — for a whole reading, where the
+two agree by the tiling invariant — that _one source of truth for the characters
+is cheaper to reason about than two that happen to coincide_ [read:
+[`../scanme/README.md`](../scanme/README.md)]. This lens keeps exactly one
+source too. The two differ only in **which** single source they keep, and the
+reason is the first ground, not the second.
 
 ⚠ **That guarantee is the success arm's.** Within a **failed** tokens stage the
 same member carries a bounded sequence — the source cut at the account's extent
@@ -164,8 +182,9 @@ set is constant within each of its 42 elements]. The picked span is drawn from
 the resolved **question's** anchor, not from the piece that was pressed.
 
 **What it must not derive:** the questions, the anchors, the tiling, or any
-model of the program's structure. Everything this lens draws is either the
-program's own text or something an upstream module published about it.
+model of the program's structure. Every character this lens draws is a verbatim
+slice the tiling published, and everything else it draws is something an
+upstream module said about the program.
 
 ## The Feedback Ladder
 
@@ -272,7 +291,7 @@ each partitioned entry keeps the position the question held in the model.
 it is a bug.** Two different positions are in play: reveal state keys on the
 **model** index (§ Edge cases explains why it cannot key on the question's
 `id`), while a keyboard walk over the element-scoped questions keys on a
-position within **that arm**. If the partition returned bare question arrays,
+position within **that side**. If the partition returned bare question arrays,
 the two would diverge silently and a walk would escalate the wrong card.
 Carrying the index through the split is what makes them the same number.
 
@@ -391,11 +410,21 @@ surface:
   the answer, return the questions. Called behind the gate, so the refusal arm
   is unreachable; it **throws** rather than carrying a dead branch no test can
   reach, which is `../scanme/`'s precedent for the same situation.
-- **`partitionByScope(model)`** — the split of § The partition, carrying model
-  indices through it.
-- **`itemsAt(elementScoped, offset)`** — containment resolution. **Half-open**:
-  `start <= offset && offset < end`, so an offset exactly on a span's `end`
-  belongs to the enclosing span. Returns innermost-first, per § The tab strip.
+- **`readElements(facts)`** — the published element tiling the program is drawn
+  from: a **read**, never a derivation. It lives in the pure layer rather than
+  in the render because the whole pick path stands on it, and it re-checks and
+  **throws** for the same reason `readModel` does.
+- **`partitionModel(model)`** — the split of § The partition, carrying model
+  indices through it. ⚠ Named for what it splits, not for what it splits on:
+  _scope_ in this package means the scope environment, and this function reads
+  none of it.
+- **`questionsAt(elementScoped, offset)`** — containment resolution.
+  **Half-open**: `start <= offset && offset < end`, so an offset exactly on a
+  span's `end` belongs to the enclosing span. Returns innermost-first, per § The
+  tab strip. ⚠ Deliberately not `itemsAt`: the family parent calls such a unit
+  an _item_, and this document reverses that locally and on purpose (§
+  Glossary), so re-importing the parent's word into this module's code would
+  undo the reversal in the one place it would be permanent.
 
   ⚠ **One behavioural property of this function is worth pinning and is easy to
   miss, because it is a property of the surface rather than of one call:
@@ -407,6 +436,17 @@ surface:
 
 - **`presentRungs(question)`** — the distinct rungs a question actually carries,
   sorted into ladder order, per § The Feedback Ladder.
+- **`shownRungs(rungs, depth?)`** — what one card draws at a revealed depth, and
+  whether an escalation remains. The depth counts rungs and is **capped at the
+  rungs present**, so a depth past the end draws them all rather than nothing.
+  **It is optional, and that is where the absent-key default lives**: a card
+  with no entry in the revealed depths is a card at one rung, and supplying that
+  here rather than at render keeps every card's arrival state under a core test.
+  ⚠ It answers to the rungs alone: two of the reveal control's three absence
+  conditions are decided here — fully revealed, and a single-rung question — and
+  the third, `disclosure: 'all'`, is **not implemented in v1** at all, so a card
+  under that mode falls through to the staged ladder and keeps its control. A
+  parameter for the mode here would build what § Configuration says is unbuilt.
 
 **How it reaches a learner.** ⚠ Registration is a **Phase-2 obligation**: a lens
 with no working `main` cannot join a roster a learner meets, and this module's
@@ -443,6 +483,16 @@ now costs one type and keeps the knob's name and meaning stable, while building
 a second full render path before anyone has asked for it is future-proofing. An
 unrecognized value falls back to `'ladder'`.
 
+⚠ **The table above says what each value _means_; this says what v1 _does_ when
+one arrives.** `'all'` is accepted, resolved and preserved by the factory — and
+then a card under it **falls through to the staged ladder and keeps its reveal
+control**, because the mode has no render path. The row's "with no reveal
+control" is therefore the value's contract, not v1's behaviour, and the two
+disagree until the mode is built. **The fall-through is pinned by a test** so
+that building the mode has to change a passing row rather than quietly
+satisfying one (human ruling 2026-09-11, on AR-2's finding that three documents
+were giving three answers here).
+
 Configuration stays flat and serializable, per the kind contract — a string
 primitive, never a nested object. Unknown keys pass through unchanged.
 
@@ -461,6 +511,15 @@ naming them alike would be the third homonym in a module that already has two.
   <section data-socratize-source>       — the program, drawn once, read-only,
                                           UN-COLORIZED. The picked span is the
                                           only signal drawn on it.
+    <span data-socratize-element="<start offset>">
+                                        — one per published input element, in
+                                          sequence order. The pressable unit,
+                                          and its value IS the offset a press
+                                          resolves to.
+      data-socratize-picked             — presence-only. On every element the
+                                          ACTIVE question's anchor overlaps;
+                                          ABSENT on every element until a pick
+                                          resolves.
   <aside data-socratize-panel>          — the picked element's question(s).
                                           ABSENT until a pick resolves.
     <div data-socratize-tablist role="tablist">
@@ -481,6 +540,16 @@ naming them alike would be the third homonym in a module that already has two.
                                           worth only what its text content
                                           says) — so when an announcement lands
                                           here it is contracted WITH its text.
+                                        ⚠ The PICKED SPAN has no announcement
+                                          either: -picked is a decoration
+                                          channel, and a decoration channel is
+                                          invisible to assistive technology.
+                                          aria-current does not fit it — that
+                                          is a singleton, and a picked run is a
+                                          multi-element selection — so this is
+                                          recorded as owed rather than papered
+                                          over with an ARIA name that means
+                                          something else.
       <button data-socratize-tab role="tab" aria-selected="true|false">
                                         — labelled by the question's category.
     — the active tab's card, and only that one.
@@ -502,15 +571,20 @@ card — one question, IDENTICAL whether it is a panel tab's body or a shelf ent
       <details data-socratize-hints>         — the prompt's hints. ABSENT when
                                                the prompt carries none.
   <button data-socratize-reveal>        — escalate to the next present rung.
-                                          ABSENT once fully revealed, when only
-                                          one rung exists, or under disclosure:
-                                          'all'.
+                                          ABSENT once fully revealed, and when
+                                          only one rung exists.
+                                        ⚠ A third absence, under disclosure:
+                                          'all', is the VALUE's contract and
+                                          not v1's behaviour: that mode has no
+                                          render path, so v1 falls through to
+                                          the staged ladder and the control
+                                          STAYS. See § Configuration.
 </article>
 ```
 
-**Sixteen `data-socratize-*` attributes against the source design's seventeen,
-and the diff is three changes, not one.** A document that calls renaming a
-contract change owes all three:
+**Eighteen `data-socratize-*` attributes against the source design's seventeen,
+and the diff is four changes, not one.** A document that calls renaming a
+contract change owes all four:
 
 1. **`-fallback` is deleted.** It was an alert for an unparseable program. That
    case is now the **gate's** — a lens that cannot serve is never offered, so
@@ -524,6 +598,29 @@ contract change owes all three:
    not per question — measured, three questions carrying `literal-type` on one
    nine-line program — so the value would not have identified a tab. The
    attribute stays, presence-only.
+4. **`-element` and `-picked` are added**, because the two behaviours this
+   document rules have no binding surface without them: § How an element is
+   picked draws the program as elements each carrying its own offset, and the
+   sentence above calls the picked span the only signal drawn on the program.
+   16 + 2 = 18.
+
+   ⚠ **`-element` keeps a value where `-tab` lost one, and the grounds do not
+   transfer.** `-tab`'s value was dropped because the engine's id does not
+   identify a question. A start offset **does** identify: the tiling's starts
+   are unique and its texts rejoin the source [measured 2026-09-11 over three
+   programs], so the value is the offset rather than a name for it, and a press
+   needs no coordinate read to produce one.
+
+   **Three clauses the two attributes do not carry on their own.** _First, the
+   mark follows the ACTIVE tab_, not "the resolved anchor" — a pick resolves
+   three to eight questions, so switching tabs re-marks the program. _Second, an
+   element is marked when it **overlaps** the active anchor._ Overlap and
+   containment coincide here, because no anchor boundary falls strictly inside
+   an element — but stating it as overlap degrades to marking a whole element if
+   that property ever weakens, where containment stated as a law would degrade
+   to marking nothing. _Third, the shelf never marks._ A whole-program anchor
+   spans the source [measured 2026-09-11], so a shelf card that set the mark
+   would turn the entire program one colour and invert the only-signal claim.
 
 **⚠ The shelf is program-dependent, and there are THREE arrival states, not
 two.** Whether any program-level question exists is a property of the learner's
@@ -588,6 +685,11 @@ character at `[36,37)`. A surface that showed resolved questions in model order
 would open on the most general question every time.
 
 **Selection: the first tab**, which under that order is the innermost question.
+⚠ **And a new pick resets the selection**, rather than carrying the previous
+choice across. The tab is a position into what the _current_ pick resolved, and
+a pick resolves three to eight questions — so a position held from a wider
+resolution would index past a narrower one, drawing the wrong card and, because
+the picked span follows the active tab, marking the wrong run of the program.
 
 **Label: the question's category — and it does not always distinguish.** ⚠ At
 the worst measured offset **all eight tabs read `clarity`** [measured: the same
@@ -804,6 +906,14 @@ The lens's own terms:
   is pickable. ⚠ Narrower elsewhere: the sibling `quiz` lens uses _element_ for
   a **classified token**, which excludes whitespace and comments — 27 against
   this lens's 42 on the same program.
+- **piece** — the drawn span for one element: what a learner actually presses,
+  carrying that element's own offset and its verbatim text. ⚠ **A distinct word
+  from _element_ on purpose**, because _element_ is already doing three jobs
+  across this tree — embody's input element (this lens's), `lib/classifying`'s
+  classified token (the sibling's), and a DOM element (what the thing literally
+  is). The tiling is elements; the surface is pieces; there is exactly one piece
+  per element and the two never diverge in count. It never becomes a type — the
+  pieces are embody's published input elements, used as published.
 - **anchor** — the source span a question is about: a half-open `[start, end)`
   offset range the engine puts on every question. Questions are
   **node-anchored** — a whole ternary, a whole function, a single operator — so

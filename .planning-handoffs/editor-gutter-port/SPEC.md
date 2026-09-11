@@ -304,6 +304,45 @@ rewrite of the prose.
   270 test titles. A row per non-arriving member, adjudicated — not a
   completeness score.
 
+### Human rulings of 2026-09-11 — taken at the Pass-2 close, on the ledger's five undecided rows plus `edt-044`
+
+These six were asked as explicit questions with the measured evidence in hand
+and answered in one sitting. **They are not to be relitigated**; a worker that
+disagrees raises it with the human directly.
+
+- **R-E · The autocomplete popup CARRIES the rich `DocEntry`** (`edt-044`).
+  Build the producer: `mark-blocked.ts`'s successor sets `entry` on blocked
+  items. The renderer already exists, is wired, and ships tested on the lint
+  channel. The four sites denying it are **struck**, not the twelve asserting
+  it. Grounded in `completing/DOCS.md`'s own rejected alternative — _"routing
+  JEJ rationale to a different surface reduces it to dead documentation"_.
+- **R-F · The interpreted-diagnostics feed IS IN SCOPE** (`edt-006`). Its scope
+  question is closed in favour of porting it: the push channel, the positional
+  supersede with its five non-goals, both staleness guards, the identity-keyed
+  memo, and the end-to-end push-cadence sentinel. Everything `edt-007`,
+  `edt-008`, `edt-071`, `edt-095`, `edt-107` and `edt-111` hold conditionally on
+  _"if the feed lands"_ is now unconditional.
+- **R-G · Whole-document reformat ports AS-IS, keybinding included**
+  (`edt-014`). `Ctrl/Cmd-Shift-F` stays an editor keybinding delegating to the
+  shared canonical formatter. Carries `edt-039`'s byte-identity, `edt-040`'s
+  no-thickening lock and `edt-041`'s no-subset-gate decision with it. Pass 1's
+  "third parse" objection is withdrawn on the record.
+- **R-H · The sandbox is REBUILT, wired to the REAL adapters** (`edt-079`). Not
+  an import fix: the inline `lintWithJeJ` / `lookupDoc` / `getCompletions`
+  reimplementations go, and with them the severity divergence that has the
+  sandbox marking every violation `error` against the shipped `'rejection'` →
+  warning mapping (`edt-020`). The manual gate `editing/DOCS.md` § Testing names
+  becomes real again.
+- **R-I · The interpreted feed CONVERTS TO OFFSETS** (`edt-096`). Q4 applies
+  uniformly; the reserved char-offset tier stops being speculative and the
+  `loc`-carrying path does the converting. One coordinate system across
+  screening, violations and the interpreted feed — so `edt-033`'s paired
+  exclusive-endpoint invariant governs all of them, not one.
+- **R-J · The StrictMode cancellation test IS WRITTEN in the port** (`edt-108`).
+  The quarry's _"not load-bearing at the current scope"_ declaration does not
+  carry forward: `editor/DOCS.md` calls the mechanism the load-bearing
+  async-boundary constraint, and the port covers what it calls load-bearing.
+
 ## Settings line
 
 ```text

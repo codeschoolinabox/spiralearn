@@ -436,5 +436,142 @@ describe('deriveAst', () => {
 				expect(warnSpy).toHaveBeenCalledTimes(0);
 			});
 		});
+
+		describe('the invention shapes — the enumeration closes over zero-width', () => {
+			it('every enumerated invention is zero-width', () => {
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const { ast: stage } = deriveAst(snippet, deriveTokens(snippet));
+				const invented = stage.ok ? [] : (stage.invented ?? []);
+				expect(
+					invented.length > 0 &&
+						invented.every((node) => node.start === node.end),
+				).toBe(true);
+			});
+
+			it('a bridging invention is zero-width too', () => {
+				const snippet = { source: 'import x from', type: 'module' } as const;
+				const { ast: stage } = deriveAst(snippet, deriveTokens(snippet));
+				const invented = stage.ok ? [] : (stage.invented ?? []);
+				expect(
+					invented.length > 0 &&
+						invented.every((node) => node.start === node.end),
+				).toBe(true);
+			});
+
+			it('every zero-width node of the recovery is an enumerated invention', () => {
+				const snippet = { source: 'const x = ;', type: 'module' } as const;
+				const { ast: stage } = deriveAst(snippet, deriveTokens(snippet));
+				const recovered = stage.ok ? undefined : stage.value;
+				const invented = stage.ok ? [] : (stage.invented ?? []);
+				const zeroWidth: { type: string; start: number; end: number }[] = [];
+				const seen = new Set<unknown>();
+				const pending: unknown[] = [recovered];
+				while (pending.length > 0) {
+					const candidate = pending.pop();
+					if (
+						typeof candidate === 'object' &&
+						candidate !== null &&
+						!seen.has(candidate)
+					) {
+						seen.add(candidate);
+						const slots = candidate as unknown as Record<string, unknown>;
+						if (
+							typeof slots.type === 'string' &&
+							typeof slots.start === 'number' &&
+							slots.start === slots.end
+						) {
+							zeroWidth.push(
+								candidate as { type: string; start: number; end: number },
+							);
+						}
+						pending.push(...Object.values(slots));
+					}
+				}
+				expect(
+					zeroWidth.length > 0 &&
+						zeroWidth.every((node) => invented.includes(node)),
+				).toBe(true);
+			});
+
+			it('a bridging recovery closes the same way', () => {
+				const snippet = { source: 'import x from', type: 'module' } as const;
+				const { ast: stage } = deriveAst(snippet, deriveTokens(snippet));
+				const recovered = stage.ok ? undefined : stage.value;
+				const invented = stage.ok ? [] : (stage.invented ?? []);
+				const zeroWidth: { type: string; start: number; end: number }[] = [];
+				const seen = new Set<unknown>();
+				const pending: unknown[] = [recovered];
+				while (pending.length > 0) {
+					const candidate = pending.pop();
+					if (
+						typeof candidate === 'object' &&
+						candidate !== null &&
+						!seen.has(candidate)
+					) {
+						seen.add(candidate);
+						const slots = candidate as unknown as Record<string, unknown>;
+						if (
+							typeof slots.type === 'string' &&
+							typeof slots.start === 'number' &&
+							slots.start === slots.end
+						) {
+							zeroWidth.push(
+								candidate as { type: string; start: number; end: number },
+							);
+						}
+						pending.push(...Object.values(slots));
+					}
+				}
+				expect(
+					zeroWidth.length > 0 &&
+						zeroWidth.every((node) => invented.includes(node)),
+				).toBe(true);
+			});
+
+			it('a real zero-width template element is never enumerated', () => {
+				// the closure is fixture-scoped, not universal: a VALID template
+				// yields a real zero-width TemplateElement, so zero-width alone is
+				// not invention — this row pins the boundary in the suite itself
+				const snippet = {
+					source: 'const s = ``; const x = ;',
+					type: 'module',
+				} as const;
+				const { ast: stage } = deriveAst(snippet, deriveTokens(snippet));
+				const recovered = stage.ok ? undefined : stage.value;
+				const invented = stage.ok ? [] : (stage.invented ?? []);
+				const zeroWidth: { type: string; start: number; end: number }[] = [];
+				const seen = new Set<unknown>();
+				const pending: unknown[] = [recovered];
+				while (pending.length > 0) {
+					const candidate = pending.pop();
+					if (
+						typeof candidate === 'object' &&
+						candidate !== null &&
+						!seen.has(candidate)
+					) {
+						seen.add(candidate);
+						const slots = candidate as unknown as Record<string, unknown>;
+						if (
+							typeof slots.type === 'string' &&
+							typeof slots.start === 'number' &&
+							slots.start === slots.end
+						) {
+							zeroWidth.push(
+								candidate as { type: string; start: number; end: number },
+							);
+						}
+						pending.push(...Object.values(slots));
+					}
+				}
+				const template = zeroWidth.find(
+					(node) => node.type === 'TemplateElement',
+				);
+				expect(
+					invented.length > 0 &&
+						template !== undefined &&
+						!invented.includes(template),
+				).toBe(true);
+			});
+		});
 	});
 });

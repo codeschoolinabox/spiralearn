@@ -85,11 +85,13 @@ upward, no persisted state, no value returned to a consumer.
    attest, and the one-more verdict never blocks it. Any blocking field
    diverging moves nothing and raises the attempt count. Handing an element to
    the machine moves it named and unclaimed once attempts reach the way-past
-   threshold. (human ruling 2026-09-09) **The last verdicts are kept across an
-   advance:** both branches record the verdicts just produced, and a hand-over
-   threads the existing value through untouched, because it judges nothing.
-   **Input:** the verdicts and the attempt count. **Output:** the next session
-   state.
+   threshold. (human ruling 2026-09-09) **The last judged claim is kept across
+   an advance:** both branches record the claim just judged, its verdicts, and
+   the cursor it was judged at, while a hand-over threads the existing value
+   through untouched because it judges nothing. The three travel as one value
+   because they are one event, and because sibling nullable fields would admit a
+   claim without verdicts. **Input:** the judged claim and the attempt count.
+   **Output:** the next session state.
 
 7. **Render** _(sync)_ — the input tape, the token tape, the jar, the claim form
    carrying whichever fields the attempt count has opened, the per-field
@@ -102,9 +104,14 @@ upward, no persisted state, no value returned to a consumer.
 
    **The sentence is a render-layer projection and owes a component test rather
    than a core one** — the same division the clear-on-step rule takes below. And
-   because the last verdicts are kept across an advance (phase 6), it describes
-   the last claim submitted rather than the element now at the cursor: after a
-   fall it persists, unchanged, against a different element.
+   because the last judged claim is kept across an advance (phase 6), it
+   describes the submission that was made rather than the element now at the
+   cursor: after a fall it persists, unchanged, beside a different element. That
+   persistence is honest rather than stale **because the cursor travels with the
+   claim and its verdicts** — the sentence names which element it was about, so
+   it reads as an account of a past submission instead of appearing to judge
+   whatever sits at the cursor now. The claim and its verdicts alone would not
+   buy that: they are consistent with each other and name no subject.
 
    **The two static regions read no state at all** — not the stream, not the
    session, not the configuration. They are vocabulary the surface teaches
@@ -136,12 +143,13 @@ flowchart TD
     Thresholds["the two attempt thresholds"]
     Seq["input-element sequence<br/>(derived upstream, tiling the source)"]
     Stream["the stream<br/>(each element carrying its fate,<br/>and its mark where it has one)"]
-    Session[("session state:<br/>cursor · attempts on this element ·<br/>what has fallen and whose doing it was ·<br/>the last verdicts, absent until the first claim")]
+    Session[("session state:<br/>cursor · attempts on this element ·<br/>what has fallen and whose doing it was ·<br/>the last judged claim, absent until the first submission")]
     Surface["input tape · token tape · jar ·<br/>claim form and its per-field verdicts<br/>(attributes plus a visually-hidden sentence) ·<br/>the fates panel and the legend — static,<br/>reading no state"]
     Form[("the claim in progress:<br/>stepper extent · selected element kind ·<br/>the pending one-more answer")]
     Submission(["the learner submits, or hands it over"])
     Claim["a submitted claim<br/>(element kind · extent · the one-more<br/>answer, once that field is open)"]
     Verdicts["one verdict per field,<br/>independent, never a score"]
+    Judged["the judged claim<br/>(the claim, its verdicts, and<br/>the cursor it was judged at)"]
 
     Props -->|"facts.tokens.value.inputElements —<br/>read behind the applicability check;<br/>a read, not a derivation, pure"| Seq
     Overrides -->|"resolve defaults, refuse an out-of-range<br/>threshold, freeze — the factory, before<br/>anything mounts"| Props
@@ -156,8 +164,11 @@ flowchart TD
     Surface -->|"the learner commits to what is on the form"| Submission
     Submission -->|"snapshot the claim in progress — element kind,<br/>extent, and the one-more answer where it is open"| Claim
     Claim -->|"judge each field against the element<br/>at the cursor, pure and independent"| Verdicts
-    Verdicts -->|"kind and extent both attest — it falls,<br/>the cursor advances, attempts reset"| Session
-    Verdicts -->|"a blocking field diverges — nothing moves,<br/>the attempt count rises"| Session
+    Claim -->|"carried forward beside its judgement"| Judged
+    Session -->|"stamp the cursor it was judged at"| Judged
+    Verdicts -->|"paired with the claim they judged"| Judged
+    Judged -->|"kind and extent both attest — it falls,<br/>the cursor advances, attempts reset"| Session
+    Judged -->|"a blocking field diverges — nothing moves,<br/>the attempt count rises"| Session
     Submission -->|"handed over at the way-past threshold —<br/>falls named and unclaimed, pure"| Session
 ```
 
@@ -228,16 +239,36 @@ flowchart TD
   in two different shapes rather than one.
 - **The jar is never emptied**, and trivia are never claimed.
 - **Selectors bind to attributes, never to label text.** A verdict attribute is
-  absent before the first submitted claim, and absence is the state — and the
-  announced sentence is absent on that same rule.
+  absent before the first submitted claim, and absence is the state.
+- **The announced sentence is absent on that same rule**, and it is the one
+  place where **text is the subject rather than the hook**: the selector is the
+  region's own attribute, and what is asserted about it is its text. That is not
+  an exception to the rule above — the rule is about how a test _finds_ a node,
+  and this is about what the found node must _say_ — and it is stated because
+  the only instrument that can catch a silent live region is an assertion on its
+  content.
+- **The announced sentence names four things**: each field the claim carried,
+  the value claimed for it, that field's verdict, and which element the claim
+  was about — the last **by position, the cursor it was judged at**, never by
+  that element's kind or text, either of which would tell the learner the
+  answer. Three of the four are not enough: two claims can differ only in which
+  element they were about.
 - **One sentence enumerating verdicts is not an aggregate.** The announced
   sentence names each field beside its own verdict; it never combines them into
   a judgement of the claim, a count or a score. Enumeration and combination are
   different acts and only the second contradicts the gate.
 - **The announced sentence leaves the visual surface and stays in the
-  accessibility tree**, and every submitted claim produces one — including a
-  claim whose verdicts repeat the previous claim's, because a live region speaks
-  on a change of content and a repeated sentence is silence.
+  accessibility tree.** Any technique that removes it from that tree is barred,
+  because it silences the only channel the sentence serves — and silently, since
+  the node stays in the DOM and an assertion on its text passes over its own
+  defeat.
+- **No two consecutive announcements are byte-identical unless the two
+  submissions were the same claim about the same element.** A live region speaks
+  on a change of content, so a repeated sentence is silence. The session records
+  the claim, its verdicts **and the cursor** precisely so this is satisfiable:
+  verdicts alone have twelve values in a session, and a claim alone says what
+  was asserted but never of which element, so two consecutive different elements
+  can carry identical claims.
 
 ### Out of scope
 

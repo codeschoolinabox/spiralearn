@@ -29,6 +29,7 @@ import type {
 	ClaimableKind,
 	ClaimVerdicts,
 	Fate,
+	JudgedClaim,
 	SessionState,
 	StreamElement,
 	Verdict,
@@ -195,15 +196,21 @@ function judgeClaim(
 }
 
 /**
- * Produces the next session state from the verdicts: the element falls
+ * Produces the next session state from a judged claim: the element falls
  * when kind and extent both attest, and the one-more verdict never
  * blocks it. Any blocking field diverging moves nothing and raises the
  * attempt count.
+ *
+ * Takes the claim, its verdicts and the cursor they were judged at as
+ * one value rather than as three parameters, because that triple is
+ * exactly what the session records and what the surface later announces
+ * — and because separate parameters would let a caller hand over a
+ * claim, verdicts and a cursor that were never about each other.
  */
 function settle(
 	_state: SessionState,
 	_stream: ReadonlyArray<StreamElement>,
-	_verdicts: ClaimVerdicts,
+	_judged: JudgedClaim,
 ): SessionState {
 	throw new Error('spellme settle: not implemented');
 }

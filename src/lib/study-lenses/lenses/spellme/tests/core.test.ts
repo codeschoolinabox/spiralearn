@@ -10,7 +10,7 @@ const emptySession: SessionState = {
 	cursor: 0,
 	attempts: 0,
 	fallen: [],
-	lastVerdicts: null,
+	lastJudged: null,
 };
 
 function streamOf(source: string) {
@@ -240,74 +240,79 @@ describe('spellme core', () => {
 	describe('Fall or wait — the gate', () => {
 		it.skip('advances the cursor when kind and extent both attest', () => {
 			const stream = streamOf('const x');
-			const verdicts = spellmeCore.judgeClaim(
-				stream,
-				0,
-				claim('IdentifierName', 5),
-			);
+			const submitted = claim('IdentifierName', 5);
+			const verdicts = spellmeCore.judgeClaim(stream, 0, submitted);
 			expect(
-				spellmeCore.settle(emptySession, stream, verdicts).cursor,
+				spellmeCore.settle(emptySession, stream, {
+					cursor: 0,
+					claim: submitted,
+					verdicts,
+				}).cursor,
 			).toBeGreaterThan(0);
 		});
 
 		it.skip('moves nothing when a blocking field diverges', () => {
 			const stream = streamOf('const x');
-			const verdicts = spellmeCore.judgeClaim(
-				stream,
-				0,
-				claim('IdentifierName', 3),
-			);
-			expect(spellmeCore.settle(emptySession, stream, verdicts).cursor).toBe(0);
+			const submitted = claim('IdentifierName', 3);
+			const verdicts = spellmeCore.judgeClaim(stream, 0, submitted);
+			expect(
+				spellmeCore.settle(emptySession, stream, {
+					cursor: 0,
+					claim: submitted,
+					verdicts,
+				}).cursor,
+			).toBe(0);
 		});
 
 		it.skip('raises the attempt count when a blocking field diverges', () => {
 			const stream = streamOf('const x');
-			const verdicts = spellmeCore.judgeClaim(
-				stream,
-				0,
-				claim('IdentifierName', 3),
-			);
-			expect(spellmeCore.settle(emptySession, stream, verdicts).attempts).toBe(
-				1,
-			);
+			const submitted = claim('IdentifierName', 3);
+			const verdicts = spellmeCore.judgeClaim(stream, 0, submitted);
+			expect(
+				spellmeCore.settle(emptySession, stream, {
+					cursor: 0,
+					claim: submitted,
+					verdicts,
+				}).attempts,
+			).toBe(1);
 		});
 
 		it.skip('falls despite a diverging one-more answer, which never blocks', () => {
 			const stream = streamOf('a+++b');
-			const verdicts = spellmeCore.judgeClaim(
-				stream,
-				1,
-				claim('Punctuator', 2, 'same-kind'),
-			);
+			const submitted = claim('Punctuator', 2, 'same-kind');
+			const verdicts = spellmeCore.judgeClaim(stream, 1, submitted);
 			expect(
-				spellmeCore.settle({ ...emptySession, cursor: 1 }, stream, verdicts)
-					.cursor,
+				spellmeCore.settle({ ...emptySession, cursor: 1 }, stream, {
+					cursor: 1,
+					claim: submitted,
+					verdicts,
+				}).cursor,
 			).toBeGreaterThan(1);
 		});
 
 		it.skip('resets the attempt count when the cursor advances', () => {
 			const stream = streamOf('const x');
-			const verdicts = spellmeCore.judgeClaim(
-				stream,
-				0,
-				claim('IdentifierName', 5),
-			);
+			const submitted = claim('IdentifierName', 5);
+			const verdicts = spellmeCore.judgeClaim(stream, 0, submitted);
 			expect(
-				spellmeCore.settle({ ...emptySession, attempts: 3 }, stream, verdicts)
-					.attempts,
+				spellmeCore.settle({ ...emptySession, attempts: 3 }, stream, {
+					cursor: 0,
+					claim: submitted,
+					verdicts,
+				}).attempts,
 			).toBe(0);
 		});
 
 		it.skip('records a fallen element as the learner claimed', () => {
 			const stream = streamOf('const x');
-			const verdicts = spellmeCore.judgeClaim(
-				stream,
-				0,
-				claim('IdentifierName', 5),
-			);
+			const submitted = claim('IdentifierName', 5);
+			const verdicts = spellmeCore.judgeClaim(stream, 0, submitted);
 			expect(
-				spellmeCore.settle(emptySession, stream, verdicts).fallen[0]
-					?.provenance,
+				spellmeCore.settle(emptySession, stream, {
+					cursor: 0,
+					claim: submitted,
+					verdicts,
+				}).fallen[0]?.provenance,
 			).toBe('claimed');
 		});
 	});

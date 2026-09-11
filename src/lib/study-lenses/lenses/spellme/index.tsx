@@ -81,7 +81,7 @@ function SpellmeMain({ config, embodiment }: LensProperties): ReactElement {
 			cursor: spellmeCore.positionCursor(stream, 0),
 			attempts: 0,
 			fallen: [],
-			lastVerdicts: null,
+			lastJudged: null,
 		};
 	});
 
@@ -357,9 +357,9 @@ function SpellmeMain({ config, embodiment }: LensProperties): ReactElement {
 			<div
 				data-spellme-verdicts
 				aria-live="polite"
-				data-element-kind-verdict={session.lastVerdicts?.elementKind}
-				data-extent-verdict={session.lastVerdicts?.extent}
-				data-one-more-verdict={session.lastVerdicts?.oneMore}
+				data-element-kind-verdict={session.lastJudged?.verdicts.elementKind}
+				data-extent-verdict={session.lastJudged?.verdicts.extent}
+				data-one-more-verdict={session.lastJudged?.verdicts.oneMore}
 			/>
 			{/* COLLAPSED is structural rather than a state: `./README.md` § UI
 			    structure writes `<details data-spellme-fates>`, and a bare `<details>`

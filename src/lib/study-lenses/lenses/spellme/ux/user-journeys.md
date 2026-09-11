@@ -198,13 +198,15 @@ carries a visually-hidden sentence alongside its three `data-*` attributes, and
 the sentence is what announces.** Assistive technology observes a live region
 through its accessible CONTENT, and a `data-*` mutation is not content — so a
 region carrying attributes alone could never speak, however correct they were.
-The sentence exists because a live region has no adjacency to read, and every
-submitted claim produces one — a repeated sentence is silence. (human ruling
-2026-08-20) A _mark_ in this lens names one property and only this one: the
-syntactic grammar reads a line break here. Two elements carry it — a comment
-containing a terminator, and a consumed line terminator itself — and neither is
-a judgement of anything the learner did. The three fates carry a border style as
-well as a hue.
+The sentence exists because a region has no position beside the field it judges,
+and it names what the learner claimed, how it was judged, and which element it
+was about — so two successive submissions produce the same words only when they
+are the same claim about the same element, which is the one case where there is
+nothing new to say. (human ruling 2026-08-20) A _mark_ in this lens names one
+property and only this one: the syntactic grammar reads a line break here. Two
+elements carry it — a comment containing a terminator, and a consumed line
+terminator itself — and neither is a judgement of anything the learner did. The
+three fates carry a border style as well as a hue.
 
 > ⚠ **doubt.** The one place this may still break is the falling animation:
 > motion is the reward the whole loop is built around, and a learner who has
@@ -244,11 +246,20 @@ And one that only shows up over a whole program rather than at any single claim:
    document records the cost rather than proposing the fix.
 
 8. **The non-visual learner parses a sentence where the sighted one reads
-   adjacency.** A visible verdict sits beside the field it judges, so a sighted
-   learner reads _which half was wrong_ without reading a sentence at all. A
-   live region has no adjacency, so the announced channel must say it in words.
-   The asymmetry is booked here rather than absorbed: no arrangement can give a
-   live region what proximity gives a visible verdict.
+   adjacency.** [wireframes.md](./wireframes.md) draws a visible verdict beside
+   the field it judges, so a sighted learner reads _which half was wrong_
+   without reading a sentence at all. ⚠ **Where a verdict actually sits is
+   unruled** — the DOM contracts one verdicts region after the claim form — so
+   this item rests on the drawing rather than on the tree, and it is named that
+   way rather than settling by default what no one has ruled. A live region has
+   no adjacency, so **that** channel must say it in words. The asymmetry is
+   booked here rather than absorbed — and booked as a question rather than
+   closed, because it is a property of a single live region and not of the
+   medium. An unexplored alternative: associating each judged field with its own
+   verdict node, so a screen reader speaks the verdict when the learner reaches
+   the field, which is the adjacency a sighted learner reads rather than a
+   sentence about it. Nothing in this package does that today, and whether this
+   lens should is not this document's to decide.
 
 None of the first six is a bug, and all six are the shape of the exercise —
 which is what a design review is for. **The seventh is the exception twice
@@ -257,7 +268,8 @@ orchestrator rather than to this lens; and it is a cost this lens's design
 **accepts** (human ruling 2026-08-19) rather than a tension it leaves open. It
 also has no journey above, because in that state the learner never reaches this
 lens — there is no one to write from where they sit. **The eighth is a shape
-again**, and one the medium imposes rather than the design.
+again**, and one a single live region imposes rather than the medium — which is
+why it is left open above rather than accepted.
 
 ## Navigation
 

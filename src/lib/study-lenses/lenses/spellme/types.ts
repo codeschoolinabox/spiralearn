@@ -154,27 +154,79 @@ export type FallenElement = {
 };
 
 /**
+ * One submitted claim together with how it was judged.
+ *
+ * The two travel as one value because they are one event, and because a
+ * session that held them as sibling nullable fields would admit a state
+ * that cannot happen — a claim with no verdicts, or verdicts with no
+ * claim. Nesting makes the pairing structural instead of a rule someone
+ * has to remember.
+ *
+ * The claim is carried, and not only its verdicts, because the surface
+ * announces this event to a learner who is not looking at it. Verdicts
+ * alone cannot do that: `ClaimVerdicts` has twelve possible values in a
+ * whole session, so two different claims routinely produce the same
+ * three verdicts, and a live region speaks only when its content
+ * changes.
+ *
+ * `cursor` is carried for the same reason one step further out. `Claim`
+ * says what the learner **asserted** — a kind, a width, an answer — and
+ * nothing about **which** element they asserted it of, so two claims on
+ * two different elements are routinely identical: every `]` in `a[b[c]]`
+ * and the `)` and `;` of `f(x);` are each a one-character `Punctuator`.
+ * The cursor is what makes this value an account of a particular event
+ * rather than of a shape of event.
+ *
+ * It is the cursor the claim was **judged at**, and the cursor rather
+ * than the element, because where the scanner
+ * stands was never the answer — what stands there is. Carrying the
+ * element would put its true kind and text inside the value the surface
+ * announces, one slip away from telling the learner what they were
+ * asked to work out.
+ *
+ * Frozen at judging time, and it does not move afterwards: handing an
+ * element over threads this whole value through untouched, so the
+ * recorded cursor keeps pointing at the element that was claimed even
+ * once the session's own cursor has advanced past it.
+ *
+ * A recorded cursor identifies one event only because **the session's
+ * cursor never returns to a position it has left**: `positionCursor` is
+ * its only writer and moves forward alone, and a session is per-mount and
+ * disposable, so within one mount an index denotes one element for the
+ * whole of its life. That is what makes this a subject rather than a
+ * number, and it is stated because an accessibility contract now rests on
+ * it.
+ */
+export type JudgedClaim = {
+	readonly cursor: number;
+	readonly claim: Claim;
+	readonly verdicts: ClaimVerdicts;
+};
+
+/**
  * The lens's per-mount working state. Disposable: nothing survives an
  * unmount, and there is no score, no history and no persistence.
  *
  * `cursor` indexes the element sequence, not the source text, and rests
  * only on claimable elements. `attempts` counts wrong claims on the
  * element at the cursor and resets when the cursor advances; both
- * configured thresholds are read against it. `lastVerdicts` is `null`
+ * configured thresholds are read against it. `lastJudged` is `null`
  * until the first submitted claim — the surface treats that absence as
  * "unclaimed" rather than as a state.
  *
  * (human ruling 2026-09-09) It is **kept across an advance**: settling
- * records the verdicts just produced whether or not the element fell, and
+ * records the claim just judged whether or not the element fell, and
  * handing an element over threads the existing value through untouched,
  * because a hand-over judges nothing. So after a fall the field describes
- * the last claim submitted rather than the element now at the cursor.
+ * the last claim submitted rather than the element now at the cursor —
+ * which is why it carries the cursor the claim was judged at, so the
+ * account stays attached to its subject rather than floating free of it.
  */
 export type SessionState = {
 	readonly cursor: number;
 	readonly attempts: number;
 	readonly fallen: ReadonlyArray<FallenElement>;
-	readonly lastVerdicts: ClaimVerdicts | null;
+	readonly lastJudged: JudgedClaim | null;
 };
 
 /**

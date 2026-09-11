@@ -353,20 +353,51 @@ live region is its accessible **content**, and a `data-*` mutation is not
 content, so a region carrying attributes alone can never speak, however correct
 they are.
 
-**Every submitted claim produces an announcement — including one whose verdicts
-repeat the previous claim's.** That is the requirement; the wording is not. A
-live region speaks when its content _changes_, and `ClaimVerdicts` has twelve
-possible values across a whole session, so a sentence built from the verdicts
-alone is byte-identical whenever the pattern repeats — and two consecutive wrong
-claims on one element routinely share a pattern. A learner submitting a second
-time would hear nothing, which is the same silence this contract exists to end.
-What the sentence says beyond the floor below is open; whatever it says must
-satisfy this.
+**No two consecutive announcements are byte-identical unless the two submissions
+were the same claim about the same element.** That is the requirement, and it is
+a predicate rather than an aspiration: a live region speaks when its content
+_changes_, so a sentence that repeats is silence.
 
-**The floor.** It names each field the claim carried and that field's verdict,
-in the Glossary's vocabulary. No score, no aggregate, and never the correct
-answer. It is **absent until the first submitted claim**, on the same rule as
-the attributes.
+Both halves of the exception are load-bearing. `ClaimVerdicts` has twelve
+possible values across a whole session, so two consecutive wrong claims on one
+element routinely share all three — a sentence built from the verdicts alone
+would go quiet exactly where a learner most needs to hear that their second
+attempt was received. And `Claim` says only what was **asserted**, never of
+**which** element, so two claims on two different elements are routinely
+identical too: every `]` in `a[b[c]]`, and the `)` and `;` of `f(x);`, is a
+one-character `Punctuator`. Without the same-element half, a learner would claim
+one bracket, watch it fall, claim the next correctly, and hear nothing.
+
+(human ruling 2026-09-09) **The session therefore records the claim, its
+verdicts, and the cursor it was judged at, as one value.** What the learner
+claimed is their own input and never the correct answer; the cursor is which
+element they claimed it of. Two identical submissions on one element announce
+once, which is correct — the _sentence_ has nothing new to say, even though the
+surface does, since the attempt count has risen.
+
+**The floor.** It names **four** things: each field the claim carried, the value
+the learner claimed for it, that field's verdict, and **which element the claim
+was about**. The field names and the verdicts are the Glossary's vocabulary; the
+claimed values are the learner's own, an element kind and a count of characters.
+No score, no aggregate, and never the correct answer. It is **absent until the
+first submitted claim**, on the same rule as the attributes.
+
+⚠ **The fourth item identifies the element by POSITION — the cursor it was
+judged at — and never by that element's own kind or its text.** Either of those
+is the answer: the kind outright, and the text by revealing the true extent to a
+learner who claimed a different one. Position is the only identifier that
+distinguishes one element from another without telling the learner what they
+were asked to work out, and the floor is short by one item without it — build to
+the other three alone and the two `]`s of `a[b[c]]` produce the same sentence.
+
+**It stays attached to its subject.** The judged claim is kept across an
+advance, so after a fall the sentence still describes the submission that made
+the element fall rather than the element now at the cursor — and **the
+sentence** carries the cursor it was judged at, so what it is about is part of
+what it says. That is what the recorded cursor buys and what the claim alone
+could not: a claim and its verdicts are internally consistent with each other,
+but without the cursor they name no subject, and a learner meeting them after an
+advance could not tell a past judgement from a live one.
 
 **It leaves the visual surface and stays in the accessibility tree.** Any
 technique that takes it out of that tree is barred — `display: none`, the
@@ -430,9 +461,25 @@ elements_. These are this lens's own.
   the channel a learner who is not looking at the surface receives. Named for
   what is said rather than for what says it, which is where it differs from
   [`orchestrate`](../../orchestrate/README.md)'s **announcer** — that is a
-  permanently-mounted region of the orchestrator's own chrome, where this is a
-  sentence inside a region this lens already contracts. One package, two words,
-  and the difference is region-versus-utterance rather than an oversight.
+  permanently-mounted live region rendered by the orchestrator's composition
+  root, outside both maskable containers, where this is a sentence inside a
+  region this lens already contracts. One package, two words, and the difference
+  is region-versus-utterance rather than an oversight — a distinction
+  `orchestrate` already keeps on its own side, naming its hidden per-station
+  text for what is said rather than for what says it. ⚠ **Not "chrome"**: that
+  word already names [`../writeme/`](../writeme/README.md)'s CodeMirror frame,
+  which is why `orchestrate` declined it for its own token vocabulary and named
+  that a _house token_ instead.
+- **the judged claim** — one submitted claim, how it was judged, and the cursor
+  it was judged at, held as one value because it is one event. It is what the
+  session records and what the _announcement_ is built from: the claim tells one
+  submission from the next, and the cursor tells which element it was about,
+  which the claim alone cannot say. ⚠ The sibling lens
+  [`../parsons/`](../parsons/README.md) calls its version of this concept an
+  **attempt** — any submission with its judgement, successful ones included —
+  where this lens's _attempt_ below is narrower and counts only the failures.
+  One region, one word with two widths; named here so neither is read as the
+  other.
 - **attempt** — one submitted claim that did not make the element fall. Attempts
   are counted per element and reset when the cursor advances; both configured
   thresholds are read against that count.

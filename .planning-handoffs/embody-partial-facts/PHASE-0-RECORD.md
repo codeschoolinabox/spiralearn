@@ -106,7 +106,12 @@ points are settled.
    tree, while README § Failure grammar promises a loud report and data-model.md
    § Invariants says machine-arm violations are runtime-guarded; only the span
    check guards today, and `deriveEnvironment` catches on BOTH arms. Needs a
-   ruling; proposed as its own increment.
+   ruling; proposed as its own increment. **RULED AND DISCHARGED 2026-09-10**
+   (human ruling 2026-09-10, live): the machine-arm catch landed red-first at
+   `24aae02b` — toStageCause-originated 'entwined' cause, the deriveEnvironment
+   machine-catch twin, nine-row battery including the positive-prefix wording
+   discriminator ('the walk threw over a valid tree') that separates all three
+   of the function's report paths. README's promise is now true of the code.
 9. **Zero-dummy boundary row deliberately absent** (S2 B3 AR-3 concern 3,
    2026-09-03): `foo(1,2` throws under acorn yet recovers under loose with ZERO
    dummy nodes [measured: the B3 reviewer's live probe] — a recovered tree with
@@ -191,7 +196,14 @@ points are settled.
     argument. Options proposed: narrow the doc sentence (types.ts is locked
     contract surface — human edit), or add a shape-closure guard test to
     derive-ast coverage that fails loudly if a third invented shape or a
-    differently-spelled dummy ever lands.
+    differently-spelled dummy ever lands. **RULED AND DISCHARGED 2026-09-10**
+    (human ruling 2026-09-10, live: BOTH options): the shape-closure guard
+    landed at `fbc883db` (five rows over acorn-loose's own dummyNode
+    end-equals-start invariant — an independent oracle, not a predicate mirror —
+    with the fixture-scoped boundary control: a valid template's real zero-width
+    TemplateElement is never enumerated), and the doc narrowing at `baa7fa4c`
+    (introduced-by only, the subsumption parenthetical, both dated ruling
+    parentheticals; the two ordinary comment surfaces tense-fixed with it).
 11. **The machine twin owes its recovering-reader section** (S2 AR-5 concern 1,
     2026-09-09): `notional-machine.md` § When the scanner stops says the reader
     "is not installed; … it owes its own section of this document when it is —

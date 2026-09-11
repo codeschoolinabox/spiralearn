@@ -76,15 +76,24 @@ for my $i (@$c4ord) {
 # the document asserts what is true NOW. History elsewhere is left alone.
 {
   my ($banner_census) = $src =~ /(\x{26a0}[^\n]*Walked is not closed.*?)\n\n/s;
+  # ⛔ AN ARM THAT CANNOT LOCATE ITS SUBJECT MUST SAY SO AND FAIL. A prose anchor
+  # is exactly what prettier reflows away, and a silently-unanchored arm is
+  # indistinguishable from a passing one -- the shape every one of this
+  # campaign's nine instrument failures has taken [AR-5, 2026-09-11].
+  fail("FAIL GATE-CENSUS-ANCHOR-LOST: the banner census paragraph did not resolve -- this arm is OFF\n")
+    unless defined $banner_census;
   if (defined $banner_census) {
     # ⚠ `open` MUST be in this hash. An earlier revision matched `open=NN` in
     # the pattern and omitted the key, so `next unless exists` skipped every
     # hit and the arm was DEAD -- caught by planting a stale figure, which is
     # the direction a one-directional plant never reaches.
     my $open_now = grep { my @c = cells($rec->{$_}); ($c[5] // '') =~ /\x{2b1c}/ } @$ord;
-    my %live = (ids => scalar(@all), rows => scalar(@$ord),
-                c4 => scalar(@$c4ord), open => $open_now);
-    while ($banner_census =~ /\b(ids|rows|c4|open)=(\d+)/g) {
+    # `walked` belongs here too: the banner publishes a walked figure, and
+    # omitting the key is the same shape as the `open` bug one field over.
+    my $walked_now = grep { my @c = cells($rec->{$_}); ($c[1] // '') =~ /walked/ } @$ord;
+    my %live = (ids => scalar(@all), rows => scalar(@$ord), c4 => scalar(@$c4ord),
+                open => $open_now, walked => $walked_now);
+    while ($banner_census =~ /\b(ids|rows|c4|open|walked)=(\d+)/g) {
       my ($k, $v) = ($1, $2);
       next unless exists $live{$k};
       fail("FAIL GATE-STALE-CENSUS: the pass banner says $k=$v, live census says $k=$live{$k}\n")
@@ -140,6 +149,8 @@ fail("FAIL GATE-WALK-UNMARKED: $_ is in the banner list but its disposition cell
 # paragraph below it deliberately quotes the two counts that WERE wrong.
 {
   my ($banner) = $src =~ /(\*\*PASS 2 \x{2014} IN PROGRESS.*?)\n\n/s;
+  fail("FAIL GATE-PKG-ANCHOR-LOST: the `**PASS 2` paragraph did not resolve -- this arm is OFF\n")
+    unless defined $banner;
   if (defined $banner) {
     my $Q = 'src/lib/study-lenses--deprecated-architecture';
     my %pkg = map { $_ => 1 } qw(lib/linting lib/formatting-editor lib/completing
@@ -150,8 +161,14 @@ fail("FAIL GATE-WALK-UNMARKED: $_ is in the banner list but its disposition cell
       next unless $pkg{$name};
       my @f = `find $Q/$name -type f 2>/dev/null`;
       my $actual = scalar @f;
+      # The `[ "$n" -gt 0 ]` floor SPEC § Every lister carries a floor already
+      # requires: "exit 1 when it matches nothing, and refuse when any cited
+      # quarry file does not resolve." An earlier form suppressed the check when
+      # find returned nothing -- exiting 0 in precisely the case the floor exists
+      # for [AR-5, 2026-09-11].
+      fail("FAIL GATE-PKG-UNRESOLVED: $name resolves to 0 files in the tree\n") unless $actual;
       fail("FAIL GATE-PKG-COUNT: banner says $name has $claimed files, tree has $actual\n")
-        if $actual && $claimed != $actual;
+        if $actual != $claimed;
     }
   }
 }

@@ -11,8 +11,11 @@
 #   4. lslice is unchanged.
 #
 # ⚠ Its live-rows figure is NOT the row census. It is BLIND to a table broken by
-# a blank line: at HEAD it reports live-rows=28 buried-rows=0 over a ledger whose
-# four last rows do not render. A (render-check) owns the census and runs FIRST.
+# a blank line: over the ledger as committed at 2a9d9ea7 it REPORTED
+# live-rows=28 buried-rows=0, exit 0, while four rows did not render. It is
+# equally blind to an unescaped pipe inside a cell, which dropped a 60-row table
+# to zero rendered rows with this check still green. A (render-check) owns the
+# census and runs FIRST.
 #
 # Run from the repository root, on EVERY campaign document. The row and slice
 # arms are LEDGER-ONLY and switch themselves off elsewhere.

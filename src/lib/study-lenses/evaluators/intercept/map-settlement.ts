@@ -97,14 +97,23 @@ import type {
  * reason — outranking even the io flag in both directions (run's step-0
  * ruling 2026-08-19, mirrored). The io flag answers next: an io failure
  * reaches the machinery as its generic causes, so without this step the
- * `'io'` arm would be unreachable. Then a well-formed worker halt
- * recording a throw — the guard's trip when present (structural, never a
- * message match), else the program's own throw with its attributed call
- * site. Then an engine-made error — the budget when that is its
- * structured cause, the machinery defect otherwise. Then a completed run
+ * `'io'` arm would be unreachable. Then an ENGINE-authored stop record,
+ * read from `haltOrigin` before any shape-narrowing of the payload: the
+ * creation gate refused the source intercept posed, so no worker ever
+ * ran. Then a well-formed worker halt recording a throw — the guard's
+ * trip when present (structural, never a message match), else the
+ * program's own throw with its attributed call site. Then an engine-made
+ * error — the budget when that is its structured cause, the machinery
+ * defect otherwise. Then a completed run
  * carrying its natural halt is `'complete'` with the run total. Every
  * remaining combination is the defensive defect arm with cause
  * `'unreachable-outcome'`.
+ *
+ * The engine step's subordination to step 0 and the io flag is deliberate
+ * and governed: those precedences are ruled (human ruling 2026-08-19,
+ * run's step-0 ruling mirrored) and this seam holds no ruling to reorder
+ * them. It is NOT justified by the collision being unreachable — that
+ * reasoning is what let both mappers fall a contract behind.
  *
  * Every arm carries the common record: the delivered `events` (the one
  * archive), the `code` and `options` echoes, the result-side `entwined`
@@ -309,12 +318,34 @@ function isRecord(event: InterceptEvent): boolean {
  * the engine record's, because a `'SyntaxError'` sitting in a result's
  * `name` reads as the learner's own error, and the refused text is the
  * INSTRUMENTED source, wrapped call expressions and all. The engine's
- * `name` and `message` ride the message as quoted evidence; acorn writes
- * its position into that message already, so no coordinate is asserted.
- * `phase`, `line`, and `column` go unread — and note that intercept's own
- * deeper narrowing has no business here either: `isLocShaped` gates the
- * WORKER record's attributed call site, a different field on a different
- * record.
+ * `name` and `message` ride the message as quoted evidence, and `phase`
+ * goes unread — the origin already answered what it would have been
+ * consulted for. Note that intercept's own deeper narrowing has no
+ * business here either: the worker record's call-site check gates a
+ * different field on a different record.
+ *
+ * The POSITION is carried structurally as `posedPosition` (run's rule,
+ * mirrored), because HR-25 rejected discarding position at the one place
+ * the engine can report it structurally. It matters more here than on
+ * run: every call expression is wrapped, so a column on line 1 can sit far
+ * from where the learner's own text has it — which makes labelling the
+ * coordinate space the difference between data a renderer can convert and
+ * a number that quietly lies. The redundant rendering is removed from the
+ * quoted words for the same reason; see {@link withoutStatedPosition}.
+ *
+ * What is NOT yet done, and is named rather than hidden: intercept could
+ * go further than run here. The assembly site already builds a per-line
+ * column delta table, and extending it across the wrap as well as the
+ * guard splice would let this arm report in the LEARNER's own
+ * coordinates — which is what HR-25 was for. That is its own increment;
+ * mirroring run's shape today imports run's constraint (no wrap, no delta
+ * table) into the module that does not have it.
+ *
+ * The warn stays, because the arm is defect-kinded and the region wants a
+ * broken machine loud — but it names what to CHECK rather than what
+ * broke, because this route has two possible origins the seam cannot tell
+ * apart: instrumentation that mangled the source, or a lens posing an
+ * execution axis the facts' own parse goal does not match.
  *
  * The cause names the EVENT, never the blame — the arm's `kind` already
  * carries that. Attribution would be a claim this seam cannot make: the
@@ -336,8 +367,9 @@ function posedSourceRefused(
 	}
 
 	console.warn(
-		`intercept: the engine refused the source intercept posed (outcome "${settlement.outcome}"). The posed source is the instrumented text, not the learner's own.`,
+		`intercept: the engine refused the source intercept posed (outcome "${settlement.outcome}"). Check the wrap and the guard splice, and check that the posed execution axis matches the facts' parse goal.`,
 	);
+	const words = `${record.name}: ${withoutStatedPosition(record.message, record.position)}`;
 	return freezeInPlace<InterceptResult>({
 		...base,
 		outcome: 'error',
@@ -345,31 +377,85 @@ function posedSourceRefused(
 		error: {
 			kind: 'defect',
 			name: 'Error',
-			message: `intercept posed a source the engine refused before any worker ran (outcome "${settlement.outcome}") — ${record.name}: ${record.message}`,
+			message: `intercept posed a source the engine refused before any worker ran (outcome "${settlement.outcome}") — ${words}`,
 			cause: 'posed-source-refused',
+			...(record.position === null ? {} : { posedPosition: record.position }),
 		},
 	});
+}
+
+/**
+ * The engine's words with a position rendering removed, when the removed
+ * text is provably the SAME position the arm carries structurally (run's
+ * rule, mirrored). Acorn writes its coordinate into its own message, so
+ * quoting verbatim beside a structured `posedPosition` would show one
+ * position twice — once labelled with its coordinate space, once bare —
+ * and the bare copy is the one HR-25 was opened to prevent. It matters
+ * more here than on run: the wrap moves columns on every line it touches.
+ *
+ * This is NOT the message-matching the engine forbids, which is about
+ * RECOVERING data from prose for want of a structured carriage. The
+ * carriage is what we hold, and the match is the test — a parenthetical
+ * saying anything else survives untouched.
+ */
+function withoutStatedPosition(
+	message: string,
+	position: { line: number; column: number } | null,
+): string {
+	if (position === null) {
+		return message;
+	}
+	const stated = ` (${position.line}:${position.column})`;
+	return message.endsWith(stated) ? message.slice(0, -stated.length) : message;
 }
 
 /**
  * The ENGINE record's narrowing — a second site, and not a second reading
  * of the same data: {@link narrowHalt} owns the worker-authored stop
  * record, which crosses the wire, while this one is authored thread-side
- * and never clones. `haltOrigin` has already classified; this only
- * validates the two members the arm reads, so a malformed payload can
- * never put `undefined` machine words in front of a learner. The optional
- * members go unchecked because they go unread — including any field that
- * merely LOOKS like the worker record's attributed call site.
+ * and never clones. `haltOrigin` has already classified; this validates
+ * only what the arm reads — the two words, and the finiteness of the
+ * position when one is there — so a malformed payload can never put
+ * `undefined` machine words in front of a learner. `phase` goes
+ * unchecked because it goes unread; `line` and `column` are read, so their
+ * finiteness is checked. Any field that merely LOOKS like the worker
+ * record's attributed call site goes unread and unchecked alike.
+ *
+ * It returns a PROJECTION and never `EngineHalt` itself, deliberately
+ * (run's rule, mirrored): promising all five while verifying fewer
+ * would hand back a `phase: 'nonsense'` typed as sound, on a seam whose
+ * one certainty is that a second consumer arrives when the gate lands.
  */
-function narrowEngineHalt(payload: unknown): EngineHalt | null {
+function narrowEngineHalt(payload: unknown): NarrowedEngineHalt | null {
 	if (typeof payload !== 'object' || payload === null) {
 		return null;
 	}
-	const { name, message } = payload as Partial<EngineHalt>;
-	return typeof name === 'string' && typeof message === 'string'
-		? (payload as EngineHalt)
-		: null;
+	const { name, message, line, column } = payload as Partial<EngineHalt>;
+	if (typeof name !== 'string' || typeof message !== 'string') {
+		return null;
+	}
+	const hasPosition = Number.isFinite(line) && Number.isFinite(column);
+	return {
+		name,
+		message,
+		position: hasPosition
+			? { line: line as number, column: column as number }
+			: null,
+	};
 }
+
+/**
+ * What the arm gets from an engine record: the two words it always has,
+ * and the position when the parser reached a verdict with one. A
+ * projection, never `EngineHalt` itself (run's rule, mirrored). `null`
+ * rather than absent where the parser failed without a coordinate, which
+ * the engine's abstain rule makes a real case.
+ */
+type NarrowedEngineHalt = {
+	readonly name: string;
+	readonly message: string;
+	readonly position: { readonly line: number; readonly column: number } | null;
+};
 
 /**
  * The engine's own error, in the reference vocabulary. The budget answers

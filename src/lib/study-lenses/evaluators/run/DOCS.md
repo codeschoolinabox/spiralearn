@@ -47,7 +47,7 @@ flowchart TD
     ANS["validated answer<br/>(per-verb table)"]
     FLG["io flag<br/>(closure-side classification)"]
     STL["engine settlement<br/>(+ the io flag)"]
-    RES["RunResult<br/>(precedence-mapped · halt narrowed once ·<br/>deep-frozen · memoized)"]
+    RES["RunResult<br/>(precedence-mapped · each side's record narrowed once ·<br/>deep-frozen · memoized)"]
 
     SPEC -->|"answer applicability, pure sync"| VRD
     SPEC -->|"refuse, as data"| REF
@@ -88,7 +88,8 @@ flowchart TD
   behavior rather than this seam's invention:
   - the machinery's free text, quoted rather than reworded — the timeout and
     defect arms echo an `EngineError`'s own `name` and `message`, and the
-    refused-posing arm quotes an `EngineHalt`'s;
+    refused-posing arm quotes an `EngineHalt`'s, less the position rendering it
+    carries structurally instead;
   - the settlement's raw outcome named INSIDE a message, where an arm reports a
     settlement rather than a program — both defect messages do this, quoting the
     word rather than adopting it as an answer;
@@ -97,6 +98,35 @@ flowchart TD
 
   The mirror is compile-locked inbound, and run's own cause values outbound.
 
+- **Two records, two gates, one each.** The authoring side is read from the
+  origin before either narrowing runs; each record is offered to exactly one
+  gate and, failing it, takes the defensive arm — never the other gate. Falling
+  back from one narrowing to the other would be reading the author from the
+  shape by another route, which is the technique `haltOrigin` exists to make
+  unnecessary. Each gate validates only the members its own arm reads and
+  promises no more, so a record it never fully checked is never handed on as
+  though it were whole.
+- **An absent origin is not a third case.** The machinery's contract pairs the
+  origin's presence with the payload's, so anything not declared engine-authored
+  is read as the worker's. If that pairing ever moves, this seam is where it
+  breaks.
+- **The origin step outranks the engine-made error.** The machinery documents
+  one settlement where a stop record and an error coexist — a thread hook
+  throwing during an errored halt's refinement — and on it this seam answers the
+  refused posing and the hook error is not surfaced. That is a decision, not an
+  accident of line order: neither evaluator installs a refinement hook today,
+  and if one ever does, this is the row it must revisit.
+- **An arm quotes the other side's words; it never adopts them.** The
+  refused-posing arm's own `name` stays the machinery's, because a parser's
+  error name sitting in a result's `name` reads as the learner's own error; the
+  refused record's words ride the message as evidence; and its position is
+  carried as labelled data in the posed source's coordinate space rather than
+  left inside the quoted prose. The arm removes the parser's own rendering of
+  that position from the quoted words, and ONLY when the rendering's numbers
+  equal the position the record declared — the equality is the test, so a
+  parenthetical saying anything else survives whole. Stripping by PATTERN
+  instead would be the recover-position-from-prose technique the machinery
+  forbids; stripping by equality is de-duplicating data the arm already holds.
 - **The deep freeze is run's** — the machinery freezes only its own floor; run's
   mapper deep-freezes the result it authors.
 - **The consumption laws are the library's** — inert creation, two-touch
@@ -114,6 +144,12 @@ flowchart TD
 
 ### Out of scope
 
+- WIRING the engine's creation gate — the gate is the engine's own increment and
+  sets `haltOrigin` nowhere today, so § The seam's step 2 arm is unreached until
+  it lands and has never run against a real refusal. Any drift between the
+  gate's eventual output and the shape this seam narrows stays invisible until
+  then.
+
 - Caller duties, ruled: a mock's liveness (`cancel()` is the exit) and a mock's
   side effects are the consumer's own; the spec's coherence (axis/facts pairing)
   is the consuming lens's.
@@ -123,8 +159,10 @@ flowchart TD
   try/catch split (E2) landed as the run chain's opening increment; the phase
   rows run live against it. The mechanism stays engine-owned.
 - `sandbox.html` until the chain's own increment (HR-15 cadence).
-- Run-side error positions (`line`) — a named future increment, never a stack
-  parse.
+- Run-side error positions in the LEARNER's coordinate space — a named future
+  increment, never a stack parse. The refused-posing arm's `posedPosition` is
+  not that: it is in the posed source's space, labelled as such, and no
+  translation between the two exists on run (no wrap layer, no delta table).
 
 ## Decisions
 

@@ -322,19 +322,22 @@ same record the handle carries), `visitCounts`, and `eventsByNode`.
   machinery's causes minus timeout, plus `'unreachable-outcome'` and
   `'posed-source-refused'` — the engine's creation gate refusing the source
   intercept posed, thread-side, before any worker existed; the `kind` carries
-  the blame and the `cause` carries the EVENT, so the arm says what the
-  machinery did and never who is at fault for it), the mirror compile-locked
-  inbound and intercept's own values outbound — and differs where intercept is
-  richer: the `'javascript'` arm carries the ATTRIBUTED CALL SITE (error `line`
-  restored ON intercept, its escalated ruled row — the wrap-style span, richer
-  than the reference's line): the wrap's recorded innermost live call for an
-  in-wrap throw, or the one sanctioned stack-parse position for the
-  no-live-frame residual (§ The seam carries the exception and its constraint).
-  The `'javascript'` arm's phase is run's convergence (`ErrorPhase`, the one arm
-  where it varies; the rows run live against the landed E2 split). The
-  reference's `line?`/`phase` on the timeout and iteration-limit arms do not
-  return — run's phase convergence covers the phase halves, and those arms'
-  `line` has no honest source on engine-made stops (named drops).
+  the blame and the `cause` carries the EVENT (human ruling 2026-09-09), so the
+  arm says what the machinery did and never who is at fault for it), the record
+  also carries an optional `posedPosition`, a `PosedPosition` in the posed
+  source's coordinate space present only on the refused-posing cause; the mirror
+  is compile-locked inbound and intercept's own values outbound — and differs
+  where intercept is richer: the `'javascript'` arm carries the ATTRIBUTED CALL
+  SITE (error `line` restored ON intercept, its escalated ruled row — the
+  wrap-style span, richer than the reference's line): the wrap's recorded
+  innermost live call for an in-wrap throw, or the one sanctioned stack-parse
+  position for the no-live-frame residual (§ The seam carries the exception and
+  its constraint). The `'javascript'` arm's phase is run's convergence
+  (`ErrorPhase`, the one arm where it varies; the rows run live against the
+  landed E2 split). The reference's `line?`/`phase` on the timeout and
+  iteration-limit arms do not return — run's phase convergence covers the phase
+  halves, and those arms' `line` has no honest source on engine-made stops
+  (named drops).
 - **visitCounts / eventsByNode** — the per-node join and count, both keyed by
   resolved `nodePath`, both accumulated thread-side. `visitCounts` counts
   RECORDS, the reference's own semantics: one count per dialog (at its record,
@@ -393,7 +396,9 @@ Intercept is level-blind and serves BOTH execution axes (§ The evaluator
 object), so the gate's `'module'` path is intercept's too; what keeps the arm
 unreached today is that the engine's gate is unimplemented, never the axis.
 Engine spellings never reach the result as intercept's own words — quoting is
-not answering, and the machinery's own report is quoted rather than reworded.
+not answering, and the machinery's own report is quoted rather than reworded —
+with one stated exception, the refused-posing arm's removal of a position
+rendering it carries structurally instead.
 
 **Attribution, and the one sanctioned stack parse** (human ruling 2026-08-19): a
 throw inside a live wrapped frame is attributed by the wrap's recorded innermost
@@ -461,15 +466,23 @@ fail, pending interaction, io mocks, enrichment ([`../README.md`](../README.md)
   Adjacency is an ARRAY-ORDER property of `events`: an unmocked dialog's ask and
   record are neighbours there (the program is suspended for the dialog's whole
   span).
-- **loc / offsets** — the call-site span in lines/columns and in UTF-16 offsets,
-  both in the facts' coordinate space; `null` together where no wrap attributed.
+- **the posed source · authoring side · creation gate** — region terms, borrowed
+  whole ([`../README.md`](../README.md) § Glossary — region terms): they name
+  the machinery's own vocabulary, not anything this unit owns.
+- **loc / offsets** (homonym with `posedPosition`, resolved) — the call-site
+  span in lines/columns and in UTF-16 offsets, both in the facts' coordinate
+  space — the learner's own text, because the wrap reads its spans from the
+  original parse; `null` together where no wrap attributed. `posedPosition` is
+  the other space: the posed source's, carried only by the defect arm's
+  refused-posing cause. Lines survive instrumentation 1:1; columns do not.
 - **attribution fallback** — settlement-side attribution for a throw with no
   live wrapped frame: the one sanctioned stack-parse position (§ The seam),
   column-corrected WORKER-SIDE through the config's per-line splice deltas
   (human ruling 2026-09-01 — one coordinate space on the wire) and joined to its
   entwined node via `byOffset` ascent at enrichment.
-- **the stop record** — intercept's worker-authored stop payload: run's members
-  plus the attributed call site.
+- **the stop record** — intercept's WORKER-authored stop payload (the genus
+  covers the engine-authored one too — see _authoring side_): run's members plus
+  the attributed call site.
 - **verb / io error / io flag** — run's entries, borrowed whole
   ([`../run/README.md`](../run/README.md) § Glossary); intercept's io error
   record carries `source` in place of run's `verb` field.

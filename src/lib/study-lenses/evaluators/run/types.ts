@@ -29,6 +29,7 @@ import type {
 	EvaluationSpec,
 	ExecutionBase,
 	MachineryDefectKind,
+	PosedPosition,
 } from '../types.js';
 
 export type { LimitTrip } from '../lib/iteration-guard/types.js';
@@ -105,8 +106,8 @@ export type IoVerb = 'prompt' | 'alert' | 'confirm';
  * machinery cause would be honest (pin run:289) — and run's own
  * `'posed-source-refused'` for the engine's creation gate refusing the
  * source run posed, thread-side, before any worker existed. The two
- * run-owned values follow the arm's rule: the `kind` carries the blame,
- * the `cause` carries the EVENT — so this one names what the machinery
+ * run-owned values follow the arm's rule (human ruling 2026-09-09): the
+ * `kind` carries the blame, the `cause` carries the EVENT — so this one names what the machinery
  * did, never who is at fault for it. Attribution would be a claim the
  * mapper cannot make: the posed source is the instrumented text, and the
  * region holds instrumentation assumed-sound (human ruling 2026-08-12),
@@ -180,8 +181,11 @@ export type IterationLimitResultError = {
 };
 
 /**
- * The machinery broke — never the learner's error, and never a phase of
- * the learner's program (no `phase` member, deliberately). The
+ * The machinery broke, or could not proceed on what it was posed — the
+ * region's own definition of the kind (`../README.md` § Outcomes, errors,
+ * refusals; the second clause added by human ruling 2026-09-10), never an
+ * attribution to the learner's own text, and never a phase of the
+ * learner's program (no `phase` member, deliberately). The
  * discriminant literal is the kind's pin; the record is run's own.
  */
 export type MachineryDefectError = {
@@ -189,6 +193,12 @@ export type MachineryDefectError = {
 	readonly name: string;
 	readonly message: string;
 	readonly cause: RunDefectCause;
+	/**
+	 * Where the engine's parser stopped, in the posed source's coordinate
+	 * space — present only on `'posed-source-refused'`, and only when the
+	 * parser reached a verdict carrying one.
+	 */
+	readonly posedPosition?: PosedPosition;
 };
 
 /**

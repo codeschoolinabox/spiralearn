@@ -84,7 +84,7 @@ flowchart TD
     FLG --> STL
     ASK -->|"a console record · an error"| ENR
     ENR -->|"deliver in worker order,<br/>steps gapped where a mock answered"| HND
-    ASM -->|"natural end · throw · trip ·<br/>budget · cancel · fail"| STL
+    ASM -->|"natural end · throw · trip · budget · cancel · fail ·<br/>the gate's refusal of the posed source"| STL
     STL -->|"map under the precedence,<br/>reference vocabulary only"| RES
     RES -->|"fulfills .result — memoized"| HND
 ```
@@ -100,7 +100,8 @@ flowchart TD
   stop record is a different record with a different author, so it carries its
   own single narrowing at its own step rather than passing through the worker's
   — and that narrowing validates only the two members its arm reads, never
-  reaching for `isLocShaped`, which gates a field on the other record entirely.
+  reaching for the worker record's own call-site check, which gates a different
+  field on a different record.
 - **Which side authored a payload is read from `haltOrigin`, never from the
   payload's shape** — the engine's contract states it (HR-25), the field exists
   so no consumer needs to sniff, and the origin step precedes the worker
@@ -113,12 +114,45 @@ flowchart TD
   engine outcome value is ever an intercept outcome. Quoting is not answering,
   and three things the rule does not forbid: the machinery's free text, quoted
   rather than reworded (the timeout and defect arms echo an `EngineError`'s own
-  `name` and `message`, and the refused-posing arm quotes an `EngineHalt`'s);
-  the settlement's raw outcome named INSIDE a message, where an arm reports a
-  settlement rather than a program, which both defect messages do; and the three
-  mirrored cause values, spelled identically to the machinery's on purpose,
-  which is what makes the mirror lockable. Locked inbound by that mirror, and
-  outbound for intercept's own values (run's rule, mirrored).
+  `name` and `message`, and the refused-posing arm quotes an `EngineHalt`'s,
+  less the position rendering it carries structurally instead); the settlement's
+  raw outcome named INSIDE a message, where an arm reports a settlement rather
+  than a program, which both defect messages do; and the three mirrored cause
+  values, spelled identically to the machinery's on purpose, which is what makes
+  the mirror lockable. Locked inbound by that mirror, and outbound for
+  intercept's own values (run's rule, mirrored).
+- **Two records, two gates, one each.** The authoring side is read from the
+  origin before either narrowing runs; each record is offered to exactly one
+  gate and, failing it, takes the defensive arm — never the other gate. Falling
+  back from one narrowing to the other would be reading the author from the
+  shape by another route, which is the technique `haltOrigin` exists to make
+  unnecessary. Each gate validates only the members its own arm reads and
+  promises no more, so a record it never fully checked is never handed on as
+  though it were whole.
+- **An absent origin is not a third case.** The machinery's contract pairs the
+  origin's presence with the payload's, so anything not declared engine-authored
+  is read as the worker's. If that pairing ever moves, this seam is where it
+  breaks.
+- **The origin step outranks the engine-made error.** The machinery documents
+  one settlement where a stop record and an error coexist — a thread hook
+  throwing during an errored halt's refinement — and on it this seam answers the
+  refused posing and the hook error is not surfaced. That is a decision, not an
+  accident of line order: neither evaluator installs a refinement hook today,
+  and if one ever does, this is the row it must revisit.
+- **An arm quotes the other side's words; it never adopts them.** The
+  refused-posing arm's own `name` stays the machinery's, because a parser's
+  error name sitting in a result's `name` reads as the learner's own error; the
+  refused record's words ride the message as evidence; and its position is
+  carried as labelled data in the posed source's coordinate space rather than
+  left inside the quoted prose. The arm removes the parser's own rendering of
+  that position from the quoted words, and ONLY when the rendering's numbers
+  equal the position the record declared — the equality is the test, so a
+  parenthetical saying anything else survives whole. Stripping by PATTERN
+  instead would be the recover-position-from-prose technique the machinery
+  forbids; stripping by equality is de-duplicating data the arm already holds.
+- **The refused posing is the one mapped arm whose archive is empty by
+  construction** — the gate precedes every run resource, so no moment was ever
+  delivered and both joins are empty. Emptiness there is the fact, not a loss.
 - **The deep freeze is intercept's** — with the accessors as the named, scoped
   no-mutable-closures exception: installed at enrichment before the machinery's
   freeze-at-yield, never written after yield.
@@ -146,6 +180,13 @@ flowchart TD
   stack-parse position's conversion landed worker-side (human ruling
   2026-09-01). Both stay out of this sketch's own phases.
 - run's surfaces, the engine's internals, the deprecated region, `danger`.
+- REPORTING the refusal in the learner's own coordinates — named, not done.
+  `posedPosition` is in the posed source's space, mirroring run. intercept could
+  go further: the assembly site already builds a per-line column delta table
+  across the guard splice, and extending it across the wrap would let this arm
+  translate. That is its own increment; mirroring run's shape today imports
+  run's constraint — no wrap, no delta table — into the module that does not
+  have it.
 - WIRING the engine's creation gate — the gate itself is the engine's own
   increment and sets `haltOrigin` nowhere today, so the mapper's refused-posing
   arm stays unreached until it lands. What is NO LONGER out of scope is the

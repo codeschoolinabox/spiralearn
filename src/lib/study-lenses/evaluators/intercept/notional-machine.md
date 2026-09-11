@@ -152,6 +152,14 @@ specified consequences:
   no program. That refusal is its own discriminated defect, and the machine
   tells it apart from a worker's stop by asking WHICH SIDE wrote the record,
   never by looking at the record's shape.
+- What it hands back about WHERE it stopped is one labelled number pair, not a
+  number in the prose. The parser's own words say the position too; the machine
+  removes that copy when the words state the same position, and keeps the
+  labelled one. It leaves a parenthetical stating a DIFFERENT position alone,
+  because the machine will not rewrite words it cannot vouch for — and where the
+  parser stopped without a position at all, there is nothing to label and
+  nothing to remove. It belongs to the source the machine was posed — the one
+  with the counters and the wrapped calls already in it — and the label says so.
 - The source it refuses is the one IT was posed, which is not the source the
   learner wrote: the wrapped calls and the guard's counters are already in it.
   So the machine reports what happened and stops there. It does not say the
@@ -159,6 +167,14 @@ specified consequences:
   either — a lens may pose an execution axis the program's own goal does not
   match, and then the refusal really is about the learner's program. The machine
   cannot tell those apart, so it claims neither.
+- Which of those two answers a learner sees depends on how the run was POSED,
+  and the rule is one rule rather than two. Posed as a function, the program is
+  built inside the sandbox, so a build failure happens with a sandbox around it
+  and the machine answers as it always has: the learner's own error, marked as
+  having happened before the program ran. Posed as a module, the machine reads
+  the source before any sandbox exists, so a refusal there has no run to
+  describe — and the machine reports the event instead of naming a culprit. Same
+  rule, different machinery.
 - The result is the whole archive: every delivered event, the echoes, the joins.
   One shot — a settled stream does not replay; the `events` array is the record.
 

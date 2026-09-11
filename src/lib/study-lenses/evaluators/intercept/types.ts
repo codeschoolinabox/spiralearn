@@ -30,6 +30,7 @@ import type {
 	EvaluationSpec,
 	Execution,
 	MachineryDefectKind,
+	PosedPosition,
 	PendingInteraction,
 } from '../types.js';
 
@@ -262,8 +263,8 @@ export type InterceptEvent =
  * `'posed-source-refused'` for the engine's creation gate refusing the
  * source intercept posed, thread-side, before any worker existed.
  *
- * Both follow the arm's rule: the `kind` carries the blame, the `cause`
- * carries the EVENT. The refusal names what the machinery did, never who
+ * Both follow the arm's rule (human ruling 2026-09-09): the `kind` carries
+ * the blame, the `cause` carries the EVENT. The refusal names what the machinery did, never who
  * is at fault for it — attribution is a claim the seam cannot make, since
  * the region holds instrumentation assumed-sound (human ruling
  * 2026-08-12) while a lens may pose an axis the facts' own goal does not
@@ -335,8 +336,11 @@ export type IterationLimitResultError = {
 };
 
 /**
- * The machinery broke — never the learner's error, never a phase of the
- * learner's program (no `phase`, deliberately). Discriminant kind-pinned;
+ * The machinery broke, or could not proceed on what it was posed — the
+ * region's own definition of the kind (`../README.md` § Outcomes, errors,
+ * refusals; the second clause added by human ruling 2026-09-10), never an
+ * attribution to the learner's own text, never a phase of the learner's
+ * program (no `phase`, deliberately). Discriminant kind-pinned;
  * the record intercept's own.
  */
 export type MachineryDefectError = {
@@ -344,6 +348,12 @@ export type MachineryDefectError = {
 	readonly name: string;
 	readonly message: string;
 	readonly cause: InterceptDefectCause;
+	/**
+	 * Where the engine's parser stopped, in the posed source's coordinate
+	 * space — present only on `'posed-source-refused'`, and only when the
+	 * parser reached a verdict carrying one.
+	 */
+	readonly posedPosition?: PosedPosition;
 };
 
 /**

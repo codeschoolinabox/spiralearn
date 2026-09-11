@@ -106,15 +106,19 @@ decides whether tripping ends the run. Consequences a holder can predict:
   where it varies; every other learner-facing arm is mid-run by construction,
   and the defect arm carries none: a broken machine is not a phase of the
   learner's program.
-- No machine ran → no machinery cause is honest: a settlement shape run cannot
-  answer surfaces as the defect arm's own `'unreachable-outcome'` — loud, never
-  a guess dressed as a learner error.
-- One failure before the sandbox existed has a name of its own. The machine
-  reads the posed source before it builds anything, and it can refuse it there —
-  on the thread, with no worker, no globals, and no program. That refusal is the
-  defect arm's `'posed-source-refused'`, and the machine tells the two apart by
-  asking WHICH SIDE wrote the stop record, never by looking at the record's
-  shape.
+- No machine ran → no machinery cause is honest: an assemble-time failure before
+  the sandbox existed, or a settlement shape run cannot answer, surfaces as the
+  defect arm's own `'unreachable-outcome'` — loud, never a guess dressed as a
+  learner error.
+- One failure before the sandbox existed has a name of its own, and it is not
+  that one. The machine reads the posed source before it builds anything, and it
+  can refuse it there — on the thread, with no worker, no globals, and no
+  program. That refusal is the defect arm's `'posed-source-refused'`. So two
+  distinct things happen before the sandbox exists: assembling the run can
+  break, which stays `'unreachable-outcome'` because no stop record exists to
+  read; and the posed source can be refused, which carries a stop record the
+  machine itself wrote. The machine separates the refusal from a worker's own
+  stop by asking WHICH SIDE wrote that record, never by looking at its shape.
 - The machine refuses the source IT was posed, which is not the source the
   learner wrote: the guard's counters are already spliced into it by then. So
   the arm reports what happened and stops there. It does not say the learner's
@@ -122,6 +126,22 @@ decides whether tripping ends the run. Consequences a holder can predict:
   culprit either — a lens may pose an execution axis the program's own goal does
   not match, and then the refusal really is about the learner's program. The
   machine cannot tell those apart, so it claims neither.
+- What it hands back about WHERE it stopped is one labelled number pair, not a
+  number in the prose. The parser's own words say the position too; the machine
+  removes that copy when the words state the same position, and keeps the
+  labelled one. It leaves a parenthetical stating a DIFFERENT position alone,
+  because the machine will not rewrite words it cannot vouch for — and where the
+  parser stopped without a position at all, there is nothing to label and
+  nothing to remove. It belongs to the source the machine was posed — the one
+  with the counters already in it — and the label says so.
+- Which of those two answers a learner sees depends on how the run was POSED,
+  and the rule is one rule rather than two. Posed as a function, the program is
+  built inside the sandbox, so a build failure happens with a sandbox around it
+  and the machine answers as it always has: the learner's own error, marked as
+  having happened before the program ran. Posed as a module, the machine reads
+  the source before any sandbox exists, so a refusal there has no run to
+  describe — and the machine reports the event instead of naming a culprit. Same
+  rule, different machinery.
 - A run can end with no consumer action: `seconds` absent means the machinery's
   default budget applies, and the resolved number is echoed on `options.seconds`
   either way.

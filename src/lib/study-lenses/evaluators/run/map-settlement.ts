@@ -187,10 +187,27 @@ export default function mapSettlement(
  * record's, because a `'SyntaxError'` sitting in a result's `name` reads
  * as the learner's own error, and the refused text is the INSTRUMENTED
  * source. The engine's `name` and `message` ride the message instead, as
- * quoted evidence; acorn writes its position into that message already, so
- * no coordinate is asserted here. `phase`, `line`, and `column` go unread:
- * only lines survive instrumentation 1:1, and run carries no position on
- * any arm.
+ * quoted evidence, and `phase` goes unread — the origin already answered
+ * what it would have been consulted for.
+ *
+ * The POSITION is carried, structurally, as `posedPosition`, and that is
+ * HR-25's own instruction rather than a concession to it: "the axis exists
+ * to fix a POSITION defect — today a learner's syntax error is reported
+ * against a brace the learner never typed — so discarding position at the
+ * one place the engine can report it structurally was rejected". An
+ * earlier revision of this arm read no position and quoted acorn's message
+ * whole, which discarded the recoverable half and shipped the unrecoverable
+ * half: the coordinate still reached the reader, as prose, unlabelled, with
+ * no way for a renderer to convert or suppress it. Labelled data a consumer
+ * can act on is the honest form; a caveat sentence beside a bare `(1:8)` is
+ * not. The redundant rendering is removed from the quoted words for that
+ * reason — see {@link withoutStatedPosition}.
+ *
+ * The warn stays, because the arm is defect-kinded and the region wants a
+ * broken machine loud — but it names what to CHECK rather than what
+ * broke, because this route has two possible origins and the seam cannot
+ * tell them apart: instrumentation that mangled the source, or a lens
+ * posing an execution axis the facts' own parse goal does not match.
  *
  * The cause names the EVENT, never the blame — the arm's `kind` already
  * carries that. Attribution would be a claim this seam cannot make: the
@@ -212,8 +229,9 @@ function posedSourceRefused(
 	}
 
 	console.warn(
-		`run: the engine refused the source run posed (outcome "${settlement.outcome}"). The posed source is the instrumented text, not the learner's own.`,
+		`run: the engine refused the source run posed (outcome "${settlement.outcome}"). Check the instrumentation, and check that the posed execution axis matches the facts' parse goal.`,
 	);
+	const words = `${record.name}: ${withoutStatedPosition(record.message, record.position)}`;
 	return freezeInPlace<RunResult>({
 		outcome: 'error',
 		ok: false,
@@ -221,30 +239,97 @@ function posedSourceRefused(
 		error: {
 			kind: 'defect',
 			name: 'Error',
-			message: `run posed a source the engine refused before any worker ran (outcome "${settlement.outcome}") — ${record.name}: ${record.message}`,
+			message: `run posed a source the engine refused before any worker ran (outcome "${settlement.outcome}") — ${words}`,
 			cause: 'posed-source-refused',
+			...(record.position === null ? {} : { posedPosition: record.position }),
 		},
 	});
+}
+
+/**
+ * The engine's words with a position rendering removed, when the removed
+ * text is provably the SAME position the arm carries structurally.
+ *
+ * Acorn writes its coordinate into its own message as a trailing
+ * `(line:column)`, so quoting the message verbatim beside a structured
+ * `posedPosition` would put one position in front of a reader twice — once
+ * labelled with the coordinate space it belongs to, once bare. The bare
+ * one is the harmful copy: HR-25 exists because a learner pointed at a
+ * position in text they never wrote is the defect the whole axis was
+ * opened to fix.
+ *
+ * This is NOT the message-matching the engine forbids. That prohibition
+ * is about RECOVERING data from a string — reading a position out of prose
+ * because no structured carriage exists. Here the structured carriage is
+ * what we already hold, and the match is the test: the rendering is
+ * removed only when its numbers equal the ones the record declared, so a
+ * message whose parenthetical says something else survives untouched.
+ */
+function withoutStatedPosition(
+	message: string,
+	position: { line: number; column: number } | null,
+): string {
+	if (position === null) {
+		return message;
+	}
+	const stated = ` (${position.line}:${position.column})`;
+	return message.endsWith(stated) ? message.slice(0, -stated.length) : message;
 }
 
 /**
  * The ENGINE record's narrowing — a second site, and not a second reading
  * of the same data: {@link narrowHalt} owns the worker-authored payload,
  * which crosses the wire, while this one is authored thread-side and never
- * clones. `haltOrigin` has already classified; this only validates the two
- * members the arm reads, so a malformed payload can never put `undefined`
- * machine words in front of a learner. The optional members go unchecked
- * because they go unread.
+ * clones. `haltOrigin` has already classified; this validates only what the arm
+ * reads — the two words, and the finiteness of the position when one is
+ * there — so a malformed payload can never put `undefined` machine words
+ * in front of a learner.
+ *
+ * It returns a PROJECTION and never `EngineHalt` itself, deliberately.
+ * `phase` goes unchecked because it goes unread; `line` and `column` are
+ * read, so their finiteness is checked. A function that promised all five
+ * while verifying fewer would hand back a `phase: 'nonsense'` typed as
+ * sound, and this is a seam whose one certainty is that a second consumer
+ * arrives when the gate lands. Narrowing the return keeps every member the arm
+ * does NOT read — `phase` above all — out of reach without the checks
+ * that would earn it, which is the right order.
  */
-function narrowEngineHalt(payload: unknown): EngineHalt | null {
+function narrowEngineHalt(payload: unknown): NarrowedEngineHalt | null {
 	if (typeof payload !== 'object' || payload === null) {
 		return null;
 	}
-	const { name, message } = payload as Partial<EngineHalt>;
-	return typeof name === 'string' && typeof message === 'string'
-		? (payload as EngineHalt)
-		: null;
+	const { name, message, line, column } = payload as Partial<EngineHalt>;
+	if (typeof name !== 'string' || typeof message !== 'string') {
+		return null;
+	}
+	const hasPosition = Number.isFinite(line) && Number.isFinite(column);
+	return {
+		name,
+		message,
+		position: hasPosition
+			? { line: line as number, column: column as number }
+			: null,
+	};
 }
+
+/**
+ * What the arm actually gets from an engine record: the two words it
+ * always has, and the position when the parser reached a verdict with one.
+ * A projection, never `EngineHalt` itself — promising five members while
+ * checking some of them is the trust this seam declines to extend, and
+ * `phase` stays unread because the origin already said everything the
+ * classification needed.
+ *
+ * `position` is `null` rather than absent when the parser failed without
+ * one, which `HaltPhase`'s abstain rule makes a real case: both members
+ * are optional on the engine's record precisely because a parser can fail
+ * without reaching a coordinate.
+ */
+type NarrowedEngineHalt = {
+	readonly name: string;
+	readonly message: string;
+	readonly position: { readonly line: number; readonly column: number } | null;
+};
 
 /**
  * The engine's own error, in the reference vocabulary. The budget answers

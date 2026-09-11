@@ -414,8 +414,9 @@ describe('mapSettlement', () => {
 					kind: 'defect',
 					name: 'Error',
 					message:
-						'run posed a source the engine refused before any worker ran (outcome "errored") \u2014 SyntaxError: Unexpected token (1:8)',
+						'run posed a source the engine refused before any worker ran (outcome "errored") — SyntaxError: Unexpected token',
 					cause: 'posed-source-refused',
+					posedPosition: { line: 1, column: 8 },
 				},
 			});
 		});
@@ -467,11 +468,16 @@ describe('mapSettlement', () => {
 		});
 
 		it.each([
-			['SyntaxError', 'Unexpected token (1:8)'],
-			['RangeError', 'Maximum call stack size exceeded'],
+			['SyntaxError', 'Unexpected token (1:8)', 'Unexpected token'],
+			[
+				'RangeError',
+				'Maximum call stack size exceeded',
+				'Maximum call stack size exceeded',
+			],
+			['SyntaxError', 'Unexpected token (9:9)', 'Unexpected token (9:9)'],
 		])(
-			'the arm quotes the engine words it was given \u2014 %s',
-			(name, message) => {
+			'the arm quotes the engine words it was given — %s %s',
+			(name, message, quoted) => {
 				const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 				const mapped = mapSettlement(
 					settlementOf({
@@ -487,7 +493,7 @@ describe('mapSettlement', () => {
 
 				expect(mapped).toHaveProperty(
 					'error.message',
-					`run posed a source the engine refused before any worker ran (outcome "errored") \u2014 ${name}: ${message}`,
+					`run posed a source the engine refused before any worker ran (outcome "errored") — ${name}: ${quoted}`,
 				);
 			},
 		);
@@ -573,7 +579,7 @@ describe('mapSettlement', () => {
 
 			expect(mapped).toHaveProperty(
 				'error.message',
-				'run posed a source the engine refused before any worker ran (outcome "timed-out") \u2014 SyntaxError: Unexpected token (1:8)',
+				'run posed a source the engine refused before any worker ran (outcome "timed-out") — SyntaxError: Unexpected token',
 			);
 		});
 
@@ -682,6 +688,40 @@ describe('mapSettlement', () => {
 			warn.mockRestore();
 
 			expect(mapped).toHaveProperty('error.cause', 'unreachable-outcome');
+		});
+
+		it('an engine record without a position carries no posedPosition', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: { name: 'SyntaxError', message: 'the parser gave up' },
+					haltOrigin: 'engine',
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped).not.toHaveProperty('error.posedPosition');
+		});
+
+		it('a non-finite position is no position at all', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const mapped = mapSettlement(
+				settlementOf({
+					outcome: 'errored',
+					halt: { ...engineHaltOf(), line: Number.NaN },
+					haltOrigin: 'engine',
+				}),
+				null,
+				programOf('let x = 1;\n'),
+				3,
+			);
+			warn.mockRestore();
+
+			expect(mapped).not.toHaveProperty('error.posedPosition');
 		});
 
 		it('the arm warns exactly once', () => {

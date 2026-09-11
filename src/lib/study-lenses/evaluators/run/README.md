@@ -252,41 +252,60 @@ carries no phase: a broken machine is not a phase of the learner's program.
   decoded span — never a bare loc. The reference's `limit` echo is dropped
   (signed 2026-08-06): the caller supplied `spec.iterations` and holds its own
   copy, and the trip is strictly richer.
-- **`'defect'`** — the machinery broke; never the learner's error. The
-  discriminant literal is the kind's pin (`MachineryDefectKind`); the record is
-  run's: `name`, `message`, and a `cause` mirroring the machinery's structured
-  causes minus its timeout value, plus two of run's own. `'unreachable-outcome'`
-  for a condition it refuses to guess about — a settlement combination the
-  mapper cannot answer, or an assemble-time dev condition where no machine ran
-  and no machinery cause would be honest. And `'posed-source-refused'` for the
-  engine's creation gate refusing the source run posed, thread-side, before any
-  worker existed to run it. The mirror is locked by a compile-time probe in the
-  suite, inbound: a new machinery cause fails the build loudly (the deprecated
-  port's own net, restored); a second probe locks the outbound half, that run's
-  own values are members of the union it publishes.
+- **`'defect'`** — the machinery broke, or could not proceed on what it was
+  posed; never an attribution to the learner's own text. That is the region's
+  definition of the kind, not run's widening of it
+  ([`../README.md` § Outcomes, errors, refusals](../README.md#outcomes-errors-refusals),
+  second clause added by human ruling 2026-09-10). The discriminant literal is
+  the kind's pin (`MachineryDefectKind`); the record is run's: `name`,
+  `message`, an optional `posedPosition`, and a `cause` mirroring the
+  machinery's structured causes minus its timeout value, plus two of run's own.
+  `'unreachable-outcome'` for a condition it refuses to guess about — a
+  settlement combination the mapper cannot answer, or an assemble-time dev
+  condition where no machine ran and no machinery cause would be honest. And
+  `'posed-source-refused'` for the engine's creation gate refusing the source
+  run posed, thread-side, before any worker existed to run it. The mirror is
+  locked by a compile-time probe in the suite, inbound: a new machinery cause
+  fails the build loudly (the deprecated port's own net, restored); a second
+  probe locks the outbound half, that run's own values are members of the union
+  it publishes.
 
-  **The `kind` carries the blame; the `cause` carries the event.** That is
-  already how `'worker-error'`, `'call-error'`, and `'hook-error'` read, and it
-  is what `'posed-source-refused'` is named for: the arm says WHAT the machinery
-  did, never WHO is at fault for it. Attribution is a claim this seam cannot
-  make. The source the engine refused is the instrumented text rather than the
-  learner's own — but the region holds instrumentation assumed-sound
-  ([`../README.md`](../README.md) § Constraints, human ruling 2026-08-12), and a
-  lens is free to pose an execution axis the facts' own parse goal does not
-  match, which refuses a learner's own program for the learner's own reason. The
-  event is true in both cases; an attribution would be false in one.
+  **The `kind` carries the blame; the `cause` carries the event** (human ruling
+  2026-09-09). That is already how `'worker-error'`, `'call-error'`, and
+  `'hook-error'` read, and it is what `'posed-source-refused'` is named for: the
+  arm says WHAT the machinery did, never WHO is at fault for it. Attribution is
+  a claim this seam cannot make. The source the engine refused is the
+  instrumented text rather than the learner's own — but the region holds
+  instrumentation assumed-sound
+  ([`../README.md` § Rules every evaluator obeys](../README.md#rules-every-evaluator-obeys),
+  human ruling 2026-08-12), and a lens is free to pose an execution axis the
+  facts' own parse goal does not match, which refuses a learner's own program
+  for the learner's own reason. The event is true whichever it was, and the seam
+  cannot tell which.
 
   The record's `name` is the machinery's own, as on every other defect record —
   never the engine record's. A `'SyntaxError'` sitting in a result's `name`
   reads as the learner's own error. The engine's `name` and `message` ride the
-  `message` instead, as quoted evidence, which is also how the refusal's
-  position reaches a reader: acorn writes it into its own message already, so no
-  arm asserts a coordinate of its own.
+  `message` instead, as quoted evidence.
 
-No arm carries a source `line`: the reference's numbers came from an untested
-stack parse, the region ruling forbids stack parsing, and run has no wrap layer
-to stamp positions from — run-side call-site instrumentation is a named future
-increment, deferred at ratification (2026-08-06).
+  The refusal's POSITION is carried structurally, as `posedPosition` — a
+  `PosedPosition` in the posed source's coordinate space, the region's own type
+  (human ruling 2026-09-10). That is HR-25's instruction rather than a
+  concession to it: the axis exists to fix a position defect, so discarding
+  position where the machinery can report it structurally was rejected. Acorn
+  writes the same coordinate into its own message as a trailing `(line:column)`,
+  and the arm removes that rendering from the quoted words — but ONLY when its
+  numbers equal the ones the record already declared, so a parenthetical saying
+  anything else survives whole. That equality test is what keeps this from being
+  the recover-position-from-prose technique the machinery forbids: the
+  structured carriage is what the arm holds, and the match is the test, not the
+  source.
+
+No arm carries a position in the LEARNER's coordinate space: the reference's
+numbers came from an untested stack parse, the region ruling forbids stack
+parsing, and run has no wrap layer to stamp positions from — run-side call-site
+instrumentation is a named future increment, deferred at ratification
+(2026-08-06).
 
 ## The seam
 
@@ -315,8 +334,8 @@ knows the exchange it interrupted. The precedence, in order:
    the origin and never from the payload's shape (HR-25) — the engine's own
    contract states it, and a mapper that decided by shape would be reading the
    one thing that field exists to make unnecessary. A payload claiming
-   `'engine'` that is not an `EngineHalt` takes step 5's defensive arm instead,
-   where the "cannot map" message is true.
+   `'engine'` that is not an `EngineHalt` takes the defensive arm instead, where
+   the "cannot map" message is true.
 
    This step is subordinate to steps 0 and 1 deliberately, and the reason is
    governance rather than physics: both are ruled precedences (human ruling
@@ -338,14 +357,21 @@ knows the exchange it interrupted. The precedence, in order:
    `'unreachable-outcome'`, loudly, never a guess.
 
 The engine's spellings (`'completed'`, `'cancelled'`, `'timed-out'`, …) never
-appear on run's results; T1 — the region README's reference-to-deprecated
-correspondence ([`../README.md`](../README.md) § T1) — specifies the live
-mapping by composition, and this section is its run-side completion, with one
-named departure: T1 maps every reference `error` through the throw route, while
+appear on run's results as run's OWN words — no engine outcome value is ever a
+run `outcome`. Quoting is not answering, and the exceptions are named under §
+The seam's step 2 and in DOCS.md § Structural constraints: the machinery's free
+text rides the timeout and defect arms unreworded — with one stated exception,
+the refused-posing arm's removal of a position rendering it carries structurally
+instead — both defect messages name the settlement's raw outcome inside their
+own text, and three defect causes are spelled identically to the machinery's on
+purpose. T1 — the region README's reference-to-deprecated correspondence
+([`../README.md`](../README.md) § T1) — specifies the live mapping by
+composition, and this section is its run-side completion, with one named
+departure: T1 maps every reference `error` through the throw route, while
 precedence step 1 sends io failures to the `'io'` arm — the ledger's named
-supersede, not drift. The halt payload is narrowed exactly once, thread-side;
-anything failing the narrowing routes to the defect arm rather than being read
-field by field.
+supersede, not drift. Each authoring side's record is narrowed exactly once,
+thread-side, at its own step; anything failing a narrowing routes to the defect
+arm rather than being read field by field.
 
 Two spec fields ride the machinery unchanged: `iterations` passes through — run
 owns the cap policy, and its policy is pass-through: no clamp, no default, no
@@ -402,6 +428,9 @@ and narrow one.
 - **the mapper** — run's settlement seam: engine settlement in, run result out,
   by the seven-step precedence above (numbered 0-6, and the prose means those
   numbers literally).
+- **the posed source · authoring side · creation gate** — region terms, borrowed
+  whole ([`../README.md`](../README.md) § Glossary — region terms): they name
+  the machinery's own vocabulary, not anything this unit owns.
 - **resolved options** — `ResolvedRunOptions`, the options record echoed on the
   handle: `seconds` always populated, `iterations` and `io` as given.
 - **pre-spawn cancel** — a cancel that lands before any consumption touch: the

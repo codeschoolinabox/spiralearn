@@ -22,20 +22,47 @@
  * papered over.
  */
 
+import deepFreezeExcept from '@utils/deep-freeze-except.js';
 import freezeInPlace from '@utils/freeze-in-place.js';
 
 import type { StageCause } from '../../embody/types.js';
-import type { Caption, EmptyCount, Station } from '../types.js';
+import type { Caption, EmptyCount, Station, UnreachedCount } from '../types.js';
 
 export default function deriveCaption(
 	stations: ReadonlyArray<Station>,
-	_cause: StageCause | null,
+	cause: StageCause | null,
 ): Caption {
 	// Every arm is annotated `: Caption` before it is returned. That annotation
 	// is what makes a stray field an excess-property error: `freezeInPlace`
 	// infers its own type parameter from whatever it is handed and validates
 	// nothing, and the annotation reaches literals only — a spread of the same
 	// wrong shape type-checks clean.
+	// The cause arm is chosen FIRST, and the empty count is computed only after
+	// it is ruled out — a barred rail never counts bare stations it discards.
+	const unreached = stations.filter(
+		(station) => station.standing === 'waiting',
+	).length;
+
+	if (unreached > 0) {
+		// Unreachable by contract, on the same footing as the two count
+		// narrowings below: a barring edge implies a drawn cause, so a caller
+		// holding waiting stations without one has broken that pairing.
+		if (cause === null) {
+			throw new Error(
+				'deriveCaption: a barring edge is drawn and no cause arrived to name it',
+			);
+		}
+
+		const barred: Caption = {
+			holds: 'cause',
+			cause,
+			unreached: narrowUnreachedCount(unreached),
+		};
+		// The cause is the caller's and is frozen upstream; freezing it here
+		// would reach outside what this deriver owns.
+		return deepFreezeExcept(barred, new Set([cause]));
+	}
+
 	const empty = stations.filter(
 		(station) => station.standing === 'bare',
 	).length;
@@ -49,11 +76,21 @@ export default function deriveCaption(
 	return freezeInPlace(count);
 }
 
-// The count line's domain, as a value: `EmptyCount`'s own members, so a
-// member added to the type without a copy line here fails `satisfies`.
+// The count line's domain, as a value: `EmptyCount`'s own members. WHY a
+// runtime test guards this and the type system cannot: `satisfies` checks that
+// every ELEMENT here is a member, never that every MEMBER is present — a
+// dropped or duplicated entry compiles clean, so only an assertion over each
+// value catches one.
 const EMPTY_COUNTS = [
 	1, 2, 3, 4, 5,
 ] as const satisfies ReadonlyArray<EmptyCount>;
+
+// The unreached count's domain, on the same footing and guarded the same way:
+// a suffix of exactly two or three phases waits — `tokens` bars three, `ast`
+// and `entwined` bar two, `environment` bars nothing.
+const UNREACHED_COUNTS = [
+	2, 3,
+] as const satisfies ReadonlyArray<UnreachedCount>;
 
 // Counting stations yields a `number`, and the count line's copy is keyed by a
 // literal domain, so the number is narrowed rather than cast. The throw is
@@ -65,6 +102,22 @@ function narrowEmptyCount(count: number): EmptyCount {
 	if (withinDomain === undefined) {
 		throw new Error(
 			`deriveCaption: ${count} accessible-and-empty phases is outside the count line's domain`,
+		);
+	}
+
+	return withinDomain;
+}
+
+// The unreached count's own narrowing, on the same contract as the empty
+// count's: reaching its throw means the standings and the barring geometry
+// disagree.
+function narrowUnreachedCount(count: number): UnreachedCount {
+	const withinDomain = UNREACHED_COUNTS.find(
+		(candidate) => candidate === count,
+	);
+	if (withinDomain === undefined) {
+		throw new Error(
+			`deriveCaption: ${count} waiting phases is outside the unreached count's domain`,
 		);
 	}
 

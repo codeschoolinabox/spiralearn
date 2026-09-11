@@ -144,7 +144,7 @@ describe('deriveCaption', () => {
 		});
 	});
 
-	describe.skip('a barring edge is drawn (Boundaries)', () => {
+	describe('a barring edge is drawn (Boundaries)', () => {
 		it('the cause line takes the caption', () => {
 			expect(deriveCaption(TOKENS_BARRED, TOKENS_BREAK).holds).toBe('cause');
 		});
@@ -163,6 +163,50 @@ describe('deriveCaption', () => {
 		it('an ast break leaves two waiting rather than three', () => {
 			const caption = deriveCaption(AST_BARRED, AST_BREAK);
 			expect(caption.holds === 'cause' && caption.unreached).toBe(2);
+		});
+
+		it.each<{
+			stations: ReadonlyArray<Station>;
+			cause: StageCause;
+		}>([
+			{
+				stations: buildStations([
+					'openable',
+					'openable',
+					'openable',
+					'waiting',
+					'waiting',
+				]),
+				cause: AST_BREAK,
+			},
+			{
+				stations: buildStations([
+					'openable',
+					'openable',
+					'waiting',
+					'waiting',
+					'waiting',
+				]),
+				cause: TOKENS_BREAK,
+			},
+		])(
+			'the cause line takes the caption even with no bare station at all ($cause.stage)',
+			({ stations, cause }) => {
+				expect(deriveCaption(stations, cause).holds).toBe('cause');
+			},
+		);
+
+		it('freezes the cause arm it builds', () => {
+			expect(Object.isFrozen(deriveCaption(AST_BARRED, AST_BREAK))).toBe(true);
+		});
+
+		it('never freezes a cause it did not build', () => {
+			const cause: StageCause = {
+				stage: 'ast',
+				message: 'a cause this test still owns.',
+			};
+			deriveCaption(AST_BARRED, cause);
+			expect(Object.isFrozen(cause)).toBe(false);
 		});
 	});
 

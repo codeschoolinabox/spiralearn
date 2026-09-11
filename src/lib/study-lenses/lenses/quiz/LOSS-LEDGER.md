@@ -216,15 +216,19 @@ colorize as well.
 | `returns null when the source is genuinely unparseable`                   |
 
 ⚠ **A residue the excisions do not reach, flagged by the sketch review and owed
-to Phase 1's wave 2.** The file's _surviving_ assertions still read the
-derivation through the **nullable** contract — an optional chain and an
-empty-array fallback on every call. Under a derivation that throws, the optional
-chain is dead and the fallback makes at least one assertion **vacuous**: a check
-that every admitted question anchors to a classified element is trivially true
-over an empty result, with no non-empty guard in front of it. So "the file's
-remaining assertions are untouched" is true of their _titles_ and not of their
-bodies; the worker that un-stages this file owes each one a re-read against the
-throwing contract, and a non-empty guard where the fallback is removed.
+to Phase 1's **first** wave.** ⚠ An earlier revision of this line said wave 2,
+which was true of the wave order at the Phase-0 gate and stopped being true when
+the context-free handoff validation corrected it: the derivation's own oracle is
+the only one with no cross-edge, so it leads rather than follows. The file's
+_surviving_ assertions still read the derivation through the **nullable**
+contract — an optional chain and an empty-array fallback on every call. Under a
+derivation that throws, the optional chain is dead and the fallback makes at
+least one assertion **vacuous**: a check that every admitted question anchors to
+a classified element is trivially true over an empty result, with no non-empty
+guard in front of it. So "the file's remaining assertions are untouched" is true
+of their _titles_ and not of their bodies; the worker that un-stages this file
+owes each one a re-read against the throwing contract, and a non-empty guard
+where the fallback is removed.
 
 ⚠ **The fourth excision is the one worth pausing on.** It pinned the _internal
 re-parse_ as defence in depth, and the re-parse is gone — the classified

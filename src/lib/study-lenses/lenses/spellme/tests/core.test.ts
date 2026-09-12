@@ -318,7 +318,7 @@ describe('spellme core', () => {
 	});
 
 	describe('The way past', () => {
-		it.skip('advances the cursor when the element is handed to the machine', () => {
+		it('advances the cursor when the element is handed to the machine', () => {
 			const stream = streamOf('const x');
 			expect(
 				spellmeCore.handOver({ ...emptySession, attempts: 4 }, stream).cursor,

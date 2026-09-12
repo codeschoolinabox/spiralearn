@@ -251,10 +251,13 @@ function settle(
  * way-past threshold; the gate is unchanged by it.
  */
 function handOver(
-	_state: SessionState,
-	_stream: ReadonlyArray<StreamElement>,
+	state: SessionState,
+	stream: ReadonlyArray<StreamElement>,
 ): SessionState {
-	throw new Error('spellme handOver: not implemented');
+	return freezeInPlace<SessionState>({
+		...state,
+		cursor: positionCursor(stream, state.cursor + 1),
+	});
 }
 
 /**

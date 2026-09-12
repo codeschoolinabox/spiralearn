@@ -22,6 +22,7 @@ import PROTOCOL from './protocol.js';
 import type {
 	BufferViews,
 	FromWorkerMessage,
+	SetupMessage,
 	Transport,
 	TransportEvent,
 	TransportInit,
@@ -136,12 +137,17 @@ async function startWorker(
 
 	const sharedBuffer = new SharedArrayBuffer(PROTOCOL.BUFFER_SIZE);
 	state.views = createBufferViews(sharedBuffer);
+	// WHY the annotation: postMessage erases the envelope type, so tsc only
+	// sees an omitted SetupMessage field when the literal is typed here —
+	// the same guard the two direct-drive test harnesses carry.
+	const setup: SetupMessage = {
+		kind: 'setup',
+		sharedBuffer,
+		workerConfig: init.workerConfig,
+		execution: init.execution,
+	};
 	try {
-		worker.postMessage({
-			kind: 'setup',
-			sharedBuffer,
-			workerConfig: init.workerConfig,
-		});
+		worker.postMessage(setup);
 	} catch (error) {
 		enqueue(state, {
 			kind: 'failure',

@@ -201,6 +201,7 @@ describe('the latch rule over the worker realm', () => {
 			'Object',
 			'URL',
 			'globalThis',
+			'importScripts',
 			'postMessage',
 		]);
 	});

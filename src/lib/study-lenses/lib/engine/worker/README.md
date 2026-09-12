@@ -30,8 +30,8 @@ Each file here runs in one realm, in both, or in neither. A **realm** is one
 side of the worker boundary, identified by its global object — and the two sides
 do not share one. The import graph fixes each file's realm, not the `Purpose`
 column and not inspection: a file imported only by `bootstrap.ts` is
-worker-side, a file imported only by `transport.ts` is thread-side,
-`create-buffer-views.ts` and `protocol.ts` are imported by both, and `types.ts`
+worker-side, a file imported only by `transport.ts` is thread-side, the
+both-realm rows in the capture table below are imported by both, and `types.ts`
 is erased at compile time and runs nowhere.
 
 The distinction is load-bearing. **A program runs in the worker realm and shares
@@ -195,21 +195,16 @@ it, and the module-path prediction row in
 [../notional-machine.md](../notional-machine.md) — all landed with the
 `'script'` axis's own Phase 0, which is where they belonged.
 
-**The new capture is a cross-unit tripwire, and it is recorded here because
-nothing else will say it.** `importScripts` joins `bootstrap.ts`'s row above
-because the script path resolves it in the worker realm and the rule is
-mechanical. The latch suite pins that row's contents as an exact array
-(`tests/latched-built-ins.test.ts`, the row named _"the captures in
-`bootstrap.ts` name exactly the globals the README lists for it"_). **That row
-is green and pins NINE names, while the table above lists ten — and the mismatch
-is deliberate.** `importScripts` cannot be captured yet: this repo's
-`tsconfig.json` sets `"lib": ["ESNext", "DOM"]` with no `WebWorker`, so the name
-is not a declared global and a capture of it does not typecheck. So the row's
-own title is false by exactly one name until the script path lands. Do not
-rename it and do not reconcile it by editing the array — the script path's Phase
-1 adds the capture and the tenth name together, and that row is the only thing
-that will notice if it adds one without the other. They are one edit, in two
-files.
+**The `importScripts` capture landed with its latch row in one edit — the
+tripwire this section carried is discharged.** The capture joined `bootstrap.ts`
+when the script path's capability probe became its first worker-realm read (the
+probe fires at setup, before any consumer global), and the latch suite's
+exact-array row gained the name in the same commit — the pairing this section
+existed to force. The name is UNDECLARED under this repo's
+`"lib": ["ESNext", "DOM"]` tsconfig (adding `WebWorker` conflicts across 300+
+identifiers), so the capture rides a documented `@ts-expect-error` — the
+`postMessage`-cast precedent cannot reach an undeclared identifier, and the
+suppression is the only typed route; the WHY lives at the capture site.
 
 ## Navigation
 

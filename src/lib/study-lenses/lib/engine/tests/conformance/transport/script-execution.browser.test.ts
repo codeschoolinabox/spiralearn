@@ -184,7 +184,7 @@ describe('script execution (real transport)', () => {
 });
 
 describe('the script capability probe (real transport)', () => {
-	it.skip('settles worker-error when the host cannot run scripts', async () => {
+	it('settles worker-error when the host cannot run scripts', async () => {
 		const handle = scriptRun('emit(1);');
 		const { settlement } = await handle.result;
 
@@ -194,21 +194,28 @@ describe('the script capability probe (real transport)', () => {
 		]);
 	});
 
-	it.skip('yields no items when the probe refuses the host', async () => {
+	it('yields no items when the probe refuses the host', async () => {
 		const handle = scriptRun('emit(1);');
 		const { items } = await handle.result;
 
 		expect(items).toEqual([]);
 	});
 
-	it.skip('does not fire the probe on the module path', async () => {
+	it('names the classic-worker requirement when the probe refuses the host', async () => {
+		const handle = scriptRun('emit(1);');
+		const { settlement } = await handle.result;
+
+		expect(settlement.error?.message).toContain('classic worker');
+	});
+
+	it('does not fire the probe on the module path', async () => {
 		const handle = moduleRun('emit(1);');
 		const { settlement } = await handle.result;
 
 		expect(settlement.outcome).toBe('completed');
 	});
 
-	it.skip('does not fire the probe on the function path', async () => {
+	it('does not fire the probe on the function path', async () => {
 		const handle = scriptRun('emit(1);', { execution: 'function' });
 		const { settlement } = await handle.result;
 

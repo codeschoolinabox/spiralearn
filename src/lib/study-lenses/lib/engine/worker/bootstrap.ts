@@ -32,6 +32,7 @@ import type {
 	BufferViews,
 	ExecuteMessage,
 	FromWorkerMessage,
+	SetupMessage,
 	ToWorkerMessage,
 } from './types.js';
 
@@ -67,7 +68,7 @@ export default function bootstrap(setup: WorkerSetup): void {
 	GLOBAL_SCOPE.addEventListener('message', function handleMessage(event) {
 		const message = event.data as ToWorkerMessage;
 		if (message.kind === 'setup') {
-			handleSetup(state, setup, message.sharedBuffer, message.workerConfig);
+			handleSetup(state, setup, message);
 		} else {
 			handleExecute(state, message);
 		}
@@ -113,6 +114,17 @@ const REVOKE_OBJECT_URL = URL.revokeObjectURL;
 // (README.md § Realms), not because any row can reach it.
 const BLOB = Blob;
 
+// WHY at module load: the capability probe reads it at setup, in the worker
+// realm, and the latch rule is mechanical (README.md § Realms). WHY the
+// expect-error: this repo's tsconfig serves DOM types with no WebWorker lib
+// (adding it conflicts across 300+ identifiers), so the worker-scoped name is
+// UNDECLARED — the postMessage cast precedent above cannot reach an
+// undeclared identifier, and suppressing the unknown name is the only typed
+// route. Only a classic worker can CALL it; a module worker exposes the name
+// and throws on the call, which is exactly what the probe measures.
+// @ts-expect-error -- importScripts is worker-scoped and undeclared under the DOM lib this tsconfig serves; see the WHY above
+const IMPORT_SCRIPTS = importScripts as (url: string) => void;
+
 // WHY at module load: the module path installs the consumer's globals on the
 // shared global object and freezes the api, both of which resolve Object
 // members; the function path builds the runner with Function. Members for
@@ -134,14 +146,32 @@ type RunState = {
 	serializeHalt: SerializeHalt | null;
 };
 
-/** Runs consumer setup against the api; consumer failures post `failure`. */
+/**
+ * Runs consumer setup against the api; consumer failures post `failure`.
+ * On the `'script'` path the capability probe fires FIRST — before the
+ * consumer's setup runs and before any global could be installed — so a
+ * worker that cannot run scripts settles worker-error without touching
+ * the sandbox (README § Public API, the capability probe; the axis
+ * rides SetupMessage exactly so this check can happen here, HR-23).
+ */
 function handleSetup(
 	state: RunState,
 	setup: WorkerSetup,
-	sharedBuffer: SharedArrayBuffer,
-	workerConfig: unknown,
+	setupMessage: SetupMessage,
 ): void {
-	const views = createBufferViews(sharedBuffer);
+	if (setupMessage.execution === 'script') {
+		const refusal = probeScriptCapability();
+		if (refusal !== undefined) {
+			POST_MESSAGE({
+				kind: 'failure',
+				name: 'EngineSetupError',
+				message: refusal,
+			});
+			return;
+		}
+	}
+
+	const views = createBufferViews(setupMessage.sharedBuffer);
 	const api = OBJECT_FREEZE({
 		emit(message: unknown): void {
 			emitPausing(views, message);
@@ -152,7 +182,7 @@ function handleSetup(
 	});
 
 	try {
-		const result = setup(api, workerConfig);
+		const result = setup(api, setupMessage.workerConfig);
 		const invalidKey = findInvalidGlobalKey(result.globals);
 		if (invalidKey !== undefined) {
 			POST_MESSAGE({
@@ -178,6 +208,28 @@ function handleSetup(
 			name: 'EngineSetupError',
 			message: `consumer setup threw: ${describeError(error)}`,
 		});
+	}
+}
+
+/**
+ * Attempts `importScripts` on a known-good empty blob; returns the
+ * refusal message, or undefined when the host can run scripts. A probe
+ * blocked for another reason (a CSP forbidding `blob:`) lands in the
+ * same bucket — acceptable, the cause stays worker-error either way
+ * (README § two-sided contract).
+ */
+function probeScriptCapability(): string | undefined {
+	const url = CREATE_OBJECT_URL(new BLOB([''], { type: 'text/javascript' }));
+	try {
+		IMPORT_SCRIPTS(url);
+		return undefined;
+	} catch (error) {
+		return (
+			`the host cannot run scripts: importScripts threw ` +
+			`(${describeError(error)}) — execution 'script' needs a classic worker`
+		);
+	} finally {
+		REVOKE_OBJECT_URL(url);
 	}
 }
 

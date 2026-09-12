@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import clearEventReady from '../worker/clear-event-ready.js';
 import createBufferViews from '../worker/create-buffer-views.js';
 import PROTOCOL from '../worker/protocol.js';
-import type { BufferViews } from '../worker/types.js';
+import type { BufferViews, SetupMessage } from '../worker/types.js';
 import writeCallResponse from '../worker/write-call-response.js';
 import writeResumeSignal from '../worker/write-resume-signal.js';
 
@@ -34,12 +34,15 @@ async function startRun(
 ): Promise<{ worker: Worker; views: BufferViews; next: Inbox }> {
 	const { worker, next } = spawnReferenceWorker();
 	await next();
-	const views = createBufferViews(new SharedArrayBuffer(PROTOCOL.BUFFER_SIZE));
-	worker.postMessage({
+	const sharedBuffer = new SharedArrayBuffer(PROTOCOL.BUFFER_SIZE);
+	const views = createBufferViews(sharedBuffer);
+	const setup: SetupMessage = {
 		kind: 'setup',
-		sharedBuffer: views.control.buffer,
+		sharedBuffer,
 		workerConfig,
-	});
+		execution,
+	};
+	worker.postMessage(setup);
 	worker.postMessage({ kind: 'execute', code, strict, execution });
 	return { worker, views, next };
 }

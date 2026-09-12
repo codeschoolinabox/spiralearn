@@ -28,9 +28,11 @@ import type {
 	Claim,
 	ClaimableKind,
 	ClaimVerdicts,
+	FallenElement,
 	Fate,
 	JudgedClaim,
 	OneMoreAnswer,
+	Provenance,
 	SessionState,
 	StreamElement,
 	Verdict,
@@ -239,6 +241,7 @@ function settle(
 		...state,
 		cursor: positionCursor(stream, state.cursor + 1),
 		attempts: 0,
+		fallen: [...state.fallen, fall(stream[state.cursor], 'claimed')],
 	});
 }
 
@@ -450,6 +453,18 @@ function oneMoreAnswerOf(
 		return 'not-an-element';
 	}
 	return claim.elementKind === element.kind ? 'same-kind' : 'different-kind';
+}
+
+/**
+ * An element leaving the input tape, with whose doing it was
+ * (`./README.md` § Glossary, _fall into place_ and _provenance_).
+ *
+ * Named because both ways an element can leave record the same shape and
+ * differ only in the provenance they stamp: a claim that attested on both
+ * blocking fields, or a hand-over once attempts reach the way past.
+ */
+function fall(element: StreamElement, provenance: Provenance): FallenElement {
+	return freezeInPlace<FallenElement>({ element, provenance });
 }
 
 /**

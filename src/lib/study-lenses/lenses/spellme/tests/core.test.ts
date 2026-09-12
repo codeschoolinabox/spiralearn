@@ -303,7 +303,7 @@ describe('spellme core', () => {
 			).toBe(0);
 		});
 
-		it.skip('records a fallen element as the learner claimed', () => {
+		it('records a fallen element as the learner claimed', () => {
 			const stream = streamOf('const x');
 			const submitted = claim('IdentifierName', 5);
 			const verdicts = spellmeCore.judgeClaim(stream, 0, submitted);

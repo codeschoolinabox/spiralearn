@@ -44,6 +44,18 @@ const server = http.createServer(function serve(request, response) {
 		'Cross-Origin-Embedder-Policy': 'require-corp',
 		'Cross-Origin-Resource-Policy': 'same-origin',
 	};
+	// Containment: a `..` in the URL must never escape the served build/
+	// directory — resolve and require the result to stay under ROOT.
+	const resolvedRoot = path.resolve(ROOT);
+	const resolvedPath = path.resolve(filePath);
+	if (
+		resolvedPath !== resolvedRoot &&
+		!resolvedPath.startsWith(resolvedRoot + path.sep)
+	) {
+		response.writeHead(403, headers);
+		response.end('forbidden');
+		return;
+	}
 	if (!fs.existsSync(filePath)) {
 		response.writeHead(404, headers);
 		response.end('not found: ' + filePath);

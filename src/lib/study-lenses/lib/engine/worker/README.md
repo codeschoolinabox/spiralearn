@@ -199,12 +199,14 @@ it, and the module-path prediction row in
 tripwire this section carried is discharged.** The capture joined `bootstrap.ts`
 when the script path's capability probe became its first worker-realm read (the
 probe fires at setup, before any consumer global), and the latch suite's
-exact-array row gained the name in the same commit — the pairing this section
-existed to force. The name is UNDECLARED under this repo's
-`"lib": ["ESNext", "DOM"]` tsconfig (adding `WebWorker` conflicts across 300+
-identifiers), so the capture rides a documented `@ts-expect-error` — the
-`postMessage`-cast precedent cannot reach an undeclared identifier, and the
-suppression is the only typed route; the WHY lives at the capture site.
+exact-array row (`tests/latched-built-ins.test.ts`, _"the captures in
+`bootstrap.ts` name exactly the globals the README lists for it"_) gained the
+name in the same commit — the pairing this section existed to force. The name is
+UNDECLARED under this repo's `"lib": ["ESNext", "DOM"]` tsconfig (adding
+`WebWorker` conflicts across 300+ identifiers), so the capture rides a
+documented `@ts-expect-error` — the `postMessage`-cast precedent cannot reach an
+undeclared identifier, and the suppression is the only typed route; the WHY
+lives at the capture site.
 
 ## Navigation
 

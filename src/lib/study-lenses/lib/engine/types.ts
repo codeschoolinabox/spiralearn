@@ -59,8 +59,10 @@ type EvaluateSpec = {
 	 * Neither is type-enforceable (`() => Worker` cannot encode the options),
 	 * and a branded wrapper to enforce them would BE the forbidden re-splitting
 	 * helper — so this comment and README § Public API ARE the guard. The
-	 * pairing rests on a ~90%-certainty measurement of the client build; the
-	 * real engine's worker has not been executed inside a production page.
+	 * pairing is measured end to end: the engine's own worker has run a
+	 * genuine script inside a production build's classic chunk (the
+	 * built-bundle gate, 2026-09-11). The probe stays regardless —
+	 * toolchains vary and the measurement binds only this one.
 	 * Dynamic module delivery stays unsupported; the URL is a static literal
 	 * (bundlers stay static).
 	 */

@@ -309,9 +309,11 @@ The imperative stays unconditional (keep the option); what is conditional is
 what the toolchain does with it. Neither constraint is type-enforceable
 (`() => Worker` can't encode the options, and a branded wrapper to enforce them
 is exactly the forbidden helper), so the guard is documentation by necessity —
-see the `workerFactory` JSDoc and README § Public API. The measured basis is the
-client build at ~90% certainty; the real engine's worker has not been run inside
-a production page, which is why the `'script'` path probes rather than trusts.
+see the `workerFactory` JSDoc and README § Public API. The pairing is measured
+end to end — the engine's own worker ran a genuine script inside a production
+build's classic chunk (the built-bundle gate, 2026-09-11) — and the `'script'`
+path still probes rather than trusts, because the measurement binds one
+toolchain and the contract must survive any.
 
 ### One author for the engine's own payload
 

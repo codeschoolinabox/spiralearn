@@ -1,6 +1,7 @@
 import path from 'node:path';
 
 import type { Config } from '@docusaurus/types';
+import webpack from 'webpack';
 
 import createRemarkStudyLenses from './src/plugins/study-lenses/remark-study-lenses.js';
 import createStudyLensesPlugin from './src/plugins/study-lenses/lifecycle-plugin.js';
@@ -111,6 +112,54 @@ const config: Config = {
 							// analysis succeeds and the runtime never hits it.
 							fallback: { os: false },
 						},
+					};
+				},
+			};
+		},
+		// --- worker entry chunks: declare the runtime ChunkAssetPlugin uses ---
+		// Docusaurus's own ChunkAssetPlugin taps
+		// `additionalTreeRuntimeRequirements` with a callback that IGNORES the
+		// `set` argument and unconditionally injects a runtime module whose
+		// generated code reads `__webpack_require__`, its `.p` (publicPath)
+		// and its `.u` (getChunkScriptFilename) — without ever declaring
+		// those requirements. App chunks need them anyway for chunk loading,
+		// so the gap is invisible there; a WORKER entry chunk that imports no
+		// async chunks does not, so webpack emits no `__webpack_require__`
+		// and the injected code throws `__webpack_require__ is not defined`
+		// at worker load [measured 2026-09-11: the engine's built gate page
+		// settled worker-error with exactly that message; diagnosis at
+		// node_modules/@docusaurus/core/lib/webpack/plugins/ChunkAssetPlugin.js
+		// and .planning-handoffs/engine-script-axis/BRIEF.md § 4.2, whose
+		// original measured fix this plugin re-derives]. Declaring the three
+		// requirements ourselves makes webpack emit the runtime the injected
+		// code assumes, in every chunk — a no-op for chunks that already
+		// carry it.
+		function workerChunkRuntimePlugin() {
+			return {
+				name: 'worker-chunk-runtime-requirements',
+				configureWebpack() {
+					return {
+						plugins: [
+							{
+								apply(compiler: webpack.Compiler): void {
+									compiler.hooks.thisCompilation.tap(
+										'worker-chunk-runtime-requirements',
+										function declareRequirements(compilation) {
+											compilation.hooks.additionalTreeRuntimeRequirements.tap(
+												'worker-chunk-runtime-requirements',
+												function addRuntime(_chunk, set) {
+													set.add(webpack.RuntimeGlobals.require);
+													set.add(webpack.RuntimeGlobals.publicPath);
+													set.add(
+														webpack.RuntimeGlobals.getChunkScriptFilename,
+													);
+												},
+											);
+										},
+									);
+								},
+							},
+						],
 					};
 				},
 			};

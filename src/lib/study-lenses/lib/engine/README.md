@@ -57,10 +57,10 @@ The spec is the whole coupling surface:
   Neither obligation is type-enforceable (`() => Worker` cannot encode the
   options, and a branded wrapper to enforce them would BE the forbidden
   re-splitting helper), so this paragraph and the `workerFactory` JSDoc are the
-  whole enforcement mechanism. The measured basis for the pairing is the client
-  build and the spike entries at **~90% certainty** — the real engine's worker
-  has not been executed inside a production page — which is why the `'script'`
-  path does not trust it: it probes `importScripts` at setup and settles a
+  whole enforcement mechanism. The pairing is measured end to end: the engine's
+  own worker has run a genuine script inside a production build's classic chunk
+  (the built-bundle gate, 2026-09-11). The `'script'` path still does not trust
+  any particular toolchain — it probes `importScripts` at setup and settles a
   mismatch as a worker-error rather than failing inside the learner's program.
 
 - `workerConfig` — clone-safe data delivered to the worker logic at setup (trap

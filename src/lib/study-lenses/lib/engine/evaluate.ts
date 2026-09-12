@@ -13,9 +13,12 @@
 
 /* eslint-disable functional/immutable-data -- one run-state record per run is the engine's declared mutable core; every write is in this file */
 
+import { parse } from 'acorn';
+
 import DEFAULT_SECONDS from './default-seconds.js';
 import type {
 	EngineError,
+	EngineHalt,
 	EngineHandle,
 	EngineResult,
 	EngineSettlement,
@@ -156,6 +159,15 @@ function startRun(state: RunState): void {
 		return;
 	}
 
+	const refusal = gateRefusal(state.spec);
+	if (refusal !== null) {
+		// The creation gate precedes every run resource (DOCS.md
+		// § Execution phases, item 2): no transport, no budget, no spawn —
+		// requestStop settles immediately while the phase is still idle.
+		requestStop(state, refusal);
+		return;
+	}
+
 	state.phase = 'running';
 	const transport = state.createTransport();
 	state.transport = transport;
@@ -171,6 +183,70 @@ function startRun(state: RunState): void {
 	);
 
 	void runToSettlement(state, transport);
+}
+
+// ─── Phase 2: creation gate ───────────────────────────────────────────────────
+
+/**
+ * Parses the `'module'` and `'script'` goals thread-side, before any run
+ * resource exists; `'function'` is never parsed (`new Function` is its
+ * own gate). Returns the refusal stop, or null to proceed.
+ *
+ * Only a parse REFUSAL — acorn reaching a SyntaxError verdict about the
+ * program — settles the run here. A parser failure with no verdict (its
+ * own call stack exhausted on deeply nested input: a bare RangeError)
+ * ABSTAINS: the run proceeds as though the path were ungated, because a
+ * gate's failure mode is FALSE REFUSAL (HR-26). The gate therefore never
+ * throws at its caller. `ecmaVersion: 'latest'` is contract, never a
+ * numeral — a gate must not be stricter than the instrumenters whose
+ * output it receives (HR-23); `allowHashBang` is a no-op at `'latest'`,
+ * stated so a future `ecmaVersion` change cannot silently refuse
+ * hashbang programs the platform runs.
+ */
+function gateRefusal(spec: EvaluateSpec): StopCause | null {
+	const execution = spec.execution ?? 'function';
+	if (execution === 'function') {
+		return null;
+	}
+
+	try {
+		parse(spec.code, {
+			ecmaVersion: 'latest',
+			sourceType: execution === 'module' ? 'module' : 'script',
+			allowHashBang: true,
+		});
+		return null;
+	} catch (error) {
+		if (!(error instanceof SyntaxError)) {
+			return null;
+		}
+		return {
+			kind: 'halt',
+			haltKind: 'throw',
+			payload: gateHalt(error),
+			origin: 'engine',
+		};
+	}
+}
+
+/**
+ * Authors the gate's own stop payload — acorn's position verbatim
+ * (`line` 1-based, `column` 0-based, HR-25); the optional members are
+ * omitted when the parser produced no location. `EngineHalt` is the one
+ * home of this literal's shape (types.ts).
+ */
+function gateHalt(error: SyntaxError): EngineHalt {
+	const location = (error as { loc?: { line: number; column: number } }).loc;
+	if (location === undefined) {
+		return { name: error.name, message: error.message, phase: 'creation' };
+	}
+	return {
+		name: error.name,
+		message: error.message,
+		phase: 'creation',
+		line: location.line,
+		column: location.column,
+	};
 }
 
 /** Drives one run: deliver, pump, settle — teardown on every path. */
@@ -233,6 +309,7 @@ async function pump(state: RunState, transport: Transport): Promise<void> {
 				kind: 'halt',
 				haltKind: event.haltKind,
 				payload: event.payload,
+				origin: 'worker',
 			});
 			return;
 		}
@@ -426,10 +503,15 @@ function classifyStop(
 	durationMs: number,
 ): EngineSettlement {
 	if (stop.kind === 'halt' && stop.haltKind === 'natural-end') {
-		return { outcome: 'completed', halt: stop.payload, durationMs };
+		return {
+			outcome: 'completed',
+			halt: stop.payload,
+			haltOrigin: stop.origin,
+			durationMs,
+		};
 	}
 	if (stop.kind === 'halt') {
-		return classifyErroredHalt(state, stop.payload, durationMs);
+		return classifyErroredHalt(state, stop.payload, stop.origin, durationMs);
 	}
 	if (stop.kind === 'cancel') {
 		return { outcome: 'cancelled', durationMs };
@@ -469,11 +551,12 @@ function classifyStop(
 function classifyErroredHalt(
 	state: RunState,
 	payload: unknown,
+	haltOrigin: 'worker' | 'engine',
 	durationMs: number,
 ): EngineSettlement {
 	const { refineError } = state.spec.threadLogic;
 	if (refineError === undefined) {
-		return { outcome: 'errored', halt: payload, durationMs };
+		return { outcome: 'errored', halt: payload, haltOrigin, durationMs };
 	}
 
 	let refinement: unknown;
@@ -483,6 +566,7 @@ function classifyErroredHalt(
 		return {
 			outcome: 'errored',
 			halt: payload,
+			haltOrigin,
 			error: {
 				cause: 'hook-error',
 				name: 'EngineHookError',
@@ -493,9 +577,15 @@ function classifyErroredHalt(
 	}
 
 	if (refinement === undefined) {
-		return { outcome: 'errored', halt: payload, durationMs };
+		return { outcome: 'errored', halt: payload, haltOrigin, durationMs };
 	}
-	return { outcome: 'errored', halt: payload, refinement, durationMs };
+	return {
+		outcome: 'errored',
+		halt: payload,
+		haltOrigin,
+		refinement,
+		durationMs,
+	};
 }
 
 // ─── Stream (consumer iterator) ───────────────────────────────────────────────
@@ -639,6 +729,8 @@ type StopCause =
 			readonly kind: 'halt';
 			readonly haltKind: HaltKind;
 			readonly payload: unknown;
+			/** Which SIDE authored the payload — rides into `haltOrigin`. */
+			readonly origin: 'worker' | 'engine';
 	  }
 	| { readonly kind: 'cancel' }
 	| { readonly kind: 'fail'; readonly reason: unknown }

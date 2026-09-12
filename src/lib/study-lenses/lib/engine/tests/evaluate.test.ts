@@ -199,10 +199,44 @@ describe('evaluate', () => {
 
 			expect(seen.init?.execution).toBe('module');
 		});
+
+		it('passes the script axis through to the transport', async () => {
+			const seen = { init: null as TransportInit | null };
+			const stubTransport: Transport = Object.freeze({
+				start: (init: TransportInit) => {
+					seen.init = init;
+					return Promise.resolve();
+				},
+				next: (): Promise<TransportEvent> =>
+					Promise.resolve({
+						kind: 'halt',
+						haltKind: 'natural-end',
+						payload: {},
+					}),
+				hasPendingEvent: () => false,
+				resume: () => {},
+				respond: () => {},
+				terminate: () => {},
+			});
+			const handle = evaluate(
+				{
+					code: 'const x = 1;',
+					workerFactory: () => {
+						throw new Error('unused — stub transport never spawns');
+					},
+					threadLogic: { onMessage: (message) => message },
+					execution: 'script',
+				},
+				() => stubTransport,
+			);
+			await handle.result;
+
+			expect(seen.init?.execution).toBe('script');
+		});
 	});
 
-	describe('the creation gate (Z-A1) — committed skipped until Phase 1', () => {
-		it.skip('lets a program that parses through to the transport', async () => {
+	describe('the creation gate (Z-A1)', () => {
+		it('lets a program that parses through to the transport', async () => {
 			const seen = { init: null as TransportInit | null };
 			const stubTransport: Transport = Object.freeze({
 				start: (init: TransportInit) => {
@@ -236,7 +270,7 @@ describe('evaluate', () => {
 			expect(seen.init?.code).toBe('const x = 1;');
 		});
 
-		it.skip('settles errored when the parser refuses a module-goal program', async () => {
+		it('settles errored when the parser refuses a module-goal program', async () => {
 			const handle = evaluate(
 				{
 					code: 'const = ;',
@@ -255,7 +289,7 @@ describe('evaluate', () => {
 			expect(settlement.outcome).toBe('errored');
 		});
 
-		it.skip('settles errored when the parser refuses a script-goal program', async () => {
+		it('settles errored when the parser refuses a script-goal program', async () => {
 			const handle = evaluate(
 				{
 					code: 'const = ;',
@@ -274,7 +308,7 @@ describe('evaluate', () => {
 			expect(settlement.outcome).toBe('errored');
 		});
 
-		it.skip('lets a long parseable script through to the transport', async () => {
+		it('lets a long parseable script through to the transport', async () => {
 			const seen = { started: false };
 			const stubTransport: Transport = Object.freeze({
 				start: () => {
@@ -294,7 +328,10 @@ describe('evaluate', () => {
 			});
 			const handle = evaluate(
 				{
-					code: 'let total = 0;\n'.repeat(500),
+					// `var`, not `let`: repeated `let total` redeclares and is
+					// itself a SyntaxError — the fixture must actually parse for
+					// the row's name to be honest (repaired at Phase 1, ar-3'd).
+					code: 'var total = 0;\n'.repeat(500),
 					workerFactory: () => {
 						throw new Error('unused — stub transport never spawns');
 					},
@@ -308,7 +345,7 @@ describe('evaluate', () => {
 			expect(seen.started).toBe(true);
 		});
 
-		it.skip('never invokes the worker factory for a program the parser refuses', async () => {
+		it('never invokes the worker factory for a program the parser refuses', async () => {
 			const seen = { factoryCalls: 0 };
 			const handle = evaluate(
 				{
@@ -329,7 +366,7 @@ describe('evaluate', () => {
 			expect(seen.factoryCalls).toBe(0);
 		});
 
-		it.skip('carries the creation phase on a refused program', async () => {
+		it('carries the creation phase on a refused program', async () => {
 			const handle = evaluate(
 				{
 					code: 'const = ;',
@@ -348,7 +385,7 @@ describe('evaluate', () => {
 			expect((settlement.halt as { phase?: HaltPhase }).phase).toBe('creation');
 		});
 
-		it.skip('stamps the engine as the author of a refused stop payload', async () => {
+		it('stamps the engine as the author of a refused stop payload', async () => {
 			const handle = evaluate(
 				{
 					code: 'const = ;',
@@ -367,7 +404,7 @@ describe('evaluate', () => {
 			expect(settlement.haltOrigin).toBe('engine');
 		});
 
-		it.skip('carries the parser position on a refused program', async () => {
+		it('carries the parser position on a refused program', async () => {
 			const handle = evaluate(
 				{
 					code: 'let x = ;',
@@ -386,7 +423,26 @@ describe('evaluate', () => {
 			expect(settlement.halt).toMatchObject({ line: 1, column: 8 });
 		});
 
-		it.skip('reports no consumed budget for a program refused before the run', async () => {
+		it('names the parser refusal a SyntaxError', async () => {
+			const handle = evaluate(
+				{
+					code: 'let x = ;',
+					workerFactory: () => {
+						throw new Error('the factory must not run behind the gate');
+					},
+					threadLogic: { onMessage: (message) => message },
+					execution: 'script',
+				},
+				() => {
+					throw new Error('no transport may be created behind the gate');
+				},
+			);
+			const { settlement } = await handle.result;
+
+			expect((settlement.halt as { name: string }).name).toBe('SyntaxError');
+		});
+
+		it('reports no consumed budget for a program refused before the run', async () => {
 			const handle = evaluate(
 				{
 					code: 'const = ;',
@@ -405,11 +461,11 @@ describe('evaluate', () => {
 			expect(settlement.durationMs).toBe(0);
 		});
 
-		it.skip('accepts a hashbang on the script goal', async () => {
-			const seen = { started: false };
+		it('accepts a hashbang on the script goal and delivers the bytes verbatim', async () => {
+			const seen = { init: null as TransportInit | null };
 			const stubTransport: Transport = Object.freeze({
-				start: () => {
-					seen.started = true;
+				start: (init: TransportInit) => {
+					seen.init = init;
 					return Promise.resolve();
 				},
 				next: (): Promise<TransportEvent> =>
@@ -436,10 +492,29 @@ describe('evaluate', () => {
 			);
 			await handle.result;
 
-			expect(seen.started).toBe(true);
+			expect(seen.init?.code).toBe('#!/usr/bin/env node\nlet x = 1;');
 		});
 
-		it.skip('refuses a top-level return on the script goal', async () => {
+		it('refuses an unterminated string on the script goal', async () => {
+			const handle = evaluate(
+				{
+					code: "emit('oops",
+					workerFactory: () => {
+						throw new Error('the factory must not run behind the gate');
+					},
+					threadLogic: { onMessage: (message) => message },
+					execution: 'script',
+				},
+				() => {
+					throw new Error('no transport may be created behind the gate');
+				},
+			);
+			const { settlement } = await handle.result;
+
+			expect(settlement.outcome).toBe('errored');
+		});
+
+		it('refuses a top-level return on the script goal', async () => {
 			const handle = evaluate(
 				{
 					code: 'return 1;',
@@ -458,7 +533,7 @@ describe('evaluate', () => {
 			expect(settlement.outcome).toBe('errored');
 		});
 
-		it.skip('refuses new.target on the script goal', async () => {
+		it('refuses new.target on the script goal', async () => {
 			const handle = evaluate(
 				{
 					code: 'new.target;',
@@ -477,7 +552,7 @@ describe('evaluate', () => {
 			expect(settlement.outcome).toBe('errored');
 		});
 
-		it.skip('accepts a top-level lexical shadow of a restricted global', async () => {
+		it('accepts a top-level lexical shadow of a restricted global', async () => {
 			const seen = { started: false };
 			const stubTransport: Transport = Object.freeze({
 				start: () => {
@@ -511,7 +586,7 @@ describe('evaluate', () => {
 			expect(seen.started).toBe(true);
 		});
 
-		it.skip('accepts top-level await on the module goal', async () => {
+		it('accepts top-level await on the module goal', async () => {
 			const seen = { started: false };
 			const stubTransport: Transport = Object.freeze({
 				start: () => {
@@ -545,7 +620,79 @@ describe('evaluate', () => {
 			expect(seen.started).toBe(true);
 		});
 
-		it.skip('never parses the function path', async () => {
+		it('refuses top-level await on the script goal', async () => {
+			const handle = evaluate(
+				{
+					code: 'await Promise.resolve();',
+					workerFactory: () => {
+						throw new Error('the factory must not run behind the gate');
+					},
+					threadLogic: { onMessage: (message) => message },
+					execution: 'script',
+				},
+				() => {
+					throw new Error('no transport may be created behind the gate');
+				},
+			);
+			const { settlement } = await handle.result;
+
+			expect(settlement.outcome).toBe('errored');
+		});
+
+		it('accepts an import declaration on the module goal', async () => {
+			const seen = { started: false };
+			const stubTransport: Transport = Object.freeze({
+				start: () => {
+					seen.started = true;
+					return Promise.resolve();
+				},
+				next: (): Promise<TransportEvent> =>
+					Promise.resolve({
+						kind: 'halt',
+						haltKind: 'natural-end',
+						payload: {},
+					}),
+				hasPendingEvent: () => false,
+				resume: () => {},
+				respond: () => {},
+				terminate: () => {},
+			});
+			const handle = evaluate(
+				{
+					code: "import x from './x.js';",
+					workerFactory: () => {
+						throw new Error('unused — stub transport never spawns');
+					},
+					threadLogic: { onMessage: (message) => message },
+					execution: 'module',
+				},
+				() => stubTransport,
+			);
+			await handle.result;
+
+			expect(seen.started).toBe(true);
+		});
+
+		it('refuses an import declaration on the script goal', async () => {
+			const handle = evaluate(
+				{
+					code: "import x from './x.js';",
+					workerFactory: () => {
+						throw new Error('the factory must not run behind the gate');
+					},
+					threadLogic: { onMessage: (message) => message },
+					execution: 'script',
+				},
+				() => {
+					throw new Error('no transport may be created behind the gate');
+				},
+			);
+			const { settlement } = await handle.result;
+
+			expect(settlement.outcome).toBe('errored');
+		});
+
+		it('never parses the function path', async () => {
 			const seen = { started: false };
 			const stubTransport: Transport = Object.freeze({
 				start: () => {
@@ -578,7 +725,7 @@ describe('evaluate', () => {
 			expect(seen.started).toBe(true);
 		});
 
-		it.skip('defers to the transport when the parser cannot reach a verdict', async () => {
+		it('defers to the transport when the parser cannot reach a verdict', async () => {
 			const seen = { started: false };
 			const stubTransport: Transport = Object.freeze({
 				start: () => {
@@ -612,7 +759,7 @@ describe('evaluate', () => {
 			expect([seen.started, settlement.haltOrigin]).toEqual([true, 'worker']);
 		});
 
-		it.skip('never throws out of a result access when the parser gives up', () => {
+		it('never throws out of a result access when the parser gives up', () => {
 			const stubTransport: Transport = Object.freeze({
 				start: () => Promise.resolve(),
 				next: (): Promise<TransportEvent> =>
@@ -641,7 +788,7 @@ describe('evaluate', () => {
 			expect(() => handle.result).not.toThrow();
 		});
 
-		it.skip('runs the refinement hook on a refused program', async () => {
+		it('runs the refinement hook on a refused program', async () => {
 			const handle = evaluate(
 				{
 					code: 'const = ;',
@@ -663,7 +810,7 @@ describe('evaluate', () => {
 			expect(settlement.refinement).toBe('refined');
 		});
 
-		it.skip('keeps the halt when the refinement hook throws on a refused program', async () => {
+		it('keeps the halt when the refinement hook throws on a refused program', async () => {
 			const handle = evaluate(
 				{
 					code: 'const = ;',

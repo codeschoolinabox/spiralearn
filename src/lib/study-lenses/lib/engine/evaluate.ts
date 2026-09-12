@@ -25,6 +25,8 @@ import type {
 	EvaluateSpec,
 	HaltKind,
 } from './types.js';
+import defaultHaltPayload from './worker/default-halt-payload.js';
+import describeError from './worker/describe-error.js';
 import createWorkerTransport from './worker/transport.js';
 import type { CreateTransport, Transport } from './worker/types.js';
 
@@ -230,23 +232,18 @@ function gateRefusal(spec: EvaluateSpec): StopCause | null {
 }
 
 /**
- * Authors the gate's own stop payload — acorn's position verbatim
- * (`line` 1-based, `column` 0-based, HR-25); the optional members are
- * omitted when the parser produced no location. `EngineHalt` is the one
- * home of this literal's shape (types.ts).
+ * Authors the gate's own stop payload: the shared engine author's core
+ * (one implementation, DOCS.md § One author for the engine's own
+ * payload) plus acorn's position verbatim — `line` 1-based, `column`
+ * 0-based (HR-25) — omitted when the parser produced no location.
  */
 function gateHalt(error: SyntaxError): EngineHalt {
+	const core = defaultHaltPayload('throw', error, 'creation');
 	const location = (error as { loc?: { line: number; column: number } }).loc;
 	if (location === undefined) {
-		return { name: error.name, message: error.message, phase: 'creation' };
+		return core;
 	}
-	return {
-		name: error.name,
-		message: error.message,
-		phase: 'creation',
-		line: location.line,
-		column: location.column,
-	};
+	return { ...core, line: location.line, column: location.column };
 }
 
 /** Drives one run: deliver, pump, settle — teardown on every path. */
@@ -712,12 +709,6 @@ function raceStop<T>(
 		pending,
 		state.stopped.then((): typeof STOP_SENTINEL => STOP_SENTINEL),
 	]);
-}
-
-function describeError(error: unknown): string {
-	return error instanceof Error
-		? `${error.name}: ${error.message}`
-		: String(error);
 }
 
 function noop(): void {}

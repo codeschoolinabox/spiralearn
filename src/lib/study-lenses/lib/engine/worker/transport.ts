@@ -17,6 +17,7 @@ import type { CallResponse } from '../types.js';
 
 import clearEventReady from './clear-event-ready.js';
 import createBufferViews from './create-buffer-views.js';
+import describeError from './describe-error.js';
 import PROTOCOL from './protocol.js';
 import type {
 	BufferViews,
@@ -195,10 +196,4 @@ function enqueue(state: TransportState, event: TransportEvent): void {
 		return;
 	}
 	state.queue.push(event);
-}
-
-function describeError(error: unknown): string {
-	return error instanceof Error
-		? `${error.name}: ${error.message}`
-		: String(error);
 }

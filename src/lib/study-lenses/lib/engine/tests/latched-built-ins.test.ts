@@ -13,7 +13,12 @@ const THREAD_REALM = [
 	'write-call-response.ts',
 	'write-resume-signal.ts',
 ];
-const BOTH_REALMS = ['create-buffer-views.ts', 'protocol.ts'];
+const BOTH_REALMS = [
+	'create-buffer-views.ts',
+	'default-halt-payload.ts',
+	'describe-error.ts',
+	'protocol.ts',
+];
 const TYPE_ONLY = ['types.ts'];
 
 // WHY excluded: `undefined` is the one free identifier a program cannot rebind
@@ -176,6 +181,14 @@ describe('the latch rule over the worker realm', () => {
 		expect(ambientReads('create-buffer-views.ts')).toEqual([]);
 	});
 
+	it('default-halt-payload.ts reads no ambient name from inside a function body', () => {
+		expect(ambientReads('default-halt-payload.ts')).toEqual([]);
+	});
+
+	it('describe-error.ts reads no ambient name from inside a function body', () => {
+		expect(ambientReads('describe-error.ts')).toEqual([]);
+	});
+
 	it('protocol.ts reads no ambient name from inside a function body', () => {
 		expect(ambientReads('protocol.ts')).toEqual([]);
 	});
@@ -184,13 +197,25 @@ describe('the latch rule over the worker realm', () => {
 		expect(moduleScopeCaptures('bootstrap.ts')).toEqual([
 			'Atomics',
 			'Blob',
-			'Error',
 			'Function',
 			'Object',
-			'String',
 			'URL',
 			'globalThis',
 			'postMessage',
+		]);
+	});
+
+	it('the captures in default-halt-payload.ts name exactly the globals the README lists for it', () => {
+		expect(moduleScopeCaptures('default-halt-payload.ts')).toEqual([
+			'Error',
+			'String',
+		]);
+	});
+
+	it('the captures in describe-error.ts name exactly the globals the README lists for it', () => {
+		expect(moduleScopeCaptures('describe-error.ts')).toEqual([
+			'Error',
+			'String',
 		]);
 	});
 

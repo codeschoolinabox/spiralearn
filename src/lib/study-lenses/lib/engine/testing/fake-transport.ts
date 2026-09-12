@@ -26,10 +26,12 @@
  * before reaching it, exactly like the real worker dying blocked.
  *
  * Setup and execution mirror the bootstrap's OBSERVABLE rules
- * (identifier validation, strict prefix, `new Function` injection,
- * halt authoring). The small logic duplication with bootstrap.ts is
- * self-policing: the agnostic conformance tier runs the same suite
- * against both transports, so observable drift fails the build.
+ * (identifier validation, strict prefix, `new Function` injection).
+ * The small logic duplication with bootstrap.ts is self-policing: the
+ * agnostic conformance tier runs the same suite against both
+ * transports, so observable drift fails the build. Halt authoring is no
+ * longer on that list — both sides share the one implementation in
+ * worker/default-halt-payload.ts, so it cannot drift.
  */
 
 /* eslint-disable functional/immutable-data -- per-run fake-transport state record (queue, waiter, stopped); every write is in this file */
@@ -41,6 +43,8 @@ import type {
 	ThreadLogic,
 	WorkerSetup,
 } from '../types.js';
+import defaultHaltPayload from '../worker/default-halt-payload.js';
+import describeError from '../worker/describe-error.js';
 import type {
 	CreateTransport,
 	Transport,
@@ -271,22 +275,6 @@ function postHalt(
 	}
 }
 
-/** The engine-default halt author — mirrors the bootstrap's. */
-function defaultHaltPayload(
-	haltKind: HaltKind,
-	rawError: unknown,
-	phase?: HaltPhase,
-): unknown {
-	if (haltKind === NATURAL_END) {
-		return { name: NATURAL_END, message: '' };
-	}
-	return {
-		name: rawError instanceof Error ? rawError.name : 'Error',
-		message: rawError instanceof Error ? rawError.message : String(rawError),
-		phase,
-	};
-}
-
 /**
  * Mirrors the bootstrap's identifier validation (ASCII shape + strict
  * parameter probe) — deliberately duplicated; the agnostic tier keeps
@@ -329,10 +317,4 @@ function enqueue(state: FakeState, event: TransportEvent): void {
 		return;
 	}
 	state.queue.push(event);
-}
-
-function describeError(error: unknown): string {
-	return error instanceof Error
-		? `${error.name}: ${error.message}`
-		: String(error);
 }

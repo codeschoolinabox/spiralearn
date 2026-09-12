@@ -10,17 +10,19 @@ not private.
 
 ## Structure
 
-| Path                     | Purpose                                                               |
-| ------------------------ | --------------------------------------------------------------------- |
-| `protocol.ts`            | The wire protocol as data: buffer layout, slot indices, signal values |
-| `types.ts`               | Engine-internal message types: buffer views, postMessage envelopes    |
-| `create-buffer-views.ts` | Typed views (control header + payload area) over the shared buffer    |
-| `transport.ts`           | Thread-side: spawns the sandbox, runs the handshake, feeds the pump   |
-| `write-call-response.ts` | Thread-side: encode one bounded call response and signal the worker   |
-| `read-call-response.ts`  | Worker-side: decode the response, reset the channel for the next call |
-| `bootstrap.ts`           | Worker-side: handshake, consumer setup, globals injection, halt posts |
-| `write-resume-signal.ts` | Thread-side: release the worker's pause                               |
-| `clear-event-ready.ts`   | Thread-side: clear the event-ready flag after disposing an emission   |
+| Path                      | Purpose                                                               |
+| ------------------------- | --------------------------------------------------------------------- |
+| `protocol.ts`             | The wire protocol as data: buffer layout, slot indices, signal values |
+| `types.ts`                | Engine-internal message types: buffer views, postMessage envelopes    |
+| `create-buffer-views.ts`  | Typed views (control header + payload area) over the shared buffer    |
+| `default-halt-payload.ts` | Both sides: the one implementation of the engine's own stop payload   |
+| `describe-error.ts`       | Both sides: names what threw, for failure posts and engine errors     |
+| `transport.ts`            | Thread-side: spawns the sandbox, runs the handshake, feeds the pump   |
+| `write-call-response.ts`  | Thread-side: encode one bounded call response and signal the worker   |
+| `read-call-response.ts`   | Worker-side: decode the response, reset the channel for the next call |
+| `bootstrap.ts`            | Worker-side: handshake, consumer setup, globals injection, halt posts |
+| `write-resume-signal.ts`  | Thread-side: release the worker's pause                               |
+| `clear-event-ready.ts`    | Thread-side: clear the event-ready flag after disposing an emission   |
 
 ## Realms
 
@@ -61,14 +63,16 @@ Realm is fixed by the import graph, so this table is derived, not declared. The
 thread realm is unreachable from a program and every thread-side module is left
 live — an exemption of reach, not of rigour.
 
-| module                   | realm  | captures                                                                                                                                                                                                            |
-| ------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bootstrap.ts`           | worker | `postMessage`; `globalThis`; `importScripts`; `Atomics.store` `.load` `.wait` `.notify`; `URL.createObjectURL` `.revokeObjectURL`; `Object.freeze` `.keys` `.defineProperty`; `Blob`; `Function`; `Error`; `String` |
-| `read-call-response.ts`  | worker | `Atomics.store` `.load` (its decoder singleton is already at module scope)                                                                                                                                          |
-| `create-buffer-views.ts` | both   | `Int32Array`; `Uint8Array`; `Object.freeze`                                                                                                                                                                         |
-| `protocol.ts`            | both   | none — its only ambient read already sits at module scope                                                                                                                                                           |
-| every thread-side module | thread | left live                                                                                                                                                                                                           |
-| `types.ts`               | none   | erased at compile time; runs nowhere                                                                                                                                                                                |
+| module                    | realm  | captures                                                                                                                                                                                         |
+| ------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `bootstrap.ts`            | worker | `postMessage`; `globalThis`; `importScripts`; `Atomics.store` `.load` `.wait` `.notify`; `URL.createObjectURL` `.revokeObjectURL`; `Object.freeze` `.keys` `.defineProperty`; `Blob`; `Function` |
+| `read-call-response.ts`   | worker | `Atomics.store` `.load` (its decoder singleton is already at module scope)                                                                                                                       |
+| `create-buffer-views.ts`  | both   | `Int32Array`; `Uint8Array`; `Object.freeze`                                                                                                                                                      |
+| `default-halt-payload.ts` | both   | `Error`; `String` — the halt author runs after the program, on every stop                                                                                                                        |
+| `describe-error.ts`       | both   | `Error`; `String` — it names what threw in `failure` posts, after the program                                                                                                                    |
+| `protocol.ts`             | both   | none — its only ambient read already sits at module scope                                                                                                                                        |
+| every thread-side module  | thread | left live                                                                                                                                                                                        |
+| `types.ts`                | none   | erased at compile time; runs nowhere                                                                                                                                                             |
 
 The entries are callables, not the namespaces they hang off, because that is
 what the rule requires. `globalThis` is the one object capture: the listener

@@ -314,20 +314,24 @@ a production page, which is why the `'script'` path probes rather than trusts.
 
 The engine authors a stop payload in two places — the worker-side default, when
 a consumer supplies no `serializeHalt`, and the creation gate — and the fake
-transport carries a third copy of the first. `EngineHalt` types all three, and
-Phase 1 extracts the author itself into `worker/` so there is one implementation
-as well as one type.
+transport mirrors the first. `EngineHalt` types all three, and one
+implementation backs them: `worker/default-halt-payload.ts`, which the
+bootstrap, the fake, and the gate's core all call (the gate adds acorn's
+position beside the shared core). `worker/describe-error.ts` rides beside it —
+the one wording of what threw, shared by every failure post and engine-error
+message — each file carrying its own `Error`/`String` latches, since latches are
+module-private.
 
 `worker/` is the right home for a reason that outlives any test: realm is fixed
 by the import graph, and a module `bootstrap.ts` imports is worker-realm by that
 rule — placing it elsewhere would put a worker-realm module outside the
 directory whose rule governs it, and incidentally outside the predicate that
-mechanizes that rule. The cost is three edits into another unit's committed
-suite, not one: the live realm-classification row gains a filename; the pinned
-capture set for `bootstrap.ts` LOSES `Error` and `String`, because the extracted
-author is what reads them; and the new module takes on its own latch obligation
-for those two names. Named here so the second unit to arrive inherits it rather
-than discovers it.
+mechanizes that rule. The cost lands in another unit's committed suite: the live
+realm-classification row gains both filenames; the pinned capture set for
+`bootstrap.ts` LOSES `Error` and `String`, because the extracted modules are
+what read them; and the two new modules each take on their own latch obligation
+for those two names, with their own pinned rows. Named here so the second unit
+to arrive inherits it rather than discovers it.
 
 ### Fully opaque items
 

@@ -24,6 +24,8 @@ import type {
 } from '../types.js';
 
 import createBufferViews from './create-buffer-views.js';
+import defaultHaltPayload from './default-halt-payload.js';
+import describeError from './describe-error.js';
 import PROTOCOL from './protocol.js';
 import readCallResponse from './read-call-response.js';
 import type {
@@ -110,15 +112,6 @@ const REVOKE_OBJECT_URL = URL.revokeObjectURL;
 // Read once, before the program runs -- latched under the mechanical rule
 // (README.md § Realms), not because any row can reach it.
 const BLOB = Blob;
-
-// WHY at module load: three reads sit after the program — two in the engine's
-// own halt author, which runs on every stop, and one in describeError, which
-// names what threw in a `failure` post. Latching fixes the BINDING, not the
-// object: a program that redefines Error[Symbol.hasInstance] still reaches
-// these reads, and that residual is named rather than closed (README.md § What
-// the rule does not reach).
-const ERROR = Error;
-const STRING = String;
 
 // WHY at module load: the module path installs the consumer's globals on the
 // shared global object and freezes the api, both of which resolve Object
@@ -348,22 +341,6 @@ function postHalt(
 	}
 }
 
-/** The engine-default halt author (README § two-sided contract). */
-function defaultHaltPayload(
-	kind: HaltKind,
-	rawError: unknown,
-	phase?: HaltPhase,
-): unknown {
-	if (kind === NATURAL_END) {
-		return { name: NATURAL_END, message: '' };
-	}
-	return {
-		name: rawError instanceof ERROR ? rawError.name : 'Error',
-		message: rawError instanceof ERROR ? rawError.message : STRING(rawError),
-		phase,
-	};
-}
-
 /**
  * Pauses under the pause protocol, then posts. Ordering per DOCS.md
  * § Structural constraints: both flags armed BEFORE the message is
@@ -432,10 +409,4 @@ function findInvalidGlobalKey(
 			return true;
 		}
 	});
-}
-
-function describeError(error: unknown): string {
-	return error instanceof ERROR
-		? `${error.name}: ${error.message}`
-		: STRING(error);
 }

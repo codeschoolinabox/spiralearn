@@ -44,12 +44,24 @@ import type { EvaluateSpec, HaltPhase } from '../../../types.js';
 function scriptRun(code: string, overrides: Partial<EvaluateSpec> = {}) {
 	const spec: EvaluateSpec = {
 		code,
-		// Inline `new Worker(new URL(...))` — keep the adjacency webpack needs.
-		// The classic-worker tier replaces THIS EXPRESSION and nothing else.
+		// Inline `new Worker(new URL(...))` — keep the adjacency Vite's own
+		// rewrite needs, the same reason every sibling file inlines its factory.
+		//
+		// WHY `{ type: 'classic' }` where README § Public API and `types.ts`'s
+		// `workerFactory` JSDoc both call `{ type: 'module' }` unconditional:
+		// that imperative rests on a disjunction — the worker must EITHER be a
+		// module worker OR load an artifact a bundler has already inlined. This
+		// URL names the second, satisfied here by esbuild ahead of time rather
+		// than by webpack. Restoring `{ type: 'module' }` makes `importScripts`
+		// throw, which is the exact failure the probe rows prove; the value is
+		// deliberate, not a forgotten option.
 		workerFactory: () =>
 			new Worker(
-				new URL('../../../testing/test-worker-entry.ts', import.meta.url),
-				{ type: 'module' },
+				new URL(
+					'../../../testing/test-worker-entry.bundle.js',
+					import.meta.url,
+				),
+				{ type: 'classic' },
 			),
 		threadLogic: REFERENCE_THREAD_LOGIC,
 		execution: 'script',
@@ -99,28 +111,28 @@ describe('script execution (real transport)', () => {
 		expect(items).toEqual(['function', 'TypeError']);
 	});
 
-	it.skip('posts a natural-end halt for an empty script', async () => {
+	it('posts a natural-end halt for an empty script', async () => {
 		const handle = scriptRun('');
 		const { settlement } = await handle.result;
 
 		expect(settlement.outcome).toBe('completed');
 	});
 
-	it.skip('lets a top-level var reach globalThis', async () => {
+	it('lets a top-level var reach globalThis', async () => {
 		const handle = scriptRun('var reached = 1;emit(globalThis.reached);');
 		const { items } = await handle.result;
 
 		expect(items).toEqual([1]);
 	});
 
-	it.skip('gives top-level this as globalThis', async () => {
+	it('gives top-level this as globalThis', async () => {
 		const handle = scriptRun('emit(this === globalThis);');
 		const { items } = await handle.result;
 
 		expect(items).toEqual([true]);
 	});
 
-	it.skip('gives a script no arguments binding', async () => {
+	it('gives a script no arguments binding', async () => {
 		const handle = scriptRun(
 			"try{arguments;emit('bound')}catch(error){emit(error.constructor.name)}",
 		);
@@ -129,21 +141,21 @@ describe('script execution (real transport)', () => {
 		expect(items).toEqual(['ReferenceError']);
 	});
 
-	it.skip('runs a program whose first line is a hashbang', async () => {
+	it('runs a program whose first line is a hashbang', async () => {
 		const handle = scriptRun('#!/usr/bin/env node\nemit(1);');
 		const { items } = await handle.result;
 
 		expect(items).toEqual([1]);
 	});
 
-	it.skip('delivers the injected globals on globalThis', async () => {
+	it('delivers the injected globals on globalThis', async () => {
 		const handle = scriptRun('emit(typeof globalThis.emit);');
 		const { items } = await handle.result;
 
 		expect(items).toEqual(['function']);
 	});
 
-	it.skip('runs sloppy despite the strict default', async () => {
+	it('runs sloppy despite the strict default', async () => {
 		const handle = scriptRun('undeclared = 1;emit(globalThis.undeclared);', {
 			strict: true,
 		});
@@ -152,21 +164,21 @@ describe('script execution (real transport)', () => {
 		expect(items).toEqual([1]);
 	});
 
-	it.skip('carries a runtime throw to the halt author as an evaluation phase', async () => {
+	it('carries a runtime throw to the halt author as an evaluation phase', async () => {
 		const handle = scriptRun("throw new TypeError('boom');");
 		const { settlement } = await handle.result;
 
 		expect((settlement.halt as { phase?: HaltPhase }).phase).toBe('evaluation');
 	});
 
-	it.skip('stamps the worker as the author of a runtime throw', async () => {
+	it('stamps the worker as the author of a runtime throw', async () => {
 		const handle = scriptRun("throw new TypeError('boom');");
 		const { settlement } = await handle.result;
 
 		expect(settlement.haltOrigin).toBe('worker');
 	});
 
-	it.skip('settles errored when the script throws', async () => {
+	it('settles errored when the script throws', async () => {
 		const handle = scriptRun("throw new TypeError('boom');");
 		const { settlement } = await handle.result;
 
@@ -176,14 +188,14 @@ describe('script execution (real transport)', () => {
 		]).toEqual(['errored', 'TypeError']);
 	});
 
-	it.skip('settles errored when a script throws after emitting', async () => {
+	it('settles errored when a script throws after emitting', async () => {
 		const handle = scriptRun("emit(1);throw new Error('boom');");
 		const { items, settlement } = await handle.result;
 
 		expect([items, settlement.outcome]).toEqual([[1], 'errored']);
 	});
 
-	it.skip('names the offending global when one cannot install on globalThis', async () => {
+	it('names the offending global when one cannot install on globalThis', async () => {
 		const handle = scriptRun('', {
 			workerConfig: { invalidGlobalKey: 'undefined' },
 		});
@@ -192,11 +204,11 @@ describe('script execution (real transport)', () => {
 		expect(settlement.error?.message).toContain('undefined');
 	});
 
-	it.skip('lets a top-level var overwrite an injected global', async () => {
-		const handle = scriptRun('var emit = 1;');
+	it('lets a top-level var overwrite an injected global', async () => {
+		const handle = scriptRun('var emit = 1;emit(2);');
 		const { settlement } = await handle.result;
 
-		expect(settlement.outcome).toBe('completed');
+		expect((settlement.halt as { name: string }).name).toBe('TypeError');
 	});
 });
 

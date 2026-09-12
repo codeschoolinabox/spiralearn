@@ -51,7 +51,10 @@ import type {
  * parameters (`"use strict"` prefix unless disabled) and ends
  * synchronously; the `'module'` path installs the globals on
  * `globalThis` and runs the code as a genuine ES module (always
- * strict) whose natural end is asynchronous. Either way it posts
+ * strict) whose natural end is asynchronous; the `'script'` path
+ * installs the globals the same way and runs the code as a genuine
+ * Script Record via `importScripts`, verbatim and synchronous.
+ * Whichever path ran, it posts
  * exactly one `halt` authored by the consumer's `serializeHalt` (or
  * the engine default) — on natural end AND on throw. A throwing
  * serializer posts `failure` (worker crash). An `execute` arriving
@@ -138,6 +141,7 @@ const OBJECT_DEFINE_PROPERTY = Object.defineProperty;
 const FUNCTION_CONSTRUCTOR = Function;
 
 const IDENTIFIER_RE = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+const TEXT_JAVASCRIPT = 'text/javascript';
 const NATURAL_END: HaltKind = 'natural-end';
 
 type RunState = {
@@ -219,7 +223,7 @@ function handleSetup(
  * (README § two-sided contract).
  */
 function probeScriptCapability(): string | undefined {
-	const url = CREATE_OBJECT_URL(new BLOB([''], { type: 'text/javascript' }));
+	const url = CREATE_OBJECT_URL(new BLOB([''], { type: TEXT_JAVASCRIPT }));
 	try {
 		IMPORT_SCRIPTS(url);
 		return undefined;
@@ -250,6 +254,10 @@ function handleExecute(state: RunState, message: ExecuteMessage): void {
 
 	if (message.execution === 'module') {
 		void executeModule(state, state.globals, message.code);
+		return;
+	}
+	if (message.execution === 'script') {
+		executeScript(state, state.globals, message.code);
 		return;
 	}
 	executeFunction(state, state.globals, message.code, message.strict);
@@ -309,38 +317,11 @@ async function executeModule(
 	globals: Record<string, unknown>,
 	code: string,
 ): Promise<void> {
-	for (const name of OBJECT_KEYS(globals)) {
-		try {
-			// WHY defineProperty, not bracket assignment: an own-property
-			// write bypasses inherited accessor setters, so a global named
-			// `__proto__` installs a real binding instead of repointing
-			// globalThis's prototype. The keys are already identifier-valid.
-			// The immutable-data directive that stood here is gone with the latch:
-			// the rule only fires on a member-expression callee, and the capture is
-			// a bare one. globalThis installation IS the module path's delivery
-			// channel, which is why it was suppressed rather than avoided.
-			OBJECT_DEFINE_PROPERTY(GLOBAL_SCOPE, name, {
-				value: globals[name],
-				writable: true,
-				configurable: true,
-				enumerable: true,
-			});
-		} catch (error) {
-			// A key that is a valid identifier yet a non-configurable own
-			// property of globalThis (`undefined`, `NaN`, `Infinity`) cannot
-			// be redefined — a consumer setup failure. Settle loudly, the way
-			// the function path's parameter shadowing never has to: the engine
-			// never hangs and never throws.
-			POST_MESSAGE({
-				kind: 'failure',
-				name: 'EngineSetupError',
-				message: `global "${name}" cannot be installed on globalThis: ${describeError(error)}`,
-			});
-			return;
-		}
+	if (!installGlobals(globals)) {
+		return;
 	}
 
-	const url = CREATE_OBJECT_URL(new BLOB([code], { type: 'text/javascript' }));
+	const url = CREATE_OBJECT_URL(new BLOB([code], { type: TEXT_JAVASCRIPT }));
 	try {
 		await import(/* webpackIgnore: true */ /* @vite-ignore */ url);
 	} catch (error) {
@@ -360,6 +341,86 @@ async function executeModule(
 	}
 
 	postHalt(state, NATURAL_END);
+}
+
+/**
+ * The `'script'` path: globals install on `globalThis` (a script takes
+ * no parameters either), then the code runs as a genuine Script Record
+ * via `importScripts` on a blob URL — the program's bytes verbatim,
+ * nothing prepended, so `strict` is an ignored input and the script is
+ * sloppy unless its own first line says otherwise. `importScripts` is
+ * synchronous, so the natural end, the revoke and the halt post all
+ * land on the SAME turn (worker/DOCS.md § Capture order). Phase is
+ * `'evaluation'` for every throw that reaches here: the creation gate
+ * already parsed this program on the thread, so what arrives is a
+ * genuine run-time throw, an instantiation failure the gate cannot see
+ * (`let NaN = 1`), or the real syntax error of an ABSTAINED program,
+ * reported by the host's own parser — named at the HaltPhase
+ * declaration.
+ */
+function executeScript(
+	state: RunState,
+	globals: Record<string, unknown>,
+	code: string,
+): void {
+	if (!installGlobals(globals)) {
+		return;
+	}
+
+	const url = CREATE_OBJECT_URL(new BLOB([code], { type: TEXT_JAVASCRIPT }));
+	try {
+		IMPORT_SCRIPTS(url);
+	} catch (error) {
+		postHalt(state, 'throw', error, 'evaluation');
+		return;
+	} finally {
+		REVOKE_OBJECT_URL(url);
+	}
+
+	postHalt(state, NATURAL_END);
+}
+
+/**
+ * Installs the consumer's globals on the shared global object — the
+ * delivery channel the `'module'` and `'script'` paths share. Returns
+ * false after posting the setup failure when a key cannot install.
+ */
+function installGlobals(globals: Record<string, unknown>): boolean {
+	for (const name of OBJECT_KEYS(globals)) {
+		try {
+			// WHY defineProperty, not bracket assignment: an own-property
+			// write bypasses inherited accessor setters, so a global named
+			// `__proto__` installs a real binding instead of repointing
+			// globalThis's prototype. The keys are already identifier-valid.
+			// The immutable-data directive that stood here is gone with the latch:
+			// the rule only fires on a member-expression callee, and the capture is
+			// a bare one. globalThis installation IS these paths' delivery
+			// channel, which is why it was suppressed rather than avoided.
+			// WHY configurable AND writable: configurable keeps a learner's
+			// `let <name>` a legal shadow; writable is what lets a script's
+			// top-level `var <name>` overwrite the property (README § the
+			// two-sided contract).
+			OBJECT_DEFINE_PROPERTY(GLOBAL_SCOPE, name, {
+				value: globals[name],
+				writable: true,
+				configurable: true,
+				enumerable: true,
+			});
+		} catch (error) {
+			// A key that is a valid identifier yet a non-configurable own
+			// property of globalThis (`undefined`, `NaN`, `Infinity`) cannot
+			// be redefined — a consumer setup failure. Settle loudly, the way
+			// the function path's parameter shadowing never has to: the engine
+			// never hangs and never throws.
+			POST_MESSAGE({
+				kind: 'failure',
+				name: 'EngineSetupError',
+				message: `global "${name}" cannot be installed on globalThis: ${describeError(error)}`,
+			});
+			return false;
+		}
+	}
+	return true;
 }
 
 /** Authors and posts the halt; a throwing serializer posts `failure`. */

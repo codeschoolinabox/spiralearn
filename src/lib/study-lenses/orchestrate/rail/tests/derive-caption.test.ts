@@ -224,6 +224,15 @@ describe('deriveCaption', () => {
 			});
 			expect(Object.isFrozen(position)).toBe(false);
 		});
+
+		it('never rebuilds the cause it was handed', () => {
+			const cause: StageCause = {
+				stage: 'ast',
+				message: 'a cause this test still owns.',
+			};
+			const caption = deriveCaption(AST_BARRED, cause);
+			expect(caption.holds === 'cause' && caption.cause).toBe(cause);
+		});
 	});
 
 	describe('the two arms differ in shape (Interfaces)', () => {
@@ -335,7 +344,7 @@ describe('deriveCaption', () => {
 		});
 	});
 
-	describe.skip('what it owns (Simple)', () => {
+	describe('what it owns (Simple)', () => {
 		it('freezes the caption', () => {
 			const stations = buildStations([
 				'openable',
@@ -345,6 +354,30 @@ describe('deriveCaption', () => {
 				'bare',
 			]);
 			expect(Object.isFrozen(deriveCaption(stations, null))).toBe(true);
+		});
+
+		it('leaves the stations array itself unfrozen', () => {
+			const stations = buildStations([
+				'openable',
+				'bare',
+				'bare',
+				'bare',
+				'bare',
+			]);
+			deriveCaption(stations, null);
+			expect(Object.isFrozen(stations)).toBe(false);
+		});
+
+		it('leaves each station it was handed unfrozen', () => {
+			const stations = buildStations([
+				'openable',
+				'bare',
+				'bare',
+				'bare',
+				'bare',
+			]);
+			deriveCaption(stations, null);
+			expect(stations.some((station) => Object.isFrozen(station))).toBe(false);
 		});
 	});
 });

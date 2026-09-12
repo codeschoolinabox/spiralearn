@@ -58,6 +58,23 @@ function scriptRun(code: string, overrides: Partial<EvaluateSpec> = {}) {
 	return evaluate(spec);
 }
 
+// The refusal rows need a host that REFUSES scripts — a module worker,
+// FOREVER, even after `scriptRun` repoints at the classic tier: the
+// override wins because `scriptRun` spreads `...overrides` last, and
+// `moduleRun` cannot serve them (it hardcodes `execution: 'module'`).
+// The ordering constraint of record is BRIEF § 12's pin bullet — this
+// helper must exist BEFORE the flip, or the rows become unsatisfiable.
+function refusingHostRun(code: string) {
+	return scriptRun(code, {
+		// Inline `new Worker(new URL(...))` — same adjacency rule as above.
+		workerFactory: () =>
+			new Worker(
+				new URL('../../../testing/test-worker-entry.ts', import.meta.url),
+				{ type: 'module' },
+			),
+	});
+}
+
 function moduleRun(code: string) {
 	const spec: EvaluateSpec = {
 		code,
@@ -185,7 +202,7 @@ describe('script execution (real transport)', () => {
 
 describe('the script capability probe (real transport)', () => {
 	it('settles worker-error when the host cannot run scripts', async () => {
-		const handle = scriptRun('emit(1);');
+		const handle = refusingHostRun('emit(1);');
 		const { settlement } = await handle.result;
 
 		expect([settlement.outcome, settlement.error?.cause]).toEqual([
@@ -195,14 +212,14 @@ describe('the script capability probe (real transport)', () => {
 	});
 
 	it('yields no items when the probe refuses the host', async () => {
-		const handle = scriptRun('emit(1);');
+		const handle = refusingHostRun('emit(1);');
 		const { items } = await handle.result;
 
 		expect(items).toEqual([]);
 	});
 
 	it('names the classic-worker requirement when the probe refuses the host', async () => {
-		const handle = scriptRun('emit(1);');
+		const handle = refusingHostRun('emit(1);');
 		const { settlement } = await handle.result;
 
 		expect(settlement.error?.message).toContain('classic worker');

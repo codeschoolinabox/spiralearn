@@ -284,7 +284,7 @@ describe('deriveCaption', () => {
 		});
 
 		it('throws when a barring edge is drawn and no cause arrives', () => {
-			expect(() => deriveCaption(AST_BARRED, null)).toThrow();
+			expect(() => deriveCaption(AST_BARRED, null)).toThrow('no cause arrived');
 		});
 
 		it('throws when a cause arrives and no station waits', () => {
@@ -295,13 +295,15 @@ describe('deriveCaption', () => {
 				'bare',
 				'bare',
 			]);
-			expect(() => deriveCaption(stations, AST_BREAK)).toThrow();
+			expect(() => deriveCaption(stations, AST_BREAK)).toThrow(
+				'every phase is reachable',
+			);
 		});
 
 		it('throws when a cause arrives and no phase is even empty to count', () => {
 			expect(() =>
 				deriveCaption(buildStations(ALL_OPENABLE), TOKENS_BREAK),
-			).toThrow();
+			).toThrow('every phase is reachable');
 		});
 
 		it('throws when a cause arrives whatever stands bare and whatever stage named it', () => {
@@ -317,7 +319,7 @@ describe('deriveCaption', () => {
 					stage: 'environment',
 					message: 'the environment failed to construct.',
 				}),
-			).toThrow();
+			).toThrow('every phase is reachable');
 		});
 
 		it('throws when every station stands bare and the empty count leaves its domain', () => {
@@ -329,7 +331,9 @@ describe('deriveCaption', () => {
 				'bare',
 				'bare',
 			]);
-			expect(() => deriveCaption(stations, null)).toThrow();
+			expect(() => deriveCaption(stations, null)).toThrow(
+				'outside the count line',
+			);
 		});
 
 		it('throws when the waiting suffix is outside the unreached count domain', () => {
@@ -340,7 +344,9 @@ describe('deriveCaption', () => {
 				'bare',
 				'waiting',
 			]);
-			expect(() => deriveCaption(stations, AST_BREAK)).toThrow();
+			expect(() => deriveCaption(stations, AST_BREAK)).toThrow(
+				'outside the unreached count',
+			);
 		});
 	});
 

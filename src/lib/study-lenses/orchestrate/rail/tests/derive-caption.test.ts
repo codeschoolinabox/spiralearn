@@ -278,7 +278,7 @@ describe('deriveCaption', () => {
 			expect(() => deriveCaption(AST_BARRED, null)).toThrow();
 		});
 
-		it.skip('throws when a cause arrives and no station waits', () => {
+		it('throws when a cause arrives and no station waits', () => {
 			const stations = buildStations([
 				'openable',
 				'bare',
@@ -287,6 +287,28 @@ describe('deriveCaption', () => {
 				'bare',
 			]);
 			expect(() => deriveCaption(stations, AST_BREAK)).toThrow();
+		});
+
+		it('throws when a cause arrives and no phase is even empty to count', () => {
+			expect(() =>
+				deriveCaption(buildStations(ALL_OPENABLE), TOKENS_BREAK),
+			).toThrow();
+		});
+
+		it('throws when a cause arrives whatever stands bare and whatever stage named it', () => {
+			const stations = buildStations([
+				'bare',
+				'openable',
+				'openable',
+				'openable',
+				'openable',
+			]);
+			expect(() =>
+				deriveCaption(stations, {
+					stage: 'environment',
+					message: 'the environment failed to construct.',
+				}),
+			).toThrow();
 		});
 
 		it('throws when every station stands bare and the empty count leaves its domain', () => {

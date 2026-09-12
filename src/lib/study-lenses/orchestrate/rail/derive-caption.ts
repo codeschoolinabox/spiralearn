@@ -63,6 +63,17 @@ export default function deriveCaption(
 		return deepFreezeExcept(barred, new Set([cause]));
 	}
 
+	// The other half of the pairing rule the guard above enforces: past this
+	// point no station waits, so a cause that still arrived means the standings
+	// and the barring geometry disagree. It sits ABOVE the `empty` binding
+	// because an unbarred rail carrying a cause is a defect rather than a rail
+	// with a count to take.
+	if (cause !== null) {
+		throw new Error(
+			'deriveCaption: a cause arrived where every phase is reachable',
+		);
+	}
+
 	const empty = stations.filter(
 		(station) => station.standing === 'bare',
 	).length;

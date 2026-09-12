@@ -9,6 +9,8 @@
  * `./tests/core.test.ts`).
  */
 
+import freezeInPlace from '@utils/freeze-in-place.js';
+
 import type { Facts } from '../../embody/types.js';
 
 import type { Scan, Standing, StepDirection, TailRegions } from './types.js';
@@ -70,8 +72,31 @@ function applicability(facts: Facts): boolean {
  *   either arm. The class is the scanning leaf's own for an absent
  *   input: an absent member is a wrong-**kind** case.
  */
-function readScan(_facts: Facts): Scan {
-	throw new Error('scanme readScan: not implemented');
+function readScan(facts: Facts): Scan {
+	const published = facts.tokens.value?.inputElements;
+	if (published === undefined) {
+		throw new TypeError(
+			'scanme readScan: the tokens stage published no input elements; call behind applicability',
+		);
+	}
+
+	if (!facts.tokens.ok) {
+		throw new Error('scanme readScan: the partial arm is not implemented');
+	}
+
+	// `freezeInPlace`, not `cloneAndFreeze`: the walk and its wrappers are built
+	// here, and each `element` it reaches is already frozen by the scanning leaf
+	// — whose published elements carry token INDICES, never token objects, so
+	// this freeze never reaches a parser token.
+	return freezeInPlace({
+		reading: 'whole',
+		source: facts.source.value,
+		walk: published.map((element) => ({
+			element,
+			fate: 'token-tape',
+			marked: false,
+		})),
+	} satisfies Scan);
 }
 
 /**

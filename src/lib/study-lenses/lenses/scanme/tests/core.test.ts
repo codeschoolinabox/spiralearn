@@ -85,41 +85,41 @@ describe('scanme core', () => {
 
 	describe('reading the scan', () => {
 		describe('Zero', () => {
-			it.skip('an empty program → an empty walk', () => {
+			it('an empty program → an empty walk', () => {
 				expect(walkOf('')).toEqual([]);
 			});
 
-			it.skip('an empty program → a whole reading', () => {
+			it('an empty program → a whole reading', () => {
 				expect(scanOf('').reading).toBe('whole');
 			});
 		});
 
 		describe('One', () => {
-			it.skip('a one-element program → one element', () => {
+			it('a one-element program → one element', () => {
 				expect(walkOf('x')).toHaveLength(1);
 			});
 
-			it.skip('a lone identifier → the token-tape fate', () => {
+			it('a lone identifier → the token-tape fate', () => {
 				expect(fateOfFirst('x')).toBe('token-tape');
 			});
 
-			it.skip('a lone identifier → unmarked', () => {
+			it('a lone identifier → unmarked', () => {
 				expect(markOfFirst('x')).toBe(false);
 			});
 		});
 
 		describe('Many', () => {
-			it.skip('a short declaration → seven elements', () => {
+			it('a short declaration → seven elements', () => {
 				expect(walkOf('const x = 1')).toHaveLength(7);
 			});
 
-			it.skip('the walk is in source order', () => {
+			it('the walk is in source order', () => {
 				expect(walkOf('const x = 1').map((step) => step.element.start)).toEqual(
 					[0, 5, 6, 7, 8, 9, 10],
 				);
 			});
 
-			it.skip('the walk tiles the source, so its texts rejoin it', () => {
+			it('the walk tiles the source, so its texts rejoin it', () => {
 				expect(
 					walkOf('const x = 1; // hi')
 						.map((step) => step.element.text)
@@ -127,7 +127,7 @@ describe('scanme core', () => {
 				).toBe('const x = 1; // hi');
 			});
 
-			it.skip('a whole reading carries the program text', () => {
+			it('a whole reading carries the program text', () => {
 				expect(scanOf('const x = 1').source).toBe('const x = 1');
 			});
 		});

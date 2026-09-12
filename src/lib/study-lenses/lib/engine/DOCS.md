@@ -269,17 +269,20 @@ flowchart TD
 
 ### Module workers, thin per-consumer entries
 
-Module workers make the worker-side protocol a single typed, directly-testable
-module — the blob-URL alternative forces the protocol to be inlined as
-duplicated worker-script strings, which is exactly the drift this engine exists
-to end. Each consumer ships a thin worker entry (a few lines wiring the engine's
-bootstrap to that consumer's worker logic) rather than receiving modules
-dynamically: bundlers stay static, and heavy instrumentation that registers
-itself at module load ships only into the runs that use it. Dynamic module
-delivery is rejected — it has no pedagogical case and real bundler risk. (The
-rejection covers consumer LOGIC modules; the learner's program arriving as an ES
-module on the `'module'` execution path is the execution axis at work, not
-dynamic logic delivery.)
+The worker-side protocol is a single typed, directly-testable module — the
+blob-URL alternative forces the protocol to be inlined as duplicated
+worker-script strings, which is exactly the drift this engine exists to end.
+What keeps it one typed module is the static module GRAPH, not the module worker
+per se: a module worker resolves the imports itself, and a classic worker loads
+the same typed graph after a bundler has inlined it
+([worker/DOCS.md § Why a typed module](./worker/DOCS.md)). Each consumer ships a
+thin worker entry (a few lines wiring the engine's bootstrap to that consumer's
+worker logic) rather than receiving modules dynamically: bundlers stay static,
+and heavy instrumentation that registers itself at module load ships only into
+the runs that use it. Dynamic module delivery is rejected — it has no
+pedagogical case and real bundler risk. (The rejection covers consumer LOGIC
+modules; the learner's program arriving as an ES module on the `'module'`
+execution path is the execution axis at work, not dynamic logic delivery.)
 
 The spec carries a **worker factory** (`() => Worker`), not a worker URL,
 because the consumer — not the engine — must own the `new Worker(new URL(...))`

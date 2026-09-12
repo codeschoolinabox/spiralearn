@@ -149,10 +149,11 @@ choose and is never sniffed from the code:
   runs, and a top-level `return` or `new.target` is the syntax error the
   language says it is. Nothing is prepended, so the program is sloppy unless its
   own first line says otherwise. **It runs only in a classic worker**, because
-  only a classic worker can call `importScripts` — so today it runs under
-  webpack and not under Vite dev or the vitest browser project, both of which
-  produce module workers. A mismatch is caught by a capability probe at setup
-  and settles the run rather than failing inside the program.
+  only a classic worker can call `importScripts` — so it runs under webpack and
+  in the vitest browser project's classic tier (an esbuild-bundled entry spawned
+  `{ type: 'classic' }`), and not under Vite dev's module workers. A mismatch is
+  caught by a capability probe at setup and settles the run rather than failing
+  inside the program.
 - **`'function'`** is a **simulation**. The code becomes a function body with
   the injected globals as parameters. Top-level `var` and function declarations
   become locals; a top-level `return` is legal where a real script would be a

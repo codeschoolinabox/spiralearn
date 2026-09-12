@@ -43,10 +43,11 @@ The spec is the whole coupling surface:
     whose ESM imports fail at load: a `worker-error` settlement, not a typecheck
     error. The pairing behind the imperative: the entry imports the engine's
     bootstrap, so the worker must be able to resolve those imports — either it
-    IS a module worker (what Vite and the vitest browser tier produce) or a
-    bundler has already inlined them into a classic chunk (what webpack does —
-    it strips `{ type: 'module' }` and emits every worker chunk classic). The
-    `'script'` path needs `importScripts`, which **only a classic worker can
+    IS a module worker (what Vite dev and the vitest browser tier produce for an
+    unbundled entry) or a bundler has already inlined them into a classic chunk
+    (what webpack does at build time by stripping `{ type: 'module' }`, and what
+    the vitest browser project's classic tier does ahead of time with esbuild).
+    The `'script'` path needs `importScripts`, which **only a classic worker can
     actually call** — a module worker exposes the name and throws on the call,
     so no `typeof` guard can detect the mismatch. So `'script'` runs exactly
     where the bundler emits classic workers, and `{ type: 'module' }` stays in
@@ -95,22 +96,24 @@ The spec is the whole coupling surface:
     not reach the worker at all; one it cannot judge does.
   - `'script'` — the code is delivered and run as a genuine **Script Record**,
     via `importScripts` on a blob URL. **It is the first spec value whose
-    validity depends on the consumer's build toolchain**, and today that means
-    it runs under webpack and **fails under Vite dev and the vitest browser
-    project**, both of which produce module workers — the capability probe
-    settles those runs `worker-error` at setup rather than letting them fail
-    inside the learner's program. Globals install on `globalThis` (a script
-    takes no parameters either), the natural end is synchronous, and `strict` is
-    an **ignored input** here — both values behave identically and the engine
-    gives no signal, because a real script's strictness is the program's own to
-    declare. Top-level `var` reaches `globalThis`, top-level `this` IS
-    `globalThis`, there is no `arguments` binding, a hashbang runs, and a
-    top-level `return` or `new.target` is the syntax error the language says it
-    is. A runtime throw reaches `serializeHalt` with `phase: 'evaluation'` — the
-    gate ran on the thread, so a program it refused never got here. Moving a
-    snippet from `'function'` to `'script'` therefore drops the `strict: true`
-    default silently: correct fidelity, surprising diff, and a `with` program
-    that degrades to a syntax error today will simply run.
+    validity depends on the consumer's build toolchain**: it runs exactly where
+    the toolchain yields a classic worker — under webpack, and in the vitest
+    browser project's classic tier (an esbuild-bundled entry spawned
+    `{ type: 'classic' }`) — and **fails under Vite dev and every module-worker
+    tier**: the capability probe settles those runs `worker-error` at setup
+    rather than letting them fail inside the learner's program. Globals install
+    on `globalThis` (a script takes no parameters either), the natural end is
+    synchronous, and `strict` is an **ignored input** here — both values behave
+    identically and the engine gives no signal, because a real script's
+    strictness is the program's own to declare. Top-level `var` reaches
+    `globalThis`, top-level `this` IS `globalThis`, there is no `arguments`
+    binding, a hashbang runs, and a top-level `return` or `new.target` is the
+    syntax error the language says it is. A runtime throw reaches
+    `serializeHalt` with `phase: 'evaluation'` — the gate ran on the thread, so
+    a program it refused never got here. Moving a snippet from `'function'` to
+    `'script'` therefore drops the `strict: true` default silently: correct
+    fidelity, surprising diff, and a `with` program that degrades to a syntax
+    error today will simply run.
 - `yieldCharge` — whether each yield deducts the flat yield charge from the
   budget. Defaults to true; densely emitting consumers (an intercept evaluator
   when its spec carries an iteration cap, the tracers) pass false, because at

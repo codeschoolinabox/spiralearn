@@ -28,8 +28,8 @@ type BufferViews = {
  * any consumer global is installed, and `handleSetup` cannot otherwise
  * know which path is coming. The alternative — relocating the probe into
  * the script path's own execute branch — was posed and declined: an
- * unconditional probe would throw in the vitest browser tier, whose
- * workers are module workers, and break the shipped suite.
+ * unconditional probe would throw in the vitest browser tier's default
+ * module workers and break the shipped suite.
  */
 type SetupMessage = {
 	readonly kind: 'setup';
@@ -102,7 +102,7 @@ type FromWorkerMessage =
 type TransportInit = {
 	readonly code: string;
 	/**
-	 * Constructs the run's module worker — see `EvaluateSpec.workerFactory`
+	 * Constructs the run's worker — see `EvaluateSpec.workerFactory`
 	 * for the adjacency + module-type obligations. The real transport invokes
 	 * this inside its construction try/catch (a throwing factory → worker-error);
 	 * the fake never invokes it.
@@ -134,7 +134,7 @@ type TransportEvent =
 
 /**
  * The engine-internal seam between `evaluate` and a worker. The real
- * implementation (worker/transport.ts) spawns a module worker over
+ * implementation (worker/transport.ts) spawns the run's worker over
  * postMessage + shared memory; the engine-shipped fake substitutes a
  * same-thread double. Environment failures (shared memory
  * unavailable, worker construction failure) surface as `failure`

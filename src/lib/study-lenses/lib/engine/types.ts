@@ -47,9 +47,11 @@ type EvaluateSpec = {
 	 *     whose ESM `import`s fail at load (also `worker-error`). Behind the
 	 *     imperative: the entry imports the bootstrap, so the worker must be
 	 *     able to resolve those imports — either it IS a module worker (what
-	 *     Vite and the vitest browser tier produce) or a bundler has already
-	 *     inlined them into a classic chunk (what webpack does — it strips
-	 *     `{ type: 'module' }` and emits every worker chunk classic).
+	 *     Vite dev and the vitest browser tier produce for an unbundled
+	 *     entry) or a bundler has already inlined them into a classic chunk
+	 *     (what webpack does at build time by stripping `{ type: 'module' }`,
+	 *     and what the vitest browser project's classic tier does ahead of
+	 *     time with esbuild).
 	 *     `execution: 'script'` additionally needs `importScripts`, which only
 	 *     a classic worker can call; a module worker exposes the name and
 	 *     throws on the call, so no `typeof` guard detects the mismatch and the
@@ -105,8 +107,10 @@ type EvaluateSpec = {
 	 *   IS `globalThis`, there is no `arguments` binding, and a hashbang
 	 *   runs. It is the one value whose validity depends on the consumer's
 	 *   BUILD TOOLCHAIN: only a classic worker can call `importScripts`, so
-	 *   it runs under webpack and not under Vite dev or the vitest browser
-	 *   project, whose workers are module workers.
+	 *   it runs exactly where the toolchain yields one — under webpack, and
+	 *   in the vitest browser project's classic tier (an esbuild-bundled
+	 *   entry spawned `{ type: 'classic' }`); under Vite dev's module
+	 *   workers the setup-time capability probe refuses the run.
 	 *
 	 * An evaluation that throws or rejects reaches `serializeHalt` as
 	 * `kind: 'throw'` on every path. `'module'` and `'script'` are parsed

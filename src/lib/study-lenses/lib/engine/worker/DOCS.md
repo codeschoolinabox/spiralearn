@@ -159,7 +159,11 @@ is already compliant and takes no second binding.
 ## Why a typed module, not an inlined script
 
 The old engines duplicated the worker-side read logic inside generated
-worker-script strings because Blob-URL workers cannot import modules. Module
-workers make this layer a single typed, directly-testable module — ending that
-duplication is part of why the engine exists
+worker-script strings because Blob-URL workers cannot import modules — that
+ground still holds. What keeps this layer a single typed, directly-testable
+module is the static module GRAPH, not the module worker: a module worker
+resolves the imports itself, and a classic worker loads the same typed graph
+after a bundler has inlined it (webpack at build time in production; esbuild
+ahead of time in the vitest browser project's classic tier). Ending the
+inlined-string duplication is part of why the engine exists
 ([../DOCS.md § Why this design](../DOCS.md)).

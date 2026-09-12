@@ -1,5 +1,6 @@
 /**
- * @file The real transport: spawns a module worker, completes the
+ * @file The real transport: spawns the run's worker (module or classic
+ * is the toolchain's answer, paired with the execution path), completes the
  * ready handshake, delivers setup + code, and feeds worker events to
  * the pump in post order over postMessage + shared memory.
  *

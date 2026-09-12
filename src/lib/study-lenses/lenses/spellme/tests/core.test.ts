@@ -290,7 +290,7 @@ describe('spellme core', () => {
 			).toBeGreaterThan(1);
 		});
 
-		it.skip('resets the attempt count when the cursor advances', () => {
+		it('resets the attempt count when the cursor advances', () => {
 			const stream = streamOf('const x');
 			const submitted = claim('IdentifierName', 5);
 			const verdicts = spellmeCore.judgeClaim(stream, 0, submitted);

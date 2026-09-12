@@ -232,9 +232,13 @@ function settle(
 			attempts: state.attempts + 1,
 		});
 	}
+	// Attempts count per element and reset when the cursor advances
+	// (`./README.md` § Configuration), so the reset belongs to the advance rather
+	// than to the claim that earned it.
 	return freezeInPlace<SessionState>({
 		...state,
 		cursor: positionCursor(stream, state.cursor + 1),
+		attempts: 0,
 	});
 }
 

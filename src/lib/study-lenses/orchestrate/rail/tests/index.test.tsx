@@ -44,6 +44,14 @@ function barredStations(): ReadonlyArray<Station> {
 	);
 }
 
+function openTray(container: HTMLElement, phase: string): void {
+	const control = container.querySelector<HTMLElement>(
+		`[data-station="${phase}"] [data-station-tray-control]`,
+	);
+	if (!control) throw new Error(`missing the tray control for ${phase}`);
+	fireEvent.click(control);
+}
+
 const COUNT_CAPTION: Caption = { holds: 'count', empty: 4 };
 const CAUSE_CAPTION: Caption = {
 	holds: 'cause',
@@ -92,7 +100,7 @@ describe('Rail', () => {
 		});
 	});
 
-	describe.skip('one station per given station (One)', () => {
+	describe('one station per given station (One)', () => {
 		it('draws them in the given order', () => {
 			const { container } = render(
 				<Rail
@@ -171,6 +179,187 @@ describe('Rail', () => {
 					container.querySelectorAll<HTMLElement>('[data-station-standing]'),
 				).map((node) => node.dataset.stationStanding),
 			).toEqual(['openable', 'bare', 'bare', 'bare', 'bare']);
+		});
+
+		it('opens no tray until one is asked for', () => {
+			const { container } = render(
+				<Rail
+					stations={fiveStations()}
+					caption={COUNT_CAPTION}
+					openLensName={null}
+					onTrayEntry={vi.fn()}
+				/>,
+			);
+			expect(container.querySelectorAll('[data-station-tray]')).toHaveLength(0);
+		});
+
+		it('closes the tray when its own control is pressed again', () => {
+			const { container } = render(
+				<Rail
+					stations={fiveStations()}
+					caption={COUNT_CAPTION}
+					openLensName={null}
+					onTrayEntry={vi.fn()}
+				/>,
+			);
+			openTray(container, 'source');
+			openTray(container, 'source');
+			expect(container.querySelectorAll('[data-station-tray]')).toHaveLength(0);
+		});
+
+		it('draws a non-canonical order exactly as it is given', () => {
+			const { container } = render(
+				<Rail
+					stations={[
+						{ phase: 'ast', standing: 'bare' },
+						{ phase: 'source', standing: 'bare' },
+						{ phase: 'evaluation', standing: 'bare' },
+					]}
+					caption={{ holds: 'nothing' }}
+					openLensName={null}
+					onTrayEntry={vi.fn()}
+				/>,
+			);
+			expect(
+				Array.from(
+					container.querySelectorAll<HTMLElement>('[data-station]'),
+				).map((node) => node.dataset.station),
+			).toEqual(['ast', 'source', 'evaluation']);
+		});
+
+		it('draws the waiting word for a phase other than the last', () => {
+			const { container } = render(
+				<Rail
+					stations={[{ phase: 'ast', standing: 'waiting' }]}
+					caption={{ holds: 'nothing' }}
+					openLensName={null}
+					onTrayEntry={vi.fn()}
+				/>,
+			);
+			expect(
+				container.querySelector('[data-station="ast"]')?.textContent,
+			).toContain('not reached');
+		});
+
+		it('draws a station s short label', () => {
+			const { container } = render(
+				<Rail
+					stations={barredStations()}
+					caption={CAUSE_CAPTION}
+					openLensName={null}
+					onTrayEntry={vi.fn()}
+				/>,
+			);
+			expect(
+				container.querySelector('[data-station="evaluation"]')?.textContent,
+			).toContain('Evaluation');
+		});
+
+		it('draws the short label rather than the full one', () => {
+			const { container } = render(
+				<Rail
+					stations={barredStations()}
+					caption={CAUSE_CAPTION}
+					openLensName={null}
+					onTrayEntry={vi.fn()}
+				/>,
+			);
+			expect(
+				container.querySelector('[data-station="evaluation"]')?.textContent,
+			).not.toContain('· run');
+		});
+
+		it('draws a different openable station s own kit count', () => {
+			const { container } = render(
+				<Rail
+					stations={openableTokens()}
+					caption={COUNT_CAPTION}
+					openLensName={null}
+					onTrayEntry={vi.fn()}
+				/>,
+			);
+			expect(
+				container.querySelector('[data-station="tokens"]')?.textContent,
+			).toContain('1');
+		});
+
+		it('an open tray draws its own station s full label', () => {
+			const { container } = render(
+				<Rail
+					stations={fiveStations()}
+					caption={COUNT_CAPTION}
+					openLensName={null}
+					onTrayEntry={vi.fn()}
+				/>,
+			);
+			openTray(container, 'source');
+			expect(
+				container.querySelector('[data-station-tray]')?.textContent,
+			).toContain('ways to study the Source');
+		});
+
+		it('draws a different set of standings when given one', () => {
+			const { container } = render(
+				<Rail
+					stations={barredStations()}
+					caption={CAUSE_CAPTION}
+					openLensName={null}
+					onTrayEntry={vi.fn()}
+				/>,
+			);
+			expect(
+				Array.from(
+					container.querySelectorAll<HTMLElement>('[data-station-standing]'),
+				).map((node) => node.dataset.stationStanding),
+			).toEqual(['openable', 'bare', 'bare', 'waiting', 'waiting']);
+		});
+
+		it('a closed tray still holds its own entry', () => {
+			const { container } = render(
+				<Rail
+					stations={fiveStations()}
+					caption={COUNT_CAPTION}
+					openLensName={null}
+					onTrayEntry={vi.fn()}
+				/>,
+			);
+			expect(
+				container.querySelector(
+					'[data-station="source"] [data-tray-entry="parsons"]',
+				),
+			).not.toBeNull();
+		});
+
+		it('a tray entry draws its own carried label, not the lens name', () => {
+			const { container } = render(
+				<Rail
+					stations={fiveStations()}
+					caption={COUNT_CAPTION}
+					openLensName={null}
+					onTrayEntry={vi.fn()}
+				/>,
+			);
+			expect(
+				container.querySelector(
+					'[data-station="source"] [data-tray-entry="parsons"]',
+				)?.textContent,
+			).toBe('rebuild the order');
+		});
+
+		it('a closed tray s entry sits inside something hidden', () => {
+			const { container } = render(
+				<Rail
+					stations={fiveStations()}
+					caption={COUNT_CAPTION}
+					openLensName={null}
+					onTrayEntry={vi.fn()}
+				/>,
+			);
+			expect(
+				container.querySelector(
+					'[data-station="source"] [hidden] [data-tray-entry="parsons"]',
+				),
+			).not.toBeNull();
 		});
 	});
 

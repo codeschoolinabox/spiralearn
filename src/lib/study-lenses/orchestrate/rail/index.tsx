@@ -33,8 +33,119 @@
 
 import React from 'react';
 
+import type { LifecyclePhaseName } from '../../embody/types.js';
+import DISPLAY_LABELS from '../display-labels.js';
+import type { Station, TrayEntry } from '../types.js';
+
 import type { RailProperties } from './types.js';
 
-export default function Rail(_properties: RailProperties): React.JSX.Element {
-	return <div data-rail />;
+export default function Rail({ stations }: RailProperties): React.JSX.Element {
+	// The one thing the rail owns: which station's tray is disclosed. A single
+	// slot rather than a set, so at most one tray is ever open and
+	// `[data-station-tray]` is unambiguous by construction.
+	const [disclosedTray, setDisclosedTray] =
+		React.useState<LifecyclePhaseName | null>(null);
+
+	return (
+		<div data-rail>
+			{stations.map((station) => (
+				<RailStation
+					disclosed={station.phase === disclosedTray}
+					key={station.phase}
+					onDisclose={() =>
+						setDisclosedTray((current) =>
+							current === station.phase ? null : station.phase,
+						)
+					}
+					station={station}
+				/>
+			))}
+		</div>
+	);
+}
+
+function RailStation({
+	disclosed,
+	onDisclose,
+	station,
+}: {
+	readonly disclosed: boolean;
+	readonly onDisclose: () => void;
+	readonly station: Station;
+}): React.JSX.Element {
+	return (
+		<div data-station={station.phase} data-station-standing={station.standing}>
+			<span>{DISPLAY_LABELS.phaseShortLabels[station.phase]}</span>
+			<StationBody
+				disclosed={disclosed}
+				onDisclose={onDisclose}
+				station={station}
+			/>
+		</div>
+	);
+}
+
+function StationBody({
+	disclosed,
+	onDisclose,
+	station,
+}: {
+	readonly disclosed: boolean;
+	readonly onDisclose: () => void;
+	readonly station: Station;
+}): React.JSX.Element {
+	if (station.standing === 'waiting') {
+		return <span>{DISPLAY_LABELS.standingWaiting}</span>;
+	}
+
+	if (station.standing === 'bare') {
+		return <span aria-hidden>·</span>;
+	}
+
+	return (
+		<>
+			<button
+				aria-expanded={disclosed}
+				data-station-tray-control
+				onClick={onDisclose}
+				type="button"
+			>
+				<span aria-hidden>{'▾ '}</span>
+				<span>{station.tray.length}</span>
+			</button>
+			<StationTray
+				disclosed={disclosed}
+				phase={station.phase}
+				tray={station.tray}
+			/>
+		</>
+	);
+}
+
+function StationTray({
+	disclosed,
+	phase,
+	tray,
+}: {
+	readonly disclosed: boolean;
+	readonly phase: LifecyclePhaseName;
+	readonly tray: ReadonlyArray<TrayEntry>;
+}): React.JSX.Element {
+	// The container is always mounted and `hidden` when closed, so a tray entry
+	// keeps its place in the DOM while leaving the tab order; only the
+	// `data-station-tray` marker is conditional, which is what makes the open
+	// tray the one a bare selector finds.
+	return (
+		<div
+			hidden={!disclosed}
+			{...(disclosed ? { 'data-station-tray': true } : {})}
+		>
+			<span>{`${DISPLAY_LABELS.trayHeading} ${DISPLAY_LABELS.phaseLabels[phase]}`}</span>
+			{tray.map((entry) => (
+				<button data-tray-entry={entry.lens} key={entry.lens} type="button">
+					{entry.label}
+				</button>
+			))}
+		</div>
+	);
 }

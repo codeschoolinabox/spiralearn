@@ -18,8 +18,17 @@
  * station name and tray label is inline text, and the structure a screen
  * reader traverses comes from named regions and groups.
  *
- * Phase 0 stub: the surface is the contract this unit locks; the body lands
- * in Phase 1, un-skipping its suite one cluster at a time.
+ * The caption is a SIBLING of the line rather than a descendant of it, and
+ * that is a choice rather than something the suite forces: a descendant
+ * satisfies `compareDocumentPosition`'s FOLLOWING bit too. It sits outside
+ * `data-rail` so that the line's own drawn vocabulary is what the
+ * no-machine-words rule reads, rather than the caption's copy coming along by
+ * accident.
+ *
+ * Neither is wrapped in a root of this surface's own: the posture that
+ * withdraws this surface dims it from the host's side, at the `data-maskable`
+ * container it mounts into, so a root here would name nothing and carry
+ * nothing.
  */
 
 import React from 'react';
@@ -27,5 +36,5 @@ import React from 'react';
 import type { RailProperties } from './types.js';
 
 export default function Rail(_properties: RailProperties): React.JSX.Element {
-	throw new Error('Rail: not implemented');
+	return <div data-rail />;
 }

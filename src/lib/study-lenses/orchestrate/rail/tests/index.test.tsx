@@ -51,7 +51,7 @@ const CAUSE_CAPTION: Caption = {
 	unreached: 2,
 };
 
-describe.skip('Rail', () => {
+describe('Rail', () => {
 	describe('the line itself (Zero)', () => {
 		it('renders the rail root', () => {
 			const { container } = render(
@@ -78,9 +78,21 @@ describe.skip('Rail', () => {
 				0,
 			);
 		});
+
+		it('renders no stations at all when given none', () => {
+			const { container } = render(
+				<Rail
+					stations={[]}
+					caption={{ holds: 'nothing' }}
+					openLensName={null}
+					onTrayEntry={vi.fn()}
+				/>,
+			);
+			expect(container.querySelectorAll('[data-station]')).toHaveLength(0);
+		});
 	});
 
-	describe('one station per given station (One)', () => {
+	describe.skip('one station per given station (One)', () => {
 		it('draws them in the given order', () => {
 			const { container } = render(
 				<Rail
@@ -162,7 +174,7 @@ describe.skip('Rail', () => {
 		});
 	});
 
-	describe('the vocabulary it draws (Many)', () => {
+	describe.skip('the vocabulary it draws (Many)', () => {
 		it('never draws a phase full label on the line', () => {
 			const { container } = render(
 				<Rail
@@ -192,7 +204,7 @@ describe.skip('Rail', () => {
 		});
 	});
 
-	describe('the edge and the caption (Boundaries)', () => {
+	describe.skip('the edge and the caption (Boundaries)', () => {
 		it('draws one barring edge however many phases wait', () => {
 			const { container } = render(
 				<Rail
@@ -255,7 +267,7 @@ describe.skip('Rail', () => {
 		});
 	});
 
-	describe('what a station offers (Interfaces)', () => {
+	describe.skip('what a station offers (Interfaces)', () => {
 		it('a bare station renders no disclosure control', () => {
 			const { container } = render(
 				<Rail
@@ -350,7 +362,7 @@ describe.skip('Rail', () => {
 		});
 	});
 
-	describe('the spoken surface (Exceptions)', () => {
+	describe.skip('the spoken surface (Exceptions)', () => {
 		it('each bare station carries its own visually-hidden reason', () => {
 			const { container } = render(
 				<Rail
@@ -366,7 +378,7 @@ describe.skip('Rail', () => {
 		});
 	});
 
-	describe('the tray s geometry (Simple)', () => {
+	describe.skip('the tray s geometry (Simple)', () => {
 		it('an open tray renders between the line and the caption', () => {
 			const { container } = render(
 				<Rail

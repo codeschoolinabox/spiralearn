@@ -71,8 +71,12 @@ you read last time is the file that binds now.
 
 ```sh
 npx vitest run --project unit src/lib/study-lenses/lenses/spellme
-grep -c "it.skip(" src/lib/study-lenses/lenses/spellme/tests/core.test.ts
-grep -c "it.skip(" src/lib/study-lenses/lenses/spellme/tests/component.test.tsx
+grep -c "it.skip(" src/lib/study-lenses/lenses/spellme/tests/core.test.ts      || true
+grep -c "it.skip(" src/lib/study-lenses/lenses/spellme/tests/component.test.tsx || true
+# ⚠ `grep -c` exits 1 when the count is 0, which is the CORRECT answer for
+# core.test.ts — the `|| true` stops a chained run aborting on success.
+# ⚠ The module has a THIRD test file, tests/core-defect.test.ts (3 tests, no
+# skips). It is part of the "Test Files 3 passed (3)" below and needs no grep.
 npx tsc --noEmit 2>&1 | grep "study-lenses/lenses/" | wc -l
 npx eslint src/lib/study-lenses/lenses/spellme/core.ts          # BARE — after a pipe $? is the tail's
 npx prettier --check src/lib/study-lenses/lenses/spellme/core.ts
@@ -127,8 +131,10 @@ unchanged. If it is red, stop — `spellme`'s fixtures inherit the breakage.
 Three questions were answered by measurement, not by documentation, and all
 three can change:
 
-- **Does a worktree cut from `origin/<default>` contain this lens?** Re-measure
-  rather than trusting § Durable's answer:
+- **Does a worktree cut from `origin/<default>` contain this lens?** It did at
+  mothball — `origin/main` carried both `spellme` and `scanme` — but that is a
+  dated measurement, not a durable fact, and it was false earlier in this
+  campaign when `origin/main` sat 316 commits behind. Re-measure:
   `git ls-tree -d --name-only origin/main src/lib/study-lenses/lenses/`
 - **Is `worktree.baseRef` set?**
   `grep -nE "worktree|baseRef" .claude/settings.json .claude/settings.local.json`
@@ -148,6 +154,11 @@ lines — `Test Files`, `Tests`, `Errors` are independent), and zero NEW failure
 outside the re-derived baseline.** Whole-repo green is not the gate and never
 was.
 
+⚠ **The `Errors` line is ABSENT on a clean run** — vitest prints it only when an
+unhandled error occurred. Do not hunt for it and do not read its absence as a
+failed check; an unhandled error fails the FILE while every named test still
+reports passed, which is why you look for the line at all.
+
 ---
 
 ## Durable — none of this expires
@@ -157,9 +168,14 @@ was.
 **Do not re-litigate any of these.** All are recorded in
 [`./PHASE-1.md`](./PHASE-1.md); `git grep -n "human ruling"` finds them in the
 documents they govern. The count grep this file publishes is
-`grep -cE "^- \((human|orchestrator) ruling"` — note the `orchestrator`
-alternation; a `human`-only pattern under-counts by one and a reviewer already
-reported a correct count as unreproducible for exactly that reason.
+`grep -cE "^- \((human|orchestrator) ruling" .planning-handoffs/spellme/PHASE-1.md`,
+which returned **42** at mothball against **41** for a `human`-only pattern; the
+single difference is one `(orchestrator ruling, mechanical, 2026-08-25)` bullet.
+⚠ That 42 counts every ruling the campaign ever took, **not** the eleven listed
+in the table below, which are only the ones that still bind. Note the
+`orchestrator` alternation; a `human`-only pattern under-counts by one and a
+reviewer already reported a correct count as unreproducible for exactly that
+reason.
 
 | date       | ruling                                                                                                                                                          |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -193,6 +209,13 @@ text inside the announced value, one slip from telling the learner the answer.
 ### The contracts, as implemented
 
 `core.ts` is the authority; this is the shape to expect.
+
+⚠ **There are no named exports.** `core.ts` ends `export default spellmeCore;` —
+one frozen object carrying `config`, `applicability`, `readStream`,
+`positionCursor`, `judgeClaim`, `settle`, `handOver` and `recommend`. Tests
+reach it as `import spellmeCore from '../core.js';` and call
+`spellmeCore.settle(...)`. The three signatures below read like named exports
+and are not.
 
 - **`judgeClaim(stream, cursor, claim): ClaimVerdicts`** — judges each field
   independently against `stream[cursor]`. `elementKind` against the **published
@@ -255,8 +278,20 @@ reintroduced in a fourth place by the same commit, and it reached an immutable
 body); the R5 cursor added to five sites and not three, leaving `DOCS.md` phase
 7 asserting a ground `README.md` had just disowned; and a false attribution
 fixed at one of its two sites. **The instrument that catches it is a grep for
-the retired word WITH A POSITIVE CONTROL on its replacement** — `made at → 0`
-beside `judged at → 4` reproduces; "I fixed it" does not.
+the retired word WITH A POSITIVE CONTROL on its replacement**, and it only
+reproduces WITH A PATHSPEC:
+
+```sh
+git grep -c "made at"   -- 'src/lib/study-lenses/lenses/spellme'   # expect: no output (0 files)
+git grep -c "judged at" -- 'src/lib/study-lenses/lenses/spellme'   # expect: 4 files — the control
+```
+
+⚠ **Run it unscoped and it returns 3, one of which is THIS DOCUMENT** — writing
+the retired word down makes the file a hit and self-invalidates the control.
+That is the self-poisoning hazard `DEV.md` § Sourced claims names, committed
+inside the paragraph teaching the instrument, and caught by the cold-start
+validation rather than by its author. **Always scope it to the code you actually
+changed**; "I fixed it" is not a claim and an unscoped count is not either.
 
 A second recurring trap: **importing a neighbour's vocabulary from the first
 line that matches rather than the line that defines it.** One Glossary entry
@@ -287,19 +322,19 @@ sweep across many modules. Do not attribute it here.
 
 **All measured 2026-09-16.** Re-measure before relying on any of it.
 
-| fact                             | value at mothball                                                                                             |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| scoped suite                     | `Test Files 3 passed (3)` · `Tests 113 passed \| 5 skipped (118)`                                             |
-| `core.test.ts` skips             | **0** — all 22 of wave 4's un-skips are green                                                                 |
-| `component.test.tsx` skips       | **5** — wave 5's, untouched                                                                                   |
-| tsc under `study-lenses/lenses/` | **0**                                                                                                         |
-| tsc repo-wide                    | **9**, all under `aithor/` — foreign, committed                                                               |
-| eslint `core.ts`                 | exit 0, one documented `sonarjs/no-duplicate-string` warning in `FATE_BY_KIND`                                |
-| prettier                         | clean                                                                                                         |
-| node                             | **v20.11.0 against engines `>=22.11.0`** — below the minimum; everything ran anyway. Proceed; upgrade nothing |
-| acorn                            | 8.16.0                                                                                                        |
-| `origin/main..HEAD`              | **169** — the push gate is far larger than this campaign                                                      |
-| HEAD at mothball                 | `efd50d4d83b5c77d29d2c478737258b62c67c50d`                                                                    |
+| fact                                | value at mothball                                                                                                                                                                                                                                                                                                             |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| scoped suite                        | `Test Files 3 passed (3)` · `Tests 113 passed \| 5 skipped (118)`                                                                                                                                                                                                                                                             |
+| `core.test.ts` skips                | **0** — all 22 of wave 4's un-skips are green                                                                                                                                                                                                                                                                                 |
+| `component.test.tsx` skips          | **5** — wave 5's, untouched                                                                                                                                                                                                                                                                                                   |
+| tsc under `study-lenses/lenses/`    | **0**                                                                                                                                                                                                                                                                                                                         |
+| tsc repo-wide                       | **9**, all under `aithor/` — foreign, committed                                                                                                                                                                                                                                                                               |
+| eslint `core.ts`                    | exit 0, one documented `sonarjs/no-duplicate-string` warning in `FATE_BY_KIND`                                                                                                                                                                                                                                                |
+| prettier                            | clean                                                                                                                                                                                                                                                                                                                         |
+| node                                | **v20.11.0 against engines `>=22.11.0`** — below the minimum; everything ran anyway. Proceed; upgrade nothing                                                                                                                                                                                                                 |
+| acorn                               | 8.16.0                                                                                                                                                                                                                                                                                                                        |
+| `origin/main..HEAD`                 | **169 at the time of measurement, and moving** — the push gate is far larger than this campaign                                                                                                                                                                                                                               |
+| last CODE commit of this workstream | `efd50d4d83b5c77d29d2c478737258b62c67c50d` — ⚠ **not the HEAD you will see.** Several doc commits followed it, and peers commit here continuously; an earlier revision called this "HEAD at mothball" and it was stale before the mothball commit finished. Use it as the **`$LAST` in § Wake-up 3**, which is what it is for |
 
 **Foreign failing-test baseline — EIGHT files, none of them this workstream's:**
 
@@ -337,10 +372,28 @@ before them.
    level removes AR-5.** It was not run. Provide: the baseline SHA recorded at
    plan approval (`50f404dd069eb53336d98defe974ccf0a46689e9`), this campaign's
    **SHA list** with an explicit statement that the `baseline..HEAD` range form
-   is overridden, the modified paths, and the Phase-0 spec paths — `README.md`,
-   `types.ts`, `DOCS.md`, **and BOTH twins** (`ux/user-journeys.md` _and_
-   `ux/wireframes.md`; checking one and calling the other done is this module's
-   twice-committed failure).
+   is overridden, the modified paths, **the original task description**, and the
+   Phase-0 spec paths — `README.md`, `types.ts`, `DOCS.md`, **and BOTH twins**
+   (`ux/user-journeys.md` _and_ `ux/wireframes.md`; checking one and calling the
+   other done is this module's twice-committed failure).
+
+   ⚠ **The original task description is the wave-4 brief, which is tombstoned.**
+   Recover it — it is the fourth input `.claude/agents/ar-5.md` requires and
+   this list omitted it until the cold-start validation caught the omission:
+
+   ```sh
+   git show 5d58aa60150c17973ba657b7abc404a27735af0c:.planning-handoffs/spellme/PHASE1-WAVE-4-BRIEF.md
+   ```
+
+   ⚠ **Ordering, because items 1 and 2 conflict and the conflict is real.** Item
+   2 authors seven tests into `core.test.ts`, which is inside `ar-5`'s own
+   modified-path set, so landing them **re-fires** `ar-5`'s "after all
+   increments complete" trigger. **Two `ar-5` runs are owed, not one** — one
+   over the nineteen commits as they stand, and one after the locks land.
+   Running item 1 first is still right: it reviews a coherent finished changeset
+   rather than one with new tests bolted on, and the second run then has a small
+   diff to reason about.
+
 2. **The authored regression locks — seven, under one `ar-3`.** Six were
    approved with the wave-4 plan; the seventh was discovered at block D's close.
    Authored tests fire `ar-3` (2026-08-25). ⚠ The approved six were written
@@ -371,9 +424,12 @@ before them.
    `Judged → Session` edges, and `settle`'s own JSDoc. No test anywhere asserts
    it, so nothing will force it. Closing it needs item 2's locks first.
 5. **The freeze defect — blocks wave 5's wiring.**
-   `freezeInPlace({ ...state, … })` in **both** `settle` and `handOver` freezes
-   the **caller's** nested references through the spread. Reproduced. The
-   defence that production state is pre-frozen does not hold: `index.tsx`'s
+   `freezeInPlace<SessionState>({ ...state,` — **three** call sites, not two:
+   `core.ts` at the wait branch, the fall branch, and `handOver`. Grep for the
+   quoted form above; an earlier revision quoted it without the type parameter
+   and matched nothing. In **both** `settle` and `handOver` it freezes the
+   **caller's** nested references through the spread. Reproduced. The defence
+   that production state is pre-frozen does not hold: `index.tsx`'s
    `seedSession` returns a bare object literal with no freeze. ⚠ **Do not
    reflexively swap to `cloneAndFreeze`** — it deep-clones, so it would copy
    every `FallenElement → StreamElement → InputElement` per call and break
@@ -472,7 +528,13 @@ index.
 > `npx markdownlint-cli2 --no-globs`.
 
 ⚠ That block's allow-list names `npx cspell`, a tool this repo **removed** at
-`9baca1e7`. It is inert — paste it anyway rather than editing per dispatch.
+`9baca1e7`. Paste the block unedited anyway — but **`npx cspell` is NOT inert
+and a reviewer must never run it.** Measured: it fetches a stray v5 with no repo
+config and reports `Issues found: 6 in 1 files` with a **non-zero exit** on a
+clean `core.ts`, every one of them fabricated (`Hashbang`, `tokenizes`,
+`sonarjs`). A reviewer who runs it will report six defects that do not exist. ⚠
+An earlier revision of this line called it "inert"; the cold-start validation
+ran it and it was not.
 
 ### The mutation gate — the instrument a read-only reviewer cannot run
 
@@ -496,9 +558,14 @@ registers `spellme`, or `joinLensRoster` throws on the duplicate name.
 
 ## What was pruned, and where each thing went
 
-Four home-dir plans and five superseded briefs were tombstoned in the commit
-that created this document. Its body carries the full loss ledger; the short
-form:
+**Eleven** pointers were tombstoned: **seven** briefs in this directory and
+**four** plans under `~/.claude/plans/`. ⚠ Two of the seven — `WAVE-1-BRIEF.md`
+and `WAVE-2-BRIEF.md`, one prefix away from `PHASE1-WAVE-1-BRIEF.md` — belong to
+**`lib/scanning`, a different module**, closed 78/78 on 2026-08-19. An earlier
+revision of this line said "four plans and five briefs" and undercounted by two,
+which cost the cold-start validator two file-opens to resolve. The tombstoning
+happened in the commit that created this document. Its body carries the full
+loss ledger; the short form:
 
 - **Three wave-3 plans** — `dropped-as-discharged`. Wave 3 closed 2026-09-05;
   its rulings migrated to the module documents and its record lives in
@@ -509,7 +576,17 @@ form:
 - **The wave briefs** — `dropped-as-discharged`, each wave's outcome being in
   `PHASE-1.md`.
 
-Every tombstone carries its own `git show` recovery command in-file.
+**Seven of the eleven tombstones carry a `git show` recovery command in-file.
+The other four — the home-dir plans — carry no recovery command, because they
+never had one: nothing under `~/.claude/plans/` was ever version-controlled.**
+Their tombstones say so plainly instead of offering a command that would fail.
+
+⚠ An earlier revision of this line read "Every tombstone carries its own
+`git show` recovery command in-file", which was **false for four of eleven** —
+this campaign's own signature defect, _a fix applied to a subset and reported as
+complete_, committed in the sentence that closes the section about pruning.
+Caught by the cold-start validation. Left visible rather than silently
+corrected, because the correction is the lesson.
 
 ---
 

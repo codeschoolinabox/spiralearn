@@ -13,6 +13,40 @@ the **DURABLE** half stays true however long the tree drifts, and the
 date it was measured. Nothing in the volatile section may be believed without
 re-running its command.
 
+## COLD-START PROMPT — paste this as the first message of a fresh session
+
+Persisted here rather than left in a chat transcript, because a transcript is
+not an artifact. It is deliberately short: its whole job is to route a cold
+agent into this document and stop it planning from anything else.
+
+```text
+Read and follow, whole, before touching anything:
+/Users/master/Documents/0-teach-code/0-spiralearn/0-curriculum-committee/0-curricula/.planning-handoffs/socratize-quiz-reenrichment/QUIZ-LENS-MOTHBALL.md
+
+It is the ONLY resumption pointer for the quiz study lens, mothballed
+2026-09-16 at Phase 1 wave 0. Anything else you find about this workstream —
+including every file in ~/.claude/plans/ — is a tombstone. Do not plan from one.
+
+Read your governance file first, per the repo-root CLAUDE.md router.
+
+Then run that document's WAKE-UP CHECKLIST verbatim, in order, before believing
+any number in it. Everything under VOLATILE is a dated baseline, not a fact:
+this tree drifts fast and its failing-test set churns identities under a stable
+count, so re-measure, and re-run any suspect test file in isolation before
+calling it a new failure.
+
+Then work its OWED list in order. Item 1 is the human's — an agent cannot run
+it, and the document says why — but it does NOT block U0b; the document explains
+that too. Item 2's AR-5 is already discharged; its findings are recorded and
+several are owed as work before U0b commits.
+
+Do not start U0b before reading its OWED items, chiefly the four-stage guard's
+missing clause-isolating fixtures.
+```
+
+⚠ **If you are the human rather than an agent**, start at § FOR THE HUMAN below
+— five paragraphs, written for someone who will also be cold.
+
 ---
 
 ## FOR THE HUMAN — re-orientation

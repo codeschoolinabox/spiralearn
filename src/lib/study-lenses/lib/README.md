@@ -16,23 +16,33 @@ levels, and lenses built on those facts. This is a widening of the original "no
 package region even for types" rule, scoped to structural fact-types a leaf
 genuinely projects.
 
-One entry below is a parent directory, not a leaf: `questioning/` holds a family
-of one kind — questioners — plus, in the parent itself, only the kind's
-definition and shared truth (the `Questioner` envelope, the BLOCK-model grid,
-taxonomies, leveling) as documentation and types. It is admissible on this
-tier's own terms: the tier's "no levels" bar means **language levels**, and the
-questioning parent and every questioner under it are language-level-blind and
-lens-blind, and read no lifecycle payload — the embodiment's study layer crosses
-the kind's type boundary, and a law of the kind bars any questioner from reading
-it. The tier's existing leaves already carry pedagogical domain models
-(classifying's `Category`/`Role`, socratizing's framework stack), so the parent
-changes the tier's depth, not its kind. The parent itself adds no machinery — it
-composes nothing and runs nothing — and what may live inside is governed by the
-family's admission rule: every child implements `Questioner`. Leaf questioners
-qualify as tier leaves in their own right; a higher-order questioner
-(designated, unbuilt) consumes its sibling questioners as its internal strategy,
-and that reach never leaves the family — composition stays inside the parent
-directory, off the tier's shared surface.
+Two entries below are parent directories, not leaves. `scheming/` holds a family
+of one subject — Scheme: machinery that knows the language and nothing of the
+package built on it. It is admissible on this tier's own terms, and for the same
+reason the existing leaves are: knowing a language is not knowing the package's
+domain. Its members are language-level-blind, lens-blind and lifecycle-blind
+exactly as `scanning/` and `classifying/` are, and they carry Scheme knowledge
+where those carry JavaScript knowledge. Like `questioning/`, the parent adds no
+machinery — it composes nothing and runs nothing, mints no shared types, and
+exists to scope the family and state its admission rule.
+
+The other is `questioning/`, which holds a family of one kind — questioners —
+plus, in the parent itself, only the kind's definition and shared truth (the
+`Questioner` envelope, the BLOCK-model grid, taxonomies, leveling) as
+documentation and types. It is admissible on this tier's own terms: the tier's
+"no levels" bar means **language levels**, and the questioning parent and every
+questioner under it are language-level-blind and lens-blind, and read no
+lifecycle payload — the embodiment's study layer crosses the kind's type
+boundary, and a law of the kind bars any questioner from reading it. The tier's
+existing leaves already carry pedagogical domain models (classifying's
+`Category`/`Role`, socratizing's framework stack), so the parent changes the
+tier's depth, not its kind. The parent itself adds no machinery — it composes
+nothing and runs nothing — and what may live inside is governed by the family's
+admission rule: every child implements `Questioner`. Leaf questioners qualify as
+tier leaves in their own right; a higher-order questioner (designated, unbuilt)
+consumes its sibling questioners as its internal strategy, and that reach never
+leaves the family — composition stays inside the parent directory, off the
+tier's shared surface.
 
 - [classifying/](./classifying/README.md) — exhaustive, selection-free
   syntax-element classification: one frozen `ClassifiedToken` per source token
@@ -62,6 +72,14 @@ directory, off the tier's shared surface.
   slice, and the indices of the parser tokens it wraps) folded from embody's
   tokens fact, tiling the source exactly, for consumers that must account for
   every character rather than every token.
+- [scheming/](./scheming/README.md) — a region of one subject, Scheme: machinery
+  that knows the language and nothing of the package built on it, organized by
+  Scheme's own stage list (`source → read → import → expand → evaluate`).
+  Today's member is reading — the reader, which drains a whole source string
+  into the datums it contains, with a two-way span projection tying each datum
+  back to its text, or refuses with typed failures. Its product is a **datum** —
+  plain nested data, cons cells and bare values — not a syntax tree, and not
+  JavaScript.
 - [scoping/](./scoping/README.md) — a flat, per-declaration usage view of a
   program's variables: one frozen `VariableUsage` per `let`/`const` binding
   (name, kind, post-declaration read/write counts, declared identifier node, and
@@ -73,5 +91,10 @@ directory, off the tier's shared surface.
   artifacts that walk depends on — the parse settings its soundness is relative
   to, and the structural floor a caller unions under a table it derived by
   inventorying an existing program.
+
+This tier directory carries a `README.md` and no `DOCS.md`: a `lib/` tier is a
+shelf of independent leaves rather than one functional unit, so it has no single
+architecture to describe and no data flow of its own (human ruling 2026-09-16).
+Each entry below states its own, in its own directory.
 
 Package root: [../README.md](../README.md).

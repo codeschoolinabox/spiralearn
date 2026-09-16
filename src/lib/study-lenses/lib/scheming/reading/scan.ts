@@ -1,0 +1,44 @@
+/**
+ * @file The reader's first stage: every character of a source, turned into
+ * tokens with their spans.
+ *
+ * Scanning HOLDS NO STRUCTURAL KNOWLEDGE. It does not match delimiters, does not
+ * know what a datum is, and cannot tell a balanced source from an unbalanced
+ * one. That is load-bearing rather than incidental: it is why an unterminated
+ * string swallowing an open delimiter yields one failure and not two — the
+ * stage that would have opened a frame never sees the delimiter, because the
+ * string consumed it.
+ *
+ * Total: it always reaches the end of the source. A lexical fault is recorded
+ * and the scan resumes at the next token delimiter; nothing short-circuits.
+ *
+ * Structure: DOCS.md § Execution phases, phase 2.
+ */
+
+import type { ScanOutcome } from './types.js';
+
+/**
+ * Scan a whole source into tokens and lexical failures.
+ *
+ * @param source - The raw Scheme text. Complete; not a port, not a stream.
+ * @returns Every token in the source with its span, and every lexical failure
+ *   found along the way. Both lists are complete — a failure never truncates
+ *   the token sequence.
+ * @throws {Error} If `source` is not a string. A malformed call is an
+ *   infrastructure fault; every malformed-SOURCE condition is a returned
+ *   failure instead.
+ *
+ * @remarks
+ * Comments: a line comment runs to its newline, a block comment to its matching
+ * `|#` counting nesting, and both leave nothing behind. A datum comment is
+ * different — it survives as a `'datum-comment'` marker token, because where
+ * the datum it discards ends is a structural question this stage cannot answer.
+ *
+ * A token ends at whitespace or at one of `(`, `)`, `[`, `]`, `"`, `;`, `|`.
+ * `#` dispatches: `#t`, `#f`, `#;` and `#|` are their own tokens, and `#`
+ * followed by anything else begins one unreadable token running to the next
+ * terminator.
+ */
+export default function scan(_source: string): ScanOutcome {
+	throw new Error('scan: not implemented');
+}

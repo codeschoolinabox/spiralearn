@@ -74,8 +74,25 @@ ancestor but not the parent.
 | `f1bca31e5a696b239b35ccb91840156bc4c213f4` | **The mothball** — this document, plus the three superseded plan files archived verbatim under `archive/`.                                                                                                                                                                                                       |
 | `bbd694b5b70198c8b8b2d3e94fa5fa4cfc1a498f` | **AR-5 + cold-review fixes.** ⚠ **Not docs-only** — it changed four SOURCE files (`lib/distilling/{types.ts,README.md,DOCS.md}`, `language-levels/types.ts`), narrowing a false claim in each. If a dependency-surface log shows this SHA touching the constraint file, **that is this workstream, not a peer.** |
 
-That is the entire ledger — **five commits**. Every other commit in this window
-belongs to a peer and is on no list this workstream will ever take.
+Every other commit in this window belongs to a peer and is on no list this
+workstream will ever take.
+
+⚠ **A ledger cannot name the commit that adds its own last row**, so treat the
+count as a floor, not a total — it was five when written, and the commit you are
+reading this in makes six. **The authoritative list is a command, not a
+number:**
+
+```bash
+git log --oneline --follow -- \
+  .planning-handoffs/socratize-quiz-reenrichment/QUIZ-LENS-MOTHBALL.md \
+  .planning-handoffs/socratize-quiz-reenrichment/archive \
+  src/lib/study-lenses/lib/distilling \
+  src/lib/study-lenses/lenses/quiz
+```
+
+Two SHAs above predate those paths and will not appear in it — `3dea9800` and
+`ae06fe4b`, both of which touch `lenses/quiz` and so do show. Cross-check
+against the table rather than replacing it.
 
 ⚠ **A review's changeset here is a SHA LIST, never `baseline..HEAD`.** `main`
 has no upstream in this repo, and foreign commits land between this campaign's

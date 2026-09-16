@@ -8,11 +8,17 @@
  * declarations, so whatever this file imports becomes a type edge of the
  * language-level spine. An embody import here — for `NodePath`, for
  * `Facts`, for anything — would silently break that region's stated
- * invariant that no type edge runs from levels into embody, and **no lint
- * rule can catch it**: the subsystem-boundary zones bar
- * `<subsystem>/lib/**`, and this tier is not under a subsystem, which is
- * the very reason the leaf lives here. `nodePath` is a plain `string` for
- * this reason, not by accident.
+ * invariant that no type edge runs from levels into embody — and **the
+ * repo's existing subsystem-boundary zones do not reach this tier**: they
+ * bar `<subsystem>/lib/**`, and this tier is not under a subsystem, which
+ * is the very reason the leaf lives here. `nodePath` is a plain `string`
+ * for this reason, not by accident.
+ *
+ * ⚠ **That is a gap in the current lint configuration, not an
+ * impossibility.** An `import/no-restricted-paths` zone targeting this file
+ * with `from: embody/**`, or a `no-restricted-imports` block keyed to it,
+ * would enforce this mechanically — the machinery is already wired in
+ * `eslint.config.mjs`. Until one exists, this paragraph is the enforcement.
  *
  * Library docs: ./README.md (the distil rule and the glossary) ·
  * ./DOCS.md (architecture).

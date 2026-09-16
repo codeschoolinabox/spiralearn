@@ -18,9 +18,10 @@
  * ⚠ **That invariant now rests on a constraint nothing enforces:**
  * `../lib/distilling/types.ts` must import `acorn` only. Whatever that file
  * imports becomes a type edge of this spine, so an embody import there
- * would drag embody into the level region silently — and no lint rule can
- * see it, because the subsystem-boundary zones bar `<subsystem>/lib/**` and
- * the shared leaf tier is not under a subsystem.
+ * would drag embody into the level region silently, and the repo's existing
+ * subsystem-boundary zones do not reach it — they bar `<subsystem>/lib/**`,
+ * and the shared leaf tier is not under a subsystem. A lint rule targeting
+ * that file could enforce it; none does yet.
  *
  * Region docs: ./README.md (mechanics) · ./DOCS.md (architecture). The
  * package glossary (../README.md) owns the shared vocabulary.

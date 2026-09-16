@@ -65,7 +65,11 @@ None of this expires with drift.
 | `ae06fe4b`                                 | docs — a stale wave number in the loss ledger, corrected after the wave order changed.                                                                                              |
 | `5d58aa60150c17973ba657b7abc404a27735af0c` | **Phase 1, wave 0, `U0a`** — the parse-facts reduction becomes the shared leaf `lib/distilling/`, and the level spine stops declaring its own vocabulary. 17 files, 945 insertions. |
 
-That is the entire ledger — **three commits**. Every other commit in this window
+| `f1bca31e5a696b239b35ccb91840156bc4c213f4` | **The mothball** — this document,
+plus the three superseded plan files archived verbatim under `archive/` with
+their own loss ledger in `archive/README.md`. |
+
+That is the entire ledger — **four commits**. Every other commit in this window
 belongs to a peer and is on no list this workstream will ever take.
 
 ⚠ **A review's changeset here is a SHA LIST, never `baseline..HEAD`.** `main`
@@ -154,11 +158,11 @@ Decisions, and the level spine's own header — four places, deliberately.
 claims go false only once quiz's gate becomes a _second_ consumer, which is
 `U0b`'s doing, and they must land in `U0b`'s commit:
 
-| file                                     | the clause that goes false                                                                                                                   |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `orchestrate/DOCS.md`                    | _"…keeps one validate per settle and per level, and **one place that assembles the parse facts**."_                                          |
-| `language-levels/DOCS.md` § Out of scope | ⚠ **not** _"the caller's job"_, which stays true — it is _"**done once where validate is memoized**"_. Quiz's gate distils outside the memo. |
-| `language-levels/jej/README.md`          | the same clause, in its out-of-scope bullet.                                                                                                 |
+| file                                     | the clause that goes false                                                                                                                                                                           |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `orchestrate/DOCS.md`                    | _"…keeps one validate per settle and per level, and **one place that assembles the parse facts**."_                                                                                                  |
+| `language-levels/DOCS.md` § Out of scope | ⚠ **not** _"the caller's job"_, which stays true — it is _"**done once where validate is memoized**"_. Quiz's gate distils outside the memo.                                                         |
+| `language-levels/jej/README.md`          | ⚠ **NOT the same clause — grep for this one, not DOCS.md's.** Its out-of-scope bullet reads _"done once where **the answer** is memoized"_, where `DOCS.md` says _"where **validate** is memoized"_. |
 
 **Frame it as a discharge, not a discovery:** the closed quiz contract already
 priced this — _"the known cost, stated rather than optimized away, is that the
@@ -307,7 +311,16 @@ are wave 3's `U7a` and a different export. Leave them skipped. (The file has 17
 `core.ts`'s `applicability` JSDoc; `DOCS.md` § Execution phases step 1]:
 
 1. the facts distil — all four of `tokens`, `ast`, `entwined`, `environment`
-   completed. **This is what consumes `U0a`'s leaf.**
+   completed. **This is what consumes `U0a`'s leaf**, whose API is:
+
+   ```ts
+   import assembleParseFacts from '../../lib/distilling/assemble-parse-facts.js';
+   // (facts: Facts) => ParseFacts | null
+   ```
+
+   ⚠ **The `| null` is why guard-first ordering is load-bearing** (below): it is
+   the undetermined signal, not an error.
+
 2. the level admits the snippet type the program is read under — `Facts.type`
    against `LanguageLevel.snippetTypes`, which for JEJ is `['module']`.
 3. the level reports no finding — `LanguageLevel.validate(parseFacts)` returns
@@ -338,8 +351,14 @@ _"excludes functions, `var` and classes"_ — and only jej matches; `scaffold/` 
 injection-only and flags `debugger` alone, so it would admit `function f() {}`
 and fail the grammar-arm row. **The skipped tests already pin jej.** So `U0b`
 settles it and notes it **in the JSDoc on `applicability` in `core.ts`** —
-implementation prose, not contract. **Do not touch `lenses/quiz/README.md`**; it
-is a closed Phase-0 contract.
+implementation prose, not contract.
+
+⚠ **While editing that JSDoc: it still says "the facts assemble", the
+pre-amendment verb.** It is on neither amendment list, because it is
+implementation prose inside the very file `U0b` rewrites. **Change it to
+"distil" in the same edit** — leaving it is the vocabulary split that already
+had to be repaired once inside `orchestrate/DOCS.md`. **Do not touch
+`lenses/quiz/README.md`**; it is a closed Phase-0 contract.
 
 **Granularity: ONE commit for all 12 rows.** The argument is mechanical, not
 aesthetic: describe 1's four rows all expect `true`, so its passing
@@ -446,18 +465,18 @@ resumer can tell whether the tree drifted a little or a lot.
 
 **All measured 2026-09-16 unless noted.**
 
-| quantity                                           | value when mothballed                                                                                                                                                                                                                                         |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| HEAD at the `U0a` commit                           | `5d58aa60` (its parent was `58cab4ba`)                                                                                                                                                                                                                        |
-| commits by peers during one session of this work   | **38**, between `81d0bb23` and `58cab4ba`                                                                                                                                                                                                                     |
-| `3dea9800` still an ancestor of HEAD               | yes                                                                                                                                                                                                                                                           |
-| `tsc --noEmit`                                     | **9 errors, all under `src/lib/embody/.../aithor/`**; zero elsewhere                                                                                                                                                                                          |
-| `vitest --project unit`, whole repo                | Test Files **8 failed** / 492 passed / 8 skipped (508)                                                                                                                                                                                                        |
-| the 8 failing files                                | `scripts/lib/check-tables/tests/find-table-defects.test.ts` · `src/lib/embody/lib/evaluating/shared/guard-loops/sandbox.test.ts` · five under `src/lib/study-lenses--deprecated-architecture/` · `src/plugins/study-lenses/tests/remark-study-lenses.test.ts` |
-| `vitest` scoped to `lenses/quiz`                   | Test Files 1 passed / 1 skipped (2) · Tests 5 passed / **20 skipped** (25)                                                                                                                                                                                    |
-| `it.skip` rows in `lenses/quiz/tests/core.test.ts` | **17** — 12 gate (`U0b`) + 5 config (`U7a`)                                                                                                                                                                                                                   |
-| staged oracle files                                | **8**, suffixed `.oracle-staged`                                                                                                                                                                                                                              |
-| node                                               | v20.11.0, **below** `engines >=22.11.0`                                                                                                                                                                                                                       |
+| quantity                                                                   | value when mothballed                                                                                                                                                                                                                                         |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~HEAD at the `U0a` commit~~ — **moved to § DURABLE**; a parent never rots | see the ledger                                                                                                                                                                                                                                                |
+| commits by peers during one session of this work                           | **38**, between `81d0bb23` and `efd50d4d`                                                                                                                                                                                                                     |
+| `3dea9800` still an ancestor of HEAD                                       | yes                                                                                                                                                                                                                                                           |
+| `tsc --noEmit`                                                             | **9 errors, all under `src/lib/embody/.../aithor/`**; zero elsewhere                                                                                                                                                                                          |
+| `vitest --project unit`, whole repo                                        | Test Files **8 failed** / 492 passed / 8 skipped (508)                                                                                                                                                                                                        |
+| the 8 failing files                                                        | `scripts/lib/check-tables/tests/find-table-defects.test.ts` · `src/lib/embody/lib/evaluating/shared/guard-loops/sandbox.test.ts` · five under `src/lib/study-lenses--deprecated-architecture/` · `src/plugins/study-lenses/tests/remark-study-lenses.test.ts` |
+| `vitest` scoped to `lenses/quiz`                                           | Test Files 1 passed / 1 skipped (2) · Tests 5 passed / **20 skipped** (25)                                                                                                                                                                                    |
+| `it.skip` rows in `lenses/quiz/tests/core.test.ts`                         | **17** — 12 gate (`U0b`) + 5 config (`U7a`)                                                                                                                                                                                                                   |
+| staged oracle files                                                        | **8**, suffixed `.oracle-staged`                                                                                                                                                                                                                              |
+| node                                                                       | v20.11.0, **below** `engines >=22.11.0`                                                                                                                                                                                                                       |
 
 ⚠ **The repo-wide failing-file baseline moved THREE TIMES inside one session** —
 8 → 9 → 12 → back to 8 — and the **identities churned, not only the count**.
@@ -500,6 +519,7 @@ git rev-list --count 5d58aa60..HEAD    # how many foreign commits since this wor
 #    workstream SHA. Read the subjects; anything touching these paths may have
 #    moved a contract under you.
 git log --oneline 5d58aa60..HEAD -- \
+  src/lib/study-lenses/orchestrate \
   src/lib/study-lenses/embody \
   src/lib/study-lenses/language-levels \
   src/lib/study-lenses/lib/distilling \
@@ -592,17 +612,23 @@ orphaned suite runs green against the orphan.
 
 ### 2. AR-5 over wave 0 — mandatory, may already be discharged
 
-**Trigger:** fired at the mothball boundary, 2026-09-16, over the SHA list
-`5d58aa60`. **Its verdict and any resulting fixes are recorded in § AR-5 OUTCOME
-below.** If that section says findings were left owed, they are owed **before
-`U0b` commits**. **No ceremony level removes AR-5.** Its trigger is "after all
-increments complete, before the final commit and the push prompt, **or at the
-last commit before a handoff, whichever comes first**".
+**STATUS: DISCHARGED.** It fired at the mothball boundary, 2026-09-16, over the
+SHA list `5d58aa60`, and returned **CONSIDER**. Its full verdict, the two fixes
+applied before mothballing, the three record corrections owed to the deletion
+commit's body, and the work it left owed are all in § AR-5 OUTCOME below. ⚠
+**The items it left owed are owed BEFORE `U0b` commits** — chiefly the
+four-stage guard's missing clause-isolating fixtures. **No ceremony level
+removes AR-5.** Its trigger is "after all increments complete, before the final
+commit and the push prompt, **or at the last commit before a handoff, whichever
+comes first**".
 
 ### 3. `U0b` — the next unit of work
 
-**Trigger:** after items 1 and 2. Specified in full under § THE NEXT UNIT.
-Carries amendment **group 2**.
+**Trigger:** after item 2. ⚠ **`U0b` does NOT depend on item 1** — the orphaned
+files compile, their suite runs green, and nothing `U0b` touches imports them.
+An agent may start `U0b` while the human's deletions are still outstanding; ask
+for them and dispatch AR-5 in parallel. Do not read item 1 as a block. Specified
+in full under § THE NEXT UNIT. Carries amendment **group 2**.
 
 ### 4. FLAG for the human — a parked design question, blocking nothing
 
@@ -634,9 +660,130 @@ runs Phase 2 at all.** Do not assume either way.
 > Recorded at the mothball boundary, 2026-09-16, over the SHA list `5d58aa60`.
 > See § OWED item 2.
 
-**Verdict and findings: see the section appended below this line at mothball
-time.** If this section is empty, AR-5 did not complete and item 2 is owed in
-full.
+### Verdict: **CONSIDER** — ran to completion 2026-09-16
+
+**No defect in behaviour.** The transport is faithful by content comparison; the
+ruling set is coherent and correctly implemented; the type seam genuinely
+removes a duplicate declaration rather than adding one; the acorn-only
+constraint **holds at `5d58aa60`**; all five gates green at the standing foreign
+baselines; and **nothing else in the tree reaches the old path** [measured by
+the reviewer: a grep for `assemble-parse-facts` across `src/` excluding
+`lib/distilling` returned exactly one hit — the orphaned test importing its own
+orphaned source].
+
+**It judged committing half-landed to be the right call** — the alternative,
+holding the unit uncommitted across a months-long mothball, risks losing the
+work — and confirmed the duplicate is mechanically safe to leave standing.
+
+**What kept it off PROCEED is the prose, and four claims do not hold as
+written.** Two were fixed in the tree before mothballing; three are corrections
+the commit body cannot receive, because a body is immutable.
+
+#### FIXED before mothball
+
+- **"no lint rule can catch it" was a false universal, in four documents.** The
+  supporting reason is true and narrower: the _existing_ zone globs are
+  `<subsystem>/lib/**` and this tier is not under a subsystem. A
+  `no-restricted-paths` zone targeting the file, or a `no-restricted-imports`
+  block keyed to it, would enforce it — the machinery is already wired in
+  `eslint.config.mjs`. All four sentences now say "the repo's existing
+  subsystem-boundary zones do not reach this tier" and name the fix. ⚠ **This is
+  the same defect class AR-1 round 2 caught inside this very changeset** — a
+  true narrow observation published as a false universal — and it escaped both
+  rounds.
+
+#### CORRECTIONS OWED to the deletion commit's body
+
+`5d58aa60`'s body cannot be amended. These are wrong in it and are corrected
+here:
+
+1. **"ABSORBED VERBATIM … four step comments … Nothing was re-authored" is false
+   on both counts.** There are **three** numbered step comments, not four
+   `[measured: grep -c "^\t// [0-9]\." over both copies → 3 each]`, and **two of
+   the three were reworded**, neither covered by the ADAPTED list (which is
+   scoped to the JSDoc verb swap):
+   - `// 1.` "nothing to **assemble**, no level consulted" → "nothing to
+     **distil**, and no account is read" — a different statement, not a verb
+     swap.
+   - `// 2.` "**Project** the stage values — the **envelope** is owned here" →
+     "**Unwrap** … the **bundle** is owned here". The `@remarks` block also
+     **gained** a new paragraph about the account. Nothing was lost and the
+     result reads better — which is exactly the case the loss lens says to
+     enumerate anyway.
+2. **R-P1-5's `[measured:]` tag does not reproduce its number.** The published
+   command returns **19** hits today and **9** at the parent, not "two"
+   `[measured: I re-ran the published string]`. **The conclusion is true** —
+   zero `lib/` files import a language level, before and after
+   `[measured: grep -rnE "^import .*language-levels" over lib/ → 0]` — but the
+   evidence was measured over `.ts` and published as a command that sweeps
+   markdown too. This is the self-poisoning-grep hazard the repo already has a
+   rule about.
+3. **The AR-1 narration's "three hits before the edit, two after" has an
+   unstated scope** (non-test source under `language-levels/`). Six
+   `from 'acorn'` lines survive in `jej/` counting tests. The fix in the tree is
+   scope-free and correct.
+
+#### OWED as work, not record — in priority order
+
+- **⚠ The four-stage guard is documented twice and pinned zero times.** The
+  reviewer probed embody's stage flags for every fixture in the suite and found
+  that **no fixture has exactly one of the four clauses failing** — every
+  failing fixture has at least two. So **deleting any single clause from the
+  guard leaves all 13 tests green.** This follows mechanically:
+  `'"unterminated'` fails all four; `'1 +'` fails ast+entwined+environment; the
+  hand-built fixture sets `entwined` and `environment` false together. Fix:
+  three more hand-built `Facts` fixtures in the style already at
+  `tests/assemble-parse-facts.test.ts`, one each isolating `tokens`, `ast`,
+  `entwined` — **and rename the existing test**, whose name says "the
+  environment stage failed" while its fixture fails two. **This is the
+  highest-value addition before a multi-month dormancy**, and it is inherited
+  from the original suite rather than introduced by the transport.
+- **Run the residual census over code as well as documents.** The published
+  census was `.md`-only and structurally could not see three same-class location
+  claims **inside the library it had just rewritten**:
+  `orchestrate/lib/validating/types.ts:2` and `:18` ("the assembled parse
+  facts", "The assembly's result") and `create-memoized-validate.ts:21` ("the
+  `null` assembly") — while the amended `validating/DOCS.md` now says the
+  reduction is _"never [called] from inside this library"_. A reader opening
+  `types.ts` first is told the opposite. ⚠ This is the **mirror** of the error
+  the body itself flags: that census was true of documents and blind to code,
+  exactly as the earlier one was true of code files and blind to documents.
+- **`orchestrate/generator/DOCS.md:55`** carries an unswept "assembles" residual
+  (harmless, different subject) — add it to the not-amended list, since "every
+  residual accounted for" is a completeness claim.
+- **Consider making the acorn-only constraint executable** rather than
+  prose-only, per the fix named above.
+- **If the deletion slips**, put a one-line header on the orphan:
+  `// SUPERSEDED by ../../../lib/distilling/assemble-parse-facts.ts; pending removal — see QUIZ-LENS-MOTHBALL.md § OWED 1`.
+  The file that stayed behind _deliberately_ (`parse-facts-seam.test.ts`) got a
+  header explaining itself; the file that is **dead** got nothing, and its 18
+  green tests are a false coverage signal for a function nothing calls.
+- Minor, batch when convenient: the DOCS sketch names **four** execution phases
+  while the code carries three numbered step comments plus an unnamed `return`
+  (the likely source of the "four step comments" error); the level-vocabulary
+  scrub was applied to the function file but not to `types.ts`, which still says
+  "each consuming level's own vocabulary ruling"; and `ScopeReference` already
+  carries an optional `path`, which the docs never mention while arguing the
+  `byOffset` read at length.
+
+#### What AR-5 verified as correct — do not re-litigate
+
+Group 2's deferral leaves **no document currently false**; the "deliberately not
+amended" list is **honest, not convenient**, every entry holding on its stated
+ground; the test arithmetic 13 + 5 = 18 with 18 `expect(` before and after; the
+`[measured:]` tags for `eslint.config.mjs:15-22`, `lib/README.md:6-7`, the three
+"Assemble + freeze" sites, `embody/types.ts:80-119`, and the acorn-occurs-twice
+count are **exactly right**; all relative doc links resolve; and the refusal to
+describe R-P1-4 as "fewer, safer edges" is the correct characterization.
+
+⚠ **One invariant-2 note the reviewer raised and did not treat as a finding:** a
+new module's Phase 0 surfaced mid-Phase-1 and landed in the same commit as its
+implementation, with no separate Phase-0 commit and no Phase-0 → Phase-1 human
+gate for that module. Mitigated by AR-1 firing **twice**, five live human
+rulings, and the "implementation" being a transport of already-TDD'd code. The
+consequence worth carrying: **at `medium`, AR-2 does not fire, so a brand-new
+module's architectural sketch was never adversarially challenged.** That follows
+from the declared ceremony level and is the human's to revisit, not an agent's.
 
 <!-- AR-5-OUTCOME-ANCHOR -->
 
@@ -647,6 +794,12 @@ full.
 **Node is v20.11.0, below `engines >=22.11.0`.** vitest runs anyway. Use
 `./node_modules/.bin/<tool>` throughout; **never `npx`**, which has resolved an
 out-of-repo binary in this repo before and lied about the result.
+
+⚠ **One exception, and it is not yours to write:** `scripts/repo-facts.mjs`
+(step 4 of the checklist) shells out to `npx tsc --noEmit` internally. That is
+the repo's own tool; the rule above governs commands **you** write. If its tsc
+count ever disagrees with a direct `./node_modules/.bin/tsc` run, believe the
+direct run.
 
 ⚠ This substitutes for `AGENTS.principal.md` § Linting's per-file table, which
 prescribes `npx eslint <file>` and is unrunnable under that node constraint.
@@ -716,9 +869,21 @@ are in wave 4**, and they never fan out to a subagent.
   group 1 is applied in the tree and enumerated in `5d58aa60`'s body, and its
   group 2 is copied verbatim into § The amendment's deferred half above. **No
   scratch file is owed or recoverable.**
+- **Siblings in this handoff directory that are NOT this workstream's**, named
+  so a cold reader does not adopt them: `archive-2026-09-16/` is the
+  **socratize** workstream's parallel mothball archive (peer commit `e0f586b1`);
+  `SPEC.md`, `LIBRARY-CONTRACTS.md`, the directory-level `LOSS-LEDGER.md` and
+  `lens-ddd/` are **campaign-wide** and cover socratize as well as quiz —
+  `lens-ddd/quiz/` holds the byte-frozen copies of the prior architecture's
+  Phase-0 spec that `lenses/quiz/LOSS-LEDGER.md` cites as its sources. Only
+  `archive/` and this document belong to the quiz mothball.
 - **Three home-directory plan files** were absorbed into this document and
-  tombstoned in place. See the tombstone commit for the loss ledger; each
-  tombstone carries its own `git show` recovery command.
+  tombstoned in place — replaced by a 35-line pointer, with their full originals
+  committed **verbatim** to `archive/` (`~/.claude/` is not a git repository, so
+  overwriting there would otherwise be irrecoverable). The loss ledger is
+  `f1bca31e`'s commit body; **`archive/README.md` additionally lists six claims
+  in those plans that execution DISPROVED — read it before trusting any archived
+  plan.** Each tombstone carries its own `git show` recovery command.
 
 ---
 

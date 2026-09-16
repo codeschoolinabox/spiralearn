@@ -89,8 +89,9 @@ flowchart TD
   and leave exactly as they came.
 - **`types.ts` imports `acorn` only.** `language-levels/types.ts` re-exports
   these declarations, so anything that file imports becomes a type edge of the
-  level spine — and no lint rule can see it, because this tier sits outside the
-  subsystem-boundary zones. See § Decisions.
+  level spine — and the repo's existing subsystem-boundary zones do not reach
+  it, because this tier sits outside the subsystem-boundary zones. See §
+  Decisions.
 - **No level knowledge, in source or in tests.** The leaf names no language
   level, imports none, and its suite imports none.
 

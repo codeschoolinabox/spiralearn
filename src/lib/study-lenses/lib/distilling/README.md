@@ -191,13 +191,13 @@ Behavior:
   `language-levels/types.ts` re-exports these declarations, so **anything that
   file imports becomes a type edge of the level spine.** An embody import there
   would silently break the language-levels region's stated invariant that no
-  type edge runs from levels into embody — and **no lint rule can see it**,
-  because this tier sits outside the subsystem-boundary zones, which is the very
-  reason the leaf lives here. `nodePath` is a plain `string` for this reason,
-  not by accident. ⚠ This is also why the four stages are not taken as a
-  `Pick<Facts, …>`: a declared subset would put `Facts` in this file, and the
-  constraint above forbids it. The narrowing is documented instead, one entry
-  up.
+  type edge runs from levels into embody — and **the repo's existing
+  subsystem-boundary zones do not reach this tier**, because this tier sits
+  outside the subsystem-boundary zones, which is the very reason the leaf lives
+  here. `nodePath` is a plain `string` for this reason, not by accident. ⚠ This
+  is also why the four stages are not taken as a `Pick<Facts, …>`: a declared
+  subset would put `Facts` in this file, and the constraint above forbids it.
+  The narrowing is documented instead, one entry up.
 - **Type-only coupling to embody in the function file, and the charter argument
   is stated rather than assumed.** The tier charter widens to admit "embody's
   **structural fact-types** (a scope graph, an AST) … type-only when that

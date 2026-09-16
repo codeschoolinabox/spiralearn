@@ -221,7 +221,7 @@ describe('the finish pass', () => {
 		expect(JSON.stringify(finished)).toContain('"unreadable":"tdz"');
 	});
 
-	it.skip('non-snapshot events pass the finish pass unchanged', () => {
+	it('non-snapshot events pass the finish pass unchanged', () => {
 		const { events } = traceInNode('1 + 1;', {
 			data: { scopes: false },
 			scopes: false,

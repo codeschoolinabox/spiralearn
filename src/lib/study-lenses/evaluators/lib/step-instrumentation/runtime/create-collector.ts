@@ -16,11 +16,14 @@
  *   `visitCounts()`.
  */
 import type {
+	BakedSite,
 	Collector,
 	CollectorInput,
 	LifecyclePhase,
 	TraceEvent,
 } from '../types.js';
+
+import buildExpressionStatementEvent from './events/build-expression-statement-event.js';
 
 export default function createCollector(input: CollectorInput): Collector {
 	const { programStamp } = input;
@@ -43,12 +46,17 @@ export default function createCollector(input: CollectorInput): Collector {
 	//    exactly the defense this latch exists for.
 	const latched = {
 		freeze: Object.freeze.bind(Object),
-		// The uncurried slice — array copies without consulting the live
-		// Array.prototype[Symbol.iterator] a learner may have replaced
-		// (spread would).
+		// The uncurried slice/push — array work without consulting the live
+		// Array.prototype members a learner may have replaced (spread and a
+		// plain .push would); push matters because emissions happen DURING
+		// learner execution.
 		slice: Function.prototype.call.bind(Array.prototype.slice) as (
 			array: readonly TraceEvent[],
 		) => TraceEvent[],
+		push: Function.prototype.call.bind(Array.prototype.push) as (
+			array: TraceEvent[],
+			entry: TraceEvent,
+		) => number,
 	};
 
 	// 2. Seed the run's record — the emission ordinal and the per-run
@@ -57,6 +65,7 @@ export default function createCollector(input: CollectorInput): Collector {
 	let nextStep = 0;
 	const recorded: TraceEvent[] = [];
 	const visitCounts: Record<string, number> = {};
+	let sites: readonly BakedSite[] = [];
 
 	// 3. Mint the anchor family from the stamp — asserted lifecycle
 	//    markers (source → tokens → ast → environment), each at nodePath
@@ -77,8 +86,10 @@ export default function createCollector(input: CollectorInput): Collector {
 	}
 
 	/** The emit discipline's tail — gate → number → stamp → freeze. The
-	 * residual gates arrive with their feature increments; every emission
-	 * today is an anchor, which passes every gate by design. */
+	 * residual gates arrive with their feature increments; today's two
+	 * emission sources both pass ungated by design — anchors pass every
+	 * gate by ruling, and es() feeds the statement layer no residual gate
+	 * exists for yet (name/range/data gating is its own later increment). */
 	function emit(event: Unstamped<TraceEvent>): void {
 		nextStep = nextStep + 1;
 		// WHY the cast: the spread widens the union member, and TS cannot
@@ -86,15 +97,47 @@ export default function createCollector(input: CollectorInput): Collector {
 		// expressiveness gap, not a validation hole; each call site's
 		// literal is compile-checked against Unstamped<TraceEvent> first.
 		const numbered = latched.freeze({ ...event, step: nextStep }) as TraceEvent;
-		// eslint-disable-next-line functional/immutable-data -- accumulating into the per-run record IS the collector's job (the declared exception)
-		recorded.push(numbered);
+		latched.push(recorded, numbered);
 	}
 
 	return latched.freeze({
-		// The injected surface is machinery, not consumer API — it grows
-		// the baked report/count members with the first capture wraps; the
-		// anchors need nothing injected.
-		global: latched.freeze({}),
+		// The injected surface is machinery, not consumer API (the baked
+		// coupling types.ts deliberately leaves untyped): register decodes
+		// the site table the transform baked as the program's first body
+		// statement (it runs BEFORE any learner statement, so live array
+		// methods are safe by timing there); es reports a captured site —
+		// visit count bumped once per evaluation at entry, pre-residual-gate
+		// — and c is the gated-off point's meta-control touch, whose site
+		// counter lands with the counting increment.
+		global: latched.freeze({
+			register: function register(tuples: readonly SiteTuple[]): void {
+				sites = tuples.map((tuple) => decodeSite(tuple));
+			},
+			es: function reportExpressionStatement(index: number): void {
+				const site = sites[index];
+				if (!site) {
+					// Unreachable by construction (es indexes and the register
+					// table mint from ONE bakeStatementWraps pass) — the loud
+					// guard exists for regressions in that coupling. It is an
+					// ordinary Error a learner catch CAN swallow; whether it
+					// joins the caps' structural-marker discipline is the
+					// counting increment's call, where readCapTrip lands.
+					throw new Error(
+						`collector protocol defect: unregistered site ${String(index)}`,
+					);
+				}
+				// eslint-disable-next-line functional/immutable-data -- the per-run visit record (the declared exception)
+				visitCounts[site.nodePath] = (visitCounts[site.nodePath] ?? 0) + 1;
+				emit(buildExpressionStatementEvent(site));
+			},
+			// The touch takes the site index its counter will consume when
+			// the counting increment lands; the baked decision structure
+			// exists now.
+			c: function touchCountOnly(_index: number): void {
+				// The count touch's site counter lands with the counting
+				// increment.
+			},
+		}),
 		events: function events(): readonly TraceEvent[] {
 			return latched.freeze(latched.slice(recorded));
 		},
@@ -114,3 +157,29 @@ const ANCHOR_PHASES: readonly LifecyclePhase[] = [
 /** An event before its ordinal — Omit distributed over the union (a bare
  * Omit<TraceEvent, 'step'> collapses to the common keys only). */
 type Unstamped<Event> = Event extends unknown ? Omit<Event, 'step'> : never;
+
+/** The register call's positional tuple — the transform's baked spelling:
+ * [nodePath, type, start, end, l0, c0, l1, c1, source]. */
+type SiteTuple = readonly [
+	string,
+	string,
+	number,
+	number,
+	number,
+	number,
+	number,
+	number,
+	string,
+];
+
+function decodeSite(tuple: SiteTuple): BakedSite {
+	const [nodePath, type, start, end, l0, c0, l1, c1, source] = tuple;
+	return {
+		nodePath,
+		type,
+		start,
+		end,
+		loc: { start: { line: l0, column: c0 }, end: { line: l1, column: c1 } },
+		source,
+	};
+}

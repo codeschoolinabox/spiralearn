@@ -1016,6 +1016,40 @@ export type SchemaNode = {
 	readonly oneOf?: readonly SchemaNode[];
 };
 
+/**
+ * TRANSFORM-INTERNAL: one site's transform decision (DOCS § Execution
+ * phases 3 — every site gets exactly one decision; declines never reach
+ * the plan, they are roster-driven inside the transform).
+ */
+export type CaptureDecision = 'capture' | 'count-only';
+
+/**
+ * TRANSFORM-INTERNAL: the capture plan — resolved options translated into
+ * per-node transform decisions (DOCS phase 2: an intermediate the
+ * instrumenting pass consumes and discards; never a consumer surface).
+ * Grows one arm per feature increment.
+ */
+export type CapturePlan = {
+	readonly statements: {
+		readonly expressionStatement: CaptureDecision;
+	};
+};
+
+/**
+ * PROTOCOL-INTERNAL: one baked observation site as the instrumented text
+ * registers it with the collector — the stamp's statically-known legs,
+ * decoded from the register call's positional tuple. Shared by the
+ * transform (which bakes it) and the event builders (which stamp from it).
+ */
+export type BakedSite = {
+	readonly nodePath: string;
+	readonly type: string;
+	readonly loc: SourceLocation;
+	readonly start: number;
+	readonly end: number;
+	readonly source: string;
+};
+
 // ============================================================================
 // The instrument outputs
 // ============================================================================

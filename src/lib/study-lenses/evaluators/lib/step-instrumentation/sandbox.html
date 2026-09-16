@@ -2,21 +2,23 @@
 <!-- cspell:ignore COEP btns vite unclonable -->
 <!--
   step-instrumentation sandbox — permanent dev infrastructure, not part of
-  the library's contract. Increment 0 (launch ruling 9): the plumbing —
-  run UN-instrumented code end-to-end on the ENGINE, light-case, with the
-  outcome and console output visible, BEFORE any Babel work. Each later
-  increment grows this page one language feature at a time: that feature's
-  config toggles, the steps table, the inspector, the instrumented-source
-  view.
+  the library's contract (launch ruling 9's per-feature 🔍 page). The
+  learner's text runs INSTRUMENTED on the ENGINE, light-case: the driver
+  resolves the page's toggles and instruments thread-side; the worker
+  setup creates the collector in the program realm and injects its global
+  under the baked namespace beside the console trap; the trace events ride
+  the halt payload (batch-at-halt — a throwing program still delivers what
+  it accumulated) and finish thread-side through undescribeSteps. Each
+  feature increment grows one toggle, its steps-table rows, and whatever
+  inspection it needs.
 
   Serve:  npx vite --config src/lib/study-lenses/evaluators/lib/step-instrumentation/vite.sandbox.config.ts
   Open:   /evaluators/lib/step-instrumentation/sandbox.html
 
   This page drives the ENGINE directly (the light case: code, a worker
-  entry, a few thread hooks — no kind contract). The worker setup traps
-  ONLY console; everything the worker emits streams here as an item and
-  renders as a console row. Dialogs are deliberately unmocked — a worker
-  has none, and the settlement shows the platform's own truth.
+  entry, a few thread hooks — no kind contract). Console records stream
+  live as items; dialogs are deliberately unmocked — a worker has none,
+  and the settlement shows the platform's own truth.
 -->
 <html lang="en">
 	<head>
@@ -144,16 +146,44 @@
 				white-space: pre-wrap;
 				min-height: 5em;
 			}
+			#instrumentedView {
+				margin-top: 0.75rem;
+			}
+			#instrumentedView summary {
+				cursor: pointer;
+				font-size: 12px;
+				color: #555;
+			}
+			#steps {
+				margin-top: 0.75rem;
+				border-collapse: collapse;
+				width: 100%;
+				font-size: 12px;
+			}
+			#steps th,
+			#steps td {
+				border: 1px solid #999;
+				padding: 0.2rem 0.45rem;
+				text-align: left;
+			}
+			#steps thead {
+				background: #f4f4f4;
+			}
+			#steps:not(:has(tbody tr)) {
+				display: none;
+			}
 		</style>
 	</head>
 	<body>
 		<h1>step-instrumentation sandbox</h1>
 		<p class="note">
-			Increment 0: runs <strong>un-instrumented</strong> code on the engine
-			(light case) and shows the console output and how the run ended. The
-			instrumentation toggles, steps table, and inspector grow here one language
-			feature at a time. The live handle and result also dump to the dev-tools
-			console as <code>[sandbox handle]</code> / <code>[sandbox result]</code>.
+			Runs the learner's text <strong>instrumented</strong> on the engine (light
+			case): the trace events land in the steps table (finished thread-side by
+			<code>undescribeSteps</code>), the console output streams live, and the
+			instrumented source is inspectable beside the learner's. The toggles grow
+			one language feature at a time. The live handle and result also dump to
+			the dev-tools console as <code>[sandbox handle]</code> /
+			<code>[sandbox result]</code>.
 		</p>
 
 		<div id="banner"></div>
@@ -163,11 +193,9 @@
 			title="the program to run"
 			aria-label="the program to run"
 		>
-let total = 0;
-for (let i = 0; i &lt; 5; i = i + 1) {
-	total = total + i;
-	console.log('i =', i, '· total =', total);
-}</textarea
+1 + 2;
+console.log('between two statements');
+7;</textarea
 		>
 
 		<details open class="presets">
@@ -224,6 +252,17 @@ console.log(undeclared);'
 				>
 					[6 · directive strict]
 				</button>
+				<button
+					type="button"
+					class="preset"
+					data-code="1 + 2;
+console.log('between two statements');
+7;
+null();
+'never reached';"
+				>
+					[7 · statement steps → throw]
+				</button>
 			</div>
 		</details>
 
@@ -255,19 +294,48 @@ console.log(undeclared);'
 					title="the run budget in seconds; empty rides the engine default"
 				/>
 			</label>
+			<label>
+				<input id="esToggle" type="checkbox" checked />
+				statements.expressionStatement
+			</label>
 		</div>
+
+		<details id="instrumentedView">
+			<summary>instrumented source</summary>
+			<pre id="instrumented" class="dump">
+run to see the transform's output.</pre
+			>
+		</details>
+
+		<table id="steps">
+			<thead>
+				<tr>
+					<th>step</th>
+					<th>semantics</th>
+					<th>category</th>
+					<th>kind</th>
+					<th>loc</th>
+					<th>dt</th>
+				</tr>
+			</thead>
+			<tbody id="stepsBody"></tbody>
+		</table>
 
 		<div id="console"></div>
 		<div id="settlement">click [run] to begin.</div>
 
 		<script type="module">
 			import sandboxDriver from './sandbox-driver.ts';
+			import undescribeSteps from './undescribe-steps.ts';
 
 			const codeEl = document.getElementById('code');
 			const runBtn = document.getElementById('run');
 			const cancelBtn = document.getElementById('cancel');
 			const parseGoalEl = document.getElementById('parseGoal');
 			const secondsEl = document.getElementById('seconds');
+			const esToggleEl = document.getElementById('esToggle');
+			const instrumentedEl = document.getElementById('instrumented');
+			const stepsBodyEl = document.getElementById('stepsBody');
 			const consoleEl = document.getElementById('console');
 			const settlementEl = document.getElementById('settlement');
 			const bannerEl = document.getElementById('banner');
@@ -384,21 +452,51 @@ console.log(undeclared);'
 				console.log('[sandbox result]', result);
 			}
 
+			/** step · semantics · category · kind · loc · dt — the ruled
+			 * columns; kind/dt render a dash until their features land. */
+			function renderSteps(finished) {
+				stepsBodyEl.innerHTML = '';
+				for (const event of finished) {
+					const row = document.createElement('tr');
+					for (const cellText of [
+						String(event.step),
+						event.semantics,
+						event.category,
+						'kind' in event ? String(event.kind) : '—',
+						`${event.loc.start.line}:${event.loc.start.column}→${event.loc.end.line}:${event.loc.end.column}`,
+						'dt' in event ? String(event.dt) : '—',
+					]) {
+						const cell = document.createElement('td');
+						cell.textContent = cellText;
+						row.appendChild(cell);
+					}
+					stepsBodyEl.appendChild(row);
+				}
+			}
+
 			let liveHandle = null;
 
 			runBtn.addEventListener('click', async () => {
 				consoleEl.innerHTML = '';
+				stepsBodyEl.innerHTML = '';
+				instrumentedEl.textContent = 'running…';
 				settlementEl.textContent = 'running…';
 
 				// The unexpected-throw catch (the precedent pages' feature): a
 				// THROW out of the engine surface is a defect worth seeing raw —
-				// error outcomes arrive as settlements, never here.
+				// error outcomes arrive as settlements, never here. The one
+				// expected throw is the library's own typed instrument failure
+				// (parse / with-refusal), rendered as data.
 				try {
-					const handle = sandboxDriver({
+					const { handle, instrumentedCode } = sandboxDriver({
 						code: codeEl.value,
 						seconds: readSeconds(),
 						parseGoal: parseGoalEl.value,
+						options: {
+							statements: { expressionStatement: esToggleEl.checked },
+						},
 					});
+					instrumentedEl.textContent = instrumentedCode;
 					console.log('[sandbox handle]', handle);
 					runBtn.disabled = true;
 					cancelBtn.disabled = false;
@@ -409,9 +507,18 @@ console.log(undeclared);'
 					for await (const item of handle) {
 						appendConsoleRow(item);
 					}
-					renderResult(await handle.result);
+					const result = await handle.result;
+					if (result.settlement.halt?.events) {
+						renderSteps(undescribeSteps(result.settlement.halt.events));
+					}
+					renderResult(result);
 				} catch (error) {
-					settlementEl.textContent = `UNEXPECTED THROW (a defect — the engine answers settlements):\n${String(error)}`;
+					if (error?.instrumentFailure) {
+						instrumentedEl.textContent = 'no output — the transform refused.';
+						settlementEl.textContent = `instrument failure: ${error.reason}${error.loc ? ` at ${error.loc.line}:${error.loc.column}` : ''}\n${error.message}`;
+					} else {
+						settlementEl.textContent = `UNEXPECTED THROW (a defect — the engine answers settlements):\n${String(error)}`;
+					}
 				} finally {
 					liveHandle = null;
 					runBtn.disabled = false;

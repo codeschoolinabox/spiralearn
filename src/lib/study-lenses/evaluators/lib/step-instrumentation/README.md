@@ -117,12 +117,15 @@ step-instrumentation/
 │                            § The sandbox cadence
 ├── vite.sandbox.config.ts   the page's dev server (COOP/COEP headers;
 │                            usage comment in-file)
-├── sandbox-driver.ts        the page's thread-side host stand-in: builds
-│                            the engine light-case spec, returns the handle
+├── sandbox-driver.ts        the page's thread-side host stand-in:
+│                            resolves + instruments, builds the engine
+│                            light-case spec, returns the handle and the
+│                            instrumented text
 ├── sandbox-worker-entry.ts  the page's worker entry (wires the engine
 │                            bootstrap to the sandbox worker setup)
-├── sandbox-worker-setup.ts  the page's worker logic (the console trap;
-│                            grows a collector arm as features land)
+├── sandbox-worker-setup.ts  the page's worker logic: the console trap +
+│                            the collector created in the program realm,
+│                            its events riding the halt payload
 └── tests/                   the behavioral suite + compile probes
 ```
 

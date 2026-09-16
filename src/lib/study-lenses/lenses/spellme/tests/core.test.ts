@@ -325,7 +325,7 @@ describe('spellme core', () => {
 			).toBeGreaterThan(0);
 		});
 
-		it.skip('records a handed-over element as unclaimed', () => {
+		it('records a handed-over element as unclaimed', () => {
 			const stream = streamOf('const x');
 			expect(
 				spellmeCore.handOver({ ...emptySession, attempts: 4 }, stream).fallen[0]
@@ -333,7 +333,7 @@ describe('spellme core', () => {
 			).toBe('unclaimed');
 		});
 
-		it.skip('resets the attempt count after handing over', () => {
+		it('resets the attempt count after handing over', () => {
 			const stream = streamOf('const x');
 			expect(
 				spellmeCore.handOver({ ...emptySession, attempts: 4 }, stream).attempts,

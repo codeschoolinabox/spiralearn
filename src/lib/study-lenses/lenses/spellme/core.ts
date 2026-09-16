@@ -257,6 +257,8 @@ function handOver(
 	return freezeInPlace<SessionState>({
 		...state,
 		cursor: positionCursor(stream, state.cursor + 1),
+		attempts: 0,
+		fallen: [...state.fallen, fall(stream[state.cursor], 'unclaimed')],
 	});
 }
 

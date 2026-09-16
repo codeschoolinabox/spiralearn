@@ -122,7 +122,7 @@ describe('scan', () => {
 		});
 	});
 
-	describe.skip('spans — every token carries where it was', () => {
+	describe('spans — every token carries where it was', () => {
 		it('a lone symbol starts at zero', () => {
 			expect(scan('foo').tokens[0]?.span.start).toBe(0);
 		});
@@ -147,8 +147,20 @@ describe('scan', () => {
 			expect(scan('foo').tokens[0]?.span.startPosition.column).toBe(0);
 		});
 
+		it('a column past the start of a line is measured', () => {
+			expect(scan('a bb').tokens[1]?.span.startPosition.column).toBe(2);
+		});
+
 		it('a token after a newline is on line two', () => {
 			expect(scan('a\nb').tokens[1]?.span.startPosition.line).toBe(2);
+		});
+
+		it('a CRLF pair ends one line, not two', () => {
+			expect(scan('a\r\nb').tokens[1]?.span.startPosition.line).toBe(2);
+		});
+
+		it('a lone carriage return does not end a line', () => {
+			expect(scan('a\rb').tokens[1]?.span.startPosition.line).toBe(1);
 		});
 
 		it('a token after a newline is at column zero', () => {
@@ -161,6 +173,14 @@ describe('scan', () => {
 
 		it('a multi-line string spans to its closing line', () => {
 			expect(scan('"a\nb"').tokens[0]?.span.endPosition.line).toBe(2);
+		});
+
+		it('a newline inside a comment is counted', () => {
+			expect(scan('; note\nfoo').tokens[0]?.span.startPosition.line).toBe(2);
+		});
+
+		it('a token after a multi-line token continues the count', () => {
+			expect(scan('"a\nb" c').tokens[1]?.span.startPosition.line).toBe(2);
 		});
 	});
 

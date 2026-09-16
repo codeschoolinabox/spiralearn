@@ -30,7 +30,47 @@
  * Structure: DOCS.md § Execution phases, phase 2.
  */
 
-import type { ScanOutcome, SourceSpan, Token, TokenKind } from './types.js';
+import type {
+	ScanOutcome,
+	SourcePosition,
+	SourceSpan,
+	Token,
+	TokenKind,
+} from './types.js';
+
+/**
+ * Where the scan has reached, and what it has learned getting there.
+ *
+ * @remarks
+ * `lineStart` is the offset of the current line's first character, so a column
+ * is one subtraction away and nothing is ever recounted. File-local and
+ * unexported: it crosses no file boundary, and the tier already has that
+ * precedent in `scanning/derive-input-elements.ts`'s own unexported `TokenSpan`.
+ */
+type Cursor = {
+	readonly offset: number;
+	readonly line: number;
+	readonly lineStart: number;
+};
+
+/**
+ * One token's shape before it has a span: what the sub-scanners produce.
+ *
+ * @remarks
+ * Sub-scanners deal in OFFSETS alone and never see a line or a column, which
+ * puts every line-and-column computation at exactly one site, `advance`.
+ * Stated precisely, because the loose version is tempting and false: what
+ * happens once is the COMPUTATION, not the reading. A token's characters are
+ * walked twice — by whichever sub-scanner finds its boundary, and again by
+ * `advance` to count newlines — so this is two linear passes, not one. What
+ * DOCS.md § Structural constraints forbids is converting an offset into a
+ * position anywhere else, and that is what holds here.
+ */
+type TokenDraft = {
+	readonly kind: TokenKind;
+	readonly end: number;
+	readonly lexeme: string;
+};
 
 /**
  * Scan a whole source into tokens and lexical failures.
@@ -65,25 +105,32 @@ import type { ScanOutcome, SourceSpan, Token, TokenKind } from './types.js';
 /* eslint-disable functional/immutable-data -- local accumulator, never escapes until returned */
 export default function scan(source: string): ScanOutcome {
 	const tokens: Token[] = [];
-	let offset = 0;
+	let cursor: Cursor = { offset: 0, line: 1, lineStart: 0 };
 
-	while (offset < source.length) {
-		const start = skipAtmosphere(source, offset);
+	while (cursor.offset < source.length) {
+		const startOffset = skipAtmosphere(source, cursor.offset);
 
-		if (start >= source.length) {
+		if (startOffset >= source.length) {
 			break;
 		}
 
-		const token = scanOneToken(source, start);
+		const start = advance(source, cursor, startOffset);
+		const draft = scanOneToken(source, start.offset);
 
-		if (token.span.end <= start) {
+		if (draft.end <= start.offset) {
 			throw new Error(
-				`scan: zero-width token at offset ${start} — the cursor cannot advance`,
+				`scan: zero-width token at offset ${start.offset} — the cursor cannot advance`,
 			);
 		}
 
-		tokens.push(token);
-		offset = token.span.end;
+		const end = advance(source, start, draft.end);
+
+		tokens.push({
+			kind: draft.kind,
+			span: spanBetween(start, end),
+			lexeme: draft.lexeme,
+		});
+		cursor = end;
 	}
 
 	return { tokens, failures: [] };
@@ -168,15 +215,15 @@ function skipBlockComment(source: string, from: number): number {
 }
 
 /** Read exactly one token, beginning at a character that starts one. */
-function scanOneToken(source: string, start: number): Token {
+function scanOneToken(source: string, start: number): TokenDraft {
 	const character = source[start];
 
 	if (OPEN_BRACKETS.has(character)) {
-		return tokenAt('open', source, start, start + 1);
+		return draftAt('open', source, start, start + 1);
 	}
 
 	if (CLOSE_BRACKETS.has(character)) {
-		return tokenAt('close', source, start, start + 1);
+		return draftAt('close', source, start, start + 1);
 	}
 
 	if (character === '"') {
@@ -188,7 +235,7 @@ function scanOneToken(source: string, start: number): Token {
 	}
 
 	if (character === "'") {
-		return tokenAt('abbreviation', source, start, start + 1);
+		return draftAt('abbreviation', source, start, start + 1);
 	}
 
 	return scanWordToken(source, start);
@@ -208,15 +255,11 @@ function scanOneToken(source: string, start: number): Token {
  * one `unterminated-string` failure and NO token. Same missing step record as
  * `scanHashToken`; the `exceptions — strings` cluster owns it.
  */
-function scanStringToken(source: string, start: number): Token {
+function scanStringToken(source: string, start: number): TokenDraft {
 	const closing = source.indexOf('"', start + 1);
 	const end = closing === -1 ? source.length : closing + 1;
 
-	return {
-		kind: 'string',
-		span: spanBetween(start, end),
-		lexeme: source.slice(start + 1, end - 1),
-	};
+	return { kind: 'string', end, lexeme: source.slice(start + 1, end - 1) };
 }
 
 /**
@@ -231,12 +274,12 @@ function scanStringToken(source: string, start: number): Token {
  * instead of a token needs a step record this stage does not have yet; the
  * `hash dispatch` cluster is where that shape arrives.
  */
-function scanHashToken(source: string, start: number): Token {
+function scanHashToken(source: string, start: number): TokenDraft {
 	if (source[start + 1] === ';') {
-		return tokenAt('datum-comment', source, start, start + 2);
+		return draftAt('datum-comment', source, start, start + 2);
 	}
 
-	return tokenAt('boolean', source, start, start + 2);
+	return draftAt('boolean', source, start, start + 2);
 }
 
 /**
@@ -268,7 +311,7 @@ function scanHashToken(source: string, start: number): Token {
  * the loop body — which reads `token.span.end` unconditionally — is a rewrite
  * there, not a one-line extension.
  */
-function scanWordToken(source: string, start: number): Token {
+function scanWordToken(source: string, start: number): TokenDraft {
 	let end = start;
 
 	while (
@@ -281,7 +324,7 @@ function scanWordToken(source: string, start: number): Token {
 
 	const lexeme = source.slice(start, end);
 
-	return { kind: classifyWord(lexeme), span: spanBetween(start, end), lexeme };
+	return { kind: classifyWord(lexeme), end, lexeme };
 }
 
 /**
@@ -309,44 +352,77 @@ function classifyWord(lexeme: string): TokenKind {
 	return 'symbol';
 }
 
-/** One token whose lexeme is exactly the source it covers. */
-function tokenAt(
+/** One draft whose lexeme is exactly the source it covers. */
+function draftAt(
 	kind: TokenKind,
 	source: string,
 	start: number,
 	end: number,
-): Token {
-	return {
-		kind,
-		span: spanBetween(start, end),
-		lexeme: source.slice(start, end),
-	};
+): TokenDraft {
+	return { kind, end, lexeme: source.slice(start, end) };
 }
 
 /**
- * A half-open span over the source: offsets real, positions not yet measured.
+ * Walk the cursor forward to `toOffset`, counting the lines it crosses.
  *
  * @remarks
- * The asymmetry is a declared increment boundary, not an oversight. No live
- * test constrains a line or a column, and a half-finished newline counter would
- * sit here looking plausible for two increments before anything caught it,
- * whereas an obviously-inert `{ line: 1, column: 0 }` cannot hide. It is not
- * even accidentally right: `startPosition` happens to be correct for a token at
- * offset 0, but `endPosition` is wrong for EVERY token of non-zero length, so
- * data-model.md § Invariants' "the end position restates the end" does not hold
- * yet. The `spans` cluster owns measuring both — together with README.md
- * § Locating a datum's `\r\n`-ends-one-line and lone-`\r`-ends-none rule,
- * which has no test anywhere in this suite and must acquire one there.
+ * THE ONLY PLACE IN THIS MODULE THAT TURNS A CHARACTER INTO A LINE OR A
+ * COLUMN. Every other site copies what this one measured, which is the half of
+ * DOCS.md § Structural constraints' "measured once … and only ever copied
+ * thereafter" that is load-bearing: no offset is ever converted to a position
+ * elsewhere, and the structural stage never re-derives one.
  *
- * Each span gets its OWN position objects rather than sharing one module-level
- * constant: `readonly` is compile-time only, so a shared instance would be one
- * mutable value aliased into every token this stage ever returns.
+ * It is NOT a claim that each character is read once. A token's characters are
+ * read twice — by the sub-scanner that finds its boundary, and again here — so
+ * the scan is two linear passes rather than one. What makes it linear at all is
+ * that the cursor only moves forward and this never restarts from offset 0,
+ * which is precisely what the rejected count-newlines-from-zero design would
+ * have done, at quadratic cost.
+ *
+ * Only `\n` ends a line. That single rule delivers both halves of README.md
+ * § Locating a datum's line-ending contract with no special case: a `\r\n`
+ * pair contains exactly one `\n`, so it ends one line rather than two, and a
+ * lone `\r` contains none, so it ends no line at all. The two tempting wrong
+ * moves — treating `\r` as its own terminator, or counting a pair twice — are
+ * what that rule exists to forbid, and both are now pinned by tests.
  */
-function spanBetween(start: number, end: number): SourceSpan {
+function advance(source: string, cursor: Cursor, toOffset: number): Cursor {
+	const { offset: from } = cursor;
+	let { line, lineStart } = cursor;
+
+	for (let offset = from; offset < toOffset; offset += 1) {
+		if (source[offset] === '\n') {
+			line += 1;
+			lineStart = offset + 1;
+		}
+	}
+
+	return { offset: toOffset, line, lineStart };
+}
+
+/** A cursor's line, and its column counted from the line's first character. */
+function positionAt(cursor: Cursor): SourcePosition {
+	return { line: cursor.line, column: cursor.offset - cursor.lineStart };
+}
+
+/**
+ * A half-open span over the source, both ends carrying their own position.
+ *
+ * @remarks
+ * PURE COPYING. Every field here is read off a cursor that `advance` already
+ * measured while walking the characters; nothing is computed from an offset,
+ * which is what data-model.md § Ground truth means by calling line and column a
+ * restatement rather than a second identity.
+ *
+ * Each span gets its OWN position objects rather than sharing one instance:
+ * `readonly` is compile-time only, so a shared value would be a single mutable
+ * object aliased into every token this stage ever returns.
+ */
+function spanBetween(start: Cursor, end: Cursor): SourceSpan {
 	return {
-		start,
-		end,
-		startPosition: { line: 1, column: 0 },
-		endPosition: { line: 1, column: 0 },
+		start: start.offset,
+		end: end.offset,
+		startPosition: positionAt(start),
+		endPosition: positionAt(end),
 	};
 }

@@ -10,6 +10,41 @@ to this campaign.** Assume the machine is cold.
 
 ---
 
+## The resumption prompt (paste into a fresh session, strongest tier)
+
+Copy this verbatim as the new session's first message. **Use the strongest
+available tier**: an **AR-5 is owed** at Phase 2 and `ar-5` carries no
+frontmatter pin, so it inherits whatever the session runs on; and the open
+accessible-name blocker (§ 3.3 item 2) is a design question rather than a
+mechanical one. The per-increment TDD that remains is post-gate work and would
+ride a cheaper tier happily — the reviews and the blocker are what set the
+floor.
+
+```text
+Resume the MOTHBALLED orchestrate-ux campaign in
+/Users/master/Documents/0-teach-code/0-spiralearn/0-curriculum-committee/0-curricula
+
+Read, in order: the repo-root CLAUDE.md router -> whichever governance file it
+names for your model id, in full -> .planning-handoffs/orchestrate-ux/MOTHBALL.md,
+completely. Then run ITS section 4.1 WAKE-UP CHECKLIST before touching any file.
+
+Months may have passed. Every number in that file's PART 2 is a dated baseline,
+not a fact - re-measure per the checklist. Peers share this worktree and wrote
+into this campaign's pathspec THREE TIMES during the mothball itself, once
+between a git add and its git commit. Check git status over the campaign paths
+before every git add, and stage EXPLICIT FILES whenever anything there is not
+yours.
+
+Do NOT resume from ~/.claude/plans (both tombstoned), from the campaign memory
+(a pointer only), or from RESUME.md's live block (frozen at Phase 0 and it
+contradicts everything after it - only the six sections that file's section 4.3
+locates still bind, and there are two stale sections that look live).
+
+The FIRST thing you hit is a human gate, and the document says so: R3's
+ceremony - PIN or FOLD - is mine to decide. Present it; never take it. Eleven
+human rulings R-AO through R-AY bind and are never re-litigated.
+```
+
 ## FOR THE HUMAN — re-orientation, because you will be cold too
 
 You are revamping `src/lib/study-lenses/orchestrate/`, the one component the

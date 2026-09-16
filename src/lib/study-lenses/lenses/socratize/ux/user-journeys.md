@@ -158,11 +158,12 @@ are the line terminators at statement boundaries.
 ⚠ **That is this program's property, and an earlier revision of this journey
 read it as the surface's** — "every keyword, every operator, every run of
 indentation, the comment — opens something". On a `for` loop **half the elements
-open nothing**, and the dead ones are the loop header and its braces rather than
-any line terminator [measured 2026-09-16; see [`../README.md`](../README.md) §
-What a pick resolves]. What decides it is whether the enclosing construct
-carries a question at all — which is the catalog's business, not this lens's.
-**The learner meets both programs.**
+open nothing**, and the loop header and its braces dominate the dead ones — four
+line terminators are dead there too, so the contrast is which dominates, not
+which occurs [measured 2026-09-16; see [`../README.md`](../README.md) § What a
+pick resolves]. What decides it is whether the enclosing construct carries a
+question at all — which is the catalog's business, not this lens's. **The
+learner meets both programs.**
 
 **0:15.** They press at the very end of a line, past the last character. Nothing
 opens.
@@ -211,8 +212,9 @@ above one card.
 `control flow`, `clarity` and called that "the moment the lens is best".** Two
 things were wrong with it. Those are `Feature` values and the strip is labelled
 by `Category`. And three is not the typical case — measured over every offset of
-a nine-line program, **three is the floor, five is the mode, and eight occurs**
-[measured 2026-09-11].
+a nine-line program, **three is that program's floor, five its mode, and eight
+occurs** [measured 2026-09-11]. ⚠ **Not the surface's floor**, which is one
+[measured 2026-09-16; [`../README.md`](../README.md) § What a pick resolves].
 
 **0:44.** They read the first card: what kind of value `0` is, and what `''`
 would have done. Good question.
@@ -357,10 +359,16 @@ with what they were ruled. What remains is what a running surface has to answer.
 3. **Whether an eight-chip strip of identical labels is usable at all** (Journey
    4). If not, the fix is upstream — a per-question title in the engine.
 4. **Whether silence is the right answer to a press that resolves nothing**
-   (Journey 3) — noting the measured rarity: only 2 of 42 elements resolve
-   nothing, so this is a corner rather than a common path. **The commoner
-   question is its inverse**: whether four consecutive presses resolving the
-   identical set reads as stability or as a dead surface.
+   (Journey 3) — and this is a **first-order** question, not a footnote. ⚠ An
+   earlier revision ranked it below its own inverse "noting the measured rarity:
+   only 2 of 42 elements resolve nothing". That figure is one program's; on a
+   `for` loop **half** the presses hit silence, and on an ordinary function
+   declaration **all** of them do [measured 2026-09-16; see
+   [`../README.md`](../README.md) § What a pick resolves]. `core.ts` now rules
+   the empty result **an ordinary path, not a corner**, and this observation is
+   what tests whether the surface reads that way to a learner. **Its inverse is
+   also owed**: whether several consecutive presses resolving the identical set
+   reads as stability or as a dead surface.
 5. **Announcements** (Journey 6). A panel opening is a context change with no
    announcement. What is said, and is it polite or assertive?
 

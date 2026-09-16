@@ -229,8 +229,8 @@ claim. And the only dotted edge is lifecycle.
   file that knows React exists. The pure layer never holds state.
 - **A new pick resets the active tab to the first resolved question.** The tab
   is a position into the questions the current pick resolved, and a pick
-  resolves three to eight of them on ordinary code — so a position held from a
-  wider resolution would index past a narrower one, drawing the wrong card and,
+  resolves a program-dependent number of them — so a position held from a wider
+  resolution would index past a narrower one, drawing the wrong card and,
   because the mark follows the active tab, marking the wrong run of the program.
   The reset is the invariant; nothing else binds the number.
 - **The pick is a bare offset and the active tab a bare position**, and neither

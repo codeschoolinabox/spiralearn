@@ -143,18 +143,21 @@ as they left it — the persistence rule, drawn.
 ## A pick that resolves several questions
 
 ⚠ **An earlier revision of this document drew three tabs and called three "the
-good case".** Measured, three is the **floor** — the fewest a pick ever resolves
-where any question exists at all — the mode is five, and eight occurs on nine
-lines of ordinary beginner JavaScript [measured 2026-09-11, containment counted
-at every offset of a nine-line program; see [`../README.md`](../README.md) § The
-tab strip for the distribution]. The frames below draw the floor and the worst
-case, because the worst case is the one the arrangement has to survive.
+good case"; a later one called three the **floor** — "the fewest a pick ever
+resolves where any question exists at all". Both are wrong, and the second is
+the one that mattered**, because it stated as a universal what was measured on
+one program. On the nine-line program three is that program's floor, five its
+mode, and eight occurs [measured 2026-09-11]. **The surface's floor is one**,
+and on a `for` loop half the presses resolve nothing at all [measured
+2026-09-16; see [`../README.md`](../README.md) § What a pick resolves, which is
+where the distribution now lives]. The frames below draw a small case and the
+worst case, because the worst case is the one the arrangement has to survive.
 
-### The floor — three tabs
+### A small case — two tabs
 
 ```text
 +--------------------------------------+------------------------------+
-|  for (let i = 0; i ▓<▓ n; i++) {     | [clarity][clarity][clarity]  |
+|  for (let i = 0; i ▓<▓ n; i++) {     | [clarity 1][clarity 2]       |
 |    total += items[i];                |  +------------------------+  |
 |  }                                    |  | This comparison decides|  |
 |                                       |  | how many times the body|  |
@@ -163,6 +166,13 @@ case, because the worst case is the one the arrangement has to survive.
 |                                       |  +------------------------+  |
 +--------------------------------------+------------------------------+
 ```
+
+⚠ **This frame was re-measured 2026-09-16 and redrawn.** It had shown three
+chips; pressing the `<` of that exact program resolves **two** —
+`clarity/comparison-result` and `clarity/operator-swap` — so the strip carries
+two, numbered within their repeated run. ⚠ **And note which program it is**: a
+`for` loop, which is this lens's headline **sparse** case. Eighteen of its
+thirty-six pieces resolve nothing; this frame draws one of the eighteen that do.
 
 ⚠ **The labels were drawn wrong here too, and the correction is the point.** An
 earlier revision drew `[operators][control flow][clarity]` — but `operators` and
@@ -246,10 +256,13 @@ to show.
 `> hints` under two of three rungs and then called the two-controls-per-card
 tension its largest doubt. Measured, **3 of 116 prompt literals in the whole
 catalog carry hints — 2.6%** [measured 2026-09-11, summing per-file counts over
-the analyzers: `grep -rc "hints:" . | awk -F: '{s+=$2} END {print s}'` → 3, and
-the same form over `register: '` → 116], and the nine-line probe program
-produced **zero** questions carrying any. So the earlier frame drew a 3% case at
-67% density and ranked its doubts off that drawing.
+the analyzers, from the repo root: `grep -rc "hints:"
+src/lib/study-lenses/lib/questioning/socratizing/analyzers/ | awk -F: '{s+=$2}
+END {print s}'` → 3, and the same form over `register: '` → 116. ⚠ The path is
+load-bearing: an earlier revision published this with a bare `.`, which is
+CWD-dependent and sweeps `node_modules/` from the repo root], and the nine-line
+probe program produced **zero** questions carrying any. So the earlier frame
+drew a 3% case at 67% density and ranked its doubts off that drawing.
 
 **The realistic card has one control**, and the two-control tension is a rare
 shape rather than the design's centre. Where hints do appear they sit as a

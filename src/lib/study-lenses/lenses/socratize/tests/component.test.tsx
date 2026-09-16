@@ -437,6 +437,44 @@ describe('socratize surface', () => {
 		});
 	});
 
+	// The human's 2026-09-16 ruling obliges the lens to HANDLE a program the
+	// catalog covers thinly — and the floor of that range is zero. An ordinary
+	// function declaration is outside the language level the engine serves, so
+	// it yields an EMPTY model while still being 17 pressable pieces of real
+	// source. That reaches the same neutral notice as an empty program by a
+	// completely different route, and nothing else in this suite covers it.
+	describe('an out-of-level program', () => {
+		it.skip('is offered and renders its program', () => {
+			expect(
+				pieces(renderLens('function greet(name) {\n  return name;\n}\n')),
+			).toHaveLength(17);
+		});
+
+		it.skip('draws the neutral notice, because its model is empty', () => {
+			expect(
+				renderLens('function greet(name) {\n  return name;\n}\n').querySelector(
+					'[data-socratize-empty]',
+				),
+			).toBeTruthy();
+		});
+
+		it.skip('draws no shelf', () => {
+			expect(
+				renderLens('function greet(name) {\n  return name;\n}\n').querySelector(
+					'[data-socratize-overview]',
+				),
+			).toBeNull();
+		});
+
+		it.skip('opens no panel, because no piece resolves anything', () => {
+			const container = renderLens(
+				'function greet(name) {\n  return name;\n}\n',
+			);
+			pick(container, 0);
+			expect(container.querySelector('[data-socratize-panel]')).toBeNull();
+		});
+	});
+
 	describe('the shelf', () => {
 		it.skip('a program with whole-program questions renders the shelf', () => {
 			expect(

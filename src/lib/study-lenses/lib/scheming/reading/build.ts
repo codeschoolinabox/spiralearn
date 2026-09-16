@@ -10,7 +10,7 @@
  * It also FREEZES each cell as it places one: this is the only stage that knows
  * which objects are its own, so freezing here is what lets "never touch what an
  * enlivener returned" hold with no deep-freeze traversal and no exception set
- * anywhere. One consequence follows directly — a frozen pair's `cdr` cannot be
+ * anywhere. One consequence follows directly — a frozen pair's slot 1 cannot be
  * patched, so a list is folded from its tail at frame close rather than grown
  * by appending.
  *

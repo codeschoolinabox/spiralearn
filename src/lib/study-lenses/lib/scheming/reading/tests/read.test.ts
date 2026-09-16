@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import read from '../read.js';
+import type { Pair } from '../types.js';
 
 describe('read', () => {
 	describe.skip('zero — an empty source', () => {
@@ -75,10 +76,7 @@ describe('read', () => {
 		it('a definition reads as nested pairs', () => {
 			const result = read('(define x 1)');
 			expect(result.ok ? result.datums : null).toEqual([
-				{
-					car: 'define',
-					cdr: { car: 'x', cdr: { car: 1, cdr: null } },
-				},
+				['define', ['x', [1, null]]],
 			]);
 		});
 
@@ -93,10 +91,7 @@ describe('read', () => {
 		it('a quoted form is a two-element list with no flag on it', () => {
 			const result = read("'(1 2)");
 			expect(result.ok ? result.datums : null).toEqual([
-				{
-					car: 'quote',
-					cdr: { car: { car: 1, cdr: { car: 2, cdr: null } }, cdr: null },
-				},
+				['quote', [[1, [2, null]], null]],
 			]);
 		});
 	});
@@ -170,7 +165,7 @@ describe('read', () => {
 
 		it('a nested element is addressed through car and cdr', () => {
 			const result = read('(1 2 3)');
-			expect(result.ok ? result.byPath['$.0.cdr.car']?.start : null).toBe(3);
+			expect(result.ok ? result.byPath['$.0.1.0']?.start : null).toBe(3);
 		});
 
 		it('the offset index is the source length', () => {
@@ -206,16 +201,29 @@ describe('read', () => {
 			const result = read('(1 2)');
 			expect(
 				Object.keys(
-					result.ok ? (result.datums[0] as { cdr: object }).cdr : { span: 1 },
+					result.ok ? ((result.datums[0] as Pair)[1] as object) : { span: 1 },
 				),
 			).not.toContain('span');
 		});
 
-		it('a pair carries exactly car and cdr', () => {
+		it('a pair carries exactly two slots and nothing else', () => {
 			const result = read('(1 2)');
+			expect(Object.keys(result.ok ? (result.datums[0] as Pair) : [])).toEqual([
+				'0',
+				'1',
+			]);
+		});
+
+		it('a pair is an array', () => {
+			const result = read('(1 2)');
+			expect(Array.isArray(result.ok ? result.datums[0] : null)).toBe(true);
+		});
+
+		it('the path $.0.1.0 indexes to the datum its segments name', () => {
+			const result = read('(1 2 3)');
 			expect(
-				Object.keys(result.ok ? (result.datums[0] as object) : {}),
-			).toEqual(['car', 'cdr']);
+				result.ok ? ((result.datums[0] as Pair)[1] as Pair)[0] : null,
+			).toBe(2);
 		});
 	});
 
@@ -232,9 +240,7 @@ describe('read', () => {
 		it('a nested pair is frozen', () => {
 			const result = read('(1 2)');
 			expect(
-				Object.isFrozen(
-					result.ok ? (result.datums[0] as { cdr: unknown }).cdr : null,
-				),
+				Object.isFrozen(result.ok ? (result.datums[0] as Pair)[1] : null),
 			).toBe(true);
 		});
 
@@ -340,7 +346,7 @@ describe('read', () => {
 		it('an association list reads as improper pairs', () => {
 			const result = read('(("a" . 1))');
 			expect(result.ok ? result.datums : null).toEqual([
-				{ car: { car: { string: 'a' }, cdr: 1 }, cdr: null },
+				[[{ string: 'a' }, 1], null],
 			]);
 		});
 	});

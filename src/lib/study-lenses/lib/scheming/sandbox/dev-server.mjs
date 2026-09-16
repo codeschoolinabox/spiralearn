@@ -37,6 +37,12 @@ const context = await esbuild.context({
 	bundle: true,
 	format: 'esm',
 	outfile: join(SANDBOX_DIRECTORY, 'reader.bundle.js'),
+	// Never written to disk. esbuild's serve overlays build output onto
+	// `servedir` from memory, so the bundle is addressable at the path above
+	// without a generated file existing in the tree — which keeps a machine
+	// output out of git, out of eslint's way, and out of a reader's path when
+	// they go looking for the module's real source.
+	write: false,
 	logLevel: 'info',
 });
 

@@ -605,14 +605,17 @@
 		</div>
 
 		<footer>
-			Reading the diagram: a pair is two cells, <em>car</em> on the left and
-			<em>cdr</em> on the right. A dot is a reference — the car's drops to the
-			value below it, the cdr's runs right to the next pair. A hatched cell is
-			the empty list, which ends a proper list. A value sitting directly in a
-			cdr cell instead of an arrow means an improper list, as in
-			<code>(1 2 . 3)</code>. A symbol is a bare JS string; a string literal is
-			a one-key box, which is how <code>foo</code> and <code>"foo"</code> stay
-			distinguishable. Offsets count UTF-16 code units; spans are half-open,
+			Reading the diagram: a pair is a two-element array
+			<code>[car, cdr]</code> — the left cell is slot 0, the right cell slot 1.
+			A dot is a reference — the car's drops to the value below it, the cdr's
+			runs right to the next pair. A hatched cell is the empty list, which ends
+			a proper list. A value sitting directly in a cdr cell instead of an arrow
+			means an improper list, as in <code>(1 2 . 3)</code>. A symbol is a bare
+			JS string; a string literal is a one-key box, which is how
+			<code>foo</code> and <code>"foo"</code> stay distinguishable. A datum path
+			is that same indexing written down: <code>$.0.1.0</code> is sequence
+			element 0, then cdr, then car — so a path is a literal access path, not a
+			name to decode. Offsets count UTF-16 code units; spans are half-open,
 			<code>[start, end)</code>, with line 1-based and column 0-based.
 		</footer>
 
@@ -642,13 +645,10 @@
 			// Transcribed from README.md § Design commitments, not invented, so the
 			// renderer can be judged before `build` lands.
 			const SAMPLE_DATUMS = [
-				{ car: 1, cdr: { car: 2, cdr: { car: 3, cdr: null } } },
-				{ car: 1, cdr: { car: 2, cdr: 3 } },
-				{
-					car: 'quote',
-					cdr: { car: { car: 1, cdr: { car: 2, cdr: null } }, cdr: null },
-				},
-				{ car: { string: 'a' }, cdr: { car: true, cdr: null } },
+				[1, [2, [3, null]]],
+				[1, [2, 3]],
+				['quote', [[1, [2, null]], null]],
+				[{ string: 'a' }, [true, null]],
 			];
 
 			const $ = (id) => document.getElementById(id);
@@ -723,8 +723,7 @@
 
 			// ── the datum diagram ───────────────────────────────────
 
-			const isPair = (datum) =>
-				typeof datum === 'object' && datum !== null && 'car' in datum;
+			const isPair = (datum) => Array.isArray(datum);
 
 			const isStringBox = (datum) =>
 				typeof datum === 'object' && datum !== null && 'string' in datum;
@@ -752,7 +751,7 @@
 
 				while (isPair(node)) {
 					cells.push(node);
-					node = node.cdr;
+					node = node[1];
 				}
 
 				const tail = node;
@@ -793,7 +792,7 @@
 					const drop = make('div', 'car-drop');
 					drop.append(make('div', 'car-line'));
 					const slot = make('div', 'car-slot');
-					slot.append(renderDatum(cell.car));
+					slot.append(renderDatum(cell[0]));
 					drop.append(slot);
 					cars.append(drop);
 

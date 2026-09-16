@@ -33,7 +33,7 @@ menu is pinned, so the sections are one per owned concern.
   never meets a collision; an identity-keyed one meets them immediately and must
   tolerate it.
 - **Two datums are the same value when they are structurally equal — of the
-  spine, and under the default enliveners.** A pair is a `car` and a `cdr` and
+  spine, and under the default enliveners.** A pair is a two-element array and
   nothing else, so two datums read from different sources, at different offsets,
   in different calls, compare equal when they stand for the same Scheme datum.
   That is the property the no-locations-on-datums commitment exists to protect,
@@ -227,6 +227,13 @@ The reachable-illegal states deliberately left representable, and why:
 - **A span whose end precedes its start**, or whose positions restate different
   offsets. A branded well-formed-span type would cost every construction site a
   conversion for an error only the module itself could make.
+- **A `Pair` where a `DatumSequence` is expected.** A two-element array
+  satisfies `readonly Datum[]`, so the compiler accepts a pair anywhere a
+  sequence is asked for, and `Array.isArray` cannot separate them at runtime
+  either. Under the two-key spelling the types forbade it. Left representable
+  because the sequence arrives under exactly one name and the convention is that
+  a walk starts from an element of it, never from it — but the compiler no
+  longer enforces that, and this list exists to say so.
 - **A datum path that does not parse**, or names a step no datum has.
   `DatumPath` is a `string`, so any string typechecks as a key; a branded or
   templated path type would buy compile-time rejection of a literal typo and

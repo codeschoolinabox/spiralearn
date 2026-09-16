@@ -89,7 +89,7 @@ describe('build', () => {
 						boolean: (lexeme) => lexeme === '#t',
 					},
 				}).datums,
-			).toEqual([{ car: 1, cdr: null }]);
+			).toEqual([[1, null]]);
 		});
 	});
 
@@ -105,7 +105,7 @@ describe('build', () => {
 						boolean: (lexeme) => lexeme === '#t',
 					},
 				}).datums,
-			).toEqual([{ car: 1, cdr: { car: 2, cdr: { car: 3, cdr: null } } }]);
+			).toEqual([[1, [2, [3, null]]]]);
 		});
 
 		it('a nested list nests in the car', () => {
@@ -119,7 +119,7 @@ describe('build', () => {
 						boolean: (lexeme) => lexeme === '#t',
 					},
 				}).datums,
-			).toEqual([{ car: { car: 1, cdr: null }, cdr: null }]);
+			).toEqual([[[1, null], null]]);
 		});
 
 		it('two top-level forms are two datums', () => {
@@ -147,7 +147,7 @@ describe('build', () => {
 						boolean: (lexeme) => lexeme === '#t',
 					},
 				}).datums,
-			).toEqual([{ car: 1, cdr: { car: 2, cdr: null } }]);
+			).toEqual([[1, [2, null]]]);
 		});
 	});
 
@@ -163,7 +163,7 @@ describe('build', () => {
 						boolean: (lexeme) => lexeme === '#t',
 					},
 				}).datums,
-			).toEqual([{ car: 1, cdr: 2 }]);
+			).toEqual([[1, 2]]);
 		});
 
 		it('a longer improper list ends in its tail', () => {
@@ -177,7 +177,7 @@ describe('build', () => {
 						boolean: (lexeme) => lexeme === '#t',
 					},
 				}).datums,
-			).toEqual([{ car: 1, cdr: { car: 2, cdr: 3 } }]);
+			).toEqual([[1, [2, 3]]]);
 		});
 
 		it('a dotted list tail is the same datum as writing it flat', () => {
@@ -191,7 +191,7 @@ describe('build', () => {
 						boolean: (lexeme) => lexeme === '#t',
 					},
 				}).datums,
-			).toEqual([{ car: 1, cdr: { car: 2, cdr: { car: 3, cdr: null } } }]);
+			).toEqual([[1, [2, [3, null]]]]);
 		});
 
 		it('a dotted empty tail is a proper list', () => {
@@ -205,7 +205,7 @@ describe('build', () => {
 						boolean: (lexeme) => lexeme === '#t',
 					},
 				}).datums,
-			).toEqual([{ car: 1, cdr: null }]);
+			).toEqual([[1, null]]);
 		});
 	});
 
@@ -227,7 +227,7 @@ describe('build', () => {
 							boolean: (lexeme) => lexeme === '#t',
 						},
 					}).datums[0] as Pair
-				).car,
+				)[0],
 			).toBe(head);
 		});
 
@@ -242,12 +242,7 @@ describe('build', () => {
 						boolean: (lexeme) => lexeme === '#t',
 					},
 				}).datums,
-			).toEqual([
-				{
-					car: 'quote',
-					cdr: { car: { car: 1, cdr: { car: 2, cdr: null } }, cdr: null },
-				},
-			]);
+			).toEqual([['quote', [[1, [2, null]], null]]]);
 		});
 
 		it('a doubled abbreviation nests', () => {
@@ -261,15 +256,7 @@ describe('build', () => {
 						boolean: (lexeme) => lexeme === '#t',
 					},
 				}).datums,
-			).toEqual([
-				{
-					car: 'quote',
-					cdr: {
-						car: { car: 'quote', cdr: { car: 'a', cdr: null } },
-						cdr: null,
-					},
-				},
-			]);
+			).toEqual([['quote', [['quote', ['a', null]], null]]]);
 		});
 	});
 
@@ -428,7 +415,7 @@ describe('build', () => {
 							boolean: () => 'B',
 						},
 					}).datums[0] as Pair
-				).car,
+				)[0],
 			).toBe('S:quote');
 		});
 
@@ -520,7 +507,7 @@ describe('build', () => {
 						string: (lexeme) => ({ string: lexeme }),
 						boolean: (lexeme) => lexeme === '#t',
 					},
-				}).byPath['$.0.cdr.car']?.start,
+				}).byPath['$.0.1.0']?.start,
 			).toBe(3);
 		});
 
@@ -534,7 +521,7 @@ describe('build', () => {
 						string: (lexeme) => ({ string: lexeme }),
 						boolean: (lexeme) => lexeme === '#t',
 					},
-				}).byPath['$.0.cdr']?.end,
+				}).byPath['$.0.1']?.end,
 			).toBe(6);
 		});
 
@@ -548,7 +535,7 @@ describe('build', () => {
 						string: (lexeme) => ({ string: lexeme }),
 						boolean: (lexeme) => lexeme === '#t',
 					},
-				}).byPath['$.0.cdr.cdr']?.start,
+				}).byPath['$.0.1.1']?.start,
 			).toBe(4);
 		});
 
@@ -562,7 +549,7 @@ describe('build', () => {
 						string: (lexeme) => ({ string: lexeme }),
 						boolean: (lexeme) => lexeme === '#t',
 					},
-				}).byPath['$.0.cdr']?.start,
+				}).byPath['$.0.1']?.start,
 			).toBe(2);
 		});
 
@@ -576,7 +563,7 @@ describe('build', () => {
 						string: (lexeme) => ({ string: lexeme }),
 						boolean: (lexeme) => lexeme === '#t',
 					},
-				}).byPath['$.0.cdr']?.end,
+				}).byPath['$.0.1']?.end,
 			).toBe(7);
 		});
 
@@ -604,7 +591,7 @@ describe('build', () => {
 						string: (lexeme) => ({ string: lexeme }),
 						boolean: (lexeme) => lexeme === '#t',
 					},
-				}).byPath['$.0.car']?.end,
+				}).byPath['$.0.0']?.end,
 			).toBe(1);
 		});
 
@@ -618,7 +605,7 @@ describe('build', () => {
 						string: (lexeme) => ({ string: lexeme }),
 						boolean: (lexeme) => lexeme === '#t',
 					},
-				}).byPath['$.9.car'],
+				}).byPath['$.9.0'],
 			).toBeUndefined();
 		});
 	});
@@ -649,7 +636,7 @@ describe('build', () => {
 						boolean: (lexeme) => lexeme === '#t',
 					},
 				}).byOffset[3],
-			).toBe('$.0.cdr.car');
+			).toBe('$.0.1.0');
 		});
 
 		it('the closing paren resolves to the list, not to a suffix', () => {
@@ -691,7 +678,7 @@ describe('build', () => {
 						boolean: (lexeme) => lexeme === '#t',
 					},
 				}).byOffset[5],
-			).toBe('$.0.cdr');
+			).toBe('$.0.1');
 		});
 
 		it('whitespace between forms is a hole', () => {
@@ -783,7 +770,7 @@ describe('build', () => {
 					boolean: (lexeme) => lexeme === '#t',
 				},
 			});
-			expect(outcome.byPath['$.0.cdr']?.end).toBeLessThanOrEqual(
+			expect(outcome.byPath['$.0.1']?.end).toBeLessThanOrEqual(
 				outcome.byPath['$.0']?.end ?? -1,
 			);
 		});
@@ -798,8 +785,8 @@ describe('build', () => {
 					boolean: (lexeme) => lexeme === '#t',
 				},
 			});
-			expect(outcome.byPath['$.0.cdr.cdr']?.end).toBeLessThanOrEqual(
-				outcome.byPath['$.0.cdr']?.end ?? -1,
+			expect(outcome.byPath['$.0.1.1']?.end).toBeLessThanOrEqual(
+				outcome.byPath['$.0.1']?.end ?? -1,
 			);
 		});
 
@@ -828,7 +815,7 @@ describe('build', () => {
 						boolean: (lexeme) => lexeme === '#t',
 					},
 				}).byOffset[0],
-			).toBe('$.0.car');
+			).toBe('$.0.0');
 		});
 
 		it('the second dot is the one reported', () => {

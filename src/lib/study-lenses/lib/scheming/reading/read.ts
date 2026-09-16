@@ -39,9 +39,9 @@ import type { ReadOptions, ReadResult } from './types.js';
  * port. This one drains a whole string. It is not a port, holds no position
  * between calls, and has no end-of-file object.
  *
- * The result is plain nested data, never a syntax tree: a pair is a `car` and a
- * `cdr`, a symbol is a bare string, a string literal is a one-key box, the empty
- * list is `null`. `'(1 2 3)` reads as the two-element list `(quote (1 2 3))` and
+ * The result is plain nested data, never a syntax tree: a pair is the
+ * two-element array `[car, cdr]`, a symbol is a bare string, a string literal
+ * is a one-key box, and the empty list is `null`. `'(1 2 3)` reads as the two-element list `(quote (1 2 3))` and
  * stops — nothing marks the inner list as data, because that is the evaluator's
  * question.
  *

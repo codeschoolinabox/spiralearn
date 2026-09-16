@@ -162,8 +162,8 @@ over.
   is the precise statement, and the only one both the README and the suite
   support.
 - **A list is folded from its tail, at frame close.** This falls directly out of
-  freezing at construction: a frozen pair's `cdr` cannot be patched, so a list
-  cannot be grown by appending to the pair before it. The builder holds a
+  freezing at construction: a frozen pair's cdr slot cannot be patched, so a
+  list cannot be grown by appending to the pair before it. The builder holds a
   frame's elements until the close and then folds right-to-left, which is also
   why a frame is the thing the failure vocabulary names when one never closes.
 - **Reading is all-or-nothing at the gate, and recovery happens before it.**
@@ -212,6 +212,15 @@ over.
   file needs two or more call sites). The price is the point: the shape that
   crosses between them is a governed contract, so reshaping it is an inter-file
   event requiring a check-in, not a Refactor-step liberty.
+- **A datum path is a literal access path.** The structural stage emits
+  positional segments — the sequence index, then one pair slot per step, `0` for
+  a car and `1` for a cdr — so nothing in this module and nothing in a consumer
+  translates a path into a walk. That is a property consumers execute against,
+  not a private naming convention, which is why it is a constraint here rather
+  than a note in the glossary. It carries one obligation the grammar cannot
+  express: a resolver must confirm each node is a pair before descending,
+  because a symbol is a bare JS string and a JS string answers numeric indexing,
+  so a stale path into one returns a character instead of missing.
 - **Failure ordering is part of the contract**, not an artifact of which stage
   ran first: span start, then span end, then scanning's before building's. That
   binds the structural stage's own list too, not only the merge: unwinding a

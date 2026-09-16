@@ -176,7 +176,9 @@ than left to the grammar:
 
 - **Pair** — the two-slot cell every Scheme structure is built from, with slots
   named **car** and **cdr** by Scheme's own long convention. A pair reads as a
-  plain object with exactly those two keys and no others.
+  **two-element array**, `[car, cdr]`, with exactly those two slots and nothing
+  else. The names stay the vocabulary — a pair still _has_ a car and a cdr —
+  while the runtime shape is an array, so `(1 2 . 3)` is `[1, [2, 3]]`.
 - **Empty list** — the list with nothing in it, written `()`. It is not a pair
   and not an atom; it reads as `null`.
 - **Proper list** — a chain of pairs whose final `cdr` is the empty list.
@@ -185,7 +187,8 @@ than left to the grammar:
 - **Improper list** — a chain of pairs whose final `cdr` is anything else.
   `(1 2 . 3)` and `("key" . 4)` are improper. They are ordinary in real Scheme —
   variadic parameter lists and association-list entries are both improper — and
-  they are why a pair, not an array, is the shape here.
+  they are why a pair — rather than one flat array holding a list's elements —
+  is the shape here.
 - **String box** — a Scheme string literal, wrapped as a one-key object so it
   cannot be mistaken for a symbol. The only wrapper anywhere in the output, and
   it exists for one reason: a symbol reads as a bare JS string, so `foo` and
@@ -215,9 +218,24 @@ than left to the grammar:
   ([`../../loop-guard/types.ts`](../../loop-guard/types.ts),
   [`../../engine/types.ts`](../../engine/types.ts), and acorn beneath both).
 - **Datum path** — a stable, dot-delimited address for one datum inside the
-  result, rooted at `$`: the sequence index, then a `car` or `cdr` segment per
-  step. `$.0.cdr.car` is the second element of the first form. A plain string,
-  so it survives `postMessage` and can be persisted by a consumer.
+  result, rooted at `$`: the sequence index, then one slot per step — `0` for a
+  car, `1` for a cdr. `$.0.1.0` is the second element of the first form. A plain
+  string, so it survives `postMessage` and can be persisted by a consumer. The
+  grammar is **positional**, which is what makes the numbers unambiguous: the
+  segment straight after `$` is always a sequence index, and every one after it
+  is always a pair slot. Nothing needs decoding — because a pair is an array, a
+  path IS the access path, so a consumer splits on `.`, indexes the sequence
+  with the first segment and the datum with the rest.
+
+  **Confirm each node is a pair before descending.** This is the cost of numeric
+  segments and it is easy to miss: a symbol is a bare JS string, and a JS string
+  answers numeric indexing, so a stale or mistyped path that descends into one
+  **succeeds and returns a character** — itself a well-formed one-character
+  symbol — where a miss was wanted. Against `[['a', ['b', null]]]` the path
+  `$.0.1.0` correctly yields `b`, and `$.0.0.0` yields `a` rather than nothing.
+  Under the two-key spelling every such path missed loudly. `Array.isArray` at
+  each step is the guard.
+
 - **Written datum** — one the source contains text for: every atom, a literally
   written `()`, the **head pair** of each list (the pair the open delimiter
   created), and both halves of an abbreviation — the symbol it expands to, whose
@@ -226,14 +244,14 @@ than left to the grammar:
   would not be if its pair were structural.
 - **Structural datum** — a real datum, with a real path and a real span, that no
   run of source text _is_. Under cons cells these are the majority: `(1 2 3)` is
-  three pairs, and only the first is written — `$.0.cdr` stands for `(2 3)` and
-  `$.0.cdr.cdr` for `(3)`, neither of which appears in the source. The empty
-  list terminating a proper list is structural too — **unless the source wrote
-  it**, as in `(1 . ())`, where it is an ordinary written datum keeping its own
-  two characters (human ruling 2026-09-16). Written and structural is a question
+  three pairs, and only the first is written — `$.0.1` stands for `(2 3)` and
+  `$.0.1.1` for `(3)`, neither of which appears in the source. The empty list
+  terminating a proper list is structural too — **unless the source wrote it**,
+  as in `(1 . ())`, where it is an ordinary written datum keeping its own two
+  characters (human ruling 2026-09-16). Written and structural is a question
   about whether a run of source text **is** this datum — never about the
   position it occupies, and never about whether text happens to cover its span:
-  real text covers every offset of `$.0.cdr`'s span in `(1 2 3)`, and it is
+  real text covers every offset of `$.0.1`'s span in `(1 2 3)`, and it is
   structural all the same.
 - **Located** — said of a datum _sequence_, never of a datum: accompanied by the
   two projections, so everything in it can be traced back to its source. A datum
@@ -258,7 +276,7 @@ Three rules, and the third is the one that keeps the index usable:
    spans from its open delimiter through its close; a literal `()` spans both
    characters; an abbreviation's synthesized symbol spans the prefix.
 2. **A structural datum spans what it contains.** A suffix pair spans from its
-   `car`'s start to the end of the last element it holds — so `$.0.cdr` in
+   `car`'s start to the end of the last element it holds — so `$.0.1` in
    `(1 2 3)` spans `2 3`, not `2 3)`. The terminating empty list **a close
    delimiter synthesizes — never a literally written `()`, which rule 1 governs
    and which therefore keeps its own two characters and enters by-offset (human
@@ -568,17 +586,41 @@ which one you meant.
 ## Design commitments
 
 - **A datum is plain nested data.** No `{ operator, operands }` node, no
-  `{ type, ... }` tag, no per-node metadata wrapper. A pair is an object with a
-  `car` and a `cdr` and nothing else; an atom is a bare JS value or a one-key
-  box; the empty list is `null`. There is nothing else.
-- **Every pair is a pair — cons cells, not arrays** (human ruling 2026-09-16). A
-  proper list is a chain of pairs ending in the empty list, exactly as Scheme
-  defines it. The cost is real and accepted: a consumer walks `cdr` rather than
-  indexing, and hand-written test data nests. The alternative — arrays for
-  proper lists and a second shape for improper ones — buys indexing and pays for
-  it with a normalization rule the reader has to apply and a consumer has to
-  trust. Here `(1 . (2 3))` _is_ `(1 2 3)` because the shape leaves no other way
-  to write it, rather than because a rule normalizes it.
+  `{ type, ... }` tag, no per-node metadata wrapper. A pair is a two-element
+  array and nothing else; an atom is a bare JS value or a one-key box; the empty
+  list is `null`. There is nothing else.
+- **Every pair is a pair — cons cells, spelled `[car, cdr]`** (human ruling
+  2026-09-16). A proper list is a chain of pairs ending in the empty list,
+  exactly as Scheme defines it, so `(1 2 3)` is `[1, [2, [3, null]]]` and
+  `(1 2 . 3)` is `[1, [2, 3]]`. Here `(1 . (2 3))` _is_ `(1 2 3)` because the
+  shape leaves no other way to write it, rather than because a rule normalizes
+  it.
+
+  **What is rejected, and what is not.** The rejected alternative is a flat
+  array per proper list with a second shape for improper ones — that buys
+  element indexing and pays for it with a normalization rule the reader has to
+  apply and a consumer has to trust. An array as the CELL is a different thing
+  entirely: it flattens nothing, so every property above survives untouched,
+  including the no-second-encoding one. **Both costs the earlier ruling accepted
+  are unchanged too** — a consumer still walks the cdr slot rather than indexing
+  elements, and hand-written test data still nests — which is the clearest
+  evidence that what moved is the spelling and not the model.
+
+  What it buys is the cost of writing a datum down, measured rather than
+  asserted: the whole-graph literal for `(define (square x) (* x x))` goes from
+  168 characters to 72, and from six wrapped lines to one. A datum crossing
+  `postMessage` carries no repeated keys, and a datum path becomes a literal
+  access path instead of a domain address needing translation.
+
+  **Three costs, named rather than discovered.** `[0]` and `[1]` do not say
+  **car** and **cdr** the way two keys did, so the vocabulary now lives in this
+  glossary and in the tuple's type labels rather than in the data. A mistyped or
+  stale path no longer fails loudly — see § Ubiquitous language, **Datum path**.
+  And the bare JS array is now spent: a Scheme **vector** `#(…)`, currently
+  refused and out of scope, could not arrive as a plain array, because a
+  two-element one is already the pair `(1 . 2)`; it would need a box,
+  `{ vector: [...] }`, symmetric with the string box.
+
 - **A symbol is a bare string; a string is a one-key box** (human ruling
   2026-09-16). `foo` reads as `'foo'`; `"foo"` reads as `{ string: 'foo' }`.
   Something has to distinguish them, and the box goes on the string for three
@@ -632,9 +674,9 @@ which one you meant.
   reversing an earlier decision that positions would be carried only in failure
   records). Every datum in a successful result has a span, reachable through the
   by-path projection and the by-offset index. None of it is stored _on_ a datum:
-  a `span` key on a pair would break structural equality between two identical
-  datums read from different sources, would have to be skipped by every `car`
-  and `cdr` a consumer writes, and could not be carried by an atom at all — a
+  a `span` property on a pair would break structural equality between two
+  identical datums read from different sources, would have to be skipped by
+  every walk a consumer writes, and could not be carried by an atom at all — a
   bare JS string has nowhere to put one. The projection is the shape that works
   for every datum kind uniformly.
 - **The projection is shaped for entwining, deliberately.** `embody` already
@@ -665,6 +707,14 @@ which one you meant.
   The declared return type is a **caller obligation, not a reader guarantee**: a
   factory that returns something that is not a datum puts it in the datum
   sequence, unexamined.
+
+  **One obligation the array spelling sharpened.** Since a pair IS a two-element
+  array, an enlivener returning a bare array returns a **pair** — an injected
+  numeric tower representing a rational as `[numerator, denominator]` produces
+  the datum `(numerator . denominator)`, and every consumer, every
+  `Array.isArray`, and every diagram will read it as one. A caller whose values
+  are array-shaped must box them.
+
 - **An enlivener's return value is neither cloned nor frozen.** It is left
   exactly as it arrived. Not because freezing would inconvenience the caller —
   the rule for foreign data would be clone-then-freeze, which leaves the
@@ -744,13 +794,17 @@ The three files are three test subjects, covered bottom-up:
   it genuinely must produce both.
 
 **On writing cons-cell expectations.** Inline data only, no shared fixtures, so
-a whole-graph literal is written out every time — and the literal for
-`(define (square x) (* x x))` is eight pairs, six levels of brace nesting, with
-`$.0.cdr.cdr.car.cdr.cdr` its deepest path. Prefer an accessor walk over a
-whole-graph literal wherever the assertion is about one position:
-`expect(result.datums[0].cdr.cdr.car).toBe(3)` says what it checks, where a
-160-character nested literal does not. Whole-graph literals earn their place
-where the assertion really is about the whole shape.
+a whole-graph literal is written out every time. Under the array spelling that
+is affordable — `(define (square x) (* x x))` reads as
+`['define', [['square', ['x', null]], [['*', ['x', ['x', null]]], null]]]`, one
+line and 72 characters, against 168 across six wrapped lines in the two-key
+spelling. That ratio is why this paragraph used to counsel avoiding whole-graph
+literals and no longer does.
+
+Prefer an accessor walk over a whole-graph literal where the assertion is about
+a single position: `expect((result.datums[0] as Pair)[1][1][0]).toBe(3)` says
+what it checks. The cast is not decoration — indexing a `Datum` union does not
+typecheck, because only one of its members is indexable.
 
 ## Navigation
 

@@ -6,7 +6,7 @@
  * DOWN into this `lib/` module, never up.
  *
  * Reading produces OBJECTS, NOT TEXT. A datum is plain nested data: a pair is a
- * `car` and a `cdr` and nothing else, an atom is a bare JS value or a one-key
+ * two-element array `[car, cdr]`, an atom is a bare JS value or a one-key
  * box, the empty list is `null`. There is no `{ type, ... }` tag, no per-node
  * metadata, and no `isData` / `isQuoted` / `isSpecialForm` flag anywhere —
  * `'(1 2 3)` reads as the two-element list `(quote (1 2 3))` and the reader
@@ -78,20 +78,35 @@ type SchemeString = {
 type EmptyList = null;
 
 /**
- * The two-slot cell every Scheme structure is built from.
+ * The two-slot cell every Scheme structure is built from: `[car, cdr]`.
  *
  * @remarks
- * Exactly two keys, always. A proper list is a chain of pairs ending in
- * {@link EmptyList}; an improper list is a chain ending in anything else, which
- * is why a pair rather than an array is the shape — `(1 2 . 3)` and
- * `("key" . 4)` are ordinary Scheme and have no array form. The shape also
+ * A TWO-ELEMENT ARRAY, exactly two slots always. Slot 0 is the car and slot 1
+ * the cdr; the tuple labels carry those names at the type level without
+ * putting them in the runtime shape. `(1 2 . 3)` is `[1, [2, 3]]`.
+ *
+ * A proper list is a chain of pairs ending in {@link EmptyList}; an improper
+ * list is a chain ending in anything else, which is why a PAIR — rather than
+ * one flat array holding a list's elements — is the shape: `(1 2 . 3)` and
+ * `("key" . 4)` are ordinary Scheme and have no flat form. The shape also
  * leaves no second way to write one datum: `(1 . (2 3))` IS `(1 2 3)` here
  * structurally, with no normalization rule to enforce it.
+ *
+ * WHY AN ARRAY RATHER THAN `{ car, cdr }` (human ruling 2026-09-16). The model
+ * is unchanged — these are cons cells either way, and every property the
+ * object spelling bought survives, including the no-second-encoding one above.
+ * What changes is the cost of writing one down. A hand-written expectation
+ * for `(define (square x) (* x x))` goes from 168 characters across six
+ * wrapped lines to 72 on one, which README.md § Testing posture had been
+ * carrying as an accepted standing cost; a datum crossing `postMessage` carries no
+ * repeated keys; and a {@link DatumPath} becomes a literal access path into
+ * the structure rather than a domain address needing translation.
+ *
+ * An earlier ruling rejected "arrays for proper lists and a second shape for
+ * improper ones" — a DIFFERENT proposal, which needed a normalization rule.
+ * This one does not, because it does not flatten anything.
  */
-type Pair = {
-	readonly car: Datum;
-	readonly cdr: Datum;
-};
+type Pair = readonly [car: Datum, cdr: Datum];
 
 /**
  * One read value — the unit a consumer receives.
@@ -110,23 +125,42 @@ type Pair = {
  */
 type Datum = string | number | boolean | SchemeString | EmptyList | Pair;
 
-/** Every datum read from one source, in source order. */
+/**
+ * Every datum read from one source, in source order.
+ *
+ * @remarks
+ * An array of datums, some of which are themselves arrays, because a
+ * {@link Pair} is one. The outer array is the SEQUENCE and is not a pair; a
+ * consumer walking a datum starts from an element of this, never from this.
+ */
 type DatumSequence = readonly Datum[];
 
 // ─── Locating a datum ─────────────────────────────────────────────────────────
 
 /**
- * A stable, dot-delimited address for one datum inside a result, rooted at `$`:
- * the sequence index, then a `car` or `cdr` segment per step. `$.0.cdr.car` is
- * the second element of the first form.
+ * A stable, dot-delimited address for one datum inside a result, rooted at
+ * `$`: the sequence index, then one slot per step — `0` for a car, `1` for a
+ * cdr. `$.0.1.0` is the second element of the first form.
  *
  * @remarks
+ * The grammar is POSITIONAL, which is what keeps the numbers unambiguous: the
+ * segment right after `$` is always a sequence index, and every segment after
+ * that is always a pair slot. Nothing has to be decoded — since a
+ * {@link Pair} is a two-element array, a path IS the access path. Split on
+ * `.`, drop the `$`, index the sequence with the first segment and the datum
+ * with the rest.
  * A bare `string` alias rather than a branded or template-literal type. The
  * reason is NOT `postMessage` — a brand is erased at runtime and would survive
  * a structured clone identically. It is that a brand buys compile-time
  * rejection of a literal typo and nothing at all against the case that actually
  * bites: a path persisted from an EARLIER read, which is a well-formed path
- * naming a different datum. The lookup's `SourceSpan | undefined` result is
+ * naming a different datum. Under numeric segments a typo is barely a separate
+ * class any more — every single-character slip still yields a well-formed path,
+ * and one that descends into a symbol resolves to a character rather than
+ * missing, because a JS string answers numeric indexing. A brand cannot check a
+ * digit against a structure either, so the conclusion is unchanged; what has
+ * changed is that the guard is a runtime `Array.isArray` at each step, not a
+ * type. The lookup's `SourceSpan | undefined` result is
  * where that is handled (data-model.md § Lifetime).
  *
  * A path names exactly one datum. THE REVERSE IS NOT A FUNCTION: two paths can
@@ -145,7 +179,7 @@ type DatumPath = string;
  * @remarks
  * A WRITTEN datum has text of its own — an atom, a literal `()`, a list's head
  * pair, and both halves of an abbreviation. A STRUCTURAL datum does not:
- * `(1 2 3)` is three pairs and only the first is written, since `$.0.cdr`
+ * `(1 2 3)` is three pairs and only the first is written, since `$.0.1`
  * stands for `(2 3)`, which appears nowhere. A structural pair spans what it
  * contains; a SYNTHESIZED terminating empty list is zero-width AT THE END OF
  * ITS SIBLING `car`, immediately after the last element (human ruling

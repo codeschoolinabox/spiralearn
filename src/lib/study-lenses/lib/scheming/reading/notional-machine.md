@@ -204,24 +204,24 @@ and column for a place no token occupies. Predict the open bracket, not the tail
 of the file.
 
 A **success** carries two projections over the same span shape. **By-path** maps
-every datum's dot-delimited address — `$.0.cdr.car` — to the span it occupies.
+every datum's dot-delimited address — `$.0.1.0` — to the span it occupies.
 **By-offset** runs the other way: every source character offset resolves to the
 path of the deepest **written** datum covering it (next section), or to nothing
 where none does — whitespace between forms, comment text. Holes are expected
 here and are not a defect; the rule's home is [data-model.md](./data-model.md) §
-Invariants. Neither lives _on_ a datum; a `span` key on a pair would break
+Invariants. Neither lives _on_ a datum; a `span` property on a pair would break
 structural equality between two identical datums read from different sources,
 and a bare JS string standing for a symbol has nowhere to put one at all.
 
 ### Written datums and structural ones
 
 Under cons cells most pairs are not written anywhere. `(1 2 3)` is three pairs,
-and the source contains text for only the first: `$.0.cdr` stands for `(2 3)`
-and `$.0.cdr.cdr` for `(3)`, neither of which you can point at. Predict the
-machine's two answers to that:
+and the source contains text for only the first: `$.0.1` stands for `(2 3)` and
+`$.0.1.1` for `(3)`, neither of which you can point at. Predict the machine's
+two answers to that:
 
 - **By-path is total.** Every datum gets a span, written or not. A written datum
-  spans its own text; a structural one spans what it contains — `$.0.cdr` spans
+  spans its own text; a structural one spans what it contains — `$.0.1` spans
   `2 3`, stopping before the close paren. A **synthesized** terminating empty
   list is zero-width **at the end of its sibling `car`**, not at the closing
   delimiter and not at the end of its parent's span: predict `(1 2 )` — with a
@@ -263,7 +263,7 @@ Scheme editor asks for most.
 - **Never expands a user macro.** The four abbreviation prefixes have one fixed
   expansion each and are the complete set. No transformer runs.
 - **Never puts a location on a datum.** Spans reach the caller through the two
-  projections and through failures, and never as a key on a pair or a field
+  projections and through failures, and never as a property on a pair or a field
   beside an atom. Two structurally identical datums read from different sources
   compare equal, because the machine leaves nothing on them to differ. That
   holds of the spine and of the default enliveners; an injected enlivener owns
@@ -309,7 +309,7 @@ anything, and each is checkable:
 | the source is                                 | the machine answers                                                                                                                                                      |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `()`                                          | success — one datum, the empty list, which is `null` and is neither a pair nor an atom                                                                                   |
-| `(1 2 3)`                                     | success — three nested pairs, not an array; `.car` is `1` and `.cdr.cdr.car` is `3`                                                                                      |
+| `(1 2 3)`                                     | success — three nested pairs, `[1, [2, [3, null]]]`; `[0]` is `1` and `[1][1][0]` is `3`                                                                                 |
 | `(1 . (2 3))`                                 | success — `toStrictEqual`-identical to reading `(1 2 3)`; the dot was never a different datum, only a different spelling                                                 |
 | `foo` and `"foo"` in one source               | success — two different datums: the bare string `'foo'` and the box `{ string: 'foo' }`. Telling them apart is the whole reason the box exists                           |
 | `'(1 2 3)`                                    | success — the **two**-element list `(quote (1 2 3))`. No flag anywhere says the inner list is data, and the synthesized `quote` symbol's span is the apostrophe          |

@@ -5,21 +5,28 @@
  * `language-levels/<key>/` exports. A level is a passive, consultable
  * library — data and pure functions; never a plugin, never an actor.
  *
- * Two type-only edges, no runtime edge: acorn's, the parser's own
- * vocabulary; and the screening leaf's `Violation` and `SourceRange`, which
- * this file **re-exports rather than re-declares** — the violation shape is
- * one contract shared by the machinery that produces violations and the
- * levels that hand them on, and a second declaration would be a second
- * source. The snippet-type vocabulary is a local structural mirror: no type
- * edge runs from levels into embody, and ownership of the shared parse
- * vocabulary can move to the shared parse leaf without touching any level.
+ * Two type-only edges, no runtime edge, and **neither is the parser's**:
+ * this file consumes only leaf-published contracts — the screening leaf's
+ * `Violation` and `SourceRange`, and the distilling leaf's `ParseFacts` and
+ * `UnresolvedReference`. Each is **re-exported rather than re-declared**,
+ * on one ground: a shape shared by the machinery that produces it and the
+ * levels that consume it is one contract, and a second declaration would be
+ * a second source. (Levels themselves still read acorn; this spine no
+ * longer does.) The snippet-type vocabulary is a local structural mirror,
+ * so no type edge runs from levels into embody.
+ *
+ * ⚠ **That invariant now rests on a constraint nothing enforces:**
+ * `../lib/distilling/types.ts` must import `acorn` only. Whatever that file
+ * imports becomes a type edge of this spine, so an embody import there
+ * would drag embody into the level region silently — and no lint rule can
+ * see it, because the subsystem-boundary zones bar `<subsystem>/lib/**` and
+ * the shared leaf tier is not under a subsystem.
  *
  * Region docs: ./README.md (mechanics) · ./DOCS.md (architecture). The
  * package glossary (../README.md) owns the shared vocabulary.
  */
 
-import type { Comment, Identifier, Program, Token } from 'acorn';
-
+import type { ParseFacts } from '../lib/distilling/types.js';
 import type { Violation } from '../lib/screening/types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -59,47 +66,26 @@ export type SnippetType = 'script' | 'module';
 // The parse facts a validator consumes
 // ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * One name the program uses that no program scope declares — one entry of
- * the scope resolution's escape list: the name, the referencing identifier
- * node, and that node's canonical dot-delimited path.
- *
- * @remarks
- * A level-blind fact with level-owned meaning: whether an unresolved name
- * is the realm's, the runtime's, or a violation is each level's own
- * vocabulary ruling — the projection says only "no program scope resolves
- * this". The three fields carry one job each: `name` is the ruling's datum,
- * `node` the violation's anchor (offsets and node type, borrowed — never
- * frozen by a level), `nodePath` the canonical identity a violation
- * carries.
- */
-export type UnresolvedReference = {
-	readonly name: string;
-	readonly node: Identifier;
-	readonly nodePath: string;
-};
-
-/**
- * The parsed values a level's validator consumes: the token stream, the
- * set-aside comments, the syntax tree, and the scope resolution's escape
- * list — the references no program scope resolves.
- *
- * @remarks
- * Values, never envelopes — this is not a slice of the embodiment's Facts
- * but this region's own reprojection of what the parse and scope-analysis
- * stages carry. All fields are present: a validator is never consulted
- * about a program that does not parse or whose scope analysis did not
- * complete (a failed parse or scope-analysis stage leaves this shape
- * unconstructible), so the undetermined verdict is the caller's, produced
- * without consulting any level. The one scope analysis lives upstream; a
- * level never derives scopes of its own.
- */
-export type ParseFacts = {
-	readonly tokens: ReadonlyArray<Token>;
-	readonly comments: ReadonlyArray<Comment>;
-	readonly ast: Program;
-	readonly unresolvedReferences: ReadonlyArray<UnresolvedReference>;
-};
+// Declared by the distilling leaf, which produces them from the embodiment's
+// parse and scope-analysis stages. Re-exported here for the same reason
+// `Violation` is: one shape, one source. What the leaf cannot say, knowing
+// nothing of levels:
+//
+// The escape list is a level-blind fact with level-owned meaning. The leaf
+// reports only that no program scope resolves a name; whether that name is
+// the realm's, the runtime's, or a violation is each level's own vocabulary
+// ruling. A level reads `name` as that ruling's datum, `node` as a
+// violation's anchor — borrowed, never frozen by a level — and `nodePath`
+// as the canonical identity the violation carries.
+//
+// And a validator is never consulted about a program that did not parse or
+// whose scope analysis did not complete: the leaf's bundle is
+// unconstructible in that case, so the undetermined verdict is the caller's,
+// produced without asking any level.
+export type {
+	ParseFacts,
+	UnresolvedReference,
+} from '../lib/distilling/types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Level data channels

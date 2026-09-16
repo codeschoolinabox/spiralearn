@@ -1,24 +1,27 @@
 # validating
 
-The validation library: one assembly of the parse facts per settle, and one
-memoized validate per settle and per level. Everything here is a pure function
-plus one memoization boundary; the top component calls them and holds the
-results.
+The validation library: one memoized validate per settle and per level, over
+parse facts distilled upstream. Everything here is a pure function plus one
+memoization boundary; the top component calls them and holds the results.
 
 The region [README](../../README.md) owns what the level verdict means and the
 [region glossary](../../README.md#glossary--region-terms) pins it against its
 near-homonyms; this document owns the mechanics.
 
-## One assembly per settle
+## What a validate consumes
 
 The embodiment carries its parse derivations as tagged stages; a level's
-validator consumes **values, never envelopes**. This library assembles the
-`ParseFacts` a level consumes exactly once per settle, from the embodiment's
-stage values — the token stream, the set-aside comments, the syntax tree, and
-the scope resolution's escape list. When a parse or scope-analysis stage failed,
-there is nothing to assemble: the assembly yields the undetermined signal
-instead, and **no level is consulted** — the undetermined verdict is the
-caller's own, never a level's answer.
+validator consumes **values, never envelopes**. The reduction that produces them
+is not this library's — it is the shared leaf
+[`lib/distilling`](../../../lib/distilling/README.md), which both this region
+and a lens's applicability gate call. The region root distils once per settle
+and passes the result in.
+
+What arrives is either the `ParseFacts` bundle — the token stream, the set-aside
+comments, the syntax tree, and the scope resolution's escape list — or the
+undetermined signal, `null`, when a stage the bundle needs did not complete. On
+the signal, **no level is consulted**: the undetermined verdict is produced by
+this library's own caller-side branch, never asked of a level.
 
 ## One memoized validate
 
@@ -44,6 +47,11 @@ misleads every level surface at once.
   [`../../README.md`](../../README.md).
 - [`DOCS.md`](./DOCS.md) — this library's architectural sketch.
 - [`types.ts`](./types.ts) — the verdict and assembly contracts.
+- [`../../../lib/distilling/`](../../../lib/distilling/README.md) — where the
+  reduction lives. ⚠ The **seam** between it and a level — two independent walks
+  stamping one node-path dialect, a divergence that would otherwise be silent —
+  is pinned **here**, in `tests/parse-facts-seam.test.ts`, because this is where
+  both halves of it are in scope: the leaf is level-blind by contract.
 - Siblings: [`../marking/`](../marking/README.md) classifies each level from
   these verdicts; [`../masking/`](../masking/README.md) projects the selected
   level's classification under strict.

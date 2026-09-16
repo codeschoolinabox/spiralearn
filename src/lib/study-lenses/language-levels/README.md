@@ -99,10 +99,12 @@ validate consumes the **parsed values** — the token stream, the set-aside
 comments, the syntax tree, and the escape list the embodiment's parse and
 scope-analysis stages carry — never any stage envelope, never a second parse,
 and never a second scope analysis. `ParseFacts` is not a slice of the
-embodiment's Facts: it is this region's own reprojection of those values, so no
-type edge runs from levels into embody. The parse-facts vocabulary a level types
-against is the parser's own; the escape list is the one scope resolution's,
-projected.
+embodiment's Facts: it is the shared `lib/distilling` leaf's reduction of those
+values, published there and **re-exported** by this region rather than
+re-declared — one shape, one source. No type edge runs from levels into embody,
+and what keeps that true is that the publishing leaf types the vocabulary in the
+parser's own terms and imports nothing else. The escape list is the one scope
+resolution's, projected.
 
 ## Adding a level
 

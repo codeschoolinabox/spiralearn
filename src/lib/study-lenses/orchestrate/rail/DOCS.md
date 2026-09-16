@@ -114,8 +114,10 @@ The two derivations sit **in this directory** rather than under
 [`../lib/`](../lib/README.md), where the region's other pure functions live. The
 deciding test is ownership of a shape a downstream consumer reads: `lib/` holds
 the region's domain derivations — fit marks, mask classification, config
-resolution, parse-facts assembly — each projected by several surfaces, while the
-only consumer of a station or a caption is this surface's own props.
+resolution — each projected by several surfaces, while the only consumer of a
+station or a caption is this surface's own props. (And a derivation whose
+consumers reach past this region leaves it altogether, for the package's shared
+leaf tier — which is where the parse-facts distillation went.)
 
 **The region has precedent on both sides and neither settles it alone**:
 `../generator/create-generator-socket.ts` sits directly in its surface's

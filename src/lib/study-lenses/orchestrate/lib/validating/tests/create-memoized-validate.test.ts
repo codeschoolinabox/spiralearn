@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import embody from '../../../../embody/index.js';
 import scaffoldLevel from '../../../../language-levels/scaffold/index.js';
 import type { LanguageLevel } from '../../../../language-levels/types.js';
-import assembleParseFacts from '../assemble-parse-facts.js';
+import assembleParseFacts from '../../../../lib/distilling/assemble-parse-facts.js';
 import createMemoizedValidate from '../create-memoized-validate.js';
 
 afterEach(() => {

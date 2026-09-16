@@ -37,6 +37,11 @@ directory, off the tier's shared surface.
 - [classifying/](./classifying/README.md) — exhaustive, selection-free
   syntax-element classification: one frozen `ClassifiedToken` per source token
   (category, role, partner) from a snippet's Acorn tokens + AST.
+- [distilling/](./distilling/README.md) — an envelope-free reading of a
+  program's parse and scope-analysis results: one frozen bundle of the token
+  stream, the set-aside comments, the syntax tree, and the escape list of
+  references no program scope resolves — or nothing at all when any stage the
+  bundle needs did not complete. Values, never envelopes.
 - [engine/](./engine/README.md) — the generic sandboxed streaming evaluator the
   evaluators region drives.
 - [local-llm/](./local-llm/README.md) — the device-local LLM runtime: brings a

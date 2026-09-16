@@ -7,7 +7,7 @@ React component — and the rendered surfaces stay thin over their outputs.
 ```text
 lib/
   composing/    the joins and the configuration cascade
-  validating/   parse-facts assembly + the memoized validate
+  validating/   the memoized validate, per settle and per level
   marking/      fit marks, per settle and per level
   masking/      mask state over the three surface classes
   honoring/     the focus-request honor path

@@ -40,7 +40,7 @@ orchestrate/
   event-bus/      the internal per-instance event bus
   lib/            pure derivation libraries — components stay thin
     composing/    the joins and the configuration cascade
-    validating/   parse-facts assembly + the memoized validate
+    validating/   the memoized validate, per settle and per level
     marking/      fit marks, per settle and per level
     masking/      mask state over the three surface classes
     honoring/     the focus-request honor path
@@ -227,8 +227,9 @@ All of them live in pure functions; components stay thin — level logic never
 lives inside a React component.
 
 - **One memoized validate per settle and per level**, shared by the selector,
-  the gutter, and the mask. The parse facts a level consumes are assembled here,
-  once, from the embodiment's stage values.
+  the gutter, and the mask. The parse facts a level consumes are distilled from
+  the embodiment's stage values by the shared leaf
+  [`lib/distilling`](../lib/distilling/README.md), once per settle.
 - **Fit marks**, per settle: from the memoized validate's verdict, the level's
   admitted snippet types, and the current type — fits · does not fit · not
   applicable for this snippet type · undetermined while unparsed (the verdict

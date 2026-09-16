@@ -5,6 +5,7 @@ import deepFreezeExcept from '@utils/deep-freeze-except.js';
 import embody from '../embody/index.js';
 import type { Embodiment } from '../embody/types.js';
 import type { Lens, Recommendation } from '../lenses/types.js';
+import assembleParseFacts from '../lib/distilling/assemble-parse-facts.js';
 
 import recoverRenderableLenses from './lib/composing/recover-renderable-lenses.js';
 import type {
@@ -13,13 +14,12 @@ import type {
 } from './lib/composing/types.js';
 import deriveAssessments from './lib/marking/derive-assessments.js';
 import rankRecommendations from './lib/recommending/rank-recommendations.js';
-import assembleParseFacts from './lib/validating/assemble-parse-facts.js';
 import type { MemoizedValidate } from './lib/validating/types.js';
 import type { SettledSnippet, StudyDerivation } from './types.js';
 
 /**
  * The one derive composition per settle: embody the settled snippet with
- * the joined lens roster, assemble the parse facts and run the memoized
+ * the joined lens roster, distil the parse facts and run the memoized
  * validates, classify every level, collect and rank the fitting lenses'
  * proposals — one frozen study derivation out.
  *
@@ -52,7 +52,7 @@ export default function deriveStudy(
 		lenses,
 	});
 
-	// 2. Validate — the assembly once, one memoized validate per level.
+	// 2. Validate — distil once, one memoized validate per level.
 	const assembled = assembleParseFacts(embodiment.facts);
 	const verdicts = memoizedValidate(settled, assembled, levels);
 

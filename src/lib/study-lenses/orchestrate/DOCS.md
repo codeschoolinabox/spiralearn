@@ -34,7 +34,7 @@ comes from.
    choices. Output: the composed study configuration.
 
 3. **Derive** (sync, pure, per settle) — the settled snippet is embodied with
-   the joined roster; the parse facts a level consumes are assembled once from
+   the joined roster; the parse facts a level consumes are distilled once from
    the embodiment's stage values; one memoized validate runs per registered
    level; the fit marks derive from those verdicts, the levels' admitted snippet
    types, and the current type (the verdict itself encodes the parse status);
@@ -94,7 +94,7 @@ flowchart TD
     PROPS -->|"initial-focus request, honored at mount"| SUR
     SNP -->|"embody per settle, pure"| EMB
     ROSTERS -->|"supplies the joined lens roster"| EMB
-    EMB -->|"assemble parse facts once, validate per level, memoized"| VER
+    EMB -->|"distil parse facts once, validate per level, memoized"| VER
     ROSTERS -->|"supplies the registered levels"| VER
     CASCADE -->|"names the selected level"| VER
     VER -->|"classify: × admitted types × current type"| MARKS
@@ -122,8 +122,8 @@ flowchart TD
   renders what the embodiment carries and recovers its own renderable lenses by
   filtering its own roster against the attached refs — no casts.
 - **Pure derivation libraries, thin components.** The fit marks, the mask
-  classification, the config resolution, and the parse-facts assembly live in
-  pure functions; components render their outputs.
+  classification and the config resolution live in pure functions here, and the
+  parse-facts distillation in a shared leaf; components render their outputs.
 - **One memoized validate per settle and per level** — the selector, the gutter,
   and the mask share it; nothing validates twice.
 - **One edit intake.** The source changes only through the top component's edit
@@ -269,16 +269,16 @@ stateDiagram-v2
 ### Per settle
 
 One pure derive composition runs per settle: the embodiment factory over the
-settled source and type with the joined lens roster, then the validating
-library's assembly and memoized validates, then the marking library's
-assessments, then the recommendation walk — the fitting lenses' recommendations
-collected by the composition and ranked by the recommending library — into one
-frozen `StudyDerivation`. The top component calls the composition with the
-settled snippet, the joined levels, the joined lens roster, and the per-instance
-memoized validate it holds; nothing else derives. The memo's remaining work —
-`StudyDerivation` already holds each settle's verdicts — is idempotence:
-StrictMode's double invoke and any same-identity re-entry return the held
-verdicts without consulting a level twice.
+settled source and type with the joined lens roster, then the parse-facts
+distillation and the validating library's memoized validates, then the marking
+library's assessments, then the recommendation walk — the fitting lenses'
+recommendations collected by the composition and ranked by the recommending
+library — into one frozen `StudyDerivation`. The top component calls the
+composition with the settled snippet, the joined levels, the joined lens roster,
+and the per-instance memoized validate it holds; nothing else derives. The
+memo's remaining work — `StudyDerivation` already holds each settle's verdicts —
+is idempotence: StrictMode's double invoke and any same-identity re-entry return
+the held verdicts without consulting a level twice.
 
 ### The render projection
 

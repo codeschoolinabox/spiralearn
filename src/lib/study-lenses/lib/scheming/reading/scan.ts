@@ -31,6 +31,8 @@
  */
 
 import type {
+	ReadFailure,
+	ReadFailureCause,
 	ScanOutcome,
 	SourcePosition,
 	SourceSpan,
@@ -73,6 +75,34 @@ type TokenDraft = {
 };
 
 /**
+ * One step of the scan: how far it reached, and what it found there.
+ *
+ * @remarks
+ * A UNION OF EXACTLY TWO ARMS, not a record with two nullable fields. The
+ * difference is the whole point: a record leaves `{ draft: null, cause: null }`
+ * representable — a step that advances the cursor and reports nothing at all —
+ * which is precisely the silent swallow this stage must never perform. A union
+ * makes it a compile error instead of an invariant a test has to defend, and
+ * that is the trade data-model.md § Illegal states prescribes wherever a union
+ * can foreclose a state cheaply.
+ *
+ * An `invalid-escape` will eventually need a THIRD arm carrying a draft and a
+ * cause together, since it is recorded inside a string token that still
+ * completes. That arm is not written here. Adding it later is one line, and
+ * writing it now would be building for a cluster nothing has asked for — the
+ * same defer-what-no-test-defends rule the rest of this file follows.
+ *
+ * A cause travels WITHOUT a span. Spans belong to the cursor, and the cursor
+ * belongs to the drain loop; a sub-scanner that could build a span would be a
+ * sub-scanner that knows about lines, which is the one thing this stage keeps
+ * at a single site.
+ */
+type ScanStep = { readonly end: number } & (
+	| { readonly draft: TokenDraft; readonly cause: null }
+	| { readonly draft: null; readonly cause: ReadFailureCause }
+);
+
+/**
  * Scan a whole source into tokens and lexical failures.
  *
  * @param source - The raw Scheme text. Complete; not a port, not a stream.
@@ -82,14 +112,6 @@ type TokenDraft = {
  * @throws {Error} If `source` is not a string. A malformed call is an
  *   infrastructure fault; every malformed-SOURCE condition is a returned
  *   failure instead.
- *
- *   ONE TEMPORARY EXCEPTION, and it is a source condition: a bare `|` fed
- *   straight to this function trips the drain loop's progress guard and
- *   throws, because the unreadable-token contract that would turn it into a
- *   failure has not landed yet. It disappears the moment that cluster does.
- *   Recorded here rather than in the twins, which describe the finished
- *   machine — see `scanWordToken`'s `@remarks` for the measured reason the
- *   guard throws rather than spinning.
  *
  * @remarks
  * Comments: a line comment runs to its newline, a block comment to its matching
@@ -105,6 +127,7 @@ type TokenDraft = {
 /* eslint-disable functional/immutable-data -- local accumulator, never escapes until returned */
 export default function scan(source: string): ScanOutcome {
 	const tokens: Token[] = [];
+	const failures: ReadFailure[] = [];
 	let cursor: Cursor = { offset: 0, line: 1, lineStart: 0 };
 
 	while (cursor.offset < source.length) {
@@ -115,25 +138,32 @@ export default function scan(source: string): ScanOutcome {
 		}
 
 		const start = advance(source, cursor, startOffset);
-		const draft = scanOneToken(source, start.offset);
+		const step = scanOneToken(source, start.offset);
 
-		if (draft.end <= start.offset) {
+		if (step.end <= start.offset) {
 			throw new Error(
-				`scan: zero-width token at offset ${start.offset} — the cursor cannot advance`,
+				`scan: zero-width step at offset ${start.offset} — the cursor cannot advance`,
 			);
 		}
 
-		const end = advance(source, start, draft.end);
+		const end = advance(source, start, step.end);
 
-		tokens.push({
-			kind: draft.kind,
-			span: spanBetween(start, end),
-			lexeme: draft.lexeme,
-		});
+		if (step.draft !== null) {
+			tokens.push({
+				kind: step.draft.kind,
+				span: spanBetween(start, end),
+				lexeme: step.draft.lexeme,
+			});
+		}
+
+		if (step.cause !== null) {
+			failures.push({ cause: step.cause, span: spanBetween(start, end) });
+		}
+
 		cursor = end;
 	}
 
-	return { tokens, failures: [] };
+	return { tokens, failures };
 }
 /* eslint-enable functional/immutable-data -- scoped mutation confined to the block above */
 
@@ -235,8 +265,28 @@ function skipBlockComment(source: string, from: number): number {
 	return offset;
 }
 
+/**
+ * Take one step: a token, or a refusal, and how far the source was consumed.
+ *
+ * @remarks
+ * A `|` is the one terminator that can appear where a token is expected and
+ * cannot begin one, so it refuses ALONE, one character (human ruling
+ * 2026-09-16) — unlike `#`, which runs to the next terminator. Refusing here
+ * rather than inside the word-scanner is what keeps the scan resuming
+ * afterwards: `a|b` is two symbol tokens with one failure between them.
+ */
+function scanOneToken(source: string, start: number): ScanStep {
+	if (source[start] === '|') {
+		return { end: start + 1, draft: null, cause: 'unreadable-token' };
+	}
+
+	const draft = scanDraft(source, start);
+
+	return { end: draft.end, draft, cause: null };
+}
+
 /** Read exactly one token, beginning at a character that starts one. */
-function scanOneToken(source: string, start: number): TokenDraft {
+function scanDraft(source: string, start: number): TokenDraft {
 	const character = source[start];
 
 	if (OPEN_BRACKETS.has(character)) {
@@ -332,30 +382,21 @@ function scanHashToken(source: string, start: number): TokenDraft {
  * Read a token that runs until whitespace or a token terminator.
  *
  * @remarks
- * HAZARD, disclosed because the next cluster is where it bites: a terminator
- * that cannot itself begin a token — `|` is the only one — makes this loop exit
- * immediately and return a ZERO-WIDTH `symbol` with an empty lexeme. The
- * contract is one `unreadable-token` failure and no token (human ruling
- * 2026-09-16: a `|` refuses alone, one character). Until that lands, a driving
- * loop that advances by `span.end` will not advance at all on a bare `|`. No
- * live test reaches it, and none of the `many` cluster's sources contains a
- * bar, so the trap is silent rather than loud.
+ * This can no longer be entered on a character that terminates a token: the
+ * brackets, the quote and the semicolon are all intercepted upstream, and `|`
+ * — the one terminator that can appear where a token is expected and cannot
+ * begin one — is refused by `scanOneToken` before the dispatch reaches here.
+ * So the zero-width return this function could once produce is unreachable.
  *
- * The drain loop therefore carries a progress guard that throws rather than
- * spinning. Measured, not assumed: an unguarded loop over a bare `|` does not
- * hang and does not time out — it pushes a token per non-advancing iteration
- * until the worker exhausts its heap, and Vitest reports "Worker exited
- * unexpectedly" from a V8 GC stack after roughly fifteen seconds and several
- * gigabytes, naming neither the test nor this file. A synchronous loop never
- * yields, so a per-test timeout cannot fire. The guard is a boundary check on
- * the loop's own termination property, which this increment introduced; it
- * decides nothing about what a bare `|` should BECOME, which is still one
- * `unreadable-token` failure and no token, owed by the cluster that tests it.
- *
- * Advance notice for that cluster: the guard's CONCEPT generalizes but this
- * code does not. `scanOneToken` will have to return a token OR a failure, so
- * the loop body — which reads `token.span.end` unconditionally — is a rewrite
- * there, not a one-line extension.
+ * The drain loop's progress guard is kept anyway, as a live check on a
+ * property no type enforces. What it defends against is measured rather than
+ * imagined: an unguarded loop over a zero-width step does not hang and does
+ * not time out — it pushes one entry per non-advancing iteration until the
+ * worker exhausts its heap, and Vitest reports "Worker exited unexpectedly"
+ * from a V8 GC stack after roughly fifteen seconds and several gigabytes,
+ * naming neither the test nor this file, because a synchronous loop never
+ * yields and a per-test timeout cannot fire. That is the failure mode any
+ * future sub-scanner returning `end === start` would reproduce.
  */
 function scanWordToken(source: string, start: number): TokenDraft {
 	let end = start;

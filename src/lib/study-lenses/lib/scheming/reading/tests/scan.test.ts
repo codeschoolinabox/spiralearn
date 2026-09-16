@@ -222,7 +222,7 @@ describe('scan', () => {
 		});
 	});
 
-	describe.skip('boundaries — where a token ends', () => {
+	describe('boundaries — where a token ends', () => {
 		it.each([
 			['a(', 2],
 			['a)', 2],
@@ -238,6 +238,29 @@ describe('scan', () => {
 				expect(scan(source).tokens).toHaveLength(count);
 			},
 		);
+
+		it('a bar at a token start is one failure', () => {
+			expect(scan('a|').failures).toHaveLength(1);
+		});
+
+		it('a bar at a token start names its cause', () => {
+			expect(scan('a|').failures[0]?.cause).toBe('unreadable-token');
+		});
+
+		it('the scan resumes after a refused bar', () => {
+			expect(scan('a|b').tokens.map((token) => token.lexeme)).toEqual([
+				'a',
+				'b',
+			]);
+		});
+
+		it('a close delimiter after a symbol is a close', () => {
+			expect(scan('a)').tokens[1]?.kind).toBe('close');
+		});
+
+		it('a string after a symbol is a string', () => {
+			expect(scan('a"b"').tokens[1]?.kind).toBe('string');
+		});
 
 		it('an apostrophe does not terminate a symbol', () => {
 			expect(scan("a'b").tokens).toHaveLength(1);

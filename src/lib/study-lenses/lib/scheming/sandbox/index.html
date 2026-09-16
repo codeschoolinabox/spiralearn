@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>The Reading Machine — local</title>
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap"
+		/>
+		<style>
+			:root {
+				--ground: #f2f3f5;
+				--surface: #fbfbfc;
+				--sunk: #e8eaee;
+				--ink: #1a1d23;
+				--muted: #69707e;
+				--faint: #9aa1ad;
+				--rule: #d6d9df;
+				--accent: #996515;
+				--accent-soft: #f0e3cc;
+				--refuse: #a13d2d;
+				--refuse-soft: #f4dcd7;
+				--live: #3d6b4f;
+				--datum-number: #2f5d8a;
+				--datum-string: #2c6b62;
+				--datum-boolean: #6a4a86;
+
+				--mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+				--serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+			}
+
+			@media (prefers-color-scheme: dark) {
+				:root:not([data-theme='light']) {
+					--ground: #171a1f;
+					--surface: #1e222a;
+					--sunk: #14171c;
+					--ink: #e4e6ea;
+					--muted: #98a0af;
+					--faint: #6b7381;
+					--rule: #2f343e;
+					--accent: #d9a441;
+					--accent-soft: #3a2f18;
+					--refuse: #e08b78;
+					--refuse-soft: #3d241e;
+					--live: #7fb894;
+					--datum-number: #7fabd8;
+					--datum-string: #6fbdaf;
+					--datum-boolean: #b498d6;
+				}
+			}
+
+			:root[data-theme='dark'] {
+				--ground: #171a1f;
+				--surface: #1e222a;
+				--sunk: #14171c;
+				--ink: #e4e6ea;
+				--muted: #98a0af;
+				--faint: #6b7381;
+				--rule: #2f343e;
+				--accent: #d9a441;
+				--accent-soft: #3a2f18;
+				--refuse: #e08b78;
+				--refuse-soft: #3d241e;
+				--live: #7fb894;
+				--datum-number: #7fabd8;
+				--datum-string: #6fbdaf;
+				--datum-boolean: #b498d6;
+			}
+
+			* {
+				box-sizing: border-box;
+			}
+
+			body {
+				background: var(--ground);
+				color: var(--ink);
+				font-family: var(--mono);
+				font-size: 14px;
+				line-height: 1.55;
+				margin: 0 auto;
+				max-width: 1240px;
+				padding-block: 26px 60px;
+				padding-left: 20px;
+				padding-right: 20px;
+			}
+
+			h1 {
+				font-family: var(--serif);
+				font-weight: 500;
+				font-size: clamp(28px, 5vw, 40px);
+				line-height: 1.1;
+				letter-spacing: -0.015em;
+				margin: 0 0 6px;
+			}
+
+			.standfirst {
+				color: var(--muted);
+				max-width: 68ch;
+				margin: 0;
+				font-size: 13px;
+			}
+
+			.standfirst code,
+			footer code {
+				color: var(--ink);
+			}
+
+			h2 {
+				font-family: var(--serif);
+				font-size: 17px;
+				font-weight: 600;
+				margin: 0;
+			}
+
+			.section-head {
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 12px;
+				flex-wrap: wrap;
+			}
+
+			.tally {
+				font-size: 11px;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: var(--faint);
+				font-variant-numeric: tabular-nums;
+			}
+
+			section {
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+				min-width: 0;
+			}
+
+			.stack {
+				display: flex;
+				flex-direction: column;
+				gap: 26px;
+				margin-top: 22px;
+			}
+
+			.pair-up {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+				gap: 26px;
+				align-items: start;
+			}
+
+			@media (max-width: 880px) {
+				.pair-up {
+					grid-template-columns: minmax(0, 1fr);
+				}
+			}
+
+			/* ── stages ─────────────────────────────────────────── */
+
+			.stages {
+				display: flex;
+				flex-wrap: wrap;
+				border: 1px solid var(--rule);
+				border-radius: 3px;
+				overflow: hidden;
+				background: var(--surface);
+				margin-top: 20px;
+			}
+
+			.stage {
+				flex: 1 1 170px;
+				padding: 10px 14px;
+				border-right: 1px solid var(--rule);
+				display: flex;
+				flex-direction: column;
+				gap: 2px;
+			}
+
+			.stage:last-child {
+				border-right: 0;
+			}
+
+			.stage-name {
+				font-size: 11px;
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+				color: var(--faint);
+			}
+
+			.stage-state {
+				font-size: 13px;
+				font-weight: 500;
+			}
+
+			.stage.is-live .stage-state {
+				color: var(--live);
+			}
+
+			.stage.is-pending .stage-state {
+				color: var(--faint);
+			}
+
+			.stage-note {
+				font-size: 11px;
+				color: var(--muted);
+			}
+
+			/* ── input ──────────────────────────────────────────── */
+
+			textarea {
+				font-family: var(--mono);
+				font-size: 14px;
+				line-height: 1.6;
+				color: var(--ink);
+				background: var(--surface);
+				border: 1px solid var(--rule);
+				border-radius: 3px;
+				padding: 12px 14px;
+				width: 100%;
+				min-height: 140px;
+				resize: vertical;
+				tab-size: 2;
+			}
+
+			textarea:focus-visible,
+			button:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 1px;
+			}
+
+			.samples {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 6px;
+			}
+
+			button.sample {
+				font-family: var(--mono);
+				font-size: 11px;
+				color: var(--muted);
+				background: transparent;
+				border: 1px solid var(--rule);
+				border-radius: 999px;
+				padding: 3px 11px;
+				cursor: pointer;
+			}
+
+			button.sample:hover {
+				color: var(--ink);
+				border-color: var(--accent);
+			}
+
+			/* ── ruler ──────────────────────────────────────────── */
+
+			.ruler {
+				background: var(--sunk);
+				border: 1px solid var(--rule);
+				border-radius: 3px;
+				padding: 14px;
+				overflow-x: auto;
+				line-height: 2.1;
+				white-space: pre;
+				margin: 0;
+				min-height: 60px;
+			}
+
+			.seg-token {
+				border-bottom: 2px solid var(--accent);
+				padding-bottom: 1px;
+			}
+
+			.seg-fail {
+				border-bottom: 2px solid var(--refuse);
+				background: var(--refuse-soft);
+			}
+
+			.seg-gap {
+				color: var(--faint);
+			}
+
+			/* ── datum diagram ──────────────────────────────────── */
+
+			.diagram {
+				background: var(--sunk);
+				border: 1px solid var(--rule);
+				border-radius: 3px;
+				padding: 22px 18px;
+				overflow-x: auto;
+				min-height: 96px;
+			}
+
+			.chain {
+				display: inline-flex;
+				flex-direction: column;
+				gap: 0;
+				align-items: flex-start;
+			}
+
+			.spine {
+				display: flex;
+				align-items: flex-start;
+			}
+
+			.cons {
+				display: flex;
+				flex-direction: column;
+				align-items: flex-start;
+			}
+
+			.cells {
+				display: flex;
+				border: 1.5px solid var(--ink);
+				background: var(--surface);
+			}
+
+			.cell {
+				width: 24px;
+				height: 24px;
+				display: grid;
+				place-items: center;
+				font-size: 11px;
+				color: var(--ink);
+			}
+
+			.cell + .cell {
+				border-left: 1.5px solid var(--ink);
+			}
+
+			.cell .dot {
+				width: 5px;
+				height: 5px;
+				border-radius: 50%;
+				background: var(--ink);
+			}
+
+			.cell.is-null {
+				background: repeating-linear-gradient(
+					-45deg,
+					transparent,
+					transparent 3px,
+					var(--faint) 3px,
+					var(--faint) 4px
+				);
+			}
+
+			.cdr-arrow {
+				align-self: flex-start;
+				width: 26px;
+				height: 24px;
+				display: grid;
+				place-items: center;
+				color: var(--ink);
+				font-size: 13px;
+			}
+
+			.car-drop {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				width: 49.5px;
+			}
+
+			.car-line {
+				width: 1.5px;
+				height: 16px;
+				background: var(--ink);
+				margin-left: -24px;
+			}
+
+			.car-slot {
+				margin-left: -24px;
+				display: flex;
+				justify-content: flex-start;
+			}
+
+			.atom {
+				display: inline-block;
+				padding: 1px 7px;
+				border-radius: 2px;
+				border: 1px solid var(--rule);
+				background: var(--surface);
+				font-size: 12.5px;
+				white-space: nowrap;
+			}
+
+			.atom.symbol {
+				color: var(--ink);
+				font-weight: 500;
+			}
+			.atom.number {
+				color: var(--datum-number);
+			}
+			.atom.boolean {
+				color: var(--datum-boolean);
+			}
+			.atom.string {
+				color: var(--datum-string);
+			}
+			.atom.empty {
+				color: var(--faint);
+			}
+			.atom.foreign {
+				color: var(--refuse);
+			}
+
+			.notice {
+				border: 1px dashed var(--rule);
+				border-radius: 3px;
+				padding: 11px 13px;
+				font-size: 12px;
+				color: var(--muted);
+			}
+
+			.notice strong {
+				color: var(--ink);
+				font-weight: 600;
+			}
+
+			/* ── tables ─────────────────────────────────────────── */
+
+			.scroller {
+				overflow-x: auto;
+				border: 1px solid var(--rule);
+				border-radius: 3px;
+				max-height: 340px;
+			}
+
+			table {
+				border-collapse: collapse;
+				width: 100%;
+				font-size: 12.5px;
+				background: var(--surface);
+			}
+
+			th {
+				text-align: left;
+				font-weight: 500;
+				font-size: 10.5px;
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+				color: var(--faint);
+				padding: 8px 10px;
+				border-bottom: 1px solid var(--rule);
+				white-space: nowrap;
+				position: sticky;
+				top: 0;
+				background: var(--surface);
+			}
+
+			td {
+				padding: 6px 10px;
+				border-bottom: 1px solid var(--rule);
+				vertical-align: top;
+				font-variant-numeric: tabular-nums;
+			}
+
+			tbody tr:last-child td {
+				border-bottom: 0;
+			}
+
+			.kind {
+				display: inline-block;
+				font-size: 10.5px;
+				padding: 1px 7px;
+				border-radius: 2px;
+				border: 1px solid var(--rule);
+				color: var(--muted);
+				white-space: nowrap;
+			}
+
+			.lexeme {
+				word-break: break-all;
+			}
+			.span {
+				color: var(--accent);
+				white-space: nowrap;
+			}
+			.at {
+				color: var(--muted);
+				white-space: nowrap;
+			}
+			.cause {
+				color: var(--refuse);
+				font-weight: 500;
+				white-space: nowrap;
+			}
+			.path {
+				color: var(--accent);
+				white-space: nowrap;
+			}
+
+			pre.shape {
+				background: var(--surface);
+				border: 1px solid var(--rule);
+				border-radius: 3px;
+				padding: 12px 14px;
+				overflow-x: auto;
+				font-size: 12px;
+				line-height: 1.6;
+				margin: 0;
+				max-height: 300px;
+			}
+
+			footer {
+				margin-top: 36px;
+				padding-top: 16px;
+				border-top: 1px solid var(--rule);
+				color: var(--faint);
+				font-size: 11.5px;
+				max-width: 78ch;
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				* {
+					transition: none !important;
+					animation: none !important;
+				}
+			}
+		</style>
+	</head>
+
+	<body>
+		<header>
+			<h1>The Reading Machine</h1>
+			<p class="standfirst">
+				A live bench over <code>scheming/reading/</code>, bundled from the
+				TypeScript on disk — not a re-implementation, so it cannot drift from
+				the module. Save any file under <code>reading/</code> and this page
+				reloads with the new behaviour.
+			</p>
+		</header>
+
+		<div class="stages" id="stages"></div>
+
+		<div class="stack">
+			<div class="pair-up">
+				<section>
+					<div class="section-head">
+						<h2>Source</h2>
+						<span class="tally" id="sourceTally">0 characters</span>
+					</div>
+					<textarea
+						id="source"
+						spellcheck="false"
+						aria-label="Scheme source"
+					></textarea>
+					<div class="samples" id="samples"></div>
+				</section>
+
+				<section>
+					<div class="section-head">
+						<h2>Spans</h2>
+						<span class="tally">underline · token &nbsp; shaded · refusal</span>
+					</div>
+					<pre class="ruler" id="ruler"></pre>
+				</section>
+			</div>
+
+			<section>
+				<div class="section-head">
+					<h2>Datums</h2>
+					<span class="tally" id="datumTally"></span>
+				</div>
+				<div id="datumNotice"></div>
+				<div class="diagram" id="diagram"></div>
+			</section>
+
+			<div class="pair-up">
+				<section>
+					<div class="section-head">
+						<h2>The same thing as data</h2>
+						<span class="tally">what a consumer actually receives</span>
+					</div>
+					<pre class="shape" id="shape"></pre>
+				</section>
+
+				<section>
+					<div class="section-head">
+						<h2>by-path</h2>
+						<span class="tally" id="pathTally"></span>
+					</div>
+					<div id="pathPane"></div>
+				</section>
+			</div>
+
+			<div class="pair-up">
+				<section>
+					<div class="section-head">
+						<h2>Tokens</h2>
+						<span class="tally" id="tokenTally">0</span>
+					</div>
+					<div id="tokenPane"></div>
+				</section>
+
+				<section>
+					<div class="section-head">
+						<h2>Refusals</h2>
+						<span class="tally" id="failTally">0</span>
+					</div>
+					<div id="failPane"></div>
+				</section>
+			</div>
+		</div>
+
+		<footer>
+			Reading the diagram: a pair is two cells, <em>car</em> on the left and
+			<em>cdr</em> on the right. A dot is a reference — the car's drops to the
+			value below it, the cdr's runs right to the next pair. A hatched cell is
+			the empty list, which ends a proper list. A value sitting directly in a
+			cdr cell instead of an arrow means an improper list, as in
+			<code>(1 2 . 3)</code>. A symbol is a bare JS string; a string literal is
+			a one-key box, which is how <code>foo</code> and <code>"foo"</code> stay
+			distinguishable. Offsets count UTF-16 code units; spans are half-open,
+			<code>[start, end)</code>, with line 1-based and column 0-based.
+		</footer>
+
+		<script type="module">
+			import { build, read, scan } from './reader.bundle.js';
+
+			if (typeof EventSource === 'function') {
+				new EventSource('/esbuild').addEventListener('change', () => {
+					location.reload();
+				});
+			}
+
+			const SAMPLES = [
+				['a definition', '(define (square x) (* x x))'],
+				['a proper list', '(1 2 3)'],
+				['an improper list', '(1 2 . 3)'],
+				['quoted', "'(1 2 3)"],
+				['an alist', '(("a" . 1) ("b" . 2))'],
+				['nested', '(define (fact n)\n  (if (= n 0) 1 (* n (fact (- n 1)))))'],
+				['every kind', '(foo 42 4.2 "hi" #t ())'],
+				['comments', '#| a (b "c |# (+ 1 2) ; trailing'],
+				['a refused bar', 'a|b |foo bar|'],
+				['numbers vs symbols', '.5 5. -.5 1e-5 +5 ... ->list list2'],
+				['unbalanced', '(a (b (c'],
+			];
+
+			// Transcribed from README.md § Design commitments, not invented, so the
+			// renderer can be judged before `build` lands.
+			const SAMPLE_DATUMS = [
+				{ car: 1, cdr: { car: 2, cdr: { car: 3, cdr: null } } },
+				{ car: 1, cdr: { car: 2, cdr: 3 } },
+				{
+					car: 'quote',
+					cdr: { car: { car: 1, cdr: { car: 2, cdr: null } }, cdr: null },
+				},
+				{ car: { string: 'a' }, cdr: { car: true, cdr: null } },
+			];
+
+			const $ = (id) => document.getElementById(id);
+
+			const elements = {
+				stages: $('stages'),
+				source: $('source'),
+				samples: $('samples'),
+				sourceTally: $('sourceTally'),
+				ruler: $('ruler'),
+				diagram: $('diagram'),
+				datumNotice: $('datumNotice'),
+				datumTally: $('datumTally'),
+				shape: $('shape'),
+				pathPane: $('pathPane'),
+				pathTally: $('pathTally'),
+				tokenPane: $('tokenPane'),
+				tokenTally: $('tokenTally'),
+				failPane: $('failPane'),
+				failTally: $('failTally'),
+			};
+
+			const make = (tag, className, text) => {
+				const node = document.createElement(tag);
+				if (className) node.className = className;
+				if (text !== undefined) node.textContent = text;
+				return node;
+			};
+
+			// ── stages ──────────────────────────────────────────────
+
+			function probe(name, note, run) {
+				try {
+					run();
+					return { name, state: 'implemented', note, live: true };
+				} catch (error) {
+					return {
+						name,
+						state: 'not implemented',
+						note: error.message,
+						live: false,
+					};
+				}
+			}
+
+			function paintStages() {
+				const stages = [
+					probe('scan', 'characters to tokens', () => scan('')),
+					probe('build', 'tokens to datums', () =>
+						build([], 0, { enliveners: {} }),
+					),
+					probe('read', 'source to a read result', () => read('')),
+				];
+
+				elements.stages.replaceChildren(
+					...stages.map((stage) => {
+						const box = make(
+							'div',
+							`stage ${stage.live ? 'is-live' : 'is-pending'}`,
+						);
+						box.append(
+							make('span', 'stage-name', stage.name),
+							make('span', 'stage-state', stage.state),
+							make('span', 'stage-note', stage.note),
+						);
+						return box;
+					}),
+				);
+
+				return stages[2].live;
+			}
+
+			// ── the datum diagram ───────────────────────────────────
+
+			const isPair = (datum) =>
+				typeof datum === 'object' && datum !== null && 'car' in datum;
+
+			const isStringBox = (datum) =>
+				typeof datum === 'object' && datum !== null && 'string' in datum;
+
+			function renderAtom(datum) {
+				if (datum === null) return make('span', 'atom empty', '( )');
+				if (typeof datum === 'string')
+					return make('span', 'atom symbol', datum);
+				if (typeof datum === 'number')
+					return make('span', 'atom number', String(datum));
+				if (typeof datum === 'boolean')
+					return make('span', 'atom boolean', datum ? '#t' : '#f');
+				if (isStringBox(datum))
+					return make('span', 'atom string', `"${datum.string}"`);
+				return make('span', 'atom foreign', String(datum));
+			}
+
+			function renderDatum(datum) {
+				return isPair(datum) ? renderChain(datum) : renderAtom(datum);
+			}
+
+			function renderChain(head) {
+				const cells = [];
+				let node = head;
+
+				while (isPair(node)) {
+					cells.push(node);
+					node = node.cdr;
+				}
+
+				const tail = node;
+				const spine = make('div', 'spine');
+				const cars = make('div', 'spine');
+
+				cells.forEach((cell, index) => {
+					const last = index === cells.length - 1;
+					const improper = last && tail !== null;
+
+					const cons = make('div', 'cons');
+					const boxes = make('div', 'cells');
+
+					const carCell = make('div', 'cell');
+					carCell.append(make('span', 'dot'));
+
+					const cdrCell = make('div', 'cell');
+					if (last && tail === null) {
+						cdrCell.classList.add('is-null');
+					} else {
+						cdrCell.append(make('span', 'dot'));
+					}
+
+					boxes.append(carCell, cdrCell);
+					cons.append(boxes);
+					spine.append(cons);
+
+					if (!last) {
+						spine.append(make('div', 'cdr-arrow', '→'));
+					} else if (improper) {
+						const arrow = make('div', 'cdr-arrow', '→');
+						spine.append(arrow);
+						const box = make('div', 'cons');
+						box.append(renderDatum(tail));
+						spine.append(box);
+					}
+
+					const drop = make('div', 'car-drop');
+					drop.append(make('div', 'car-line'));
+					const slot = make('div', 'car-slot');
+					slot.append(renderDatum(cell.car));
+					drop.append(slot);
+					cars.append(drop);
+
+					if (!last || improper) {
+						cars.append(make('div', 'cdr-arrow', ''));
+					}
+				});
+
+				const chain = make('div', 'chain');
+				chain.append(spine, cars);
+				return chain;
+			}
+
+			function paintDatums(result, live) {
+				elements.datumNotice.replaceChildren();
+
+				if (!live) {
+					const notice = make('div', 'notice');
+					notice.append(
+						make('strong', undefined, 'Renderer preview. '),
+						document.createTextNode(
+							'`read` is not implemented yet, so these four datums are transcribed from README.md § Design commitments rather than produced by the module. They show what the diagram will look like; the moment `build` and `read` land, real output replaces them automatically.',
+						),
+					);
+					elements.datumNotice.append(notice);
+					elements.datumTally.textContent = 'sample';
+
+					elements.diagram.replaceChildren(
+						...SAMPLE_DATUMS.map((datum) => {
+							const row = make('div');
+							row.style.marginBottom = '30px';
+							row.append(renderDatum(datum));
+							return row;
+						}),
+					);
+
+					elements.shape.textContent = SAMPLE_DATUMS.map((datum) =>
+						JSON.stringify(datum),
+					).join('\n\n');
+					return;
+				}
+
+				if (!result.ok) {
+					elements.datumTally.textContent = 'refused';
+					const notice = make('div', 'notice');
+					notice.append(
+						make('strong', undefined, 'Refused. '),
+						document.createTextNode(
+							'A read is all-or-nothing: with any failure recorded, every datum built along the way is discarded. See Refusals below.',
+						),
+					);
+					elements.datumNotice.append(notice);
+					elements.diagram.replaceChildren(
+						make('span', 'atom empty', 'no datums'),
+					);
+					elements.shape.textContent = '';
+					return;
+				}
+
+				elements.datumTally.textContent = `${result.datums.length}`;
+				elements.diagram.replaceChildren(
+					...result.datums.map((datum) => {
+						const row = make('div');
+						row.style.marginBottom = '30px';
+						row.append(renderDatum(datum));
+						return row;
+					}),
+				);
+				elements.shape.textContent = result.datums
+					.map((datum) => JSON.stringify(datum))
+					.join('\n\n');
+			}
+
+			function paintPaths(result, live) {
+				if (!live || !result.ok) {
+					elements.pathTally.textContent = live ? '—' : 'pending';
+					elements.pathPane.replaceChildren(
+						make(
+							'div',
+							'notice',
+							live ? 'No projections on a refusal.' : 'Arrives with `read`.',
+						),
+					);
+					return;
+				}
+
+				const entries = Object.entries(result.byPath);
+				elements.pathTally.textContent = `${entries.length}`;
+
+				const table = document.createElement('table');
+				const head = document.createElement('thead');
+				const headRow = document.createElement('tr');
+				for (const label of ['path', 'span', 'line:col']) {
+					headRow.append(make('th', undefined, label));
+				}
+				head.append(headRow);
+
+				const body = document.createElement('tbody');
+				for (const [path, span] of entries) {
+					const row = document.createElement('tr');
+					const pathCell = document.createElement('td');
+					pathCell.append(make('span', 'path', path));
+					const spanCell = document.createElement('td');
+					spanCell.append(make('span', 'span', `[${span.start},${span.end})`));
+					const atCell = document.createElement('td');
+					atCell.append(
+						make(
+							'span',
+							'at',
+							`${span.startPosition.line}:${span.startPosition.column}`,
+						),
+					);
+					row.append(pathCell, spanCell, atCell);
+					body.append(row);
+				}
+
+				table.append(head, body);
+				const scroller = make('div', 'scroller');
+				scroller.append(table);
+				elements.pathPane.replaceChildren(scroller);
+			}
+
+			// ── ruler, tokens, refusals ─────────────────────────────
+
+			function paintRuler(source, outcome) {
+				if (source.length === 0) {
+					elements.ruler.textContent = '';
+					return;
+				}
+
+				const marks = [
+					...outcome.tokens.map((token) => ({ span: token.span, fail: false })),
+					...outcome.failures.map((failure) => ({
+						span: failure.span,
+						fail: true,
+					})),
+				].sort((left, right) => left.span.start - right.span.start);
+
+				const parts = [];
+				let cursor = 0;
+
+				for (const mark of marks) {
+					if (mark.span.start > cursor) {
+						parts.push(
+							make('span', 'seg-gap', source.slice(cursor, mark.span.start)),
+						);
+					}
+					parts.push(
+						make(
+							'span',
+							mark.fail ? 'seg-fail' : 'seg-token',
+							source.slice(mark.span.start, mark.span.end) || '·',
+						),
+					);
+					cursor = Math.max(cursor, mark.span.end);
+				}
+
+				if (cursor < source.length) {
+					parts.push(make('span', 'seg-gap', source.slice(cursor)));
+				}
+
+				elements.ruler.replaceChildren(...parts);
+			}
+
+			function paintRows(pane, tally, rows, headers, empty) {
+				tally.textContent = `${rows.length}`;
+
+				if (rows.length === 0) {
+					pane.replaceChildren(make('div', 'notice', empty));
+					return;
+				}
+
+				const table = document.createElement('table');
+				const head = document.createElement('thead');
+				const headRow = document.createElement('tr');
+				for (const label of headers)
+					headRow.append(make('th', undefined, label));
+				head.append(headRow);
+
+				const body = document.createElement('tbody');
+				for (const cells of rows) {
+					const row = document.createElement('tr');
+					for (const [text, className] of cells) {
+						const cell = document.createElement('td');
+						cell.append(make('span', className, text));
+						row.append(cell);
+					}
+					body.append(row);
+				}
+
+				table.append(head, body);
+				const scroller = make('div', 'scroller');
+				scroller.append(table);
+				pane.replaceChildren(scroller);
+			}
+
+			// ── paint ───────────────────────────────────────────────
+
+			let readIsLive = false;
+
+			function paint() {
+				const source = elements.source.value;
+				elements.sourceTally.textContent = `${source.length} characters`;
+
+				let outcome = { tokens: [], failures: [] };
+
+				try {
+					outcome = scan(source);
+				} catch (error) {
+					elements.ruler.textContent = source;
+					elements.tokenTally.textContent = 'threw';
+					elements.tokenPane.replaceChildren(
+						make('div', 'notice', `scan threw: ${error.message}`),
+					);
+					elements.failPane.replaceChildren();
+					return;
+				}
+
+				paintRuler(source, outcome);
+
+				paintRows(
+					elements.tokenPane,
+					elements.tokenTally,
+					outcome.tokens.map((token) => [
+						[token.kind, 'kind'],
+						[token.lexeme.length === 0 ? '(empty)' : token.lexeme, 'lexeme'],
+						[`[${token.span.start},${token.span.end})`, 'span'],
+						[
+							`${token.span.startPosition.line}:${token.span.startPosition.column}`,
+							'at',
+						],
+					]),
+					['kind', 'lexeme', 'span', 'line:col'],
+					'No tokens. Whitespace and comments produce none.',
+				);
+
+				paintRows(
+					elements.failPane,
+					elements.failTally,
+					outcome.failures.map((failure) => [
+						[failure.cause, 'cause'],
+						[`[${failure.span.start},${failure.span.end})`, 'span'],
+						[
+							`${failure.span.startPosition.line}:${failure.span.startPosition.column}`,
+							'at',
+						],
+					]),
+					['cause', 'span', 'line:col'],
+					'Nothing refused.',
+				);
+
+				let result = null;
+
+				if (readIsLive) {
+					try {
+						result = read(source);
+					} catch (error) {
+						result = null;
+						elements.datumNotice.replaceChildren(
+							make('div', 'notice', `read threw: ${error.message}`),
+						);
+					}
+				}
+
+				paintDatums(
+					result ?? { ok: false, failures: [] },
+					readIsLive && result !== null,
+				);
+				paintPaths(result ?? { ok: false }, readIsLive && result !== null);
+			}
+
+			elements.samples.replaceChildren(
+				...SAMPLES.map(([label, text]) => {
+					const chip = make('button', 'sample', label);
+					chip.type = 'button';
+					chip.addEventListener('click', () => {
+						elements.source.value = text;
+						paint();
+					});
+					return chip;
+				}),
+			);
+
+			elements.source.addEventListener('input', paint);
+
+			readIsLive = paintStages();
+			elements.source.value = SAMPLES[0][1];
+			paint();
+		</script>
+	</body>
+</html>

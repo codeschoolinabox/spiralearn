@@ -11,6 +11,45 @@
 
 ---
 
+## HOW TO RUN THE COMMANDS IN THIS FILE — read this before extracting any
+
+Three mechanical traps, all of them measured by cold readers who hit them.
+
+1. ⛔ **Extracting a fenced command with a `sed` line range can yield ZERO
+   output and blame it on noise.** If your range includes the **opening**
+   ` ```sh `, bash prints `unexpected EOF while looking for matching` and runs
+   **nothing** — and that is the _same_ stderr text you get from catching the
+   **closing** fence, where the command DOES run correctly. **Identical noise,
+   opposite meanings.** A reader who follows the "ignore the noise" advice after
+   catching the opening fence records an empty result as a measurement. **Always
+   check you got output at all.**
+
+   ⚠ **A naive `awk` toggle over the whole file is WORSE, not better.**
+   `awk '/^ *```/{f=!f;next} f'` concatenates **every** fenced block in this
+   document into one stream. The first draft of this bullet recommended exactly
+   that, and running it produced a `git log` stripped of its pathspec returning
+   **135 rows instead of 10** — a silently _wrong_ answer, which beats a
+   silently _empty_ one only in how long it takes to notice. The recipe that
+   works, and that was run against this file before being published here:
+
+   ````sh
+   start=$(grep -n "<a distinctive string from the command>" FILE | head -1 | cut -d: -f1)
+   awk -v s="$start" 'NR>=s{ if ($0 ~ /^ *```/) exit; sub(/^   /,""); print }' FILE
+   ````
+
+   **Read what it printed before you run it**: a trailing `\` on the last line
+   means you truncated the command.
+
+2. ⚠ **Several commands live inside numbered list items and are INDENTED by
+   three spaces**, fences included. A range tuned to a flush-left fence will be
+   off by one there.
+3. ⚠ **Commands inside the § VOLATILE table are markdown-escaped**: a pipe is
+   written `\|`. Running a cell verbatim is a syntax error. Unescape first —
+   `sed 's/\\|/|/g'` — or retype the pipe. This applies to four of the nine
+   rows.
+
+---
+
 ## FOR THE HUMAN — re-orientation in one page
 
 You will be cold too. This is what you decided and why it mattered.
@@ -645,13 +684,18 @@ Deferred is fine. Silent is not. **Nothing here blocks resumption except 1.**
    outcome is recorded here, the review did not complete and is owed before any
    further increment.**
 
-   ✅ **OUTCOME — RAN 2026-09-16, verdict PAUSE, all findings resolved.** Two
-   blockers (this file published a rulings count of 11 that its own command
-   refutes at 12; § DURABLE held two measurements that had already rotted), six
-   IMPORTANT and five MINOR. Every one is fixed in the commit that carries this
-   line, and the fixes were re-verified by a second context-free reader. Read
-   that commit's body for the full disposition. ⚠ **The review also confirmed
-   the delegation-triangulation gap — now § OWED 9 — and found that a trap the
+   ✅ **OUTCOME — RAN 2026-09-16 over `de2c0fc8..0cfbb059`, verdict PAUSE,
+   re-verified at CONSIDER, all findings resolved.** ⚠ **Commits after
+   `0cfbb059` are OUTSIDE what it reviewed** — they carry the response to its
+   own findings and to the context-free rounds. That is not a gap to close by
+   re-running AR-5 here; it is what § OWED 2 already owes before any push. **Do
+   not read this outcome as covering the whole campaign.** Two blockers (this
+   file published a rulings count of 11 that its own command refutes at 12; §
+   DURABLE held two measurements that had already rotted), six IMPORTANT and
+   five MINOR. Every one is fixed in the commit that carries this line, and the
+   fixes were re-verified by a second context-free reader. Read that commit's
+   body for the full disposition. ⚠ **The review also confirmed the
+   delegation-triangulation gap — now § OWED 9 — and found that a trap the
    Phase-1 launch prompt carried had been dropped from the loss ledger; it is
    restored in § Conventions.**
 
@@ -741,19 +785,35 @@ Deferred is fine. Silent is not. **Nothing here blocks resumption except 1.**
    AR-5 recommends **(a)**, on the ground that (b) is what the suite already
    implicitly relied on and is what let this reach the mothball undetected.
 
-10. ⭐ **THE CONTEXT-FREE VALIDATION OF THIS FILE** — Non-Negotiable Invariant
-    11, whose own text says _"This step is routinely skipped — writing the
-    handoff feels like finishing, so the validation never runs. Do not skip
-    it."_ **Only the human waives it.** **Trigger: any material edit to this
-    file, before the session that made it ends.**
+10. ⭐ **THE CONTEXT-FREE VALIDATION OF THIS FILE** — the Non-Negotiable
+    Invariant **"Validate every handoff with a context-free agent"**. ⚠ **Cite
+    it by name, never by number**: it is invariant **11** in `AGENTS.md` and
+    invariant **12** in `AGENTS.principal.md`, and this campaign's agents route
+    to the latter — where 11 is a different rule entirely. Its own text says
+    _"This step is routinely skipped — writing the handoff feels like finishing,
+    so the validation never runs. Do not skip it."_ **Only the human waives
+    it.** **Trigger: any material edit to this file, before the session that
+    made it ends.**
 
-    ✅ **RAN TWICE on 2026-09-16** — round 1 on the first revision returned
-    **seven MUST-FIX** items, every one confirmed by re-measurement and fixed;
-    round 2 re-validated the corrected file. This campaign's precedent says to
-    budget for findings rather than hope past them: the Phase-0 handoff's own
-    context-free pass found **five** must-fixes, including a mandatory human
-    gate on a lens registered nowhere. **If you materially edit this file, run
-    it again.**
+    ✅ **RAN TWICE on 2026-09-16, and the second run was not cheap.** Round 1,
+    against the first revision, returned **seven MUST-FIX** — every one
+    confirmed by re-measurement and fixed. Round 2 was **killed twice by
+    infrastructure errors mid-run** and reported nothing both times; a partial
+    run is not a validation, so it was re-run rather than counted. It then
+    completed against `0cfbb059` and returned **seven more MUST-FIX**, of which
+    three were already fixed by a commit it had not seen and four were live.
+
+    ⚠ **An earlier revision of this item claimed round 2 had completed while the
+    HEAD commit's own body still listed it under NEXT** — the document
+    presenting as discharged an obligation its own primary record said was owed.
+    Caught by round 2 itself.
+
+    ⚠ **This file was materially edited AFTER round 2 reported**, to fix those
+    four. **That edit is not itself context-free validated.** Budget for
+    findings rather than hoping past them: across this campaign the tally is 5 ·
+    7 · 7 for context-free passes and 11 · 8 · 20 · 5 · 1 · 8 · 13 for
+    adversarial rounds — **not one clean**. **If you materially edit this file,
+    run it again.**
 
 ---
 

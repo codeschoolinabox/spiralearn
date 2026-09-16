@@ -353,7 +353,7 @@ describe('scan', () => {
 		});
 	});
 
-	describe.skip('comments — consumed, leaving nothing', () => {
+	describe('comments — consumed, leaving nothing', () => {
 		it('a line comment ends at its newline', () => {
 			expect(scan('; note\nfoo').tokens).toHaveLength(1);
 		});
@@ -378,8 +378,16 @@ describe('scan', () => {
 			expect(scan('#| a #| b |# c |# foo').tokens).toHaveLength(1);
 		});
 
+		it('block comments nest more than two deep', () => {
+			expect(scan('#| a #| b #| c |# d |# e |# foo').tokens).toHaveLength(1);
+		});
+
 		it('a token after a block comment keeps its true offset', () => {
 			expect(scan('#|x|# a').tokens[0]?.span.start).toBe(6);
+		});
+
+		it('a comment inside a list disturbs nothing around it', () => {
+			expect(scan('(a ; note\n b)').tokens).toHaveLength(4);
 		});
 
 		it('a datum comment marker survives scanning', () => {
@@ -434,6 +442,14 @@ describe('scan', () => {
 
 		it('an escaped backslash does not swallow the closing quote', () => {
 			expect(scan(String.raw`"a\\"`).tokens[0]?.lexeme).toBe('a\\');
+		});
+
+		it('comment syntax inside a string is content, not syntax', () => {
+			expect(scan('"#| not |#" a').tokens).toHaveLength(2);
+		});
+
+		it('comment syntax inside a string produces no failure', () => {
+			expect(scan('"#| not |#" a').failures).toEqual([]);
 		});
 
 		it('an unrecognised escape is one failure', () => {

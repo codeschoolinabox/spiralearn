@@ -35,10 +35,9 @@ this tree drifts fast and its failing-test set churns identities under a stable
 count, so re-measure, and re-run any suspect test file in isolation before
 calling it a new failure.
 
-Then work its OWED list in order. Item 1 is the human's — an agent cannot run
-it, and the document says why — but it does NOT block U0b; the document explains
-that too. Item 2's AR-5 is already discharged; its findings are recorded and
-several are owed as work before U0b commits.
+Then work its OWED list in order. Items 1 and 2 are already DISCHARGED — the
+deletions landed and AR-5 ran. AR-5's findings are recorded, and several are
+owed as work before U0b commits.
 
 Do not start U0b before reading its OWED items, chiefly the four-stage guard's
 missing clause-isolating fixtures.
@@ -67,17 +66,17 @@ Phase 1 is the work of turning those stubs green. Phase 1 is divided into six
 waves; **wave 0 is half done.**
 
 **What "half done" means concretely.** Wave 0 has two units. `U0a` — moving a
-shared reduction into a new library so the lens can reach it — is **committed**
-at `5d58aa60`. `U0b` — the lens's actual applicability gate — is **not
-started**. And `U0a` itself is **missing two file deletions** that the agent
-could not perform, because the destructive-command hook refuses `rm` and
-`git rm` to agents. Those two commands are in § OWED, item 1. They are the first
-thing to do on waking, and they are yours.
+shared reduction into a new library so the lens can reach it — is **complete**:
+committed at `5d58aa60`, and the two file removals it could not perform itself
+landed at `bba0632b` when you ran them. `U0b` — the lens's actual applicability
+gate — is **not started**. So wave 0 is half done in the sense that one of its
+two units exists.
 
-**The one decision waiting for you.** Nothing is blocked on a decision. Five
-rulings were taken during the session and all five are recorded below with their
-reasoning. There is one **FLAG** — a design question the work surfaced but did
-not resolve — in § OWED, item 4. It does not block anything.
+**Nothing is waiting on you.** Five rulings were taken during the session and
+all five are recorded below with their reasoning. There is one **FLAG** — a
+design question the work surfaced but did not resolve — in § OWED, item 4, and
+it blocks nothing. The first thing on waking is not a decision; it is § WAKE-UP
+CHECKLIST.
 
 **What to expect when you wake it.** This repository is shared and moves fast:
 **40 commits landed from other workstreams during a single session of this one**
@@ -644,8 +643,9 @@ grep -c "it.skip" src/lib/study-lenses/lenses/quiz/tests/core.test.ts   # expect
 ```
 
 ```bash
-# 9. Has OWED item 1 been done? If both files still exist, the move is still
-#    half-landed and the deletion is the first task.
+# 9. OWED item 1 is DONE (bba0632b), so BOTH lines below must report
+#    "No such file or directory". If either file EXISTS, you are on a commit
+#    older than bba0632b — check step 2 before doing anything else.
 ls src/lib/study-lenses/orchestrate/lib/validating/assemble-parse-facts.ts \
    src/lib/study-lenses/orchestrate/lib/validating/tests/assemble-parse-facts.test.ts 2>&1
 ```

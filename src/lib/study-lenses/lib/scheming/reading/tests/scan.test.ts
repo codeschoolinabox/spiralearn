@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import scan from '../scan.js';
 
 describe('scan', () => {
-	describe.skip('zero — nothing to tokenize', () => {
+	describe('zero — nothing to tokenize', () => {
 		it('empty source → no tokens', () => {
 			expect(scan('').tokens).toEqual([]);
 		});
@@ -236,6 +236,10 @@ describe('scan', () => {
 
 		it('a form after a line comment is tokenized', () => {
 			expect(scan('; note\nfoo').tokens[0]?.lexeme).toBe('foo');
+		});
+
+		it('a line comment produces no failure', () => {
+			expect(scan('; note\nfoo').failures).toEqual([]);
 		});
 
 		it('a block comment leaves nothing behind', () => {

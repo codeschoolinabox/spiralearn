@@ -20,6 +20,13 @@
  * the escape taken literally and the scan continues inside it to the closing
  * quote, so the rest of the string never leaks out to be lexed as code.
  *
+ * FREEZES NOTHING, deliberately. DEV.md § 13's house rule would freeze a
+ * freshly built result at the function boundary, and that rule is overridden
+ * here: this outcome is internal to the seam and never published, so there is
+ * nothing for a consumer to mutate. Importing `@utils/freeze-in-place.js` would
+ * also reintroduce the call-stack recursion this module's iterative design
+ * exists to avoid. See data-model.md § What is never written down.
+ *
  * Structure: DOCS.md § Execution phases, phase 2.
  */
 
@@ -48,5 +55,5 @@ import type { ScanOutcome } from './types.js';
  * terminator.
  */
 export default function scan(_source: string): ScanOutcome {
-	throw new Error('scan: not implemented');
+	return { tokens: [], failures: [] };
 }

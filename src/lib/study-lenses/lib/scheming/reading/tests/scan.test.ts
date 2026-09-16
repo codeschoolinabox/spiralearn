@@ -275,21 +275,33 @@ describe('scan', () => {
 		});
 	});
 
-	describe.skip('boundaries — numbers and symbols that look alike', () => {
+	describe('boundaries — numbers and symbols that look alike', () => {
 		it.each([
+			['+5', 'integer'],
+			['-7', 'integer'],
 			['.5', 'decimal'],
 			['5.', 'decimal'],
 			['-.5', 'decimal'],
+			['+.5', 'decimal'],
 			['1e5', 'decimal'],
-			['+5', 'integer'],
-			['-7', 'integer'],
+			['1e-5', 'decimal'],
+			['.5e2', 'decimal'],
+			['1.5e-3', 'decimal'],
 			['...', 'symbol'],
 			['+', 'symbol'],
 			['-', 'symbol'],
 			['->list', 'symbol'],
+			['list2', 'symbol'],
 		])('%s → %s', (source, kind) => {
 			expect(scan(source).tokens[0]?.kind).toBe(kind);
 		});
+
+		it.each([['1.2.3'], ['1e'], ['1+']])(
+			'%s is not a number, however number-shaped',
+			(source) => {
+				expect(scan(source).tokens[0]?.kind).toBe('symbol');
+			},
+		);
 
 		it('a bare dot is a dot, not a symbol', () => {
 			expect(scan('.').tokens[0]?.kind).toBe('dot');

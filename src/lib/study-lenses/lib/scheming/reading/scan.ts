@@ -198,7 +198,28 @@ const DECODED_BY_ESCAPE = new Map([
 
 const INTEGER_PATTERN = /^[+-]?\d+$/;
 
-const DECIMAL_PATTERN = /^[+-]?\d+\.\d+$/;
+/**
+ * A real number with a point, an exponent, or both.
+ *
+ * @remarks
+ * ANCHORED AT BOTH ENDS, which is the whole of its job. Three shapes: `1.5`
+ * and `5.` (digits, point, optional digits), `.5` (point, digits), and a bare
+ * digit run — each with an optional signed exponent.
+ *
+ * The bare `\d+` arm is unreachable ALONE, because a point-less digit run with
+ * no exponent is already claimed by `INTEGER_PATTERN` upstream. It is not dead
+ * code: it is exactly what lets an exponent attach to a digit run that has no
+ * point, and removing it breaks `1e5` and `1e-5` [measured: the same pattern
+ * with that arm deleted matches neither].
+ *
+ * What the anchors buy is the refusals. `1.2.3` carries a second point, `1e`
+ * an exponent with no digits, `1+` a trailing sign — none matches, and each
+ * falls through to `symbol`, which is where the cluster that turns them into
+ * `unreadable-token` will pick them up. Any pattern that reaches its verdict
+ * by asking which CHARACTERS a lexeme contains rather than what shape they
+ * form admits all three, and misclassifies `...` as a number on the way.
+ */
+const DECIMAL_PATTERN = /^[+-]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?$/;
 
 /**
  * Advance past everything between tokens: whitespace, line comments and block
@@ -418,10 +439,20 @@ function scanWordToken(source: string, start: number): TokenDraft {
  * Decide what a word-shaped lexeme is.
  *
  * @remarks
- * A bare `.` is the dotted-pair marker, never a symbol. The number patterns are
- * the minimum the live tests constrain; the cluster that pits `.5`, `5.`,
- * `1e5`, `...`, `+` and `->list` against each other is what forces the full
- * R7RS shapes and the number-shaped-non-number refusals.
+ * A bare `.` is the dotted-pair marker, never a symbol. Everything else is
+ * decided by trying the two anchored number patterns and falling through:
+ * `+`, `-`, `...` and `->list` are symbols because they never start a number,
+ * and `list2` is a symbol because a digit inside a lexeme is not a digit at
+ * the front of one.
+ *
+ * DELIBERATELY WRONG FOR THREE LEXEMES, and disclosed: `1.2.3`, `1e` and `1+`
+ * fall through to `symbol`, where [read: README.md § Scope of the syntax] says
+ * each is one `unreadable-token`. The decision procedure that settles them —
+ * a lexeme that STARTS number-shaped must parse as a full real or it refuses —
+ * needs `classifyWord` to reach a cause, and a cause is the drain loop's to
+ * build. `exceptions — comments and unreadable tokens` owns it, and the three
+ * rows pinning them to `symbol` here will fail loudly there rather than rot
+ * into a vacuous pass.
  */
 function classifyWord(lexeme: string): TokenKind {
 	if (lexeme === '.') {

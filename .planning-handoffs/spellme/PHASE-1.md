@@ -3,6 +3,32 @@
 
 # Phase 1 — `lib/scanning`, then `spellme`
 
+> ## ⏸ MOTHBALLED 2026-09-16 — READ THIS BEFORE ANYTHING BELOW
+>
+> **This file is the campaign's long RECORD, not its resumption pointer.** The
+> workstream is mothballed; a cold start begins at
+> [`./RESUME-MOTHBALLED.md`](./RESUME-MOTHBALLED.md), which is the **only** live
+> pointer and which tells you what is owed, in what order, and what to
+> re-measure before believing any number anywhere — including in this file.
+>
+> **Everything here is durable record or dated measurement.** §§ Where things
+> stand, Rulings of record and Traps remain the maintained three and are still
+> worth reading in full; every count in them was true when written.
+>
+> ⚠ **Every `PHASE1-WAVE-*` and `WAVE-*` brief this file links is TOMBSTONED.**
+> Those paths still exist, but their content was cleared on 2026-09-16 and each
+> now carries a recovery command instead. Following one of those links lands you
+> on a tombstone, not on live status — that is the intended behaviour, not a
+> broken link.
+>
+> ⚠ **Wave 4's code is complete and the wave was never CLOSED.** All 22
+> `core.test.ts` un-skips are green; `ar-5` is **due and unrun**, seven authored
+> regression locks are owed, and this file has no wave-4 close section. The
+> banners further down predate that and describe wave 4 as under way. They are
+> the sixth instance of the stale-next-banner defect this file documents about
+> itself, and they are left in place rather than rewritten because the record is
+> what this file is for — **this banner is the correction.**
+
 **Phase 0 is closed. Phase 1 is UNDER WAY.** The canon is the in-repo READMEs
 and DOCS.md sketches, and this file deliberately does not restate them.
 

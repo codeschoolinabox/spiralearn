@@ -496,13 +496,23 @@ provenance, Shared-worktree git mechanics. **Governance may itself have changed
 extract it with `sed -n '<a>,<b>p'`, the range will usually catch the **closing
 fence** too, and bash then prints `unexpected EOF while looking for matching` on
 stderr **after** the correct output. The output is still right; do not read the
-noise as a failed command. Diff it against the 13-row baseline there. ⚠ **That
-baseline is 13 because it was taken BEFORE the two mothball commits that publish
-it — the command returns 15 the moment they land, and a list cannot name the
-commit that adds it.** So the two extra rows you should expect are `625d3485`
-(the probe promotion) and `3b034c0c` (the mothball). **Anything beyond those
-fifteen means someone else has been in this module** — read those bodies before
-doing anything else.
+noise as a failed command. ⚠ **DO NOT COMPARE ROW COUNTS against the baseline
+there.** That baseline was captured before the commits that publish it, so it
+was stale the moment it landed: 13 at capture, 15 once the mothball commits
+landed, 16 after the commit that corrected this very sentence. **A row count
+cannot be a drift alarm in a file that is itself a row.**
+
+Use the self-locating form instead, which cannot rot:
+
+```sh
+git log -1 --format='%h %ad %s' --date=short -- .planning-handoffs/scanme/RESUME.md
+```
+
+**That is this campaign's last commit.** Every ledger row up to and including it
+is this campaign's; **any row after it is someone else's** — read that body
+before touching the module. ⚠ The one case this misreads is a peer editing
+`RESUME.md`, which is itself something you want to know about, so investigate
+rather than assume.
 
 **3. Catch up on every dependency surface this lens consumes.** These are the
 modules `scanme` reads, and a change in any of them can silently invalidate a

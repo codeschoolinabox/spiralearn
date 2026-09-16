@@ -46,10 +46,12 @@ reasoning. There is one **FLAG** — a design question the work surfaced but did
 not resolve — in § OWED, item 4. It does not block anything.
 
 **What to expect when you wake it.** This repository is shared and moves fast:
-**38 commits landed from other workstreams during a single session of this
-one**. Assume every number in § VOLATILE is wrong, assume peers have changed the
-surfaces this work consumes, and run § WAKE-UP CHECKLIST before believing
-anything. The checklist is written to be run verbatim.
+**40 commits landed from other workstreams during a single session of this one**
+`[measured: git rev-list --count 81d0bb23..efd50d4d]` — a durable count between
+two fixed SHAs, so it cannot rot. Assume every number in § VOLATILE is wrong,
+assume peers have changed the surfaces this work consumes, and run § WAKE-UP
+CHECKLIST before believing anything. The checklist is written to be run
+verbatim.
 
 ---
 
@@ -59,17 +61,20 @@ None of this expires with drift.
 
 ### The commit ledger — this workstream's SHAs, complete
 
-| SHA                                        | what                                                                                                                                                                                |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `3dea9800a66da687f26116aa34587c86bcbdea5f` | **Phase 0**, committed and approved at the human gate. 19 files, 5,083 insertions. AR-1 ran four rounds, AR-2 three.                                                                |
-| `ae06fe4b`                                 | docs — a stale wave number in the loss ledger, corrected after the wave order changed.                                                                                              |
-| `5d58aa60150c17973ba657b7abc404a27735af0c` | **Phase 1, wave 0, `U0a`** — the parse-facts reduction becomes the shared leaf `lib/distilling/`, and the level spine stops declaring its own vocabulary. 17 files, 945 insertions. |
+⚠ **The baseline SHA for any review of `U0a` is `efd50d4d`** — `5d58aa60`'s
+parent `[measured: git rev-parse 5d58aa60^]`. It lives here, not in § VOLATILE:
+a commit's parent cannot rot. **Do not use `ae06fe4b` as a baseline** — it is an
+ancestor but not the parent.
 
-| `f1bca31e5a696b239b35ccb91840156bc4c213f4` | **The mothball** — this document,
-plus the three superseded plan files archived verbatim under `archive/` with
-their own loss ledger in `archive/README.md`. |
+| SHA                                        | what                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `3dea9800a66da687f26116aa34587c86bcbdea5f` | **Phase 0**, committed and approved at the human gate. 19 files, 5,083 insertions. AR-1 four rounds, AR-2 three.                                                                                                                                                                                                 |
+| `ae06fe4b`                                 | docs — a stale wave number in the loss ledger, corrected after the wave order changed.                                                                                                                                                                                                                           |
+| `5d58aa60150c17973ba657b7abc404a27735af0c` | **Phase 1, wave 0, `U0a`** — the parse-facts reduction becomes the shared leaf `lib/distilling/`; the level spine stops declaring its own vocabulary. 17 files, 945 insertions. Parent `efd50d4d`.                                                                                                               |
+| `f1bca31e5a696b239b35ccb91840156bc4c213f4` | **The mothball** — this document, plus the three superseded plan files archived verbatim under `archive/`.                                                                                                                                                                                                       |
+| `bbd694b5b70198c8b8b2d3e94fa5fa4cfc1a498f` | **AR-5 + cold-review fixes.** ⚠ **Not docs-only** — it changed four SOURCE files (`lib/distilling/{types.ts,README.md,DOCS.md}`, `language-levels/types.ts`), narrowing a false claim in each. If a dependency-surface log shows this SHA touching the constraint file, **that is this workstream, not a peer.** |
 
-That is the entire ledger — **four commits**. Every other commit in this window
+That is the entire ledger — **five commits**. Every other commit in this window
 belongs to a peer and is on no list this workstream will ever take.
 
 ⚠ **A review's changeset here is a SHA LIST, never `baseline..HEAD`.** `main`
@@ -128,9 +133,10 @@ else.**
 Because `language-levels/types.ts` re-exports from it (R-P1-4), whatever that
 file imports becomes a **type edge of the language-level spine**. An embody
 import there would silently break that region's stated invariant that no type
-edge runs from levels into embody — and **no lint rule can catch it**: the
-subsystem-boundary zones bar `<subsystem>/lib/**`, and the shared leaf tier is
-not under a subsystem, which is the very reason the leaf lives there.
+edge runs from levels into embody — and **the repo's existing subsystem-boundary
+zones do not reach this tier**: the subsystem-boundary zones bar
+`<subsystem>/lib/**`, and the shared leaf tier is not under a subsystem, which
+is the very reason the leaf lives there.
 
 The natural mistake is in plain view: `nodePath` is `NodePath` in embody, and
 reaching for the precise type is the obviously-right instinct. It is written
@@ -160,8 +166,9 @@ claims go false only once quiz's gate becomes a _second_ consumer, which is
 
 | file                                     | the clause that goes false                                                                                                                                                                           |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `orchestrate/DOCS.md`                    | _"…keeps one validate per settle and per level, and **one place that assembles the parse facts**."_                                                                                                  |
+| `orchestrate/DOCS.md:569`                | ⚠ **the clause WRAPS — grepping the published string returns nothing; grep `one place that` instead.** It reads _"…and one place that assembles the parse facts."_                                   |
 | `language-levels/DOCS.md` § Out of scope | ⚠ **not** _"the caller's job"_, which stays true — it is _"**done once where validate is memoized**"_. Quiz's gate distils outside the memo.                                                         |
+| `language-levels/jej/DOCS.md:188`        | ⚠ **A THIRD site carrying the same clause as `jej/README.md`** — _"done once where the answer is memoized"_, in its caller-owes bullet. Amend it with the other two.                                 |
 | `language-levels/jej/README.md`          | ⚠ **NOT the same clause — grep for this one, not DOCS.md's.** Its out-of-scope bullet reads _"done once where **the answer** is memoized"_, where `DOCS.md` says _"where **validate** is memoized"_. |
 
 **Frame it as a discharge, not a discovery:** the closed quiz contract already
@@ -224,6 +231,12 @@ of the five "parallel" leaves would have gone BLOCKED on first run.
 | `grade-option` | `lib/grade-option.js`, **`lib/build-quiz.js`**                                           |
 | `decorations`  | `lib/decorations.js`, **`lib/build-quiz.js`**                                            |
 | `mastery`      | `core.js`, **`lib/build-quiz.js`**, **`lib/grade-option.js`**, **`lib/grade-ranges.js`** |
+
+⚠ **"Clean" means clean of INTRA-MODULE edges only — the column heading
+undersells it.** Four of the six oracles also runtime-import `embody/index.js`
+and three import `lib/questioning/quizzing`. Those cross-region edges are the
+ones most likely to have moved on a drifted tree; the blocking conclusions above
+are unaffected, but check them before assuming a leaf is isolated.
 
 So the derivation is not the _last_ leaf, it is the **first**, and the mastery
 fold is not before it but after all of them.
@@ -468,7 +481,7 @@ resumer can tell whether the tree drifted a little or a lot.
 | quantity                                                                   | value when mothballed                                                                                                                                                                                                                                         |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ~~HEAD at the `U0a` commit~~ — **moved to § DURABLE**; a parent never rots | see the ledger                                                                                                                                                                                                                                                |
-| commits by peers during one session of this work                           | **38**, between `81d0bb23` and `efd50d4d`                                                                                                                                                                                                                     |
+| ~~commits by peers during one session~~ — **durable; see § DURABLE**       | —                                                                                                                                                                                                                                                             |
 | `3dea9800` still an ancestor of HEAD                                       | yes                                                                                                                                                                                                                                                           |
 | `tsc --noEmit`                                                             | **9 errors, all under `src/lib/embody/.../aithor/`**; zero elsewhere                                                                                                                                                                                          |
 | `vitest --project unit`, whole repo                                        | Test Files **8 failed** / 492 passed / 8 skipped (508)                                                                                                                                                                                                        |
@@ -483,6 +496,13 @@ resumer can tell whether the tree drifted a little or a lot.
 Files entered and left the set as peers landed and fixed their own work. This is
 the single most misleading number in this document. **Never compare against the
 table above; compare against a run you made yourself in the same session.**
+
+⚠ **And that is still not enough.** A cold reviewer running this checklist saw 8
+failed and then 9 failed **within one session**, the extra being
+`orchestrate/tests/index.test.tsx` — a **load-dependent timeout** that passes
+3/3 in isolation (~1.5 s) and fails under full-suite load (~6.4 s). So **before
+calling any file a new failure, re-run that file alone.** A count landing back
+on 8 is the trap: identity churn hides under a stable number.
 
 ---
 
@@ -518,7 +538,10 @@ git rev-list --count 5d58aa60..HEAD    # how many foreign commits since this wor
 # 3. Catch up on EVERY dependency surface this work consumes, from the last
 #    workstream SHA. Read the subjects; anything touching these paths may have
 #    moved a contract under you.
-git log --oneline 5d58aa60..HEAD -- \
+git log --oneline bbd694b5..HEAD -- \
+  src/pages \
+  src/lib/study-lenses/lenses/quiz \
+  src/lib/study-lenses/lenses/socratize \
   src/lib/study-lenses/orchestrate \
   src/lib/study-lenses/embody \
   src/lib/study-lenses/language-levels \
@@ -545,7 +568,7 @@ node scripts/repo-facts.mjs
 ```
 
 ```bash
-# 6. The constraint no linter can enforce (see § DURABLE).
+# 6. The constraint no lint rule CURRENTLY enforces (see § DURABLE).
 #    MUST print exactly one line: the acorn import. Anything else is a defect.
 grep -n "^import" src/lib/study-lenses/lib/distilling/types.ts
 ```
@@ -615,12 +638,27 @@ orphaned suite runs green against the orphan.
 **STATUS: DISCHARGED.** It fired at the mothball boundary, 2026-09-16, over the
 SHA list `5d58aa60`, and returned **CONSIDER**. Its full verdict, the two fixes
 applied before mothballing, the three record corrections owed to the deletion
-commit's body, and the work it left owed are all in § AR-5 OUTCOME below. ⚠
+commit's body, and the work it left owed are all in § AR-5 OUTCOME below. ⚠ ⚠
+**AR-5 ran over `5d58aa60` ONLY.** `bbd694b5` landed afterwards and changed four
+source files, so the actual last-commit-before-handoff was never reviewed. Its
+changes are prose inside doc comments, which is why this was accepted rather
+than re-run — but a resumer dispatching AR-5 for `U0b` should put `bbd694b5` on
+the SHA list.
+
 **The items it left owed are owed BEFORE `U0b` commits** — chiefly the
 four-stage guard's missing clause-isolating fixtures. **No ceremony level
 removes AR-5.** Its trigger is "after all increments complete, before the final
 commit and the push prompt, **or at the last commit before a handoff, whichever
 comes first**".
+
+### 2b. AR-5's owed-work items — **all agent-doable**, before `U0b` commits
+
+**Trigger:** immediately, alongside item 2. Enumerated in § AR-5 OUTCOME under
+_OWED as work_. All six belong to an agent, not the human.
+
+⚠ **One is live RIGHT NOW:** _"if the deletion slips, put a one-line header on
+the orphan"_ — checklist step 9 will show the deletion HAS slipped, so that
+header is owed on arrival, not conditionally.
 
 ### 3. `U0b` — the next unit of work
 
@@ -733,8 +771,11 @@ here:
   `'"unterminated'` fails all four; `'1 +'` fails ast+entwined+environment; the
   hand-built fixture sets `entwined` and `environment` false together. Fix:
   three more hand-built `Facts` fixtures in the style already at
-  `tests/assemble-parse-facts.test.ts`, one each isolating `tokens`, `ast`,
-  `entwined` — **and rename the existing test**, whose name says "the
+  **`src/lib/study-lenses/lib/distilling/tests/assemble-parse-facts.test.ts`** ⚠
+  (absolute on purpose — a file of that exact basename ALSO exists at
+  `orchestrate/lib/validating/tests/`, and that one is the orphan § OWED 1
+  deletes; writing this work there would lose it), one each isolating `tokens`,
+  `ast`, `entwined` — **and rename the existing test**, whose name says "the
   environment stage failed" while its fixture fails two. **This is the
   highest-value addition before a multi-month dormancy**, and it is inherited
   from the original suite rather than introduced by the transport.

@@ -89,7 +89,9 @@ grep -n "Rulings taken 2026-09-04 onward" .planning-handoffs/orchestrate-ux/DECI
 - **R-AU** — a cluster that comes up GREEN the moment it is un-skipped has no
   red phase, so `ar-3` fires ONCE over it as a test-strategy review, **AR-4 is
   `n/a`**, and it commits as a pin whose implementation diff is empty.
-- **R-AX** — a no-red cluster may FOLD into its neighbour.
+- **R-AX** — a no-red cluster may FOLD into its neighbour. ⚠ **As written the
+  ruling is scoped to two named clusters in `derive-caption.test.ts`**; reading
+  it as a general licence is an INFERENCE, not the ruling. Put it to the human.
 - **R-AR** — the sixteen 🔍 sandbox checkpoints **BLOCK increment A's commit**.
 - **R-AS** — increment B's pathspec widening is **not** pre-authorised; the
   agent stops and re-asks.
@@ -115,11 +117,12 @@ census that reads the table and the prose above it and stops is not a census.
 
 Baseline for AR-5, recorded at the Phase-1 plan's approval: **`a24231db`**.
 
-The 27 campaign-scoped commits since that baseline, newest first — recover any
+The 28 campaign-scoped commits since that baseline, newest first — recover any
 body with `git show -s --format=%B <sha>`:
 
 ```text
-d5d1f372  ★  THIS MOTHBALL — the document you are reading
+9d304f84  ★  THIS MOTHBALL as you are reading it (validation fixes)
+d5d1f372  ★  the mothball document's first commit
 7fa0cc13  ★  AR-5's two BLOCKERs discharged; two wrong counts corrected forward
 5d58aa60  ⚠ FOREIGN but campaign-scoped — a peer's parse-facts→lib/distilling move
 a60c4ac1  R2  one station per given station, each drawn as what it stands
@@ -307,16 +310,21 @@ Each of these cost real time. They are written here so nobody buys them twice.
 
 ## 1.9 ⛔ Declared greens — mutants that survive on purpose
 
+⚠ **The ids are the campaign's own and they have gaps: G3, G4 and G5 are absent
+because they were KILLED** — G3 and G4 by tests added at the C-lane's pin, G5 by
+the matchers R-AY authorised. They survive only in commit bodies. What follows
+is what still survives at HEAD.
+
 Do not re-propose these as findings; each was measured and has a recorded
 reason.
 
-| id  | mutant                                                                   | why it survives                                                                                                                                                                                                                                        |
-| --- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| G1  | `unreached` derived as a SPAN rather than a count                        | every `waiting` run is a contiguous suffix by contract; no LEGAL input distinguishes them, and the invariant is covered a layer down in `embody/tests/derive-accessibility.test.ts`                                                                    |
-| G2  | `Object.freeze` substituted for `freezeInPlace` on the flat caption arms | nothing for a deep freeze to reach that a shallow one does not                                                                                                                                                                                         |
-| G6  | `empty` counting `standing !== 'openable'`                               | only ever computed when zero stations wait, where the predicates coincide — a real cost of C4's ordering                                                                                                                                               |
-| N6  | C6's coherence guard relocated below the `empty` binding                 | no test enforces the placement; it is held by a compile-time effect and by C4's ordering rule                                                                                                                                                          |
-| —   | **the kit-count glyph entirely — presence AND separator**                | no test mentions `▾` at all [measured: `grep -c "▾" src/lib/study-lenses/orchestrate/rail/tests/index.test.tsx` → 0], so deleting the whole span passes all 33. An earlier wording said only the SPACE was unpinned and understated it. Home is 🔍 T16 |
+| id  | mutant                                                                   | why it survives                                                                                                                                                                                                |
+| --- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1  | `unreached` derived as a SPAN rather than a count                        | every `waiting` run is a contiguous suffix by contract; no LEGAL input distinguishes them, and the invariant is covered a layer down in `embody/tests/derive-accessibility.test.ts`                            |
+| G2  | `Object.freeze` substituted for `freezeInPlace` on the flat caption arms | nothing for a deep freeze to reach that a shallow one does not                                                                                                                                                 |
+| G6  | `empty` counting `standing !== 'openable'`                               | only ever computed when zero stations wait, where the predicates coincide — a real cost of C4's ordering                                                                                                       |
+| N6  | C6's coherence guard relocated below the `empty` binding                 | no test enforces the placement; it is held by a compile-time effect and by C4's ordering rule                                                                                                                  |
+| —   | **the kit-count glyph entirely — presence AND separator**                | no test mentions `▾` at all, so deleting the whole span passes all 33. ⚠ **No 🔍 T-row observes it either** — T16 reads the TRAY's text, not the control's glyph — so it is unpinned by test AND by checkpoint |
 
 ## 1.10 Loss ledger — what was absorbed into this file
 
@@ -588,21 +596,33 @@ PATHS="src/lib/study-lenses/orchestrate .planning-handoffs/orchestrate-ux src/li
 git rev-parse HEAD
 git log --oneline 80306ad9..HEAD -- $PATHS | wc -l      # 149 at d5d1f372; expect 150 (see § 2.1)
 git log --oneline d5d1f372..HEAD -- $PATHS              # anything here landed AFTER the mothball
-git status --porcelain -- $PATHS                        # peers hold paths dirty; NONE of it is yours
+git status --porcelain -- $PATHS                       # was EMPTY at mothball; anything here is a peer's
 ```
 
-**2. Catch up on every dependency surface this work consumes.** The rail
-composes over all of these; a change in any of them can move the suite without
-touching `rail/`.
+**2. Catch up on every dependency surface this work consumes.** The rail ⚠ **The
+range starts at `a60c4ac1`, the last commit that touched the implementation —
+NOT at the mothball commit.** Two `.md` files in this list moved between those
+two points, so a range starting at the mothball shows nothing and lies.
+**`rail/DOCS.md` and `rail/README.md` are in this list on purpose**: an earlier
+revision omitted them and returned empty while both had in fact moved. composes
+over all of these; a change in any of them can move the suite without touching
+`rail/`.
 
 ```bash
-git log --oneline a60c4ac1..HEAD -- src/lib/study-lenses/embody/types.ts \
-  src/lib/study-lenses/embody/tests/derive-accessibility.test.ts \
-  src/lib/study-lenses/orchestrate/types.ts \
-  src/lib/study-lenses/orchestrate/display-labels.ts \
+git log --oneline a60c4ac1..HEAD -- \
+  src/lib/study-lenses/orchestrate/rail/DOCS.md \
+  src/lib/study-lenses/orchestrate/rail/README.md \
+  src/lib/study-lenses/orchestrate/rail/types.ts \
+  src/lib/study-lenses/orchestrate/rail/index.tsx \
+  src/lib/study-lenses/orchestrate/rail/tests/index.test.tsx \
   src/lib/study-lenses/orchestrate/rail/derive-stations.ts \
   src/lib/study-lenses/orchestrate/rail/derive-caption.ts \
+  src/lib/study-lenses/orchestrate/DOCS.md \
+  src/lib/study-lenses/orchestrate/types.ts \
+  src/lib/study-lenses/orchestrate/display-labels.ts \
   src/lib/study-lenses/orchestrate/index.tsx \
+  src/lib/study-lenses/embody/types.ts \
+  src/lib/study-lenses/embody/tests/derive-accessibility.test.ts \
   src/lib/utils/freeze-in-place.ts src/lib/utils/deep-freeze-except.ts \
   DEV.md AGENTS.principal.md eslint.config.mjs eslint-rules/newspaper-order.mjs
 ```
@@ -615,10 +635,22 @@ npx vitest run --project unit src/lib/study-lenses/orchestrate/rail/tests/index.
 npx tsc --noEmit 2>&1 | grep -cE "\(\d+,\d+\): error"
 npx tsc --noEmit 2>&1 | grep -c "study-lenses/orchestrate"   # MUST be 0
 
-⚠ Both `grep -c` forms above **exit 1 when the count is 0**, so do not chain them
-with `&&` — the passing case looks like a failure.
 node --version                                               # engines floor is >=22.11.0
 ```
+
+⚠ Two things about those greps. Both `grep -c` forms **exit 1 when the count is
+0**, so never chain them with `&&` — the passing case reads as a failure. And
+`\d` is **not POSIX ERE**: it works only because `grep` here is **ugrep**. Under
+GNU grep that pattern matches nothing and returns `0`, which reads as "no type
+errors". Cross-check once with `[0-9]` and confirm both give the same number.
+
+⚠ **`$PATHS` does not survive a fresh shell.** If your harness runs each command
+in its own shell, re-export it before every step.
+
+⚠ **`npx` has resolved an out-of-repo binary in this repo before and lied about
+the result** [read: commit `5d58aa60`'s body]. It resolved correctly throughout
+this campaign, but if a tool's output looks impossible, re-run it as
+`./node_modules/.bin/<tool>` before believing it.
 
 **4. Re-run the lane diagnostic rather than trusting § 2.2.** Open every
 remaining cluster, measure, restore md5-identical, and **verify the restore**:
@@ -639,7 +671,7 @@ change if those move. **Do not re-read the prose — run the suites**; if any
 fails, the dependency moved and § 1.8 needs re-measuring, not trusting:
 
 ```bash
-# vitest/chai matcher semantics + jsdom DOM semantics + RTL dispatch
+# vitest/chai matcher semantics and jsdom DOM semantics. NOT RTL dispatch — see step 6
 npx vitest run --project unit src/lib/study-lenses/orchestrate/rail/tests/
 # the .toThrow matcher arguments R-AY added are the live pin on message matching
 npx vitest run --project unit src/lib/study-lenses/orchestrate/rail/tests/derive-caption.test.ts
@@ -649,17 +681,19 @@ npx vitest run --project unit src/lib/study-lenses/orchestrate/rail/tests/derive
 taken from this document:
 
 - Does `hidden` still not block `fireEvent.click`? ⛔ **THERE IS NO LIVE PIN FOR
-  THIS, and an earlier draft of this document claimed there was.** The R2 test
+  THIS, AND NO CHEAP ONE CAN BE BUILT UNTIL R5.** The R2 test
   `a closed tray s entry sits inside something hidden` is a pure structural
-  `querySelector` assertion — **it clicks nothing**. The only tests that click
-  an entry inside a hidden tray are the two settled intent tests, and they live
-  in the still-skipped Interfaces cluster. So the suite goes green while
-  measuring nothing about this claim — this document's own worst failure mode,
-  sitting inside the checklist meant to guard against it. **To actually test
-  it**, open the Interfaces cluster per step 4's recipe and check HOW its red
-  tests fail: a swallowed click shows up as `toHaveBeenCalledWith` on an
-  uncalled spy while the query found the element. React/RTL/jsdom may all have
-  moved.
+  `querySelector` assertion — **it clicks nothing**. The two settled tests that
+  DO click an entry inside a hidden tray sit in the still-skipped Interfaces
+  cluster — **and even opening that cluster does not decide it**, because tray
+  entries carry **no `onClick` at all** until R5 implements the intent (§ 1.7b).
+  So an uncalled spy is the BASELINE symptom, not evidence of a swallowed click,
+  and the settled tests' `if (entry)` guards add a third indistinguishable
+  cause. **The honest position: this is an UNVERIFIED ASSUMPTION until R5 wires
+  the handler**, at which point those two tests become a real pin. If you need
+  the answer sooner, write a throwaway probe OUTSIDE the repo. ⚠ The inverse is
+  what actually bites: a `disabled` entry WOULD have its click swallowed, by
+  React rather than jsdom. Never `disabled`.
 - Does JSX still strip newline-adjacent whitespace? No test pins it — **it is a
   declared green**. Re-measure through `@babel/preset-react` if you rely on it.
 - Is `@typescript-eslint/no-non-null-assertion` still `error` here?
@@ -679,8 +713,14 @@ an R-AU PIN, and four of these steps do not apply to it.** On a pin:
   block is red" and "a moved passing count is a collision" are full-cycle
   signals and both fire as false alarms here. Confirm instead: zero failures,
   and the passing count rose by exactly the cluster's size.
-- **Steps 5, 7, 8 and 12's mutation clause do not apply** — a pin writes no
+- **Steps 5, 7 and 12's mutation clause do not apply** — a pin writes no
   implementation, and `git diff` on `rail/index.tsx` MUST come out empty.
+- **Step 6 (patch-or-reroll) does not apply either** — nothing was implemented,
+  so there is no roughness to judge. If the cluster comes up RED the pin premise
+  is dead: stop, re-measure, and run it as a full-cycle cluster instead.
+- ⚠ **Step 8 still applies IN PART.** A pin has no Refactor, but it DOES run
+  `git add` — so its peer-edit check is mandatory. Run step 8's revision-range
+  commands even though you are not refactoring against the sketch.
 - **Step 11 is AR-4 `n/a`.** Record it in the settings line using `DEV.md`'s own
   form, which puts the annotation INSIDE the line:
   `work: software · twin-doc: user · ceremony: full (AR-4 n/a) · prospective`
@@ -701,9 +741,23 @@ ceremony THE HUMAN'S ALONE. Ask before opening it** — see § 3.5.
 6. **Patch-or-reroll** (`DEV.md` step 7b).
 7. `npx eslint <impl file>`.
 8. **Refactor against `rail/DOCS.md`** §§ Execution phases 3–4 and Structural
-   constraints — **after** re-running
-   `git diff -- src/lib/study-lenses/orchestrate/rail/DOCS.md` to confirm a
-   peer's edit has not reached either section. If it has, **STOP**.
+   constraints — **after checking whether a peer has moved it**. ⛔ **Use a
+   REVISION RANGE, not a bare `git diff`.** `git diff -- <path>` compares the
+   worktree to the index: on a clean tree it prints nothing and exits 0 even
+   when the file has been rewritten by a commit. Two peer commits edited
+   `rail/DOCS.md` after the last implementation commit and a bare `git diff`
+   showed neither. Run instead:
+
+   ```bash
+   git log --oneline <last implementation commit>..HEAD -- \
+     src/lib/study-lenses/orchestrate/rail/DOCS.md
+   git diff <last implementation commit>..HEAD -- \
+     src/lib/study-lenses/orchestrate/rail/DOCS.md
+   ```
+
+   If any hunk reached § Execution phases or § Structural constraints, **STOP**
+   and say so.
+
 9. `npx eslint` **and** `npx prettier --check` on every modified file, from the
    repo root, reading each exit code **from the linter itself, never from a
    pipeline**; `npx markdownlint-cli2 --no-globs "<file>"` on any modified
@@ -800,8 +854,10 @@ disposition:
 **Strays in the repo that are NOT this campaign's**, left untouched and named so
 nobody attributes them: `scanme-frames.tmp.cjs` and
 `.planning-handoffs/language-agnostic-study-lenses/` — both genuinely untracked,
-and ⚠ **the second sits INSIDE this campaign's pathspec**, so it will appear
-under your own `git add` target.
+⚠ **Neither is inside this campaign's pathspec.** `$PATHS` is
+`.planning-handoffs/orchestrate-ux`, and the second stray is its SIBLING, so
+`git status --porcelain -- $PATHS` will NOT show it. An earlier revision of this
+list claimed it would.
 
 ⚠ **An earlier draft of this list also named
 `src/lib/study-lenses/lib/distilling/` and

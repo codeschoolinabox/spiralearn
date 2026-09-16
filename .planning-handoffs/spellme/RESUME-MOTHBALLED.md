@@ -139,8 +139,13 @@ three can change:
 - **Is `worktree.baseRef` set?**
   `grep -nE "worktree|baseRef" .claude/settings.json .claude/settings.local.json`
 - **Is `pinned-guard.py` registered?**
-  `grep -c pinned-guard .claude/settings.json` — while it is 0, **plant no new
-  `PINNED(` markers**.
+  `grep -c pinned-guard .claude/settings.json || true` — while it is 0, **plant
+  no new `PINNED(` markers**. ⚠ The `|| true` matters for the same reason as in
+  § Wake-up 2: `grep -c` exits 1 on a count of 0, which is the **correct**
+  answer, and a chained run aborts on success without it.
+- ⚠ **`git grep` searches TRACKED files only**, and untracked paths existed at
+  mothball. When you need to see everything, use plain `grep -r`, or check
+  `git status --porcelain --untracked-files=all` first.
 
 ### 6. Re-derive the foreign-debt baseline, never inherit it
 
@@ -171,11 +176,18 @@ documents they govern. The count grep this file publishes is
 `grep -cE "^- \((human|orchestrator) ruling" .planning-handoffs/spellme/PHASE-1.md`,
 which returned **42** at mothball against **41** for a `human`-only pattern; the
 single difference is one `(orchestrator ruling, mechanical, 2026-08-25)` bullet.
-⚠ That 42 counts every ruling the campaign ever took, **not** the eleven listed
-in the table below, which are only the ones that still bind. Note the
-`orchestrator` alternation; a `human`-only pattern under-counts by one and a
-reviewer already reported a correct count as unreproducible for exactly that
-reason.
+⚠ **42 is a FLOOR, not a total, and this document asserted otherwise until a
+second cold-start validation caught it.** At least one ruling is **invisible to
+that anchored pattern**, its citation sitting mid-line inside a numbered item —
+`PHASE-1.md:1393`, `(human ruling 2026-08-30) LEAVE IT — it is a live fixture.`
+Find that class with an un-anchored `git grep -n "human ruling 2026-08-30"`. The
+wave-4 brief carried this warning and the absorption into this document dropped
+it: the subset-fix pattern, again.
+
+⚠ The table below lists **ten** rulings — not 42, and not the eleven an earlier
+revision claimed — only the ones that still bind. Note the `orchestrator`
+alternation; a `human`-only pattern under-counts by one and a reviewer already
+reported a correct count as unreproducible for exactly that reason.
 
 | date       | ruling                                                                                                                                                          |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -286,12 +298,19 @@ git grep -c "made at"   -- 'src/lib/study-lenses/lenses/spellme'   # expect: no 
 git grep -c "judged at" -- 'src/lib/study-lenses/lenses/spellme'   # expect: 4 files — the control
 ```
 
-⚠ **Run it unscoped and it returns 3, one of which is THIS DOCUMENT** — writing
-the retired word down makes the file a hit and self-invalidates the control.
-That is the self-poisoning hazard `DEV.md` § Sourced claims names, committed
-inside the paragraph teaching the instrument, and caught by the cold-start
-validation rather than by its author. **Always scope it to the code you actually
+⚠ **Run it unscoped and it returns 3, and NONE of the three is a real leftover**
+— two are this instrument teaching itself (this document and `PHASE-1.md`), and
+the third is a foreign false positive: `lenses/quiz/core.ts`'s
+`re-made at render.`, unrelated English in a peer's lens. Writing the retired
+word down makes the file a hit and self-invalidates the control — the
+self-poisoning hazard `DEV.md` § Sourced claims names, committed inside the
+paragraph teaching the instrument. **Always scope it to the code you actually
 changed**; "I fixed it" is not a claim and an unscoped count is not either.
+
+⚠ **And note what the scope cannot reach.** Pathspec'd to the module, this
+instrument cannot see `PHASE-1.md` — the one document § Owed item 3 requires you
+to write into. Re-scope it when the thing you changed is the record rather than
+the code.
 
 A second recurring trap: **importing a neighbour's vocabulary from the first
 line that matches rather than the line that defines it.** One Glossary entry
@@ -309,9 +328,13 @@ git log --format='%h %s' --since='2026-09-09 00:00' -- \
 
 `5e889fa1` `6c3d860a` `58e3f780` `4a5dc674` `903dea04` `b003dfee` `d02fb1e3`
 `2d322238` `ad1c4267` `c37c65ed` `d36788e2` `81d0bb23` `fbf3b4b0` `38939c86`
-`89987189` `013d374e` `f132bcdf` `5eb9b392` `efd50d4d` — **nineteen**, plus the
-tombstoning and this document, which no list can contain because a commit cannot
-name itself.
+`89987189` `013d374e` `f132bcdf` `5eb9b392` `efd50d4d` — **nineteen** code and
+record commits, plus three the list cannot contain because a commit cannot name
+itself: `20483202` (the mothball, which created this document), `39d8317d`
+(`PHASE-1.md`'s mothball banner) and `c1a561ca` (this document's round-1
+revision). **Twenty-two are mine; the loop returns twenty-three**, the extra
+being the foreign one below. An earlier revision left `39d8317d` unaccounted
+for.
 
 ⚠ **`29dd64ef` appears in that loop and is FOREIGN** — a peer's cspell-pragma
 sweep across many modules. Do not attribute it here.
@@ -353,6 +376,14 @@ src/plugins/study-lenses/tests/remark-study-lenses.test.ts
 `lib/local-llm/tests/feasibility.test.ts` and
 `orchestrate/rail/tests/derive-stations.test.ts` — have since been fixed by
 peers. **That is exactly why this list is re-derived and never inherited.**
+
+⚠ **The count is EIGHT or NINE depending on the run, and the ninth is a second
+intermittent this document did not name until a cold-start validation met it.**
+`study-lenses--deprecated-architecture/lenses/quiz/tests/component.test.tsx`
+fails some whole-repo runs with
+`expected 'Confirm (1 selected)' to contain '0 selected'`, and passes 48/48 in
+isolation. It is not yours. Two runs of the same tree, with no writes between
+them, gave eight and then nine.
 
 ⚠ `orchestrate/tests/index.test.tsx` is a documented **intermittent** failure.
 Recognize it **by its assertion** — `keys duplicate-target proposals safely`,
@@ -423,18 +454,30 @@ before them.
    does — the 2026-09-09 ruling, `DOCS.md` phase 6, the Mermaid's two
    `Judged → Session` edges, and `settle`'s own JSDoc. No test anywhere asserts
    it, so nothing will force it. Closing it needs item 2's locks first.
-5. **The freeze defect — blocks wave 5's wiring.**
-   `freezeInPlace<SessionState>({ ...state,` — **three** call sites, not two:
-   `core.ts` at the wait branch, the fall branch, and `handOver`. Grep for the
-   quoted form above; an earlier revision quoted it without the type parameter
-   and matched nothing. In **both** `settle` and `handOver` it freezes the
-   **caller's** nested references through the spread. Reproduced. The defence
-   that production state is pre-frozen does not hold: `index.tsx`'s
+5. **The freeze defect — blocks wave 5's wiring.** **three** call sites, not
+   two: `core.ts` at `settle`'s wait branch, its fall branch, and `handOver`.
+   Find them with:
+
+   ```sh
+   grep -c 'freezeInPlace<SessionState>({' src/lib/study-lenses/lenses/spellme/core.ts   # expect: 3
+   ```
+
+   ⚠ **Do not grep for the `({ ...state,` form** — the source wraps, `({` ending
+   one line and `...state,` beginning the next, so it matches **nothing**. Two
+   earlier revisions of this item published a non-matching pattern: the first
+   omitted the type parameter, the second added it and still spanned the line
+   break. An agent following either gets a false all-clear on a stated wave-5
+   blocker. This is the campaign's own signature defect — a fix applied to a
+   subset — recurring inside the item that documents it, and it took a second
+   cold-start validation to catch. In **both** `settle` and `handOver` it
+   freezes the **caller's** nested references through the spread. Reproduced.
+   The defence that production state is pre-frozen does not hold: `index.tsx`'s
    `seedSession` returns a bare object literal with no freeze. ⚠ **Do not
    reflexively swap to `cloneAndFreeze`** — it deep-clones, so it would copy
    every `FallenElement → StreamElement → InputElement` per call and break
    reference identity with the stream. The cheap fix is to freeze the seed at
    its source, in `index.tsx`, which wave 4 was scoped out of.
+
 6. **A missing `ar-4`.** Increments 12 and 13 were collapsed into one commit
    (`efd50d4d`) — two red events, one increment — so increment 13 never received
    its own audit. Disclosed in that commit body. Either run it against

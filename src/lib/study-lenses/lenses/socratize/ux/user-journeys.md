@@ -144,12 +144,31 @@ between rungs. See § The control this document considered and refused.
 
 ## Journey 3 — the press that resolves nothing, and how much of a program it is
 
-⚠ **This journey was rewritten after measurement, and its original beat was
-false.** It had the learner press a semicolon and get nothing, on the reasoning
-that no analyzer has anything to say about a semicolon. **A semicolon resolves 3
-questions** — it sits inside its statement's anchor, so it opens the enclosing
-set exactly as any character of that statement would [measured 2026-09-11: the
-`;` at offset 19 → 3, at offset 78 → 3].
+⚠ **This journey has now been corrected twice, and the second correction
+over-corrected.** Its original beat had the learner press a semicolon and get
+nothing, on the reasoning that no analyzer has anything to say about a
+semicolon. A 2026-09-11 revision called that **false**, on the strength of one
+program: _"a semicolon resolves 3 questions — it sits inside its statement's
+anchor"_ [measured then: the `;` at offset 19 → 3, at offset 78 → 3].
+
+**A semicolon resolves 0, 1, 3 or 5, and which one depends on the statement it
+closes** [measured 2026-09-16 over the fixtures published at
+[`../README.md`](../README.md) § What a pick resolves]:
+
+| program                             | the semicolon resolves                           |
+| ----------------------------------- | ------------------------------------------------ |
+| `console.log("hello world");`       | **0** — and it is that program's only dead piece |
+| `for (let i = 0; i < 5; i++) { … }` | **0** at all three                               |
+| `function greet(name) { … }`        | **0**                                            |
+| `x;`                                | 1                                                |
+| `const x = 1;`                      | 3                                                |
+| the six-line `getData` program      | 3, 5, 5                                          |
+
+⚠ **So the original beat was right on half of these**, and the correction that
+called it false was the same generalize-from-one-fixture-family error this
+journey is otherwise about. The rule underneath is the one § What a pick
+resolves states: a semicolon is inside its statement's anchor **when that
+statement carries a question**, and outside every anchor when it does not.
 
 **On this program, almost everything opens something.** Measured over an
 82-character program, **2 of 42 elements** resolve no question at all, and both
@@ -169,7 +188,9 @@ learner meets both programs.**
 opens.
 
 **0:18.** They press again, one character to the left, on the `;`. A panel opens
-with the statement's questions.
+with the statement's questions — ⚠ **on this program.** On a program whose
+enclosing statement carries no question the same press opens nothing, and the
+learner has now pressed twice into silence.
 
 **0:22.** They press the indentation before a line. A panel opens — the
 enclosing block's questions.

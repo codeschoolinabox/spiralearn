@@ -139,6 +139,11 @@ than left to the grammar:
   building are separate files and the shape genuinely crosses between them. It
   is a governed contract, not a free implementation detail: that is the price of
   the split, named under the design commitments.
+- **Atmosphere** — everything between tokens that is not itself a token:
+  whitespace, line comments and block comments. Lisp's own word for the material
+  a scanner skips, glossed here because it is the one term this module's code
+  uses that its documents otherwise never name. Atmosphere produces nothing — no
+  token, and no trace in any span.
 - **Lexeme** — a token's text **as handed to an enlivener**: the token's source
   text with only the delimiters and escapes the reader itself owns already
   resolved. For a symbol, integer, decimal or boolean that is the verbatim

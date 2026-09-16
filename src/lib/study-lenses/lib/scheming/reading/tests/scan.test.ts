@@ -25,7 +25,7 @@ describe('scan', () => {
 		});
 	});
 
-	describe.skip('one — a single token of each kind', () => {
+	describe('one — a single token of each kind', () => {
 		it.each([
 			['foo', 'symbol'],
 			['42', 'integer'],
@@ -41,6 +41,40 @@ describe('scan', () => {
 			['#;', 'datum-comment'],
 		])('%s → one token of kind %s', (source, kind) => {
 			expect(scan(source).tokens[0]?.kind).toBe(kind);
+		});
+
+		it.each([
+			['foo'],
+			['42'],
+			['4.2'],
+			['"hi"'],
+			['#t'],
+			['('],
+			[')'],
+			['['],
+			[']'],
+			['.'],
+			["'"],
+			['#;'],
+		])('%s → exactly one token, never two', (source) => {
+			expect(scan(source).tokens).toHaveLength(1);
+		});
+
+		it.each([
+			['foo'],
+			['42'],
+			['4.2'],
+			['"hi"'],
+			['#t'],
+			['('],
+			[')'],
+			['['],
+			[']'],
+			['.'],
+			["'"],
+			['#;'],
+		])('%s → no failures', (source) => {
+			expect(scan(source).failures).toEqual([]);
 		});
 
 		it('a lone symbol → exactly one token', () => {

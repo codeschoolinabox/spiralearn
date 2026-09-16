@@ -117,11 +117,13 @@ census that reads the table and the prose above it and stops is not a census.
 
 Baseline for AR-5, recorded at the Phase-1 plan's approval: **`a24231db`**.
 
-The 28 campaign-scoped commits since that baseline, newest first — recover any
+The 30 campaign-scoped commits since that baseline, newest first — recover any
 body with `git show -s --format=%B <sha>`:
 
 ```text
-9d304f84  ★  THIS MOTHBALL as you are reading it (validation fixes)
+bba0632b  ⚠ FOREIGN but campaign-scoped — a peer removing an orphaned module
+866db1b9  ★  THIS MOTHBALL as you are reading it (round-2 validation fixes)
+9d304f84  ★  round-1 validation fixes
 d5d1f372  ★  the mothball document's first commit
 7fa0cc13  ★  AR-5's two BLOCKERs discharged; two wrong counts corrected forward
 5d58aa60  ⚠ FOREIGN but campaign-scoped — a peer's parse-facts→lib/distilling move
@@ -349,20 +351,26 @@ is the rulings register and the count of record.
 ## 2.1 The baselines
 
 ⚠ **Every number in this part is a BASELINE MEASURED 2026-09-16, not a fact.**
-Months will have passed. Peers share this worktree. **Re-measure all of it
-before you trust any of it** — § 4.1 tells you how.
 
-| what                              | value at 2026-09-16                                                                                                                                                                                  |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| HEAD (whole repo)                 | `5d58aa60` — **moved 5× in the final hour; expect it to have moved a great deal**                                                                                                                    |
-| campaign SHA list                 | **149** at `d5d1f372`, this document's first commit. ⚠ **Expect 150** — a context-free validation ran against that commit and its must-fixes landed in ONE follow-up commit, the campaign's tip      |
-| campaign tip                      | `a60c4ac1`                                                                                                                                                                                           |
-| `rail/tests/index.test.tsx`       | **20 passed \| 13 skipped (33)**                                                                                                                                                                     |
-| region suite                      | **29 files, 758 passed \| 13 skipped (771)**                                                                                                                                                         |
-| `npx tsc --noEmit`                | **9**, ALL foreign, ALL under `src/lib/embody/language-levels/just-enough-javascript/aithor/`, **0 under `orchestrate/`**. It read 13 → 11 → 9 across this campaign as peers fixed unrelated modules |
-| unpushed vs the `origin/main` REF | **170** total, **17** campaign-scoped. `origin/main` was at `c2ec49b9` (2026-09-06) and was NOT fetched                                                                                              |
-| node                              | **v20.11.0** against an `engines` floor of **`>=22.11.0`** — true for the whole campaign, nothing has ever blocked on it                                                                             |
-| dependency pins                   | react `^19.0.0` · vitest `^2.1.9` · `@testing-library/react` `^16.3.2` · jsdom `^26.1.0` · acorn `8.16.0`                                                                                            |
+⛔ **AND THE BASELINES MOVED WHILE THIS PART WAS BEING WRITTEN.** Two peer
+commits landed during the mothball itself — one of them between a `git add` and
+its `git commit`, putting a wrong count into an immutable body one paragraph
+after that body warned about the race. **This is not an anecdote; it is the
+operating condition.** Re-measure everything, every time. Months will have
+passed. Peers share this worktree. **Re-measure all of it before you trust any
+of it** — § 4.1 tells you how.
+
+| what                              | value at 2026-09-16                                                                                                                                                                                                     |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HEAD (whole repo)                 | `5d58aa60` — **moved 5× in the final hour; expect it to have moved a great deal**                                                                                                                                       |
+| campaign SHA list                 | **152**. ⚠ It moved **three times while this document was being written** — 149 → 150 → 152 — twice by peers, once between a `git add` and its `git commit`. Re-measure; never carry it                                 |
+| campaign tip                      | `a60c4ac1`                                                                                                                                                                                                              |
+| `rail/tests/index.test.tsx`       | **20 passed \| 13 skipped (33)**                                                                                                                                                                                        |
+| region suite                      | **28 files, 740 passed \| 13 skipped (753)**. ⚠ Was 29/758/771 hours earlier; a peer deleted an orphaned module (`bba0632b`) and the baseline moved under this document. The 13 skips are the rail's and are unaffected |
+| `npx tsc --noEmit`                | **9**, ALL foreign, ALL under `src/lib/embody/language-levels/just-enough-javascript/aithor/`, **0 under `orchestrate/`**. It read 13 → 11 → 9 across this campaign as peers fixed unrelated modules                    |
+| unpushed vs the `origin/main` REF | **170** total, **17** campaign-scoped. `origin/main` was at `c2ec49b9` (2026-09-06) and was NOT fetched                                                                                                                 |
+| node                              | **v20.11.0** against an `engines` floor of **`>=22.11.0`** — true for the whole campaign, nothing has ever blocked on it                                                                                                |
+| dependency pins                   | react `^19.0.0` · vitest `^2.1.9` · `@testing-library/react` `^16.3.2` · jsdom `^26.1.0` · acorn `8.16.0`                                                                                                               |
 
 ## 2.2 The lane diagnostic — MEASURED at R2, 2026-09-15
 

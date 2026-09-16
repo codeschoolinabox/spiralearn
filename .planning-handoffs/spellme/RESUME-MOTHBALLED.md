@@ -12,6 +12,29 @@ copy-pasted here on purpose.
 when you read it. Assume the tree has moved underneath every claim. The §
 Wake-up checklist exists because of that and is not optional.
 
+## The resumption prompt — paste this verbatim to restart the work
+
+```text
+Read .planning-handoffs/spellme/RESUME-MOTHBALLED.md end to end and follow it.
+
+It is the ONLY resumption pointer for the spellme Phase 1 workstream, which was
+mothballed 2026-09-16. Every other brief, plan and resume prompt is tombstoned.
+
+Do its § Wake-up checklist FIRST and completely, before believing any number in
+it or anywhere else. Every figure in § Volatile is a dated baseline, not a fact,
+and the repo has moved: peers commit to this shared worktree continuously.
+
+Then § Owed, in the order it gives. Item 1 is a mandatory ar-5 that is due and
+was never run, and item 2 re-fires its trigger, so two runs are owed.
+```
+
+⚠ **Two decisions were left open at mothball and never answered**, so a resumer
+inherits them rather than finding them settled: whether to run the due `ar-5`
+now or carry it, and how to dispose of the process departure disclosed in
+`efd50d4d` — two red events committed as one increment, leaving increment 13
+without its own `ar-4`. Both are § Owed items 1 and 6. **Neither is the
+resumer's to decide alone**; put them to the human in the first turn.
+
 ---
 
 ## For the human — re-orientation, because you will be cold too

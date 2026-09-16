@@ -179,9 +179,15 @@ can be the same population. **No anchor boundary can fall strictly inside an
 element** — node boundaries are token boundaries, and an element is a token or a
 run between them — so every offset inside one element has an identical
 containment set and element-granularity offsets are lossless [measured
-2026-09-11: containment counted at every offset of an 82-character program; the
-set is constant within each of its 42 elements]. The picked span is drawn from
-the resolved **question's** anchor, not from the piece that was pressed.
+2026-09-16 on the **published** `getData` program (§ What a pick resolves):
+containment counted at **every one of its 96 offsets**, **0 violations** across
+its 54 elements — and independently over **36 programs** including template
+literals, optional chaining, logical assignment, BigInt, labelled loops,
+try/catch/finally, switch, spread, destructuring and import/export, again 0
+violations. ⚠ An earlier revision cited this to an 82-character program that was
+never published; the law is re-pinned to reproducible fixtures and the evidence
+is now far wider than it was]. The picked span is drawn from the resolved
+**question's** anchor, not from the piece that was pressed.
 
 **What it must not derive:** the questions, the anchors, the tiling, or any
 model of the program's structure. Every character this lens draws is a verbatim
@@ -871,11 +877,20 @@ different lengths. This lens draws embody's published input elements — tokens
 classified tokens, which are tokens only, further narrowed by a clickable
 allow-list. Measured on one 82-character program [measured 2026-09-11]:
 
+Measured on the **published** six-line `getData` program (§ What a pick
+resolves) [measured 2026-09-16]:
+
 | sequence                                   | count  |
 | ------------------------------------------ | ------ |
-| input elements (what this lens draws)      | **42** |
-| classified tokens (what the sibling walks) | **27** |
-| element-scoped questions                   | **11** |
+| input elements (what this lens draws)      | **54** |
+| classified tokens (what the sibling walks) | **37** |
+| element-scoped questions                   | **15** |
+
+⚠ **An earlier revision published 42 / 27 / 11 against an 82-character program
+that was never committed.** The ratio and the point are unchanged — this lens
+draws about half again as many things as the sibling walks, because its
+population includes whitespace and comments — and the figures are now
+reproducible.
 
 The roving-tabindex mechanism transfers, and in fact transfers _more_ easily
 here: this lens renders plain DOM, while the sibling must place focus targets
@@ -939,18 +954,29 @@ table would report engine drift that is not there. _Second_, this is a `text`
 fence rather than a `js` one because the formatter rewrites indentation inside
 `js`, which would silently change what a reader runs.
 
-⚠ **Two programs this document cites repeatedly are NOT published, and they are
-not recoverable.** _"The nine-line program"_ (9 citations across this file and
-both twins) owns the 139-offset co-anchored distribution, the eight-`clarity`
-finding, sandbox observation 1, and the evidence for the `-tab`-loses-its-value
-ruling. _"The 82-character program"_ owns 42 elements / 27 classified tokens /
-11 element-scoped questions, the constant-containment-within-an-element law's
-original measurement, the 2-of-42 figure and the 10/6/16 run lengths. **Neither
-was ever committed** — they lived in session scratchpads — and reconstruction
-attempts get close without matching. **Treat every number sourced to either as
-unfalsifiable**: keep the conclusions they support, which the published fixtures
-corroborate, but do not extend them, and re-derive on a published program before
-building on one. Naming this is cheaper than a reader discovering it.
+⚠ **Two programs this document once cited are not published and their exact text
+is lost — but their ROLE is recovered, and every claim that matters is re-pinned
+to the fixtures above.** Both lived in session scratchpads and were never
+committed.
+
+- _"The nine-line program"_ — ⚠ **the `getData` program above reproduces its
+  load-bearing findings exactly** [measured 2026-09-16]: the whole `if`/`else`
+  at **`[21,95)`**, the single character at **`[36,37)`**, offset 36 resolving
+  **eight** questions with **every `category` `clarity`**, and features
+  splitting **5 `controlFlow` / 2 `operators` / 1 `data`** — every figure § The
+  tab strip attributes to it. What does **not** reproduce is that program's
+  whole-program totals (23 questions against `getData`'s 18) and its 139-offset
+  co-anchored distribution table. Those two remain unfalsifiable; do not extend
+  them.
+- _"The 82-character program"_ — ⚠ **fully superseded.** Its element/token
+  comparison and the constant-containment law are re-pinned above to `getData`
+  and, for the law, to a 36-program sweep. Its 2-of-42 dead figure reproduces in
+  shape (**2 of 54 on `getData`, both line terminators**), and its longest
+  identical-set run of **10** reproduces on `getData` **exactly**.
+
+**So: keep the conclusions, cite the published programs, and do not try to
+re-derive either lost fixture.** The only orphaned claim in the whole document
+is the 139-offset distribution table.
 
 ⚠ **And mind the quoting when pasting into the probe**, whose `const src = '…'`
 is single-quoted: `console.log("hello world");` and `return "hi " + name;` carry

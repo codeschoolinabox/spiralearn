@@ -1,0 +1,670 @@
+# RESUMPTION POINT — socratize lens, Phase 0
+
+> **Measured 2026-09-11T14:45Z via `node scripts/repo-facts.mjs` and fresh
+> `vitest` runs. Every number below is from that turn — none is remembered.**
+
+## Where the work stands
+
+**Phase 0 steps 0.1 (README) and 0.2 (the `user` twin) are COMPLETE and
+AR-1-discharged. Step 0.3 has NOT started. Nothing in the module computes.**
+
+| commit | what |
+| --- | --- |
+| `e9814d97` | 0.1 + 0.2 as AR-1 first saw them — committed **at its PAUSE** on the human's instruction, so the fix rounds read as diffs rather than as authorship |
+| `3744dedd` | the four fix rounds. AR-1 returned **CONSIDER**; all four round-4 items applied, plus one site it had not named |
+
+Both verified present at HEAD. The module is fully committed — `git status
+--porcelain -- src/lib/study-lenses/lenses/socratize/` is empty.
+
+| file | lines at HEAD |
+| --- | --- |
+| `src/lib/study-lenses/lenses/socratize/README.md` | 990 |
+| `src/lib/study-lenses/lenses/socratize/ux/user-journeys.md` | 395 |
+| `src/lib/study-lenses/lenses/socratize/ux/wireframes.md` | 402 |
+
+`types.ts`, `DOCS.md`, `core.ts`, `index.tsx` — **none exist.** `tests/` exists
+as an **empty, untracked directory** (git tracks no empty directories), so it is
+present on disk and absent from `git ls-files`. The README's links to
+`./DOCS.md` and `./types.ts` are deliberate forward references that step 0.3
+satisfies.
+
+## Measured baselines — re-measure before quoting; this tree is hot
+
+| fact | value |
+| --- | --- |
+| HEAD | `64742d49` when this was written — ⚠ **already stale**: more peer commits land continuously, all from other campaigns. Re-run `git rev-parse HEAD`; the only thing that matters is that `e9814d97` and `3744dedd` are still ancestors |
+| `./node_modules/.bin/tsc --noEmit` | **9 errors, all under `src/lib/embody/language-levels/just-enough-javascript/aithor/`** — foreign, pre-existing |
+| lens region tests | `Test Files 23 passed \| 2 skipped (25)` · `Tests 665 passed \| 168 skipped \| 8 todo (841)`, no Errors line |
+| socratizing engine | `Test Files 20 passed (20)` · `Tests 370 passed (370)` |
+| Node | v20.11.0, **below** the `>=22.11.0` engines floor — use `./node_modules/.bin/*`, never `npx` |
+| working tree | **many foreign dirty files**, and which ones changes hour to hour. **Every commit must be pathspec-scoped.** ⚠ **This reaches your calibration reading**: `spellme` and `scanme` have both been peer-dirty during this campaign, so read every sibling file with `git show HEAD:<path>` rather than from the working tree, or you will calibrate against a peer's uncommitted draft. Run `git status --porcelain -- src/lib/study-lenses/lenses/` first to see who is dirty right now. |
+
+The commands, since they otherwise survive only in the superseded body:
+
+```bash
+./node_modules/.bin/vitest run --project unit src/lib/study-lenses/lenses/
+./node_modules/.bin/vitest run --project unit src/lib/study-lenses/lib/questioning/socratizing/
+./node_modules/.bin/tsc --noEmit
+```
+
+
+⚠ The lens-region baseline **moved mid-session** (was 22/1 files, 660/148/8
+tests) because the `quiz` lens landed with its own skipped suite. Re-run it; do
+not inherit these numbers.
+
+## Settings — the human's, binding. Do not re-ask.
+
+```text
+work: software · twin-doc: user · ceremony: full (AR-3 opted out by the human 2026-09-10; AR-4 deferred to Phase 1) · prospective
+```
+
+AR-3 is **opted out**, AR-4 is **deferred**, and neither is `n/a` — three
+different states, and the settings line must keep saying all three, because
+commit 2 ships source files and the docs-only `n/a` precedent will not apply.
+
+## The ten rulings that bind step 0.3
+
+Each is argued in the module README; read it rather than re-deriving. Do not
+re-litigate any of them.
+
+1. **The gate** is
+   `facts.ast.ok && facts.environment.ok && facts.tokens.ok && facts.tokens.value.inputElements !== undefined`.
+   This **overrides the campaign SPEC**, which rules `facts.ast.ok` alone in
+   three places. `facts.tokens.ok` is redundant on purpose — argued in § The lens
+   object.
+2. **Reusing `socratizingQuestioner.serves` as the gate is REFUSED.** Alignment
+   is kept by a **test owed to 0.3**, never by an import.
+3. **The span-pick surface is ruled**: the program is drawn as elements over
+   `facts.tokens.value.inputElements`. Not an editor, not `lib/classifying`.
+4. **`itemsAt` returns innermost-first** — descending `start`, ties by ascending
+   `end`, model index as the final tiebreak. ⚠ The model's own order is the
+   opposite.
+5. **`presentRungs` sorts into ladder order**; the first rung shown is the lowest
+   **present** rung, which is not always `open`. ⚠ **Two different measurements,
+   and they pin different things**: **15 of 57** catalog questions do not emit
+   `open` *first* (so array order is not ladder order — this is what makes the
+   sort necessary), and **3 of 57** carry no `open` rung *at all* (so the first
+   rung shown is sometimes `pointed` or `comparative` — this is what the edge
+   case pins). Both are in § The Feedback Ladder.
+6. **The partition carries model indices.** A contract obligation, invisible
+   until it is a bug.
+7. **`recommend` is omitted**; **`config` is present** (one knob, `disclosure`)
+   and is a **factory** whose narrowing happens twice.
+8. **Tab labels degrade with numbering; no cap.** The engine's missing
+   per-question title is a named Future direction.
+9. **`rung` never becomes a type** — `types.ts` imports `QuestionRegister` from
+   the engine.
+10. **Registration in `built-in-lenses.ts` is Phase 2**, not this phase — the
+    file is at `src/lib/study-lenses/orchestrate/lib/composing/built-in-lenses.ts`.
+    The lens
+    reaches a browser only by injection into
+    `spiralearn/sandbox/orchestrate/index.mdx` — ⚠ that path is **repo-root**
+    relative, not under `src/`, unlike every other path in this document.
+
+⚠ **No `// PINNED(...)` markers** — `.claude/hooks/pinned-guard.py` is not
+registered in either settings file, and DEV.md's guard-down period accepts no new
+pins.
+
+## One genuinely open item, and one that LOOKS open and is not
+
+**AR-1's IMPORTANT-10..13 and its MINORs are CLOSED. You owe them nothing.**
+
+⚠ `e9814d97`'s body says they *"may ride into the 0.3 commit with documented
+responses"* — that note was written mid-review, before rounds 2–4 ran, and those
+rounds discharged every one. `3744dedd`'s body is the accurate record: *"Four
+blockers, nine IMPORTANTs and seven follow-ons; every one closed."* Do not go
+looking for their text: it is in neither commit body and nowhere in the repo.
+Each landed in the files instead, and you can see them there —
+
+| item | where it landed |
+| --- | --- |
+| I-10 ARIA floor | README § UI structure, the `FLOOR ONLY` block under `data-socratize-tablist` |
+| I-11 hints density | `ux/wireframes.md` § A card — the measured 2.6%, and the card drawn without hints |
+| I-12 the pure core surface | README ### The pure core |
+| I-13 `quiz` present-tense | every comparison re-pointed at `../quiz/README.md` |
+| M-14 `config` is a factory | README § The lens object |
+| M-15 root state attribute | reviewed and **confirmed acceptable** — root carries identity only, as `../quiz/` also does |
+| M-17 `Category` homonym | README § Glossary, the `category` entry |
+
+**The one genuinely open item: two of the three type decisions the pre-AR-1 plan
+named have no recorded disposition.** Decision 1 (carry the model index) is
+settled — it is ruling 6. But **decision 2** (`RevealLadder` as a rung-count vs.
+as the deepest rung) and **decision 3** (field order in `SocraticPartition`)
+appear in no README section and no commit body [measured: `grep -rn RevealLadder`
+over the module and both commit bodies → no hits]. ⚠ Decision 2 is additionally
+unstatable in its original form, because ruling 9 forbids the `Rung` type it
+names. **Treat both as open and settle them at AR-2**, saying in the commit body
+that you did — and see the SUPERSEDED banner, because the old plan's `types.ts`
+block silently pre-answers decision 2.
+
+## What step 0.3 must carry that is easiest to lose
+
+- **Pin the repetition property in the core suite.** Consecutive elements within
+  one statement resolve the **identical** question set — measured runs of 10, 6
+  and 16 across three programs, with 70–95% of elements sitting in a run of two
+  or more. Pure, needs no DOM, and it is the largest single behavioural fact
+  about this surface. AR-1's closing note; § The pure core records it.
+- **The gate-alignment test**:
+  `applicability(facts) === analyzeMicroDecisions(embodiment).ok` over fixtures
+  spanning both refusal arms. This is what ruling 2 replaces the import with.
+- **`config` inverts against `scanme`** — assert `Object.hasOwn(lens, 'config')`
+  is **true** here and **false** there. A junior copying scanme's test file
+  carries the wrong assertion across.
+- **Build fixtures from real `embody(source)` calls.** Never `vi.mock` an
+  internal sibling; the quarry's `vi.mock('compose-questions.js')` recipe is dead
+  twice over (the module does not exist, and DEV.md forbids the pattern).
+- **The `config` factory idiom is `spellme`'s, not `scanme`'s** — and `scanme`
+  has no `config` at all, so it cannot calibrate the nine `config` skips. Read
+  `src/lib/study-lenses/lenses/spellme/core.ts` (its `config` function): drop
+  `undefined`-valued keys **before** the spread so `{ disclosure: undefined }`
+  cannot shadow the default, then `cloneAndFreeze` — **not** `freezeInPlace` —
+  so a caller's overrides object is not frozen as a side effect. The imports are
+  `@utils/clone-and-freeze.js` and `@utils/freeze-in-place.js`. ⚠ `spellme`'s
+  working tree is peer-dirty; read `git show HEAD:<path>` for committed state.
+- **A `label` string is REQUIRED on the `Lens` object and nothing proposes one
+  yet.** It is learner-facing copy that must pass DEV.md's own readability test —
+  no contract vocabulary, nothing a learner would need the glossary for.
+  `scanme`'s `'step through the scan'` is the only in-tree model.
+- Skip inventory ≈62 core + **≈57** component, plus 3 live contract-shape
+  assertions. ⚠ The arithmetic here is a trap: the pre-AR-1 plan's prose says
+  "≈57" while its ten clusters sum to **59** — but one of those clusters (2
+  tests, un-colorized) is **unbuildable** under ruling 3, so the buildable nine
+  sum to 57 and the prose is accidentally right. See the SUPERSEDED banner.
+  ⚠ AR-1 judged these counts **probably too low** regardless.
+- **The AR-5 input is this campaign's own SHA list, not a range**: `e9814d97`,
+  `3744dedd`, and your 0.3 commit. Peer commits are interleaved, so a
+  `baseline..HEAD` range would sweep in other campaigns' work.
+
+## Process defects found this session — both structurally fixed, both worth keeping fixed
+
+1. **Edit scripts that write once at the end**: a late assertion failure silently
+   discards every earlier landed edit while its success line has already printed.
+   Three edits were reported applied and were not in the tree.
+2. **A helper that `sys.exit`s on refusal**: one refusal skips every later
+   independent edit in the same script.
+
+An edit helper that writes and **re-reads from disk per edit**, records failures
+instead of exiting, and prints a closing report is the fix. **Sweeps are pasted
+command output, never an assertion that a sweep was run.** Both defects were
+caught by the reviewer measuring the tree, not by the author reading their own
+output.
+
+## Live peer activity — the tree is shared and moving
+
+- **`lenses/quiz/` landed at `3dea9800`, 87 seconds after `e9814d97`**, from a
+  peer session, and is at its own step 0.3. It is a real citation target and a
+  design peer: its § UI structure contracts a single-stop roving focus walk and
+  an `aria-live` verdict region; its § Future direction keeps an element-drawn
+  surface open. ⚠ **Re-measure before citing it.**
+- ⚠ This session published a `[measured:]` tag asserting the quiz lens did not
+  exist, because a day-old finding was re-stamped rather than re-run. **Treat
+  every inherited number as a claim.**
+
+## NEXT — step 0.3, then two reviews, then the human's gate
+
+`types.ts` + the `DOCS.md` architectural sketch (with its Mermaid `## Data flow`)
++ `core.ts` and `index.tsx` as JSDoc'd **throwing stubs** + both test files
+**written for real and committed skipped** → **AR-2** → commit → **AR-5** →
+🛑 **human gate**. Phase 1 does not start until the human approves.
+
+Calibration for sizes: `src/lib/study-lenses/lenses/scanme/` is the freshest
+comparable Phase 0 — types 251 · DOCS 345 · core 175 (all throwing) · index 61 ·
+tests 394 + 429 · ux 287 + 326.
+
+---
+
+# ⛔ SUPERSEDED — the approved plan as written BEFORE AR-1 ran
+
+> **Do not execute anything below this line. Read it only as history.** This is
+> the plan the human approved on 2026-09-10, before AR-1's four review rounds.
+> Those rounds overturned several of its rulings, and the RESUMPTION POINT above
+> is the live document. Specifically, **below this banner**:
+>
+> | it says | the truth, and where |
+> | --- | --- |
+> | the gate is `facts.ast.ok && facts.environment.ok` — twice in prose, and in the Mermaid diagram's `Gate` node and its "read two stage flags" edge | **FOUR conjuncts.** RESUMPTION POINT ruling 1; module README § The lens object. ⚠ **Do NOT seed `DOCS.md`'s diagram from the Mermaid below** — it draws the superseded gate |
+> | `export type Rung = QuestionRegister;` in the `types.ts` block, **and `readonly Rung[]` in the `core.ts` signature block below it** | **Ruling 9 forbids minting `Rung` as a type.** Import `QuestionRegister` and use it directly. ⚠ Two separate copyable blocks carry it |
+> | `export type RevealLadder = Readonly<Record<number, number>>;` in the same block, and "Count ships … unless AR-2 says otherwise" | ⚠ **This silently pre-answers an OPEN decision.** Decision 2 has no recorded disposition; settle it at AR-2 rather than inheriting the count form because it was already typed |
+> | "the ordering AR-1 must pin" — width-ascending vs latest-start-first | **RULED**: innermost-first, descending `start`, ties by ascending `end`, model index last. Ruling 4 |
+> | an un-colorized component cluster asserting "the module-level extension-set property" | **Unbuildable** — ruling 3 makes the surface plain DOM, so there is no extension set. The sibling `quiz` lens rules this property is carried by docs + a sandbox checkpoint and deliberately **not** by a test |
+> | §§ 0.1 and 0.2, including "re-ask the twin question" | **Both are committed and AR-1-discharged.** Re-opening 0.2 would be a mistake |
+> | § The finding that changes a SPEC ruling · § Four more stalenesses · § Where this plan is most likely to be wrong (items 1 and 4) | All settled, and recorded in the module README where they belong |
+> | the baselines table, and "~119 skips added to the 148 baseline" | Stale. The RESUMPTION POINT's table is the measured one |
+>
+> What is still useful below: the commit-mechanics section, the calibration
+> against `scanme`, and the ZOMBIES cluster inventory — **with one exception, and
+> it changes the arithmetic.** Component cluster 10 (un-colorized, 2 tests) is
+> the unbuildable one in row 4 above, so the buildable inventory is **nine
+> clusters totalling 57**, not ten totalling 59. Whatever replaces cluster 10 is
+> yours to decide: the sibling's precedent is a hazard-context header and **no
+> test at all**, which would leave the component target at 57 plus the three live
+> contract-shape assertions.
+
+---
+
+# socratize lens — Stage 4, Phase 0 (as approved 2026-09-10, pre-AR-1)
+
+**Settings (yours, binding):**
+`work: software · twin-doc: user · ceremony: full (AR-3 opted out by the human 2026-09-10; AR-4 deferred to Phase 1) · prospective`
+**Scope: Phase 0 only. Stop at the human gate. Nothing computes.**
+
+## Context
+
+The socratize lens is SPEC's **"one genuine build"** of the question-register
+campaign — the only stage with no quarry code to port. Its engine landed and is
+green; the lens directory does not exist. A 2026-08-18 handoff
+(`~/.claude/plans/stage-4-socratize-lens-handoff.md`) points at an in-repo canon
+(`.planning-handoffs/socratize-quiz-reenrichment/SPEC.md`) and three annotated
+byte-copies of the quarry's Phase-0 spec (`lens-ddd/socratize/`), which carry six
+restored spec losses. **All three sources are three weeks to a year stale against
+the lens region**, and correcting them is a large part of this work.
+
+The outcome: a Phase-0 changeset — README with its glossary, a `user` twin, a
+locked `types.ts`, a DOCS.md architectural sketch, and both test files written
+for real and committed skipped — that a Phase-1 session can execute from.
+
+## Baselines — re-measure in the turn you quote them
+
+| Fact | Value |
+| --- | --- |
+| HEAD | `b755d0a7` [measured this session; it was `422097bf` at session start — 13 foreign commits landed while planning] |
+| `./node_modules/.bin/tsc --noEmit` | **9 errors, all under `src/lib/embody/language-levels/just-enough-javascript/aithor/`** — foreign debt |
+| lens region | `Test Files 22 passed \| 1 skipped (23)` · `Tests 660 passed \| 148 skipped \| 8 todo (816)` |
+| socratizing engine | `Test Files 20 passed (20)` · `Tests 370 passed (370)` |
+| working tree | foreign modified (incl. all of `lenses/spellme/`) + foreign untracked. **Every commit pathspec-scoped.** |
+| `.claude/hooks/pinned-guard.py` | **NOT registered** in either settings file [measured: `grep -c pinned-guard` → 0, 0]. DEV.md's guard-down period accepts no NEW pins — ship no `// PINNED(...)` markers. |
+| Node | v20.11.0, below the engines floor. **`./node_modules/.bin/*`, never `npx`.** |
+
+## The finding that changes a SPEC ruling
+
+SPEC rules `applicability = facts.ast.ok` in **three** places — `SPEC.md:245`,
+`:367`, `:382` [measured: `grep -n 'facts\.ast\.ok'`]. It is wrong.
+
+The engine refuses on **two** stages: `!ast.ok` then `!environment.ok`
+[read: `analyze-micro-decisions.ts:70-77`]. The family envelope already gets it
+right — `serves: (facts) => facts.ast.ok && facts.environment.ok`
+[read: `socratizing-questioner.ts:26`], and its header says *"serves-false
+predicts exactly the inputs ask would refuse."* The failing state is reachable,
+not theoretical: `derive-environment.ts` returns a failure arm over a valid tree.
+
+Under SPEC's gate such an embodiment **passes and hands `main` a refusal it has
+no arm for**, breaking the kind's Totality rule [read: `lenses/README.md:90-96`].
+
+**→ `applicability = facts.ast.ok && facts.environment.ok`, carried to AR-1 as an
+explicit override of the SPEC ruling, recorded in commit 1's body.** A
+second-order question AR-1 also settles: whether the gate should *be*
+`socratizingQuestioner.serves` rather than a hand-inlined copy of it — one seam
+and guaranteed alignment, against a coupling to the envelope that locked
+decisions 3/7 tell lenses not to consume.
+
+## Four more stalenesses to correct, not follow
+
+1. **`recommend → frozen []`** (SPEC:382) — the field is now optional; `scanme`
+   omits it with a documented rationale. **Omit it.**
+2. **The envelope idiom carries no `label`** — `Lens.label` is now REQUIRED
+   [read: `lenses/types.ts:100-115`]. Fails loudly; record it anyway.
+3. **"a static three-lens array `[parsonsLens, writemeLens, debugPropsLens]`"**
+   (SPEC:319) — it is `[parsonsLens, writemeLens]`, and neither `spellme` nor
+   `scanme` joined. **Registration is Phase 2, not this session.**
+4. **The quarry's `vi.mock('compose-questions.js')` testability recipe** is dead
+   twice: `lib/question-orchestrator/` does not exist [measured: `ls
+   src/lib/study-lenses/lib/`], and DEV.md forbids mocking an internal sibling.
+   **Build fixtures from real `embody()` calls.**
+
+Also: SPEC lists `css` among Stage-4 deliverables; the family defers the
+stylesheet to Phase 2 (scanme's DOCS says so). Follow the precedent — but note
+R-4 makes it load-bearing rather than decorative here.
+
+## Execution
+
+```text
+0.1  README.md (glossary inside)                             ~600–800 lines
+0.2  re-ask the twin question → ux/user-journeys.md           ~260–330
+                              → ux/wireframes.md              ~300–380
+     → ar-1  (inputs: README **and both ux docs**)
+     → fix round(s); re-verify blockers with the SAME reviewer
+     → COMMIT 1 (docs:)
+0.3  types.ts                                                 ~210–280
+     DOCS.md sketch incl. the Mermaid ## Data flow            ~340–420
+     core.ts   — JSDoc'd stubs that throw                     ~160–200
+     index.tsx — throwing main + the frozen Lens              ~60–75
+     tests/core.test.ts       — written for real, all skipped ~390–450
+     tests/component.test.tsx — 3 live + the rest skipped     ~410–470
+     lenses/README.md — roster + family paragraph (peer file)      ~+15
+     → ar-2  (inputs: DOCS.md sketch, README.md, types.ts)
+     → fix round(s) → COMMIT 2 (docs:)
+     → ar-5  (pass the campaign's own SHA list, not a range)
+     → COMMIT 3 (docs:) only if AR-5 returns findings
+     → 🛑 HUMAN GATE
+```
+
+Sizes are calibrated against scanme's measured Phase 0 [measured: `wc -l` →
+README 731 · DOCS 345 · types 251 · core 175 · index 61 · tests 394 + 429 · ux
+287 + 326; `grep -c 'it.skip'` → 63 + 56].
+
+**Budget fix rounds as work, not failure.** scanme's Phase 0 took four commits;
+its AR-1 re-verification returned CONSIDER with eleven *new* findings, and AR-2
+only reached PROCEED at round three.
+
+**Spawn `ar-1`/`ar-2`/`ar-5` by name; pass no `model` parameter** — the pins live
+in the agent frontmatter. Pass file paths and the baseline SHA, never pasted
+contents.
+
+### 0.1 — README.md
+
+Must carry: the open/Socratic placement against `quiz`; the lens object
+(`name`, `label`, `main`, the **corrected gate with its argument**,
+`phase: 'source'` per Q5, `config` **present** with its one knob, `recommend`
+**absent** with its reason); **the un-colorized ruling promoted from R-4 to
+end-state fact** so a later colorize-all sweep reading only this lens's docs
+knows to skip it; the **UI structure** DOM contract carrying the annotated copy's
+`data-socratize-*` attributes **minus `-fallback`** (which the DELETE brief moves
+to the gate) — say in one sentence that it moved, so no reader thinks it was
+lost; a glossary covering *anchor · pick · panel · tab · shelf · card · rung ·
+Feedback Ladder · reveal · disclosure · model · partition · element-scoped ·
+program-level · item index* plus the three-way `register` homonym resolution; the
+edge cases (empty source, zero questions, a pick resolving nothing, a single-rung
+question, nested spans, **mid-size spans routing to the panel not the shelf** and
+**reveal persisting across re-picks** — both restored rulings whose alternatives
+are REJECTED); and how it reaches a learner, with scanme's trap written down:
+injected **and** registered puts one name on the roster twice and `joinLensRoster`
+throws.
+
+**The named open build question — the span-pick surface — goes in with BOTH
+options and the evidence for each, decided by nobody in this document.**
+
+- *Plain React spans* — testable end-to-end in jsdom (`fireEvent.click` on a span
+  is a real event with a real offset); matches spellme's committed idiom. Against:
+  questions are node-anchored and **nest**, so drawn spans and pickable items are
+  different populations; and a `classifying`-fed partition **does not tile the
+  source** (tokens only — clicks in whitespace resolve nothing).
+- *CodeMirror `posAtCoords` + `StateField<DecorationSet>`* — the quarry's worked
+  recipe; the decoration idiom is already landed and tested in `writeme/lib/`.
+  Against, and this is the strongest single fact on either side: **`posAtCoords`
+  needs layout and jsdom has none**, so the whole pick path is untestable in the
+  unit project — and the browser project's include glob is
+  `src/lib/**/*.browser.test.ts`, **`.ts` only** [read: `vitest.workspace.ts:110`],
+  so a browser-tier component test for this lens has no home today.
+
+### 0.2 — the twin
+
+**Re-ask the twin question before writing.** DEV.md: *the answer is re-asked, not
+remembered*; a plan file is not a record. The window closes at AR-1.
+
+Two of DEV.md's five menu rows, justified from this module's own risks:
+
+- **user journeys** (risk: *pacing*) — the sharpest pacing risk in the family and
+  the inverse of scanme's: scanme worries press twenty is not worth making,
+  socratize worries press **one** is. The reward for reading a Socratic question
+  is *thinking*, which the surface cannot show, confirm, or make feel like
+  progress. No verdict, no attempt count, no way past. The design's own safety
+  argument — there is no answer at the bottom to click through to — is *also* the
+  argument that nothing rewards stopping. No unit test can answer it.
+- **wireframes** (risk: *arrangement*) — the most crowded surface in the region:
+  source view, pick highlight, an appearing panel, a tablist that exists only on
+  a multi-resolve, an always-visible shelf, and per-card reveal with `<details>`
+  nested inside each rung. Two independent disclosure mechanisms in one card; the
+  card renders identically in two places. And R-4 means the lens's own decoration
+  is the only editor signal — arrangement is carrying the pedagogy. **This is
+  also where both span-pick options get drawn side by side for AR-1.**
+
+Refused, each with its reason recorded in the README so the absence is a position:
+**personas** (learner models live outside the boundary per locked decision 6 —
+⚠ *the weakest of the three; tell AR-1 to attack it*, since the Ladder's
+least-information premise is expertise-dependent and adaptive fading is in the
+module's own Future direction); **user stories** (the two arguable capabilities
+are settled as rulings and pinned as skipped tests — a stronger record);
+**story sequencing** (ZOMBIES order plus the skip inventory is the build order —
+⚠ *becomes owed if AR-1 declines to rule the span-pick question*).
+
+Mark the places you do not believe your own design **⚠ doubt**. That marker is
+how a twin earns its place over a specification.
+
+### 0.3 — types.ts, the sketch, and the tests
+
+One step, three artifacts — one contract expressed three ways. `core.ts` and
+`index.tsx` land as JSDoc'd throwing stubs, the family precedent (`80306ad9`
+shipped spellme's 139-line all-throwing core; `60821386` scanme's 175-line one).
+
+**`types.ts`** — dead imports first: `OpenOrchestratedItem` (module gone),
+`anchorOffsets` (now native `CodeQuestion.location`), the outer `register: 'open'`
+filter and `selectOpen` (gone with the orchestrator).
+
+```ts
+export type Rung = QuestionRegister;              // derived, never re-declared
+export type SourceSpan = CodeQuestion['location'];// indexed off the engine
+export type SocraticModel = readonly CodeQuestion[];
+export type PositionedQuestion = Readonly<{
+	readonly index: number;
+	readonly question: CodeQuestion;
+}>;
+export type SocraticPartition = Readonly<{
+	readonly programLevel: readonly PositionedQuestion[];
+	readonly elementScoped: readonly PositionedQuestion[];
+}>;
+export type RevealLadder = Readonly<Record<number, number>>;
+export type SocratizeLensConfig = Readonly<{
+	readonly disclosure?: 'ladder' | 'all';
+}>;
+```
+
+⚠ **Two unrelated `Category` unions** cross this module if the span surface feeds
+from `classifying` — alias on import. **`BlockCell`/`Level` come from
+`lib/questioning/types.js`**; socratizing deliberately does not re-export them.
+`location` offsets are zero-indexed half-open UTF-16; refusal `offset` is
+**omitted, not undefined**, and `0` is real — compare `!== undefined`.
+
+**Three type decisions AR-1/AR-2 must rule on, not merely notice:**
+
+1. **`PositionedQuestion` at all.** It closes a real gap — the quarry keys
+   `RevealLadder` on the model index while `SocraticPartition` returns arrays that
+   dropped it, leaving an implicit `indexOf`. But it adds a wrapper immediately
+   after the RE-TYPE brief spent its argument removing one. Alternatives: plain
+   arrays plus a documented `indexOf` invariant; or drop the partition entirely.
+   **Recommend carrying the index; AR-1 rules — before `types.ts` locks**, since
+   it changes `itemsAt`'s signature and both partition arms.
+2. **`RevealLadder` as a count vs. as a `Rung`.** The count carries the
+   "capped at the present rungs" invariant nowhere; the rung form makes the cap a
+   property of `presentRungs`. Count ships (it preserves a restored spec loss)
+   unless AR-2 says otherwise.
+3. **Field order in `SocraticPartition`** — SPEC and the quarry copy disagree.
+   Pick one and say you did.
+
+**`core.ts` surface** (signatures only; no React, no `@codemirror/*`, ever):
+
+```ts
+function applicability(facts: Facts): boolean;
+function config(overrides?: Partial<LensConfig>): LensConfig;
+function readModel(embodiment: Embodiment): SocraticModel;
+function partitionByScope(model: SocraticModel): SocraticPartition;
+function itemsAt(
+	elementScoped: readonly PositionedQuestion[],
+	offset: number,
+): readonly PositionedQuestion[];
+function presentRungs(question: CodeQuestion): readonly Rung[];
+```
+
+Default-export an **intentionally unfrozen** `socratizeCore` object; `index.tsx`
+freezes the composed `Lens`, the consumer-facing boundary. `config` follows
+spellme's committed factory shape — drop `undefined`-valued keys **before** the
+spread so `{ disclosure: undefined }` cannot shadow the default, then
+`cloneAndFreeze` (**not** `freezeInPlace`) so the caller's object is not frozen
+as a side effect. `readModel` is the single seam to `analyzeMicroDecisions`;
+called behind the gate, so re-check the precondition and **throw** rather than
+carry a dead refusal branch (scanme's `readScan` precedent).
+
+**Containment is half-open:** `location.start <= offset && offset < location.end`.
+An offset exactly on `end` belongs to the enclosing span. **The ordering AR-1
+must pin** drives tab order, auto-selection and the highlight: width-ascending
+with ties by source order (the quarry's, which is a *width* order wearing the
+word "innermost"), versus latest-start-first (a true containment order that reads
+oddly on equal starts). They diverge on partially-overlapping equal-width spans —
+`[0,5)` and `[1,6)` both contain offset 3 and neither contains the other. **The
+tie case is the pinned test, and it is the one a junior omits.**
+
+**Skipped-test inventory** — ≈62 core + ≈57 component skips, plus the three live
+contract-shape assertions the family opens every component test with (`name` ·
+`phase` · frozen). ⚠ **`config` inverts against scanme**: scanme asserts
+`Object.hasOwn(lens,'config') === false`; socratize asserts `true`. A junior
+copying scanme's file carries the wrong assertion across.
+
+Core clusters, ZOMBIES order: **the gate** (7 — including the
+`ast.ok && !environment.ok` decline that is finding A's whole point) · **`config`**
+(9) · **`readModel`** (8) · **`partitionByScope`** (10) · **`itemsAt`** (16 — the
+boundary and ordering cases) · **`presentRungs`** (8) · **purity** (4).
+Component clusters: lens object (4 skipped) · DOM contract (12) · Zero (6) ·
+shelf (5) · **pick → panel (8, shape gated on AR-1)** · Feedback Ladder (8) ·
+reveal persistence (5) · `disclosure` (3, one deliberately skipped with a WHY
+comment for the defined-only `'all'` mode per Q6) · **un-colorized (2 — do NOT
+assert absence-of-highlight-classes in jsdom; the quarry quiz lens calls that
+"a false-confidence assertion", so assert the module-level extension-set property
+and carry a hazard-context header naming the sandbox obligation)** · safety and
+assistive technology (6).
+
+⚠ Two `expect` hazards this repo has been bitten by: `expect(act(…)).rejects` is
+a silent false positive — assert from the awaited call, outside `act`. And read
+**all three** vitest summary lines; an unhandled error fails the *file* while
+every named test still reports passed.
+
+## Data flow
+
+```mermaid
+flowchart TD
+    Facts["the facts — six derivations,<br/>each a tagged stage"]
+    Gate{"does the syntax tree stand,<br/>AND did the scope environment succeed?"}
+    Unoffered["never offered —<br/>the gate IS the refusal channel"]
+    Model["the model — every question the engine<br/>had to say, in source order"]
+    Empty["the neutral empty state —<br/>parsed, nothing to ask"]
+    Part["the partition — program-level · element-scoped,<br/>each carrying its model index"]
+    Shelf["the shelf — whole-program cards,<br/>always visible"]
+    Spans["the pickable surface<br/>⚠ ONE OF TWO SHAPES, AR-1 RULES"]
+    Offset(["a pick — one source offset"])
+    Resolved["the resolved questions —<br/>every span containing the offset,<br/>most specific first"]
+    Highlight["the picked span, drawn"]
+    Card["a card — one question's framing<br/>and its prompts"]
+    Rungs["the disclosed rungs, in ladder order,<br/>plus hints"]
+    Depth[("how deep each card is revealed,<br/>keyed by model index; per-mount")]
+    Reveal(["the learner asks for the next rung"])
+
+    Facts -->|"read two stage flags — pure, cheap, synchronous"| Gate
+    Gate -->|"no"| Unoffered
+    Gate -->|"yes · ask the engine, narrow, take the questions — memoized"| Model
+    Model -->|"nothing to ask"| Empty
+    Model -->|"split on the whole-program flag — exact, never a span heuristic"| Part
+    Part -->|"program-level"| Shelf
+    Part -->|"element-scoped · drawn read-only and UN-COLORIZED"| Spans
+    Spans -->|"a press resolves to a document offset"| Offset
+    Offset -->|"keep every span containing it, half-open, most specific first"| Resolved
+    Resolved -->|"the most specific span"| Highlight
+    Resolved -->|"one tab per question; the innermost auto-selected"| Card
+    Shelf --> Card
+    Card -->|"distinct present rungs, in ladder order — pure"| Rungs
+    Depth -->|"disclose down to this depth"| Rungs
+    Rungs -->|"a rung is another QUESTION, never an answer"| Reveal
+    Reveal -->|"deepen this card alone, capped at its own rungs"| Depth
+    Facts -.->|"a new program → unmount"| Dispose[/"React unmount:<br/>every reveal depth GC'd"/]
+```
+
+Three properties here are contract, not drawing: **there is no grading edge** —
+no verdict, no mastery, no answer key; the only dotted edge is lifecycle; and the
+loop from reveal depth through the rungs and back **is** the lens. The 0.3
+`DOCS.md` diagram re-derives this with the function names stripped into prose
+edge labels — the sketch bans identifiers.
+
+## Commits
+
+Three `docs:` commits (no `add:` — Phase 0 ships nothing that computes), plus
+fix-round commits after AR-1 and AR-2 as needed. Every body carries, from commit
+1 rather than at the end:
+
+```text
+work: software · twin-doc: user · ceremony: full (AR-3 opted out by the human 2026-09-10; AR-4 deferred to Phase 1) · prospective
+```
+
+⚠ **AR-3 is "opted out", AR-4 is "deferred", neither is `n/a`** — three different
+states. `n/a` belongs to documentation-only changesets, and commit 2 ships
+`types.ts`, `core.ts`, `index.tsx` and two test files. scanme's `de2c0fc8` argues
+exactly this after its own AR-5 caught the note missing.
+
+1. `docs: establish the socratize lens's domain model and its user twin` —
+   README + both `ux/` docs. Body: the twin ask and your answer; AR-1's verdict
+   and the disposition of every concern; **AR-1's ruling on the span-pick
+   surface**; **the corrected gate with its three SPEC citations**; the R-4
+   promotion.
+2. `docs: lock the socratize contract and its architectural sketch` — `types.ts`,
+   `DOCS.md`, the two stubs, both test files, README nav, and the `lenses/README.md`
+   roster paragraph. Body: AR-2's verdict and round count; measured skip counts;
+   how each of the three type decisions was ruled; Phase 0 complete.
+3. `docs: the AR-5 fix round` — only if AR-5 returns findings.
+
+**Commit mechanics.** Shared hot worktree with foreign modified files. Stage and
+commit in one shell invocation so a peer's `git add` cannot land between:
+
+```bash
+git add <explicit paths> \
+  && git diff --staged --name-only \
+  && git commit -m "…" -- <the same explicit paths>
+```
+
+The pathspec is the protection, not a clean index — read the staged list to check
+your own over-staging, never to unstage a peer's files. Add `--no-verify` only if
+foreign files appear staged (lint-staged would rewrite their work). Retry on
+`index.lock`. Never push, amend, branch, or `git add -A`. Announce each SHA.
+Trailer: `Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>`.
+
+## Verification
+
+Before commit 2, all three green and all output shown:
+
+- `./node_modules/.bin/tsc --noEmit` → **exactly 9 errors, all under `.../aithor/`**;
+  zero new, none under `lenses/socratize/`. This is the one place Phase 0 can
+  genuinely break — `types.ts` is real TypeScript against a real engine, and
+  DEV.md names first-exposure `tsc` as the likely surprise.
+- `./node_modules/.bin/vitest run --project unit src/lib/study-lenses/lenses/`
+  → region green, socratize's two files present, its ~119 skips added to the 148
+  baseline. **All three summary lines.**
+- The socratizing engine still 20 files / 370 tests — proof nothing under `lib/`
+  was touched.
+- Per-file checkpoints on every changed file: `./node_modules/.bin/eslint <file>`,
+  `./node_modules/.bin/markdownlint-cli2 --no-globs "<file>"`,
+  `./node_modules/.bin/prettier --check`.
+
+**No 🔍 sandbox checkpoint fires in Phase 0** — nothing renders. What Phase 0
+owes is the checkpoint's *content* for Phase 1: a named action and a named
+expected observation per surface ("pick the `===` inside the ternary → the panel
+opens with two tabs, operator first, and only the operator card renders").
+⚠ **Q14's two SPEC candidates are both stale** — all 10 `src/pages/*.tsx` import
+from the deprecated tree [measured], and `sandbox/cutover/` is a tree-identity
+proof. The live route is injecting into `<StudyLenses lenses={[...]} />` at
+`spiralearn/sandbox/orchestrate/index.mdx`, exercised at
+`http://localhost:3000/spiralearn/sandbox/orchestrate/` after `npm start`.
+`curl` cannot verify it — every path returns HTTP 200 with the same
+client-rendered shell.
+
+## Where this plan is most likely to be wrong
+
+1. **The span-pick surface may not be AR-1-decidable**, and the sequence
+   `AR-1 rules → types.ts locks` assumes it is. It may only be answerable at a
+   running surface — a sandbox checkpoint, which does not exist until Phase 1.
+   **Contingency, written into the README now rather than discovered later:**
+   `types.ts` still locks, because every type is surface-independent (`itemsAt`
+   takes a bare offset and knows nothing about how it was produced). What defers
+   is the DOM contract's source region and component-test cluster 4; a
+   `ux/story-sequencing.md` then becomes owed.
+2. **`PositionedQuestion` may be over-engineering.** If reference-identity
+   `indexOf` back into the memoized model is adequate — models are small,
+   questions frozen and stable — plain arrays win and the invariant goes in prose.
+3. **The skip counts are probably too few.** socratize has strictly more surface
+   than scanme: a config factory, two disclosure mechanisms, a tabbed panel, two
+   card-hosting regions. `itemsAt` (16) is the least confident. AR-2's
+   data-flow-coverage check is the falsifier — every arrow needs a test that would
+   fail if that transformation were removed.
+4. **The `ux/` subset may be a persona short** — raise it in the AR-1 prompt
+   rather than waiting to be caught, because an answer arriving late re-opens 0.2
+   and re-runs AR-1.
+5. **The `nodeType === 'Program'` partition rests on an engine property nothing
+   enforces** [measured: 8 `nodeType: 'Program'` sites, zero point analyzers read
+   `'Program'` — exact today]. A future point analyzer matching the root would
+   silently move an item to the shelf. The cheap fix is an engine-side test, which
+   lives in `lib/questioning/socratizing/` and this session must not touch — so
+   name it as owed and hand it forward.

@@ -1,0 +1,57 @@
+You are opening **step 0.3 of the socratize lens's Phase 0** — the question-register campaign's Stage 4, at `src/lib/study-lenses/lenses/socratize/`.
+
+Root the session at `/Users/master/Documents/0-teach-code/0-spiralearn/0-curriculum-committee/0-curricula` — not a parent, or `ar-1`..`ar-5` will not resolve. Verify in your first minute.
+
+## Read these, in this order, before writing anything
+
+1. **Governance first.** The repo-root `CLAUDE.md` is a router: check your own model id against its qualifying list and read whichever of `AGENTS.principal.md` / `AGENTS.md` matches you. Then `DEV.md` on demand — § Phase 0, § ceremony, § Sourced claims, § Testing Strategy, § Adversarial Review Protocol (just the **Trigger** and **Provide to agent** lines of `### AR-2` and `### AR-5`), § Shared-worktree git mechanics.
+2. **`~/.claude/plans/you-will-build-the-drifting-crown.md` — read the RESUMPTION POINT, which is everything above the `⛔ SUPERSEDED` banner.** (This launch prompt is also saved beside it as `LAUNCH-socratize-0.3.md`.) It carries the ten rulings that bind you, the measured baselines, the settings line, and — in § One genuinely open item — the two type decisions you must settle at AR-2, plus an explicit note that AR-1's IMPORTANT-10..13 are **already closed** so you do not go hunting for them.
+
+   ⚠ **Everything below that banner is the plan as approved BEFORE AR-1 ran, and four review rounds overturned parts of it.** Read it only as history, and only after the README. The banner itself tabulates exactly what it gets wrong — the gate (it draws two conjuncts, including in a Mermaid diagram you must NOT seed `DOCS.md` from), a `Rung` type ruling 9 forbids, an `itemsAt` ordering it presents as open when it is ruled, an unbuildable un-colorized test cluster, and instructions to redo steps 0.1 and 0.2 which are committed and discharged.
+3. **`src/lib/study-lenses/lenses/socratize/README.md` (990 lines) END-TO-END**, plus both `ux/` documents. This is the contract you are about to express as types. It survived four AR-1 rounds; every ruling in it is argued where it sits.
+4. **`src/lib/study-lenses/lenses/scanme/`** — the freshest comparable Phase 0 and your size calibration. Read all nine files. Note especially how its `core.ts` ships as throwing stubs and how its two test files are committed fully skipped.
+5. **`src/lib/study-lenses/lenses/spellme/core.ts`** — ⚠ **`scanme` has no `config` at all**, so it cannot calibrate the nine `config` skips. This is the factory idiom to follow. ⚠ **Read every sibling calibration file with `git show HEAD:<path>`, not from the working tree** — `spellme` and `scanme` have both been peer-dirty during this campaign, and calibrating against a peer's uncommitted draft is a silent error. `git status --porcelain -- src/lib/study-lenses/lenses/` shows who is dirty right now.
+6. **The engine you consume**: `src/lib/study-lenses/lib/questioning/socratizing/{types.ts,analyze-micro-decisions.ts,socratizing-questioner.ts,README.md}` and the family parent `src/lib/study-lenses/lib/questioning/types.ts`.
+7. **The kind contract**: `src/lib/study-lenses/lenses/types.ts`.
+
+⚠ **Both entries you will import are DEFAULT exports** — `analyzeMicroDecisions` from `.../socratizing/analyze-micro-decisions.js`, and `embody` from `.../study-lenses/embody/index.js` (the greenfield one, **not** `src/lib/embody/`). Named-import them and nothing resolves.
+
+## Your task — step 0.3 only
+
+Produce, as one step because they are one contract expressed three ways:
+
+- **`types.ts`** — the domain model. The README's § The partition and § The tab strip pin what it must carry.
+- **`DOCS.md`** — the architectural sketch, **including a Mermaid `## Data flow` diagram**. Nodes are data states, edges are the operations between them; no function names, no pseudocode.
+- **`core.ts` and `index.tsx`** — JSDoc'd stubs that **throw**. Nothing computes in Phase 0.
+- **`tests/core.test.ts` and `tests/component.test.tsx`** — **written for real and committed skipped**, in ZOMBIES order. Three live contract-shape assertions in the component file (`name`, `phase`, frozen); everything else `it.skip`.
+- A short addition to `src/lib/study-lenses/lenses/README.md` § The roster naming this lens.
+
+Then: **AR-2** (spawn the registered `ar-2` agent by name, pass **no** `model` parameter) → resolve → commit → **AR-5** → 🛑 **stop at the human's Phase-0 gate.** Do not start Phase 1.
+
+## Settings — the human's, already given. Do not re-ask.
+
+```text
+work: software · twin-doc: user · ceremony: full (AR-3 opted out by the human 2026-09-10; AR-4 deferred to Phase 1) · prospective
+```
+
+AR-3 is **opted out**, AR-4 is **deferred**, neither is `n/a` — say all three in the right places. The docs-only `n/a` precedent does not apply, because this changeset ships source files.
+
+## Hard constraints
+
+- **Pathspec-scoped commits, always.** The worktree carries many foreign dirty files from other campaigns. Stage and commit in one shell invocation, read `git diff --staged --name-only` to check your own over-staging, and never unstage a peer's work. Never push, amend, branch, or `git add -A`.
+- **Node is v20.11.0, below the engines floor.** Use `./node_modules/.bin/*`, never `npx`.
+- **No `// PINNED(...)` markers** — the pinned-guard hook is unregistered and DEV.md's guard-down period accepts no new pins.
+- **No cspell pragmas.** cspell is retired — no `cspell.json`, no dependency, no mention in DEV.md. ⚠ The sibling lenses carry them as pre-retirement residue in **source files too**, not only READMEs: `scanme/{core,types,index}.tsx?` and `spellme/{core,types}.ts` — five source files — all open with one. You are about to read them as calibration; **do not carry the pragma across.** This module has none and ships none. (`lenses/README.md`, the peer file you will edit, has one on line 1: leave it alone, it is not yours.)
+- **Registration in `built-in-lenses.ts` is Phase 2, not yours.**
+- **Do not touch** `lib/questioning/` (the engine is landed and green), `lenses/quiz/` (a peer session owns it), or any governance file.
+
+## Two things this campaign learned the hard way
+
+1. **Measure, do not relay.** Every blocker AR-1 raised in Phase 0's first half was a confident sentence about the engine written from reading it rather than running it. A ten-minute probe — `./node_modules/.bin/esbuild <entry>.ts --bundle --platform=node --format=esm --alias:@utils=$PWD/src/lib/utils --outfile=<out>.mjs` then `node <out>.mjs` — would have caught all four. When you state a number about the engine's behaviour, run it first. This includes numbers inherited from the RESUMPTION POINT.
+2. **Verify an edit landed by reading the file, not by reading your own script's output.** Three edits were reported applied and were not in the tree, twice, by two different mechanisms. If you script edits: write and re-read from disk per edit, never batch a write to the end, and never let a refusal skip later independent edits. When you claim a sweep is clean, paste the command's output.
+
+## What success looks like at your gate
+
+The closing test DEV.md poses for Phase 0: **can a reader take `types.ts`, `README.md` and `DOCS.md` together and fully predict what the implementation will do and what shape it will take?** If not, resolve the ambiguity before you present the gate.
+
+Before committing, all of these green and their output shown: `./node_modules/.bin/tsc --noEmit` at exactly the pre-existing 9 errors (all under `.../aithor/`, none in your module — this is the one place Phase 0 can genuinely break, since `types.ts` is real TypeScript against a real engine); the lens region's vitest run with your two new files present and their skips added to the baseline (**show all three summary lines**); per-file `eslint`, `markdownlint-cli2 --no-globs`, and `prettier --check` on everything you changed.

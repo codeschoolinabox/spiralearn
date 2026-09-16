@@ -1,0 +1,688 @@
+# socratize lens — Phase 0, step 0.3
+
+**Settings (the human's, binding — not re-asked):**
+
+```text
+work: software · twin-doc: user · ceremony: full (AR-3 opted out by the human 2026-09-10; AR-4 deferred to Phase 1) · prospective
+```
+
+AR-3 is **opted out**, AR-4 is **deferred**, neither is `n/a` — three states, and
+this changeset ships source files so the docs-only `n/a` precedent does not
+apply. Every commit body says all three.
+
+**Scope: step 0.3 only. Stop at the human's Phase-0 gate. Nothing computes.**
+
+---
+
+## Context
+
+The `socratize` lens is the question-register campaign's Stage 4 and SPEC's one
+genuine build — the only stage with no quarry code to port. Its engine
+(`lib/questioning/socratizing`) is landed and green; the lens directory holds
+documentation and nothing else.
+
+Phase 0 steps 0.1 and 0.2 are complete and AR-1-discharged:
+
+| commit | what | verified |
+| --- | --- | --- |
+| `e9814d97` | README + the `user` twin as AR-1 first saw them | ancestor of HEAD [measured: `git merge-base --is-ancestor e9814d97 HEAD`] |
+| `3744dedd` | four fix rounds; AR-1 returned CONSIDER, all items closed | ancestor of HEAD [measured: same] |
+
+`types.ts`, `DOCS.md`, `core.ts`, `index.tsx` do not exist; `tests/` is an empty
+untracked directory [measured: `ls -la .../socratize/` + `git ls-files` → three
+tracked files, README + two `ux/`]. The README's links to `./DOCS.md` and
+`./types.ts` are forward references this step satisfies.
+
+**The outcome:** one contract expressed three ways — the types, the sketch, and
+a full ZOMBIES suite committed skipped — that a Phase-1 session can execute
+from, plus the two throwing stubs the suite is written against.
+
+**The closing test this work is held to** [read: DEV.md § Phase 0]: _can a
+reader take `types.ts`, `README.md` and `DOCS.md` together and fully predict
+what the implementation will do and what shape it will take?_
+
+---
+
+## Measured baselines — this tree is hot, re-measure in the turn you quote them
+
+All measured 2026-09-11 in this planning session:
+
+| fact | value |
+| --- | --- |
+| HEAD | `29bd6b8c` [measured: `git rev-parse HEAD`] — peer commits land continuously; only the two ancestors above matter |
+| `./node_modules/.bin/tsc --noEmit` | **9 errors, all under `src/lib/embody/language-levels/just-enough-javascript/aithor/`** — foreign, pre-existing [measured: `tsc --noEmit \| grep -cE '^src/.*error TS'` → 9] |
+| lens region | `Test Files 23 passed \| 2 skipped (25)` · `Tests 667 passed \| 166 skipped \| 8 todo (841)`, no Errors line ⚠ **the RESUMPTION POINT's 665/168 is already stale** |
+| socratizing engine | `Test Files 20 passed (20)` · `Tests 370 passed (370)` |
+| `lenses/` working tree | **clean right now** [measured: `git status --porcelain -- src/lib/study-lenses/lenses/` → empty]. The rest of the repo carries foreign dirty files. Re-check before every commit; **pathspec-scope regardless** |
+| Node | v20.11.0, **below** the `>=22.11.0` engines floor — `./node_modules/.bin/*`, never `npx` |
+| `pinned-guard` hook | **not registered** [measured: `grep -c pinned-guard .claude/settings.json .claude/settings.local.json` → 0, 0]. Guard-down: **ship no new `// PINNED(...)` markers** |
+| `noUncheckedIndexedAccess` | **not set** — absent from `tsconfig.json` and from `@docusaurus/tsconfig` [measured]. This changes one type below |
+
+Commands:
+
+```bash
+./node_modules/.bin/vitest run --project unit src/lib/study-lenses/lenses/
+./node_modules/.bin/vitest run --project unit src/lib/study-lenses/lib/questioning/socratizing/
+./node_modules/.bin/tsc --noEmit
+```
+
+### The probe — run it, do not relay it
+
+Every engine claim below was measured this session by piping an esbuild stdin
+bundle into node, writing no file:
+
+```bash
+printf '%s\n' "<probe lines>" | ./node_modules/.bin/esbuild --bundle --format=esm \
+  --platform=node --loader:.ts=ts --alias:@utils=./src/lib/utils --log-level=error \
+  --outfile=/dev/stdout | node --input-type=module
+```
+
+⚠ Both entries are **default** exports: `analyzeMicroDecisions` from
+`.../socratizing/analyze-micro-decisions.js`, `embody` from
+`src/lib/study-lenses/embody/index.js` (the greenfield one, **not**
+`src/lib/embody/`). Named imports resolve to nothing.
+
+**Measured this session** (the 6-line `getData` program, 96 chars):
+
+| fact | value |
+| --- | --- |
+| elements · questions | 54 · 18 |
+| element texts rejoin the source | **true** |
+| question anchors misaligned with element boundaries | **0 of 18** — every anchor boundary is an element boundary |
+| program-level model indices | **`[3, 4, 5]`** — in the **middle** of the model, not at its front |
+| questions carrying duplicate registers | **0** across every program probed |
+| gate vs. engine, tiling stripped | gate `false` · `analyzeMicroDecisions(...).ok` **`true`** |
+| `const 1 = x` | `ast.ok false` · `env.ok false` · gate `false` · engine `false` |
+| `''` | gate `true` · engine `true` · **0 questions** |
+| `const x = 1;` | **4 questions, 0 program-level** — arrival state (b) |
+
+**There is no source string for which `ast.ok && !environment.ok`** — the second
+refusal arm is reachable only from a hand-built facts object. Do not hunt for one.
+
+---
+
+## The ten rulings that bind — argued in the module README, never re-litigated
+
+1. **The gate** is
+   `facts.ast.ok && facts.environment.ok && facts.tokens.ok && facts.tokens.value.inputElements !== undefined`.
+   This overrides the campaign SPEC's `facts.ast.ok` alone. `facts.tokens.ok` is
+   redundant **on purpose**.
+2. **Reusing `socratizingQuestioner.serves` is REFUSED.** Alignment is kept by a
+   test, never by an import.
+3. **The span-pick surface is ruled**: the program is drawn as elements over
+   `facts.tokens.value.inputElements`. Not an editor, not `lib/classifying`.
+4. **`itemsAt` returns innermost-first** — descending `start`, ties by ascending
+   `end`, model index last. The model's own order is the opposite.
+5. **`presentRungs` sorts into ladder order**; the first rung shown is the lowest
+   **present** rung, not always `open`.
+6. **The partition carries model indices.**
+7. **`recommend` omitted; `config` present** (one knob, `disclosure`), a factory,
+   narrowing twice.
+8. **Tab labels degrade with numbering; no cap.**
+9. **`rung` never becomes a type** — import `QuestionRegister`.
+10. **Registration in `built-in-lenses.ts` is Phase 2**, not this step.
+
+---
+
+## Decisions this step settles, and says it settled
+
+### D1 — the DOM contract has a hole, and 0.3 is where it closes
+
+README § UI structure contracts **sixteen** `data-socratize-*` attributes and
+argues that count. **None names the drawn element or the picked span** — yet
+§ How an element is picked rules the program is drawn as elements each carrying
+its own offset, and § UI structure calls the picked span _"the only signal drawn
+on it"_. The component suite has nothing to press and nothing to assert a mark
+on. `../scanme/` has `data-scanme-element`; this lens has no analogue.
+
+**Resolution — two attributes, three clauses, 16 → 18:**
+
+- `<span data-socratize-element="<start offset>">` — one per published input
+  element, in sequence order, the pressable unit. The value identifies (start
+  offsets are unique and the texts rejoin the source [measured]), which is
+  exactly why `-tab`'s value was dropped and this one is kept: that ruling's
+  ground does not transfer.
+- `data-socratize-picked` — presence-only, on **every element the active
+  question's anchor overlaps**.
+- Three clauses the attribute alone does not carry, each owed a test:
+  1. **Picked follows the _active tab_, not "the resolved anchor"** — a pick
+     resolves 3–8 questions, so switching tabs **re-marks**.
+  2. **Contract it as _overlap_, not containment** — with the measured
+     boundary-alignment property as the reason the two coincide today. Overlap
+     degrades to "mark the whole element"; containment-as-law degrades to "mark
+     nothing".
+  3. **The shelf never marks.** A program-level anchor is `[0, source.length)`
+     [measured], so reading a shelf card must not set `picked` or the whole
+     program turns one colour and the "only signal" claim inverts.
+- **Rejected:** one range attribute on the source section (CSS cannot colour a
+  run from a string; a test could only assert the string). **Rejected:**
+  `aria-current` — scanme pins it as a singleton and forbids a duplicate data
+  hook; a picked run is a multi-element _selection_ and neither `aria-current`
+  nor `aria-selected` fits. That exposes a real absence — the picked span has no
+  assistive-technology announcement — which goes in the same `FLOOR ONLY`
+  paragraph the tablist deferral already lives in, rather than inventing an
+  ARIA fit.
+
+**Amending an AR-1-discharged README at 0.3 is the sanctioned path, not a
+conflict** [read: DEV.md § Phase 0 — 0.3 closes with _"resolve it now"_]. What
+binds unconditionally is artifact order; the only window that closes at AR-1 is
+the **twin ask's answer**, for two stated reasons that do not reach a DOM
+clarification. The DOM contract's gate is **AR-2**, which has not fired.
+
+⚠ **Obligation: a loss ledger.** Rewriting the "Sixteen … the diff is three
+changes" paragraph removes authored content [read: DEV.md § Documentation
+migration discipline]. Enumerate every sentence that does not survive, with its
+justification, **in the commit body**. `quiz/LOSS-LEDGER.md` is the in-tree form.
+Write the new paragraph as end-state (_eighteen, and the diff is four changes_),
+never as "we added two at 0.3" — status narration is banned in end-state docs.
+
+### D2 — reveal state is a **count**, named `RevealedDepths`
+
+The rung-valued form `Record<number, QuestionRegister>` has **no correct
+default**: 4 of 18 questions on the probe program carry no `open` rung at all
+[measured], so "absent key = `'open'`" is wrong for them while "absent key = 1"
+is right for all. It also admits values with no meaning for a given question
+(`'comparative'` on a two-rung question), and its failure mode is silent — an
+out-of-ladder rung slices to zero and the card renders nothing.
+
+Ruling 9 bans the **name** `Rung`, not the rung-valued form — `QuestionRegister`
+is importable. The old "unstatable" reasoning is wrong and is not the ground.
+
+**Name:** `RevealedDepths`, not `RevealDepths` and not `RevealLadder`. The
+README already coins the term — _"A card's **revealed depth** persists for the
+life of the mount"_ — and DEV.md 0.3 says to translate the ubiquitous language
+directly. `RevealLadder` would be the **fourth** `ladder` in code, which is the
+`rung` ruling's own argument applied verbatim.
+
+**Spelling:** `Readonly<Partial<Record<number, number>>>`. `Partial` is
+load-bearing — with `noUncheckedIndexedAccess` off [measured], the bare
+`Record` types every lookup as `number` while the type's central rule is that
+most keys are absent, and the `?? 1` carrying the default would read as dead
+code. A `Map` is banned for anything deep-frozen [read: DEV.md § 13].
+
+### D3 — `SocraticPartition` is `programLevel` first
+
+On the README's own ordering, stated twice: § The partition's opening sentence
+and the § Glossary entry _"the model split into **program-level** and
+**element-scoped**"_. DEV.md's translate-the-vocabulary rule makes that the
+ground.
+
+⚠ **Two grounds that look right and are not** — do not record either: "the
+discriminant's true arm" (no such convention here; scanme's `Scan` leads with
+the degenerate arm) and "the shelf arrives before any press" (the DOM contract
+draws `-panel` **before** `-overview`). Record as **adopted under challenge, not
+ruled**, citing the glossary line.
+
+### D4 — the `config` factory: one rule, and the spread order inverts spellme's
+
+The kind contract settles it: `config` returns the **complete** configuration
+[read: `lenses/types.ts` `Lens.config`]. A complete configuration cannot carry
+`disclosure: 'nonsense'` and must fill the key when absent, so the factory
+writes it **unconditionally** — absent → `'ladder'`, unrecognized → `'ladder'`,
+recognized → itself. One rule, not two. Unknown **keys** pass through verbatim
+(the open-shape contract spellme and quiz both carry).
+
+⚠ **The spread order differs from the one live precedent.** spellme writes
+`{ ...defaults, ...defined }` — overrides last. Here a bad `disclosure` inside
+`defined` would win and defeat the normalization, so the shape is
+`{ ...defined, disclosure: <normalized> }`. Put this in DOCS § Structural
+constraints in prose, or an implementer pattern-matches spellme and ships the bug.
+
+What is still spellme's, unchanged: drop `undefined`-valued keys **before** the
+spread, and `cloneAndFreeze` (`@utils/clone-and-freeze.js`) — **not**
+`freezeInPlace` — so a caller's overrides object is not frozen as a side effect.
+
+The render narrowing is **not** belt-and-braces: `LensProperties.config` is the
+wide `LensConfig`, and component tests mount with a literal (`config={{}}` is
+scanme's own harness line), so `main` routinely receives a record the factory
+never saw. Two `undefined`/`null` clauses the kind contract settles and
+§ Configuration does not: `{disclosure: undefined}` → `'ladder'` by the default
+clause; `{disclosure: null}` → `'ladder'` by the unrecognized clause. Same
+output, different clause, **two tests**.
+
+### D5 — the core is **eight** functions, not six, and two are renamed
+
+| name | why it changed |
+| --- | --- |
+| `questionsAt` (was `itemsAt`) | ⚠ **`item` is the word this lens's glossary explicitly rejects** — _"The family parent deliberately avoids this word unqualified, calling such a unit an item … This document reverses that locally and on purpose"_. `itemsAt` re-imports the parent's word into the one file DEV.md says must translate the glossary directly, and `types.ts` would lock it for good |
+| `partitionModel` (was `partitionByScope`) | ⚠ `scope` is loaded throughout this README — the scope environment, `lib/scoping`, `ScopeUsage`, a gate conjunct. `partitionByScope` reads as "partition by lexical scope", the derivation this lens is **forbidden** to perform. The discriminant is a `nodeType` mark |
+| `readElements` (**new**) | § What it reads names **three** facts; the six-function surface read two. The published tiling — the thing the whole pick path stands on — had no reader in the pure layer, leaving an inline narrow in `index.tsx` where no core test reaches it. Re-checks and throws, in scanme's and spellme's exact idiom. **This is a README amendment to § The pure core as well as a `core.ts` addition** |
+| `shownRungs` (**new**) | The reveal control's presence has **three** clauses — _"ABSENT once fully revealed, when only one rung exists, or under `disclosure: 'all'`"_. Three conditions computed in the render is what scanme's sketch refuses. This absorbs the cap, the prefix, and the control's presence in one testable place. ⚠ **No `disclosure` parameter in v1** — that would build the arm the README says is unbuilt |
+
+Final surface (signatures pin the contract; no bodies here):
+
+```ts
+function applicability(facts: Facts): boolean;
+function config(overrides?: Partial<LensConfig>): LensConfig;
+function readModel(embodiment: Embodiment): SocraticModel;
+function readElements(facts: Facts): ReadonlyArray<InputElement>;
+function partitionModel(model: SocraticModel): SocraticPartition;
+function questionsAt(
+	elementScoped: ReadonlyArray<PositionedQuestion>,
+	offset: number,
+): ReadonlyArray<PositionedQuestion>;
+function presentRungs(question: CodeQuestion): ReadonlyArray<QuestionRegister>;
+function shownRungs(
+	rungs: ReadonlyArray<QuestionRegister>,
+	depth: number,
+): { readonly shown: ReadonlyArray<QuestionRegister>; readonly canEscalate: boolean };
+```
+
+⚠ **Seam asymmetry, invisible in a type list read top-down:** `applicability`
+takes `Facts` (the kind contract forces it); `readModel` takes the whole
+`Embodiment` (the engine's entry does). State it in § Execution phases.
+
+### D6 — the un-colorized cluster **is** buildable, and one of its tests is the headline
+
+The old plan called it unbuildable. The sibling's hazard header gives a
+**CodeMirror-specific** ground — _"jsdom never runs CM's highlight paint pass"_
+[read: `quiz/tests/component.test.tsx.oracle-staged`] — and that ground
+evaporates under ruling 3. On plain DOM the structural form is _the drawn spans
+are undifferentiated_, and scanme already carries the shape precedent (a
+dataset-key negative). Three tests:
+
+1. every drawn element span carries an identical class list before any pick;
+2. no drawn element span carries a dataset key beyond the two contracted ones;
+3. **after a pick, the only attribute differing across spans is
+   `data-socratize-picked`** — the README's own sentence made executable, and
+   the single most valuable test in the suite.
+
+### D7 — `facts.source.value` is read by nothing; one coordinate system, and it is the tiling
+
+The tiling's texts rejoin the source exactly [measured], and `InputElement.text`
+is contracted as the verbatim source slice. So the program can be drawn entirely
+from the tiling, and § What it reads names a third fact the implementation would
+never touch — precisely the _"data passed through phases that don't use it"_
+AR-2 hunts. **Deliberate divergence from scanme**, whose source-as-coordinate
+rule exists because its _bounded_ tiling does not cover the program — a case
+this gate excludes. Re-word § What it reads' first bullet, **with a loss-ledger
+line**, and pin it with the scanme-precedent test: the element spans' text,
+joined, equals the program.
+
+---
+
+## `types.ts` — the locked list
+
+```ts
+import type {
+	CodeQuestion,
+	QuestionRegister,
+} from '../../lib/questioning/socratizing/types.js';
+
+export type SocraticModel = ReadonlyArray<CodeQuestion>;
+
+export type PositionedQuestion = {
+	readonly index: number;
+	readonly question: CodeQuestion;
+};
+
+export type SocraticPartition = {
+	readonly programLevel: ReadonlyArray<PositionedQuestion>;
+	readonly elementScoped: ReadonlyArray<PositionedQuestion>;
+};
+
+export type RevealedDepths = Readonly<Partial<Record<number, number>>>;
+
+export type Disclosure = 'ladder' | 'all';
+
+export type SocratizeLensConfig = Readonly<{ disclosure?: Disclosure }>;
+```
+
+- **`SocraticModel`** — names the glossary's "the model"; every other type is
+  defined against it. Thin as an alias, earned by the vocabulary rule exactly as
+  scanme earned `Reading`.
+- **`PositionedQuestion`** — ruling 6 made a type, so the model index and an
+  arm-local position cannot silently become one number.
+- **`SocraticPartition`** — the split, `programLevel` first per D3.
+- **`RevealedDepths`** — the only state outliving a render; where the cap and
+  the absent-key default are stated. `Partial` per D2.
+- **`Disclosure`** — the knob's closed value set, needed by both narrowings.
+- **`SocratizeLensConfig`** — spellme's documentation-type idiom; the canonical
+  statement of the field and its default. No runtime import consumes it.
+
+**Deliberately not minted, each with its reason in the file doc so it is not
+re-invented:** `Rung` (ruling 9 — `QuestionRegister` is imported at the point of
+use in `core.ts` and **not re-exported** here, matching the questioning parent's
+own discipline); a picked-span type (it _is_ the active question's `location`; a
+local `{start,end}` restates a field); an arrival-state union (a second encoding
+of the partition's emptiness with no DOM attribute behind it — this root carries
+no analogue to scanme's `data-reading`); a pick type (a bare offset — _"one
+number with no invariant binding it to anything else does not earn a state
+type"_); an element type (embody's `InputElement`, used as published).
+
+---
+
+## `DOCS.md` — the sketch
+
+Format per DEV.md § Architectural Sketch: **§ Modules · § Architectural sketch ·
+§ Execution phases · § Data flow (Mermaid) · § Structural constraints · § Out of
+scope · § Decisions · § Navigation**. scanme's `DOCS.md` (345 lines) is the shape
+and the length calibration.
+
+⚠ **Do NOT seed the diagram from the superseded plan's Mermaid** — it draws the
+two-conjunct gate and a surface "AR-1 rules".
+
+### § Execution phases
+
+| # | phase | kind | in → out |
+| --- | --- | --- | --- |
+| 1 | Answer applicability | sync, pure, cheap, silent | the facts → whether the lens is offered. Four boolean reads; the third redundant on purpose so the fourth never rests on an implication living in another module. Two declines are the learner's program; two are embody reporting a defect at its own site |
+| 2 | Resolve the configuration | sync, pure, a boundary | merged overrides → the complete configuration. Falls back rather than refusing — where this factory parts company with the sibling's |
+| 3 | Read the model | sync, pure, once per mount, **throws** behind a gate that already held | the embodiment → every question the engine had to say, in the engine's own order. Nothing filtered, dropped or re-sorted |
+| 4 | Read the drawn program | sync, pure, **throws** behind the gate | the facts → the published element tiling, each piece carrying its own offset and its verbatim text. A read, not a derivation |
+| 5 | Partition the model | sync, pure | the model → two arms, each entry keeping its model position |
+| 6 | Resolve a pick | sync, pure, per press | the element-scoped arm + one offset → every question whose anchor contains it, innermost first; empty outside every anchor. Half-open, so an offset on a span's `end` belongs to the enclosing span |
+| 7 | Order a question's rungs | sync, pure, per card | one question → its distinct rungs in ladder order. The one place this lens re-orders what the engine gave it |
+| 8 | Choose the rungs a card draws | sync, pure, per card | ladder-ordered rungs + one revealed depth → the prefix drawn, and whether an escalation remains. Capped at the rungs present |
+| 9 | Render | sync; **the only impure phase** | → the rendered surface; nothing returns |
+
+⚠ **Flag to AR-2 explicitly:** phases 3 and 4 are two reads of one frozen input
+behind one gate and could be argued as one. They are kept apart because they
+cross different seams — one calls an engine, one reads a published member — and
+merging them puts both behind a single failure mode.
+
+### § Data flow — nodes and edges
+
+Data states only; no function names, no filenames, no pseudocode.
+
+**Nodes:** `Facts` · `Gate` _(decision)_ · `Declined` · `Overrides` · `Config` ·
+`Model` · `Tiling` · `Any` _(decision: does the model carry any question?)_ ·
+`Shelf` · `Scoped` · `Press` _(round)_ · `Offset` · `Resolved` · `Active` ·
+`Picked` · `Rungs` · `Depths` _(cylinder)_ · `Shown` · `Surface` · `Ask`
+_(round)_.
+
+**Edges** (label = operation + its structural constraint): `Facts→Gate` (four
+boolean reads) · `Gate→Declined` (the surface below never exists) ·
+`Gate→Model` (one engine call, nothing filtered; throws where the gate did not
+hold) · `Gate→Tiling` (a read, not a derivation; throws likewise) ·
+`Overrides→Config` (fill, normalize, preserve) · `Model→Any` ·
+`Any→Surface` (no questions — the neutral notice, identical for an empty and an
+unremarkable program) · `Any→Shelf` / `Any→Scoped` (split on the engine's
+whole-program mark, carrying model indices through) · `Tiling→Surface` (drawn
+once, un-colorized, each piece carrying its start offset) · `Surface→Press` (an
+ordinary DOM event, never a coordinate) · `Press→Offset` ·
+`Scoped→Resolved` + `Offset→Resolved` (half-open containment, innermost first —
+descending start, ties by ascending end, model index last) ·
+`Resolved→Active` (the first, until a tab press names another; empty closes the
+panel) · `Active→Picked` (mark every piece the anchor overlaps — no anchor
+boundary falls inside a piece) · `Active→Rungs` / `Shelf→Rungs` (sort the
+distinct rungs into ladder order) · `Rungs→Shown` + `Depths→Shown` (take the
+prefix the depth names, capped at the rungs present; absent means one rung) ·
+`Config→Shown` (read at render and narrowed again, because the prop has
+forgotten the two strings) · `Picked→Surface` (the only signal drawn on the
+program) · `Shown→Surface` · `Shelf→Surface` (always visible, unaffected by any
+press) · `Surface→Ask` · `Ask→Depths` (one rung, clamped; survives a re-pick,
+dies with the mount).
+
+The loop `Surface → Press → Offset → Resolved → Active → Picked/Rungs → Shown →
+Surface`, and the loop through `Ask → Depths`, **are** the lens; everything above
+`Any` runs once per embodiment. **There is no grading edge** — no verdict, no
+mastery, no answer key — and the only dotted edge is lifecycle.
+
+### § Structural constraints — the statements no type can carry
+
+Each of these is in the README and expressible nowhere in `types.ts`. **If one
+lands nowhere, DEV.md's closing test fails there.**
+
+1. Innermost-first is a **total, stable** order; no array type expresses an
+   ordering.
+2. The lens **re-orders rungs but never the model** — two opposite obligations
+   over the same data, both of which look like "an array".
+3. The partition is a **convention, not an invariant** — a program analyzer may
+   return any `nodeType`; soundness is a measured property of today's catalog
+   (8 emission sites).
+4. **The third gate conjunct is redundant on purpose** — the one most likely to
+   be "cleaned up" by a later reader.
+5. Model-stability is **the host's** guarantee; `RevealedDepths` keys on indices
+   that would dangle if a host updated an embodiment in place instead of
+   remounting (scanme carries the identical clause for its position).
+6. **One card renderer, not two** — identical in the panel and on the shelf.
+7. Card content is framework-escaped plain text; **never
+   `dangerouslySetInnerHTML`**; markdown asterisks render as characters.
+8. **Whitespace preservation is structural** — a picked span over collapsed
+   indentation is drawn on the wrong characters.
+9. The reveal is **ungated because there is no answer at the bottom**; `hints`
+   are tool references, never solutions.
+10. Everything the pure layer returns is deep-frozen; `core.ts` stays unfrozen at
+    module scope; `index.tsx` freezes the composed lens.
+11. The factory's spread order (D4) and its fall-back-rather-than-refuse rule.
+12. Selectors bind to attributes, never to label text.
+
+### § Out of scope
+
+The analyzer-error report is **received and deliberately not surfaced** (an
+analyzer defect is the engine reporting at its own site); question generation,
+filtering, and any model of the program's structure; grading, persistence,
+cross-mount state; the stylesheet (Phase 2); **registration** (Phase 2 — injected
+**and** registered puts one name on the roster twice and joining throws); and
+**the keyboard walk's population**, a live three-way choice for Phase 1 (input
+elements · classified tokens · questions) that must not be silently settled by
+whatever the implementer writes first.
+
+⚠ **`'all'` is defined and unbuilt** — the one place the end-state-doc rule and
+the README collide. Resolve it as a **capability classifier on the value** (the
+knob's two values, with the note that only the staged arm has a render path),
+never as a status line on the module, **and tell AR-2 this is the chosen
+resolution** or it reports the same paragraph as a defect in either direction.
+
+---
+
+## The test suites
+
+`tests/core.test.ts` (no DOM) and `tests/component.test.tsx`
+(`// @vitest-environment jsdom`), both **written for real and committed
+skipped**, ZOMBIES order, scanme's two files as the structural model. Exactly
+**three live assertions**, all in the component file: `name`, `phase`, frozen.
+
+**Conventions** [read: DEV.md § Testing Conventions]: one assertion per `it`;
+inline data only, no shared fixtures; `.toThrow()` for errors; **no comments**
+beyond the three sanctioned exceptions; `it.each` for tables; no `vi.mock` of an
+internal sibling — **fixtures from real `embody(source)` calls**. Component file
+imports `../index.jsx` (scanme's own import specifier for its `.tsx`).
+
+⚠ **No `// PINNED(...)` markers.** The README's § The pure core instruction to
+pin the repetition property is discharged by **writing the assertion** and
+saying so in the commit body; the guard is down [measured] and DEV.md's
+guard-down rule accepts no new pins.
+
+⚠ **No cspell pragmas.** `scanme/{core,types,index}.tsx?` and
+`spellme/{core,types}.ts` — five source files — each open with one as
+pre-retirement residue. Do not carry it across. (`lenses/README.md` line 1 has
+one; leave it, it is not yours.)
+
+### Core suite ≈ 72 skips
+
+gate **9** · `config` **11** · `readModel` **6** · `readElements` **5** ·
+`partitionModel` **10** · `questionsAt` **17** · `presentRungs` **9** ·
+`shownRungs` **5** · freeze/purity **5**.
+
+The tests that make an arrow non-deletable — **these are the ones a suite built
+from the old inventory would have missed:**
+
+- ⚠ **Ruling 2's alignment test is a FALSE EQUATION as previously written.**
+  `applicability(facts) === analyzeMicroDecisions(embodiment).ok` is false in
+  general — tiling stripped gives gate `false`, engine `true` [measured] — and
+  over real `embody()` fixtures the bad equation **passes**, so the defect ships
+  silently. **Two tests:** (a) alignment over fixtures **carrying the tiling**,
+  across both refusal arms; (b) **non-alignment** — tiling absent, the gate
+  declines **though the engine would serve**. (b) is what makes the fourth
+  conjunct non-deletable. Both need a hand-built facts object; scanme's
+  `tests/core.test.ts` lines 50–82 are the exact idiom.
+- **The model index through the partition.** Program-level questions sit at
+  model indices `[3,4,5]` — **mid-model** [measured] — so arm index 3 = model
+  index 6. A suite built on `const x = 1;` cannot witness it (0 program-level).
+  Tests: an element-scoped entry's `index` is its **model** index; both arms'
+  indices concatenated and sorted reproduce `0…n−1`.
+- **`presentRungs`' sort** needs fixtures, not a number: `'while (x) { y(); }'`
+  emits `pointed > open > comparative`; `'if (a == b) { c(); }'` emits
+  `pointed > open` three times; `'let a = 1; let b = 2;'` carries a
+  `['pointed']`-only question — the no-`open` witness. ⚠ **The "distinct" clause
+  has no live witness** — 0 questions carry duplicate registers across every
+  program probed [measured] — so dedup is testable only from an inline
+  `CodeQuestion` literal. Say so, or the clause is untested and deletable.
+- **`questionsAt`'s model-index final tiebreak** — five questions share
+  `[21,90)` and two share `[25,37)` at one offset [measured], so without a test
+  tab order is non-deterministic under a non-stable sort.
+- **`readModel` never re-orders** — its ids equal `analyzeMicroDecisions`'s, in
+  order, at the same count.
+- **Freeze** — `partitionModel`'s and `questionsAt`'s returns are freshly built
+  and must be deep-frozen; `readModel`'s comes back already frozen from the
+  engine. Three tests distinguishing the two cases.
+
+### Component suite ≈ 86 (3 live + ≈83 skipped)
+
+lens object **3 live + 5** · element DOM **7** · un-colorized **3** (D6) ·
+picked span **7** · empty state **5** · arrival state (b) **5** · shelf **6** ·
+pick→panel **9** · tab strip **7** · card & ladder **8** · reveal **9** ·
+disclosure **4** · negative DOM **6** · a11y floor **5**.
+
+- ⚠ **`config` inverts against scanme**: assert
+  `Object.hasOwn(lens, 'config') === true` here and `false` there. A junior
+  copying scanme's file carries the wrong assertion across.
+- **Reveal keyed on the model index** — `'let a = 1; let b = 2;'` yields
+  `let-vs-const` at model 0 **and** 6, `literal-type` at 5 and 10 [measured].
+  Test: escalate the first card; the second card carrying the same engine id is
+  unchanged. And: **escalate a shelf card, assert the panel card at the same
+  arm-local position did not escalate** — the README's own named bug, which
+  nothing in the old inventory reached.
+- **Reveal persistence is two tests**: panel card → pick elsewhere → pick back →
+  still escalated; and **shelf** card → pick in the source → unchanged.
+- **Arrival state (b)** — `const x = 1;` is 4 questions / 0 program-level
+  [measured]: no shelf, no panel, **no `data-socratize-empty`**, and the one
+  nobody writes — **the element spans are still present and pressable**, which
+  is what makes (b) inert rather than broken.
+- **A pick that resolves nothing** — the two `LineTerminator`s at statement
+  boundaries: the panel closes, no element carries `picked`, the shelf is
+  unchanged.
+- **Negative DOM cluster**, mirroring scanme's _"renders no verdict region,
+  because nothing is judged"_: no verdict region, no submit control, no score, no
+  attempt count, no answer key, no analyzer-error region.
+- **Disclosure — make the arrow the _narrowing_, not the mode.** With `'all'`
+  unbuilt nothing observable varies, so the edge is deletable and AR-2 is told to
+  flag exactly that. Assert only what survives `'all'` later being built: the
+  factory preserves `'all'` verbatim; maps `'nonsense'`, `null` and `undefined`
+  to `'ladder'`; `config={{disclosure:'all'}}` still renders a card;
+  `config={{}}` behaves identically to `config={{disclosure:'ladder'}}`. **Do
+  not** assert "`'all'` shows exactly one rung" — that pins a behaviour Phase 2
+  must invert. One test is deliberately skipped with a **WHY comment** for the
+  defined-only mode (a sanctioned exception).
+
+⚠ **ZOMBIES hazard to state in the suite's ordering:** the `Exceptions` tests
+assert `toThrow()` against functions whose 0.3 stubs **already throw**.
+Un-skipped first they go green with no implementation and read as coverage. They
+are un-skipped **after** the function's happy path exists, and their
+`toThrow(TypeError)` form — not bare `toThrow()` — is what distinguishes the
+contract from the stub.
+
+---
+
+## Files
+
+**New**, under `src/lib/study-lenses/lenses/socratize/`:
+
+| file | calibration (scanme measured) |
+| --- | --- |
+| `types.ts` | 251 |
+| `DOCS.md` | 345 |
+| `core.ts` — JSDoc'd throwing stubs, unfrozen `socratizeCore` default export | 175 |
+| `index.tsx` — throwing `SocratizeMain` + the frozen `Lens` | 61 |
+| `tests/core.test.ts` | 394 (63 `it.skip`) |
+| `tests/component.test.tsx` | 429 (56 `it.skip` + 3 live) |
+
+**Amended:**
+
+- `socratize/README.md` — § UI structure (D1: the two attributes, the three
+  clauses, 16 → 18, the arithmetic paragraph rewritten, the ARIA absence in the
+  `FLOOR ONLY` block); § The pure core (D5: `readElements`, `shownRungs`, and
+  the two renames); § What it reads (D7). **Every removal enumerated in the
+  commit body as a loss ledger.**
+- `lenses/README.md` § The roster — one sentence naming this lens among the
+  `source`-phase lenses and its open-register line against `quiz`. ⚠ Leave line
+  1's cspell pragma alone.
+
+⚠ **`label` is REQUIRED on the `Lens` and nothing proposes one yet.** It is
+learner-facing copy that must pass the kind contract's own test — no contract
+vocabulary, nothing needing the glossary. scanme's `'step through the scan'` is
+the only in-tree model.
+
+---
+
+## Execution order
+
+1. Read `DEV.md` § Sourced claims and § ceremony (not yet read this session).
+2. Re-measure the three baselines **in the turn you quote them**.
+3. `types.ts` → `DOCS.md` → `core.ts` → `index.tsx` → both test files →
+   README amendments → `lenses/README.md`.
+4. **Verification, all green and all output pasted:**
+   - `./node_modules/.bin/tsc --noEmit` → **exactly 9**, all under `.../aithor/`,
+     none under `lenses/socratize/`. **This is the one place Phase 0 can
+     genuinely break** — `types.ts` is real TypeScript against a real engine.
+   - the lens region run with both new files present, their skips added to the
+     **166** baseline — **all three summary lines**.
+   - the socratizing engine still 20 files / 370 tests — proof nothing under
+     `lib/` was touched.
+   - per-file `./node_modules/.bin/eslint <file>`,
+     `./node_modules/.bin/markdownlint-cli2 --no-globs "<file>"`,
+     `./node_modules/.bin/prettier --check <file>` on **everything changed**.
+5. **`ar-2`** — spawn by name, **pass no `model` parameter**. Inputs (paths, not
+   contents): `DOCS.md`, `README.md`, `types.ts`. Name in the prompt: the
+   phases-3-and-4 flag, the `'all'` resolution, and that D1's amendment is part
+   of the changeset under review.
+6. Resolve every finding — **batch-fix, do not defer** — and **re-verify blockers
+   with the same reviewer** (`SendMessage` to the completed `ar-2` resumes it).
+7. **Commit** (see below), announce the SHA.
+8. **`ar-5`** — inputs are **this campaign's own SHA list, not a range**:
+   `e9814d97`, `3744dedd`, and the 0.3 SHA. Peer commits interleave, so
+   `baseline..HEAD` would sweep in other campaigns' work. Plus the Phase-0 spec
+   paths: `README.md`, `types.ts`, `DOCS.md`, **and both `ux/` documents** (the
+   `user` twin is what the value names).
+9. Fix-round commit only if AR-5 returns findings.
+10. 🛑 **Human gate. Phase 1 does not start until the human approves.**
+
+**No 🔍 sandbox checkpoint fires** — nothing renders in Phase 0. What this step
+owes Phase 1 is the checkpoint's *content*, already named in README § How it
+reaches a learner (three observations).
+
+### Commit
+
+```bash
+git add <explicit paths> \
+  && git diff --staged --name-only \
+  && git commit -m "docs: lock the socratize contract and its architectural sketch" -- <the same explicit paths>
+```
+
+One shell invocation. The pathspec is the protection, not a clean index — read
+the staged list to catch **your own** over-staging, never to unstage a peer's
+work. `--no-verify` if foreign files appear staged (lint-staged would rewrite
+them). Retry on `index.lock`. **Never push, amend, branch, or `git add -A`.**
+Trailer: `Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>`.
+
+**The body carries:** the settings line verbatim; AR-2's verdict and round
+count; **how D1–D7 were settled, and that D2 and D3 had no prior recorded
+disposition**; the **loss ledger** for every README sentence removed; the
+measured skip counts; the measured baselines with their commands; that the
+repetition property ships as an assertion without a marker, and why; that
+Phase 0 is complete.
+
+---
+
+## Where this plan is most likely to be wrong
+
+1. **D1's amendment may be judged out of scope for 0.3 by AR-2**, on the ground
+   that the README is AR-1's artifact. The argument above is the one to make;
+   if AR-2 PAUSEs, it goes to the human rather than being talked past.
+2. **`shownRungs`' return shape** (`{shown, canEscalate}`) is the one type in
+   this plan invented rather than read out of the README. If AR-2 finds the
+   presence rule has a home in the render after all, it collapses.
+3. **The skip inventory is still a projection.** ≈72/≈86 against scanme's
+   measured 63/56+3 is a real move on AR-1's "probably too low", but the
+   falsifier is AR-2's data-flow-coverage check: **every arrow needs a test that
+   would fail if that transformation were removed.** Seven deletable arrows are
+   named above; there may be more.
+4. **D7 removes a fact the README names.** If the tiling turns out not to cover
+   the program on some arm this gate admits, the source fact comes back. The
+   gate excludes the bounded arm, so this is believed safe — but it is believed,
+   not measured, on every arm.
+5. **`presentRungs`' dedup clause has no live witness** [measured], so it is
+   pinned only by an inline literal. If AR-2 rules an inline `CodeQuestion`
+   literal is a shared fixture in disguise, the clause loses its test.

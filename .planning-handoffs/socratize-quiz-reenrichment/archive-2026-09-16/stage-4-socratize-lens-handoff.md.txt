@@ -1,0 +1,137 @@
+> ✅ REFRESHED 2026-08-18 by the questioning-DDD session (swept in the
+> stage-3 refresh pass, per this gate's own assignment; the 2026-08-17
+> staleness gate is discharged). Deltas that bind; the body is otherwise
+> unchanged and any conflicting sentence yields to these — verify in-repo
+> before relying:
+>
+> - **Your consumption path did NOT change.** The engine is now the open
+>   register's leaf questioner — `socratizing-questioner.ts` (landed
+>   `85bc1c6a`) fronts it behind the family's `Questioner` envelope — but
+>   YOUR LENS STILL CONSUMES `analyzeMicroDecisions` — a default
+>   export — DIRECTLY (locked
+>   decisions 3/7: lenses consume their engines directly; the envelope
+>   serves family consumers such as the designated higher-order
+>   questioner). Read the engine README § Public API ("two public
+>   surfaces, one machinery") so your docs cite the right surface.
+> - **Theory citations point at PEDAGOGY.md** (EXISTS at
+>   `src/lib/study-lenses/PEDAGOGY.md`): the questioning parent is the
+>   interpretation layer over it; your lens docs cite PEDAGOGY.md for
+>   theory (ATT, PBSI, Explorotron, BLOCK model) and the parent README
+>   for the family/registers/grid application — never curriculum files,
+>   never restated prose. PBSI letter-order is package canon there.
+> - **Context, no action**: the kind now admits dynamic questioners
+>   (parent README § Static and dynamic ground truth); your lens consumes
+>   a static one. The closed charter reworded to machine-gradability;
+>   open-register facts are unchanged.
+> - **Phase-0 mechanics changed**: step 0.2 is THE TWIN ASK (current
+>   DEV.md § Phase 0; the Epistemology block was retired 2026-08-13) —
+>   put the ask to the human at your 0.2; silence records
+>   `twin-doc: none`. Read any "Epistemology block" mention in the body
+>   below as "the 0.2 twin ask".
+
+# Stage 4 — socratize LENS build · focused-session handoff (LATER stream)
+
+## ▶ LAUNCH PROMPT — paste everything below the rule into a fresh session
+
+---
+
+You are opening **Stage 4 of the question-register campaign: build the
+socratize LENS** (`lenses/socratize/`). ⚠ Timing: the human ruled
+library-first ("we can build consuming lenses later") — open this session
+only when the human says the lens streams start. This session is
+SOCRATIZE-LENS-ONLY: the quizzing library (Stage 3) and quiz lens
+(Stage 5) are separate sessions; do not blend them in. Stage 4 depends on
+the LANDED Stage-2 engine — which, after the questioning-parent stage
+(human ruling 2026-08-11, locked decision 5), lives at
+`src/lib/study-lenses/lib/questioning/socratizing/` (formerly
+`lib/socratizing/`; measure which path is live, don't assume) — and does
+not wait on Stage 3. The frame that keeps the libraries distinct: WHO
+JUDGES THE ANSWER — your engine has no answer key and a human judges
+(disclosure ladder, zero state); quizzing has an answer key and a machine
+grades. The shared Block-Model/taxonomy/leveling truth lives in the
+questioning PARENT's docs — your lens doc points there, never forks it.
+
+Root the session at
+`/Users/master/Documents/0-teach-code/0-spiralearn/0-curriculum-committee/0-curricula`
+— not a parent — or `ar-1`..`ar-5` will not resolve. Verify in the first
+minute. Commit trailer: match your ACTUAL session model as the harness
+states it (e.g. `Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>`
+on a Fable session) — never copy a trailer from a prior session.
+
+**Read, in order (point-don't-restate):**
+
+1. Governance: `CLAUDE.md` (router) → your matching `AGENTS[.principal].md`
+   → `DEV.md` sections on demand.
+2. `.planning-handoffs/socratize-quiz-reenrichment/SPEC.md` END-TO-END —
+   the in-repo canon. Load-bearing for you: § Socratize DDD rewrite (your
+   KEEP/DELETE/CHANGE/RE-TYPE brief + the core.ts pure surface +
+   `presentRungs` = Feedback-Ladder rung order, NOT difficulty), § Terms
+   (the three-way "register" homonym), § The un-colorized ruling record
+   (R-4 — highlighting stays OFF; no `@codemirror/lang-javascript`, no
+   theme; the colorize-all sweep must skip this lens), the Q-table
+   (Q5 `phase:'source'`, Q6 disclosure-'all' deferred, Q14 sandbox via the
+   writeme/parsons dev surface), § Greenfield contracts.
+3. `.planning-handoffs/socratize-quiz-reenrichment/lens-ddd/socratize/`
+   — annotated byte-copies of the quarry Phase-0 spec (854 lines). READ
+   ALL THREE END-TO-END: they carry the six restored spec losses a
+   rebuilder would otherwise re-derive from scratch — the CodeMirror
+   interaction recipe (posAtCoords capture, `StateField<DecorationSet>`),
+   the 17-attribute `data-socratize-*` selector contract, the tabbed-panel
+   contract (smallest-span-first, descriptive-labels-safe rationale),
+   reveal-persistence-across-re-picks (split-ladder REJECTED), the
+   mid-size-span routing ruling, and the shelf/single-shared-card
+   rationale. The trio is the quarry's 854 lines (the copies wc slightly
+   higher — annotation headers). The copy headers POINT AT the rulings
+   that override the bodies (R-4 un-colorized, offset-native locations,
+   and SPEC § Socratize DDD rewrite, which carries the
+   gate-is-`facts.ast.ok` and orchestrator-layer-DELETED decisions).
+
+**Mission shape:** this is the campaign's ONE genuine build (no quarry
+code), at `src/lib/study-lenses/lenses/socratize/`. Phase-0 DDD (heavier —
+≈ the engine-rebuild calibration in SPEC § Campaign stages), in DEV.md's
+BINDING artifact order: **0.1 README** (ubiquitous-language glossary
+inside, applying the DDD rewrite to the copies) → **0.2 the twin ask** (at
+`twin-doc: none` the recorded answer discharges it — no file) → **AR-1**
+(challenges README, and the twin where one is owed) → **0.3 types.ts + the DOCS.md sketch (Mermaid data
+flow) + the tests, written for real and committed skipped** → **AR-2** →
+review + commit → **human gate** → full ZOMBIES TDD, mirroring the
+two-layer `writeme` module shape. Item source: `analyzeMicroDecisions(embodiment)` → narrow
+`.ok` → `.questions`. `PBSILevel` uses AMERICAN spelling ("behavior") —
+source of truth = the socratizing engine's `types.ts` at its live path
+(post-move: `lib/questioning/socratizing/types.ts`). The named open build
+question
+for your AR-1: the span-pick surface (click → offset → `itemsAt`;
+candidate feed = `lib/classifying` token spans).
+
+**Hard constraints:**
+
+- The quarry is byte-identical READ-ONLY; the lens-ddd copies' BODIES are
+  frozen too (annotate only in their headers).
+- Un-colorized is a human ruling, not a default — record it in the lens's
+  own docs as end-state fact when they exist (the durable promotion of
+  R-4).
+- 🔍 sandbox checkpoints bind (user-observable lens work never skips
+  them); reuse the existing lens dev surface per Q14 — the two measured
+  candidates are `src/pages/writeme-preview.tsx` +
+  `src/pages/parsons-preview.tsx` (per-lens preview pages) vs
+  `spiralearn/sandbox/cutover/` (the wired sandbox page); which one is
+  part of your AR-1's Q14 ratification.
+- Shared hot worktree: pathspec commits; verify staged diff is exclusively
+  yours; never push, amend, branch, or `git add -A`.
+- Node v20.11.0 below engines — vitest runs anyway; use
+  `./node_modules/.bin/*`.
+- Do not touch: `lib/quizzing` (may not exist yet — Stage 3's session) /
+  quiz-lens surfaces, `scripts/` (cluster B), the frozen campaign
+  `AR-LOG.md`. The AR-LOG mechanism is retired repo-wide (human protocol
+  change 2026-08-06/10 — recorded in campaign commit `8611fc0d`'s body and
+  the off-repo brief `~/.claude/plans/cold-start-ar-log-retirement.md`; if
+  `DEV.md § Ruling provenance` still lists the AR-LOG home when you read
+  it, the sibling retirement campaign owns that alignment — never edit
+  governance yourself). New rulings go inline in the governed document +
+  the commit body, same turn.
+
+**Measure before you quote** — re-measure every number in the turn you
+write. When the lens lands with its own README/DOCS carrying the
+interaction contracts, the lens-ddd/socratize copies and SPEC's Socratize
+sections retire per SPEC's banner — execute that promotion or explicitly
+hand it forward.

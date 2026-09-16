@@ -120,9 +120,16 @@ than left to the grammar:
   two tokens. `invalid-escape` is the one lexical fault this does **not**
   describe: its token completes and is emitted — see § Ubiquitous language,
   **Lexical fault**.
-- **The legal string escapes are `\a`, `\b`, `\t`, `\n`, `\r`, `\"` and `\\`.**
-  Every other backslash sequence — R7RS's `\xHH;` and its line continuation
-  included — is an `invalid-escape` failure. Because a string's lexeme is its
+- **The legal string escapes are `\a`, `\b`, `\t`, `\n`, `\r`, `\"` and `\\`**,
+  and each decodes to the character R7RS-small names for it: alarm `U+0007`,
+  backspace `U+0008`, tab `U+0009`, linefeed `U+000A`, return `U+000D`, the
+  quotation mark, and the backslash. The targets are spelled out because five of
+  the seven coincide with JavaScript's own escapes and `\a` does not —
+  JavaScript has no `\a`, so an implementation reaching for a native unescape
+  gets six right by accident and silently decodes alarm to a literal `a`. Every
+  other backslash sequence — R7RS's `\xHH;` and its line continuation included —
+  is an `invalid-escape` failure, and the offending escape is then taken
+  literally rather than ending the string. Because a string's lexeme is its
   _decoded_ content, this table is part of the contract, not an implementation
   detail.
 

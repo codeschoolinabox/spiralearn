@@ -184,7 +184,7 @@ describe('scan', () => {
 		});
 	});
 
-	describe.skip('lexemes — what a factory will receive', () => {
+	describe('lexemes — what a factory will receive', () => {
 		it('a symbol lexeme is its verbatim text', () => {
 			expect(scan('set!').tokens[0]?.lexeme).toBe('set!');
 		});
@@ -207,6 +207,10 @@ describe('scan', () => {
 
 		it('a string lexeme has its escapes resolved', () => {
 			expect(scan(String.raw`"a\nb"`).tokens[0]?.lexeme).toBe('a\nb');
+		});
+
+		it('an escaped quote does not end the string', () => {
+			expect(scan(String.raw`"a\"b"`).tokens[0]?.lexeme).toBe('a"b');
 		});
 
 		it('an open delimiter carries which bracket it was', () => {
@@ -363,6 +367,22 @@ describe('scan', () => {
 			[String.raw`"a\\b"`],
 		])('%s decodes without complaint', (source) => {
 			expect(scan(source).failures).toEqual([]);
+		});
+
+		it.each([
+			[String.raw`"a\ab"`, 'a\u0007b'],
+			[String.raw`"a\bb"`, 'a\u0008b'],
+			[String.raw`"a\tb"`, 'a\tb'],
+			[String.raw`"a\nb"`, 'a\nb'],
+			[String.raw`"a\rb"`, 'a\rb'],
+			[String.raw`"a\"b"`, 'a"b'],
+			[String.raw`"a\\b"`, String.raw`a\b`],
+		])('%s decodes to the character it names', (source, decoded) => {
+			expect(scan(source).tokens[0]?.lexeme).toBe(decoded);
+		});
+
+		it('an escaped backslash does not swallow the closing quote', () => {
+			expect(scan(String.raw`"a\\"`).tokens[0]?.lexeme).toBe('a\\');
 		});
 
 		it('an unrecognised escape is one failure', () => {

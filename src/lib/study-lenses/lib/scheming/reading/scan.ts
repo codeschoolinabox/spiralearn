@@ -145,6 +145,27 @@ const CLOSE_BRACKETS = new Set([')', ']']);
 
 const TOKEN_TERMINATORS = new Set(['(', ')', '[', ']', '"', ';', '|']);
 
+/**
+ * What each legal escape decodes to, per R7RS-small.
+ *
+ * @remarks
+ * Spelled out rather than delegated to a native unescape, and that is the
+ * point: five of the seven coincide with JavaScript's own escapes and `a` does
+ * not — JavaScript has no `\a`, so anything built on native unescaping gets
+ * six right by accident and silently decodes alarm to a literal `a`. A `Map`
+ * is legal here because it is transient internal computation, never frozen and
+ * never serialized (DEV.md § 13. Deep Freeze Return Values).
+ */
+const DECODED_BY_ESCAPE = new Map([
+	['a', '\u0007'],
+	['b', '\u0008'],
+	['t', '\t'],
+	['n', '\n'],
+	['r', '\r'],
+	['"', '"'],
+	['\\', '\\'],
+]);
+
 const INTEGER_PATTERN = /^[+-]?\d+$/;
 
 const DECIMAL_PATTERN = /^[+-]?\d+\.\d+$/;
@@ -245,22 +266,47 @@ function scanOneToken(source: string, start: number): TokenDraft {
  * Read a `"`-delimited token.
  *
  * @remarks
- * The lexeme is the content WITHOUT its quotes, following the enlivener
- * contract. Escape decoding is not done yet and belongs to the cluster that
- * asserts it.
+ * The lexeme is the content WITHOUT its quotes and WITH its escapes resolved,
+ * following the enlivener contract — the one lexeme in the module that is not
+ * verbatim source text, because escape processing is the reader's own and it
+ * must decode to find the closing quote at all.
  *
- * DELIBERATELY WRONG WITH NO CLOSING QUOTE, and disclosed: the `closing === -1`
- * branch runs the span to the end of the source and then drops one character
- * off the lexeme, so `"foo` yields a `string` token of `fo`. The contract is
- * one `unterminated-string` failure and NO token. Same missing step record as
- * `scanHashToken`; the `exceptions — strings` cluster owns it.
+ * That is why this walks character by character rather than searching for the
+ * next `"`: a search cannot tell a terminator from an escaped quote, so
+ * `"a\"b"` would end at the wrong place. An unrecognised escape is taken
+ * literally and the walk continues to the real closing quote, which is what
+ * keeps the rest of the string from leaking out to be lexed as code.
+ *
+ * STILL DELIBERATELY WRONG WITH NO CLOSING QUOTE, and disclosed: an unclosed
+ * string yields a `string` token covering the rest of the source. The contract
+ * is one `unterminated-string` failure and NO token, which needs a step record
+ * that can carry a failure instead of a token — the same shape `scanHashToken`
+ * is waiting on. The `exceptions — strings` cluster owns it.
  */
+/* eslint-disable functional/immutable-data -- local accumulator, never escapes until returned */
 function scanStringToken(source: string, start: number): TokenDraft {
-	const closing = source.indexOf('"', start + 1);
-	const end = closing === -1 ? source.length : closing + 1;
+	const decoded: string[] = [];
+	let offset = start + 1;
 
-	return { kind: 'string', end, lexeme: source.slice(start + 1, end - 1) };
+	while (offset < source.length && source[offset] !== '"') {
+		if (source[offset] === '\\' && offset + 1 < source.length) {
+			const escaped = source[offset + 1];
+
+			decoded.push(DECODED_BY_ESCAPE.get(escaped) ?? escaped);
+			offset += 2;
+		} else {
+			decoded.push(source[offset]);
+			offset += 1;
+		}
+	}
+
+	return {
+		kind: 'string',
+		end: offset < source.length ? offset + 1 : source.length,
+		lexeme: decoded.join(''),
+	};
 }
+/* eslint-enable functional/immutable-data -- scoped mutation confined to the block above */
 
 /**
  * Read a `#`-dispatched token: `#;` is a marker, `#t` and `#f` are booleans.

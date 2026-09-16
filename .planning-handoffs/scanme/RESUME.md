@@ -11,6 +11,36 @@
 
 ---
 
+## THE RESUMPTION PROMPT — paste this into a fresh session
+
+Persisted here so it outlives the chat that wrote it. It is deliberately short:
+everything it needs to say is in this file, and a prompt that restates the file
+is a second thing to keep in sync.
+
+```text
+Read .planning-handoffs/scanme/RESUME.md end to end, then follow it.
+
+It is the only resumption pointer for the scanme lens, mothballed
+2026-09-16 with Phase 1 two of nineteen increments in. Everything else
+is a tombstone that points there.
+
+Do the governance read it opens with before anything else, and work its
+WAKE-UP CHECKLIST top to bottom — it assumes total drift and every number
+in it is a dated baseline you must re-measure.
+
+Two items in its § OWED block resumption and are mine, not yours: whether
+C9's broken Exceptions fixture may be repaired by editing a Phase-0
+committed test, and the same question for the component suite's
+delegation gap. Put both to me before starting increment C3.
+```
+
+⚠ **The two items it names are § OWED 4 and § OWED 9.** They are one question
+asked twice — _may a test Phase 0 committed be edited?_ — and the campaign has
+treated that as the human's every time it has come up. Neither is a blocker on
+the work being understood; both are blockers on doing it correctly.
+
+---
+
 ## HOW TO RUN THE COMMANDS IN THIS FILE — read this before extracting any
 
 Three mechanical traps, all of them measured by cold readers who hit them.

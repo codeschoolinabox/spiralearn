@@ -312,7 +312,7 @@ describe('scan', () => {
 		});
 	});
 
-	describe.skip('boundaries — hash dispatch', () => {
+	describe('boundaries — hash dispatch', () => {
 		it.each([['#t'], ['#f']])('%s is a boolean token', (source) => {
 			expect(scan(source).tokens[0]?.kind).toBe('boolean');
 		});
@@ -321,7 +321,7 @@ describe('scan', () => {
 			expect(scan('#;').tokens[0]?.kind).toBe('datum-comment');
 		});
 
-		it.each([['#x1F'], [String.raw`#\a`], ['#true'], ['#e1']])(
+		it.each([['#x1F'], [String.raw`#\a`], ['#true'], ['#e1'], ['#z']])(
 			'%s is one unreadable token',
 			(source) => {
 				expect(scan(source).failures).toHaveLength(1);
@@ -330,6 +330,22 @@ describe('scan', () => {
 
 		it('an unreadable hash token runs to the next terminator', () => {
 			expect(scan('#x1F').failures[0]?.span.end).toBe(4);
+		});
+
+		it('a bare hash at the end of the source is one failure', () => {
+			expect(scan('#').failures).toHaveLength(1);
+		});
+
+		it('a bare hash at the end of the source spans one character', () => {
+			expect(scan('#').failures[0]?.span.end).toBe(1);
+		});
+
+		it('a bare hash at the end of the source yields no token', () => {
+			expect(scan('#').tokens).toEqual([]);
+		});
+
+		it('a hash run stops at a terminator partway through', () => {
+			expect(scan('#ab(').failures[0]?.span.end).toBe(3);
 		});
 
 		it('#( leaves the paren as its own token, because ( terminates', () => {

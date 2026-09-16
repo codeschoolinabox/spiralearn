@@ -301,8 +301,15 @@ function scanOneToken(source: string, start: number): ScanStep {
 		return { end: start + 1, draft: null, cause: 'unreadable-token' };
 	}
 
-	const draft = scanDraft(source, start);
+	if (source[start] === '#') {
+		return scanHashToken(source, start);
+	}
 
+	return stepOf(scanDraft(source, start));
+}
+
+/** A step that produced a token and nothing else. */
+function stepOf(draft: TokenDraft): ScanStep {
 	return { end: draft.end, draft, cause: null };
 }
 
@@ -320,10 +327,6 @@ function scanDraft(source: string, start: number): TokenDraft {
 
 	if (character === '"') {
 		return scanStringToken(source, start);
-	}
-
-	if (character === '#') {
-		return scanHashToken(source, start);
 	}
 
 	if (character === "'") {
@@ -350,9 +353,10 @@ function scanDraft(source: string, start: number): TokenDraft {
  *
  * STILL DELIBERATELY WRONG WITH NO CLOSING QUOTE, and disclosed: an unclosed
  * string yields a `string` token covering the rest of the source. The contract
- * is one `unterminated-string` failure and NO token, which needs a step record
- * that can carry a failure instead of a token — the same shape `scanHashToken`
- * is waiting on. The `exceptions — strings` cluster owns it.
+ * is one `unterminated-string` failure and NO token, which needs a step that
+ * carries a failure instead of a token — the same `ScanStep` shape
+ * `scanHashToken` already uses, for exactly this reason. The
+ * `exceptions — strings` cluster owns it.
  */
 /* eslint-disable functional/immutable-data -- local accumulator, never escapes until returned */
 function scanStringToken(source: string, start: number): TokenDraft {
@@ -380,23 +384,63 @@ function scanStringToken(source: string, start: number): TokenDraft {
 /* eslint-enable functional/immutable-data -- scoped mutation confined to the block above */
 
 /**
- * Read a `#`-dispatched token: `#;` is a marker, `#t` and `#f` are booleans.
+ * Read a `#`-dispatched form: `#;` is a marker, `#t` and `#f` are booleans,
+ * and everything else refuses.
  *
  * @remarks
- * DELIBERATELY WRONG PAST THOSE THREE, and disclosed rather than left to be
- * found: every other `#` form currently returns a two-character `boolean`, so
- * `#x1F` reads as `#x` and `#(1)` reads as `#(` and swallows the open
- * delimiter. The contract is one `unreadable-token` failure and NO token — `#(`
- * refusing the hash alone, because `(` terminates it. Emitting a failure
- * instead of a token needs a step record this stage does not have yet; the
- * `hash dispatch` cluster is where that shape arrives.
+ * `#` is the one character that dispatches on what follows it, and the three
+ * forms it admits are a closed set. Anything else begins an
+ * `unreadable-token` that RUNS TO THE NEXT TERMINATOR — unlike `|`, which
+ * refuses alone — so `#x1F`, `#\a` and `#true` are each ONE refusal rather
+ * than a bare `#` trailed by a stray symbol.
+ *
+ * Two boundaries the run rule decides, and both are pinned:
+ *
+ * - `#(` refuses the hash ALONE, because `(` is a terminator and the run stops
+ *   before it. The list then scans normally and is discarded later by the
+ *   all-or-nothing gate, so a caller sees one failure — but a test against
+ *   this stage alone must expect the failure AND the `open` token.
+ * - `#t` is a boolean only when the source ENDS or a terminator follows. That
+ *   is what separates `#t` from `#true`: without the check, `#true` would read
+ *   as a boolean trailed by the symbol `rue`, which is two wrong answers
+ *   rather than one right refusal.
  */
-function scanHashToken(source: string, start: number): TokenDraft {
-	if (source[start + 1] === ';') {
-		return draftAt('datum-comment', source, start, start + 2);
+function scanHashToken(source: string, start: number): ScanStep {
+	const dispatch = source[start + 1];
+
+	if (dispatch === ';') {
+		return stepOf(draftAt('datum-comment', source, start, start + 2));
 	}
 
-	return draftAt('boolean', source, start, start + 2);
+	if ((dispatch === 't' || dispatch === 'f') && endsToken(source, start + 2)) {
+		return stepOf(draftAt('boolean', source, start, start + 2));
+	}
+
+	return {
+		end: runEnd(source, start + 1),
+		draft: null,
+		cause: 'unreadable-token',
+	};
+}
+
+/** Whether a token may end at `offset`: the source ran out, or a terminator sits there. */
+function endsToken(source: string, offset: number): boolean {
+	return (
+		offset >= source.length ||
+		WHITESPACE_CHARACTERS.has(source[offset]) ||
+		TOKEN_TERMINATORS.has(source[offset])
+	);
+}
+
+/** One past the last character of the run beginning at `from`. */
+function runEnd(source: string, from: number): number {
+	let end = from;
+
+	while (end < source.length && !endsToken(source, end)) {
+		end += 1;
+	}
+
+	return end;
 }
 
 /**
@@ -420,16 +464,7 @@ function scanHashToken(source: string, start: number): TokenDraft {
  * future sub-scanner returning `end === start` would reproduce.
  */
 function scanWordToken(source: string, start: number): TokenDraft {
-	let end = start;
-
-	while (
-		end < source.length &&
-		!WHITESPACE_CHARACTERS.has(source[end]) &&
-		!TOKEN_TERMINATORS.has(source[end])
-	) {
-		end += 1;
-	}
-
+	const end = runEnd(source, start);
 	const lexeme = source.slice(start, end);
 
 	return { kind: classifyWord(lexeme), end, lexeme };

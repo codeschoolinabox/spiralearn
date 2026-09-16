@@ -115,10 +115,11 @@ census that reads the table and the prose above it and stops is not a census.
 
 Baseline for AR-5, recorded at the Phase-1 plan's approval: **`a24231db`**.
 
-The 24 campaign-scoped commits since that baseline, newest first — recover any
+The 27 campaign-scoped commits since that baseline, newest first — recover any
 body with `git show -s --format=%B <sha>`:
 
 ```text
+d5d1f372  ★  THIS MOTHBALL — the document you are reading
 7fa0cc13  ★  AR-5's two BLOCKERs discharged; two wrong counts corrected forward
 5d58aa60  ⚠ FOREIGN but campaign-scoped — a peer's parse-facts→lib/distilling move
 a60c4ac1  R2  one station per given station, each drawn as what it stands
@@ -309,13 +310,13 @@ Each of these cost real time. They are written here so nobody buys them twice.
 Do not re-propose these as findings; each was measured and has a recorded
 reason.
 
-| id  | mutant                                                                   | why it survives                                                                                                                                                                                                       |
-| --- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| G1  | `unreached` derived as a SPAN rather than a count                        | every `waiting` run is a contiguous suffix by contract; no LEGAL input distinguishes them, and the invariant is covered a layer down in `embody/tests/derive-accessibility.test.ts`                                   |
-| G2  | `Object.freeze` substituted for `freezeInPlace` on the flat caption arms | nothing for a deep freeze to reach that a shallow one does not                                                                                                                                                        |
-| G6  | `empty` counting `standing !== 'openable'`                               | only ever computed when zero stations wait, where the predicates coincide — a real cost of C4's ordering                                                                                                              |
-| N6  | C6's coherence guard relocated below the `empty` binding                 | no test enforces the placement; it is held by a compile-time effect and by C4's ordering rule                                                                                                                         |
-| —   | **the kit-count glyph entirely — presence AND separator**                | no test mentions `▾` at all [measured: `grep -c "▾" rail/tests/index.test.tsx` → 0], so deleting the whole span passes all 33. An earlier wording said only the SPACE was unpinned and understated it. Home is 🔍 T16 |
+| id  | mutant                                                                   | why it survives                                                                                                                                                                                                                                        |
+| --- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| G1  | `unreached` derived as a SPAN rather than a count                        | every `waiting` run is a contiguous suffix by contract; no LEGAL input distinguishes them, and the invariant is covered a layer down in `embody/tests/derive-accessibility.test.ts`                                                                    |
+| G2  | `Object.freeze` substituted for `freezeInPlace` on the flat caption arms | nothing for a deep freeze to reach that a shallow one does not                                                                                                                                                                                         |
+| G6  | `empty` counting `standing !== 'openable'`                               | only ever computed when zero stations wait, where the predicates coincide — a real cost of C4's ordering                                                                                                                                               |
+| N6  | C6's coherence guard relocated below the `empty` binding                 | no test enforces the placement; it is held by a compile-time effect and by C4's ordering rule                                                                                                                                                          |
+| —   | **the kit-count glyph entirely — presence AND separator**                | no test mentions `▾` at all [measured: `grep -c "▾" src/lib/study-lenses/orchestrate/rail/tests/index.test.tsx` → 0], so deleting the whole span passes all 33. An earlier wording said only the SPACE was unpinned and understated it. Home is 🔍 T16 |
 
 ## 1.10 Loss ledger — what was absorbed into this file
 
@@ -337,6 +338,8 @@ is the rulings register and the count of record.
 
 # PART 2 — VOLATILE
 
+## 2.1 The baselines
+
 ⚠ **Every number in this part is a BASELINE MEASURED 2026-09-16, not a fact.**
 Months will have passed. Peers share this worktree. **Re-measure all of it
 before you trust any of it** — § 4.1 tells you how.
@@ -344,7 +347,7 @@ before you trust any of it** — § 4.1 tells you how.
 | what                              | value at 2026-09-16                                                                                                                                                                                  |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | HEAD (whole repo)                 | `5d58aa60` — **moved 5× in the final hour; expect it to have moved a great deal**                                                                                                                    |
-| campaign SHA list                 | **147** at the peer's commit below, **148** including the commit that lands this file                                                                                                                |
+| campaign SHA list                 | **149** at `d5d1f372`, this document's first commit. ⚠ **Expect 150** — a context-free validation ran against that commit and its must-fixes landed in ONE follow-up commit, the campaign's tip      |
 | campaign tip                      | `a60c4ac1`                                                                                                                                                                                           |
 | `rail/tests/index.test.tsx`       | **20 passed \| 13 skipped (33)**                                                                                                                                                                     |
 | region suite                      | **29 files, 758 passed \| 13 skipped (771)**                                                                                                                                                         |
@@ -356,8 +359,11 @@ before you trust any of it** — § 4.1 tells you how.
 ## 2.2 The lane diagnostic — MEASURED at R2, 2026-09-15
 
 Every remaining cluster was temporarily opened, run, and the file restored
-md5-identical (`f463d7f4e03cf1197dff73415b0bfe57` both sides):
-**`8 failed | 24 passed (32)`**.
+md5-identical: **`8 failed | 25 passed (33)`**. ⚠ A first record of this said
+`24 passed (32)` and named a round-trip constant `f463d7f4…`. Both were taken
+mid-increment, before R2's last test landed; **that constant matches no
+committed blob of that path, ever**. The round-trip constant is whatever
+`md5 -q` prints in § 4.1 step 4 — record it there, never carry one from here.
 
 | cluster           | tests | MEASURED at R2 | ceremony that follows                                                                                                             |
 | ----------------- | ----- | -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -370,7 +376,7 @@ md5-identical (`f463d7f4e03cf1197dff73415b0bfe57` both sides):
 ⚠ **This is a baseline, not a fact.** Re-run it — § 4.1 step 4 has the exact
 commands, and they were verified to round-trip md5-identical.
 
-## 2.1 A peer held nine campaign-scoped paths dirty for five days — then LANDED them
+## 2.3 A peer held nine campaign-scoped paths dirty for five days — then LANDED them
 
 ⚠ **This resolved DURING the writing of this file**, which is itself the lesson:
 a peer committed `5d58aa60` ("the parse-facts reduction becomes a shared leaf")
@@ -401,8 +407,14 @@ Every item below is deferred, not forgotten. Ordering is top to bottom.
 ## 3.1 The next increment: R3
 
 **R3 (Many, 2 tests) was MEASURED GREEN** at R2. Under **R-AU** it is a pin:
-`ar-3` fires once over it, **AR-4 is `n/a`**, and its implementation diff must
-be empty. ⚠ **Re-measure before trusting that** — § 4.1 step 4.
+
+⚠ **The overfit table below assigns R3 NOTHING, and that is not the same as R3
+owing nothing.** § 1.6 says the no-later-increment test applies at R3 too. The
+table lists the overfits found so far; R3's `ar-3` must still hunt its own, and
+the two Many tests are both NEGATIVE assertions (`not.toContain`), which is the
+shape that most easily passes vacuously. `ar-3` fires once over it, **AR-4 is
+`n/a`**, and its implementation diff must be empty. ⚠ **Re-measure before
+trusting that** — § 4.1 step 4.
 
 Then R4 → R5 → R6 → R7, strictly serial (one file, cumulative implementation).
 
@@ -471,11 +483,16 @@ Each needs one additive test in the cluster named:
 3. **The disclosure control's accessible name is the glyph plus the count.** The
    zero-string fix is `React.useId()` with `aria-labelledby` and
    `aria-controls`.
-4. **`orchestrate/DOCS.md` carries one stale sentence** — "The rail receives its
-   ordered phase list built from that constant **plus the labels**" — which
-   contradicts `types.ts`'s ruling that the label is not a `Station` field.
+4. **`orchestrate/DOCS.md` carries one stale sentence** — that the rail receives
+   its ordered phase list built from that constant _plus the labels_ — which
+   contradicts `types.ts`'s ruling that the label is not a `Station` field. ⚠ It
+   is **not greppable by that phrase**: prettier wraps it across two lines and
+   it carries no emphasis in the source. Find it with
+   `grep -n "ordered phase list" src/lib/study-lenses/orchestrate/DOCS.md` — it
+   was line 391 on 2026-09-16. ⚠ R2 **shipped** the label keying, so this
+   sentence now contradicts running code rather than only a type.
 
-## 3.5 AR-5 — ran early at the mothball, 2026-09-16
+## 3.4 AR-5 — ran early at the mothball, 2026-09-16
 
 **Verdict: PAUSE**, over `a24231db..HEAD` scoped to the campaign (25 commits by
 the end of the run — a peer's `5d58aa60` landed mid-review). Its trigger had NOT
@@ -483,7 +500,10 @@ fired; the human chose to run it because mothballing ends author context.
 
 **Both BLOCKERs were discharged at `7fa0cc13` before this file was committed**:
 a human ruling that existed in no document (now in `rail/README.md` as a dated
-parenthetical), and the rail's newly-held state being absent from the sketch the
+parenthetical — find it with
+`grep -ni "human ruling 2026-09" src/lib/study-lenses/orchestrate/rail/README.md`;
+⚠ **the `-i` is required, the parenthetical is capitalised, and a lowercase grep
+returns exit 1**), and the rail's newly-held state being absent from the sketch
 Refactor is held against (now a bullet in `rail/DOCS.md` § Structural
 constraints). Its two counted IMPORTANTs — "eleven tests added" where twelve
 landed, and "5 of 8" StrictMode where it is 7 of 8 — were confirmed against the
@@ -512,7 +532,7 @@ nothing in a browser. **Re-run the mutants before trusting § 1.9.**
 **AR-5 fires again at its real trigger** — Phase 2, after increment A or B. This
 early run does not discharge that.
 
-## 3.4 The gates the human holds
+## 3.5 The gates the human holds
 
 - **🔍 T1–T16 at increment A — BLOCKING (R-AR).** Sixteen browser checkpoints.
   Their definitions are in `RESUME.md` § "Sandbox checkpoints owed at Phase 1" —
@@ -524,9 +544,14 @@ early run does not discharge that.
   carries all sixteen.
 - **Increment A's real scope**: swap `PhasesPanel` → `Rail` in
   `orchestrate/index.tsx` and rewrite **45** coupled top-component tests. ⚠ That
-  figure was first reported as 15 and is **45** — 15 by literal `data-phase*`,
-  plus 29 through an `openLensThroughStrip` helper with 40 call sites, plus 2
-  bare `querySelectorAll('select')`.
+  figure was first reported as 15 and the true figure is **45 distinct `it()`
+  blocks**. ⚠ Do NOT re-derive it by adding per-channel counts — they overlap.
+  Measured per distinct test: `data-phase*` only **14**, the
+  `openLensThroughStrip` helper only **28**, a bare select query only **2**,
+  both routes **1** → **45**. An earlier breakdown wrote "15 + 29 + 2", which
+  sums to 46 by double-counting the one test that uses both routes. ⚠ The select
+  channel is written `querySelectorAll<HTMLSelectElement>('select')`, so
+  searching for the bare literal `querySelectorAll('select')` finds **0**.
 - **Increment B — STOP AND RE-ASK (R-AS).** Retiring `phases-panel/` reaches
   `DEV.md` (governance surface) and two files under `spiralearn/sandbox/`. ⚠
   **`spiralearn/sandbox/phases-panel/index.mdx` does a STATIC `require()` of the
@@ -534,6 +559,14 @@ early run does not discharge that.
   `npm run build` once BEFORE B, never after.
 - **AR-5** — ran early at this mothball by the human's choice; see § 1.5. Its
   protocol trigger (Phase 2) has still not fired and it fires again there.
+- ⛔ **R3's ceremony — PIN or FOLD — is a human gate and it is the FIRST thing
+  you will hit.** R-AU says a no-red cluster commits as a pin; R-AX says it MAY
+  fold into its neighbour; R-AP says the increment unit is a ceremony ruling and
+  **ceremony is the human's alone**. This document cannot choose for you.
+- ⛔ **The accessible-name blocker** (§ 3.3 item 2). It is unowned, it reaches
+  outside the R-lane's two files, and **increment A must not land without it**.
+- **Any edit to `rail/DOCS.md` or `orchestrate/DOCS.md`** — architectural
+  contracts, human approval required (§ 3.3 items 1 and 4).
 - **The push.** Nothing is pushed.
 
 ---
@@ -553,8 +586,8 @@ PATHS="src/lib/study-lenses/orchestrate .planning-handoffs/orchestrate-ux src/li
 
 ```bash
 git rev-parse HEAD
-git log --oneline 80306ad9..HEAD -- $PATHS | wc -l      # was 146 on 2026-09-16
-git log --oneline a60c4ac1..HEAD -- $PATHS              # anything here is a PEER's; this campaign's own tip is the MOTHBALL commit
+git log --oneline 80306ad9..HEAD -- $PATHS | wc -l      # 149 at d5d1f372; expect 150 (see § 2.1)
+git log --oneline d5d1f372..HEAD -- $PATHS              # anything here landed AFTER the mothball
 git status --porcelain -- $PATHS                        # peers hold paths dirty; NONE of it is yours
 ```
 
@@ -581,10 +614,13 @@ npx vitest run --project unit src/lib/study-lenses/orchestrate
 npx vitest run --project unit src/lib/study-lenses/orchestrate/rail/tests/index.test.tsx
 npx tsc --noEmit 2>&1 | grep -cE "\(\d+,\d+\): error"
 npx tsc --noEmit 2>&1 | grep -c "study-lenses/orchestrate"   # MUST be 0
+
+⚠ Both `grep -c` forms above **exit 1 when the count is 0**, so do not chain them
+with `&&` — the passing case looks like a failure.
 node --version                                               # engines floor is >=22.11.0
 ```
 
-**4. Re-run the lane diagnostic rather than trusting § 3.1.** Open every
+**4. Re-run the lane diagnostic rather than trusting § 2.2.** Open every
 remaining cluster, measure, restore md5-identical, and **verify the restore**:
 
 ```bash
@@ -612,11 +648,18 @@ npx vitest run --project unit src/lib/study-lenses/orchestrate/rail/tests/derive
 **6. Re-test every open external question from zero.** Nothing below may be
 taken from this document:
 
-- Does `hidden` still not block `fireEvent.click`? (React/RTL/jsdom may all have
-  moved.) The live pin is the R2 test
-  `a closed tray s entry sits inside something hidden` **plus** the settled
-  intent tests, which click an entry inside a hidden tray. If those pass, the
-  behaviour holds.
+- Does `hidden` still not block `fireEvent.click`? ⛔ **THERE IS NO LIVE PIN FOR
+  THIS, and an earlier draft of this document claimed there was.** The R2 test
+  `a closed tray s entry sits inside something hidden` is a pure structural
+  `querySelector` assertion — **it clicks nothing**. The only tests that click
+  an entry inside a hidden tray are the two settled intent tests, and they live
+  in the still-skipped Interfaces cluster. So the suite goes green while
+  measuring nothing about this claim — this document's own worst failure mode,
+  sitting inside the checklist meant to guard against it. **To actually test
+  it**, open the Interfaces cluster per step 4's recipe and check HOW its red
+  tests fail: a swallowed click shows up as `toHaveBeenCalledWith` on an
+  uncalled spy while the query found the element. React/RTL/jsdom may all have
+  moved.
 - Does JSX still strip newline-adjacent whitespace? No test pins it — **it is a
   declared green**. Re-measure through `@babel/preset-react` if you rely on it.
 - Is `@typescript-eslint/no-non-null-assertion` still `error` here?
@@ -627,6 +670,25 @@ taken from this document:
 any summary, this file included.
 
 ## 4.2 Per-increment execution checklist
+
+⛔ **THIS CHECKLIST DESCRIBES A FULL-CYCLE CLUSTER. R3 — the next increment — is
+an R-AU PIN, and four of these steps do not apply to it.** On a pin:
+
+- **Step 2 inverts.** A pin has NO red phase. The correct outcome is zero red
+  and a passing count that MOVES (20 → 22 for R3). Step 2's "only the opened
+  block is red" and "a moved passing count is a collision" are full-cycle
+  signals and both fire as false alarms here. Confirm instead: zero failures,
+  and the passing count rose by exactly the cluster's size.
+- **Steps 5, 7, 8 and 12's mutation clause do not apply** — a pin writes no
+  implementation, and `git diff` on `rail/index.tsx` MUST come out empty.
+- **Step 11 is AR-4 `n/a`.** Record it in the settings line using `DEV.md`'s own
+  form, which puts the annotation INSIDE the line:
+  `work: software · twin-doc: user · ceremony: full (AR-4 n/a) · prospective`
+  [read: `DEV.md`'s `ceremony: full (AR-3 n/a)` precedent].
+- **`ar-3` still fires, once, over the cluster.** That is the whole of R-AU.
+
+⚠ **Whether R3 is a PIN or FOLDS into R4 is R-AX's open question, and R-AP makes
+ceremony THE HUMAN'S ALONE. Ask before opening it** — see § 3.5.
 
 1. **Un-skip** exactly one block-level `.skip`.
 2. **Run; confirm only the opened block is red.** Quote **all three** vitest
@@ -671,6 +733,16 @@ grep -n "^## What this campaign is\|^## Human rulings\|^## Commit form\|^## Mech
 They were at lines 4683 · 4796 · 5460 · 5479 · 5635 · 5661 on 2026-09-16.
 **Every one of them is BELOW the archive banner**, which is itself findable with
 `grep -n "ARCHIVE BELOW THIS LINE"`. Anything above that banner is history.
+
+⛔ **AND THERE IS A SECOND, MORE DANGEROUS STALE SECTION — this one BELOW the
+banner, sitting BETWEEN two of the live six.** `## Commits — this campaign only`
+(line 4697 on 2026-09-16) holds a Phase-0-era SHA table ending at `bbcfc9e5`. It
+is not on the whitelist, but a reader who greps the six and then reads straight
+from § What this campaign is (4683) to § Human rulings (4796) passes through it
+with no banner in between and will take it for the commit record. **It is not.**
+§ 1.4 of this document is the commit record. The decoy warning above does not
+cover this one — the decoy is ABOVE the banner and already excluded; this is
+not.
 
 ## 4.4 The commit form
 
@@ -725,11 +797,16 @@ disposition:
 | measurement dumps (`tsc-out.txt`, `tsc-output.txt`, `rail-eslint-config.json`)                                                                                                                          | **DISCHARGED** — superseded by § 4.1, which re-derives them                                                                                                                                                                                                                         |
 | `_scratch-ar3.test.ts`                                                                                                                                                                                  | ⚠ **STRAY, CREATED BY A SUBAGENT INSIDE `rail/tests/`**, where vitest would have collected it. It was relocated out of the repo and is now gone from the scratchpad too. **The repo is clean of it** — verify with `find src -name "_scratch-ar3*"`. Never staged, never committed. |
 
-**Strays in the repo that are NOT this campaign's**, left untouched and named
-here so nobody attributes them: `scanme-frames.tmp.cjs` ·
-`src/lib/study-lenses/lib/distilling/` ·
-`.planning-handoffs/language-agnostic-study-lenses/` ·
-`src/lib/study-lenses/orchestrate/lib/validating/tests/parse-facts-seam.test.ts`.
+**Strays in the repo that are NOT this campaign's**, left untouched and named so
+nobody attributes them: `scanme-frames.tmp.cjs` and
+`.planning-handoffs/language-agnostic-study-lenses/` — both genuinely untracked,
+and ⚠ **the second sits INSIDE this campaign's pathspec**, so it will appear
+under your own `git add` target.
+
+⚠ **An earlier draft of this list also named
+`src/lib/study-lenses/lib/distilling/` and
+`.../lib/validating/tests/parse-facts-seam.test.ts` as strays. They are
+TRACKED** — the peer landed them in `5d58aa60`, the very commit § 2.3 announces.
 
 ## 4.6 Nothing is running
 

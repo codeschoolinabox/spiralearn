@@ -253,8 +253,27 @@ here so the next session does not redo the work:
   whole pick design rests on. [measured over **36 programs** including template
   literals, optional chaining, logical assignment, BigInt, labelled loops,
   `try/catch/finally`, `switch`, spread, destructuring, `import`/`export
-  default`: **0 violations**.] **True**, on evidence far wider than the single
-  82-character program the README cites.
+  default`: **0 violations**.] **True**, and the README now cites it to the
+  **published** `getData` program (0 violations across all 96 of its offsets)
+  plus this sweep, rather than to the unpublished 82-character program it used
+  to name.
+
+### The claim that "the lost fixtures are unrecoverable" was itself overstated
+
+⚠ **`c9b6cedb`'s body declares two fixtures unrecoverable and tells the reader
+to treat every number sourced to either as unfalsifiable. That was too
+pessimistic and `a0161e2e` corrects it.** The programs' exact text is gone;
+their **role** is not. `getData` reproduces six of six of the nine-line
+program's load-bearing figures, and fully supersedes the 82-character program's
+— its longest identical-set run of **10** matches exactly. **Only two claims are
+genuinely orphaned**: the nine-line program's whole-program totals, and its
+139-offset co-anchored distribution table.
+
+**The lesson, and it is this campaign's own pattern one level up: declaring
+evidence lost is a claim, and it needs measuring exactly as much as an
+optimistic one does.** The cheap question was never "can the text be recovered?"
+but "does anything already published play its role?" — and ten minutes answered
+yes for both.
 
 ### Corrections to immutable bodies
 
@@ -734,14 +753,15 @@ with the measured expectation each tests:
    Expect **eight** tabs, every one labelled `clarity`. Is the strip usable, or
    eight identical doors?
 
-   ⚠ **This deliberately re-hosts the observation.** The README states it on "a
-   nine-line program", which is one of the two fixtures § What a pick resolves
-   declares **unrecoverable** — so as the README has it, the observation cannot
-   be set up. `getData` **is** published, and it reproduces the finding exactly
-   [measured 2026-09-16: offset 36 → 8 questions, every `category` `clarity`].
-   This is the one place this document deliberately improves on the module
-   rather than pointing at it, and § When documents disagree would otherwise
-   send you the wrong way.
+   ⚠ **Use `getData`, not the "nine-line program" the README's observation
+   names.** That program was never committed, and the README's § What a pick
+   resolves now records that `getData` **reproduces its load-bearing findings
+   exactly** — the `if`/`else` at `[21,95)`, the single character at `[36,37)`,
+   offset 36 resolving eight questions with every `category` `clarity`, and the
+   5/2/1 `controlFlow`/`operators`/`data` split [all measured 2026-09-16]. The
+   observation is fully reproducible; only that program's whole-program totals
+   and its 139-offset distribution table are orphaned, and this observation
+   needs neither.
 
 2. **Load `const x = 1;`.** Expect the program drawn, **no shelf**, no panel and
    **no** empty notice — arrival state (b), the common case on short programs.

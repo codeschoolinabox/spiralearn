@@ -6,7 +6,8 @@
 > a clean committed boundary. Nothing is pushed.
 >
 > **Written for a cold start months out. Assume everything in § VOLATILE is
-> wrong and re-measure it. Nothing in § DURABLE expires.**
+> wrong and re-measure it. § DURABLE's rulings and rationale do not expire — but
+> every NUMBER in § DURABLE does, and that section says which.**
 
 ---
 
@@ -50,11 +51,12 @@ one round has been clean. Budget for that rather than being surprised by it.
 ## DURABLE — the rulings and rationale here do not expire
 
 ⚠ **Two things in this section are MEASUREMENTS wearing a durable coat, and both
-had already moved by the time you read this**: the 15-row commit-ledger baseline
-and the rulings-census counts. They are kept here because the _commands_ beside
-them are durable and the numbers are only there to diff against. **Treat every
-number in this section as § VOLATILE.** An AR-5 raised this on 2026-09-16 after
-both had rotted inside a single day.
+had already moved by the time you read this**: the commit-ledger baseline
+(labelled 13 rows, and captured before the commits that publish it) and the
+rulings-census counts. They are kept here because the _commands_ beside them are
+durable and the numbers are only there to diff against. **Treat every number in
+this section as § VOLATILE.** An AR-5 raised this on 2026-09-16 after both had
+rotted inside a single day.
 
 ### The commit ledger, and how to rebuild it rather than trust it
 
@@ -166,9 +168,9 @@ The nine, in brief — **read them in the tree, not here**:
 - **This lens does not audit the account it was given.** An inconsistent one is
   drawn as best it can be, never reported.
 
-**Four taken 2026-09-11 and 2026-09-16, at and after the Phase-1 launch.** Two
-govern process and have no contract document to live in; one migrates into
-`README.md` / `DOCS.md` at increment R.
+**Four taken 2026-09-11, at and after the Phase-1 launch.** Two govern process
+and have no contract document to live in; **one was homed in `README.md` and
+`DOCS.md` on 2026-09-16** and needs no further migration.
 
 1. ⭐ **REGISTER `scanme` IN THE BUILT-IN ROSTER DURING PHASE 1** — the human's
    words: _"register it in study lenses then I can sandbox test it in context"_.
@@ -266,10 +268,14 @@ commit and touches four things beyond this module:
    same list plus `highlight` at lines 82–86]. Both gain `scanmeLens`.
    **`orchestrate/` has a live peer session — re-check before editing.**
 3. `lenses/scanme/README.md` § The lens object and `lenses/scanme/DOCS.md` § Out
-   of scope — the "registration is a **Phase-2** obligation" sentences become
-   false and are corrected, carrying a dated `(human ruling 2026-09-11)`
-   parenthetical. **This is where ruling 1 above gets its end-state home**, and
-   it is not deferrable past R.
+   of scope — ⚠ **already corrected on 2026-09-16; do NOT go looking for a
+   "registration is a Phase-2 obligation" sentence, because neither file says
+   that any more.** Both now say registration lands _during_ Phase 1 and carry
+   the dated `(human ruling 2026-09-11)` citation, so **ruling 1's end-state
+   home already exists — do not re-home it.** What R owes them is a tense
+   change, from "lands during Phase 1" to the past, and a re-read of each ⚠
+   about double-registration against a lens that is by then actually on the
+   roster.
 4. `spiralearn/sandbox/orchestrate/index.mdx` — its prose enumerates what is
    mounted ("the two built-in lenses (parsons and writeme, in the Source
    station)"). `scanme` declares `phase: 'tokens'` and joins the **Tokens**
@@ -440,9 +446,11 @@ Raise each at its increment's AR-3 rather than deciding it silently.
 
 ## VOLATILE — every number below is a dated baseline, and all of it is probably wrong now
 
-**Measured 2026-09-16**, at `HEAD` = `8bf624beb9db9946aa6f73a41b2a43d5ea7361cf`.
-⚠ HEAD moved **twice** during the session that wrote this, and **214** commits
-landed since this campaign's first. Re-measure every row before trusting one.
+**Measured 2026-09-16**, across several HEADs — the tree moved repeatedly while
+these were taken, which is the point of the section rather than a caveat on it,
+so **no single HEAD is claimed for the table**. ⚠ HEAD moved **twice** during
+the session that wrote this, and **214** commits landed since this campaign's
+first. Re-measure every row before trusting one.
 
 | Fact                               | Value 2026-09-16                                                                | Command                                                                                                               |
 | ---------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -509,10 +517,18 @@ git log -1 --format='%h %ad %s' --date=short -- .planning-handoffs/scanme/RESUME
 ```
 
 **That is this campaign's last commit.** Every ledger row up to and including it
-is this campaign's; **any row after it is someone else's** — read that body
-before touching the module. ⚠ The one case this misreads is a peer editing
-`RESUME.md`, which is itself something you want to know about, so investigate
-rather than assume.
+is this campaign's — **except `29dd64ef`, a peer's, flagged in § DURABLE** — and
+**any row after it is someone else's**, so read that body before touching the
+module.
+
+⚠ **Two limits, both real.** A peer editing `RESUME.md` would make this name
+_their_ commit; that is itself something you want to know, so investigate rather
+than assume. And **this rule is exact only at a mothball boundary**, where the
+last act was editing this file: eight of the ten commits in `de2c0fc8..0cfbb059`
+never touched it. The moment you commit an increment that does not edit this
+file — C3 is `core.ts` plus `tests/core.test.ts` and will not — the command
+points at the previous commit and would read **your own work as someone
+else's**. From then on, your own last commit is the boundary.
 
 **3. Catch up on every dependency surface this lens consumes.** These are the
 modules `scanme` reads, and a change in any of them can silently invalidate a
@@ -615,11 +631,19 @@ Deferred is fine. Silent is not. **Nothing here blocks resumption except 1.**
    ```
 
    That includes **`29dd64ef`**, a peer's commit that edited both scanme test
-   files — hand it to the reviewer even though it is not this campaign's.
-   [measured 2026-09-16: eight rows — `d81e6bff` · `300e6e19` · `29dd64ef` ·
-   `b07f0708` · `c53920d5` · `1fcabb82` · `625d3485` · `3b034c0c`.] **If this
-   file still says "being run now" and no AR-5 outcome is recorded here, the
-   review did not complete and is owed before any further increment.**
+   files — hand it to the reviewer even though it is not this campaign's, and
+   note that `git log --reverse` returns it **first**, not in campaign order.
+
+   ⚠ **A review record is frozen, so this one names a closed range rather than a
+   self-locating command**: the AR-5 of 2026-09-16 covered
+   **`de2c0fc8..0cfbb059`**. Both endpoints are fixed, so that answer cannot
+   move. An earlier revision published a row count and a hand-copied list here
+   instead — in the very item that says "derive; do not copy" — and it was stale
+   before the commit carrying it landed. **The commit that recorded the review's
+   response is NOT inside that range and was not itself reviewed; § OWED 2 is
+   where that is owed.** **If this file still says "being run now" and no AR-5
+   outcome is recorded here, the review did not complete and is owed before any
+   further increment.**
 
    ✅ **OUTCOME — RAN 2026-09-16, verdict PAUSE, all findings resolved.** Two
    blockers (this file published a rulings count of 11 that its own command

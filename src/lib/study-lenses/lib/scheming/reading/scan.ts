@@ -43,6 +43,14 @@ import type { ScanOutcome, SourceSpan, Token, TokenKind } from './types.js';
  *   infrastructure fault; every malformed-SOURCE condition is a returned
  *   failure instead.
  *
+ *   ONE TEMPORARY EXCEPTION, and it is a source condition: a bare `|` fed
+ *   straight to this function trips the drain loop's progress guard and
+ *   throws, because the unreadable-token contract that would turn it into a
+ *   failure has not landed yet. It disappears the moment that cluster does.
+ *   Recorded here rather than in the twins, which describe the finished
+ *   machine — see `scanWordToken`'s `@remarks` for the measured reason the
+ *   guard throws rather than spinning.
+ *
  * @remarks
  * Comments: a line comment runs to its newline, a block comment to its matching
  * `|#` counting nesting, and both leave nothing behind. A datum comment is
@@ -54,15 +62,33 @@ import type { ScanOutcome, SourceSpan, Token, TokenKind } from './types.js';
  * followed by anything else begins one unreadable token running to the next
  * terminator.
  */
+/* eslint-disable functional/immutable-data -- local accumulator, never escapes until returned */
 export default function scan(source: string): ScanOutcome {
-	const start = skipAtmosphere(source, 0);
+	const tokens: Token[] = [];
+	let offset = 0;
 
-	if (start >= source.length) {
-		return { tokens: [], failures: [] };
+	while (offset < source.length) {
+		const start = skipAtmosphere(source, offset);
+
+		if (start >= source.length) {
+			break;
+		}
+
+		const token = scanOneToken(source, start);
+
+		if (token.span.end <= start) {
+			throw new Error(
+				`scan: zero-width token at offset ${start} — the cursor cannot advance`,
+			);
+		}
+
+		tokens.push(token);
+		offset = token.span.end;
 	}
 
-	return { tokens: [scanOneToken(source, start)], failures: [] };
+	return { tokens, failures: [] };
 }
+/* eslint-enable functional/immutable-data -- scoped mutation confined to the block above */
 
 const WHITESPACE_CHARACTERS = new Set([' ', '\t', '\n', '\r', '\f', '\v']);
 
@@ -225,6 +251,22 @@ function scanHashToken(source: string, start: number): Token {
  * loop that advances by `span.end` will not advance at all on a bare `|`. No
  * live test reaches it, and none of the `many` cluster's sources contains a
  * bar, so the trap is silent rather than loud.
+ *
+ * The drain loop therefore carries a progress guard that throws rather than
+ * spinning. Measured, not assumed: an unguarded loop over a bare `|` does not
+ * hang and does not time out — it pushes a token per non-advancing iteration
+ * until the worker exhausts its heap, and Vitest reports "Worker exited
+ * unexpectedly" from a V8 GC stack after roughly fifteen seconds and several
+ * gigabytes, naming neither the test nor this file. A synchronous loop never
+ * yields, so a per-test timeout cannot fire. The guard is a boundary check on
+ * the loop's own termination property, which this increment introduced; it
+ * decides nothing about what a bare `|` should BECOME, which is still one
+ * `unreadable-token` failure and no token, owed by the cluster that tests it.
+ *
+ * Advance notice for that cluster: the guard's CONCEPT generalizes but this
+ * code does not. `scanOneToken` will have to return a token OR a failure, so
+ * the loop body — which reads `token.span.end` unconditionally — is a rewrite
+ * there, not a one-line extension.
  */
 function scanWordToken(source: string, start: number): Token {
 	let end = start;

@@ -86,7 +86,7 @@ describe('scan', () => {
 		});
 	});
 
-	describe.skip('many — several tokens in one source', () => {
+	describe('many — several tokens in one source', () => {
 		it('three atoms → three tokens', () => {
 			expect(scan('a b c').tokens).toHaveLength(3);
 		});
@@ -97,6 +97,21 @@ describe('scan', () => {
 
 		it('two forms → both are tokenized', () => {
 			expect(scan('(a) (b)').tokens).toHaveLength(6);
+		});
+
+		it('every token keeps its kind across the repetition', () => {
+			expect(scan('(a) (b)').tokens.map((token) => token.kind)).toEqual([
+				'open',
+				'symbol',
+				'close',
+				'open',
+				'symbol',
+				'close',
+			]);
+		});
+
+		it('trailing whitespace adds no phantom token', () => {
+			expect(scan('a ').tokens).toHaveLength(1);
 		});
 
 		it('tokens arrive in source order', () => {

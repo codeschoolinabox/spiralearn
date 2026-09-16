@@ -23,6 +23,24 @@ owed items, the absorbed launch/gate material, and the next increment's pointer.
 Read § For the human first if you are the human; run § The wake-up checklist
 first if you are the resuming agent.
 
+## The resumption prompt (paste into a fresh session, strongest tier)
+
+Copy this verbatim as the new session's first message — a Fable-class model,
+because the owed AR-5 and the Safari diagnosis are judgment work and `ar-5`
+inherits the session model:
+
+```text
+Resume the MOTHBALLED klve step-instrumentation Phase-1 workstream.
+Read, in order: the repo-root CLAUDE.md router → your governance file in
+full → .planning-handoffs/evaluators-api-restoration/KLVE-PORT-PHASE1-RESUME.md
+— then follow ITS read chain and run ITS § Wake-up checklist before
+anything else. Months may have passed: treat every number in that file
+as a dated baseline, re-measure per the checklist, and expect the
+engine/dependencies/ledgers to have moved. Owed first: the session AR-5
+(the RESUME § Owed item 1 carries the verbatim task description and
+prompt requirements). Never re-litigate a KLVE-LEDGER ruling.
+```
+
 ## For the human (10 lines of re-orientation)
 
 This is the klve tracer-core port: a Babel transform + collector that makes a JS

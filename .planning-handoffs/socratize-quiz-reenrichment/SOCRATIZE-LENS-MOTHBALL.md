@@ -114,15 +114,16 @@ move under them.
 | `7075ce09` | AR-5 round 1's fix round. 5 files, 264 insertions / 40 deletions                                                                                                                             |
 | `7f259432` | AR-5 round 2's fix round — the re-scoping reaches the twin, and the `ForStatement` claim is corrected. 5 files, 202 insertions / 80 deletions                                                |
 | `49d717dd` | AR-5 round 3's one in-changeset finding — the semicolon over-correction. 1 file                                                                                                              |
+| `c9b6cedb` | **AR-1's** fix round — the picked mark's fourth case, two unrecoverable fixtures declared, and the cold-start validator's trailing-newline trap. 3 files, 126 insertions / 35 deletions      |
 | `e0f586b1` | the home-directory plan archive (§ Absorbed and tombstoned) — **droppable**, and not part of the reviewed changeset                                                                          |
 
 **This SHA list IS the changeset for any review.** A `baseline..HEAD` range is
 wrong here and is overridden by
 [DEV.md § Shared-worktree git mechanics](../../DEV.md#shared-worktree-git-mechanics):
-peer commits interleave continuously — **33** landed between `d0be1a0b` and the
-mothball five days later. Per commit, `git show -M <sha>` carries body, rename
-similarity indices and patch together; `git show --stat -M` cannot evidence a
-rename.
+peer commits interleave continuously — **58** landed between `d0be1a0b` and the
+mothball five days later [measured 2026-09-16], and the number only grows. Per
+commit, `git show -M <sha>` carries body, rename similarity indices and patch
+together; `git show --stat -M` cannot evidence a rename.
 
 **The commit bodies are the durable record and are immutable.** `d0be1a0b`'s
 carries the settings line, AR-2's three-round verdict, how decisions D1–D7 were
@@ -216,19 +217,24 @@ recorded disposition** and a later reader will otherwise re-open them:
 
 ### The AR trail
 
-| gate                            | rounds                   | verdict                               | where the record lives                                                                                            |
-| ------------------------------- | ------------------------ | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **AR-1** (design)               | 4                        | **CONSIDER**, every item closed       | `3744dedd`'s body; each item landed in the files rather than in prose                                             |
-| **AR-1** (the 0.3 README delta) | see § Owed item 1        | —                                     | AR-5 recommended it because AR-2's charter is sketch-vs-types and D1 added behavioural clauses no design gate saw |
-| **AR-2** (sketch vs types)      | 3, same reviewer resumed | **PAUSE → CONSIDER → PROCEED**        | `d0be1a0b`'s body                                                                                                 |
-| **AR-3**                        | —                        | **opted out by the human 2026-09-10** | the settings line                                                                                                 |
-| **AR-4**                        | —                        | **deferred to Phase 1**               | the settings line                                                                                                 |
-| **AR-5** (pre-merge)            | 3, same reviewer resumed | **PAUSE → PAUSE → CONSIDER**          | `7075ce09` and `7f259432` bodies, plus § Owed                                                                     |
+| gate                            | rounds                          | verdict                               | where the record lives                                                                                                                                                                                                |
+| ------------------------------- | ------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **AR-1** (design)               | 4                               | **CONSIDER**, every item closed       | `3744dedd`'s body; each item landed in the files rather than in prose                                                                                                                                                 |
+| **AR-1** (the 0.3 README delta) | 1, after **3 harness failures** | **PAUSE → discharged in `c9b6cedb`**  | AR-5 recommended it because AR-2's charter is sketch-vs-types and D1 added behavioural clauses no design gate saw. **It earned itself** — it found a design defect three AR-2 rounds and three AR-5 rounds all missed |
+| **AR-2** (sketch vs types)      | 3, same reviewer resumed        | **PAUSE → CONSIDER → PROCEED**        | `d0be1a0b`'s body                                                                                                                                                                                                     |
+| **AR-3**                        | —                               | **opted out by the human 2026-09-10** | the settings line                                                                                                                                                                                                     |
+| **AR-4**                        | —                               | **deferred to Phase 1**               | the settings line                                                                                                                                                                                                     |
+| **AR-5** (pre-merge)            | 3, same reviewer resumed        | **PAUSE → PAUSE → CONSIDER**          | `7075ce09` and `7f259432` bodies, plus § Owed                                                                                                                                                                         |
 
-**AR-5 round 3 returned CONSIDER with nothing blocking the five-SHA changeset**,
-and confirmed the Phase-0 spec now predicts both the sparse and the empty
-program without contradicting itself — the test it had failed the changeset on
-one round earlier.
+**The reviewed changeset is the seven-row table above MINUS `e0f586b1` and the
+commit that landed this document** — mothball scaffolding is not reviewed work.
+⚠ AR-5 round 3 said "the five-SHA changeset" because it reviewed before
+`49d717dd` and `c9b6cedb` existed; those two ARE its own and AR-1's fix rounds.
+**When you hand a reviewer a changeset under § Owed, hand it the module commits
+in the table and say the range form is overridden.** AR-5 round 3 returned
+**CONSIDER with nothing blocking**, and confirmed the Phase-0 spec now predicts
+both the sparse and the empty program without contradicting itself — the test it
+had failed the changeset on one round earlier.
 
 **Two universals it attacked on its own initiative and could not break**, banked
 here so the next session does not redo the work:
@@ -314,6 +320,11 @@ function shownRungs(
 `src/lib/study-lenses/embody/index.js` — **the greenfield one, not
 `src/lib/embody/`**. Named-import either and nothing resolves.
 
+⚠ **Both of those paths end `.js` and both files are `.ts` on disk.** That is
+the repo's import convention, and esbuild rewrites the extension — the probe
+works. But an `ls` of either emphasised path returns nothing, and a cold reader
+can mistake that for the tree having moved. It has not.
+
 ### Standing constraints that outlive every baseline
 
 - **No `// PINNED(...)` markers.** `.claude/hooks/pinned-guard.py` is not
@@ -321,9 +332,18 @@ function shownRungs(
   new pins. **Re-check at wake-up** — if the guard is re-armed, the repetition
   property in README § The pure core is owed its marker.
 - **No cspell pragmas.** cspell is retired. ⚠ The siblings carry them as
-  pre-retirement residue in **source files**, not only READMEs —
-  `scanme/{core,types,index}.tsx?` and `spellme/{core,types}.ts`. Do not carry
-  them across. `lenses/README.md` line 1 has one; it is a peer's, leave it.
+  pre-retirement residue in **source files**, not only READMEs. Do not carry
+  them across; `lenses/README.md` line 1 has one and it is a peer's, so leave
+  it. ⚠ **Do not trust a hand-written list of where they are** — an earlier
+  revision of this line published one and it was two files short, three lines
+  above the instruction never to hand-write a file list. Measure:
+
+  ```bash
+  grep -rln "cspell" src/lib/study-lenses/lenses/
+  ```
+
+  [measured 2026-09-16: **44 files**, of which `socratize/` is **none**.]
+
 - **DEV.md § Test Data forbids shared fixtures** — _"Inline only. No shared
   fixtures."_ ⚠ AR-5 proposed a `tests/fixtures.ts`; **that proposal conflicts
   with DEV.md and was deliberately not taken.** Fixture programs are published
@@ -373,7 +393,7 @@ exists because something got past the one before it.
   re-wrap comment prose. The sweep that can:
 
   ```bash
-  awk '/^[[:space:]]*\*/ && !/\*\// { l=$0; gsub(/[[:space:]]+$/,"",l); if (length(l)<45 && length(l)>4 && l !~ /[.):;]$/) print FILENAME":"NR": "l }' <file>
+  awk '/^[[:space:]]*\*/ && !/\*\// { l=$0; gsub(/[[:space:]]+$/,"",l); if (length(l)<45 && length(l)>4 && l !~ /[.):;]$/) print FILENAME":"NR": "l }' "$FILE"
   ```
 
 - **Run the string you publish, extracted from the file after the file is
@@ -393,17 +413,17 @@ exists because something got past the one before it.
 > quote none of it.** HEAD moved twice during one measurement run — this tree is
 > continuously hot.
 
-| fact                                             | value at 2026-09-16                                                                                                  |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| all campaign SHAs still ancestors                | ✓ `e9814d97`, `3744dedd`, `d0be1a0b`, `7075ce09`, `7f259432`, `49d717dd`                                             |
-| peer commits between `d0be1a0b` and the mothball | **33**                                                                                                               |
-| Node                                             | **v20.11.0**, below the `>=22.11.0` engines floor — use `./node_modules/.bin/*`, never `npx`                         |
-| `acorn`                                          | pinned **`8.16.0`** exact (a peer un-floated `^8.16.0` on 2026-09-14)                                                |
-| `tsc --noEmit`                                   | **9 errors, all under `src/lib/embody/language-levels/just-enough-javascript/aithor/`; 0 under `lenses/socratize/`** |
-| socratize's own two files                        | `Test Files 1 passed \| 1 skipped (2)` · `Tests 3 passed \| 194 skipped (197)` — 86 core + 108 component + 3 live    |
-| lens region                                      | `Test Files 25 passed \| 2 skipped (27)` · `Tests 699 passed \| 318 skipped \| 8 todo (1025)`, **no failures**       |
-| socratizing engine                               | `Test Files 20 passed (20)` · `Tests 370 passed (370)`                                                               |
-| `built-in-lenses.ts`                             | `[parsonsLens, writemeLens]` — socratize correctly absent                                                            |
+| fact                                                                                                                                                        | value at 2026-09-16                                                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| all campaign SHAs still ancestors                                                                                                                           | ✓ `e9814d97`, `3744dedd`, `d0be1a0b`, `7075ce09`, `7f259432`, `49d717dd`                                                                |
+| peer commits between `d0be1a0b` and the mothball                                                                                                            | **58** [measured 2026-09-16: `git rev-list --count d0be1a0b..HEAD`] — and climbing; the point is the ORDER of magnitude, not the number |
+| Node                                                                                                                                                        | **v20.11.0**, below the `>=22.11.0` engines floor — use `./node_modules/.bin/*`, never `npx`                                            |
+| `acorn`                                                                                                                                                     | pinned **`8.16.0`** exact (a peer un-floated `^8.16.0` on 2026-09-14)                                                                   |
+| `tsc --noEmit`                                                                                                                                              | **9 errors, all under `src/lib/embody/language-levels/just-enough-javascript/aithor/`; 0 under `lenses/socratize/`**                    |
+| socratize's own two files                                                                                                                                   | `Test Files 1 passed \| 1 skipped (2)` · `Tests 3 passed \| 194 skipped (197)` — 86 core + 108 component + 3 live                       |
+| lens region — ⚠ **re-measure with the command below; an earlier revision published 318/1025, taken before this workstream's own last three commits landed** | `Test Files 25 passed \| 2 skipped (27)` · `Tests 699 passed \| 331 skipped \| 8 todo (1038)`, **no failures**                          |
+| socratizing engine                                                                                                                                          | `Test Files 20 passed (20)` · `Tests 370 passed (370)`                                                                                  |
+| `built-in-lenses.ts`                                                                                                                                        | `[parsonsLens, writemeLens]` — socratize correctly absent                                                                               |
 
 ⚠ **A failure count seen mid-session is not a baseline.** On 2026-09-11 the lens
 region showed 7, then 9, failures — all in `scanme/tests/core.test.ts`, from a
@@ -509,7 +529,7 @@ Months of drift are assumed. Nothing above is current until it has been re-run.
 4. **Catch up on every dependency surface**, from its anchor above:
 
    ```bash
-   for p in src/lib/study-lenses/lib/questioning/socratizing src/lib/study-lenses/embody src/lib/study-lenses/lib/scanning src/lib/study-lenses/lenses/types.ts src/lib/study-lenses/lenses/README.md src/lib/study-lenses/lenses/quiz src/lib/study-lenses/lenses/scanme src/lib/study-lenses/lenses/spellme DEV.md AGENTS.principal.md; do echo "=== $p"; git log --oneline 49d717dd..HEAD -- "$p"; done
+   for p in src/lib/study-lenses/lib/questioning/socratizing src/lib/study-lenses/lib/questioning/types.ts src/lib/study-lenses/embody src/lib/study-lenses/lib/scanning src/lib/study-lenses/lenses/types.ts src/lib/study-lenses/lenses/README.md src/lib/study-lenses/lenses/quiz src/lib/study-lenses/lenses/scanme src/lib/study-lenses/lenses/spellme src/lib/study-lenses/orchestrate/lib/composing/built-in-lenses.ts DEV.md AGENTS.principal.md; do echo "=== $p"; git log --oneline c9b6cedb..HEAD -- "$p"; done
    ```
 
    **The engine is the one that can invalidate the most.** If
@@ -525,7 +545,7 @@ Months of drift are assumed. Nothing above is current until it has been re-run.
    ./node_modules/.bin/tsc --noEmit 2>&1 | grep -cE '^src/lib/study-lenses/lenses/socratize'   # must be 0
    ./node_modules/.bin/vitest run --project unit src/lib/study-lenses/lenses/socratize/
    ./node_modules/.bin/vitest run --project unit src/lib/study-lenses/lib/questioning/socratizing/
-   ./node_modules/.bin/vitest run --project unit src/lib/study-lenses/embody/tests/derive-ast.test.ts
+   ./node_modules/.bin/vitest run --project unit src/lib/study-lenses/embody/tests/derive-ast.test.ts src/lib/study-lenses/embody/tests/derive-environment.test.ts src/lib/study-lenses/embody/tests/index.test.ts
    ```
 
 6. **Re-check the two standing hook/tool questions**, both of which can flip:
@@ -554,9 +574,27 @@ Months of drift are assumed. Nothing above is current until it has been re-run.
    - **Control, which must still hold:** `let x = 0;` +
      `for (let i = 0; x = i; i++) { console.log(i); }` → one question at
      `nodeType: 'ForStatement'` (`caution/assignment-in-condition`).
-   - **The actual test:** `for (let i = 0; i < 5; i++) { console.log(i); }` → at
-     mothball, **zero** questions anchored to the `ForStatement`, and 18 of its
-     36 pieces resolve nothing. Coverage has landed when that changes.
+   - **The actual test:** the `for` program **exactly as README § What a pick
+     resolves publishes it** — three lines — the `for` header, an indented
+     `console.log(i);`, and the closing brace — **and with its trailing
+     newline**. At mothball: **zero** questions anchored to the `ForStatement`,
+     and 18 of its 36 pieces resolve nothing. Coverage has landed when that
+     changes.
+
+     ⚠ **The trailing newline is load-bearing.** Without it the same program
+     measures 35 pieces and 17 dead [measured 2026-09-16, both forms], and you
+     will diff that against the README and report engine drift that is not
+     there. Every multi-line fixture in this campaign carries one.
+
+   ⚠ **The probe in § Operational recipes does not print `nodeType`.** Replace
+   its last line with this, or item 8 cannot be run as written:
+
+   ```js
+   console.log(
+   	'ForStatement-anchored:',
+   	qs.filter((q) => q.nodeType === 'ForStatement').map((q) => q.id),
+   );
+   ```
 
 9. **Assume nothing is running.** See § Operational recipes.
 
@@ -571,7 +609,39 @@ is the presentation, with **re-measured** numbers rather than § VOLATILE's,
 together with this § Owed list. **Phase 1 does not start until the human
 approves.**
 
-### 1a. Owed review — an `ar-1` pass over the 0.3 README delta
+### 1a. DISCHARGED — the `ar-1` pass over the 0.3 README delta
+
+⚠ **Kept in this list rather than deleted, because what it found is the reason
+to re-read it.** It ran on the fourth attempt and returned **PAUSE** over one
+design defect and six lesser findings, all discharged in `c9b6cedb`. The defect:
+**D1's three clauses had a fourth case** — clause 3 forbade the shelf from
+marking because a whole-program anchor spans the source, but an
+**element-scoped** anchor can span it too, and on a short program routinely
+does. On `x;` every pick marks the whole program; on `const x = 1;` five of
+eight pieces do. The contract's "one signal" promise was vacuous on the fixtures
+this spec cites most, and that is now stated honestly with **sandbox observation
+4** carrying the judgement into Phase 1.
+
+**The lesson for the next reviewer dispatch:** AR-2's charter does not reach
+design, so design added after AR-1 has no gate unless one is asked for.
+
+### 1b. Owed — nothing here blocks, but three things were left open by AR-1
+
+- **Whether the third route to arrival state (c) deserves different copy.**
+  "Nothing to ask about this program" is true of an empty file and arguably
+  false of a well-formed function declaration. The must-not-distinguish rule
+  currently forbids fixing it, so it needs re-asking rather than editing.
+  **Trigger: Phase 1, when the empty state is rendered.**
+- **`data-socratize-overview` is a third name for the shelf**, following neither
+  the upstream-name convention nor the glossary. Renaming an attribute is a
+  contract change. **Trigger: the next DOM-contract change.**
+- **The fixture recipe lives in this file, which is on a pruning path.** README
+  § What a pick resolves points here for the runnable form, and
+  `.planning-handoffs/` is transitional scaffolding. **Trigger: before this
+  directory is pruned — move the recipe into `DOCS.md` or land it under
+  `tests/`.**
+
+### 1c. Historical — the original `ar-1` owed note
 
 **Trigger: before the gate above is presented, or explicitly waived by the
 human.** AR-5 recommended it on a ground worth restating: **AR-2's charter is
@@ -639,8 +709,9 @@ pruning**.
 
 ### 5. Parked — three sandbox observations owed at Phase 1's first checkpoint
 
-Recorded at README § How it reaches a learner, with the measured expectation
-each tests:
+Recorded in the README's § The lens object, under its **How it reaches a
+learner** bold lead-in — ⚠ not a heading, so a `§`-scoped search misses it —
+with the measured expectation each tests:
 
 1. **Pick the `0` in `d.length > 0` on the `getData` program.** Expect **eight**
    tabs, every one labelled `clarity`. Is the strip usable, or eight identical
@@ -733,6 +804,13 @@ printf '%s\n' \
 
 ⚠ `$PWD` must be interpolated — a relative specifier does not resolve through an
 stdin bundle. Both imports are **default** exports.
+
+⚠ **The field names, because this document's prose does not use them.** A
+question is a `CodeQuestion`: its anchor is `question.location` (**not**
+`.anchor` — that is this document's and the README's prose word), its prompts
+are `question.questions[]`, each with `.register` (the rung) and optional
+`.hints`, and the whole-program mark is `question.nodeType === 'Program'`.
+Guessing `.prompts` or `.anchor` is the first thing that breaks a fresh probe.
 
 ⚠ **That recipe prints three of the fixture table's six columns.** For `floor`
 and `most`, replace the last line with:

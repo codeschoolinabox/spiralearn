@@ -147,10 +147,17 @@ type DatumPath = string;
  * pair, and both halves of an abbreviation. A STRUCTURAL datum does not:
  * `(1 2 3)` is three pairs and only the first is written, since `$.0.cdr`
  * stands for `(2 3)`, which appears nowhere. A structural pair spans what it
- * contains; the terminating empty list is zero-width AT THE END OF ITS PARENT'S
- * SPAN — not at the closing delimiter, which would place it outside its own
- * parent whenever anything separates the last element from the close, and which
- * an abbreviation has none of.
+ * contains; a SYNTHESIZED terminating empty list is zero-width AT THE END OF
+ * ITS SIBLING `car`, immediately after the last element (human ruling
+ * 2026-09-16). Not at the closing delimiter, which would place it outside its
+ * own parent whenever anything separates the last element from the close, and
+ * which an abbreviation has none of. Not at the end of its PARENT'S span
+ * either: the two coincide for every list of two or more elements, but a
+ * one-element list's terminator has the written head pair for a parent, so
+ * `(1)` would place it at 3 — past the close — instead of at 2. All three
+ * clauses concern the terminator a CLOSE DELIMITER SYNTHESIZES; a literally
+ * written `()` in tail position, as in `(1 . ())`, is a written datum, keeps
+ * its own two characters, and enters the offset index like any other.
  *
  * A lookup yields `SourceSpan | undefined` because the key is a caller-suppliable
  * string and `noUncheckedIndexedAccess` is off in this repo's `tsconfig.json` —
@@ -252,6 +259,9 @@ type ResolvedReadConfig = {
  *   tokens ran out. Reported ONCE PER OPEN FRAME, so a six-deep form missing its
  *   last close yields six, every one pointing at a syntactically correct open.
  *   The count is what the machine knows, not a guess at which one you meant.
+ *   Spans that open delimiter ALONE (human ruling 2026-09-16): the stage that
+ *   discovers it reads no characters, so it has no line and column for the end
+ *   of the source.
  * - `'unexpected-close'` — a close delimiter with no open frame. Recorded and
  *   discarded; `)))` yields three.
  * - `'delimiter-mismatch'` — a close of the wrong kind, `(a]` or `[a)`. The
@@ -309,6 +319,10 @@ type ReadFailure = {
  * What kind of lexical unit a {@link Token} is.
  *
  * @remarks
+ * CLOSED, and deliberately holds no shape for a fault: a token-abandoning
+ * lexical fault records a {@link ReadFailure} and emits no token at all, so
+ * there is nothing for an eleventh member to represent.
+ *
  * `'open'` and `'close'` carry which bracket in their lexeme, which is what lets
  * building tell a mismatch from an ordinary close. `'abbreviation'` carries
  * which prefix — `'`, `` ` ``, `,` or `,@`. `'datum-comment'` is the `#;`
@@ -367,6 +381,10 @@ type ScanOutcome = {
  * NOT a {@link ReadResult}: the datums here are provisional. Building continues
  * past a failure so more failures can be found, and settling discards every
  * datum and span it built whenever `failures` is non-empty.
+ *
+ * `failures` is in SOURCE ORDER — span start, then span end — not in the order
+ * the fold happened to find them. Unwinding a frame stack reaches the innermost
+ * unclosed open first, so `(((` would report 2, 1, 0 without this.
  */
 type BuildOutcome = {
 	readonly datums: DatumSequence;

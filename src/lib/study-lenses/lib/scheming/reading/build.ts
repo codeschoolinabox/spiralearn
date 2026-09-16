@@ -32,9 +32,10 @@ import type { BuildOutcome, ResolvedReadConfig, Token } from './types.js';
  *   sees the source — and a source ending in whitespace or a comment ends in a
  *   hole, so an index sized from the last datum would stop short.
  * @param config - Fully resolved factories, no optional fields remaining.
- * @returns The datum graph, both span projections, and every structural failure.
- *   The datums are PROVISIONAL — settling discards them whenever `failures` is
- *   non-empty.
+ * @returns The datum graph, both span projections, and every structural
+ *   failure, the failures in source order — span start, then span end — not in
+ *   the order the fold found them. The datums are PROVISIONAL — settling
+ *   discards them whenever `failures` is non-empty.
  *
  * @remarks
  * Frames: an open delimiter pushes one, a matching close pops it. A close of the
@@ -50,9 +51,15 @@ import type { BuildOutcome, ResolvedReadConfig, Token } from './types.js';
  * lexeme's span.
  *
  * Spans: a written datum spans its own text; a structural one spans what it
- * contains, and a list's terminating empty list is zero-width at the end of its
- * parent's span — never at the closing delimiter, which an abbreviation has
- * none of. Only written datums enter the offset index.
+ * contains, and a SYNTHESIZED terminating empty list is zero-width at the end
+ * of its sibling `car` — never at the closing delimiter, which an abbreviation
+ * has none of, and never at the end of its parent's span, which is the same
+ * offset except in a one-element list. A literally written `()` in tail
+ * position, as in `(1 . ())`, is a written datum and keeps its own two
+ * characters. Only written datums enter the offset index.
+ *
+ * An `'unclosed-list'` failure spans its open delimiter alone: this stage reads
+ * no characters, so it has no position for the end of the source.
  */
 export default function build(
 	_tokens: readonly Token[],

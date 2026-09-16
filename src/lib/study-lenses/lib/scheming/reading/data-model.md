@@ -132,11 +132,11 @@ recompute:
 - **Recomputable restatements**, of which there are two kinds, and the
   written/structural split is what separates them. A **structural** datum's span
   is computed from its children — car's start to last element's end, or
-  zero-width at the parent's end — so given the shape and the written spans it
-  is re-derivable, exactly as a path is. **By-offset** is an inversion of
-  by-path over the source's length; any consumer holding by-path and the source
-  could rebuild it, and it is published only to spare every consumer the same
-  traversal.
+  zero-width at the end of its sibling car — so given the shape and the written
+  spans it is re-derivable, exactly as a path is. **By-offset** is an inversion
+  of by-path over the source's length; any consumer holding by-path and the
+  source could rebuild it, and it is published only to spare every consumer the
+  same traversal.
 - **By-path is therefore authored as a whole rather than restated**, because it
   mixes the two: its paths are recomputable, its structural spans are
   recomputable, and its written spans are ground truth measured against a source
@@ -169,11 +169,18 @@ The type system cannot state these; the stages enforce them:
   position restates the end.
 - **Containment.** A datum's span contains the span of every datum beneath it,
   the zero-width terminator included — which is why that terminator is anchored
-  at the end of its parent's span rather than at the closing delimiter. Anchored
-  at the delimiter it would sit outside its parent whenever anything separates
-  the last element from the close, and `(1 2 )` would falsify this line.
-  Containment is what makes deepest-wins well-defined; a violation would make
-  by-offset ambiguous rather than merely wrong.
+  at the end of its sibling `car` rather than at the closing delimiter (human
+  ruling 2026-09-16) — where "that terminator" means the one a close delimiter
+  synthesizes, a literally written `()` in tail position being a written datum
+  that keeps its own span. Anchored at the delimiter it would sit outside its
+  parent whenever anything separates the last element from the close, and
+  `(1 2 )` would falsify this line. Anchoring it at the end of its PARENT'S span
+  keeps containment and is therefore not caught here — the two rules name the
+  same offset for every list of two or more elements — but for a list of exactly
+  one the terminator's parent is the written head pair, so `(1)` would place it
+  at 3, just past the close, which is the placement this bullet's first sentence
+  rejects. Containment is what makes deepest-wins well-defined; a violation
+  would make by-offset ambiguous rather than merely wrong.
 - **Positions restate one source.** Every line and column on every span was
   computed against the same string the offsets index. A span assembled from two
   reads would satisfy the type and break this.

@@ -9,8 +9,16 @@
  * stage that would have opened a frame never sees the delimiter, because the
  * string consumed it.
  *
- * Total: it always reaches the end of the source. A lexical fault is recorded
- * and the scan resumes at the next token delimiter; nothing short-circuits.
+ * Total: it always reaches the end of the source; nothing short-circuits. A
+ * fault that cannot finish or classify a token — an unreadable run, an
+ * unterminated string, an unterminated block comment — records a failure and
+ * emits NO token. Resumption differs per member: an unreadable run ends at the
+ * next token delimiter and the scan resumes there; an unterminated string or
+ * block comment has already consumed the source to its end, so there is nothing
+ * to resume into, which is why `"foo (bar` yields no tokens at all.
+ * `invalid-escape` is the one fault whose token survives: it is emitted with
+ * the escape taken literally and the scan continues inside it to the closing
+ * quote, so the rest of the string never leaks out to be lexed as code.
  *
  * Structure: DOCS.md § Execution phases, phase 2.
  */

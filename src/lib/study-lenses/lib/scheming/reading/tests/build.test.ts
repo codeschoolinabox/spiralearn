@@ -538,7 +538,7 @@ describe('build', () => {
 			).toBe(6);
 		});
 
-		it('the terminator sits at the end of its parent, not at the close', () => {
+		it('the terminator sits at the end of its sibling car, not at the close', () => {
 			expect(
 				build(scan('(1 2 )').tokens, 6, {
 					enliveners: {
@@ -550,6 +550,34 @@ describe('build', () => {
 					},
 				}).byPath['$.0.cdr.cdr']?.start,
 			).toBe(4);
+		});
+
+		it('a one-element list terminator sits at the end of its car', () => {
+			expect(
+				build(scan('(1)').tokens, 3, {
+					enliveners: {
+						symbol: (lexeme) => lexeme,
+						integer: Number,
+						decimal: Number,
+						string: (lexeme) => ({ string: lexeme }),
+						boolean: (lexeme) => lexeme === '#t',
+					},
+				}).byPath['$.0.cdr']?.start,
+			).toBe(2);
+		});
+
+		it('a written tail () keeps its own span, not the terminator rule', () => {
+			expect(
+				build(scan('(1 . ())').tokens, 8, {
+					enliveners: {
+						symbol: (lexeme) => lexeme,
+						integer: Number,
+						decimal: Number,
+						string: (lexeme) => ({ string: lexeme }),
+						boolean: (lexeme) => lexeme === '#t',
+					},
+				}).byPath['$.0.cdr']?.end,
+			).toBe(7);
 		});
 
 		it('an abbreviation pair spans prefix through operand', () => {
@@ -650,6 +678,20 @@ describe('build', () => {
 					},
 				}).byOffset[4],
 			).toBe('$.0');
+		});
+
+		it('a written tail () enters the offset index', () => {
+			expect(
+				build(scan('(1 . ())').tokens, 8, {
+					enliveners: {
+						symbol: (lexeme) => lexeme,
+						integer: Number,
+						decimal: Number,
+						string: (lexeme) => ({ string: lexeme }),
+						boolean: (lexeme) => lexeme === '#t',
+					},
+				}).byOffset[5],
+			).toBe('$.0.cdr');
 		});
 
 		it('whitespace between forms is a hole', () => {

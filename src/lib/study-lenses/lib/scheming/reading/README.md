@@ -85,16 +85,16 @@ at reading** and **silent on meaning**.
 ## Which Scheme
 
 The reference grammar is **R7RS-small**, restricted to the forms listed under
-"Scope of the syntax" below. Three consequences a caller depends on, stated
-rather than left to the grammar:
+"Scope of the syntax" below. Six consequences a caller depends on, stated rather
+than left to the grammar:
 
 - **Symbols are case-sensitive.** `Foo` and `foo` are two symbols. (R5RS folded
   case; R7RS does not, and this reader follows R7RS.)
 - **A token ends at whitespace or at one of `(`, `)`, `[`, `]`, `"`, `;`, `|`.**
   Nothing else terminates a symbol, so `a'b` is one symbol named `a'b`, not `a`
   followed by a quoted `b`. `|` is a terminator even though bar-notation is out
-  of scope — without it `|foo bar|` would lex as two ordinary symbols and
-  quietly succeed instead of refusing.
+  of scope — without it `|foo bar|` would lex as the two ordinary symbols `|foo`
+  and `bar|` and quietly succeed instead of refusing.
 - **`#` dispatches.** `#t`, `#f`, `#;` and `#|` are their own tokens; `#`
   followed by anything else begins an unreadable token that runs to the next
   terminator. This keeps `#x1F`, `#\a` and `#true` as **one** refused token
@@ -103,6 +103,23 @@ rather than left to the grammar:
   then an ordinary list. The caller sees one failure there because the read is
   all-or-nothing and the list is discarded — not because the two were ever lexed
   as one token, and a test against `scan.ts` alone must expect both.
+- **A `|` refuses alone, one character** (human ruling 2026-09-16), unlike `#`,
+  which runs to the next terminator. `|foo bar|` is therefore two
+  `unreadable-token` failures at offsets 0 and 8 and two ordinary symbol tokens,
+  `foo` and `bar` — the failure points at the character that is actually
+  unreadable rather than swallowing a readable symbol into its span. This is
+  what "one per bar" under § Scope of the syntax counts.
+- **A token-abandoning fault produces a failure and NO token.** An unreadable
+  run, an unterminated string and an unterminated block comment each record a
+  failure and contribute nothing to the token sequence, each for its own reason:
+  `TokenKind` is a closed ten-member vocabulary with no shape for an unreadable
+  run; a string is an all-or-nothing decode that emits only on completion; and a
+  block comment emits no token whether or not it terminates, so an unterminated
+  one has nothing to suppress. So `#x1F foo` yields `foo` as its **first**
+  token, and `a|` is one symbol token plus one `unreadable-token` failure, not
+  two tokens. `invalid-escape` is the one lexical fault this does **not**
+  describe: its token completes and is emitted — see § Ubiquitous language,
+  **Lexical fault**.
 - **The legal string escapes are `\a`, `\b`, `\t`, `\n`, `\r`, `\"` and `\\`.**
   Every other backslash sequence — R7RS's `\xHH;` and its line continuation
   included — is an `invalid-escape` failure. Because a string's lexeme is its
@@ -199,7 +216,13 @@ rather than left to the grammar:
   run of source text _is_. Under cons cells these are the majority: `(1 2 3)` is
   three pairs, and only the first is written — `$.0.cdr` stands for `(2 3)` and
   `$.0.cdr.cdr` for `(3)`, neither of which appears in the source. The empty
-  list terminating a proper list is structural too.
+  list terminating a proper list is structural too — **unless the source wrote
+  it**, as in `(1 . ())`, where it is an ordinary written datum keeping its own
+  two characters (human ruling 2026-09-16). Written and structural is a question
+  about whether a run of source text **is** this datum — never about the
+  position it occupies, and never about whether text happens to cover its span:
+  real text covers every offset of `$.0.cdr`'s span in `(1 2 3)`, and it is
+  structural all the same.
 - **Located** — said of a datum _sequence_, never of a datum: accompanied by the
   two projections, so everything in it can be traced back to its source. A datum
   is never "located" in itself — it carries nothing. The sequence is located
@@ -224,16 +247,24 @@ Three rules, and the third is the one that keeps the index usable:
    characters; an abbreviation's synthesized symbol spans the prefix.
 2. **A structural datum spans what it contains.** A suffix pair spans from its
    `car`'s start to the end of the last element it holds — so `$.0.cdr` in
-   `(1 2 3)` spans `2 3`, not `2 3)`. The terminating empty list is zero-width
-   **at the end of its parent's span**, immediately after the last element —
-   _not_ at the closing delimiter, which would put it outside its parent
-   whenever anything separates the last element from the close (`(1 2 )`, a
-   close on its own line, a trailing comment) and would have no answer at all
-   for an abbreviation, which has no closing delimiter. **The projection is
-   total over the paths this result produced**: every path reachable by walking
-   these datums resolves to a span. The lookup's type still admits a miss,
-   because its key is a string a caller may have persisted from an earlier read
-   — see § Both lookups can miss.
+   `(1 2 3)` spans `2 3`, not `2 3)`. The terminating empty list **a close
+   delimiter synthesizes — never a literally written `()`, which rule 1 governs
+   and which therefore keeps its own two characters and enters by-offset (human
+   ruling 2026-09-16)** — is zero-width **at the end of its sibling `car`**,
+   immediately after the last element (human ruling 2026-09-16). _Not_ at the
+   closing delimiter, which would put it outside its parent whenever anything
+   separates the last element from the close (`(1 2 )`, a close on its own line,
+   a trailing comment) and would have no answer at all for an abbreviation,
+   which has no closing delimiter. And _not_ at the end of its parent's span,
+   which names the same offset for every list of two or more elements and the
+   wrong one for a list of exactly one: in `(1)` the terminator's parent is the
+   written head pair, whose span ends at 3, just past the close — so the
+   sibling-`car` rule puts it at 2 and the parent-span rule puts it exactly
+   where the previous sentence forbids. **The projection is total over the paths
+   this result produced**: every path reachable by walking these datums resolves
+   to a span. The lookup's type still admits a miss, because its key is a string
+   a caller may have persisted from an earlier read — see § Both lookups can
+   miss.
 3. **Only written datums enter by-offset.** Structural datums are reachable
    through by-path and are absent from the offset index — the same treatment the
    zero-width terminator gets, for the same reason: indexing something with no
@@ -328,6 +359,27 @@ shape, and a joiner has to know where it stops:
 - **Cause** — a member of the reader's closed failure vocabulary. Each names one
   source condition; the vocabulary is enumerated in the refusal map below and
   carried in [`types.ts`](./types.ts).
+- **Lexical fault** — a fault scanning finds, of which there are two kinds and
+  the distinction is mechanical rather than stylistic. A **token-abandoning
+  fault** cannot finish or cannot classify a token: an unreadable run, an
+  unterminated string, an unterminated block comment. It records a failure,
+  emits **no** token. Resumption is NOT uniform across the three, and stating it
+  at class level is the mistake this sentence exists to avoid: an unreadable run
+  ends at the next token delimiter and the scan resumes there, while an
+  unterminated string or block comment has already consumed the source to its
+  end, so there is nothing to resume into — which is exactly why `"foo (bar`
+  yields no tokens at all rather than `(` and `bar`, and why the open delimiter
+  never reaches building to open a phantom frame. An **in-token fault** is
+  recorded while a token that still completes is being read: `invalid-escape` is
+  the only one. It records a failure, the token is emitted anyway, and the scan
+  continues **inside** that token — to the string's closing quote — rather than
+  resuming at a delimiter, which is what keeps the rest of the string from
+  leaking out to be lexed as code. Every universal statement about scanning's
+  faults in this module's documents is a statement about the token-abandoning
+  kind unless it names the other.
+- **Structural fault** — a fault building finds: a token it cannot place, or a
+  frame still open when the tokens run out. Never found by scanning, which holds
+  no structural knowledge.
 - **Frame** — one open delimiter the builder is still collecting into. Frames
   nest; an open delimiter pushes one, a matching close pops it, and any frame
   still open when the tokens run out is an unclosed list. "Frame" is the
@@ -681,8 +733,9 @@ The three files are three test subjects, covered bottom-up:
 
 **On writing cons-cell expectations.** Inline data only, no shared fixtures, so
 a whole-graph literal is written out every time — and the literal for
-`(define (square x) (* x x))` is twelve levels deep. Prefer an accessor walk
-over a whole-graph literal wherever the assertion is about one position:
+`(define (square x) (* x x))` is eight pairs, six levels of brace nesting, with
+`$.0.cdr.cdr.car.cdr.cdr` its deepest path. Prefer an accessor walk over a
+whole-graph literal wherever the assertion is about one position:
 `expect(result.datums[0].cdr.cdr.car).toBe(3)` says what it checks, where a
 160-character nested literal does not. Whole-graph literals earn their place
 where the assertion really is about the whole shape.

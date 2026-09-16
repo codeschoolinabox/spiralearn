@@ -157,7 +157,7 @@ describe('scan', () => {
 			['a]', 2],
 			['a"b"', 2],
 			['a;b', 1],
-			['a|', 2],
+			['a|', 1],
 			['a b', 2],
 		])(
 			'%s → %i token(s), because the second character terminates',
@@ -325,6 +325,18 @@ describe('scan', () => {
 			},
 		);
 
+		it('a trailing bar is one unreadable-token failure', () => {
+			expect(scan('a|').failures[0]?.cause).toBe('unreadable-token');
+		});
+
+		it('a trailing bar is the only failure', () => {
+			expect(scan('a|').failures).toHaveLength(1);
+		});
+
+		it('a bar refuses alone, leaving its neighbours as symbols', () => {
+			expect(scan('|foo bar|').tokens).toHaveLength(2);
+		});
+
 		it('bar notation refuses rather than lexing as two symbols', () => {
 			expect(scan('|foo bar|').failures).toHaveLength(2);
 		});
@@ -384,7 +396,7 @@ describe('scan', () => {
 		});
 
 		it('a definition yields every delimiter and atom', () => {
-			expect(scan('(define (square x) (* x x))').tokens).toHaveLength(14);
+			expect(scan('(define (square x) (* x x))').tokens).toHaveLength(12);
 		});
 	});
 });

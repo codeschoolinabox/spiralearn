@@ -34,7 +34,8 @@ everything that was wrong.
 stateDiagram-v2
     [*] --> Scanning
     Scanning --> Scanning: token recognised<br/>appended with its span
-    Scanning --> Scanning: lexical fault<br/>failure recorded, scan resumes<br/>at the next token delimiter
+    Scanning --> Scanning: token-abandoning fault<br/>failure recorded, no token emitted;<br/>an unreadable run resumes at the next delimiter,<br/>an unterminated one has consumed the source
+    Scanning --> Scanning: in-token fault (invalid escape)<br/>failure recorded, token still emitted,<br/>scan continues inside the token
     Scanning --> Building: end of source<br/>(always — the scan never stops early)
     Building --> Building: atom placed<br/>enlivener called, span recorded
     Building --> Building: frame opened or closed<br/>span recorded
@@ -52,10 +53,25 @@ stateDiagram-v2
   not know what a datum is, and cannot tell a balanced source from an unbalanced
   one. Line comments and block comments are consumed here and leave nothing
   behind, a block comment scanning to its matching `|#` however deeply nested.
-- **A lexical fault** is a token scanning cannot finish or cannot classify: an
-  unterminated string, an unrecognised escape, an unterminated block comment, an
-  unreadable token. It is recorded and the scan resumes at the next token
-  delimiter — it does not abandon the rest of the source.
+- **A token-abandoning fault** is a token scanning cannot finish or cannot
+  classify: an unterminated string, an unterminated block comment, an unreadable
+  token. It is recorded and **no token is emitted**. Where the scan goes next is
+  a property of the member, not of the class: an unreadable run ends at the next
+  token delimiter and the scan resumes there, never abandoning the rest of the
+  source; an unterminated string or block comment ran to the end of the source
+  looking for its close, so there is no rest to resume into. Predict `"foo (bar`
+  to yield **no** tokens — the `(` is string content, and a machine that resumed
+  at the space would hand building an open delimiter and manufacture the phantom
+  unclosed list
+  [§ Two stages, and why the order is load-bearing](#two-stages-and-why-the-order-is-load-bearing)
+  says cannot happen.
+- **An in-token fault** is recorded while a token that still completes is being
+  read, and `invalid-escape` is the only one. The string token is emitted with
+  the offending escape taken literally, and the scan continues **inside** the
+  token to its closing quote rather than resuming at a delimiter. Predict that
+  `"a\qb"` yields one token and one failure — a token-abandoning reading would
+  leak `b"` out to be lexed as code, which is the cascade the machine promises
+  not to produce.
 - **Building** folds tokens into datums: pushing a frame on an open delimiter,
   popping it on a matching close, resolving a dot into an improper tail,
   expanding each abbreviation prefix into its two-element list, discarding the
@@ -178,9 +194,14 @@ located as a failure.
 
 A **failure** carries a half-open span — start and end character offsets, plus
 line and column for both ends. Most cover a stretch rather than a character: an
-unterminated string spans from its opening quote to the end of the source, an
-unreadable token spans the whole token, an unclosed list spans from its open
-delimiter to the end of the source.
+unterminated string spans from its opening quote to the end of the source and an
+unreadable token spans the whole token — both measured by scanning, which is
+reading characters and knows where the source ends. An **unclosed list** is the
+exception, and the reason is the seam: it spans its open delimiter and nothing
+more (human ruling 2026-09-16). Building is what discovers it, building never
+sees a character, and a span reaching the end of the source would need a line
+and column for a place no token occupies. Predict the open bracket, not the tail
+of the file.
 
 A **success** carries two projections over the same span shape. **By-path** maps
 every datum's dot-delimited address — `$.0.cdr.car` — to the span it occupies.
@@ -201,11 +222,15 @@ machine's two answers to that:
 
 - **By-path is total.** Every datum gets a span, written or not. A written datum
   spans its own text; a structural one spans what it contains — `$.0.cdr` spans
-  `2 3`, stopping before the close paren. The terminating empty list is
-  zero-width **at the end of its parent's span**, not at the closing delimiter:
-  predict `(1 2 )` — with a space before the close — to put it at the end of
-  `2`, because anchoring it on the delimiter would place it outside its own
-  parent, and an abbreviation has no delimiter to anchor to at all.
+  `2 3`, stopping before the close paren. A **synthesized** terminating empty
+  list is zero-width **at the end of its sibling `car`**, not at the closing
+  delimiter and not at the end of its parent's span: predict `(1 2 )` — with a
+  space before the close — to put it at the end of `2`, because anchoring it on
+  the delimiter would place it outside its own parent, and an abbreviation has
+  no delimiter to anchor to at all. Predict `(1)` to put it at 2 rather than 3 —
+  that is the one list length where the sibling-`car` rule and the parent's-span
+  rule disagree, because a one-element list's terminator hangs off the written
+  head pair whose span runs through the close.
 - **By-offset holds only written datums.** Structural pairs and the zero-width
   terminator are reachable through by-path and absent from the offset index.
   This is what makes the index answer the question a human is asking: in
@@ -302,6 +327,7 @@ anything, and each is checkable:
 | `(1 2 3)`, at the closing paren's offset      | by-offset gives `$.0`, the **list** — not the suffix `(3)`. Predict the same for the space between `2` and `3`                                                           |
 | `'(1 2 3)`, at the apostrophe's offset        | by-offset gives the synthesized `quote` symbol; at any offset inside, the inner list or its parts. The whole abbreviated form is reachable as the enclosing written pair |
 | `(1 2 )`, the terminating empty list          | zero-width at the end of `2`, **not** at the close paren — otherwise it would fall outside its own parent's span                                                         |
+| `(1)`, the terminating empty list             | zero-width at offset **2**, the end of `1` — not 3, where its parent (the written head pair) ends. The one length at which the two candidate anchors disagree            |
 | a source ending in a comment                  | by-offset's last slots are holes, and its length is still the source's. Predict a hole, not a short array                                                                |
 | any source at all, twice                      | the same answer. Nothing is cached, nothing accumulates, and no call can change what a later call does                                                                   |
 

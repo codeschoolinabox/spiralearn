@@ -44,8 +44,12 @@ identified point rather than spread through the assembly.
    source from an unbalanced one. Line and block comments are consumed here and
    leave nothing behind; a datum comment survives as a marker, because where the
    datum it discards ends is a structural question this stage cannot answer. A
-   lexical fault is recorded and the scan resumes at the next token delimiter —
-   it never abandons the rest of the source.
+   fault that cannot finish or classify a token is recorded and emits no token;
+   an unreadable run ends at the next token delimiter and the scan resumes
+   there, while an unterminated string or block comment has consumed the source
+   to its end and leaves nothing to resume into. An `invalid-escape` is recorded
+   without abandoning the token it sits in, and the scan continues to that
+   string's closing quote. No fault ever abandons source that is still there.
 
 3. **Build** (sync, pure, total) — input: the token sequence and the resolved
    configuration. Output: the datum graph, every datum's path and span, and the
@@ -202,7 +206,10 @@ over.
   crosses between them is a governed contract, so reshaping it is an inter-file
   event requiring a check-in, not a Refactor-step liberty.
 - **Failure ordering is part of the contract**, not an artifact of which stage
-  ran first: span start, then span end, then scanning's before building's.
+  ran first: span start, then span end, then scanning's before building's. That
+  binds the structural stage's own list too, not only the merge: unwinding a
+  frame stack finds the innermost unclosed open first, and `(((` must still
+  report its three failures at offsets 0, 1, 2.
 
 ## Out of scope
 

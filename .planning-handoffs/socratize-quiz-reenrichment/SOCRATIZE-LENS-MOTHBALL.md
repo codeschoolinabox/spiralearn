@@ -226,9 +226,10 @@ recorded disposition** and a later reader will otherwise re-open them:
 | **AR-4**                        | —                               | **deferred to Phase 1**               | the settings line                                                                                                                                                                                                     |
 | **AR-5** (pre-merge)            | 3, same reviewer resumed        | **PAUSE → PAUSE → CONSIDER**          | `7075ce09` and `7f259432` bodies, plus § Owed                                                                                                                                                                         |
 
-**The reviewed changeset is the seven-row table above MINUS `e0f586b1` and the
-commit that landed this document** — mothball scaffolding is not reviewed work.
-⚠ AR-5 round 3 said "the five-SHA changeset" because it reviewed before
+**The reviewed changeset is the seven module commits in the table above** —
+every row except `e0f586b1`, which is mothball scaffolding and not reviewed
+work. (Nor is the commit that landed this document, which is not in the table at
+all.) ⚠ AR-5 round 3 said "the five-SHA changeset" because it reviewed before
 `49d717dd` and `c9b6cedb` existed; those two ARE its own and AR-1's fix rounds.
 **When you hand a reviewer a changeset under § Owed, hand it the module commits
 in the table and say the range form is overridden.** AR-5 round 3 returned
@@ -264,11 +265,22 @@ point intact:
    `grep -o "data-socratize-[a-z-]*" README.md | sort -u | wc -l -> 18`. It
    returns **19** — it matches the bare `data-socratize-*` in the README's own
    prose. Self-poisoning. **The substantive count of 18 real attributes is
-   correct.**
-2. **`3744dedd`** publishes a three-site `grep -n 'facts\.ast\.ok' SPEC.md`; it
-   returns **five** lines (245, 246, 311, 367, 382 — `:246` is the `quiz` row,
-   _"Gate: JEJ `validate` (Q4), **not** `facts.ast.ok`"_). **The gate ruling
-   really is at three sites** (245, 367, 382), so the reasoning holds. ⚠
+   correct.** ⚠ **The command as published names no path**, so from the repo
+   root it matches the repo's own `README.md`, finds nothing, and returns **`0`
+   with exit status 0** — a confident wrong answer, silently. Run it from
+   `src/lib/study-lenses/lenses/socratize/`, or as:
+
+   ```bash
+   grep -o "data-socratize-[a-z-]*" src/lib/study-lenses/lenses/socratize/README.md | sort -u | wc -l
+   ```
+
+2. **`3744dedd`** publishes a three-site `grep -n 'facts\.ast\.ok' SPEC.md` — ⚠
+   **with no path, so from the repo root it errors rather than answering**; run
+   it as
+   `grep -n 'facts\.ast\.ok' .planning-handoffs/socratize-quiz-reenrichment/SPEC.md`.
+   It returns **five** lines (245, 246, 311, 367, 382 — `:246` is the `quiz`
+   row, _"Gate: JEJ `validate` (Q4), **not** `facts.ast.ok`"_). **The gate
+   ruling really is at three sites** (245, 367, 382), so the reasoning holds. ⚠
    `7075ce09`'s body "corrects" this to four, which is also wrong.
 3. **`7075ce09`** states _"no analyzer emits a question anchored to a
    `ForStatement`"_. **False** — `caution/assignment-in-condition` does. Its
@@ -283,20 +295,22 @@ count. Point Phase 1's skepticism at the instruments, not at the arithmetic.
 
 All under `src/lib/study-lenses/lenses/socratize/`:
 
-| file                                       | state                                            |
-| ------------------------------------------ | ------------------------------------------------ |
-| `README.md`                                | 0.1 + the 0.3 amendments + the fix round         |
-| `ux/user-journeys.md` · `ux/wireframes.md` | the `user` twin (step 0.2)                       |
-| `types.ts`                                 | 7 exported types                                 |
-| `DOCS.md`                                  | sketch + Mermaid `## Data flow`                  |
-| `core.ts`                                  | **8 functions, every one throws**                |
-| `index.tsx`                                | throwing `SocratizeMain` + the frozen `Lens`     |
-| `tests/core.test.ts`                       | **86 `it.skip`**, 0 live                         |
-| `tests/component.test.tsx`                 | **108 `it.skip` + 3 live** (name, phase, frozen) |
+| file                                       | state                                                                                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `README.md`                                | 0.1 + the 0.3 amendments + the fix round                                                                                       |
+| `ux/user-journeys.md` · `ux/wireframes.md` | the `user` twin (step 0.2)                                                                                                     |
+| `types.ts`                                 | 7 exported types                                                                                                               |
+| `DOCS.md`                                  | the sketch, with its Mermaid data flow under a `###` heading at line 152 — ⚠ not `##`, so a `^## Data flow` grep finds nothing |
+| `core.ts`                                  | **8 functions, every one throws**                                                                                              |
+| `index.tsx`                                | throwing `SocratizeMain` + the frozen `Lens`                                                                                   |
+| `tests/core.test.ts`                       | **86 `it.skip`**, 0 live                                                                                                       |
+| `tests/component.test.tsx`                 | **108 `it.skip` + 3 live** (name, phase, frozen)                                                                               |
 
 Plus one peer-file edit: `src/lib/study-lenses/lenses/README.md` § The roster.
 
-**The core's eight functions** (signatures pin the contract):
+**The core's eight functions** (signatures pin the contract). ⚠ They are **not
+named exports** — `core.ts` has exactly one `export`, a default `socratizeCore`
+object, and the suites reach them as `socratizeCore.<name>`:
 
 ```ts
 function applicability(facts: Facts): boolean;
@@ -367,7 +381,8 @@ exists because something got past the one before it.
   campaign real time, twice.
 - **Read all three vitest summary lines.** `Test Files`, `Tests` and `Errors`
   are independent: an unhandled error fails the FILE while every named test
-  still reports passed.
+  still reports passed. ⚠ **On a clean run only two print** — `Errors` appears
+  only when there are some, so its absence is the pass, not a missing line.
 - **Census a term across EVERY artifact — the `ux/` twin INCLUDED — and read the
   hits, not the counts.** A census scoped to the files you just edited is how a
   term retirement shipped two-thirds done, and a census that skipped the twin is
@@ -440,19 +455,19 @@ peer is mid-install before racing them.
 Last commit touching each surface this lens consumes, as of 2026-09-16.
 `git log <anchor>..HEAD -- <path>` at wake-up shows exactly what moved.
 
-| surface                                             | anchor                | why it matters here                                                                                                    |
-| --------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `src/lib/study-lenses/lib/questioning/socratizing/` | `29dd64ef` 2026-09-09 | **the engine** — its output shape, its refusal arms and its analyzer catalog are what every measured number depends on |
-| `src/lib/study-lenses/lib/questioning/types.ts`     | `b8205b25` 2026-08-18 | the family parent's grid types                                                                                         |
-| `src/lib/study-lenses/embody/`                      | `baa7fa4c` 2026-09-10 | `Facts`, `Gateable`, and the `Tokens.inputElements` tiling guarantee the pick surface stands on                        |
-| `src/lib/study-lenses/lib/scanning/`                | `191f7da9` 2026-08-19 | `InputElement` / `InputElementKind`                                                                                    |
-| `src/lib/study-lenses/lenses/types.ts`              | `2e0f6321` 2026-09-01 | **the kind contract** — `Lens`, `LensProperties`, `LensConfig`                                                         |
-| `src/lib/study-lenses/lenses/README.md`             | `d0be1a0b` 2026-09-11 | the region contract; this workstream last touched it                                                                   |
-| `src/lib/study-lenses/lenses/quiz/`                 | `ae06fe4b` 2026-09-11 | a live citation target in six places                                                                                   |
-| `src/lib/study-lenses/lenses/scanme/`               | `1fcabb82` 2026-09-11 | calibration + citation target                                                                                          |
-| `src/lib/study-lenses/lenses/spellme/`              | `efd50d4d` 2026-09-16 | the `config` factory idiom D4 diverges from                                                                            |
-| `built-in-lenses.ts`                                | `2e0f6321` 2026-09-01 | Phase 2's registration target                                                                                          |
-| `DEV.md` · `AGENTS.principal.md`                    | `eac27906` 2026-09-09 | governance                                                                                                             |
+| surface                                             | anchor                | why it matters here                                                                                                                                                                                                                                                                                                                                                                  |
+| --------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/lib/study-lenses/lib/questioning/socratizing/` | `29dd64ef` 2026-09-09 | **the engine** — its output shape, its refusal arms and its analyzer catalog are what every measured number depends on                                                                                                                                                                                                                                                               |
+| `src/lib/study-lenses/lib/questioning/types.ts`     | `b8205b25` 2026-08-18 | the family parent's grid types                                                                                                                                                                                                                                                                                                                                                       |
+| `src/lib/study-lenses/embody/`                      | `baa7fa4c` 2026-09-10 | `Facts`, `Gateable`, and the `Tokens.inputElements` tiling guarantee the pick surface stands on                                                                                                                                                                                                                                                                                      |
+| `src/lib/study-lenses/lib/scanning/`                | `191f7da9` 2026-08-19 | `InputElement` / `InputElementKind`                                                                                                                                                                                                                                                                                                                                                  |
+| `src/lib/study-lenses/lenses/types.ts`              | `2e0f6321` 2026-09-01 | **the kind contract** — `Lens`, `LensProperties`, `LensConfig`                                                                                                                                                                                                                                                                                                                       |
+| `src/lib/study-lenses/lenses/README.md`             | `d0be1a0b` 2026-09-11 | the region contract; this workstream last touched it                                                                                                                                                                                                                                                                                                                                 |
+| `src/lib/study-lenses/lenses/quiz/`                 | `ae06fe4b` 2026-09-11 | a live citation target in six places                                                                                                                                                                                                                                                                                                                                                 |
+| `src/lib/study-lenses/lenses/scanme/`               | `8bde14d1` 2026-09-16 | calibration + citation target. ⚠ An earlier revision published `1fcabb82` here, which was already two commits stale when written — both of them ancestors of this workstream's own last commit, so following it reports drift that predates the mothball. **Re-derive every anchor in this table rather than trusting a row**: `git log -1 --format='%h %ad' --date=short -- <path>` |
+| `src/lib/study-lenses/lenses/spellme/`              | `efd50d4d` 2026-09-16 | the `config` factory idiom D4 diverges from                                                                                                                                                                                                                                                                                                                                          |
+| `built-in-lenses.ts`                                | `2e0f6321` 2026-09-01 | Phase 2's registration target                                                                                                                                                                                                                                                                                                                                                        |
+| `DEV.md` · `AGENTS.principal.md`                    | `eac27906` 2026-09-09 | governance                                                                                                                                                                                                                                                                                                                                                                           |
 
 **Dependency-version re-checks route through committed test pins, not prose.**
 `acorn` is the one that can move under this work: the engine parses with it and
@@ -516,7 +531,7 @@ Months of drift are assumed. Nothing above is current until it has been re-run.
    under this work and nothing below applies:
 
    ```bash
-   for s in e9814d97 3744dedd d0be1a0b 7075ce09 7f259432 49d717dd; do git merge-base --is-ancestor $s HEAD && echo "$s ok" || echo "$s MISSING"; done
+   for s in e9814d97 3744dedd d0be1a0b 7075ce09 7f259432 49d717dd c9b6cedb; do git merge-base --is-ancestor $s HEAD && echo "$s ok" || echo "$s MISSING"; done
    ```
 
 3. **Confirm the module is unchanged since `49d717dd`**, or read what changed:
@@ -540,6 +555,8 @@ Months of drift are assumed. Nothing above is current until it has been re-run.
 
    ```bash
    ls node_modules/.bin/vitest || npm install
+   # the lens-region row in § VOLATILE is measured with THIS, and nothing else:
+   ./node_modules/.bin/vitest run --project unit src/lib/study-lenses/lenses/
    node --version
    ./node_modules/.bin/tsc --noEmit 2>&1 | grep -cE '^src/.*error TS'
    ./node_modules/.bin/tsc --noEmit 2>&1 | grep -cE '^src/lib/study-lenses/lenses/socratize'   # must be 0
@@ -641,31 +658,31 @@ design, so design added after AR-1 has no gate unless one is asked for.
   directory is pruned — move the recipe into `DOCS.md` or land it under
   `tests/`.**
 
-### 1c. Historical — the original `ar-1` owed note
+### 1c. NOT OWED — the history of item 1a, kept for one reason
 
-**Trigger: before the gate above is presented, or explicitly waived by the
-human.** AR-5 recommended it on a ground worth restating: **AR-2's charter is
-_"challenging the sketch against the types"_ and does not reach design**, and D1
-added three behavioural clauses (the mark follows the active tab; overlap not
-containment; the shelf never marks) that no design gate has seen. AR-5 noted
-that both of its own round-1 blockers lived in or beside that delta, which is
-evidence the gap is not theoretical.
+⚠ **There is NO trigger here and nothing to run.** Item 1a is discharged; this
+subsection exists only so the record of _how_ is not lost, and a cold reader who
+reaches it should read it and move to item 2.
 
-⚠ **It was attempted three times at the mothball and never returned a verdict**
-— every attempt died at turn one to a transient API error, twice before reading
-a single file. **That is a harness failure, not a skip and not a verdict**, and
-it is recorded here rather than quietly dropped. Re-run it fresh:
+The `ar-1` dispatch **failed three times before it succeeded** — every failure
+at turn one to a transient API error, twice before the reviewer read a single
+file. It was recorded as owed rather than skipped, on the rule that a reviewer
+dying repeatedly is a harness failure and never a verdict. The fourth attempt
+returned PAUSE and found the defect in § Owed 1a.
 
-```bash
-git diff 3744dedd..49d717dd -- src/lib/study-lenses/lenses/socratize/README.md
-```
+**That is the transferable part: three dead dispatches in a row are not evidence
+that a review is unnecessary.** Had it been dropped after the second, the picked
+mark's fourth case would have gone into Phase 1 unrecorded.
 
-Ask it the five questions that were put to it: is D1's three-clause set
-**complete**, or is there a fourth case a learner reaches? Does
+For the record, the five questions it was asked: is D1's three-clause set
+complete, or is there a fourth case a learner reaches? Does
 `## What a pick resolves` belong in the README or in `DOCS.md`? Is the
-out-of-level § Edge cases entry's recorded **ground** right, and its consequence
-stated plainly? Do the README and the twin now tell one story? And is the
-`-element`-not-`-piece` naming clause sound or rationalizing?
+out-of-level § Edge cases entry's recorded ground right, and its consequence
+stated plainly? Do the README and the twin tell one story? And is the
+`-element`-not-`-piece` naming clause sound or rationalizing? Its answers, in
+order: **no, a fourth case exists** · right artifact, wrong home for the recipe
+· **ground wrong, consequence honest** · not yet, and the gap had moved to
+arrival states · name sound, stated ground unsound.
 
 ### 2. Owed upstream — a statement-level analyzer for `ForStatement`
 
@@ -713,9 +730,19 @@ Recorded in the README's § The lens object, under its **How it reaches a
 learner** bold lead-in — ⚠ not a heading, so a `§`-scoped search misses it —
 with the measured expectation each tests:
 
-1. **Pick the `0` in `d.length > 0` on the `getData` program.** Expect **eight**
-   tabs, every one labelled `clarity`. Is the strip usable, or eight identical
-   doors?
+1. **Pick the `0` in `d.length > 0` on the `getData` program** — offset 36.
+   Expect **eight** tabs, every one labelled `clarity`. Is the strip usable, or
+   eight identical doors?
+
+   ⚠ **This deliberately re-hosts the observation.** The README states it on "a
+   nine-line program", which is one of the two fixtures § What a pick resolves
+   declares **unrecoverable** — so as the README has it, the observation cannot
+   be set up. `getData` **is** published, and it reproduces the finding exactly
+   [measured 2026-09-16: offset 36 → 8 questions, every `category` `clarity`].
+   This is the one place this document deliberately improves on the module
+   rather than pointing at it, and § When documents disagree would otherwise
+   send you the wrong way.
+
 2. **Load `const x = 1;`.** Expect the program drawn, **no shelf**, no panel and
    **no** empty notice — arrival state (b), the common case on short programs.
    Does the surface read as broken?
@@ -808,9 +835,10 @@ stdin bundle. Both imports are **default** exports.
 ⚠ **The field names, because this document's prose does not use them.** A
 question is a `CodeQuestion`: its anchor is `question.location` (**not**
 `.anchor` — that is this document's and the README's prose word), its prompts
-are `question.questions[]`, each with `.register` (the rung) and optional
-`.hints`, and the whole-program mark is `question.nodeType === 'Program'`.
-Guessing `.prompts` or `.anchor` is the first thing that breaks a fresh probe.
+are `question.questions[]`, each with `.register` (the rung), `.text` and
+optional `.hints`; the label the tab strip draws is `question.category`; and the
+whole-program mark is `question.nodeType === 'Program'`. Guessing `.prompts` or
+`.anchor` is the first thing that breaks a fresh probe.
 
 ⚠ **That recipe prints three of the fixture table's six columns.** For `floor`
 and `most`, replace the last line with:

@@ -10,6 +10,44 @@ Delete when the campaign closes or resumes to completion. -->
 
 ---
 
+## THE RESUMPTION PROMPT — paste this into a fresh session
+
+⛔ **This is the only durable copy.** It is here, in a committed file, rather
+than in a chat transcript or a plan file, because both of those are gone by the
+time anyone needs it — which is the same defect this campaign spent two days on.
+
+```text
+The lens-migration campaign is mothballed. Read the governance chain FIRST:
+CLAUDE.md at the repo root routes you by model id to AGENTS.md or
+AGENTS.principal.md, then DEV.md on demand. This document is a brief, not a
+substitute for that read.
+
+Then start at:  .planning-handoffs/lens-migration/MOTHBALL.md
+
+It is the ONLY resumption pointer. Every home-directory plan for this campaign
+is tombstoned, and the 17 .md ones are NOT git-recoverable — do not go looking
+there.
+
+Run § WAKE-UP CHECKLIST in full before editing anything. Assume months of drift:
+re-measure every figure, and catch up on each dependency surface from the SHA
+its row names. Treat every number in § VOLATILE as a dated baseline, never a
+fact.
+
+Your first unit is OW-0: verify whether AR-5's verdict was recorded. It was, at
+050d555f — read that commit's body. Then OW-1, and STOP THERE: it is a
+governance fork the human decides, not you. Picking it would write an unratified
+rule into the campaign's canon.
+
+OWED-FINDINGS.md is the verbatim record of what the three reviews found.
+MOTHBALL.md § OWED is the curated plan. They are different artifacts; do not
+treat either as the other.
+
+Never git push — it publishes every campaign in the tree, not this one. Commit
+by explicit pathspec only; the worktree is shared with concurrent sessions.
+```
+
+---
+
 ## FOR THE HUMAN — read this first, you will be cold too
 
 **What this campaign is.** It migrates the study-lenses "quarry" content into a

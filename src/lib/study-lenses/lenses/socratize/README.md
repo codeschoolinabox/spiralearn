@@ -519,15 +519,22 @@ naming them alike would be the third homonym in a module that already has two.
                                           and its value IS the offset a press
                                           resolves to.
                                         ⚠ Named -element, not -piece, though
-                                          the glossary separates the two: an
-                                          attribute names the UPSTREAM thing it
-                                          is drawn from, as -register does for
-                                          the engine's field. Only the prose
-                                          translates.
+                                          the glossary separates the two. The
+                                          ground is SPECIFIC, not a rule:
+                                          ../scanme/ already names this same
+                                          published sequence -element, so a
+                                          harness selecting it gets what it
+                                          expects. ⚠ It is NOT "attributes name
+                                          upstream things" — only -register
+                                          does that, and -overview is a third
+                                          name for the shelf. Only the prose
+                                          translates piece/element.
       data-socratize-picked             — presence-only. On every element the
                                           ACTIVE question's anchor overlaps;
-                                          ABSENT on every element until a pick
-                                          resolves.
+                                          ABSENT before any pick, AND on any
+                                          pick that resolves nothing — the mark
+                                          follows the active tab, so no tab
+                                          means no mark anywhere.
   <aside data-socratize-panel>          — the picked element's question(s).
                                           ABSENT until a pick resolves.
     <div data-socratize-tablist role="tablist">
@@ -630,7 +637,31 @@ contract change owes all four:
    containment stated as a law would degrade to marking nothing. _Third, the
    shelf never marks._ A whole-program anchor spans the source [measured
    2026-09-11], so a shelf card that set the mark would turn the entire program
-   one colour and invert the only-signal claim.
+   one colour and invert the only-signal claim. _Fourth — and this is the case
+   the third clause's own reasoning does not reach — **an element-scoped anchor
+   can span the source too**, and on a short program it routinely does._
+
+   ⚠ **So the mark degenerates on exactly the programs this document cites
+   most** [measured 2026-09-16]: on `x;` **every** pick marks both pieces; on
+   `const x = 1;` **five of its eight pieces** resolve to a `[0,12)` question
+   and mark all eight, and the only piece that marks a proper sub-run is the
+   `1`. A mark covering the whole program carries the same information as no
+   mark — and `const x = 1;` is this spec's most load-bearing short fixture:
+   arrival state (b), sandbox observation 2, the wire-frames' § (b) frame and
+   Journey 1b all use it.
+
+   **The honest statement of the contract is therefore not "one signal" but
+   this: the mark is one contiguous run whose width is the active question's
+   anchor — which on a short program is the whole program.** True at every size.
+   ⚠ **Whether a whole-program mark reads as a signal or as nothing is sandbox
+   observation 4**, a Phase-1 judgement rather than a Phase-0 one. Two options
+   are recorded and neither is chosen: a presentational suppression when the
+   anchor covers the source — ⚠ § The partition's rejection of a size heuristic
+   does **not** bar this, because that ruling was about which population a
+   question belongs to, not about decoration — or marking the pressed piece
+   distinctly within the anchor, which contradicts "drawn from the resolved
+   question's anchor, not from the piece that was pressed" and so needs a ruling
+   rather than a patch.
 
 **⚠ The shelf is program-dependent, and there are THREE arrival states, not
 two.** Whether any program-level question exists is a property of the learner's
@@ -649,7 +680,8 @@ with something to say about it. Measured [2026-09-11, the same probe]:
 input.** `function greet(name) { return name; }` is ordinary source that yields
 an empty model, because function declarations sit outside the language level the
 engine serves and this lens does not gate on level (§ Edge cases, human ruling
-2026-09-16) [measured 2026-09-16: 17 pieces, 0 questions].
+2026-09-16) [measured 2026-09-16: **15 pieces** as written on one line, 17 in
+the three-line form the component suite uses; **0 questions** either way].
 
 So the three arrival states are: **(a)** questions including program-level ones
 — program, shelf, no panel; **(b)** questions but **none** program-level —
@@ -896,9 +928,36 @@ Operational recipes]:
 | the six-line `getData` program below |     54 |        18 |          2 (4%) |     3 |    8 |
 | `function greet(name) { … }`         |     21 |         2 |    **16 (76%)** |     1 |    2 |
 
-The five multi-line programs, **verbatim**, so every row above is one command. ⚠
-A `text` fence, not `js`: these are exact inputs and the formatter rewrites
-indentation inside a `js` fence, which would silently change what a reader runs.
+The five multi-line programs, **verbatim**, so every row above is one command.
+
+⚠ **Two things about them are load-bearing and neither is visible in the
+fence.** _First_, **every multi-line program ends with a trailing newline**; the
+single-line ones do not. That newline is its own `LineTerminator` element, so
+feeding the `for` program without it yields **35 pieces and 17 dead** against
+the published 36 and 18 [measured 2026-09-16] — a reader diffing against this
+table would report engine drift that is not there. _Second_, this is a `text`
+fence rather than a `js` one because the formatter rewrites indentation inside
+`js`, which would silently change what a reader runs.
+
+⚠ **Two programs this document cites repeatedly are NOT published, and they are
+not recoverable.** _"The nine-line program"_ (9 citations across this file and
+both twins) owns the 139-offset co-anchored distribution, the eight-`clarity`
+finding, sandbox observation 1, and the evidence for the `-tab`-loses-its-value
+ruling. _"The 82-character program"_ owns 42 elements / 27 classified tokens /
+11 element-scoped questions, the constant-containment-within-an-element law's
+original measurement, the 2-of-42 figure and the 10/6/16 run lengths. **Neither
+was ever committed** — they lived in session scratchpads — and reconstruction
+attempts get close without matching. **Treat every number sourced to either as
+unfalsifiable**: keep the conclusions they support, which the published fixtures
+corroborate, but do not extend them, and re-derive on a published program before
+building on one. Naming this is cheaper than a reader discovering it.
+
+⚠ **And mind the quoting when pasting into the probe**, whose `const src = '…'`
+is single-quoted: `console.log("hello world");` and `return "hi " + name;` carry
+`"` that the shell's `printf` argument needs escaped, and the `getData`
+program's `console.log('none');` carries a `'` **inside** the JS string. Use a
+template literal or escape it — pasted raw it is a syntax error, not a different
+number.
 
 ```text
 // if (a > b) { … } else { … }
@@ -1050,9 +1109,13 @@ The lens's own terms:
   per element and the two never diverge in count. It never becomes a type — the
   pieces are embody's published input elements, used as published.
 - **anchor** — the source span a question is about: a half-open `[start, end)`
-  offset range the engine puts on every question. Questions are
-  **node-anchored** — a whole ternary, a whole function, a single operator — so
-  anchors **nest** routinely.
+  offset range the engine puts on every question. ⚠ **The engine's field is
+  `location`**; this document says _anchor_ throughout and the code reads
+  `question.location`, exactly as it says _rung_ and reads
+  `question.questions[].register`. A fourth prose translation, declared here
+  rather than performed silently — an implementer grepping the engine for
+  `anchor` finds nothing. Questions are **node-anchored** — a whole ternary, a
+  whole function, a single operator — so anchors **nest** routinely.
 - **pick** — the learner's act of choosing an element, and the offset it
   becomes.
 - **resolution** — mapping that offset to every element-scoped question whose
@@ -1145,16 +1208,20 @@ The lens's own terms:
   resolves nothing — and **the range runs to all of it**. A function declaration
   with a concatenation in it measures **16 of 21 elements inert**; one without,
   `function greet(name) { return name; }`, yields **an entirely empty model**:
-  17 pieces, **0 questions**, every element inert [measured 2026-09-16]. So an
+  15 pieces, **0 questions**, every element inert [measured 2026-09-16]. So an
   ordinary out-of-level program is **a third route to arrival state (c)** — the
   lens is offered, passes its four-fact gate, draws the program, and renders the
   neutral notice. Nothing is broken and nothing should be withheld; the sparse
   or empty result is the ordinary path rather than a failure. ⚠ **The
-  alternative — a level conjunct on the gate — was considered and is REFUSED**:
-  `../quiz/` takes the region's whole-program-property exception for exactly
-  that, and this lens deliberately does not, because a learner with an
-  out-of-level program is better served by the questions that do exist than by
-  an absent lens.
+  alternative — a level conjunct on the gate — was considered and is REFUSED, on
+  a structural ground first**: the gate reads four facts and none of them is a
+  level, and reaching for one would oblige this lens to derive a model of the
+  program's structure — which § What it reads forbids outright. `../quiz/` takes
+  the region's whole-program-property exception for exactly that; this lens
+  deliberately does not. ⚠ **The pedagogical ground — that a learner is better
+  served by the questions that do exist than by an absent lens — holds on the
+  SPARSE case and is empty on the EMPTY one**, where by construction no
+  questions exist. It is recorded scoped, not as the reason.
 
 - **Nested anchors.** Expected, not exceptional. One pick, several questions,
   one tab each.

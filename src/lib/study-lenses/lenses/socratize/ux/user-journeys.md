@@ -177,12 +177,12 @@ are the line terminators at statement boundaries.
 ⚠ **That is this program's property, and an earlier revision of this journey
 read it as the surface's** — "every keyword, every operator, every run of
 indentation, the comment — opens something". On a `for` loop **half the elements
-open nothing**, and the loop header and its braces dominate the dead ones — four
-line terminators are dead there too, so the contrast is which dominates, not
-which occurs [measured 2026-09-16; see [`../README.md`](../README.md) § What a
-pick resolves]. What decides it is whether the enclosing construct carries a
-question at all — which is the catalog's business, not this lens's. **The
-learner meets both programs.**
+open nothing**, and the loop header and its braces dominate the dead ones — all
+three of its line terminators are dead there too, so the contrast is which
+dominates, not which occurs [measured 2026-09-16; see
+[`../README.md`](../README.md) § What a pick resolves]. What decides it is
+whether the enclosing construct carries a question at all — which is the
+catalog's business, not this lens's. **The learner meets both programs.**
 
 **0:15.** They press at the very end of a line, past the last character. Nothing
 opens.

@@ -37,11 +37,18 @@ the shelf "is not empty".** That is false: whether any whole-program question
 exists is a property of the learner's program, not of the design. Measured
 [2026-09-11]:
 
-| program                   | questions | program-level | element-scoped |
-| ------------------------- | --------- | ------------- | -------------- |
-| `const x = 1;`            | 4         | **0**         | 4              |
-| nine lines of beginner JS | 23        | 3             | 20             |
-| empty, or trivia only     | 0         | 0             | 0              |
+| program                              | questions | program-level | element-scoped |
+| ------------------------------------ | --------- | ------------- | -------------- |
+| `const x = 1;`                       | 4         | **0**         | 4              |
+| nine lines of beginner JS            | 23        | 3             | 20             |
+| empty, or trivia only                | 0         | 0             | 0              |
+| an ordinary out-of-level declaration | **0**     | 0             | 0              |
+
+⚠ **The fourth row was added 2026-09-16 and is a third route to arrival state
+(c).** `function greet(name) { return name; }` is ordinary source that yields an
+**empty model** — function declarations sit outside the language level the
+engine serves, and this lens does not gate on level (human ruling 2026-09-16).
+See [`../README.md`](../README.md) § Edge cases.
 
 ### (a) Questions including whole-program ones — the frame that was drawn
 
@@ -295,17 +302,34 @@ and one fewer row.
 
 ```text
 +--------------------------------------+------------------------------+
-|  const x = 1;                        |                              |
-|                                       |  nothing to ask about this   |
-|                                       |  program                     |
+|  function greet(name) {              |                              |
+|    return name;                       |  nothing to ask about this   |
+|  }                                    |  program                     |
 +--------------------------------------+------------------------------+
 ```
+
+⚠ **This frame was redrawn 2026-09-16, and the program it used to show was
+wrong.** It drew `const x = 1;` — which 220 lines above, at § (b), this same
+document draws as state **(b)** and captions _"Four questions exist."_ Measured,
+`const x = 1;` yields 4 questions and 0 program-level, so it is state (b) and
+has never been state (c). One program in two mutually exclusive states was a
+straight contradiction inside one file. The frame now uses a genuine state-(c)
+program: an ordinary function declaration, **0 questions** [measured
+2026-09-16].
 
 **The program is still drawn.** A learner whose program produced no questions
 has not made a mistake and is not being told off; the code stays, and the
 message is neutral rather than an alert. **This is one state, not two** — a
 program that is empty and a program that is unremarkable reach it identically,
 and the surface must not distinguish them.
+
+⚠ **There are now THREE routes to it, and whether the third deserves different
+copy is OPEN.** _"Nothing to ask about this program"_ is true of an empty file
+and of an unremarkable one; it is arguably false of a well-formed function
+declaration, about which the engine has plenty to say and simply does not serve
+this level. The "must not distinguish" rule currently forbids fixing that, so
+re-asking it is Phase-1 work, not a wording tweak. Recorded rather than
+resolved.
 
 **A program that does not parse never reaches this frame at all.** The gate
 declines it and the lens is not offered, so there is no notice to draw. The

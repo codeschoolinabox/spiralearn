@@ -69,11 +69,18 @@ identified point rather than spread through the assembly.
    "never touch what an enlivener returned" hold without anything having to
    carry a list of exceptions across the seam.
 
-4. **Index** (sync, pure) — input: the path-and-span record and the source's
-   length. Output: the offset index, one slot per source character, holding the
-   deepest written datum reaching that character or nothing. An inversion, not a
-   new authority: it adds nothing the previous stage did not already know, and
-   exists to spare every consumer the same traversal.
+4. **Index** (sync, pure) — input: the path-and-span record **carrying each
+   datum's written-or-structural mark**, and the source's length. Output: the
+   offset index, one slot per source character, holding the deepest written
+   datum reaching that character or nothing. An inversion, not a new authority:
+   it adds nothing the previous stage did not already know, and exists to spare
+   every consumer the same traversal. The mark is named because without it this
+   phase cannot do its job: writtenness is not recoverable from a path or a
+   span, since a literally written `()` in tail position sits at a
+   structural-looking path and an abbreviation's pair begins at exactly its
+   `car`'s start. It is internal to the structural stage and crosses no
+   published boundary — the record a consumer receives is spans keyed by path,
+   and nothing more (human ruling 2026-09-16).
 
 5. **Settle** (sync, pure) — input: both failure lists and everything built.
    Output: exactly one arm. With no failure recorded, the datums and both
@@ -96,9 +103,9 @@ flowchart TD
     source[("raw source text<br/>one string, complete")]
     options -->|"fall back to the module's own, pure;<br/>shape checked at the boundary —<br/>a malformed call throws here or nowhere"| config[("resolved enlivener set —<br/>no optional fields remaining")]
     source -->|"scan every character, pure<br/>no structural knowledge, never stops early<br/>every position measured here, once"| tokens[("token sequence, each with its span<br/>+ lexical failures")]
-    tokens -->|"fold into datums, pure — frames, dotted tails,<br/>abbreviation expansion, datum-comment discard;<br/>each atom enlivened as it is placed;<br/>positions copied, never computed"| graph[("datum graph + every datum's by-path span<br/>+ structural failures")]
+    tokens -->|"fold into datums, pure — frames, dotted tails,<br/>abbreviation expansion, datum-comment discard;<br/>each atom enlivened as it is placed;<br/>positions copied, never computed"| graph[("datum graph + every datum's by-path span,<br/>each marked written or structural<br/>+ structural failures")]
     config --> graph
-    graph -->|"invert, pure — deepest written datum wins"| index[("by-offset — one slot per source character,<br/>holes where no written datum reaches")]
+    graph -->|"invert, pure — deepest datum MARKED WRITTEN wins"| index[("by-offset — one slot per source character,<br/>holes where no written datum reaches")]
     source -.->|"its length only, never its characters"| index
     tokens -->|"lexical failures carried past the fold, untouched"| gate
     graph --> gate{"was any failure recorded,<br/>in either stage?"}

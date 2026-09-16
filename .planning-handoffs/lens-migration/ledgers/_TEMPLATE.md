@@ -2310,7 +2310,7 @@ cannot see the deletion it compensates for [measured 2026-08-26 by AR-5: an
 elided-only split drops `parsons` findings **17 → 10** while `NOTE` fires
 **once**, exit 0]. This check is the only instrument that can. It is therefore
 listed in
-[RESUME.md § The gates you must run](../RESUME.md#the-gates-you-must-run-in-this-order--the-list-is-the-count)
+[RESUME.md § The gates you must run](../RESUME.md#the-gates-you-must-run-in-this-order)
 as gate 5, beside the four rather than below them.
 
 ### The amendment gate — the two clean regressions are NOT it

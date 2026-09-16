@@ -1,5 +1,6 @@
-<!-- TRANSITIONAL — the campaign's resumption point. Delete when the campaign
+<!-- TRANSITIONAL — the campaign's working record. Delete when the campaign
 closes; nothing here is end-state documentation. -->
+
 <!-- cspell:ignore socratize reenrichment dropdowns writeme parsons colorizing spellme lezer blankenate -->
 <!-- cspell:ignore colour distractor distractors ledgered throughs -->
 <!-- cspell:ignore firstblock glossterm parsonizer parsonize errormsg recognises -->
@@ -14,6 +15,13 @@ closes; nothing here is end-state documentation. -->
 
 # RESUME — where this campaign stands and what comes next
 
+> ⛔ **THIS CAMPAIGN IS MOTHBALLED (2026-09-16). THIS FILE IS NO LONGER THE
+> RESUMPTION POINT.** Start at **[`MOTHBALL.md`](./MOTHBALL.md)** — it carries
+> the wake-up checklist, every owed item with its trigger, and the
+> durable/volatile split. This file remains the campaign's working record and
+> `MOTHBALL.md` points back into it; **do not plan from this file directly, and
+> treat every measured number in it as a dated baseline, not a fact.**
+
 You are picking up a campaign whose **establishment tier is committed, whose
 method is now stable, and whose execution tier is unwritten**. Read this file,
 then [SPEC.md](./SPEC.md) for scope and
@@ -23,10 +31,10 @@ rulings inside them are the human's, not negotiable by an agent.
 
 ## Read this first, because it is the thing most likely to bite you
 
-**This canon failed its own instrument repeatedly, in the same way each time.**
-AR-1 returned PAUSE round after round, and round 2's blockers were **mostly
-introduced by round 1's fixes**. The pattern is specific and you will reproduce
-it if you are not watching for it:
+**This canon failed its own instrument repeatedly, in the same way.** AR-1
+returned PAUSE round after round, and a round's blockers were **mostly
+introduced by the fixes of the round before it**. The pattern is specific and
+you will reproduce it if you are not watching for it:
 
 > A correction is written as a new paragraph, and **the corrected text is left
 > standing beside it.** The document then says two opposite things, and a reader
@@ -50,8 +58,11 @@ Third, and it applies to reviewers too: **a reviewer's count is a hypothesis.**
 Of the reviewer-supplied numbers accepted this campaign, several did not
 reproduce and were corrected rather than adopted. Re-measure before you write.
 
-**The count rule governing this whole file, and the rules for writing § The AR
-trail, live at § How this file is written.**
+**The rules this file is written by — the count rule, how rounds are keyed, when
+a review is settled and when each re-fires, the back-fill predicate, the
+gate/review partition, and the floors: the landing check, heading scope changes,
+run the string you publish, and the retraction sweep — live at § How this file
+is written.**
 
 ## What is committed
 
@@ -421,28 +432,59 @@ enough not to re-wrap, and run `prettier --write` three times and diff.**
 | **AR-2** (STEP 1c's template half) | PAUSE, PAUSE, **CONSIDER** — verdicts over the template half only                                                                                             |
 | **AR-1** (STEP 1c's template half) | PAUSE, **CONSIDER** — verdicts over the template half only. An earlier and separate AR-1 series is recorded at § AR-1 rounds 3 and 4, and is not these rounds |
 | **context-free validation**        | both found defects no gate could see; both applied, for the rounds at `7da05610` and `edecc4ac`                                                               |
-| **AR-5** (pre-merge)               | PAUSE                                                                                                                                                         |
+| **AR-5** (pre-merge)               | PAUSE repeatedly                                                                                                                                              |
 
-⚠️ **This table carried a `rounds` column and a `status` column, both struck
-rather than recounted.** The `rounds` column carried a round count beside a
-verdict cell listing the same rounds, and both were short — the round over
-`78b93ada` had already run. The `status` column's `SETTLED` half restated what
-the `outcome` cell already carries, and asserted a standing that goes stale; its
-re-fire triggers were not derivable from `outcome`. For the reviews that closed,
-the `rounds` column and the `SETTLED` half both restated what the `outcome` cell
-says. **The count rule at § How this file is written governs**, and this table
-has now watched a restatement of its own `outcome` cell go stale.
+⚠️ **This table carried a `rounds` column, struck rather than recounted.** It
+carried a round count beside a verdict cell listing the same rounds, and both
+were short — the round over `78b93ada` had already run. A `status` column was
+struck in the same edit, from the uncommitted tree that edit was made against;
+it restated what the `outcome` cell already carries and asserted a standing that
+goes stale, and its re-fire triggers were not derivable from `outcome`. **The
+count rule at § How this file is written governs**, and this table has now
+watched a restatement of its own `outcome` cell go stale.
 
-AR-5 is OPEN: no round of it has returned PROCEED or CONSIDER. AR-1's and AR-2's
-CONSIDER verdicts over the template half are read out of `3517e58f`'s body
-[measured 2026-09-02: `git show -s --format=%B 3517e58f`]. **When a review
-counts as settled, and when each re-fires, are stated at § How this file is
-written.**
+⛔ **ERRATUM — the `status` column never existed in committed history.**
+`git log` cannot show you the deletion this file and `6a07f755`'s subject both
+describe. **The instrument that settles it enumerates the committed header
+rows** — every state this section ever had **before `6a07f755`** reads
+`| gate | rounds | outcome |`, and `6a07f755` and `e444fe45` read
+`| review | outcome |` [measured 2026-09-16, run from the repository root]:
 
-⛔ **This table keys its rounds on the commit that CLOSED them, per § How this
-file is written.** The AR-1 series in this file are not one sequence: § AR-1
-rounds 3 and 4 numbers a different one, so an ordinal here would collide with
-it.
+```bash
+for s in 3517e58f 24c6b635 b7459ffd 78b93ada 6a07f755 e444fe45; do
+  printf '%-10s ' "$s"
+  git show $s:.planning-handoffs/lens-migration/RESUME.md \
+    | /usr/bin/grep -oE '^\| (gate +\| rounds|review +\| outcome).*' | head -1 | tr -s ' '
+done
+```
+
+⚠️ **A pickaxe on the column's own spelling is self-poisoning here and must be
+range-bounded** — this paragraph contains the search strings, so an unbounded
+`-S` returns the commit that published this erratum. Closed at `e444fe45`, no
+later commit can enter the range, and both return nothing [measured 2026-09-16:
+`git log -S'| status ' 23f4555b..e444fe45 --
+.planning-handoffs/lens-migration/RESUME.md`, and the same with `-S"gate's
+status"` → no commit].
+
+The column lived only in an uncommitted working tree [relayed: the round-4/5
+tree, which rode into `6a07f755` and is not reconstructible from the
+repository]. The commit is immutable, so its subject stands permanently over a
+deletion the repository never held — and its body sentence _"This commit makes
+no claim the file did not already make"_ is false against committed history:
+this section's header row became `| review | outcome |` there, and the back-fill
+predicate's words enter the committed file there [measured 2026-09-16: `git log
+--all --oneline -S'back-fill' -- .planning-handoffs/lens-migration/RESUME.md` →
+`6a07f755` is the oldest]. **A reader reconstructing this section from
+`git log -p` sees the `rounds` column and no `status` column.**
+
+AR-5 is OPEN: no round of it has settled it. AR-1's and AR-2's CONSIDER verdicts
+over the template half are read out of `3517e58f`'s body [measured 2026-09-02:
+`git show -s --format=%B 3517e58f`]. **When a review counts as settled, and when
+each re-fires, are stated at § How this file is written.**
+
+⛔ **The AR-1 series in this file are not one sequence**: § AR-1 rounds 3 and 4
+numbers a different one, so an ordinal here would collide with it — the
+collision the keying rule at § How this file is written exists to avoid.
 
 A row's `closed by` names the commit that fixed that round's blockers, and lands
 empty in the commit that fixes them — **pending or missed per § How this file is
@@ -450,26 +492,29 @@ written.** Derive the candidates with
 `git log --oneline 23f4555b..HEAD -- .planning-handoffs/lens-migration/`, run
 from the repository root for the reason § What is committed gives.
 
-| closed by    | what the round found                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `daf2bb84`   | PAUSE over the SHA table this file then published, since struck. The push state was first among its findings and it was false: commits this campaign believed droppable had already been pushed by a concurrent session. ⚠️ The round closed by `4e85d50d` reports on these findings without naming any of them — and this campaign keeps no AR log, so this table is the whole record of what the AR-5 rounds found                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `4e85d50d`   | PAUSE, both defects in `edecc4ac`: the `$qq == 0` narrowing missed a half-partial split, and it was still falsely refusing. Together they are what `4e85d50d`'s subject calls _"wrong in both directions"_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `b30016ce`   | PAUSE over `4e85d50d`'s own new text: the elided-fragment skip deleted at exit 0 the published findings the Gen-1 arm was built to find — enumerated in `_TEMPLATE.md` § The Gen-1 arm — and the caveat refusal was not closed, its earlier fixture having passed by accident. No row-scoped predicate can decide it, so it stops refusing and reports, which is why nothing in this campaign gates a partial split and why gate 5 exists                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `b7459ffd`   | PAUSE over the campaign's then-unpushed commits: a heading insertion at `b30016ce` had reparented § The Gen-1 arm's trigger, its owed items and its amendment-4 note into the new section; the mutation corpus published `FAIL … exit 1` where the shipping check emits `NOTE … exit 0`; and the partial-split detector could neither fail nor be reached from the runbook. The round closed by `78b93ada` verified each independently                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `78b93ada`   | PAUSE, and every blocker sat in `b7459ffd`'s own new text: a ⛔ extraction warning describing an invocation the same diff had deleted (obeying it truncated `fragdiff` into a syntax error); a count struck from § The gate arguments and left live in the pointer to it inside § The gates you must run; the `elided` fixture figures not reproducing from a self-contradicting prose recipe; and wrong counts in the immutable commit body                                                                                                                                                                                                                                                                                                                                                                                                    |
-| _(none yet)_ | ⛔ **AR-5 stays OPEN. This round reviewed `78b93ada`.** PAUSE: a `local` enumeration naming a variable the same diff had deleted and omitting the one it added; a stale AR-5 round count contradicted by a sibling table; a line-count citation; and a count beside a list inside the ⚠️ note that corrected a count beside a list. **Its blockers are closed.** Its remaining findings — an unverifiable universal in § The gates you must run, a document count standing beside a shorter list, `mkfixture`/`qfrags`/`fragdiff` on no trigger list, and `fragdiff` converting a `diff` error into a clean pass — are the next commit's unit. Its MINORs are recorded in no campaign commit body I searched, and the round has no closing commit that could carry them [measured 2026-09-02: `git show -s --format=%B` over the campaign SHAs] |
+| closed by    | what the round found                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `daf2bb84`   | PAUSE over the SHA table this file then published, since struck. The push state was first among its findings and it was false: commits this campaign believed droppable had already been pushed by a concurrent session. ⚠️ The round closed by `4e85d50d` reports on these findings without naming any of them, and this campaign keeps no AR log. **This table is a keyed index, not the record — the bodies carry findings it does not.** `daf2bb84` names `MINOR 7`/`8`/`9` and `4e85d50d` names `N-1`…`N-6`; neither set is transcribed here [measured 2026-09-11: `git show -s --format=%B <sha> \| /usr/bin/grep -oiE 'minor [0-9]+\|N-[0-9]+'` over every row this table keys]. **Read the body before concluding a round found only what its row says** — and see the row keyed `6a07f755` for the one set that is in no body either                                                                                                                                                                                                                                                                                                                        |
+| `4e85d50d`   | PAUSE, both defects in `edecc4ac`: the `$qq == 0` narrowing missed a half-partial split, and it was still falsely refusing. Together they are what `4e85d50d`'s subject calls _"wrong in both directions"_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `b30016ce`   | PAUSE over `4e85d50d`'s own new text: the elided-fragment skip deleted at exit 0 the published findings the Gen-1 arm was built to find — enumerated in `_TEMPLATE.md` § The Gen-1 arm — and the caveat refusal was not closed, its earlier fixture having passed by accident. No row-scoped predicate can decide it, so it stops refusing and reports, which is why nothing in this campaign gates a partial split and why gate 5 exists                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `b7459ffd`   | PAUSE over the campaign's then-unpushed commits: a heading insertion at `b30016ce` had reparented § The Gen-1 arm's trigger, its owed items and its amendment-4 note into the new section; the mutation corpus published `FAIL … exit 1` where the shipping check emits `NOTE … exit 0`; and the partial-split detector could neither fail nor be reached from the runbook. The round closed by `78b93ada` verified each independently                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `78b93ada`   | PAUSE, and every blocker sat in `b7459ffd`'s own new text: a ⛔ extraction warning describing an invocation the same diff had deleted (obeying it truncated `fragdiff` into a syntax error); a count struck from § The gate arguments and left live in the pointer to it inside § The gates you must run; the `elided` fixture figures not reproducing from a self-contradicting prose recipe; and wrong counts in the immutable commit body                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `6a07f755`   | PAUSE over `78b93ada`: a `local` enumeration naming a variable the same diff had deleted and omitting the one it added; a stale AR-5 round count contradicted by a sibling table; a line-count citation; and a count beside a list inside the ⚠️ note that corrected a count beside a list. Its remaining findings — an unverifiable universal in § The gates you must run, a document count standing beside a shorter list, `mkfixture`/`qfrags`/`fragdiff` on no trigger list, and `fragdiff` converting a `diff` error into a clean pass — are their own unit (human ruling 2026-09-11). Its MINORs are recorded in no campaign commit body searched, and the same ruling (human ruling 2026-09-11) declined to reconstruct them [measured 2026-09-02: `git show -s --format=%B` over the campaign SHAs]                                                                                                                                                                                                                                                                                                                                                          |
+| _(none yet)_ | PAUSE over `6a07f755` and `e444fe45` — the two-commit § The AR trail redesign, reviewed as an explicit SHA list. Blockers: a heading truncated out from under `_TEMPLATE.md`'s only slug-linked citation to it; the `status`-column erratum this section now carries; and this table's own open cell sitting as a MISSED back-fill, flipped by `e444fe45`'s landing. IMPORTANTs: AR-5's re-fire trigger restated from `DEV.md` and losing a clause in the restatement; the struck-figure deferral homed only in an immutable body; the `daf2bb84` row's _"whole record"_ universal, falsified by the label sets its own aside now names; and § How this file is written's index sentence under-describing what lives there. The scope-clause and heading-promotion findings are deferred as rule design (human ruling 2026-09-11) — promoting § How this file is written to a `##` would reparent the 21 sibling `###` sections below it, so prefer moving the section over promoting it. ⛔ **This round's remaining blockers and every IMPORTANT/MINOR are recorded at `.planning-handoffs/lens-migration/MOTHBALL.md`, which is the campaign's resumption point** |
 
-⛔ **`78b93ada` stands in the `closed by` table both as the commit that closed
-one round and as the commit the `_(none yet)_` row's round reviewed.** Its body
+⛔ **A commit stands in the `closed by` table both as the commit that closed one
+round and as a commit the round after it reviewed.** `78b93ada` does: its body
 records that its own round's blockers all sat in `b7459ffd`'s new text [read:
 `78b93ada`'s body — _"four blockers, every one in that commit's own new text"_],
-and the round that has not closed found the same of `78b93ada`. That is why the
-round over this commit goes to a fresh session.
+and the round keyed `6a07f755` found the same of `78b93ada`. `6a07f755` does too
+— it keys that round, and the open round reviewed it. **Each such round goes to
+a fresh session.**
 
 ⛔ **The immutable bodies number these rounds; this table keys them on their
 closing commit instead**, per § How this file is written. `4e85d50d`,
 `b30016ce`, `b7459ffd` and `78b93ada` open by naming the AR-5 round they close,
-in the literal form `AR-5 round N`; `daf2bb84` names none [measured 2026-09-02:
+in the literal form `AR-5 round N`; `daf2bb84` and `6a07f755` name none
+[measured 2026-09-11:
 `git show -s --format=%B <sha> | /usr/bin/grep -oE 'AR-5 round [0-9]+'` over
 every row this table keys], so a reader holding an ordinal resolves it by
 reading those bodies rather than from a second keyed list published here. ⚠️
@@ -514,28 +559,37 @@ is why a fresh context is necessary and not sufficient.
 
 ### How this file is written
 
-The record points; this section holds. A passage anywhere in this file may
-**apply** one of the rules below and cite it here; of these rules, only this
-section **states** them.
+The record points; § How this file is written holds. A passage anywhere in this
+file may **apply** one of the rules stated here and cite § How this file is
+written for it; nowhere else states them.
 
-⛔ **THE COUNT RULE — it governs this whole file, not this section** (human
-ruling 2026-08-31, re-scoped 2026-09-02). Where a figure would go, name the set
-instead: **the list is the record; a count beside a list is a second statement
-of the same fact, and this file has watched the second one go stale.**
-**Exempt**: SHAs; the review names AR-1, AR-2 and AR-5; any figure carried
-inside **or immediately adjacent to** an evidence tag that sources it —
+⛔ **THE COUNT RULE — it governs this whole file, not only § How this file is
+written** (human ruling 2026-08-31, re-scoped 2026-09-02). Where a figure would
+go, name the set instead: **the list is the record; a count beside a list is a
+second statement of the same fact, and this file has watched the second one go
+stale.** **Exempt**: SHAs; the review names AR-1, AR-2 and AR-5; any figure
+carried inside **or immediately adjacent to** an evidence tag that sources it —
 `measured`, `read` or `relayed`, in any of the forms this file uses; any figure
 quoted from or corrected against an immutable commit body inside a ⛔ errata
 paragraph; and enumerations, which are what the rule asks for in a count's
 place. **Replace a count with a weaker word, never a stronger quantifier** —
 `repeatedly` is the model; `every` and `each round` are the failure.
 
+⛔ **Struck-through spans are a NAMED DEFERRAL, not an exemption.** This file
+uses them throughout and many carry figures. They are not on the exempt list and
+they are not swept: the instruments disagreed on how many there are, so no
+figure for them is published, and widening the list to cover them is rule design
+rather than execution — its own unit, not a fix round's to take [read:
+`e444fe45`'s body — _"⛔ DEFERRED, named not silent"_, with the reason that this
+unit twice shipped a defect by widening a rule mid-fix-round]. **A reader
+grepping for struck figures is looking at the deferral, not at violations.**
+
 ⚠️ **It is enforced by review only, and no gate can check it.** No pattern can
 tell a bare count from a review name or an enumeration; one narrow enough to
 spare those spares the prose too. ⛔ **The file is NOT swept.** The rule binds
 every line this or any later round touches; **the size of the remainder is not
-published here** — derive it with the count-rule census this section publishes,
-which counts candidate lines, not violations:
+published here** — derive it with the count-rule census § How this file is
+written publishes, which counts candidate lines, not violations:
 
 ````bash
 awk '/^[ \t]*```/{f=!f;next} f{next}
@@ -558,13 +612,16 @@ an immutable body rather than inferred from ordering.
 never settles it.** The context-free validation returns findings rather than a
 verdict; applying them settles its round.
 
-**When each review re-fires:** AR-2 wherever a structural artifact changes; AR-1
-on each documentation commit-group; the context-free validation at every handoff
-boundary; AR-5 before any push, at the last commit before a handoff, and on a
-mid-session tier downgrade with work not yet reviewed. ⛔ **This states the
-trigger and makes no claim that it has been honoured** — whether one has fired
-unanswered is derived at read time, never published, because a cell holding it
-goes stale exactly as the `status` column did.
+**When each review re-fires:** AR-2 wherever a sketch or structural artifact
+changes; AR-1 on each documentation commit-group; the context-free validation at
+every handoff boundary. **AR-5's trigger is
+[DEV.md § AR-5: Pre-Merge Review](../../DEV.md#ar-5-pre-merge-review)'s and is
+not restated here** — a rule with a home in governance cannot acquire a second
+one in a campaign file, and the restatement this replaces had dropped that
+section's _"whichever comes first"_. ⛔ **This states the trigger and makes no
+claim that it has been honoured** — whether one has fired unanswered is derived
+at read time, never published, because a cell holding it goes stale as the
+struck `status` column did, for which see § The AR trail's erratum.
 
 **The back-fill predicate.** A `closed by` cell lands empty because a commit
 cannot name itself. It is a **pending** back-fill until a campaign commit lands
@@ -586,8 +643,11 @@ split_ are correct.
   `that note`, and for positional references like `the last row`, which re-point
   silently the moment a row is inserted. **Name a target by its subject, never
   by its position**; cite § The AR trail by that substring, never by its
-  heading's tail.
-
+  heading's tail. ⛔ **And before you shorten a heading, `git grep` the campaign
+  for its slug** — a sibling document may link it by the tail you are deleting,
+  and `.planning-handoffs/` is outside `check:governance`'s corpus, so nothing
+  automated will report the break. `_TEMPLATE.md` carried a dead fragment to §
+  The gates you must run for exactly this reason.
 - **Run the string you publish.** A command published in this file is extracted
   from the file and **run** before any figure is written beside it — from the
   repository root, which is where this file's commands run. Instruments in this

@@ -100,7 +100,9 @@ expertise reversal) lives at [`../../PEDAGOGY.md`](../../PEDAGOGY.md).
 **Placing both registers on one grid is a curriculum-level commitment** [read:
 the parent README § One grid], and it is not this lens's to keep. Nothing here
 co-anchors the two registers, and nothing here reports coverage across the grid;
-both are carried, unbuilt, at the parent's § Carried collateral.
+both are carried, unbuilt, at
+[`../../lib/questioning/DOCS.md`](../../lib/questioning/DOCS.md) § Carried
+collateral.
 
 ## What the learner does
 
@@ -516,6 +518,12 @@ naming them alike would be the third homonym in a module that already has two.
                                           sequence order. The pressable unit,
                                           and its value IS the offset a press
                                           resolves to.
+                                        ⚠ Named -element, not -piece, though
+                                          the glossary separates the two: an
+                                          attribute names the UPSTREAM thing it
+                                          is drawn from, as -register does for
+                                          the engine's field. Only the prose
+                                          translates.
       data-socratize-picked             — presence-only. On every element the
                                           ACTIVE question's anchor overlaps;
                                           ABSENT on every element until a pick
@@ -666,9 +674,16 @@ of the program's 139 offsets]:
 | ----------------------------------- | --- | --- | --- | --- | --- | --- | --- |
 | offsets                             | 3   | 20  | 32  | 36  | 29  | 18  | 1   |
 
-**Three is the floor wherever any question exists at all, five is the mode, and
-eight occurs.** One tab is not a case that arises on real code; the single-card
-panel is the rare shape, not the common one.
+**On this program three is the floor, five is the mode, and eight occurs.** ⚠
+**That distribution is this program's, not the surface's**, and an earlier
+revision of this paragraph generalized it — claiming three was the floor
+"wherever any question exists at all" and that a single-card panel was "not a
+case that arises on real code". Both are false. **The floor across every program
+measured is one** [measured 2026-09-16, containment counted at every published
+element's start offset; the fixtures are published at § What a pick resolves]:
+`console.log("hello world");` resolves one question at six of its seven pieces,
+and `x;` resolves one at both. The single-card panel is an ordinary shape the
+surface must draw, and the strip is simply absent there.
 
 **Order: innermost first** — descending `start`, ties broken by ascending `end`,
 and the model index as the final tiebreak so the order is total and stable. The
@@ -715,7 +730,7 @@ exercise — the eight-tab offset is the one where a character belongs to the mo
 things at once, which is the most interesting thing the surface has to show, not
 an overflow to be trimmed. ⚠ Whether an eight-tab strip is usable is a question
 for a running surface, and it is the first of this lens's named sandbox
-observations (§ How it reaches a learner).
+observations, listed where registration is discussed below.
 
 ⚠ The `quiz` lens labels its tabs with answer-neutral indices, and its own
 document calls that _"**load-bearing** rather than minimal"_ [read:
@@ -731,8 +746,13 @@ line terminators. A picked span whose indentation has collapsed is drawn over
 the wrong characters. This is the same rule `../spellme/spellme.css` already
 carries in its own voice.
 
-**Card content is rendered as plain text, framework-escaped — never
-`dangerouslySetInnerHTML`.** ⚠ The `context` prose frequently carries markdown
+**Everything drawn is rendered as plain text, framework-escaped — never
+`dangerouslySetInnerHTML`.** That is the card's content **and the drawn
+pieces**: the pieces carry the learner's own characters, which makes them the
+only untrusted content on this surface, and `../quiz/` names a span-rendered
+surface as the one shape that reintroduces the hazard its editor avoids. ⚠ The
+whitespace rule below is where the temptation lives — preserve runs of spaces in
+CSS, never by emitting markup. ⚠ The `context` prose frequently carries markdown
 bold around PBSI vocabulary, but that is an analyzer-authoring habit rather than
 a contract: nothing validates the markup, many contexts carry none, and a bolded
 word need not be a `PBSILevel` member verbatim [read:
@@ -829,6 +849,65 @@ reaches every question in as many presses as there are questions. That choice is
 Phase-1 design. What either choice obliges of the contract is recorded in § The
 partition, above.
 
+## What a pick resolves, and the fixtures that measure it
+
+**The rule, and it is the one an implementer needs**: an element resolves the
+questions whose anchors contain its offset, and it resolves **nothing** when the
+construct enclosing it carries no question. Questions are node-anchored, so a
+statement the catalog covers puts every one of its characters inside an anchor —
+keyword, brace and indentation alike — and a statement it does not leaves only
+the sub-expressions that are covered.
+
+**So emptiness is a property of the program and of the catalog's coverage of it,
+never of whitespace.** A learner brings both kinds of program.
+
+⚠ **This section exists because the earlier figures were generalized from one
+fixture family** — expression statements and `if`/`else`, which all carry
+whole-statement questions. The fixtures are published here so the next reader
+re-runs them instead of reading them.
+
+[measured 2026-09-16, containment counted at every published element's start
+offset, over `embody()` + `analyzeMicroDecisions()`; the recipe is
+[`DOCS.md`](./DOCS.md) § Navigation]:
+
+| program                              | pieces | questions | resolve nothing | floor | most |
+| ------------------------------------ | -----: | --------: | --------------: | ----: | ---: |
+| `const x = 1;`                       |      8 |         4 |          0 (0%) |     3 |    4 |
+| `x;`                                 |      2 |         1 |          0 (0%) |     1 |    1 |
+| `console.log("hello world");`        |      7 |         2 |         1 (14%) |     1 |    2 |
+| `if (a > b) { … } else { … }`        |     38 |        11 |          1 (3%) |     5 |    7 |
+| `while (x < 5) { … }`                |     23 |         9 |          1 (4%) |     4 |    7 |
+| `for (let i = 0; i < 5; i++) { … }`  |     36 |        10 |    **18 (50%)** |     1 |    4 |
+| the six-line `getData` program below |     54 |        18 |          2 (4%) |     3 |    8 |
+| `function greet(name) { … }`         |     21 |         2 |    **16 (76%)** |     1 |    2 |
+
+```js
+const d = getData();
+if (d.length > 0) {
+	console.log(d[0]);
+} else {
+	console.log('none');
+}
+```
+
+**The two outliers have different causes, and only one of them is a gap.**
+
+- **The `for` loop** — no analyzer emits a question anchored to a
+  `ForStatement`, where `while` and `if` each carry four or five whole-statement
+  questions. So the loop header and its braces sit outside every anchor. `for`
+  is squarely inside the language level the engine serves, so **this is an
+  upstream coverage gap** and it is named at § Future direction.
+- **The function declaration** — no analyzer reads a function at all, and the
+  engine says why: its `Feature` type records that this level _"has calls but no
+  declarations"_. Not a gap; a language-level boundary. **This lens does not
+  gate on level** (human ruling 2026-09-16), so such a program reaches the
+  surface and is largely inert. See § Edge cases.
+
+**What the surface owes because of this.** The empty resolution is an ordinary
+path, not a corner: the pieces stay drawn and pressable, a press that resolves
+nothing closes the panel and marks nothing, and the shelf is untouched. A
+program can be almost entirely inert and still be correctly rendered.
+
 ## Glossary — lens terms
 
 The package glossary owns the shared meanings, and
@@ -894,10 +973,15 @@ The lens's own terms:
   not interpreted.
 - **hints** — tool references attached to a prompt ("try reading line 3 aloud"),
   never answers. ⚠ Rare in practice: 3 of 116 prompt literals carry any
-  [measured 2026-09-11, summing per-file counts over the analyzers: `grep -rc
-  "hints:" | awk -F: '{s+=$2} END {print s}'` → 3, and the same form over
-  `register: '` → 116], and the nine-line probe program produced none at all. A
-  card with a hints disclosure is the exception, not the shape to design around.
+  [measured 2026-09-11, summing per-file counts over the analyzers, from the
+  repo root: `grep -rc "hints:"
+  src/lib/study-lenses/lib/questioning/socratizing/analyzers/ | awk -F: '{s+=$2}
+  END {print s}'` → 3, and the same form over `register: '` → 116. ⚠ **The path
+  and the analyzers-only scope are load-bearing** — run over
+  `src/lib/study-lenses/` instead, the second form returns **129**, because it
+  sweeps the suites that assert on these literals], and the nine-line probe
+  program produced none at all. A card with a hints disclosure is the exception,
+  not the shape to design around.
 - **the gate** — `applicability`, and whether the lens is offered at all. There
   is no learner-facing gate in this lens: nothing is withheld pending a correct
   answer, because nothing here is answered.
@@ -981,18 +1065,37 @@ The lens's own terms:
   33–43% of what a learner can press is whitespace or a line terminator, and
   almost all of it opens the code around it** [measured 2026-09-11 over three
   programs: 14/42, 11/30, 19/44].
-- **A pick that resolves nothing is RARE** — whitespace outside every
-  element-scoped anchor, which in practice means the line terminators at
-  statement boundaries. Measured: **2 of 42 elements** on an 82-character
-  program [measured 2026-09-11, containment counted at every element's start
-  offset; whitespace elements split 12 resolving / 2 not]. The panel closes and
-  no span is drawn. **The shelf is unaffected**, because it never depended on a
-  pick.
+- **A pick can resolve nothing, and how often is a property of the program, not
+  of whitespace.** The panel closes and no span is drawn. **The shelf is
+  unaffected**, because it never depended on a pick.
 
-  ⚠ This is a consequence of drawing the program as elements over the published
-  tiling. A coordinate-read surface can land in the margin or past end-of-line,
-  where "resolves nothing" is common; over an exact tiling it is **2–13% across
-  three programs** [measured 2026-09-11: 2/42, 4/30, 1/44].
+  **The rule: an element resolves nothing when the construct enclosing it
+  carries no question.** Questions are node-anchored, so a statement with a
+  whole-statement question covers every character in it — keyword, brace and
+  space alike — and a statement with none covers only the sub-expressions that
+  do. Emptiness therefore tracks the **catalog's coverage of the enclosing
+  construct**, and varies from none of the program to most of it (§ What a pick
+  resolves).
+
+  ⚠ **An earlier revision called this RARE and put it at "2–13% across three
+  programs", and both are artifacts of the fixtures it measured.** Every program
+  behind that figure was an expression statement or an `if`/`else`, and those do
+  carry whole-statement questions. A `for` loop does not, and half of one is
+  inert. The correction is recorded rather than quietly applied, because the
+  claim shaped two other paragraphs in this document and one in the twin.
+
+- **A program outside the language level the engine serves.** It is offered and
+  it renders, because **this lens does not gate on level** (human ruling
+  2026-09-16) — the gate reads four facts and none of them is a level. The
+  engine simply has no analyzer for the construct, so most of the program
+  resolves nothing: a function declaration measures **16 of 21 elements inert**
+  (§ What a pick resolves). Nothing is broken and nothing should be withheld;
+  the surface draws the program, resolves what it can, and the sparse result is
+  the ordinary empty path rather than a failure. ⚠ **The alternative — a level
+  conjunct on the gate — was considered and is REFUSED**: `../quiz/` takes the
+  region's whole-program-property exception for exactly that, and this lens
+  deliberately does not, because a learner with an out-of-level program is
+  better served by the questions that do exist than by an absent lens.
 
 - **Nested anchors.** Expected, not exceptional. One pick, several questions,
   one tab each.
@@ -1051,6 +1154,14 @@ Beyond the region-wide conventions in [`../README.md`](../README.md):
   learner can read, which is why the tab strip degrades (§ The tab strip). The
   fix belongs upstream, in the engine's own contract, and would serve any
   consumer that has to name a question in one line.
+- **A whole-statement question for `ForStatement`, in the engine.** `while` and
+  `if` each carry four or five questions anchored to the whole statement, so
+  every character of them is pickable; `for` carries none, so its header and
+  braces resolve nothing and half the loop is inert on this surface [measured
+  2026-09-16; § What a pick resolves]. `for` is inside the language level the
+  engine serves, so this is a **coverage gap rather than a boundary**, and it is
+  the single change that would most improve this lens's surface on ordinary
+  beginner code. Not this lens's to make — the catalog is the engine's.
 - **Rendering the framing prose's emphasis** as emphasis rather than asterisks —
   from the markup, never by parsing bold to recover PBSI tags.
 - **Forwarding a build-time filter** so an educator can prune categories or

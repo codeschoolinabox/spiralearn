@@ -212,8 +212,13 @@ function partitionModel(_model: SocraticModel): SocraticPartition {
  * ordinary, so without it the strip's order would depend on the sort's
  * stability.
  *
- * Returns empty where the offset lies outside every anchor — rare, and in
- * practice the line terminators at statement boundaries.
+ * Returns empty where the offset lies outside every anchor. **How often that
+ * happens is a property of the learner's program, not an edge case**: an
+ * element resolves nothing when the construct enclosing it carries no
+ * question, so a statement the catalog covers has every one of its characters
+ * live, and a statement it does not covers only the sub-expressions that are.
+ * Measured, it ranges from none of a program's elements to most of them.
+ * **Build the empty result as an ordinary path, not as a corner.**
  *
  * ⚠ **One behavioural property of this function is a property of the
  * surface rather than of one call, and is easy to miss: consecutive

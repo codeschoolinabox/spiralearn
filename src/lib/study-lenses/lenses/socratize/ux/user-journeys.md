@@ -142,7 +142,7 @@ the only affordance it gave them.
 **A third answer is explicitly refused**: a timer, a forced attempt, or any gate
 between rungs. See § The control this document considered and refused.
 
-## Journey 3 — the press that resolves nothing, which is rarer than it looks
+## Journey 3 — the press that resolves nothing, and how much of a program it is
 
 ⚠ **This journey was rewritten after measurement, and its original beat was
 false.** It had the learner press a semicolon and get nothing, on the reasoning
@@ -151,10 +151,18 @@ questions** — it sits inside its statement's anchor, so it opens the enclosing
 set exactly as any character of that statement would [measured 2026-09-11: the
 `;` at offset 19 → 3, at offset 78 → 3].
 
-**Nothing resolves nothing, almost.** Measured over an 82-character program, **2
-of 42 elements** resolve no question at all, and both are the line terminators
-at statement boundaries. Everything else — every keyword, every operator, every
-run of indentation, the comment — opens something.
+**On this program, almost everything opens something.** Measured over an
+82-character program, **2 of 42 elements** resolve no question at all, and both
+are the line terminators at statement boundaries.
+
+⚠ **That is this program's property, and an earlier revision of this journey
+read it as the surface's** — "every keyword, every operator, every run of
+indentation, the comment — opens something". On a `for` loop **half the elements
+open nothing**, and the dead ones are the loop header and its braces rather than
+any line terminator [measured 2026-09-16; see [`../README.md`](../README.md) §
+What a pick resolves]. What decides it is whether the enclosing construct
+carries a question at all — which is the catalog's business, not this lens's.
+**The learner meets both programs.**
 
 **0:15.** They press at the very end of a line, past the last character. Nothing
 opens.
@@ -288,11 +296,15 @@ lengths. See the three-way choice below.
 > **Three sequences the walk could step through, and none is chosen here.**
 >
 > ⚠ An earlier revision said an elements-walk "steps through whitespace and
-> punctuation that resolve nothing". **Measured, that is false**: whitespace
-> inside an anchor resolves 3–5 questions, punctuation resolves 3–5 throughout,
-> and only **2 of 42** elements resolve nothing at all. The elements-walk's real
-> cost is different — it is longer than the token-walk and **repeats the same
-> question set across consecutive stops**.
+> punctuation that resolve nothing", and a later one called that **false** on
+> the strength of one fixture family. **Both were too broad.** On a program the
+> catalog covers well, whitespace inside an anchor resolves 3–5 questions and
+> only 2 of 42 elements resolve nothing; on a `for` loop, half the stops resolve
+> nothing and they are the loop header, not the trivia [measured 2026-09-16]. So
+> the elements-walk has **two** costs, and which one dominates depends on the
+> program: it is longer than the token-walk and **repeats the same question set
+> across consecutive stops**, and on constructs the catalog does not cover it
+> steps through dead ground.
 >
 > - **the input elements** (42 on the probe) — what this lens draws, so pointer
 >   and keyboard traverse the same thing. Long, and repetitive.

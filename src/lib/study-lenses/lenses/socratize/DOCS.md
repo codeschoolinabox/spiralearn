@@ -281,11 +281,20 @@ claim. And the only dotted edge is lifecycle.
   other's.
 - **One card renderer, not two.** A card is identical in the panel and on the
   shelf. Two renderers would be two places for the ladder to drift.
-- **Display content renders safely.** The framing prose and every prompt render
-  as framework-escaped plain text; never `dangerouslySetInnerHTML`. The framing
-  frequently carries markdown emphasis around curriculum vocabulary, and v1
-  renders those characters as themselves — nothing validates that markup, and
-  recovering tags by parsing it is explicitly not the future direction.
+- **Display content renders safely, and the drawn pieces are the part that
+  matters.** The **drawn pieces**, the framing prose and every prompt render as
+  framework-escaped plain text; never `dangerouslySetInnerHTML`. ⚠ **The pieces
+  are the only learner-controlled content on this surface**, and `../quiz/`
+  names this exact shape as the hazard its own editor avoids: _"drawing one span
+  per element means the lens, not the editor, places the learner's characters"_.
+  `../scanme/` leads its equivalent clause with the source spans for the same
+  reason. ⚠ **The whitespace-preservation constraint below is where the
+  temptation lives** — reaching for raw markup to stop a run of spaces
+  collapsing would turn learner source into markup. Preserve whitespace in CSS,
+  never in HTML. The framing additionally carries markdown emphasis around
+  curriculum vocabulary, and v1 renders those characters as themselves — nothing
+  validates that markup, and recovering tags by parsing it is explicitly not the
+  future direction.
 - **Whitespace preservation is structural, not tidiness.** Default HTML
   rendering collapses runs of spaces and line terminators, and a picked span
   whose indentation has collapsed is drawn over the wrong characters.

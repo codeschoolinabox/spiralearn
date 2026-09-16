@@ -186,6 +186,36 @@ describe('socratize surface', () => {
 	// differs across them is the picked mark. The visual property (black on
 	// white, no highlight) is a 🔍 sandbox obligation: jsdom paints nothing, so
 	// an absence-of-colour assertion here would pass on a colorized surface.
+	// The drawn pieces carry the learner's own characters, so they are this
+	// surface's only untrusted content. textContent alone cannot witness the
+	// hazard — it reads identically whether the markup was escaped or parsed —
+	// so the load-bearing row is the child-element count.
+	describe('the learner’s own characters render as characters', () => {
+		it.skip('a program carrying markup draws no elements of its own', () => {
+			expect(
+				pieces(renderLens('const m = "<img src=x onerror=alert(1)>";')).flatMap(
+					(piece) => Array.from(piece.children),
+				),
+			).toHaveLength(0);
+		});
+
+		it.skip('a program carrying markup still rejoins its source', () => {
+			expect(
+				pieces(renderLens('const m = "<img src=x onerror=alert(1)>";'))
+					.map((piece) => piece.textContent)
+					.join(''),
+			).toBe('const m = "<img src=x onerror=alert(1)>";');
+		});
+
+		it.skip('a closing tag in the source is not read as markup', () => {
+			expect(
+				pieces(renderLens('const m = "</span><b>x</b>";')).flatMap((piece) =>
+					Array.from(piece.children),
+				),
+			).toHaveLength(0);
+		});
+	});
+
 	describe('the program is drawn un-colorized', () => {
 		it.skip('every piece carries the same class list before any pick', () => {
 			expect(
@@ -347,6 +377,63 @@ describe('socratize surface', () => {
 			const container = renderLens('const x = 1;');
 			pick(container, 0);
 			expect(container.querySelector('[data-socratize-panel]')).toBeTruthy();
+		});
+	});
+
+	// Human ruling 2026-09-16: the lens goes on ignoring language levels, and it
+	// is fine that the catalog does not cover every construct — but the surface
+	// must HANDLE a program it covers thinly. A `for` loop's header carries no
+	// question, so half its pieces resolve nothing; these rows pin that the
+	// surface is still correct there rather than merely not crashing.
+	describe('a program the catalog covers thinly', () => {
+		it.skip('every piece is still drawn', () => {
+			expect(
+				pieces(
+					renderLens('for (let i = 0; i < 5; i++) {\n  console.log(i);\n}\n'),
+				),
+			).toHaveLength(36);
+		});
+
+		it.skip('the pieces still rejoin the program', () => {
+			expect(
+				pieces(
+					renderLens('for (let i = 0; i < 5; i++) {\n  console.log(i);\n}\n'),
+				)
+					.map((piece) => piece.textContent)
+					.join(''),
+			).toBe('for (let i = 0; i < 5; i++) {\n  console.log(i);\n}\n');
+		});
+
+		it.skip('a piece the catalog covers opens its panel', () => {
+			const container = renderLens(
+				'for (let i = 0; i < 5; i++) {\n  console.log(i);\n}\n',
+			);
+			pick(container, 4);
+			expect(container.querySelector('[data-socratize-panel]')).toBeTruthy();
+		});
+
+		it.skip('a piece of the loop header opens nothing', () => {
+			const container = renderLens(
+				'for (let i = 0; i < 5; i++) {\n  console.log(i);\n}\n',
+			);
+			pick(container, 0);
+			expect(container.querySelector('[data-socratize-panel]')).toBeNull();
+		});
+
+		it.skip('a piece that opens nothing marks nothing', () => {
+			const container = renderLens(
+				'for (let i = 0; i < 5; i++) {\n  console.log(i);\n}\n',
+			);
+			pick(container, 0);
+			expect(picked(container)).toHaveLength(0);
+		});
+
+		it.skip('the shelf is untouched by a press that resolves nothing', () => {
+			const container = renderLens(
+				'for (let i = 0; i < 5; i++) {\n  console.log(i);\n}\n',
+			);
+			pick(container, 0);
+			expect(container.querySelector('[data-socratize-overview]')).toBeTruthy();
 		});
 	});
 

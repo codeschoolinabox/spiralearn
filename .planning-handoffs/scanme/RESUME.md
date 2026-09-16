@@ -47,7 +47,14 @@ one round has been clean. Budget for that rather than being surprised by it.
 
 ---
 
-## DURABLE — none of this expires
+## DURABLE — the rulings and rationale here do not expire
+
+⚠ **Two things in this section are MEASUREMENTS wearing a durable coat, and both
+had already moved by the time you read this**: the 15-row commit-ledger baseline
+and the rulings-census counts. They are kept here because the _commands_ beside
+them are durable and the numbers are only there to diff against. **Treat every
+number in this section as § VOLATILE.** An AR-5 raised this on 2026-09-16 after
+both had rotted inside a single day.
 
 ### The commit ledger, and how to rebuild it rather than trust it
 
@@ -114,11 +121,24 @@ done
 ```
 
 [measured 2026-09-16 by extracting that command from this file and running it —
-**dated** rulings per file: README **11** · DOCS **3** · wireframes **1** ·
-types **1** · core **1**. ⚠ It prints a twelfth README match with an **empty**
-date, because one line writes the date before the phrase and the pattern's
-trailing `[0-9-]*` matches nothing. That one is prose about an upstream ruling,
-not a home here.]
+**dated** rulings per file: README **13** · DOCS **4** · wireframes **1** ·
+types **1** · core **2** — **add the printed rows up rather than reading a total
+off this line**.
+
+⚠ **The command strips a leading JSDoc `*` but NOT a leading `//`**, so a ruling
+written as a wrapped `//` comment is **invisible to it**. That was measured on
+2026-09-16, when a ruling homed beside `readScan`'s partial-arm guard vanished
+from the count until the phrase was rewrapped to sit on one line. **Keep
+`human ruling YYYY-MM-DD` contiguous on a single source line.** ⚠ It prints a
+**thirteenth** README match with an **empty** date, because one line writes the
+date before the phrase and the pattern's trailing `[0-9-]*` matches nothing.
+That one is prose about an upstream ruling, not a home here.
+
+⚠ **This count has now been wrong three times**: the Phase-1 launch prompt and
+the first revision of this file both published README **11** — a total carried
+forward without re-adding the rows the command prints — and the correction to 12
+was itself outdated within the hour by the very commit that made it, which homed
+two more rulings. **Run the command; never trust the total beside it.**]
 
 The nine, in brief — **read them in the tree, not here**:
 
@@ -160,8 +180,14 @@ govern process and have no contract document to live in; one migrates into
 2. **The fate-table `it.skip.each` is un-skipped AS ONE UNIT, under one AR-3.**
    Splitting it was refused: it scatters the ten-kind enumeration that makes a
    missing row visible, it mirrors `PinnedFateTable` in `types.ts` where the
-   same totality is enforced by type, and it would be ten rewrites of a
-   committed Phase-0 artifact rather than ten un-skips.
+   **related** totality is enforced by type, and it would be ten rewrites of a
+   committed Phase-0 artifact rather than ten un-skips. ⚠ **They are not the
+   same totality, and an earlier revision of this line said they were.**
+   `PinnedFateTable` pins all **fourteen** `InputElementKind` members; the
+   `it.each` covers only the **ten** token-tape kinds, and C3's four other
+   `it.skip`s cover the trivia kinds. Do **not** "complete" the table by adding
+   four rows to the `it.each` — every one of them asserts `token-tape`, which is
+   false of `WhiteSpace`, `LineTerminator`, `Comment` and `HashbangComment`.
 3. **One increment is one `describe`-cluster**, not one un-skip — 9 clusters in
    `core.test.ts` and 9 in `component.test.tsx`, each with its own AR-3, AR-4
    and commit, plus the registration commit. `ceremony: full` is unchanged; what
@@ -179,8 +205,10 @@ govern process and have no contract document to live in; one migrates into
 work: software · twin-doc: user · ceremony: full · prospective
 ```
 
-`ceremony: full` is the human's, set 2026-09-08. **Never state it and never
-lower it.** At `full`, AR-3 and AR-4 fire per increment and AR-5 at the end.
+`ceremony: full` is the human's, set 2026-09-08. **Never CHOOSE it and never
+lower it** — transcribing the human's standing value onto every commit, as the
+template below does, is required and is not "stating" it in the forbidden sense.
+At `full`, AR-3 and AR-4 fire per increment and AR-5 at the end.
 `twin-doc: user` means **both** `ux/` documents are canon — checking one and
 generalizing is this family's twice-committed failure.
 
@@ -284,6 +312,18 @@ reviewer in its prompt.**
   five `walkToEnd` tests spin until the 5-second vitest default fires. **A
   timeout is not a clean Red.** Implement the rule at K2 as _absent at the last
   position_, with `n = 0` as its degenerate case, and say so in K2's AR-3.
+- ⛔ **C3's ten-row `it.each` CANNOT GO RED, and it is the next increment.** C2
+  ships `fate: 'token-tape'` for every element as a deliberate Fake It, and
+  every row of the table asserts `fates.every((f) => f === 'token-tape')` — so
+  all ten pass the moment they are un-skipped and **drive no implementation
+  whatsoever**. Only C3's four scalar tests go Red [measured 2026-09-16 by
+  temporarily un-skipping the whole cluster, running it, and restoring the file
+  byte-identical: `Tests 4 failed | 26 passed | 42 skipped (72)`, the four
+  failures being `a comment is set aside`, `a hashbang is set aside`,
+  `whitespace is consumed` and `a line terminator is consumed`]. **Tell C3's
+  AR-3 this explicitly**, and say it in C3's commit body rather than implying
+  the table drove the fate derivation. It is the same class as the `the step`
+  entry below, on a bigger artifact.
 - ⚠ **`marked` has a TWO-increment blind window.** C3's ten-row `it.each`
   asserts only `.fate` and never reads `.marked`, so the blanket `marked: false`
   shipped in C2 survives **both** C2 and C3. A C3 review that scopes its
@@ -292,7 +332,8 @@ reviewer in its prompt.**
 - **`data-position` and `data-reading` are Fake-Itable across six clusters.** A
   component rendering a constant `data-position="0"` passes K1 through K6; K7 is
   the first test that forces it to `'7'`.
-- **The component tests never triangulate delegation.** A component with its own
+- **The component tests never triangulate delegation** — ⭐ **this is § OWED 9,
+  not merely a trap; its resolution needs the human.** A component with its own
   inline `position ± 1`, a "scanned iff position > 0" rule, and `aria-current`
   fixed on index 0 passes **every** component test — nothing anywhere presses
   forward twice and checks that element 1 is current and element 0 is not. The
@@ -344,6 +385,17 @@ Raise each at its increment's AR-3 rather than deciding it silently.
 
 ### Conventions this campaign learned the expensive way
 
+- ⛔ **`.every()` over a filtered array passes VACUOUSLY when the filter matches
+  nothing, and the guard against it is live in the test C3 un-skips.** This
+  module shipped one such test and **it is already guarded** — the fate-table
+  `it.each` in `tests/core.test.ts` reads `fates.length > 0 && fates.every(…)`
+  [measured 2026-09-16: that expression is at `tests/core.test.ts:153`]. **Keep
+  the guard; it is not defensive redundancy, and removing it would be an edit to
+  a Phase-0-committed assertion. Do not hunt a live defect here.** ⚠ This
+  warning was carried by the Phase-1 launch prompt, was dropped when that prompt
+  was absorbed, and was restored by an AR-5 on 2026-09-16 — it lands on the very
+  next increment.
+
 - **A claim corrected in one artifact and left standing in a neighbour** is this
   module's recurring defect, caught **three** times. The cure is a **flattened,
   comment-marker-stripped census across ALL module files, with positive
@@ -392,17 +444,24 @@ Raise each at its increment's AR-3 rather than deciding it silently.
 ⚠ HEAD moved **twice** during the session that wrote this, and **214** commits
 landed since this campaign's first. Re-measure every row before trusting one.
 
-| Fact                               | Value 2026-09-16                                                                | Command                                                                                                             |
-| ---------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| the scanme suite                   | `Test Files 2 passed (2)`, `Tests 19 passed \| 112 skipped (131)`               | `npx vitest run --project unit src/lib/study-lenses/lenses/scanme`                                                  |
-| un-skip budget remaining           | **102** `it.skip(` + **1** `it.skip.each` = 103 edits (component 56, core 46+1) | `git grep -ohF 'it.skip(' -- src/lib/study-lenses/lenses/scanme/tests/ \| wc -l`                                    |
-| stubs still throwing               | `core.ts` **5**, `index.tsx` **1**                                              | `grep -c "not implemented" src/lib/study-lenses/lenses/scanme/core.ts src/lib/study-lenses/lenses/scanme/index.tsx` |
-| tsc under `lenses/scanme`          | **0** — the only number here that has never moved                               | `npx tsc --noEmit \| grep -c 'lenses/scanme'`                                                                       |
-| tsc repo-wide (foreign debt)       | **9**, all under `aithor/`                                                      | `npx tsc --noEmit \| grep -c 'error TS'`                                                                            |
-| whole-repo unit project            | `Test Files 8 failed \| 492 passed \| 8 skipped (508)`, `Tests 41 failed`       | `npx vitest run --project unit`                                                                                     |
-| commits since the campaign's first | **214**                                                                         | `git rev-list --count ef018a77..HEAD`                                                                               |
-| node vs engines                    | **v20.11.0** against `>=22.11.0` — below the minimum, both tools run anyway     | `node --version`                                                                                                    |
-| acorn                              | **8.16.0**                                                                      | `node -p "require('acorn/package.json').version"`                                                                   |
+| Fact                               | Value 2026-09-16                                                                | Command                                                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| the scanme suite                   | `Test Files 2 passed (2)`, `Tests 19 passed \| 112 skipped (131)`               | `npx vitest run --project unit src/lib/study-lenses/lenses/scanme`                                                    |
+| un-skip budget remaining           | **102** `it.skip(` + **1** `it.skip.each` = 103 edits (component 56, core 46+1) | `git grep -ohF 'it.skip(' -- src/lib/study-lenses/lenses/scanme/tests/ \| wc -l`                                      |
+| stubs still throwing               | `core.ts` **4**, `index.tsx` **1** — see the caveat below                       | `grep -c ": not implemented" src/lib/study-lenses/lenses/scanme/core.ts src/lib/study-lenses/lenses/scanme/index.tsx` |
+| tsc under `lenses/scanme`          | **0** — the only number here that has never moved                               | `npx tsc --noEmit \| grep -c 'lenses/scanme'`                                                                         |
+| tsc repo-wide (foreign debt)       | **9**, all under `aithor/`                                                      | `npx tsc --noEmit \| grep -c 'error TS'`                                                                              |
+| whole-repo unit project            | `Test Files 8 failed \| 492 passed \| 8 skipped (508)`, `Tests 41 failed`       | `npx vitest run --project unit`                                                                                       |
+| commits since the campaign's first | **214**                                                                         | `git rev-list --count ef018a77..HEAD`                                                                                 |
+| node vs engines                    | **v20.11.0** against `>=22.11.0` — below the minimum, both tools run anyway     | `node --version`                                                                                                      |
+| acorn                              | **8.16.0**                                                                      | `node -p "require('acorn/package.json').version"`                                                                     |
+
+⚠ **The stub row's broad form lies by one.** `grep -c "not implemented"` returns
+**5** for `core.ts`, but one of those is C2's partial-arm guard **inside an
+implemented function**, not a stub. Four functions are genuinely unbuilt —
+`splitTail`, `step`, `standingAt`, `currentIndex` — which is why the command
+above is narrowed to `": not implemented"`. An earlier revision of this row
+published 5 with the broad command, carrying C1's number across C2.
 
 ⚠ **The whole-repo failing-file count is UNSTABLE and must never be quoted.** It
 moved 8 → 10 → 9 within one hour on 2026-09-09, and 9 → 8 between 2026-09-11 and
@@ -433,9 +492,17 @@ Protocol, Codebase Conventions, Testing Strategy, Sourced claims, Ruling
 provenance, Shared-worktree git mechanics. **Governance may itself have changed
 — read it, do not remember it.**
 
-**2. Re-derive the commit ledger** with the command in § DURABLE. Diff it
-against the 13-row baseline there. **New rows mean someone else has been in this
-module.**
+**2. Re-derive the commit ledger** with the command in § DURABLE. ⚠ If you
+extract it with `sed -n '<a>,<b>p'`, the range will usually catch the **closing
+fence** too, and bash then prints `unexpected EOF while looking for matching` on
+stderr **after** the correct output. The output is still right; do not read the
+noise as a failed command. Diff it against the 13-row baseline there. ⚠ **That
+baseline is 13 because it was taken BEFORE the two mothball commits that publish
+it — the command returns 15 the moment they land, and a list cannot name the
+commit that adds it.** So the two extra rows you should expect are `625d3485`
+(the probe promotion) and `3b034c0c` (the mothball). **Anything beyond those
+fifteen means someone else has been in this module** — read those bodies before
+doing anything else.
 
 **3. Catch up on every dependency surface this lens consumes.** These are the
 modules `scanme` reads, and a change in any of them can silently invalidate a
@@ -450,6 +517,10 @@ git log --oneline 1fcabb82..HEAD -- \
   src/lib/study-lenses/orchestrate/lib/composing/ \
   spiralearn/sandbox/orchestrate/
 ```
+
+[measured 2026-09-16: that command returned **4** rows, all of them `spellme`'s
+— so a run that returns only `spellme` commits is the expected shape, and any
+row touching `embody/` or `lib/scanning/` is the one to stop and read.]
 
 Read the body of anything that touches `embody/derive-tokens.ts`,
 `embody/types.ts`, or `lib/scanning/` — those three define the facts this lens
@@ -473,14 +544,19 @@ actually exercise the seam:
 ```sh
 npx vitest run --project unit src/lib/study-lenses/lib/scanning
 npx vitest run --project unit src/lib/study-lenses/embody
-node .planning-handoffs/scanme/probe-fixture-kinds.cjs
+node .planning-handoffs/scanme/probe-fixture-kinds.mjs
 ```
 
-The probe prints which acorn token each fate-table fixture produces. If acorn
-has moved and a fixture no longer produces the kind its row names, C3's ten-row
-`it.each` will fail for a reason that has nothing to do with this lens. ⚠ The
-probe prints **acorn's own labels**, not `InputElementKind` values — the mapping
-lives in `lib/scanning/derive-input-elements.ts`.
+The probe prints which acorn token each of **eight** of the fate table's **ten**
+fixtures produces [measured 2026-09-16: the probe prints 8 rows against an
+`it.each` of 10]. The two it does not cover are `IdentifierName` (`'x'`) and
+`Punctuator` (`'a = b'`) — the two least likely to move, and the reason the
+probe was written for the four late-added rows. **Do not read a clean probe run
+as clearing all ten.** If acorn has moved and a fixture no longer produces the
+kind its row names, C3's `it.each` will fail for a reason that has nothing to do
+with this lens. ⚠ The probe prints **acorn's own labels**, not
+`InputElementKind` values — the mapping lives in
+`lib/scanning/derive-input-elements.ts`.
 
 **6. Re-test every open external/platform question from zero.** Two are open and
 neither has an answer that survives time:
@@ -489,17 +565,23 @@ neither has an answer that survives time:
   `tsc` and `vitest` ran anyway throughout. **Re-confirm both still run; do not
   assume, and do not silently upgrade anything.**
 - **The `unicorn/no-array-callback-reference` interaction** shaped `readScan`'s
-  inline-arrow form. If eslint's config has moved, re-run
-  `npx eslint src/lib/study-lenses/lenses/scanme/core.ts` before concluding the
-  idiom is still required.
+  inline-arrow form. ⚠ **A clean `npx eslint` run on `core.ts` proves nothing
+  here** — the file already uses the inline arrow, so it cannot fail. To
+  actually answer the question, **mutate it**: copy the file, replace the inline
+  arrow with a named callback passed to `.map`, run eslint, and restore. If the
+  rule no longer fires, the idiom is no longer forced and the file may be
+  simplified. This is the same mutation discipline § OPERATIONAL RECIPES
+  prescribes, applied to a lint rule instead of a test.
 
 **7. Re-read the module, whole, in this order**, before writing a line —
 `README.md`, `DOCS.md`, `types.ts`, `core.ts`, `index.tsx`, both test files, and
 **both** `ux/` documents (`twin-doc: user` makes both canon).
 
-**8. Re-run the rulings census** (§ DURABLE) and compare to README **11** · DOCS
-**3** · wireframes **1** · types **1** · core **1**. A changed count means
-someone edited a ruling's home.
+**8. Re-run the rulings census** (§ DURABLE) — from the **repository root**,
+because the command's paths are root-relative — and compare to README **13** ·
+DOCS **4** · wireframes **1** · types **1** · core **2**, plus one empty-dated
+README match that is prose rather than a home. A changed count means someone
+edited a ruling's home.
 
 **9. Only then** open § OWED and pick up at increment C3.
 
@@ -511,11 +593,34 @@ Deferred is fine. Silent is not. **Nothing here blocks resumption except 1.**
 
 1. ⭐ **AR-5 over the un-reviewed changeset.** **Trigger: this mothball boundary
    — it is being run now**, per the human's choice on 2026-09-16. Scope:
-   `d81e6bff` · `300e6e19` · `b07f0708` · `c53920d5` · `1fcabb82` plus the
-   mothballing commits. Phase 0's own changeset was already AR-5'd at
-   `de2c0fc8`. **If this file still says "being run now" and no AR-5 outcome is
-   recorded below, the review did not complete and is owed before any further
-   increment.** Outcome: _recorded in the mothball commit body._
+   everything after `de2c0fc8`, whose changeset was already AR-5'd. ⚠ **Derive
+   the scope; do not copy a list** — that is this file's own § DURABLE rule, and
+   an earlier revision of this very item broke it:
+
+   ```sh
+   git log --reverse --format='%h %s' de2c0fc8..HEAD -- \
+     src/lib/study-lenses/lenses/scanme/ \
+     .planning-handoffs/scanme/ \
+     .planning-handoffs/scan-stepper/
+   ```
+
+   That includes **`29dd64ef`**, a peer's commit that edited both scanme test
+   files — hand it to the reviewer even though it is not this campaign's.
+   [measured 2026-09-16: eight rows — `d81e6bff` · `300e6e19` · `29dd64ef` ·
+   `b07f0708` · `c53920d5` · `1fcabb82` · `625d3485` · `3b034c0c`.] **If this
+   file still says "being run now" and no AR-5 outcome is recorded here, the
+   review did not complete and is owed before any further increment.**
+
+   ✅ **OUTCOME — RAN 2026-09-16, verdict PAUSE, all findings resolved.** Two
+   blockers (this file published a rulings count of 11 that its own command
+   refutes at 12; § DURABLE held two measurements that had already rotted), six
+   IMPORTANT and five MINOR. Every one is fixed in the commit that carries this
+   line, and the fixes were re-verified by a second context-free reader. Read
+   that commit's body for the full disposition. ⚠ **The review also confirmed
+   the delegation-triangulation gap — now § OWED 9 — and found that a trap the
+   Phase-1 launch prompt carried had been dropped from the loss ledger; it is
+   restored in § Conventions.**
+
 2. **AR-5 again before any push.** Trigger: the push gate. `main` has no
    upstream configured, and the unpushed backlog is far larger than this
    campaign — whoever holds that gate is deciding about hundreds of commits,
@@ -560,9 +665,61 @@ Deferred is fine. Silent is not. **Nothing here blocks resumption except 1.**
    and declaring the rest no-checkpoint in advance). Trigger: before K1.
 8. **`scanme-frames.tmp.cjs` at the repo root is untracked litter** the
    destructive-command hook blocks agents from deleting. Its content has been
-   **promoted** to `.planning-handoffs/scanme/probe-fixture-kinds.cjs`, so the
-   root file is now redundant. Trigger: the human, any time. Command in the
-   mothball commit body and in the closing report.
+   **promoted** to `.planning-handoffs/scanme/probe-fixture-kinds.mjs`, so the
+   root file is now redundant. Trigger: the human, any time. ⚠ An earlier
+   revision of this item pointed at the commit body for the command while that
+   body pointed back here — **neither carried it**. The command, in full, and
+   note that an agent cannot run it because the destructive-command hook blocks
+   the tool call:
+
+   ```sh
+   rm /Users/master/Documents/0-teach-code/0-spiralearn/0-curriculum-committee/0-curricula/scanme-frames.tmp.cjs
+   ```
+
+9. ⭐ **THE COMPONENT SUITE NEVER TRIANGULATES DELEGATION, AND THE FIX NEEDS
+   YOU.** **Trigger: before increment K4**, and ideally at the same time as item
+   4, since both ask the same question — may a Phase-0-committed test be edited?
+   A `ScanmeMain` that never calls `core.step`, `core.standingAt` or
+   `core.currentIndex` — using an inline `position ± 1`, a blanket "scanned iff
+   position > 0", and `aria-current` pinned to index 0 — **passes every one of
+   the 59 component tests** [confirmed independently by AR-5, 2026-09-16, by
+   walking all 59 against that implementation]. The reason is mechanical:
+   `forward(container)` is called **exactly once** in every test that then reads
+   standing or currency, and at position 1 "first element" and "most recently
+   read element" are indistinguishable. The only multi-press helper is
+   `walkToEnd`, and no test reads `aria-current` after it.
+
+   What it costs: `DOCS.md` § Structural constraints' two-layer rule is enforced
+   by **zero** tests, and `README.md`'s central claim that the current element
+   is the one **most recently** read has no surface witness — which is the whole
+   reason `currentIndex` exists.
+
+   **Two resolutions, neither taken:**
+   - **(a)** Add two presses and four assertions to `re-colouring in place`:
+     after `forward; forward;`, element **1** is `aria-current` and element 0 is
+     not, element 1's standing is `scanned` and element 2's is `unscanned`.
+     Cheapest possible triangulation — and **a change to test content Phase 0
+     committed**, so it is yours.
+   - **(b)** Leave the suite frozen and make K4's AR-4 prompt name the
+     delegation as a read-the-source obligation. Cheaper, but an AR reading
+     source is not a regression test and it does not survive to increment 20.
+
+   AR-5 recommends **(a)**, on the ground that (b) is what the suite already
+   implicitly relied on and is what let this reach the mothball undetected.
+
+10. ⭐ **THE CONTEXT-FREE VALIDATION OF THIS FILE** — Non-Negotiable Invariant
+    11, whose own text says _"This step is routinely skipped — writing the
+    handoff feels like finishing, so the validation never runs. Do not skip
+    it."_ **Only the human waives it.** **Trigger: any material edit to this
+    file, before the session that made it ends.**
+
+    ✅ **RAN TWICE on 2026-09-16** — round 1 on the first revision returned
+    **seven MUST-FIX** items, every one confirmed by re-measurement and fixed;
+    round 2 re-validated the corrected file. This campaign's precedent says to
+    budget for findings rather than hope past them: the Phase-0 handoff's own
+    context-free pass found **five** must-fixes, including a mandatory human
+    gate on a lens registered nowhere. **If you materially edit this file, run
+    it again.**
 
 ---
 
@@ -617,9 +774,9 @@ Then `http://localhost:3000/spiralearn/sandbox/orchestrate`. ⚠ Until increment
 registers the lens, **`scanme` appears nowhere on that page**.
 
 **Two programs worth driving at any checkpoint:** `const x = 1; // hi` (a whole
-reading — seven spans, the comment set aside in place, the space evaporating on
-press two) and `const x = 1; "` (a partial reading — the walk ends on `;`, the
-space drawn as read-with-no-fate, the quote reached by nothing, and the stop
+reading — **ten** spans, the comment set aside in place, the space evaporating
+on press two) and `const x = 1; "` (a partial reading — the walk ends on `;`,
+the space drawn as read-with-no-fate, the quote reached by nothing, and the stop
 appearing only at the last position).
 
 ⚠ **What a Phase-1 checkpoint CANNOT do, so an unstyled surface is not read as a
@@ -665,10 +822,11 @@ only.
 
 ## WHAT THIS FILE REPLACED
 
-Three planning artifacts were absorbed into this one and tombstoned on
-2026-09-16. Each tombstone carries its own `git show` recovery command, and the
-absorption ledger — absorbed-verbatim / adapted / dropped-as-discharged, with
-each item's surviving home — is in the mothball commit body.
+**Four** planning artifacts — in three bullets, because the last names two files
+— were absorbed into this one and tombstoned on 2026-09-16. Each tombstone
+carries its own `git show` recovery command, and the absorption ledger —
+absorbed-verbatim / adapted / dropped-as-discharged, with each item's surviving
+home — is in the mothball commit body.
 
 - `.planning-handoffs/scanme/PHASE-1-LAUNCH.md` — the Phase-1 launch prompt.
 - `.planning-handoffs/scan-stepper/BRIEF.md` — the Phase-0 launch brief, already

@@ -282,9 +282,11 @@ embodiment.
 - **The empty-phase caption.** When the published member is absent this lens
   declines, and what a learner then meets is the orchestrator's station copy.
 - **Putting this lens in front of a learner.** It belongs on the built-in
-  roster, and registering it is a Phase-2 obligation held by the composition
-  root. ⚠ A lens that is injected **and** registered puts one name on the roster
-  twice, and joining throws by name on the collision.
+  roster, and registering it was a Phase-2 obligation held by the composition
+  root — **superseded for Phase 1** (human ruling 2026-09-11): registration
+  lands during Phase 1, in the increment immediately after the surface first
+  renders. ⚠ A lens that is injected **and** registered puts one name on the
+  roster twice, and joining throws by name on the collision.
 - **Holding the excursion still.** The mount-stability phase 2 relies on is the
   host's, as above.
 

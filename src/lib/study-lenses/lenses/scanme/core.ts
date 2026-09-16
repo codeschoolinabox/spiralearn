@@ -80,6 +80,11 @@ function readScan(facts: Facts): Scan {
 		);
 	}
 
+	// A stopped scan is refused rather than drawn wrongly
+	// (human ruling 2026-09-11, taken at an ar-4 PAUSE): the
+	// `reading: 'whole'` below is true only because this guard stands, since
+	// it leaves the whole arm as the sole reachable one. No test reaches this
+	// throw — the suite's stopped-scan fixtures arrive with C7.
 	if (!facts.tokens.ok) {
 		throw new Error('scanme readScan: the partial arm is not implemented');
 	}

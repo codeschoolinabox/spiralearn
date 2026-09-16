@@ -20,19 +20,24 @@
  * RUN IT from the repository root, so `require('acorn')` resolves against the
  * repo's own `node_modules`:
  *
- *     node .planning-handoffs/scanme/probe-fixture-kinds.cjs
+ *     node .planning-handoffs/scanme/probe-fixture-kinds.mjs
  *
  * The options mirror `embody/derive-tokens.ts` — `ecmaVersion: 2024`,
  * `onComment`, `ranges: true`. Do NOT "fix" them toward `lib/classifying`'s
  * helper, which runs at 2022 and refuses every program that lexes but does not
  * parse — the case this lens exists to serve.
  *
- * Promoted 2026-09-16 from the untracked repo-root file `scanme-frames.tmp.cjs`
+ * Promoted 2026-09-16 from the untracked repo-root file `scanme-frames.tmp.cjs`,
+ * and renamed from `.cjs` to `.mjs` so the repository's own `lint:js` and
+ * `format:check` globs reach it, which `.cjs` escapes. `.mjs` is also what every
+ * other probe under `.planning-handoffs/` uses. The import is ESM for the same
+ * reason: at `.js` with no `type` field in `package.json`, node reads CommonJS
+ * while eslint reads ESM, and `require` fails `no-undef`,
  * that Phase 0 left behind. One change from that original: a `const isLT`
  * line-terminator predicate was defined and never called, and it is dropped.
  */
 
-const acorn = require('acorn');
+import * as acorn from 'acorn';
 
 function kinds(src) {
 	const tokens = [];
@@ -44,7 +49,11 @@ function kinds(src) {
 			onComment: comments,
 			ranges: true,
 		});
-		for (let t = r.getToken(); t.type !== acorn.tokTypes.eof; t = r.getToken()) {
+		for (
+			let t = r.getToken();
+			t.type !== acorn.tokTypes.eof;
+			t = r.getToken()
+		) {
 			tokens.push({ label: t.type.label, text: src.slice(t.start, t.end) });
 		}
 	} catch (e) {

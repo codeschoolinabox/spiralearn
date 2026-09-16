@@ -301,11 +301,15 @@ The module's default export is a frozen `Lens` per [`../types.ts`](../types.ts):
 
 **How it reaches a learner: `scanme` is a built-in lens** (human ruling
 2026-09-05) — it belongs on `orchestrate`'s built-in roster, which is what every
-default mount offers. ⚠ Registration itself is a **Phase-2 obligation**: a lens
+default mount offers. ⚠ Registration itself was a **Phase-2 obligation**: a lens
 with no working `main` cannot be put on a roster a learner meets, and this
-module's Phase 0 writes no implementation. `scanme` is **not** injected anywhere
-in the meantime — injected **and** registered puts one name on the roster twice
-and `joinLensRoster` throws.
+module's Phase 0 writes no implementation. **Superseded for Phase 1** (human
+ruling 2026-09-11): registration lands during Phase 1, in the increment
+immediately after the one that first renders the surface, so the lens can be
+exercised in context — never before, because a registered lens whose `main`
+throws appears in the Tokens station and crashes when opened. `scanme` is
+**not** injected anywhere in the meantime — injected **and** registered puts one
+name on the roster twice and `joinLensRoster` throws.
 
 ## Configuration
 

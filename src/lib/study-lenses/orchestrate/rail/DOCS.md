@@ -94,6 +94,10 @@ flowchart TD
   standings disagree. Reported loudly for the same reason an unrecoverable
   attached lens is — a broken invariant is a defect, and nothing in the study
   surface throws at the learner.
+- **The disclosed tray is the one thing the rail stores** — a single slot rather
+  than a set, so `data-station-tray` is unambiguous by construction, and
+  re-pressing an open control clears it. It is local view state: it never leaves
+  the surface and nothing downstream reads it, which is why it is not a prop.
 - **The barring edge and the occupant dot are drawn, never stored.** The edge's
   position follows from the standing sequence; the dot follows from the
   committed open lens. Storing either would put a second source of truth beside

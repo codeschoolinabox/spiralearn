@@ -52,6 +52,11 @@ and this region does not get to key that.
 - **waiting** — barred, downstream of the barring edge. Drawn as `not reached`.
   The machine value and the learner's word are decoupled.
 
+(Human ruling 2026-09-15.) Pressing an open station's disclosure control CLOSES
+its tray, and at most one tray is open at a time — a second station's control
+moves the disclosure rather than adding to it. The tray a learner opened is the
+tray they close.
+
 **The barring edge is drawn between two stations, never on one**, because a
 phase's own error never bars it — the phase where the machine broke stays open,
 since that is where the error is studied. A suffix waits and never a scatter, so

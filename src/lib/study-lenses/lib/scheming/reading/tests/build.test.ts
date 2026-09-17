@@ -5,7 +5,7 @@ import scan from '../scan.js';
 import type { Atom, Pair } from '../types.js';
 
 describe('build', () => {
-	describe.skip('zero — nothing to assemble', () => {
+	describe('zero — nothing to assemble', () => {
 		it('no tokens → no datums', () => {
 			expect(build([], 0).datums).toStrictEqual([]);
 		});

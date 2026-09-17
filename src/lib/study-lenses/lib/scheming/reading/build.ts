@@ -62,10 +62,23 @@ import type { BuildOutcome, Token } from './types.js';
  *
  * An `'unclosed-list'` failure spans its open delimiter alone: this stage reads
  * no characters, so it has no position for the end of the source.
+ *
+ * The offset index is seeded DENSE and SIZED FROM THE SOURCE —
+ * `Array.from({ length: sourceLength })`. Two properties, not one: a literal
+ * `[]` would be the wrong length, and `new Array(n)` the wrong density, since
+ * `map` and `forEach` skip its holes. Both are published in
+ * {@link PathsByOffset}. Seeded inline where the outcome is returned, because
+ * `Array.from({ length: n })` infers `unknown[]` unless a contextual type fixes
+ * its element; a named local needs the annotation.
  */
 export default function build(
 	_tokens: readonly Token[],
-	_sourceLength: number,
+	sourceLength: number,
 ): BuildOutcome {
-	throw new Error('build: not implemented');
+	return {
+		datums: [],
+		byPath: {},
+		byOffset: Array.from({ length: sourceLength }),
+		failures: [],
+	};
 }

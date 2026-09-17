@@ -908,6 +908,18 @@ or narrower still, `.l` alone where the assertion is about the text. The cast is
 not decoration — indexing a `Datum` union does not typecheck, because only one
 of its members is indexable.
 
+**Where a spelling is contractual but the test that discriminates it is far
+off.** The published contract decides which spelling is written, not the nearest
+literal that passes the cluster in hand, and the construction site carries the
+reason (human ruling 2026-09-17). By-offset is the case the suites make: its two
+properties are stated in
+[`data-model.md` § Invariants](./data-model.md#invariants-binding-separately-held-values-at-the-same-instant),
+and the cluster that first constructs it discriminates neither — the tests that
+tell a right spelling from a wrong one are `by-offset` and
+`invariants the stages enforce` in `build.test.ts`. Reaching for the nearest
+literal and rewriting it later is what leaves a published property standing
+unasserted in between.
+
 ## Navigation
 
 - Up: [`../README.md`](../README.md) — the `scheming/` region and its admission

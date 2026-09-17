@@ -296,13 +296,6 @@ describe('scan', () => {
 			expect(scan(source).tokens[0]?.kind).toBe(kind);
 		});
 
-		it.each([['1.2.3'], ['1e'], ['1+']])(
-			'%s is not a number, however number-shaped',
-			(source) => {
-				expect(scan(source).tokens[0]?.kind).toBe('symbol');
-			},
-		);
-
 		it('a bare dot is a dot, not a symbol', () => {
 			expect(scan('.').tokens[0]?.kind).toBe('dot');
 		});
@@ -521,30 +514,74 @@ describe('scan', () => {
 		});
 	});
 
-	describe.skip('exceptions — comments and unreadable tokens', () => {
-		it('an unterminated block comment is one failure', () => {
+	describe('exceptions — comments and unreadable tokens', () => {
+		it('an unterminated block comment names its cause', () => {
 			expect(scan('#| a note').failures[0]?.cause).toBe(
 				'unterminated-block-comment',
 			);
+		});
+
+		it('an unterminated block comment is exactly one failure', () => {
+			expect(scan('#| a note').failures).toHaveLength(1);
+		});
+
+		it('an unterminated block comment yields no token', () => {
+			expect(scan('#| a note').tokens).toEqual([]);
+		});
+
+		it('an unterminated block comment spans from its opener', () => {
+			expect(scan('#| a note').failures[0]?.span.start).toBe(0);
+		});
+
+		it('an unterminated block comment spans to the end of the source', () => {
+			expect(scan('#| a note').failures[0]?.span.end).toBe(9);
 		});
 
 		it('an unterminated nested block comment is one failure', () => {
 			expect(scan('#| a #| b |#').failures).toHaveLength(1);
 		});
 
-		it.each([['1.2.3'], ['1e'], ['1+']])(
+		it('two unclosed levels are still one failure', () => {
+			expect(scan('#| a #| b').failures).toHaveLength(1);
+		});
+
+		it('two unclosed levels name the same cause', () => {
+			expect(scan('#| a #| b').failures[0]?.cause).toBe(
+				'unterminated-block-comment',
+			);
+		});
+
+		it.each([['1.2.3'], ['1e'], ['1+'], ['5e+']])(
 			'%s is an unreadable token',
 			(source) => {
 				expect(scan(source).failures[0]?.cause).toBe('unreadable-token');
 			},
 		);
 
-		it('a trailing bar is one unreadable-token failure', () => {
-			expect(scan('a|').failures[0]?.cause).toBe('unreadable-token');
+		it.each([['1.2.3'], ['1e'], ['1+'], ['5e+']])(
+			'%s is exactly one failure',
+			(source) => {
+				expect(scan(source).failures).toHaveLength(1);
+			},
+		);
+
+		it.each([['1.2.3'], ['1e'], ['1+'], ['5e+']])(
+			'%s yields no token',
+			(source) => {
+				expect(scan(source).tokens).toEqual([]);
+			},
+		);
+
+		it('the scan resumes after a number-shaped refusal', () => {
+			expect(scan('1.2.3 foo').tokens).toHaveLength(1);
 		});
 
-		it('a trailing bar is the only failure', () => {
-			expect(scan('a|').failures).toHaveLength(1);
+		it('the token after a number-shaped refusal is the next real one', () => {
+			expect(scan('1.2.3 foo').tokens[0]?.lexeme).toBe('foo');
+		});
+
+		it('a trailing bar refuses over exactly one character', () => {
+			expect(scan('a|').failures[0]?.span.end).toBe(2);
 		});
 
 		it('a bar refuses alone, leaving its neighbours as symbols', () => {

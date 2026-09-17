@@ -97,6 +97,20 @@ type Fault = {
 };
 
 /**
+ * What skipping the material between tokens reached, and what went wrong.
+ *
+ * @remarks
+ * Atmosphere had no way to report a failure until an unterminated block
+ * comment needed one. It is not a {@link ScanStep}: no token is in prospect,
+ * and the fault it carries is always terminal, because a `#|` that never
+ * closes consumes the rest of the source by definition.
+ */
+type Skip = {
+	readonly offset: number;
+	readonly fault: Fault | null;
+};
+
+/**
  * One step of the scan: how far it reached, and what it found there.
  *
  * @remarks
@@ -145,13 +159,23 @@ export default function scan(source: string): ScanOutcome {
 	let cursor: Cursor = { offset: 0, line: 1, lineStart: 0 };
 
 	while (cursor.offset < source.length) {
-		const startOffset = skipAtmosphere(source, cursor.offset);
+		const skipped = skipAtmosphere(source, cursor.offset);
 
-		if (startOffset >= source.length) {
+		if (skipped.fault !== null) {
+			const faultStart = advance(source, cursor, skipped.fault.start);
+			const faultEnd = advance(source, faultStart, skipped.fault.end);
+
+			failures.push({
+				cause: skipped.fault.cause,
+				span: spanBetween(faultStart, faultEnd),
+			});
+		}
+
+		if (skipped.offset >= source.length) {
 			break;
 		}
 
-		const start = advance(source, cursor, startOffset);
+		const start = advance(source, cursor, skipped.offset);
 		const step = scanOneToken(source, start.offset);
 
 		if (step.end <= start.offset) {
@@ -242,6 +266,21 @@ const INTEGER_PATTERN = /^[+-]?\d+$/;
 const DECIMAL_PATTERN = /^[+-]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?$/;
 
 /**
+ * A lexeme that BEGINS like a number: a digit, or a sign or point before one.
+ *
+ * @remarks
+ * The decision procedure the documents describe, made mechanical. A lexeme
+ * starting number-shaped must parse as a full real or it refuses; anything
+ * else is a symbol. That is what separates `1.2.3`, `1e`, `1+` and `5e+` —
+ * each starts with a digit and parses as neither — from `+`, `-`, `...` and
+ * `->list`, which never start a number and are therefore ordinary symbols.
+ */
+const NUMBER_START_PATTERN = /^[+-]?\.?\d/;
+
+/** The cause three separate refusal sites share: a bar, a hash form, a word. */
+const UNREADABLE: ReadFailureCause = 'unreadable-token';
+
+/**
  * Advance past everything between tokens: whitespace, line comments and block
  * comments, in any order and any number.
  *
@@ -249,7 +288,7 @@ const DECIMAL_PATTERN = /^[+-]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?$/;
  * Comments are consumed here and leave nothing behind, which is what keeps a
  * source of pure commentary yielding no tokens at all.
  */
-function skipAtmosphere(source: string, from: number): number {
+function skipAtmosphere(source: string, from: number): Skip {
 	let offset = from;
 
 	while (offset < source.length) {
@@ -260,13 +299,26 @@ function skipAtmosphere(source: string, from: number): number {
 		} else if (character === ';') {
 			offset = skipLineComment(source, offset);
 		} else if (character === '#' && source[offset + 1] === '|') {
-			offset = skipBlockComment(source, offset);
+			const { offset: after, closed } = skipBlockComment(source, offset);
+
+			if (!closed) {
+				return {
+					offset: after,
+					fault: {
+						cause: 'unterminated-block-comment',
+						start: offset,
+						end: after,
+					},
+				};
+			}
+
+			offset = after;
 		} else {
-			return offset;
+			return { offset, fault: null };
 		}
 	}
 
-	return offset;
+	return { offset, fault: null };
 }
 
 /** Advance past a `;` comment and its newline, or to the end of the source. */
@@ -287,7 +339,10 @@ function skipLineComment(source: string, from: number): number {
  * one integer, and a wrong-but-plausible implementation is the thing this
  * campaign has paid for twice already.
  */
-function skipBlockComment(source: string, from: number): number {
+function skipBlockComment(
+	source: string,
+	from: number,
+): { readonly offset: number; readonly closed: boolean } {
 	let offset = from + 2;
 	let depth = 1;
 
@@ -303,7 +358,7 @@ function skipBlockComment(source: string, from: number): number {
 		}
 	}
 
-	return offset;
+	return { offset, closed: depth === 0 };
 }
 
 /**
@@ -315,21 +370,54 @@ function skipBlockComment(source: string, from: number): number {
  * 2026-09-16) — unlike `#`, which runs to the next terminator. Refusing here
  * rather than inside the word-scanner is what keeps the scan resuming
  * afterwards: `a|b` is two symbol tokens with one failure between them.
+ *
+ * ONE FLAT DISPATCH, not a two-level one. It became flat when the word path
+ * gained the ability to refuse: three of the six branches now return a step
+ * that may carry a fault, so a nested "always exactly one clean token" helper
+ * had nothing left to hold but the three single-character kinds.
+ *
+ * DELIBERATELY INCOMPLETE, and disclosed — and worse than a wrong `kind`,
+ * which is how it first got written down. Only `'` is recognised here.
+ * `` ` `` and `,` are not in `TOKEN_TERMINATORS` either, so they do not even
+ * end a token: `,@a` is not two mis-kinded tokens, it is ONE token whose
+ * lexeme is `,@a` [measured: `scan(',@a')` → one `symbol`]. [read: types.ts
+ * § TokenKind — "`'abbreviation'` carries which prefix — `'`, `` ` ``, `,` or
+ * `,@`"] says all four are abbreviations.
+ *
+ * No live test catches it: the `one — a single token of each kind` cluster
+ * samples `'` alone, and the lexeme cluster checks `,@`'s text without its
+ * kind. `build.test.ts`'s `abbreviations` cluster reads all four through the
+ * real scanner, so it will fail loudly there rather than pass vacuously —
+ * which is the property that makes disclosing acceptable instead of fixing.
  */
 function scanOneToken(source: string, start: number): ScanStep {
-	if (source[start] === '|') {
-		return refusal(start, start + 1, 'unreadable-token');
+	const character = source[start];
+
+	if (character === '|') {
+		return refusal(start, start + 1, UNREADABLE);
 	}
 
-	if (source[start] === '#') {
+	if (character === '#') {
 		return scanHashToken(source, start);
 	}
 
-	if (source[start] === '"') {
+	if (character === '"') {
 		return scanStringToken(source, start);
 	}
 
-	return stepOf(scanDraft(source, start));
+	if (OPEN_BRACKETS.has(character)) {
+		return stepOf(draftAt('open', source, start, start + 1));
+	}
+
+	if (CLOSE_BRACKETS.has(character)) {
+		return stepOf(draftAt('close', source, start, start + 1));
+	}
+
+	if (character === "'") {
+		return stepOf(draftAt('abbreviation', source, start, start + 1));
+	}
+
+	return scanWordToken(source, start);
 }
 
 /** A step that produced a token and nothing else. */
@@ -344,25 +432,6 @@ function refusal(
 	cause: ReadFailureCause,
 ): ScanStep {
 	return { end, draft: null, faults: [{ cause, start, end }] };
-}
-
-/** Read exactly one token, beginning at a character that starts one. */
-function scanDraft(source: string, start: number): TokenDraft {
-	const character = source[start];
-
-	if (OPEN_BRACKETS.has(character)) {
-		return draftAt('open', source, start, start + 1);
-	}
-
-	if (CLOSE_BRACKETS.has(character)) {
-		return draftAt('close', source, start, start + 1);
-	}
-
-	if (character === "'") {
-		return draftAt('abbreviation', source, start, start + 1);
-	}
-
-	return scanWordToken(source, start);
 }
 
 /**
@@ -477,7 +546,7 @@ function scanHashToken(source: string, start: number): ScanStep {
 		return stepOf(draftAt('boolean', source, start, start + 2));
 	}
 
-	return refusal(start, runEnd(source, start + 1), 'unreadable-token');
+	return refusal(start, runEnd(source, start + 1), UNREADABLE);
 }
 
 /** Whether a token may end at `offset`: the source ran out, or a terminator sits there. */
@@ -520,11 +589,16 @@ function runEnd(source: string, from: number): number {
  * yields and a per-test timeout cannot fire. That is the failure mode any
  * future sub-scanner returning `end === start` would reproduce.
  */
-function scanWordToken(source: string, start: number): TokenDraft {
+function scanWordToken(source: string, start: number): ScanStep {
 	const end = runEnd(source, start);
 	const lexeme = source.slice(start, end);
+	const kind = classifyWord(lexeme);
 
-	return { kind: classifyWord(lexeme), end, lexeme };
+	if (kind === null) {
+		return refusal(start, end, UNREADABLE);
+	}
+
+	return stepOf({ kind, end, lexeme });
 }
 
 /**
@@ -546,7 +620,7 @@ function scanWordToken(source: string, start: number): TokenDraft {
  * rows pinning them to `symbol` here will fail loudly there rather than rot
  * into a vacuous pass.
  */
-function classifyWord(lexeme: string): TokenKind {
+function classifyWord(lexeme: string): TokenKind | null {
 	if (lexeme === '.') {
 		return 'dot';
 	}
@@ -557,6 +631,10 @@ function classifyWord(lexeme: string): TokenKind {
 
 	if (DECIMAL_PATTERN.test(lexeme)) {
 		return 'decimal';
+	}
+
+	if (NUMBER_START_PATTERN.test(lexeme)) {
+		return null;
 	}
 
 	return 'symbol';

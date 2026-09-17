@@ -185,7 +185,21 @@ than left to the grammar:
   else. The names stay the vocabulary — a pair still _has_ a car and a cdr —
   while the runtime shape is an array, so `(1 2 . 3)` is `[1, [2, 3]]`.
 - **Empty list** — the list with nothing in it, written `()`. It is not a pair
-  and not an atom; it reads as `null`.
+  and not an atom; it reads as `null`, and `null` means nothing else anywhere in
+  the output.
+
+  Two alternatives were considered and rejected. **`undefined`**:
+  `JSON.stringify` rewrites it to `null` inside an array and drops it from an
+  object entirely [measured: `JSON.stringify([1, undefined])` → `[1,null]`,
+  `JSON.stringify({ a: undefined })` → `{}`], so every proper list would be
+  lossy across the serialization boundary this module exists to survive — the
+  same ground on which a JS `Symbol` was rejected for the symbol datum. It is
+  also already spoken for here, as by-offset's "no datum covers this character".
+  **A one-element array** `[x]`, meaning a pair with an implied empty cdr: it
+  would give `(1)` two encodings, `[1]` and `[1, null]`, both structurally valid
+  and not equal to one another — precisely the normalization problem cons cells
+  exist to avoid.
+
 - **Proper list** — a chain of pairs whose final `cdr` is the empty list.
   `(1 2 3)` is three pairs, and is exactly the same datum as
   `(1 . (2 . (3 . ())))`.
@@ -719,8 +733,11 @@ which one you meant.
   array, an enlivener returning a bare array returns a **pair** — an injected
   numeric tower representing a rational as `[numerator, denominator]` produces
   the datum `(numerator . denominator)`, and every consumer, every
-  `Array.isArray`, and every diagram will read it as one. A caller whose values
-  are array-shaped must box them.
+  `Array.isArray`, and every diagram will read it as one. **And the same hazard
+  a second time**: since the empty list IS `null`, an enlivener returning `null`
+  returns the empty list, indistinguishable from a literal `()` — which a
+  plausible bug reaches easily, `Number(lexeme) || null` being enough. A caller
+  whose values are array- or null-shaped must box them.
 
 - **An enlivener's return value is neither cloned nor frozen.** It is left
   exactly as it arrived. Not because freezing would inconvenience the caller —

@@ -25,8 +25,9 @@
  */
 
 import scan from '../lib/lexing/scan.js';
+import type { SourceFailure, SourceSpan } from '../lib/lexing/types.js';
 
-import type { SkimResult, SpansByPath } from './types.js';
+import type { Sexp, SkimResult, SpansByPath } from './types.js';
 
 /**
  * Skim a whole source string into the sequence of forms it contains.
@@ -47,17 +48,52 @@ import type { SkimResult, SpansByPath } from './types.js';
  * the character that was typed rather than expanding to a symbol, so `'x` is
  * `["'", 'x']` and not `['quote', 'x']`.
  */
+/* eslint-disable functional/immutable-data -- local accumulators, never escape
+   until frozen and returned; the same idiom the lexical seam uses */
 export default function skim(source: string): SkimResult {
 	if (typeof source !== 'string') {
 		throw new TypeError('skim: source must be a string');
 	}
 
-	scan(source);
+	const { tokens, failures } = scan(source);
+
+	const elements: Sexp[] = [];
+	const spans = Object.create(null) as Record<string, SourceSpan>;
+
+	for (const token of tokens) {
+		const path = `$.${elements.length}`;
+
+		elements.push(source.slice(token.span.start, token.span.end));
+		spans[path] = freezeSpan(token.span);
+	}
 
 	return Object.freeze({
-		ok: true,
-		tree: Object.freeze([]),
-		spans: Object.freeze(Object.create(null) as SpansByPath),
-		failures: Object.freeze([]),
+		ok: failures.length === 0,
+		tree: Object.freeze(elements),
+		spans: Object.freeze(spans) as SpansByPath,
+		failures: Object.freeze(failures.map((failure) => freezeFailure(failure))),
+	});
+}
+
+/* eslint-enable functional/immutable-data -- scoped mutation confined to the block above */
+
+/**
+ * A span frozen to the bottom. Its depth is fixed by the type -- two positions,
+ * neither of them nested -- which is what makes a recursive freeze safe here
+ * and forbidden over the tree.
+ */
+function freezeSpan(span: SourceSpan): SourceSpan {
+	return Object.freeze({
+		...span,
+		startPosition: Object.freeze({ ...span.startPosition }),
+		endPosition: Object.freeze({ ...span.endPosition }),
+	});
+}
+
+/** A failure frozen to the bottom, span included. */
+function freezeFailure(failure: SourceFailure): SourceFailure {
+	return Object.freeze({
+		cause: failure.cause,
+		span: freezeSpan(failure.span),
 	});
 }

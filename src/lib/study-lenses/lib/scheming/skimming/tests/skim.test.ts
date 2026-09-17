@@ -45,7 +45,7 @@ describe('skim', () => {
 		});
 	});
 
-	describe.skip('one — a single leaf', () => {
+	describe('one — a single leaf', () => {
 		it('a lone symbol is one leaf at the top level', () => {
 			expect(skim('foo').tree).toStrictEqual(['foo']);
 		});

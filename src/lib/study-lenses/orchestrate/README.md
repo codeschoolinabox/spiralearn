@@ -662,7 +662,7 @@ this region owns.
     or `entwined` failure bars two, and `environment` bars nothing at all — so
     the plural is total and a defensive singular branch would be dead code.
     [read:
-    [`../embody/derive-accessibility.ts`](../embody/derive-accessibility.ts).]
+    [`../embody/js/derive-accessibility.ts`](../embody/js/derive-accessibility.ts).]
   - **The barred phase's cause line** — the parser's own message, framed by this
     region, and beneath it the unreached count. The framing is this region's;
     the message inside it belongs to whatever produced it — the parser at
@@ -683,9 +683,9 @@ this region owns.
     it is false by construction.** An `environment`-tagged cause is producible,
     but no barred phase ever reads it: `deriveAccessibility` never touches
     `facts.environment` at all [read:
-    [`../embody/derive-accessibility.ts`](../embody/derive-accessibility.ts) —
-    `environment` and `evaluation` are both barred off `facts.entwined`, and the
-    doc comment says why: "an environment defect never bars evaluation: the
+    [`../embody/js/derive-accessibility.ts`](../embody/js/derive-accessibility.ts)
+    — `environment` and `evaluation` are both barred off `facts.entwined`, and
+    the doc comment says why: "an environment defect never bars evaluation: the
     scope structure is terminal"]. So the third framing has exactly **one** live
     key. Listing two invites an implementer to write a branch that can never be
     taken, and deleting the word silently would lose the fact that it was

@@ -20,7 +20,11 @@
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { Embodiment, Facts, StageCause } from '../../../embody/types.js';
+import type {
+	Embodiment,
+	Facts,
+	StageCause,
+} from '../../../embody/js/types.js';
 import classifyTokens from '../../classifying/classify-tokens.js';
 import type { Questioner, QuestionerRefusal } from '../types.js';
 

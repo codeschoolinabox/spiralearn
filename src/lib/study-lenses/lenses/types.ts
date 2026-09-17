@@ -11,7 +11,7 @@
 
 import type { ComponentType } from 'react';
 
-import type { Embodiment, Gateable } from '../embody/types.js';
+import type { Embodiment, Gateable } from '../embody/js/types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Configuration

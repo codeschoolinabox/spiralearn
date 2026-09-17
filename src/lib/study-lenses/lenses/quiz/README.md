@@ -772,4 +772,4 @@ And this lens's own:
   [`../../lib/classifying/README.md`](../../lib/classifying/README.md).
 - The open register over the same program:
   [`../../lib/questioning/socratizing/README.md`](../../lib/questioning/socratizing/README.md).
-- Embodiment contract: [`../../embody/types.ts`](../../embody/types.ts).
+- Embodiment contract: [`../../embody/js/types.ts`](../../embody/js/types.ts).

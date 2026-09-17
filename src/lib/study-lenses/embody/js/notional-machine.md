@@ -21,9 +21,9 @@ head. NM content lives with its level."_ — and the entry has since been widene
 (this campaign's close, 2026-08-19) to say what this file demonstrated: a region
 that models a different machine documents it in its own twin, and the entry now
 names this one. The level-resident evaluation models remain the term's home
-ground (the [JEJ NM](../language-levels/jej/notional-machine.md) is one), and
+ground (the [JEJ NM](../../language-levels/jej/notional-machine.md) is one), and
 the package extends the instrument beyond them:
-[`../lib/questioning/notional-machine.md`](../lib/questioning/notional-machine.md)
+[`../../lib/questioning/notional-machine.md`](../../lib/questioning/notional-machine.md)
 models a utility kind's machine. This document extends it to an earlier phase of
 the same machine — the scanner that turns characters into elements before any
 tree exists and before anything runs — and it is level-independent, as
@@ -58,8 +58,8 @@ narrates these steps; [DOCS.md](./DOCS.md) § Structural constraints binds them.
 ECMA-262's scanner reads source text into **input elements** — the sequence the
 tokens stage's `inputElements` member republishes. The vocabulary — the fourteen
 element kinds and their grounds — is owned by the shared scanning leaf
-([`../lib/scanning/`](../lib/scanning/README.md)); this document models the
-machine those names come from and does not restate their table. In prose say
+([`../../lib/scanning/`](../../lib/scanning/README.md)); this document models
+the machine those names come from and does not restate their table. In prose say
 **element kind** for which production an element is — never bare "kind", which
 the package glossary owns for a kind of study utility.
 
@@ -239,7 +239,7 @@ deliberate: this document asserts none it has not verified.
 - [`README.md`](./README.md) — the region that publishes the sequence, and the
   glossary entry naming it.
 - [`DOCS.md`](./DOCS.md) — the admission grounds and the integration decision.
-- [`../lib/scanning/`](../lib/scanning/README.md) — the vocabulary owner and the
-  derivation itself.
-- [`../language-levels/jej/notional-machine.md`](../language-levels/jej/notional-machine.md)
+- [`../../lib/scanning/`](../../lib/scanning/README.md) — the vocabulary owner
+  and the derivation itself.
+- [`../../language-levels/jej/notional-machine.md`](../../language-levels/jej/notional-machine.md)
   — the evaluation-phase model, resident with its level.

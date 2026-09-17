@@ -22,7 +22,7 @@ this region knows what a language level is. A program that does not parse is not
 an error here, either — a failed derivation is itself a fact, carried as data
 and studied in place, never thrown.
 
-The package [README](../README.md) owns what these words mean; this document
+The package [README](../../README.md) owns what these words mean; this document
 owns how the embodiment is built and where this region's boundary lies. The
 contract, compactly (the full doc-commented version is
 [`types.ts`](./types.ts)):
@@ -38,9 +38,9 @@ type Embodiment = {
 ## Why an embodiment
 
 Every settle re-embodies the program — the package
-[README § How a program is studied](../README.md#how-a-program-is-studied) owns
-that story. At each settle a dozen lenses may need the same truths about the
-same program: where its tokens sit, what shape its tree takes, how its names
+[README § How a program is studied](../../README.md#how-a-program-is-studied)
+owns that story. At each settle a dozen lenses may need the same truths about
+the same program: where its tokens sit, what shape its tree takes, how its names
 resolve. If each lens parsed for itself, one program would have as many readings
 as it has lenses — and two lenses telling the learner subtly different things
 about one program is not a glitch, it is a reason to stop trusting the
@@ -78,10 +78,10 @@ embodiment then carries facts and accessibility with nothing attached.
 accessibility, and the fitting lenses attached per phase.
 
 **Depends on** — one shared leaf: the scanning derivation
-([`../lib/scanning/`](../lib/scanning/README.md)), called at the tokens stage to
-derive `inputElements` — this region's first runtime dependency on the `lib/`
-tier. No cycle exists: the leaf imports no package region, not even for types.
-The dependency is also a guarantee only embody can give: the leaf's one
+([`../../lib/scanning/`](../../lib/scanning/README.md)), called at the tokens
+stage to derive `inputElements` — this region's first runtime dependency on the
+`lib/` tier. No cycle exists: the leaf imports no package region, not even for
+types. The dependency is also a guarantee only embody can give: the leaf's one
 precondition — source, tokens and comments from one reading of one source — is
 satisfied by construction, because the derivation that calls it holds the
 snippet's source and produced both arrays in a single tokenizer pass.
@@ -150,8 +150,8 @@ embodiment.
    from one pass, so they travel together. On a successful tokenization the
    value also carries `inputElements`: the same source re-read in the
    specification's own vocabulary, derived over the stream by calling the shared
-   scanning leaf ([`../lib/scanning/`](../lib/scanning/README.md)) — optional in
-   the contract, absent only when that derivation itself defects
+   scanning leaf ([`../../lib/scanning/`](../../lib/scanning/README.md)) —
+   optional in the contract, absent only when that derivation itself defects
    ([§ Failure grammar](#failure-grammar)).
 2. **Derive phase accessibility.** From the tagged stages, each of the five
    lifecycle phases learns whether it can open. The rules are fixed and follow
@@ -448,25 +448,26 @@ this region owns.
   itself defects ([§ Failure grammar](#failure-grammar)); within a tokens
   failure, the bounded sequence the token-prefix entry defines. Derived at
   embodiment time by calling the shared scanning leaf
-  ([`../lib/scanning/`](../lib/scanning/README.md)), which owns the vocabulary:
-  the fourteen element kinds and their grounds. Each element carries its element
-  kind, its half-open span, its verbatim source slice, and the indices of the
-  parser tokens it wraps — indices into `facts.tokens.value.tokens`, never token
-  objects, which is what lets the sequence live inside the embodiment's deep
-  freeze (an acorn token's type is a process-global the freeze must not reach)
-  and what joins the two derivations on one stream. The sequence tiles the
-  source; tiling is a property of the sequence, never evidence it is the
-  specification's — the leaf records its one deliberate departure and its one
-  known upstream mis-read (a slash after `await`), and the field's own doc
-  repeats them. In prose say **element kind** for which production an element is
-  — never bare "kind", which the package glossary owns for a kind of study
-  utility (the leaf's published field is `kind`, read inside an element where no
-  ambiguity arises; its type is `InputElementKind`). Embody's own contribution
-  is the coherence guarantee: the leaf's precondition — source, tokens and
-  comments from one reading of one source — is satisfied by construction,
-  because the derivation that calls it holds the snippet's source and produced
-  both arrays in one tokenizer pass. (Summarized here; the normative statement
-  lives at the `inputElements` field in [`types.ts`](./types.ts).)
+  ([`../../lib/scanning/`](../../lib/scanning/README.md)), which owns the
+  vocabulary: the fourteen element kinds and their grounds. Each element carries
+  its element kind, its half-open span, its verbatim source slice, and the
+  indices of the parser tokens it wraps — indices into
+  `facts.tokens.value.tokens`, never token objects, which is what lets the
+  sequence live inside the embodiment's deep freeze (an acorn token's type is a
+  process-global the freeze must not reach) and what joins the two derivations
+  on one stream. The sequence tiles the source; tiling is a property of the
+  sequence, never evidence it is the specification's — the leaf records its one
+  deliberate departure and its one known upstream mis-read (a slash after
+  `await`), and the field's own doc repeats them. In prose say **element kind**
+  for which production an element is — never bare "kind", which the package
+  glossary owns for a kind of study utility (the leaf's published field is
+  `kind`, read inside an element where no ambiguity arises; its type is
+  `InputElementKind`). Embody's own contribution is the coherence guarantee: the
+  leaf's precondition — source, tokens and comments from one reading of one
+  source — is satisfied by construction, because the derivation that calls it
+  holds the snippet's source and produced both arrays in one tokenizer pass.
+  (Summarized here; the normative statement lives at the `inputElements` field
+  in [`types.ts`](./types.ts).)
 - **entwining / entwined** — the derived source⇄tree binding: the stage tying
   each syntax-tree node to its exact place in the source text. Built at
   embodiment time, in this region. A tie is containment: a node ties every token
@@ -542,7 +543,7 @@ this region owns.
 
 ## Navigation
 
-- Package root: [`../README.md`](../README.md) — the domain model and the
+- Package root: [`../../README.md`](../../README.md) — the domain model and the
   package glossary.
 - [`DOCS.md`](./DOCS.md) — this region's architectural sketch, structural
   constraints, and decisions.

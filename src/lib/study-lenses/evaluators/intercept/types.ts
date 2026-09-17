@@ -18,7 +18,11 @@
  * by a compile-time probe in the tests).
  */
 
-import type { Entwined, EntwinedNode, NodePath } from '../../embody/types.js';
+import type {
+	Entwined,
+	EntwinedNode,
+	NodePath,
+} from '../../embody/js/types.js';
 import type {
 	NaturalHaltCore,
 	ThrowHaltCore,

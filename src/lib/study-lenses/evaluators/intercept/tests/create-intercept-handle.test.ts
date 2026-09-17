@@ -57,8 +57,8 @@
 
 import { describe, expect, it } from 'vitest';
 
-import deriveFacts from '../../../embody/derive-facts.js';
-import type { Entwined } from '../../../embody/types.js';
+import deriveFacts from '../../../embody/js/derive-facts.js';
+import type { Entwined } from '../../../embody/js/types.js';
 import DEFAULT_SECONDS from '../../../lib/engine/default-seconds.js';
 import evaluate from '../../../lib/engine/evaluate.js';
 import createFakeTransport from '../../../lib/engine/testing/fake-transport.js';

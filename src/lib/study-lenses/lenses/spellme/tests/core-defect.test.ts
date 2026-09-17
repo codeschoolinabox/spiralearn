@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import embody from '../../../embody/index.js';
+import embody from '../../../embody/js/index.js';
 import spellmeCore from '../core.js';
 
 // The one state no program text can reach: embody's own input-element

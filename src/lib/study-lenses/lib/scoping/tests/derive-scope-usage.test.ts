@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../embody/index.js';
+import embody from '../../../embody/js/index.js';
 import deriveScopeUsage from '../derive-scope-usage.js';
 import type { ScopeUsage } from '../types.js';
 

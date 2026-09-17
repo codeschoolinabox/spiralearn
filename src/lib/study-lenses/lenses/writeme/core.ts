@@ -11,7 +11,7 @@
 import cloneAndFreeze from '@utils/clone-and-freeze.js';
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { Embodiment, Facts } from '../../embody/types.js';
+import type { Embodiment, Facts } from '../../embody/js/types.js';
 import type { LensConfig, Recommendation } from '../types.js';
 
 /**

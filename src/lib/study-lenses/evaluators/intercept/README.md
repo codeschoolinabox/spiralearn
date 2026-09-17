@@ -752,7 +752,7 @@ node ./node_modules/vitest/vitest.mjs run --project browser \
   [`../lib/iteration-guard/README.md`](../lib/iteration-guard/README.md).
 - The machinery: [`../../lib/engine/README.md`](../../lib/engine/README.md).
 - The facts and the entwined record:
-  [`../../embody/types.ts`](../../embody/types.ts) — `Facts`, `Entwined`,
+  [`../../embody/js/types.ts`](../../embody/js/types.ts) — `Facts`, `Entwined`,
   `EntwinedNode`, `NodePath` (the greenfield region; the quarry's same-named
   file is a superseded two-file citation hazard).
 - The sibling evaluator: [`../run/README.md`](../run/README.md) — the

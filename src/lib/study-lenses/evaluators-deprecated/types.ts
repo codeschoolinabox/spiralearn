@@ -12,7 +12,7 @@
  * vocabulary.
  */
 
-import type { Facts } from '../embody/types.js';
+import type { Facts } from '../embody/js/types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The evaluation spec

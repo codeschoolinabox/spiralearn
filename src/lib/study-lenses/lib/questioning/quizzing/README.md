@@ -520,8 +520,8 @@ rules. Module-specific:
   [`../../classifying/README.md`](../../classifying/README.md) — `Category`,
   `Role`, `ClassifiedToken`, default-export `classifyTokens`.
 - **Peer register:** [`../socratizing/README.md`](../socratizing/README.md).
-- **Input shapes:** [`../../../embody/types.ts`](../../../embody/types.ts) —
-  `Facts`, `Embodiment`, `Environment`.
+- **Input shapes:** [`../../../embody/js/types.ts`](../../../embody/js/types.ts)
+  — `Facts`, `Embodiment`, `Environment`.
 
 `Family`, `AnswerMode`, and the answer-key shapes are this module's; `Level` and
 `BlockCell` are the questioning parent's ([`../types.ts`](../types.ts)) —

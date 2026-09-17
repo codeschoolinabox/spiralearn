@@ -235,7 +235,7 @@ Three channels, never mixed:
 Errors carry a two-value phase: `'creation' | 'evaluation'` — did the program
 fail before it ran, or while running (human ruling 2026-08-13). Nuance within
 creation belongs to the embodiment and the orchestrator; the spelling matches
-the lifecycle's fifth phase in `src/lib/study-lenses/embody/types.ts`.
+the lifecycle's fifth phase in `src/lib/study-lenses/embody/js/types.ts`.
 
 Delivered events are richer than wire messages. The worker authors clone-safe
 records; the thread narrows and ENRICHES them before yield: plain-data fields
@@ -565,5 +565,6 @@ belong to the units that build those surfaces.
 - The frozen previous region:
   [`../evaluators-deprecated/README.md`](../evaluators-deprecated/README.md)
 - The read-only reference (quarry): `src/lib/embody/lib/evaluating/`
-- The facts and the entwined record: [`../embody/types.ts`](../embody/types.ts)
+- The facts and the entwined record:
+  [`../embody/js/types.ts`](../embody/js/types.ts)
 - Each evaluator's own directory documents that evaluator.

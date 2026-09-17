@@ -136,7 +136,7 @@ a press into a source offset, which means the program must be drawn as
 addressable pieces rather than as one opaque block. The tiling is exactly that
 and is already published: one named element per span, covering
 `[0, source.length)` with **no gaps, no overlaps, and nothing of zero width**
-[read: [`../../embody/types.ts`](../../embody/types.ts), the
+[read: [`../../embody/js/types.ts`](../../embody/js/types.ts), the
 `Tokens.inputElements` doc — that is the normative statement of the guarantee].
 `../scanme/` already draws one span per element over the same sequence.
 
@@ -386,11 +386,11 @@ The module's default export is a frozen `Lens` per [`../types.ts`](../types.ts):
   are: a failed scope environment and an absent element sequence are embody's
   own machinery reporting a defect at its own site. **The other two are the
   learner's program** — the tokens and AST stages fail when a program does not
-  lex or does not parse [read: [`../../embody/types.ts`](../../embody/types.ts),
-  the `Facts` remarks — _"`tokens` and `ast` fail when the program does not
-  parse (spelling, then grammar). `entwined` and `environment` fail only as
-  embody defects"_], which is a beginner's commonest failure and the case § Edge
-  cases names.
+  lex or does not parse [read:
+  [`../../embody/js/types.ts`](../../embody/js/types.ts), the `Facts` remarks —
+  _"`tokens` and `ast` fail when the program does not parse (spelling, then
+  grammar). `entwined` and `environment` fail only as embody defects"_], which
+  is a beginner's commonest failure and the case § Edge cases names.
 
 - `config` — **present**, and it is a **factory**, not a record: a pure function
   from the cascade's merged overrides to the complete configuration, defaults
@@ -1364,4 +1364,4 @@ Beyond the region-wide conventions in [`../README.md`](../README.md):
   [`../../lib/questioning/quizzing/README.md`](../../lib/questioning/quizzing/README.md).
 - The pedagogy theory: [`../../PEDAGOGY.md`](../../PEDAGOGY.md).
 - Kind contract: [`../types.ts`](../types.ts).
-- Embodiment contract: [`../../embody/types.ts`](../../embody/types.ts).
+- Embodiment contract: [`../../embody/js/types.ts`](../../embody/js/types.ts).

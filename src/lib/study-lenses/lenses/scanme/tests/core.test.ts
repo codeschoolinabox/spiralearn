@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../embody/index.js';
+import embody from '../../../embody/js/index.js';
 import type { InputElementKind } from '../../../lib/scanning/types.js';
 import scanmeCore from '../core.js';
 

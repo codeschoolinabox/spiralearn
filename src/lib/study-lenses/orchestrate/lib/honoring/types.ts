@@ -7,7 +7,7 @@
  * region glossary (../../README.md) owns the shared vocabulary.
  */
 
-import type { LifecyclePhaseName } from '../../../embody/types.js';
+import type { LifecyclePhaseName } from '../../../embody/js/types.js';
 import type { Lens } from '../../../lenses/types.js';
 
 /**

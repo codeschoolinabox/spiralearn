@@ -3,7 +3,7 @@
 // rewires: embody-facts fixtures, unparseable fixture swap
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../embody/index.js';
+import embody from '../../../../embody/js/index.js';
 import readScopeForest from '../resolving/read-scope-forest.js';
 
 describe('readScopeForest', () => {

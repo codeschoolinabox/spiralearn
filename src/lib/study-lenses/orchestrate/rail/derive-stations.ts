@@ -28,8 +28,11 @@
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import LIFECYCLE_PHASE_ORDER from '../../embody/lifecycle-phase-order.js';
-import type { LifecyclePhase, LifecyclePhaseName } from '../../embody/types.js';
+import LIFECYCLE_PHASE_ORDER from '../../embody/js/lifecycle-phase-order.js';
+import type {
+	LifecyclePhase,
+	LifecyclePhaseName,
+} from '../../embody/js/types.js';
 import type { Lens } from '../../lenses/types.js';
 import recoverRenderableLenses from '../lib/composing/recover-renderable-lenses.js';
 import type { JoinedLensRoster } from '../lib/composing/types.js';

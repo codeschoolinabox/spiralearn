@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../embody/index.js';
-import type { Embodiment } from '../../../../embody/types.js';
+import embody from '../../../../embody/js/index.js';
+import type { Embodiment } from '../../../../embody/js/types.js';
 import analyzeMicroDecisions from '../analyze-micro-decisions.js';
 import socratizingQuestioner from '../socratizing-questioner.js';
 

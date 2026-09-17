@@ -7,7 +7,7 @@
  * `./tests/core.test.ts`).
  */
 
-import type { Embodiment, Facts } from '../../embody/types.js';
+import type { Embodiment, Facts } from '../../embody/js/types.js';
 import type {
 	CodeQuestion,
 	QuestionRegister,

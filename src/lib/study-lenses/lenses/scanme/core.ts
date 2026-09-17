@@ -11,7 +11,7 @@
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { Facts } from '../../embody/types.js';
+import type { Facts } from '../../embody/js/types.js';
 
 import type { Scan, Standing, StepDirection, TailRegions } from './types.js';
 

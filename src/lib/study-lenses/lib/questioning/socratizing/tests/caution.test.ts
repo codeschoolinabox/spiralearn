@@ -1,7 +1,7 @@
 import type { Node } from 'acorn';
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../embody/index.js';
+import embody from '../../../../embody/js/index.js';
 import deriveScopeUsage from '../../../scoping/derive-scope-usage.js';
 import cautionAnalyzers from '../analyzers/caution.js';
 import getChildNodes from '../get-child-nodes.js';

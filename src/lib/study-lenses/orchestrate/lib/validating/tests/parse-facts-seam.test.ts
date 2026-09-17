@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../embody/index.js';
+import embody from '../../../../embody/js/index.js';
 import jejLevel from '../../../../language-levels/jej/index.js';
 import assembleParseFacts from '../../../../lib/distilling/assemble-parse-facts.js';
 

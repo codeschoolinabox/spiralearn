@@ -16,7 +16,11 @@
 
 import deepFreezeExcept from '@utils/deep-freeze-except.js';
 
-import type { Environment, Scope, ScopeVariable } from '../../embody/types.js';
+import type {
+	Environment,
+	Scope,
+	ScopeVariable,
+} from '../../embody/js/types.js';
 
 import type { ScopeUsage, VariableUsage } from './types.js';
 

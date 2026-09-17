@@ -20,7 +20,7 @@ intercept's own model, not this one.)
 a language level's semantic model; the package already extends the instrument
 beyond the levels, and this document extends it again. The
 [JEJ NM](../language-levels/jej/notional-machine.md) and the embody region's
-[notional machine](../embody/notional-machine.md) model the language's own
+[notional machine](../embody/js/notional-machine.md) model the language's own
 machine at its phases; the
 [questioning NM](../lib/questioning/notional-machine.md) models a utility kind's
 machine and is the shape this document follows — the second kind-level notional
@@ -241,7 +241,7 @@ A holder of this model should be able to answer, before running:
 - [`types.ts`](./types.ts) — the contract this model restates as behavior.
 - [`../lib/questioning/notional-machine.md`](../lib/questioning/notional-machine.md)
   — the kind-level precedent this document's shape follows.
-- [`../embody/notional-machine.md`](../embody/notional-machine.md) and
+- [`../embody/js/notional-machine.md`](../embody/js/notional-machine.md) and
   [`../language-levels/jej/notional-machine.md`](../language-levels/jej/notional-machine.md)
   — the language's machine, modeled at other phases.
 - [`../lib/engine/README.md`](../lib/engine/README.md) — the machinery beneath

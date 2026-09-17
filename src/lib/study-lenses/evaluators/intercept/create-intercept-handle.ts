@@ -72,7 +72,7 @@
 import cloneAndFreeze from '@utils/clone-and-freeze.js';
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { Entwined } from '../../embody/types.js';
+import type { Entwined } from '../../embody/js/types.js';
 import DEFAULT_SECONDS from '../../lib/engine/default-seconds.js';
 import evaluate from '../../lib/engine/evaluate.js';
 import type {

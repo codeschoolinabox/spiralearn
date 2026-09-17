@@ -175,8 +175,8 @@ set aside when the failing turn was reached, plus a **bounded** input-element
 sequence over "exactly what the completed turns reach — the source cut at the
 account's own extent (the end of the last token or set-aside comment, whichever
 is later)", handed to the same scanning leaf under its unchanged tiling contract
-[read: [`../../embody/README.md`](../../embody/README.md) § Failure grammar].
-**It still tiles; it tiles a prefix.**
+[read: [`../../embody/js/README.md`](../../embody/js/README.md) § Failure
+grammar]. **It still tiles; it tiles a prefix.**
 
 So the surface has **three** regions, not one, and the middle one is the
 correction this design most needed:
@@ -237,12 +237,12 @@ and at that position — and only there — the surface says where the scan stop
 2026-09-08). This lens **explains** rather than relays — embody withholds
 learner-worded explanation on purpose, "The cause keeps the parser's voice —
 learner-worded explanation is lens work" [read:
-[`../../embody/types.ts`](../../embody/types.ts), the `StageCause` doc] — but
-the explanation is a **quiet** region, not the surface's centre of gravity. What
-must be visually clear first and foremost is the parse itself. An explanation
-that competes with the drawing for attention has inverted this lens's whole
-priority, and a learner who cannot read the three fates at a glance is not
-helped by better prose about the one thing that went wrong.
+[`../../embody/js/types.ts`](../../embody/js/types.ts), the `StageCause` doc] —
+but the explanation is a **quiet** region, not the surface's centre of gravity.
+What must be visually clear first and foremost is the parse itself. An
+explanation that competes with the drawing for attention has inverted this
+lens's whole priority, and a learner who cannot read the three fates at a glance
+is not helped by better prose about the one thing that went wrong.
 
 **The boundary with `spellme` is the trigger, not the content** (human ruling
 2026-09-05). Both lenses explain a stopped scan; `scanme` explains on **passive
@@ -252,7 +252,7 @@ other's subset.
 ⚠ **The extent is the account's own, and it is not `cause.offset`.** "Where the
 cause reports an `offset`, the extent sits at or before it — the offset is the
 machine's report; the extent is the account's own, defined even when the machine
-reports none" [read: [`../../embody/README.md`](../../embody/README.md) §
+reports none" [read: [`../../embody/js/README.md`](../../embody/js/README.md) §
 Failure grammar]. The walk ends at the extent, never at the offset.
 
 ⚠ **`ok: false` is "a discriminant, not a wall — an accepted cost, weighed"**
@@ -737,4 +737,4 @@ are stated here rather than left upstream.
   binary standing, and — on a partial reading — two further treatments that are
   not fates at all).
 - Kind contract: [`../types.ts`](../types.ts).
-- Embodiment contract: [`../../embody/types.ts`](../../embody/types.ts).
+- Embodiment contract: [`../../embody/js/types.ts`](../../embody/js/types.ts).

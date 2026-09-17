@@ -3,9 +3,9 @@
 # embody — Architecture & Decisions
 
 Region-level architecture for the embodiment factory described in
-[README.md](./README.md). The package sketch ([../DOCS.md](../DOCS.md)) owns the
-package-level shape; this document constrains only this region, at its root
-abstraction.
+[README.md](./README.md). The package sketch ([../../DOCS.md](../../DOCS.md))
+owns the package-level shape; this document constrains only this region, at its
+root abstraction.
 
 ## Architectural sketch
 
@@ -280,11 +280,11 @@ states the rule, the entry states why this shape rather than its alternatives.
   because every consumer above relies on the facts meaning the same thing
   whatever level is selected. Enforcement-as-mask — the package's "Mask, not
   filter" rule
-  ([../DOCS.md § Structural constraints](../DOCS.md#structural-constraints)) —
-  is honest only if fit computation never varies with the level; a level field
+  ([../../DOCS.md § Structural constraints](../../DOCS.md#structural-constraints))
+  — is honest only if fit computation never varies with the level; a level field
   anywhere in the Facts would privilege one registered level's vocabulary inside
   the shared truth; the no-level study-bench posture
-  ([../README.md § The story](../README.md#the-story)) works only because
+  ([../../README.md § The story](../../README.md#the-story)) works only because
   nothing in the data layer needs a level; and one parse truth requires the
   parse facts to be consumable by a validator this region does not know exists.
   A level gate inside the pipeline would make the facts a function of the level

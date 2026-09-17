@@ -11,7 +11,7 @@ import type {
 } from 'acorn';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import PARSE_SETTINGS from '../../lib/screening/parse-settings.js';
+import PARSE_SETTINGS from '../../../lib/screening/parse-settings.js';
 import deriveAst from '../derive-ast.js';
 import deriveTokens from '../derive-tokens.js';
 

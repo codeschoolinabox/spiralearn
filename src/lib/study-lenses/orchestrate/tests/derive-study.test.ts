@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import embody from '../../embody/index.js';
+import embody from '../../embody/js/index.js';
 import scaffoldLevel from '../../language-levels/scaffold/index.js';
 import type { LanguageLevel } from '../../language-levels/types.js';
 import type { Lens } from '../../lenses/types.js';

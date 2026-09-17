@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../embody/index.js';
+import embody from '../../../embody/js/index.js';
 import quizCore from '../core.js';
 import quizLens from '../index.jsx';
 

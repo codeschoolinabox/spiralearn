@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../embody/index.js';
+import embody from '../../embody/js/index.js';
 import type {
 	ErrorPhase,
 	EvaluationOutcome,

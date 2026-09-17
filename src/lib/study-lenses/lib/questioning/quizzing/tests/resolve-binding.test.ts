@@ -3,8 +3,8 @@
 // rewires: embody-facts fixtures, classifying depth, classify-from-facts
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../embody/index.js';
-import type { Facts } from '../../../../embody/types.js';
+import embody from '../../../../embody/js/index.js';
+import type { Facts } from '../../../../embody/js/types.js';
 import classifyTokens from '../../../classifying/classify-tokens.js';
 import type { ClassifiedToken } from '../../../classifying/types.js';
 import readScopeForest from '../resolving/read-scope-forest.js';

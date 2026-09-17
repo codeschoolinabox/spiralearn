@@ -352,9 +352,9 @@ spans will not join.
 longer a projection at all.** Since the embody integration the factory calls
 this module over a reading it produced itself, so coherence holds **by
 construction** and nobody projects — see § Public API, and
-`../../embody/types.ts`'s `inputElements` remark for the normative statement of
-that guarantee, including its one hole: the published sequence is absent exactly
-when the derivation itself defected, which is embody's to report and a
+`../../embody/js/types.ts`'s `inputElements` remark for the normative statement
+of that guarantee, including its one hole: the published sequence is absent
+exactly when the derivation itself defected, which is embody's to report and a
 consumer's to check for. A caller outside the embodiment's reach projects the
 three values off its own facts, behind one successful-tokens gate; this leaf's
 own tests build the same shapes from a direct `acorn.tokenizer` call. That
@@ -368,7 +368,7 @@ characters — is a well-formed `IdentifierName` at this level, and the
 restriction against it is an early error in the syntactic grammar. The tokenizer
 enforces it while reading, so the tokens stage fails and the caller's gate
 closes before this module is called. The consequence is recorded upstream, in
-embody's machine twin (`../../embody/notional-machine.md`): the tokens stage
+embody's machine twin (`../../embody/js/notional-machine.md`): the tokens stage
 fails, and the phases below tokens close — on a program V8 itself runs.
 
 ## Consumers

@@ -14,7 +14,7 @@ import type {
 	FactStageName,
 	FailableStageName,
 	LifecyclePhaseName,
-} from '../../embody/types.js';
+} from '../../embody/js/types.js';
 import type { LensConfig } from '../types.js';
 
 /**

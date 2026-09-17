@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../embody/index.js';
+import embody from '../../../../embody/js/index.js';
 import deriveScopeUsage from '../../../scoping/derive-scope-usage.js';
 import voiceProfileAnalyzers from '../analyzers/voice-profile.js';
 import type { CodeQuestion, ProgramAnalyzer } from '../types.js';

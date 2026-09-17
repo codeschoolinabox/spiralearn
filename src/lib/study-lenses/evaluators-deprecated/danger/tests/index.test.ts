@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { Facts } from '../../../embody/types.js';
+import type { Facts } from '../../../embody/js/types.js';
 import type { EvaluationSpec } from '../../types.js';
 import danger from '../index.js';
 

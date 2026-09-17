@@ -4,7 +4,7 @@ import type {
 	Embodiment,
 	LifecyclePhase,
 	LifecyclePhaseName,
-} from '../../../../embody/types.js';
+} from '../../../../embody/js/types.js';
 import type { Lens } from '../../../../lenses/types.js';
 import isOpenLensReachable from '../is-open-lens-reachable.js';
 

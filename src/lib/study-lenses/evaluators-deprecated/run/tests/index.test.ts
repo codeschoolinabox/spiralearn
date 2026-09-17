@@ -23,7 +23,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { Facts } from '../../../embody/types.js';
+import type { Facts } from '../../../embody/js/types.js';
 import type { EvaluationSpec, EvaluatorRefusal } from '../../types.js';
 import run from '../index.js';
 

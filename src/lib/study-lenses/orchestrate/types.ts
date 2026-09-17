@@ -16,7 +16,7 @@ import type {
 	LifecyclePhaseName,
 	SnippetType,
 	StageCause,
-} from '../embody/types.js';
+} from '../embody/js/types.js';
 import type { LanguageLevel } from '../language-levels/types.js';
 import type { Lens, LensConfig } from '../lenses/types.js';
 

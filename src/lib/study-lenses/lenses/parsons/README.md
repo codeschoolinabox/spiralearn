@@ -238,5 +238,5 @@ dies on unmount (disposable practice; no cross-mount persistence).
 - [`types.ts`](./types.ts) — the lens-local domain model.
 - Kind contract: [`../types.ts`](../types.ts) — `Lens`, `LensProperties`,
   `LensConfig`, `Recommendation`.
-- Embodiment contract: [`../../embody/types.ts`](../../embody/types.ts) — the
-  `Embodiment` and `Facts` the lens consumes.
+- Embodiment contract: [`../../embody/js/types.ts`](../../embody/js/types.ts) —
+  the `Embodiment` and `Facts` the lens consumes.

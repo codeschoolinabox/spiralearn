@@ -6,7 +6,7 @@ import type {
 	EntwinedNode,
 	Facts,
 	ScopeReference,
-} from '../../embody/types.js';
+} from '../../embody/js/types.js';
 
 import type { ParseFacts, UnresolvedReference } from './types.js';
 

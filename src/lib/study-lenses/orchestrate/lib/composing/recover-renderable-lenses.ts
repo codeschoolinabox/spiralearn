@@ -18,7 +18,7 @@
 
 import deepFreezeExcept from '@utils/deep-freeze-except.js';
 
-import type { Gateable } from '../../../embody/types.js';
+import type { Gateable } from '../../../embody/js/types.js';
 import type { Lens } from '../../../lenses/types.js';
 
 import type { JoinedLensRoster } from './types.js';

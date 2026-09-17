@@ -69,7 +69,7 @@
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { Entwined, NodePath } from '../../embody/types.js';
+import type { Entwined, NodePath } from '../../embody/js/types.js';
 import type {
 	EngineError,
 	EngineHalt,

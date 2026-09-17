@@ -5,7 +5,7 @@ import deriveTokens from '../derive-tokens.js';
 // The one state no snippet can reach: the leaf itself defecting. The module
 // mock simulates it — the healthy suite lives in derive-tokens.test.ts,
 // untouched by the mock; this file pins the degradation contract alone.
-vi.mock('../../lib/scanning/derive-input-elements.js', () => ({
+vi.mock('../../../lib/scanning/derive-input-elements.js', () => ({
 	default: () => {
 		throw new Error('forced leaf defect');
 	},

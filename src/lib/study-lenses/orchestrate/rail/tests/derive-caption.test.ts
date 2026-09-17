@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { LifecyclePhaseName, StageCause } from '../../../embody/types.js';
+import type {
+	LifecyclePhaseName,
+	StageCause,
+} from '../../../embody/js/types.js';
 import type { EmptyCount, Station } from '../../types.js';
 import deriveCaption from '../derive-caption.js';
 

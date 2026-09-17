@@ -83,7 +83,7 @@ describe('skim', () => {
 		});
 	});
 
-	describe.skip('one — a single branch', () => {
+	describe('one — a single branch', () => {
 		it('the empty list is an empty array', () => {
 			expect(skim('()').tree).toStrictEqual([[]]);
 		});

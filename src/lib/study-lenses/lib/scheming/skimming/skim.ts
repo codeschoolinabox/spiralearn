@@ -25,7 +25,7 @@
  */
 
 import scan from '../lib/lexing/scan.js';
-import type { SourceFailure, SourceSpan } from '../lib/lexing/types.js';
+import type { SourceFailure, SourceSpan, Token } from '../lib/lexing/types.js';
 
 import type { Sexp, SkimResult, SpansByPath } from './types.js';
 
@@ -57,25 +57,72 @@ export default function skim(source: string): SkimResult {
 
 	const { tokens, failures } = scan(source);
 
-	const elements: Sexp[] = [];
 	const spans = Object.create(null) as Record<string, SourceSpan>;
+	const root: Frame = { elements: [], open: null, path: '$' };
+	const stack: Frame[] = [root];
+
+	function openFrame(): Frame {
+		return stack.at(-1) ?? root;
+	}
+
+	function place(sexp: Sexp, span: SourceSpan): void {
+		const frame = openFrame();
+
+		spans[`${frame.path}.${frame.elements.length}`] = freezeSpan(span);
+		frame.elements.push(sexp);
+	}
 
 	for (const token of tokens) {
-		const path = `$.${elements.length}`;
+		if (token.kind === 'open') {
+			const frame = openFrame();
 
-		elements.push(source.slice(token.span.start, token.span.end));
-		spans[path] = freezeSpan(token.span);
+			stack.push({
+				elements: [],
+				open: token,
+				path: `${frame.path}.${frame.elements.length}`,
+			});
+		} else if (token.kind === 'close') {
+			const frame = stack.pop() ?? root;
+			const { elements, open } = frame;
+
+			if (open === null) {
+				// A close with no frame to close. Recording it as
+				// `unexpected-close` is a later increment's behaviour; this guard
+				// only keeps the root frame on the stack where it belongs.
+				stack.push(frame);
+				continue;
+			}
+
+			place(Object.freeze(elements), {
+				...open.span,
+				end: token.span.end,
+				endPosition: token.span.endPosition,
+			});
+		} else {
+			place(source.slice(token.span.start, token.span.end), token.span);
+		}
 	}
 
 	return Object.freeze({
 		ok: failures.length === 0,
-		tree: Object.freeze(elements),
+		tree: Object.freeze(root.elements),
 		spans: Object.freeze(spans) as SpansByPath,
 		failures: Object.freeze(failures.map((failure) => freezeFailure(failure))),
 	});
 }
 
 /* eslint-enable functional/immutable-data -- scoped mutation confined to the block above */
+
+/**
+ * One open branch: the elements placed into it so far, the delimiter that
+ * opened it, and its own path. The root frame has no delimiter -- it is the
+ * source, not a form in it.
+ */
+type Frame = {
+	elements: Sexp[];
+	open: Token | null;
+	path: string;
+};
 
 /**
  * A span frozen to the bottom. Its depth is fixed by the type -- two positions,

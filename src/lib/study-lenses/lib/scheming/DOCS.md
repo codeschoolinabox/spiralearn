@@ -151,6 +151,17 @@ diagram gives is "a sibling that does not exist yet".
   beside this document — would have made the region a layer members reach
   through, which is the one thing
   [§ Why a region and not a leaf](#why-a-region-and-not-a-leaf) rules out.
+- **Two members build a same-named index on two different prototypes, and
+  unifying them is an open question rather than a settled placement.**
+  `skimming/` builds its `SpansByPath` with `Object.create(null)`, so a path it
+  never minted reads as `undefined` rather than as an inherited `toString`
+  ([`./skimming/DOCS.md` § Structural constraints](./skimming/DOCS.md#structural-constraints));
+  `reading/` builds its own on an ordinary object literal — the `BuildOutcome`
+  literal's `byPath: {}`, which `grep -n 'byPath' reading/build.ts` finds. Both
+  call sites are named here because the question is region-level and its record
+  would otherwise sit only in the module that answered it for itself. A module
+  holding both must assume neither. Nothing is claimed about which is right; the
+  divergence is recorded so whoever unifies them starts from both.
 
 ## Related
 

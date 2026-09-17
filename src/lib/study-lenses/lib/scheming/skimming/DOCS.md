@@ -137,10 +137,13 @@ the boundary, before any of this runs.)
 
   **`reading/` does not do this**, and the difference is deliberate rather than
   an oversight: its same-named index is an ordinary object literal [read:
-  `../reading/build.ts:82` — `byPath: {}`], and a peer session is extending that
-  file. A module holding both must assume neither. Whether the region should
-  unify them is a question about a type that exists twice under one name, and it
-  is **not settled here** — this constraint binds `skimming/` only.
+  `../reading/build.ts` — the `BuildOutcome` literal's `byPath: {}`, which `grep
+  -n 'byPath' ../reading/build.ts` finds; it is the only occurrence in the file,
+  so this address survives the reshuffle the next clause predicts], and a peer
+  session is extending that file. A module holding both must assume neither.
+  Whether the region should unify them is a question about a type that exists
+  twice under one name, and it is **not settled here** — this constraint binds
+  `skimming/` only.
 
 - **No barrel file.** [`skim.ts`](./skim.ts) is the public surface; the path is
   the contract.

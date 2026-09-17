@@ -141,9 +141,10 @@ of them are this module's, and both are deliberate rather than accidental.
   thing about two different trees; renaming one would hide that. They differ on
   a **second axis** as well: this index is built on a null prototype
   ([§ Structural constraints](./DOCS.md#structural-constraints)) and
-  `reading/`'s is an ordinary object literal [read: `../reading/build.ts:82` —
-  `byPath: {}`], so a lookup that misses behaves differently in the two. Assume
-  neither.
+  `reading/`'s is an ordinary object literal [read: `../reading/build.ts` — the
+  `BuildOutcome` literal's `byPath: {}`, found by `grep -n 'byPath'
+  ../reading/build.ts` and the only occurrence in that file], so a lookup that
+  misses behaves differently in the two. Assume neither.
 - **`SexpPath` and `DatumPath`** share the `$.0.1.0` syntax and **not its
   meaning**. A step is an element index here; there it is `0` for a car and `1`
   for a cdr, so the same string walks a cons chain. **Neither type can detect

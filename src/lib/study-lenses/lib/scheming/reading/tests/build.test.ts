@@ -19,7 +19,7 @@ describe('build', () => {
 		});
 	});
 
-	describe.skip('one — a single datum', () => {
+	describe('one — a single datum', () => {
 		it('a lone symbol → one datum', () => {
 			expect(build(scan('foo').tokens, 3).datums).toStrictEqual([
 				{ k: 'symbol', l: 'foo' },

@@ -26,7 +26,7 @@
 
 import type { Token } from '../lib/lexing/types.js';
 
-import type { BuildOutcome } from './types.js';
+import type { Atom, AtomKind, BuildOutcome, Datum, Pair } from './types.js';
 
 /**
  * Fold a token sequence into datums, their spans, and both projections.
@@ -72,15 +72,101 @@ import type { BuildOutcome } from './types.js';
  * {@link PathsByOffset}. Seeded inline where the outcome is returned, because
  * `Array.from({ length: n })` infers `unknown[]` unless a contextual type fixes
  * its element; a named local needs the annotation.
+ *
+ * EACH CELL AND EACH ATOM IS FROZEN WHERE IT IS PLACED, and no test in the
+ * cluster that introduced the fold asserts it. The freeze is the published
+ * contract's, not the tests' — DOCS.md § Execution phases, Build. Its oracle is
+ * the `atoms — kind and lexeme` cluster's `an atom is frozen where it was
+ * placed`. **Only cells and atoms**: the containers this function returns are
+ * frozen by the entry at Settle, and freezing them here would take a
+ * responsibility the sketch draws elsewhere.
+ *
+ * A list is therefore folded FROM ITS TAIL at frame close — a frozen pair's
+ * slot 1 cannot be patched, so a list cannot be grown by appending to the cell
+ * before it. An empty frame folds to the empty list, which is what makes `()`
+ * read as `null` rather than as an empty cell.
+ *
+ * The atom copy narrows BY EXHAUSTION over the ten token kinds rather than by a
+ * membership test or a table: the five structural kinds are handled or deferred
+ * above, and what remains is `AtomKind`. `DOCS.md` § Structural constraints
+ * requires a token kind to flow visibly into an {@link AtomKind}, so a rename in
+ * either vocabulary — or an eleventh token kind — is a compile error at the copy
+ * site. A cast, a string-keyed table, an `includes` check or a `kind is AtomKind`
+ * type guard would each silence that, the guard most quietly of all: its
+ * assertion is unchecked, so it keeps compiling while becoming wrong.
  */
+/* eslint-disable functional/immutable-data -- local accumulator, never escapes until returned */
 export default function build(
-	_tokens: readonly Token[],
+	tokens: readonly Token[],
 	sourceLength: number,
 ): BuildOutcome {
+	const datums: Datum[] = [];
+	const frames: Datum[][] = [];
+
+	for (const token of tokens) {
+		if (token.kind === 'open') {
+			frames.push([]);
+			continue;
+		}
+
+		if (token.kind === 'close') {
+			const elements = frames.pop();
+			// WHY: a close with no open frame places nothing. Recording it as
+			// `unexpected-close` belongs to the `exceptions` cluster; discarding it
+			// is already this stage's documented behaviour.
+			if (elements !== undefined) {
+				placeInto(datums, frames).push(foldFromTail(elements));
+			}
+			continue;
+		}
+
+		// WHY: these three are structural and each has its own cluster ahead —
+		// dotted tails, abbreviation expansion, datum-comment discard. Excluding
+		// them here is what leaves the remaining five narrowed to `AtomKind` by
+		// exhaustion, so the copy below needs no cast.
+		if (
+			token.kind === 'dot' ||
+			token.kind === 'abbreviation' ||
+			token.kind === 'datum-comment'
+		) {
+			continue;
+		}
+
+		placeInto(datums, frames).push(buildAtom(token.kind, token.lexeme));
+	}
+
 	return {
-		datums: [],
+		datums,
 		byPath: {},
 		byOffset: Array.from({ length: sourceLength }),
 		failures: [],
 	};
+}
+
+/* eslint-enable functional/immutable-data -- scoped mutation confined to the block above */
+
+/** Where the next datum goes: the innermost open frame, or the top level. */
+function placeInto(datums: Datum[], frames: Datum[][]): Datum[] {
+	return frames.at(-1) ?? datums;
+}
+
+/**
+ * Fold a frame's elements into a proper list, right to left, freezing each cell
+ * as it is made. Seeded with the empty list, so an empty frame folds to `null`.
+ */
+function foldFromTail(elements: readonly Datum[]): Datum {
+	let tail: Datum = null;
+
+	for (const car of elements.toReversed()) {
+		const cell: Pair = [car, tail];
+		tail = Object.freeze(cell);
+	}
+
+	return tail;
+}
+
+/** One atom, frozen where it is placed. A copy of its token, never a re-reading. */
+function buildAtom(k: AtomKind, l: string): Atom {
+	const atom: Atom = { k, l };
+	return Object.freeze(atom);
 }

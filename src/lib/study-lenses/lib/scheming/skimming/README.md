@@ -138,13 +138,12 @@ of them are this module's, and both are deliberate rather than accidental.
   [`../reading/types.ts`](../reading/types.ts). Same name, **different key
   type**: keyed by `SexpPath` here and by `DatumPath` there. A module importing
   both must alias one. The parallel name is kept because the two mean the same
-  thing about two different trees; renaming one would hide that. They differ on
-  a **second axis** as well: this index is built on a null prototype
-  ([§ Structural constraints](./DOCS.md#structural-constraints)) and
-  `reading/`'s is an ordinary object literal [read: `../reading/build.ts` — the
-  `BuildOutcome` literal's `byPath: {}`, found by `grep -n 'byPath'
-  ../reading/build.ts` and the only occurrence in that file], so a lookup that
-  misses behaves differently in the two. Assume neither.
+  thing about two different trees; renaming one would hide that. **The key type
+  is the only axis they differ on.** Both are built on a null prototype, so a
+  missed lookup returns `undefined` in either — a region rule rather than this
+  module's choice
+  ([`../DOCS.md` § Structural constraints](../DOCS.md#structural-constraints),
+  human ruling 2026-09-17).
 - **`SexpPath` and `DatumPath`** share the `$.0.1.0` syntax and **not its
   meaning**. A step is an element index here; there it is `0` for a car and `1`
   for a cdr, so the same string walks a cons chain. **Neither type can detect

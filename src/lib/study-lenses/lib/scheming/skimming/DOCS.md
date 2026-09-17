@@ -126,24 +126,17 @@ the boundary, before any of this runs.)
   that crosses a directory is down into
   [`../lib/lexing/`](../lib/lexing/DOCS.md), which keeps the region's
   non-composition rule true as written.
-- **`spans` is built on a null prototype.** `Object.create(null)`, so an unknown
-  path is `undefined` rather than an inherited member. Its keys are paths this
-  module minted, but a consumer may hold an arbitrary string — a lens reading
-  one out of a DOM attribute, say — and a `Record` lookup is the one place this
-  module could hand back something it never put there. On a plain object literal
+- **`spans` is built on a null prototype**, inherited from the region rather
+  than minted here
+  ([`../DOCS.md` § Structural constraints](../DOCS.md#structural-constraints),
+  human ruling 2026-09-17). `Object.create(null)`, so an unknown path is
+  `undefined` rather than an inherited member. Its keys are paths this module
+  minted, but a consumer may hold an arbitrary string — a lens reading one out
+  of a DOM attribute, say — and a `Record` lookup is the one place this module
+  could hand back something it never put there. On a plain object literal
   `spans['toString']` is a function typed as a span, and the crash lands a frame
   later on `.start` [measured: `node -e "console.log(typeof ({})['toString'])"`
   → `function`].
-
-  **`reading/` does not do this**, and the difference is deliberate rather than
-  an oversight: its same-named index is an ordinary object literal [read:
-  `../reading/build.ts` — the `BuildOutcome` literal's `byPath: {}`, which `grep
-  -n 'byPath' ../reading/build.ts` finds; it is the only occurrence in the file,
-  so this address survives the reshuffle the next clause predicts], and a peer
-  session is extending that file. A module holding both must assume neither.
-  Whether the region should unify them is a question about a type that exists
-  twice under one name, and it is **not settled here** — this constraint binds
-  `skimming/` only.
 
 - **No barrel file.** [`skim.ts`](./skim.ts) is the public surface; the path is
   the contract.

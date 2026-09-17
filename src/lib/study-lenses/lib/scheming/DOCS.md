@@ -107,6 +107,17 @@ diagram gives is "a sibling that does not exist yet".
 - The stage list is the naming rule. A member is named for the stage it owns, or
   for the stage it projects. Nothing in `lib/` is named for a stage, because
   nothing there owns one.
+- **A published index keyed by a path is built on a null prototype.**
+  `Object.create(null)`, so a path a member never minted reads as `undefined`
+  rather than as an inherited `toString`. The keys are machine-minted, but a
+  consumer may hold an arbitrary string — one read out of a DOM attribute, say —
+  and a `Record` lookup is the only published place a member can hand back
+  something it never put there; on a plain object literal the lookup returns a
+  function typed as a span and the crash lands a frame later on `.start`
+  [measured: `node -e "console.log(typeof ({})['toString'])"` → `function`]. It
+  reaches `SpansByPath`, which both members declare, and nothing else today —
+  `PathsByOffset` is an array rather than a `Record`, so no key of a caller's
+  can reach it.
 
 ### Out of scope
 
@@ -151,17 +162,21 @@ diagram gives is "a sibling that does not exist yet".
   beside this document — would have made the region a layer members reach
   through, which is the one thing
   [§ Why a region and not a leaf](#why-a-region-and-not-a-leaf) rules out.
-- **Two members build a same-named index on two different prototypes, and
-  unifying them is an open question rather than a settled placement.**
-  `skimming/` builds its `SpansByPath` with `Object.create(null)`, so a path it
-  never minted reads as `undefined` rather than as an inherited `toString`
-  ([`./skimming/DOCS.md` § Structural constraints](./skimming/DOCS.md#structural-constraints));
-  `reading/` builds its own on an ordinary object literal — the `BuildOutcome`
-  literal's `byPath: {}`, which `grep -n 'byPath' reading/build.ts` finds. Both
-  call sites are named here because the question is region-level and its record
-  would otherwise sit only in the module that answered it for itself. A module
-  holding both must assume neither. Nothing is claimed about which is right; the
-  divergence is recorded so whoever unifies them starts from both.
+- **One prototype rule for the region's path-keyed indexes** (human ruling
+  2026-09-17). `SpansByPath` is declared twice under one name, once per member,
+  over two different key types — and for one commit the two were also being
+  built on two different prototypes. A homonym that already costs a reader one
+  distinction was not going to be allowed a second one about what a missed
+  lookup returns, so the constraint above binds both rather than either.
+
+  **The rule is stated ahead of one member implementing it, which is what an
+  end-state document is for.** `skimming/` ships it. `reading/`'s builder still
+  constructs its own on an ordinary object literal — the `BuildOutcome`
+  literal's `byPath: {}`, which `grep -n 'byPath' reading/build.ts` finds, the
+  only occurrence in that file — and owes the change in a Phase 1 increment. The
+  alternative considered and rejected was recording the divergence as permanent:
+  it would have made "assume neither" a standing cost on every consumer holding
+  both, to save one line in a module that is mid-increment anyway.
 
 ## Related
 

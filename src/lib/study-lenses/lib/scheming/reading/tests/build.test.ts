@@ -77,7 +77,7 @@ describe('build', () => {
 		});
 	});
 
-	describe.skip('dotted pairs — improper lists', () => {
+	describe('dotted pairs — improper lists', () => {
 		it('a bare pair has its cdr in place of a list', () => {
 			expect(build(scan('(1 . 2)').tokens, 7).datums).toStrictEqual([
 				[
@@ -112,6 +112,38 @@ describe('build', () => {
 			expect(build(scan('(1 . ())').tokens, 8).datums).toStrictEqual([
 				[{ k: 'integer', l: '1' }, null],
 			]);
+		});
+
+		// WHY: four elements, not three, and that is the whole point. A fold that
+		// special-cases a dotted frame on its LENGTH — two elements to a bare
+		// pair, three to one nesting — satisfies every other test in this cluster
+		// and then silently drops the improper tail here, folding a proper list
+		// terminated by a synthesized null instead.
+		it('a longer prefix still folds generically before the dotted tail', () => {
+			expect(build(scan('(1 2 3 . 4)').tokens, 11).datums).toStrictEqual([
+				[
+					{ k: 'integer', l: '1' },
+					[
+						{ k: 'integer', l: '2' },
+						[
+							{ k: 'integer', l: '3' },
+							{ k: 'integer', l: '4' },
+						],
+					],
+				],
+			]);
+		});
+
+		// WHY: the dotted fold is a second path through cell construction, and a
+		// one-element dotted pair cannot tell a per-placement freeze from a freeze
+		// applied once at the end — the same blind spot the proper-list freeze
+		// test was first written into. This asserts the INTERIOR cell.
+		it('a dotted cell is frozen where it was placed', () => {
+			expect(
+				Object.isFrozen(
+					(build(scan('(1 2 . 3)').tokens, 9).datums[0] as Pair)[1],
+				),
+			).toBe(true);
 		});
 	});
 

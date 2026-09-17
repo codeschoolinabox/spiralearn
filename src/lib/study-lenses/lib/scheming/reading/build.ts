@@ -90,8 +90,23 @@ import type {
  *
  * A list is therefore folded FROM ITS TAIL at frame close — a frozen pair's
  * slot 1 cannot be patched, so a list cannot be grown by appending to the cell
- * before it. An empty frame folds to the empty list, which is what makes `()`
- * read as `null` rather than as an empty cell.
+ * before it. An empty frame folds to its seed, which is what makes `()` read as
+ * `null` rather than as an empty cell.
+ *
+ * A DOTTED FRAME DIFFERS FROM A PROPER ONE IN ITS SEED AND NOWHERE ELSE. A
+ * proper frame folds from the empty list; a dotted frame folds from its own
+ * last element, so `(1 2 . 3)` is `[1, [2, 3]]` and `(1 . ())` is the proper
+ * list `[1, null]` — the written `()` is simply the seed. ONE FOLD SERVES BOTH,
+ * deliberately: a separate dotted helper can satisfy every test in the `dotted
+ * pairs` cluster by dispatching on element count and still drop the tail at four
+ * elements, which is the shape of defect this campaign has now found three times
+ * in three increments. The same loop for both forecloses it, and gives the
+ * dotted path the per-placement freeze for free rather than as a second thing to
+ * remember.
+ *
+ * `dotted` is read once, at close, and is PER FRAME. `(1 . (2 . 3))` has two
+ * frames open at once and each needs its own answer, so a single flag on the
+ * fold would be wrong rather than merely smaller.
  *
  * THE BY-PATH INDEX IS BUILT ON A NULL PROTOTYPE, `Object.create(null)`, and
  * no test in this module asserts it. The region requires it of every published
@@ -119,34 +134,42 @@ export default function build(
 	sourceLength: number,
 ): BuildOutcome {
 	const datums: Datum[] = [];
-	const frames: Datum[][] = [];
+	const frames: Frame[] = [];
 
 	for (const token of tokens) {
 		if (token.kind === 'open') {
-			frames.push([]);
+			frames.push({ elements: [], dotted: false });
 			continue;
 		}
 
-		if (token.kind === 'close') {
-			const elements = frames.pop();
-			// WHY: a close with no open frame places nothing. Recording it as
-			// `unexpected-close` belongs to the `exceptions` cluster; discarding it
-			// is already this stage's documented behaviour.
-			if (elements !== undefined) {
-				placeInto(datums, frames).push(foldFromTail(elements));
+		if (token.kind === 'dot') {
+			// WHY: the dot marks the frame, not a position in it. Where a dot may
+			// legally sit — and the `misplaced-dot` refusals for `(a . )`, `(. a)`,
+			// a second dot, and a dot at top level — is the `exceptions` cluster's.
+			// A frame with no open delimiter has nothing to mark.
+			const frame = frames.at(-1);
+			if (frame !== undefined) {
+				frame.dotted = true;
 			}
 			continue;
 		}
 
-		// WHY: these three are structural and each has its own cluster ahead —
-		// dotted tails, abbreviation expansion, datum-comment discard. Excluding
-		// them here is what leaves the remaining five narrowed to `AtomKind` by
-		// exhaustion, so the copy below needs no cast.
-		if (
-			token.kind === 'dot' ||
-			token.kind === 'abbreviation' ||
-			token.kind === 'datum-comment'
-		) {
+		if (token.kind === 'close') {
+			const frame = frames.pop();
+			// WHY: a close with no open frame places nothing. Recording it as
+			// `unexpected-close` belongs to the `exceptions` cluster; discarding it
+			// is already this stage's documented behaviour.
+			if (frame !== undefined) {
+				placeInto(datums, frames).push(foldFrame(frame));
+			}
+			continue;
+		}
+
+		// WHY: these two are structural and each has its own cluster ahead —
+		// abbreviation expansion and datum-comment discard. Excluding them here,
+		// with `dot` already handled above, is what leaves the remaining five
+		// narrowed to `AtomKind` by exhaustion, so the copy below needs no cast.
+		if (token.kind === 'abbreviation' || token.kind === 'datum-comment') {
 			continue;
 		}
 
@@ -164,16 +187,36 @@ export default function build(
 /* eslint-enable functional/immutable-data -- scoped mutation confined to the block above */
 
 /** Where the next datum goes: the innermost open frame, or the top level. */
-function placeInto(datums: Datum[], frames: Datum[][]): Datum[] {
-	return frames.at(-1) ?? datums;
+function placeInto(datums: Datum[], frames: Frame[]): Datum[] {
+	return frames.at(-1)?.elements ?? datums;
 }
 
 /**
- * Fold a frame's elements into a proper list, right to left, freezing each cell
- * as it is made. Seeded with the empty list, so an empty frame folds to `null`.
+ * Close a frame into one datum. A DOTTED frame's last element is the tail the
+ * fold starts from; a proper one starts from the empty list. That is the only
+ * difference between the two, which is why there is one fold and not two — a
+ * second helper for the dotted case could pass this cluster's tests by
+ * dispatching on element count and would silently drop the tail past three.
  */
-function foldFromTail(elements: readonly Datum[]): Datum {
-	let tail: Datum = null;
+function foldFrame(frame: Frame): Datum {
+	if (!frame.dotted) {
+		return foldFromTail(frame.elements);
+	}
+
+	return foldFromTail(
+		frame.elements.slice(0, -1),
+		frame.elements.at(-1) ?? null,
+	);
+}
+
+/**
+ * Fold elements into a list, right to left, freezing each cell as it is made.
+ * The seed becomes the final `cdr`: the empty list for a proper list, or the
+ * dotted tail for an improper one. An empty frame folds to its seed, which is
+ * what makes `()` read as `null` and `(1 . ())` a proper one-element list.
+ */
+function foldFromTail(elements: readonly Datum[], seed: Datum = null): Datum {
+	let tail: Datum = seed;
 
 	for (const car of elements.toReversed()) {
 		const cell: Pair = [car, tail];
@@ -182,6 +225,17 @@ function foldFromTail(elements: readonly Datum[]): Datum {
 
 	return tail;
 }
+
+/**
+ * One open delimiter the fold is still collecting into. `dotted` is set by a
+ * `dot` token and read once, at close. It is PER FRAME rather than a single
+ * flag on the fold, because nested dotted structures like `(1 . (2 . 3))` have
+ * two frames open at once and each needs its own answer.
+ */
+type Frame = {
+	elements: Datum[];
+	dotted: boolean;
+};
 
 /** One atom, frozen where it is placed. A copy of its token, never a re-reading. */
 function buildAtom(k: AtomKind, l: string): Atom {

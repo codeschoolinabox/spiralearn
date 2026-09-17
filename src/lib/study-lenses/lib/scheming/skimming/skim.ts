@@ -124,6 +124,7 @@ function fold(
 		sexp: Sexp,
 		span: SourceSpan,
 		prefixes: readonly Token[],
+		subtree?: string,
 	): void {
 		if (markers.length > 0) {
 			// The marker discards the next sexp COMPLETED, so the decision lands
@@ -132,6 +133,12 @@ function fold(
 			// not the apostrophe. Nothing is placed and no span is recorded -- a
 			// discarded sexp leaves no address behind.
 			markers.pop();
+
+			// A branch's contents minted their paths as they were placed, before
+			// anything knew the branch itself would be discarded. Those keys are
+			// now addresses of nothing -- and worse, a later sibling reusing this
+			// index inherits them as children it does not have. Drop the subtree.
+			dropSubtree(subtree);
 
 			return;
 		}
@@ -161,6 +168,19 @@ function fold(
 		frame.elements.push(value);
 	}
 
+	/** Forget every address at or under one path. */
+	function dropSubtree(subtree: string | undefined): void {
+		if (subtree === undefined) {
+			return;
+		}
+
+		for (const key of Object.keys(spans)) {
+			if (key === subtree || key.startsWith(`${subtree}.`)) {
+				delete spans[key];
+			}
+		}
+	}
+
 	/**
 	 * Record one `dangling-prefix` per prefix form left with nothing to attach
 	 * to, and discard them. Named for the condition rather than for quote, so a
@@ -178,7 +198,7 @@ function fold(
 	/** Answer one close delimiter: refuse it, or pop the frame it closes. */
 	function closeFrame(token: Token): void {
 		const frame = stack.pop() ?? root;
-		const { elements, open, prefixes } = frame;
+		const { elements, open, path, prefixes } = frame;
 
 		if (open === null) {
 			// A close with no frame to close: recorded, and the token discarded.
@@ -205,6 +225,7 @@ function fold(
 				endPosition: token.span.endPosition,
 			},
 			prefixes,
+			path,
 		);
 	}
 
@@ -249,7 +270,7 @@ function fold(
 	// restored at the merge in `skim` rather than here.
 	while (stack.length > 1) {
 		const frame = stack.pop() ?? root;
-		const { elements, open, prefixes, reach } = frame;
+		const { elements, open, path, prefixes, reach } = frame;
 
 		if (open === null) {
 			break;
@@ -269,6 +290,7 @@ function fold(
 						endPosition: reach.endPosition,
 					},
 			prefixes,
+			path,
 		);
 	}
 

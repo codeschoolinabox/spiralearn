@@ -282,11 +282,13 @@ unused here.
 seam's before this module's own.
 
 **A commented-out form that is broken is still broken.** `#;(a` reports
-`unclosed-list`: the frame was opened and never closed, and the discard never
-happens because no sexp was ever completed. Two further behaviors follow from
-the same placement and need no rule of their own — `#;#;a b` discards two sexps,
-and `#;'(1 2)` discards the whole quoted form rather than the apostrophe [read:
-`../reading/notional-machine.md`
+`unclosed-list`: the frame was opened and never closed, and no marker hides
+that. The marker still does its job — the drain COMPLETES the open frame, which
+is the whole of the leniency, so the marker discards the completed branch and
+the tree is empty. **Commenting a form out suppresses the form, never the
+refusal.** Two further behaviors follow from the same placement and need no rule
+of their own — `#;#;a b` discards two sexps, and `#;'(1 2)` discards the whole
+quoted form rather than the apostrophe [read: `../reading/notional-machine.md`
 [§ Why the datum comment lives in building, not lexing](../reading/notional-machine.md#why-the-datum-comment-lives-in-building-not-lexing)].
 
 ## Design commitments

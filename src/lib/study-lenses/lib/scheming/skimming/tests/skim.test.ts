@@ -4,6 +4,25 @@ import { describe, expect, it } from 'vitest';
 
 import skim from '../skim.js';
 
+/**
+ * Every path in the index that addresses nothing in the tree.
+ *
+ * `types.ts` says every sexp in the tree has an entry; this is the converse,
+ * which nothing else here checks and which a view walking `spans` to underline
+ * what it drew depends on completely.
+ */
+function orphanPaths(result: ReturnType<typeof skim>): readonly string[] {
+	return Object.keys(result.spans).filter((path) => {
+		let node: unknown = result.tree;
+
+		for (const index of path.split('.').slice(1)) {
+			node = Array.isArray(node) ? node[Number(index)] : undefined;
+		}
+
+		return node === undefined;
+	});
+}
+
 describe('skim', () => {
 	describe('zero — nothing to skim', () => {
 		it('empty source → an empty tree', () => {
@@ -250,6 +269,22 @@ describe('skim', () => {
 			expect(skim('#;a b').spans['$.1']).toBeUndefined();
 		});
 
+		it("a discarded BRANCH takes its contents' spans with it", () => {
+			expect(orphanPaths(skim('#;(a b c) (d)'))).toStrictEqual([]);
+		});
+
+		it('a discarded branch nested in a form leaves no orphan', () => {
+			expect(orphanPaths(skim('(x #;(a b) y)'))).toStrictEqual([]);
+		});
+
+		it('a discarded quoted form leaves no orphan', () => {
+			expect(orphanPaths(skim("#;'(1 2) x"))).toStrictEqual([]);
+		});
+
+		it('an unclosed commented form is completed, so it is discarded', () => {
+			expect(skim('#;(a').tree).toStrictEqual([]);
+		});
+
 		it('the surviving sexp is addressed at index zero', () => {
 			expect(skim('#;a b').spans['$.0']?.start).toBe(4);
 		});
@@ -297,6 +332,12 @@ describe('skim', () => {
 
 			// eslint-disable-next-line unicorn/prefer-structured-clone -- as above
 			expect(JSON.parse(JSON.stringify(failures))).toStrictEqual(failures);
+		});
+
+		it('every published path addresses a sexp that is in the tree', () => {
+			expect(
+				orphanPaths(skim('(define (square x) (* x x)) #;(dead) 42')),
+			).toStrictEqual([]);
 		});
 
 		it('the spans index survives the round-trip, entry for entry', () => {

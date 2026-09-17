@@ -314,17 +314,42 @@ the host injects.
 These terms are the naming contract for the whole package: functions, types,
 documents, and UI copy use them consistently.
 
-- **embodiment** — the frozen study object produced when a program's source is
-  embodied: facts + fit + accessibility. Its two fields are `facts` (the six
-  derivations) and `study` (the **study layer** — each lifecycle phase's fit and
-  accessibility). The canonical name every lens receives it under.
+- **embodiment** — the frozen data the active embodiment module builds from a
+  program's snippet: its barring edge (accessibility) and its `facts`, opaque to
+  everyone but that module's own consumers. The canonical name every lens
+  receives it under. The **study layer** — each lifecycle phase's fit and
+  accessibility, keyed by phase name — is the orchestrator's, assembled from the
+  embodiment and the lens roster outside it.
+- **embodiment module** — the passive object under one language directory of the
+  embody region: an id, a label, its phase specs, its goals, an applicability
+  over the snippet alone, a builder that never throws, and the guard that
+  recognises its own facts. Not a study utility — it has no main operation; it
+  produces what the utilities consume.
+- **active embodiment** — the one embodiment the orchestrator builds per settle
+  from the modules that opted in — the fence's choice, else the learner's
+  session choice, else the first in roster order — and the one every consumer
+  opts in against. When no module opts in there is none, and the surface is the
+  editor with the source-phase lenses.
 - **snippet** — the raw program passed in for study: the source text a learner
-  or host brings, together with its snippet type.
-- **Facts** — the synchronous fact slice of the embodiment: the source text, its
-  tokens, its syntax tree, the entwined source⇄tree binding, its static scope
-  structure, and the snippet type. Each is a **fact stage**: a tagged result
-  holding either its value or a structured cause of failure. A stage's own
-  failure renders inside the lifecycle phase that owns it.
+  or host brings, together with its language where one is listed and its goal
+  where the language has one.
+- **language** — what a snippet is written in, named by the id string on its
+  `lang` field. A registered language is a record the orchestrator keeps — its
+  id, its label, and the grammar key the editor resolves — and `text` is the
+  floor. No module declares which languages it serves: each decides in its
+  applicability, and a snippet listing no language is still put to every one.
+- **Facts** — the `js` module's `facts`, capitalised as that module's documents
+  spell it (the opaque member every embodiment carries is `facts`, below): the
+  synchronous fact slice of the embodiment: the source text, its tokens, its
+  syntax tree, the entwined source⇄tree binding, its static scope structure, and
+  the snippet type. Each is a **fact stage**: a tagged result holding either its
+  value or a structured cause of failure. A stage's own failure renders inside
+  the lifecycle phase that owns it.
+- **`facts`** — the member every embodiment carries: the module's own truth
+  about the program, opaque to the orchestrator (typed `unknown` on the
+  envelope) and read by a consumer only through that module's guard. One word at
+  two levels: the capital names the `js` module's value, the code identifier
+  names the member itself, and the module named tells them apart.
 - **lifecycle** — the five flat phases every program moves through:
   `source → tokens → ast → environment → evaluation`. The phases are peers,
   matching the language specification's own shape; the split between `tokens`
@@ -333,15 +358,20 @@ documents, and UI copy use them consistently.
   **fact stage** as well as a phase: the phase is where that stage is studied.
   Bare use names the phase, and "the … stage" names the fact (the way "the level
   selector's **fit marks**" is kept distinct from lens **fit**). Phase names are
-  data; learner-facing display labels are presentation, owned by the
-  orchestrator's UI.
-- **phase accessibility** — a property of each lifecycle phase on the
-  embodiment: a phase is **barred** when an upstream fact stage failed, and it
-  carries that cause. Distinct from a lens simply not applying.
-- **applicability** — the gating predicate every study utility declares: a pure,
-  synchronous function of the utility's input domain answering "does this
-  utility apply to this input?". Its internals are the utility's own business —
-  no consumer knows or cares how it decides. For lenses the input is the Facts.
+  data; each phase carries its own learner-facing display copy, published by the
+  embodiment module that declares it — the orchestrator draws it and never
+  authors it.
+- **phase accessibility** — a property of each lifecycle phase, read off the
+  embodiment's **barring edge**: a phase is **barred** from the first phase a
+  failed stage it depends on could not reach, every phase after it with it, and
+  the edge carries that one cause. Distinct from a lens simply not applying.
+- **applicability** — the gating predicate every study utility, and every
+  embodiment module, declares: a pure, synchronous function of the utility's
+  input domain answering "does this utility apply to this input?". Its internals
+  are the utility's own business — no consumer knows or cares how it decides.
+  For an embodiment module the input is the snippet alone; for a lens, an
+  evaluator or a language level it is the snippet together with the active
+  embodiment, where one was built.
 - **fit** — the outcome of running a lens's applicability over the Facts;
   fitting lenses are attached to their declared phases. Not the same thing as
   the level selector's **fit marks**, which are a language-level verdict about
@@ -397,8 +427,11 @@ documents, and UI copy use them consistently.
   editor raises into it per keystroke, and an accepted generated program reaches
   it too — raised as intent, committed by the orchestrator. No surface writes
   the source itself.
-- **snippet type** — whether the program is treated as a script or a module. The
-  host chooses the initial type; the learner can toggle it for the session.
+- **goal** — a language-owned axis of how the program is read, published by its
+  embodiment module together with a default. The `js` module's goals are
+  `module` and `script` — whether the program is treated as a script or a
+  module, its **snippet type**. The host chooses the initial goal; the learner
+  can toggle it for the session.
 - **strict / warn** — the two enforcement postures for a selected language
   level. Warn (the default) blocks nothing: warnings surface on the editor's
   surfaces and the study panel is untouched. Strict masks the study surfaces

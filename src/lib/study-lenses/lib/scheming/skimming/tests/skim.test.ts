@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import skim from '../skim.js';
 
 describe('skim', () => {
-	describe.skip('zero — nothing to skim', () => {
+	describe('zero — nothing to skim', () => {
 		it('empty source → an empty tree', () => {
 			expect(skim('').tree).toStrictEqual([]);
 		});

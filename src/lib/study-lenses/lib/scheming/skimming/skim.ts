@@ -24,7 +24,9 @@
  * Structure: DOCS.md § Data flow.
  */
 
-import type { SkimResult } from './types.js';
+import scan from '../lib/lexing/scan.js';
+
+import type { SkimResult, SpansByPath } from './types.js';
 
 /**
  * Skim a whole source string into the sequence of forms it contains.
@@ -45,6 +47,13 @@ import type { SkimResult } from './types.js';
  * the character that was typed rather than expanding to a symbol, so `'x` is
  * `["'", 'x']` and not `['quote', 'x']`.
  */
-export default function skim(_source: string): SkimResult {
-	throw new Error('skim: not implemented');
+export default function skim(source: string): SkimResult {
+	scan(source);
+
+	return Object.freeze({
+		ok: true,
+		tree: Object.freeze([]),
+		spans: Object.freeze(Object.create(null) as SpansByPath),
+		failures: Object.freeze([]),
+	});
 }

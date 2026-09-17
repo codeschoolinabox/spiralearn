@@ -58,32 +58,75 @@ export default function skim(source: string): SkimResult {
 	const { tokens, failures } = scan(source);
 
 	const spans = Object.create(null) as Record<string, SourceSpan>;
-	const root: Frame = { elements: [], open: null, path: '$' };
+	const root: Frame = { elements: [], open: null, path: '$', prefixes: [] };
 	const stack: Frame[] = [root];
+	const pending: Token[] = [];
+
+	const lexemeOf = (token: Token): string =>
+		source.slice(token.span.start, token.span.end);
 
 	function openFrame(): Frame {
 		return stack.at(-1) ?? root;
 	}
 
-	function place(sexp: Sexp, span: SourceSpan): void {
+	/**
+	 * Place one sexp in the open frame, wrapped once per pending abbreviation.
+	 *
+	 * The value is built INNER-OUT and the paths are walked OUTER-IN, because a
+	 * wrapper's address is only knowable from its parent's index down while its
+	 * value is only buildable from the sexp it wraps outward. Two passes over the
+	 * pending list, never recursion -- the chain's length is the source's.
+	 */
+	function place(
+		sexp: Sexp,
+		span: SourceSpan,
+		prefixes: readonly Token[],
+	): void {
 		const frame = openFrame();
+		let cursor = `${frame.path}.${frame.elements.length}`;
 
-		spans[`${frame.path}.${frame.elements.length}`] = freezeSpan(span);
-		frame.elements.push(sexp);
+		for (const prefix of prefixes) {
+			spans[cursor] = freezeSpan({
+				...prefix.span,
+				end: span.end,
+				endPosition: span.endPosition,
+			});
+			spans[`${cursor}.0`] = freezeSpan(prefix.span);
+			cursor = `${cursor}.1`;
+		}
+
+		spans[cursor] = freezeSpan(span);
+
+		let value = sexp;
+
+		for (const prefix of prefixes.toReversed()) {
+			value = Object.freeze([lexemeOf(prefix), value]);
+		}
+
+		frame.elements.push(value);
 	}
 
 	for (const token of tokens) {
 		if (token.kind === 'open') {
 			const frame = openFrame();
 
+			// The frame CAPTURES the pending prefixes. They belong to the branch
+			// about to open, not to whatever lands inside it first -- without this
+			// `'(1 2)` folds to `[['\'', '1'], '2']`, quoting the head instead of
+			// the list. Its path carries one `.1` step per captured prefix, so
+			// every path minted under it during the fold is already inside the
+			// wrappers that close over it.
+			const prefixes = pending.splice(0);
+
 			stack.push({
 				elements: [],
 				open: token,
-				path: `${frame.path}.${frame.elements.length}`,
+				path: `${frame.path}.${frame.elements.length}${'.1'.repeat(prefixes.length)}`,
+				prefixes,
 			});
 		} else if (token.kind === 'close') {
 			const frame = stack.pop() ?? root;
-			const { elements, open } = frame;
+			const { elements, open, prefixes } = frame;
 
 			if (open === null) {
 				// A close with no frame to close. Recording it as
@@ -93,13 +136,19 @@ export default function skim(source: string): SkimResult {
 				continue;
 			}
 
-			place(Object.freeze(elements), {
-				...open.span,
-				end: token.span.end,
-				endPosition: token.span.endPosition,
-			});
+			place(
+				Object.freeze(elements),
+				{
+					...open.span,
+					end: token.span.end,
+					endPosition: token.span.endPosition,
+				},
+				prefixes,
+			);
+		} else if (token.kind === 'abbreviation') {
+			pending.push(token);
 		} else {
-			place(source.slice(token.span.start, token.span.end), token.span);
+			place(lexemeOf(token), token.span, pending.splice(0));
 		}
 	}
 
@@ -122,6 +171,8 @@ type Frame = {
 	elements: Sexp[];
 	open: Token | null;
 	path: string;
+	/** The abbreviations pending when this frame opened, which close over it. */
+	prefixes: readonly Token[];
 };
 
 /**

@@ -195,7 +195,7 @@ describe('skim', () => {
 		});
 	});
 
-	describe.skip('boundaries — abbreviations keep the character typed', () => {
+	describe('boundaries — abbreviations keep the character typed', () => {
 		it('quote wraps the sexp after it', () => {
 			expect(skim("'x").tree).toStrictEqual([["'", 'x']]);
 		});

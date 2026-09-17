@@ -946,6 +946,23 @@ tell a right spelling from a wrong one are `by-offset` and
 literal and rewriting it later is what leaves a published property standing
 unasserted in between.
 
+**One `describe` cluster is one increment** (human ruling 2026-09-16). These
+suites are un-skipped a cluster at a time, not a test at a time, which widens
+the unit `DEV.md` § Phase 1 step 5 states as its default — "exactly one test
+goes red per increment". Recorded here because it governs how this suite is
+consumed and because it had been cited across several commit bodies without a
+home; a ruling only a commit body carries is findable but not readable where it
+binds.
+
+Two consequences follow, and both have already happened rather than being
+anticipated. A cluster's tests do not all fail on the un-skip — three of them
+going red together is ordinary, and the first that passes is not evidence the
+increment is done. And an increment can land with **nothing** red: where an
+earlier cluster's honest implementation already generalizes, the un-skip only
+confirms it. That is not over-building and it is not a skipped step; it is the
+cluster boundary and the implementation boundary failing to coincide, which they
+are under no obligation to do.
+
 ## Navigation
 
 - Up: [`../README.md`](../README.md) — the `scheming/` region and its admission

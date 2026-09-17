@@ -37,7 +37,7 @@ describe('build', () => {
 		});
 	});
 
-	describe.skip('many — cons structure', () => {
+	describe('many — cons structure', () => {
 		it('a three-element list is three nested pairs', () => {
 			expect(build(scan('(1 2 3)').tokens, 7).datums).toStrictEqual([
 				[
@@ -61,6 +61,19 @@ describe('build', () => {
 			expect(build(scan('[1 2]').tokens, 5).datums).toStrictEqual([
 				[{ k: 'integer', l: '1' }, [{ k: 'integer', l: '2' }, null]],
 			]);
+		});
+
+		// WHY: the NESTED cell, not the outer one, and that is the whole value of
+		// this test. Hoisting the freeze out of the fold — `return
+		// Object.freeze(tail)` instead of freezing each cell as it is placed —
+		// leaves the outer cell frozen and the nested one not, so an assertion on
+		// `datums[0]` passes against exactly the mutation DOCS.md § Structural
+		// constraints forbids. A single-cell list cannot tell the two apart, which
+		// is why this test belongs to this cluster and not an earlier one.
+		it('a cell is frozen where it was placed', () => {
+			expect(
+				Object.isFrozen((build(scan('(1 2)').tokens, 5).datums[0] as Pair)[1]),
+			).toBe(true);
 		});
 	});
 

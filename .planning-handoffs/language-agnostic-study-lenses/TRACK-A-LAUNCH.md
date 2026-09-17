@@ -18,6 +18,17 @@ claim in this brief is **relayed** from the authoring session — tagged
 `[relayed: authoring session 2026-09-16]` — and **must be re-measured before you
 rely on it**; HEAD moved five times during authoring (`45e01e45 → 56433e05`).
 
+> ⚠ **Read with the ledger.** Rulings recorded after launch falsified sentences
+> in this brief; each is struck through where it stands (a sentence inside a
+> code block gets a callout under its fence), and where this brief and
+> [`ledgers/embody.md`](./ledgers/embody.md) differ, the ledger governs — the
+> rule is stated in
+> [its opening section](./ledgers/embody.md#what-this-ledger-is), not here. They
+> stand in [§ Pre-flight](#pre-flight),
+> [§ Decisions already made](#decisions-already-made), [§ Phase 0](#phase-0),
+> [§ Refactor shape](#refactor-shape) and [§ Your record](#your-record); the
+> ledger's row 12 names each.
+
 ## The launch prompt
 
 The human pastes this as the new session's first message:
@@ -219,72 +230,43 @@ for the current live snippet.
 
 Do not re-ask any of these.
 
-| Topic                          | Ruling                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ceremony                       | **`full`** — AR-1 · AR-2 · AR-3 · AR-4 · AR-5, **one reviewer instance per gate** (the protocol as written; no amendment), invoked by registered name (`ar-1` … `ar-5`), never with a `model` parameter (human ruling 2026-09-16). You never state or lower the level. The level is recorded on **every** commit's settings line — _"The settings line is recorded on *every* commit"_ ([DEV.md § Who decides](../../DEV.md#who-decides-and-where-the-answers-are-recorded)). |
-| Twin asks                      | **Live**: one ask per Phase-0 unit, put to the human at that unit's step 0.2, after its own 0.1 README exists (human ruling 2026-09-16). _"This is an ask, not a gate"_ — it does not block; the window closes at AR-1.                                                                                                                                                                                                                                                       |
-| Fan-out                        | **Hand-launched** — the Agent tool with `subagent_type: tdd-worker`, per the DAG the human locks. The Workflow tool is not used (human ruling 2026-09-16): [AGENTS.principal.md § Execution mechanics](../../AGENTS.principal.md#execution-mechanics) — _"Script-driven fan-out is blocked pending measurement … your answer when asked for one is no until it is."_ Fewer capabilities, never fewer gates.                                                                   |
-| Grammar dependency             | `npm i @codemirror/legacy-modes` — you do it alone, as its own commit, on the quiesced tree (human ruling 2026-09-16).                                                                                                                                                                                                                                                                                                                                                        |
-| Peers and the clean tree       | The human quiesces every peer session (including the `lib/scheming/` session) and commits their work before launch (human ruling 2026-09-16). **A clean tree at launch is this campaign's precondition, the human's** — not the shared-tree rule, which says of foreign dirt _"never treat their presence as a reason to stop."_ After launch, foreign dirt is report-and-proceed per that rule.                                                                              |
-| The tag                        | `git tag` is unlisted in [AGENTS.principal.md § Git Policy](../../AGENTS.principal.md#git-policy) (only `git tag -d` appears, forbidden); the rule of thumb treats it as forbidden since you could not undo it. Pre-flight **asks** in the forbidden-action form and creates the local tag only on the human's in-session yes (human ruling 2026-09-16).                                                                                                                      |
-| Gate                           | _"Whole-repo green is not the gate"_ ([DEV.md § Shared-worktree git mechanics](../../DEV.md#shared-worktree-git-mechanics)); `npm run validate` _"remains the aspirational full gate"_ ([DEV.md § Phase 2](../../DEV.md#phase-2-pre-merge-review)). The gate is **zero NEW failures vs. the pasted baselines** (tsc error set, failing test files, markdownlint count) (human ruling 2026-09-16).                                                                             |
-| Plugin seam                    | Thread `lang` through the remark plugin; add `.scm`; Prism `scheme`. **Do not repair the stale `configs` seam** (`configs` emitted whole vs. read flat) (human ruling 2026-09-16).                                                                                                                                                                                                                                                                                            |
-| Engine default                 | **The engine defaults to `module`** (human ruling 2026-09-16). Two sites plus the file JSDoc in `src/lib/study-lenses/lib/engine/evaluate.ts` (`gateRefusal`, `runToSettlement`, the header) default an absent axis to `'function'` `[relayed: authoring session 2026-09-16]`. Apply inside the JS evaluators' wave-1 unit; the ruling then lives in that file's docblock.                                                                                                    |
-| Kind contracts                 | No `lang`/level field is added to any kind contract; language rides on the snippet passed _into_ `applicability` (human ruling 2026-09-16). Resolves the prior record's open question #5.                                                                                                                                                                                                                                                                                     |
-| Falsification gate             | The prior record's "run the one-snippet falsification test before any Phase 0" gate is **closed: SICP Scheme is chosen** (human ruling 2026-09-16). Record it on the first Phase-0 commit's body.                                                                                                                                                                                                                                                                             |
-| Left to Phase 0 as constraints | `EvaluationSpec.execution` (JS-only, required today): the base spec must not force a JS value on other languages — the JS evaluators widen their own spec with it. The JS-specific learner copy (`'plain JavaScript'`, `'modules only'`, the word-spelled "five phases") becomes language-owned; the exact strings are human-gated copy (human ruling 2026-09-16).                                                                                                            |
+| Topic                          | Ruling                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ceremony                       | **`full`** — AR-1 · AR-2 · AR-3 · AR-4 · AR-5, **one reviewer instance per gate** (the protocol as written; no amendment), invoked by registered name (`ar-1` … `ar-5`), never with a `model` parameter (human ruling 2026-09-16). You never state or lower the level. The level is recorded on **every** commit's settings line — _"The settings line is recorded on *every* commit"_ ([DEV.md § Who decides](../../DEV.md#who-decides-and-where-the-answers-are-recorded)). For scaffolding commits the review set is the ledger's ([`ledgers/embody.md` § Rulings](./ledgers/embody.md#rulings-recorded-here-until-their-end-state-home-exists), 2026-09-17); `full` is unchanged.                                      |
+| Twin asks                      | **Live**: one ask per Phase-0 unit, put to the human at that unit's step 0.2, after its own 0.1 README exists (human ruling 2026-09-16). _"This is an ask, not a gate"_ — it does not block; the window closes at AR-1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Fan-out                        | **Hand-launched** — the Agent tool with `subagent_type: tdd-worker`, per the DAG the human locks. ~~The Workflow tool is not used~~ (human ruling 2026-09-16; superseded from wave 1 on, not in Phase 0: the orchestrator pauses on reaching wave 1, the human enables ultracode, and the TDD units run as workflow subsessions — human ruling 2026-09-17, [`ledgers/embody.md` § Rulings](./ledgers/embody.md#rulings-recorded-here-until-their-end-state-home-exists)): [AGENTS.principal.md § Execution mechanics](../../AGENTS.principal.md#execution-mechanics) — _"Script-driven fan-out is blocked pending measurement … your answer when asked for one is no until it is."_ Fewer capabilities, never fewer gates. |
+| Grammar dependency             | `npm i @codemirror/legacy-modes` — you do it alone, as its own commit, on the quiesced tree (human ruling 2026-09-16).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Peers and the clean tree       | The human quiesces every peer session (including the `lib/scheming/` session) and commits their work before launch (human ruling 2026-09-16). **A clean tree at launch is this campaign's precondition, the human's** — not the shared-tree rule, which says of foreign dirt _"never treat their presence as a reason to stop."_ After launch, foreign dirt is report-and-proceed per that rule.                                                                                                                                                                                                                                                                                                                           |
+| The tag                        | `git tag` is unlisted in [AGENTS.principal.md § Git Policy](../../AGENTS.principal.md#git-policy) (only `git tag -d` appears, forbidden); the rule of thumb treats it as forbidden since you could not undo it. Pre-flight **asks** in the forbidden-action form and creates the local tag only on the human's in-session yes (human ruling 2026-09-16).                                                                                                                                                                                                                                                                                                                                                                   |
+| Gate                           | _"Whole-repo green is not the gate"_ ([DEV.md § Shared-worktree git mechanics](../../DEV.md#shared-worktree-git-mechanics)); `npm run validate` _"remains the aspirational full gate"_ ([DEV.md § Phase 2](../../DEV.md#phase-2-pre-merge-review)). The gate is **zero NEW failures vs. the pasted baselines** (tsc error set, failing test files, markdownlint count) (human ruling 2026-09-16).                                                                                                                                                                                                                                                                                                                          |
+| Plugin seam                    | Thread `lang` through the remark plugin; add `.scm`; Prism `scheme`. **Do not repair the stale `configs` seam** (`configs` emitted whole vs. read flat) (human ruling 2026-09-16).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Engine default                 | **The engine defaults to `module`** (human ruling 2026-09-16). Two sites plus the file JSDoc in `src/lib/study-lenses/lib/engine/evaluate.ts` (`gateRefusal`, `runToSettlement`, the header) default an absent axis to `'function'` `[relayed: authoring session 2026-09-16]`. Apply inside the JS evaluators' wave-1 unit; the ruling then lives in that file's docblock.                                                                                                                                                                                                                                                                                                                                                 |
+| Kind contracts                 | No `lang`/level field is added to any kind contract; language rides on the snippet passed _into_ `applicability` (human ruling 2026-09-16). Resolves the prior record's open question #5.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Falsification gate             | The prior record's "run the one-snippet falsification test before any Phase 0" gate is **closed: SICP Scheme is chosen** (human ruling 2026-09-16). Record it on the first Phase-0 commit's body.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Left to Phase 0 as constraints | `EvaluationSpec.execution` (JS-only, required today): the base spec must not force a JS value on other languages — the JS evaluators widen their own spec with it. The JS-specific learner copy (`'plain JavaScript'`, `'modules only'`, the word-spelled "five phases") becomes language-owned; the exact strings are human-gated copy (human ruling 2026-09-16).                                                                                                                                                                                                                                                                                                                                                         |
 
-**Rulings recorded after launch** (2026-09-16 in plan mode and in the pre-flight
-the same local evening — the pre-flight ruling is stamped 2026-09-17 in
-`b8458e10`'s body, the session's UTC clock;
-`git log --format=%ad --date=iso-local` is the key). Each is cited in a commit
-body — `b8458e10` forward-cites the two that bind later — and
-[`ledgers/embody.md`](./ledgers/embody.md) carries them until their end-state
-home exists. **Unit 1 is as the ledger's
-[§ Pass 2](./ledgers/embody.md#pass-2--the-split-unit-1-embody-shell--open)
-states, and ruling homes are as its rulings section states; where this brief's
-[§ Phase 0](#phase-0) or [§ Your record](#your-record) differs, the ledger
-governs.** The rulings supersede: in [§ Phase 0](#phase-0) the sentences "code
-moves in wave 1" and "Moves in wave 1", the clause "retired, not moved" (the
-file was moved byte-identical with the region; it is retired from `embody/js/`,
-where the transport placed it), the paragraph "Unit 1's 0.1 is a split, and the
-ledger opens there" (unit 1 writes only the shell's own `README.md`, `types.ts`,
-`DOCS.md` and `tests/type-contracts.test.ts` and adds ledger rows; the JS docs
-and twins already live in `embody/js/` and stay there until unit 2 edits them;
-the ledger opened at `e7b2ae27` and was not cut from `_TEMPLATE.md`, whose
-pass-banner, walked and found machinery is lens-migration's), the twin-ask
-bullets "its two twins arrive at unit 1's 0.1 split" and "put to the human
-before unit 1's 0.1" (answered: the twins moved with the code), the "Gates"
-sentence "not yet ruled" (ruled: six), and the `embody/js/` row's "its docs and
-twins arrive at unit 1's 0.1"; in [§ Refactor shape](#refactor-shape) "git mv +
-…" and "move the JS files late (wave 1)"; in [§ Your record](#your-record)
-"`ledgers/` opens at unit 1's 0.1 split"; and in [§ Pre-flight](#pre-flight) j1.
-**Paths, classified rather than rewritten:** today's files — the lists in
-[§ Measured sites](#measured-sites), `embody/tests/**`, and the "today's" / "now
-in" uses of `embody/index.ts`, `embody/types.ts` and
-`embody/lifecycle-phase-order.ts` — live under `embody/js/`; the shell's files —
-`embody/README.md` at [§ The join contract](#the-join-contract) and in
-[§ Your record](#your-record), `embody/types.ts` in
+**Rulings recorded after launch** live in
+[`ledgers/embody.md` § Rulings](./ledgers/embody.md#rulings-recorded-here-until-their-end-state-home-exists)
+in wording-and-date form, with their intended homes — the `Legacy*` transitional
+names; the transport of the JS region to `embody/js/` before Phase 0, twins
+included, landed at `6a981589`; six Phase-0 human gates; path-only re-points in
+the read-only quarry; foreign dirt report-and-proceed; the scaffolding review
+set, the agent's call under a standing overconfidence correction; AR-4 over
+transport-shaped commits; the accepted read-before-edit equivalence for scripted
+path-only rewrites; the quarry's two `sandbox.html` re-points; the wave-1 pause
+(the human enables ultracode there and the TDD units run as workflow
+subsessions) — and the block at the top of this brief names the sections whose
+sentences they falsified. **Paths, classified rather than rewritten:** today's
+files — every path in [§ Measured sites](#measured-sites) and
+[§ Deliberate reversals](#deliberate-reversals-of-the-prior-record),
+`embody/tests/**`, and every `embody/<file>` or `embody/<file>.js` that
+describes the current file (the "today's" / "now in" uses of `embody/index.ts`,
+`embody/types.ts`, `embody/lifecycle-phase-order.ts`, the `embody/types.js`
+import specifier and its `grep -rl` count) — live under `embody/js/`; the
+shell's files — `embody/README.md` at [§ The join contract](#the-join-contract)
+and in [§ Your record](#your-record), `embody/types.ts` in
 [§ Refactor shape](#refactor-shape)'s sequencing sentence, and `embody/DOCS.md`
 — do not exist yet and are unit 1's.
-
-- Reshaped spines keep their prior contract under a renamed `Legacy*` alias
-  tagged deprecated, with implementers and consumers re-pointed name-only in the
-  same 0.3 commit, so every Phase-0 commit stays at the nine-error tsc baseline
-  (human ruling 2026-09-16). Binds first at unit 3.
-- The JS embody region was transported to `src/lib/study-lenses/embody/js/` as
-  one semantically-null commit before Phase 0 — landed as `6a981589` — and the
-  two twins moved with it, which answers the twin-transport question in
-  [§ Phase 0](#phase-0)'s twin-ask bullets (human ruling 2026-09-16). Wave 1's
-  `git mv` line is discharged; the `embody()` rewire and the JS embodiment
-  object stay wave 1's.
-- Six Phase-0 human gates, one per unit (human ruling 2026-09-16). Binds first
-  at unit 1's gate.
-- The read-only quarry `src/lib/study-lenses/evaluators-deprecated/` received
-  path-only import re-points in that same commit (human ruling 2026-09-16).
-- Foreign dirt is report-and-proceed — "ignore other peer sessions and their
-  docs. proceed" (human ruling 2026-09-17 UTC, 2026-09-16 local); j1 no longer
-  halts.
 
 ## Deliberate reversals of the prior record
 
@@ -295,6 +277,22 @@ process narrative"_,
 The README states the present-tense contract; the commit body records the
 choice.
 
+- The package's stated invariant that _learner-facing display labels are
+  presentation, owned by the orchestrator's UI_ (the package glossary's
+  _lifecycle_ entry, `embody/js/types.ts`'s `LifecyclePhaseName` doc, and
+  [`embody/js/README.md` § The boundary](../../src/lib/study-lenses/embody/js/README.md#the-boundary))
+  is **reversed by the unifying principle** — the principle is the human's
+  (human ruling 2026-09-16); the reversal is the agent's derivation from it,
+  surfaced by the brief's AR-1 on 2026-09-17, and not itself a ruling: a phase
+  spec carries its own display copy. The ground is the tree's own rule for
+  strings whose author is outside the region — _"a string whose author is
+  outside this region travels on the projection"_ (`orchestrate/types.ts`, the
+  tray entry) — a foreign embodiment's phase copy is an outside author's string,
+  like a lens's `label`. Copy is not pedagogy; the "embody decides nothing about
+  pedagogy" charter survives. Recorded here so the three documents are
+  reconciled in the ledger, never in a README narrative: the package README
+  under row 21's owner, the two JS-side carriers under row 22 (unit 2) (found by
+  the brief's AR-1, 2026-09-17).
 - `RESUME.md`'s section _The finding that frames the refactor_ wanted a
   **`Language` container** owning parser, phases, evaluator, editor support and
   its own level registry. **Reversed** (human ruling 2026-09-16): independent
@@ -369,6 +367,14 @@ ACT
   a5. Confirm the Agent tool resolves subagent_type: tdd-worker and ar-1 … ar-5.
 ```
 
+> ⚠ a1's parenthetical `(AR-1 n/a, AR-2 n/a, AR-3 n/a, AR-4 n/a)` and its "gate
+> is AR-5" reasoning are superseded by the scaffolding review-set ruling of
+> 2026-09-17
+> ([`ledgers/embody.md` § Rulings](./ledgers/embody.md#rulings-recorded-here-until-their-end-state-home-exists)).
+> j1's HALT is superseded by the foreign-dirt ruling of the same date ("ignore
+> other peer sessions and their docs. proceed"): j1 no longer halts — the paths
+> are reported verbatim and the pre-flight proceeds.
+
 What the tag buys: an audit anchor
 (`git diff pre-language-agnostic-refactor..HEAD`). What it does **not** buy: a
 rollback — peers keep committing to `main`; the undo is `git revert` of your
@@ -389,8 +395,10 @@ unit's types edge to it): `embody/` shell → `embody/js/` → `lenses/` →
 **Gates.** Six units means six AR-1 and six AR-2 gates, one instance each, and —
 per the protocol as written — a human gate at the end of each Phase 0 (_"Phase 0
 still has exactly one, at the end"_). Consolidating the six into one gate where
-the human locks the DAG is **the human's option, not yet ruled**; until the
-human rules it in-session, six gates apply.
+the human locks the DAG is ~~**the human's option, not yet ruled**~~ (ruled
+2026-09-16: six gates, one per unit —
+[`ledgers/embody.md` § Rulings](./ledgers/embody.md#rulings-recorded-here-until-their-end-state-home-exists));
+~~until the human rules it in-session,~~ six gates apply.
 
 **The twin ask, exactly**
 ([DEV.md § Phase 0](../../DEV.md#phase-0-documentation-specification-before-any-code),
@@ -405,22 +413,26 @@ step 0.2):
   again — never carry it in a plan file.
 - _"Silence resolves to `none`"_ — but only where no twin document exists, and
   _per value_: _"Where a twin already exists, the tree is the answer."_ Standing
-  values `[relayed: authoring session 2026-09-16]`: `embody/` holds **both**
+  values `[relayed: authoring session 2026-09-16]`: ~~`embody/` holds **both**~~
+  (after the transport `embody/js/` holds both and the shell holds none —
+  [`ledgers/embody.md` § Rulings](./ledgers/embody.md#rulings-recorded-here-until-their-end-state-home-exists))
   `notional-machine.md` and `data-model.md` (`machine + data`); `evaluators/`
   holds `notional-machine.md` (`machine`); `orchestrate/` holds `ux/` (`user`);
   the `lenses/` and `language-levels/` spines hold none (four lenses — `quiz`,
   `scanme`, `socratize`, `spellme` — hold `ux/`; `jej` holds
   `notional-machine.md`). `embody/js/`'s standing value is `machine + data`: its
-  two twins arrive at unit 1's 0.1 split (below), so the lookup at unit 2's 0.2
-  finds them. After that split the `embody/` shell's lookup finds nothing, so
-  **the shell's standing value is `none`**: silence at its ask records `none`; a
-  yes adds whatever the human names.
+  ~~two twins arrive at unit 1's 0.1 split (below)~~ (they arrived with the
+  transport at `6a981589`), so the lookup at unit 2's 0.2 finds them. ~~After
+  that split~~ (after the transport) the `embody/` shell's lookup finds nothing,
+  so **the shell's standing value is `none`**: silence at its ask records
+  `none`; a yes adds whatever the human names.
 - The ask has two branches and no third question. **Where the two existing
-  `embody/` twins go is a separate scope question**, put to the human **before
-  unit 1's 0.1** (it governs the split). The plan's answer is "to `embody/js/`,
+  `embody/` twins go is a separate scope question**, ~~put to the human **before
+  unit 1's 0.1**~~ (answered: the twins moved with the code, human ruling
+  2026-09-16) ~~(it governs the split). The plan's answer is "to `embody/js/`,
   at unit 1's 0.1" — the human confirms or overrides; an override after the
   split costs re-doing 0.1 and re-running AR-1, bounded because nothing commits
-  before AR-2.
+  before AR-2.~~ (answered as above; no override window remains)
 - AR-1's inputs are the README **and every twin the value names** (a value whose
   artifact is not in the tree _"is a defect, and AR-1 reports it — or AR-5's
   documentation-sync check, at a declared ceremony that did not fire AR-1"_).
@@ -430,15 +442,60 @@ step 0.2):
   line reads `ceremony: full (AR-3 n/a, AR-4 n/a)` and names its gate set (AR-1,
   AR-2, AR-5), since no wave un-skips a type-contract suite.
 
-**Unit 1's 0.1 is a split, and the ledger opens there.** Writing the shell's
-`README.md` and `DOCS.md` in place would destroy the JavaScript half before unit
-2 exists to transport it. So unit 1's 0.1 writes the shell's README/DOCS **and,
-in the same step, transports the JS-specific content — README sections, DOCS
-sections, `data-model.md`, `notional-machine.md` — into `embody/js/`** as
-documentation (code moves in wave 1). Create `ledgers/` in this directory at
-that step (cut from `.planning-handoffs/lens-migration/ledgers/_TEMPLATE.md`
-after reading `.planning-handoffs/lens-migration/FIDELITY-METHOD.md`) and open
-the loss ledger with the split: _"Migration is transport, not authorship."_
+> ⚠ Superseded whole: the transport landed at `6a981589`; unit 1 is as
+> [`ledgers/embody.md` § Unit 1](./ledgers/embody.md#unit-1--the-shells-own-documents)
+> states — it writes only the shell's own `README.md`, `types.ts`, `DOCS.md` and
+> `tests/type-contracts.test.ts` and adds ledger rows; the ledger opened at
+> `e7b2ae27` and was not cut from `_TEMPLATE.md` (its column, disposition and
+> closer sets are its own). ~~**Unit 1's 0.1 is a split, and the ledger opens
+> there.** Writing the shell's `README.md` and `DOCS.md` in place would destroy
+> the JavaScript half before unit 2 exists to transport it. So unit 1's 0.1
+> writes the shell's README/DOCS **and, in the same step, transports the
+> JS-specific content — README sections, DOCS sections, `data-model.md`,
+> `notional-machine.md` — into `embody/js/`** as documentation (code moves in
+> wave 1). Create `ledgers/` in this directory at that step (cut from
+> `.planning-handoffs/lens-migration/ledgers/_TEMPLATE.md` after reading
+> `.planning-handoffs/lens-migration/FIDELITY-METHOD.md`) and open the loss
+> ledger with the split: _"Migration is transport, not authorship."_~~
+
+**Unit 1's AR-1 agenda** (agent-surfaced by the brief's own AR-1 on 2026-09-17,
+reviewed as `opus`; the human's to rule on before unit 1's 0.1 — none is a
+ruling yet):
+
+- Join-contract clause 3 ("a stage's key is a phase's name") is false for
+  JavaScript: `entwined` is a stage with no phase. Proposed: a cause carries an
+  origin in the embodiment's own vocabulary plus the phases it bars.
+- Nobody owns the freeze under a types-only shell, and clause 5 contradicts
+  that. Proposed: the module's builder freezes what it built; clause 5 becomes a
+  testable output property; the shell glossary gains _freeze exceptions_ (the JS
+  README's _freeze boundary_ is the JS sense).
+- One shared `Applicability` type cannot express the two stages (a one-argument
+  function is assignable to the two-argument type). Proposed:
+  `SnippetApplicability` for embodiment modules, `StudyApplicability` for
+  consumers.
+- The evaluator kind has no resolved home for `facts`; a required `facts` on the
+  JS widening trips the committed roster tripwires. Proposed: the opaque
+  embodiment is a required member of the base spec; the JS narrowing sits inside
+  `main` behind the module's guard.
+- The source-only `embody/scm/` proof slice proves clause 1 only. Proposed:
+  exactly one phase after `source` over trivially-derived data, plus a
+  conformance suite under `embody/tests/conformance/` registered by each
+  module's tests.
+- Scope, not design (AR-1 #5 and #6 over the ledger): the package's top-level
+  contract,
+  [`src/lib/study-lenses/README.md`](../../src/lib/study-lenses/README.md), is
+  named by no unit and no wave — its 23-entry glossary ("the naming contract for
+  the whole package") has eight entries the shell's fourteen terms touch, and
+  its §§ The five phases and The lifecycle is the interaction model assert at
+  package level what this mission reverses. This brief assigns the glossary's
+  final names to Phase 0 (§ The unifying principle) and the display-copy
+  reversal to unit 1's ledger rows (§ Deliberate reversals), while the ledger
+  scopes unit 1 to four files. Ruled (human ruling 2026-09-17): "you can make
+  necessary changes for this refactor _without losing nuance or otherwise
+  LLMcrapifyingcompressifying what's there_" — the glossary's touched entries
+  are unit 1's (ledger row 23), the JS-specific sections unit 6's (row 24), both
+  under the migration discipline: verbatim by default, every reword a row,
+  nothing compressed.
 
 **0.3 for moved code.** Transported green tests stay green and are transported,
 not re-authored; the skipped ZOMBIES suite is written for **new** behavior. (The
@@ -450,14 +507,14 @@ assertions — precedent
 `[relayed: authoring session 2026-09-16]` — and its DOCS `## Data flow` shows
 the envelope's data states.
 
-| Unit                                         | What Phase 0 establishes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `embody/` **shell** (reshaped region)        | The shared envelope only: the snippet, a phase spec (name + display copy), per-phase accessibility, the embodiment envelope with opaque facts, the embodiment-module contract (`id`, `label`, `applicability(snippet)`, the builder, `freezeExceptions` — acorn token types are process-global and the deep freeze must not reach them; today's `embody/index.ts` holds that set). Glossary: _snippet, language (the registered record; field `lang` is its id), goal, embodiment, embodiment module, phase, phase spec, accessibility, stage, stage cause, facts, opt-in, active embodiment, roster_. _Study_ is defined where it is owned — `orchestrate/`.                                                                                                                                                                                                                                                                                                                                    |
-| `embody/js/` (new module by move)            | The JS embodiment object. Moves in wave 1: `derive-tokens/ast/entwined/environment/accessibility/facts.ts`, `ecma-version.ts`, `is-node.ts`, `node-at-span.ts`, `to-stage-cause.ts`, the JS-specific types now in `embody/types.ts` (`Tokens`, `Entwined`, `Environment`, `Scope*`, `AstDerivation`, `ParenSpansByNode`, `AcornNode` …), the tests, `sandbox.html`; its docs and twins arrive at unit 1's 0.1. `lifecycle-phase-order.ts` is **retired**, not moved: the JS phase list is authored fresh in `embody/js/` as data with copy; its file removal is the human's — agents cannot delete ([§ Measured sites](#measured-sites)). Its glossary transports the region terms from today's [embody README § Glossary](../../src/lib/study-lenses/embody/js/README.md#glossary--region-terms). `ParenSpansByNode` is a `ReadonlyMap` on the published JS facts today — whether it stays one is this unit's call, ledgered either way. This unit owns the 58-site `embody()` rewire (wave 1). |
-| `lenses/` spine (reshaped contract)          | `Gateable.applicability(snippet, embodiment?)`; `LensProperties = { snippet, embodiment?, config }`; `phase` stays a plain string; `recommend(embodiment)` unchanged in role.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `evaluators/` spine (reshaped contract)      | `EvaluationSpec` base carries no JS axis; `run` and `intercept` widen their own spec with `execution`. `applicability(snippet, embodiment?)` coarse; `main(spec)` keeps refusing as data. The generator-surface rule stands: explicit type aliases, never the lib `AsyncGenerator` token.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `language-levels/` spine (reshaped contract) | Levels gain the uniform applicability; `validate`'s input is the level's own (opaque at the roster; the level narrows with its own guard); `snippetTypes` → language-owned goals. Two levels implement the spine: `jej/` and the injected-only exemplar `scaffold/`. ⚠ `lib/distilling/` landed 2026-09-16 (`5d58aa60`, _"the level spine stops declaring its own vocabulary"_) and `language-levels/types.ts` changed with it — **read the committed file before designing.**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `orchestrate/` (reshaped contract)           | `StudyLensesProperties` gains `lang` (initial) and the language table; the embodiment roster (`orchestrate/lib/composing/built-in-embodiments.ts` beside `built-in-lenses.ts`, append-only, loud collision); gate/attach/join arrive from `embody/`; the language dropdown; the embodiment selector (rendered only when >1 apply); rail, captions and labels read the active embodiment's phase specs; the `SettledSnippet` identity pin in `orchestrate/types.ts` (`_SettledPayloadIsExactlySettledSnippet`) follows the snippet's new shape.                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Unit                                         | What Phase 0 establishes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `embody/` **shell** (reshaped region)        | The shared envelope only: the snippet, a phase spec (name + display copy), per-phase accessibility, the embodiment envelope with opaque facts, the embodiment-module contract (`id`, `label`, `applicability(snippet)`, the builder, `freezeExceptions` — acorn token types are process-global and the deep freeze must not reach them; today's `embody/index.ts` holds that set). Glossary: _snippet, language (the registered record; field `lang` is its id), goal, embodiment, embodiment module, phase, phase spec, accessibility, stage, stage cause, facts, opt-in, active embodiment, roster_. _Study_ is defined where it is owned — `orchestrate/`.                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `embody/js/` (new module by move)            | The JS embodiment object. ~~Moves in wave 1~~ (moved at `6a981589`): `derive-tokens/ast/entwined/environment/accessibility/facts.ts`, `ecma-version.ts`, `is-node.ts`, `node-at-span.ts`, `to-stage-cause.ts`, the JS-specific types now in `embody/types.ts` (`Tokens`, `Entwined`, `Environment`, `Scope*`, `AstDerivation`, `ParenSpansByNode`, `AcornNode` …), the tests, `sandbox.html`; ~~its docs and twins arrive at unit 1's 0.1~~ (they arrived with the transport). `lifecycle-phase-order.ts` is **retired**, ~~not moved~~ (moved with the region; retired from `embody/js/`): the JS phase list is authored fresh in `embody/js/` as data with copy; its file removal is the human's — agents cannot delete ([§ Measured sites](#measured-sites)). Its glossary transports the region terms from today's [embody README § Glossary](../../src/lib/study-lenses/embody/js/README.md#glossary--region-terms). `ParenSpansByNode` is a `ReadonlyMap` on the published JS facts today — whether it stays one is this unit's call, ledgered either way. This unit owns the 58-site `embody()` rewire (wave 1). |
+| `lenses/` spine (reshaped contract)          | `Gateable.applicability(snippet, embodiment?)`; `LensProperties = { snippet, embodiment?, config }`; `phase` stays a plain string; `recommend(embodiment)` unchanged in role.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `evaluators/` spine (reshaped contract)      | `EvaluationSpec` base carries no JS axis; `run` and `intercept` widen their own spec with `execution`. `applicability(snippet, embodiment?)` coarse; `main(spec)` keeps refusing as data. The generator-surface rule stands: explicit type aliases, never the lib `AsyncGenerator` token.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `language-levels/` spine (reshaped contract) | Levels gain the uniform applicability; `validate`'s input is the level's own (opaque at the roster; the level narrows with its own guard); `snippetTypes` → language-owned goals. Two levels implement the spine: `jej/` and the injected-only exemplar `scaffold/`. ⚠ `lib/distilling/` landed 2026-09-16 (`5d58aa60`, _"the level spine stops declaring its own vocabulary"_) and `language-levels/types.ts` changed with it — **read the committed file before designing.**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `orchestrate/` (reshaped contract)           | `StudyLensesProperties` gains `lang` (initial) and the language table; the embodiment roster (`orchestrate/lib/composing/built-in-embodiments.ts` beside `built-in-lenses.ts`, append-only, loud collision); gate/attach/join arrive from `embody/`; the language dropdown; the embodiment selector (rendered only when >1 apply); rail, captions and labels read the active embodiment's phase specs; the `SettledSnippet` identity pin in `orchestrate/types.ts` (`_SettledPayloadIsExactlySettledSnippet`) follows the snippet's new shape.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 **The DAG is measured, not read off this brief.** At authoring,
 `grep -rl "embody/types.js"` found **67 live files** outside `embody/` importing
@@ -532,6 +589,10 @@ Wave 3 (🔍 — never        language dropdown · embodiment selector · the pr
                          highlighting and the source lenses attached · sandbox checkpoint → AR-5
 ````
 
+> ⚠ The `embody/js/` row's `git mv` landed before Phase 0, at `6a981589` (human
+> ruling 2026-09-16); the rest of that row — the JS embodiment object, the
+> loss-ledger rows, the `embody()` rewire — stays wave 1's.
+
 **Serialization set** — everything else is parallel by default
 ([AGENTS.principal.md § Orchestrated delegation](../../AGENTS.principal.md#orchestrated-delegation):
 _"serializing work the DAG allows in parallel wastes the human's wall-clock and
@@ -549,9 +610,10 @@ needs prose, not just a key); the `SettledSnippet` identity pin (fails
 the package-root `README.md`/`DOCS.md`/glossary — **orchestrator-owned; no
 worker touches them.**
 
-**Sequencing insight:** land the shell contracts early (Phase 0), move the JS
-files late (wave 1). After Phase 0 commits, `embody/types.ts` is stable; the
-`git mv` is a rename nobody else touches.
+**Sequencing insight:** land the shell contracts early (Phase 0), ~~move the JS
+files late (wave 1)~~ (moved before Phase 0, at `6a981589`). After Phase 0
+commits, `embody/types.ts` is stable; ~~the `git mv` is a rename nobody else
+touches~~ (landed at `6a981589`).
 
 ## Waves
 
@@ -573,7 +635,10 @@ and
    every twin the module owes (AR-4 checks twin-doc conformance); the explicit
    `no sandbox checkpoint: <reason>` declaration (a unit that owes a 🔍 is not
    fanned out); and the explicit governance-read instruction. Spawn workers with
-   the Agent tool as `subagent_type: tdd-worker`.
+   the Agent tool as `subagent_type: tdd-worker`. Under the `Legacy*` ruling
+   (2026-09-16), every wave-1 brief also names which contract the worker flips —
+   the `Legacy*` alias it retires and the final name it implements — and forbids
+   touching any other spine's alias.
 4. **Validate the decomposition context-free before each wave** (mandatory): a
    fresh agent holding only the launch prompts + repo access reports where each
    worker would stumble, guess or block. Apply must-fix findings first.
@@ -789,8 +854,8 @@ AR-5's findings. The twin ask is **not** a stop. Push is always the human's.
 
 ## Your record
 
-- Campaign record: this directory. `ledgers/` opens at unit 1's 0.1 split
-  (above).
+- Campaign record: this directory. ~~`ledgers/` opens at unit 1's 0.1 split~~
+  (opened at `e7b2ae27`) (above).
 - **Every** commit carries a settings line and is announced with full SHA +
   message; the campaign's own SHA list is what AR-5 receives, at every wave
   close and at the end. The first Phase-0 commit also records the

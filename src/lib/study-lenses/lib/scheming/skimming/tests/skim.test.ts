@@ -109,7 +109,7 @@ describe('skim', () => {
 		});
 	});
 
-	describe.skip('many — sequence and nesting', () => {
+	describe('many — sequence and nesting', () => {
 		it('a flat list keeps its elements in written order', () => {
 			expect(skim('(1 2 3)').tree).toStrictEqual([['1', '2', '3']]);
 		});
@@ -143,7 +143,7 @@ describe('skim', () => {
 		});
 	});
 
-	describe.skip('boundaries — a leaf is the source, verbatim', () => {
+	describe('boundaries — a leaf is the source, verbatim', () => {
 		it('a string literal keeps its quotes', () => {
 			expect(skim('"hi"').tree).toStrictEqual(['"hi"']);
 		});
@@ -165,7 +165,7 @@ describe('skim', () => {
 		});
 	});
 
-	describe.skip('boundaries — what carries no shape', () => {
+	describe('boundaries — what carries no shape', () => {
 		it('a line comment leaves nothing behind', () => {
 			expect(skim('; a note').tree).toStrictEqual([]);
 		});

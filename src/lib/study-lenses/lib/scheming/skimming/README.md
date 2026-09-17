@@ -176,9 +176,11 @@ its structure is [`./DOCS.md`](./DOCS.md).
 - **Abbreviation and datum-comment resolution.** The seam passes `'` and `#;` on
   as markers; deciding what they attach to is a structural question.
 - **Freezing everything it publishes.** `scan` freezes nothing, and that is a
-  published obligation rather than an omission [measured: `Object.isFrozen`
-  false on the outcome, both arrays, every token, every span and every
-  position]. Each branch is frozen as it closes; the result object, `spans`,
+  published obligation rather than an omission [measured:
+  `npx esbuild ../lib/lexing/scan.ts --bundle --format=esm` then
+  `const o = scan('(a "b")')` and `Object.isFrozen` over `o`, `o.tokens`,
+  `o.failures`, `o.tokens[0]`, `o.tokens[0].span` and its two positions] — all
+  seven false. Each branch is frozen as it closes; the result object, `spans`,
   `failures`, and every span and position are frozen to the bottom. **Per call,
   not per object**: this module and `reading/` each call `scan` themselves, so
   their graphs are disjoint and neither may assume the other froze anything.
@@ -241,22 +243,23 @@ tree is what it keeps drawing.
 module and four arrive from the seam** [read: `../lib/lexing/README.md`
 [§ Nine causes, four of them this seam's](../lib/lexing/README.md#nine-causes-four-of-them-this-seams)]:
 
-| source            | result                                                                                                               |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `(a b`            | `[['a','b']]` · one `unclosed-list`, spanning the open delimiter alone                                               |
-| `(((`             | `[[[[]]]]` · **three** `unclosed-list`, one per open frame                                                           |
-| `)))`             | `[]` · **three** `unexpected-close`; each is recorded and discarded                                                  |
-| `(a]`             | `[['a']]` · **one** `delimiter-mismatch` — the close consumes the frame, so one typo yields one failure              |
-| `'` / `#;` at end | one `dangling-prefix`, named for the condition so a dangling `,@` is not reported as a dangling quote                |
-| `"foo (bar`       | one `unterminated-string`, and **no** spurious `unclosed-list` — the seam consumes the whole run and emits no `open` |
-| `"a\qb"`          | one `invalid-escape`, and the string still completes                                                                 |
-| `#\| a`           | one `unterminated-block-comment`                                                                                     |
-| `1.2.3`           | one `unreadable-token`                                                                                               |
-| `(1 2 . 3)`       | `[['1','2','.','3']]` · **no failure**                                                                               |
-| `.`               | `['.']` · **no failure**                                                                                             |
-| `[1 2]`           | `[['1','2']]` — identical to `(1 2)`                                                                                 |
-| `; note`          | `[]` — comments carry no shape                                                                                       |
-| `#;(a) b`         | `['b']`                                                                                                              |
+| source            | result                                                                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `(a b`            | `[['a','b']]` · one `unclosed-list`, spanning the open delimiter alone                                                  |
+| `(((`             | `[[[[]]]]` · **three** `unclosed-list`, one per open frame                                                              |
+| `)))`             | `[]` · **three** `unexpected-close`; each is recorded and discarded                                                     |
+| `(a]`             | `[['a']]` · **one** `delimiter-mismatch` — the close consumes the frame, so one typo yields one failure                 |
+| `'` / `#;` at end | one `dangling-prefix`, named for the condition so a dangling `,@` is not reported as a dangling quote                   |
+| `(a ')`           | `[['a']]` · one `dangling-prefix` — a frame closing with markers still pending reports one per marker and discards them |
+| `"foo (bar`       | one `unterminated-string`, and **no** spurious `unclosed-list` — the seam consumes the whole run and emits no `open`    |
+| `"a\qb"`          | one `invalid-escape`, and the string still completes                                                                    |
+| `#\| a`           | one `unterminated-block-comment`                                                                                        |
+| `1.2.3`           | one `unreadable-token`                                                                                                  |
+| `(1 2 . 3)`       | `[['1','2','.','3']]` · **no failure**                                                                                  |
+| `.`               | `['.']` · **no failure**                                                                                                |
+| `[1 2]`           | `[['1','2']]` — identical to `(1 2)`                                                                                    |
+| `; note`          | `[]` — comments carry no shape                                                                                          |
+| `#;(a) b`         | `['b']`                                                                                                                 |
 
 **`misplaced-dot` is the one cause this module can never construct.** A branch
 is an element list, so there is no position a `.` cannot occupy and nothing to
@@ -322,8 +325,9 @@ skimming/
 ```
 
 There is no twin document. `twin-doc: none` was the recorded answer at Phase 0
-step 0.2; the machine story lives in [`./DOCS.md`](./DOCS.md#execution-phases)
-and the data story in this document and [`./types.ts`](./types.ts).
+step 0.2; the machine story lives in
+[§ Execution phases](./DOCS.md#execution-phases) and the data story in this
+document and [`./types.ts`](./types.ts).
 
 ## Navigation
 

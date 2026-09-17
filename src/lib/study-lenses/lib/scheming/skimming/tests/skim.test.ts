@@ -11,7 +11,7 @@ describe('skim', () => {
 		});
 
 		it('empty source → no spans', () => {
-			expect(skim('').spans).toStrictEqual({});
+			expect(Object.keys(skim('').spans)).toStrictEqual([]);
 		});
 
 		it('empty source → no failures', () => {
@@ -73,6 +73,10 @@ describe('skim', () => {
 		it('a span carries a zero-based column', () => {
 			expect(skim('foo').spans['$.0']?.startPosition.column).toBe(0);
 		});
+
+		it('a leaf narrows by testing the string case positively', () => {
+			expect(typeof skim('foo').tree[0]).toBe('string');
+		});
 	});
 
 	describe.skip('one — a single branch', () => {
@@ -94,6 +98,10 @@ describe('skim', () => {
 
 		it('an element is addressed under its branch', () => {
 			expect(skim('(a)').spans['$.0.0']?.start).toBe(1);
+		});
+
+		it('a branch is not a string', () => {
+			expect(typeof skim('(a)').tree[0]).not.toBe('string');
 		});
 	});
 
@@ -177,6 +185,10 @@ describe('skim', () => {
 		it('a dot at top level is a leaf, not a failure', () => {
 			expect(skim('.').failures).toStrictEqual([]);
 		});
+
+		it('a lone dot is an ordinary leaf', () => {
+			expect(skim('.').tree).toStrictEqual(['.']);
+		});
 	});
 
 	describe.skip('boundaries — abbreviations keep the character typed', () => {
@@ -237,6 +249,18 @@ describe('skim', () => {
 		it('the surviving sexp is addressed at index zero', () => {
 			expect(skim('#;a b').spans['$.0']?.start).toBe(4);
 		});
+
+		it('a marker before an abbreviation discards the whole quoted form', () => {
+			expect(skim("#;'(1 2) x").tree).toStrictEqual(['x']);
+		});
+
+		it('two markers discard two sexps', () => {
+			expect(skim('#;#;a b').tree).toStrictEqual([]);
+		});
+
+		it('commenting out a broken form does not hide that it is broken', () => {
+			expect(skim('#;(a').failures[0]?.cause).toBe('unclosed-list');
+		});
 	});
 
 	describe.skip('interfaces — the JSON guarantee', () => {
@@ -278,14 +302,24 @@ describe('skim', () => {
 			expect(Object.isFrozen(skim('(a)').spans['$.0'])).toBe(true);
 		});
 
+		it('the failures list is frozen', () => {
+			expect(Object.isFrozen(skim('(a').failures)).toBe(true);
+		});
+
+		it("a failure's position is frozen to the bottom", () => {
+			expect(Object.isFrozen(skim('(a').failures[0]?.span.startPosition)).toBe(
+				true,
+			);
+		});
+
 		it("a span's position is frozen to the bottom", () => {
 			expect(Object.isFrozen(skim('(a)').spans['$.0']?.startPosition)).toBe(
 				true,
 			);
 		});
 
-		it('a leaf narrows by testing the string case positively', () => {
-			expect(typeof skim('(a)').tree[0]).not.toBe('string');
+		it('an unknown path is a miss, not an inherited member', () => {
+			expect(skim('(a)').spans['toString']).toBeUndefined();
 		});
 	});
 
@@ -312,6 +346,10 @@ describe('skim', () => {
 
 		it('one failure lands per open frame', () => {
 			expect(skim('(((').failures).toHaveLength(3);
+		});
+
+		it('every unclosed frame still reaches the tree', () => {
+			expect(skim('(((').tree).toStrictEqual([[[[]]]]);
 		});
 
 		it('a partially closed nest keeps the shape it reached', () => {
@@ -362,6 +400,10 @@ describe('skim', () => {
 
 		it('a dangling prefix leaves nothing in the tree', () => {
 			expect(skim("(a ')").tree).toStrictEqual([['a']]);
+		});
+
+		it('a prefix still pending when its frame closes is reported', () => {
+			expect(skim("(a ')").failures[0]?.cause).toBe('dangling-prefix');
 		});
 	});
 

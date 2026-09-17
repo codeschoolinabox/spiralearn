@@ -45,7 +45,7 @@ import type { SourceFailure, SourceSpan } from '../lib/lexing/types.js';
  * @remarks
  * VERBATIM, delimiters and escape characters included: the symbol `hello` is
  * `'hello'` and the string literal `"hello"` is `'"hello"'`, so the two cannot
- * collide. `"a\nb"` is the seven characters `"a\nb"` — a backslash and an `n`,
+ * collide. `"a\nb"` is the six characters `"a\nb"` — a backslash and an `n`,
  * NOT a newline.
  *
  * This is why skimming slices the source and never reads `Token.lexeme`, which
@@ -116,7 +116,12 @@ type SexpPath = string;
  * last character its contents reached.
  *
  * The `| undefined` is hand-written because `noUncheckedIndexedAccess` is off
- * in this repo — an unknown path is a miss, not a crash.
+ * in this repo, and it is honest only because the index is built on a NULL
+ * PROTOTYPE. A plain object literal inherits `toString`, `constructor` and
+ * `__proto__`, so a consumer walking a path string it did not mint would
+ * receive a function typed as {@link SourceSpan} and crash one frame later on
+ * `.start`. `Object.create(null)` is what makes an unknown path a miss rather
+ * than an inherited member; DOCS.md carries it as a structural constraint.
  *
  * Shares a NAME with `reading/`'s `SpansByPath` and not a key type. A module
  * importing both must alias one.

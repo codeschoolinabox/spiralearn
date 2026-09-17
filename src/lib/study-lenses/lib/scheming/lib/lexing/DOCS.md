@@ -286,3 +286,5 @@ case of the other. The seam sits where the agreement stops.
 - [`../../README.md`](../../README.md) — the `scheming/` region.
 - [`../../reading/DOCS.md`](../../reading/DOCS.md) — the consumer that folds
   these tokens into datums.
+- [`../../skimming/DOCS.md`](../../skimming/DOCS.md) — the consumer that folds
+  the same tokens into a flat n-ary array.

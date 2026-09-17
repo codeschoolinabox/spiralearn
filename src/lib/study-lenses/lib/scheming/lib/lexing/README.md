@@ -547,4 +547,5 @@ ignorance above: remove that property and a named test fails.
   [`./LOSS-LEDGER.md`](./LOSS-LEDGER.md) — a burn-down; whoever empties it
   deletes it, and removes the two references above with it.
 - Consumers: [`reading/`](../../reading/README.md) folds these tokens into
-  datums; `skimming/` folds them into a flat n-ary array.
+  datums; [`skimming/`](../../skimming/README.md) folds them into a flat n-ary
+  array.

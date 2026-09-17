@@ -27,7 +27,9 @@ promised.
 discard.** `reading/` settles by throwing every datum away when any failure was
 recorded; here the tree survives its own failures and is published beside them.
 That is one branch not taken, and it is the structural expression of the
-leniency [README.md](./README.md#edge-cases-the-refusal-map) argues for.
+leniency
+[§ Edge cases (the refusal map)](./README.md#edge-cases-the-refusal-map) argues
+for.
 
 ## Execution phases
 
@@ -50,7 +52,10 @@ leniency [README.md](./README.md#edge-cases-the-refusal-map) argues for.
      a matching `close` pops it, freezes its elements, records its span from
      open through close, and places it in the parent.
    - A **pending-prefix list** holds abbreviation markers. The next sexp placed
-     is wrapped as `[prefixLeaf, sexp]`, once per pending marker.
+     is wrapped as `[prefixLeaf, sexp]`, once per pending marker. **A frame that
+     closes with markers still pending records one `dangling-prefix` per marker
+     and discards them** — the marker never reaches the tree, because there is
+     no sexp for it to wrap and inventing one would be repair.
    - A **discard count** holds datum-comment markers. It is consulted **after**
      prefix wrapping, so `#;'(1 2)` discards the whole quoted form rather than
      the apostrophe — a consequence of where the marker is resolved, not a rule
@@ -121,6 +126,14 @@ the boundary, before any of this runs.)
   that crosses a directory is down into
   [`../lib/lexing/`](../lib/lexing/DOCS.md), which keeps the region's
   non-composition rule true as written.
+- **`spans` is built on a null prototype.** `Object.create(null)`, so an unknown
+  path is `undefined` rather than an inherited member. Its keys are paths this
+  module minted, but a consumer may hold an arbitrary string — a lens reading
+  one out of a DOM attribute, say — and a `Record` lookup is the one place this
+  module could hand back something it never put there. On a plain object literal
+  `spans['toString']` is a function typed as a span, and the crash lands a frame
+  later on `.start` [measured: `node -e "console.log(typeof ({})['toString'])"`
+  → `function`].
 - **No barrel file.** [`skim.ts`](./skim.ts) is the public surface; the path is
   the contract.
 

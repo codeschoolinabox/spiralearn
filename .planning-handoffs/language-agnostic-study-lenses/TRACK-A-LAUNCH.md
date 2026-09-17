@@ -240,23 +240,33 @@ the same local evening — the pre-flight ruling is stamped 2026-09-17 in
 `git log --format=%ad --date=iso-local` is the key). Each is cited in a commit
 body — `b8458e10` forward-cites the two that bind later — and
 [`ledgers/embody.md`](./ledgers/embody.md) carries them until their end-state
-home exists. **Unit 1 is as the ledger's § Pass 2 states; where this brief's
-[§ Phase 0](#phase-0) differs, the ledger governs.** The rulings supersede: in
-[§ Phase 0](#phase-0) the sentences "code moves in wave 1" and "Moves in wave
-1", the paragraph "Unit 1's 0.1 is a split, and the ledger opens there" (unit 1
-writes only the shell's own `README.md`, `types.ts`, `DOCS.md` and
-`tests/type-contracts.test.ts` and adds ledger rows; the JS docs and twins
-already live in `embody/js/` and stay there until unit 2 edits them; the ledger
-opened at `e7b2ae27` and was not cut from `_TEMPLATE.md`, whose pass-banner,
-walked and found machinery is lens-migration's), the twin-ask bullets "its two
-twins arrive at unit 1's 0.1 split" and "put to the human before unit 1's 0.1"
-(answered: the twins moved with the code), the "Gates" sentence "not yet ruled"
-(ruled: six), and the `embody/js/` row's "its docs and twins arrive at unit 1's
-0.1"; in [§ Refactor shape](#refactor-shape) "git mv + …" and "move the JS files
-late (wave 1)"; in [§ Your record](#your-record) "`ledgers/` opens at unit 1's
-0.1 split"; in [§ Pre-flight](#pre-flight) j1; and every `embody/<file>` path in
-this brief — [§ Measured sites](#measured-sites) included — now reads
-`embody/js/<file>`.
+home exists. **Unit 1 is as the ledger's
+[§ Pass 2](./ledgers/embody.md#pass-2--the-split-unit-1-embody-shell--open)
+states, and ruling homes are as its rulings section states; where this brief's
+[§ Phase 0](#phase-0) or [§ Your record](#your-record) differs, the ledger
+governs.** The rulings supersede: in [§ Phase 0](#phase-0) the sentences "code
+moves in wave 1" and "Moves in wave 1", the clause "retired, not moved" (the
+file was moved byte-identical with the region; it is retired from `embody/js/`,
+where the transport placed it), the paragraph "Unit 1's 0.1 is a split, and the
+ledger opens there" (unit 1 writes only the shell's own `README.md`, `types.ts`,
+`DOCS.md` and `tests/type-contracts.test.ts` and adds ledger rows; the JS docs
+and twins already live in `embody/js/` and stay there until unit 2 edits them;
+the ledger opened at `e7b2ae27` and was not cut from `_TEMPLATE.md`, whose
+pass-banner, walked and found machinery is lens-migration's), the twin-ask
+bullets "its two twins arrive at unit 1's 0.1 split" and "put to the human
+before unit 1's 0.1" (answered: the twins moved with the code), the "Gates"
+sentence "not yet ruled" (ruled: six), and the `embody/js/` row's "its docs and
+twins arrive at unit 1's 0.1"; in [§ Refactor shape](#refactor-shape) "git mv +
+…" and "move the JS files late (wave 1)"; in [§ Your record](#your-record)
+"`ledgers/` opens at unit 1's 0.1 split"; and in [§ Pre-flight](#pre-flight) j1.
+**Paths, classified rather than rewritten:** today's files — the lists in
+[§ Measured sites](#measured-sites), `embody/tests/**`, and the "today's" / "now
+in" uses of `embody/index.ts`, `embody/types.ts` and
+`embody/lifecycle-phase-order.ts` — live under `embody/js/`; the shell's files —
+`embody/README.md` at [§ The join contract](#the-join-contract) and in
+[§ Your record](#your-record), `embody/types.ts` in
+[§ Refactor shape](#refactor-shape)'s sequencing sentence, and `embody/DOCS.md`
+— do not exist yet and are unit 1's.
 
 - Reshaped spines keep their prior contract under a renamed `Legacy*` alias
   tagged deprecated, with implementers and consumers re-pointed name-only in the

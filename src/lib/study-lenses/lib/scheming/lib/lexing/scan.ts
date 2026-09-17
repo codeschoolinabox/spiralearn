@@ -741,9 +741,9 @@ function draftAt(
  *
  * @remarks
  * THE ONLY PLACE IN THIS MODULE THAT TURNS A CHARACTER INTO A LINE OR A
- * COLUMN. Every other site copies what this one measured, which is the half of
- * DOCS.md § Decisions' "positions are measured once, here, while characters
- * are being read" that is load-bearing: no offset is ever converted to a position
+ * COLUMN. Every other site copies what this one measured, which is what
+ * DOCS.md § Decisions' "Positions are measured once, here, while characters
+ * are being read" makes load-bearing: no offset is ever converted to a position
  * elsewhere, and the structural stage never re-derives one.
  *
  * It is NOT a claim that each character is read once. A token's characters are

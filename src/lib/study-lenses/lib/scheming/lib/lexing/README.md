@@ -181,6 +181,8 @@ two, and a lone `\r` does not end a line.
 
 **Position** — `line` 1-based, `column` 0-based, matching acorn's
 `locations: true` output and the convention the shared `lib/` tier already uses.
+A **restatement** of an offset, carried so a consumer can render without
+re-scanning — never a second identity.
 
 **Failure** — a typed refusal: a cause and a span. A value, never a thrown
 exception. It carries no id and no ordinal, because two failures with the same
@@ -483,7 +485,7 @@ would be adding a rule rather than restoring one.
   every span it measured and every failure it recorded travel **by reference**
   into a consumer's projections. Every span and failure `scan` returns is
   **owned and frozen by the caller that made that call**. Correspondingly,
-  **nothing here may pool a span OR A POSITION, or adjust either after measuring
+  **nothing here may pool a span or a position, or adjust either after measuring
   it** — a consumer may build new span objects around these position objects, so
   a pooled position survives a correct span rule.
 

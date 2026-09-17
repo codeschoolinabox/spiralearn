@@ -137,9 +137,13 @@ type ScanStep = { readonly end: number } & (
  * @returns Every token in the source with its span, and every lexical failure
  *   found along the way. Both lists are complete — a failure never truncates
  *   the token sequence.
- * @throws {Error} If `source` is not a string. A malformed call is an
- *   infrastructure fault; every malformed-SOURCE condition is a returned
- *   failure instead.
+ * @throws {TypeError} If `source` is not a primitive string — a boxed
+ *   `String` object included. This is the only throw a malformed CALL
+ *   produces; every malformed-SOURCE condition is a returned failure instead.
+ * @throws {Error} If a sub-scanner ever returns a step that does not advance
+ *   the cursor. Not part of the contract and not reachable today — a
+ *   defensive assertion on an invariant no type enforces, kept because the
+ *   failure it forecloses is a heap exhaustion rather than a test failure.
  *
  * @remarks
  * Comments: a line comment runs to its newline, a block comment to its matching
@@ -154,6 +158,8 @@ type ScanStep = { readonly end: number } & (
  */
 /* eslint-disable functional/immutable-data -- local accumulator, never escapes until returned */
 export default function scan(source: string): ScanOutcome {
+	guardSource(source);
+
 	const tokens: Token[] = [];
 	const failures: ReadFailure[] = [];
 	let cursor: Cursor = { offset: 0, line: 1, lineStart: 0 };
@@ -418,6 +424,43 @@ function scanOneToken(source: string, start: number): ScanStep {
 	}
 
 	return scanWordToken(source, start);
+}
+
+/**
+ * Refuse a call that did not hand over a string.
+ *
+ * @remarks
+ * DELIBERATELY REDUNDANT with the entry point's identical check, and the
+ * sketch says why: this stage is separately importable, so it must not be the
+ * one file in the module that answers a malformed call with a `TypeError`
+ * thrown from somewhere inside itself [read: DOCS.md § Structural constraints
+ * — "Each stage guards its own input, because each is separately importable"].
+ *
+ * A PRIMITIVE string, not a string-like object. `typeof new String('x')` is
+ * `'object'`, so a boxed string is refused even though it would index and
+ * measure correctly — matching every other `typeof` guard in this repository
+ * rather than inventing a looser rule for one module.
+ *
+ * `typeof` rather than a nullish check, and the reason is an array: it has a
+ * `length` and it indexes to single-character strings, so an array source
+ * would run this whole stage to completion and return a plausible-looking
+ * garbage result. Only a type check forecloses that.
+ *
+ * A `TypeError`, and that was settled by the repository rather than chosen
+ * here: `unicorn/prefer-type-error` rejects a plain `Error` for a type check.
+ * Which also resolves what the sketch's wording could be read two ways about
+ * — it warns against answering a malformed call with a `TypeError` thrown
+ * from somewhere INSIDE the stage, not against throwing a deliberate one at
+ * the boundary. This is the deliberate one.
+ *
+ * The condition is unreachable under TypeScript, and that is the point — the
+ * caller it defends against is untyped JavaScript, which this package is
+ * consumed by.
+ */
+function guardSource(source: string): void {
+	if (typeof source !== 'string') {
+		throw new TypeError('scan: source must be a string');
+	}
 }
 
 /** A step that produced a token and nothing else. */

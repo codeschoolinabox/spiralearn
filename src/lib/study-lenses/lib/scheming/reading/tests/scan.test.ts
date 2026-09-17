@@ -639,10 +639,13 @@ describe('scan', () => {
 		});
 	});
 
-	describe.skip('interfaces — the call itself', () => {
-		it('a non-string source throws', () => {
-			expect(() => scan(42 as unknown as string)).toThrow();
-		});
+	describe('interfaces — the call itself', () => {
+		it.each([[42], [null], [undefined], [{}], [['a', ' ', 'b']]])(
+			'a non-string source (%p) throws a TypeError',
+			(source) => {
+				expect(() => scan(source as unknown as string)).toThrow(TypeError);
+			},
+		);
 
 		it('the same source twice gives the same tokens', () => {
 			expect(scan('(a b)').tokens).toEqual(scan('(a b)').tokens);

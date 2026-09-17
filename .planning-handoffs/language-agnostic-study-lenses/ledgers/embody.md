@@ -54,7 +54,10 @@ is rows 14–17 and the corrections to rows 3, 4, 6 and 7, recorded under
 **Out of scope.** Source-code changes (the transport is semantically null;
 nothing but paths is enumerated). Foreign trees: dated briefs, resumption points
 and mothballed records elsewhere (`.planning-handoffs/**`,
-`src/lib/embody/**/.handoff/`) keep the path they describe and are not
+`src/lib/embody/**/.handoff/`) — and the legacy `src/lib/embody/**` tree whole,
+five of whose live files name `src/lib/study-lenses/embody/lib/evaluating/…`
+paths this region never held, a defect of that tree's own in row 6's class (the
+fifth AR-5 round, concern 8) — keep the path they describe and are not
 enumerated; a live flag file is (row 8). `lib/scheming/` is never edited; a
 `peer-session` row is learned by its locator, run against `HEAD`, and discharged
 when that locator prints nothing.
@@ -103,7 +106,16 @@ when that locator prints nothing.
   of this file.
 - **locator**: the command on a row's evidence line that recomputes the row's
   fact; where it reads the tree it reads `HEAD`, except over this campaign's own
-  directory, where it reads the working copy being committed.
+  directory, where it reads the working copy being committed, and except over a
+  path inside the committing unit's own pathspec, where it reads the index — the
+  copy being committed (`git show :<path>`, `git ls-files`) — so that the record
+  stays valid on both sides of a commit that changes `src/` and this ledger
+  together; a peer's unstaged edits discharge nothing either way, while a peer's
+  _staged_ edit is indistinguishable from the unit's own — the shared index is
+  the limit, and the mitigation is to stage and run the acceptance test in the
+  same step as the commit (the index exception was added by unit 1, 2026-09-17,
+  on the same ground as the campaign-directory one;
+  [§ Losses](#losses-of-this-ledgers-own-revisions) enumerates).
 - **a1 … a5, g1 … g4, j1, j2**: the pre-flight steps of the brief's
   [§ Pre-flight](../TRACK-A-LAUNCH.md#pre-flight).
 - **residue**: a review's concerns carried to a later commit rather than fixed
@@ -115,8 +127,12 @@ when that locator prints nothing.
   responses are in the commit body that opens "resolving AR-5 #n's findings",
   resolved to one hash by
   `git log --format=%h --grep="resolving AR-5 #n's findings" -- .planning-handoffs/language-agnostic-study-lenses`
-  (#1 → `e7b2ae27`, #2 → `9b506367`, #3 → `3f1daffe`; #4 → the commit that lands
-  this revision, whose body opens with that phrase).
+  (#1 → `e7b2ae27`, #2 → `9b506367`, #3 → `3f1daffe`, #4 → `71a8866e`; #5 → the
+  commit that lands this revision — unit 1's, whose body carries that phrase). A
+  round's resolving body opens with the round's verdict, its certainty, the SHA
+  list it reviewed and the reviewed-as model id, and every number that body
+  publishes is derived by running the published string after the body is written
+  (AR-5 #5, concern 1).
 
 ## Columns, dispositions, closers
 
@@ -154,7 +170,9 @@ locator's output.
   is OPEN while the locator's live output differs from its recorded output (the
   evidence walk under [§ Verification](#verification)). A locator over anything
   outside this campaign's directory reads `HEAD` (`git grep … HEAD -- <path>`),
-  never the working tree: a peer's uncommitted edits discharge nothing.
+  never the working tree — or the index, over a path inside the committing
+  unit's own pathspec ([§ Vocabulary](#vocabulary), _locator_): a peer's
+  uncommitted edits discharge nothing.
 - **verified** — `AR-5 #n @ <blob>`: the pre-merge round that read the row's
   discharging commit or ran the row's locator, and the first eight characters of
   this file's blob id at the commit that round reviewed
@@ -203,32 +221,32 @@ by the sixth; row 22 is the two JS-side carriers of the display-copy reversal,
 opened by the sixth; rows 23 and 24 are row 21's split on the human's ruling of
 2026-09-17.
 
-| #   | item                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | disposition                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | closer                | verified |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | -------- |
-| 1   | the whole region: 36 tracked files (13 implementers, `index.ts`, `types.ts`, `lifecycle-phase-order.ts`, `sandbox.html`, `README.md`, `DOCS.md`, `notional-machine.md`, `data-model.md`, 15 tests)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `moved → src/lib/study-lenses/embody/js/**` (same names one directory down; 28 files byte-identical, R100)                                                                                                                                                                                                                                                                                                                                                                                                                              | ledger                |          |
-| 2   | outward relative references inside 8 moved files (the evidence lists them)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `re-pointed (path only — one ../ deeper; prettier re-wrapped README.md, DOCS.md, notional-machine.md)`                                                                                                                                                                                                                                                                                                                                                                                                                                  | ledger                |          |
-| 3   | every reference to a moved file from outside the region: 137 files (evaluators 20, evaluators-deprecated 11, lenses 38, lib 45, orchestrate 23) — imports, doc links, html script tags, `.oracle-staged` fixtures, prose paths                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `re-pointed (path only: embody/ → embody/js/; nineteen distinct targets, not the three the commit body names — rows 14 and 16 carry the two kinds it omits; 18 outside files re-wrapped by prettier, which with row 2's three make the body's 21; seven of the 18 are import lists split across lines, each gaining one trailing comma)`                                                                                                                                                                                                | ledger                |          |
-| 4   | `6a981589`'s body: four wrong numbers (immutable)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `corrected (README.md is R093, not "96–99%"; 16 markdown documents re-pointed among the 137 outside files, not 20 — 20 counted the region's own four docs, of which data-model.md had no change; 5 sandbox.html pages, not 4 — 3 live, 2 quarry; seven import lists split, not "four" — four is the count of distinct identifiers that gained the comma)`                                                                                                                                                                               | ledger                |          |
-| 5   | `src/lib/study-lenses/lib/scheming/reading/README.md` (three links) and `reading/data-model.md` (one) — links into the old root                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `kept verbatim` by this campaign — `lib/scheming/` is isolated and untouched (standing ruling); the peer re-pointed all four in its own commit `189785f3` (2026-09-17), which discharges the row                                                                                                                                                                                                                                                                                                                                        | peer-session          |          |
-| 6   | `src/lib/study-lenses/lenses/agent-lenses.concept.md` — nine references into `embody/`: eight kept dangling (this row); the ninth, line 236, resolved into the region and was re-pointed (row 3's group)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `kept verbatim` — the eight were dangling at baseline (paths the region never held; the author meant the legacy `src/lib/embody/` tree): a baseline defect, not a transport loss; re-aiming them at the legacy tree is the human's                                                                                                                                                                                                                                                                                                      | human                 |          |
-| 7   | `src/lib/study-lenses/lenses/debug-props/types.ts` line 10 — JSDoc prose naming the old root                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `kept verbatim` — a resolver miss, not a deliberate exception: five delimited prose paths were rewritten (row 16) and this undelimited one was not; which rule missed it is not reproducible (the resolver was not committed). It re-resolves to the shell's `types.ts` once unit 1 writes it; the wave-1 `debug-props` worker decides its wording                                                                                                                                                                                      | W1:lenses/debug-props |          |
-| 8   | `.planning-handoffs/spellme/EMBODY-FLAGS.md` line 188 (a live flag file of a foreign campaign) and `src/lib/study-lenses/evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md` lines 27 and 47 (quarry prose)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `kept verbatim` — outside the campaign's scope; enumerated because a flag file is read live, not as history; reported, not edited                                                                                                                                                                                                                                                                                                                                                                                                       | human                 |          |
-| 9   | absolute references outside scope: `spiralearn/frogramming-and-vibetoading/study-lenses.md` and `spiralearn/welcome-to-frogramming/study-lenses.md` (ten lines each; GitHub URLs, so a re-point is a URL edit), `START-HERE-paren-truth-followups.md` (five lines), `DEV.md` (one line)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `kept verbatim` — out of scope (curriculum docs, a foreign handoff, governance); the human decides                                                                                                                                                                                                                                                                                                                                                                                                                                      | human                 |          |
-| 10  | the quarry's two `sandbox.html` pages (`evaluators-deprecated/{intercept,run}/sandbox.html`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `re-pointed (path only — one step past the ruling's list of 9 .ts files; put to the human as a veto, answered "ok" (human ruling 2026-09-17), read by the agent as the veto declined)`                                                                                                                                                                                                                                                                                                                                                  | ledger                |          |
-| 11  | the brief's own link at [§ Phase 0](../TRACK-A-LAUNCH.md#phase-0) (the `embody/js/` row)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `re-pointed (path only → …/embody/js/README.md#…; broken by the move, unenumerated in 6a981589 — AR-5 #1 concern 1)`                                                                                                                                                                                                                                                                                                                                                                                                                    | ledger                |          |
-| 12  | the brief's sentences falsified by the rulings recorded after launch — in [§ Pre-flight](../TRACK-A-LAUNCH.md#pre-flight), [§ Phase 0](../TRACK-A-LAUNCH.md#phase-0), [§ Refactor shape](../TRACK-A-LAUNCH.md#refactor-shape), [§ Your record](../TRACK-A-LAUNCH.md#your-record) and [§ Decisions already made](../TRACK-A-LAUNCH.md#decisions-already-made); the evidence lists every one                                                                                                                                                                                                                                                                                                                                                                                                     | `superseded in place (each sentence is struck through where it stands, with its pointer; a code-block sentence gets a callout under its fence; one block at the top of the brief lists them by section and points here for precedence; the brief's history stays readable)`                                                                                                                                                                                                                                                             | ledger                |          |
-| 13  | `src/lib/study-lenses/embody/` between the transport and unit 1: no `README.md`, no `DOCS.md`; `embody/js/README.md` is still titled `# embody` and describes the whole factory                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `noted (the human's 2026-09-16 transport ruling implies the interim; time-boxed by the agent in resolving AR-5 #1 concern 4: unit 1 writes the shell's docs, unit 2 edits the JS docs; no worker is briefed against embody/js/README.md before unit 2 lands)`                                                                                                                                                                                                                                                                           | U2                    |          |
-| 14  | outside code reaches past `index.ts` and `types.ts` into six `js/` implementers — `derive-facts`, `node-at-span`, `derive-ast`, `derive-entwined`, `derive-tokens`, `ecma-version` — from 13 files: ten test files, the two live evaluator `sandbox.html` pages and one runtime module, `evaluators/intercept/enrich-event.ts`; seven of the 13 import none of the three targets the body names                                                                                                                                                                                                                                                                                                                                                                                                | `noted (a fact the transport preserved path-for-path; whether the shell's contract lets outside code import a module's implementers directly is unit 1's to decide and its README to state)`                                                                                                                                                                                                                                                                                                                                            | U1                    |          |
-| 15  | `src/lib/study-lenses/lenses/spellme/README.md` lines 43 and 456 — link labels that are paths: the target moved, the visible label still names the old root and will name a different, real document once unit 1 writes the shell's README                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `kept verbatim` — a label is prose, not a path; the wave-1 `spellme` worker owns the file and decides                                                                                                                                                                                                                                                                                                                                                                                                                                   | W1:lenses/spellme     |          |
-| 16  | five backticked relative prose paths — not links, not imports — in `lib/scanning/README.md` (two), `orchestrate/DOCS.md` (one), `orchestrate/ux/wireframes.md` (two)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `re-pointed (path only — the resolver rewrote every delimited prose path that resolves into the region; a kind 6a981589's body does not name)`                                                                                                                                                                                                                                                                                                                                                                                          | ledger                |          |
-| 17  | seven bare `embody/<file>` prose mentions with no `../`, invisible to the resolver — five under `src/lib/study-lenses/` and two in the live flag file row 8 enumerates, `.planning-handoffs/spellme/EMBODY-FLAGS.md` 16 (`embody/derive-tokens.ts`) and 127 (`embody/derive-ast.ts`): `lib/scoping/types.ts` 39, `lib/scoping/DOCS.md` 135, `lenses/scanme/ux/wireframes.md` 104 (`embody/derive-tokens.ts` — no shell file of that name will exist), `lib/questioning/quizzing/LOSS-LEDGER.md` 28, `evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md` 27 (row 8's second line)                                                                                                                                                                                                 | `kept verbatim` — prose about the JS module written before the split; each re-reads as the shell's once unit 1 exists; whether to re-aim them at `embody/js/` is the human's (four owners, one of them a mothballed loss ledger, one a foreign campaign's flag file)                                                                                                                                                                                                                                                                    | human                 |          |
-| 18  | the brief's "Rulings recorded after launch" paragraph as committed at `3f1daffe` — five bullets, the list of every falsified sentence, the template deviation, j1, the clock                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `moved → this ledger's [§ Rulings](#rulings-recorded-here-until-their-end-state-home-exists) (the paragraph is a pointer now; every sentence it carried has a home — the falsified sentences are struck in place (row 12), the template deviation is in this ledger's opening section and beside the struck paragraph, "j1 no longer halts" is under j1's fence and in the foreign-dirt ruling, "b8458e10 forward-cites the two that bind later", "implementers and consumers" and "binds first at unit 1's gate" are in that section)` | ledger                |          |
-| 19  | three immutable bodies name ledger locations this revision retired: `9b506367` ("pass-1 tail", the retired "Pass 2" heading), `3f1daffe` (its settings line "ledgers/embody.md, pass-1 tail" and the fragment `#pass-2--the-split-unit-1-embody-shell--open`), `e7b2ae27` ("item 3's loose grep returns four files and the ledger says which two are false positives")                                                                                                                                                                                                                                                                                                                                                                                                                         | `corrected (the three bodies' retired pointers are mapped to their successors in this row's detail line)`                                                                                                                                                                                                                                                                                                                                                                                                                               | ledger                |          |
-| 20  | three docs with links into `../embody/` paths the region never held — the author meant the legacy `src/lib/embody/` tree: `lib/local-llm/DOCS.md` 301, `lib/local-llm/README.md` 18, `lib/loop-guard/README.md` 66, 67, 70, 308, 349, 351 (eight links, found by the discovery sweep under [§ Verification](#verification) when it was restored)                                                                                                                                                                                                                                                                                                                                                                                                                                               | `kept verbatim` — a baseline defect of row 6's class, not a transport loss; re-aiming them at the legacy tree is the human's                                                                                                                                                                                                                                                                                                                                                                                                            | human                 |          |
-| 21  | [`src/lib/study-lenses/README.md`](../../../src/lib/study-lenses/README.md), the package's top-level contract — its 23-entry glossary (§ Glossary — the ubiquitous language, "the naming contract for the whole package"), of which the shell's fourteen terms touch eight: _snippet_, _embodiment_, _applicability_ and _Facts_ by name, and _phase accessibility_, _fact stage_ (inside _Facts_, no entry head of its own), the phase/stage split inside _lifecycle_ and _snippet type_ (which _goal_ replaces) by substitution; plus its §§ The five phases and The lifecycle is the interaction model and its opening sentence ("An interactive JavaScript study environment"), which the mission's language-agnostic target reverses at package level; no unit and no wave names the file | `split → rows 23, 24` (the human ruled on 2026-09-17 that the campaign edits the file under the migration discipline: the glossary entries are unit 1's, the JS-specific sections unit 6's)                                                                                                                                                                                                                                                                                                                                             | ledger                |          |
-| 22  | the two JS-side carriers of the display-copy invariant the brief's [§ Deliberate reversals](../TRACK-A-LAUNCH.md#deliberate-reversals-of-the-prior-record) reverses: `embody/js/README.md` § The boundary and the `LifecyclePhaseName` doc comment in `embody/js/types.ts` — the reversal bullet says "reconciled in unit 1's ledger rows", but both are the JS module's documents, outside unit 1's four files                                                                                                                                                                                                                                                                                                                                                                                | `parked (U2)` — byte-identical until unit 2 edits the JS docs and types; the reversal is reconciled there, with the package README's `lifecycle` entry under row 21's owner                                                                                                                                                                                                                                                                                                                                                             | U2                    |          |
-| 23  | the package glossary's entries the shell's fourteen terms touch — _snippet_, _embodiment_, _applicability_, _Facts_ by name; _phase accessibility_, _fact stage_ (inside _Facts_), the phase/stage split inside _lifecycle_, _snippet type_ (which _goal_ replaces) by substitution — in [`src/lib/study-lenses/README.md`](../../../src/lib/study-lenses/README.md) § Glossary — the ubiquitous language (23 entries)                                                                                                                                                                                                                                                                                                                                                                         | `parked (U1)` — byte-identical until unit 1 reconciles each touched entry with the shell's sense in the same commit as the shell README, under the migration discipline: verbatim by default, every reword a row quoting the entry's words (human ruling 2026-09-17)                                                                                                                                                                                                                                                                    | U1                    |          |
-| 24  | the package README's JS-specific sections — [§ The five phases](../../../src/lib/study-lenses/README.md#the-five-phases) and [§ The lifecycle is the interaction model](../../../src/lib/study-lenses/README.md#the-lifecycle-is-the-interaction-model) (a Mermaid diagram and a five-row table asserting "every phase is a step the language specification itself names"), the quick-reference row for lifecycle phases, and the opening sentence "An interactive JavaScript study environment" (sixteen "JavaScript" in the file) — which the mission's language-agnostic target reverses at package level                                                                                                                                                                                   | `parked (U6)` — byte-identical until unit 6, which owns the interaction model, transports them into per-embodiment terms under the migration discipline (human ruling 2026-09-17); the five phrasings of "five phases" are the locator's count                                                                                                                                                                                                                                                                                          | U6                    |          |
+| #   | item                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | disposition                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | closer                | verified           |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ------------------ |
+| 1   | the whole region: 36 tracked files (13 implementers, `index.ts`, `types.ts`, `lifecycle-phase-order.ts`, `sandbox.html`, `README.md`, `DOCS.md`, `notional-machine.md`, `data-model.md`, 15 tests)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `moved → src/lib/study-lenses/embody/js/**` (same names one directory down; 28 files byte-identical, R100)                                                                                                                                                                                                                                                                                                                                                                                                                              | ledger                | AR-5 #5 @ 0164f743 |
+| 2   | outward relative references inside 8 moved files (the evidence lists them)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `re-pointed (path only — one ../ deeper; prettier re-wrapped README.md, DOCS.md, notional-machine.md)`                                                                                                                                                                                                                                                                                                                                                                                                                                  | ledger                | AR-5 #5 @ 0164f743 |
+| 3   | every reference to a moved file from outside the region: 137 files (evaluators 20, evaluators-deprecated 11, lenses 38, lib 45, orchestrate 23) — imports, doc links, html script tags, `.oracle-staged` fixtures, prose paths                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `re-pointed (path only: embody/ → embody/js/; nineteen distinct targets, not the three the commit body names — rows 14 and 16 carry the two kinds it omits; 18 outside files re-wrapped by prettier, which with row 2's three make the body's 21; seven of the 18 are import lists split across lines, each gaining one trailing comma)`                                                                                                                                                                                                | ledger                | AR-5 #5 @ 0164f743 |
+| 4   | `6a981589`'s body: four wrong numbers (immutable)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `corrected (README.md is R093, not "96–99%"; 16 markdown documents re-pointed among the 137 outside files, not 20 — 20 counted the region's own four docs, of which data-model.md had no change; 5 sandbox.html pages, not 4 — 3 live, 2 quarry; seven import lists split, not "four" — four is the count of distinct identifiers that gained the comma)`                                                                                                                                                                               | ledger                | AR-5 #5 @ 0164f743 |
+| 5   | `src/lib/study-lenses/lib/scheming/reading/README.md` (three links) and `reading/data-model.md` (one) — links into the old root                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `kept verbatim` by this campaign — `lib/scheming/` is isolated and untouched (standing ruling); the peer re-pointed all four in its own commit `189785f3` (2026-09-17), which discharges the row                                                                                                                                                                                                                                                                                                                                        | peer-session          | AR-5 #5 @ 0164f743 |
+| 6   | `src/lib/study-lenses/lenses/agent-lenses.concept.md` — nine references into `embody/`: eight kept dangling (this row); the ninth, line 236, resolved into the region and was re-pointed (row 3's group)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `kept verbatim` — the eight were dangling at baseline (paths the region never held; the author meant the legacy `src/lib/embody/` tree): a baseline defect, not a transport loss; re-aiming them at the legacy tree is the human's                                                                                                                                                                                                                                                                                                      | human                 |                    |
+| 7   | `src/lib/study-lenses/lenses/debug-props/types.ts` line 10 — JSDoc prose naming the old root                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `kept verbatim` — a resolver miss, not a deliberate exception: five delimited prose paths were rewritten (row 16) and this undelimited one was not; which rule missed it is not reproducible (the resolver was not committed). It re-resolves to the shell's `types.ts` once unit 1 writes it; the wave-1 `debug-props` worker decides its wording                                                                                                                                                                                      | W1:lenses/debug-props |                    |
+| 8   | `.planning-handoffs/spellme/EMBODY-FLAGS.md` line 188 (a live flag file of a foreign campaign) and `src/lib/study-lenses/evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md` lines 27 and 47 (quarry prose)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `kept verbatim` — outside the campaign's scope; enumerated because a flag file is read live, not as history; reported, not edited                                                                                                                                                                                                                                                                                                                                                                                                       | human                 |                    |
+| 9   | absolute references outside scope: `spiralearn/frogramming-and-vibetoading/study-lenses.md` and `spiralearn/welcome-to-frogramming/study-lenses.md` (ten lines each; GitHub URLs, so a re-point is a URL edit), `START-HERE-paren-truth-followups.md` (five lines), `DEV.md` (one line)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `kept verbatim` — out of scope (curriculum docs, a foreign handoff, governance); the human decides                                                                                                                                                                                                                                                                                                                                                                                                                                      | human                 |                    |
+| 10  | the quarry's two `sandbox.html` pages (`evaluators-deprecated/{intercept,run}/sandbox.html`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `re-pointed (path only — one step past the ruling's list of 9 .ts files; put to the human as a veto, answered "ok" (human ruling 2026-09-17), read by the agent as the veto declined)`                                                                                                                                                                                                                                                                                                                                                  | ledger                | AR-5 #5 @ 0164f743 |
+| 11  | the brief's own link at [§ Phase 0](../TRACK-A-LAUNCH.md#phase-0) (the `embody/js/` row)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `re-pointed (path only → …/embody/js/README.md#…; broken by the move, unenumerated in 6a981589 — AR-5 #1 concern 1)`                                                                                                                                                                                                                                                                                                                                                                                                                    | ledger                | AR-5 #5 @ 0164f743 |
+| 12  | the brief's sentences falsified by the rulings recorded after launch — in [§ Pre-flight](../TRACK-A-LAUNCH.md#pre-flight), [§ Phase 0](../TRACK-A-LAUNCH.md#phase-0), [§ Refactor shape](../TRACK-A-LAUNCH.md#refactor-shape), [§ Your record](../TRACK-A-LAUNCH.md#your-record) and [§ Decisions already made](../TRACK-A-LAUNCH.md#decisions-already-made); the evidence lists every one                                                                                                                                                                                                                                                                                                                                                                                                     | `superseded in place (each sentence is struck through where it stands, with its pointer; a code-block sentence gets a callout under its fence; one block at the top of the brief lists them by section and points here for precedence; the brief's history stays readable)`                                                                                                                                                                                                                                                             | ledger                |                    |
+| 13  | `src/lib/study-lenses/embody/` between the transport and unit 1: no `README.md`, no `DOCS.md`; `embody/js/README.md` is still titled `# embody` and describes the whole factory                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `noted (the human's 2026-09-16 transport ruling implies the interim; time-boxed by the agent in resolving AR-5 #1 concern 4: unit 1 writes the shell's docs, unit 2 edits the JS docs; no worker is briefed against embody/js/README.md before unit 2 lands)`                                                                                                                                                                                                                                                                           | U2                    |                    |
+| 14  | outside code reaches past `index.ts` and `types.ts` into six `js/` implementers — `derive-facts`, `node-at-span`, `derive-ast`, `derive-entwined`, `derive-tokens`, `ecma-version` — from 13 files: ten test files, the two live evaluator `sandbox.html` pages and one runtime module, `evaluators/intercept/enrich-event.ts`; seven of the 13 import none of the three targets the body names                                                                                                                                                                                                                                                                                                                                                                                                | `noted (a fact the transport preserved path-for-path; whether the shell's contract lets outside code import a module's implementers directly is unit 1's to decide and its README to state)`                                                                                                                                                                                                                                                                                                                                            | U1                    |                    |
+| 15  | `src/lib/study-lenses/lenses/spellme/README.md` lines 43 and 456 — link labels that are paths: the target moved, the visible label still names the old root and will name a different, real document once unit 1 writes the shell's README                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `kept verbatim` — a label is prose, not a path; the wave-1 `spellme` worker owns the file and decides                                                                                                                                                                                                                                                                                                                                                                                                                                   | W1:lenses/spellme     |                    |
+| 16  | five backticked relative prose paths — not links, not imports — in `lib/scanning/README.md` (two), `orchestrate/DOCS.md` (one), `orchestrate/ux/wireframes.md` (two)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `re-pointed (path only — the resolver rewrote every delimited prose path that resolves into the region; a kind 6a981589's body does not name)`                                                                                                                                                                                                                                                                                                                                                                                          | ledger                | AR-5 #5 @ 0164f743 |
+| 17  | seven bare `embody/<file>` prose mentions with no `../`, invisible to the resolver — five under `src/lib/study-lenses/` and two in the live flag file row 8 enumerates, `.planning-handoffs/spellme/EMBODY-FLAGS.md` 16 (`embody/derive-tokens.ts`) and 127 (`embody/derive-ast.ts`): `lib/scoping/types.ts` 39, `lib/scoping/DOCS.md` 135, `lenses/scanme/ux/wireframes.md` 104 (`embody/derive-tokens.ts` — no shell file of that name will exist), `lib/questioning/quizzing/LOSS-LEDGER.md` 28, `evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md` 27 (row 8's second line)                                                                                                                                                                                                 | `kept verbatim` — prose about the JS module written before the split; each re-reads as the shell's once unit 1 exists; whether to re-aim them at `embody/js/` is the human's (four owners, one of them a mothballed loss ledger, one a foreign campaign's flag file)                                                                                                                                                                                                                                                                    | human                 |                    |
+| 18  | the brief's "Rulings recorded after launch" paragraph as committed at `3f1daffe` — five bullets, the list of every falsified sentence, the template deviation, j1, the clock                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `moved → this ledger's [§ Rulings](#rulings-recorded-here-until-their-end-state-home-exists) (the paragraph is a pointer now; every sentence it carried has a home — the falsified sentences are struck in place (row 12), the template deviation is in this ledger's opening section and beside the struck paragraph, "j1 no longer halts" is under j1's fence and in the foreign-dirt ruling, "b8458e10 forward-cites the two that bind later", "implementers and consumers" and "binds first at unit 1's gate" are in that section)` | ledger                | AR-5 #5 @ 0164f743 |
+| 19  | three immutable bodies name ledger locations this revision retired: `9b506367` ("pass-1 tail", the retired "Pass 2" heading), `3f1daffe` (its settings line "ledgers/embody.md, pass-1 tail" and the fragment `#pass-2--the-split-unit-1-embody-shell--open`), `e7b2ae27` ("item 3's loose grep returns four files and the ledger says which two are false positives")                                                                                                                                                                                                                                                                                                                                                                                                                         | `corrected (the three bodies' retired pointers are mapped to their successors in this row's detail line)`                                                                                                                                                                                                                                                                                                                                                                                                                               | ledger                | AR-5 #5 @ 0164f743 |
+| 20  | three docs with links into `../embody/` paths the region never held — the author meant the legacy `src/lib/embody/` tree: `lib/local-llm/DOCS.md` 301, `lib/local-llm/README.md` 18, `lib/loop-guard/README.md` 66, 67, 70, 308, 349, 351 (eight links, found by the discovery sweep under [§ Verification](#verification) when it was restored)                                                                                                                                                                                                                                                                                                                                                                                                                                               | `kept verbatim` — a baseline defect of row 6's class, not a transport loss; re-aiming them at the legacy tree is the human's                                                                                                                                                                                                                                                                                                                                                                                                            | human                 |                    |
+| 21  | [`src/lib/study-lenses/README.md`](../../../src/lib/study-lenses/README.md), the package's top-level contract — its 23-entry glossary (§ Glossary — the ubiquitous language, "the naming contract for the whole package"), of which the shell's fourteen terms touch eight: _snippet_, _embodiment_, _applicability_ and _Facts_ by name, and _phase accessibility_, _fact stage_ (inside _Facts_, no entry head of its own), the phase/stage split inside _lifecycle_ and _snippet type_ (which _goal_ replaces) by substitution; plus its §§ The five phases and The lifecycle is the interaction model and its opening sentence ("An interactive JavaScript study environment"), which the mission's language-agnostic target reverses at package level; no unit and no wave names the file | `split → rows 23, 24` (the human ruled on 2026-09-17 that the campaign edits the file under the migration discipline: the glossary entries are unit 1's, the JS-specific sections unit 6's)                                                                                                                                                                                                                                                                                                                                             | ledger                | AR-5 #5 @ 0164f743 |
+| 22  | the two JS-side carriers of the display-copy invariant the brief's [§ Deliberate reversals](../TRACK-A-LAUNCH.md#deliberate-reversals-of-the-prior-record) reverses: `embody/js/README.md` § The boundary and the `LifecyclePhaseName` doc comment in `embody/js/types.ts` — the reversal bullet says "reconciled in unit 1's ledger rows", but both are the JS module's documents, outside unit 1's four files                                                                                                                                                                                                                                                                                                                                                                                | `parked (U2)` — byte-identical until unit 2 edits the JS docs and types; the reversal is reconciled there, with the package README's `lifecycle` entry under row 21's owner                                                                                                                                                                                                                                                                                                                                                             | U2                    |                    |
+| 23  | the package glossary's entries the shell's fourteen terms touch — _snippet_, _embodiment_, _applicability_, _Facts_ by name; _phase accessibility_, _fact stage_ (inside _Facts_), the phase/stage split inside _lifecycle_, _snippet type_ (which _goal_ replaces) by substitution — in [`src/lib/study-lenses/README.md`](../../../src/lib/study-lenses/README.md) § Glossary — the ubiquitous language (23 entries)                                                                                                                                                                                                                                                                                                                                                                         | `parked (U1)` — byte-identical until unit 1 reconciles each touched entry with the shell's sense in the same commit as the shell README, under the migration discipline: verbatim by default, every reword a row quoting the entry's words (human ruling 2026-09-17)                                                                                                                                                                                                                                                                    | U1                    |                    |
+| 24  | the package README's JS-specific sections — [§ The five phases](../../../src/lib/study-lenses/README.md#the-five-phases) and [§ The lifecycle is the interaction model](../../../src/lib/study-lenses/README.md#the-lifecycle-is-the-interaction-model) (a Mermaid diagram and a five-row table asserting "every phase is a step the language specification itself names"), the quick-reference row for lifecycle phases, and the opening sentence "An interactive JavaScript study environment" (sixteen "JavaScript" in the file) — which the mission's language-agnostic target reverses at package level                                                                                                                                                                                   | `parked (U6)` — byte-identical until unit 6, which owns the interaction model, transports them into per-embodiment terms under the migration discipline (human ruling 2026-09-17); the five phrasings of "five phases" are the locator's count                                                                                                                                                                                                                                                                                          | U6                    |                    |
 
 ```text
 row 1 · baseline: src/lib/study-lenses/embody/** at c9bb5bf0
@@ -315,11 +333,15 @@ row 13 · baseline: the tree at 6a981589
 row 13 · quoted: # embody · this region
 row 13 · discharged by: —
 row 13 · locator: git show HEAD:src/lib/study-lenses/embody/js/README.md | grep -m1 '^# ' → # embody
-row 13 · locator: git ls-tree --name-only HEAD src/lib/study-lenses/embody/ | tr '\n' ' ' → src/lib/study-lenses/embody/js
+row 13 · detail: the second locator reads the index from unit 1's revision on — the shell's four files are in unit 1's pathspec (§ Vocabulary, locator); the interim it records ends for the shell's documents at unit 1 and for the JS README's title at unit 2
+row 13 · locator: git ls-files src/lib/study-lenses/embody | cut -d/ -f5 | sort -u | tr '\n' ' ' → DOCS.md README.md js tests types.ts
 row 14 · baseline: the 137 files at 6a981589
 row 14 · detail: the 13 files — evaluators/intercept/enrich-event.ts (runtime), evaluators/intercept/sandbox.html, evaluators/run/sandbox.html, evaluators/intercept/tests/{create-intercept-handle,enrich-event,intercept.browser,intercept,map-settlement,sandbox-flow-probe.claude-delete-if-stale.browser}.test.ts, evaluators/run/tests/{map-settlement,run.browser,run}.test.ts, lib/screening/tests/parse-settings.test.ts; the seven importing none of types/index/lifecycle-phase-order: intercept.browser, intercept, sandbox-flow-probe, run/map-settlement, run.browser, run, parse-settings
-row 14 · discharged by: —
+row 14 · detail: the shell README's rule, from unit 1 — a module's public surface is its object and its own types.ts, and importing an implementer is outside the contract; the thirteen JS-era importers are tolerated as the importing regions' own risk until the wave-1 rewire re-points the tests and enrich-event.ts through the js module's surface — the tolerance is this line's, never the README's
+row 14 · discharged by: the shell README's rule (a tree state)
 row 14 · locator: git show -M --format= 6a981589 | awk '/^diff --git/{f=$4} /^\+.*from .[.\/]+embody\/js\/(derive-facts|node-at-span|derive-ast|derive-entwined|derive-tokens|ecma-version)\.(js|ts)./{print f}' | sort -u | wc -l → 13
+row 14 · locator: git grep -lE "from '[./]+embody/js/(derive-facts|node-at-span|derive-ast|derive-entwined|derive-tokens|ecma-version)\.(js|ts)'" HEAD -- src/lib/study-lenses | grep -v 'src/lib/study-lenses/embody/js/' | wc -l → 13
+row 14 · locator: git show :src/lib/study-lenses/embody/README.md | tr '\n' ' ' | tr -s ' ' | grep -o 'importing one is outside the contract' | wc -l → 1
 row 15 · baseline: src/lib/study-lenses/lenses/spellme/README.md at 6a981589
 row 15 · quoted: [embody/README.md § Reading the embodiment](../../embody/js/README.md#reading-the-embodiment)
 row 15 · discharged by: —
@@ -355,13 +377,14 @@ row 21 · locator: grep -cE '^row 2[34] · discharged by: ' .planning-handoffs/l
 row 22 · baseline: src/lib/study-lenses/embody/js/README.md and embody/js/types.ts at 6a981589
 row 22 · quoted: § The boundary · LifecyclePhaseName
 row 22 · discharged by: —
-row 22 · locator: git grep -c 'LifecyclePhaseName' 6a981589 -- src/lib/study-lenses/embody/js/types.ts | cut -d: -f3 → 3
-row 22 · locator: git show 6a981589:src/lib/study-lenses/embody/js/README.md | grep -c '^## The boundary' → 1
+row 22 · locator: git diff --stat 6a981589 HEAD -- src/lib/study-lenses/embody/js/README.md src/lib/study-lenses/embody/js/types.ts | wc -l → 0
 row 23 · baseline: src/lib/study-lenses/README.md § Glossary — the ubiquitous language at e28145f2
 row 23 · quoted: These terms are the naming contract for the whole package · applicability · embodiment · Facts · snippet · snippet type · lifecycle · phase accessibility
-row 23 · discharged by: —
-row 23 · locator: awk '/^## Glossary — the ubiquitous language/{f=1;next} f&&/^## /{f=0} f' <(git show HEAD:src/lib/study-lenses/README.md) | grep -cE '^- \*\*(snippet|snippet type|embodiment|applicability|Facts|lifecycle|phase accessibility)\*\*' → 7
-row 23 · locator: awk '/^## Glossary — the ubiquitous language/{f=1;next} f&&/^## /{f=0} f' <(git show HEAD:src/lib/study-lenses/README.md) | grep -c '^- \*\*' → 23
+row 23 · detail: from unit 1 on the locators read the index (the package README is in unit 1's pathspec); the old heads read 6 because snippet type is renamed goal in place (row 45); the entry count 27 = 23 + facts, language, embodiment module, active embodiment (rows 46–49)
+row 23 · discharged by: rows 38–53 (a tree state)
+row 23 · locator: awk '/^## Glossary — the ubiquitous language/{f=1;next} f&&/^## /{f=0} f' <(git show :src/lib/study-lenses/README.md) | grep -cE '^- \*\*(snippet|snippet type|embodiment|applicability|Facts|lifecycle|phase accessibility)\*\*' → 6
+row 23 · locator: awk '/^## Glossary — the ubiquitous language/{f=1;next} f&&/^## /{f=0} f' <(git show :src/lib/study-lenses/README.md) | grep -c '^- \*\*' → 27
+row 23 · locator: awk '/^## Glossary — the ubiquitous language/{f=1;next} f&&/^## /{f=0} f' <(git show :src/lib/study-lenses/README.md) | grep -cE '^- \*\*(`facts`|language|embodiment module|active embodiment|goal)\*\*' → 5
 row 24 · baseline: src/lib/study-lenses/README.md at e28145f2, §§ The five phases and The lifecycle is the interaction model, the opening sentence
 row 24 · quoted: An interactive JavaScript study environment · Every phase is a step the language specification itself names · the five-step journey; the interaction model itself
 row 24 · discharged by: —
@@ -372,11 +395,17 @@ row 24 · locator: git show HEAD:src/lib/study-lenses/README.md | grep -cE '^###
 
 ## Unit 1 — the shell's own documents
 
-No rows yet; the first is row 25. Unit 1's session opens this section's rows,
-the parked rows included; row 23 (the package glossary's touched entries) is
-already unit 1's. Baseline for the parked content:
+Rows 25–69 are unit 1's, opened in the session that wrote the shell's documents
+(2026-09-17; rows 60–68 after AR-1's first round over the shell README, row 69
+after AR-2): the passages parked for unit 6 (rows 25–29 and 34–37), the
+three-way split of _Embodiment_ (rows 30–33), row 23's reconciliation of the
+package glossary (rows 38–53), the questions unit 1 surfaced and parked for
+later units (rows 54–58 and 61–69), and two record corrections (rows 59 and 60).
+Baseline for the parked content:
 `6a981589:src/lib/study-lenses/embody/js/{README,DOCS,notional-machine,data-model}.md`
-— the same pin as unit 2's, never the working tree.
+— the same pin as unit 2's, never the working tree; the package README's
+baseline is `e28145f2`, row 23's. The table and its evidence block follow the
+prose of this section.
 
 **Unit 1's scope, stated once** (the brief's
 [§ Phase 0](../TRACK-A-LAUNCH.md#phase-0) "split" paragraph is superseded and
@@ -416,32 +445,283 @@ one row each, disposition `parked (U6)`, closer `U6`, `discharged by: —`; **un
 defines the brief's fourteen terms (the list is the brief's, quoted here; block
 1 prints it from the brief) — _snippet, language, goal, embodiment, embodiment
 module, phase, phase spec, accessibility, stage, stage cause, facts, opt-in_
-(the brief's term; unit 1's own AR-1 may propose _applicability_, the package
-glossary's word — row 21), _active embodiment, roster_ — fifteen with _freeze
-exceptions_ if the agenda's second item is ruled as proposed (the JS README's
-_freeze boundary_ is the JS sense). Four JS README entry heads at the pinned
-baseline are the same word or a narrower sense of a shell term — _Snippet_,
-_Embodiment_, _phase accessibility_, _fact stage_ — and three more shell terms
-run through that README's prose in a JS sense without heading an entry: _phase_
-("lifecycle", nine occurrences), _facts_ ("Facts"/"facts", the concrete
-six-derivation slice, thirty-two — and a type name in the JS `types.ts`, where
-the shell's _facts_ is opaque), _roster_ (eleven, every one the lens roster,
-which the package README and `built-in-lenses.ts` also call a roster); block 1
-under [§ Verification](#verification) prints the three counts. For those seven
-the shell's sense governs the shared term from unit 1's commit until unit 2
-opens one row per JS entry (`superseded in place` by the shell's definition,
-`moved` into the JS module's own vocabulary, or `kept verbatim` where the JS
-sense is the module's own). _language_ occurs there six times, all "language
-level" or "language year" — not the shell's sense; its collision is with the
-package README (row 21). The other six — _goal_, _embodiment module_, _phase
-spec_, _stage cause_, _opt-in_, _active embodiment_ — occur nowhere in the JS
-README at the pinned baseline (block 1 prints the counts). An entry that is both
-parked (above) and colliding — _phase accessibility_, _Embodiment_ — keeps its
-parked row or split; the collision is recorded on that row's detail line and
-unit 2 opens no second row for it. The three-way split of _Embodiment_ (above)
-is the first of unit 2's rows. The package glossary's touched entries are row
+(the brief's term; the shell README heads the entry _applicability_, the package
+glossary's word, with "opts in" as its verb — agenda item 6, the agent's call),
+_active embodiment, roster_ — and _freeze exception_, the agenda's second item
+having been ruled as proposed (2026-09-17; the JS README's _freeze boundary_ is
+the JS sense). Four JS README entry heads at the pinned baseline are the same
+word or a narrower sense of a shell term — _Snippet_, _Embodiment_, _phase
+accessibility_, _fact stage_ — and three more shell terms run through that
+README's prose in a JS sense without heading an entry: _phase_ ("lifecycle",
+nine occurrences), _facts_ ("Facts"/"facts", the concrete six-derivation slice,
+thirty-two — and a type name in the JS `types.ts`, where the shell's _facts_ is
+opaque), _roster_ (eleven, every one the lens roster, which the package README
+and `built-in-lenses.ts` also call a roster); block 1 under
+[§ Verification](#verification) prints the three counts. For those seven the
+shell's sense governs the shared term from unit 1's commit until unit 2 opens
+one row per JS entry (`superseded in place` by the shell's definition, `moved`
+into the JS module's own vocabulary, or `kept verbatim` where the JS sense is
+the module's own). _language_ occurs there six times, all "language level" or
+"language year" — not the shell's sense; its collision is with the package
+README (row 21). The other six — _goal_, _embodiment module_, _phase spec_,
+_stage cause_, _opt-in_, _active embodiment_ — occur nowhere in the JS README at
+the pinned baseline (block 1 prints the counts). An entry that is both parked
+(above) and colliding — _phase accessibility_, _Embodiment_ — keeps its parked
+row or split; the collision is recorded on that row's detail line and unit 2
+opens no second row for it. Unit 1 opened the three-way split of _Embodiment_
+(above) as rows 30–33 — the parent and all three children — and unit 2
+discharges its child, row 32. The package glossary's touched entries are row
 23's — unit 1's, under the same discipline; the package README's JS-specific
 sections are row 24's, unit 6's.
+
+| #   | item                                                                                                                                                                                                                                                                                                                                                                  | disposition                                                                                                                                                                                                                                                             | closer       | verified |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | -------- |
+| 25  | `embody/js/README.md` § The build, step 3 "**Gate the phase-declaring lenses.**" — the roster gate, orchestrate's from wave 2                                                                                                                                                                                                                                         | `parked (U6)` — byte-identical in the JS README until unit 6 transports it into orchestrate's documents                                                                                                                                                                 | U6           |          |
+| 26  | `embody/js/README.md` § The build, step 4 "**Attach what fits.**" — attachment, orchestrate's from wave 2                                                                                                                                                                                                                                                             | `parked (U6)` — byte-identical until unit 6 transports it                                                                                                                                                                                                               | U6           |          |
+| 27  | the JS README's glossary entry _phase accessibility_ — "the derived per-phase map: accessible, or barred with the carried upstream cause"                                                                                                                                                                                                                             | `parked (U6)` — a collision with the shell's _accessibility_ (the barring edge): the shell's sense governs the shared word from unit 1 on, and unit 2 opens no second row (§ Unit 1's collision rule)                                                                   | U6           |          |
+| 28  | the JS README's glossary entry _fit / attachment_ — "a phase-declaring lens whose applicability holds over the Facts is attached, as a ref, to each phase it declares"                                                                                                                                                                                                | `parked (U6)` — the study layer's; byte-identical until unit 6                                                                                                                                                                                                          | U6           |          |
+| 29  | the JS README's glossary entry _Gateable_ — "the minimal structural view embody has of any lens"                                                                                                                                                                                                                                                                      | `parked (U6)` — the name retires with the refactor (unit 3's lens kind carries the applicability; agenda item 15); byte-identical until unit 6 transports the study layer                                                                                               | U6           |          |
+| 30  | the JS README's glossary entry _Embodiment_ — "the frozen output: the Facts plus the five phase payloads"                                                                                                                                                                                                                                                             | `split → rows 31, 32, 33` — the term, the Facts half, the phase-payload half                                                                                                                                                                                            | ledger       |          |
+| 31  | the term _Embodiment_, in its shell sense                                                                                                                                                                                                                                                                                                                             | `superseded in place (the shell README's entry — the barring edge and the opaque facts — governs the shared word from unit 1 on; the JS entry stays byte-identical under its split siblings)`                                                                           | U1           |          |
+| 32  | the Facts half — "the Facts", the JS module's value of the opaque member                                                                                                                                                                                                                                                                                              | `parked (U2)` — byte-identical until unit 2's README states it as the module's own                                                                                                                                                                                      | U2           |          |
+| 33  | the phase-payload half — "the five phase payloads", the study layer                                                                                                                                                                                                                                                                                                   | `parked (U6)` — orchestrate's, with the other study-layer passages                                                                                                                                                                                                      | U6           |          |
+| 34  | `embody/js/DOCS.md` § Execution phases, phase 3 "**Gate and attach**"                                                                                                                                                                                                                                                                                                 | `parked (U6)` — byte-identical until unit 6                                                                                                                                                                                                                             | U6           |          |
+| 35  | the `ROS` and `FIT` nodes of `embody/js/DOCS.md` § Data flow, and their edges                                                                                                                                                                                                                                                                                         | `parked (U6)` — byte-identical until unit 6 redraws the study's route in orchestrate's DOCS                                                                                                                                                                             | U6           |          |
+| 36  | E4's lens-ref half in `embody/js/DOCS.md` § Embodiment decisions — "Attached lens refs are other modules' property"                                                                                                                                                                                                                                                   | `parked (U6)` — byte-identical until unit 6; the freeze-what-you-own rule itself is the module's and stays                                                                                                                                                              | U6           |          |
+| 37  | the twins' three study-layer sentences — `embody/js/notional-machine.md` lines 34 and 52, `embody/js/data-model.md` line 63                                                                                                                                                                                                                                           | `parked (U6)` — byte-identical until unit 6; unit 2 edits the twins around them                                                                                                                                                                                         | U6           |          |
+| 38  | the package glossary's **embodiment** entry                                                                                                                                                                                                                                                                                                                           | `reworded (the shell's sense: the frozen data the active module builds — the barring edge and the opaque facts; the study layer named as the orchestrator's; "the canonical name every lens receives it under" kept)`                                                   | U1           |          |
+| 39  | the package glossary's **snippet** entry                                                                                                                                                                                                                                                                                                                              | `reworded ("together with its snippet type" becomes its language where one is listed and its goal where the language has one)`                                                                                                                                          | U1           |          |
+| 40  | the package glossary's **Facts** entry                                                                                                                                                                                                                                                                                                                                | `reworded (one leading clause names it the js module's facts and points at the lowercase entry; every word after the clause is verbatim)`                                                                                                                               | U1           |          |
+| 41  | the package glossary's **fact stage** definition, inside **Facts**                                                                                                                                                                                                                                                                                                    | `kept verbatim` — the JS sense; unit 2's word                                                                                                                                                                                                                           | U1           |          |
+| 42  | the package glossary's **lifecycle** entry                                                                                                                                                                                                                                                                                                                            | `reworded (only its last sentence — display copy now travels with the module's phase spec; the five-phase sentence and "the phase is where that stage is studied" stay byte-identical for row 24)`                                                                      | U1           |          |
+| 43  | the package glossary's **phase accessibility** entry                                                                                                                                                                                                                                                                                                                  | `reworded (read off the barring edge; "Distinct from a lens simply not applying" kept)`                                                                                                                                                                                 | U1           |          |
+| 44  | the package glossary's **applicability** entry                                                                                                                                                                                                                                                                                                                        | `reworded (two clauses — "every study utility, and every embodiment module, declares", and the last sentence naming both arities)`                                                                                                                                      | U1           |          |
+| 45  | the package glossary's **snippet type** entry                                                                                                                                                                                                                                                                                                                         | `superseded in place (renamed goal — the language-owned axis with a module default; the JS content "whether the program is treated as a script or a module" and the host/learner sentence kept inside it, and snippet type kept in bold as the JS name)`                | U1           |          |
+| 46  | the package glossary's new **`facts`** entry                                                                                                                                                                                                                                                                                                                          | `noted (added — the opaque member every embodiment carries, headed as the code identifier with the two-way disambiguation from Facts)`                                                                                                                                  | U1           |          |
+| 47  | the package glossary's new **language** entry                                                                                                                                                                                                                                                                                                                         | `noted (added — the term; the record and its table are orchestrate's; no module declares the languages it serves)`                                                                                                                                                      | U1           |          |
+| 48  | the package glossary's new **embodiment module** entry                                                                                                                                                                                                                                                                                                                | `noted (added — the passive object under a language directory; not a study utility)`                                                                                                                                                                                    | U1           |          |
+| 49  | the package glossary's new **active embodiment** entry                                                                                                                                                                                                                                                                                                                | `noted (added — the one built per settle; the none case named)`                                                                                                                                                                                                         | U1           |          |
+| 50  | the package glossary's **fit** entry — "the outcome of running a lens's applicability over the Facts; fitting lenses are attached"                                                                                                                                                                                                                                    | `parked (U6)` — reads against the old contract; attachment is orchestrate's                                                                                                                                                                                             | U6           |          |
+| 51  | the package glossary's **language level** entry — "a curated slice of JavaScript … the snippet types the level admits"                                                                                                                                                                                                                                                | `parked (U5)` — reads against the old contract; goals and the level's applicability are unit 5's                                                                                                                                                                        | U5           |          |
+| 52  | the package glossary's **study utility** entry — "a name, an applicability predicate, a main operation"                                                                                                                                                                                                                                                               | `parked (U3)` — reads against the old lens contract; the lenses spine is unit 3's                                                                                                                                                                                       | U3           |          |
+| 53  | the package glossary's **lens** entry — "renders a pedagogical view of the embodiment … A lens that declares no phase is panel-excluded"                                                                                                                                                                                                                              | `parked (U3)` — the phase-declaring rules are unit 3's                                                                                                                                                                                                                  | U3           |          |
+| 54  | `embody/js/types.ts` — `StageCause.position?: Position`, typed as acorn's class while `to-stage-cause.ts` builds a plain line/column pair and the JS DOCS says "never the parser's own position object"                                                                                                                                                               | `noted (the type is what lies; the shell's cause carries a plain position; unit 2 re-types the JS cause)`                                                                                                                                                               | U2           |          |
+| 55  | `eslint.config.mjs`'s `STUDY_LENSES_SUBSYSTEMS` zones stop at `embody/lib/**` and do not follow the split                                                                                                                                                                                                                                                             | `noted (ruled in scope as a wave-2 increment — human ruling 2026-09-17; the owner is named at the DAG lock, since wave 2 is orchestrator-run and the file is at the repo root, where no worker token fits)`                                                             | human        |          |
+| 56  | `orchestrate/derive-study.ts` — `assembleParseFacts(embodiment.facts)`, the orchestrator's one read of JS facts, feeding one bundle to every level                                                                                                                                                                                                                    | `noted (no successor under the courier model; unit 5 decides whether a level narrows and distils behind the js guard with a JS-owned memo, or the js module exposes a distilled projection — a member the ruled contract does not have)`                                | U5           |          |
+| 57  | `orchestrate/display-labels.ts` — `emptyStationReasons`, the spoken per-phase form derived from the label's middle dot                                                                                                                                                                                                                                                | `noted (the shell's phase spec publishes no spoken form; unit 6 derives one under a stated label grammar or adds an optional member — additive either way)`                                                                                                             | U6           |          |
+| 58  | the JS learner strings orchestrate authors — `noneStateLevel` "plain JavaScript", the `not-applicable-for-type` mark "modules only", the guide's "five phases", the count lines keyed 1..5 and 2..3                                                                                                                                                                   | `noted (language-owned copy from unit 6; the exact strings are human-gated — brief § Decisions, "Left to Phase 0 as constraints")`                                                                                                                                      | U6           |          |
+| 59  | `71a8866e`'s body: two wrong counts (immutable) — "13 strike-through spans" and "18 struck phrases", where the tree holds 15 spans and 21 struck lines; the same body's "17 span and 4 callout" is right                                                                                                                                                              | `corrected (the locators give the true values; the rule — a published number is derived by running the published string after the body is written — is in the AR-5 #n entry)`                                                                                           | ledger       |          |
+| 60  | `65f00109` — a peer's `lib/scheming/skimming` Phase-1 increment ("add: skimming an empty source yields an empty tree", `ceremony: light`) carries unit 1's step 0.1: the new shell README (298 lines) and the package-glossary reconciliation (+75/−25), committed with the whole index while unit 1's files were staged; the peer's `87f3a9a1` records the mechanism | `corrected (the campaign's SHA list includes 65f00109 with the note that only its two README files are the campaign's — human ruling 2026-09-17; unit 1's commit revises both on top; checkpoint droppability across that SHA is documented as broken, not repaired)`   | ledger       |          |
+| 61  | `orchestrate/README.md` § Glossary entry _the barring edge_ — "the boundary between the last reachable phase and the first waiting one: where the machine stopped" (human ruling 2026-08-15)                                                                                                                                                                          | `parked (U6)` — the shell's value of the same name names the first barred phase, the orchestrator's entry the boundary drawn before it; the shell README reconciles the two and unit 6 transports the entry                                                             | U6           |          |
+| 62  | `orchestrate/README.md` § Glossary entry _display labels_ — "presentation this region owns, distinct from the data names embody owns"                                                                                                                                                                                                                                 | `parked (U6)` — a carrier of the display-copy invariant the campaign reverses (copy travels with the module's phase specs from unit 1 on); byte-identical until unit 6                                                                                                  | U6           |          |
+| 63  | `orchestrate/README.md` § Glossary entry _study derivation_ — "the package's study layer is `embodiment.study` (embody's per-phase payloads)"                                                                                                                                                                                                                         | `parked (U6)` — false from unit 1 on (the study is the orchestrator's assembly); byte-identical until unit 6                                                                                                                                                            | U6           |          |
+| 64  | `orchestrate/types.ts` `EmptyCount` (1..5) and `UnreachedCount` (2..3), and `rail/derive-caption.ts`'s two narrowings that throw outside those domains                                                                                                                                                                                                                | `noted (phase-count-assuming types with no successor under "the number of phases has no domain"; a two-phase module makes the unreached narrowing throw; unit 6 replaces them with the caption's cause-only exit or open counts)`                                       | U6           |          |
+| 65  | `orchestrate/derive-study.ts` — the recommendation walk reads every study phase's attached refs, "barred arms included — a phase is closed, never emptied"                                                                                                                                                                                                            | `noted (a live reader of barred-phase lens lists, contradicting the note "no live consumer reads lenses on a barred phase" the campaign plan relayed to AR-1 — corrected in unit 1's body; unit 6 decides whether its study keeps lenses on barred phases)`             | U6           |          |
+| 66  | `language-levels/types.ts` header — "no type edge runs from levels into embody" and "that invariant now rests on a constraint nothing enforces"                                                                                                                                                                                                                       | `noted (a language-bound level narrows with its module's guard — a runtime edge into the module's directory; unit 5 reconciles the header with the shell's guard rule)`                                                                                                 | U5           |          |
+| 67  | the asynchronous build's consequences at the intake — a pending state per settle, a standing for a build in flight, the stale-build drop keyed by settle generation, consumers waiting on the build                                                                                                                                                                   | `noted (human ruling 2026-09-17: a build may be asynchronous; the intake's design is unit 6's, the scope growth accepted with the ruling)`                                                                                                                              | U6           |          |
+| 68  | `orchestrate/has-machine-vocabulary.ts` — the learner-copy rule, imported by two live tests (the keyed strings; the built-in lenses' labels); join-contract clause 8 applies it to every module's published copy through the conformance suite                                                                                                                        | `noted (a test-only import from the shell's suite into orchestrate, or the rule's move to a shared leaf; the wave-1 worker that lands the spec modules takes the import, a leaf move is a later increment)`                                                             | W1:embody/js |          |
+| 69  | `src/lib/study-lenses/DOCS.md` — the package sketch's Derive bullet "**Embody** — derive each lifecycle phase's accessibility from the tagged stages …, run every phase-declaring lens's applicability over the Facts, attach the fitting lenses to their phases, freeze" and its `EMB` node "frozen embodiment (facts + fit + accessibility)"                        | `parked (U6)` — the package-level derive phase and embodiment node describe the contract this unit replaces (the words row 38 records as dropped from the package glossary); byte-identical until unit 6, which owns the package-level interaction model, restates them | U6           |          |
+
+```text
+row 25 · baseline: src/lib/study-lenses/embody/js/README.md § The build at 6a981589
+row 25 · quoted: 3. **Gate the phase-declaring lenses.** Every roster lens that declares a lifecycle phase has its applicability run once over the Facts.
+row 25 · discharged by: —
+row 25 · locator: git show HEAD:src/lib/study-lenses/embody/js/README.md | grep -c '^3\. \*\*Gate the phase-declaring lenses\.\*\*' → 1
+row 26 · baseline: src/lib/study-lenses/embody/js/README.md § The build at 6a981589
+row 26 · quoted: 4. **Attach what fits.** Fitting lenses attach to their declared phases as refs
+row 26 · discharged by: —
+row 26 · locator: git show HEAD:src/lib/study-lenses/embody/js/README.md | grep -c '^4\. \*\*Attach what fits\.\*\*' → 1
+row 27 · baseline: src/lib/study-lenses/embody/js/README.md § Glossary — region terms at 6a981589
+row 27 · quoted: **phase accessibility** — the derived per-phase map: accessible, or barred with the carried upstream cause.
+row 27 · detail: collides with the shell's accessibility (the barring edge, human ruling 2026-09-17); the shell's sense governs the shared word from unit 1 on
+row 27 · discharged by: —
+row 27 · locator: git show HEAD:src/lib/study-lenses/embody/js/README.md | grep -c '^- \*\*phase accessibility\*\*' → 1
+row 28 · baseline: src/lib/study-lenses/embody/js/README.md § Glossary — region terms at 6a981589
+row 28 · quoted: **fit / attachment** — a phase-declaring lens whose applicability holds over the Facts is attached, as a ref, to each phase it declares.
+row 28 · discharged by: —
+row 28 · locator: git show HEAD:src/lib/study-lenses/embody/js/README.md | grep -c '^- \*\*fit / attachment\*\*' → 1
+row 29 · baseline: src/lib/study-lenses/embody/js/README.md § Glossary — region terms at 6a981589
+row 29 · quoted: **Gateable** — the minimal structural view embody has of any lens: a name, an applicability over the Facts, and optionally declared phase(s).
+row 29 · discharged by: —
+row 29 · locator: git show HEAD:src/lib/study-lenses/embody/js/README.md | grep -c '^- \*\*Gateable\*\*' → 1
+row 30 · baseline: src/lib/study-lenses/embody/js/README.md § Glossary — region terms at 6a981589
+row 30 · quoted: **Embodiment** — the frozen output: the Facts plus the five phase payloads.
+row 30 · detail: the parent of a three-way split — the term (row 31, unit 1's), the Facts half (row 32, unit 2's), the phase-payload half (row 33, unit 6's); the JS entry stays byte-identical until its last child discharges
+row 30 · discharged by: the three child rows (a tree state)
+row 30 · locator: grep -cE '^row 3[123] · discharged by: ' .planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md → 3
+row 31 · baseline: the same entry at 6a981589 — its use of the word for the whole frozen output
+row 31 · quoted: the frozen output
+row 31 · discharged by: the shell README's embodiment entry (a tree state)
+row 31 · locator: git show :src/lib/study-lenses/embody/README.md | grep -c '^- \*\*embodiment\*\*' → 1
+row 32 · baseline: the same entry at 6a981589 — its Facts half
+row 32 · quoted: the Facts
+row 32 · discharged by: —
+row 32 · locator: git show HEAD:src/lib/study-lenses/embody/js/README.md | grep -c '^- \*\*Embodiment\*\* — the frozen output: the Facts plus the five phase payloads\.' → 1
+row 33 · baseline: the same entry at 6a981589 — its phase-payload half
+row 33 · quoted: plus the five phase payloads
+row 33 · discharged by: —
+row 33 · locator: git show HEAD:src/lib/study-lenses/embody/js/README.md | grep -c '^- \*\*Embodiment\*\* — the frozen output: the Facts plus the five phase payloads\.' → 1
+row 34 · baseline: src/lib/study-lenses/embody/js/DOCS.md § Execution phases at 6a981589
+row 34 · quoted: 3. **Gate and attach** (sync, wrapped) — each phase-declaring lens in the roster has its applicability run exactly once over the Facts
+row 34 · discharged by: —
+row 34 · locator: git show HEAD:src/lib/study-lenses/embody/js/DOCS.md | grep -c '^3\. \*\*Gate and attach\*\*' → 1
+row 35 · baseline: src/lib/study-lenses/embody/js/DOCS.md § Data flow at 6a981589
+row 35 · quoted: ROS["lens roster<br/>(passed in by the composition root)"] · FIT["per-phase fitting-lens lists"]
+row 35 · discharged by: —
+row 35 · locator: git show HEAD:src/lib/study-lenses/embody/js/DOCS.md | grep -cE '^    (ROS|FIT)\[' → 2
+row 36 · baseline: src/lib/study-lenses/embody/js/DOCS.md § Embodiment decisions, E4, at 6a981589
+row 36 · quoted: Attached lens refs are other modules' property — freezing them would rewrite contracts their owners hold
+row 36 · discharged by: —
+row 36 · locator: git show HEAD:src/lib/study-lenses/embody/js/DOCS.md | grep -c '^- \*\*E4 — Freeze-what-you-own' → 1
+row 37 · baseline: src/lib/study-lenses/embody/js/notional-machine.md and data-model.md at 6a981589
+row 37 · quoted: lenses choose what to teach. The contract is accuracy · lenses are gated and attached; and the whole structure freezes · **Held, never owned**: attached lens refs (their defining modules'), and
+row 37 · discharged by: —
+row 37 · locator: git grep -c 'lens' HEAD -- src/lib/study-lenses/embody/js/notional-machine.md src/lib/study-lenses/embody/js/data-model.md | cut -d: -f3 | tr '\n' ' ' → 1 2
+row 38 · baseline: src/lib/study-lenses/README.md § Glossary — the ubiquitous language at e28145f2
+row 38 · quoted: the frozen study object produced when a program's source is embodied: facts + fit + accessibility. Its two fields are `facts` (the six derivations) and `study` (the **study layer** — each lifecycle phase's fit and accessibility).
+row 38 · detail: dropped — "facts + fit + accessibility" and the two-fields sentence; kept — "The canonical name every lens receives it under"; the **study layer** is re-homed in the same entry as the orchestrator's, keyed by phase name
+row 38 · discharged by: the entry as reworded (a tree state)
+row 38 · locator: git show :src/lib/study-lenses/README.md | tr '\n' ' ' | tr -s ' ' | grep -o 'the frozen data the active embodiment module builds' | wc -l → 1
+row 39 · baseline: src/lib/study-lenses/README.md § Glossary at e28145f2
+row 39 · quoted: together with its snippet type.
+row 39 · discharged by: the entry as reworded (a tree state)
+row 39 · locator: git show :src/lib/study-lenses/README.md | tr '\n' ' ' | tr -s ' ' | grep -o 'together with its language where one is listed and its goal where the language has one' | wc -l → 1
+row 40 · baseline: src/lib/study-lenses/README.md § Glossary at e28145f2
+row 40 · quoted: **Facts** — the synchronous fact slice of the embodiment:
+row 40 · detail: the leading clause reads "the `js` module's `facts`, capitalised as that module's documents spell it (the opaque member every embodiment carries is `facts`, below):" and the sentence it precedes is unchanged from "the synchronous fact slice" to the end
+row 40 · discharged by: the entry as reworded (a tree state)
+row 40 · locator: git show :src/lib/study-lenses/README.md | tr '\n' ' ' | tr -s ' ' | grep -o 'capitalised as that module.s documents spell it' | wc -l → 1
+row 41 · baseline: src/lib/study-lenses/README.md § Glossary at e28145f2
+row 41 · quoted: Each is a **fact stage**: a tagged result holding either its value or a structured cause of failure. A stage's own failure renders inside the lifecycle phase that owns it.
+row 41 · discharged by: the sentence in place (a tree state)
+row 41 · locator: git show :src/lib/study-lenses/README.md | tr '\n' ' ' | tr -s ' ' | grep -o 'Each is a \*\*fact stage\*\*: a tagged result holding either its value or a structured cause of failure' | wc -l → 1
+row 42 · baseline: src/lib/study-lenses/README.md § Glossary at e28145f2
+row 42 · quoted: Phase names are data; learner-facing display labels are presentation, owned by the orchestrator's UI.
+row 42 · detail: the replacement reads "Phase names are data; each phase carries its own learner-facing display copy, published by the embodiment module that declares it — the orchestrator draws it and never authors it."; the five-phase sentence and "the phase is where that stage is studied" are row 24's (unit 6) and are unchanged — the second locator holds the five-phase sentence
+row 42 · discharged by: the entry as reworded (a tree state)
+row 42 · locator: git show :src/lib/study-lenses/README.md | tr '\n' ' ' | tr -s ' ' | grep -o 'each phase carries its own learner-facing display copy, published by the embodiment module that declares it' | wc -l → 1
+row 42 · locator: git show :src/lib/study-lenses/README.md | tr '\n' ' ' | tr -s ' ' | grep -o 'the five flat phases every program moves through' | wc -l → 1
+row 43 · baseline: src/lib/study-lenses/README.md § Glossary at e28145f2
+row 43 · quoted: a property of each lifecycle phase on the embodiment: a phase is **barred** when an upstream fact stage failed, and it carries that cause.
+row 43 · discharged by: the entry as reworded (a tree state)
+row 43 · locator: git show :src/lib/study-lenses/README.md | tr '\n' ' ' | tr -s ' ' | grep -o 'read off the embodiment.s \*\*barring edge\*\*' | wc -l → 1
+row 44 · baseline: src/lib/study-lenses/README.md § Glossary at e28145f2
+row 44 · quoted: the gating predicate every study utility declares · For lenses the input is the Facts.
+row 44 · discharged by: the entry as reworded (a tree state)
+row 44 · locator: git show :src/lib/study-lenses/README.md | tr '\n' ' ' | tr -s ' ' | grep -o 'For an embodiment module the input is the snippet alone' | wc -l → 1
+row 45 · baseline: src/lib/study-lenses/README.md § Glossary at e28145f2
+row 45 · quoted: **snippet type** — whether the program is treated as a script or a module. The host chooses the initial type; the learner can toggle it for the session.
+row 45 · detail: the entry keeps its position in the list; its head is now goal; "whether the program is treated as a script or a module" and the host/learner sentence survive inside it, and "snippet type" survives in bold as the JS name
+row 45 · discharged by: the entry as renamed (a tree state)
+row 45 · locator: git show :src/lib/study-lenses/README.md | grep -cE '^- \*\*(goal|snippet type)\*\*' → 1
+row 45 · locator: git show :src/lib/study-lenses/README.md | tr '\n' ' ' | tr -s ' ' | grep -o 'its \*\*snippet type\*\*' | wc -l → 1
+row 46 · baseline: absent at e28145f2 — added by unit 1
+row 46 · quoted: n/a — an addition
+row 46 · discharged by: the entry in place (a tree state)
+row 46 · locator: git show :src/lib/study-lenses/README.md | grep -c '^- \*\*`facts`\*\*' → 1
+row 47 · baseline: absent at e28145f2 — added by unit 1
+row 47 · quoted: n/a — an addition
+row 47 · discharged by: the entry in place (a tree state)
+row 47 · locator: git show :src/lib/study-lenses/README.md | grep -c '^- \*\*language\*\*' → 1
+row 48 · baseline: absent at e28145f2 — added by unit 1
+row 48 · quoted: n/a — an addition
+row 48 · discharged by: the entry in place (a tree state)
+row 48 · locator: git show :src/lib/study-lenses/README.md | grep -c '^- \*\*embodiment module\*\*' → 1
+row 49 · baseline: absent at e28145f2 — added by unit 1
+row 49 · quoted: n/a — an addition
+row 49 · discharged by: the entry in place (a tree state)
+row 49 · locator: git show :src/lib/study-lenses/README.md | grep -c '^- \*\*active embodiment\*\*' → 1
+row 50 · baseline: src/lib/study-lenses/README.md § Glossary at e28145f2
+row 50 · quoted: **fit** — the outcome of running a lens's applicability over the Facts; fitting lenses are attached to their declared phases.
+row 50 · discharged by: —
+row 50 · locator: git show :src/lib/study-lenses/README.md | grep -c '^- \*\*fit\*\*' → 1
+row 51 · baseline: src/lib/study-lenses/README.md § Glossary at e28145f2
+row 51 · quoted: a validator over the parse facts (the tokens/ast portion of the Facts), the snippet types the level admits
+row 51 · discharged by: —
+row 51 · locator: git show :src/lib/study-lenses/README.md | grep -c '^- \*\*language level\*\*' → 1
+row 52 · baseline: src/lib/study-lenses/README.md § Glossary at e28145f2
+row 52 · quoted: **study utility** — anything sharing the one utility envelope: a name, an applicability predicate, a main operation
+row 52 · discharged by: —
+row 52 · locator: git show :src/lib/study-lenses/README.md | grep -c '^- \*\*study utility\*\*' → 1
+row 53 · baseline: src/lib/study-lenses/README.md § Glossary at e28145f2
+row 53 · quoted: A lens that declares no phase is panel-excluded: it mounts only by explicit request.
+row 53 · discharged by: —
+row 53 · locator: git show :src/lib/study-lenses/README.md | grep -c '^- \*\*lens\*\*' → 1
+row 54 · baseline: src/lib/study-lenses/embody/js/types.ts and to-stage-cause.ts at 6a981589
+row 54 · quoted: readonly position?: Position;
+row 54 · discharged by: —
+row 54 · locator: git grep -c 'readonly position?: Position;' HEAD -- src/lib/study-lenses/embody/js/types.ts | cut -d: -f3 → 1
+row 55 · baseline: eslint.config.mjs at HEAD — the STUDY_LENSES_SUBSYSTEMS array
+row 55 · quoted: 'embody',
+row 55 · discharged by: —
+row 55 · locator: git show HEAD:eslint.config.mjs | awk '/^const STUDY_LENSES_SUBSYSTEMS/,/^\];/' | grep -cE "^[[:space:]]+'" → 6
+row 56 · baseline: src/lib/study-lenses/orchestrate/derive-study.ts at HEAD
+row 56 · quoted: assembleParseFacts(embodiment.facts)
+row 56 · discharged by: —
+row 56 · locator: git grep -c 'assembleParseFacts(embodiment.facts)' HEAD -- src/lib/study-lenses/orchestrate/derive-study.ts | cut -d: -f3 → 1
+row 57 · baseline: src/lib/study-lenses/orchestrate/display-labels.ts at HEAD
+row 57 · quoted: The SPOKEN form is not the printed one: the label's `·` becomes a comma
+row 57 · discharged by: —
+row 57 · locator: git grep -c 'emptyStationReasons' HEAD -- src/lib/study-lenses/orchestrate/display-labels.ts | cut -d: -f3 → 2
+row 58 · baseline: src/lib/study-lenses/orchestrate/display-labels.ts and guide/index.tsx at HEAD
+row 58 · quoted: noneStateLevel: 'plain JavaScript' · 'not-applicable-for-type': 'modules only' · five phases
+row 58 · discharged by: —
+row 58 · locator: git grep -cE "'plain JavaScript'|'modules only'" HEAD -- src/lib/study-lenses/orchestrate/display-labels.ts | cut -d: -f3 → 2
+row 58 · locator: git grep -c 'five phases' HEAD -- src/lib/study-lenses/orchestrate/guide/index.tsx | cut -d: -f3 → 2
+row 59 · baseline: git show -s --format=%B 71a8866e
+row 59 · quoted: 13 strike-through spans · 18 struck phrases
+row 59 · discharged by: this correction (a tree state): the two strings stand in the immutable body — the first locator counts them — and the second and third give the true values
+row 59 · locator: git show -s --format=%B 71a8866e | grep -oE '13 strike-through spans|18 struck phrases' | wc -l → 2
+row 59 · locator: tr '\n' ' ' < .planning-handoffs/language-agnostic-study-lenses/TRACK-A-LAUNCH.md | sed 's/> //g' | tr -s ' ' | grep -oE '~~[^~]+~~' | wc -l → 15
+row 59 · locator: grep -cE '^row 12 · struck \((span|callout), ' .planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md → 21
+row 60 · baseline: git show --stat 65f00109 and git show -s --format=%B 87f3a9a1
+row 60 · quoted: ceremony: light · src/lib/study-lenses/README.md | 75 ++-- · src/lib/study-lenses/embody/README.md | 298 +++
+row 60 · detail: nothing was lost — unit 1's working copy was byte-identical to HEAD for both files when the commit was found; the two files are the only campaign content in that commit, and its body enumerates neither; AR-1's first round over the shell README measured it independently
+row 60 · discharged by: this correction (a tree state): the commit is immutable, this row and unit 1's body carry the record
+row 60 · locator: git show --stat --format= 65f00109 | grep -cE 'src/lib/study-lenses/(README|embody/README)\.md' → 2
+row 60 · locator: git show -s --format=%B 65f00109 | grep -c 'ceremony: light' → 1
+row 60 · locator: git show -s --format=%B 87f3a9a1 | grep -c 65f00109 → 4
+row 61 · baseline: src/lib/study-lenses/orchestrate/README.md § Glossary at HEAD
+row 61 · quoted: **the barring edge** — the boundary between the last reachable phase and the first waiting one: where the machine stopped.
+row 61 · discharged by: —
+row 61 · locator: git grep -c '^- \*\*the barring edge\*\*' HEAD -- src/lib/study-lenses/orchestrate/README.md | cut -d: -f3 → 1
+row 62 · baseline: src/lib/study-lenses/orchestrate/README.md § Glossary at HEAD
+row 62 · quoted: **display labels** — the five phases' learner-facing labels and the
+row 62 · discharged by: —
+row 62 · locator: git grep -c '^- \*\*display labels\*\*' HEAD -- src/lib/study-lenses/orchestrate/README.md | cut -d: -f3 → 1
+row 63 · baseline: src/lib/study-lenses/orchestrate/README.md § Glossary at HEAD
+row 63 · quoted: **study derivation** — what one derive pass produces for one settled snippet:
+row 63 · discharged by: —
+row 63 · locator: git grep -c '^- \*\*study derivation\*\*' HEAD -- src/lib/study-lenses/orchestrate/README.md | cut -d: -f3 → 1
+row 64 · baseline: src/lib/study-lenses/orchestrate/types.ts and rail/derive-caption.ts at HEAD
+row 64 · quoted: export type EmptyCount · export type UnreachedCount · is outside the count line's domain · is outside the unreached count's domain
+row 64 · discharged by: —
+row 64 · locator: git grep -cE 'export type (EmptyCount|UnreachedCount)' HEAD -- src/lib/study-lenses/orchestrate/types.ts | cut -d: -f3 → 2
+row 64 · locator: git grep -c 'is outside the' HEAD -- src/lib/study-lenses/orchestrate/rail/derive-caption.ts | cut -d: -f3 → 2
+row 65 · baseline: src/lib/study-lenses/orchestrate/derive-study.ts at HEAD
+row 65 · quoted: barred arms included, a phase is closed, never emptied
+row 65 · discharged by: —
+row 65 · locator: git grep -c 'barred arms included' HEAD -- src/lib/study-lenses/orchestrate/derive-study.ts | cut -d: -f3 → 1
+row 66 · baseline: src/lib/study-lenses/language-levels/types.ts at HEAD
+row 66 · quoted: so no type edge runs from levels into embody
+row 66 · discharged by: —
+row 66 · locator: git grep -c 'no type edge runs from levels into embody' HEAD -- src/lib/study-lenses/language-levels/types.ts | cut -d: -f3 → 1
+row 67 · baseline: the shell README's join contract, clause 3, at unit 1's revision
+row 67 · quoted: directly or behind a promise
+row 67 · detail: the locator reads the index (the shell README is in unit 1's pathspec), so an unstaged walk prints 0 against the recorded 5 — the same interim row 13's detail line describes; the recorded value is the one the published string prints once the README is staged
+row 67 · discharged by: —
+row 67 · locator: git show :src/lib/study-lenses/embody/README.md | tr '\n' ' ' | tr -s ' ' | grep -o 'behind a promise' | wc -l → 5
+row 68 · baseline: src/lib/study-lenses/orchestrate/has-machine-vocabulary.ts and its two importing tests at HEAD
+row 68 · quoted: Two channels of learner copy exist and one rule governs both
+row 68 · detail: the import is lint-legal — eslint.config.mjs zone 2c bans only a sibling subsystem's lib/** and has-machine-vocabulary.ts sits at orchestrate's top level — but off-convention (the zone's own message names index.ts and types.ts as the intended surface), which is the honest argument for the leaf move being the cleaner option (AR-1 round 2, New-7)
+row 68 · discharged by: —
+row 68 · locator: git grep -c 'hasMachineVocabulary' HEAD -- src/lib/study-lenses/orchestrate/tests/display-labels.test.ts src/lib/study-lenses/orchestrate/lib/composing/tests/built-in-lenses.test.ts | cut -d: -f3 | tr '\n' ' ' → 2 2
+row 69 · baseline: src/lib/study-lenses/DOCS.md at HEAD
+row 69 · quoted: Embody — derive each lifecycle phase's accessibility from the tagged stages · frozen embodiment (facts + fit + accessibility)
+row 69 · discharged by: —
+row 69 · locator: git show HEAD:src/lib/study-lenses/DOCS.md | grep -c 'fit + accessibility' → 1
+row 69 · locator: git show HEAD:src/lib/study-lenses/DOCS.md | grep -c 'Embody\*\* — derive each lifecycle phase' → 1
+```
 
 ## Unit 2 — the JS module's documents
 
@@ -512,20 +792,20 @@ the human's word is quoted and the agent's reading of it is marked as such.
   agent's reading, never stated by the human — the diagnosis that made this
   ruling necessary. The settings line of every scaffolding commit reads
   `ceremony: full (AR-3 n/a, AR-4 n/a)` and its body cites the verdicts. Residue
-  that is MINOR only rides the next commit rather than committing alone. The
-  five earlier scaffolding commits (`b8458e10`, `c9bb5bf0`, `e7b2ae27`,
-  `9b506367`, `3f1daffe`) declared `AR-1 n/a, AR-2 n/a` on the authoring agent's
-  reading and are not re-reviewed: the install carries no documentation content,
-  and the brief and this ledger have since been reviewed under this call; AR-5
-  over the campaign's SHA list reads all five as landed commits. The transport
-  `6a981589` touched source and is not a scaffolding commit: its AR-1 to AR-4
-  n/a were by trigger, accepted at AR-5 #1 concern 8, and AR-5 #1–#3 reviewed it
-  (the AR-1 and AR-2 rounds of 2026-09-17, cited in the body of the commit that
-  lands this revision). The launch brief's own design content, never reviewed by
-  an AR-1, got one on 2026-09-17 — the agent's call under the same correction;
-  its verdict is under [§ Records of the reviews](#records-of-the-reviews) and
-  its findings are unit 1's AR-1 design agenda, the human's to rule on before
-  unit 1's 0.1.
+  that is MINOR only rides the next commit rather than committing alone. Four of
+  the five earlier scaffolding commits (`b8458e10`, `c9bb5bf0`, `e7b2ae27`,
+  `9b506367`) declared `AR-1 n/a, AR-2 n/a` on the authoring agent's reading,
+  `3f1daffe` declared them unruled, and none is re-reviewed: the install carries
+  no documentation content, and the brief and this ledger have since been
+  reviewed under this call; AR-5 over the campaign's SHA list reads all five as
+  landed commits. The transport `6a981589` touched source and is not a
+  scaffolding commit: its AR-1 to AR-4 n/a were by trigger, accepted at AR-5 #1
+  concern 8, and AR-5 #1–#3 reviewed it (the AR-1 and AR-2 rounds of 2026-09-17,
+  cited in the body of the commit that lands this revision). The launch brief's
+  own design content, never reviewed by an AR-1, got one on 2026-09-17 — the
+  agent's call under the same correction; its verdict is under
+  [§ Records of the reviews](#records-of-the-reviews) and its findings are unit
+  1's AR-1 design agenda, the human's to rule on before unit 1's 0.1.
 - (human ruling 2026-09-17) **AR-4 over transport-shaped commits.** The human's
   word: "ok", to the agent's question whether wave 1's transport-shaped commits
   run `ar-4` over the drafted body, the ledger and the rename post-condition
@@ -580,6 +860,165 @@ the human's word is quoted and the agent's reading of it is marked as such.
   interaction model. Home: rows 23 and 24 until they discharge; the closing
   commit body enumerates.
 
+- (human ruling 2026-09-17, unit 1's session) **Join-contract clause 3 — a stage
+  is not a phase.** The human selected the agent-drafted option "Stage ≠ phase;
+  cause carries its own framing" over "as the AR-1 proposed, literally" and
+  "keep clause 3 as written". The agent's reading: a stage is the embodiment's
+  own derivation step, named in its own vocabulary; every phase a cause bars is
+  a published phase name, and a cause's stage need not be one; a stage cause
+  carries `stage`, `framing` — the embodiment's learner-facing copy for that
+  stage's failure, required by a second selection the same day ("Required" over
+  "Optional, orchestrator falls back") — `message` (the machine's words) and
+  offsets; no list of the phases it bars rides on the cause, since accessibility
+  carries the cause per barred phase; orchestrate's JS-keyed `causeFramings`
+  retires in wave 2. Home: the shell README and `types.ts` (unit 1); wave 2's
+  display-labels increment.
+- (human ruling 2026-09-17, unit 1's session) **The module's builder freezes
+  what it built.** Selected over "the orchestrator freezes at intake". Reading:
+  `freezeExceptions` leaves the cross-module contract; join-contract clause 5
+  becomes an output property — published embodiment data is deep-frozen and
+  holds no `Map` or `Set`, stopping only at the freeze exceptions the module
+  documents — testable by the conformance suite; the shell glossary gains
+  _freeze exception_ as the concept. Home: the shell README.
+- (human ruling 2026-09-17, unit 1's session) **Two applicability types, one per
+  stage.** Selected over "one shared type". Reading: a snippet-only
+  applicability type for embodiment modules and a consumer applicability type
+  carrying the optional active embodiment; the first is assignable to the
+  second; TypeScript admits an extra optional parameter in both directions, so
+  the two are mutually assignable and "reads only the snippet" is a conformance
+  obligation, not a type fact; the type names are the agent's at 0.3. Home: the
+  shell README and `types.ts`.
+- (human ruling 2026-09-17, unit 1's session) **The evaluator spec carries the
+  opaque embodiment; `facts` leaves the base spec** — a direction for unit 4.
+  Selected over "keep `facts` on the base spec". Reading: the base spec carries
+  the snippet and the opaque embodiment; the JS narrowing sits inside `main`
+  behind the module's guard; `EvaluatorRefusal` gains a "not my facts" reason;
+  `evaluators/tests/type-contracts.test.ts` is re-authored in unit 4, not
+  transported; unit 4's README says the gate is coarse and refusal is the fine
+  gate. Home: unit 4's README and `types.ts`.
+- (human ruling 2026-09-17, unit 1's session) **The courier model.** The human's
+  words: "I think the orchestrator just needs a way to know which phases exist,
+  and which ones to render as accessible or inaccessible. is this correct?" —
+  agreed with one addition and one refinement, to which the human said "ok": the
+  orchestrator also routes the opaque `facts` to consumers and never reads them;
+  phases are the module's static declaration while accessibility and facts are
+  the instance's; the snippet travels beside the embodiment, never inside it.
+  Revises the 2026-09-16 unifying-principle sentence "an embodiment is passive
+  data: `language`, its phase specs, per-phase accessibility, and `facts`" on
+  the phase specs. Home: the shell README.
+- (human ruling 2026-09-17, unit 1's session) **No declarative language
+  anywhere.** The human's words: "what if embodiments considered language when
+  assessing applicablility? the orchestrator doesn't need to know declaratively
+  which langauges they support, and it's a maintenance drift/b loat risk"; asked
+  to confirm the reading: "'yes'. or I could be convinced of an array of
+  supported langs, I just don't want to restrict embodiemtns too hard". Reading:
+  the envelope carries no `language`; the module declares no list of the
+  languages it serves; language lives in the snippet's `lang` and in each
+  module's applicability and guard — the least restrictive of the forms offered.
+  Revises the same unifying-principle sentence on `language`. Home: the shell
+  README.
+- (human ruling 2026-09-17, unit 1's session) **`lang` is optional on the
+  snippet; applicability is always called.** The human's words: "I think if no
+  lang is listed applicable should still be called. that's the ultimate decider
+  if an embodiment is relevent to a snippet or not". Reading: the orchestrator
+  never invents a language; every module's applicability runs whatever `lang` is
+  — absent, unregistered or registered; the editor's `text` floor is
+  orchestrate's and reads nothing from the shell; for JavaScript to behave
+  identically under a host that lists no language, the `js` module's
+  applicability says yes to a snippet without one — a module policy, unit 2's.
+  Home: the shell README; unit 2.
+- (human ruling 2026-09-17, unit 1's session) **Accessibility is the barring
+  edge.** Selected over "a per-phase record". Reading: an embodiment publishes
+  at most one barring edge — the first barred phase and the one cause — or none;
+  every phase from it on is barred; join-contract clause 4's suffix rule is
+  structural, nothing is normalized at intake, and a module orders its phases
+  monotonically in dependency. Home: the shell README and `types.ts`.
+- (human ruling 2026-09-17, unit 1's session) **The module contract's members.**
+  Selected: the facts guard is a required member of the module object (over a
+  sibling-file convention); `goals` are plain names, the first is the default,
+  absent means the language has no goal axis (over `{ name, label }` specs now,
+  and over no module default); the `Language` record `{ id, label, grammar }` is
+  orchestrate's type (unit 6) — the shell owns the term and the id string on the
+  snippet only, a departure from the campaign plan's 0.3 list. Home: the shell
+  README and `types.ts`; unit 6.
+- (human ruling 2026-09-17, unit 1's session) **The settle rules.** Put to the
+  human as nine rules with the question "anything to change before the README
+  states them?"; the answer was the `lang` sentence quoted above and nothing
+  else — the agent reads the other rules as standing, an inference marked as
+  such. The rules: a throwing applicability (module or consumer) or a throwing
+  `build` is a defect treated as not opted in, with a loud development report,
+  and the settle continues; among several opt-ins the orchestrator builds the
+  fence's choice, else the learner's session choice, else the first in roster
+  order (built-in before injected), and renders the selector; a session choice
+  applies while its module opts in and is not forgotten otherwise; a lens
+  declaring a phase the active module does not publish attaches nowhere (a
+  development report only when its applicability said yes; a focus request
+  naming it falls back); phase names are scoped to the active module, `source`
+  is reserved, and a duplicate, a published `source` or an edge naming an
+  unpublished phase is a module defect (reported, not opted in); the goal is
+  resolved once per settle after the module is chosen — `snippet.goal` when the
+  module publishes it, else the module's default; phase count has no domain.
+  Home: the shell README (contract level); unit 6 (the intake).
+- (human ruling 2026-09-17, unit 1's session) **The proof slice grows one phase;
+  the shell owns a conformance suite.** Selected "One phase + conformance suite"
+  over "conformance suite only" and "neither". Reading: wave 3's `embody/scm/`
+  gets exactly one phase after `source` over trivially-derived data — a
+  paren-balance scan, no reader, zero imports from `lib/scheming/` — its copy
+  learner-facing and human-gated at wave 3; a conformance suite under
+  `embody/tests/conformance/`, one spec module per join-contract clause over an
+  injected module, registered by every module's own tests (the pattern of
+  `lib/engine/tests/conformance/agnostic/`); unit 1 names the suite and the spec
+  modules land with the wave-1 `embody/js` worker — for the shell's behaviour, a
+  departure from DEV.md's "written now and committed skipped", recorded on unit
+  1's commit body. Home: the shell README and DOCS; the wave-1 and wave-3
+  briefs.
+- (human ruling 2026-09-17, unit 1's session) **The eslint subsystem zones
+  follow the split, as a wave-2 increment.** Selected "In scope — a wave-2
+  increment" over "out of scope, ledger it": `embody/js` (later `embody/scm`)
+  join `STUDY_LENSES_SUBSYSTEMS` in `eslint.config.mjs` as their own increment,
+  `npm run lint` showing zero new violations; widens the brief's scope boundary.
+  Home: the wave-2 record; a row here until then.
+- (human ruling 2026-09-17, unit 1's session) **The package glossary keeps
+  `Facts` and `facts`, and gains four entries.** Selected "Keep both" over
+  renaming the JS term, and "Yes, add the four" over "shell README only": the
+  package entry **Facts** stays verbatim behind one leading clause naming it the
+  `js` module's; a new `` `facts` `` entry, headed as the code identifier,
+  defines the opaque member with a two-way disambiguation sentence;
+  **language**, **embodiment module** and **active embodiment** are added;
+  _snippet type_ is renamed in place to **goal**. Home: the package README,
+  under row 23's rows.
+
+- (human ruling 2026-09-17, unit 1's session) **The accidental commit
+  `65f00109`.** Selected "Correction row + in the SHA list" over keeping it out
+  of the list and over a revert. Reading: unit 1's commit lands its README and
+  glossary revisions on top of `65f00109`; row 60 corrects the record; every
+  AR-5 round from #6 on reads `65f00109` in the campaign's SHA list with the
+  note that only its two README files are the campaign's; nothing is reverted,
+  and the broken checkpoint droppability across that SHA is documented, not
+  repaired. A process ruling; home: this ledger and unit 1's body.
+- (human ruling 2026-09-17, unit 1's session) **A build may be asynchronous.**
+  Selected "Async allowed (`build` may return a Promise)" over the agent's
+  recommended "Synchronous". Reading: `build` returns the embodiment directly or
+  behind a promise; it never throws, never rejects and always settles; it
+  tolerates overlapping calls, since a later settle may call it before an
+  earlier call settles; it is pure, so the orchestrator may discard a superseded
+  settle's result with nothing left behind (AR-1's second round un-inverted the
+  agent's first wording, which had read the discard as the ground of purity); a
+  rejecting build ends its settle with no active embodiment — the none branch —
+  with a report, and no second build is attempted for that settle (AR-2's
+  reading of "treated as not opted in" under a late rejection, adopted by the
+  agent); the orchestrator's pending state, a standing for a build in flight and
+  the stale-build drop keyed by settle generation are unit 6's (row 67), a scope
+  growth accepted with the ruling; the JavaScript module builds directly. Home:
+  the shell README and `types.ts`; unit 6.
+- (human ruling 2026-09-17, unit 1's session) **AR-1's four shape-changing fixes
+  apply.** Selected "Apply all four": two snippet types — `Snippet` for every
+  applicability and `ResolvedSnippet` for `build` and for a consumer beside an
+  active embodiment; the envelope member `barringEdge`; join-contract clause 2 —
+  a module recognises its own output; clause 8 — published copy is learner copy,
+  under the orchestrator's `has-machine-vocabulary` rule applied by the
+  conformance suite. Home: the shell README and `types.ts`.
+
 **One-shot approvals, expired on landing (kept for the record, not standing):**
 (human ruling 2026-09-16, plan mode) the read-only quarry
 `evaluators-deprecated/` receives path-only import re-points — landed at
@@ -588,7 +1027,9 @@ re-points stand, the agent's reading of "ok" to a veto offer — row 10; (human
 ruling 2026-09-17, "ok") no fifth commit for AR-5 #4's residue alone — the
 residue rode the commit that recorded the rulings; (human ruling 2026-09-17,
 "Structural rewrite") the ledger's structural rewrite in that commit, resolving
-the AR-1 and AR-2 PAUSEs over its previous shape.
+the AR-1 and AR-2 PAUSEs over its previous shape; (human ruling 2026-09-17,
+"land it") the seventh commit, `71a8866e`, landed at AR-1 #6's PAUSE with the
+verdict and its responses in its body.
 
 ## Verification
 
@@ -789,7 +1230,7 @@ printf 'relative: %s\nbare: %s\nabsolute: %s\n' "$rel" "$bare" "$abs"
 ```
 
 Block 10, the paragraph-presence scan — every paragraph of the brief and the
-ledger at the previous landed revision of this ledger, pinned (`3f1daffe`; the
+ledger at the previous landed revision of this ledger, pinned (`71a8866e`; the
 next revision re-pins to the one this commit lands as, so the record stays
 reproducible after landing), whose first sixty characters no longer occur in the
 working copy, flattened with the driver's own record excluded (the record quotes
@@ -802,7 +1243,7 @@ there:
 for f in ledgers/embody.md TRACK-A-LAUNCH.md; do
   p=.planning-handoffs/language-agnostic-study-lenses/$f
   cur=$(awk '/^```+log$/{f=1;next} f&&/^```+$/{f=0;next} !f' "$p" | sed 's/^> //' | tr '\n' ' ' | tr -s ' ')
-  git show "3f1daffe:$p" | awk -v RS= '{sub(/^> /,""); gsub(/\n> /,"\n"); gsub(/\n/," "); gsub(/ +/," "); print}' | while IFS= read -r para; do
+  git show "71a8866e:$p" | awk -v RS= '{sub(/^> /,""); gsub(/\n> /,"\n"); gsub(/\n/," "); gsub(/ +/," "); print}' | while IFS= read -r para; do
     case "$para" in '|'*|'```'*|'#'*|'- '*|'row '*) continue;; esac
     key=$(printf '%s' "$para" | cut -c1-60)
     printf '%s' "$cur" | grep -qF -- "$key" || printf '%s: %s\n' "$f" "$key"
@@ -878,7 +1319,7 @@ head -1 "$T/block-$n.sh" | grep -q '^# the driver$' || echo "FLOOR: the driver i
 Recorded output of the driver at this revision:
 
 ```log
-block 1: renames: 137 M;1 R093;3 R096;2 R098;2 R099;28 R100; ¶ region: 36 js ¶ brief links missing:  ¶ lifecycle in the JS README at 6a981589: 9 ¶ facts in the JS README at 6a981589: 32 ¶ roster in the JS README at 6a981589: 11 ¶ language in the JS README at 6a981589: 6 ¶ goal in the JS README at 6a981589: 0 ¶ embodiment module in the JS README at 6a981589: 0 ¶ phase spec in the JS README at 6a981589: 0 ¶ stage cause in the JS README at 6a981589: 0 ¶ opt-in in the JS README at 6a981589: 0 ¶ active embodiment in the JS README at 6a981589: 0 ¶ the brief's shell glossary: Glossary: _snippet, language (the registered record; field `lang` is its id), goal, embodiment, embodiment module, phase, phase spec, accessibility, stage, stage cause, facts, opt-in, active embodiment, roster_ ¶ files citing human rulings under embody at 6a981589: 10
+block 1: renames: 137 M;1 R093;3 R096;2 R098;2 R099;28 R100; ¶ region: 1 DOCS.md ¶ 1 README.md ¶ 36 js ¶ 1 tests ¶ 1 types.ts ¶ brief links missing:  ¶ lifecycle in the JS README at 6a981589: 9 ¶ facts in the JS README at 6a981589: 32 ¶ roster in the JS README at 6a981589: 11 ¶ language in the JS README at 6a981589: 6 ¶ goal in the JS README at 6a981589: 0 ¶ embodiment module in the JS README at 6a981589: 0 ¶ phase spec in the JS README at 6a981589: 0 ¶ stage cause in the JS README at 6a981589: 0 ¶ opt-in in the JS README at 6a981589: 0 ¶ active embodiment in the JS README at 6a981589: 0 ¶ the brief's shell glossary: Glossary: _snippet, language (the registered record; field `lang` is its id), goal, embodiment, embodiment module, phase, phase spec, accessibility, stage, stage cause, facts, opt-in, active embodiment, roster_ ¶ files citing human rulings under embody at 6a981589: 10
 block 2: (silent)
 block 3: (silent)
 block 4: (silent)
@@ -887,9 +1328,9 @@ block 6: (silent)
 block 7: (silent)
 block 8: (silent)
 block 9: relative: lenses/agent-lenses.concept.md lenses/debug-props/types.ts lib/local-llm/DOCS.md lib/local-llm/README.md lib/loop-guard/README.md lib/questioning/quizzing/LOSS-LEDGER.md ¶ bare: .planning-handoffs/spellme/EMBODY-FLAGS.md evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md lenses/scanme/ux/wireframes.md lib/questioning/quizzing/LOSS-LEDGER.md lib/scoping/DOCS.md lib/scoping/types.ts ¶ absolute: .planning-handoffs/spellme/EMBODY-FLAGS.md DEV.md START-HERE-paren-truth-followups.md spiralearn/frogramming-and-vibetoading/study-lenses.md spiralearn/welcome-to-frogramming/study-lenses.md evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md
-block 10: ledgers/embody.md: Scope: every authored artifact that moves, splits, is reword ¶ ledgers/embody.md: Two rules taken from [FIDELITY-METHOD.md § Columns](../../l ¶ ledgers/embody.md: Columns: `#` · item · baseline location · quoted words · ¶ ledgers/embody.md: Dispositions (closed set): `kept verbatim` · `moved → <fi ¶ ledgers/embody.md: Gates (closed set): `AR-5 #n` · `U<n>` (the unit whose comm ¶ ledgers/embody.md: **Read-before-edit equivalence — proposed, unruled** (AR-5 ¶ ledgers/embody.md: **AR-4 over transport-shaped commits — proposed, unruled** ¶ ledgers/embody.md: **The scaffolding gate set — open human ruling** (AR-5 #2  ¶ ledgers/embody.md: **Unit 1's scope, stated once (the brief's [§ Phase 0](../T ¶ ledgers/embody.md: Each command below was run after this revision was written,  ¶ TRACK-A-LAUNCH.md: **Rulings recorded after launch** (2026-09-16 in plan mode a
-block 11: 24 rows: closed+verified 0 ( ) · closed, verification pending 12 ( 1 2 3 4 5 10 11 12 16 18 19 21 ) · open 12 ( 6 7 8 9 13 14 15 17 20 22 23 24 ) — open by closer: human ( 6 8 9 17 20 ) · peer-session ( ) · unit or wave ( 7 13 14 15 22 23 24 ) · ledger, overdue ( )
-block 12: negative tests: 17 of 17 fired
+block 10: ledgers/embody.md: No rows yet; the first is row 25. Unit 1's session opens thi
+block 11: 69 rows: closed+verified 11 ( 1 2 3 4 5 10 11 16 18 19 21 ) · closed, verification pending 19 ( 12 14 23 30 31 38 39 40 41 42 43 44 45 46 47 48 49 59 60 ) · open 39 ( 6 7 8 9 13 15 17 20 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 55 56 57 58 61 62 63 64 65 66 67 68 69 ) — open by closer: human ( 6 8 9 17 20 55 ) · peer-session ( ) · unit or wave ( 7 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 ) · ledger, overdue ( )
+block 12: negative test did not fire: a verified blob that does not resolve ¶ negative tests: 16 of 17 fired
 ```
 
 ## Records of the reviews
@@ -913,14 +1354,34 @@ this ledger is answered in the body of the commit that resolved it:
   the brief-links check, the START-HERE line grep and the sandbox count as
   `3f1daffe` published them; the loose four-file grep read the working tree and
   met the peer's then-uncommitted re-points — every locator now reads `HEAD`.
-- **The launch brief's AR-1** (2026-09-17, reviewed as `opus`) → PAUSE: five
-  blockers, all on agent-authored design in the brief's join contract,
-  applicability signature, evaluator spec, freeze ownership and proof slice —
-  none on a human ruling. They stand in the brief under
-  [§ Phase 0](../TRACK-A-LAUNCH.md#phase-0) as "Unit 1's AR-1 agenda", the
-  human's to rule on before unit 1's 0.1, with the package-glossary scope
-  question (row 21) beside them; the campaign plan and the handoff carry the
-  agent's recommendation per item.
+- **The launch brief's AR-1** (2026-09-17, reviewed as `claude-opus-5` [relayed:
+  ar-5 #5 — `ar-1.md`'s frontmatter pins `opus`]) → PAUSE: five blockers, all on
+  agent-authored design in the brief's join contract, applicability signature,
+  evaluator spec, freeze ownership and proof slice — none on a human ruling.
+  They stand in the brief under [§ Phase 0](../TRACK-A-LAUNCH.md#phase-0) as
+  "Unit 1's AR-1 agenda", the human's to rule on before unit 1's 0.1, with the
+  package-glossary scope question (row 21) beside them; the campaign plan and
+  the handoff carry the agent's recommendation per item.
+- **AR-5 #4** [relayed: ar-5 #4 — CONSIDER 80% over b8458e10 c9bb5bf0 6a981589
+  e7b2ae27 9b506367 3f1daffe, reviewed as claude-fable-5-1, 2026-09-17; resolved
+  by documented responses, its residue riding `71a8866e`] — recorded here
+  because no body carries its verdict (AR-5 #5, concern 2).
+- **AR-5 #5** [relayed: ar-5 #5 — CONSIDER 80% over b8458e10 c9bb5bf0 6a981589
+  e7b2ae27 9b506367 3f1daffe 71a8866e, reviewed as claude-fable-5-1,
+  2026-09-17]: nine concerns, resolved by unit 1's commit (this revision; the
+  AR-5 #n resolver finds it). The rows it read and whose discharge it re-derived
+  carry `AR-5 #5 @ 0164f743` from this revision on — rows 1 2 3 4 5 10 11 16 18
+  19 21; row 12 is edited by concern 3 and waits for AR-5 #6. The tier of the
+  first two ar-1 and ar-2 rounds of 2026-09-17 over this ledger's earlier shapes
+  was not recorded by the session that ran them [relayed: the pre-flight
+  session's plan file]; rounds #3–#6 are in `71a8866e`'s body.
+- **The Plan-agent design pass over unit 1's session plan** (2026-09-17,
+  read-only, on the session's own tier): eleven must-fix and fourteen should-fix
+  findings, every one applied before the plan was approved — among them the
+  index exception to the locator rule, the `(a tree state)` form for same-commit
+  discharges, the arrow-free quoting rule for evidence lines, and the
+  goal-resolution and distilling positions. Recorded because its report lives
+  only in that session's transcript; unit 1's commit body summarises it.
 
 ## Losses of this ledger's own revisions
 
@@ -1055,3 +1516,91 @@ two differ, this section governs" clause (precedence is stated once, in
 after this revision was written" — [§ Verification](#verification)'s intro and
 its hand-recorded outputs — became the driver's record; the brief's "Rulings
 recorded after launch" paragraph is row 18.
+
+### The revision after `71a8866e`
+
+Built from
+`git diff 71a8866e -- .planning-handoffs/language-agnostic-study-lenses` at unit
+1's commit. In this ledger: the `locator` entry under
+[§ Vocabulary](#vocabulary) and the matching sentence under
+[§ Columns, dispositions, closers](#columns-dispositions-closers) gain the index
+exception (a path inside the committing unit's own pathspec reads the copy being
+committed), on the ground the campaign-directory exception already rests on —
+unit 1 is the first commit that changes `src/` and this file together, and
+without it the record could not be valid on both sides of the landing; the
+[§ What this ledger is](#what-this-ledger-is) Out-of-scope sentence is widened
+to the legacy `src/lib/embody/**` tree whole, with the reason (AR-5 #5, concern
+8 — the sentence-only half of its either/or; block 9's sweep is unchanged); the
+**AR-5 #n** vocabulary entry names `71a8866e` as #4's resolver and unit 1's
+commit as #5's, and gains the rule that a round's resolving body opens with
+verdict, certainty, SHA list and reviewed-as id and derives every published
+number by running the published string; row 13's `ls-tree` locator becomes an
+index read and gains a detail line; row 14 is discharged by the shell README's
+rule, with the tolerance for the thirteen JS-era importers on its detail line
+and two new locators (the HEAD-anchored importer count AR-5 #5 asked for, and
+the README sentence); row 22's two tautological locators (both read `6a981589`)
+are replaced by the diff-stat form AR-5 #5 asked for; row 23 is discharged by
+rows 38–53, its two locators become index reads with the new counts and a third
+counts the added heads; [§ Unit 1](#unit-1--the-shells-own-documents)'s "No rows
+yet; the first is row 25" paragraph becomes the rows' lead paragraph (block 10
+lists it); the same section's shared-glossary paragraph now says the shell heads
+its entry _applicability_ with "opts in" as the verb (agenda item 6, the agent's
+call), that _freeze exception_ joined the terms because the agenda's second item
+was ruled as proposed, and that unit 1 opened the _Embodiment_ split as rows
+30–33 while unit 2 discharges row 32 — replacing "fifteen with _freeze
+exceptions_ if the agenda's second item is ruled as proposed" and "The three-way
+split of _Embodiment_ (above) is the first of unit 2's rows"; the table and
+evidence block for rows 25–59 are new; under
+[§ Rulings](#rulings-recorded-here-until-their-end-state-home-exists) thirteen
+rulings of unit 1's session are recorded, "The five earlier scaffolding commits
+… declared `AR-1 n/a, AR-2 n/a`" becomes "Four of the five … `3f1daffe` declared
+them unruled" (AR-5 #5, concern 7), and the one-shot list gains "land it"
+(concern 6); [§ Records of the reviews](#records-of-the-reviews) records the
+brief's AR-1 as `claude-opus-5` (concern 9), AR-5 #4's verdict (concern 2), the
+fifth round's, and the Plan-agent pass over unit 1's session plan; the
+`verified` cell of rows 1 2 3 4 5 10 11 16 18 19 21 is back-filled
+`AR-5 #5 @ 0164f743` (row 12, edited here for concern 3's brief sentence, waits
+for AR-5 #6); block 10's pin moves from `3f1daffe` to `71a8866e`; the record is
+re-recorded. In the brief: the top block gains one sentence scoping the struck
+apparatus to Phase-0-binding sentences and citing the wave-1 pause ruling for
+everything wave-bound (concern 3); a dated resumption block is added below it
+(concern 5); the "Scope, not design" agenda bullet's three numbers carry their
+locators and its AR-1 is recorded as `claude-opus-5` (concern 9). No sentence of
+either file is dropped; the `human ruling` count in the region is unchanged.
+
+After AR-1's first round over the shell README (PAUSE, three blockers, reviewed
+as `claude-opus-5`; the human ruled A, B and C the same day): rows 60–68 are
+added — the `65f00109` correction (60), the three `orchestrate/README.md`
+entries the shell's terms touch (61–63), the phase-count-assuming caption types
+(64), the barred-arm recommendation walk that falsifies the relayed note (65),
+the level spine's no-embody-edge header (66), the asynchronous build's intake
+consequences (67) and the learner-copy rule's home (68); the lead paragraph's
+row range and counts move with them; three rulings join
+[§ Rulings](#rulings-recorded-here-until-their-end-state-home-exists). The shell
+README's changes under that round are its own file's, outside this ledger's
+scan, and unit 1's body enumerates them.
+
+After AR-1's second round (CONSIDER, the same reviewer instance): clause 3 of
+the shell README gains "always settles" and the overlapping-builds obligation,
+its purity sentence is un-inverted, § Conformance says a spec module awaits
+`build`, the resolved snippet is stated as a subtype whose `goal` key is always
+present, and the _machine vocabulary_ entry names the data names of phases and
+stages rather than the word; in this ledger the async ruling's agent reading is
+un-inverted the same way, row 67's recorded count is corrected to the value the
+published string prints against the index once the README is staged, and row 68
+gains a detail line recording that the suite's import is lint-legal but
+off-convention.
+
+After AR-2 (CONSIDER, reviewed as claude-fable-5-1): the shell DOCS is rewritten
+to four phases named as the README's courier moves, each with one owner, the
+diagram's discard clause moved to the build edge and its decision made boolean,
+six constraints added from the README's own clauses (phase names, the count of
+phases, the consumer half of the guard round-trip, a stage is not a phase, two
+snippets one subtype, loud versus graceful), the async ruling's caller
+responsibilities listed under Out of scope, and two process-narrative slips
+removed from the decisions; the README's rely-on list gains the consequence of a
+rejecting build (the none branch, no second build) and stops prejudging row 56;
+`types.ts` records the one limit on the consumer applicability and names the
+thenable; the suite gains two rows; row 69 is added for the package sketch's
+contradicted derive phase and embodiment node; the locator entry names the
+shared-index limit; row 67 gains its detail line.

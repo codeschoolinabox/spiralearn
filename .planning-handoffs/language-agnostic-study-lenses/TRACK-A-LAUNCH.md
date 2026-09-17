@@ -27,7 +27,31 @@ rely on it**; HEAD moved five times during authoring (`45e01e45 → 56433e05`).
 > stand in [§ Pre-flight](#pre-flight),
 > [§ Decisions already made](#decisions-already-made), [§ Phase 0](#phase-0),
 > [§ Refactor shape](#refactor-shape) and [§ Your record](#your-record); the
-> ledger's row 12 names each.
+> ledger's row 12 names each. The struck apparatus covers the sentences that
+> bind in Phase 0; everything wave-bound — [§ Waves](#waves), the wave table
+> under [§ Refactor shape](#refactor-shape), and the launch prompt's fan-out
+> clause — is governed by the wave-1 pause ruling in
+> [`ledgers/embody.md` § Rulings](./ledgers/embody.md#rulings-recorded-here-until-their-end-state-home-exists)
+> and carries no strike: the struck walk guards nothing wave-bound.
+
+**Resumption, from the repository alone (2026-09-17, after unit 1):** the
+campaign's commits, oldest first, with the step each landed — `b8458e10`
+(pre-flight a1, this brief), `c9bb5bf0` (a4, the grammar dependency), `6a981589`
+(a7, the transport), `e7b2ae27` · `9b506367` · `3f1daffe` · `71a8866e` (the
+ledger's revisions; a2 and a3 are recorded in their bodies, a5 proven by the
+review spawns those bodies name), then unit 1's shell commit — subject
+`docs: establish embody shell domain model and architectural sketch`, found by
+`git log --format=%h -- src/lib/study-lenses/embody/README.md | tail -1`.
+Discovery:
+`git log --format=%h -- .planning-handoffs/language-agnostic-study-lenses` lists
+every scaffolding commit; the two source commits are `c9bb5bf0` and `6a981589`.
+The state of record is the ledger's row-states line
+([`ledgers/embody.md` § Verification](./ledgers/embody.md#verification)); the
+next step after unit 1's gate is unit 2, `embody/js/`, under
+[§ Phase 0](#phase-0)'s order, in a fresh session on the strongest tier. The
+fifth AR-5 round's back-fill obligation is discharged by unit 1's commit (rows 1
+2 3 4 5 10 11 16 18 19 21 carry `AR-5 #5 @ 0164f743`); row 12 waits for the
+sixth round.
 
 ## The launch prompt
 
@@ -459,8 +483,8 @@ step 0.2):
 > ledger with the split: _"Migration is transport, not authorship."_~~
 
 **Unit 1's AR-1 agenda** (agent-surfaced by the brief's own AR-1 on 2026-09-17,
-reviewed as `opus`; the human's to rule on before unit 1's 0.1 — none is a
-ruling yet):
+reviewed as `claude-opus-5` [relayed: ar-5 #5]; the human's to rule on before
+unit 1's 0.1 — none is a ruling yet):
 
 - Join-contract clause 3 ("a stage's key is a phase's name") is false for
   JavaScript: `entwined` is a stage with no phase. Proposed: a cause carries an
@@ -485,17 +509,19 @@ ruling yet):
   contract,
   [`src/lib/study-lenses/README.md`](../../src/lib/study-lenses/README.md), is
   named by no unit and no wave — its 23-entry glossary ("the naming contract for
-  the whole package") has eight entries the shell's fourteen terms touch, and
-  its §§ The five phases and The lifecycle is the interaction model assert at
-  package level what this mission reverses. This brief assigns the glossary's
-  final names to Phase 0 (§ The unifying principle) and the display-copy
-  reversal to unit 1's ledger rows (§ Deliberate reversals), while the ledger
-  scopes unit 1 to four files. Ruled (human ruling 2026-09-17): "you can make
-  necessary changes for this refactor _without losing nuance or otherwise
-  LLMcrapifyingcompressifying what's there_" — the glossary's touched entries
-  are unit 1's (ledger row 23), the JS-specific sections unit 6's (row 24), both
-  under the migration discipline: verbatim by default, every reword a row,
-  nothing compressed.
+  the whole package") has eight entries the shell's fourteen terms touch
+  [measured 2026-09-17, unit 1: row 23's locators — 23 heads at `e28145f2`,
+  seven heads by name plus one by substitution; the fourteen are this brief's
+  own list in the Phase-0 table above], and its §§ The five phases and The
+  lifecycle is the interaction model assert at package level what this mission
+  reverses. This brief assigns the glossary's final names to Phase 0 (§ The
+  unifying principle) and the display-copy reversal to unit 1's ledger rows (§
+  Deliberate reversals), while the ledger scopes unit 1 to four files. Ruled
+  (human ruling 2026-09-17): "you can make necessary changes for this refactor
+  _without losing nuance or otherwise LLMcrapifyingcompressifying what's there_"
+  — the glossary's touched entries are unit 1's (ledger row 23), the JS-specific
+  sections unit 6's (row 24), both under the migration discipline: verbatim by
+  default, every reword a row, nothing compressed.
 
 **0.3 for moved code.** Transported green tests stay green and are transported,
 not re-authored; the skipped ZOMBIES suite is written for **new** behavior. (The

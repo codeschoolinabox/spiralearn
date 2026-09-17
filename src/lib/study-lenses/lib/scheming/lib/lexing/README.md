@@ -172,12 +172,12 @@ Positions are **measured once, here, while characters are being read** — nothi
 downstream converts an offset into a line and column, and needing to would mean
 this seam had been crossed.
 
-**Offset** — a position counted in **UTF-16 code units**, which is what
-JavaScript's own `length` counts, so a character outside the Basic Multilingual
-Plane occupies two offsets. Pinned because a consumer asserting an index's
-length against the source's `length` would be quietly falsified by a code-point
-count. Line endings: `\n` ends a line, a `\r\n` pair ends one line rather than
-two, and a lone `\r` does not end a line.
+**Offset** — a position **in the source** counted in **UTF-16 code units**,
+which is what JavaScript's own `length` counts, so a character outside the Basic
+Multilingual Plane occupies two offsets. Pinned because a consumer asserting an
+index's length against the source's `length` would be quietly falsified by a
+code-point count. Line endings: `\n` ends a line, a `\r\n` pair ends one line
+rather than two, and a lone `\r` does not end a line.
 
 **Position** — `line` 1-based, `column` 0-based, matching acorn's
 `locations: true` output and the convention the shared `lib/` tier already uses.
@@ -295,6 +295,14 @@ ruling below was made to avoid.
   failure vocabulary says **dangling prefix**, whichever prefix it was.
 - **Delimiter** has two senses and both are load-bearing; they are resolved in
   the glossary above under **Token delimiter**, not repeated here.
+- **Position** has two, and they sit in adjacent glossary entries: (1) a **place
+  in the source**, which is the sense in **Offset** — "a position in the source
+  counted in UTF-16 code units"; (2) a **`SourcePosition`**, the line-and-column
+  record, which is the sense in **Position**. The second is a restatement of the
+  first, never a second identity, which is why the two entries can define each
+  other without either being circular. Where either could be meant, the prose
+  says which — and the three words "in the source" in **Offset** are what mark
+  sense (1), which is why they are load-bearing rather than filler.
 
 ## Nine causes, four of them this seam's
 

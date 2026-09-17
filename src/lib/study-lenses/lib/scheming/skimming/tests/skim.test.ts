@@ -267,7 +267,7 @@ describe('skim', () => {
 		});
 	});
 
-	describe.skip('interfaces — the JSON guarantee', () => {
+	describe('interfaces — the JSON guarantee', () => {
 		it('the tree round-trips through JSON unchanged', () => {
 			const { tree } = skim('(define (square x) (* x x))');
 
@@ -468,7 +468,7 @@ describe('skim', () => {
 		});
 	});
 
-	describe.skip('simple — a realistic snippet', () => {
+	describe('simple — a realistic snippet', () => {
 		it('a definition skims to the tree it draws as', () => {
 			expect(skim('(define (square x) (* x x))').tree).toStrictEqual([
 				['define', ['square', 'x'], ['*', 'x', 'x']],

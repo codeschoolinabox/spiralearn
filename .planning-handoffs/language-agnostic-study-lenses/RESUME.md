@@ -448,6 +448,9 @@ All model knowledge; never read or fetched.
 
 **Content:**
 
+<!-- the numbering continues the record's own question list (1–3 above); deliberate -->
+<!-- markdownlint-disable MD029 -->
+
 4. Reconcile or supersede the je\* stance for a "just enough Python" intro
    course.
 5. Scheme I/O posture at level 1 (three options, § 8).
@@ -456,6 +459,8 @@ All model knowledge; never read or fetched.
 8. Banked § 7's nine questions remain open — #5 (the lens `lang` tag vs the
    _"kind contracts carry no level fields"_ ruling) is now directly
    load-bearing.
+
+<!-- markdownlint-enable MD029 -->
 
 ## 11. Preserved: fidelity sketches for other languages
 

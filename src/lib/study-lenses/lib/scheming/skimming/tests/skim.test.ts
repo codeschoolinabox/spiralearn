@@ -1,0 +1,419 @@
+// cspell:ignore skimming sexp sexps quasiquote unquote datums
+
+import { describe, expect, it } from 'vitest';
+
+import skim from '../skim.js';
+
+describe('skim', () => {
+	describe.skip('zero — nothing to skim', () => {
+		it('empty source → an empty tree', () => {
+			expect(skim('').tree).toStrictEqual([]);
+		});
+
+		it('empty source → no spans', () => {
+			expect(skim('').spans).toStrictEqual({});
+		});
+
+		it('empty source → no failures', () => {
+			expect(skim('').failures).toStrictEqual([]);
+		});
+
+		it('empty source → ok', () => {
+			expect(skim('').ok).toBe(true);
+		});
+
+		it('whitespace only → an empty tree', () => {
+			expect(skim('  \n\t ').tree).toStrictEqual([]);
+		});
+	});
+
+	describe.skip('zero — a call that is not a skim', () => {
+		it('a number source throws', () => {
+			expect(() => skim(42 as unknown as string)).toThrow(TypeError);
+		});
+
+		it('an undefined source throws', () => {
+			expect(() => skim(undefined as unknown as string)).toThrow(TypeError);
+		});
+
+		it('a token array source throws', () => {
+			expect(() => skim([] as unknown as string)).toThrow(TypeError);
+		});
+	});
+
+	describe.skip('one — a single leaf', () => {
+		it('a lone symbol is one leaf at the top level', () => {
+			expect(skim('foo').tree).toStrictEqual(['foo']);
+		});
+
+		it('an integer keeps its text, not its value', () => {
+			expect(skim('42').tree).toStrictEqual(['42']);
+		});
+
+		it('a decimal keeps the text it was written with', () => {
+			expect(skim('-.5').tree).toStrictEqual(['-.5']);
+		});
+
+		it('a boolean is its two characters', () => {
+			expect(skim('#t').tree).toStrictEqual(['#t']);
+		});
+
+		it("a leaf's span covers exactly its own text", () => {
+			expect(skim('foo').spans['$.0']?.end).toBe(3);
+		});
+
+		it("a leaf's span starts where the text does", () => {
+			expect(skim('  foo').spans['$.0']?.start).toBe(2);
+		});
+
+		it('a span carries a one-based line', () => {
+			expect(skim('foo').spans['$.0']?.startPosition.line).toBe(1);
+		});
+
+		it('a span carries a zero-based column', () => {
+			expect(skim('foo').spans['$.0']?.startPosition.column).toBe(0);
+		});
+	});
+
+	describe.skip('one — a single branch', () => {
+		it('the empty list is an empty array', () => {
+			expect(skim('()').tree).toStrictEqual([[]]);
+		});
+
+		it('a one-element list is a one-element array', () => {
+			expect(skim('(a)').tree).toStrictEqual([['a']]);
+		});
+
+		it("a branch's span opens at its open delimiter", () => {
+			expect(skim('(a)').spans['$.0']?.start).toBe(0);
+		});
+
+		it("a branch's span closes after its close delimiter", () => {
+			expect(skim('(a)').spans['$.0']?.end).toBe(3);
+		});
+
+		it('an element is addressed under its branch', () => {
+			expect(skim('(a)').spans['$.0.0']?.start).toBe(1);
+		});
+	});
+
+	describe.skip('many — sequence and nesting', () => {
+		it('a flat list keeps its elements in written order', () => {
+			expect(skim('(1 2 3)').tree).toStrictEqual([['1', '2', '3']]);
+		});
+
+		it('the outer array is the source, never a form in it', () => {
+			expect(skim('1 2 3').tree).toStrictEqual(['1', '2', '3']);
+		});
+
+		it('a nested list is a nested array', () => {
+			expect(skim('(a (b c) d)').tree).toStrictEqual([['a', ['b', 'c'], 'd']]);
+		});
+
+		it('two top-level forms are two entries', () => {
+			expect(skim('(a) (b)').tree).toStrictEqual([['a'], ['b']]);
+		});
+
+		it('a path indexes into a nested branch', () => {
+			expect(skim('(a (b c))').spans['$.0.1.1']?.start).toBe(6);
+		});
+
+		it('every branch on the way down is addressed', () => {
+			expect(skim('(a (b c))').spans['$.0.1']?.end).toBe(8);
+		});
+
+		it('the second top-level form is addressed at index one', () => {
+			expect(skim('(a) (b)').spans['$.1']?.start).toBe(4);
+		});
+
+		it('nesting five deep resolves to the innermost leaf', () => {
+			expect(skim('(((((x)))))').spans['$.0.0.0.0.0.0']?.start).toBe(5);
+		});
+	});
+
+	describe.skip('boundaries — a leaf is the source, verbatim', () => {
+		it('a string literal keeps its quotes', () => {
+			expect(skim('"hi"').tree).toStrictEqual(['"hi"']);
+		});
+
+		it('a string literal keeps its escape characters undecoded', () => {
+			expect(skim(String.raw`"a\nb"`).tree).toStrictEqual([String.raw`"a\nb"`]);
+		});
+
+		it('a symbol and a same-spelled string do not collide', () => {
+			expect(skim('(hi "hi")').tree).toStrictEqual([['hi', '"hi"']]);
+		});
+
+		it('a string holding a parenthesis does not open a branch', () => {
+			expect(skim('("(")').tree).toStrictEqual([['"("']]);
+		});
+
+		it('a multi-line string is one leaf', () => {
+			expect(skim('"a\nb"').tree).toStrictEqual(['"a\nb"']);
+		});
+	});
+
+	describe.skip('boundaries — what carries no shape', () => {
+		it('a line comment leaves nothing behind', () => {
+			expect(skim('; a note').tree).toStrictEqual([]);
+		});
+
+		it('a block comment leaves nothing behind', () => {
+			expect(skim('#| a note |#').tree).toStrictEqual([]);
+		});
+
+		it('a comment between elements does not become one', () => {
+			expect(skim('(a ; note\nb)').tree).toStrictEqual([['a', 'b']]);
+		});
+
+		it('brackets skim the same as parentheses', () => {
+			expect(skim('[1 2]').tree).toStrictEqual([['1', '2']]);
+		});
+
+		it('a dot is an ordinary leaf', () => {
+			expect(skim('(1 2 . 3)').tree).toStrictEqual([['1', '2', '.', '3']]);
+		});
+
+		it('a dot at top level is a leaf, not a failure', () => {
+			expect(skim('.').failures).toStrictEqual([]);
+		});
+	});
+
+	describe.skip('boundaries — abbreviations keep the character typed', () => {
+		it('quote wraps the sexp after it', () => {
+			expect(skim("'x").tree).toStrictEqual([["'", 'x']]);
+		});
+
+		it('quote does not expand to the symbol', () => {
+			expect(skim("'x").tree).not.toStrictEqual([['quote', 'x']]);
+		});
+
+		it('quote before a list wraps the branch', () => {
+			expect(skim("'(1 2)").tree).toStrictEqual([["'", ['1', '2']]]);
+		});
+
+		it('quasiquote keeps its backtick', () => {
+			expect(skim('`x').tree).toStrictEqual([['`', 'x']]);
+		});
+
+		it('unquote keeps its comma', () => {
+			expect(skim(',x').tree).toStrictEqual([[',', 'x']]);
+		});
+
+		it('unquote-splicing keeps both characters', () => {
+			expect(skim(',@x').tree).toStrictEqual([[',@', 'x']]);
+		});
+
+		it('stacked abbreviations nest outermost first', () => {
+			expect(skim("''x").tree).toStrictEqual([["'", ["'", 'x']]]);
+		});
+
+		it("an abbreviation's span reaches the sexp it wraps", () => {
+			expect(skim("'(1 2)").spans['$.0']?.end).toBe(6);
+		});
+
+		it('the wrapped sexp is addressed at index one', () => {
+			expect(skim("'x").spans['$.0.1']?.start).toBe(1);
+		});
+	});
+
+	describe.skip('boundaries — the datum comment discards', () => {
+		it('a commented leaf does not reach the tree', () => {
+			expect(skim('#;a b').tree).toStrictEqual(['b']);
+		});
+
+		it('a commented list discards the whole branch', () => {
+			expect(skim('#;(a b) c').tree).toStrictEqual(['c']);
+		});
+
+		it('a commented element leaves its siblings', () => {
+			expect(skim('(a #;b c)').tree).toStrictEqual([['a', 'c']]);
+		});
+
+		it('a discarded sexp leaves no span behind', () => {
+			expect(skim('#;a b').spans['$.1']).toBeUndefined();
+		});
+
+		it('the surviving sexp is addressed at index zero', () => {
+			expect(skim('#;a b').spans['$.0']?.start).toBe(4);
+		});
+	});
+
+	describe.skip('interfaces — the JSON guarantee', () => {
+		it('the tree round-trips through JSON unchanged', () => {
+			const { tree } = skim('(define (square x) (* x x))');
+
+			// The JSON round-trip IS the assertion. structuredClone carries cycles,
+			// Maps and undefined across, so it would pass on a tree JSON cannot
+			// express — taking the rule's advice would delete what is being tested.
+			// eslint-disable-next-line unicorn/prefer-structured-clone -- see above
+			expect(JSON.parse(JSON.stringify(tree))).toStrictEqual(tree);
+		});
+
+		it('the whole result round-trips through JSON unchanged', () => {
+			const result = skim('(a "b" #t)');
+
+			// As above: the assertion is about JSON specifically, not deep cloning.
+			// eslint-disable-next-line unicorn/prefer-structured-clone -- see above
+			expect(JSON.parse(JSON.stringify(result))).toStrictEqual(result);
+		});
+
+		it('the result is frozen', () => {
+			expect(Object.isFrozen(skim('(a)'))).toBe(true);
+		});
+
+		it('the tree is frozen', () => {
+			expect(Object.isFrozen(skim('(a)').tree)).toBe(true);
+		});
+
+		it('a branch is frozen', () => {
+			expect(Object.isFrozen(skim('(a)').tree[0])).toBe(true);
+		});
+
+		it('the spans index is frozen', () => {
+			expect(Object.isFrozen(skim('(a)').spans)).toBe(true);
+		});
+
+		it('a span is frozen', () => {
+			expect(Object.isFrozen(skim('(a)').spans['$.0'])).toBe(true);
+		});
+
+		it("a span's position is frozen to the bottom", () => {
+			expect(Object.isFrozen(skim('(a)').spans['$.0']?.startPosition)).toBe(
+				true,
+			);
+		});
+
+		it('a leaf narrows by testing the string case positively', () => {
+			expect(typeof skim('(a)').tree[0]).not.toBe('string');
+		});
+	});
+
+	describe.skip('exceptions — an unclosed form still draws', () => {
+		it('an unclosed list yields the elements it did reach', () => {
+			expect(skim('(a b').tree).toStrictEqual([['a', 'b']]);
+		});
+
+		it('an unclosed list reports one failure', () => {
+			expect(skim('(a b').failures).toHaveLength(1);
+		});
+
+		it('an unclosed list names its cause', () => {
+			expect(skim('(a b').failures[0]?.cause).toBe('unclosed-list');
+		});
+
+		it('an unclosed list points at its open delimiter alone', () => {
+			expect(skim('(a b').failures[0]?.span.end).toBe(1);
+		});
+
+		it('a source with any failure is not ok', () => {
+			expect(skim('(a b').ok).toBe(false);
+		});
+
+		it('one failure lands per open frame', () => {
+			expect(skim('(((').failures).toHaveLength(3);
+		});
+
+		it('a partially closed nest keeps the shape it reached', () => {
+			expect(skim('(a (b)').tree).toStrictEqual([['a', ['b']]]);
+		});
+	});
+
+	describe.skip('exceptions — a close with nothing to close', () => {
+		it('a lone close yields no tree', () => {
+			expect(skim(')').tree).toStrictEqual([]);
+		});
+
+		it('a lone close names its cause', () => {
+			expect(skim(')').failures[0]?.cause).toBe('unexpected-close');
+		});
+
+		it('three lone closes yield three failures', () => {
+			expect(skim(')))').failures).toHaveLength(3);
+		});
+
+		it('a stray close does not disturb the forms around it', () => {
+			expect(skim('(a) ) (b)').tree).toStrictEqual([['a'], ['b']]);
+		});
+	});
+
+	describe.skip('exceptions — a mismatched delimiter', () => {
+		it('a mismatched close reports one failure, not two', () => {
+			expect(skim('(a]').failures).toHaveLength(1);
+		});
+
+		it('a mismatched close names its cause', () => {
+			expect(skim('(a]').failures[0]?.cause).toBe('delimiter-mismatch');
+		});
+
+		it('a mismatched close still closes the branch', () => {
+			expect(skim('(a]').tree).toStrictEqual([['a']]);
+		});
+	});
+
+	describe.skip('exceptions — a prefix with nothing after it', () => {
+		it('a trailing quote names its cause', () => {
+			expect(skim("'").failures[0]?.cause).toBe('dangling-prefix');
+		});
+
+		it('a trailing datum comment names the same cause', () => {
+			expect(skim('#;').failures[0]?.cause).toBe('dangling-prefix');
+		});
+
+		it('a dangling prefix leaves nothing in the tree', () => {
+			expect(skim("(a ')").tree).toStrictEqual([['a']]);
+		});
+	});
+
+	describe.skip('exceptions — lexical failures reach the caller', () => {
+		it('an unterminated string is reported', () => {
+			expect(skim('"foo').failures[0]?.cause).toBe('unterminated-string');
+		});
+
+		it('an unterminated string does not also open a list', () => {
+			expect(skim('"foo (bar').failures).toHaveLength(1);
+		});
+
+		it('an invalid escape is reported', () => {
+			expect(skim(String.raw`"a\qb"`).failures[0]?.cause).toBe(
+				'invalid-escape',
+			);
+		});
+
+		it('an unreadable token is reported', () => {
+			expect(skim('1.2.3').failures[0]?.cause).toBe('unreadable-token');
+		});
+
+		it('an unterminated block comment is reported', () => {
+			expect(skim('#| a').failures[0]?.cause).toBe(
+				'unterminated-block-comment',
+			);
+		});
+
+		it('a lexical and a structural failure arrive in source order', () => {
+			expect(skim('(foo "bar)').failures[0]?.cause).toBe('unclosed-list');
+		});
+
+		it('both failures arrive, not one', () => {
+			expect(skim('(foo "bar)').failures).toHaveLength(2);
+		});
+	});
+
+	describe.skip('simple — a realistic snippet', () => {
+		it('a definition skims to the tree it draws as', () => {
+			expect(skim('(define (square x) (* x x))').tree).toStrictEqual([
+				['define', ['square', 'x'], ['*', 'x', 'x']],
+			]);
+		});
+
+		it('a quoted list inside a call keeps both shapes', () => {
+			expect(skim("(display '(1 2))").tree).toStrictEqual([
+				['display', ["'", ['1', '2']]],
+			]);
+		});
+
+		it('a realistic snippet reports nothing wrong', () => {
+			expect(skim('(define (square x) (* x x))').failures).toStrictEqual([]);
+		});
+	});
+});

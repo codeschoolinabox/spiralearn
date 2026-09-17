@@ -961,5 +961,8 @@ unasserted in between.
 - [`../lib/lexing/README.md`](../lib/lexing/README.md) — the lexical half of
   `read`: the grammar, the escape table, the lexical refusal map, and the seven
   types this module imports rather than declares.
+- [`../skimming/README.md`](../skimming/README.md) — the sibling member: the
+  same source text projected as a flat n-ary array for a tree view rather than
+  read into datums. It shares this module's lexical seam and nothing else.
 - Idiom exemplar: [`../../local-llm/README.md`](../../local-llm/README.md) — the
   sibling this module's `ok`-discriminated result and refusal-map shape follow.

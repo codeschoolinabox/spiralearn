@@ -131,9 +131,10 @@ The members:
   datum back to the text it came from, or refuses with typed failures. Its
   product is a **datum** — plain nested data — not a syntax tree, and not
   JavaScript.
-- `skimming/` — the projection of `read`: the same source string drained into a
-  flat n-ary array for a tree view. Unlinked deliberately, because its own
-  `README.md` is not written yet; the link lands with it.
+- [skimming/](./skimming/README.md) — the projection of `read`: the same source
+  string drained into a flat n-ary array for a tree view, where a bracket is an
+  array and a lexeme is the source text that spelled it. Its product is a
+  **picture**, not data an evaluator could take.
 
 The non-members, listed because a directory in a region reads as a member until
 something says otherwise:
@@ -151,6 +152,6 @@ something says otherwise:
 - Up: [`../README.md`](../README.md) — the shared `lib/` tier and its admission
   rules.
 - Architecture and decisions: [`./DOCS.md`](./DOCS.md).
-- The members: [`reading/`](./reading/README.md); `skimming/`, unlinked until it
-  has a README.
+- The members: [`reading/`](./reading/README.md) and
+  [`skimming/`](./skimming/README.md).
 - The sub-tier: [`lib/`](./lib/README.md) — what two members share.

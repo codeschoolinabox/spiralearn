@@ -48,19 +48,55 @@ import type { Sexp, SkimResult, SpansByPath } from './types.js';
  * the character that was typed rather than expanding to a symbol, so `'x` is
  * `["'", 'x']` and not `['quote', 'x']`.
  */
-/* eslint-disable functional/immutable-data -- local accumulators, never escape
-   until frozen and returned; the same idiom the lexical seam uses */
 export default function skim(source: string): SkimResult {
 	if (typeof source !== 'string') {
 		throw new TypeError('skim: source must be a string');
 	}
 
 	const { tokens, failures } = scan(source);
+	const folded = fold(source, tokens);
+	const merged = orderedFailures(failures, folded.failures);
 
+	return Object.freeze({
+		ok: merged.length === 0,
+		tree: folded.tree,
+		spans: folded.spans,
+		failures: Object.freeze(merged.map((failure) => freezeFailure(failure))),
+	});
+}
+
+/**
+ * The structural stage: a token sequence folded into sexps, with every sexp's
+ * path and span recorded as it goes, and every structural refusal beside them.
+ *
+ * TOTAL. It always reaches the end of the token sequence, and every frame left
+ * open is recorded AND placed, so a caller sees every independent problem and
+ * keeps the tree built around them.
+ *
+ * Structure: DOCS.md § Execution phases, Fold.
+ */
+/* eslint-disable functional/immutable-data -- local accumulators, never escape
+   until frozen and returned; the same idiom the lexical seam uses */
+function fold(
+	source: string,
+	tokens: readonly Token[],
+): {
+	readonly tree: SkimResult['tree'];
+	readonly spans: SpansByPath;
+	readonly failures: readonly SourceFailure[];
+} {
 	const spans = Object.create(null) as Record<string, SourceSpan>;
-	const root: Frame = { elements: [], open: null, path: '$', prefixes: [] };
+	const root: Frame = {
+		discards: 0,
+		elements: [],
+		open: null,
+		path: '$',
+		prefixes: [],
+		reach: null,
+	};
 	const stack: Frame[] = [root];
 	const pending: Token[] = [];
+	let discards = 0;
 
 	const lexemeOf = (token: Token): string =>
 		source.slice(token.span.start, token.span.end);
@@ -82,6 +118,17 @@ export default function skim(source: string): SkimResult {
 		span: SourceSpan,
 		prefixes: readonly Token[],
 	): void {
+		if (discards > 0) {
+			// The marker discards the next sexp COMPLETED, so the decision lands
+			// here rather than at the marker: the prefixes above have already
+			// closed over it, which is why `#;'(1 2)` discards the quoted form and
+			// not the apostrophe. Nothing is placed and no span is recorded -- a
+			// discarded sexp leaves no address behind.
+			discards -= 1;
+
+			return;
+		}
+
 		const frame = openFrame();
 		let cursor = `${frame.path}.${frame.elements.length}`;
 
@@ -96,6 +143,7 @@ export default function skim(source: string): SkimResult {
 		}
 
 		spans[cursor] = freezeSpan(span);
+		frame.reach = span;
 
 		let value = sexp;
 
@@ -119,14 +167,21 @@ export default function skim(source: string): SkimResult {
 			const prefixes = pending.splice(0);
 
 			stack.push({
+				// Captured for the same reason as the prefixes: a marker before a
+				// branch discards the branch, not its first element.
+				discards,
 				elements: [],
+				reach: null,
 				open: token,
 				path: `${frame.path}.${frame.elements.length}${'.1'.repeat(prefixes.length)}`,
 				prefixes,
 			});
+			discards = 0;
 		} else if (token.kind === 'close') {
 			const frame = stack.pop() ?? root;
 			const { elements, open, prefixes } = frame;
+
+			({ discards } = frame);
 
 			if (open === null) {
 				// A close with no frame to close. Recording it as
@@ -147,17 +202,49 @@ export default function skim(source: string): SkimResult {
 			);
 		} else if (token.kind === 'abbreviation') {
 			pending.push(token);
+		} else if (token.kind === 'datum-comment') {
+			discards += 1;
 		} else {
 			place(lexemeOf(token), token.span, pending.splice(0));
 		}
 	}
 
-	return Object.freeze({
-		ok: failures.length === 0,
+	// Every frame still open records its own refusal and is THEN placed anyway.
+	// That last clause is what makes the mode lenient: a half-typed program still
+	// draws. Unwinding reaches the innermost open first, so source order is
+	// restored at the merge below rather than here.
+	const structural: SourceFailure[] = [];
+
+	while (stack.length > 1) {
+		const frame = stack.pop() ?? root;
+		const { elements, open, prefixes, reach } = frame;
+
+		if (open === null) {
+			break;
+		}
+
+		// Spans the open delimiter ALONE. This module never re-reads the source,
+		// so it has no position for the end of it.
+		structural.push({ cause: 'unclosed-list', span: open.span });
+		({ discards } = frame);
+		place(
+			Object.freeze(elements),
+			reach === null
+				? open.span
+				: {
+						...open.span,
+						end: reach.end,
+						endPosition: reach.endPosition,
+					},
+			prefixes,
+		);
+	}
+
+	return {
 		tree: Object.freeze(root.elements),
 		spans: Object.freeze(spans) as SpansByPath,
-		failures: Object.freeze(failures.map((failure) => freezeFailure(failure))),
-	});
+		failures: structural,
+	};
 }
 
 /* eslint-enable functional/immutable-data -- scoped mutation confined to the block above */
@@ -168,12 +255,46 @@ export default function skim(source: string): SkimResult {
  * source, not a form in it.
  */
 type Frame = {
+	/** Datum-comment markers pending when this frame opened. */
+	discards: number;
 	elements: Sexp[];
 	open: Token | null;
 	path: string;
 	/** The abbreviations pending when this frame opened, which close over it. */
 	prefixes: readonly Token[];
+	/**
+	 * The span of the last sexp placed in this frame, or `null` while it is
+	 * empty. It is what an unclosed branch's own span reaches to, since there is
+	 * no close delimiter to end it.
+	 */
+	reach: SourceSpan | null;
 };
+
+/**
+ * Both failure lists in one source order -- by span start, then span end, then
+ * the seam's before this module's own.
+ *
+ * The two are found by different stages, at different times, against different
+ * inputs; a consumer sees one list in one order, and this is where that happens.
+ */
+function orderedFailures(
+	lexical: readonly SourceFailure[],
+	structural: readonly SourceFailure[],
+): readonly SourceFailure[] {
+	const tagged = [
+		...lexical.map((failure) => ({ failure, seam: 0 })),
+		...structural.map((failure) => ({ failure, seam: 1 })),
+	];
+
+	return tagged
+		.toSorted(
+			(a, b) =>
+				a.failure.span.start - b.failure.span.start ||
+				a.failure.span.end - b.failure.span.end ||
+				a.seam - b.seam,
+		)
+		.map((entry) => entry.failure);
+}
 
 /**
  * A span frozen to the bottom. Its depth is fixed by the type -- two positions,

@@ -233,7 +233,7 @@ describe('skim', () => {
 		});
 	});
 
-	describe.skip('boundaries — the datum comment discards', () => {
+	describe('boundaries — the datum comment discards', () => {
 		it('a commented leaf does not reach the tree', () => {
 			expect(skim('#;a b').tree).toStrictEqual(['b']);
 		});
@@ -350,7 +350,7 @@ describe('skim', () => {
 		});
 	});
 
-	describe.skip('exceptions — an unclosed form still draws', () => {
+	describe('exceptions — an unclosed form still draws', () => {
 		it('an unclosed list yields the elements it did reach', () => {
 			expect(skim('(a b').tree).toStrictEqual([['a', 'b']]);
 		});

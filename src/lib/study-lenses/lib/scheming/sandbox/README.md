@@ -26,9 +26,12 @@ the reader.
 harness is the one place that move is invisible to every automatic check: the
 entry is a **string** resolved against a directory constant inside an `.mjs`
 file, so `tsc` does not see it, eslint's import resolver does not see it, and no
-test runs the server. Both the `READING_DIRECTORY` constant and the `scan` entry
-line are repointed by hand in the same commit as the move, and the only check is
-to run the server and watch for an esbuild resolve error.
+test runs the server. Only the `scan` entry line needed repointing — to
+`'../lib/lexing/scan.js'`, resolved against the **unchanged**
+`READING_DIRECTORY`, since a relative path out of `reading/` reaches the new
+home. (An earlier draft of this paragraph predicted the constant would move too;
+it did not.) The check is to run the server and watch for an esbuild resolve
+error, or to drive esbuild with that entry and `resolveDir` directly.
 
 That is the whole reason it is built this way. A hand-written JavaScript port
 would be a second statement of the same behaviour, free to drift from the first

@@ -742,8 +742,8 @@ function draftAt(
  * @remarks
  * THE ONLY PLACE IN THIS MODULE THAT TURNS A CHARACTER INTO A LINE OR A
  * COLUMN. Every other site copies what this one measured, which is the half of
- * DOCS.md § Structural constraints' "measured once … and only ever copied
- * thereafter" that is load-bearing: no offset is ever converted to a position
+ * DOCS.md § Decisions' "positions are measured once, here, while characters
+ * are being read" that is load-bearing: no offset is ever converted to a position
  * elsewhere, and the structural stage never re-derives one.
  *
  * It is NOT a claim that each character is read once. A token's characters are
@@ -754,7 +754,7 @@ function draftAt(
  * have done, at quadratic cost.
  *
  * Only `\n` ends a line. That single rule delivers both halves of README.md
- * § Locating a datum's line-ending contract with no special case: a `\r\n`
+ * § The material's line-ending contract with no special case: a `\r\n`
  * pair contains exactly one `\n`, so it ends one line rather than two, and a
  * lone `\r` contains none, so it ends no line at all. The two tempting wrong
  * moves — treating `\r` as its own terminator, or counting a pair twice — are
@@ -785,7 +785,7 @@ function positionAt(cursor: Cursor): SourcePosition {
  * @remarks
  * PURE COPYING. Every field here is read off a cursor that `advance` already
  * measured while walking the characters; nothing is computed from an offset,
- * which is what data-model.md § Ground truth means by calling line and column a
+ * which is what README.md § The material means by calling line and column a
  * restatement rather than a second identity.
  *
  * Each span gets its OWN position objects rather than sharing one instance:

@@ -5,8 +5,9 @@
  * This module OWNS this contract and imports nothing. Members import DOWN into
  * it; nothing here imports a member, and nothing here knows a member exists.
  * `reading/` folds these tokens into datums and `skimming/` folds them into a
- * flat n-ary array; neither appears in this file, and no shape here is bent
- * toward either.
+ * flat n-ary array. NO DECLARATION BELOW refers to either, and no shape here is
+ * bent toward one — the two are named in this header and in `@remarks` only, to
+ * say what the seam is between.
  *
  * THIS MODULE IS NOT A MEMBER of the region, and the region's admission rule
  * says why: lexing owns no Scheme stage and projects none. It is a SEAM INSIDE

@@ -24,12 +24,12 @@ domain. Its members are language-level-blind, lens-blind and lifecycle-blind
 exactly as `scanning/` and `classifying/` are, and they carry Scheme knowledge
 where those carry JavaScript knowledge. The parent directory itself adds no
 machinery — it composes nothing and runs nothing — and exists to scope the
-family and state its admission rule. **It no longer mints no shared types**, and
-the sentence that said so is amended rather than argued around (2026-09-17):
-`scheming/lib/` is a sub-tier holding the lexical contract two members share.
-Like `questioning/`'s own shared truth, it is imported **down** into by the
-family's members and imports none of them back, so nothing on this tier reaches
-through it and the parent is still not a layer.
+family and state its admission rule. **That is no longer true of the region as a
+whole**, and the sentence that said so is amended rather than argued around
+(2026-09-17): `scheming/lib/` is a sub-tier holding the lexical contract two
+members share. Like `questioning/`'s own shared truth, it is imported **down**
+into by the family's members and imports none of them back, so nothing on this
+tier reaches through it and the parent is still not a layer.
 
 The other is `questioning/`, which holds a family of one kind — questioners —
 plus, in the parent itself, only the kind's definition and shared truth (the

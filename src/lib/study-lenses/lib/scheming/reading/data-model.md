@@ -235,10 +235,11 @@ contract precisely because no artifact shows them:
   refers to a token. Its TYPE, by contrast, is exported — from
   **`../lib/lexing/types.ts`**, not from this directory's. The shape crosses
   three files in two modules, so it cannot be file-local, and **where it lives
-  is no longer this module's ruling to make**: `README.md` § Where this sits
-  records the earlier one — _it settles where that shape lives: in `types.ts`,
-  exported_, meaning this directory's — as **overturned** (2026-09-17). The
-  premise survives; only the directory changed.
+  is no longer this module's ruling to make**:
+  [`README.md` § Where this sits](./README.md#where-this-sits) records the
+  earlier one — _it settles where that shape lives: in `types.ts`, exported_,
+  meaning this directory's — as **overturned** (2026-09-17). The premise
+  survives; only the directory changed.
 - **The frame stack.** The builder's record of what is still open never leaves
   building; an unclosed frame becomes a failure, and the stack itself is
   discarded.

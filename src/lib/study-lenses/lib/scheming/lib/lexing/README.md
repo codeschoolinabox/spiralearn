@@ -64,7 +64,7 @@ seam sits where the agreement stops.
 
 ## Which Scheme
 
-The reference grammar is **R7RS-small**. Six consequences a caller depends on,
+The reference grammar is **R7RS-small**. Seven consequences a caller depends on,
 stated rather than left to the grammar:
 
 - **Symbols are case-sensitive.** `Foo` and `foo` are two symbols. (R5RS folded
@@ -359,9 +359,10 @@ nine names, and never to describe something a caller did.
 
 **The producer's range is stated in prose, NOT narrowed in the type** — and the
 choice is deliberate rather than an omission. `ScanOutcome.failures` is typed
-`readonly SourceFailure[]`, the whole nine [read: `reading/types.ts` —
-`readonly ReadFailure[]`, transported unchanged under the rename]. A narrower
-list would need an eighth exported name (`Extract<SourceFailureCause, …>` or a
+`readonly SourceFailure[]`, the whole nine [read: `reading/types.ts` at
+`71a8866e` — `readonly ReadFailure[]`, all nine, transported unchanged under the
+rename; that file no longer declares the type at all]. A narrower list would
+need an eighth exported name (`Extract<SourceFailureCause, …>` or a
 `LexicalCause` alias) in a module whose entire argument is that **one**
 vocabulary beats two, and both consumers would widen it straight back to nine
 the moment they merge their own failures in. The sentence a type author cannot
@@ -447,7 +448,7 @@ categories:
 | `+2i`, `2+3i`, `1e5i`                  | one `unreadable-token`      |
 | `1/2`, `+1/2`, `-1/2`                  | one `unreadable-token`      |
 
-[measured: `scan()` on each of the eleven]. **Two claims that stood in
+[measured: `scan()` on each of the twelve]. **Two claims that stood in
 `reading/README.md` § Scope of the syntax are corrected here**, not one: the
 infinities and NaNs were listed among the `unreadable-token` refusals, and
 "complex numbers" was listed without qualification while `+i` and `-i` are its
@@ -481,9 +482,18 @@ would be adding a rule rather than restoring one.
   record reaches any consumer's result — but the objects `scan` returns do:
   every span it measured and every failure it recorded travel **by reference**
   into a consumer's projections. Every span and failure `scan` returns is
-  **owned by the caller and frozen by the caller**. Correspondingly, **nothing
-  here may pool a span or adjust one after measuring it**; doing either would
-  corrupt a published projection in two modules at once.
+  **owned and frozen by the caller that made that call**. Correspondingly,
+  **nothing here may pool a span OR A POSITION, or adjust either after measuring
+  it** — a consumer may build new span objects around these position objects, so
+  a pooled position survives a correct span rule.
+
+  **Stated per call, not as a shared object.** `read` and `skim` each take a
+  `string` and each call `scan` themselves, so two calls produce two disjoint
+  object graphs and no span is ever held by both modules at once. What the move
+  changed is not sharing but **blast radius**: a pooled or post-adjusted span
+  corrupts whichever consumer made the call, and there are now two modules that
+  can be the victim where before there was one.
+
 - **Total.** `scan` always reaches the end of its input. A fault is recorded and
   the scan resumes; no fault ever abandons source that is still there. The
   consequence a consumer relies on: **a failure never truncates the token

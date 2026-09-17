@@ -47,9 +47,10 @@ than promised, and the result is frozen with no exception anywhere.
    datum comment survives as a bare marker, because where the datum it discards
    ends is a structural question that stage cannot answer. **That is a
    consequence of the seam's own ignorance, not an accommodation of this
-   module** — `../lib/lexing/DOCS.md` § Out of scope rules accommodations out,
-   and both consumers receive the marker and answer the structural question
-   their own way.
+   module** —
+   [`../lib/lexing/DOCS.md` § Out of scope](../lib/lexing/DOCS.md#out-of-scope--and-what-the-caller-owns-instead)
+   rules accommodations out, and both consumers receive the marker and answer
+   the structural question their own way.
 
 2. **Build** (sync, pure, total) — input: the token sequence and the source's
    length. Output: the datum graph, every datum's path and span, and the
@@ -266,7 +267,8 @@ to hand over.
   point and it went up: the shape crossing between them is a governed contract,
   reshaping it means rewriting **three** test suites rather than two, and it is
   now a **cross-module** event requiring a check-in, not an inter-file one.
-  `README.md` § Where this sits carries the full accounting.
+  [`README.md` § Where this sits](./README.md#where-this-sits) carries the full
+  accounting.
 - **A datum path is a literal access path.** The structural stage emits
   positional segments — the sequence index, then one pair slot per step, `0` for
   a car and `1` for a cdr — so nothing in this module and nothing in a consumer
@@ -313,8 +315,9 @@ to hand over.
 - **Printing** — nothing turns a datum back into text.
 - **Interning, and anything `eq?` rests on** — every atom is allocated fresh, so
   two occurrences of one symbol are two records. A consumer whose Scheme needs
-  interned names does that on ingest, from `l`; data-model.md § Identity carries
-  the full statement.
+  interned names does that on ingest, from `l`;
+  [data-model.md § Identity](./data-model.md#identity--what-makes-two-values-the-same)
+  carries the full statement.
 - **The resource budget** — reading is linear in the source and nothing is
   capped, so a caller feeding unbounded or untrusted input owns that budget.
 - **A consumer's serializer ceiling** — the iterative-stages bound is the

@@ -142,13 +142,15 @@ diagram gives is "a sibling that does not exist yet".
   survived it** (human ruling 2026-09-17). `skimming/` owns no stage; rather
   than drop the stage clause and leave the region organized by nothing, the rule
   gained _or one named projection of one_, and a projection is named for the
-  stage it projects. [`./README.md`](./README.md) § What a projection is carries
-  the definition and the alternative that was rejected.
+  stage it projects.
+  [`./README.md` § What a projection is](./README.md#what-a-projection-is-and-why-the-rule-names-one)
+  carries the definition and the alternative that was rejected.
 - **Shared truth landed in a sub-tier, not in this directory.** `lib/` is
   imported down into by members and imports none of them back, so the region's
   non-composition holds under a shared seam. The alternative — a `types.ts`
   beside this document — would have made the region a layer members reach
-  through, which is the one thing § Why a region and not a leaf rules out.
+  through, which is the one thing
+  [§ Why a region and not a leaf](#why-a-region-and-not-a-leaf) rules out.
 
 ## Related
 

@@ -307,8 +307,14 @@ Scheme editor asks for most.
   of either stage is the end of its input.
 - **Never lets lexing judge structure.** Lexing cannot tell a balanced source
   from an unbalanced one, by construction, and that is what makes the two-stage
-  guarantee above hold rather than being a hope. It is now a separate module, so
-  the constraint is enforced by what it can import rather than by discipline.
+  guarantee above hold rather than being a hope. It is now a separate module —
+  but that is **not** mechanical enforcement, and
+  [`../lib/README.md` § The admission rule](../lib/README.md#the-admission-rule)
+  says so: `import/no-restricted-paths` runs at `error` over six named
+  subsystems and `lib` is not one of them. Nothing stops bracket-matching code
+  being written inside `scan.ts`; its import set was already `./types.js` alone
+  before the move. The constraint is kept by people, and the oracle below is
+  what actually catches a violation.
 - **Never throws for anything a source did.** Every malformed-source condition
   is a returned value. The one throw left is a malformed _call_ — a source that
   is not a string — which is a fault in the calling program, not in anyone's

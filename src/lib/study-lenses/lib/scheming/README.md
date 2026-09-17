@@ -60,9 +60,10 @@ derived from the other.
 
 **The wider alternative was rejected.** Dropping the stage clause entirely, so
 that admission read only _speaks only Scheme_, would have admitted `skimming/`
-in one word. [`./DOCS.md`](./DOCS.md) § Why a region and not a leaf rests on the
-stage list being the organizing principle; a rule that no longer named it would
-leave the region named for a language and organized by nothing.
+in one word.
+[`./DOCS.md` § Why a region and not a leaf](./DOCS.md#why-a-region-and-not-a-leaf)
+rests on the stage list being the organizing principle; a rule that no longer
+named it would leave the region named for a language and organized by nothing.
 
 ### Stages with no member yet
 

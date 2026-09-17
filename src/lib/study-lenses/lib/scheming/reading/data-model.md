@@ -1,4 +1,4 @@
-<!-- cspell:ignore scheming datums enliven enlivened enlivener enliveners -->
+<!-- cspell:ignore scheming datums enliven enlivener enliveners -->
 <!-- cspell:ignore recomputable subsetting entwining quasiquote unquote -->
 
 # reading — Data Model
@@ -18,39 +18,41 @@ every illegal state a union forecloses; the `DOCS.md` data-flow diagram carries
 the route; [`README.md`](./README.md) names the vocabulary. This document
 carries what none of them can state. Its section set follows the designated
 first instance
-([`../../../embody/data-model.md`](../../../embody/data-model.md)) — no house
-menu is pinned, so the sections are one per owned concern.
+([`../../../embody/js/data-model.md`](../../../embody/js/data-model.md)) — no
+house menu is pinned, so the sections are one per owned concern.
 
 ## Identity — what makes two values the same
 
 - **A datum's identity is its datum path.** The path is the only identity that
   crosses the boundary: a plain dot-delimited string, `postMessage`-safe,
-  persistable, comparable. A path names exactly one datum. **The reverse is not
-  a function** — two paths can address the same JS value, and that is by design
-  rather than by accident: under the default enliveners two occurrences of `foo`
-  are the same primitive string, and an interning numeric enlivener returns one
-  instance for two numerals precisely so `eq?` holds. A path-keyed consumer
-  never meets a collision; an identity-keyed one meets them immediately and must
-  tolerate it.
-- **Two datums are the same value when they are structurally equal — of the
-  spine, and under the default enliveners.** A pair is a two-element array and
-  nothing else, so two datums read from different sources, at different offsets,
-  in different calls, compare equal when they stand for the same Scheme datum.
-  That is the property the no-locations-on-datums commitment exists to protect,
-  and it is what makes `toStrictEqual` a legitimate oracle for a suite that uses
-  the defaults.
+  persistable, comparable. **A path names exactly one datum, and one datum has
+  exactly one path** (human ruling 2026-09-17, reversing "the reverse is not a
+  function" of 2026-09-16). Every atom is a freshly allocated record, so two
+  occurrences of `foo` are two objects that compare equal and are not the same
+  object; no two paths address one value any more. What changed is not the rule
+  but the shape it described — the old claim was true because a symbol was a
+  bare primitive string and an interning factory could hand one instance to two
+  paths, and neither of those exists now.
 
-  **It stops at the leaves the moment a caller injects an enlivener**, and the
-  module's own commitments are what make it stop. Returns are never validated,
-  so an enlivener may hand back an object carrying a source position — putting
-  locations back on the datums for that caller, which is exactly what the
-  commitment forecloses everywhere it can reach. `toStrictEqual` compares
-  prototypes, so class instances make equality depend on a constructor, which is
-  not a fact about the Scheme datum. And interning cuts the other way from the
-  entry above: a **non**-interning numeric enlivener leaves two equal numbers
-  structurally equal but not `eq?`, so "the same value" means one thing
-  structurally and another Scheme-semantically. With injected enliveners the
-  leaves are the caller's values and the oracle is only as good as they are.
+  **Nothing here makes `eq?` hold, and nothing here is asked to.** A consumer
+  whose Scheme needs interned symbols or shared numerals interns the lexeme
+  itself, on ingest, using `k` to know what it is looking at. That is the same
+  act as building a numeric model, and it belongs in the same place.
+
+- **Two datums are the same value when they are structurally equal.** A pair is
+  a two-element array, an atom is a two-field record, the empty list is `null`,
+  and there is nothing else — so two datums read from different sources, at
+  different offsets, in different calls, compare equal exactly when they stand
+  for the same Scheme datum. `(1 . (2 3))` equals `(1 2 3)`; `1` does not equal
+  `1.0`, because they were not written the same way and the record says so.
+
+  **This holds without qualification, which it did not before.** The earlier
+  shape carried the property only "of the spine, and under the default
+  enliveners": an injected factory could return a class instance, whose
+  prototype `toStrictEqual` compares, or an object carrying a source position,
+  putting locations back on the datums the commitment kept them off. With no
+  injection point the qualifier is gone, and `toStrictEqual` is a legitimate
+  oracle for the whole graph rather than for its spine.
 
 - **Within one read, object identity is real but carries no meaning.** Each pair
   is allocated once and reachable by exactly one path; nothing dedupes
@@ -71,26 +73,29 @@ menu is pinned, so the sections are one per owned concern.
 The returned result is the sole holder of everything it publishes; ownership
 here means sole reference, not authorship:
 
-- **Owned and frozen**: the pairs of the datum graph, the by-path record, the
-  by-offset array, the failure list, and every span object. All allocated fresh
-  in the call that publishes them, held by nobody else, frozen together.
-- **Held, never owned — the one foreign reference the graph reaches**: whatever
-  an enlivener returned, the module's OWN default enliveners included. Nothing
-  skips them by name, because nothing needs to: **each stage freezes only what
-  it made, at the moment it makes it** — the structural stage freezes each cell
-  as it places one, the entry freezes the containers it publishes, and neither
-  is ever asked to freeze a value it did not construct. There is no deep-freeze
-  traversal to give an exception set to. So a default string box arrives
-  unfrozen like an injected value would, and the rule needs no list of
-  exceptions to cross the seam. Whatever comes out of an enlivener is the
-  enlivener's.
+- **Owned and frozen — which is everything published, with no exception**: the
+  result object itself, the pairs of the datum graph, every atom record, the
+  by-path record, the by-offset array, the failure list, every failure, every
+  span object, and every position object inside one. All allocated fresh in the
+  call that publishes them, and held by nobody else. **Nothing from outside the
+  module is ever frozen, because nothing from outside it ever arrives** (human
+  ruling 2026-09-17) — so freezing happens wherever it is cheapest rather than
+  wherever a value was made, bounded by one rule: **no freeze whose recursion
+  depth is a function of the input.** The structural stage freezes each cell and
+  each atom as it places one, because the graph's depth is the source's. The
+  entry freezes the result object, the four containers, and — completely, per
+  element, at a depth its type fixes — every span in the by-path record and
+  every failure in the merged list, each of which holds a span and two position
+  objects a one-level freeze would leave mutable.
 - **Never held at all**: the token sequence and the builder's frame stack. Both
   exist between the two stages and reach no result.
 - **Not held, and not returned either — the source.** The module reads the
   caller's string and retains no reference to it. **A result does not carry its
   source**, so a consumer resolving a span to text must still be holding the
-  string it passed in. This is a deliberate asymmetry with the projection: the
-  spans are published, the thing they index is not.
+  string it passed in. The asymmetry with the projection is deliberate and is
+  now partial rather than total: the spans are published, the string they index
+  is not, and an atom's own text is — so recovering _an atom's_ lexeme needs no
+  source, while recovering the text under any other span does.
 
 ## Lifetime — one call, one result
 
@@ -100,35 +105,41 @@ wholesale: the next call allocates a new result and the old one is released.
 There is no module-level cache, no memo, no history, and no cross-call channel
 of any kind — one read knows nothing of another.
 
-Two things outlive a result, and both are the caller's:
+One thing outlives a result, and it is the caller's:
 
 - **A persisted datum path.** Its meaning must be re-established against a later
   read, never assumed: the same path string names a different datum the moment
   the source changes, and nothing in the string says which read it came from.
-- **An enlivener's return value.** If the caller interns it, it outlives every
-  result that referenced it. That is the caller's lifetime to manage, and the
-  reason the freeze stops there.
+
+Nothing else does. The earlier shape had a second — whatever a caller's factory
+returned, which the caller could intern and keep — and deleting the injection
+point deleted it, which is also what lets the freeze below be unconditional.
 
 ## Ground truth and restatement
 
 Which shapes carry an authority's own reading, and which the module could
 recompute:
 
-- **Given**: the source string and the enlivener set. The result restates
-  neither — the source is not carried, and the enliveners are not reported.
-- **The module's ground truth**: the datum sequence, the failure list, and the
-  spans of **written** datums. Those spans are the load-bearing case. Scanning
-  measures each token against the one source and building assembles a datum span
-  from the token spans it is handed; either way the result is **not recoverable
-  from the datums**, because a datum carries no trace of where it came from.
+- **Given**: the source string, and nothing else. There is no configuration to
+  restate, and **the result restates the source in part** (human ruling
+  2026-09-17): every atom carries the lexeme it was built from. The earlier
+  shape restated neither, and made a result's usefulness conditional on a string
+  the result does not carry.
+- **The module's ground truth**: the datum sequence, every atom's kind and
+  lexeme, the failure list, and the spans of **written** datums. Those spans are
+  the load-bearing case. Scanning measures each token against the one source and
+  building assembles a datum span from the token spans it is handed; either way
+  a span is **not recoverable from the datums**, because a datum carries no
+  trace of _where_ it came from even though an atom carries _what_ it came from.
   That is the whole reason the projection has to be published by this stage
   rather than derived by a later one — `read` is the only place that ever sees
   text and structure at the same time.
-- **Ground truth that is not the module's**: an **enlivened atom** is its
-  _enlivener's_ output, not the reader's. The reader asserts exactly two things
-  about it — that a lexeme occupied this span, and that the reader classified it
-  as this kind — and nothing at all about what the value means. A wrong numeric
-  model produces wrong values the reader will publish without comment.
+- **An atom's kind is ground truth of a narrow kind, and the narrowness is the
+  point.** `k` asserts that the scanner classified this run of characters this
+  way. It asserts nothing about what the text _means_:
+  `{ k: 'integer', l: '1' }` says a numeral was written, not which number it
+  denotes, and a consumer that builds the wrong number from it builds it without
+  help or hindrance from here.
 - **Recomputable restatements**, of which there are two kinds, and the
   written/structural split is what separates them. A **structural** datum's span
   is computed from its children — car's start to last element's end, or
@@ -140,7 +151,7 @@ recompute:
 - **By-path is therefore authored as a whole rather than restated**, because it
   mixes the two: its paths are recomputable, its structural spans are
   recomputable, and its written spans are ground truth measured against a source
-  the result does not carry.
+  the result carries only in pieces.
 
 ## Invariants binding separately-held values at the same instant
 
@@ -184,6 +195,29 @@ The type system cannot state these; the stages enforce them:
 - **Positions restate one source.** Every line and column on every span was
   computed against the same string the offsets index. A span assembled from two
   reads would satisfy the type and break this.
+- **Every atom built from an atom token restates that token.** Its `k` and `l`
+  are copied from one token — the same token whose span became that atom's
+  by-path entry — and neither is recomputed, adjusted, or derived from the
+  other. Building reads no characters, so it has nothing to re-classify _from_;
+  this is what that ignorance buys, and it is why a consumer can trust `k` as
+  the scanner's own reading rather than as a second opinion.
+
+  **The four abbreviation symbols are the exception, and the only one.** `'a`
+  scans to an `abbreviation` token whose lexeme is the apostrophe, and the atom
+  the builder places is `{ k: 'symbol', l: 'quote' }` — both fields minted from
+  a fixed expansion table, neither copied. The set relation atom-kind ⊂
+  token-kind survives it; the copying mechanism does not, and stating the
+  invariant without this carve-out would put a falsehood into every suite
+  written against this document.
+
+- **A transform preserves the paths, or the projections die with it.** A
+  consumer that turns atoms into its own values builds a **second** graph, and
+  every key in by-path addresses the first. Replacing atoms in place keeps both
+  projections valid; reshaping the spine invalidates them wholesale, and this
+  module cannot detect that it happened. Under the retired seam this was
+  structural rather than an obligation — a value was made at the moment its atom
+  was placed, so it landed at exactly the recorded path. Deleting the seam moved
+  a guarantee into a consumer's hands, and this line is where that is said.
 
 ## What is never written down
 
@@ -198,11 +232,17 @@ contract precisely because no artifact shows them:
 - **The frame stack.** The builder's record of what is still open never leaves
   building; an unclosed frame becomes a failure, and the stack itself is
   discarded.
-- **The lexeme.** Handed to an enlivener and dropped. A result holds what the
-  enlivener made, never the text it was made from — which is why the span
-  projection is what makes the original text recoverable **by a caller still
-  holding its source**, and why exactness survives a lossy numeric default in a
-  form such a caller can reach.
+- **A lexeme that reached no atom.** Scanning produces one for every token,
+  including those a datum comment discards and those a failing read throws away;
+  only a lexeme that is placed survives, on its atom. **The lexeme of a placed
+  atom is written down** (human ruling 2026-09-17, replacing "handed to an
+  enlivener and dropped") — it is the atom's second field, and it is why the
+  original text of an atom is recoverable without the source **in every case but
+  two**: a string atom carries **decoded** content, so the four characters of
+  `"a\nb"` cannot reproduce the six that were written, and the four synthesized
+  abbreviation symbols carry their expansion name where the source holds a
+  single prefix character. Every other atom — including every symbol the source
+  actually spells — carries its text verbatim.
 - **Recovered datums from a failing read.** Building constructs datums past a
   failure in order to keep finding more, and every one is discarded at settling,
   along with every span recorded for it. They are real, they are built, and no
@@ -229,11 +269,12 @@ The reachable-illegal states deliberately left representable, and why:
   conversion for an error only the module itself could make.
 - **A `Pair` where a `DatumSequence` is expected.** A two-element array
   satisfies `readonly Datum[]`, so the compiler accepts a pair anywhere a
-  sequence is asked for, and `Array.isArray` cannot separate them at runtime
-  either. Under the two-key spelling the types forbade it. Left representable
-  because the sequence arrives under exactly one name and the convention is that
-  a walk starts from an element of it, never from it — but the compiler no
-  longer enforces that, and this list exists to say so.
+  sequence is asked for, and neither `Array.isArray` nor `isPair` can separate
+  them at runtime — both answer yes to a sequence of two. Under the two-key
+  spelling the types forbade it. Left representable because the sequence arrives
+  under exactly one name and the convention is that a walk starts from an
+  element of it, never from it — but the compiler no longer enforces that, the
+  published guards cannot either, and this list exists to say so.
 - **A datum path that does not parse**, or names a step no datum has.
   `DatumPath` is a `string`, so any string typechecks as a key; a branded or
   templated path type would buy compile-time rejection of a literal typo and
@@ -245,12 +286,17 @@ The reachable-illegal states deliberately left representable, and why:
   It is listed because the invariant above is a claim about behavior, not one
   the compiler checks — and a span rule that anchored the terminator wrongly
   would produce this state rather than merely permit it.
-- **A value an enlivener returned that is not a datum.** The reader validates no
-  return value, by commitment — so the declared return type is a caller
-  obligation and the type system's claim here is honest only about intent. This
-  is the one representable-illegal state that a _caller_ rather than the module
-  can reach, which is why the README states it as a contract rather than leaving
-  it to the signature.
+- **An atom whose kind and lexeme disagree** — `{ k: 'integer', l: 'foo' }` is
+  representable and means nothing. The stages cannot produce one: for every atom
+  built from an atom token, `k` and `l` are copied from that one token, which
+  scanning classified from those very characters; and the four abbreviation
+  symbols, the only atoms built from no atom token, are minted from a fixed
+  expansion table that pairs `'symbol'` with `quote`, `quasiquote`, `unquote`
+  and `unquote-splicing` and admits nothing else. Consistent by construction
+  either way, rather than by check. Expressing it in types would need a
+  dependent type over five lexeme grammars, and would re-state inside the
+  contract what `scan.ts` already decided. Listed because a hand-written test
+  literal **can** reach it, and a suite is where one will appear first.
 
 ## Navigation
 

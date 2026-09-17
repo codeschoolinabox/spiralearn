@@ -610,13 +610,15 @@
 			A dot is a reference — the car's drops to the value below it, the cdr's
 			runs right to the next pair. A hatched cell is the empty list, which ends
 			a proper list. A value sitting directly in a cdr cell instead of an arrow
-			means an improper list, as in <code>(1 2 . 3)</code>. A symbol is a bare
-			JS string; a string literal is a one-key box, which is how
-			<code>foo</code> and <code>"foo"</code> stay distinguishable. A datum path
-			is that same indexing written down: <code>$.0.1.0</code> is sequence
-			element 0, then cdr, then car — so a path is a literal access path, not a
-			name to decode. Offsets count UTF-16 code units; spans are half-open,
-			<code>[start, end)</code>, with line 1-based and column 0-based.
+			means an improper list, as in <code>(1 2 . 3)</code>. An atom is the
+			record <code>{ k, l }</code> — the kind the scanner decided and the text
+			it was written with — which is how <code>foo</code> and
+			<code>"foo"</code> stay distinguishable, and why <code>42</code> is shown
+			as text rather than as a number. A datum path is that same indexing
+			written down: <code>$.0.1.0</code> is sequence element 0, then cdr, then
+			car — so a path is a literal access path, not a name to decode. Offsets
+			count UTF-16 code units; spans are half-open, <code>[start, end)</code>,
+			with line 1-based and column 0-based.
 		</footer>
 
 		<script type="module">
@@ -645,10 +647,22 @@
 			// Transcribed from README.md § Design commitments, not invented, so the
 			// renderer can be judged before `build` lands.
 			const SAMPLE_DATUMS = [
-				[1, [2, [3, null]]],
-				[1, [2, 3]],
-				['quote', [[1, [2, null]], null]],
-				[{ string: 'a' }, [true, null]],
+				[
+					{ k: 'integer', l: '1' },
+					[{ k: 'integer', l: '2' }, [{ k: 'integer', l: '3' }, null]],
+				],
+				[
+					{ k: 'integer', l: '1' },
+					[
+						{ k: 'integer', l: '2' },
+						{ k: 'integer', l: '3' },
+					],
+				],
+				[
+					{ k: 'symbol', l: 'quote' },
+					[[{ k: 'integer', l: '1' }, [{ k: 'integer', l: '2' }, null]], null],
+				],
+				[{ k: 'string', l: 'a' }, [{ k: 'boolean', l: '#t' }, null]],
 			];
 
 			const $ = (id) => document.getElementById(id);
@@ -697,9 +711,7 @@
 			function paintStages() {
 				const stages = [
 					probe('scan', 'characters to tokens', () => scan('')),
-					probe('build', 'tokens to datums', () =>
-						build([], 0, { enliveners: {} }),
-					),
+					probe('build', 'tokens to datums', () => build([], 0)),
 					probe('read', 'source to a read result', () => read('')),
 				];
 
@@ -725,20 +737,29 @@
 
 			const isPair = (datum) => Array.isArray(datum);
 
-			const isStringBox = (datum) =>
-				typeof datum === 'object' && datum !== null && 'string' in datum;
+			const isAtom = (datum) =>
+				typeof datum === 'object' && datum !== null && 'k' in datum;
+
+			// An atom is { k, l } — the scanner's classification and the text it
+			// was written with. Nothing here turns '42' into a number; the kind
+			// only picks a colour, and the lexeme is shown verbatim.
+			const CLASS_BY_KIND = {
+				symbol: 'symbol',
+				integer: 'number',
+				decimal: 'number',
+				boolean: 'boolean',
+				string: 'string',
+			};
 
 			function renderAtom(datum) {
 				if (datum === null) return make('span', 'atom empty', '( )');
-				if (typeof datum === 'string')
-					return make('span', 'atom symbol', datum);
-				if (typeof datum === 'number')
-					return make('span', 'atom number', String(datum));
-				if (typeof datum === 'boolean')
-					return make('span', 'atom boolean', datum ? '#t' : '#f');
-				if (isStringBox(datum))
-					return make('span', 'atom string', `"${datum.string}"`);
-				return make('span', 'atom foreign', String(datum));
+				if (!isAtom(datum)) return make('span', 'atom foreign', String(datum));
+				const shown = datum.k === 'string' ? `"${datum.l}"` : datum.l;
+				return make(
+					'span',
+					`atom ${CLASS_BY_KIND[datum.k] ?? 'foreign'}`,
+					shown,
+				);
 			}
 
 			function renderDatum(datum) {

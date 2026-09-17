@@ -60,10 +60,15 @@ and none is planned. The diagram distinguishes two reasons for an absence.
 force phase levels, and nothing the package teaches needs them — so the path
 through them is drawn and will stay drawn unbuilt. `evaluate` is **admissible
 and unbuilt**, and the solid edge into its input is the one that matters:
-located datums are already a complete hand-off, so an evaluator reads them
-directly and the two absent stages are skipped rather than stubbed. A reader's
-first question is what consumes the datums, and the answer this diagram gives is
-"a sibling that does not exist yet".
+located datums are a complete hand-off in structure and in classification, so an
+evaluator reads them directly and the two absent stages are skipped rather than
+stubbed. What it does **not** get for free is values: an atom is `{ k, l }` —
+the kind the reader classified and the text as written — so an evaluator turns
+those into its own numbers and interned symbols on ingest, using whatever
+numeric model it has (human ruling 2026-09-17). That is a consumer's work, not a
+stage of this region's; the reader publishes `k` precisely so nobody re-derives
+it. A reader's first question is what consumes the datums, and the answer this
+diagram gives is "a sibling that does not exist yet".
 
 ### Structural constraints
 

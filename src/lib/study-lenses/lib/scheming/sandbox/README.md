@@ -1,4 +1,4 @@
-<!-- cspell:ignore scheming datums enlivener enliveners servedir -->
+<!-- cspell:ignore scheming datums servedir -->
 
 # sandbox
 
@@ -45,10 +45,12 @@ the style Scheme has used for this since forever.
 - A **pair** is a two-element array, `[car, cdr]`, so the left cell is slot 0
   and the right cell slot 1 — and a datum path is that same indexing written
   down: `$.0.1.0` is sequence element 0, then cdr, then car.
-- A **symbol** is drawn as a bare word because that is literally what it is: a
-  JS string. A **string literal** is drawn quoted inside a box because it is a
-  one-key object. Keeping those two distinguishable is the reason the box exists
-  at all ([`../reading/README.md`](../reading/README.md) § Design commitments).
+- An **atom** is the record `{ k, l }` — the kind the scanner classified it as,
+  and the text it was written with. The kind is what keeps `foo` and `"foo"`
+  distinguishable, which is the difference between code and data; the diagram
+  draws a string literal quoted and everything else bare, and shows `42` as the
+  text `42` rather than as a number, because that is what the reader produces
+  ([`../reading/README.md`](../reading/README.md) § Design commitments).
 
 Beside the diagram, the same datums are printed as the JSON a consumer would
 actually receive, so the picture can be checked against the thing.

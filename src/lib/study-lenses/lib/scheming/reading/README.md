@@ -1,4 +1,4 @@
-<!-- cspell:ignore scheming datums enliven enlivened enlivener enliveners -->
+<!-- cspell:ignore scheming datums enliven enlivener enliveners -->
 <!-- cspell:ignore quasiquote unquote splicing bignums entwine entwining -->
 
 # reading
@@ -27,7 +27,9 @@ There are no barrel files here. [`read.ts`](./read.ts) is the entry point a
 consumer imports. Its two stages, [`scan.ts`](./scan.ts) and
 [`build.ts`](./build.ts), are siblings rather than hidden helpers — each owns a
 named phase, states its own contract, and is covered by its own tests against
-real inputs (human ruling 2026-09-16).
+real inputs (human ruling 2026-09-16). Two more files are importable and neither
+is part of `read`: [`is-pair.ts`](./is-pair.ts) and
+[`is-atom.ts`](./is-atom.ts), the narrowings a consumer walking a datum needs.
 
 **This departs from the house extraction rule, deliberately and on the record.**
 The rule is that a new file needs two or more call sites; each of these has
@@ -156,24 +158,28 @@ than left to the grammar:
   a scanner skips, glossed here because it is the one term this module's code
   uses that its documents otherwise never name. Atmosphere produces nothing — no
   token, and no trace in any span.
-- **Lexeme** — a token's text **as handed to an enlivener**: the token's source
-  text with only the delimiters and escapes the reader itself owns already
-  resolved. For a symbol, integer, decimal or boolean that is the verbatim
-  source text (`1.5`, `foo`, `#t`) — so an injected numeric implementation never
-  has to re-lex. For a string it is the **decoded** content, because escape
-  processing is the reader's own: it must decode to find the closing quote at
-  all. That asymmetry is the definition, not an exception to it.
+- **Lexeme** — a token's text **as the atom built from it carries it**: the
+  token's source text with only the delimiters and escapes the reader itself
+  owns already resolved. For a symbol, integer, decimal or boolean that is the
+  verbatim source text (`1.5`, `foo`, `#t`) — so a consumer building its own
+  numeric model never has to re-**classify**. For a string it is the **decoded**
+  content, because escape processing is the reader's own: it must decode to find
+  the closing quote at all. That asymmetry is the definition, not an exception
+  to it.
 
   **One genuine exception, and it is the only one:** the symbol an abbreviation
   expands to has no source text — `'a` contains no word `quote`. Its lexeme is
   the expansion name (`quote`, `quasiquote`, `unquote`, `unquote-splicing`),
-  which is what an injected symbol enlivener receives, while its **span** is the
-  prefix's. A caller interning symbol names must expect these four alongside the
-  ones it can point at.
+  while its **span** is the prefix's. A consumer interning symbol names must
+  expect these four alongside the ones it can point at.
 
-- **Datum** — one read value. The product of reading; the unit a consumer
-  receives. A datum is plain nested data, carries no type tag, and carries no
-  fields of its own beyond the ones its shape requires.
+- **Datum** — one thing read. The product of reading; the unit a consumer
+  receives. Not a _value_ in the Scheme sense — this module's own commitments
+  retire that word here, because what an atom denotes is settled downstream. A
+  datum is plain nested data: a pair is a two-element array, the empty list is
+  `null`, and an atom is a two-field record naming what the reader classified it
+  as and the text it was written with. Nothing else is carried — no location, no
+  per-node metadata, and no flag about how a datum will be used.
 - **Datum sequence** — every datum read from one source, in source order. What a
   successful read returns.
 
@@ -208,18 +214,27 @@ than left to the grammar:
   variadic parameter lists and association-list entries are both improper — and
   they are why a pair — rather than one flat array holding a list's elements —
   is the shape here.
-- **String box** — a Scheme string literal, wrapped as a one-key object so it
-  cannot be mistaken for a symbol. The only wrapper anywhere in the output, and
-  it exists for one reason: a symbol reads as a bare JS string, so `foo` and
-  `"foo"` would otherwise be the same value and no consumer could tell a
-  variable reference from a literal.
-- **Atom** — a datum that is neither a pair nor the empty list. There are **four
-  kinds of atom**: symbol, number, boolean, string. There are **five
-  enliveners**, because the reader splits number into integer and decimal
-  _lexically_ — on whether the lexeme carries a decimal point or an exponent —
-  in order to choose which factory to call. That split is a lexical
-  classification the reader must make to dispatch; it is not a claim about
-  numeric semantics, which stay behind the seam.
+- **Atom** — a datum that is neither a pair nor the empty list: a record of a
+  **kind** and a **lexeme**, written `{ k, l }`. The kind is what carries the
+  distinction a consumer cannot live without — `foo` and `"foo"` are a symbol
+  and a string literal, and telling a variable reference from a literal is the
+  difference between code and data.
+
+  **Why one letter each** (human ruling 2026-09-17). The atom is the
+  highest-multiplicity object in the graph and the only one written by hand in
+  every test literal, so its two field names are paid for once per element in
+  the wire size, in `postMessage` traffic, and in the assertion width § Testing
+  posture measures. The glossary keeps the full words — this entry, and **Atom
+  kind** below — and the fields carry their initials. The tier spells its
+  discriminant `kind` elsewhere, including this module's own `Token`, so this is
+  a departure and is recorded as one.
+
+- **Atom kind** — which of **five** the reader classified a lexeme as: symbol,
+  integer, decimal, string, boolean. Scheme has four kinds of atom, not five;
+  the reader splits number into integer and decimal _lexically_, on whether the
+  lexeme carries a decimal point or an exponent. That split is a lexical
+  classification the reader makes and publishes, never a claim about numeric
+  semantics — which the reader does not have and does not pretend to.
 
 ### Locating a datum
 
@@ -246,14 +261,28 @@ than left to the grammar:
   path IS the access path, so a consumer splits on `.`, indexes the sequence
   with the first segment and the datum with the rest.
 
-  **Confirm each node is a pair before descending.** This is the cost of numeric
-  segments and it is easy to miss: a symbol is a bare JS string, and a JS string
-  answers numeric indexing, so a stale or mistyped path that descends into one
-  **succeeds and returns a character** — itself a well-formed one-character
-  symbol — where a miss was wanted. Against `[['a', ['b', null]]]` the path
-  `$.0.1.0` correctly yields `b`, and `$.0.0.0` yields `a` rather than nothing.
-  Under the two-key spelling every such path missed loudly. `Array.isArray` at
-  each step is the guard.
+  **A stale or mistyped path misses loudly** (human ruling 2026-09-17). An atom
+  is a record, not a bare string, so a path that descends into one reads
+  `undefined` rather than answering numeric indexing with a character.
+  `'foo'[0]` is `'f'` — itself a well-formed one-character symbol, and the wrong
+  answer dressed as a right one; `{ k: 'symbol', l: 'foo' }[0]` is nothing at
+  all. This was a named cost of spelling a pair `[car, cdr]`, and the atom
+  record repays it.
+
+  **Use the exported guards, not a bare `Array.isArray`.** A `Datum` is a union
+  of a record, `null`, and a readonly tuple, and `Array.isArray` does not narrow
+  that tuple: its true branch is `Datum & any[]`, so `car` and `cdr` arrive as
+  `any` and every step of a walk loses its types, and its false branch is
+  narrowed not at all [measured 2026-09-17]. The three-step dispatch is
+  `d === null` → the empty list, `isPair(d)` → a pair, `isAtom(d)` → an atom,
+  and the last is a **positive** test rather than an `else`: a third datum shape
+  is contemplated below, and an `else` would swallow it silently where a
+  positive test fails at every call site.
+
+  The guards are one file each — [`is-pair.ts`](./is-pair.ts) and
+  [`is-atom.ts`](./is-atom.ts) — not runtime exports from `types.ts`. No
+  `types.ts` anywhere on this tier carries one [measured 2026-09-17], and the
+  house rule is one concept per file with the filename matching the export.
 
 - **Written datum** — one the source contains text for: every atom, a literally
   written `()`, the **head pair** of each list (the pair the open delimiter
@@ -325,7 +354,7 @@ space between `2` and `3` would resolve to the suffix `(2 3)` rather than to the
 list, and the closing paren would resolve to `(3)`. With rule 3 both resolve to
 the list a human would point at — which is the answer the tier's existing offset
 index already gives for its own analogous case:
-[`../../../embody/README.md`](../../../embody/README.md) rules that _"At a
+[`../../../embody/js/README.md`](../../../embody/js/README.md) rules that _"At a
 paren's own offset, `byOffset` resolves to the enclosing node — a consumer
 needing paren→node builds the one-pass reverse index from this record."_
 
@@ -351,12 +380,14 @@ writing the union by hand is what keeps the type from asserting something the
 
 ### What the projection does and does not promise
 
-- **A path names exactly one datum; the reverse is not a function.** Two paths
-  can address the same JS value — two occurrences of `foo` are the same
-  primitive string under the default enliveners, and an interning enlivener
-  returns one instance for two numerals _by design_, since that is what makes
-  `eq?` hold. A consumer keyed by path never meets a collision; one keyed by
-  value identity meets them immediately and must tolerate it.
+- **A path names exactly one datum, and one datum has exactly one path.** Every
+  atom is allocated fresh, so two occurrences of `foo` are two records that
+  compare equal and are not the same object. **Nothing here makes `eq?` hold**
+  (human ruling 2026-09-17): a consumer whose Scheme needs interned symbols or
+  shared numerals interns the lexeme itself, on ingest. Structural equality is
+  what the reader offers — two datums read from different sources, at different
+  offsets, in different calls, compare equal when they stand for the same Scheme
+  datum — and identity is what it deliberately does not.
 - **By-offset has holes, and cannot not have them.** Whitespace between forms
   and comment text belong to no datum. This is a real divergence from the index
   this module's vocabulary is modelled on, which promises every offset resolves
@@ -366,9 +397,10 @@ writing the union by hand is what keeps the type from asserting something the
 ### Three divergences from the projection this vocabulary comes from
 
 The names, the path grammar and the two directions are taken deliberately from
-`embody`'s node indexes ([`../../../embody/types.ts`](../../../embody/types.ts))
-so that a later entwining stage meets a familiar shape. It is not the same
-shape, and a joiner has to know where it stops:
+`embody`'s node indexes
+([`../../../embody/js/types.ts`](../../../embody/js/types.ts)) so that a later
+entwining stage meets a familiar shape. It is not the same shape, and a joiner
+has to know where it stops:
 
 |                    | `embody`                                        | here                                                              |
 | ------------------ | ----------------------------------------------- | ----------------------------------------------------------------- |
@@ -385,13 +417,14 @@ shape, and a joiner has to know where it stops:
   source order and nothing else; no datums accompany it. The two arms are named
   as arms rather than given nouns of their own, because "reading" and "refusal"
   are already doing other work in this glossary.
-- **Options** — the partial thing a caller passes: any subset of the enliveners,
-  or nothing at all.
-- **Resolved config** — the complete thing the reader runs on, with no optional
-  fields left. Two names for two shapes rather than one name for both, because a
-  partial set and a complete one are genuinely different types and only one of
-  them can be handed to a stage.
-- **Enlivener set** — one enlivener per kind the reader dispatches on, complete.
+- **Settling** — the last step, where the two failure lists meet, the arm is
+  chosen, and the containers are frozen. Named because the machine twin models
+  it as a state and this glossary otherwise never says the word.
+- **Entwining** — joining source text back to structure, which is what a later
+  lens does with the two projections and the reason they are published at all.
+  Not a stage of this module; named because it is the design's audience.
+- **Ingest** — the moment a consumer walks a result and builds its own values
+  from it. The one place transformation happens, and it is outside this module.
 - **Scan outcome** and **build outcome** — what each stage hands the next: the
   token sequence with lexical failures, and the datum graph with both
   projections and structural failures. Internal to the seam; neither is a read
@@ -399,10 +432,6 @@ shape, and a joiner has to know where it stops:
 
 ### The boundary machinery
 
-- **Enlivener** — a caller-supplied factory that turns one lexeme into the live
-  JS instance a datum should hold. One per kind of atom the reader dispatches on
-  (symbol, integer, decimal, string, boolean). The defaults produce bare JS
-  values; a caller replaces one to change what that kind of atom becomes.
 - **Read failure** — one typed refusal: a **cause** naming what is wrong, and a
   **span** saying where. A value, never a thrown exception.
 - **Cause** — a member of the reader's closed failure vocabulary. Each names one
@@ -434,17 +463,22 @@ shape, and a joiner has to know where it stops:
   still open when the tokens run out is an unclosed list. "Frame" is the
   builder's word for what the source calls an unclosed paren.
 
-### Reading and enlivening are two different jobs
+### Reading and transforming are two different jobs
 
 These are the two verbs, and letting one word do both is the confusion this
 entry exists to prevent:
 
-- **Reading** is **text → datum**. That is what this module does, end to end.
-- **Enlivening** is **lexeme → live JS instance**. That is what one enlivener
-  does, for one atom, at one point inside reading.
+- **Reading** is **text → datum**: deciding what the text contains, classifying
+  each atom, and recording where every datum came from. That is what this module
+  does, end to end.
+- **Transforming** is **atom → a consumer's own value**: turning
+  `{ k: 'integer', l: '42' }` into whatever kind of number that consumer's
+  Scheme has. **This module does not do it, at all** (human ruling 2026-09-17).
 
-So a reader reads; an enlivener enlivens. The module is named for the first
-because the first is its whole job; the second is a seam inside it.
+So a reader reads; a consumer transforms, once, on ingest. The reader stops at
+the classification because the choice a host makes — fixnum against bignum,
+exact rational against IEEE double — is not a reading decision, and because a
+reader that made it would have to make it for everyone.
 
 ### Homonyms, resolved here rather than in review
 
@@ -478,18 +512,21 @@ because the first is its whole job; the second is a seam inside it.
 - **Failure** and **refusal** are one concept, not two. The **value** is a read
   failure; the **map** of every condition that produces one is the refusal map
   below. Both words are kept because each reads correctly in its own place.
-- **Enlivener** is a coined word, deliberately. The nearest phrase in the tree
-  is "shape-producing callback adapter", which appears in the live tree only in
-  [`../../local-llm/types.ts`](../../local-llm/types.ts), inside a parenthetical
-  — thin precedent, and accurate without saying what this particular callback
-  does. The coinage buys the reading/enlivening split above, which is the
-  distinction the whole boundary turns on.
+- **Kind** has two senses and both are this module's: a **token kind**, which is
+  lexical and has ten members including the delimiters and the datum-comment
+  marker; and an **atom kind**, which is the five of those a datum can be built
+  from. The second is a subset of the first, and building copies a token's kind
+  onto the atom — with one exception, which the data twin's invariants state at
+  length: the four abbreviation symbols are built from no atom token at all, and
+  have both fields minted from a fixed expansion table. The subset relation
+  survives that; the copying mechanism does not. They stay separate vocabularies
+  because one crosses the published boundary and the other does not.
 
 ## What it produces (the boundary)
 
-- **In:** a **source** string, and optionally a partial set of **enliveners**.
-  No filename, no port, no position, no language level, no evaluation
-  environment — none of those are this module's vocabulary.
+- **In:** a **source** string. One argument and no options — no filename, no
+  port, no position, no language level, no evaluation environment, and nothing
+  to configure. None of those are this module's vocabulary.
 - **Out:** one result, discriminated on `ok`. On success, the **datum sequence**
   plus its **by-path** and **by-offset** projections. On failure, a non-empty
   list of **read failures**, each with a cause and a span, in source order.
@@ -504,8 +541,8 @@ because the first is its whole job; the second is a seam inside it.
   ends, what kind it is, and what span it occupies.
 - **Building** — assembling tokens into pairs, resolving the dot into an
   improper tail, expanding each abbreviation into its two-element list,
-  discarding the datum a datum comment marks, and calling the enlivener for each
-  atom.
+  discarding the datum a datum comment marks, and building each atom from the
+  token's kind and its lexeme.
 - **The span projections** — computing every datum's path and span, and both
   directions of the index between them. Both are **built during building**,
   which is the only stage holding paths and spans at the same time; inverting
@@ -515,8 +552,8 @@ because the first is its whole job; the second is a seam inside it.
   each is called, and where each one points.
 - **Error recovery** — continuing past a failure far enough to find the next
   independent one, so a caller sees several problems rather than one at a time.
-- **The default enliveners** — what a bare symbol, integer, decimal, string and
-  boolean become when the caller supplies nothing.
+- **Classifying every atom** — deciding which of the five kinds a lexeme is, and
+  publishing that decision on the atom so no consumer re-derives it.
 
 ### Excludes
 
@@ -533,9 +570,13 @@ because the first is its whole job; the second is a seam inside it.
   expansion, and expanding them is not macro expansion; no user-defined
   transformer runs here.
 - **Numeric semantics.** The reader classifies a lexeme as integer-shaped or
-  decimal-shaped to pick a factory, and hands over its text. Exactness,
-  magnitude, and the rest of the numeric tower live behind that seam.
-- **Validating what an enlivener returned.** See the design commitments.
+  decimal-shaped and publishes both the classification and the text. Exactness,
+  magnitude, and the rest of the numeric tower are a consumer's, built from
+  those two facts.
+- **Turning an atom into a value.** `{ k: 'integer', l: '42' }` is where the
+  reader stops. Whether that numeral becomes a double, an exact rational or a
+  bignum is a numeric model, and this module has none — see the design
+  commitments.
 - **Printing.** Nothing here turns a datum back into text.
 
 ## Scope of the syntax
@@ -561,9 +602,9 @@ the datum: `[1 2]` and `(1 2)` read as the same datum.
 ## Edge cases (the refusal map)
 
 Every "cannot proceed" here is a **returned value**. The only exception is a
-malformed call to `read` itself — a source that is not a string, or an enlivener
-entry that is not a function — which throws, because that is a fault in the
-calling program and not a fact about anyone's Scheme.
+malformed call to `read` itself — a source that is not a string — which throws,
+because that is a fault in the calling program and not a fact about anyone's
+Scheme. There is exactly one such throw, because there is exactly one argument.
 
 A read is **all-or-nothing**: a source with one failure returns failures and no
 datums, even though the reader kept reading past that failure to find more.
@@ -593,7 +634,6 @@ evaluator must never be handed a partially-read program.
 | `.5`, `5.`, `+5`, `-.5`, `1e5`                | success — numbers, every one                                                                                                                                 |
 | `...`, `+`, `-`, `->list`, `a'b`              | success — each is an ordinary symbol                                                                                                                         |
 | `[1 2]`                                       | success, and the same datum as `(1 2)`                                                                                                                       |
-| an enlivener throws                           | one `enlivening-failed`, at that lexeme's span. The throw does not escape `read` and does not discard the failures already found                             |
 
 **Failures arrive in source order** — by span start, then by span end, then
 scanning's before building's. The reader attempts no repair: it never inserts a
@@ -607,9 +647,13 @@ which one you meant.
 ## Design commitments
 
 - **A datum is plain nested data.** No `{ operator, operands }` node, no
-  `{ type, ... }` tag, no per-node metadata wrapper. A pair is a two-element
-  array and nothing else; an atom is a bare JS value or a one-key box; the empty
-  list is `null`. There is nothing else.
+  per-node metadata wrapper, no location, no flag about how a datum will be
+  used. A pair is a two-element array and nothing else; the empty list is
+  `null`; an atom is a record of exactly two fields, `{ k, l }`. There is
+  nothing else. **The atom's `k` is a lexical classification, not a metadata
+  wrapper** — it is the answer to "what did the scanner decide this text was",
+  which the reader had to compute in order to refuse `1.2.3`, and publishing it
+  is cheaper for everyone than making each consumer re-derive it.
 - **Every pair is a pair — cons cells, spelled `[car, cdr]`** (human ruling
   2026-09-16). A proper list is a chain of pairs ending in the empty list,
   exactly as Scheme defines it, so `(1 2 3)` is `[1, [2, [3, null]]]` and
@@ -627,63 +671,65 @@ which one you meant.
   elements, and hand-written test data still nests — which is the clearest
   evidence that what moved is the spelling and not the model.
 
-  What it buys is the cost of writing a datum down, measured rather than
-  asserted: the whole-graph literal for `(define (square x) (* x x))` goes from
-  168 characters to 72, and from six wrapped lines to one. A datum crossing
-  `postMessage` carries no repeated keys, and a datum path becomes a literal
-  access path instead of a domain address needing translation.
+  What it buys is that a datum path is a **literal access path** into the
+  structure rather than a domain address needing translation, and that a pair
+  crossing `postMessage` carries no repeated keys. Its third original purchase —
+  that the whole-graph literal for `(define (square x) (* x x))` cost 72
+  characters against 168 for `{ car, cdr }` — is **diminished rather than
+  spent**. Held at one variable, the array spine costs 192 against the key
+  spine's 288 under the same tagged atoms [measured 2026-09-17], a 33% saving
+  where it was 57%. What died is the absolute cheapness, not the purchase; §
+  Testing posture carries what the absolute cost changed.
 
-  **Three costs, named rather than discovered.** `[0]` and `[1]` do not say
-  **car** and **cdr** the way two keys did, so the vocabulary now lives in this
-  glossary and in the tuple's type labels rather than in the data. A mistyped or
-  stale path no longer fails loudly — see § Ubiquitous language, **Datum path**.
-  And the bare JS array is now spent: a Scheme **vector** `#(…)`, currently
-  refused and out of scope, could not arrive as a plain array, because a
-  two-element one is already the pair `(1 . 2)`; it would need a box,
-  `{ vector: [...] }`, symmetric with the string box.
+  **One cost, where there were three.** `[0]` and `[1]` do not say **car** and
+  **cdr** the way two keys did, so the vocabulary lives in this glossary and in
+  the tuple's type labels rather than in the data. The other two were repaid by
+  the atom record: a stale path fails loudly again (§ Ubiquitous language,
+  **Datum path**), and a Scheme **vector** `#(…)` — still refused and out of
+  scope — has an obvious home whenever it is wanted, as a third datum shape
+  beside the pair and the atom rather than as a box invented to dodge a
+  collision.
 
-- **A symbol is a bare string; a string is a one-key box** (human ruling
-  2026-09-16). `foo` reads as `'foo'`; `"foo"` reads as `{ string: 'foo' }`.
-  Something has to distinguish them, and the box goes on the string for three
-  reasons. Symbols are the common atom, so keeping them bare is where
-  readability is actually bought. A Scheme symbol is an interned name with no
-  identity while a Scheme string is an object with identity, so the box sits on
-  the thing that will eventually need one. And a JS `Symbol` — the obvious
-  alternative — is silently dropped by `JSON.stringify` and throws on
-  `structuredClone`, which would make a datum sequence unable to reach a
-  sandboxed evaluator behind `postMessage`.
-- **Reading produces objects, not text — so atoms are values here, by
-  construction.** This is the alignment with Scheme that everything else follows
-  from: `read` yields data, and self-evaluating data are already values. It is
-  why `(equal? '(1 2) (list 1 2))` can hold — quoted structure and constructed
-  structure are the same kind of thing — and why an evaluator downstream never
-  re-lexes anything. A reader that handed on un-interpreted numerals would have
-  moved lexing downstream rather than removed it.
-- **The enlivener seam governs which numeric model, never whether numbers
-  exist.** Scheme's own `read` produces numbers with no configuration, so having
-  a numeric model is part of being a Scheme reader, not a convenience layered
-  onto one. The defaults are therefore not a shortcut: they are this module's
-  numeric, symbolic and string model, stated. What the seam defers is the choice
-  a _host_ makes — fixnum against bignum, exact rational against IEEE double —
-  which is genuinely not a reading decision.
-- **Exactness is deferred to that seam; the code/data distinction is not
-  deferred at all.** `1` and `1.0` both read as the JS number `1`, so Scheme's
-  exact/inexact distinction does not survive the default numeric model. Both
-  that and the symbol/string collision have a seam — a caller could inject a
-  boxing symbol enlivener just as it can inject a numeric tower — so the
-  asymmetry is not about which one is configurable. It is about what a
-  **default** has to get right: every consumer of a datum sequence needs to tell
-  a variable reference from a string literal, because that is the difference
-  between code and data, while only some consumers need exactness. A default
-  that conflates code and data is not a Scheme reader at all; a default that
-  conflates `1` and `1.0` is a Scheme reader with one numeric model rather than
-  another. And the information is not destroyed — the two spans differ, so **a
-  caller still holding its source** can recover the original text through the
-  by-path projection. That precondition is real: a result does not carry its
-  source, and a span is only meaningful against the string it was measured from.
-  The one guard against joining a span to the wrong string is cheap and worth
-  using — by-offset's length is exactly the source's length, so a mismatch is a
-  single comparison away.
+- **Every atom is a record of a kind and a lexeme** (human ruling 2026-09-17,
+  reversing "a symbol is a bare string; a string is a one-key box" of
+  2026-09-16). `foo` reads as `{ k: 'symbol', l: 'foo' }`; `"foo"` reads as
+  `{ k: 'string', l: 'foo' }`. The earlier spelling distinguished those two with
+  a box on the string and left every other atom bare, which worked and cost one
+  asymmetry, one wrapper, and two hazards a caller could walk into. **What the
+  uniform record buys is not the distinction — the box already bought that — but
+  that the reader publishes its classification instead of consuming it.** Five
+  kinds, one shape, no wrapper that exists for one member, and `1` still
+  distinguishable from `1.0` at the far end of a `postMessage`.
+- **Reading produces structure and classification, not values** (human ruling
+  2026-09-17). This replaces the commitment that atoms are values here by
+  construction, and it is a narrowing of what the module claims rather than a
+  change of what it does with text. `read` yields the shape of the data and the
+  reader's reading of every atom in it; **what an atom's text means is the
+  consumer's**, decided once, on ingest. Two consequences a reader should hold
+  rather than discover: `(equal? '(1 2) (list 1 2))` is a question about a
+  consumer's runtime values and no longer about this module's output, since the
+  two sides of it are built by different machinery; and this module's output is
+  not itself a Scheme value — it is a faithful account of one.
+
+  **This is not lexing moved downstream**, which is the failure the previous
+  commitment named and rejected. The lexing is done, here, once: the escape
+  table is applied, `1.2.3` and `1e` are refused, and the integer/decimal split
+  is decided and **published as `k`**. A consumer reads a classification; it
+  does not re-derive one. What moves is the transformation from a classified
+  lexeme to a number — the choice a _host_ makes, fixnum against bignum, exact
+  rational against IEEE double, which was never a reading decision and which a
+  reader cannot make for everyone at once.
+
+- **Exactness survives reading, and nothing here decides it.** `1` reads as
+  `{ k: 'integer', l: '1' }` and `1.0` as `{ k: 'decimal', l: '1.0' }`, so the
+  exact/inexact distinction reaches a consumer intact and **without the consumer
+  having to hold the source it came from**. The previous spelling collapsed both
+  to the JS number `1` and offered span-plus-source as the recovery path; that
+  worked, and it made a result's usefulness conditional on a string the result
+  does not carry. Under the record the recovery is unconditional, because the
+  text is on the atom. What a consumer does with the distinction — whether it
+  builds an exact rational, a double, or ignores the difference entirely — is a
+  numeric model, and this module does not have one.
 - **Quote is not a property of a datum.** There is no `isData`, no `isQuoted`,
   no `isSpecialForm`, anywhere in the output. `'(1 2 3)` reads as the
   two-element list `(quote (1 2 3))` and the reader stops. Whether the inner
@@ -691,20 +737,37 @@ which one you meant.
   special-form dispatch, and a reader-time tag would be a stale cache of that
   answer the moment `quote` is shadowed, a macro rewrites the form, or the form
   is built at runtime.
+
+  **An atom's `k` is not that kind of tag, and the difference is the whole
+  point.** `k` records what the scanner read — a decision about characters, made
+  once, already made by the time anything could disagree with it. A usage flag
+  would record what an evaluator will do, which nothing at read time knows.
+  Lexical facts are safe to publish; semantic ones are not.
+
 - **Locations live beside the datums, never on them** (human ruling 2026-09-16,
-  reversing an earlier decision that positions would be carried only in failure
-  records). Every datum in a successful result has a span, reachable through the
-  by-path projection and the by-offset index. None of it is stored _on_ a datum:
-  a `span` property on a pair would break structural equality between two
-  identical datums read from different sources, would have to be skipped by
-  every walk a consumer writes, and could not be carried by an atom at all — a
-  bare JS string has nowhere to put one. The projection is the shape that works
-  for every datum kind uniformly.
+  re-affirmed 2026-09-17 against a proposal to carry offsets on the atom). Every
+  datum in a successful result has a span, reachable through the by-path
+  projection and the by-offset index. None of it is stored _on_ a datum, and two
+  of the three original reasons are stronger than when they were written: a span
+  on a datum breaks structural equality between two identical datums read from
+  different sources — `(1 . (2 3))` would stop equalling `(1 2 3)` — and it
+  would have to be skipped by every walk a consumer writes. **A pair could not
+  carry one even if this were wanted**: a pair is an array, and `JSON.stringify`
+  and `structuredClone` **disagree** about a property set on an array:
+  `JSON.stringify` drops it silently, and `structuredClone` keeps it [measured
+  2026-09-17]. So a span on a pair would survive `postMessage` and vanish under
+  JSON — inconsistent across two boundaries this module treats as equivalent,
+  which is a worse failure than losing it in both. The third reason no longer
+  holds and is recorded as spent — an atom is a record now, and could carry a
+  span; it does not, so that the projection stays the one shape that works for
+  every datum kind uniformly. The projection remains the shape that works for
+  every datum kind uniformly, and a consumer walking the tree accumulates the
+  path it needs for free.
 - **The projection is shaped for entwining, deliberately.** `embody` already
   addresses AST nodes by a dot-delimited, `postMessage`-safe path and exposes
   `byPath` and `byOffset` over it
-  ([`../../../embody/types.ts`](../../../embody/types.ts)). This module takes
-  that vocabulary and those conventions — without importing them, since an
+  ([`../../../embody/js/types.ts`](../../../embody/js/types.ts)). This module
+  takes that vocabulary and those conventions — without importing them, since an
   embody type is not this module's subject — so a later entwining stage meets a
   familiar shape instead of an invented one. **It is not the same shape**, and
   the three places it parts company are tabulated above; the claim is a shorter
@@ -713,58 +776,58 @@ which one you meant.
   rather than by path may meet the same node twice, and should tolerate it"_.
 - **Domain failure is a value; a throw is an infrastructure fault.** Every
   malformed-source condition returns. The only throws are malformed calls.
-- **An enlivening failure is a read failure.** An enlivener that throws is
-  caught, and the throw becomes an `enlivening-failed` failure at that lexeme's
-  span. A caller-supplied factory is not infrastructure — it is a **domain
-  act**, making a datum from a lexeme this module produced. The contrast is the
-  seam that genuinely does propagate: `local-llm`'s capability probe _reports
-  the environment_, and its faults are the host's
-  ([`../../local-llm/README.md`](../../local-llm/README.md) says so explicitly),
-  where the same module's adapter — an injected factory, like an enlivener — has
-  its escaped faults classified. Enliveners sit on the adapter side. And a
-  propagating throw would discard every failure already collected, which is the
-  one thing the multi-failure contract exists to prevent.
-- **The reader trusts its enliveners and never validates one's return value.**
-  The declared return type is a **caller obligation, not a reader guarantee**: a
-  factory that returns something that is not a datum puts it in the datum
-  sequence, unexamined.
+- **No caller code runs inside reading** (human ruling 2026-09-17). There is no
+  injection point, no factory, and no configuration — so every failure this
+  module reports is a fact about the source, and the failure vocabulary has no
+  member describing something a caller did. The earlier design took a set of
+  factories and classified an escaping throw as `'enlivening-failed'`; deleting
+  the seam deletes the cause with it. What the module gains is that its purity
+  is structural rather than promised: there is nothing to run, so there is
+  nothing to run badly.
+- **The result is frozen, with no exception anywhere.** Every object in it was
+  built by this module, and nothing from outside the module ever arrives, so
+  there is no exception set for anything to consult. **What removed the
+  exception was removing the foreignness** — the previous design held one
+  foreign reference per atom and had to state the freeze as "everywhere except
+  at the leaves".
 
-  **One obligation the array spelling sharpened.** Since a pair IS a two-element
-  array, an enlivener returning a bare array returns a **pair** — an injected
-  numeric tower representing a rational as `[numerator, denominator]` produces
-  the datum `(numerator . denominator)`, and every consumer, every
-  `Array.isArray`, and every diagram will read it as one. **And the same hazard
-  a second time**: since the empty list IS `null`, an enlivener returning `null`
-  returns the empty list, indistinguishable from a literal `()` — which a
-  plausible bug reaches easily, `Number(lexeme) || null` being enough. A caller
-  whose values are array- or null-shaped must box them.
+  **Nothing recurses over the datum graph to do it.** A graph's depth is the
+  source's nesting depth, so a freeze there would put a call-stack ceiling on
+  how deeply a source may nest; instead every cell and atom is frozen at the
+  moment it is placed. Everything else published has a depth its own type fixes
+  — a span holds two positions, a failure holds a span — and the entry freezes
+  those **completely**, along with the four containers and the result object.
+  The rule is about **depth**, not about the shape of the loop: a freeze whose
+  depth is a constant of the shape is free, and one whose depth follows the
+  input is the thing forbidden. A one-level freeze would leave a consumer a
+  mutable line number, which is the mistake this wording exists to foreclose.
 
-- **An enlivener's return value is neither cloned nor frozen.** It is left
-  exactly as it arrived. Not because freezing would inconvenience the caller —
-  the rule for foreign data would be clone-then-freeze, which leaves the
-  caller's instance untouched — but because **cloning destroys identity**, and
-  identity is Scheme-semantically load-bearing: `eq?` on two references to one
-  interned bignum must hold. So the returned graph is frozen **everywhere except
-  at enlivener-produced leaves**, and that is the honest statement of what a
-  consumer receives.
-- **Serialization safety is a property of the defaults, not a guarantee of the
-  module.** With the default enliveners the whole result is plain objects,
-  arrays, strings, numbers, booleans and `null`. An injected enlivener can break
-  that — a `BigInt` makes `JSON.stringify` throw — and since returns are not
-  validated, the reader cannot prevent it. There is a second bound that holds
-  even with the defaults, and it is a **shape rather than a number**: under cons
+- **Serialization safety is a guarantee of the module, not a property of a
+  configuration** (human ruling 2026-09-17). The whole result is plain objects,
+  arrays, strings, numbers, booleans and `null` — always, because nothing else
+  can get in. The previous design could promise this of its defaults only: an
+  injected factory could return a `BigInt` and make `JSON.stringify` throw, and
+  return values were never validated. Two hazards go with it, both of which were
+  documented rather than prevented — a factory returning a bare array produced a
+  **pair**, since a pair IS a two-element array, so a rational spelled
+  `[numerator, denominator]` silently became `(numerator . denominator)`; and a
+  factory returning `null` produced the **empty list**, which
+  `Number(lexeme) || null` reaches on the input `0`. Neither is representable
+  now, because nothing outside this module writes a datum.
+
+  One bound remains, and it is a **shape rather than a number**: under cons
   cells a list's **length is its object depth**, so serializing one long list
   meets whatever recursion ceiling the consumer's own engine imposes, and that
   ceiling moves with the engine, its version, and how deep the caller's own
-  stack already is at the moment of the call. On one node build a cons chain
-  cleared `structuredClone` at roughly 1,900 elements from a shallow frame and
-  several hundred fewer from a deep one; a browser behind `postMessage` — the
-  consumer this bound exists for — is a different engine again. The honest
-  statement is the shape: **long lists hit a recursion ceiling in the low
-  thousands, and a consumer that cares must measure its own.** Freezing is
-  unaffected at any depth, because the reader runs no deep-freeze traversal at
-  all: every object is frozen by whoever constructed it, so there is nothing to
-  walk.
+  stack already is at the moment of the call. An atom record adds an object per
+  element, so the ceiling sits lower than it did under bare values, by a factor
+  nobody here has measured. The honest statement is the shape: **a long list
+  hits a recursion ceiling in its consumer's serializer, and a consumer that
+  cares must measure its own.** Freezing is unaffected at any depth, because
+  nothing recurses over the graph: every cell and atom is frozen where it was
+  placed, and the only iteration is over flat containers whose element depth is
+  fixed.
+
 - **Block comments and datum comments are read, not refused** (human ruling
   2026-09-16). `#| ... |#` nests and vanishes during scanning; `#;` is scanned
   to a marker token and discards the next datum the **builder** completes.
@@ -774,11 +837,11 @@ which one you meant.
 - **Comments produce no datum at all.** No comment survives into the output in
   any form, and no comment text appears in any span. A consumer that needs
   comments needs a different stage.
-- **Enlivening happens in building, at leaf placement.** It runs for every atom
-  the builder places — including on a read that will ultimately refuse, since
-  the builder cannot know that yet — and **never** for a datum a datum comment
-  discards, so a throwing enlivener inside commented-out code produces no
-  failure.
+- **An atom is built where it is placed.** The builder copies the token's kind
+  and lexeme onto the atom at the moment it places one, and freezes it there.
+  Nothing is revisited, so there is no second pass to keep in step with the
+  first — and a datum a datum comment discards is never placed, so no atom is
+  ever built for text that was commented out.
 - **Reading is linear in the source, and nothing is capped.** Time and memory
   both grow with the source's length — the offset index alone is one slot per
   character — and the failure list is unbounded, so a source of ten thousand
@@ -789,46 +852,61 @@ which one you meant.
   and no time limit, and inventing one here would make every consumer enforce a
   number this module cannot choose for them.
 - **Depth is bounded by memory, not by the call stack.** Both stages are
-  iterative and no deep-freeze traversal exists, so no source nests too deeply
-  for the reader itself and there is no too-deep failure cause. The ceilings
-  that do exist are a consumer's serializer's, named above.
+  iterative and nothing recurses over the finished graph, so no source nests too
+  deeply for the reader itself and there is no too-deep failure cause. The
+  ceilings that do exist are a consumer's serializer's, named above.
 
 ## Testing posture
 
-The module has no I/O, no clock, no randomness and no shared state: one string
-in, one frozen value out — the containers and every cell, but never an
-enlivener-produced leaf. Every behavior is therefore directly unit-testable
-against real inputs, with nothing mocked and nothing injected except the
-enliveners that are part of the public contract.
+The module has no I/O, no clock, no randomness, no shared state and no injected
+code of any kind: one string in, one wholly frozen value out. Every behavior is
+therefore directly unit-testable against real inputs, with nothing mocked and
+nothing injected — there is nothing to inject.
 
-The three files are three test subjects, covered bottom-up:
+The five importable files are five test subjects, covered bottom-up — the three
+`read` composes, then the two guards that stand beside it. The guards are last
+because they depend on nothing: they are pure predicates over a datum, and their
+suites own the narrowing each exists for — that `Array.isArray` is not a
+substitute for one, and that the atom's test is positive so a future third datum
+shape is refused rather than absorbed.
 
 - [`scan.ts`](./scan.ts) is a leaf — source string in, tokens and lexical
   failures out. Its suite owns the escape table, the comment forms, number and
   symbol lexing, token spans, and lexical recovery.
 - [`build.ts`](./build.ts) composes nothing but consumes scanning's real output
   shape. Its suite owns frames, dotted tails, abbreviation expansion, datum
-  comments, enlivener dispatch, the path and span projections, and structural
-  recovery.
+  comments, the kind and lexeme each atom carries, the path and span
+  projections, and structural recovery.
 - [`read.ts`](./read.ts) is covered against the **real** siblings, never mocks —
   `vi.mock` on a sibling here would paper over the seam these tests exist to
-  check. Its suite owns config resolution, the freeze, the ok-union, and the
-  cases that only appear when both stages run: `"foo (bar` is a lexical failure
-  that must **not** produce a structural one, and `(foo "bar)` is the case where
-  it genuinely must produce both.
+  check. Its suite owns the freeze, the ok-union, and the cases that only appear
+  when both stages run: `"foo (bar` is a lexical failure that must **not**
+  produce a structural one, and `(foo "bar)` is the case where it genuinely must
+  produce both.
 
 **On writing cons-cell expectations.** Inline data only, no shared fixtures, so
-a whole-graph literal is written out every time. Under the array spelling that
-is affordable — `(define (square x) (* x x))` reads as
-`['define', [['square', ['x', null]], [['*', ['x', ['x', null]]], null]]]`, one
-line and 72 characters, against 168 across six wrapped lines in the two-key
-spelling. That ratio is why this paragraph used to counsel avoiding whole-graph
-literals and no longer does.
+a whole-graph literal is written out every time — and under tagged atoms that is
+affordable only for small forms. The unit that matters is **lines, not
+characters**: `printWidth` is 80, so `(define (square x) (* x x))` lands as
+**thirteen lines** inside a `toStrictEqual`, against one for the bare-value
+spelling this module used to publish [measured 2026-09-17]. The per-spelling
+character comparison that the spine ruling turns on is in § Design commitments,
+where it is held at one variable; the figure here is what a suite actually reads
+like. **So: a whole-graph literal up to about three elements, and an accessor
+walk beyond that** (human ruling 2026-09-17). Choosing per-assertion by feel is
+what produces two styles in one suite.
 
-Prefer an accessor walk over a whole-graph literal where the assertion is about
-a single position: `expect((result.datums[0] as Pair)[1][1][0]).toBe(3)` says
-what it checks. The cast is not decoration — indexing a `Datum` union does not
-typecheck, because only one of its members is indexable.
+**`toStrictEqual`, not `toEqual`.** `toEqual` ignores `undefined`-valued
+properties and does not compare prototypes, which is exactly the looseness the
+plain-objects-and-frozen commitment wants checked. The twins predict
+`toStrictEqual` identity and the data twin names it the oracle; the suites use
+the same one.
+
+An accessor walk says what it checks:
+`expect(((result.datums[0] as Pair)[1] as Pair)[0]).toStrictEqual({ k: 'integer', l: '2' })`,
+or narrower still, `.l` alone where the assertion is about the text. The cast is
+not decoration — indexing a `Datum` union does not typecheck, because only one
+of its members is indexable.
 
 ## Navigation
 
@@ -841,6 +919,6 @@ typecheck, because only one of its members is indexable.
 - [`./data-model.md`](./data-model.md) — the data twin: identity, ownership,
   lifetime, and what is never written down.
 - [`./types.ts`](./types.ts) — the contract in TypeScript (the datum, the span
-  projections, the enliveners, the failure vocabulary, the result union).
+  projections, the atom kinds, the failure vocabulary, the result union).
 - Idiom exemplar: [`../../local-llm/README.md`](../../local-llm/README.md) — the
   sibling this module's `ok`-discriminated result and refusal-map shape follow.

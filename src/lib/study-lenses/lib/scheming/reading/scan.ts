@@ -20,14 +20,18 @@
  * the escape taken literally and the scan continues inside it to the closing
  * quote, so the rest of the string never leaks out to be lexed as code.
  *
- * FREEZES NOTHING, deliberately. DEV.md § 13's house rule would freeze a
- * freshly built result at the function boundary, and that rule is overridden
- * here: this outcome is internal to the seam and never published, so there is
- * nothing for a consumer to mutate. Importing `@utils/freeze-in-place.js` would
- * also reintroduce the call-stack recursion this module's iterative design
- * exists to avoid. See data-model.md § What is never written down.
+ * FREEZES NOTHING, deliberately — but NOT because nothing here is published.
+ * No token RECORD reaches a result. The objects a token holds do: its span
+ * becomes a by-path entry, and its failures are merged into the refusal list,
+ * both by reference. They are frozen by the entry, with everything else it
+ * publishes, which is why this stage does not need to and why nothing here may
+ * pool a span or adjust one after measuring it — doing either would corrupt a
+ * published projection. DEV.md § 13's house rule is scoped rather than
+ * overridden: `@utils/freeze-in-place.js` is correct at a depth the type fixes
+ * and forbidden over the datum graph, whose depth is the source's. See
+ * data-model.md § Ownership.
  *
- * Structure: DOCS.md § Execution phases, phase 2.
+ * Structure: DOCS.md § Execution phases, Scan.
  */
 
 import type {
@@ -489,9 +493,9 @@ function refusal(
  *
  * @remarks
  * The lexeme is the content WITHOUT its quotes and WITH its escapes resolved,
- * following the enlivener contract — the one lexeme in the module that is not
- * verbatim source text, because escape processing is the reader's own and it
- * must decode to find the closing quote at all.
+ * following the lexeme contract an atom's `l` carries — the one lexeme in the
+ * module that is not verbatim source text, because escape processing is the
+ * reader's own and it must decode to find the closing quote at all.
  *
  * That is why this walks character by character rather than searching for the
  * next `"`: a search cannot tell a terminator from an escaped quote, so

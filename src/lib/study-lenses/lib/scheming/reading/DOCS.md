@@ -1,4 +1,4 @@
-<!-- cspell:ignore scheming datums enliven enlivened enlivener enliveners -->
+<!-- cspell:ignore scheming datums -->
 <!-- cspell:ignore quasiquote unquote -->
 
 # reading — Architecture & Decisions
@@ -22,22 +22,14 @@ convenience — it is what makes the failure list trustworthy, and it is visible
 from outside: an unterminated string swallowing an open delimiter yields one
 failure rather than two, because the stage that would have opened a frame never
 sees the delimiter. Everything is pure and synchronous; there is no I/O, no
-clock, no randomness and no state between calls. The only foreign code that runs
-is a caller's enlivener, and the sketch's job is to keep that call at one
-identified point rather than spread through the assembly.
+clock, no randomness and no state between calls. **No foreign code runs at all**
+— there is no injection point and nothing to configure — so the module's purity
+is structural rather than promised, and the result is frozen with no exception
+anywhere.
 
 ## Execution phases
 
-1. **Resolve** (sync, pure, throws) — input: a caller's optional, partial set of
-   enliveners. Output: a fully resolved configuration with no optional fields
-   remaining. Absent enliveners fall back to the module's own. A supplied set is
-   checked **for shape only** — a non-function entry is a malformed call and
-   throws, before any character is read. What an enlivener _does_ when called is
-   never checked: that is the caller's obligation, and the distinction between
-   checking a shape and checking a behavior is the whole of this phase's
-   validation.
-
-2. **Scan** (sync, pure, total after its guard) — input: the raw source text.
+1. **Scan** (sync, pure, total after its guard) — input: the raw source text.
    Output: a sequence of tokens each carrying its own span, plus the lexical
    failures found along the way. **Holds no structural knowledge**: it does not
    match delimiters, does not know what a datum is, and cannot tell a balanced
@@ -51,25 +43,27 @@ identified point rather than spread through the assembly.
    without abandoning the token it sits in, and the scan continues to that
    string's closing quote. No fault ever abandons source that is still there.
 
-3. **Build** (sync, pure, total) — input: the token sequence and the resolved
-   configuration. Output: the datum graph, every datum's path and span, and the
+2. **Build** (sync, pure, total) — input: the token sequence and the source's
+   length. Output: the datum graph, every datum's path and span, and the
    structural failures. **Reads no characters** — every span it records was
    measured by the previous stage. It opens a frame on an open delimiter, closes
    one on a matching close, resolves a dot into an improper tail, expands each
    abbreviation into its two-element list, discards the datum a marker precedes,
-   and calls an enlivener for each atom **at the moment that atom is placed**. A
-   datum-comment marker puts the builder into a **discard mode** for exactly one
-   datum: it tracks that datum's extent by the same frame and prefix rules as
-   any other, so it knows where the discarded form ends, and it suppresses
-   enlivening throughout — which is why a caller's enlivener never runs for
-   commented-out text, and why a malformed commented form still reports its own
-   structural fault. A structural fault is recorded and the build continues.
-   **It also freezes each cell as it places it** — this stage is the only one
-   that knows which objects are its own, so freezing here is what lets the rule
-   "never touch what an enlivener returned" hold without anything having to
-   carry a list of exceptions across the seam.
+   and **builds each atom at the moment it is placed** by copying its token's
+   kind and lexeme — five kinds straight through, plus the four abbreviation
+   symbols, minted from a fixed expansion table because their token is an
+   `'abbreviation'` whose lexeme is the prefix character. A datum-comment marker
+   puts the builder into a **discard mode** for exactly one datum: it tracks
+   that datum's extent by the same frame and prefix rules as any other, so it
+   knows where the discarded form ends, and it suppresses **placement**: no atom
+   and no cell is allocated for discarded text, so a discarded datum reaches no
+   result, while a malformed commented form still reports its own structural
+   fault. A structural fault is recorded and the build continues. **It also
+   freezes each cell and each atom as it places it** — this stage is the only
+   one that knows which objects are its own, and since no foreign value ever
+   enters the graph, "only what it made" and "everything" name the same set.
 
-4. **Index** (sync, pure) — input: the path-and-span record **carrying each
+3. **Index** (sync, pure) — input: the path-and-span record **carrying each
    datum's written-or-structural mark**, and the source's length. Output: the
    offset index, one slot per source character, holding the deepest written
    datum reaching that character or nothing. An inversion, not a new authority:
@@ -82,35 +76,41 @@ identified point rather than spread through the assembly.
    published boundary — the record a consumer receives is spans keyed by path,
    and nothing more (human ruling 2026-09-16).
 
-5. **Settle** (sync, pure) — input: both failure lists and everything built.
+4. **Settle** (sync, pure) — input: both failure lists and everything built.
    Output: exactly one arm. With no failure recorded, the datums and both
    projections — this phase freezes the **containers** it publishes; the cells
    inside were already frozen where they were made. With any failure recorded,
    the merged failure list in source order and **nothing else** — every datum
    built along the way is discarded here.
 
-**Phases 3 and 4 both run inside the structural stage**, and phase 4 leaves with
-phase 3's product rather than separately: that stage is the only one holding
-paths and spans at the same time, so it publishes both projections together.
-Phases 1 and 5 are the entry's; phase 2 is the lexical stage's. Five phases over
-three stages, because a phase is a responsibility and a stage is a boundary.
+**Build and Index both run inside the structural stage**, and Index leaves with
+Build's product rather than separately: that stage is the only one holding paths
+and spans at the same time, so it publishes both projections together. Scan is
+the lexical stage's. **Settle is the entry's, and it is the only phase neither
+stage is capable of performing** — scanning never sees a structural failure and
+building never sees a lexical one, so neither can produce the contractual source
+order, and the entry is where the module's two failure vocabularies meet. Four
+phases over two stages and one entry, because a phase is a responsibility and a
+stage is a boundary.
+
+**Phases are cited by name, never by number** — a deleted phase renumbers every
+one after it, and a numbered cross-reference in another file goes stale without
+a word of warning. This has happened once here already.
 
 ## Data flow
 
 ```mermaid
 flowchart TD
-    options[("a caller's enliveners —<br/>any subset, or none")]
     source[("raw source text<br/>one string, complete")]
-    options -->|"fall back to the module's own, pure;<br/>shape checked at the boundary —<br/>a malformed call throws here or nowhere"| config[("resolved enlivener set —<br/>no optional fields remaining")]
     source -->|"scan every character, pure<br/>no structural knowledge, never stops early<br/>every position measured here, once"| tokens[("token sequence, each with its span<br/>+ lexical failures")]
-    tokens -->|"fold into datums, pure — frames, dotted tails,<br/>abbreviation expansion, datum-comment discard;<br/>each atom enlivened as it is placed;<br/>positions copied, never computed"| graph[("datum graph + every datum's by-path span,<br/>each marked written or structural<br/>+ structural failures")]
-    config --> graph
+    tokens -->|"fold into datums, pure — frames, dotted tails,<br/>abbreviation expansion, datum-comment discard;<br/>each atom built from its token's kind and lexeme;<br/>positions copied, never computed"| graph[("datum graph + every datum's by-path span,<br/>each marked written or structural<br/>+ structural failures")]
     graph -->|"invert, pure — deepest datum MARKED WRITTEN wins"| index[("by-offset — one slot per source character,<br/>holes where no written datum reaches")]
-    source -.->|"its length only, never its characters"| index
+    source -.->|"sizes the index; its characters are never read here"| index
+    graph -->|"the written/structural mark is dropped here —<br/>it crosses no published boundary"| outcome[("datums + spans keyed by path + by-offset<br/>+ structural failures")]
     tokens -->|"lexical failures carried past the fold, untouched"| gate
-    graph --> gate{"was any failure recorded,<br/>in either stage?"}
-    index --> gate
-    gate -->|"none"| success[("datum sequence with both projections —<br/>frozen, except where an enlivener made the value")]
+    outcome --> gate{"was any failure recorded,<br/>in either stage?"}
+    index --> outcome
+    gate -->|"none"| success[("datum sequence with both projections —<br/>frozen throughout, with no exception")]
     gate -->|"one or more — merge in source order,<br/>discard every datum and span built"| refusal[("failure list — non-empty,<br/>each cause with its span")]
 ```
 
@@ -140,27 +140,44 @@ over.
   memory, not by a call stack, so there is no depth at which behavior changes
   and no too-deep cause to report. A recursive-descent build would make the
   depth ceiling a property of the runtime rather than the contract.
-- **The enlivener call happens at one identified point** — leaf placement inside
-  building — and nowhere else. It therefore never runs for a datum a datum
-  comment discards, and it does run on a read that will ultimately refuse, since
-  building cannot know that yet. An enlivener that throws is caught there and
-  becomes a failure at that lexeme's span; a propagating throw would discard
-  every failure already collected, which is the one thing the multi-failure
-  contract exists to prevent.
-- **Each stage freezes what it made, at the moment it makes it.** The structural
-  stage freezes every cell as it places it; the entry freezes the containers it
-  publishes. **There is no deep-freeze traversal anywhere** — no pass walks the
-  finished graph, because every object in it was already frozen by whoever
-  constructed it. Nothing has to carry a list of exceptions across the seam,
-  because no stage is ever asked to freeze something it did not make. What an
-  enlivener returned is therefore never touched — not cloned, not frozen — and
-  that holds for the module's OWN default enliveners too: whatever comes out of
-  an enlivener is the enlivener's, so a default string box arrives unfrozen like
-  any other. Cloning would destroy the identity `eq?` depends on, which is why
-  the rule is "untouched" rather than "copied then frozen". So "one frozen value
-  out" is true of the containers and the cells and false at the leaves — which
-  is the precise statement, and the only one both the README and the suite
-  support.
+- **An atom is built at one identified point** — leaf placement inside building
+  — and nowhere else. Building it is a copy, not a computation: the token's kind
+  becomes `k` and its lexeme becomes `l`, with the four abbreviation symbols
+  minted from a fixed table as the sole exception. Nothing classifies a second
+  time, which is what keeps building's ignorance of characters honest — a stage
+  that re-derived a kind from a lexeme's first character would be reading
+  characters by another name. Selecting which five of the ten token kinds become
+  atoms is **dispatch over a closed set**, not classification; what would be a
+  second classification is deriving a kind from a lexeme's characters. **The
+  narrowing is exhaustive over the token vocabulary and takes no cast** — a
+  token kind must flow visibly into an atom kind, so a rename in either
+  vocabulary is a compile error at the copy site. A cast, a string-keyed table
+  or a membership test would each silence that, and each would falsify the
+  cannot-drift-unnoticed claim the contract makes to consumers.
+- **Everything published is frozen, and nothing outside the module ever is**
+  (human ruling 2026-09-17). The rule used to be "each stage freezes only what
+  it made", and its whole purpose was to keep the module's hands off a foreign
+  value. There are no foreign values now, so the rule narrows to its real
+  subject: **nothing from outside the module is ever frozen, because nothing
+  from outside the module ever arrives.** Within that, freezing happens wherever
+  it is cheapest — the structural stage freezes each cell and each atom as it
+  places one, and the entry freezes what it publishes.
+- **The constraint is on DEPTH, not on the shape of the loop: no freeze whose
+  recursion depth is a function of the input; a freeze whose depth is a constant
+  of the shape is unconstrained.** Iteration and recursion are the same act here
+  — a deep freeze over the datum graph is forbidden however it is spelled,
+  because the graph's depth is the source's nesting depth and nothing may put a
+  call-stack ceiling on how deeply a source may nest. **Every cell and atom is
+  therefore frozen where it is placed.**
+
+  Everything else the module publishes has a depth its own type fixes: a span is
+  a span and two positions, a failure is a failure and a span and two positions.
+  The entry freezes each of those **completely**, per element, along with the
+  four containers and the result object. **"Flat" is the wrong word for what is
+  being carved out** — the by-path record is flat and its values are not, and a
+  one-level freeze of a span leaves a consumer a mutable line number. The depth
+  bound is what makes these safe, not their position in a container.
+
 - **A list is folded from its tail, at frame close.** This falls directly out of
   freezing at construction: a frozen pair's cdr slot cannot be patched, so a
   list cannot be grown by appending to the pair before it. The builder holds a
@@ -181,17 +198,26 @@ over.
   it; including them would make the closing delimiter of a list resolve to the
   list's own suffix.
 - **A malformed call fails loudly; a malformed source never does.** The source's
-  type and the shape of a supplied enlivener set are checked before any
-  character is read, and are the module's only throws. Everything a source can
-  do wrong is a returned value.
+  type is the module's only **checkable precondition** — there is exactly one,
+  because `read` takes exactly one argument — and it is checked before any
+  character is read. Everything a source can do wrong is a returned value. A
+  defensive assertion on an internal invariant is a different thing and does not
+  count against this: it forecloses a fault no type can express, and deleting
+  one to satisfy this bullet would trade a test failure for a hung process.
 - **Each stage guards its own input, because each is separately importable.**
-  The entry checks both the source's type and the enlivener set's shape; the
-  lexical stage checks the source's type again, because nothing stops a consumer
-  importing it directly and it must not be the one file in the module that
-  answers a malformed call with a `TypeError` from somewhere inside itself. That
-  is a second consequence of the split, alongside the governed seam shape —
-  redundant when the stages are composed, and the only honest posture when they
-  are not.
+  The entry checks the source's type and the lexical stage checks it again. The
+  two guards check the same value and buy different things, which is why both
+  stay: without the entry's, a malformed call to `read` would answer with the
+  lexical stage's message and name a file the caller never called; without the
+  lexical stage's, a consumer importing it directly gets an undirected
+  `TypeError` from somewhere inside the scan loop. **The structural stage guards
+  its scalar and not its sequence.** Its two inputs are not alike: checking a
+  token sequence is an O(n) shape walk rather than a boundary type check, so it
+  is not done and a malformed direct call with a bad sequence is undefined
+  behaviour; the source's length is one comparison, and it sizes an invariant no
+  type can express — the offset index is as long as the source, never as long as
+  the last datum — so a wrong value there produces a malformed projection
+  silently. That is exactly what the defensive-assertion carve-out above is for.
 - **Positions are measured once, while characters are being read, and are only
   ever copied thereafter.** A structural datum's span — a suffix pair's, a
   terminator's, an abbreviation pair's — is assembled from positions the lexical
@@ -218,9 +244,18 @@ over.
   translates a path into a walk. That is a property consumers execute against,
   not a private naming convention, which is why it is a constraint here rather
   than a note in the glossary. It carries one obligation the grammar cannot
-  express: a resolver must confirm each node is a pair before descending,
-  because a symbol is a bare JS string and a JS string answers numeric indexing,
-  so a stale path into one returns a character instead of missing.
+  express: a resolver must confirm each node is a pair before descending, which
+  is what the published pair narrowing exists for. A stale path now **misses** —
+  an atom is a record, so indexing into one reads `undefined` — where under the
+  retired spelling it answered with a character, because a symbol was a bare JS
+  string and a JS string takes a numeric index (human ruling 2026-09-17).
+- **Two narrowings are published beside the pipeline and are no part of it.**
+  Neither runs during a read; both exist because a consumer walking a datum
+  needs them and the naive spelling is wrong in a way nothing reports. The
+  atom's is a **positive** test rather than an `else`, so a third datum shape —
+  a Scheme vector has an obvious home in this union — fails at every call site
+  instead of being absorbed into the atom branch and read as a kind and a
+  lexeme.
 - **Failure ordering is part of the contract**, not an artifact of which stage
   ran first: span start, then span end, then scanning's before building's. That
   binds the structural stage's own list too, not only the merge: unwinding a
@@ -236,14 +271,27 @@ over.
   evaluation time by machinery that knows about shadowing and macros.
 - **Macro expansion** — the abbreviations have one fixed expansion each and are
   the complete set; no user-defined transformer runs.
-- **Numeric semantics** — exactness, magnitude and the rest of the tower live
-  behind the enlivener seam. This module classifies a lexeme and hands over its
-  text.
-- **Validating what an enlivener returned** — the declared return type is a
-  caller's obligation, and the module checks nothing.
-- **Carrying the source** — a result does not include the text it was read from.
-  A consumer resolving a span must still hold the string it passed in.
+- **Numeric semantics** — exactness, magnitude and the rest of the tower are a
+  consumer's. This module classifies a lexeme, publishes the classification, and
+  hands over the text unchanged.
+- **Turning an atom into a value** — `{ k: 'integer', l: '42' }` is where the
+  reader stops. Nothing here decides whether that numeral becomes a double, an
+  exact rational or a bignum.
+- **Carrying the source** — a result does not include the string it was read
+  from, so a consumer resolving a **span** must still hold it. An atom's own
+  text is the one exception and is not a general one: `l` is the atom's text,
+  not the source's, and for a string literal it is decoded rather than verbatim.
 - **Printing** — nothing turns a datum back into text.
+- **Interning, and anything `eq?` rests on** — every atom is allocated fresh, so
+  two occurrences of one symbol are two records. A consumer whose Scheme needs
+  interned names does that on ingest, from `l`; data-model.md § Identity carries
+  the full statement.
+- **The resource budget** — reading is linear in the source and nothing is
+  capped, so a caller feeding unbounded or untrusted input owns that budget.
+- **A consumer's serializer ceiling** — the iterative-stages bound is the
+  reader's own. A long list is as deep as it is long, so serializing one meets
+  whatever recursion ceiling the consumer's engine has, and the atom record
+  lowered that ceiling by an object per element.
 - **Incremental or re-entrant reading** — one call, one whole source, one
   answer. There is no port, no held position, and no end-of-file object.
 - **Re-establishing a persisted path against a later read.** A path is a string
@@ -254,10 +302,9 @@ over.
   length equals the source's, which makes the check one comparison — but the
   module does not perform it, because it does not carry the source to compare
   against.
-- **Awaiting anything.** An enlivener is called synchronously and its return
-  value is placed as-is, so one that returns a promise puts a promise in the
-  datum sequence and one that performs I/O breaks this module's purity from
-  outside it. Neither is detected and neither is prevented.
+- **Awaiting anything.** Every stage is synchronous and nothing can make one
+  otherwise: with no injection point, a caller has no way to introduce a
+  promise, I/O or a clock into a read.
 
 ## Related
 
@@ -266,6 +313,8 @@ over.
 - [`./notional-machine.md`](./notional-machine.md) — the machine twin.
 - [`./data-model.md`](./data-model.md) — the data twin.
 - [`./types.ts`](./types.ts) — the contract in TypeScript.
+- [`./is-pair.ts`](./is-pair.ts) and [`./is-atom.ts`](./is-atom.ts) — the two
+  published narrowings, no part of `read`.
 - [`../DOCS.md`](../DOCS.md) — the `scheming/` region's own architecture.
 - [`../../local-llm/DOCS.md`](../../local-llm/DOCS.md) — the sibling whose
   `ok`-discriminated result and refusal-map shape this module follows.

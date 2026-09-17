@@ -1,4 +1,4 @@
-<!-- cspell:ignore scheming datums enlivener enliveners quasiquote unquote -->
+<!-- cspell:ignore scheming datums quasiquote unquote -->
 
 # lib/scheming
 

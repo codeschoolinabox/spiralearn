@@ -1,4 +1,4 @@
-<!-- cspell:ignore scheming datums enliven enlivened enlivener enliveners -->
+<!-- cspell:ignore scheming datums -->
 <!-- cspell:ignore quasiquote unquote entwining -->
 
 # The reading machine
@@ -12,10 +12,10 @@ answerable before running anything.
 
 What stays closed here is everything past the answer. This machine produces
 located datums; it does not know what a datum means, and no stage that does is
-modelled. What an enlivener does _inside_ itself is also closed — the machine
-models where the call happens and the two ways it can end, not the factory.
-**Pedagogy is not decided here.** This document describes what the machine does;
-lenses choose what to teach.
+modelled — including the one that turns an atom's lexeme into a value, which is
+a consumer's and is deliberately outside this model. **Pedagogy is not decided
+here.** This document describes what the machine does; lenses choose what to
+teach.
 
 ## The machine at a glance
 
@@ -37,7 +37,7 @@ stateDiagram-v2
     Scanning --> Scanning: token-abandoning fault<br/>failure recorded, no token emitted;<br/>an unreadable run resumes at the next delimiter,<br/>an unterminated one has consumed the source
     Scanning --> Scanning: in-token fault (invalid escape)<br/>failure recorded, token still emitted,<br/>scan continues inside the token
     Scanning --> Building: end of source<br/>(always — the scan never stops early)
-    Building --> Building: atom placed<br/>enlivener called, span recorded
+    Building --> Building: atom placed<br/>kind and lexeme copied, span recorded
     Building --> Building: frame opened or closed<br/>span recorded
     Building --> Building: structural fault<br/>failure recorded, the frame is<br/>closed or the token discarded
     Building --> Settling: end of tokens<br/>(always)
@@ -75,16 +75,18 @@ stateDiagram-v2
 - **Building** folds tokens into datums: pushing a frame on an open delimiter,
   popping it on a matching close, resolving a dot into an improper tail,
   expanding each abbreviation prefix into its two-element list, discarding the
-  datum a datum-comment marker precedes, and calling the enlivener for each
-  atom. It reads no characters — every span it records was measured by scanning.
+  datum a datum-comment marker precedes, and building each atom from its token's
+  kind and lexeme. It reads no characters — every span it records was measured
+  by scanning, and every atom it builds restates a classification scanning
+  already made.
 - **A structural fault** is a token building cannot place: a close with no open,
   a close of the wrong kind, a dot where a dot cannot go, a prefix with nothing
-  after it, an enlivener that threw, an open frame still on the stack when the
-  tokens run out.
+  after it, an open frame still on the stack when the tokens run out.
 - **Settling** is the only place the two failure lists meet. It merges them in
   source order and chooses the arm.
 - **Read** is the settled success: the datum sequence, its by-path span record
-  and its by-offset index, frozen together.
+  and its by-offset index. Cells and atoms were frozen where they were placed;
+  the entry freezes the rest, each to the bottom.
 - **Refused** is the settled failure: a non-empty failure list, frozen, in
   source order. **Every datum built along the way is discarded, and so is every
   span recorded for it.**
@@ -166,26 +168,30 @@ were open when the source ended — and is not a claim about which one you meant
 to close. A consumer that wants to present this as one problem has to decide
 that itself; the machine will not decide it.
 
-## Where an enlivener is called, and where it is not
+## What building does to an atom, and what it deliberately does not
 
-The call happens in **building, at the moment an atom is placed into the datum
-being assembled** — not during scanning, and not in a later pass. Three
-consequences a caller can predict:
+When an atom is placed into the datum being assembled, the builder copies two
+things onto it from the token — **the kind scanning classified it as, and the
+lexeme scanning decoded** — freezes the record, and moves on. That is the whole
+of it. **Nothing is transformed** (human ruling 2026-09-17): `42` does not
+become a number here, `#t` does not become a boolean, and the module has no
+numeric model to apply.
 
-- **Caller code never runs for commented-out text.** A datum a datum comment
-  discards is never completed, so its atoms are never placed and no enlivener
-  sees them. A throwing enlivener inside `#;(...)` produces nothing at all.
-  (This is the same principle the block-comment decision rests on: a comment
-  must not be able to generate failures.)
-- **Caller code does run on a read that will refuse.** Building cannot know the
-  settle will refuse, so enliveners are called for every atom it places, and
-  their results are then discarded with everything else. An enlivener with
-  observable side effects will have had them. The contract calls an enlivener a
-  pure function of a lexeme; nothing enforces it.
-- **A throw becomes a structural failure.** `enlivening-failed` joins the
-  building stage's list, at that lexeme's span, and building continues to the
-  next token. It never escapes `read`, and it never discards the failures
-  already found.
+Three consequences a consumer can predict:
+
+- **No caller code runs, anywhere, ever.** There is no injection point, so no
+  read can be slowed, corrupted or made to throw by something a caller supplied.
+  The machine's purity is structural rather than promised.
+- **Nothing is built for commented-out text.** A datum a datum comment discards
+  is completed and then dropped, so its atoms exist for an instant inside the
+  run and reach no result. Predict that `#;(a b)` leaves nothing of `a` or `b`
+  behind. (This is the same principle the block-comment decision rests on: a
+  comment must not be able to generate output.)
+- **Reading `1` and reading `1.0` give different answers.** They are
+  `{ k: 'integer', l: '1' }` and `{ k: 'decimal', l: '1.0' }` — the
+  exact/inexact distinction reaches a consumer intact, without the consumer
+  holding the source. What it _means_ is the consumer's; that it was _written_
+  differently is the machine's, and the machine reports it.
 
 ## What a failure points at, and what a success points at
 
@@ -220,7 +226,8 @@ where none does — whitespace between forms, comment text. Holes are expected
 here and are not a defect; the rule's home is [data-model.md](./data-model.md) §
 Invariants. Neither lives _on_ a datum; a `span` property on a pair would break
 structural equality between two identical datums read from different sources,
-and a bare JS string standing for a symbol has nowhere to put one at all.
+and an atom, which now could carry one, deliberately does not — the projection
+is the shape that works for every datum kind uniformly.
 
 ### Written datums and structural ones
 
@@ -273,12 +280,17 @@ Scheme editor asks for most.
   expansion each and are the complete set. No transformer runs.
 - **Never puts a location on a datum.** Spans reach the caller through the two
   projections and through failures, and never as a property on a pair or a field
-  beside an atom. Two structurally identical datums read from different sources
-  compare equal, because the machine leaves nothing on them to differ. That
-  holds of the spine and of the default enliveners; an injected enlivener owns
-  its own leaves, and one that returns a value carrying a position has put
-  locations back that the machine had kept off —
-  [data-model.md](./data-model.md) § Identity carries the full statement.
+  on an atom. Two structurally identical datums read from different sources
+  compare equal, because the machine leaves nothing on them to differ — and that
+  now holds of the whole graph rather than of its spine, because the machine
+  builds every part of it. A pair could not carry a location anyway: a pair is
+  an array, and `JSON.stringify` and `structuredClone` **disagree** about a
+  property set on one — JSON drops it silently, `structuredClone` keeps it
+  [measured 2026-09-17] — so such a location would survive `postMessage` and
+  vanish under JSON.
+- **Never transforms a lexeme into a value.** `42` stays the text `'42'` under
+  the kind `'integer'`. The machine classifies, and what the classification is
+  worth is decided by whoever evaluates the datum (human ruling 2026-09-17).
 - **Never returns a partial reading.** A source with any failure returns
   failures only, even though the machine built and located datums past that
   failure to keep finding more. Those datums exist inside the run and never
@@ -289,26 +301,23 @@ Scheme editor asks for most.
   source from an unbalanced one, by construction, and that is what makes the
   two-stage guarantee above hold rather than being a hope.
 - **Never throws for anything a source did.** Every malformed-source condition
-  is a returned value, an enlivener's own exception included. The throws left
-  are malformed _calls_ — a source that is not a string, an enlivener entry that
-  is not a function — which are faults in the calling program, not in anyone's
-  Scheme.
-- **Never clones or freezes what an enlivener returned.** Every object the
-  machine builds is frozen by the machine, at the moment it builds it — there is
-  no traversal afterwards, so nothing ever has to decide what to skip. A value
-  handed back by a caller's enlivener is left exactly as it arrived, because
-  cloning it would destroy the identity `eq?` depends on. The result is frozen
-  everywhere **except** at enlivener-produced leaves.
-- **Never runs out of stack.** Both stages are iterative and no deep-freeze
-  traversal exists, so nesting depth is bounded by memory rather than by a call
-  stack, and there is no too-deep failure because there is no depth at which the
-  machine changes behavior. The ceilings that exist are a _consumer's_, and they
-  are a shape rather than a number: under cons cells a list's length is its
-  object depth, so serializing one long list meets whatever recursion ceiling
-  the consumer's engine imposes — which moves with the engine, its version, and
-  how deep the caller's own stack already is. Predict "low thousands of elements
-  in a single list, measure your own", not a constant. The machine reaches no
-  ceiling; a consumer serializing its result can.
+  is a returned value. The one throw left is a malformed _call_ — a source that
+  is not a string — which is a fault in the calling program, not in anyone's
+  Scheme. There is exactly one, because `read` takes exactly one argument.
+- **Never runs foreign code.** There is no injection point and nothing to
+  configure, so nothing a caller wrote executes inside a read. This is why the
+  result is frozen with no exception: every object in it was built here.
+- **Never runs out of stack.** Both stages are iterative and nothing recurses
+  over the finished graph — cells and atoms are frozen where they are placed —
+  so nesting depth is bounded by memory rather than by a call stack, and there
+  is no too-deep failure because there is no depth at which the machine changes
+  behavior. The ceilings that exist are a _consumer's_, and they are a shape
+  rather than a number: under cons cells a list's length is its object depth, so
+  serializing one long list meets whatever recursion ceiling the consumer's
+  engine imposes — which moves with the engine, its version, and how deep the
+  caller's own stack already is. Predict "low thousands of elements in a single
+  list, measure your own", not a constant. The machine reaches no ceiling; a
+  consumer serializing its result can.
 
 ## Predictions worth making
 
@@ -318,21 +327,22 @@ anything, and each is checkable:
 | the source is                                 | the machine answers                                                                                                                                                      |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `()`                                          | success — one datum, the empty list, which is `null` and is neither a pair nor an atom                                                                                   |
-| `(1 2 3)`                                     | success — three nested pairs, `[1, [2, [3, null]]]`; `[0]` is `1` and `[1][1][0]` is `3`                                                                                 |
+| a lone `42`                                   | success — one datum, `{ k: 'integer', l: '42' }`. **Not the number 42**: the machine says what was written and what kind it is, and stops                                |
+| `(1 2 3)`                                     | success — three nested pairs, `[a1, [a2, [a3, null]]]` where each `aN` is `{ k: 'integer', l: 'N' }`; `[0]` is the first atom and `[1][1][0]` the third                  |
 | `(1 . (2 3))`                                 | success — `toStrictEqual`-identical to reading `(1 2 3)`; the dot was never a different datum, only a different spelling                                                 |
-| `foo` and `"foo"` in one source               | success — two different datums: the bare string `'foo'` and the box `{ string: 'foo' }`. Telling them apart is the whole reason the box exists                           |
+| `foo` and `"foo"` in one source               | success — two different datums, `{ k: 'symbol', l: 'foo' }` and `{ k: 'string', l: 'foo' }`. Telling them apart is what the kind is for                                  |
 | `'(1 2 3)`                                    | success — the **two**-element list `(quote (1 2 3))`. No flag anywhere says the inner list is data, and the synthesized `quote` symbol's span is the apostrophe          |
 | `` `(1 ,a ,@b) ``                             | success — nested `quasiquote` / `unquote` / `unquote-splicing` lists, and nothing recording that they were written as prefixes                                           |
-| `1` and `1.0`                                 | success, and **the same JS value**. Exactness does not survive the default enliveners; an injected numeric tower is where it comes back                                  |
+| `1` and `1.0`                                 | success — `{ k: 'integer', l: '1' }` and `{ k: 'decimal', l: '1.0' }`. **Different datums**: the machine reports how each was written and decides neither's value        |
 | `#\|a (b "c\|#` `(+ 1 2)`                     | success — the block comment vanishes entirely, parens and quote included, and `(+ 1 2)` reads normally                                                                   |
-| `#;(a b) c`                                   | success — one datum, `c`. Predict that `a` and `b` never reach an enlivener                                                                                              |
+| `#;(a b) c`                                   | success — one datum, `c`. Predict that nothing of `a` or `b` survives the run                                                                                            |
 | `#;(a`                                        | REFUSED, `unclosed-list`. Predict that the comment does **not** suppress it — nothing was ever completed to discard                                                      |
 | `(((`                                         | REFUSED with **three** failures, not one, and not one-at-a-time across three calls                                                                                       |
 | a 6-deep form missing its last `)`            | REFUSED with **six** `unclosed-list` failures. Predict six, not one — this is the machine's least flattering behavior and it is deliberate                               |
 | `"foo (bar`                                   | REFUSED with **one** failure. Predict that the `(` produces nothing: it is string content                                                                                |
 | `(foo "bar)`                                  | REFUSED with **two**, and both are real — the string ate the close paren                                                                                                 |
 | a source with one bad form and nine good ones | REFUSED, with **no datums and no spans at all**. Predict that the nine good forms do not come back; reading is never partial                                             |
-| an enlivener that throws                      | REFUSED with an `enlivening-failed` failure at that lexeme — **not** a thrown exception out of `read`, and **not** a discarded failure list                              |
+| any datum from a successful read, assigned to | nothing changes, and strict-mode code throws — every object in the result is frozen, with **no** exception anywhere                                                      |
 | `(1 2 3)`, at the closing paren's offset      | by-offset gives `$.0`, the **list** — not the suffix `(3)`. Predict the same for the space between `2` and `3`                                                           |
 | `'(1 2 3)`, at the apostrophe's offset        | by-offset gives the synthesized `quote` symbol; at any offset inside, the inner list or its parts. The whole abbreviated form is reachable as the enclosing written pair |
 | `(1 2 )`, the terminating empty list          | zero-width at the end of `2`, **not** at the close paren — otherwise it would fall outside its own parent's span                                                         |
@@ -348,10 +358,18 @@ Four more a caller should be able to answer without reading the code:
 - **Whether a successfully-read datum can be located in the source** (yes, all
   of them — through by-path, or backwards through by-offset; and none of it is
   stored on the datum).
-- **Whether a caller's enlivener can run for code that was commented out** (no —
-  the discard happens before any atom in it is placed).
-- **Whether the returned value is entirely frozen** (no — everywhere except at
-  enlivener-produced leaves, which are left as the caller made them).
+- **Whether the machine builds anything for code that was commented out** (no —
+  a discarded datum is completed and dropped inside the run, and nothing it
+  contained reaches a result).
+- **Whether the returned value is entirely frozen** (**yes** — every object in
+  it was built here and frozen here, with no exception anywhere, and that
+  includes the line and column numbers inside a span. Nothing recurses over the
+  datum graph to do it, because the graph's depth is the source's; cells and
+  atoms are frozen as they are placed, and everything else is frozen to the
+  bottom at a depth its own type fixes. A `structuredClone` of the result is
+  **not** frozen: cloning allocates new objects and frozen-ness does not travel,
+  which is a property of the algorithm rather than of anything this machine
+  did).
 
 ## Navigation
 

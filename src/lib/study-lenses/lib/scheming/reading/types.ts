@@ -5,21 +5,27 @@
  * types and re-maps them into its own vocabulary — the dependency arrow points
  * DOWN into this `lib/` module, never up.
  *
- * Reading produces OBJECTS, NOT TEXT. A datum is plain nested data: a pair is a
- * two-element array `[car, cdr]`, an atom is a bare JS value or a one-key
- * box, the empty list is `null`. There is no `{ type, ... }` tag, no per-node
- * metadata, and no `isData` / `isQuoted` / `isSpecialForm` flag anywhere —
- * `'(1 2 3)` reads as the two-element list `(quote (1 2 3))` and the reader
- * stops. Whether a list is code or data is answered at evaluation time by an
- * evaluator's own special-form dispatch.
+ * Reading produces STRUCTURE AND CLASSIFICATION, NOT VALUES. A datum is plain
+ * nested data: a pair is a two-element array `[car, cdr]`, the empty list is
+ * `null`, and an atom is a two-field record — what the scanner classified it as
+ * and the text it was written with. Nothing here turns `'42'` into the number
+ * 42; that is a numeric model, and a consumer brings its own.
+ *
+ * There is no per-node metadata, no location, and no `isData` / `isQuoted` /
+ * `isSpecialForm` flag anywhere — `'(1 2 3)` reads as the two-element list
+ * `(quote (1 2 3))` and the reader stops. An atom's `k` is a LEXICAL fact,
+ * decided while reading characters and safe to publish; whether a list is code
+ * or data is a SEMANTIC one, answered at evaluation time by an evaluator's own
+ * special-form dispatch.
  *
  * Locations never sit ON a datum. They reach a caller through two projections
  * beside the datums ({@link SpansByPath}, {@link PathsByOffset}) and through
  * {@link ReadFailure}, so two structurally identical datums compare equal.
  *
  * Domain failure is a value; a throw is an infrastructure fault. Every
- * malformed-source condition returns a {@link ReadFailureReport}, an
- * enlivener's own exception included. What still throws is a malformed CALL.
+ * malformed-source condition returns a {@link ReadFailureReport}. What still
+ * throws is a malformed CALL — and there is exactly one, because `read` takes
+ * exactly one argument. No caller code runs inside this module at all.
  *
  * Vocabulary is pinned in README.md § Ubiquitous language; the refusal map in
  * README.md § Edge cases; identity, ownership and lifetime in data-model.md.
@@ -59,19 +65,55 @@ type SourceSpan = {
 // ─── The datum ────────────────────────────────────────────────────────────────
 
 /**
- * A Scheme string literal, boxed so it cannot be confused with a symbol.
+ * Which of five the reader classified a lexeme as.
  *
  * @remarks
- * The box sits on the string rather than the symbol for three reasons: symbols
- * are the common atom, so keeping THEM bare is where readability is bought; a
- * Scheme symbol is an interned name with no identity while a Scheme string is
- * an object with identity, so the box is on the thing that will need one; and a
- * JS `Symbol` — the obvious alternative — is silently dropped by
- * `JSON.stringify` and throws on `structuredClone`, which would stop a datum
- * sequence reaching a sandboxed evaluator behind `postMessage`.
+ * Five for Scheme's four kinds of atom: `integer` and `decimal` split number
+ * LEXICALLY, on whether the lexeme carries a decimal point or an exponent. That
+ * split is a classification the scanner already had to make in order to refuse
+ * `1.2.3` and `1e`, and publishing it costs nothing a consumer would not
+ * otherwise re-derive.
+ *
+ * Every member is string-identical to a {@link TokenKind} member, and building
+ * copies one across — but the two are DECLARED SEPARATELY on purpose. `TokenKind`
+ * has ten members and is internal to the seam; this one has five and crosses the
+ * published boundary. Deriving one from the other would promote the seam's shape
+ * into the contract, and a change to either would silently move the other.
+ *
+ * They cannot drift unnoticed. Building copies a token's kind onto the atom, so
+ * a rename in either union is a compile error at the copy site — which is the
+ * one place it matters. That holds only while the narrowing stays exhaustive
+ * and cast-free; DOCS.md § Structural constraints makes that a requirement
+ * rather than a hope, because a cast or a string-keyed table would silence it.
  */
-type SchemeString = {
-	readonly string: string;
+type AtomKind = 'symbol' | 'integer' | 'decimal' | 'string' | 'boolean';
+
+/**
+ * One atom: what the reader classified it as, and the text it was written with.
+ *
+ * @remarks
+ * Two fields and nothing else — no location (those live in {@link SpansByPath}),
+ * no value, no metadata. `k` and `l` are spelled as initials because an atom is
+ * the highest-multiplicity object in the graph and the only one written by hand
+ * in every test literal, so both names are paid for once per element in wire
+ * size and in assertion width; the full words are the README glossary's, under
+ * **Atom kind** and **Lexeme** (human ruling 2026-09-17).
+ *
+ * `l` follows the lexeme contract: verbatim source text for a symbol, integer,
+ * decimal or boolean; DECODED content for a string, because escape processing is
+ * the reader's own and it must decode to find the closing quote at all. ONE
+ * EXCEPTION: the symbol an abbreviation expands to has no source text, so its
+ * `l` is the expansion name (`quote`, `quasiquote`, `unquote`,
+ * `unquote-splicing`) while its span is the prefix's.
+ *
+ * A consumer that wants JS values builds them from `k` and `l` itself. Both are
+ * needed: `k` says which model to apply, `l` survives it losslessly — `1` and
+ * `1.0` are distinguishable here and are the same JS number the instant either
+ * is converted.
+ */
+type Atom = {
+	readonly k: AtomKind;
+	readonly l: string;
 };
 
 /** The empty list, `()`. Not a pair and not an atom. */
@@ -92,15 +134,16 @@ type EmptyList = null;
  * leaves no second way to write one datum: `(1 . (2 3))` IS `(1 2 3)` here
  * structurally, with no normalization rule to enforce it.
  *
- * WHY AN ARRAY RATHER THAN `{ car, cdr }` (human ruling 2026-09-16). The model
- * is unchanged — these are cons cells either way, and every property the
- * object spelling bought survives, including the no-second-encoding one above.
- * What changes is the cost of writing one down. A hand-written expectation
- * for `(define (square x) (* x x))` goes from 168 characters across six
- * wrapped lines to 72 on one, which README.md § Testing posture had been
- * carrying as an accepted standing cost; a datum crossing `postMessage` carries no
- * repeated keys; and a {@link DatumPath} becomes a literal access path into
- * the structure rather than a domain address needing translation.
+ * WHY AN ARRAY RATHER THAN `{ car, cdr }` (human ruling 2026-09-16, re-priced
+ * 2026-09-17). The model is unchanged — these are cons cells either way, and
+ * every property the object spelling bought survives, including the
+ * no-second-encoding one above. Two of its three purchases stand: a pair
+ * crossing `postMessage` carries no repeated keys, and a {@link DatumPath} is a
+ * literal access path into the structure rather than a domain address needing
+ * translation. The third — cheapness on the page — is DIMINISHED, not spent:
+ * held at one variable the array spine costs 192 characters against the key
+ * spine's 288 under tagged atoms, where it was 72 against 168 under bare ones.
+ * README.md § Testing posture carries what the absolute cost changed.
  *
  * An earlier ruling rejected "arrays for proper lists and a second shape for
  * improper ones" — a DIFFERENT proposal, which needed a normalization rule.
@@ -109,21 +152,26 @@ type EmptyList = null;
 type Pair = readonly [car: Datum, cdr: Datum];
 
 /**
- * One read value — the unit a consumer receives.
+ * One thing read — the unit a consumer receives.
  *
  * @remarks
- * A `string` is a SCHEME SYMBOL; a Scheme string literal is a
- * {@link SchemeString}. That asymmetry is the module's central representation
- * decision — something has to distinguish a variable reference from a string
- * literal, or a downstream evaluator cannot work at all.
+ * Three members and no more: an {@link Atom}, the {@link EmptyList}, or a
+ * {@link Pair}. What distinguishes a variable reference from a string literal —
+ * the difference between code and data, and the one thing no consumer can work
+ * without — is the atom's `k`, carried on every atom uniformly rather than by a
+ * box on the one member that needed telling apart (human ruling 2026-09-17).
  *
- * `number` and `boolean` are whatever the corresponding {@link Enlivener}
- * produced. Under the defaults `1` and `1.0` are the same JS number: Scheme's
- * exact/inexact distinction lives behind the enlivener seam, and an injected
- * numeric tower is where it comes back. Under an injected enlivener this member
- * is whatever that factory returned — the reader validates nothing.
+ * NARROWING THIS UNION NEEDS THE PUBLISHED GUARDS. `Array.isArray` does not
+ * narrow a readonly tuple: its true branch is `Datum & any[]`, so `car` and
+ * `cdr` arrive as `any` and a walk loses its types at the first step, and its
+ * false branch is not narrowed at all. Use `isPair` and `isAtom` from
+ * `./is-pair.js` and `./is-atom.js`, and test for the atom POSITIVELY rather than
+ * as an `else` — a
+ * third datum shape is contemplated (a Scheme vector has an obvious home here),
+ * and an `else` would swallow it silently where a positive test fails at every
+ * call site.
  */
-type Datum = string | number | boolean | SchemeString | EmptyList | Pair;
+type Datum = Atom | EmptyList | Pair;
 
 /**
  * Every datum read from one source, in source order.
@@ -154,21 +202,22 @@ type DatumSequence = readonly Datum[];
  * a structured clone identically. It is that a brand buys compile-time
  * rejection of a literal typo and nothing at all against the case that actually
  * bites: a path persisted from an EARLIER read, which is a well-formed path
- * naming a different datum. Under numeric segments a typo is barely a separate
- * class any more — every single-character slip still yields a well-formed path,
- * and one that descends into a symbol resolves to a character rather than
- * missing, because a JS string answers numeric indexing. A brand cannot check a
- * digit against a structure either, so the conclusion is unchanged; what has
- * changed is that the guard is a runtime `Array.isArray` at each step, not a
- * type. The lookup's `SourceSpan | undefined` result is
- * where that is handled (data-model.md § Lifetime).
+ * naming a different datum. A brand cannot check a digit against a structure, so
+ * the conclusion is unchanged; the guard is `isPair` at each step, not a type,
+ * and the lookup's `SourceSpan | undefined` result is where a miss is handled
+ * (data-model.md § Lifetime).
  *
- * A path names exactly one datum. THE REVERSE IS NOT A FUNCTION: two paths can
- * address the same JS value, and by design — two occurrences of `foo` are the
- * same primitive string under the defaults, and an interning numeric enlivener
- * returns one instance for two numerals precisely so `eq?` holds. A consumer
- * keyed by path never meets a collision; one keyed by value identity meets them
- * immediately and must tolerate it.
+ * A STALE PATH MISSES LOUDLY, which it did not under the retired spelling
+ * (human ruling 2026-09-17). An atom is a record, so a path descending into one
+ * reads `undefined`; under a bare-string symbol it answered numeric indexing
+ * with a character — a well-formed one-character symbol, and the wrong answer
+ * dressed as a right one.
+ *
+ * A path names exactly one datum, AND ONE DATUM HAS EXACTLY ONE PATH. Every
+ * atom is allocated fresh, so two occurrences of `foo` are two records that
+ * compare equal and are not the same object. Nothing here makes `eq?` hold: a
+ * consumer whose Scheme needs interned symbols or shared numerals interns `l`
+ * itself, on ingest, using `k` to know what it is looking at.
  */
 type DatumPath = string;
 
@@ -221,68 +270,6 @@ type SpansByPath = Readonly<Record<DatumPath, SourceSpan | undefined>>;
  */
 type PathsByOffset = readonly (DatumPath | undefined)[];
 
-// ─── The enlivener seam ───────────────────────────────────────────────────────
-
-/**
- * A caller-supplied factory turning one lexeme into the live JS instance a
- * datum should hold. Reading is text → datum; ENLIVENING is lexeme → instance.
- *
- * @remarks
- * The lexeme is the token's text with only the delimiters and escapes the
- * reader itself owns already resolved: verbatim for a symbol, integer, decimal
- * or boolean (`1.5`, `foo`, `#t`), so an injected numeric tower never re-lexes;
- * DECODED for a string, because escape processing is the reader's own — it must
- * decode to find the closing quote at all. ONE EXCEPTION: the symbol an
- * abbreviation expands to has no source text, so its lexeme is the expansion
- * name (`quote`, `quasiquote`, `unquote`, `unquote-splicing`) while its span is
- * the prefix's.
- *
- * The `Datum` return type is a CALLER OBLIGATION, NOT A READER GUARANTEE: the
- * reader validates no return value. A factory that throws is caught and becomes
- * an `'enlivening-failed'` failure at that lexeme's span rather than escaping —
- * a factory is a domain act, not infrastructure, and a propagating throw would
- * discard every failure already collected. A returned object is neither cloned
- * nor frozen, because cloning would destroy the identity `eq?` depends on.
- */
-type Enlivener = (lexeme: string) => Datum;
-
-/**
- * One factory per kind of atom the reader dispatches on.
- *
- * @remarks
- * Five entries for four kinds of atom: `integer` and `decimal` split a number
- * LEXICALLY — on whether the lexeme carries a decimal point or an exponent — so
- * the reader can choose a factory. That split is a lexical classification the
- * reader must make to dispatch, never a claim about numeric semantics, which
- * stay behind this seam.
- */
-type EnlivenerSet = {
-	readonly symbol: Enlivener;
-	readonly integer: Enlivener;
-	readonly decimal: Enlivener;
-	readonly string: Enlivener;
-	readonly boolean: Enlivener;
-};
-
-/**
- * What a caller passes. Every field optional; a supplied `enliveners` may name
- * any subset, and the rest fall back to the module's own.
- *
- * @remarks
- * Distinct from {@link ResolvedReadConfig} because `exactOptionalPropertyTypes`
- * is on: an optional field cannot be explicitly assigned `undefined`, so the
- * partial a caller passes and the complete thing the reader runs on cannot be
- * one type.
- */
-type ReadOptions = {
-	readonly enliveners?: Partial<EnlivenerSet>;
-};
-
-/** Fully resolved config, no optional fields remaining — what the reader runs on. */
-type ResolvedReadConfig = {
-	readonly enliveners: EnlivenerSet;
-};
-
 // ─── Failure ──────────────────────────────────────────────────────────────────
 
 /**
@@ -325,8 +312,10 @@ type ResolvedReadConfig = {
  *   token and neither bar can begin a readable one). `#(` is a bare `#` here,
  *   because `(` terminates it — the list that follows scans normally and is
  *   discarded with everything else at settling.
- * - `'enlivening-failed'` — a caller-supplied {@link Enlivener} threw. Carries
- *   that lexeme's span; the throw never escapes `read`.
+ *
+ * NINE MEMBERS, and every one is a fact about the source. No member describes
+ * something a caller did, because no caller code runs here (human ruling
+ * 2026-09-17, deleting `'enlivening-failed'` with the seam that produced it).
  */
 type ReadFailureCause =
 	| 'unclosed-list'
@@ -337,8 +326,7 @@ type ReadFailureCause =
 	| 'unterminated-block-comment'
 	| 'dangling-prefix'
 	| 'misplaced-dot'
-	| 'unreadable-token'
-	| 'enlivening-failed';
+	| 'unreadable-token';
 
 /**
  * One typed refusal: what is wrong, and where. A value, never a thrown
@@ -381,7 +369,7 @@ type TokenKind =
 
 /**
  * One lexical unit, with the span scanning measured for it and the lexeme
- * building will hand to a factory.
+ * building copies onto the atom.
  *
  * @remarks
  * INTERNAL TO THE SEAM. No token appears in a {@link ReadResult}, and no
@@ -390,9 +378,10 @@ type TokenKind =
  * That makes it a governed contract rather than a free implementation detail:
  * reshaping it means rewriting two test suites.
  *
- * `lexeme` follows the {@link Enlivener} contract — verbatim source text for a
- * symbol, integer, decimal or boolean; DECODED content for a string; the
- * delimiter or prefix character for the structural kinds.
+ * `lexeme` follows the same contract {@link Atom}'s `l` does — verbatim source
+ * text for a symbol, integer, decimal or boolean; DECODED content for a string;
+ * the delimiter or prefix character for the structural kinds. Building copies it
+ * across unchanged, which is why the two are one rule rather than two.
  */
 type Token = {
 	readonly kind: TokenKind;
@@ -475,14 +464,15 @@ type ReadResult = ReadSuccess | ReadFailureReport;
  * port; this one takes EVERY datum from a string. It is not a port, holds no
  * position between calls, and has no end-of-file object.
  */
-type Read = (source: string, options?: ReadOptions) => ReadResult;
+type Read = (source: string) => ReadResult;
 
 // ─── Exports ──────────────────────────────────────────────────────────────────
 
 export type {
 	SourcePosition,
 	SourceSpan,
-	SchemeString,
+	AtomKind,
+	Atom,
 	EmptyList,
 	Pair,
 	Datum,
@@ -490,10 +480,6 @@ export type {
 	DatumPath,
 	SpansByPath,
 	PathsByOffset,
-	Enlivener,
-	EnlivenerSet,
-	ReadOptions,
-	ResolvedReadConfig,
 	ReadFailureCause,
 	ReadFailure,
 	TokenKind,

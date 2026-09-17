@@ -2,26 +2,29 @@
  * @file The reader's second stage: tokens folded into datums, with every
  * datum's path and span recorded as it goes.
  *
- * Building READS NO CHARACTERS. Every span it records was measured by scanning;
- * its inputs are the token sequence and the resolved configuration, and the
- * source string is not among them. The mirror of scanning's constraint, and
- * load-bearing for the same reason.
+ * Building READS NO CHARACTERS. Every span it records was measured by scanning,
+ * and every atom it builds restates a classification scanning already made; the
+ * source string is not among its inputs. The mirror of scanning's constraint,
+ * and load-bearing for the same reason.
  *
- * It also FREEZES each cell as it places one: this is the only stage that knows
- * which objects are its own, so freezing here is what lets "never touch what an
- * enlivener returned" hold with no deep-freeze traversal and no exception set
- * anywhere. One consequence follows directly — a frozen pair's slot 1 cannot be
- * patched, so a list is folded from its tail at frame close rather than grown
- * by appending.
+ * It also FREEZES each cell and each atom as it places one. Freezing at
+ * placement is what lets the result be frozen without anything ever recursing
+ * over the finished graph — whose depth is the source's nesting depth, so a
+ * freeze there would put a call-stack ceiling on how deeply a source may nest.
+ * The spans this stage records are frozen by the entry, with the rest of what
+ * it publishes.
+ * One consequence follows directly — a frozen pair's slot 1 cannot be patched,
+ * so a list is folded from its tail at frame close rather than grown by
+ * appending.
  *
  * Total: it always reaches the end of the token sequence. A structural fault is
  * recorded and the build continues, so a caller sees every independent problem
  * rather than one at a time.
  *
- * Structure: DOCS.md § Execution phases, phases 3 and 4.
+ * Structure: DOCS.md § Execution phases, Build and Index.
  */
 
-import type { BuildOutcome, ResolvedReadConfig, Token } from './types.js';
+import type { BuildOutcome, Token } from './types.js';
 
 /**
  * Fold a token sequence into datums, their spans, and both projections.
@@ -31,7 +34,6 @@ import type { BuildOutcome, ResolvedReadConfig, Token } from './types.js';
  *   index. Taken as a number rather than re-derived, because this stage never
  *   sees the source — and a source ending in whitespace or a comment ends in a
  *   hole, so an index sized from the last datum would stop short.
- * @param config - Fully resolved factories, no optional fields remaining.
  * @returns The datum graph, both span projections, and every structural
  *   failure, the failures in source order — span start, then span end — not in
  *   the order the fold found them. The datums are PROVISIONAL — settling
@@ -44,11 +46,11 @@ import type { BuildOutcome, ResolvedReadConfig, Token } from './types.js';
  * discarded. Every frame still open when the tokens run out records its own
  * `'unclosed-list'`.
  *
- * A factory is called for each atom AT THE MOMENT THAT ATOM IS PLACED — so it
- * never runs for a datum a datum-comment marker discards, and it does run on a
- * read that will ultimately refuse, since this stage cannot know that yet. A
- * factory that throws is caught here and becomes `'enlivening-failed'` at that
- * lexeme's span.
+ * An atom is built AT THE MOMENT IT IS PLACED, by copying its token's kind and
+ * lexeme — five kinds straight through, plus the four abbreviation symbols,
+ * which are minted from a fixed expansion table because their token is an
+ * `'abbreviation'` whose lexeme is the prefix character. Nothing is transformed:
+ * `42` stays the text `'42'` under the kind `'integer'`.
  *
  * Spans: a written datum spans its own text; a structural one spans what it
  * contains, and a SYNTHESIZED terminating empty list is zero-width at the end
@@ -64,7 +66,6 @@ import type { BuildOutcome, ResolvedReadConfig, Token } from './types.js';
 export default function build(
 	_tokens: readonly Token[],
 	_sourceLength: number,
-	_config: ResolvedReadConfig,
 ): BuildOutcome {
 	throw new Error('build: not implemented');
 }

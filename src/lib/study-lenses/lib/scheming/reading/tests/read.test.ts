@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import read from '../read.js';
-import type { Pair } from '../types.js';
+import type { Datum, Pair } from '../types.js';
 
 describe('read', () => {
 	describe.skip('zero — an empty source', () => {
@@ -11,7 +11,7 @@ describe('read', () => {
 
 		it('an empty source yields no datums', () => {
 			const result = read('');
-			expect(result.ok ? result.datums : null).toEqual([]);
+			expect(result.ok ? result.datums : null).toStrictEqual([]);
 		});
 
 		it('whitespace and comments alone succeed', () => {
@@ -19,51 +19,66 @@ describe('read', () => {
 		});
 	});
 
-	describe.skip('one — the default enliveners', () => {
-		it('a symbol reads as a bare string', () => {
+	describe.skip('one — what an atom carries', () => {
+		it('a symbol reads as a symbol atom', () => {
 			const result = read('foo');
-			expect(result.ok ? result.datums : null).toEqual(['foo']);
-		});
-
-		it('a string literal reads as a one-key box', () => {
-			const result = read('"foo"');
-			expect(result.ok ? result.datums : null).toEqual([{ string: 'foo' }]);
-		});
-
-		it('a symbol and a string literal are distinguishable', () => {
-			const result = read('foo "foo"');
-			expect(result.ok ? result.datums : null).toEqual([
-				'foo',
-				{ string: 'foo' },
+			expect(result.ok ? result.datums : null).toStrictEqual([
+				{ k: 'symbol', l: 'foo' },
 			]);
 		});
 
-		it('an integer reads as a number', () => {
+		it('a string literal reads as a string atom, decoded', () => {
+			const result = read('"foo"');
+			expect(result.ok ? result.datums : null).toStrictEqual([
+				{ k: 'string', l: 'foo' },
+			]);
+		});
+
+		// WHY: the two lexemes are identical; only the kind separates a variable
+		// reference from a literal, which is the difference between code and data.
+		it('a symbol and a string literal differ only in kind', () => {
+			const result = read('foo "foo"');
+			expect(result.ok ? result.datums : null).toStrictEqual([
+				{ k: 'symbol', l: 'foo' },
+				{ k: 'string', l: 'foo' },
+			]);
+		});
+
+		it('an integer reads as its text, not a number', () => {
 			const result = read('42');
-			expect(result.ok ? result.datums : null).toEqual([42]);
+			expect(result.ok ? result.datums : null).toStrictEqual([
+				{ k: 'integer', l: '42' },
+			]);
 		});
 
-		it('a decimal reads as a number', () => {
+		it('a decimal reads as its text under the decimal kind', () => {
 			const result = read('4.5');
-			expect(result.ok ? result.datums : null).toEqual([4.5]);
+			expect(result.ok ? result.datums : null).toStrictEqual([
+				{ k: 'decimal', l: '4.5' },
+			]);
 		});
 
-		it.each([
-			['#t', true],
-			['#f', false],
-		])('%s reads as %s', (source, expected) => {
+		it.each([['#t'], ['#f']])('%s reads as a boolean atom', (source) => {
 			const result = read(source);
-			expect(result.ok ? result.datums : null).toEqual([expected]);
+			expect(result.ok ? result.datums : null).toStrictEqual([
+				{ k: 'boolean', l: source },
+			]);
 		});
 
 		it('the empty list reads as null', () => {
 			const result = read('()');
-			expect(result.ok ? result.datums : null).toEqual([null]);
+			expect(result.ok ? result.datums : null).toStrictEqual([null]);
 		});
 
-		it('exactness does not survive the default numeric model', () => {
+		// WHY: this is what the atom record was ruled in for. The retired shape
+		// collapsed both to the JS number 1 and offered span-plus-source as the
+		// only recovery; here the distinction reaches the caller intact.
+		it('exactness survives reading', () => {
 			const result = read('1 1.0');
-			expect(result.ok ? result.datums : null).toEqual([1, 1]);
+			expect(result.ok ? result.datums : null).toStrictEqual([
+				{ k: 'integer', l: '1' },
+				{ k: 'decimal', l: '1.0' },
+			]);
 		});
 	});
 
@@ -75,8 +90,11 @@ describe('read', () => {
 
 		it('a definition reads as nested pairs', () => {
 			const result = read('(define x 1)');
-			expect(result.ok ? result.datums : null).toEqual([
-				['define', ['x', [1, null]]],
+			expect(result.ok ? result.datums : null).toStrictEqual([
+				[
+					{ k: 'symbol', l: 'define' },
+					[{ k: 'symbol', l: 'x' }, [{ k: 'integer', l: '1' }, null]],
+				],
 			]);
 		});
 
@@ -90,70 +108,12 @@ describe('read', () => {
 
 		it('a quoted form is a two-element list with no flag on it', () => {
 			const result = read("'(1 2)");
-			expect(result.ok ? result.datums : null).toEqual([
-				['quote', [[1, [2, null]], null]],
+			expect(result.ok ? result.datums : null).toStrictEqual([
+				[
+					{ k: 'symbol', l: 'quote' },
+					[[{ k: 'integer', l: '1' }, [{ k: 'integer', l: '2' }, null]], null],
+				],
 			]);
-		});
-	});
-
-	describe.skip('config — resolving a caller-supplied enlivener set', () => {
-		it('no options uses the module defaults', () => {
-			const result = read('foo');
-			expect(result.ok ? result.datums : null).toEqual(['foo']);
-		});
-
-		it('an empty options object uses the module defaults', () => {
-			const result = read('foo', {});
-			expect(result.ok ? result.datums : null).toEqual(['foo']);
-		});
-
-		it('an empty enliveners object uses the module defaults', () => {
-			const result = read('foo', { enliveners: {} });
-			expect(result.ok ? result.datums : null).toEqual(['foo']);
-		});
-
-		it('one supplied factory overrides only its own kind', () => {
-			const result = read('foo 1', {
-				enliveners: { symbol: (lexeme) => `S:${lexeme}` },
-			});
-			expect(result.ok ? result.datums : null).toEqual(['S:foo', 1]);
-		});
-
-		it('an injected numeric model replaces the default', () => {
-			const result = read('1 1.0', {
-				enliveners: {
-					integer: (lexeme) => `exact:${lexeme}`,
-					decimal: (lexeme) => `inexact:${lexeme}`,
-				},
-			});
-			expect(result.ok ? result.datums : null).toEqual([
-				'exact:1',
-				'inexact:1.0',
-			]);
-		});
-
-		it('a throwing factory refuses rather than throwing out of read', () => {
-			const result = read('foo', {
-				enliveners: {
-					symbol: () => {
-						throw new Error('nope');
-					},
-				},
-			});
-			expect(result.ok).toBe(false);
-		});
-
-		it('a throwing factory names its own cause', () => {
-			const result = read('foo', {
-				enliveners: {
-					symbol: () => {
-						throw new Error('nope');
-					},
-				},
-			});
-			expect(result.ok ? null : result.failures[0].cause).toBe(
-				'enlivening-failed',
-			);
 		});
 	});
 
@@ -208,10 +168,9 @@ describe('read', () => {
 
 		it('a pair carries exactly two slots and nothing else', () => {
 			const result = read('(1 2)');
-			expect(Object.keys(result.ok ? (result.datums[0] as Pair) : [])).toEqual([
-				'0',
-				'1',
-			]);
+			expect(
+				Object.keys(result.ok ? (result.datums[0] as Pair) : []),
+			).toStrictEqual(['0', '1']);
 		});
 
 		it('a pair is an array', () => {
@@ -223,7 +182,20 @@ describe('read', () => {
 			const result = read('(1 2 3)');
 			expect(
 				result.ok ? ((result.datums[0] as Pair)[1] as Pair)[0] : null,
-			).toBe(2);
+			).toStrictEqual({ k: 'integer', l: '2' });
+		});
+
+		// WHY: a stale path used to answer with a character, because a symbol was
+		// a bare JS string and a JS string takes a numeric index. An atom is a
+		// record, so the same slip now misses.
+		it('a path descending into an atom misses rather than answering', () => {
+			const result = read('(foo)');
+			expect(
+				result.ok
+					? (((result.datums[0] as Pair)[0] as unknown as Datum[])[0] ??
+							'missed')
+					: null,
+			).toBe('missed');
 		});
 	});
 
@@ -249,11 +221,41 @@ describe('read', () => {
 			expect(Object.isFrozen(result.ok ? result.byPath : null)).toBe(true);
 		});
 
-		it('a factory-produced object is left unfrozen', () => {
-			const result = read('foo', {
-				enliveners: { symbol: (lexeme) => ({ string: lexeme }) },
-			});
-			expect(Object.isFrozen(result.ok ? result.datums[0] : {})).toBe(false);
+		it('an atom is frozen', () => {
+			const result = read('foo');
+			expect(Object.isFrozen(result.ok ? result.datums[0] : null)).toBe(true);
+		});
+
+		// WHY: a span is not a cell and a failure is not an atom, so neither is
+		// reached by the construction-time freeze. These two are the whole reason
+		// the entry iterates its published containers.
+		it('a span inside the path projection is frozen', () => {
+			const result = read('(1 2)');
+			expect(Object.isFrozen(result.ok ? result.byPath['$.0'] : null)).toBe(
+				true,
+			);
+		});
+
+		it('a failure is frozen', () => {
+			const result = read('(');
+			expect(Object.isFrozen(result.ok ? null : result.failures[0])).toBe(true);
+		});
+
+		// WHY: Object.freeze is shallow. A span holds two position objects and a
+		// failure holds a span, so freezing one level would hand a consumer a
+		// mutable line number behind a frozen-looking result.
+		it('a position inside a published span is frozen', () => {
+			const result = read('(1 2)');
+			expect(
+				Object.isFrozen(result.ok ? result.byPath['$.0']?.startPosition : null),
+			).toBe(true);
+		});
+
+		it("a failure's own span is frozen", () => {
+			const result = read('(');
+			expect(Object.isFrozen(result.ok ? null : result.failures[0].span)).toBe(
+				true,
+			);
 		});
 	});
 
@@ -272,7 +274,7 @@ describe('read', () => {
 			const result = read(') #x1F');
 			expect(
 				result.ok ? null : result.failures.map((failure) => failure.span.start),
-			).toEqual([0, 2]);
+			).toStrictEqual([0, 2]);
 		});
 
 		it('a block comment produces no cascade', () => {
@@ -309,13 +311,8 @@ describe('read', () => {
 		it('a non-string source throws', () => {
 			expect(() => read(42 as unknown as string)).toThrow();
 		});
-
-		it('a non-function enlivener throws', () => {
-			expect(() =>
-				read('a', {
-					enliveners: { symbol: 'nope' as unknown as () => string },
-				}),
-			).toThrow();
+		it('a second argument is not part of the call', () => {
+			expect(read.length).toBe(1);
 		});
 
 		it('bad Scheme does not throw', () => {
@@ -345,8 +342,14 @@ describe('read', () => {
 
 		it('an association list reads as improper pairs', () => {
 			const result = read('(("a" . 1))');
-			expect(result.ok ? result.datums : null).toEqual([
-				[[{ string: 'a' }, 1], null],
+			expect(result.ok ? result.datums : null).toStrictEqual([
+				[
+					[
+						{ k: 'string', l: 'a' },
+						{ k: 'integer', l: '1' },
+					],
+					null,
+				],
 			]);
 		});
 	});

@@ -62,6 +62,7 @@
 		"@codemirror/lang-python": "^6.2.1",
 		"@codemirror/lang-xml": "^6.1.0",
 		"@codemirror/language": "^6.12.3",
+		"@codemirror/legacy-modes": "^6.5.4",
 		"@codemirror/lint": "^6.9.5",
 		"@codemirror/state": "^6.6.0",
 		"@codemirror/theme-one-dark": "^6.1.3",

@@ -127,6 +127,20 @@ describe('scan', () => {
 			expect(scan('a bb').tokens[1]?.span.start).toBe(2);
 		});
 
+		// An offset is a UTF-16 CODE UNIT, so an astral character occupies two
+		// of them [read: README.md § Ubiquitous language — Offset]. The only
+		// thing holding that promise up is that this file indexes the raw
+		// string; `Array.from` or `for…of` would iterate CODE POINTS and
+		// quietly halve these numbers. Nothing downstream would notice —
+		// building reads no characters — so the guard has to live here.
+		it('an astral character occupies two offsets', () => {
+			expect(scan('a\u{1F600}b c').tokens[0]?.span.end).toBe(4);
+		});
+
+		it('a token after an astral character starts past both its units', () => {
+			expect(scan('a\u{1F600}b c').tokens[1]?.span.start).toBe(5);
+		});
+
 		it('a span is half-open', () => {
 			expect(scan('a bb').tokens[1]?.span.end).toBe(4);
 		});
@@ -279,6 +293,72 @@ describe('scan', () => {
 
 		it('a leading apostrophe is its own abbreviation token', () => {
 			expect(scan("'a").tokens).toHaveLength(2);
+		});
+	});
+
+	describe('boundaries — the four abbreviations', () => {
+		it.each([["'"], ['`'], [','], [',@']])(
+			'%j is an abbreviation',
+			(source) => {
+				expect(scan(source).tokens[0]?.kind).toBe('abbreviation');
+			},
+		);
+
+		it.each([["'"], ['`'], [','], [',@']])(
+			'%j is exactly one token',
+			(source) => {
+				expect(scan(source).tokens).toHaveLength(1);
+			},
+		);
+
+		it.each([["'a"], ['`a'], [',a'], [',@a']])(
+			'%j is a prefix and an operand',
+			(source) => {
+				expect(scan(source).tokens).toHaveLength(2);
+			},
+		);
+
+		it.each([
+			["'a", "'"],
+			['`a', '`'],
+			[',a', ','],
+			[',@a', ',@'],
+		])('%j takes %j as its prefix', (source, lexeme) => {
+			expect(scan(source).tokens[0]?.lexeme).toBe(lexeme);
+		});
+
+		it('an unquote-splice is two characters wide', () => {
+			expect(scan(',@a').tokens[1]?.span.start).toBe(2);
+		});
+
+		it('a bare unquote is one character wide', () => {
+			expect(scan(',a').tokens[1]?.span.start).toBe(1);
+		});
+
+		it('a space between the comma and the at-sign takes only the comma', () => {
+			expect(scan(', @a').tokens[0]?.lexeme).toBe(',');
+		});
+
+		it('an at-sign away from a comma is an ordinary symbol character', () => {
+			expect(scan('@a').tokens[0]?.kind).toBe('symbol');
+		});
+
+		it.each([['a`b'], ['a,b'], ['a,@b']])(
+			'%j is one symbol — a prefix mid-word does not terminate',
+			(source) => {
+				expect(scan(source).tokens).toHaveLength(1);
+			},
+		);
+
+		it.each([["'"], ['`'], [','], [',@'], ['`(a ,b ,@c)']])(
+			'%j scans without a failure',
+			(source) => {
+				expect(scan(source).failures).toEqual([]);
+			},
+		);
+
+		it('a quasiquoted list scans to its full token count', () => {
+			expect(scan('`(a ,b ,@c)').tokens).toHaveLength(8);
 		});
 	});
 

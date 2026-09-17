@@ -226,6 +226,22 @@ const CLOSE_BRACKETS = new Set([')', ']']);
 const TOKEN_TERMINATORS = new Set(['(', ')', '[', ']', '"', ';', '|']);
 
 /**
+ * The four abbreviation prefixes, keyed by their first character.
+ *
+ * @remarks
+ * Three entries for four abbreviations: `,` and `,@` share a first character
+ * and are told apart by a one-character peek, not by a fourth entry. Keying
+ * the set on the first character is what keeps the peek in one place.
+ *
+ * DELIBERATELY NOT IN `TOKEN_TERMINATORS`. A prefix is recognised only where
+ * a token may START, so `a,b` is one symbol and not three tokens — the rule
+ * `a'b` has always followed here, and the one R7RS states, whose delimiters
+ * are whitespace and `( ) " ;` and include no prefix. A list still splits
+ * them apart, because `(` terminates: `` `(a ,b ,@c) `` is eight tokens.
+ */
+const ABBREVIATION_PREFIXES = new Set(["'", '`', ',']);
+
+/**
  * What each legal escape decodes to, per R7RS-small.
  *
  * @remarks
@@ -382,19 +398,8 @@ function skipBlockComment(
  * that may carry a fault, so a nested "always exactly one clean token" helper
  * had nothing left to hold but the three single-character kinds.
  *
- * DELIBERATELY INCOMPLETE, and disclosed — and worse than a wrong `kind`,
- * which is how it first got written down. Only `'` is recognised here.
- * `` ` `` and `,` are not in `TOKEN_TERMINATORS` either, so they do not even
- * end a token: `,@a` is not two mis-kinded tokens, it is ONE token whose
- * lexeme is `,@a` [measured: `scan(',@a')` → one `symbol`]. [read: types.ts
- * § TokenKind — "`'abbreviation'` carries which prefix — `'`, `` ` ``, `,` or
- * `,@`"] says all four are abbreviations.
- *
- * No live test catches it: the `one — a single token of each kind` cluster
- * samples `'` alone, and the lexeme cluster checks `,@`'s text without its
- * kind. `build.test.ts`'s `abbreviations` cluster reads all four through the
- * real scanner, so it will fail loudly there rather than pass vacuously —
- * which is the property that makes disclosing acceptable instead of fixing.
+ * All four abbreviations leave by one branch, because the only thing that
+ * varies between them is width, and `abbreviationEnd` owns that.
  */
 function scanOneToken(source: string, start: number): ScanStep {
 	const character = source[start];
@@ -419,8 +424,10 @@ function scanOneToken(source: string, start: number): ScanStep {
 		return stepOf(draftAt('close', source, start, start + 1));
 	}
 
-	if (character === "'") {
-		return stepOf(draftAt('abbreviation', source, start, start + 1));
+	if (ABBREVIATION_PREFIXES.has(character)) {
+		const end = abbreviationEnd(source, start);
+
+		return stepOf(draftAt('abbreviation', source, start, end));
 	}
 
 	return scanWordToken(source, start);
@@ -683,6 +690,22 @@ function classifyWord(lexeme: string): TokenKind | null {
 	}
 
 	return 'symbol';
+}
+
+/**
+ * How wide the abbreviation beginning at `start` is.
+ *
+ * @remarks
+ * One character, except that a `,` takes a following `@` with it. The peek
+ * asks for the character IMMEDIATELY after the comma, so `, @a` splices
+ * nothing — the comma is its own unquote and `@a` an ordinary symbol.
+ * Reading past atmosphere to find the `@` would make a token out of
+ * characters that are not adjacent, which no other token here does.
+ */
+function abbreviationEnd(source: string, start: number): number {
+	const spliced = source[start] === ',' && source[start + 1] === '@';
+
+	return spliced ? start + 2 : start + 1;
 }
 
 /** One draft whose lexeme is exactly the source it covers. */

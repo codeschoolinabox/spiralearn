@@ -190,7 +190,7 @@ describe('scan', () => {
 		});
 	});
 
-	describe('lexemes — what a factory will receive', () => {
+	describe('lexemes — what an atom will carry', () => {
 		it('a symbol lexeme is its verbatim text', () => {
 			expect(scan('set!').tokens[0]?.lexeme).toBe('set!');
 		});

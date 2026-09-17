@@ -48,6 +48,10 @@ import type { SkimResult, SpansByPath } from './types.js';
  * `["'", 'x']` and not `['quote', 'x']`.
  */
 export default function skim(source: string): SkimResult {
+	if (typeof source !== 'string') {
+		throw new TypeError('skim: source must be a string');
+	}
+
 	scan(source);
 
 	return Object.freeze({

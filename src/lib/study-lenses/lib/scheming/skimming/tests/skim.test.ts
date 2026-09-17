@@ -27,7 +27,7 @@ describe('skim', () => {
 		});
 	});
 
-	describe.skip('zero — a call that is not a skim', () => {
+	describe('zero — a call that is not a skim', () => {
 		it('a number source throws', () => {
 			expect(() => skim(42 as unknown as string)).toThrow(TypeError);
 		});
@@ -38,6 +38,10 @@ describe('skim', () => {
 
 		it('a token array source throws', () => {
 			expect(() => skim([] as unknown as string)).toThrow(TypeError);
+		});
+
+		it('the throw names this module, not the seam it delegates to', () => {
+			expect(() => skim(42 as unknown as string)).toThrow(/^skim:/);
 		});
 	});
 

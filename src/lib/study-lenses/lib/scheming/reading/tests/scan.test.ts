@@ -607,7 +607,7 @@ describe('scan', () => {
 		});
 	});
 
-	describe.skip('exceptions — the scan never stops early', () => {
+	describe('exceptions — the scan never stops early', () => {
 		it('a form after a lexical fault is still tokenized', () => {
 			expect(scan('#x1F foo').tokens[0]?.lexeme).toBe('foo');
 		});
@@ -616,7 +616,7 @@ describe('scan', () => {
 			expect(scan('#x1F #x2F').failures).toHaveLength(2);
 		});
 
-		it('failures arrive in source order', () => {
+		it('the cursor advances past a refusal, so the next span is right', () => {
 			expect(
 				scan('#x1F #x2F').failures.map((failure) => failure.span.start),
 			).toEqual([0, 5]);
@@ -624,6 +624,14 @@ describe('scan', () => {
 
 		it('scanning reports no structural failure of any kind', () => {
 			expect(scan(')))').failures).toEqual([]);
+		});
+
+		it('a close swallowed by a string is one failure at this stage', () => {
+			expect(scan('(foo "bar)').failures).toHaveLength(1);
+		});
+
+		it('the tokens before a swallowing string still surface', () => {
+			expect(scan('(foo "bar)').tokens).toHaveLength(2);
 		});
 
 		it('an unbalanced source still yields its close tokens', () => {

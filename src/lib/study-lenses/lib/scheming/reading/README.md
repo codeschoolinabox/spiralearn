@@ -129,9 +129,14 @@ than left to the grammar:
   gets six right by accident and silently decodes alarm to a literal `a`. Every
   other backslash sequence — R7RS's `\xHH;` and its line continuation included —
   is an `invalid-escape` failure, and the offending escape is then taken
-  literally rather than ending the string. Because a string's lexeme is its
-  _decoded_ content, this table is part of the contract, not an implementation
-  detail.
+  literally rather than ending the string. **The failure spans the two
+  characters of the escape**, not the string around it, and a string holding
+  several bad escapes yields one failure each (human ruling 2026-09-16). It is
+  the only fault recorded inside a token that still completes, and so the only
+  one whose span is narrower than the thing that produced it — pointing at the
+  whole token would make one bad `\q` highlight an entire string. Because a
+  string's lexeme is its _decoded_ content, this table is part of the contract,
+  not an implementation detail.
 
 ## Ubiquitous language
 
@@ -551,28 +556,30 @@ datums, even though the reader kept reading past that failure to find more.
 Partial datums are used to keep the scan going and are then discarded. An
 evaluator must never be handed a partially-read program.
 
-| source                                        | result                                                                                                                                                    |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| empty, or only whitespace and comments        | success, an empty datum sequence                                                                                                                          |
-| `(((`                                         | three `unclosed-list` failures, one per unclosed open                                                                                                     |
-| `(a (b (c`                                    | three `unclosed-list` failures                                                                                                                            |
-| `)))`                                         | three `unexpected-close` failures; each stray close is discarded                                                                                          |
-| `(a]`                                         | **one** `delimiter-mismatch` — the mismatched close consumes the frame, so no second failure is reported for the same typo                                |
-| `'` alone, `,@` or `#;` with nothing after it | one `dangling-prefix`                                                                                                                                     |
-| `(a . )`, `(. a)`, `a . b` at top level       | one `misplaced-dot`                                                                                                                                       |
-| `(a . b . c)`                                 | one `misplaced-dot`, at the second dot                                                                                                                    |
-| `"foo (bar`                                   | one `unterminated-string`. The `(` is string content, so **no** spurious `unclosed-list` — this is what scanning the whole source first buys              |
-| `(foo "bar)`                                  | `unterminated-string` **and** `unclosed-list` — the string swallows the `)`, so the list really is unclosed. Two failures for one typo, and both are true |
-| `"a\qb"`                                      | one `invalid-escape`. The escape is taken literally and the scan continues to the closing quote, so nothing cascades                                      |
-| `#\| a note` with no `\|#`                    | one `unterminated-block-comment`                                                                                                                          |
-| `#;(a`                                        | one `unclosed-list`. A datum comment discards a datum the builder **built**, so a malformed one still fails — commenting out broken code does not hide it |
-| `#;#;a b`                                     | success, an empty datum sequence — chained datum comments discard two datums                                                                              |
-| `#;'(1 2) x`                                  | success, one datum `x` — the prefix takes the whole quoted form, not just the apostrophe                                                                  |
-| `1.2.3`, `1e`, `#x1F`, `#true`                | one `unreadable-token` each                                                                                                                               |
-| `.5`, `5.`, `+5`, `-.5`, `1e5`                | success — numbers, every one                                                                                                                              |
-| `...`, `+`, `-`, `->list`, `a'b`              | success — each is an ordinary symbol                                                                                                                      |
-| `[1 2]`                                       | success, and the same datum as `(1 2)`                                                                                                                    |
-| an enlivener throws                           | one `enlivening-failed`, at that lexeme's span. The throw does not escape `read` and does not discard the failures already found                          |
+| source                                        | result                                                                                                                                                       |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| empty, or only whitespace and comments        | success, an empty datum sequence                                                                                                                             |
+| `(((`                                         | three `unclosed-list` failures, one per unclosed open                                                                                                        |
+| `(a (b (c`                                    | three `unclosed-list` failures                                                                                                                               |
+| `)))`                                         | three `unexpected-close` failures; each stray close is discarded                                                                                             |
+| `(a]`                                         | **one** `delimiter-mismatch` — the mismatched close consumes the frame, so no second failure is reported for the same typo                                   |
+| `'` alone, `,@` or `#;` with nothing after it | one `dangling-prefix`                                                                                                                                        |
+| `(a . )`, `(. a)`, `a . b` at top level       | one `misplaced-dot`                                                                                                                                          |
+| `(a . b . c)`                                 | one `misplaced-dot`, at the second dot                                                                                                                       |
+| `"foo (bar`                                   | one `unterminated-string`. The `(` is string content, so **no** spurious `unclosed-list` — this is what scanning the whole source first buys                 |
+| `(foo "bar)`                                  | `unterminated-string` **and** `unclosed-list` — the string swallows the `)`, so the list really is unclosed. Two failures for one typo, and both are true    |
+| `"a\qb"`                                      | one `invalid-escape`, spanning the two characters `\q`. The escape is taken literally and the scan continues to the closing quote, so nothing cascades       |
+| `"a\qb\zc"`                                   | **two** `invalid-escape` failures, one per escape, each spanning its own two characters                                                                      |
+| `"a\qb` with no closing quote                 | **two** failures, and both are true: one `unterminated-string` over the whole literal and one `invalid-escape` inside it. The scanner found both in one pass |
+| `#\| a note` with no `\|#`                    | one `unterminated-block-comment`                                                                                                                             |
+| `#;(a`                                        | one `unclosed-list`. A datum comment discards a datum the builder **built**, so a malformed one still fails — commenting out broken code does not hide it    |
+| `#;#;a b`                                     | success, an empty datum sequence — chained datum comments discard two datums                                                                                 |
+| `#;'(1 2) x`                                  | success, one datum `x` — the prefix takes the whole quoted form, not just the apostrophe                                                                     |
+| `1.2.3`, `1e`, `#x1F`, `#true`                | one `unreadable-token` each                                                                                                                                  |
+| `.5`, `5.`, `+5`, `-.5`, `1e5`                | success — numbers, every one                                                                                                                                 |
+| `...`, `+`, `-`, `->list`, `a'b`              | success — each is an ordinary symbol                                                                                                                         |
+| `[1 2]`                                       | success, and the same datum as `(1 2)`                                                                                                                       |
+| an enlivener throws                           | one `enlivening-failed`, at that lexeme's span. The throw does not escape `read` and does not discard the failures already found                             |
 
 **Failures arrive in source order** — by span start, then by span end, then
 scanning's before building's. The reader attempts no repair: it never inserts a

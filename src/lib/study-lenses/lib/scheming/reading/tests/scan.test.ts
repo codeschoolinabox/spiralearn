@@ -395,7 +395,19 @@ describe('scan', () => {
 		});
 	});
 
-	describe.skip('exceptions — strings', () => {
+	describe('exceptions — strings', () => {
+		it('an empty string literal is one token', () => {
+			expect(scan('""').tokens).toHaveLength(1);
+		});
+
+		it('an empty string literal has an empty lexeme', () => {
+			expect(scan('""').tokens[0]?.lexeme).toBe('');
+		});
+
+		it('a bare quote at the end of the source is one failure', () => {
+			expect(scan('"').failures).toHaveLength(1);
+		});
+
 		it('an unterminated string is one failure', () => {
 			expect(scan('"foo').failures).toHaveLength(1);
 		});
@@ -406,6 +418,20 @@ describe('scan', () => {
 
 		it('an unterminated string spans to the end of the source', () => {
 			expect(scan('"foo').failures[0]?.span.end).toBe(4);
+		});
+
+		it('an unterminated string spans from its opening quote', () => {
+			expect(scan('"foo').failures[0]?.span.start).toBe(0);
+		});
+
+		it('a bad escape inside an unterminated string is also reported', () => {
+			expect(scan(String.raw`"a\qb`).failures).toHaveLength(2);
+		});
+
+		it('both failures arrive in source order', () => {
+			expect(
+				scan(String.raw`"a\qb`).failures.map((failure) => failure.cause),
+			).toEqual(['unterminated-string', 'invalid-escape']);
 		});
 
 		it('an open delimiter inside an unterminated string is string content', () => {
@@ -452,10 +478,38 @@ describe('scan', () => {
 			expect(scan('"#| not |#" a').failures).toEqual([]);
 		});
 
-		it('an unrecognised escape is one failure', () => {
+		it('an unrecognised escape names its cause', () => {
 			expect(scan(String.raw`"a\qb"`).failures[0]?.cause).toBe(
 				'invalid-escape',
 			);
+		});
+
+		it('an unrecognised escape is exactly one failure', () => {
+			expect(scan(String.raw`"a\qb"`).failures).toHaveLength(1);
+		});
+
+		it('an unrecognised escape points at the escape, not the token', () => {
+			expect(scan(String.raw`"a\qb"`).failures[0]?.span.start).toBe(2);
+		});
+
+		it('an unrecognised escape spans its two characters', () => {
+			expect(scan(String.raw`"a\qb"`).failures[0]?.span.end).toBe(4);
+		});
+
+		it('two bad escapes in one string are two failures', () => {
+			expect(scan(String.raw`"a\qb\zc"`).failures).toHaveLength(2);
+		});
+
+		it('the second bad escape points at itself', () => {
+			expect(scan(String.raw`"a\qb\zc"`).failures[1]?.span.start).toBe(5);
+		});
+
+		it('the scan resumes after a string that carried a fault', () => {
+			expect(scan(String.raw`"a\qb" c`).tokens).toHaveLength(2);
+		});
+
+		it('the token after a faulted string is the next real one', () => {
+			expect(scan(String.raw`"a\qb" c`).tokens[1]?.lexeme).toBe('c');
 		});
 
 		it('an unrecognised escape does not end the string token', () => {

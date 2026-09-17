@@ -75,31 +75,45 @@ type TokenDraft = {
 };
 
 /**
+ * One fault, located by OFFSETS rather than by a span.
+ *
+ * @remarks
+ * Offsets, because a span needs a cursor and a cursor is the drain loop's — a
+ * sub-scanner that could build a span would be one that knows about lines,
+ * which is the single thing this stage keeps at one site. The loop converts
+ * each of these by walking to it from the step's own start.
+ *
+ * FROM THE START EACH TIME, not onward from the previous fault — which costs a
+ * re-walk and buys the only thing that makes overlap expressible. An
+ * unterminated string's fault covers the whole literal and its bad escapes sit
+ * INSIDE that span, so a single cursor marching forward cannot reach both. The
+ * re-walk is bounded by the step, and a step carries more than one fault only
+ * when a string holds several bad escapes.
+ */
+type Fault = {
+	readonly cause: ReadFailureCause;
+	readonly start: number;
+	readonly end: number;
+};
+
+/**
  * One step of the scan: how far it reached, and what it found there.
  *
  * @remarks
- * A UNION OF EXACTLY TWO ARMS, not a record with two nullable fields. The
- * difference is the whole point: a record leaves `{ draft: null, cause: null }`
- * representable — a step that advances the cursor and reports nothing at all —
- * which is precisely the silent swallow this stage must never perform. A union
- * makes it a compile error instead of an invariant a test has to defend, and
- * that is the trade data-model.md § Illegal states prescribes wherever a union
- * can foreclose a state cheaply.
+ * Two arms, and the split forecloses the silent swallow — a step that advances
+ * the cursor and reports nothing at all. A step yielding NO token must carry
+ * at least one fault, spelled as a non-empty tuple, so the compiler refuses
+ * the empty case rather than leaving it to a test.
  *
- * An `invalid-escape` will eventually need a THIRD arm carrying a draft and a
- * cause together, since it is recorded inside a string token that still
- * completes. That arm is not written here. Adding it later is one line, and
- * writing it now would be building for a cluster nothing has asked for — the
- * same defer-what-no-test-defends rule the rest of this file follows.
- *
- * A cause travels WITHOUT a span. Spans belong to the cursor, and the cursor
- * belongs to the drain loop; a sub-scanner that could build a span would be a
- * sub-scanner that knows about lines, which is the one thing this stage keeps
- * at a single site.
+ * A step that DOES yield a token may still carry faults: `invalid-escape` is
+ * recorded while a string token that still completes is being read, and one
+ * string may hold several. That is why faults are a LIST and each carries its
+ * own offsets — one escape, one failure, pointing at the escape rather than at
+ * the token around it (human ruling 2026-09-16).
  */
 type ScanStep = { readonly end: number } & (
-	| { readonly draft: TokenDraft; readonly cause: null }
-	| { readonly draft: null; readonly cause: ReadFailureCause }
+	| { readonly draft: TokenDraft; readonly faults: readonly Fault[] }
+	| { readonly draft: null; readonly faults: readonly [Fault, ...Fault[]] }
 );
 
 /**
@@ -148,16 +162,22 @@ export default function scan(source: string): ScanOutcome {
 
 		const end = advance(source, start, step.end);
 
+		for (const fault of step.faults) {
+			const faultStart = advance(source, start, fault.start);
+			const faultEnd = advance(source, faultStart, fault.end);
+
+			failures.push({
+				cause: fault.cause,
+				span: spanBetween(faultStart, faultEnd),
+			});
+		}
+
 		if (step.draft !== null) {
 			tokens.push({
 				kind: step.draft.kind,
 				span: spanBetween(start, end),
 				lexeme: step.draft.lexeme,
 			});
-		}
-
-		if (step.cause !== null) {
-			failures.push({ cause: step.cause, span: spanBetween(start, end) });
 		}
 
 		cursor = end;
@@ -298,11 +318,15 @@ function skipBlockComment(source: string, from: number): number {
  */
 function scanOneToken(source: string, start: number): ScanStep {
 	if (source[start] === '|') {
-		return { end: start + 1, draft: null, cause: 'unreadable-token' };
+		return refusal(start, start + 1, 'unreadable-token');
 	}
 
 	if (source[start] === '#') {
 		return scanHashToken(source, start);
+	}
+
+	if (source[start] === '"') {
+		return scanStringToken(source, start);
 	}
 
 	return stepOf(scanDraft(source, start));
@@ -310,7 +334,16 @@ function scanOneToken(source: string, start: number): ScanStep {
 
 /** A step that produced a token and nothing else. */
 function stepOf(draft: TokenDraft): ScanStep {
-	return { end: draft.end, draft, cause: null };
+	return { end: draft.end, draft, faults: [] };
+}
+
+/** A step that produced no token, only a refusal covering what it consumed. */
+function refusal(
+	start: number,
+	end: number,
+	cause: ReadFailureCause,
+): ScanStep {
+	return { end, draft: null, faults: [{ cause, start, end }] };
 }
 
 /** Read exactly one token, beginning at a character that starts one. */
@@ -323,10 +356,6 @@ function scanDraft(source: string, start: number): TokenDraft {
 
 	if (CLOSE_BRACKETS.has(character)) {
 		return draftAt('close', source, start, start + 1);
-	}
-
-	if (character === '"') {
-		return scanStringToken(source, start);
 	}
 
 	if (character === "'") {
@@ -351,23 +380,44 @@ function scanDraft(source: string, start: number): TokenDraft {
  * literally and the walk continues to the real closing quote, which is what
  * keeps the rest of the string from leaking out to be lexed as code.
  *
- * STILL DELIBERATELY WRONG WITH NO CLOSING QUOTE, and disclosed: an unclosed
- * string yields a `string` token covering the rest of the source. The contract
- * is one `unterminated-string` failure and NO token, which needs a step that
- * carries a failure instead of a token — the same `ScanStep` shape
- * `scanHashToken` already uses, for exactly this reason. The
- * `exceptions — strings` cluster owns it.
+ * WITH NO CLOSING QUOTE it yields one `unterminated-string` failure spanning
+ * the opening quote to the end of the source, and NO token — the last of this
+ * file's disclosed wrong branches, now retired.
+ *
+ * AN INVALID ESCAPE DOES NOT END THE TOKEN. It is recorded as a fault at its
+ * own two characters and the walk continues to the real closing quote, so one
+ * string can carry several, each its own failure pointing at itself rather
+ * than at the token around it (human ruling 2026-09-16). Pointing at the whole
+ * token would make one bad `\q` highlight an entire string.
+ *
+ * Escape faults found on the way to a string that never closes are KEPT
+ * alongside the unterminated one (human ruling 2026-09-16), so `"a\qb` yields
+ * two failures. The scanner found both in the same forward pass and both are
+ * true, which is the same ground on which `(foo "bar)` yields an
+ * `unterminated-string` AND an `unclosed-list` rather than swallowing one
+ * inside the other. The unterminated fault is listed first because it starts
+ * first, which keeps this step's failures in source order.
  */
 /* eslint-disable functional/immutable-data -- local accumulator, never escapes until returned */
-function scanStringToken(source: string, start: number): TokenDraft {
+function scanStringToken(source: string, start: number): ScanStep {
 	const decoded: string[] = [];
+	const faults: Fault[] = [];
 	let offset = start + 1;
 
 	while (offset < source.length && source[offset] !== '"') {
 		if (source[offset] === '\\' && offset + 1 < source.length) {
 			const escaped = source[offset + 1];
+			const known = DECODED_BY_ESCAPE.get(escaped);
 
-			decoded.push(DECODED_BY_ESCAPE.get(escaped) ?? escaped);
+			if (known === undefined) {
+				faults.push({
+					cause: 'invalid-escape',
+					start: offset,
+					end: offset + 2,
+				});
+			}
+
+			decoded.push(known ?? escaped);
 			offset += 2;
 		} else {
 			decoded.push(source[offset]);
@@ -375,10 +425,21 @@ function scanStringToken(source: string, start: number): TokenDraft {
 		}
 	}
 
+	if (offset >= source.length) {
+		return {
+			end: source.length,
+			draft: null,
+			faults: [
+				{ cause: 'unterminated-string', start, end: source.length },
+				...faults,
+			],
+		};
+	}
+
 	return {
-		kind: 'string',
-		end: offset < source.length ? offset + 1 : source.length,
-		lexeme: decoded.join(''),
+		end: offset + 1,
+		draft: { kind: 'string', end: offset + 1, lexeme: decoded.join('') },
+		faults,
 	};
 }
 /* eslint-enable functional/immutable-data -- scoped mutation confined to the block above */
@@ -416,11 +477,7 @@ function scanHashToken(source: string, start: number): ScanStep {
 		return stepOf(draftAt('boolean', source, start, start + 2));
 	}
 
-	return {
-		end: runEnd(source, start + 1),
-		draft: null,
-		cause: 'unreadable-token',
-	};
+	return refusal(start, runEnd(source, start + 1), 'unreadable-token');
 }
 
 /** Whether a token may end at `offset`: the source ran out, or a terminator sits there. */

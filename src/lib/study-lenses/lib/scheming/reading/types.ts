@@ -305,7 +305,11 @@ type ResolvedReadConfig = {
  *   of the source. Spans the whole unclosed run.
  * - `'invalid-escape'` — a backslash sequence outside `\a \b \t \n \r \" \\`.
  *   The escape is taken literally and the scan continues to the closing quote,
- *   so the rest of the string never leaks out to be lexed as code.
+ *   so the rest of the string never leaks out to be lexed as code. SPANS THE
+ *   TWO CHARACTERS OF THE ESCAPE, not the token around it, and one string
+ *   holding several bad escapes yields one failure each (human ruling
+ *   2026-09-16) — the only cause recorded inside a token that still completes,
+ *   and the only one whose span is narrower than the thing that produced it.
  * - `'unterminated-block-comment'` — a `#|` with no matching `|#`, counting
  *   nesting, before the end of the source.
  * - `'dangling-prefix'` — one of the FIVE prefix forms with no datum after it:

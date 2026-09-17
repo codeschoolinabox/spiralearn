@@ -196,12 +196,21 @@ A **failure** carries a half-open span — start and end character offsets, plus
 line and column for both ends. Most cover a stretch rather than a character: an
 unterminated string spans from its opening quote to the end of the source and an
 unreadable token spans the whole token — both measured by scanning, which is
-reading characters and knows where the source ends. An **unclosed list** is the
-exception, and the reason is the seam: it spans its open delimiter and nothing
-more (human ruling 2026-09-16). Building is what discovers it, building never
-sees a character, and a span reaching the end of the source would need a line
-and column for a place no token occupies. Predict the open bracket, not the tail
-of the file.
+reading characters and knows where the source ends.
+
+**Two causes are exceptions, on different axes.** An **unclosed list** is the
+exception on location: it spans its open delimiter and nothing more (human
+ruling 2026-09-16), because building is what discovers it, building never sees a
+character, and a span reaching the end of the source would need a line and
+column for a place no token occupies. Predict the open bracket, not the tail of
+the file.
+
+An **invalid escape** is the exception on extent, and the only cause whose span
+is NARROWER than the thing that produced it: it spans its own two characters and
+not the string around it (human ruling 2026-09-16). It is also the only cause
+recorded inside a token that still completes, so one string can carry several,
+each pointing at itself. Predict `"a\qb"` to yield one failure at the `\q`, not
+one covering the whole literal.
 
 A **success** carries two projections over the same span shape. **By-path** maps
 every datum's dot-delimited address — `$.0.1.0` — to the span it occupies.

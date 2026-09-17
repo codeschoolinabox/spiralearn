@@ -51,15 +51,24 @@ for.
    - A **frame stack** holds the open branches. An `open` token pushes a frame;
      a matching `close` pops it, freezes its elements, records its span from
      open through close, and places it in the parent.
-   - A **pending-prefix list** holds abbreviation markers. The next sexp placed
-     is wrapped as `[prefixLeaf, sexp]`, once per pending marker. **A frame that
-     closes with markers still pending records one `dangling-prefix` per marker
-     and discards them** — the marker never reaches the tree, because there is
-     no sexp for it to wrap and inventing one would be repair.
-   - A **discard count** holds datum-comment markers. It is consulted **after**
-     prefix wrapping, so `#;'(1 2)` discards the whole quoted form rather than
-     the apostrophe — a consequence of where the marker is resolved, not a rule
-     of its own [read: `../reading/notional-machine.md`
+   - A **pending-prefix list** holds abbreviation tokens. The next sexp placed
+     is wrapped as `[prefixLeaf, sexp]`, once per pending prefix.
+   - A **pending-marker list** holds datum-comment tokens. **Tokens, not a
+     count**: `dangling-prefix` carries a span like every other failure, and a
+     count cannot say where the `#;` was.
+   - **Both lists are captured by a frame when it opens**, and that capture is
+     what makes a prefix or a marker apply to the branch rather than to whatever
+     lands inside it first. Without it `'(1 2)` quotes the head instead of the
+     list, and `#;(a b)` discards `a` instead of the form.
+   - **A frame that closes with either list non-empty records one
+     `dangling-prefix` per token in it and discards them** — nothing reaches the
+     tree, because there is no sexp to wrap or to discard and inventing one
+     would be repair.
+   - The marker list is consulted **first, at placement**, so the sexp discarded
+     is the next one COMPLETED. `#;'(1 2)` discards the whole quoted form rather
+     than the apostrophe because of the capture above, not because of any
+     ordering inside the placement itself — a consequence of where the marker is
+     resolved, not a rule of its own [read: `../reading/notional-machine.md`
      [§ Why the datum comment lives in building, not lexing](../reading/notional-machine.md#why-the-datum-comment-lives-in-building-not-lexing)].
    - Every other token becomes a leaf, `source.slice(span.start, span.end)`. A
      `dot` token is not special-cased; it takes this path like any other.

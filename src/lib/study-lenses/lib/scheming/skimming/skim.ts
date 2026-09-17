@@ -128,10 +128,11 @@ function fold(
 	): void {
 		if (markers.length > 0) {
 			// The marker discards the next sexp COMPLETED, so the decision lands
-			// here rather than at the marker: the prefixes above have already
-			// closed over it, which is why `#;'(1 2)` discards the quoted form and
-			// not the apostrophe. Nothing is placed and no span is recorded -- a
-			// discarded sexp leaves no address behind.
+			// here rather than at the marker. `#;'(1 2)` discards the quoted form
+			// and not the apostrophe because the FRAME captured both lists when it
+			// opened -- not because of any ordering within this function, where
+			// `prefixes` is still an unconsumed argument. Nothing is placed and no
+			// span is recorded: a discarded sexp leaves no address behind.
 			markers.pop();
 
 			// A branch's contents minted their paths as they were placed, before

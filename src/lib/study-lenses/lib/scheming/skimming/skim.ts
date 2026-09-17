@@ -65,6 +65,12 @@ export default function skim(source: string): SkimResult {
 	});
 }
 
+/** Which close delimiter each open delimiter is answered by. */
+const CLOSE_BY_OPEN = new Map([
+	['(', ')'],
+	['[', ']'],
+]);
+
 /**
  * The structural stage: a token sequence folded into sexps, with every sexp's
  * path and span recorded as it goes, and every structural refusal beside them.
@@ -87,7 +93,7 @@ function fold(
 } {
 	const spans = Object.create(null) as Record<string, SourceSpan>;
 	const root: Frame = {
-		discards: 0,
+		markers: [],
 		elements: [],
 		open: null,
 		path: '$',
@@ -96,7 +102,8 @@ function fold(
 	};
 	const stack: Frame[] = [root];
 	const pending: Token[] = [];
-	let discards = 0;
+	const markers: Token[] = [];
+	const structural: SourceFailure[] = [];
 
 	const lexemeOf = (token: Token): string =>
 		source.slice(token.span.start, token.span.end);
@@ -118,13 +125,13 @@ function fold(
 		span: SourceSpan,
 		prefixes: readonly Token[],
 	): void {
-		if (discards > 0) {
+		if (markers.length > 0) {
 			// The marker discards the next sexp COMPLETED, so the decision lands
 			// here rather than at the marker: the prefixes above have already
 			// closed over it, which is why `#;'(1 2)` discards the quoted form and
 			// not the apostrophe. Nothing is placed and no span is recorded -- a
 			// discarded sexp leaves no address behind.
-			discards -= 1;
+			markers.pop();
 
 			return;
 		}
@@ -154,6 +161,53 @@ function fold(
 		frame.elements.push(value);
 	}
 
+	/**
+	 * Record one `dangling-prefix` per prefix form left with nothing to attach
+	 * to, and discard them. Named for the condition rather than for quote, so a
+	 * dangling `,@` is not reported as a dangling quote.
+	 */
+	function refuseDangling(): void {
+		for (const token of [...pending, ...markers]) {
+			structural.push({ cause: 'dangling-prefix', span: token.span });
+		}
+
+		pending.length = 0;
+		markers.length = 0;
+	}
+
+	/** Answer one close delimiter: refuse it, or pop the frame it closes. */
+	function closeFrame(token: Token): void {
+		const frame = stack.pop() ?? root;
+		const { elements, open, prefixes } = frame;
+
+		if (open === null) {
+			// A close with no frame to close: recorded, and the token discarded.
+			// `)))` yields three.
+			structural.push({ cause: 'unexpected-close', span: token.span });
+			stack.push(frame);
+
+			return;
+		}
+
+		if (CLOSE_BY_OPEN.get(lexemeOf(open)) !== lexemeOf(token)) {
+			// A close of the wrong kind CONSUMES the frame, so one typo yields one
+			// failure rather than a mismatch plus an unclosed list.
+			structural.push({ cause: 'delimiter-mismatch', span: token.span });
+		}
+
+		refuseDangling();
+		markers.push(...frame.markers);
+		place(
+			Object.freeze(elements),
+			{
+				...open.span,
+				end: token.span.end,
+				endPosition: token.span.endPosition,
+			},
+			prefixes,
+		);
+	}
+
 	for (const token of tokens) {
 		if (token.kind === 'open') {
 			const frame = openFrame();
@@ -169,52 +223,30 @@ function fold(
 			stack.push({
 				// Captured for the same reason as the prefixes: a marker before a
 				// branch discards the branch, not its first element.
-				discards,
 				elements: [],
+				markers: markers.splice(0),
 				reach: null,
 				open: token,
 				path: `${frame.path}.${frame.elements.length}${'.1'.repeat(prefixes.length)}`,
 				prefixes,
 			});
-			discards = 0;
 		} else if (token.kind === 'close') {
-			const frame = stack.pop() ?? root;
-			const { elements, open, prefixes } = frame;
-
-			({ discards } = frame);
-
-			if (open === null) {
-				// A close with no frame to close. Recording it as
-				// `unexpected-close` is a later increment's behaviour; this guard
-				// only keeps the root frame on the stack where it belongs.
-				stack.push(frame);
-				continue;
-			}
-
-			place(
-				Object.freeze(elements),
-				{
-					...open.span,
-					end: token.span.end,
-					endPosition: token.span.endPosition,
-				},
-				prefixes,
-			);
+			closeFrame(token);
 		} else if (token.kind === 'abbreviation') {
 			pending.push(token);
 		} else if (token.kind === 'datum-comment') {
-			discards += 1;
+			markers.push(token);
 		} else {
 			place(lexemeOf(token), token.span, pending.splice(0));
 		}
 	}
 
+	refuseDangling();
+
 	// Every frame still open records its own refusal and is THEN placed anyway.
 	// That last clause is what makes the mode lenient: a half-typed program still
 	// draws. Unwinding reaches the innermost open first, so source order is
-	// restored at the merge below rather than here.
-	const structural: SourceFailure[] = [];
-
+	// restored at the merge in `skim` rather than here.
 	while (stack.length > 1) {
 		const frame = stack.pop() ?? root;
 		const { elements, open, prefixes, reach } = frame;
@@ -226,7 +258,7 @@ function fold(
 		// Spans the open delimiter ALONE. This module never re-reads the source,
 		// so it has no position for the end of it.
 		structural.push({ cause: 'unclosed-list', span: open.span });
-		({ discards } = frame);
+		markers.push(...frame.markers);
 		place(
 			Object.freeze(elements),
 			reach === null
@@ -255,9 +287,9 @@ function fold(
  * source, not a form in it.
  */
 type Frame = {
-	/** Datum-comment markers pending when this frame opened. */
-	discards: number;
 	elements: Sexp[];
+	/** Datum-comment markers pending when this frame opened, which discard it. */
+	markers: readonly Token[];
 	open: Token | null;
 	path: string;
 	/** The abbreviations pending when this frame opened, which close over it. */

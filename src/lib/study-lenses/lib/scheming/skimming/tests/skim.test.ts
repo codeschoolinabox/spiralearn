@@ -384,7 +384,7 @@ describe('skim', () => {
 		});
 	});
 
-	describe.skip('exceptions — a close with nothing to close', () => {
+	describe('exceptions — a close with nothing to close', () => {
 		it('a lone close yields no tree', () => {
 			expect(skim(')').tree).toStrictEqual([]);
 		});
@@ -402,7 +402,7 @@ describe('skim', () => {
 		});
 	});
 
-	describe.skip('exceptions — a mismatched delimiter', () => {
+	describe('exceptions — a mismatched delimiter', () => {
 		it('a mismatched close reports one failure, not two', () => {
 			expect(skim('(a]').failures).toHaveLength(1);
 		});
@@ -416,7 +416,7 @@ describe('skim', () => {
 		});
 	});
 
-	describe.skip('exceptions — a prefix with nothing after it', () => {
+	describe('exceptions — a prefix with nothing after it', () => {
 		it('a trailing quote names its cause', () => {
 			expect(skim("'").failures[0]?.cause).toBe('dangling-prefix');
 		});
@@ -434,7 +434,7 @@ describe('skim', () => {
 		});
 	});
 
-	describe.skip('exceptions — lexical failures reach the caller', () => {
+	describe('exceptions — lexical failures reach the caller', () => {
 		it('an unterminated string is reported', () => {
 			expect(skim('"foo').failures[0]?.cause).toBe('unterminated-string');
 		});

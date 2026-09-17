@@ -654,14 +654,16 @@ function scanWordToken(source: string, start: number): ScanStep {
  * and `list2` is a symbol because a digit inside a lexeme is not a digit at
  * the front of one.
  *
- * DELIBERATELY WRONG FOR THREE LEXEMES, and disclosed: `1.2.3`, `1e` and `1+`
- * fall through to `symbol`, where [read: README.md § Scope of the syntax] says
- * each is one `unreadable-token`. The decision procedure that settles them —
- * a lexeme that STARTS number-shaped must parse as a full real or it refuses —
- * needs `classifyWord` to reach a cause, and a cause is the drain loop's to
- * build. `exceptions — comments and unreadable tokens` owns it, and the three
- * rows pinning them to `symbol` here will fail loudly there rather than rot
- * into a vacuous pass.
+ * The `null` return is the whole of the near-miss rule: a lexeme that STARTS
+ * number-shaped must parse as a full real or it refuses. `1.2.3`, `1e` and
+ * `1+` all match `NUMBER_START_PATTERN` and neither number pattern, so each
+ * leaves here as `null` and `scanWordToken` turns it into one whole-run
+ * `unreadable-token` refusal with no token — which is what
+ * [read: README.md § Scope of the syntax] asks for.
+ *
+ * Returning `null` rather than the cause itself keeps this function's answer
+ * to one question: what KIND is this word? A word that is no kind at all is
+ * the caller's to refuse, because only the caller holds the span.
  */
 function classifyWord(lexeme: string): TokenKind | null {
 	if (lexeme === '.') {

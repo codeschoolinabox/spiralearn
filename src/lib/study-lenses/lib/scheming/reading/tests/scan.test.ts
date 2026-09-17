@@ -76,14 +76,6 @@ describe('scan', () => {
 		])('%s → no failures', (source) => {
 			expect(scan(source).failures).toEqual([]);
 		});
-
-		it('a lone symbol → exactly one token', () => {
-			expect(scan('foo').tokens).toHaveLength(1);
-		});
-
-		it('a lone symbol → no failures', () => {
-			expect(scan('foo').failures).toEqual([]);
-		});
 	});
 
 	describe('many — several tokens in one source', () => {
@@ -260,6 +252,21 @@ describe('scan', () => {
 
 		it('a string after a symbol is a string', () => {
 			expect(scan('a"b"').tokens[1]?.kind).toBe('string');
+		});
+
+		it.each([['a\fb'], ['a\vb']])(
+			'%j is two tokens — a form feed and a vertical tab are atmosphere',
+			(source) => {
+				expect(scan(source).tokens).toHaveLength(2);
+			},
+		);
+
+		it('a hash does not terminate a symbol either', () => {
+			expect(scan('a#b').tokens).toHaveLength(1);
+		});
+
+		it('a#b is one symbol', () => {
+			expect(scan('a#b').tokens[0]?.lexeme).toBe('a#b');
 		});
 
 		it('an apostrophe does not terminate a symbol', () => {
@@ -515,6 +522,14 @@ describe('scan', () => {
 	});
 
 	describe('exceptions — comments and unreadable tokens', () => {
+		it('an unterminated comment after a token spans from the comment', () => {
+			expect(scan('foo #| bar').failures[0]?.span.start).toBe(4);
+		});
+
+		it('a token before an unterminated comment still survives', () => {
+			expect(scan('foo #| bar').tokens[0]?.lexeme).toBe('foo');
+		});
+
 		it('an unterminated block comment names its cause', () => {
 			expect(scan('#| a note').failures[0]?.cause).toBe(
 				'unterminated-block-comment',
@@ -652,7 +667,7 @@ describe('scan', () => {
 		});
 	});
 
-	describe.skip('simple — a realistic snippet', () => {
+	describe('simple — a realistic snippet', () => {
 		it('a definition tokenizes without failures', () => {
 			expect(scan('(define (square x) (* x x))').failures).toEqual([]);
 		});

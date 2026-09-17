@@ -234,27 +234,47 @@ Do not re-ask any of these.
 | Falsification gate             | The prior record's "run the one-snippet falsification test before any Phase 0" gate is **closed: SICP Scheme is chosen** (human ruling 2026-09-16). Record it on the first Phase-0 commit's body.                                                                                                                                                                                                                                                                             |
 | Left to Phase 0 as constraints | `EvaluationSpec.execution` (JS-only, required today): the base spec must not force a JS value on other languages — the JS evaluators widen their own spec with it. The JS-specific learner copy (`'plain JavaScript'`, `'modules only'`, the word-spelled "five phases") becomes language-owned; the exact strings are human-gated copy (human ruling 2026-09-16).                                                                                                            |
 
-**Rulings recorded after launch** (2026-09-16 in plan mode, 2026-09-17 in the
-pre-flight; each is cited in the commit body where it first binds, and
-`ledgers/embody.md` carries them until their end-state home exists). They
-supersede the sentences that place the JS move in wave 1 — § Phase 0 ("code
-moves in wave 1", "Moves in wave 1"), § Refactor shape ("git mv + …", "move the
-JS files late (wave 1)") — and § Pre-flight's j1:
+**Rulings recorded after launch** (2026-09-16 in plan mode and in the pre-flight
+the same local evening — the pre-flight ruling is stamped 2026-09-17 in
+`b8458e10`'s body, the session's UTC clock;
+`git log --format=%ad --date=iso-local` is the key). Each is cited in a commit
+body — `b8458e10` forward-cites the two that bind later — and
+[`ledgers/embody.md`](./ledgers/embody.md) carries them until their end-state
+home exists. **Unit 1 is as the ledger's § Pass 2 states; where this brief's
+[§ Phase 0](#phase-0) differs, the ledger governs.** The rulings supersede: in
+[§ Phase 0](#phase-0) the sentences "code moves in wave 1" and "Moves in wave
+1", the paragraph "Unit 1's 0.1 is a split, and the ledger opens there" (unit 1
+writes only the shell's own `README.md`, `types.ts`, `DOCS.md` and
+`tests/type-contracts.test.ts` and adds ledger rows; the JS docs and twins
+already live in `embody/js/` and stay there until unit 2 edits them; the ledger
+opened at `e7b2ae27` and was not cut from `_TEMPLATE.md`, whose pass-banner,
+walked and found machinery is lens-migration's), the twin-ask bullets "its two
+twins arrive at unit 1's 0.1 split" and "put to the human before unit 1's 0.1"
+(answered: the twins moved with the code), the "Gates" sentence "not yet ruled"
+(ruled: six), and the `embody/js/` row's "its docs and twins arrive at unit 1's
+0.1"; in [§ Refactor shape](#refactor-shape) "git mv + …" and "move the JS files
+late (wave 1)"; in [§ Your record](#your-record) "`ledgers/` opens at unit 1's
+0.1 split"; in [§ Pre-flight](#pre-flight) j1; and every `embody/<file>` path in
+this brief — [§ Measured sites](#measured-sites) included — now reads
+`embody/js/<file>`.
 
 - Reshaped spines keep their prior contract under a renamed `Legacy*` alias
   tagged deprecated, with implementers and consumers re-pointed name-only in the
   same 0.3 commit, so every Phase-0 commit stays at the nine-error tsc baseline
-  (human ruling 2026-09-16).
+  (human ruling 2026-09-16). Binds first at unit 3.
 - The JS embody region was transported to `src/lib/study-lenses/embody/js/` as
   one semantically-null commit before Phase 0 — landed as `6a981589` — and the
-  two twins moved with it, which answers the twin-transport question above
-  (human ruling 2026-09-16). Wave 1's `git mv` line is discharged; the
-  `embody()` rewire and the JS embodiment object stay wave 1's.
-- Six Phase-0 human gates, one per unit (human ruling 2026-09-16).
+  two twins moved with it, which answers the twin-transport question in
+  [§ Phase 0](#phase-0)'s twin-ask bullets (human ruling 2026-09-16). Wave 1's
+  `git mv` line is discharged; the `embody()` rewire and the JS embodiment
+  object stay wave 1's.
+- Six Phase-0 human gates, one per unit (human ruling 2026-09-16). Binds first
+  at unit 1's gate.
 - The read-only quarry `src/lib/study-lenses/evaluators-deprecated/` received
   path-only import re-points in that same commit (human ruling 2026-09-16).
 - Foreign dirt is report-and-proceed — "ignore other peer sessions and their
-  docs. proceed" (human ruling 2026-09-17); j1 no longer halts.
+  docs. proceed" (human ruling 2026-09-17 UTC, 2026-09-16 local); j1 no longer
+  halts.
 
 ## Deliberate reversals of the prior record
 

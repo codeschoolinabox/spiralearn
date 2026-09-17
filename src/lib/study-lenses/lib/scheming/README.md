@@ -21,10 +21,48 @@ Knowing a language is not knowing the package's domain — the sibling leaves
 already carry language-specific knowledge of JavaScript, and this region carries
 the same kind of knowledge about a different language.
 
-The admission rule: **a member owns one named Scheme stage, and speaks only
-Scheme.** A module that needed the package's lifecycle payload, a language
-level, or a lens would not be admissible here, and relocating it would be the
-honest move rather than widening this bar.
+The admission rule: **a member owns one named Scheme stage — or one named
+projection of one — and speaks only Scheme.** A module that needed the package's
+lifecycle payload, a language level, or a lens would not be admissible here, and
+relocating it would be the honest move rather than widening this bar.
+
+### What a projection is, and why the rule names one
+
+**The rule was widened here** (human ruling 2026-09-17). It read _a member owns
+one named Scheme stage_, full stop, and it is recorded as widened rather than
+presented as what it always said, because a second member arrived owning no
+stage at all.
+
+A **projection** is a **whole second answer to the same source text** — a value
+a consumer receives on its own, derived from no other member's output — and its
+README names the stage it projects. It is not a stage: it consumes nothing a
+stage hands on and hands nothing to the next one, so
+`source → read → import → expand → evaluate` is unchanged by one existing.
+
+**A module producing only an INTERMEDIATE of a stage — something no consumer
+receives on its own — is not a member.** It belongs in `lib/`. That clause is
+what keeps the rule closed, and it is not decoration: tokens are also built from
+the same source text and also answer a different question about it, so without
+it `lib/lexing/` would be admissible on the rule's own face and the only thing
+keeping it out would be an argument in another document.
+
+**Note what the naming obligation attaches to.** A projection names the stage it
+projects **in its README**, not in its directory name. `skimming/` is named for
+what it does, exactly as the region's gerund convention has `reading/` named for
+what it does; requiring the directory name to carry the stage would refuse this
+rule's own first example in the same breath that admits it.
+
+`skimming/` is the first, and projects **`read`**. Where the reader turns source
+text into datums — cons cells, dotted tails, a datum graph — the skim turns the
+same text into a flat n-ary array for a tree view, where a list is a JS array of
+its elements and there is no improper list. Two pictures of one source, neither
+derived from the other.
+
+**The wider alternative was rejected.** Dropping the stage clause entirely, so
+that admission read only _speaks only Scheme_, would have admitted `skimming/`
+in one word. [`./DOCS.md`](./DOCS.md) § Why a region and not a leaf rests on the
+stage list being the organizing principle; a rule that no longer named it would
+leave the region named for a language and organized by nothing.
 
 ### Stages with no member yet
 
@@ -49,16 +87,29 @@ others are not.
   duplicates that machinery or reopens this rule. That is a real open question,
   not a settled placement.
 
+A projection adds no member to this count and removes none from it. `skimming/`
+projects `read`, which already has its member; projecting a stage does not build
+it, so `import`, `expand` and `evaluate` are exactly as absent as before.
+
 ### What the region excludes, permanently
 
 - **The package's own domain.** No lifecycle payload, no language level, no
   lens. That is the tier's bar, not this region's addition to it.
-- **Shared truth.** The region mints no types and no vocabulary of its own.
-  There is one member, so there is nothing yet that two members share; a
-  `types.ts` here would be a shared contract invented ahead of its second user.
-  Each member states its own contract in its own directory, and the region's
-  `DOCS.md` records why that is so rather than describing machinery it does not
-  have.
+- **A region-level `types.ts`.** Nothing beside this README mints a type or a
+  vocabulary. The region still composes nothing and runs nothing, and a member
+  is still reached by its own path rather than through anything here.
+- **Shared truth — this item left the list on 2026-09-17, and the departure is
+  recorded rather than deleted.** The exclusion read: _the region mints no types
+  and no vocabulary of its own; there is one member, so there is nothing yet
+  that two members share; a `types.ts` here would be a shared contract invented
+  ahead of its second user._ Every clause was true when written, and the
+  condition it named was met rather than overruled — a second member arrived,
+  and what the two share became **discoverable by comparison** instead of
+  invented. That shared truth now lives in [`lib/`](./lib/README.md), a sub-tier
+  and **not** a member. A heading that says _permanently_ makes an item's
+  departure the thing worth recording, which is why this bullet stands where a
+  deletion would have left nothing to notice. What stays permanently excluded is
+  the bullet above it.
 
 ## What lives here
 
@@ -67,17 +118,38 @@ lib/scheming/
   README.md     ← you are here — the region and its admission rule
   DOCS.md         the region's architecture and decisions
   reading/        the read stage: Scheme source text → datums
+  skimming/       a projection of read: the same source text → a flat n-ary array
+  lib/            NOT a member — the sub-tier holding what two members share
+  sandbox/        NOT a member — a dev harness that runs the reader by hand
 ```
+
+The members:
 
 - [reading/](./reading/README.md) — the reader: it drains a whole source string
   into the sequence of datums it contains, with a span projection tying every
   datum back to the text it came from, or refuses with typed failures. Its
   product is a **datum** — plain nested data — not a syntax tree, and not
   JavaScript.
+- `skimming/` — the projection of `read`: the same source string drained into a
+  flat n-ary array for a tree view. Unlinked deliberately, because its own
+  `README.md` is not written yet; the link lands with it.
+
+The non-members, listed because a directory in a region reads as a member until
+something says otherwise:
+
+- [lib/](./lib/README.md) — the sub-tier. It owns no stage and projects none.
+  Members import **down** into it; nothing there imports a member, and nothing
+  there composes or runs anything of its own, so the rule that members do not
+  import each other is untouched.
+- [sandbox/](./sandbox/README.md) — a development harness. It bundles the real
+  module and serves it to a page, holds no second copy of anything, and is
+  imported by nothing.
 
 ## Navigation
 
 - Up: [`../README.md`](../README.md) — the shared `lib/` tier and its admission
   rules.
 - Architecture and decisions: [`./DOCS.md`](./DOCS.md).
-- The members: [`reading/`](./reading/README.md).
+- The members: [`reading/`](./reading/README.md); `skimming/`, unlinked until it
+  has a README.
+- The sub-tier: [`lib/`](./lib/README.md) — what two members share.

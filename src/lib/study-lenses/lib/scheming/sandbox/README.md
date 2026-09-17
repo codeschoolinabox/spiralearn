@@ -17,9 +17,18 @@ new behaviour.
 
 ## What it is, and the one thing it is not
 
-**It runs the real module.** `dev-server.mjs` bundles `reading/scan.ts`,
-`build.ts` and `read.ts` with esbuild and serves the result; the page imports
-that bundle. It contains no second copy of the reader.
+**It runs the real module.** `dev-server.mjs` bundles the reader's three
+implementation files — `scan.ts`, `build.ts` and `read.ts` — with esbuild and
+serves the result; the page imports that bundle. It contains no second copy of
+the reader.
+
+**`scan.ts` moves out of `reading/` and into `../lib/lexing/`**, and this
+harness is the one place that move is invisible to every automatic check: the
+entry is a **string** resolved against a directory constant inside an `.mjs`
+file, so `tsc` does not see it, eslint's import resolver does not see it, and no
+test runs the server. Both the `READING_DIRECTORY` constant and the `scan` entry
+line are repointed by hand in the same commit as the move, and the only check is
+to run the server and watch for an esbuild resolve error.
 
 That is the whole reason it is built this way. A hand-written JavaScript port
 would be a second statement of the same behaviour, free to drift from the first

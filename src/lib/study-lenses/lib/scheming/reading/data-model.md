@@ -65,8 +65,8 @@ house menu is pinned, so the sections are one per owned concern.
   module's single position currency. Line and column are a **restatement** of an
   offset, carried on every span so a consumer can render without re-scanning,
   never a second identity.
-- **A token's identity is its index** in scanning's output. Internal: no token
-  identity crosses into a result, and no published shape refers to one.
+- **A token's identity is its index** in the lexical stage's output. Internal:
+  no token identity crosses into a result, and no published shape refers to one.
 
 ## Ownership — who holds each shape
 
@@ -88,7 +88,12 @@ here means sole reference, not authorship:
   every failure in the merged list, each of which holds a span and two position
   objects a one-level freeze would leave mutable.
 - **Never held at all**: the token sequence and the builder's frame stack. Both
-  exist between the two stages and reach no result.
+  exist between the two stages and reach no result. **The token sequence is not
+  this module's to begin with** — it arrives from
+  [`../lib/lexing/`](../lib/lexing/README.md), which freezes nothing, so the
+  spans and failures inside it ARE held: this module owns and freezes every one
+  it publishes. Owning what you did not allocate is the whole content of that
+  seam, and `skimming/` owns the same objects from the same call.
 - **Not held, and not returned either — the source.** The module reads the
   caller's string and retains no reference to it. **A result does not carry its
   source**, so a consumer resolving a span to text must still be holding the
@@ -127,16 +132,17 @@ recompute:
   the result does not carry.
 - **The module's ground truth**: the datum sequence, every atom's kind and
   lexeme, the failure list, and the spans of **written** datums. Those spans are
-  the load-bearing case. Scanning measures each token against the one source and
-  building assembles a datum span from the token spans it is handed; either way
-  a span is **not recoverable from the datums**, because a datum carries no
-  trace of _where_ it came from even though an atom carries _what_ it came from.
-  That is the whole reason the projection has to be published by this stage
-  rather than derived by a later one — `read` is the only place that ever sees
-  text and structure at the same time.
+  the load-bearing case. **Lexing measures each token against the one source —
+  from a module one level down, which is where every position in a result is
+  actually produced** — and building assembles a datum span from the token spans
+  it is handed; either way a span is **not recoverable from the datums**,
+  because a datum carries no trace of _where_ it came from even though an atom
+  carries _what_ it came from. That is the whole reason the projection has to be
+  published by this stage rather than derived by a later one — `read` is the
+  only place that ever sees text and structure at the same time.
 - **An atom's kind is ground truth of a narrow kind, and the narrowness is the
-  point.** `k` asserts that the scanner classified this run of characters this
-  way. It asserts nothing about what the text _means_:
+  point.** `k` asserts that the lexical stage classified this run of characters
+  this way. It asserts nothing about what the text _means_:
   `{ k: 'integer', l: '1' }` says a numeral was written, not which number it
   denotes, and a consumer that builds the wrong number from it builds it without
   help or hindrance from here.
@@ -200,7 +206,7 @@ The type system cannot state these; the stages enforce them:
   by-path entry — and neither is recomputed, adjusted, or derived from the
   other. Building reads no characters, so it has nothing to re-classify _from_;
   this is what that ignorance buys, and it is why a consumer can trust `k` as
-  the scanner's own reading rather than as a second opinion.
+  the lexical stage's own reading rather than as a second opinion.
 
   **The four abbreviation symbols are the exception, and the only one.** `'a`
   scans to an `abbreviation` token whose lexeme is the apostrophe, and the atom
@@ -224,15 +230,19 @@ The type system cannot state these; the stages enforce them:
 Stated positively — these exist only between two points, and are part of the
 contract precisely because no artifact shows them:
 
-- **The token sequence.** Scanning's whole output exists only between the two
-  stages. It is never frozen, never published, and no published shape refers to
-  a token. Its TYPE, by contrast, is exported from `types.ts`: the shape crosses
-  two files, so it cannot be file-local — the accepted price of the split, not a
-  leak of the value.
+- **The token sequence.** The lexical stage's whole output exists only between
+  the two stages. It is never frozen, never published, and no published shape
+  refers to a token. Its TYPE, by contrast, is exported — from
+  **`../lib/lexing/types.ts`**, not from this directory's. The shape crosses
+  three files in two modules, so it cannot be file-local, and **where it lives
+  is no longer this module's ruling to make**: `README.md` § Where this sits
+  records the earlier one — _it settles where that shape lives: in `types.ts`,
+  exported_, meaning this directory's — as **overturned** (2026-09-17). The
+  premise survives; only the directory changed.
 - **The frame stack.** The builder's record of what is still open never leaves
   building; an unclosed frame becomes a failure, and the stack itself is
   discarded.
-- **A lexeme that reached no atom.** Scanning produces one for every token,
+- **A lexeme that reached no atom.** Lexing produces one for every token,
   including those a datum comment discards and those a failing read throws away;
   only a lexeme that is placed survives, on its atom. **The lexeme of a placed
   atom is written down** (human ruling 2026-09-17, replacing "handed to an
@@ -289,14 +299,14 @@ The reachable-illegal states deliberately left representable, and why:
 - **An atom whose kind and lexeme disagree** — `{ k: 'integer', l: 'foo' }` is
   representable and means nothing. The stages cannot produce one: for every atom
   built from an atom token, `k` and `l` are copied from that one token, which
-  scanning classified from those very characters; and the four abbreviation
+  lexing classified from those very characters; and the four abbreviation
   symbols, the only atoms built from no atom token, are minted from a fixed
   expansion table that pairs `'symbol'` with `quote`, `quasiquote`, `unquote`
   and `unquote-splicing` and admits nothing else. Consistent by construction
   either way, rather than by check. Expressing it in types would need a
   dependent type over five lexeme grammars, and would re-state inside the
-  contract what `scan.ts` already decided. Listed because a hand-written test
-  literal **can** reach it, and a suite is where one will appear first.
+  contract what the lexical stage already decided. Listed because a hand-written
+  test literal **can** reach it, and a suite is where one will appear first.
 
 ## Navigation
 

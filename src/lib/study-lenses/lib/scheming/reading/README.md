@@ -24,32 +24,45 @@ consumer** — a consumer imports these types and re-maps them into its own
 vocabulary; the dependency arrow points down into `lib/`, never up.
 
 There are no barrel files here. [`read.ts`](./read.ts) is the entry point a
-consumer imports. Its two stages, [`scan.ts`](./scan.ts) and
-[`build.ts`](./build.ts), are siblings rather than hidden helpers — each owns a
-named phase, states its own contract, and is covered by its own tests against
-real inputs (human ruling 2026-09-16). Two more files are importable and neither
-is part of `read`: [`is-pair.ts`](./is-pair.ts) and
-[`is-atom.ts`](./is-atom.ts), the narrowings a consumer walking a datum needs.
+consumer imports. **`read` is one stage in two halves, and only one of them
+lives in this directory.** The lexical half is
+[`../lib/lexing/`](../lib/lexing/README.md), a sub-tier both this module and
+`skimming/` import; the structural half is [`build.ts`](./build.ts), which turns
+its tokens into datums. They are no longer siblings — one is a level down — and
+the seam between them is now a module boundary rather than a file boundary.
+**Four files are importable here** and two of them are not part of `read`:
+[`is-pair.ts`](./is-pair.ts) and [`is-atom.ts`](./is-atom.ts), the narrowings a
+consumer walking a datum needs.
 
-**This departs from the house extraction rule, deliberately and on the record.**
-The rule is that a new file needs two or more call sites; each of these has
-exactly one. It is departed from because the two stages are separately
-_meaningful_, not merely separately _long_: scanning holds no structural
-knowledge and building reads no characters, and that seam is what the failure
-contract rests on, so it earns a boundary a reader can see. The tier already has
-sibling files at one call site — `screening/get-child-nodes-with-path.ts` has a
-single non-test importer, `screening/collect-violations.ts`.
+**This still departs from the house extraction rule, deliberately and on the
+record**, and the departure now covers one file rather than two. The rule is
+that a new file needs two or more call sites; `build.ts` has exactly one. It is
+departed from because the two halves are separately _meaningful_, not merely
+separately _long_: lexing holds no structural knowledge and building reads no
+characters, and that seam is what the failure contract rests on. The tier
+already has sibling files at one call site —
+`screening/get-child-nodes-with-path.ts` has a single non-test importer,
+`screening/collect-violations.ts`. The lexical half no longer needs this
+argument at all: it has two importers in two modules, which is the ordinary rule
+rather than a departure from it.
 
-**The price, accepted rather than discovered.** With `scan.ts` and `build.ts`
-separately tested, the **token shape becomes a governed contract**: it can no
-longer be reshaped during a Refactor step without rewriting two suites, and
-changing a file's input or output shape is an inter-file trigger requiring a
-check-in. It also settles where that shape lives: **in [`types.ts`](./types.ts),
-exported**. Keeping it file-local was the first instinct and is not available —
-the shape crosses two files, so it must be exported, and no file on this tier
-exports a type except a `types.ts`. The tier's apparent precedent does not
-transfer: `scanning/derive-input-elements.ts` declares a `TokenSpan` and never
-exports it, because nothing outside that file needs it.
+**The price, accepted rather than discovered, and it went up.** With the halves
+separately tested, the **token shape is a governed contract**: it cannot be
+reshaped during a Refactor step, and changing it is an inter-file trigger
+requiring a check-in. Reshaping it now means rewriting **three** test suites
+rather than two — `scan`'s, `build`'s and `skimming`'s — and the third belongs
+to a module this one does not own.
+
+**Where that shape lives is no longer this module's to settle.** This section
+once read _it settles where that shape lives: in `types.ts`, exported_ — meaning
+this directory's `types.ts` — and that ruling is **overturned** (2026-09-17).
+The shape lives in [`../lib/lexing/`](../lib/lexing/README.md)'s `types.ts`,
+because two modules hold it and neither may import the other. What survives of
+the old argument is its premise: a shape that crosses a boundary must be
+exported, and no file on this tier exports a type except a `types.ts`. Only the
+directory changed. **This module's `types.ts` re-exports none of it** — a
+consumer imports `../lib/lexing/types.js` by path, because a re-export would
+give the region two names for one type.
 
 ### Two divergences from Scheme, named because a reader will assume otherwise
 
@@ -86,92 +99,53 @@ at reading** and **silent on meaning**.
 
 ## Which Scheme
 
-The reference grammar is **R7RS-small**, restricted to the forms listed under
-"Scope of the syntax" below. Six consequences a caller depends on, stated rather
-than left to the grammar:
+The reference grammar is **R7RS-small**. **The grammar itself is lexical and is
+stated once, in
+[`../lib/lexing/README.md` § Which Scheme](../lib/lexing/README.md#which-scheme)**
+— case sensitivity, what ends a token, the six-character whitespace set, `#`
+dispatch, the bar rule, what a token-abandoning fault does, and the seven-member
+escape table with what each escape decodes to. Every one of those is a fact
+about characters, and this module reads none.
 
-- **Symbols are case-sensitive.** `Foo` and `foo` are two symbols. (R5RS folded
-  case; R7RS does not, and this reader follows R7RS.)
-- **A token ends at whitespace or at one of `(`, `)`, `[`, `]`, `"`, `;`, `|`.**
-  Nothing else terminates a symbol, so `a'b` is one symbol named `a'b`, not `a`
-  followed by a quoted `b`. `|` is a terminator even though bar-notation is out
-  of scope — without it `|foo bar|` would lex as the two ordinary symbols `|foo`
-  and `bar|` and quietly succeed instead of refusing.
-- **`#` dispatches.** `#t`, `#f`, `#;` and `#|` are their own tokens; `#`
-  followed by anything else begins an unreadable token that runs to the next
-  terminator. This keeps `#x1F`, `#\a` and `#true` as **one** refused token
-  each, rather than a bare `#` followed by a stray symbol. It does **not**
-  change `#(1 2)`: `(` is a terminator, so that still scans as a refused `#` and
-  then an ordinary list. The caller sees one failure there because the read is
+Two consequences of that grammar belong here, because they are about what `read`
+does with what it is handed:
+
+- **`#(1 2)` reaches a caller as ONE failure, and that is composition rather
+  than lexing.** `(` terminates the `#`, so the lexical stage produces a refused
+  bare `#` **plus the list's own four ordinary tokens** [measured: `scan('#(1
+  2)')` → 4 tokens, 1 failure]. The caller sees one failure because a read is
   all-or-nothing and the list is discarded — not because the two were ever lexed
-  as one token, and a test against `scan.ts` alone must expect both.
-- **A `|` refuses alone, one character** (human ruling 2026-09-16), unlike `#`,
-  which runs to the next terminator. `|foo bar|` is therefore two
-  `unreadable-token` failures at offsets 0 and 8 and two ordinary symbol tokens,
-  `foo` and `bar` — the failure points at the character that is actually
-  unreadable rather than swallowing a readable symbol into its span. This is
-  what "one per bar" under § Scope of the syntax counts.
-- **A token-abandoning fault produces a failure and NO token.** An unreadable
-  run, an unterminated string and an unterminated block comment each record a
-  failure and contribute nothing to the token sequence, each for its own reason:
-  `TokenKind` is a closed ten-member vocabulary with no shape for an unreadable
-  run; a string is an all-or-nothing decode that emits only on completion; and a
-  block comment emits no token whether or not it terminates, so an unterminated
-  one has nothing to suppress. So `#x1F foo` yields `foo` as its **first**
-  token, and `a|` is one symbol token plus one `unreadable-token` failure, not
-  two tokens. `invalid-escape` is the one lexical fault this does **not**
-  describe: its token completes and is emitted — see § Ubiquitous language,
-  **Lexical fault**.
-- **The legal string escapes are `\a`, `\b`, `\t`, `\n`, `\r`, `\"` and `\\`**,
-  and each decodes to the character R7RS-small names for it: alarm `U+0007`,
-  backspace `U+0008`, tab `U+0009`, linefeed `U+000A`, return `U+000D`, the
-  quotation mark, and the backslash. The targets are spelled out because five of
-  the seven coincide with JavaScript's own escapes and `\a` does not —
-  JavaScript has no `\a`, so an implementation reaching for a native unescape
-  gets six right by accident and silently decodes alarm to a literal `a`. Every
-  other backslash sequence — R7RS's `\xHH;` and its line continuation included —
-  is an `invalid-escape` failure, and the offending escape is then taken
-  literally rather than ending the string. **The failure spans the two
-  characters of the escape**, not the string around it, and a string holding
-  several bad escapes yields one failure each (human ruling 2026-09-16). It is
-  the only fault recorded inside a token that still completes, and so the only
-  one whose span is narrower than the thing that produced it — pointing at the
-  whole token would make one bad `\q` highlight an entire string. Because a
-  string's lexeme is its _decoded_ content, this table is part of the contract,
-  not an implementation detail.
+  as one token. **A test written against the lexical stage alone must expect
+  both**, and a test written here must expect one; a test that expects the same
+  number from both is testing neither.
+- **A lexical failure ends the read, whatever it was.** The stage below is total
+  and hands back a complete token sequence alongside its failures; this module
+  then refuses the whole source. So the lexical/structural distinction is
+  invisible in a `ReadResult` — both arrive in one list, ordered by span — and
+  it is visible only to something calling the lexical stage directly.
 
 ## Ubiquitous language
 
 ### The material
 
-- **Source** — the raw Scheme text handed in: one `string`, complete. Not a
-  file, not a port, not a stream.
-- **Token** — one lexical unit: a delimiter, an atom's text, an abbreviation
-  prefix, a datum-comment marker. **No token appears in a result**, and no
-  published shape refers to one — but the type is exported from
-  [`types.ts`](./types.ts) rather than kept file-local, because scanning and
-  building are separate files and the shape genuinely crosses between them. It
-  is a governed contract, not a free implementation detail: that is the price of
-  the split, named under the design commitments.
-- **Atmosphere** — everything between tokens that is not itself a token:
-  whitespace, line comments and block comments. Lisp's own word for the material
-  a scanner skips, glossed here because it is the one term this module's code
-  uses that its documents otherwise never name. Atmosphere produces nothing — no
-  token, and no trace in any span.
-- **Lexeme** — a token's text **as the atom built from it carries it**: the
-  token's source text with only the delimiters and escapes the reader itself
-  owns already resolved. For a symbol, integer, decimal or boolean that is the
-  verbatim source text (`1.5`, `foo`, `#t`) — so a consumer building its own
-  numeric model never has to re-**classify**. For a string it is the **decoded**
-  content, because escape processing is the reader's own: it must decode to find
-  the closing quote at all. That asymmetry is the definition, not an exception
-  to it.
+**Source**, **Token**, **Token kind**, **Atmosphere** and **Lexeme** are the
+lexical stage's vocabulary and are defined in
+[`../lib/lexing/README.md` § The material](../lib/lexing/README.md#the-material--ubiquitous-language).
+They are not restated here; two notes about how this module _uses_ them are:
 
-  **One genuine exception, and it is the only one:** the symbol an abbreviation
-  expands to has no source text — `'a` contains no word `quote`. Its lexeme is
-  the expansion name (`quote`, `quasiquote`, `unquote`, `unquote-splicing`),
-  while its **span** is the prefix's. A consumer interning symbol names must
-  expect these four alongside the ones it can point at.
+- **No token appears in a result**, and no published shape refers to one. The
+  type crosses a module boundary now rather than a file boundary, which raises
+  the price of reshaping it from two test suites to three — see § Where this
+  sits.
+- **The lexeme exception is this module's, in addition to what lexing
+  produces.** Lexing's definition covers every token it emits. But the symbol an
+  abbreviation expands to has **no token at all** — `'a` contains no word
+  `quote` and the lexical stage says so explicitly — so this module mints that
+  lexeme itself from a fixed expansion table: the expansion name (`quote`,
+  `quasiquote`, `unquote`, `unquote-splicing`), with the **prefix's** span. A
+  consumer interning symbol names must expect these four alongside the ones it
+  can point at. This is not an exception to lexing's rule; it is a datum with no
+  lexical origin, produced after lexing has finished.
 
 - **Datum** — one thing read. The product of reading; the unit a consumer
   receives. Not a _value_ in the Scheme sense — this module's own commitments
@@ -238,19 +212,22 @@ than left to the grammar:
 
 ### Locating a datum
 
-- **Offset** — a position in the source counted in **UTF-16 code units**, which
-  is what JavaScript's own `length` counts, so a character outside the Basic
-  Multilingual Plane occupies two offsets. Pinned because the offset index's
-  length is asserted to equal the source's `length`, and a code-point count
-  would quietly falsify the one cheap guard a consumer has against joining a
-  span to the wrong string. Line endings: `\n` ends a line, a `\r\n` pair ends
-  one line rather than two, and a lone `\r` does not end a line.
-- **Span** — a half-open range of source, `[start, end)` in offsets, carrying
-  the line and column of **both** ends so a multi-line region can be underlined
-  to its close. Line is **1-based** and column is **0-based**, matching the
-  convention the tier already uses
-  ([`../../loop-guard/types.ts`](../../loop-guard/types.ts),
-  [`../../engine/types.ts`](../../engine/types.ts), and acorn beneath both).
+**Offset** and **Span** are the lexical stage's and are defined in
+[`../lib/lexing/README.md` § The material](../lib/lexing/README.md#the-material--ubiquitous-language):
+offsets are UTF-16 code units, a span is half-open `[start, end)` carrying the
+line and column of **both** ends, line 1-based and column 0-based. **Every span
+in a `ReadResult` was measured there**, and this module converts no offset into
+a line and column — needing to would mean the seam had been crossed.
+
+One consequence is this module's alone and does not follow from lexing's
+definition: **the offset index's length is asserted to equal the source's
+`length`**, which is the one cheap guard a consumer has against joining a span
+to the wrong string. That guard is why the UTF-16 pin is load-bearing here and
+not merely stated — a code-point count would quietly falsify it. The tier's
+convention the positions match:
+[`../../loop-guard/types.ts`](../../loop-guard/types.ts),
+[`../../engine/types.ts`](../../engine/types.ts), and acorn beneath both.
+
 - **Datum path** — a stable, dot-delimited address for one datum inside the
   result, rooted at `$`: the sequence index, then one slot per step — `0` for a
   car, `1` for a cdr. `$.0.1.0` is the second element of the first form. A plain
@@ -425,38 +402,40 @@ has to know where it stops:
   Not a stage of this module; named because it is the design's audience.
 - **Ingest** — the moment a consumer walks a result and builds its own values
   from it. The one place transformation happens, and it is outside this module.
-- **Scan outcome** and **build outcome** — what each stage hands the next: the
-  token sequence with lexical failures, and the datum graph with both
-  projections and structural failures. Internal to the seam; neither is a read
-  result, and the datums inside a build outcome are provisional until settling.
+- **Scan outcome** and **build outcome** — what each stage hands the next.
+  `ScanOutcome` is the lexical tier's and is defined in
+  [`../lib/lexing/README.md` § The material](../lib/lexing/README.md#the-material--ubiquitous-language);
+  **build outcome** is this module's: the datum graph with both projections and
+  the structural failures. Internal to the seam; neither is a read result, and
+  the datums inside a build outcome are provisional until settling.
 
 ### The boundary machinery
 
-- **Read failure** — one typed refusal: a **cause** naming what is wrong, and a
-  **span** saying where. A value, never a thrown exception.
-- **Cause** — a member of the reader's closed failure vocabulary. Each names one
-  source condition; the vocabulary is enumerated in the refusal map below and
-  carried in [`types.ts`](./types.ts).
-- **Lexical fault** — a fault scanning finds, of which there are two kinds and
-  the distinction is mechanical rather than stylistic. A **token-abandoning
-  fault** cannot finish or cannot classify a token: an unreadable run, an
-  unterminated string, an unterminated block comment. It records a failure,
-  emits **no** token. Resumption is NOT uniform across the three, and stating it
-  at class level is the mistake this sentence exists to avoid: an unreadable run
-  ends at the next token delimiter and the scan resumes there, while an
-  unterminated string or block comment has already consumed the source to its
-  end, so there is nothing to resume into — which is exactly why `"foo (bar`
-  yields no tokens at all rather than `(` and `bar`, and why the open delimiter
-  never reaches building to open a phantom frame. An **in-token fault** is
-  recorded while a token that still completes is being read: `invalid-escape` is
-  the only one. It records a failure, the token is emitted anyway, and the scan
-  continues **inside** that token — to the string's closing quote — rather than
-  resuming at a delimiter, which is what keeps the rest of the string from
-  leaking out to be lexed as code. Every universal statement about scanning's
-  faults in this module's documents is a statement about the token-abandoning
-  kind unless it names the other.
+- **Failure** and **cause** are the lexical tier's, not this module's, and the
+  identifiers say so: `SourceFailure` is one typed refusal — a **cause** naming
+  what is wrong and a **span** saying where, a value and never a thrown
+  exception — and `SourceFailureCause` is the closed nine-member vocabulary of
+  what can be wrong. Both are defined in
+  [`../lib/lexing/README.md` § The material](../lib/lexing/README.md#the-material--ubiquitous-language),
+  imported from `../lib/lexing/types.js`, and carried in **no** `types.ts` of
+  this module's. **This entry once read "a member of _the reader's_ closed
+  failure vocabulary… enumerated in the refusal map below and carried in
+  `types.ts`"**, and all three clauses are now false: the vocabulary is shared
+  with `skimming/`, the map below no longer enumerates the lexical rows, and
+  this directory's `types.ts` re-exports none of it. What is this module's is
+  **which five of the nine it constructs** — see § Owns.
+- **Lexical fault** — defined in
+  [`../lib/lexing/README.md` § The material](../lib/lexing/README.md#the-material--ubiquitous-language):
+  two kinds, **token-abandoning** and **in-token**, distinguished mechanically
+  by whether the token survives. Not restated here — it was, at length, and the
+  two copies had already drifted before either was committed. The consequence
+  this module depends on: an unterminated string has consumed the source to its
+  end, so `"foo (bar` yields **no tokens at all** rather than `(` and `bar`, and
+  **the open delimiter never reaches building to open a phantom frame**. That
+  last clause is the composition's and is why the entry is pointed at rather
+  than deleted.
 - **Structural fault** — a fault building finds: a token it cannot place, or a
-  frame still open when the tokens run out. Never found by scanning, which holds
+  frame still open when the tokens run out. Never found by lexing, which holds
   no structural knowledge.
 - **Frame** — one open delimiter the builder is still collecting into. Frames
   nest; an open delimiter pushes one, a matching close pops it, and any frame
@@ -482,36 +461,25 @@ reader that made it would have to make it for everyone.
 
 ### Homonyms, resolved here rather than in review
 
-- **Symbol** has three senses in reach of this module, and only the first is
-  this module's: (1) a **Scheme symbol**, an interned name — `foo`, `+`, `set!`;
-  (2) the JavaScript `Symbol` primitive, which this module **does not use**
-  anywhere, for the reason in the design commitments; (3) "symbol name" meaning
-  a code identifier, which is how the repo's own documentation rules use the
-  word. Unqualified, **symbol** here means sense (1).
-- **Quote** has four: the `'` abbreviation; the `quote` symbol it expands to;
-  the `(quote x)` list that results; and the `"` quotation mark that delimits a
-  string. The failure vocabulary therefore avoids the word entirely — a prefix
-  with nothing after it is a **dangling prefix**, whichever prefix it was.
-- **Delimiter** has two, and both are load-bearing here: (1) a **bracket
-  delimiter**, one of `(`, `)`, `[`, `]`, which opens or closes a frame — this
-  is the sense in `delimiter-mismatch`; (2) a **token delimiter**, any character
-  that ends a token, which is the bracket delimiters plus whitespace, `"`, `;`
-  and `|`. Where either could be meant, the prose says which.
-- **Prefix** means any of the **five** forms that sit in front of a datum and
-  consume it: the four abbreviations, plus the datum comment `#;`. The four
-  abbreviations expand into a list; `#;` discards. They share a failure cause
-  (`dangling-prefix`) because they share the condition — a prefix with nothing
-  after it — so the glossary counts five prefixes and four abbreviations, and
-  those are different counts of different things.
+**Symbol**, **Quote**, **Delimiter**, **Prefix** and the **failure / refusal**
+pair are resolved once, in
+[`../lib/lexing/README.md` § Homonyms](../lib/lexing/README.md#homonyms-resolved-here-rather-than-in-review),
+because each is a collision over a word the lexical vocabulary owns. Two of them
+carry a consequence here that the shared entry does not state:
+
+- **Symbol**, sense (1), reaches this module as a token kind and leaves it as an
+  atom kind — plus the four abbreviation symbols, which arrive as no token at
+  all. So "every symbol in the result" is a larger set here than "every `symbol`
+  token" below.
+- **Prefix**'s five-versus-four split is the reason `dangling-prefix` is this
+  module's to construct: the condition is structural (_nothing after it_), and
+  the lexical stage cannot see what follows a token.
 - **Reading** collides with a word this tier already owns. On the `lib/` tier "a
   reading of" means an interpretation or projection of facts —
   [`../../distilling/README.md`](../../distilling/README.md) and
   [`../../scanning/README.md`](../../scanning/README.md) both use it that way.
   Here, **reading** means Scheme's `read` stage: text to datum. The module is
   named for the stage, not for the tier's sense.
-- **Failure** and **refusal** are one concept, not two. The **value** is a read
-  failure; the **map** of every condition that produces one is the refusal map
-  below. Both words are kept because each reads correctly in its own place.
 - **Kind** has two senses and both are this module's: a **token kind**, which is
   lexical and has ten members including the delimiters and the datum-comment
   marker; and an **atom kind**, which is the five of those a datum can be built
@@ -536,9 +504,6 @@ reader that made it would have to make it for everyone.
 
 ### Owns
 
-- **Scanning** — delimiters, atoms, comments, string escapes, abbreviation
-  prefixes and the datum-comment marker. Deciding where each token starts and
-  ends, what kind it is, and what span it occupies.
 - **Building** — assembling tokens into pairs, resolving the dot into an
   improper tail, expanding each abbreviation into its two-element list,
   discarding the datum a datum comment marks, and building each atom from the
@@ -548,14 +513,29 @@ reader that made it would have to make it for everyone.
   which is the only stage holding paths and spans at the same time; inverting
   by-path into the per-character index is a pass over the source's length, and
   it belongs there rather than to the entry point.
-- **The failure vocabulary and its spans** — which conditions are failures, what
-  each is called, and where each one points.
+- **Constructing five of the nine failures, and where each one points** — the
+  structural causes: `unclosed-list`, `unexpected-close`, `delimiter-mismatch`,
+  `dangling-prefix` and `misplaced-dot`. **The vocabulary itself is not this
+  module's** — all nine are named and defined in
+  [`../lib/lexing/README.md`](../lib/lexing/README.md), because `skimming/`
+  **reports** eight of them — the four `scan` hands it plus four it constructs —
+  and a vocabulary split two ways would be two vocabularies. What is owned here
+  is which of the nine this module can produce, and the span each carries.
 - **Error recovery** — continuing past a failure far enough to find the next
   independent one, so a caller sees several problems rather than one at a time.
 - **Classifying every atom** — deciding which of the five kinds a lexeme is, and
   publishing that decision on the atom so no consumer re-derives it.
 
 ### Excludes
+
+- **Lexing, now that it is a module of its own.** Delimiters, atoms, comments,
+  string escapes, abbreviation prefixes and the datum-comment marker — deciding
+  where each token starts and ends, what kind it is, and what span it occupies —
+  were owned here and are now [`../lib/lexing/`](../lib/lexing/README.md)'s.
+  This bullet moved from **Owns** to **Excludes** on 2026-09-17 and is recorded
+  rather than deleted, because a reader who knew the old list needs to see that
+  the line moved rather than that the subject vanished. `read` still performs
+  it; this directory no longer implements it.
 
 - **Evaluation, in every form.** Nothing here applies a procedure, looks up a
   binding, or runs anything. An evaluator is a future sibling in this region,
@@ -581,23 +561,34 @@ reader that made it would have to make it for everyone.
 
 ## Scope of the syntax
 
-**Read:** parentheses and brackets · symbols · integers · decimals, exponent
-notation included (`1e5`, `1.5e-3`, `5.`, `-.5`, `+5`) · strings with the escape
-table above · `#t` and `#f` · `;` line comments · `#| ... |#` block comments,
-nesting · `#;` datum comments · dotted pairs · the four abbreviations `'`,
-`` ` ``, `,` and `,@`.
+**Which forms lex and which refuse is the lexical stage's list**, and it is
+stated once, in
+[`../lib/lexing/README.md` § Scope of the syntax](../lib/lexing/README.md#scope-of-the-syntax):
+what is lexed, what refuses as `unreadable-token`, why a vector is a partial
+refusal rather than a whole one, and why the infinities and NaNs lex as ordinary
+symbols rather than refusing. **That last row corrects what this section used to
+claim** — `+inf.0`, `-inf.0`, `+nan.0` and `-nan.0` were listed here among the
+`unreadable-token` refusals, and they are not [measured: `scan('+inf.0')` → one
+`symbol` token, zero failures]. A consumer that wants them refused is adding a
+rule, not restoring one.
 
-**Not read** — each is an `unreadable-token` failure, not a silent acceptance:
-vectors `#(...)` · character literals `#\a` · radix prefixes (`#x`, `#b`, `#o`,
-`#d`) · exactness prefixes (`#e`, `#i`) · the long booleans `#true` / `#false` ·
-rationals · complex numbers · the infinities and NaNs (`+inf.0`, `-nan.0`) ·
-symbol bar-notation `|foo bar|` — which refuses as **two** `unreadable-token`
-failures, one per bar, because `|` terminates a token and neither bar can begin
-a readable one.
+What this module adds to that list is structural and is the whole of its
+addition:
 
-Brackets match their own kind — `(` closes with `)` and `[` with `]` — which is
-what makes a mismatch detectable. Bracket kind carries **no** information into
-the datum: `[1 2]` and `(1 2)` read as the same datum.
+- **Dotted pairs.** The lexical stage emits a `dot` token wherever a `.` stands
+  alone; whether that position is a legal dotted tail is decided here, and
+  `misplaced-dot` is the refusal.
+- **Abbreviation expansion.** `'`, `` ` ``, `,` and `,@` arrive as
+  `abbreviation` tokens and leave as two-element lists headed by a minted
+  symbol. The prefix with nothing after it is a `dangling-prefix`, decided here.
+- **Datum comments.** `#;` arrives as a bare marker, because where the datum it
+  discards _ends_ is a structural question. This module answers it.
+- **Brackets match their own kind** — `(` closes with `)` and `[` with `]` —
+  which is what makes a mismatch detectable. **Bracket kind carries no
+  information into the datum: `[1 2]` and `(1 2)` read as the same datum.** The
+  lexical half of that — that brackets tokenize exactly as parentheses do —
+  belongs to the stage below; the datum half is this module's, and the two are
+  separate claims that happen to point the same way.
 
 ## Edge cases (the refusal map)
 
@@ -611,32 +602,35 @@ datums, even though the reader kept reading past that failure to find more.
 Partial datums are used to keep the scan going and are then discarded. An
 evaluator must never be handed a partially-read program.
 
-| source                                        | result                                                                                                                                                       |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| empty, or only whitespace and comments        | success, an empty datum sequence                                                                                                                             |
-| `(((`                                         | three `unclosed-list` failures, one per unclosed open                                                                                                        |
-| `(a (b (c`                                    | three `unclosed-list` failures                                                                                                                               |
-| `)))`                                         | three `unexpected-close` failures; each stray close is discarded                                                                                             |
-| `(a]`                                         | **one** `delimiter-mismatch` — the mismatched close consumes the frame, so no second failure is reported for the same typo                                   |
-| `'` alone, `,@` or `#;` with nothing after it | one `dangling-prefix`                                                                                                                                        |
-| `(a . )`, `(. a)`, `a . b` at top level       | one `misplaced-dot`                                                                                                                                          |
-| `(a . b . c)`                                 | one `misplaced-dot`, at the second dot                                                                                                                       |
-| `"foo (bar`                                   | one `unterminated-string`. The `(` is string content, so **no** spurious `unclosed-list` — this is what scanning the whole source first buys                 |
-| `(foo "bar)`                                  | `unterminated-string` **and** `unclosed-list` — the string swallows the `)`, so the list really is unclosed. Two failures for one typo, and both are true    |
-| `"a\qb"`                                      | one `invalid-escape`, spanning the two characters `\q`. The escape is taken literally and the scan continues to the closing quote, so nothing cascades       |
-| `"a\qb\zc"`                                   | **two** `invalid-escape` failures, one per escape, each spanning its own two characters                                                                      |
-| `"a\qb` with no closing quote                 | **two** failures, and both are true: one `unterminated-string` over the whole literal and one `invalid-escape` inside it. The scanner found both in one pass |
-| `#\| a note` with no `\|#`                    | one `unterminated-block-comment`                                                                                                                             |
-| `#;(a`                                        | one `unclosed-list`. A datum comment discards a datum the builder **built**, so a malformed one still fails — commenting out broken code does not hide it    |
-| `#;#;a b`                                     | success, an empty datum sequence — chained datum comments discard two datums                                                                                 |
-| `#;'(1 2) x`                                  | success, one datum `x` — the prefix takes the whole quoted form, not just the apostrophe                                                                     |
-| `1.2.3`, `1e`, `#x1F`, `#true`                | one `unreadable-token` each                                                                                                                                  |
-| `.5`, `5.`, `+5`, `-.5`, `1e5`                | success — numbers, every one                                                                                                                                 |
-| `...`, `+`, `-`, `->list`, `a'b`              | success — each is an ordinary symbol                                                                                                                         |
-| `[1 2]`                                       | success, and the same datum as `(1 2)`                                                                                                                       |
+| source                                        | result                                                                                                                                                    |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| empty, or only whitespace and comments        | success, an empty datum sequence                                                                                                                          |
+| `(((`                                         | three `unclosed-list` failures, one per unclosed open                                                                                                     |
+| `(a (b (c`                                    | three `unclosed-list` failures                                                                                                                            |
+| `)))`                                         | three `unexpected-close` failures; each stray close is discarded                                                                                          |
+| `(a]`                                         | **one** `delimiter-mismatch` — the mismatched close consumes the frame, so no second failure is reported for the same typo                                |
+| `'` alone, `,@` or `#;` with nothing after it | one `dangling-prefix`                                                                                                                                     |
+| `(a . )`, `(. a)`, `a . b` at top level       | one `misplaced-dot`                                                                                                                                       |
+| `(a . b . c)`                                 | one `misplaced-dot`, at the second dot                                                                                                                    |
+| `"foo (bar`                                   | one `unterminated-string`. The `(` is string content, so **no** spurious `unclosed-list` — this is what lexing the whole source first buys                |
+| `(foo "bar)`                                  | `unterminated-string` **and** `unclosed-list` — the string swallows the `)`, so the list really is unclosed. Two failures for one typo, and both are true |
+| `#;(a`                                        | one `unclosed-list`. A datum comment discards a datum the builder **built**, so a malformed one still fails — commenting out broken code does not hide it |
+| `#;#;a b`                                     | success, an empty datum sequence — chained datum comments discard two datums                                                                              |
+| `#;'(1 2) x`                                  | success, one datum `x` — the prefix takes the whole quoted form, not just the apostrophe                                                                  |
+| `[1 2]`                                       | success, and **the same datum** as `(1 2)` — bracket kind reaches no datum. That they tokenize alike is the stage below's claim, not this row's           |
+
+**The lexical rows are not repeated here.** Every purely lexical refusal — the
+escape table, unterminated strings and block comments, unreadable tokens, and
+the numbers and symbols that succeed — is mapped once in
+[`../lib/lexing/README.md` § The refusal map](../lib/lexing/README.md#the-refusal-map--this-seams-rows),
+and each reaches a caller through this module unchanged except for being merged
+into one ordered list and turned all-or-nothing. **The rows that stay above are
+the ones where reading says something lexing does not**, `"foo (bar` and
+`(foo "bar)` above all: one failure at the lexical stage for both, **one and
+two** here.
 
 **Failures arrive in source order** — by span start, then by span end, then
-scanning's before building's. The reader attempts no repair: it never inserts a
+lexing's before building's. The reader attempts no repair: it never inserts a
 missing delimiter, never guesses an intended one, and never re-reads under a
 different assumption. One consequence is worth stating rather than discovering:
 a single missing close delimiter at the end of a six-deep definition reports
@@ -785,11 +779,30 @@ which one you meant.
   is structural rather than promised: there is nothing to run, so there is
   nothing to run badly.
 - **The result is frozen, with no exception anywhere.** Every object in it was
-  built by this module, and nothing from outside the module ever arrives, so
-  there is no exception set for anything to consult. **What removed the
-  exception was removing the foreignness** — the previous design held one
-  foreign reference per atom and had to state the freeze as "everywhere except
-  at the leaves".
+  built by this module **or handed to it by the lexical stage, which freezes
+  nothing on purpose**, so there is no exception set for anything to consult.
+  **What removed the exception was removing the foreignness** — the previous
+  design held one foreign reference per atom and had to state the freeze as
+  "everywhere except at the leaves".
+
+  **The counterpart obligation, stated here because a rule written on one side
+  of a seam is a rule that gets dropped at the seam:** `scan` freezes nothing
+  [measured: `Object.isFrozen` is `false` for the outcome, both arrays, and
+  every token, span, position and failure it returns], and every span and every
+  failure **this module's own call** receives is **owned and frozen by this
+  module**. Those objects travel by reference — a span becomes a by-path entry,
+  a failure is merged into the refusal list — so nothing below may pool a span
+  **or a position**, or adjust either after measuring it, and this module must
+  not assume one arrived frozen.
+  [`../lib/lexing/DOCS.md` § Decisions](../lib/lexing/DOCS.md#decisions) states
+  the same seam from the other side.
+
+  **`skimming/` carries the same obligation, and NOT because it holds these
+  objects.** `read` and `skim` each take a `string` and each call `scan`
+  themselves, so two calls produce two disjoint object graphs and no span is
+  ever held by both modules at once. What the move changed is **blast radius**:
+  a pooled or post-adjusted span corrupts whichever consumer made the call, and
+  there are now two modules that can be the victim where before there was one.
 
   **Nothing recurses over the datum graph to do it.** A graph's depth is the
   source's nesting depth, so a freeze there would put a call-stack ceiling on
@@ -829,11 +842,15 @@ which one you meant.
   fixed.
 
 - **Block comments and datum comments are read, not refused** (human ruling
-  2026-09-16). `#| ... |#` nests and vanishes during scanning; `#;` is scanned
-  to a marker token and discards the next datum the **builder** completes.
-  Placing `#;` in building rather than scanning is what keeps scanning free of
-  structural knowledge: nesting, `#;'(1 2)` and `#;` before a dotted tail all
-  fall out of rules the builder already has.
+  2026-09-16). **That `#| ... |#` nests, counted by depth, is lexical and is
+  stated below the seam** — see
+  [`../lib/lexing/README.md` § What this seam excludes](../lib/lexing/README.md#what-this-seam-excludes),
+  which is also where the reason lives: nesting is depth-counting, not bracket
+  matching. What is this module's is `#;`, which arrives as a bare marker token
+  and discards the next datum the **builder** completes. Placing `#;` here
+  rather than below is what keeps the lexical stage free of structural
+  knowledge: `#;'(1 2)` and `#;` before a dotted tail both fall out of rules the
+  builder already has, and neither is answerable from characters alone.
 - **Comments produce no datum at all.** No comment survives into the output in
   any form, and no comment text appears in any span. A consumer that needs
   comments needs a different stage.
@@ -842,15 +859,19 @@ which one you meant.
   Nothing is revisited, so there is no second pass to keep in step with the
   first — and a datum a datum comment discards is never placed, so no atom is
   ever built for text that was commented out.
-- **Reading is linear in the source, and nothing is capped.** Time and memory
-  both grow with the source's length — the offset index alone is one slot per
-  character — and the failure list is unbounded, so a source of ten thousand
-  open delimiters yields ten thousand failures, each carrying a span. That is
-  the honest consequence of enumerating every independent problem rather than
-  stopping at the first. **A caller feeding source of unbounded or untrusted
-  size owns that budget**; the reader imposes no maximum length, no failure cap
-  and no time limit, and inventing one here would make every consumer enforce a
-  number this module cannot choose for them.
+- **Reading is linear in the source, and nothing is capped.** **The lexical half
+  of this claim is stated below the seam** — one monotonic cursor, no
+  re-reading, lookahead bounded at two characters
+  ([`../lib/lexing/README.md` § Design commitments](../lib/lexing/README.md#design-commitments))
+  — and this bullet is the composition's. Time and memory both grow with the
+  source's length — the offset index alone is one slot per character — and the
+  failure list is unbounded, so a source of ten thousand open delimiters yields
+  ten thousand failures, each carrying a span. That is the honest consequence of
+  enumerating every independent problem rather than stopping at the first. **A
+  caller feeding source of unbounded or untrusted size owns that budget**; the
+  reader imposes no maximum length, no failure cap and no time limit, and
+  inventing one here would make every consumer enforce a number this module
+  cannot choose for them.
 - **Depth is bounded by memory, not by the call stack.** Both stages are
   iterative and nothing recurses over the finished graph, so no source nests too
   deeply for the reader itself and there is no too-deep failure cause. The
@@ -863,26 +884,31 @@ code of any kind: one string in, one wholly frozen value out. Every behavior is
 therefore directly unit-testable against real inputs, with nothing mocked and
 nothing injected — there is nothing to inject.
 
-The five importable files are five test subjects, covered bottom-up — the three
-`read` composes, then the two guards that stand beside it. The guards are last
-because they depend on nothing: they are pure predicates over a datum, and their
-suites own the narrowing each exists for — that `Array.isArray` is not a
-substitute for one, and that the atom's test is positive so a future third datum
-shape is refused rather than absorbed.
+The **four** importable files here are four test subjects, covered bottom-up —
+the two `read` composes, then the two guards that stand beside it. The guards
+are last because they depend on nothing: they are pure predicates over a datum,
+and their suites own the narrowing each exists for — that `Array.isArray` is not
+a substitute for one, and that the atom's test is positive so a future third
+datum shape is refused rather than absorbed.
 
-- [`scan.ts`](./scan.ts) is a leaf — source string in, tokens and lexical
-  failures out. Its suite owns the escape table, the comment forms, number and
-  symbol lexing, token spans, and lexical recovery.
-- [`build.ts`](./build.ts) composes nothing but consumes scanning's real output
-  shape. Its suite owns frames, dotted tails, abbreviation expansion, datum
-  comments, the kind and lexeme each atom carries, the path and span
-  projections, and structural recovery.
-- [`read.ts`](./read.ts) is covered against the **real** siblings, never mocks —
-  `vi.mock` on a sibling here would paper over the seam these tests exist to
-  check. Its suite owns the freeze, the ok-union, and the cases that only appear
-  when both stages run: `"foo (bar` is a lexical failure that must **not**
-  produce a structural one, and `(foo "bar)` is the case where it genuinely must
-  produce both.
+**The lexical suite is no longer in this directory.** `scan.test.ts` moved with
+its subject into [`../lib/lexing/`](../lib/lexing/README.md) and owns what it
+always owned — the escape table, the comment forms, number and symbol lexing,
+token spans, and lexical recovery. Nothing here re-tests it, and a lexical
+expectation written in this directory is a duplicate rather than a check: it
+would pass for as long as the seam holds and say nothing when it breaks.
+
+- [`build.ts`](./build.ts) composes nothing but consumes the lexical stage's
+  real output shape. Its suite owns frames, dotted tails, abbreviation
+  expansion, datum comments, the kind and lexeme each atom carries, the path and
+  span projections, and structural recovery.
+- [`read.ts`](./read.ts) is covered against the **real** stages, never mocks —
+  `vi.mock` on the lexical module here would paper over the seam these tests
+  exist to check, and it is now a cross-module seam, which is the kind most
+  worth not mocking. Its suite owns the freeze, the ok-union, and the cases that
+  only appear when both stages run: `"foo (bar` is a lexical failure that must
+  **not** produce a structural one, and `(foo "bar)` is the case where it
+  genuinely must produce both.
 
 **On writing cons-cell expectations.** Inline data only, no shared fixtures, so
 a whole-graph literal is written out every time — and under tagged atoms that is
@@ -930,7 +956,10 @@ unasserted in between.
   the reader gets, how it recovers, and what a caller may predict.
 - [`./data-model.md`](./data-model.md) — the data twin: identity, ownership,
   lifetime, and what is never written down.
-- [`./types.ts`](./types.ts) — the contract in TypeScript (the datum, the span
-  projections, the atom kinds, the failure vocabulary, the result union).
+- [`./types.ts`](./types.ts) — this module's contract in TypeScript (the datum,
+  the span projections, the atom kinds, the result union).
+- [`../lib/lexing/README.md`](../lib/lexing/README.md) — the lexical half of
+  `read`: the grammar, the escape table, the lexical refusal map, and the seven
+  types this module imports rather than declares.
 - Idiom exemplar: [`../../local-llm/README.md`](../../local-llm/README.md) — the
   sibling this module's `ok`-discriminated result and refusal-map shape follow.

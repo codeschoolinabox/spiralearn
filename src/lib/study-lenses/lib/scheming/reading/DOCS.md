@@ -3,45 +3,53 @@
 
 # reading — Architecture & Decisions
 
-Vocabulary: [README.md § Ubiquitous language](./README.md). The refusal map:
-[README.md § Edge cases](./README.md). The operational model a holder predicts
-against: [notional-machine.md](./notional-machine.md). Identity, ownership and
-lifetime of the shapes below: [data-model.md](./data-model.md). The
-dependency-direction exemplar this module follows (own your contract; consumers
-re-map): [`../../local-llm/DOCS.md`](../../local-llm/DOCS.md).
+Vocabulary: [README.md § Ubiquitous language](./README.md#ubiquitous-language).
+The refusal map:
+[README.md § Edge cases](./README.md#edge-cases-the-refusal-map). The
+operational model a holder predicts against:
+[notional-machine.md](./notional-machine.md). Identity, ownership and lifetime
+of the shapes below: [data-model.md](./data-model.md). The dependency-direction
+exemplar this module follows (own your contract; consumers re-map):
+[`../../local-llm/DOCS.md`](../../local-llm/DOCS.md).
 
 ## Architectural Sketch
 
 > Written Phase 0, before implementation. The Refactor step is held against this
 > document — not what the code does, but what shape it takes.
 
-The module is a **drain machine in two stages behind one entry**. The first
-stage reads characters and knows nothing of structure; the second assembles
-structure and reads no characters. That separation is not an implementation
-convenience — it is what makes the failure list trustworthy, and it is visible
-from outside: an unterminated string swallowing an open delimiter yields one
-failure rather than two, because the stage that would have opened a frame never
-sees the delimiter. Everything is pure and synchronous; there is no I/O, no
-clock, no randomness and no state between calls. **No foreign code runs at all**
-— there is no injection point and nothing to configure — so the module's purity
-is structural rather than promised, and the result is frozen with no exception
-anywhere.
+The module is a **drain machine in two stages behind one entry, and only the
+second stage lives here**. The first reads characters and knows nothing of
+structure — it is [`../lib/lexing/`](../lib/lexing/DOCS.md), a sub-tier this
+module shares with `skimming/`; the second assembles structure and reads no
+characters. The seam between them is a module boundary, which is why the shape
+crossing it is declared below the seam rather than in this directory's
+`types.ts`. That separation is not an implementation convenience — it is what
+makes the failure list trustworthy, and it is visible from outside: an
+unterminated string swallowing an open delimiter yields one failure rather than
+two, because the stage that would have opened a frame never sees the delimiter.
+Everything is pure and synchronous; there is no I/O, no clock, no randomness and
+no state between calls. **No foreign code runs at all** — there is no injection
+point and nothing to configure — so the module's purity is structural rather
+than promised, and the result is frozen with no exception anywhere.
 
 ## Execution phases
 
-1. **Scan** (sync, pure, total after its guard) — input: the raw source text.
-   Output: a sequence of tokens each carrying its own span, plus the lexical
-   failures found along the way. **Holds no structural knowledge**: it does not
-   match delimiters, does not know what a datum is, and cannot tell a balanced
-   source from an unbalanced one. Line and block comments are consumed here and
-   leave nothing behind; a datum comment survives as a marker, because where the
-   datum it discards ends is a structural question this stage cannot answer. A
-   fault that cannot finish or classify a token is recorded and emits no token;
-   an unreadable run ends at the next token delimiter and the scan resumes
-   there, while an unterminated string or block comment has consumed the source
-   to its end and leaves nothing to resume into. An `invalid-escape` is recorded
-   without abandoning the token it sits in, and the scan continues to that
-   string's closing quote. No fault ever abandons source that is still there.
+1. **Scan** (sync, pure, total after its guard) — **not this module's stage**;
+   it is `scan` from [`../lib/lexing/`](../lib/lexing/DOCS.md), called here.
+   Input: the raw source text. Output: a sequence of tokens each carrying its
+   own span, plus the lexical failures found along the way. **Holds no
+   structural knowledge**: it does not match delimiters, does not know what a
+   datum is, and cannot tell a balanced source from an unbalanced one. Its
+   internal behaviour — comment handling, fault recovery, the escape table — is
+   stated once, below the seam, and is **not** restated here; what this module
+   depends on is the published guarantee: **total**, so a failure never
+   truncates the token sequence, and both lists that come back are complete. A
+   datum comment survives as a bare marker, because where the datum it discards
+   ends is a structural question that stage cannot answer. **That is a
+   consequence of the seam's own ignorance, not an accommodation of this
+   module** — `../lib/lexing/DOCS.md` § Out of scope rules accommodations out,
+   and both consumers receive the marker and answer the structural question
+   their own way.
 
 2. **Build** (sync, pure, total) — input: the token sequence and the source's
    length. Output: the datum graph, every datum's path and span, and the
@@ -87,7 +95,7 @@ anywhere.
 Build's product rather than separately: that stage is the only one holding paths
 and spans at the same time, so it publishes both projections together. Scan is
 the lexical stage's. **Settle is the entry's, and it is the only phase neither
-stage is capable of performing** — scanning never sees a structural failure and
+stage is capable of performing** — lexing never sees a structural failure and
 building never sees a lexical one, so neither can produce the contractual source
 order, and the entry is where the module's two failure vocabularies meet. Four
 phases over two stages and one entry, because a phase is a responsibility and a
@@ -116,23 +124,23 @@ flowchart TD
 
 The **result** has two arms and no third, and the gate is the only place the two
 failure lists meet — which is why the lexical thread is drawn reaching it past
-the fold rather than through it: the structural stage receives tokens, not
-scanning's failures, so those failures travel beside it and join only here. (The
-_function_ has one more exit than the result does: a malformed call throws, at
-the boundary, before any of this runs.) A lexical fault and a structural fault
-are found by different stages, at different times, against different inputs —
-and a consumer sees one list in one order, which is what the merge at the gate
-is for. Nothing short-circuits toward either exit: both stages run to the end of
-their input whatever they find, so the gate is reached by the same path for a
-clean source and a broken one, and the only difference is what it has to hand
-over.
+the fold rather than through it: the structural stage receives tokens, not the
+lexical stage's failures, so those failures travel beside it and join only here.
+(The _function_ has one more exit than the result does: a malformed call throws,
+at the boundary, before any of this runs.) A lexical fault and a structural
+fault are found by different stages, at different times, against different
+inputs — and a consumer sees one list in one order, which is what the merge at
+the gate is for. Nothing short-circuits toward either exit: both stages run to
+the end of their input whatever they find, so the gate is reached by the same
+path for a clean source and a broken one, and the only difference is what it has
+to hand over.
 
 ## Structural constraints
 
-- **The two stages are separated by what they may know, not by length.**
-  Scanning may not consult structure and building may not consult characters.
-  This is load-bearing: it is the reason an unterminated string swallowing an
-  open delimiter produces one failure and not two, and the reason a malformed
+- **The two stages are separated by what they may know, not by length.** Lexing
+  may not consult structure and building may not consult characters. This is
+  load-bearing: it is the reason an unterminated string swallowing an open
+  delimiter produces one failure and not two, and the reason a malformed
   commented-out form still reports its own fault rather than being silently
   swallowed. A helper that let either stage reach across would be a defect even
   if every test still passed.
@@ -154,14 +162,20 @@ over.
   vocabulary is a compile error at the copy site. A cast, a string-keyed table
   or a membership test would each silence that, and each would falsify the
   cannot-drift-unnoticed claim the contract makes to consumers.
-- **Everything published is frozen, and nothing outside the module ever is**
-  (human ruling 2026-09-17). The rule used to be "each stage freezes only what
-  it made", and its whole purpose was to keep the module's hands off a foreign
-  value. There are no foreign values now, so the rule narrows to its real
-  subject: **nothing from outside the module is ever frozen, because nothing
-  from outside the module ever arrives.** Within that, freezing happens wherever
-  it is cheapest — the structural stage freezes each cell and each atom as it
-  places one, and the entry freezes what it publishes.
+- **Everything published is frozen, and some of what is published arrived from
+  outside this module** (human ruling 2026-09-17; re-authored the same day, when
+  the lexical stage moved down a tier). The rule used to be "each stage freezes
+  only what it made", and its whole purpose was to keep the module's hands off a
+  foreign value. **It once narrowed to "nothing from outside the module is ever
+  frozen, because nothing from outside the module ever arrives" — and that is
+  now false**: every span and every failure in a result was measured by
+  [`../lib/lexing/`](../lib/lexing/DOCS.md), which **freezes nothing on
+  purpose**, so objects from outside both arrive and get frozen here. There is
+  still no exception set, and the reason is narrower than it was: nothing
+  **foreign to the region** arrives, and what does arrive comes with a published
+  obligation to freeze it rather than a hope. Within that, freezing happens
+  wherever it is cheapest — the structural stage freezes each cell and each atom
+  as it places one, and the entry freezes what it publishes.
 - **The constraint is on DEPTH, not on the shape of the loop: no freeze whose
   recursion depth is a function of the input; a freeze whose depth is a constant
   of the shape is unconstrained.** Iteration and recursion are the same act here
@@ -229,15 +243,30 @@ over.
 - **The two ignorances are enforced differently, and both are checkable.**
   Building's ignorance of characters is enforced by its inputs — the source is
   not a parameter, so a violation cannot compile without an inter-file change.
-  Scanning's ignorance of structure is enforced by an oracle: a source where a
-  string swallows an open delimiter must yield one failure, and one where a
-  string swallows a close must yield two. That asymmetry is why the second is a
-  named test rather than a nice-to-have.
-- **The two stages are separate files, each separately tested against real
-  inputs** (human ruling 2026-09-16, departing from the house rule that a new
-  file needs two or more call sites). The price is the point: the shape that
-  crosses between them is a governed contract, so reshaping it is an inter-file
-  event requiring a check-in, not a Refactor-step liberty.
+  **Lexing's** ignorance of structure is enforced by an oracle, and the oracle
+  is stated at the level it holds at, because an earlier wording stated it at
+  the wrong one. At the **lexical** level both sources yield **one** failure and
+  differ only in tokens: `"foo (bar` is one `unterminated-string` and **zero**
+  tokens; `(foo "bar)` is one `unterminated-string` and **two** tokens that
+  still surface [measured: `scan()` on both]. The **1-versus-2 asymmetry is
+  `read`'s, not lexing's** — it appears only where a structural cause can be
+  constructed, which is one level up — and its test is `read.test.ts` §
+  exceptions, currently skipped against an unimplemented `read`. The previous
+  sentence here read _a source where a string swallows an open delimiter must
+  yield one failure, and one where a string swallows a close must yield two_
+  under the heading of scanning's ignorance, which asked the lexical stage for a
+  number only the composition produces.
+- **The two stages are separate MODULES, each separately tested against real
+  inputs** (human ruling 2026-09-16 for the split; 2026-09-17 for the move down
+  into `../lib/lexing/`). The 2026-09-16 ruling departed from the house rule
+  that a new file needs two or more call sites; **that departure now covers one
+  file rather than two** — `build.ts`, which has a single caller. The lexical
+  half needs the argument no longer: it has two importers in two modules, which
+  is the ordinary rule rather than an exception to it. The price is still the
+  point and it went up: the shape crossing between them is a governed contract,
+  reshaping it means rewriting **three** test suites rather than two, and it is
+  now a **cross-module** event requiring a check-in, not an inter-file one.
+  `README.md` § Where this sits carries the full accounting.
 - **A datum path is a literal access path.** The structural stage emits
   positional segments — the sequence index, then one pair slot per step, `0` for
   a car and `1` for a cdr — so nothing in this module and nothing in a consumer
@@ -257,7 +286,7 @@ over.
   instead of being absorbed into the atom branch and read as a kind and a
   lexeme.
 - **Failure ordering is part of the contract**, not an artifact of which stage
-  ran first: span start, then span end, then scanning's before building's. That
+  ran first: span start, then span end, then lexing's before building's. That
   binds the structural stage's own list too, not only the merge: unwinding a
   frame stack finds the innermost unclosed open first, and `(((` must still
   report its three failures at offsets 0, 1, 2.
@@ -315,6 +344,8 @@ over.
 - [`./types.ts`](./types.ts) — the contract in TypeScript.
 - [`./is-pair.ts`](./is-pair.ts) and [`./is-atom.ts`](./is-atom.ts) — the two
   published narrowings, no part of `read`.
+- [`../lib/lexing/DOCS.md`](../lib/lexing/DOCS.md) — the lexical stage this
+  module calls, and the seam's own architecture.
 - [`../DOCS.md`](../DOCS.md) — the `scheming/` region's own architecture.
 - [`../../local-llm/DOCS.md`](../../local-llm/DOCS.md) — the sibling whose
   `ok`-discriminated result and refusal-map shape this module follows.

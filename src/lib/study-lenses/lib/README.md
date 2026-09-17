@@ -22,9 +22,14 @@ package built on it. It is admissible on this tier's own terms, and for the same
 reason the existing leaves are: knowing a language is not knowing the package's
 domain. Its members are language-level-blind, lens-blind and lifecycle-blind
 exactly as `scanning/` and `classifying/` are, and they carry Scheme knowledge
-where those carry JavaScript knowledge. Like `questioning/`, the parent adds no
-machinery — it composes nothing and runs nothing, mints no shared types, and
-exists to scope the family and state its admission rule.
+where those carry JavaScript knowledge. The parent directory itself adds no
+machinery — it composes nothing and runs nothing — and exists to scope the
+family and state its admission rule. **It no longer mints no shared types**, and
+the sentence that said so is amended rather than argued around (2026-09-17):
+`scheming/lib/` is a sub-tier holding the lexical contract two members share.
+Like `questioning/`'s own shared truth, it is imported **down** into by the
+family's members and imports none of them back, so nothing on this tier reaches
+through it and the parent is still not a layer.
 
 The other is `questioning/`, which holds a family of one kind — questioners —
 plus, in the parent itself, only the kind's definition and shared truth (the
@@ -74,12 +79,14 @@ tier's shared surface.
   every character rather than every token.
 - [scheming/](./scheming/README.md) — a region of one subject, Scheme: machinery
   that knows the language and nothing of the package built on it, organized by
-  Scheme's own stage list (`source → read → import → expand → evaluate`).
-  Today's member is reading — the reader, which drains a whole source string
-  into the datums it contains, with a two-way span projection tying each datum
-  back to its text, or refuses with typed failures. Its product is a **datum** —
-  plain nested data, cons cells and bare values — not a syntax tree, and not
-  JavaScript.
+  Scheme's own stage list (`source → read → import → expand → evaluate`). Its
+  members are reading — the reader, which drains a whole source string into the
+  datums it contains, with a two-way span projection tying each datum back to
+  its text, or refuses with typed failures — and skimming, a projection of the
+  same stage that drains the same string into a flat n-ary array for a tree
+  view. Reading's product is a **datum** — plain nested data, cons cells and
+  bare values — not a syntax tree, and not JavaScript. Beneath both sits the
+  region's own `lib/`, holding the lexical seam they share.
 - [scoping/](./scoping/README.md) — a flat, per-declaration usage view of a
   program's variables: one frozen `VariableUsage` per `let`/`const` binding
   (name, kind, post-declaration read/write counts, declared identifier node, and

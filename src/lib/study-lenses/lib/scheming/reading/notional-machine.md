@@ -19,24 +19,25 @@ teach.
 
 ## The machine at a glance
 
-The reader is a **two-stage drain machine**. **Scanning** turns the whole source
-into tokens; **building** folds tokens into datums and records where each one
-came from. **Neither stage ever stops early.** Whatever it meets — a bad
-character, a stray close paren, a string with no end — it records what is wrong
-and keeps going to the end of its input. Reaching the end is not a success
-condition; it is simply what the machine always does. What varies is only what
-it has to show once it gets there: a located datum sequence, or a list of
-everything that was wrong.
+The reader is a **two-stage drain machine**, and its first stage is a module one
+level down. **Lexing** ([`../lib/lexing/`](../lib/lexing/README.md), shared with
+`skimming/`) turns the whole source into tokens; **building** folds tokens into
+datums and records where each one came from. **Neither stage ever stops early.**
+Whatever it meets — a bad character, a stray close paren, a string with no end —
+it records what is wrong and keeps going to the end of its input. Reaching the
+end is not a success condition; it is simply what the machine always does. What
+varies is only what it has to show once it gets there: a located datum sequence,
+or a list of everything that was wrong.
 
 ## States and transitions
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Scanning
-    Scanning --> Scanning: token recognised<br/>appended with its span
-    Scanning --> Scanning: token-abandoning fault<br/>failure recorded, no token emitted;<br/>an unreadable run resumes at the next delimiter,<br/>an unterminated one has consumed the source
-    Scanning --> Scanning: in-token fault (invalid escape)<br/>failure recorded, token still emitted,<br/>scan continues inside the token
-    Scanning --> Building: end of source<br/>(always — the scan never stops early)
+    [*] --> Lexing
+    Lexing --> Lexing: token recognised<br/>appended with its span
+    Lexing --> Lexing: token-abandoning fault<br/>failure recorded, no token emitted;<br/>an unreadable run resumes at the next delimiter,<br/>an unterminated one has consumed the source
+    Lexing --> Lexing: in-token fault (invalid escape)<br/>failure recorded, token still emitted,<br/>scan continues inside the token
+    Lexing --> Building: end of source<br/>(always — the scan never stops early)
     Building --> Building: atom placed<br/>kind and lexeme copied, span recorded
     Building --> Building: frame opened or closed<br/>span recorded
     Building --> Building: structural fault<br/>failure recorded, the frame is<br/>closed or the token discarded
@@ -47,13 +48,13 @@ stateDiagram-v2
     Refused --> [*]
 ```
 
-- **Scanning** decides where each token starts and ends, what kind it is, and
-  what span it occupies. It is the only stage that reads characters, and it
-  holds **no structural knowledge at all** — it does not match brackets, does
-  not know what a datum is, and cannot tell a balanced source from an unbalanced
-  one. Line comments and block comments are consumed here and leave nothing
-  behind, a block comment scanning to its matching `|#` however deeply nested.
-- **A token-abandoning fault** is a token scanning cannot finish or cannot
+- **Lexing** decides where each token starts and ends, what kind it is, and what
+  span it occupies. It is the only stage that reads characters, and it holds
+  **no structural knowledge at all** — it does not match brackets, does not know
+  what a datum is, and cannot tell a balanced source from an unbalanced one.
+  Line comments and block comments are consumed here and leave nothing behind, a
+  block comment scanning to its matching `|#` however deeply nested.
+- **A token-abandoning fault** is a token lexing cannot finish or cannot
   classify: an unterminated string, an unterminated block comment, an unreadable
   token. It is recorded and **no token is emitted**. Where the scan goes next is
   a property of the member, not of the class: an unreadable run ends at the next
@@ -77,8 +78,8 @@ stateDiagram-v2
   expanding each abbreviation prefix into its two-element list, discarding the
   datum a datum-comment marker precedes, and building each atom from its token's
   kind and lexeme. It reads no characters — every span it records was measured
-  by scanning, and every atom it builds restates a classification scanning
-  already made.
+  by lexing, and every atom it builds restates a classification lexing already
+  made.
 - **A structural fault** is a token building cannot place: a close with no open,
   a close of the wrong kind, a dot where a dot cannot go, a prefix with nothing
   after it, an open frame still on the stack when the tokens run out.
@@ -91,13 +92,20 @@ stateDiagram-v2
   source order. **Every datum built along the way is discarded, and so is every
   span recorded for it.**
 
-## Why the datum comment lives in building, not scanning
+## Why the datum comment lives in building, not lexing
 
 `#;` discards **the next datum**, and nothing that reads characters can know
 where a datum ends — that would take bracket matching, prefix handling and
-nested-`#;` resolution, which is the builder's whole job. So scanning treats
-`#;` as what it lexically is: a two-character marker token, recorded and passed
-on. Building discards the next datum it **completes**.
+nested-`#;` resolution, which is the builder's whole job. So lexing treats `#;`
+as what it lexically is: a two-character marker token, recorded and passed on.
+Building discards the next datum it **completes**.
+
+**This placement is why `#;` survives as a bare marker at all**, and it now
+binds a module this one does not own: the lexical stage is
+[`../lib/lexing/`](../lib/lexing/README.md), shared with `skimming/`, whose fold
+also receives that marker and answers the same structural question its own way.
+The marker is the one part of a token sequence shaped by what a consumer must do
+with it, which is why it is argued for here rather than assumed.
 
 Three behaviors follow without any new rule, and all three are predictable from
 that placement alone:
@@ -113,24 +121,24 @@ that placement alone:
   **Commenting out broken code does not hide that it is broken.**
 
 This is also what keeps the guarantee below true: if `#;` were resolved during
-scanning, a malformed commented-out form would produce a _structural_ judgement
+lexing, a malformed commented-out form would produce a _structural_ judgement
 inside the _lexical_ stage.
 
 ## Two stages, and why the order is load-bearing
 
-Scanning the whole source _before_ building anything is not an implementation
+Lexing the whole source _before_ building anything is not an implementation
 convenience — it is what makes the failure list trustworthy, and it is visible
 from outside:
 
-Read `"foo (bar` — an unterminated string containing an open paren. Scanning
-sees one unterminated string token and nothing else; the `(` is string content,
-so building is never handed an open delimiter and reports nothing. **One
-failure.** A machine that built as it scanned would have opened a frame on that
-paren and reported a phantom unclosed list on top of the real problem.
+Read `"foo (bar` — an unterminated string containing an open paren. Lexing sees
+one unterminated string token and nothing else; the `(` is string content, so
+building is never handed an open delimiter and reports nothing. **One failure.**
+A machine that built as it scanned would have opened a frame on that paren and
+reported a phantom unclosed list on top of the real problem.
 
-Read `(foo "bar)` — the mirror case. Scanning reaches the `"`, runs to the end
-of the source looking for its close, and swallows the `)` as string content. So
-the list genuinely is unclosed, and the machine reports **both**
+Read `(foo "bar)` — the mirror case. Lexing reaches the `"`, runs to the end of
+the source looking for its close, and swallows the `)` as string content. So the
+list genuinely is unclosed, and the machine reports **both**
 `unterminated-string` and `unclosed-list`. Two failures for one typo — and both
 are true.
 
@@ -171,11 +179,11 @@ that itself; the machine will not decide it.
 ## What building does to an atom, and what it deliberately does not
 
 When an atom is placed into the datum being assembled, the builder copies two
-things onto it from the token — **the kind scanning classified it as, and the
-lexeme scanning decoded** — freezes the record, and moves on. That is the whole
-of it. **Nothing is transformed** (human ruling 2026-09-17): `42` does not
-become a number here, `#t` does not become a boolean, and the module has no
-numeric model to apply.
+things onto it from the token — **the kind lexing classified it as, and the
+lexeme lexing decoded** — freezes the record, and moves on. That is the whole of
+it. **Nothing is transformed** (human ruling 2026-09-17): `42` does not become a
+number here, `#t` does not become a boolean, and the module has no numeric model
+to apply.
 
 Three consequences a consumer can predict:
 
@@ -201,7 +209,7 @@ located as a failure.
 A **failure** carries a half-open span — start and end character offsets, plus
 line and column for both ends. Most cover a stretch rather than a character: an
 unterminated string spans from its opening quote to the end of the source and an
-unreadable token spans the whole token — both measured by scanning, which is
+unreadable token spans the whole token — both measured by lexing, which is
 reading characters and knows where the source ends.
 
 **Two causes are exceptions, on different axes.** An **unclosed list** is the
@@ -297,9 +305,10 @@ Scheme editor asks for most.
   leave it.
 - **Never stops at the first problem.** Nothing short-circuits; the only way out
   of either stage is the end of its input.
-- **Never lets scanning judge structure.** Scanning cannot tell a balanced
-  source from an unbalanced one, by construction, and that is what makes the
-  two-stage guarantee above hold rather than being a hope.
+- **Never lets lexing judge structure.** Lexing cannot tell a balanced source
+  from an unbalanced one, by construction, and that is what makes the two-stage
+  guarantee above hold rather than being a hope. It is now a separate module, so
+  the constraint is enforced by what it can import rather than by discipline.
 - **Never throws for anything a source did.** Every malformed-source condition
   is a returned value. The one throw left is a malformed _call_ — a source that
   is not a string — which is a fault in the calling program, not in anyone's

@@ -24,7 +24,7 @@ const PORT = 5179;
 const ENTRY = [
 	"export { default as build } from './build.js';",
 	"export { default as read } from './read.js';",
-	"export { default as scan } from './scan.js';",
+	"export { default as scan } from '../lib/lexing/scan.js';",
 ].join('\n');
 
 const context = await esbuild.context({

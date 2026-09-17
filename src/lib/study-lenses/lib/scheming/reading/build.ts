@@ -24,7 +24,9 @@
  * Structure: DOCS.md § Execution phases, Build and Index.
  */
 
-import type { BuildOutcome, Token } from './types.js';
+import type { Token } from '../lib/lexing/types.js';
+
+import type { BuildOutcome } from './types.js';
 
 /**
  * Fold a token sequence into datums, their spans, and both projections.

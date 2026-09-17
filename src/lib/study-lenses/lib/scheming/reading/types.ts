@@ -1,9 +1,16 @@
 /**
  * @file The public contract of the Scheme reader — text in, located datums out.
  *
- * This module OWNS this contract and imports nothing: a consumer imports these
- * types and re-maps them into its own vocabulary — the dependency arrow points
- * DOWN into this `lib/` module, never up.
+ * This module owns the STRUCTURAL half of the contract and imports the LEXICAL
+ * half from `../lib/lexing/types.js` — the seam it shares with `skimming/`.
+ * Consumers still import these types and re-map them into their own vocabulary,
+ * and the arrow still never points up; what changed on 2026-09-17 is that it now
+ * also points DOWN, one tier, into machinery two members share.
+ *
+ * NOTHING HERE IS RE-EXPORTED. A consumer wanting a span or a failure imports
+ * `../lib/lexing/types.js` by path, exactly as this module does: there are no
+ * barrel files here, and a re-export would give the region two names for one
+ * type — the cost the whole-union ruling was made to avoid.
  *
  * Reading produces STRUCTURE AND CLASSIFICATION, NOT VALUES. A datum is plain
  * nested data: a pair is a two-element array `[car, cdr]`, the empty list is
@@ -14,13 +21,13 @@
  * There is no per-node metadata, no location, and no `isData` / `isQuoted` /
  * `isSpecialForm` flag anywhere — `'(1 2 3)` reads as the two-element list
  * `(quote (1 2 3))` and the reader stops. An atom's `k` is a LEXICAL fact,
- * decided while reading characters and safe to publish; whether a list is code
+ * decided by the lexical stage and safe to publish; whether a list is code
  * or data is a SEMANTIC one, answered at evaluation time by an evaluator's own
  * special-form dispatch.
  *
  * Locations never sit ON a datum. They reach a caller through two projections
  * beside the datums ({@link SpansByPath}, {@link PathsByOffset}) and through
- * {@link ReadFailure}, so two structurally identical datums compare equal.
+ * {@link SourceFailure}, so two structurally identical datums compare equal.
  *
  * Domain failure is a value; a throw is an infrastructure fault. Every
  * malformed-source condition returns a {@link ReadFailureReport}. What still
@@ -31,36 +38,7 @@
  * README.md § Edge cases; identity, ownership and lifetime in data-model.md.
  */
 
-// ─── Source locations ─────────────────────────────────────────────────────────
-
-/**
- * A place in the source. `line` is 1-based and `column` is 0-based, matching
- * acorn's `locations: true` output and the convention the tier already uses
- * (`loop-guard`, `engine`). A restatement of an offset, carried so a consumer
- * can render without re-scanning — never a second identity.
- */
-type SourcePosition = {
-	readonly line: number;
-	readonly column: number;
-};
-
-/**
- * A half-open range of source, `[start, end)` in character offsets.
- *
- * @remarks
- * Both ends carry a position, so a region spanning several lines can be
- * underlined to its close — most of what this module reports covers a stretch
- * rather than a character. `startPosition` restates `start` and `endPosition`
- * restates `end`; a span whose positions restate different offsets, or whose
- * `end` precedes its `start`, is a representable illegal state the stages
- * foreclose (data-model.md § Illegal states).
- */
-type SourceSpan = {
-	readonly start: number;
-	readonly end: number;
-	readonly startPosition: SourcePosition;
-	readonly endPosition: SourcePosition;
-};
+import type { SourceFailure, SourceSpan } from '../lib/lexing/types.js';
 
 // ─── The datum ────────────────────────────────────────────────────────────────
 
@@ -270,134 +248,24 @@ type SpansByPath = Readonly<Record<DatumPath, SourceSpan | undefined>>;
  */
 type PathsByOffset = readonly (DatumPath | undefined)[];
 
-// ─── Failure ──────────────────────────────────────────────────────────────────
-
-/**
- * Why a source could not be read — the reader's closed refusal vocabulary.
- *
- * @remarks
- * - `'unclosed-list'` — an open delimiter was still on the frame stack when the
- *   tokens ran out. Reported ONCE PER OPEN FRAME, so a six-deep form missing its
- *   last close yields six, every one pointing at a syntactically correct open.
- *   The count is what the machine knows, not a guess at which one you meant.
- *   Spans that open delimiter ALONE (human ruling 2026-09-16): the stage that
- *   discovers it reads no characters, so it has no line and column for the end
- *   of the source.
- * - `'unexpected-close'` — a close delimiter with no open frame. Recorded and
- *   discarded; `)))` yields three.
- * - `'delimiter-mismatch'` — a close of the wrong kind, `(a]` or `[a)`. The
- *   mismatched close CONSUMES the frame, so one typo yields one failure rather
- *   than a mismatch plus an unclosed list.
- * - `'unterminated-string'` — an opening `"` with no closing `"` before the end
- *   of the source. Spans the whole unclosed run.
- * - `'invalid-escape'` — a backslash sequence outside `\a \b \t \n \r \" \\`.
- *   The escape is taken literally and the scan continues to the closing quote,
- *   so the rest of the string never leaks out to be lexed as code. SPANS THE
- *   TWO CHARACTERS OF THE ESCAPE, not the token around it, and one string
- *   holding several bad escapes yields one failure each (human ruling
- *   2026-09-16) — the only cause recorded inside a token that still completes,
- *   and the only one whose span is narrower than the thing that produced it.
- * - `'unterminated-block-comment'` — a `#|` with no matching `|#`, counting
- *   nesting, before the end of the source.
- * - `'dangling-prefix'` — one of the FIVE prefix forms with no datum after it:
- *   the four abbreviations `'`, `` ` ``, `,`, `,@`, or the datum comment `#;`.
- *   Named for the condition rather than for quote, so a dangling `,@` is not
- *   reported as a dangling quote.
- * - `'misplaced-dot'` — a `.` where a dotted tail cannot go: `(a . )`, `(. a)`,
- *   a second dot in one list (reported at the second), or a dot at top level.
- * - `'unreadable-token'` — a character sequence the reader cannot classify.
- *   Covers the out-of-scope `#` forms (`#(`, `#\a`, `#x1F`, `#true`) and
- *   number-shaped non-numbers (`1.2.3`, `1e`, `1+`), and each bar of a
- *   bar-notation symbol (`|foo bar|` → two failures, since `|` terminates a
- *   token and neither bar can begin a readable one). `#(` is a bare `#` here,
- *   because `(` terminates it — the list that follows scans normally and is
- *   discarded with everything else at settling.
- *
- * NINE MEMBERS, and every one is a fact about the source. No member describes
- * something a caller did, because no caller code runs here (human ruling
- * 2026-09-17, deleting `'enlivening-failed'` with the seam that produced it).
+/*
+ * THE FAILURE VOCABULARY IS NOT DECLARED HERE ANY MORE. `SourceFailureCause`
+ * and `SourceFailure` live in `../lib/lexing/types.js`, because `skimming/`
+ * reports eight of the nine causes and `reading/` reports all nine — a
+ * vocabulary split two ways would be two vocabularies (human ruling 2026-09-17).
+ * What is this module's is which FIVE of the nine it constructs:
+ * `'unclosed-list'`, `'unexpected-close'`, `'delimiter-mismatch'`,
+ * `'dangling-prefix'` and `'misplaced-dot'` — see README.md § Owns.
  */
-type ReadFailureCause =
-	| 'unclosed-list'
-	| 'unexpected-close'
-	| 'delimiter-mismatch'
-	| 'unterminated-string'
-	| 'invalid-escape'
-	| 'unterminated-block-comment'
-	| 'dangling-prefix'
-	| 'misplaced-dot'
-	| 'unreadable-token';
 
-/**
- * One typed refusal: what is wrong, and where. A value, never a thrown
- * exception. Carries no id and no ordinal — two failures with the same cause at
- * the same span would be the same failure, and the reader never produces one
- * twice.
+// ─── The internal seam (lexing → building) ───────────────────────────────────
+
+/*
+ * `TokenKind`, `Token` and `ScanOutcome` live in `../lib/lexing/types.js`. The
+ * seam they cross is a MODULE boundary rather than a file boundary, so reshaping
+ * the token means rewriting three test suites rather than two, and one of them
+ * belongs to a module this one does not own.
  */
-type ReadFailure = {
-	readonly cause: ReadFailureCause;
-	readonly span: SourceSpan;
-};
-
-// ─── The internal seam (scanning → building) ─────────────────────────────────
-
-/**
- * What kind of lexical unit a {@link Token} is.
- *
- * @remarks
- * CLOSED, and deliberately holds no shape for a fault: a token-abandoning
- * lexical fault records a {@link ReadFailure} and emits no token at all, so
- * there is nothing for an eleventh member to represent.
- *
- * `'open'` and `'close'` carry which bracket in their lexeme, which is what lets
- * building tell a mismatch from an ordinary close. `'abbreviation'` carries
- * which prefix — `'`, `` ` ``, `,` or `,@`. `'datum-comment'` is the `#;`
- * marker: scanning cannot resolve where the datum it discards ends, because
- * that is a structural question, so it passes the marker on.
- */
-type TokenKind =
-	| 'open'
-	| 'close'
-	| 'symbol'
-	| 'integer'
-	| 'decimal'
-	| 'string'
-	| 'boolean'
-	| 'dot'
-	| 'abbreviation'
-	| 'datum-comment';
-
-/**
- * One lexical unit, with the span scanning measured for it and the lexeme
- * building copies onto the atom.
- *
- * @remarks
- * INTERNAL TO THE SEAM. No token appears in a {@link ReadResult}, and no
- * published shape refers to one — but the type is exported, because scanning
- * and building are separate files and the shape genuinely crosses between them.
- * That makes it a governed contract rather than a free implementation detail:
- * reshaping it means rewriting two test suites.
- *
- * `lexeme` follows the same contract {@link Atom}'s `l` does — verbatim source
- * text for a symbol, integer, decimal or boolean; DECODED content for a string;
- * the delimiter or prefix character for the structural kinds. Building copies it
- * across unchanged, which is why the two are one rule rather than two.
- */
-type Token = {
-	readonly kind: TokenKind;
-	readonly span: SourceSpan;
-	readonly lexeme: string;
-};
-
-/**
- * Everything scanning produces from one source. Both lists are complete:
- * scanning always reaches the end of the source, so a failure never truncates
- * the token sequence.
- */
-type ScanOutcome = {
-	readonly tokens: readonly Token[];
-	readonly failures: readonly ReadFailure[];
-};
 
 /**
  * Everything building produces from one token sequence — including both
@@ -417,7 +285,7 @@ type BuildOutcome = {
 	readonly datums: DatumSequence;
 	readonly byPath: SpansByPath;
 	readonly byOffset: PathsByOffset;
-	readonly failures: readonly ReadFailure[];
+	readonly failures: readonly SourceFailure[];
 };
 
 // ─── The result ───────────────────────────────────────────────────────────────
@@ -447,7 +315,7 @@ type ReadSuccess = {
  */
 type ReadFailureReport = {
 	readonly ok: false;
-	readonly failures: readonly [ReadFailure, ...ReadFailure[]];
+	readonly failures: readonly [SourceFailure, ...SourceFailure[]];
 };
 
 /**
@@ -469,8 +337,6 @@ type Read = (source: string) => ReadResult;
 // ─── Exports ──────────────────────────────────────────────────────────────────
 
 export type {
-	SourcePosition,
-	SourceSpan,
 	AtomKind,
 	Atom,
 	EmptyList,
@@ -480,11 +346,6 @@ export type {
 	DatumPath,
 	SpansByPath,
 	PathsByOffset,
-	ReadFailureCause,
-	ReadFailure,
-	TokenKind,
-	Token,
-	ScanOutcome,
 	BuildOutcome,
 	ReadSuccess,
 	ReadFailureReport,

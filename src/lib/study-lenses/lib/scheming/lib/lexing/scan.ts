@@ -1,13 +1,22 @@
 /**
- * @file The reader's first stage: every character of a source, turned into
- * tokens with their spans.
+ * @file The lexical seam two members of `scheming/` share: every character of a
+ * source, turned into tokens with their spans.
  *
- * Scanning HOLDS NO STRUCTURAL KNOWLEDGE. It does not match delimiters, does not
- * know what a datum is, and cannot tell a balanced source from an unbalanced
- * one. That is load-bearing rather than incidental: it is why an unterminated
- * string swallowing an open delimiter yields one failure and not two — the
- * stage that would have opened a frame never sees the delimiter, because the
- * string consumed it.
+ * NOT A STAGE, and not this region's `read`. Lexing is the half of `read` that
+ * knows characters; `reading/` owns the stage and always did. What lives here is
+ * machinery that stage shares with `skimming/`, a projection of the same stage
+ * that folds these tokens into a flat n-ary array instead of a datum graph.
+ * Nothing here knows either consumer exists.
+ *
+ * HOLDS NO STRUCTURAL KNOWLEDGE. It does not match delimiters, does not know
+ * what a datum is, and cannot tell a balanced source from an unbalanced one.
+ * That is load-bearing rather than incidental: it is what lets two consumers
+ * with different structures share a stage that has none. It is also why an
+ * unterminated string swallowing an open delimiter yields ONE failure here — the
+ * consumer that would have opened a frame never sees the delimiter, because the
+ * string consumed it. The one-versus-two asymmetry a reader may remember belongs
+ * to `read`, one tier up, and is observable only where a structural cause can be
+ * constructed.
  *
  * Total: it always reaches the end of the source; nothing short-circuits. A
  * fault that cannot finish or classify a token — an unreadable run, an
@@ -20,24 +29,25 @@
  * the escape taken literally and the scan continues inside it to the closing
  * quote, so the rest of the string never leaks out to be lexed as code.
  *
- * FREEZES NOTHING, deliberately — but NOT because nothing here is published.
- * No token RECORD reaches a result. The objects a token holds do: its span
- * becomes a by-path entry, and its failures are merged into the refusal list,
- * both by reference. They are frozen by the entry, with everything else it
- * publishes, which is why this stage does not need to and why nothing here may
- * pool a span or adjust one after measuring it — doing either would corrupt a
- * published projection. DEV.md § 13's house rule is scoped rather than
- * overridden: `@utils/freeze-in-place.js` is correct at a depth the type fixes
- * and forbidden over the datum graph, whose depth is the source's. See
- * data-model.md § Ownership.
+ * FREEZES NOTHING, deliberately, and that is a PUBLISHED OBLIGATION rather than
+ * an omission. Every span and every failure returned from a call travels by
+ * reference into whatever that caller builds, and is owned and frozen by THAT
+ * caller. Correspondingly NOTHING HERE MAY POOL A SPAN OR A POSITION, or adjust
+ * either after measuring it — a consumer may build new span objects around these
+ * position objects, so a pooled position survives a correct span rule. Each
+ * caller calls `scan` itself, so two calls produce two disjoint object graphs
+ * and no span is ever held by both; what the seam changed is blast radius, not
+ * sharing. DEV.md § 13's house rule is scoped rather than overridden:
+ * `@utils/freeze-in-place.js` is correct at a depth the type fixes and forbidden
+ * over a consumer's graph, whose depth is the source's.
  *
- * Structure: DOCS.md § Execution phases, Scan.
+ * Structure: DOCS.md § Execution phases. Vocabulary: README.md § The material.
  */
 
 import type {
-	ReadFailure,
-	ReadFailureCause,
 	ScanOutcome,
+	SourceFailure,
+	SourceFailureCause,
 	SourcePosition,
 	SourceSpan,
 	Token,
@@ -95,7 +105,7 @@ type TokenDraft = {
  * when a string holds several bad escapes.
  */
 type Fault = {
-	readonly cause: ReadFailureCause;
+	readonly cause: SourceFailureCause;
 	readonly start: number;
 	readonly end: number;
 };
@@ -165,7 +175,7 @@ export default function scan(source: string): ScanOutcome {
 	guardSource(source);
 
 	const tokens: Token[] = [];
-	const failures: ReadFailure[] = [];
+	const failures: SourceFailure[] = [];
 	let cursor: Cursor = { offset: 0, line: 1, lineStart: 0 };
 
 	while (cursor.offset < source.length) {
@@ -250,9 +260,11 @@ const ABBREVIATION_PREFIXES = new Set(["'", '`', ',']);
  *
  * @remarks
  * Spelled out rather than delegated to a native unescape, and that is the
- * point: five of the seven coincide with JavaScript's own escapes and `a` does
+ * point: SIX of the seven coincide with JavaScript's own escapes and `\a` does
  * not — JavaScript has no `\a`, so anything built on native unescaping gets
- * six right by accident and silently decodes alarm to a literal `a`. A `Map`
+ * those six right by accident and silently decodes alarm to a literal `a`.
+ * (This read "five" and then "six right by accident" in the same sentence until
+ * 2026-09-17; it is six. Only `\a` differs.) A `Map`
  * is legal here because it is transient internal computation, never frozen and
  * never serialized (DEV.md § 13. Deep Freeze Return Values).
  */
@@ -304,7 +316,7 @@ const DECIMAL_PATTERN = /^[+-]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?$/;
 const NUMBER_START_PATTERN = /^[+-]?\.?\d/;
 
 /** The cause three separate refusal sites share: a bar, a hash form, a word. */
-const UNREADABLE: ReadFailureCause = 'unreadable-token';
+const UNREADABLE: SourceFailureCause = 'unreadable-token';
 
 /**
  * Advance past everything between tokens: whitespace, line comments and block
@@ -445,7 +457,9 @@ function scanOneToken(source: string, start: number): ScanStep {
  * sketch says why: this stage is separately importable, so it must not be the
  * one file in the module that answers a malformed call with a `TypeError`
  * thrown from somewhere inside itself [read: DOCS.md § Structural constraints
- * — "Each stage guards its own input, because each is separately importable"].
+ * — "a separately-importable seam guards its own input"]. The quoted wording
+ * changed with the move: the old sentence said "each STAGE", which was right in
+ * a two-stage module and is wrong in a seam that has one.
  *
  * A PRIMITIVE string, not a string-like object. `typeof new String('x')` is
  * `'object'`, so a boxed string is refused even though it would index and
@@ -483,7 +497,7 @@ function stepOf(draft: TokenDraft): ScanStep {
 function refusal(
 	start: number,
 	end: number,
-	cause: ReadFailureCause,
+	cause: SourceFailureCause,
 ): ScanStep {
 	return { end, draft: null, faults: [{ cause, start, end }] };
 }

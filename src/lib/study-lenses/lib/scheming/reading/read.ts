@@ -3,8 +3,9 @@
  * datums it contains out, or a list of everything wrong with it.
  *
  * There are no barrel files in this tree, so this path IS the public surface a
- * consumer imports. `scan.ts` and `build.ts` are its two stages; a consumer may
- * reach them but has no reason to.
+ * consumer imports. Its two stages are `../lib/lexing/scan.ts` — a seam shared
+ * with `skimming/`, one tier down — and `build.ts` beside this file; a consumer
+ * may reach either but has no reason to.
  *
  * This file owns the two things neither stage does: merging the two failure
  * lists in source order, and freezing what it publishes. It does not freeze the
@@ -43,7 +44,7 @@ import type { ReadResult } from './types.js';
  *
  * The result is plain nested data, never a syntax tree: a pair is the
  * two-element array `[car, cdr]`, the empty list is `null`, and an atom is the
- * record `{ k, l }` — what the scanner classified it as, and the text it was
+ * record `{ k, l }` — what the lexical stage classified it as, and the text it was
  * written with. Nothing here turns `'42'` into the number 42. `'(1 2 3)` reads
  * as the two-element list `(quote (1 2 3))` and stops — nothing marks the inner
  * list as data, because that is the evaluator's question.

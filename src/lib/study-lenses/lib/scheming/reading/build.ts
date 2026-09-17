@@ -26,7 +26,14 @@
 
 import type { Token } from '../lib/lexing/types.js';
 
-import type { Atom, AtomKind, BuildOutcome, Datum, Pair } from './types.js';
+import type {
+	Atom,
+	AtomKind,
+	BuildOutcome,
+	Datum,
+	Pair,
+	SpansByPath,
+} from './types.js';
 
 /**
  * Fold a token sequence into datums, their spans, and both projections.
@@ -86,6 +93,17 @@ import type { Atom, AtomKind, BuildOutcome, Datum, Pair } from './types.js';
  * before it. An empty frame folds to the empty list, which is what makes `()`
  * read as `null` rather than as an empty cell.
  *
+ * THE BY-PATH INDEX IS BUILT ON A NULL PROTOTYPE, `Object.create(null)`, and
+ * no test in this module asserts it. The region requires it of every published
+ * path-keyed index (`scheming/DOCS.md` § Structural constraints, human ruling
+ * 2026-09-17): the keys are machine-minted, but a consumer may hold an
+ * arbitrary path string — one read out of a DOM attribute, say — and a `Record`
+ * lookup is the only published place this module can hand back something it
+ * never put there. On a plain object literal `spans['toString']` returns a
+ * FUNCTION typed as a {@link SourceSpan}, and the crash lands a frame later on
+ * `.start`. The cast is the narrowest available: `Object.create` is typed `any`
+ * and there is no other way to give a null-prototype object a `Record` type.
+ *
  * The atom copy narrows BY EXHAUSTION over the ten token kinds rather than by a
  * membership test or a table: the five structural kinds are handled or deferred
  * above, and what remains is `AtomKind`. `DOCS.md` § Structural constraints
@@ -137,7 +155,7 @@ export default function build(
 
 	return {
 		datums,
-		byPath: {},
+		byPath: Object.create(null) as SpansByPath,
 		byOffset: Array.from({ length: sourceLength }),
 		failures: [],
 	};

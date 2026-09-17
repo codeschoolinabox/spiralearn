@@ -274,12 +274,35 @@ describe('skim', () => {
 			expect(JSON.parse(JSON.stringify(tree))).toStrictEqual(tree);
 		});
 
-		it('the whole result round-trips through JSON unchanged', () => {
+		it('the whole result round-trips as JSON text', () => {
 			const result = skim('(a "b" #t)');
 
-			// As above: the assertion is about JSON specifically, not deep cloning.
+			// The wire form is what "publishes JSON" means. Object identity is a
+			// separate property and deliberately not asserted here: `spans` is built
+			// on a null prototype, and JSON.parse returns it with Object.prototype
+			// restored, so toStrictEqual over the whole result would be comparing
+			// prototypes rather than published values.
 			// eslint-disable-next-line unicorn/prefer-structured-clone -- see above
-			expect(JSON.parse(JSON.stringify(result))).toStrictEqual(result);
+			expect(JSON.stringify(JSON.parse(JSON.stringify(result)))).toBe(
+				JSON.stringify(result),
+			);
+		});
+
+		it('the failures list survives the round-trip', () => {
+			const { failures } = skim('(a');
+
+			// eslint-disable-next-line unicorn/prefer-structured-clone -- as above
+			expect(JSON.parse(JSON.stringify(failures))).toStrictEqual(failures);
+		});
+
+		it('the spans index survives the round-trip, entry for entry', () => {
+			const { spans } = skim('(a)');
+
+			// Object.entries, because the index has no prototype to compare.
+			// eslint-disable-next-line unicorn/prefer-structured-clone -- as above
+			const wire = JSON.parse(JSON.stringify(spans)) as Record<string, unknown>;
+
+			expect(Object.entries(wire)).toStrictEqual(Object.entries(spans));
 		});
 
 		it('the result is frozen', () => {

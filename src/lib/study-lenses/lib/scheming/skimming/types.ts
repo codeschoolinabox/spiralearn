@@ -20,10 +20,13 @@
  * a consumer picks the one its drawing needs. A skimmed sexp cannot be
  * evaluated, cannot express an improper list, and is not meant to.
  *
- * Every published value is JSON. `JSON.parse(JSON.stringify(result))` is a deep
- * equal of the result — no classes, no cycles, no `undefined` in the tree, no
- * `NaN`. That is the whole point of the module: a visualization serializes the
- * shape into a page, a worker, or a file without a codec.
+ * Every published value is JSON, and the WIRE FORM is what that means:
+ * `JSON.stringify(JSON.parse(JSON.stringify(result)))` is identical to
+ * `JSON.stringify(result)` — no classes, no cycles, no `undefined` in the tree,
+ * no `NaN`. That is the whole point of the module: a visualization serializes
+ * the shape into a page, a worker, or a file without a codec. Object identity
+ * across that round trip is NOT claimed — {@link SpansByPath} has a null
+ * prototype and `JSON.parse` restores `Object.prototype` on it.
  *
  * Locations never sit ON a sexp. They reach a caller through {@link SpansByPath}
  * beside the tree, so two structurally identical sexps compare equal and a

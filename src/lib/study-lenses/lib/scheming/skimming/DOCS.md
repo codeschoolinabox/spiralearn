@@ -134,6 +134,14 @@ the boundary, before any of this runs.)
   `spans['toString']` is a function typed as a span, and the crash lands a frame
   later on `.start` [measured: `node -e "console.log(typeof ({})['toString'])"`
   → `function`].
+
+  **`reading/` does not do this**, and the difference is deliberate rather than
+  an oversight: its same-named index is an ordinary object literal [read:
+  `../reading/build.ts:82` — `byPath: {}`], and a peer session is extending that
+  file. A module holding both must assume neither. Whether the region should
+  unify them is a question about a type that exists twice under one name, and it
+  is **not settled here** — this constraint binds `skimming/` only.
+
 - **No barrel file.** [`skim.ts`](./skim.ts) is the public surface; the path is
   the contract.
 

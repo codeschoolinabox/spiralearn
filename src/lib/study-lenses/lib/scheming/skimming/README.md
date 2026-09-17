@@ -138,7 +138,12 @@ of them are this module's, and both are deliberate rather than accidental.
   [`../reading/types.ts`](../reading/types.ts). Same name, **different key
   type**: keyed by `SexpPath` here and by `DatumPath` there. A module importing
   both must alias one. The parallel name is kept because the two mean the same
-  thing about two different trees; renaming one would hide that.
+  thing about two different trees; renaming one would hide that. They differ on
+  a **second axis** as well: this index is built on a null prototype
+  ([§ Structural constraints](./DOCS.md#structural-constraints)) and
+  `reading/`'s is an ordinary object literal [read: `../reading/build.ts:82` —
+  `byPath: {}`], so a lookup that misses behaves differently in the two. Assume
+  neither.
 - **`SexpPath` and `DatumPath`** share the `$.0.1.0` syntax and **not its
   meaning**. A step is an element index here; there it is `0` for a car and `1`
   for a cdr, so the same string walks a cons chain. **Neither type can detect
@@ -175,6 +180,12 @@ its structure is [`./DOCS.md`](./DOCS.md).
   module's.
 - **Abbreviation and datum-comment resolution.** The seam passes `'` and `#;` on
   as markers; deciding what they attach to is a structural question.
+- **The `spans` index's prototype.** It is built with `Object.create(null)`, so
+  a path this module never minted reads as `undefined` rather than as an
+  inherited `toString`. A consumer may hold an arbitrary string — one read out
+  of a DOM attribute, say — and this is the only published field where a lookup
+  could otherwise hand back something the module never put there
+  ([§ Structural constraints](./DOCS.md#structural-constraints)).
 - **Freezing everything it publishes.** `scan` freezes nothing, and that is a
   published obligation rather than an omission [measured:
   `npx esbuild ../lib/lexing/scan.ts --bundle --format=esm` then
@@ -284,9 +295,14 @@ and `#;'(1 2)` discards the whole quoted form rather than the apostrophe [read:
   location on the value, no flag about how it will be used.
 - **A leaf is the source slice, never `Token.lexeme`.** Argued above; this is
   the commitment the rest of the leaf vocabulary rests on.
-- **Everything published is JSON.** `JSON.parse(JSON.stringify(result))` is a
-  deep equal of the result. This is asserted in the suite rather than assumed,
-  and it is why `undefined` never appears inside `tree`.
+- **Everything published is JSON, and the WIRE FORM is what that means.**
+  `JSON.stringify(JSON.parse(JSON.stringify(result)))` is identical to
+  `JSON.stringify(result)` — no classes, no cycles, no `undefined` inside
+  `tree`, no `NaN`. **Object identity is a separate property and is not
+  claimed**: `spans` has a null prototype and comes back from `JSON.parse` with
+  `Object.prototype` restored, which is the one difference that constraint makes
+  visible. The suite asserts the serialized text for the whole result, and
+  `toStrictEqual` field by field where the prototype is ordinary.
 - **Frozen at placement, never by recursion.** A branch is frozen as it closes.
   The finished tree is never walked to freeze it, because its depth is the
   source's nesting depth and a recursive freeze would put a call-stack ceiling

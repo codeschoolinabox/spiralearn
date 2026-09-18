@@ -73,10 +73,19 @@ import type {
  * nothing more.
  *
  * Frames: an open delimiter pushes one, a matching close pops it. A close of the
- * wrong kind records `'delimiter-mismatch'` and pops anyway, so one typo yields
+ * wrong kind records `'delimiter-mismatch'` and pops anyway — placing the datum
+ * it closed, because reporting less is not building less — so one typo yields
  * one failure. A close with no frame records `'unexpected-close'` and is
  * discarded. Every frame still open when the tokens run out records its own
  * `'unclosed-list'`.
+ *
+ * ALL FIVE STRUCTURAL CAUSES ARE RECORDED HERE, and the other two follow the
+ * same shape: a `.` that could not become a tail records `'misplaced-dot'` and
+ * its frame folds PROPER, and a prefix still waiting when its frame closes or
+ * when the tokens run out records `'dangling-prefix'` and is dropped. Every one
+ * is recorded PER OCCURRENCE — per stray close, per open frame, per waiting
+ * prefix — never counted, because a failure's identity is its cause and its span
+ * together [read: `data-model.md` § Identity].
  *
  * An atom is built AT THE MOMENT IT IS PLACED, by copying its token's kind and
  * lexeme — five kinds straight through, plus the four abbreviation symbols,
@@ -193,6 +202,7 @@ export default function build(
 	const roots: Located[] = [];
 	const frames: Frame[] = [];
 	const pending: Pending[] = [];
+	const failures: SourceFailure[] = [];
 
 	for (const token of tokens) {
 		if (token.kind === 'abbreviation') {
@@ -208,7 +218,7 @@ export default function build(
 			// WHY: the FIFTH prefix form, and it joins the same stack the four
 			// abbreviations use. It differs only in what it does with the datum it
 			// takes: a wrap produces one, a discard produces nothing.
-			pending.push({ kind: 'discard' });
+			pending.push({ kind: 'discard', span: token.span });
 			continue;
 		}
 
@@ -222,20 +232,22 @@ export default function build(
 			// delimiter's start at close.
 			frames.push({
 				elements: [],
-				dotted: false,
+				dotToken: null,
+				dotAt: 0,
+				spoiled: false,
 				prefixes: pending.splice(0),
-				span: token.span,
+				open: token,
 			});
 			continue;
 		}
 
 		if (token.kind === 'dot') {
-			markDotted(frames);
+			markDotted(frames, token, failures);
 			continue;
 		}
 
 		if (token.kind === 'close') {
-			placeClosedFrame(roots, frames, pending, token);
+			placeClosedFrame(roots, frames, pending, token, failures);
 			continue;
 		}
 
@@ -247,13 +259,16 @@ export default function build(
 		);
 	}
 
+	refuseDangling(pending, failures);
+	unwindOpenFrames(frames, failures);
+
 	const walk = assignPaths(roots);
 
 	return {
 		datums: roots.map((root) => root.datum),
 		byPath: spansByPath(walk),
 		byOffset: indexByOffset(walk, sourceLength),
-		failures: unwindOpenFrames(frames),
+		failures: orderFailures(failures),
 	};
 }
 
@@ -278,22 +293,106 @@ const EXPANSIONS: Readonly<Record<string, string>> = Object.freeze({
 });
 
 /**
- * Mark the innermost frame as dotted. A dot with no open frame marks nothing —
- * `misplaced-dot` belongs to the `exceptions` cluster.
+ * The close a given open delimiter is matched by. `delimiter` here is the
+ * BRACKET sense, never the token sense.
+ *
+ * ITS ROWS MUST MATCH `scan.ts`'s delimiter set, and nothing enforces that —
+ * the same hand-held coupling {@link EXPANSIONS} carries, named so it is
+ * greppable. `skimming/skim-cons.ts` holds an identical table for the identical
+ * reason: a peer is not a dependency, so the region states this twice rather
+ * than reaching across a module boundary for it.
  */
-function markDotted(frames: Frame[]): void {
+const CLOSE_BY_OPEN: ReadonlyMap<string, string> = new Map([
+	['(', ')'],
+	['[', ']'],
+]);
+
+/**
+ * Answer a `dot` token: remember where it fell, or refuse it where it stands.
+ *
+ * A dot at TOP LEVEL has no frame to make improper and is refused immediately.
+ * A SECOND dot in one frame is refused AT THE SECOND — the first has already
+ * been taken and a frame cannot have two tails — and SPOILS the frame, which is
+ * what stops {@link placeClosedFrame} reporting the same typo twice.
+ *
+ * Whether the remembered dot is well placed cannot be known here: it depends on
+ * how many elements follow it, and that is not settled until the frame closes.
+ * {@link isDotWellPlaced} answers it there.
+ */
+function markDotted(
+	frames: Frame[],
+	token: Token,
+	failures: SourceFailure[],
+): void {
 	const frame = frames.at(-1);
 
+	if (frame?.dotToken === null) {
+		frame.dotToken = token;
+		frame.dotAt = frame.elements.length;
+		return;
+	}
+
+	// WHY: the two refusals are ONE refusal. A dot with no frame and a dot in a
+	// frame that already has one are both a `.` that cannot become a tail, and
+	// both are reported where they stand rather than at a close. Only the second
+	// has a frame to spoil.
+	failures.push(refusal('misplaced-dot', token.span));
+
 	if (frame !== undefined) {
-		frame.dotted = true;
+		frame.spoiled = true;
 	}
 }
 
 /**
+ * Refuse every prefix still waiting with nothing to attach to, and drop them.
+ *
+ * ONE FAILURE PER WAITING ENTRY, not one per stack: `''` with nothing after it
+ * is two dangling prefixes, the way `((` is two unclosed lists. Named for the
+ * condition rather than for quote, so a dangling `,@` is not reported as a
+ * dangling quote and a dangling `#;` is reported at all.
+ *
+ * Called at each frame close as well as when the tokens run out, because `(a ')`
+ * is a prefix with nothing after it just as surely as a lone `'` is (human
+ * ruling 2026-09-18, after the silent drop was measured). `'(a` is NOT caught by
+ * this: that prefix was ADOPTED by the frame when it opened and left the pending
+ * stack, so it waits inside a frame whose own `unclosed-list` is the true
+ * report.
+ */
+function refuseDangling(pending: Pending[], failures: SourceFailure[]): void {
+	for (const prefix of pending) {
+		failures.push(refusal('dangling-prefix', prefix.span));
+	}
+
+	pending.length = 0;
+}
+
+/**
  * Pop the innermost frame and place the datum it closes, under the prefixes the
- * frame adopted when it opened, returning any that did not get their turn. A
- * close with no open frame places nothing; recording it as `unexpected-close`
- * belongs to the `exceptions` cluster.
+ * frame adopted when it opened, returning any that did not get their turn — and
+ * record every structural fault the close reveals.
+ *
+ * THREE CAUSES MEET HERE, and each is the frame's last chance to report.
+ *
+ * A close with no open frame is an `'unexpected-close'`: recorded PER TOKEN and
+ * discarded, so `)))` is three failures at three offsets rather than one fault
+ * counted three times.
+ *
+ * A close of the WRONG KIND is a `'delimiter-mismatch'` and CONSUMES the frame
+ * anyway — everything below this runs exactly as a matching close would, so
+ * `(a]` yields one failure AND still places `(a)`. Reporting a mismatch and then
+ * an unclosed list for the same typo would carry no information the first did
+ * not, and dropping the datum would lose a list the fold had already built. This
+ * is the one place the machine deliberately reports less than it could
+ * [read: `notional-machine.md` § How the machine recovers].
+ *
+ * A dot that never became a tail is a `'misplaced-dot'`, reported HERE rather
+ * than where it was read, because well-placedness depends on what followed it.
+ * A SPOILED frame is silent: its second dot already reported, and one typo owes
+ * one failure.
+ *
+ * The verdict is computed here and handed down rather than recomputed inside
+ * {@link foldFrame}, which keeps every accumulator mutation on this side of the
+ * file's `functional/immutable-data` block and leaves the fold pure.
  *
  * It needs the CLOSE TOKEN, not only the frame, because a head pair is written
  * and spans from its open delimiter THROUGH ITS CLOSE — the one span in the
@@ -304,20 +403,35 @@ function placeClosedFrame(
 	frames: Frame[],
 	pending: Pending[],
 	close: Token,
+	failures: SourceFailure[],
 ): void {
 	const frame = frames.pop();
 
 	if (frame === undefined) {
+		failures.push(refusal('unexpected-close', close.span));
 		return;
 	}
 
-	placeDatum(roots, frames, foldFrame(frame, close), frame.prefixes);
+	if (CLOSE_BY_OPEN.get(frame.open.lexeme) !== close.lexeme) {
+		failures.push(refusal('delimiter-mismatch', close.span));
+	}
+
+	refuseDangling(pending, failures);
+
+	const dotted = isDotWellPlaced(frame);
+
+	if (frame.dotToken !== null && !frame.spoiled && !dotted) {
+		failures.push(refusal('misplaced-dot', frame.dotToken.span));
+	}
+
+	placeDatum(roots, frames, foldFrame(frame, close, dotted), frame.prefixes);
 
 	// WHY: a discard among the adopted prefixes STOPS the cascade, so any prefix
 	// outside it is still waiting and must go back on the stack. Without this
 	// `#;#;(a)(b) c` keeps `(b)` — the outer marker dies with the frame instead
 	// of taking the next datum. `applyPending` pops from the end, so what is left
-	// is the outer prefixes in their original order.
+	// is the outer prefixes in their original order. It runs AFTER
+	// `refuseDangling`, which clears only what was waiting INSIDE this frame.
 	pending.push(...frame.prefixes);
 }
 
@@ -405,22 +519,24 @@ function applyPending(
 }
 
 /**
- * One `unclosed-list` per frame still open when the tokens ran out, IN SOURCE
- * ORDER — and the order is free rather than restored. Frames are pushed
- * outermost first, so a stack that is never popped on this path already holds
- * them at ascending offsets and `map` keeps that; `(((` reports 0, 1, 2. THERE
- * IS NO REVERSAL HERE AND NONE IS MISSING: reaching for one would invert
- * correct output. Each failure spans its own open delimiter alone, copied from
- * the token — this stage reads no characters and has no position for the end of
- * the source.
+ * One `unclosed-list` per frame still open when the tokens ran out. Each failure
+ * spans its own open delimiter ALONE, copied from the token — this stage reads
+ * no characters and has no position for the end of the source.
+ *
+ * THERE IS NO REVERSAL HERE AND NONE IS MISSING. Frames are pushed outermost
+ * first, so a stack never popped on this path already holds them at ascending
+ * offsets and this loop keeps that; `(((` reports 0, 1, 2. Reaching for a
+ * reversal would invert correct output, and {@link orderFailures} would then
+ * put it back — the sort is what guarantees the published order, so a reversal
+ * here would be wrong AND invisible.
  */
-function unwindOpenFrames(frames: readonly Frame[]): readonly SourceFailure[] {
-	return frames.map((frame) =>
-		Object.freeze({
-			cause: 'unclosed-list' as const,
-			span: frame.span,
-		}),
-	);
+function unwindOpenFrames(
+	frames: readonly Frame[],
+	failures: SourceFailure[],
+): void {
+	for (const frame of frames) {
+		failures.push(refusal('unclosed-list', frame.open.span));
+	}
 }
 
 /**
@@ -522,6 +638,67 @@ function placeInto(roots: Located[], frames: Frame[]): Located[] {
 	return frames.at(-1)?.elements ?? roots;
 }
 
+/** One refusal, frozen where it is made, carrying a span this stage was handed. */
+function refusal(
+	cause: SourceFailure['cause'],
+	span: SourceSpan,
+): SourceFailure {
+	return Object.freeze({ cause, span });
+}
+
+/**
+ * The published failure order: by span start, then by span end.
+ *
+ * THE FOLD DOES NOT FIND FAULTS IN SOURCE ORDER and cannot be made to. A
+ * `misplaced-dot` is reported at its frame's CLOSE although its span sits back
+ * at the dot, and every `unclosed-list` is discovered after the last token of
+ * all. `(a . ) )` finds the stray close first and must publish the dot first.
+ *
+ * Sorting is stable, so two faults at the same span keep the order the fold
+ * found them in. Merging this list with lexing's is SETTLE's, in `read.ts`, and
+ * the tie-break it owes — lexing's before building's — cannot be spelled here,
+ * where no lexical failure is in scope [read: `DOCS.md` § Execution phases,
+ * Settle].
+ */
+function orderFailures(
+	failures: readonly SourceFailure[],
+): readonly SourceFailure[] {
+	return failures.toSorted(
+		(left, right) =>
+			left.span.start - right.span.start || left.span.end - right.span.end,
+	);
+}
+
+/**
+ * Whether a frame's dot earned the tail it asked for. A DOT IS WELL PLACED ONLY
+ * WHEN EXACTLY ONE SEXP FOLLOWS IT AND AT LEAST ONE PRECEDES IT.
+ *
+ * Anything else is a `.` where a dotted tail cannot go — `(a . )` with nothing
+ * after, `(. a)` and `( . )` with nothing before, `(a . b c)` with more than one
+ * after, and a second dot, which spoils the frame outright. That is what
+ * `'misplaced-dot'` MEANS [read: `../lib/lexing/types.ts` § SourceFailureCause —
+ * "THE DEFINITION GOVERNS, NOT THE LIST"], and the peer applies the same
+ * predicate for the same reason (`skimming/skim-cons.ts` § closeCells).
+ *
+ * `(a . b c)` REFUSING is a human ruling of 2026-09-18. Reading used to migrate
+ * the dot to `(a b . c)` silently — no document said so, no test saw it, and the
+ * peer's prose asserted this module could afford it because it discards its
+ * datums whenever a failure was recorded. It can, but a uniform rule is not
+ * worth trading for a saved branch.
+ *
+ * A REFUSED FRAME FOLDS PROPER, uniformly across all five sources. The dot is
+ * never a node and never has a span, well placed or not, so a refusal never
+ * shifts a sibling's path.
+ */
+function isDotWellPlaced(frame: Frame): boolean {
+	return (
+		frame.dotToken !== null &&
+		!frame.spoiled &&
+		frame.dotAt >= 1 &&
+		frame.elements.length === frame.dotAt + 1
+	);
+}
+
 /**
  * Fold a frame into one record. A DOTTED frame's last element is the tail the
  * fold starts from; a proper one starts from a synthesized terminator,
@@ -530,18 +707,23 @@ function placeInto(roots: Located[], frames: Frame[]): Located[] {
  * dotted case could pass this cluster's tests by dispatching on element count
  * and would silently drop the tail past three.
  *
+ * `dotted` is HANDED IN rather than read off the frame, because a frame holding
+ * a dot is not the same thing as a frame that earned one: a refused dot folds
+ * proper, and {@link isDotWellPlaced} is what decides. Taking the verdict as an
+ * argument keeps this function pure.
+ *
  * The cell that comes back is then RE-MARKED as the frame's head pair: written,
  * spanning the open delimiter through the close. An empty frame folds to its
  * seed, so the same line gives `()` its two characters and its written mark.
  */
-function foldFrame(frame: Frame, close: Token): Located {
-	const folded = frame.dotted
+function foldFrame(frame: Frame, close: Token, dotted: boolean): Located {
+	const folded = dotted
 		? foldFromTail(frame.elements.slice(0, -1), dottedSeed(frame))
 		: foldFromTail(frame.elements, properSeed(frame));
 
 	return locate(
 		folded.datum,
-		spanFrom(frame.span, close.span),
+		spanFrom(frame.open.span, close.span),
 		true,
 		folded.children,
 	);
@@ -579,7 +761,7 @@ function foldFromTail(elements: readonly Located[], seed: Located): Located {
 function properSeed(frame: Frame): Located {
 	const last = frame.elements.at(-1);
 
-	return synthesizeTerminator(last?.span ?? frame.span);
+	return synthesizeTerminator(last?.span ?? frame.open.span);
 }
 
 /**
@@ -588,9 +770,13 @@ function properSeed(frame: Frame): Located {
  * `$.0.1` where `(1)`'s synthesized terminator is zero-width at 2 — the same
  * path, the same `null`, and the reason no side table keyed on the datum can
  * serve.
+ *
+ * The fallback is UNREACHABLE by construction and kept for the type alone: a
+ * well-placed dot needs at least one element before it and exactly one after,
+ * so a frame that folds dotted holds two elements at minimum.
  */
 function dottedSeed(frame: Frame): Located {
-	return frame.elements.at(-1) ?? synthesizeTerminator(frame.span);
+	return frame.elements.at(-1) ?? synthesizeTerminator(frame.open.span);
 }
 
 /**
@@ -643,16 +829,30 @@ function locate(
 }
 
 /**
- * One open delimiter the fold is still collecting into. `dotted` is set by a
- * `dot` token and read once, at close. It is PER FRAME rather than a single
- * flag on the fold, because nested dotted structures like `(1 . (2 . 3))` have
- * two frames open at once and each needs its own answer.
+ * One open delimiter the fold is still collecting into.
+ *
+ * THE DOT IS HELD AS ITS TOKEN, not as a flag. Three separate things need it at
+ * close and none can be recovered from a boolean: the failure's SPAN is the
+ * dot's own, `dotAt` says whether anything preceded it, and `elements.length`
+ * against `dotAt` says whether exactly one thing followed. `spoiled` records
+ * that a SECOND dot already reported, so the close stays silent about a typo
+ * that owes one failure.
+ *
+ * All four are PER FRAME rather than single values on the fold, because nested
+ * dotted structures like `(1 . (2 . 3))` have two frames open at once and each
+ * needs its own answer.
+ *
+ * `open` is the whole token, not just its span: an unclosed frame points at the
+ * delimiter that opened it, the head pair it folds to takes that delimiter's
+ * start, AND a mismatched close is detected by comparing the two LEXEMES.
  */
 type Frame = {
 	elements: Located[];
-	dotted: boolean;
+	dotToken: Token | null;
+	dotAt: number;
+	spoiled: boolean;
 	prefixes: Pending[];
-	span: SourceSpan;
+	open: Token;
 };
 
 /**
@@ -660,9 +860,12 @@ type Frame = {
  * behaviours: the four abbreviations WRAP what they take into a two-element
  * list, and `#;` DISCARDS it.
  *
- * A wrap carries its token's SPAN as well as its expansion. The minted symbol
- * has no source text of its own, so the prefix character's span is the only
- * thing it can be located by, and the pair the wrap creates starts there too.
+ * BOTH CARRY THEIR TOKEN'S SPAN, for two different reasons. A wrap needs it to
+ * LOCATE what it builds: the minted symbol has no source text of its own, so the
+ * prefix character's span is the only thing it can be located by, and the pair
+ * the wrap creates starts there too. A discard builds nothing and needs it only
+ * to REFUSE — a `#;` with nothing after it is a `dangling-prefix` like any other
+ * of the five, and a failure without a span could not be reported at all.
  */
 type Pending =
 	| {
@@ -670,7 +873,7 @@ type Pending =
 			readonly expansion: string;
 			readonly span: SourceSpan;
 	  }
-	| { readonly kind: 'discard' };
+	| { readonly kind: 'discard'; readonly span: SourceSpan };
 
 /**
  * One datum, with everything the stage knows about it and nothing a consumer

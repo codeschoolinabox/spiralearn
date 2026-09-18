@@ -264,7 +264,16 @@ contract precisely because no artifact shows them:
   survives; only the directory changed.
 - **The frame stack.** The builder's record of what is still open never leaves
   building; an unclosed frame becomes a failure, and the stack itself is
-  discarded.
+  discarded. **Each frame holds more than its elements** — the open delimiter's
+  own token, the prefixes it adopted, and the `.` it is waiting on, if one
+  arrived. The dot is held as its TOKEN rather than as a flag, because whether
+  it earned a tail is not known until the frame closes and the failure it may
+  become is located at the dot's own characters. **One genuine boolean sits
+  beside it** — whether a SECOND dot already reported — which is what keeps one
+  typo to one failure; it is the frame's only field that is a fact about what
+  has already been said rather than about what is still open. None of that is
+  published: a refused dot leaves a `misplaced-dot` and a proper list, and
+  nothing else records that a dot was ever there.
 - **The located record, and the written/structural mark it carries.** Building
   folds a record — each datum with its span, its mark, and its two children —
   rather than a bare datum, because the mark is recoverable from nothing that is

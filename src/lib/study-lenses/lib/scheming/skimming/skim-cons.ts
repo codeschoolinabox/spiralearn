@@ -350,10 +350,14 @@ function fold(
 	 * is a `.` where a dotted tail cannot go, which is what `'misplaced-dot'`
 	 * means, and the frame folds PROPER. That is uniform across all four, so the
 	 * dot is never a node and never has a span, well placed or not, and a
-	 * refusal never shifts a sibling's address. `../reading/` would instead let
-	 * `(a . b c)` migrate the dot to `(a b . c)` silently; it can afford to,
-	 * because it discards its datums whenever a failure was recorded, and this
-	 * module publishes its tree beside them.
+	 * refusal never shifts a sibling's address. `../reading/` NOW APPLIES THE SAME
+	 * PREDICATE, which it did not when this comment was written: it let
+	 * `(a . b c)` migrate the dot to `(a b . c)` silently, and could afford to,
+	 * because it discards its datums whenever a failure was recorded while this
+	 * module publishes its tree beside them. It refuses instead as of human ruling
+	 * 2026-09-18 — one rule across the region was judged worth more than the saved
+	 * branch. The two folds agree here; only their reasons for caring do not
+	 * transfer, and this one's is the stronger.
 	 */
 	function closeCells(frame: Frame): ConsSexp {
 		const { dotAt, dotToken, elements, elementSpans, path, spoiled } = frame;

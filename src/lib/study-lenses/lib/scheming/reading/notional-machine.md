@@ -74,12 +74,12 @@ stateDiagram-v2
   leak `b"` out to be lexed as code, which is the cascade the machine promises
   not to produce.
 - **Building** folds tokens into datums: pushing a frame on an open delimiter,
-  popping it on a matching close, resolving a dot into an improper tail,
-  expanding each abbreviation prefix into its two-element list, discarding the
-  datum a datum-comment marker precedes, and building each atom from its token's
-  kind and lexeme. It reads no characters — every span it records was measured
-  by lexing, and every atom it builds restates a classification lexing already
-  made.
+  popping it on a matching close, resolving a dot into an improper tail or
+  refusing one that could not become a tail, expanding each abbreviation prefix
+  into its two-element list, discarding the datum a datum-comment marker
+  precedes, and building each atom from its token's kind and lexeme. It reads no
+  characters — every span it records was measured by lexing, and every atom it
+  builds restates a classification lexing already made.
 - **A structural fault** is a token building cannot place: a close with no open,
   a close of the wrong kind, a dot where a dot cannot go, a prefix with nothing
   after it, an open frame still on the stack when the tokens run out.
@@ -147,7 +147,7 @@ one, and a structural failure alongside a lexical one is real, not an echo.**
 
 ## How the machine recovers
 
-Recovery is four fixed rules. There is no repair, no re-reading, and no guessing
+Recovery is six fixed rules. There is no repair, no re-reading, and no guessing
 at intent — the machine never inserts a delimiter it thinks you meant, and never
 backtracks to try a different reading.
 
@@ -157,10 +157,24 @@ backtracks to try a different reading.
   `delimiter-mismatch` and pops the paren frame anyway, rather than recording a
   mismatch and then an unclosed list for the same typo. This is the one place
   the machine deliberately reports less than it could, and the reason is that
-  the second failure would carry no information the first did not.
+  the second failure would carry no information the first did not. It still
+  **places the list it closed** — reporting less is not building less, and the
+  machine goes on finding faults in what follows.
 - **An unclosed open is reported per frame.** When the tokens run out, every
   frame still on the stack records its own `unclosed-list`, at its own open
   delimiter.
+- **A refused dot folds its list proper.** A `.` is a tail only when **exactly
+  one** datum follows it and at least one precedes it. Anything else — `(a . )`,
+  `(. a)`, `( . )`, `(a . b c)`, or a second dot, which is refused at the second
+  — records `misplaced-dot` and the frame closes as an ordinary proper list. The
+  dot is never a node and has no path, well placed or not, so a refusal never
+  shifts a sibling's address.
+- **A dangling prefix is dropped, one failure each.** A prefix form still
+  waiting when its frame closes or when the tokens run out records
+  `dangling-prefix` at its own character and is discarded. `''` with nothing
+  after it is **two** failures, the way `((` is two unclosed lists. A prefix
+  that was adopted by a frame is not dangling — in `'(a` the quote has a datum
+  coming, and the list's own `unclosed-list` is the true report.
 - **A bad escape is taken literally.** `"a\qb"` records `invalid-escape` and the
   scan continues to the closing quote, so the rest of the string never leaks out
   and is never lexed as code.

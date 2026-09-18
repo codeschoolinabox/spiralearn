@@ -479,9 +479,17 @@ describe('build', () => {
 		});
 	});
 
-	describe.skip('invariants the stages enforce', () => {
+	describe('invariants the stages enforce', () => {
 		it('the offset index is dense, holes written explicitly', () => {
 			expect(1 in build(scan('a b').tokens, 3).byOffset).toBe(true);
+		});
+
+		// WHY: the index is sized from the SOURCE, not from the tokens, and no
+		// other test puts those two counts in conflict. `interfaces`' sizing test
+		// passes one token, so an early exit on `tokens.length === 0` survives it
+		// and returns an empty index for a source that has characters in it.
+		it('a source with no tokens still sizes its index', () => {
+			expect(build([], 5).byOffset).toHaveLength(5);
 		});
 
 		it('every by-offset value resolves in by-path', () => {
@@ -534,11 +542,18 @@ describe('build', () => {
 			expect(source.slice(span?.start ?? -1, span?.end ?? -1)).toBe('foo');
 		});
 
+		// WHY: `1e5` is the row that forbids re-deriving the kind from the lexeme.
+		// DOCS.md § Structural constraints says nothing classifies a second time,
+		// and `l.includes('.') ? 'decimal' : 'integer'` passes every other test in
+		// the module — an exponent-form decimal is the only atom whose kind the
+		// scanner decided and whose lexeme carries no point [measured].
 		it('every atom kind is one the scanner produced', () => {
-			const outcome = build(scan('a 1 1.0 "s" #t').tokens, 14);
+			const source = 'a 1 1.0 1e5 "s" #t';
+			const outcome = build(scan(source).tokens, source.length);
 			expect(outcome.datums.map((datum) => (datum as Atom).k)).toStrictEqual([
 				'symbol',
 				'integer',
+				'decimal',
 				'decimal',
 				'string',
 				'boolean',
@@ -550,9 +565,17 @@ describe('build', () => {
 				build(scan('(a . b . c)').tokens, 11).failures[0]?.span.start,
 			).toBe(7);
 		});
+
+		// WHY: the two dots above sit exactly 4 apart, so reporting the FIRST dot
+		// and adding 4 satisfies the test above. Here the gap is 5.
+		it('the second dot is the one reported, dots not equidistant', () => {
+			expect(
+				build(scan('(aa . bb . c)').tokens, 13).failures[0]?.span.start,
+			).toBe(9);
+		});
 	});
 
-	describe.skip('exceptions — structural faults and recovery', () => {
+	describe('exceptions — structural faults and recovery', () => {
 		it('three stray opens are three failures', () => {
 			expect(build(scan('(((').tokens, 3).failures).toHaveLength(3);
 		});
@@ -579,6 +602,17 @@ describe('build', () => {
 			]);
 		});
 
+		// WHY: three causes alone are satisfiable by a counter that fabricates one
+		// span three times. The sibling one cluster up asserts exactly this for
+		// `(((`, and a stray close is per-token for the same reason an open is.
+		it('each stray close points at itself', () => {
+			expect(
+				build(scan(')))').tokens, 3).failures.map(
+					(failure) => failure.span.start,
+				),
+			).toStrictEqual([0, 1, 2]);
+		});
+
 		it('a mismatched close is one failure, not two', () => {
 			expect(build(scan('(a]').tokens, 3).failures).toHaveLength(1);
 		});
@@ -589,7 +623,17 @@ describe('build', () => {
 			);
 		});
 
-		it.each([['(a . )'], ['(. a)'], ['a . b'], ['(a . b . c)']])(
+		// WHY: the mismatch CONSUMES the frame, which means closing it the way a
+		// matching close would. Nothing else counts `(a]`'s datums, so a mismatch
+		// that pops the frame and drops what it held reports the one failure and
+		// silently loses the list — and the build is meant to carry on.
+		it('a mismatched close still places the datum it closed', () => {
+			expect(build(scan('(a]').tokens, 3).datums).toStrictEqual([
+				[{ k: 'symbol', l: 'a' }, null],
+			]);
+		});
+
+		it.each([['(a . )'], ['(. a)'], ['a . b'], ['(a . b . c)'], ['(a . b c)']])(
 			'%s is a misplaced dot',
 			(source) => {
 				expect(
@@ -608,6 +652,35 @@ describe('build', () => {
 				expect(
 					build(scan(source).tokens, source.length).failures[0]?.cause,
 				).toBe('dangling-prefix');
+			},
+		);
+
+		// WHY: every row above carries exactly ONE prefix, so a single flag for the
+		// whole token stream passes all five. A prefix is refused per waiting
+		// entry, the way an open delimiter is refused per frame.
+		it('two stacked prefixes with nothing after them are two failures', () => {
+			expect(build(scan("''").tokens, 2).failures).toHaveLength(2);
+		});
+
+		// WHY: every row above is a BARE TOP-LEVEL prefix, so none of them reaches
+		// the refusal a frame makes when it closes — deleting that one scores the
+		// whole suite [measured: the mutant was built and run]. The two prefix
+		// kinds then go wrong DIFFERENTLY, which is why both are here: a leftover
+		// wrap is adopted by the next frame that opens and returns `(quote (b))`,
+		// while a leftover discard eats `(b)` outright and returns one datum. Both
+		// report nothing at all.
+		it.each([["(a ') (b)"], ['(a #;) (b)']])(
+			'%s refuses the prefix its frame closed on and leaves the next form alone',
+			(source) => {
+				const outcome = build(scan(source).tokens, source.length);
+				expect(outcome.failures.map((failure) => failure.cause)).toStrictEqual([
+					'dangling-prefix',
+				]);
+				expect(outcome.datums).toHaveLength(2);
+				expect(outcome.datums[1]).toStrictEqual([
+					{ k: 'symbol', l: 'b' },
+					null,
+				]);
 			},
 		);
 

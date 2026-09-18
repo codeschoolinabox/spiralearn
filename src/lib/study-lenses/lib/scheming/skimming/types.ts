@@ -458,12 +458,15 @@ type SkimConsResult = {
 	 *
 	 * The third is not in the lexical tier's own examples and is refused anyway,
 	 * because the cause's DEFINITION — a `.` where a dotted tail cannot go —
-	 * covers it. `../reading/build.ts` would instead take `elements.at(-1)` as the
-	 * tail and read `(a . b c)` as `(a b . c)`, migrating the dot silently; it can
+	 * covers it. `../reading/build.ts` USED TO take `elements.at(-1)` as the tail
+	 * and read `(a . b c)` as `(a b . c)`, migrating the dot silently; it could
 	 * afford to, because it discards every datum whenever a failure was recorded,
-	 * so that tree reaches nobody. This surface publishes its tree BESIDE its
-	 * failures, where a silent migration would draw a structure the learner did
-	 * not write.
+	 * so that tree reached nobody. IT REFUSES TOO as of human ruling 2026-09-18,
+	 * and the five conditions above are now the region's, not this surface's
+	 * alone. The argument does not transfer even though the answer does: this
+	 * surface publishes its tree BESIDE its failures, where a silent migration
+	 * would draw a structure the learner did not write, and that is a reason
+	 * `reading/` never had.
 	 *
 	 * AT MOST ONE PER FRAME. A second dot spoils the frame and is reported; the
 	 * first dot's own condition is then not re-reported, for the same reason a

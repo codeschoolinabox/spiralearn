@@ -56,26 +56,26 @@ than promised, and the result is frozen with no exception anywhere.
    length. Output: the datum graph, every datum's path and span, and the
    structural failures. **Reads no characters** — every span it records was
    measured by the previous stage. It opens a frame on an open delimiter, closes
-   one on a matching close, resolves a dot into an improper tail, expands each
-   abbreviation into its two-element list, discards the datum a marker precedes,
-   and **builds each atom at the moment it is placed** by copying its token's
-   kind and lexeme — five kinds straight through, plus the four abbreviation
-   symbols, minted from a fixed expansion table because their token is an
-   `'abbreviation'` whose lexeme is the prefix character. A datum-comment marker
-   puts the builder into a **discard mode** for exactly one datum: it tracks
-   that datum's extent by the same frame and prefix rules as any other, so it
-   knows where the discarded form ends, and it suppresses **placement**: nothing
-   it builds for discarded text ever reaches a result, while a malformed
-   commented form still reports its own structural fault. The claim is about
-   what is PUBLISHED, not about what is allocated — an earlier wording said no
-   atom or cell was allocated at all, and that is not achievable: a marker
-   discards the next datum the builder COMPLETES, and a datum's extent is not
-   known until it has been built (human ruling 2026-09-18, after the claim was
-   measured false). A structural fault is recorded and the build continues. **It
-   also freezes each cell and each atom as it places it** — this stage is the
-   only one that knows which objects are its own, and since no foreign value
-   ever enters the graph, "only what it made" and "everything" name the same
-   set.
+   one on a matching close, resolves a dot into an improper tail **or refuses
+   one that could not become a tail**, expands each abbreviation into its
+   two-element list, discards the datum a marker precedes, and **builds each
+   atom at the moment it is placed** by copying its token's kind and lexeme —
+   five kinds straight through, plus the four abbreviation symbols, minted from
+   a fixed expansion table because their token is an `'abbreviation'` whose
+   lexeme is the prefix character. A datum-comment marker puts the builder into
+   a **discard mode** for exactly one datum: it tracks that datum's extent by
+   the same frame and prefix rules as any other, so it knows where the discarded
+   form ends, and it suppresses **placement**: nothing it builds for discarded
+   text ever reaches a result, while a malformed commented form still reports
+   its own structural fault. The claim is about what is PUBLISHED, not about
+   what is allocated — an earlier wording said no atom or cell was allocated at
+   all, and that is not achievable: a marker discards the next datum the builder
+   COMPLETES, and a datum's extent is not known until it has been built (human
+   ruling 2026-09-18, after the claim was measured false). A structural fault is
+   recorded and the build continues. **It also freezes each cell and each atom
+   as it places it** — this stage is the only one that knows which objects are
+   its own, and since no foreign value ever enters the graph, "only what it
+   made" and "everything" name the same set.
 
 3. **Index** (sync, pure) — input: the path-and-span record **carrying each
    datum's written-or-structural mark**, and the source's length. Output: the

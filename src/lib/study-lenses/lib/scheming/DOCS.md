@@ -9,12 +9,16 @@ not, and what a member owes. Each member's own `DOCS.md` zooms into that member.
 ## Why a region and not a leaf
 
 Scheme names its own stages — `source → read → import → expand → evaluate` — and
-that list is the region's organizing principle rather than a description of what
-is built. A leaf named for the one stage that exists today would have to be
-renamed or displaced the moment a second arrives, and the phase list is the
-thing a reader needs in view to understand why the first member stops where it
-does: the reader hands on datums because the next stage, whichever it turns out
-to be, is a different stage.
+that list is the region's **map** rather than a description of what is built. It
+was also its organizing principle until 2026-09-18, when the admission rule's
+stage clause was struck (human ruling) and the region became organized by the
+one thing the rule still names: it speaks only Scheme [read:
+[`./README.md` § The region's boundary](./README.md#the-regions-boundary)]. The
+list still does the work this section describes. A leaf named for the one stage
+that exists today would have to be renamed or displaced the moment a second
+arrives, and the phase list is the thing a reader needs in view to understand
+why the first member stops where it does: the reader hands on datums because the
+next stage, whichever it turns out to be, is a different stage.
 
 The region is deliberately thin. It **composes nothing and runs nothing**: no
 entry point, no dispatch, nothing that routes between members. A member is
@@ -69,6 +73,7 @@ flowchart TD
     datums -.->|"evaluate — admissible, unbuilt"| values[("Scheme values")]
     gap2 -.->|"evaluate — the same absent stage,<br/>reached the long way"| values
     text -->|"skim — a projection of read,<br/>not a stage of its own"| sexps[("a flat n-ary array —<br/>one node per datum, no improper list")]
+    text -->|"skimCons — the same projection,<br/>the other shape"| cells[("cons cells carrying verbatim lexemes —<br/>pairs, the empty list, improper tails")]
 ```
 
 **The dotted path is the language's shape, not this region's.** The region's own

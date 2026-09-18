@@ -5,7 +5,8 @@
  * This module OWNS this contract and imports nothing. Members import DOWN into
  * it; nothing here imports a member, and nothing here knows a member exists.
  * `reading/` folds these tokens into datums and `skimming/` folds them into a
- * flat n-ary array. NO DECLARATION BELOW refers to either, and no shape here is
+ * flat n-ary array or into cons cells. NO DECLARATION BELOW refers to any of
+ * them, and no shape here is
  * bent toward one — the two are named in this header and in `@remarks` only, to
  * say what the seam is between.
  *
@@ -18,9 +19,12 @@
  * constructed here (human ruling 2026-09-17, reversing a 4/5 split ruled earlier
  * the same day). The split reasoned from what `scan` EMITS — a producer fact —
  * while a union's job is to be what a consumer REPORTS. `skimming/` reports
- * eight of the nine and `reading/` reports all nine, so splitting would force
- * anyone holding both to merge two failure types to report one list, and the
- * region would carry two names for `unclosed-list`.
+ * eight of the nine through `skim` and all nine through `skim-cons`, and
+ * `reading/` owes all nine, so splitting would force anyone holding both to
+ * merge two failure types to report one list, and the region would carry two
+ * names for `unclosed-list`. The ruling has since been vindicated: the cause it
+ * kept for a consumer that did not construct it, `misplaced-dot`, is now
+ * constructed by `skim-cons` (2026-09-18).
  *
  * NOTHING HERE IS FROZEN, and that is a published obligation rather than an
  * omission. Every span and every failure `scan` returns is owned and frozen by

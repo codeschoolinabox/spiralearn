@@ -36,10 +36,11 @@ than discovered". That position carried its own release condition: **when a
 second member arrives, what the two genuinely share becomes discoverable by
 comparison.**
 
-A second member arrived — `skimming/`, a flat n-ary array projection of Scheme
-source for tree views. The comparison returned the seven types and one function
-`reading/`'s scanner already declares; `skimming/`'s contract imports two of
-them today and its fold will need the rest.
+A second member arrived — `skimming/`, a projection of Scheme source for views:
+flat n-ary arrays for a tree, and, since 2026-09-18, cons cells for a
+box-and-pointer diagram. The comparison returned the seven types and one
+function `reading/`'s scanner already declares; `skimming/`'s contract imports
+two of them today and its fold will need the rest.
 
 **The alternative was to duplicate the scanner, and it was rejected for a
 measured reason rather than a DRY reflex.** Two hand-written Scheme lexers would
@@ -55,12 +56,14 @@ Two members consume this seam, and they diverge the instant structure appears:
 
 - [`reading/`](../../reading/README.md) folds tokens into **datums** — cons
   cells, dotted tails, abbreviation expansion, a datum graph.
-- `skimming/` folds the same tokens into a **flat n-ary array** for a tree view,
-  where a list is a JS array of its elements and there is no improper list.
+- `skimming/` folds the same tokens into a **flat n-ary array** for a tree view
+  (`skim`), where a list is a JS array of its elements and there is no improper
+  list, or into **cons cells carrying verbatim lexemes** (`skim-cons`), which
+  has both.
 
-Those are different structures with different rules, and neither is a special
-case of the other. What they agree on completely is what a token **is**. The
-seam sits where the agreement stops.
+Those are different structures with different rules, and none is a special case
+of another. What they agree on completely is what a token **is**. The seam sits
+where the agreement stops.
 
 ## Which Scheme
 
@@ -548,4 +551,4 @@ ignorance above: remove that property and a named test fails.
   deletes it, and removes the two references above with it.
 - Consumers: [`reading/`](../../reading/README.md) folds these tokens into
   datums; [`skimming/`](../../skimming/README.md) folds them into a flat n-ary
-  array.
+  array or into cons cells.

@@ -12,8 +12,8 @@ happens to do.
 > Written Phase 0, before implementation. The Refactor step is held against this
 > document.
 
-The module is a **one-pass fold behind one entry, over a token sequence it did
-not produce**. The stage that reads characters is
+The module is **a one-pass fold behind each of two entries, over a token
+sequence neither produced**. The stage that reads characters is
 [`../lib/lexing/`](../lib/lexing/DOCS.md), a sub-tier this module shares with
 [`../reading/`](../reading/DOCS.md); everything in this directory reads **no
 characters** and consults the source only by the offsets that stage measured.
@@ -29,7 +29,18 @@ recorded; here the tree survives its own failures and is published beside them.
 That is one branch not taken, and it is the structural expression of the
 leniency
 [§ Edge cases (the refusal map)](./README.md#edge-cases-the-refusal-map) argues
-for.
+for. It is the POSTURE, not the shape, and it holds on both entries — which is
+why a second shape could land here rather than needing a member of its own
+(human ruling 2026-09-18).
+
+**There are two entries and two folds, not one fold with a mode.** `skim.ts`
+folds into element arrays; `skim-cons.ts` folds into cons cells. The two differ
+at five points — the cursor formula, the abbreviation wrapper's shape, what a
+frame close produces, the dot, and where structural spans are minted — so a
+shared engine would branch at every interesting site in the subtlest code here.
+Keeping them apart also means the element surface is not opened when the cons
+surface changes. **This is recorded duplication, not a claim that it is free**;
+see § Structural constraints.
 
 ## Execution phases
 
@@ -70,8 +81,24 @@ for.
      ordering inside the placement itself — a consequence of where the marker is
      resolved, not a rule of its own [read: `../reading/notional-machine.md`
      [§ Why the datum comment lives in building, not lexing](../reading/notional-machine.md#why-the-datum-comment-lives-in-building-not-lexing)].
-   - Every other token becomes a leaf, `source.slice(span.start, span.end)`. A
-     `dot` token is not special-cased; it takes this path like any other.
+   - Every other token becomes a leaf, `source.slice(span.start, span.end)`.
+   - **In `skim.ts` a `dot` token is not special-cased**; it takes the leaf path
+     like any other, which is why `misplaced-dot` cannot be constructed there.
+     **In `skim-cons.ts` it is consumed syntax**: it marks the open frame, mints
+     no leaf and no span, and a frame whose dot could not become a tail records
+     `misplaced-dot` and folds PROPER. A second dot is refused at the second and
+     spoils the frame. The root frame is the one frame a dot can never mark.
+   - **`skim-cons.ts` folds a closed frame from its tail** rather than freezing
+     an element list, seeding from the empty list for a proper frame and from
+     the frame's own last element for a dotted one — one loop for both, because
+     a separate dotted helper passes every dotted test by dispatching on element
+     count and still drops the tail past three [read:
+     [`../reading/build.ts`](../reading/build.ts) § foldFrame].
+   - **`skim-cons.ts` mints the addresses of cells the source never wrote**, at
+     close, because a structural pair spans what it contains and that is not
+     known until the frame ends. It also corrects exactly one address it already
+     minted: a dotted frame's tail, placed as a proper list's last car and
+     belonging one level shallower.
    - At the end of the tokens, each frame still open records its own
      `unclosed-list` and is **then popped and placed anyway**. That last clause
      is what makes the mode lenient, and it is the one place the fold does
@@ -147,16 +174,34 @@ the boundary, before any of this runs.)
   later on `.start` [measured: `node -e "console.log(typeof ({})['toString'])"`
   → `function`].
 
-- **No barrel file.** [`skim.ts`](./skim.ts) is the public surface; the path is
-  the contract.
+- **No barrel file.** [`skim.ts`](./skim.ts) and
+  [`skim-cons.ts`](./skim-cons.ts) are the two public surfaces; each path is its
+  own contract, and there is no third file a consumer imports.
+- **The two folds are duplicated on purpose, and the duplication is owned.** A
+  change to frame, prefix or marker semantics must be made in BOTH files. The
+  element suite is the guard that the element surface did not move while the
+  cons surface changed, which is why `skim.ts` was not opened when
+  `skim-cons.ts` was written. Extracting a shared fold later is a mechanical
+  refactor with both suites behind it.
+- **A dotted tail's address is corrected by moving every old key before writing
+  any new one.** The destination is a PREFIX of the source (`$.0.1` of
+  `$.0.1.0`), so the ranges overlap and one subtree's new address is another's
+  old one. Written as it walked, the move put `(a . (b c))`'s inner `b` on the
+  key holding the inner list's own span and then erased it — a correct tree with
+  an unaddressed node, which only a check walking the TREE and asking the index
+  could see.
 
 ## Out of scope
 
-- **Evaluating anything.** What this module produces cannot be evaluated: no
-  `cdr` to walk, no improper list, and no way back to a symbol from a leaf that
-  happens to spell one.
-- **Converting to or from a datum.** Two pictures of one source, neither derived
-  from the other. A converter would make one of them the real answer.
+- **Evaluating anything.** `skim`'s product has no `cdr` to walk and no improper
+  list; `skim-cons`'s has both, and is still not evaluable, because a leaf is
+  unclassified source text. There is no way back to a symbol from a leaf that
+  happens to spell one, `'42'` is three characters, and `"a\nb"` is six. An
+  evaluator taking this shape brings its own classifier and its own string
+  codec, which is most of what `reading/` is.
+- **Converting between shapes, here or with `reading/`.** Three pictures of one
+  source, none derived from another: all three fold `scan`'s tokens themselves.
+  A converter would make one of them the real answer and the rest renderings.
 - **Decoding a lexeme.** A leaf is source text. Turning `"a\nb"` into three
   characters, or `'42'` into a number, needs a codec and a numeric model, and
   both are a consumer's.
@@ -176,4 +221,11 @@ the boundary, before any of this runs.)
   architecture, and what it deliberately does not do for either consumer.
 - [`../reading/DOCS.md`](../reading/DOCS.md) — the sibling member's
   architecture, and the discard this one does not make.
+- **This module implements the region's cons-path span rulings FIRST.**
+  `reading/` stated them (`../reading/types.ts` § SpansByPath, human rulings
+  2026-09-16 and 2026-09-17) and has not built them — `byPath` is returned empty
+  at `../reading/build.ts`. Its eventual index must agree with what landed here:
+  a structural pair spans what it contains, and a synthesized terminator is
+  zero-width at the end of its sibling car. The same holds for `misplaced-dot`,
+  which `reading/` owes by contract and constructs nowhere.
 - [`../DOCS.md`](../DOCS.md) — the region's architecture and its admission rule.

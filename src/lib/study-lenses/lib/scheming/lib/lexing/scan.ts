@@ -5,8 +5,9 @@
  * NOT A STAGE, and not this region's `read`. Lexing is the half of `read` that
  * knows characters; `reading/` owns the stage and always did. What lives here is
  * machinery that stage shares with `skimming/`, a projection of the same stage
- * that folds these tokens into a flat n-ary array instead of a datum graph.
- * Nothing here knows either consumer exists.
+ * that folds these tokens into a flat n-ary array, or into cons cells carrying
+ * verbatim lexemes, instead of into a datum graph. Nothing here knows any
+ * consumer exists.
  *
  * HOLDS NO STRUCTURAL KNOWLEDGE. It does not match delimiters, does not know
  * what a datum is, and cannot tell a balanced source from an unbalanced one.

@@ -22,25 +22,28 @@ carry is one monotonic cursor over one string, which
 The region's admission rule is
 [`../../README.md` § The region's boundary](../../README.md#the-regions-boundary):
 
-> The admission rule: **a member owns one named Scheme stage — or one named
-> projection of one — and speaks only Scheme.**
+> The admission rule: **a member speaks only Scheme.**
 
-Lexing speaks only Scheme, so that conjunct is met. It owns no stage. And on the
-face of the projection clause it would be **admissible**, which is why the same
-README carries a separate exclusion —
+**That is the whole rule since 2026-09-18** (human ruling), and the change cuts
+against this module: it used to also require owning a stage or a projection of
+one, and lexing owned neither. Lexing speaks only Scheme, so the rule as it now
+stands is **met in full** and would admit it. The conclusion below is unchanged
+and its ground is narrower — what settles this module is no longer one clause
+among several but the region's one remaining exclusion —
 [§ What a projection is](../../README.md#what-a-projection-is-and-why-the-rule-names-one):
 
 > **A module producing only an INTERMEDIATE of a stage — something no consumer
 > receives on its own — is not a member.** It belongs in `lib/`.
 
-**That exclusion is what settles this module, and no other part of the rule
-does.** Tokens are the intermediate it names: built from the same source text
-and answering a different question about it, which is why the projection clause
-alone would let them in — but **no consumer in this region receives a token
-sequence.** `read` and `skim` each take a `string` and hand back datums and a
-tree-view array respectively, and neither publishes a token in any shape. _In
-this region_ is the operative scope: `scan` is exported, so a caller from
-outside `scheming/` can import it and receive one directly — and
+**That exclusion is what settles this module, and since the stage clause was
+struck there is no other part of the rule that could.** Tokens are the
+intermediate it names: built from the same source text and answering a different
+question about it, which is why the rule alone would let them in — but **no
+consumer in this region receives a token sequence.** `read` and `skim` each take
+a `string` and hand back datums and a tree-view array respectively, and neither
+publishes a token in any shape. _In this region_ is the operative scope: `scan`
+is exported, so a caller from outside `scheming/` can import it and receive one
+directly — and
 [`../README.md` § The admission rule](../README.md#the-admission-rule)'s hoist
 trigger rules that the signal to move this module **up a tier**, never to make
 it a member here. The exclusion settles it mechanically rather than by argument,
@@ -135,11 +138,14 @@ of its own — see [§ Decisions](#decisions).)
 
 - [`reading/`](../../reading/README.md) folds tokens into **datums** — cons
   cells, dotted tails, abbreviation expansion, a datum graph.
-- `skimming/` folds the same tokens into a **flat n-ary array** for a tree view,
-  where a list is a JS array of its elements and there is no improper list.
+- `skimming/` folds the same tokens into a **flat n-ary array** for a tree view
+  (`skim`), where a list is a JS array of its elements and there is no improper
+  list, or into **cons cells carrying verbatim lexemes** (`skim-cons`), which
+  has both. What separates it from `reading/` is not the shape but the posture:
+  nothing classified, nothing decoded, lenient, no reverse index.
 
-Those are different structures with different rules, and neither is a special
-case of the other. The seam sits where the agreement stops.
+Those are different structures with different rules, and none is a special case
+of another. The seam sits where the agreement stops.
 
 ### Structural constraints
 
@@ -224,11 +230,15 @@ case of the other. The seam sits where the agreement stops.
 - **The failure union stays whole at nine, and is owned here** (human ruling
   2026-09-17, reversing a 4/5 split ruled earlier the same day). The split
   reasoned from what `scan` _emits_ — a producer fact — while the union's job is
-  to be what a consumer _reports_. `skimming/` **reports** eight of the nine: it
-  constructs four structural causes and receives four from `scan`. Only
-  `misplaced-dot` is reading's alone, because a flat n-ary array has no improper
-  list. Had the union split, anyone holding both members would merge two failure
-  types to report one list, and the region would carry two names for
+  to be what a consumer _reports_. `skimming/` **reports** eight of the nine
+  through `skim` and all nine through `skim-cons`. **The ruling has since been
+  vindicated rather than merely held** (2026-09-18): the reason given for
+  keeping `misplaced-dot` in a union no consumer then constructed it from was
+  that a cause is a fact about Scheme source text, not a fact about who happens
+  to report it — and `skimming/`'s cons surface now constructs it, before
+  `reading/` does. A union split on the producers of the day would have had to
+  be rejoined. Had the union split, anyone holding both members would merge two
+  failure types to report one list, and the region would carry two names for
   `unclosed-list`. **The membership test is that a cause is a fact about Scheme
   source text** — not the count, which is what looks wrong until it is
   explained. The identifiers say the test out loud: `SourceFailure` and
@@ -287,4 +297,4 @@ case of the other. The seam sits where the agreement stops.
 - [`../../reading/DOCS.md`](../../reading/DOCS.md) — the consumer that folds
   these tokens into datums.
 - [`../../skimming/DOCS.md`](../../skimming/DOCS.md) — the consumer that folds
-  the same tokens into a flat n-ary array.
+  the same tokens into a flat n-ary array, or into cons cells.

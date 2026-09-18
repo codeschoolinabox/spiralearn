@@ -21,12 +21,37 @@ Knowing a language is not knowing the package's domain — the sibling leaves
 already carry language-specific knowledge of JavaScript, and this region carries
 the same kind of knowledge about a different language.
 
-The admission rule: **a member owns one named Scheme stage — or one named
-projection of one — and speaks only Scheme.** A module that needed the package's
-lifecycle payload, a language level, or a lens would not be admissible here, and
-relocating it would be the honest move rather than widening this bar.
+The admission rule: **a member speaks only Scheme.** A module that needed the
+package's lifecycle payload, a language level, or a lens would not be admissible
+here, and relocating it would be the honest move rather than widening this bar.
+
+**The stage clause is gone** (human ruling 2026-09-18). It read _a member owns
+one named Scheme stage — or one named projection of one — and speaks only
+Scheme_, and it was struck because it had begun refusing work it had no quarrel
+with. `skimming/` is about **reading quickly** — a posture, not a lifecycle
+phase — and when a second shape under that one posture was wanted, a rule
+counting stages could only answer by making it a second member or by being
+widened again. Neither answer was about Scheme, which is what the bar is for.
+
+**What the region loses with it.** The stage list was the organizing principle
+[read:
+[`./DOCS.md` § Why a region and not a leaf](./DOCS.md#why-a-region-and-not-a-leaf)],
+and the region is now named for a language and organized by one. The stage list
+is still the map — it is why the reader stops where it does, and it still names
+four members that do not exist — but it no longer decides admission.
 
 ### What a projection is, and why the rule names one
+
+> **SUPERSEDED as a rule, kept for its reasoning** (2026-09-18). The heading is
+> unchanged because three documents link to it.
+>
+> What follows was written for the struck stage clause and no longer decides
+> admission. It is kept rather than cut because the reasoning is still the
+> region's: what a projection is, why an INTERMEDIATE belongs in `lib/`, and why
+> a naming obligation attaches to a README rather than to a directory name. The
+> intermediate exclusion in particular now does more work than it used to — it
+> is the ONLY thing keeping `lib/lexing/` out [read:
+> [`./lib/lexing/DOCS.md` § Why this module is not a member](./lib/lexing/DOCS.md#why-this-module-is-not-a-member)].
 
 **The rule was widened here** (human ruling 2026-09-17). It read _a member owns
 one named Scheme stage_, full stop, and it is recorded as widened rather than
@@ -52,18 +77,22 @@ what it does, exactly as the region's gerund convention has `reading/` named for
 what it does; requiring the directory name to carry the stage would refuse this
 rule's own first example in the same breath that admits it.
 
-`skimming/` is the first, and projects **`read`**. Where the reader turns source
-text into datums — cons cells, dotted tails, a datum graph — the skim turns the
-same text into a flat n-ary array for a tree view, where a list is a JS array of
-its elements and there is no improper list. Two pictures of one source, neither
-derived from the other.
+`skimming/` is the first, and projects **`read`** — in two shapes since
+2026-09-18: a flat n-ary array for a tree view, and cons cells for a
+box-and-pointer view. What separates it from `reading/` is not the shape, then,
+but the posture: verbatim slices, nothing classified, lenient where the reader
+is all-or-nothing, and no reverse offset index.
 
-**The wider alternative was rejected.** Dropping the stage clause entirely, so
-that admission read only _speaks only Scheme_, would have admitted `skimming/`
-in one word.
+**The wider alternative was rejected — and then taken** (human ruling
+2026-09-18). Dropping the stage clause entirely, so that admission reads only
+_speaks only Scheme_, would have admitted `skimming/` in one word.
 [`./DOCS.md` § Why a region and not a leaf](./DOCS.md#why-a-region-and-not-a-leaf)
-rests on the stage list being the organizing principle; a rule that no longer
-named it would leave the region named for a language and organized by nothing.
+rests on the stage list being the organizing principle, and the objection was
+that a rule no longer naming it would leave the region named for a language and
+organized by nothing. That cost was paid deliberately: a rule that counts stages
+cannot tell a second shape under one posture from a second member, and the
+region would rather be organized by one thing it means than by a count it does
+not.
 
 ### Stages with no member yet
 
@@ -119,7 +148,7 @@ lib/scheming/
   README.md     ← you are here — the region and its admission rule
   DOCS.md         the region's architecture and decisions
   reading/        the read stage: Scheme source text → datums
-  skimming/       a projection of read: the same source text → a flat n-ary array
+  skimming/       a projection of read, in two shapes: flat n-ary arrays, and cons cells
   lib/            NOT a member — the sub-tier holding what two members share
   sandbox/        NOT a member — a dev harness that runs the reader by hand
 ```
@@ -131,10 +160,14 @@ The members:
   datum back to the text it came from, or refuses with typed failures. Its
   product is a **datum** — plain nested data — not a syntax tree, and not
   JavaScript.
-- [skimming/](./skimming/README.md) — the projection of `read`: the same source
-  string drained into a flat n-ary array for a tree view, where a bracket is an
-  array and a lexeme is the source text that spelled it. Its product is a
-  **picture**, not data an evaluator could take.
+- [skimming/](./skimming/README.md) — the projection of `read`, **reading
+  quickly**: the same source string drained into a flat n-ary array for a tree
+  view (`skim.ts`) or into cons cells for a box-and-pointer view
+  (`skim-cons.ts`), where a lexeme is always the source text that spelled it.
+  Its product is a **picture**, not data an evaluator could take — not because
+  of its shape, which can now be `reading/`'s, but because a leaf is
+  unclassified text and an evaluator would have to bring its own classifier and
+  string codec.
 
 The non-members, listed because a directory in a region reads as a member until
 something says otherwise:

@@ -135,10 +135,28 @@ export default function build(
 ): BuildOutcome {
 	const datums: Datum[] = [];
 	const frames: Frame[] = [];
+	const pending: string[] = [];
 
 	for (const token of tokens) {
+		if (token.kind === 'abbreviation') {
+			// WHY: a prefix waits for the next datum to COMPLETE, whatever that
+			// turns out to be — an atom arriving next, or a whole frame closing
+			// several tokens later. Pushing rather than wrapping is what lets
+			// `'(1 2)` quote the list instead of its first element.
+			pending.push(EXPANSIONS[token.lexeme]);
+			continue;
+		}
+
 		if (token.kind === 'open') {
-			frames.push({ elements: [], dotted: false });
+			// WHY: the frame ADOPTS whatever is pending, and the pending stack
+			// starts empty inside it. Without that, `'(1 2)` would apply the quote
+			// to `1` — the first datum to complete after the prefix — rather than
+			// to the list the prefix is actually in front of.
+			frames.push({
+				elements: [],
+				dotted: false,
+				prefixes: pending.splice(0),
+			});
 			continue;
 		}
 
@@ -155,25 +173,21 @@ export default function build(
 		}
 
 		if (token.kind === 'close') {
-			const frame = frames.pop();
-			// WHY: a close with no open frame places nothing. Recording it as
-			// `unexpected-close` belongs to the `exceptions` cluster; discarding it
-			// is already this stage's documented behaviour.
-			if (frame !== undefined) {
-				placeInto(datums, frames).push(foldFrame(frame));
-			}
+			placeClosedFrame(datums, frames);
 			continue;
 		}
 
-		// WHY: these two are structural and each has its own cluster ahead —
-		// abbreviation expansion and datum-comment discard. Excluding them here,
-		// with `dot` already handled above, is what leaves the remaining five
-		// narrowed to `AtomKind` by exhaustion, so the copy below needs no cast.
-		if (token.kind === 'abbreviation' || token.kind === 'datum-comment') {
+		// WHY: datum comments are the last structural kind without a branch, and
+		// the next cluster owns them. Excluding them here, with `open`, `close`,
+		// `dot` and `abbreviation` all handled above, is what leaves the remaining
+		// five narrowed to `AtomKind` by exhaustion, so the copy needs no cast.
+		if (token.kind === 'datum-comment') {
 			continue;
 		}
 
-		placeInto(datums, frames).push(buildAtom(token.kind, token.lexeme));
+		placeInto(datums, frames).push(
+			wrapPending(buildAtom(token.kind, token.lexeme), pending.splice(0)),
+		);
 	}
 
 	return {
@@ -184,6 +198,46 @@ export default function build(
 	};
 }
 
+/**
+ * What each abbreviation prefix expands to. THE ONLY ATOMS BUILT FROM NO ATOM
+ * TOKEN: an abbreviation's token carries the prefix character as its lexeme, so
+ * the symbol has no source text of its own and is minted here. `DOCS.md`
+ * § Execution phases calls for exactly this fixed table.
+ *
+ * ITS KEYS MUST MATCH `scan.ts`'s `ABBREVIATION_PREFIXES`, and nothing enforces
+ * that. The agreement is by hand, not by type: a fifth prefix added there
+ * without a row here would index to `undefined` and mint `{ k: 'symbol', l:
+ * undefined }` rather than failing to compile. Named so the coupling is
+ * greppable. R7RS's four abbreviations are a closed set, which is why this is a
+ * cross-reference and not a shared constant.
+ */
+const EXPANSIONS: Readonly<Record<string, string>> = Object.freeze({
+	"'": 'quote',
+	'`': 'quasiquote',
+	',': 'unquote',
+	',@': 'unquote-splicing',
+});
+
+/**
+ * Pop the innermost frame and place the datum it closes. Extracted from the
+ * token loop so the loop stays flat — the loop's own branches must each keep
+ * their literal token-kind check, because it is those checks that leave the
+ * atom copy narrowed to `AtomKind` by exhaustion.
+ *
+ * A close with no open frame places nothing. Recording it as
+ * `unexpected-close` belongs to the `exceptions` cluster; discarding it is
+ * already this stage's documented behaviour.
+ */
+function placeClosedFrame(datums: Datum[], frames: Frame[]): void {
+	const frame = frames.pop();
+
+	if (frame === undefined) {
+		return;
+	}
+
+	placeInto(datums, frames).push(closeFrame(frame));
+}
+
 /* eslint-enable functional/immutable-data -- scoped mutation confined to the block above */
 
 /** Where the next datum goes: the innermost open frame, or the top level. */
@@ -192,7 +246,15 @@ function placeInto(datums: Datum[], frames: Frame[]): Datum[] {
 }
 
 /**
- * Close a frame into one datum. A DOTTED frame's last element is the tail the
+ * A frame's finished datum: folded, then wrapped in the prefixes the frame
+ * adopted when it opened. Extracted so the token loop stays one level flat.
+ */
+function closeFrame(frame: Frame): Datum {
+	return wrapPending(foldFrame(frame), frame.prefixes);
+}
+
+/**
+ * Fold a frame into one datum. A DOTTED frame's last element is the tail the
  * fold starts from; a proper one starts from the empty list. That is the only
  * difference between the two, which is why there is one fold and not two — a
  * second helper for the dotted case could pass this cluster's tests by
@@ -227,6 +289,24 @@ function foldFromTail(elements: readonly Datum[], seed: Datum = null): Datum {
 }
 
 /**
+ * Wrap a completed datum in the prefixes waiting on it, innermost first — the
+ * LAST prefix pushed is the one nearest the datum, so `'`a` is quote OF
+ * quasiquote of `a`. Each wrap is a two-element list, `(name datum)`, and both
+ * of its cells are frozen where they are made like any other.
+ */
+function wrapPending(datum: Datum, prefixes: readonly string[]): Datum {
+	let wrapped: Datum = datum;
+
+	for (const name of prefixes.toReversed()) {
+		const tail: Pair = [wrapped, null];
+		const cell: Pair = [buildAtom('symbol', name), Object.freeze(tail)];
+		wrapped = Object.freeze(cell);
+	}
+
+	return wrapped;
+}
+
+/**
  * One open delimiter the fold is still collecting into. `dotted` is set by a
  * `dot` token and read once, at close. It is PER FRAME rather than a single
  * flag on the fold, because nested dotted structures like `(1 . (2 . 3))` have
@@ -235,6 +315,7 @@ function foldFromTail(elements: readonly Datum[], seed: Datum = null): Datum {
 type Frame = {
 	elements: Datum[];
 	dotted: boolean;
+	prefixes: string[];
 };
 
 /** One atom, frozen where it is placed. A copy of its token, never a re-reading. */

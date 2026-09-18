@@ -147,16 +147,21 @@ describe('build', () => {
 		});
 	});
 
-	describe.skip('abbreviations — expanded to two-element lists', () => {
+	describe('abbreviations — expanded to two-element lists', () => {
+		// WHY: the whole datum, not the head. Asserting only `[0]` leaves three of
+		// the four prefixes with their SHAPE unverified in a cluster named for it,
+		// and an implementation that wraps into a two-element list only when the
+		// minted symbol is `quote` — returning a bare pair for the other three —
+		// passes a head-only assertion for all four.
 		it.each([
 			["'a", 'quote'],
 			['`a', 'quasiquote'],
 			[',a', 'unquote'],
 			[',@a', 'unquote-splicing'],
-		])('%s expands to a list headed by %s', (source, head) => {
-			expect(
-				(build(scan(source).tokens, source.length).datums[0] as Pair)[0],
-			).toStrictEqual({ k: 'symbol', l: head });
+		])('%s expands to the two-element list (%s a)', (source, head) => {
+			expect(build(scan(source).tokens, source.length).datums).toStrictEqual([
+				[{ k: 'symbol', l: head }, [{ k: 'symbol', l: 'a' }, null]],
+			]);
 		});
 
 		it('a quoted list is a two-element list, not a flag', () => {
@@ -172,6 +177,38 @@ describe('build', () => {
 			expect(build(scan("''a").tokens, 3).datums).toStrictEqual([
 				[
 					{ k: 'symbol', l: 'quote' },
+					[
+						[{ k: 'symbol', l: 'quote' }, [{ k: 'symbol', l: 'a' }, null]],
+						null,
+					],
+				],
+			]);
+		});
+
+		// WHY: two DIFFERENT prefixes, because `''a` repeats one lexeme and so is
+		// satisfied by a same-symbol special case — "seen twice, wrap twice" —
+		// rather than by a stack. Mixed prefixes only come out right if each
+		// pending prefix is held and applied in its own turn.
+		it('two different prefixes stack outermost-last', () => {
+			expect(build(scan("'`a").tokens, 3).datums).toStrictEqual([
+				[
+					{ k: 'symbol', l: 'quote' },
+					[
+						[{ k: 'symbol', l: 'quasiquote' }, [{ k: 'symbol', l: 'a' }, null]],
+						null,
+					],
+				],
+			]);
+		});
+
+		// WHY: the abbreviation is INSIDE a frame. A prefix mechanism that only
+		// runs at top level expands `'a` and silently drops the wrapper here,
+		// yielding the list `(1 a)` with no failure recorded — the datum a reader
+		// gets back is wrong rather than refused.
+		it('an abbreviation inside a list expands in place', () => {
+			expect(build(scan("(1 'a)").tokens, 6).datums).toStrictEqual([
+				[
+					{ k: 'integer', l: '1' },
 					[
 						[{ k: 'symbol', l: 'quote' }, [{ k: 'symbol', l: 'a' }, null]],
 						null,

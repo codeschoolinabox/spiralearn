@@ -1,24 +1,31 @@
 // cspell:ignore skimming scheming sexp sexps datums
 
 /**
- * @file The public contract of the Scheme skimmer — text in, nested arrays out.
+ * @file The public contract of the Scheme skimmer — text in, two shapes out.
  *
  * This module OWNS this contract. It imports only the LEXICAL tier
  * (`../lib/lexing/`), which it shares with `../reading/`; it imports nothing
  * from `reading/` itself and nothing from the package built on this region.
  *
- * Skimming produces SHAPE, NOT STRUCTURE AND NOT VALUES. A form is a plain
- * array of its elements in written order, and a lexeme is the text it was
- * written with, sliced from the source verbatim. Nothing here turns `'42'` into
- * the number 42, and nothing here knows that `define` is special.
+ * Skimming produces SHAPE, NOT CLASSIFICATION AND NOT VALUES. A lexeme is the
+ * text it was written with, sliced from the source verbatim. Nothing here turns
+ * `'42'` into the number 42, and nothing here knows that `define` is special.
  *
- * WHY THIS IS NOT `reading/`'s SHAPE, and why both exist. The reader builds
- * cons cells, so `(1 2 3)` is `[1, [2, [3, null]]]` — three pairs, which is
- * what Scheme's own data model says a list IS, and what draws a box-and-pointer
- * diagram. Here `(1 2 3)` is `['1', '2', '3']` — one array, which is what draws
- * a TREE. Neither is a better answer; they are two pictures of one source, and
- * a consumer picks the one its drawing needs. A skimmed sexp cannot be
- * evaluated, cannot express an improper list, and is not meant to.
+ * TWO SHAPES, ONE POSTURE (human ruling 2026-09-18). `./skim.ts` publishes
+ * ELEMENT ARRAYS — `(1 2 3)` is `['1','2','3']`, one array, which is what draws
+ * a TREE. `./skim-cons.ts` publishes CONS CELLS — `(1 2 3)` is
+ * `['1',['2',['3',null]]]`, three pairs, which is what Scheme's own data model
+ * says a list IS and what draws a BOX-AND-POINTER diagram. Neither is the better
+ * answer; they are two pictures of one source and a consumer picks the one its
+ * drawing needs.
+ *
+ * WHY BOTH LIVE HERE AND NOT IN `reading/`. The posture is what this module is,
+ * and the posture was never the element array: READING QUICKLY — verbatim
+ * slices, nothing classified, LENIENT where the reader is all-or-nothing, and no
+ * reverse offset index. `reading/` answers a different question and sells its
+ * cons cells with a `{ k, l }` atom, a decoded string literal and a settle that
+ * discards every datum on any failure. A consumer drawing a program as a learner
+ * types it wants the posture, whichever shape it draws.
  *
  * Every published value is JSON, and the WIRE FORM is what that means:
  * `JSON.stringify(JSON.parse(JSON.stringify(result)))` is identical to
@@ -40,7 +47,7 @@
 
 import type { SourceFailure, SourceSpan } from '../lib/lexing/types.js';
 
-// ─── The sexp ─────────────────────────────────────────────────────────────────
+// ─── The sexp (element shape) ─────────────────────────────────────────────────
 
 /**
  * One lexeme, as the source spells it — `source.slice(span.start, span.end)`.
@@ -93,7 +100,7 @@ type Sexp = Leaf | Branch;
  */
 type SexpSequence = readonly Sexp[];
 
-// ─── Locating a sexp ──────────────────────────────────────────────────────────
+// ─── Locating a sexp (element shape) ──────────────────────────────────────────
 
 /**
  * A stable, dot-delimited address for one sexp inside a result, rooted at `$`:
@@ -131,7 +138,7 @@ type SexpPath = string;
  */
 type SpansByPath = Readonly<Record<SexpPath, SourceSpan | undefined>>;
 
-// ─── The result ───────────────────────────────────────────────────────────────
+// ─── The result (element shape) ───────────────────────────────────────────────
 
 /**
  * Everything skimming produces from one source.
@@ -174,6 +181,260 @@ type SkimResult = {
  */
 type Skim = (source: string) => SkimResult;
 
+// ─── The cons projection ──────────────────────────────────────────────────────
+
+/*
+ * A SECOND SHAPE UNDER THE SAME POSTURE, published by `./skim-cons.ts` (human
+ * ruling 2026-09-18).
+ *
+ * Skimming is READING QUICKLY — verbatim slices, nothing classified, lenient,
+ * no reverse index — and THAT POSTURE, not the element array, is what separates
+ * this module from `../reading/`. A consumer drawing a box-and-pointer diagram
+ * as a learner types wants cons cells AND wants the posture, and had nowhere to
+ * go: `reading/` sells the cells with a `{ k, l }` atom, a decoded string
+ * literal and an all-or-nothing settle attached.
+ *
+ * SHARED WITH THE ELEMENT SHAPE, completely: a leaf is
+ * `source.slice(span.start, span.end)`; `Token.lexeme` is never read; nothing is
+ * classified; the tree is always present beside its failures; every published
+ * value is JSON; the whole result is frozen to the bottom; and an abbreviation
+ * keeps the character that was typed, so `'x` is `["'", ["x", null]]` and never
+ * `(quote x)`.
+ *
+ * THREE THINGS DIFFER, each documented on the type it affects: a form is a chain
+ * of pairs rather than an element array; `.` is consumed syntax rather than an
+ * ordinary leaf, which makes `'misplaced-dot'` constructible here and nowhere
+ * else in this module; and a path steps by cons slot rather than by element
+ * index.
+ */
+
+/**
+ * One lexeme, as the source spells it. The same contract as {@link Leaf},
+ * verbatim and undecoded, under its own name.
+ *
+ * @remarks
+ * Named separately rather than aliased so {@link ConsSexp} reads in one
+ * vocabulary. Nothing distinguishes the two at runtime and nothing should: a
+ * leaf is a leaf, and the shape around it is what changed.
+ */
+type ConsLeaf = string;
+
+/**
+ * The empty list, `()`. Not a pair and not a leaf.
+ *
+ * @remarks
+ * Where the element shape writes `[]`, this writes `null` — Scheme's own answer,
+ * and what a box-and-pointer diagram draws as the slash through a final cdr.
+ *
+ * It arrives TWO WAYS with one meaning: literally written, and SYNTHESIZED by a
+ * proper list's close delimiter. The two are the same value and differ only in
+ * where they are located — see {@link ConsSpansByPath}, rules 1 and 3.
+ */
+type ConsEmpty = null;
+
+/**
+ * The two-slot cell every Scheme structure is built from: `[car, cdr]`.
+ *
+ * @remarks
+ * A TWO-ELEMENT ARRAY, exactly two slots always — the same runtime shape as
+ * `../reading/`'s `Pair`, holding lexemes where that one holds atoms. Slot 0 is
+ * the car and slot 1 the cdr; the tuple labels carry those names at the type
+ * level without putting them in the runtime shape.
+ *
+ * A PROPER list is a chain ending in {@link ConsEmpty}; an IMPROPER list is a
+ * chain ending in a {@link ConsLeaf}. `(1 2 3)` is `['1',['2',['3',null]]]` and
+ * `(1 2 . 3)` is `['1',['2','3']]` — near-identical text, radically different
+ * structure. Being able to ask which one a source wrote is the whole reason this
+ * shape exists beside the flat one, and the flat one cannot express it.
+ *
+ * THERE IS NO SECOND WAY TO WRITE ONE SOURCE. `(1 . (2 3))` and `(1 2 3)` build
+ * the same value, with no normalization rule to enforce it, because nothing here
+ * flattens anything.
+ */
+type ConsPair = readonly [car: ConsSexp, cdr: ConsSexp];
+
+/**
+ * One skimmed s-expression in cons form: a lexeme, the empty list, or a pair.
+ *
+ * @remarks
+ * NARROWING IS THREE POSITIVE TESTS AND NEEDS NO GUARD FUNCTION.
+ * `typeof sexp === 'string'` is the leaf, `sexp === null` is the empty list, and
+ * what remains is the pair.
+ *
+ * `Array.isArray` IS NEVER NEEDED HERE AND MUST NOT BE USED: it does not narrow
+ * a readonly tuple, so its true branch hands back `any` and a walk loses its
+ * types at the first step.
+ *
+ * This is SIMPLER than `../reading/`, which publishes `isPair` and `isAtom`
+ * precisely because its atom is a record and cannot be told from a pair by
+ * `typeof`. Nothing of that kind belongs here; do not add guards by analogy.
+ *
+ * Test the leaf and the empty list POSITIVELY rather than as an `else`. A fourth
+ * shape is contemplatable — a Scheme vector has an obvious home here — and an
+ * `else` would swallow it silently where a positive test fails at every call
+ * site.
+ */
+type ConsSexp = ConsLeaf | ConsEmpty | ConsPair;
+
+/**
+ * Everything one source contains, in written order — always a JS ARRAY of forms,
+ * NEVER a cons list.
+ *
+ * @remarks
+ * The outer array is the SOURCE, not a form in it. `(1 2 3)` skims to
+ * `[['1',['2',['3',null]]]]` and `1 2 3` to `['1','2','3']`. Making the sequence
+ * itself a cons chain would collapse those two into one value — the same rule
+ * {@link SexpSequence} states for the element shape and `../reading/`'s
+ * `DatumSequence` for datums. A consumer walking a form starts from an element
+ * of this, never from this.
+ */
+type ConsSequence = readonly ConsSexp[];
+
+/**
+ * @internal The brand that makes {@link ConsPath} incompatible with a bare
+ * string. DECLARED AND NEVER DEFINED: it exists in the type system only and is
+ * erased before anything runs.
+ */
+declare const consPathBrand: unique symbol;
+
+/**
+ * A stable, dot-delimited address for one sexp inside a cons result, rooted at
+ * `$`: the sequence index, then one slot per step — `0` for a car, `1` for a
+ * cdr. `$.0.1.0` is the second element of the first form.
+ *
+ * @remarks
+ * The grammar is POSITIONAL, which is what keeps the numbers unambiguous: the
+ * segment right after `$` is a sequence index and every segment after it is a
+ * pair slot. Since a {@link ConsPair} is a two-element array, a path IS the
+ * access path — split on `.`, drop the `$`, index the sequence with the first
+ * segment and the sexp with the rest.
+ *
+ * BRANDED, unlike {@link SexpPath} and unlike `../reading/`'s `DatumPath`, both
+ * of which are bare strings. The brand is erased at runtime: `typeof path` is
+ * `'string'`, and a path survives `JSON` and `structuredClone` round trips
+ * identically.
+ *
+ * WHY, when `../reading/types.ts` considered branding and declined it. THAT
+ * DECISION WAS ABOUT A DIFFERENT CASE and remains correct: a STALE path — well
+ * formed, persisted from an earlier read, naming a different datum — cannot be
+ * caught by a brand, because no brand checks a digit against a structure.
+ *
+ * THE CASE HERE IS THE OTHER ONE. {@link SexpPath} and this type share a syntax
+ * and mean different things: `$.0.1` is the SECOND ELEMENT of the first form
+ * under one grammar and the TAIL of the first form under the other. Both are
+ * well formed, both resolve, and both yield a span — so a view handed the wrong
+ * grammar underlines the wrong characters and NOTHING ANYWHERE REPORTS A FAULT.
+ * That is a compile-time question, a brand answers it, and the consumer this
+ * shape was built for named it as its second requirement.
+ *
+ * The cost is one cast wherever a path is minted or recovered from
+ * `Object.keys`, which returns `string[]`. It is confined to this module and to
+ * tests.
+ */
+type ConsPath = string & { readonly [consPathBrand]: 'cons' };
+
+/**
+ * Where each sexp's text is, keyed by its cons path. TOTAL OVER THE TREE.
+ *
+ * @remarks
+ * EVERY node has an entry: leaves, the empty list, written head pairs, and the
+ * STRUCTURAL pairs and SYNTHESIZED terminators that appear nowhere in the source.
+ *
+ * Three rules, adopted VERBATIM from `../reading/types.ts` § SpansByPath (human
+ * rulings 2026-09-16 and 2026-09-17), which stated them and has not yet built
+ * them. THIS MODULE IMPLEMENTS THEM FIRST and `reading/`'s eventual `byPath`
+ * must agree with what lands here:
+ *
+ * 1. A WRITTEN node spans its own text — a leaf, a literal `()`, a list's head
+ *    pair from its open delimiter through its close, and both halves of an
+ *    abbreviation.
+ * 2. A STRUCTURAL pair spans WHAT IT CONTAINS. `(1 2 3)` is three pairs and only
+ *    the first is written; `$.0.1` stands for `(2 3)`, which appears nowhere, so
+ *    it spans from `2`'s first character through `3`'s last.
+ * 3. A SYNTHESIZED terminator is ZERO-WIDTH AT THE END OF ITS SIBLING `car`,
+ *    immediately after the last element. NOT at the closing delimiter, which
+ *    would place it outside its own parent whenever anything separates the last
+ *    element from the close — and which an abbreviation has none of. NOT at the
+ *    end of its PARENT'S span either: the two coincide for every list of two or
+ *    more elements, but a one-element list's terminator has the written head
+ *    pair for a parent, so `(1)` would place it at 3, past the close, instead of
+ *    at 2.
+ *
+ * Rule 3 concerns ONLY the terminator a close delimiter synthesizes. A literally
+ * written `()` in tail position, as in `(1 . ())`, is a written node under rule
+ * 1 and keeps its own two characters.
+ *
+ * THE DOT HAS NO ENTRY AT ALL — it is consumed syntax here rather than a node.
+ * See {@link SkimConsResult}.
+ *
+ * The `| undefined` is hand-written because `noUncheckedIndexedAccess` is off in
+ * this repo, and it is honest only because the index is built on a NULL
+ * PROTOTYPE, exactly as {@link SpansByPath} is and for exactly the same reason.
+ */
+type ConsSpansByPath = Readonly<Record<ConsPath, SourceSpan | undefined>>;
+
+/**
+ * Everything the cons surface produces from one source.
+ *
+ * @remarks
+ * LENIENT, exactly as {@link SkimResult} is: `tree` is ALWAYS present and
+ * `failures` may be non-empty at the same time.
+ *
+ * Frozen to the bottom. Each cell is frozen AS IT IS MADE, right to left at
+ * frame close, never by recursing over the finished tree.
+ *
+ * ITS DEPTH IS THE LONGEST LIST'S, NOT THE SOURCE'S NESTING — the one place this
+ * shape costs more than the element one. `(1 2 3)` is one level deep flat and
+ * three levels deep as pairs, so a four-hundred-element quoted table is four
+ * hundred pairs deep. The fold and the freeze here are iterative and do not
+ * care, but `JSON.stringify` RECURSES: the wire-form guarantee this module makes
+ * holds for every realistic program and meets a depth ceiling on this surface
+ * sooner than on the other. `../reading/` carries the same property
+ * undocumented; it is stated here rather than inherited in silence.
+ */
+type SkimConsResult = {
+	/** Exactly `failures.length === 0`. Stated so a caller need not count. */
+	readonly ok: boolean;
+	readonly tree: ConsSequence;
+	readonly spans: ConsSpansByPath;
+	/**
+	 * Every independent problem found, in source order — span start, then span
+	 * end, then lexing's before skimming's own. No repair is attempted: nothing
+	 * inserts a missing delimiter, guesses an intended one, or re-folds under a
+	 * different assumption.
+	 *
+	 * ALL NINE of the lexical tier's causes can appear here, where
+	 * {@link SkimResult} can produce only eight. `'misplaced-dot'` is
+	 * constructible on this surface because a `.` is consumed syntax building a
+	 * dotted tail rather than an ordinary leaf, so there are positions it cannot
+	 * occupy: `(a . )`, `(. a)`, a second dot in one list — reported at the
+	 * second — and a dot at top level.
+	 *
+	 * A MALFORMED DOT IS REPORTED AND THE TREE STILL DRAWS. The frame folds as a
+	 * PROPER list and the dot contributes nothing, so `(. a)` is `['a']` beside
+	 * its failure. THE DOT IS NEVER A NODE IN THIS SHAPE, well formed or not,
+	 * which is what keeps "the dot has no span" a rule with no exception and
+	 * keeps a malformed dot from shifting sibling paths already minted.
+	 */
+	readonly failures: readonly SourceFailure[];
+};
+
+/**
+ * Skim a whole source string into the cons cells it draws as.
+ *
+ * @remarks
+ * It takes ONE argument, exactly as {@link Skim} does. There is nothing to
+ * configure and no code to inject, so the only throw is a source that is not a
+ * string.
+ *
+ * A `{ cons: boolean }` OPTION ON `skim` WAS CONSIDERED AND DECLINED (human
+ * ruling 2026-09-18). The two surfaces differ in their failure vocabulary, their
+ * path grammar, and whether a `.` has a span, so one function would owe three
+ * paragraphs that fork on an argument's value where two functions each state a
+ * flat truth.
+ */
+type SkimCons = (source: string) => SkimConsResult;
+
 export type {
 	Leaf,
 	Branch,
@@ -183,4 +444,13 @@ export type {
 	SpansByPath,
 	SkimResult,
 	Skim,
+	ConsLeaf,
+	ConsEmpty,
+	ConsPair,
+	ConsSexp,
+	ConsSequence,
+	ConsPath,
+	ConsSpansByPath,
+	SkimConsResult,
+	SkimCons,
 };

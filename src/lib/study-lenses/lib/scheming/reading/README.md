@@ -870,16 +870,16 @@ which one you meant.
 
   **The quadratic term is the by-path projection's CONTRACT, not an
   implementation's choice.** A path names its whole route from the root, so a
-  `d`-deep chain has paths of length 3, 5, 7 … 2`d`, and their sum is Θ(`d`²)
-  CHARACTERS OF OUTPUT — 128 MB of key text at depth 8000 [measured 2026-09-18:
-  exactly 2.00·`d`² characters across four depths]. No implementation of
-  `SpansByPath` can emit that in less than Θ(`d`²), so this is not a cost that
-  can be optimized away; it can only be re-specified, and re-specifying it would
-  cost every consumer the property that a path IS an access path. A reasonable
-  Scheme source nests under ten deep and pays nothing measurable; 40 000
-  characters of nothing but open delimiters takes about a second. **THERE IS
-  STILL NO DEPTH AT WHICH BEHAVIOR CHANGES** — no cap, no too-deep failure, no
-  call-stack ceiling — which is the separate commitment
+  `d`-deep chain has paths of length 3, 5, 7 … 2`d`+3 — every one odd — and
+  their sum is Θ(`d`²) CHARACTERS OF OUTPUT — 128 MB of key text at depth 8000
+  [measured 2026-09-18: exactly 2.00·`d`² characters across four depths]. No
+  implementation of `SpansByPath` can emit that in less than Θ(`d`²), so this is
+  not a cost that can be optimized away; it can only be re-specified, and
+  re-specifying it would cost every consumer the property that a path IS an
+  access path. A reasonable Scheme source nests under ten deep and pays nothing
+  measurable; 40 000 characters of nothing but open delimiters takes about a
+  second. **THERE IS STILL NO DEPTH AT WHICH BEHAVIOR CHANGES** — no cap, no
+  too-deep failure, no call-stack ceiling — which is the separate commitment
   [`DOCS.md` § Structural constraints](./DOCS.md#structural-constraints) makes
   and keeps.
 

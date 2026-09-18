@@ -3,10 +3,10 @@
 **Status** is computed, never narrated: it is the row-states line in the
 driver's record under [§ Verification](#verification), and the record is valid
 only when the acceptance test stated there — a fresh run of the driver diffed
-against the record — prints nothing; no result under that heading is written by
-hand. The file is named for the region whose transport opened it; its scope is
-the whole campaign — units 3–6 add sections here rather than opening
-`ledgers/<unit>.md`.
+against the record, and refused if any of blocks 2–8 printed a line — prints
+nothing; no result under that heading is written by hand. The file is named for
+the region whose transport opened it; its scope is the whole campaign — units
+3–6 add sections here rather than opening `ledgers/<unit>.md`.
 
 ## What this ledger is
 
@@ -100,10 +100,16 @@ when that locator prints nothing.
   **negative test**, **revision**: [§ Verification](#verification)'s words — a
   _block_ is one fenced command there; the _driver_ is the last block, which
   runs the others; the _record_ is the driver's output as it stood when the
-  revision was written; the _acceptance test_ diffs a fresh run against it; the
-  _census floor_ refuses a surface that parses short; a _negative test_ breaks a
-  scratch copy and requires a block to fire; a _revision_ is one landed commit
-  of this file.
+  revision was written; the _acceptance test_ diffs a fresh run against it and
+  refuses any line from blocks 2–8 that is not silent; the _census floor_
+  refuses a surface that parses short; a _negative test_ breaks a scratch copy
+  and requires a block to fire, grepping for a fragment of the line its check
+  prints, never for a class of line — so an edit that did not apply leaves the
+  block as silent as on the unedited copy and the test reports itself; a
+  _control_ makes the same kind of edit legitimately and requires the block to
+  stay silent, so it cannot report an unapplied edit, and every control asserts
+  that its edit applied; the count line counts both; a _revision_ is one landed
+  commit of this file.
 - **locator**: the command on a row's evidence line that recomputes the row's
   fact; where it reads the tree it reads `HEAD`, except over this campaign's own
   directory, where it reads the working copy being committed, and except over a
@@ -122,7 +128,8 @@ when that locator prints nothing.
   in the reviewed one.
 - **OPEN** is a row state (the rules under
   [§ Columns, dispositions, closers](#columns-dispositions-closers)) and nothing
-  else.
+  else; blocks 4, 6 and 11 compute the first of its three sources only — a
+  `discharged by` of `—` — and call that `open`.
 - **AR-5 #n**: the campaign's nth pre-merge round; its findings and the
   responses are in the commit body that opens "resolving AR-5 #n's findings",
   resolved to one hash by
@@ -187,7 +194,10 @@ locator's output.
   carried empty through six units. Editing any other cell or evidence line of a
   row clears `verified`; the next round re-earns it. A discharged row whose
   locator mismatches in the walk is OPEN whatever its cells say, and the edit
-  that records the mismatch clears its `verified`.
+  that records the mismatch clears its `verified`. A round back-fills `verified`
+  only onto a discharged row: a row whose `discharged by` is `—` carries no
+  value, and the set check reports one (added by unit 1's follow-up revision,
+  2026-09-17, so that the check, not a reader, holds the rule).
 - **Close condition.** At each AR-5, every row whose closer is `ledger`, a
   `U<n>` for a unit past its gate, or a `W<n>:<path>` for a closed wave is
   discharged; `human` and `peer-session` rows may stay open, and the AR-5 prompt
@@ -1034,13 +1044,16 @@ verdict and its responses in its body.
 ## Verification
 
 **What a session does with this section, in order:** run the acceptance test
-below (it prints nothing when the record is valid); a line from blocks 2–8, or a
-lower count from block 12, is a defect to fix before committing; a difference in
-block 1, 9, 10 or 11 is progress to reconcile in the rows or in
-[§ Losses](#losses-of-this-ledgers-own-revisions); then paste the driver's fresh
-output into the record in the same commit (block 2 checks that block 10's pin is
-the previous landed revision, so a stale pin is a `FLOOR:` line, not a memory).
-Everything below that is reference.
+below (it prints nothing and exits 0 when the record is valid and blocks 2–8 are
+silent in it, and prints the offending lines and exits 1 otherwise); a line from
+blocks 2–8, or a lower count from block 12, is a defect to fix before committing
+— the acceptance test refuses the first itself, block 2 refuses the second, and
+neither refusal can be pasted into the record, because the acceptance test's own
+output never is; a difference in block 1, 9, 10 or 11 is progress to reconcile
+in the rows or in [§ Losses](#losses-of-this-ledgers-own-revisions); then paste
+the driver's fresh output into the record in the same commit (block 2 checks
+that block 10's pin is the previous landed revision, so a stale pin is a
+`FLOOR:` line, not a memory). Everything below that is reference.
 
 Every fenced block in this section is extracted from this file and run from the
 repository root, never retyped; the **driver**, the last block, does exactly
@@ -1065,8 +1078,9 @@ this file rather than in a script beside it — the agent's call, put to the hum
 as a trade by AR-1 #6 and left to the agent on 2026-09-17: the acceptance test's
 guarantee is that what runs is what this file shows, and a second artifact would
 need its own such guarantee. **The acceptance test**, run from the repository
-root, prints nothing when the record is valid:
-`T=$(mktemp -d); L=.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md; awk -v d="$T" '/^## Verification/{v=1;next} v&&/^## /{v=0} v&&/^```+bash$/{n++; g=1; next} /^```+$/{g=0} g{print > (d "/block-" n ".sh")}' "$L"; diff <(bash "$(grep -l '^# the driver$' "$T"/block-*.sh)") <(awk '/^```log$/{f=1;next} f&&/^```$/{exit} f' "$L")`.
+root, prints nothing and exits 0 exactly when the record is valid and blocks 2–8
+are silent, and prints the offending lines and exits 1 otherwise:
+`T=$(mktemp -d); L=.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md; awk -v d="$T" '/^## Verification/{v=1;next} v&&/^## /{v=0} v&&/^```+bash$/{n++; g=1; next} /^```+$/{g=0} g{print > (d "/block-" n ".sh")}' "$L"; out=$(bash "$(grep -l '^# the driver$' "$T"/block-*.sh)"); bad=$({ diff <(printf '%s\n' "$out") <(awk '/^```log$/{f=1;next} f&&/^```$/{exit} f' "$L"); printf '%s\n' "$out" | awk '/^block [2-8]: / && !/: \(silent\)$/'; } 2>&1); [ -z "$bad" ] || printf '%s\n' "$bad"; [ -z "$bad" ]`.
 
 Block 1, the globals — the transport's rename census, the region's file count,
 the brief's relative links, the ten term counts over the JS README at the pinned
@@ -1088,28 +1102,32 @@ parse to at least its size at the previous landed revision (row ids are
 append-only, so the counts only rise; a literal minimum carries this revision,
 whose predecessor has no evidence grammar), the table ids must be exactly 1..N,
 row 12 must carry its struck tags, block 10's pin must be the previous landed
-revision of this file, no bash fence may sit above this section, and the
-extractor must be written exactly three times (the acceptance test, block 12,
-block 13); a `FLOOR:` line means a check below would have been silent for the
-wrong reason:
+revision of this file, no bash fence may sit above this section, the extractor
+must be written exactly three times (the acceptance test, block 12, block 13),
+and the record's block 12 line must read N of N; the previous-revision reads and
+the is-the-working-copy-landed test go through `$R`, the repository path, which
+block 12's `run` leaves alone when it re-points `$L` at a scratch copy; a
+`FLOOR:` line means a check below would have been silent for the wrong reason:
 
 ````bash
 L=.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md
+R=.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md
 r=$(sed 's/\\|/¦/g' "$L" | grep -cE '^\| [0-9]+ +\|')
 e=$(grep -cE '^row [0-9]+ · ' "$L")
 s=$(grep -cE '^row 12 · struck \((span|callout), ' "$L")
 g=$(awk '/^```+text$/{f=1;next} /^```+$/{f=0} f' "$L" | grep -c .)
-pr=$(git show "HEAD:$L" | sed 's/\\|/¦/g' | grep -cE '^\| [0-9]+ +\|'); pe=$(git show "HEAD:$L" | grep -cE '^row [0-9]+ · '); ps=$(git show "HEAD:$L" | grep -cE '^row 12 · struck \((span|callout), ')
+pr=$(git show "HEAD:$R" | sed 's/\\|/¦/g' | grep -cE '^\| [0-9]+ +\|'); pe=$(git show "HEAD:$R" | grep -cE '^row [0-9]+ · '); ps=$(git show "HEAD:$R" | grep -cE '^row 12 · struck \((span|callout), ')
 [ "$r" -ge 22 ] && [ "$r" -ge "$pr" ] || echo "FLOOR: $r table rows parsed (previous revision $pr)"
 [ "$e" -ge 120 ] && [ "$e" -ge "$pe" ] || echo "FLOOR: $e evidence lines parsed (previous revision $pe)"
 [ "$s" -ge 21 ] && [ "$s" -ge "$ps" ] || echo "FLOOR: $s struck tags parsed (previous revision $ps)"
 [ "$g" -ge 120 ] && [ "$g" -ge "$pe" ] || echo "FLOOR: $g lines inside the evidence fence"
 diff <(seq 1 "$r") <(sed 's/\\|/¦/g' "$L" | awk -F'|' '/^\| [0-9]+ +\|/{n=$2; gsub(/ /,"",n); print n}' | sort -n) >/dev/null || echo "FLOOR: table ids are not exactly 1..$r"
 pin=$(grep -oE 'git show "[0-9a-f]{8}:\$p"' "$L" | grep -oE '[0-9a-f]{8}')
-if [ "$(git rev-parse "HEAD:$L")" = "$(git hash-object "$L")" ]; then want=$(git log -2 --format=%H -- "$L" | tail -1); else want=$(git log -1 --format=%H -- "$L"); fi
+if [ "$(git rev-parse "HEAD:$R")" = "$(git hash-object "$R")" ]; then want=$(git log -2 --format=%H -- "$R" | tail -1); else want=$(git log -1 --format=%H -- "$R"); fi
 [ "$(git rev-parse "$pin")" = "$want" ] || echo "FLOOR: block 10's pin $pin is not the previous landed revision"
 [ "$(awk '/^## Verification/{v=1;next} v&&/^## /{v=0} !v&&/^```+bash$/{n++} END{print n+0}' "$L")" -eq 0 ] || echo "FLOOR: a bash fence outside § Verification"
 [ "$(grep -c 'awk -v d="\$T" ' "$L")" -eq 3 ] || echo "FLOOR: the extractor is not written exactly three times"
+rec=$(awk '/^```log$/{f=1;next} f&&/^```$/{exit} f' "$L" | grep -oE 'negative tests and controls: [0-9]+ of [0-9]+ passed' | sed -E 's/negative tests and controls: ([0-9]+) of ([0-9]+) passed/\1 \2/'); set -- $rec; [ -n "$rec" ] && [ "$1" = "$2" ] || echo "FLOOR: the record's block 12 line is not N of N ($rec)"
 ````
 
 Block 3, the shape check — both surfaces carry the same row ids with no
@@ -1138,22 +1156,27 @@ grep -E '^row [0-9]+ · (baseline|quoted|detail|struck|discharged by)' "$L" | gr
 
 Block 4, the set check — every row's disposition opens with a declared token, a
 `dropped` disposition carries a dated human ruling, its closer is in the closer
-set, its verified cell is `AR-5 #n @ <blob>` or empty (silent means pass):
+set, its verified cell is `AR-5 #n @ <blob>` or empty, and a row whose
+`discharged by` is `—` carries no verified value (silent means pass):
 
 ```bash
-sed 's/\\|/¦/g' .planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md \
-| awk -F'|' '/^\| [0-9]+ +\|/{d=$4; sub(/^ +`?/,"",d); c=$5; gsub(/^ +| +$/,"",c); v=$6; gsub(/^ +| +$/,"",v);
-  if (d !~ /^(kept verbatim|moved →|re-pointed \(|split → rows|superseded in place \(|parked \(U[0-9]+\)|reworded \(|corrected \(|noted \(|dropped \()/) print "row "$2": disposition off-set";
-  if (c !~ /^(ledger|U[0-9]+|W[0-9]+:[A-Za-z0-9\/-]+|human|peer-session)$/) print "row "$2": closer off-set";
-  if (v !~ /^(AR-5 #[0-9]+ @ [0-9a-f]{8})?$/) print "row "$2": verified off-set";
-  if (d ~ /^dropped \(/ && d !~ /human ruling 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]/) print "row "$2": dropped without a dated ruling"}'
+L=.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md
+open=" $(grep -E '^row [0-9]+ · discharged by: —$' "$L" | sed -E 's/^row ([0-9]+) .*/\1/' | tr '\n' ' ')"
+sed 's/\\|/¦/g' "$L" \
+| awk -F'|' -v open="$open" '/^\| [0-9]+ +\|/{d=$4; sub(/^ +`?/,"",d); c=$5; gsub(/^ +| +$/,"",c); v=$6; gsub(/^ +| +$/,"",v); n=$2; gsub(/ /,"",n);
+  if (v != "" && index(open, " " n " ")) print "row "n": verified on an open row";
+  if (d !~ /^(kept verbatim|moved →|re-pointed \(|split → rows|superseded in place \(|parked \(U[0-9]+\)|reworded \(|corrected \(|noted \(|dropped \()/) print "row "n": disposition off-set";
+  if (c !~ /^(ledger|U[0-9]+|W[0-9]+:[A-Za-z0-9\/-]+|human|peer-session)$/) print "row "n": closer off-set";
+  if (v !~ /^(AR-5 #[0-9]+ @ [0-9a-f]{8})?$/) print "row "n": verified off-set";
+  if (d ~ /^dropped \(/ && d !~ /human ruling 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]/) print "row "n": dropped without a dated ruling"}'
 ```
 
 Block 5, the SHA check — every 8-hex token in a `discharged by` line is a landed
 commit (silent means pass):
 
 ```bash
-grep -E '^row [0-9]+ · discharged by:' .planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md \
+L=.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md
+grep -E '^row [0-9]+ · discharged by:' "$L" \
 | grep -oE '\b[0-9a-f]{8}\b' | sort -u \
 | while read -r s; do git cat-file -e "$s^{commit}" 2>/dev/null || echo "UNRESOLVED $s"; done
 ```
@@ -1200,9 +1223,12 @@ done
 Block 8, the provenance check — a row carrying `verified` reads the same, table
 line and evidence lines, as it did in the blob that round reviewed; the verified
 cell is blanked on both sides so the back-fill itself is not an edit, and a blob
-that does not resolve is reported as such (silent means pass; the negative tests
-exercise both branches while no row carries a value, against a blob of the
-scratch copy itself — control silent, edit fires):
+that does not resolve is reported as such (silent means pass; block 12's three
+negative tests for this check use the synthetic open row of its base copy — a
+row the set check refuses a value on, so a back-fill onto any real row cannot
+silence them — each asserting that its scratch edit applied, against a blob of
+that copy hashed outside the repository: the control stays silent, an edited
+evidence line fires, and a deliberately unresolvable value is reported):
 
 ```bash
 L=.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md
@@ -1230,23 +1256,23 @@ printf 'relative: %s\nbare: %s\nabsolute: %s\n' "$rel" "$bare" "$abs"
 ```
 
 Block 10, the paragraph-presence scan — every paragraph of the brief and the
-ledger at the previous landed revision of this ledger, pinned (`71a8866e`; the
+ledger at the previous landed revision of this ledger, pinned (`5a7a981b`; the
 next revision re-pins to the one this commit lands as, so the record stays
-reproducible after landing), whose first sixty characters no longer occur in the
-working copy, flattened with the driver's own record excluded (the record quotes
-this scan's lines and would otherwise satisfy it); tables, fences, headings and
-list items skipped. Its output is the floor of
-[§ Losses](#losses-of-this-ledgers-own-revisions): every line here is reconciled
-there:
+reproducible after landing), that no longer occurs whole in the working copy,
+both sides flattened to one line with single spaces (a re-wrap is invisible, a
+changed word is not) and the driver's own record excluded from the working copy
+(a record is quoted output, not a paragraph); tables, fences, headings and list
+items skipped; a missing paragraph is printed by its first sixty characters. Its
+output is the floor of [§ Losses](#losses-of-this-ledgers-own-revisions): every
+line here is reconciled there:
 
 ````bash
 for f in ledgers/embody.md TRACK-A-LAUNCH.md; do
   p=.planning-handoffs/language-agnostic-study-lenses/$f
   cur=$(awk '/^```+log$/{f=1;next} f&&/^```+$/{f=0;next} !f' "$p" | sed 's/^> //' | tr '\n' ' ' | tr -s ' ')
-  git show "71a8866e:$p" | awk -v RS= '{sub(/^> /,""); gsub(/\n> /,"\n"); gsub(/\n/," "); gsub(/ +/," "); print}' | while IFS= read -r para; do
+  git show "5a7a981b:$p" | awk -v RS= '{sub(/^> /,""); gsub(/\n> /,"\n"); gsub(/\n/," "); gsub(/ +/," "); print}' | while IFS= read -r para; do
     case "$para" in '|'*|'```'*|'#'*|'- '*|'row '*) continue;; esac
-    key=$(printf '%s' "$para" | cut -c1-60)
-    printf '%s' "$cur" | grep -qF -- "$key" || printf '%s: %s\n' "$f" "$key"
+    printf '%s' "$cur" | para="$para" awk '{exit !index($0, ENVIRON["para"])}' || printf '%s: %s\n' "$f" "$(printf '%s' "$para" | cut -c1-60)"
   done
 done
 ````
@@ -1256,7 +1282,8 @@ narrate; the last group is the close condition's failure set and must be empty
 at every AR-5:
 
 ```bash
-sed 's/\\|/¦/g' .planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md \
+L=.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md
+sed 's/\\|/¦/g' "$L" \
 | awk -F' · ' '/^row [0-9]+ · discharged by: /{n=$1; sub(/^row /,"",n); open[n]=($2=="discharged by: —")}
   /^\| [0-9]+ +\|/{split($0,c,"|"); n=c[2]; gsub(/ /,"",n); v=c[6]; gsub(/^ +| +$/,"",v); ver[n]=(v!=""); k=c[5]; gsub(/^ +| +$/,"",k); closer[n]=k}
   END{for(n in open) if(n+0>mx) mx=n+0; for(n=1;n<=mx;n++){if(!(n in open)) continue; t++; if(open[n]){o++; os=os" "n; k=closer[n]; if(k=="human")h=h" "n; else if(k=="peer-session")p=p" "n; else if(k=="ledger")l=l" "n; else u=u" "n} else if(ver[n]){cv++; cs=cs" "n} else {cp++; ps=ps" "n}}
@@ -1264,40 +1291,58 @@ sed 's/\\|/¦/g' .planning-handoffs/language-agnostic-study-lenses/ledgers/embod
 ```
 
 Block 12, the negative tests — scratch copies of the two files, each broken one
-way by the test itself (never by ambient tree state, and on whichever row is
-open at the time or on a synthetic row, so discharging a row breaks no test),
-and the check that must catch it, re-pointed at the copies by extraction number
-(2 census, 3 shape, 4 set, 5 SHA, 6 walk, 7 struck, 8 provenance — a block
-inserted before any of these renumbers the `run` calls, and the count line
-self-reports the breakage); every test must fire:
+way by the test itself, never by ambient tree state: a test that needs an open
+row uses a synthetic one — the id after the table's last, `discharged by: —`, a
+locator that runs `true` — appended to a base copy, and the other synthetic rows
+take the ids after it, so neither discharging nor verifying a row, nor the
+table's growth, nor the campaign's close breaks a test (a control requires the
+base copy silent under the shape and set checks); five tests keep a literal
+target by need — `m4.md` and `m5.md` edit row 1's `discharged by` line and its
+locator, a row discharged for good; `m9.md` strips row 12's struck lines;
+`m13.md` duplicates table id 20 onto 19; the un-struck-span test edits the
+brief's `~~Moves in wave 1~~` — and `m18.md` edits the record's own count line,
+which the floor keeps present; every test greps for a fragment of the line its
+check prints. The check that must catch each edit is run against the copy by
+extraction number (2 census, 3 shape, 4 set, 5 SHA, 6 walk, 7 struck, 8
+provenance — a block inserted before any of these renumbers the `run` calls, and
+the count line self-reports the breakage); `run` rewrites only a block's `L=`
+and `B=` assignment lines, so block 2's previous-revision reads through `$R`
+stay on the repository. The three tests for block 8 and the two controls assert
+that their scratch edit applied; the control's blob is hashed into a scratch
+object directory (`GIT_OBJECT_DIRECTORY`) that the checks see through
+`GIT_ALTERNATE_OBJECT_DIRECTORIES` — nothing in this section writes into the
+repository; every negative test must fire and every control must hold:
 
 ````bash
 L=.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md
 B=.planning-handoffs/language-agnostic-study-lenses/TRACK-A-LAUNCH.md
 T=$(mktemp -d); cp "$L" "$T/embody.md"; cp "$B" "$T/brief.md"
 awk -v d="$T" '/^## Verification/{v=1;next} v&&/^## /{v=0} v&&/^```+bash$/{n++; g=1; next} /^```+$/{g=0} g{print > (d "/block-" n ".sh")}' "$L"
-run() { sed "s#$L#$T/$2#g; s#$B#$T/brief.md#g" "$T/block-$1.sh" | bash 2>&1; }
-fired=0; total=0
-t() { total=$((total+1)); if [ -n "$2" ]; then fired=$((fired+1)); else echo "negative test did not fire: $1"; fi; }
-cp "$T/embody.md" "$T/m1.md"; printf 'row 99 · discharged by: —\n' >> "$T/m1.md"; t "an evidence line without a table row" "$(run 3 m1.md | grep 'one surface')"
-o=$(grep -m1 -E '^row [0-9]+ · discharged by: —$' "$T/embody.md" | sed -E 's/^row ([0-9]+).*/\1/')
-cp "$T/embody.md" "$T/m2.md"; sed -i.bak "s/^row $o · discharged by: —\$/row $o · discharged by: — (note)/" "$T/m2.md"; t "a dash with trailing text" "$(run 3 m2.md | grep 'trailing')"
-cp "$T/embody.md" "$T/m3.md"; printf '| 98  | synthetic | `noted (synthetic)` | U3x | |\nrow 98 · discharged by: —\n' >> "$T/m3.md"; t "a closer off the set" "$(run 4 m3.md | grep 'closer off-set')"
+run() { sed "s#^L=.*#L=$T/$2#; s#^B=.*#B=$T/brief.md#" "$T/block-$1.sh" | bash 2>&1; }
+passed=0; total=0
+t() { total=$((total+1)); if [ -n "$2" ]; then passed=$((passed+1)); else case "$1" in *'(control)') echo "control did not hold: $1";; *) echo "negative test did not fire: $1";; esac; fi; }
+o=$(( $(grep -oE '^\| [0-9]+' "$T/embody.md" | tr -d '| ' | sort -n | tail -1) + 1 ))
+{ cat "$T/embody.md"; printf '| %s  | synthetic | `noted (synthetic)` | U6 | |\nrow %s · discharged by: —\nrow %s · locator: true → \n' "$o" "$o" "$o"; } > "$T/base.md"; t "a synthetic open row passes the shape and set checks (control)" "$(! cmp -s "$T/embody.md" "$T/base.md" && [ -z "$(run 3 base.md)$(run 4 base.md)" ] && echo silent)"
+cp "$T/embody.md" "$T/m1.md"; printf 'row %s · discharged by: —\n' "$((o+1))" >> "$T/m1.md"; t "an evidence line without a table row" "$(run 3 m1.md | grep 'one surface')"
+cp "$T/base.md" "$T/m2.md"; sed -i.bak "s/^row $o · discharged by: —\$/row $o · discharged by: — (note)/" "$T/m2.md"; t "a dash with trailing text" "$(run 3 m2.md | grep 'trailing')"
+cp "$T/embody.md" "$T/m3.md"; printf '| %s  | synthetic | `noted (synthetic)` | U3x | |\nrow %s · discharged by: —\n' "$((o+2))" "$((o+2))" >> "$T/m3.md"; t "a closer off the set" "$(run 4 m3.md | grep 'closer off-set')"
 cp "$T/embody.md" "$T/m4.md"; sed -i.bak 's/^row 1 · discharged by: 6a981589$/row 1 · discharged by: deadbeef/' "$T/m4.md"; t "an unresolved commit" "$(run 5 m4.md | grep UNRESOLVED)"
 cp "$T/embody.md" "$T/m5.md"; sed -i.bak "s/grep -c '^R100' → 28$/grep -c '^R100' → 27/" "$T/m5.md"; t "a regressed locator on a discharged row" "$(run 6 m5.md | grep 'discharged): FAIL')"
 cp "$T/brief.md" "$T/brief.keep"; sed -i.bak 's/~~Moves in wave 1~~/Moves in wave 1/' "$T/brief.md"; t "an un-struck span phrase" "$(run 7 embody.md | grep 'no span')"; cp "$T/brief.keep" "$T/brief.md"
-blob=$(git hash-object -w "$T/embody.md" | cut -c1-8); cp "$T/embody.md" "$T/m7c.md"; sed -i.bak -E "s/^(\| 1 +\|.*\| ledger +\|) +\|$/\1 AR-5 #9 @ $blob |/" "$T/m7c.md"; c=$(run 8 m7c.md); t "a verified value with no edit stays silent (control)" "$([ -z "$c" ] && echo silent)"
-cp "$T/m7c.md" "$T/m7.md"; sed -i.bak 's/^row 1 · quoted: n\/a — whole-tree move$/row 1 · quoted: n\/a — edited/' "$T/m7.md"; t "an edited evidence line under a verified value" "$(run 8 m7.md | grep 'edited since')"
-cp "$T/embody.md" "$T/m8.md"; sed -i.bak -E "s/^(\| 1 +\|.*\| ledger +\|) +\|$/\1 AR-5 #9 @ 00000000 |/" "$T/m8.md"; t "a verified blob that does not resolve" "$(run 8 m8.md | grep 'does not resolve')"
-grep -v '^row 12 · struck ' "$T/embody.md" > "$T/m9.md"; t "row 12's struck lines deleted" "$(run 2 m9.md | grep 'FLOOR')"
-sed 's/^```text$/```console/' "$T/embody.md" > "$T/m10.md"; t "the evidence fence relabelled" "$(run 2 m10.md | grep 'FLOOR')"
-grep -v "^row $o · discharged by: —\$" "$T/embody.md" > "$T/m11.md"; t "a row with no discharged-by line" "$(run 3 m11.md | grep 'no discharged-by')"
-grep -v "^row $o · locator: " "$T/embody.md" > "$T/m12.md"; t "an open row with no locator" "$(run 3 m12.md | grep 'no locator')"
+mkdir -p "$T/objs"; blob=$(GIT_OBJECT_DIRECTORY="$T/objs" git hash-object -w "$T/base.md" | cut -c1-8); export GIT_ALTERNATE_OBJECT_DIRECTORIES="$T/objs"; cp "$T/base.md" "$T/m7c.md"; sed -i.bak -E "s/^(\| $o +\|.*\| [A-Za-z0-9:\/-]+ +\|) +\|$/\1 AR-5 #9 @ $blob |/" "$T/m7c.md"; c=$(run 8 m7c.md); t "a verified value with no edit stays silent (control)" "$(! cmp -s "$T/base.md" "$T/m7c.md" && [ -z "$c" ] && echo silent)"
+cp "$T/m7c.md" "$T/m7.md"; sed -i.bak -E "s/^(row $o · discharged by: ).*$/\1edited/" "$T/m7.md"; t "an edited evidence line under a verified value" "$(! cmp -s "$T/m7c.md" "$T/m7.md" && run 8 m7.md | grep 'edited since')"
+cp "$T/base.md" "$T/m8.md"; sed -i.bak -E "s/^(\| $o +\|.*\| [A-Za-z0-9:\/-]+ +\|) +\|$/\1 AR-5 #9 @ 00000000 |/" "$T/m8.md"; t "a verified blob that does not resolve" "$(! cmp -s "$T/base.md" "$T/m8.md" && run 8 m8.md | grep 'does not resolve')"
+t "a verified value on an open row" "$(run 4 m7c.md | grep 'verified on an open row')"
+cp "$T/embody.md" "$T/m18.md"; sed -i.bak -E 's/^(block 12: .*controls: )[0-9]+( of [0-9]+ passed)/\10\2/' "$T/m18.md"; t "a record whose block 12 line is not N of N" "$(run 2 m18.md | grep 'not N of N')"
+grep -v '^row 12 · struck ' "$T/embody.md" > "$T/m9.md"; t "row 12's struck lines deleted" "$(run 2 m9.md | grep 'struck tags parsed')"
+sed 's/^```text$/```console/' "$T/embody.md" > "$T/m10.md"; t "the evidence fence relabelled" "$(run 2 m10.md | grep 'lines inside the evidence fence')"
+grep -v "^row $o · discharged by: —\$" "$T/base.md" > "$T/m11.md"; t "a row with no discharged-by line" "$(run 3 m11.md | grep 'no discharged-by')"
+grep -v "^row $o · locator: " "$T/base.md" > "$T/m12.md"; t "an open row with no locator" "$(run 3 m12.md | grep 'no locator')"
 cp "$T/embody.md" "$T/m13.md"; sed -i.bak -E 's/^\| 20  \|/| 19  |/' "$T/m13.md"; t "a duplicated table id" "$(run 3 m13.md | grep 'duplicate')"
-cp "$T/embody.md" "$T/m14.md"; printf "row $o · discharged by: 6a981589\n" >> "$T/m14.md"; t "a second discharged-by line" "$(run 3 m14.md | grep 'more than one')"
-cp "$T/embody.md" "$T/m15.md"; printf 'row 7 · struck (span, Phase 0): not moved\n' >> "$T/m15.md"; t "a struck line outside row 12" "$(run 3 m15.md | grep 'outside row 12')"
-cp "$T/embody.md" "$T/m16.md"; printf '| 97  | synthetic | `dropped (stale)` | ledger | |\nrow 97 · discharged by: —\n' >> "$T/m16.md"; t "a dropped row without a dated ruling" "$(run 4 m16.md | grep 'dropped without')"
-echo "negative tests: $fired of $total fired"
+cp "$T/base.md" "$T/m14.md"; printf "row $o · discharged by: 6a981589\n" >> "$T/m14.md"; t "a second discharged-by line" "$(run 3 m14.md | grep 'more than one')"
+cp "$T/embody.md" "$T/m15.md"; printf 'row %s · struck (span, Phase 0): not moved\n' "$((o+4))" >> "$T/m15.md"; t "a struck line outside row 12" "$(run 3 m15.md | grep 'outside row 12')"
+cp "$T/embody.md" "$T/m16.md"; printf '| %s  | synthetic | `dropped (stale)` | ledger | |\nrow %s · discharged by: —\n' "$((o+3))" "$((o+3))" >> "$T/m16.md"; t "a dropped row without a dated ruling" "$(run 4 m16.md | grep 'dropped without')"
+echo "negative tests and controls: $passed of $total passed"
 ````
 
 Block 13, the driver — extracts every block from this file and runs each one
@@ -1328,9 +1373,9 @@ block 6: (silent)
 block 7: (silent)
 block 8: (silent)
 block 9: relative: lenses/agent-lenses.concept.md lenses/debug-props/types.ts lib/local-llm/DOCS.md lib/local-llm/README.md lib/loop-guard/README.md lib/questioning/quizzing/LOSS-LEDGER.md ¶ bare: .planning-handoffs/spellme/EMBODY-FLAGS.md evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md lenses/scanme/ux/wireframes.md lib/questioning/quizzing/LOSS-LEDGER.md lib/scoping/DOCS.md lib/scoping/types.ts ¶ absolute: .planning-handoffs/spellme/EMBODY-FLAGS.md DEV.md START-HERE-paren-truth-followups.md spiralearn/frogramming-and-vibetoading/study-lenses.md spiralearn/welcome-to-frogramming/study-lenses.md evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md
-block 10: ledgers/embody.md: No rows yet; the first is row 25. Unit 1's session opens thi
+block 10: ledgers/embody.md: **Status** is computed, never narrated: it is the row-states ¶ ledgers/embody.md: **What a session does with this section, in order:** run the ¶ ledgers/embody.md: Every fenced block in this section is extracted from this fi ¶ ledgers/embody.md: Block 2, the census floor — a census reports, a floor refu ¶ ledgers/embody.md: Block 4, the set check — every row's disposition opens wit ¶ ledgers/embody.md: Block 8, the provenance check — a row carrying `verified`  ¶ ledgers/embody.md: Block 10, the paragraph-presence scan — every paragraph of ¶ ledgers/embody.md: Block 12, the negative tests — scratch copies of the two f
 block 11: 69 rows: closed+verified 11 ( 1 2 3 4 5 10 11 16 18 19 21 ) · closed, verification pending 19 ( 12 14 23 30 31 38 39 40 41 42 43 44 45 46 47 48 49 59 60 ) · open 39 ( 6 7 8 9 13 15 17 20 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 55 56 57 58 61 62 63 64 65 66 67 68 69 ) — open by closer: human ( 6 8 9 17 20 55 ) · peer-session ( ) · unit or wave ( 7 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 ) · ledger, overdue ( )
-block 12: negative test did not fire: a verified blob that does not resolve ¶ negative tests: 16 of 17 fired
+block 12: negative tests and controls: 20 of 20 passed
 ```
 
 ## Records of the reviews
@@ -1604,3 +1649,68 @@ rejecting build (the none branch, no second build) and stops prejudging row 56;
 thenable; the suite gains two rows; row 69 is added for the package sketch's
 contradicted derive phase and embodiment node; the locator entry names the
 shared-index limit; row 67 gains its detail line.
+
+### The revision after `5a7a981b`
+
+Built from
+`git diff 5a7a981b -- .planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md`,
+and block 10 lists eight of its paragraphs (the file's opening paragraph,
+[§ Verification](#verification)'s opening paragraph, the paragraph carrying the
+acceptance test, and the descriptions of blocks 2, 4, 8, 10 and 12), every one
+below. [§ Vocabulary](#vocabulary): the _negative test_ entry says a test greps
+for a fragment of the line its check prints and so reports its own unapplied
+edit, gains the _control_ (a legitimate edit that must stay silent, which
+therefore asserts that its edit applied), and **OPEN** names blocks 4, 6 and 11
+as the ones computing `open`.
+[§ Columns, dispositions, closers](#columns-dispositions-closers): the
+`verified` entry gains the rule that a back-fill lands only on a discharged row,
+held by the set check. [§ Verification](#verification): the opening paragraph
+says which refusal lives where; the acceptance test captures the driver's output
+once and refuses any line from blocks 2–8 that is not `(silent)`, so a `FLOOR:`
+line has no pasteable fixed point (measured before landing, on a working copy
+with one negative test broken and restored afterwards: the record pasted twice —
+first at 19 of 20, then with block 2's line — left the diff silent and the
+acceptance test printing block 2's line and exiting 1); block 2 gains the record
+floor (the block 12 line must read N of N), reads the previous revision through
+`$R`, the repository path, and its description says both; block 4 gains the
+check that a row whose `discharged by` is `—` carries no verified value, prints
+`row n` on every line, and its description says so; blocks 5 and 11 gain an `L=`
+line like the others; block 8's description names the synthetic open row and the
+blob hashed outside the repository; block 10 matches each paragraph whole rather
+than by its first sixty characters (through awk's `index`, since BSD `grep -F`
+runs out of memory on an eight-kilobyte pattern), its pin moves `71a8866e` →
+`5a7a981b` (the fence and the prose), and its description says so; block 12's
+`run` rewrites only a block's `L=` and `B=` lines, the tests that need an open
+row use a synthetic one on a base copy (the id after the table's last, with a
+control that the base copy is silent under blocks 3 and 4), the other synthetic
+rows take the ids after it, the three tests for block 8 use that row — two its
+table line's `verified` cell, one its `discharged by` line — and assert their
+edits (`cmp -s`), the control's blob goes to a scratch object directory that
+`GIT_ALTERNATE_OBJECT_DIRECTORIES` makes visible, the two census tests grep the
+lines their checks print, two tests are added — a verified value on an open row
+(block 4) and a record whose block 12 line is not N of N (block 2) — the count
+line reads `negative tests and controls: N of N passed` and a failing control is
+announced as one, and its description is rewritten to say all of this; the
+opening paragraph and [§ Vocabulary](#vocabulary)'s _acceptance test_ say what
+the acceptance test refuses; the record is re-recorded at 20 of 20 with block
+10's seven lines. Nothing else changes.
+
+Cause: the three tests were pinned to literal row 1 against block 12's own rule
+that a test breaks whichever row is open at the time or a synthetic one;
+`5a7a981b`'s back-fill filled row 1's `verified` cell, the scratch edits matched
+nothing, and block 8 stayed silent for the wrong reason — the control vacuously,
+the unresolvable-blob test reported as not fired, its sibling fired against the
+real blob rather than the scratch copy's. The class: a scratch edit that matches
+nothing leaves a control silent and the control counts as fired — no test
+asserted that its own edit applied. It landed because the acceptance test only
+diffed a fresh run against the record and nothing failed on block 12's count
+line: [§ Verification](#verification)'s "a line from blocks 2–8, or a lower
+count from block 12, is a defect to fix before committing" was a reader's rule,
+not a check. It is a check now, in the acceptance test's own output, which is
+never pasted. The same class, found by the reviews of this revision before it
+landed: `run` rewrote every occurrence of the ledger's path, so block 2 read
+`HEAD:` of a scratch path and printed a `FLOOR:` line on every copy, which the
+two census tests' `grep 'FLOOR'` accepted as their own; block 10's
+sixty-character key listed nothing for a revision that reworded four
+descriptions; and the first open row was ambient tree state that the campaign's
+close would have emptied.

@@ -1,0 +1,17 @@
+{
+  "name": "lensing-for-me",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Disposable browser bench for Scheme sexp-tree lens prototypes. Not governed, not tested, not shipped.",
+  "scripts": {
+    "start": "node harness/dev-server.mjs"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.21.5"
+  }
+}

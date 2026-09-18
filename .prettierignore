@@ -17,3 +17,9 @@ spiralearn/welcome-to-programming/
 # regeneration must diff only on real reference drift — prettier reflow
 # would bury that signal in formatting churn.
 src/lib/study-lenses/evaluators/lib/step-instrumentation/tests/fixtures/klve-differential.json
+
+# Byte-frozen copy of the disposable Scheme lens bench (2026-09-18) — the
+# immutable source the migration's loss ledger and ux/ twins cite. The bench
+# is not a git repo and was never prettier-formatted; reformatting it would
+# break every byte-for-byte citation the ledger makes. See its README.md.
+.planning-handoffs/scheme-lens-migration/bench/

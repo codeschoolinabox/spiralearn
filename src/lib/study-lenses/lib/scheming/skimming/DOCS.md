@@ -164,7 +164,7 @@ the boundary, before any of this runs.)
   non-composition rule true as written.
 - **`spans` is built on a null prototype**, inherited from the region rather
   than minted here
-  ([`../DOCS.md` § Structural constraints](../DOCS.md#structural-constraints),
+  ([`../README.md` § Structural constraints](../README.md#structural-constraints),
   human ruling 2026-09-17). `Object.create(null)`, so an unknown path is
   `undefined` rather than an inherited member. Its keys are paths this module
   minted, but a consumer may hold an arbitrary string — a lens reading one out
@@ -228,4 +228,5 @@ the boundary, before any of this runs.)
   a structural pair spans what it contains, and a synthesized terminator is
   zero-width at the end of its sibling car. The same holds for `misplaced-dot`,
   which `reading/` owes by contract and constructs nowhere.
-- [`../DOCS.md`](../DOCS.md) — the region's architecture and its admission rule.
+- [`../README.md`](../README.md) — the shelf, its bar, and the four rules more
+  than one entry has to agree on.

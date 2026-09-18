@@ -84,9 +84,10 @@ tier's shared surface.
   datums it contains, with a two-way span projection tying each datum back to
   its text, or refuses with typed failures — and skimming, a projection of the
   same stage that drains the same string into a flat n-ary array for a tree
-  view. Reading's product is a **datum** — plain nested data, cons cells and
-  bare values — not a syntax tree, and not JavaScript. Beneath both sits the
-  region's own `lib/`, holding the lexical seam they share.
+  view, or into cons cells carrying verbatim lexemes for a box-and-pointer one.
+  Reading's product is a **datum** — plain nested data, cons cells and bare
+  values — not a syntax tree, and not JavaScript. Beneath both sits the region's
+  own `lib/`, holding the lexical seam they share.
 - [scoping/](./scoping/README.md) — a flat, per-declaration usage view of a
   program's variables: one frozen `VariableUsage` per `let`/`const` binding
   (name, kind, post-declaration read/write counts, declared identifier node, and

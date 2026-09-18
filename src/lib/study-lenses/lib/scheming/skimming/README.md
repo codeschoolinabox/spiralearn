@@ -52,9 +52,9 @@ to frame, prefix or marker semantics must be made in both files
 
 **It imports no member and no member imports it.** It reaches `scan` by going
 down into `lib/`, never across into `reading/` — which is the shape that keeps
-the region's non-composition rule true [read: `../DOCS.md`
-[§ Structural constraints](../DOCS.md#structural-constraints) — "Members do not
-import each other"].
+the region's non-composition rule true [read: `../README.md`
+[§ Structural constraints](../README.md#structural-constraints) — "Entries do
+not import each other"].
 
 ## Purpose, and why this is a second answer rather than a conversion
 
@@ -202,7 +202,7 @@ of them are this module's, and both are deliberate rather than accidental.
   is the only axis they differ on.** Both are built on a null prototype, so a
   missed lookup returns `undefined` in either — a region rule rather than this
   module's choice
-  ([`../DOCS.md` § Structural constraints](../DOCS.md#structural-constraints),
+  ([`../README.md` § Structural constraints](../README.md#structural-constraints),
   human ruling 2026-09-17).
 - **`SexpPath` and `DatumPath`** share the `$.0.1.0` syntax and **not its
   meaning**. A step is an element index here; there it is `0` for a car and `1`

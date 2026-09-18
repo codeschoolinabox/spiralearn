@@ -243,12 +243,12 @@ word.
 
 **The rename rule: a type is named for what it is ABOUT, never for the stage
 that happens to produce it.** `ReadFailure` and `ReadFailureCause` were named
-for `read`, and this seam is not `read` — nine causes are shared by two members
-and only one of the nine is reading's alone. They arrive as `SourceFailure` and
-`SourceFailureCause`, which is this page's own membership test spelled as an
-identifier: **a cause is admissible iff it is a fact about Scheme source text.**
-`SourceSpan` and `SourcePosition` keep `Source` for the same reason — it names
-the text they point into.
+for `read`, and this seam is not `read` — nine causes are shared by two members,
+and since 2026-09-18 every one of the nine has a constructor in the region. They
+arrive as `SourceFailure` and `SourceFailureCause`, which is this page's own
+membership test spelled as an identifier: **a cause is admissible iff it is a
+fact about Scheme source text.** `SourceSpan` and `SourcePosition` keep `Source`
+for the same reason — it names the text they point into.
 
 **Stripping the prefix outright was the first instinct and was ruled against**
 (human ruling 2026-09-17, on AR-1's counter-proposal). `Failure` and
@@ -357,7 +357,10 @@ second name this ruling was made to prevent.
   they answer different questions — what did I just read, versus what went
   wrong.
 - **`misplaced-dot`** — a `.` where a dotted tail cannot go: `(a . )`, `(. a)`,
-  a second dot in one list (reported at the second), or a dot at top level.
+  more than one sexp after the dot (`(a . b c)`), a second dot in one list
+  (reported at the second), or a dot at top level. **The definition governs, not
+  the list** — `skimming/skim-cons.ts` refuses the third although an earlier
+  spelling of this bullet omitted it.
 
 **This tier owns the vocabulary, not every act of using it.** The alternative
 was a narrower union of four here and a second union in each member, and it was
@@ -383,10 +386,17 @@ miss is three paragraphs up: **`scan` constructs exactly four.** A consumer
 merging lexical and structural failures into one list gets that assignment for
 free, because the list is already the union.
 
-One member is used by `reading/` alone. `misplaced-dot` marks a `.` where a
-dotted tail cannot go, and a projection with no improper list has no such
-position — there, `.` is an ordinary leaf and `(1 2 . 3)` reads as four
-elements. The member stays, and this paragraph is why.
+One member was used by no consumer at all, and is now used by two.
+`misplaced-dot` marks a `.` where a dotted tail cannot go, and a structure with
+no improper list has no such position — in `skimming/`'s flat surface `.` is an
+ordinary leaf and `(1 2 . 3)` reads as four elements. **That is a fact about a
+SHAPE, not about a member.** `skimming/`'s cons surface has a tail slot and
+constructs the cause today (`skim-cons.ts`), before `reading/` — whose
+`exceptions` cluster is unwritten — constructs any of the five it owes. The
+member stayed through a period when nothing built it, on the ground that a cause
+is a fact about Scheme source text rather than about who happens to report it;
+this paragraph used to argue that it should stay anyway, and now records that
+the ruling was right.
 
 ## The refusal map — this seam's rows
 

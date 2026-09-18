@@ -40,7 +40,7 @@ frame close produces, the dot, and where structural spans are minted — so a
 shared engine would branch at every interesting site in the subtlest code here.
 Keeping them apart also means the element surface is not opened when the cons
 surface changes. **This is recorded duplication, not a claim that it is free**;
-see § Structural constraints.
+see [§ Structural constraints](#structural-constraints).
 
 ## Execution phases
 

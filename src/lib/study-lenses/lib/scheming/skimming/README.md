@@ -184,6 +184,22 @@ not in tension with `reading/`'s decision to decline a brand, which was about a
 **stale** path — well formed, from an earlier read, naming a different datum —
 which no brand can catch.
 
+**The protection is ONE-DIRECTIONAL, and saying so is part of the contract.** A
+brand makes a plain string unusable where the branded type is wanted, not the
+reverse — so `consSpans[sexpPath]` is a compile error and `sexpSpans[consPath]`
+compiles clean [measured: a two-line probe against `types.ts` under this repo's
+`tsc`, 2026-09-18 — one `TS7053`, one silent pass]. A consumer drawing both
+pictures should treat the unprotected direction as unguarded.
+
+Branding `SexpPath` too closes it, at one line, and **was tried and reverted**:
+it is a breaking change to the element surface — a consumer indexing
+`spans['$.0']` with a literal stops compiling, and `tests/skim.test.ts` took 17
+`TS7053` errors, in the one file whose being untouched proves the working
+surface did not move. Worth doing on its own, with that surface's consumers in
+scope; not worth smuggling into a change about cons cells. The diagnostic is
+`TS7053` either way, so a consumer compiling without `noImplicitAny` gets `any`
+and no error at all.
+
 **Locations never sit on a sexp.** They reach a caller through `spans` beside
 the tree, so two structurally identical sexps compare equal — `(a)` and `(a)`
 written twice in one source are the same value — and a consumer that wants only
@@ -291,12 +307,13 @@ none [read: `../lib/lexing/README.md`
 abbreviations `'`, `` ` ``, `,` and `,@` are supported, and **each keeps the
 character that was typed** rather than expanding to a symbol:
 
-| source   | `skim`                | `skimCons`                            |
-| -------- | --------------------- | ------------------------------------- |
-| `'x`     | `[["'", "x"]]`        | `[["'", ["x", null]]]`                |
-| `'(1 2)` | `[["'", ["1", "2"]]]` | `[["'", [["1", ["2", null]], null]]]` |
-| `,@x`    | `[[",@", "x"]]`       | `[[",@", ["x", null]]]`               |
-| `''x`    | `[["'", ["'", "x"]]]` | `[["'", [["'", ["x", null]], null]]]` |
+| source        | `skim`                         | `skimCons`                                             |
+| ------------- | ------------------------------ | ------------------------------------------------------ |
+| `'x`          | `[["'", "x"]]`                 | `[["'", ["x", null]]]`                                 |
+| `'(1 2)`      | `[["'", ["1", "2"]]]`          | `[["'", [["1", ["2", null]], null]]]`                  |
+| `` `(a ,b) `` | ``[["`", ["a", [",", "b"]]]]`` | ``[["`", [["a", [[",", ["b", null]], null]], null]]]`` |
+| `,@x`         | `[[",@", "x"]]`                | `[[",@", ["x", null]]]`                                |
+| `''x`         | `[["'", ["'", "x"]]]`          | `[["'", [["'", ["x", null]], null]]]`                  |
 
 Under `skimCons` an abbreviation is a **proper two-element list**, which is what
 `(quote x)` is — the wrapper's shape is Scheme's, and only the head lexeme is
@@ -372,8 +389,14 @@ positions it cannot occupy:
 
 **A dot is well placed only when exactly one sexp follows it and at least one
 precedes it. Everything else folds the frame PROPER.** That is uniform across
-all four refusals, which is what keeps two rules exceptionless: the dot is never
+all five refusals, which is what keeps two rules exceptionless: the dot is never
 a node and never has a span, and a refusal never shifts a sibling's address.
+
+**A frame reports at most ONE `misplaced-dot`.** A second dot spoils the frame
+and is reported where it stands; the first dot's own condition — it now has two
+sexps after it — is then not re-reported. Same reasoning as a mismatched close,
+which yields one failure rather than a mismatch plus an unclosed list: one typo,
+one refusal.
 
 **`(a . b c)` is refused although the seam's cause list does not enumerate it**,
 because it is literally a `.` where a dotted tail cannot go. `reading/build.ts`

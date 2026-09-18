@@ -108,6 +108,24 @@ type SexpSequence = readonly Sexp[];
  * third element of the second element of the first form.
  *
  * @remarks
+ * A BARE STRING, AND {@link ConsPath}'S BRAND IS THEREFORE ONE-DIRECTIONAL.
+ * That asymmetry is real, is measured, and is stated here rather than implied
+ * away. A brand makes a plain string unusable where the branded type is wanted,
+ * not the reverse — so `consSpans[sexpPath]` is a compile error and
+ * `sexpSpans[consPath]` compiles CLEAN [measured: a two-line probe against this
+ * file under this repo's `tsc`, 2026-09-18 — one `TS7053`, one silent pass].
+ * The consumer this matters for draws BOTH pictures of one source, so the
+ * unprotected direction is not the unlikely one.
+ *
+ * BRANDING THIS TYPE TOO WAS TRIED AND REVERTED (2026-09-18). It closes the
+ * direction, at one line and the same runtime cost of none — but it is a
+ * BREAKING change to the element surface, which this work was to leave alone: a
+ * consumer indexing `spans['$.0']` with a literal stops compiling, and
+ * `tests/skim.test.ts` took 17 `TS7053` errors, in the one file whose being
+ * untouched is what proves the working surface did not move. It is worth doing
+ * on its own, with the element surface's consumers in scope; it was not worth
+ * smuggling into a change about cons cells.
+ *
  * NOT INTERCHANGEABLE with `reading/`'s `DatumPath`, which shares this syntax
  * and means something else — there a step is `0` for a car and `1` for a cdr,
  * so `$.0.1.0` walks a cons chain rather than an element list. A path from one
@@ -391,6 +409,32 @@ type ConsSpansByPath = Readonly<Record<ConsPath, SourceSpan | undefined>>;
  * holds for every realistic program and meets a depth ceiling on this surface
  * sooner than on the other. `../reading/` carries the same property
  * undocumented; it is stated here rather than inherited in silence.
+ *
+ * TWO COSTS THE INDEX CARRIES, BOTH MEASURED, NEITHER SHARED WITH `skim`
+ * [measured 2026-09-18: bundled with esbuild, `performance.now()` around one
+ * call].
+ *
+ * The first is INHERENT to the cons path grammar and `../reading/` will inherit
+ * it. Element `i` of a list is reached by `i` cdrs, so its key is `O(i)`
+ * characters and one list of `n` elements costs `O(n²)` in key text: a
+ * 500-element list takes 7 ms and holds 0.5 M key characters, 2000 takes 47 ms
+ * and 8 M, 8000 takes 608 ms and 128 M. `skim` addresses the same list with one
+ * segment per element and pays none of it — 10 ms at 8000.
+ *
+ * The second is the DOTTED-TAIL address correction, which rescans the index once
+ * per dotted frame: 100 NESTED dotted frames cost 26 ms, 400 cost 1394 ms and
+ * 800 cost 12 750 ms. A flat list of 2000 dotted pairs is not affected (658 ms,
+ * which is the first cost). Marking the mint order and moving only the tail's own
+ * keys was tried and REJECTED: in the nesting case the outer frame's tail IS
+ * almost the whole index, so the mark buys nothing and the re-minted keys grow
+ * the log — measured 25 366 ms against 10 007 ms at depth 800, identical output
+ * over 20 000 differentially fuzzed sources. Fixing it means minting the tail's
+ * address correctly the first time and moving only on the malformed path, which
+ * is a real change to the fold and is not made under a velocity ruling.
+ *
+ * A consumer redrawing on every keystroke should size its debounce from the
+ * first cost and know the second exists. Neither is reachable by a program a
+ * learner types by hand.
  */
 type SkimConsResult = {
 	/** Exactly `failures.length === 0`. Stated so a caller need not count. */
@@ -407,8 +451,24 @@ type SkimConsResult = {
 	 * {@link SkimResult} can produce only eight. `'misplaced-dot'` is
 	 * constructible on this surface because a `.` is consumed syntax building a
 	 * dotted tail rather than an ordinary leaf, so there are positions it cannot
-	 * occupy: `(a . )`, `(. a)`, a second dot in one list — reported at the
-	 * second — and a dot at top level.
+	 * occupy. FIVE CONDITIONS, and the enumeration is the contract rather than an
+	 * illustration: `(a . )`, `(. a)`, MORE THAN ONE SEXP AFTER THE DOT
+	 * (`(a . b c)`), a second dot in one list — reported at the second — and a dot
+	 * at top level.
+	 *
+	 * The third is not in the lexical tier's own examples and is refused anyway,
+	 * because the cause's DEFINITION — a `.` where a dotted tail cannot go —
+	 * covers it. `../reading/build.ts` would instead take `elements.at(-1)` as the
+	 * tail and read `(a . b c)` as `(a b . c)`, migrating the dot silently; it can
+	 * afford to, because it discards every datum whenever a failure was recorded,
+	 * so that tree reaches nobody. This surface publishes its tree BESIDE its
+	 * failures, where a silent migration would draw a structure the learner did
+	 * not write.
+	 *
+	 * AT MOST ONE PER FRAME. A second dot spoils the frame and is reported; the
+	 * first dot's own condition is then not re-reported, for the same reason a
+	 * mismatched close yields one failure rather than a mismatch plus an unclosed
+	 * list — one typo, one refusal.
 	 *
 	 * A MALFORMED DOT IS REPORTED AND THE TREE STILL DRAWS. The frame folds as a
 	 * PROPER list and the dot contributes nothing, so `(. a)` is `['a']` beside

@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 
+import type { SourceSpan } from '../../lib/lexing/types.js';
 import skimCons from '../skim-cons.js';
 
 /**
@@ -65,6 +66,20 @@ function unlocatedPaths(
 	const keys = new Set(Object.keys(result.spans));
 
 	return nodePaths(result).filter((path) => !keys.has(path));
+}
+
+/**
+ * One whole span, by a path written as a literal.
+ *
+ * The cast is `ConsPath`'s brand doing exactly what it is for: a bare string is
+ * not a cons path, so a test minting one pays for it here, once, rather than at
+ * every assertion. A consumer walking paths the module handed it needs no cast.
+ */
+function spanOf(
+	result: ReturnType<typeof skimCons>,
+	path: string,
+): SourceSpan | undefined {
+	return (result.spans as Record<string, SourceSpan | undefined>)[path];
 }
 
 /** One span as the pair of offsets it covers. */
@@ -486,6 +501,37 @@ describe('skimCons', () => {
 			expect(
 				Object.isFrozen((skimCons('(a b)').tree[0] as unknown as unknown[])[1]),
 			).toBe(true);
+		});
+
+		it('the index itself is frozen', () => {
+			expect(Object.isFrozen(skimCons('(a)').spans)).toBe(true);
+		});
+
+		it('a span is frozen', () => {
+			expect(Object.isFrozen(spanOf(skimCons('(a)'), '$.0'))).toBe(true);
+		});
+
+		it('the failures list is frozen', () => {
+			expect(Object.isFrozen(skimCons('(a').failures)).toBe(true);
+		});
+
+		// `endOf` is the only code in this module that SYNTHESIZES a position
+		// rather than copying one the seam measured, and a terminator's is the
+		// only place its output is published. Nothing else here would see it
+		// regress.
+		it('a synthesized terminator is frozen to its positions', () => {
+			expect(
+				Object.isFrozen(spanOf(skimCons('(a b)'), '$.0.1.1')?.startPosition),
+			).toBe(true);
+		});
+
+		it('a synthesized terminator carries the line and column of the car it follows', () => {
+			expect(spanOf(skimCons('(a\n  b)'), '$.0.1.1')).toStrictEqual({
+				start: 6,
+				end: 6,
+				startPosition: { line: 2, column: 3 },
+				endPosition: { line: 2, column: 3 },
+			});
 		});
 
 		it('the index has a null prototype', () => {

@@ -225,6 +225,24 @@ The type system cannot state these; the stages enforce them:
   was placed, so it landed at exactly the recorded path. Deleting the seam moved
   a guarantee into a consumer's hands, and this line is where that is said.
 
+- **A wrap cascades and a discard stops.** The five prefix forms share one
+  pending stack, and they differ in what they do with the datum they take. The
+  four abbreviations WRAP: each produces a new datum, which the next prefix on
+  the stack then takes, so `''a` is quote of quote of `a` — every pending prefix
+  is spent on one datum. `#;` DISCARDS: it produces nothing, so the prefixes
+  still on the stack have received nothing and keep waiting. `#;#;a b` therefore
+  discards `a` **and** `b`, two datums rather than one twice.
+
+  Three consequences the specific cases in `README.md` § Edge cases do not
+  reach. A prefix outside a discard survives it — in `#;#;(a)(b) c` the outer
+  marker takes `(b)` after the inner one has taken `(a)`, so a frame that adopts
+  prefixes must hand back whatever did not get its turn. A wrap before a discard
+  still reaches past it: `('#;a b)` reads as `(quote b)`, the quote skipping the
+  commented datum the way R7RS treats a datum comment as atmosphere. And the
+  rule is stated here because the suite does not force it — an independent wrap
+  stack beside a discard counter satisfies every committed test, discarding
+  being idempotent and order-free (human ruling 2026-09-18).
+
 ## What is never written down
 
 Stated positively — these exist only between two points, and are part of the

@@ -218,7 +218,7 @@ describe('build', () => {
 		});
 	});
 
-	describe.skip('datum comments — discarding a built datum', () => {
+	describe('datum comments — discarding a built datum', () => {
 		it('a commented datum leaves nothing', () => {
 			expect(build(scan('#;a b').tokens, 5).datums).toStrictEqual([
 				{ k: 'symbol', l: 'b' },
@@ -245,6 +245,39 @@ describe('build', () => {
 			expect(build(scan('#;(a').tokens, 4).failures[0]?.cause).toBe(
 				'unclosed-list',
 			);
+		});
+
+		// WHY: the marker is INSIDE a frame, and every other `#;` in this suite
+		// sits at offset 0. A discard that only fires when a datum reaches the top
+		// level swallows the whole list here rather than the one element marked.
+		// Its sibling mechanism needed this exact test one cluster ago — see
+		// `an abbreviation inside a list expands in place`.
+		it('a marker inside a list discards only its own element, in place', () => {
+			expect(build(scan('(1 #;2 3)').tokens, 9).datums).toStrictEqual([
+				[{ k: 'integer', l: '1' }, [{ k: 'integer', l: '3' }, null]],
+			]);
+		});
+
+		// WHY: chained markers over LISTS, not atoms — the case that catches a
+		// prefix lost at a frame boundary. A frame adopts the prefixes pending when
+		// it opens; when one of them discards, the cascade stops and the rest are
+		// still waiting. An implementation that lets the frame consume them all
+		// keeps `(b)` here. Found by probing past the cluster, not by a test.
+		it('chained markers over lists discard two whole lists', () => {
+			expect(build(scan('#;#;(a)(b) c').tokens, 12).datums).toStrictEqual([
+				{ k: 'symbol', l: 'c' },
+			]);
+		});
+
+		// WHY: a SECOND example of a recorded failure, because the test above is
+		// the first this module ever produces and one example can be fabricated.
+		// An implementation that matches the token shape of `#;(a` and returns a
+		// hardcoded failure passes that test and returns nothing here. Two opens
+		// owe two faults, which only a per-frame loop produces.
+		it('a discarded region with two unclosed opens reports two faults', () => {
+			expect(
+				build(scan('#;((a').tokens, 5).failures.map((failure) => failure.cause),
+			).toStrictEqual(['unclosed-list', 'unclosed-list']);
 		});
 	});
 

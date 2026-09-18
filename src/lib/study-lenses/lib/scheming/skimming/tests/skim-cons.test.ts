@@ -452,10 +452,15 @@ describe('skimCons', () => {
 
 				// The round trip IS the assertion. structuredClone carries cycles, Maps
 				// and undefined across, so it would pass on a tree JSON cannot express.
+				// Held in a local because the directive must sit on the line it
+				// disables, and the formatter is free to move an inline expression off
+				// it.
 				// eslint-disable-next-line unicorn/prefer-structured-clone -- see above
-				expect(
-					JSON.stringify(JSON.parse(JSON.stringify(result))),
-				).toStrictEqual(JSON.stringify(result));
+				const roundTripped: unknown = JSON.parse(JSON.stringify(result));
+
+				expect(JSON.stringify(roundTripped)).toStrictEqual(
+					JSON.stringify(result),
+				);
 			},
 		);
 
@@ -761,8 +766,12 @@ describe('skimCons', () => {
 
 			// The round trip IS the assertion. structuredClone carries cycles, Maps
 			// and undefined across, so it would pass on a tree JSON cannot express.
+			// Held in a local because the directive must sit on the line it disables,
+			// and the formatter is free to move an inline expression off it.
 			// eslint-disable-next-line unicorn/prefer-structured-clone -- see above
-			expect(JSON.stringify(JSON.parse(JSON.stringify(result)))).toStrictEqual(
+			const roundTripped: unknown = JSON.parse(JSON.stringify(result));
+
+			expect(JSON.stringify(roundTripped)).toStrictEqual(
 				JSON.stringify(result),
 			);
 		});

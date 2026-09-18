@@ -155,9 +155,10 @@ to hand over.
   and no too-deep cause to report. A recursive-descent build would make the
   depth ceiling a property of the runtime rather than the contract.
 - **An atom is built at one identified point** — leaf placement inside building
-  — and nowhere else. Building it is a copy, not a computation: the token's kind
-  becomes `k` and its lexeme becomes `l`, with the four abbreviation symbols
-  minted from a fixed table as the sole exception. Nothing classifies a second
+  — and nowhere else, save the four abbreviation symbols, minted at a second
+  site from a fixed table. Building it is a copy, not a computation: the token's
+  kind becomes `k` and its lexeme becomes `l`, and the minted symbols are the
+  sole exception, having no atom token to copy from. Nothing classifies a second
   time, which is what keeps building's ignorance of characters honest — a stage
   that re-derived a kind from a lexeme's first character would be reading
   characters by another name. Selecting which five of the ten token kinds become

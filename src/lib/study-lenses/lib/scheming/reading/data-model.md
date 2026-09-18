@@ -76,17 +76,21 @@ here means sole reference, not authorship:
 - **Owned and frozen — which is everything published, with no exception**: the
   result object itself, the pairs of the datum graph, every atom record, the
   by-path record, the by-offset array, the failure list, every failure, every
-  span object, and every position object inside one. All allocated fresh in the
-  call that publishes them, and held by nobody else. **Nothing from outside the
-  module is ever frozen, because nothing from outside it ever arrives** (human
-  ruling 2026-09-17) — so freezing happens wherever it is cheapest rather than
-  wherever a value was made, bounded by one rule: **no freeze whose recursion
-  depth is a function of the input.** The structural stage freezes each cell and
-  each atom as it places one, because the graph's depth is the source's. The
-  entry freezes the result object, the four containers, and — completely, per
-  element, at a depth its type fixes — every span in the by-path record and
-  every failure in the merged list, each of which holds a span and two position
-  objects a one-level freeze would leave mutable.
+  span object, and every position object inside one. Most are allocated fresh in
+  the call that publishes them — but **the spans and the failures are not, so
+  objects from outside this module both arrive and get frozen here**: every one
+  was measured by [`../lib/lexing/`](../lib/lexing/README.md), which freezes
+  nothing on purpose. There is still no exception set, and the reason is
+  narrower than authorship: nothing **foreign to the region** arrives, and what
+  does arrive comes with a published obligation to freeze it rather than a hope
+  (human ruling 2026-09-17). So freezing happens wherever it is cheapest rather
+  than wherever a value was made, bounded by one rule: **no freeze whose
+  recursion depth is a function of the input.** The structural stage freezes
+  each cell and each atom as it places one, because the graph's depth is the
+  source's. The entry freezes the result object, the four containers, and —
+  completely, per element, at a depth its type fixes — every span in the by-path
+  record and every failure in the merged list, each of which holds a span and
+  two position objects a one-level freeze would leave mutable.
 - **Never held at all**: the token sequence and the builder's frame stack. Both
   exist between the two stages and reach no result. **The token sequence is not
   this module's to begin with** — it arrives from

@@ -281,10 +281,10 @@ describe('build', () => {
 		});
 	});
 
-	describe.skip('atoms — kind and lexeme', () => {
-		it('a symbol carries the kind and its own text', () => {
-			expect(build(scan('foo').tokens, 3).datums).toStrictEqual([
-				{ k: 'symbol', l: 'foo' },
+	describe('atoms — kind and lexeme', () => {
+		it('a symbol keeps punctuation and case in its lexeme', () => {
+			expect(build(scan('->List').tokens, 6).datums).toStrictEqual([
+				{ k: 'symbol', l: '->List' },
 			]);
 		});
 
@@ -306,20 +306,17 @@ describe('build', () => {
 			]);
 		});
 
-		it('a boolean carries the verbatim lexeme, not a JS boolean', () => {
-			expect(build(scan('#t').tokens, 2).datums).toStrictEqual([
-				{ k: 'boolean', l: '#t' },
+		it('a string keeps leading and trailing space in its content', () => {
+			expect(build(scan('"  hi  "').tokens, 8).datums).toStrictEqual([
+				{ k: 'string', l: '  hi  ' },
 			]);
 		});
 
-		// WHY: the four abbreviation symbols are the only atoms built from no
-		// atom token — their token is an 'abbreviation' whose lexeme is the
-		// prefix character, so both fields are minted rather than copied.
-		it('a synthesized quote symbol carries its expansion name', () => {
-			expect((build(scan("'a").tokens, 2).datums[0] as Pair)[0]).toStrictEqual({
-				k: 'symbol',
-				l: 'quote',
-			});
+		it('each boolean carries its own verbatim lexeme, not a JS boolean', () => {
+			expect(build(scan('#t #f').tokens, 5).datums).toStrictEqual([
+				{ k: 'boolean', l: '#t' },
+				{ k: 'boolean', l: '#f' },
+			]);
 		});
 
 		it('an integer and a decimal spelling the same number differ', () => {
@@ -333,6 +330,23 @@ describe('build', () => {
 			expect(Object.isFrozen(build(scan('foo').tokens, 3).datums[0])).toBe(
 				true,
 			);
+		});
+
+		it('an atom inside a list is frozen where it was placed', () => {
+			expect(
+				Object.isFrozen((build(scan('(1 2)').tokens, 5).datums[0] as Pair)[0]),
+			).toBe(true);
+		});
+
+		// WHY: the four abbreviation symbols are the only atoms built from no
+		// atom token — their token is an 'abbreviation' whose lexeme is the
+		// prefix character, so both fields are minted rather than copied. That
+		// makes the mint a SECOND construction site, and freezing at the first
+		// one leaves it uncovered.
+		it('a synthesized symbol is frozen where it was minted', () => {
+			expect(
+				Object.isFrozen((build(scan("'a").tokens, 2).datums[0] as Pair)[0]),
+			).toBe(true);
 		});
 	});
 

@@ -82,11 +82,22 @@ import type {
  *
  * EACH CELL AND EACH ATOM IS FROZEN WHERE IT IS PLACED, and no test in the
  * cluster that introduced the fold asserts it. The freeze is the published
- * contract's, not the tests' — DOCS.md § Execution phases, Build. Its oracle is
- * the `atoms — kind and lexeme` cluster's `an atom is frozen where it was
- * placed`. **Only cells and atoms**: the containers this function returns are
- * frozen by the entry at Settle, and freezing them here would take a
- * responsibility the sketch draws elsewhere.
+ * contract's, not the tests' — DOCS.md § Execution phases, Build.
+ *
+ * ITS ORACLE IS THREE TESTS IN `atoms — kind and lexeme`, NOT ONE, and the
+ * third of them is the point: `an atom is frozen where it was placed` reaches
+ * only a TOP-LEVEL atom on the copy path, so freezing solely at `frames.length
+ * === 0` passes it, and so does leaving the mint site's symbol bare. `an atom
+ * inside a list is frozen where it was placed` and `a synthesized symbol is
+ * frozen where it was minted` close those two, and each is the only test in the
+ * module that does. THERE ARE TWO CONSTRUCTION SITES — the copy below and the
+ * mint in `applyPending` — and a freeze written at one of them is not a freeze
+ * at both. This is the cell-level warning on `foldFromTail` recurring one level
+ * down, for atoms.
+ *
+ * **Only cells and atoms**: the containers this function returns are frozen by
+ * the entry at Settle, and freezing them here would take a responsibility the
+ * sketch draws elsewhere.
  *
  * A list is therefore folded FROM ITS TAIL at frame close — a frozen pair's
  * slot 1 cannot be patched, so a list cannot be grown by appending to the cell

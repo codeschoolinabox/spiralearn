@@ -324,8 +324,15 @@ to hand over.
   interned names does that on ingest, from `l`;
   [data-model.md § Identity](./data-model.md#identity--what-makes-two-values-the-same)
   carries the full statement.
-- **The resource budget** — reading is linear in the source and nothing is
-  capped, so a caller feeding unbounded or untrusted input owns that budget.
+- **The resource budget** — reading is linear in the source's LENGTH, quadratic
+  in its NESTING DEPTH, and nothing is capped, so a caller feeding unbounded or
+  untrusted input owns that budget. The quadratic term is the by-path
+  projection's contract rather than an implementation's choice: a path carries
+  its whole route, so a `d`-deep chain's keys total Θ(`d`²) characters and no
+  implementation can emit them in less (human ruling 2026-09-18, narrowing an
+  unqualified "linear in the source" that the by-path implementation measured
+  false). [`README.md` § Design commitments](./README.md#design-commitments)
+  carries the full statement and the numbers.
 - **A consumer's serializer ceiling** — the iterative-stages bound is the
   reader's own. A long list is as deep as it is long, so serializing one meets
   whatever recursion ceiling the consumer's engine has, and the atom record

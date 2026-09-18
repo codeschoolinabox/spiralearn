@@ -859,19 +859,39 @@ which one you meant.
   Nothing is revisited, so there is no second pass to keep in step with the
   first — and a datum a datum comment discards is never placed, so no atom is
   ever built for text that was commented out.
-- **Reading is linear in the source, and nothing is capped.** **The lexical half
-  of this claim is stated below the seam** — one monotonic cursor, no
-  re-reading, lookahead bounded at two characters
+- **Reading is linear in the source's LENGTH and quadratic in its NESTING DEPTH,
+  and nothing is capped** (human ruling 2026-09-18, narrowing "linear in the
+  source" once the by-path projection was implemented and the claim measured
+  false). **The lexical half of this claim is stated below the seam** — one
+  monotonic cursor, no re-reading, lookahead bounded at two characters
   ([`../lib/lexing/README.md` § Design commitments](../lib/lexing/README.md#design-commitments))
-  — and this bullet is the composition's. Time and memory both grow with the
-  source's length — the offset index alone is one slot per character — and the
-  failure list is unbounded, so a source of ten thousand open delimiters yields
-  ten thousand failures, each carrying a span. That is the honest consequence of
-  enumerating every independent problem rather than stopping at the first. **A
-  caller feeding source of unbounded or untrusted size owns that budget**; the
-  reader imposes no maximum length, no failure cap and no time limit, and
-  inventing one here would make every consumer enforce a number this module
-  cannot choose for them.
+  — and that half is unqualified: **scanning is linear, full stop**. This bullet
+  is the composition's, and the qualifier is the structural stage's alone.
+
+  **The quadratic term is the by-path projection's CONTRACT, not an
+  implementation's choice.** A path names its whole route from the root, so a
+  `d`-deep chain has paths of length 3, 5, 7 … 2`d`, and their sum is Θ(`d`²)
+  CHARACTERS OF OUTPUT — 128 MB of key text at depth 8000 [measured 2026-09-18:
+  exactly 2.00·`d`² characters across four depths]. No implementation of
+  `SpansByPath` can emit that in less than Θ(`d`²), so this is not a cost that
+  can be optimized away; it can only be re-specified, and re-specifying it would
+  cost every consumer the property that a path IS an access path. A reasonable
+  Scheme source nests under ten deep and pays nothing measurable; 40 000
+  characters of nothing but open delimiters takes about a second. **THERE IS
+  STILL NO DEPTH AT WHICH BEHAVIOR CHANGES** — no cap, no too-deep failure, no
+  call-stack ceiling — which is the separate commitment
+  [`DOCS.md` § Structural constraints](./DOCS.md#structural-constraints) makes
+  and keeps.
+
+  Time and memory otherwise grow with the source's length — the offset index
+  alone is one slot per character — and the failure list is unbounded, so a
+  source of ten thousand open delimiters yields ten thousand failures, each
+  carrying a span. That is the honest consequence of enumerating every
+  independent problem rather than stopping at the first. **A caller feeding
+  source of unbounded or untrusted size owns that budget**; the reader imposes
+  no maximum length, no failure cap and no time limit, and inventing one here
+  would make every consumer enforce a number this module cannot choose for them.
+
 - **Depth is bounded by memory, not by the call stack.** Both stages are
   iterative and nothing recurses over the finished graph, so no source nests too
   deeply for the reader itself and there is no too-deep failure cause. The

@@ -265,6 +265,19 @@ contract precisely because no artifact shows them:
 - **The frame stack.** The builder's record of what is still open never leaves
   building; an unclosed frame becomes a failure, and the stack itself is
   discarded.
+- **The located record, and the written/structural mark it carries.** Building
+  folds a record — each datum with its span, its mark, and its two children —
+  rather than a bare datum, because the mark is recoverable from nothing that is
+  published: a written `()` in tail position sits at a structural-looking path,
+  and an abbreviation's pair begins at exactly its `car`'s start. It cannot live
+  on the datum either. The empty list is `null`, which cannot key a `WeakMap`,
+  and every `null` in a graph is the same value — while `(1)`'s synthesized
+  terminator and `(1 . ())`'s written `()` occupy the SAME path with different
+  spans and different marks. The record is never frozen, is born and discarded
+  inside one call, and what a consumer receives is spans keyed by path and
+  nothing more (human rulings 2026-09-16 for the mark, 2026-09-18 for the
+  record's shape). [`DOCS.md` § Execution phases](./DOCS.md#execution-phases)
+  names it as Index's input.
 - **A lexeme that reached no atom.** Lexing produces one for every token,
   including those a datum comment discards and those a failing read throws away;
   only a lexeme that is placed survives, on its atom. **The lexeme of a placed

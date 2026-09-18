@@ -17,6 +17,16 @@ describe('build', () => {
 		it('no tokens → an empty offset index', () => {
 			expect(build([], 0).byOffset).toStrictEqual([]);
 		});
+
+		// WHY: the one container this cluster was not pinning. `.datums`,
+		// `.failures` and `.byOffset` each had a zero-case assertion and
+		// `byPath` had none anywhere in the module, so `undefined` — or a plain
+		// `{}`, which violates the null-prototype constraint the region requires
+		// of every published path-keyed index — passed the whole suite on empty
+		// input (human ruling 2026-09-18, on an AR-3 finding).
+		it('no tokens → an empty by-path index', () => {
+			expect(Object.keys(build([], 0).byPath)).toStrictEqual([]);
+		});
 	});
 
 	describe('one — a single datum', () => {
@@ -350,7 +360,7 @@ describe('build', () => {
 		});
 	});
 
-	describe.skip('by-path — every datum addressed and located', () => {
+	describe('by-path — every datum addressed and located', () => {
 		it('a top-level datum is addressed at its index', () => {
 			expect(build(scan('foo').tokens, 3).byPath['$.0']?.start).toBe(0);
 		});
@@ -365,6 +375,24 @@ describe('build', () => {
 
 		it('a structural suffix pair stops before the closing delimiter', () => {
 			expect(build(scan('(1 2 3)').tokens, 7).byPath['$.0.1']?.end).toBe(6);
+		});
+
+		// WHY: the SAME rule as the test above, against a source that shares no
+		// token signature with any other test in this module — different kinds
+		// and different lexeme lengths, so every offset differs. A fixed lookup
+		// table with no fold behind it satisfies all eighteen of this
+		// increment's other assertions [measured: AR-3 built one and scored it
+		// 18/18], because a table over a closed set always survives that set.
+		// Only an unseen source makes the fold's absence visible, and it misses
+		// SILENTLY — scanning emits no whitespace token, so `(1 2)` and
+		// `(1 2 )` carry the same signature and a table hands back the stale
+		// answer rather than failing (human ruling 2026-09-18).
+		it('the suffix rule holds on a source the module has not seen', () => {
+			const outcome = build(scan('(aa bb cc)').tokens, 10);
+			expect([
+				outcome.byPath['$.0.1']?.start,
+				outcome.byPath['$.0.1']?.end,
+			]).toStrictEqual([4, 9]);
 		});
 
 		it('the terminator sits at the end of its sibling car, not at the close', () => {
@@ -393,12 +421,24 @@ describe('build', () => {
 			expect(build(scan("'(1 2)").tokens, 6).byPath['$.0.0']?.end).toBe(1);
 		});
 
+		// WHY: an abbreviation expands to TWO pairs, not one — `'(1 2)` is
+		// [quote, [operand, null]] — and only $.0 and $.0.0 were pinned.
+		// README.md § Glossary names "both halves of an abbreviation" as the
+		// synthesized SYMBOL and THE PAIR IT CREATES, so the inner suffix $.0.1
+		// is structural like any other and spans its own car alone, starting at
+		// 1 rather than at the prefix. An implementation reading "both halves"
+		// as "every pair under the prefix" gives it start 0, and nothing else in
+		// the module notices (human ruling 2026-09-18).
+		it("an abbreviation's inner suffix pair starts at its operand", () => {
+			expect(build(scan("'(1 2)").tokens, 6).byPath['$.0.1']?.start).toBe(1);
+		});
+
 		it('an unknown path resolves to nothing', () => {
 			expect(build(scan('foo').tokens, 3).byPath['$.9.0']).toBeUndefined();
 		});
 	});
 
-	describe.skip('by-offset — the source, indexed back to datums', () => {
+	describe('by-offset — the source, indexed back to datums', () => {
 		it('the index has one slot per source character', () => {
 			expect(build(scan('(1 2 3)').tokens, 7).byOffset).toHaveLength(7);
 		});
@@ -425,6 +465,17 @@ describe('build', () => {
 
 		it('a source ending in a comment still sizes the index fully', () => {
 			expect(build(scan('a ; note').tokens, 8).byOffset).toHaveLength(8);
+		});
+
+		// WHY: no abbreviation source reached this cluster at all, so the
+		// written/structural split was unverified on the one shape that has two
+		// pairs and no closing delimiter of its own. Offset 1 is the operand's
+		// open paren: the operand $.0.1.0 is written and covers it, while the
+		// suffix $.0.1 is structural and must never be painted. An
+		// implementation that indexes structural datums answers '$.0.1' here
+		// (human ruling 2026-09-18).
+		it("an abbreviation's structural suffix stays out of the index", () => {
+			expect(build(scan("'(1 2)").tokens, 6).byOffset[1]).toBe('$.0.1.0');
 		});
 	});
 

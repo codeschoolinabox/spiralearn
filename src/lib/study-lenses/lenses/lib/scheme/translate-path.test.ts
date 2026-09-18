@@ -22,7 +22,7 @@ function sidesOf(source: string) {
 
 describe('translatePath', () => {
 	describe('one', () => {
-		it.skip('a form crosses to the cell that spans the same characters', () => {
+		it('a form crosses to the cell that spans the same characters', () => {
 			const { elements, cons } = sidesOf('(1 2 3)');
 			const there = translatePath('$.0', elements, cons);
 			expect(there).not.toBeNull();
@@ -33,19 +33,24 @@ describe('translatePath', () => {
 	});
 
 	describe('many — the round trip, on every fixture', () => {
-		it.skip('every address that crosses lands on a node with the same span', () => {
+		it('every path that crosses lands on a node with the same span', () => {
+			const wrongSpan: string[] = [];
 			for (const { label, source } of samples) {
 				const { elements, cons } = sidesOf(source);
 				for (const path of Object.keys(elements.spans)) {
 					const there = translatePath(path, elements, cons);
 					if (there === null) continue;
-					expect(`${label} ${path}`).toBe(`${label} ${path}`);
-					expect(cons.spans[there]).toEqual(elements.spans[path]);
+					const here = elements.spans[path];
+					const target = cons.spans[there];
+					if (target?.start !== here?.start || target?.end !== here?.end) {
+						wrongSpan.push(`${label}: ${path} → ${there}`);
+					}
 				}
 			}
+			expect(wrongSpan).toEqual([]);
 		});
 
-		it.skip('an address that crosses, crosses BACK to where it started', () => {
+		it('a path that crosses, crosses BACK to where it started', () => {
 			for (const { label, source } of samples) {
 				const { elements, cons } = sidesOf(source);
 				for (const path of Object.keys(elements.spans)) {
@@ -59,7 +64,7 @@ describe('translatePath', () => {
 			}
 		});
 
-		it.skip('NOTHING is ever mistranslated — a wrong answer is worse than none', () => {
+		it('NOTHING is ever mistranslated — a wrong answer is worse than none', () => {
 			const wrong: string[] = [];
 			for (const { label, source } of samples) {
 				const { elements, cons } = sidesOf(source);
@@ -76,22 +81,23 @@ describe('translatePath', () => {
 	});
 
 	describe('boundary — the kind test is load-bearing, not decorative', () => {
-		it.skip('where a pair and a leaf share a span, kind decides which is meant', () => {
+		it('where a pair and a leaf share a span, kind decides which is meant', () => {
 			const { elements, cons } = sidesOf("'x");
 			const there = translatePath('$.0.1', elements, cons);
+			expect(there).not.toBeNull();
 			if (there !== null) {
 				expect(translatePath(there, cons, elements)).toBe('$.0.1');
 			}
 		});
 	});
 
-	describe('exception — it REFUSES rather than guesses', () => {
-		it.skip('the dot has no counterpart, and comes back as nothing', () => {
+	describe('exception — it DECLINES rather than guesses', () => {
+		it('the dot has no counterpart, and comes back as nothing', () => {
 			const { elements, cons } = sidesOf('(1 2 . 3)');
 			expect(translatePath('$.0.2', elements, cons)).toBeNull();
 		});
 
-		it.skip('a structural cell — a sublist nobody wrote — is left unlinked', () => {
+		it('a structural cell — a sublist nobody wrote — is left unlinked', () => {
 			const { elements, cons } = sidesOf('(1 2 3)');
 			const unlinked = Object.keys(cons.spans).filter(
 				(path) => translatePath(path, cons, elements) === null,
@@ -99,12 +105,12 @@ describe('translatePath', () => {
 			expect(unlinked.length).toBeGreaterThan(0);
 		});
 
-		it.skip('an address that names nothing is refused, not invented', () => {
+		it('a path that names nothing is declined, not invented', () => {
 			const { elements, cons } = sidesOf('(a)');
 			expect(translatePath('$.9.9', elements, cons)).toBeNull();
 		});
 
-		it.skip('a malformed source still crosses what it can', () => {
+		it('a malformed source still crosses what it can', () => {
 			const { elements, cons } = sidesOf('(a b');
 			expect(() => translatePath('$.0', elements, cons)).not.toThrow();
 		});

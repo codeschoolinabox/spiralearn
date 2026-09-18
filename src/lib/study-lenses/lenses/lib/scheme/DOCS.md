@@ -105,14 +105,16 @@ anything; the drawings read these shapes and are documented next door.
   neighbour. **Ownership and keeping are separate channels, because they are
   separate questions.** A dropped character — an inner comment, a prefix the
   reader discarded — is _owned_ by the enclosing branch exactly as a bracket is,
-  and is still not part of any sexp. An earlier draft claimed the three residue
-  states were disjoint sets of owners; they are not, and four drawings each had
-  to compute the distinction themselves for want of a channel that said so.
-  **Decline rather than guess**
+  and is still not part of any sexp. **Whitespace inherits its surroundings**:
+  it is discarded only when both sides of it were, so a comment reads as one run
+  rather than as runs with holes where its blanks fall. An earlier draft claimed
+  the three residue states were disjoint sets of owners; they are not, and four
+  drawings each had to compute the distinction themselves for want of a channel
+  that said so. **Decline rather than guess**
 
 - **The crossing drops what it cannot translate.** A mistranslated mark puts a
   learner's target on the wrong cell _silently_, which is worse than an absent
-  one. Refusals are a result, not a failure, and they are confined to one case:
+  one. A decline is a result, not a fault, and they are confined to one case:
   the dot, which the cons grammar consumes as syntax and gives no node.
 - **The crossing matches on span AND kind, never span alone.** Where a quoted
   atom is involved, a pair and a leaf can span the same characters, and without
@@ -122,11 +124,12 @@ anything; the drawings read these shapes and are documented next door.
 
 - **The two path grammars may not be mixed.** The same text names a different
   node under each, both resolve, and both yield a span — so nothing at runtime
-  can catch the mistake. A brand catches it at compile time, in one direction
-  only, which upstream measured. One module re-keys a span index across it
-  deliberately; what makes that safe is that **everything in one render is in
-  one shape's terms, chosen together**. Mixing the grammars is forbidden;
-  choosing one is not.
+  can catch the mistake. A brand catches it at compile time — **the structural
+  crossings carry it**, one minting a branded path and the other accepting only
+  one — in one direction only, which upstream measured. One module re-keys a
+  span index across it deliberately; what makes that safe is that **everything
+  in one render is in one shape's terms, chosen together**. Mixing the grammars
+  is forbidden; choosing one is not.
 
 **Hold unconditionally**
 
@@ -162,7 +165,9 @@ that applying them uncovered. The measurements are in the frozen bench's
 - **Parsing.** The reader upstream owns it, in two shapes, and this region
   consumes both.
 - **Pedagogy.** Difficulty, scoring and question selection belong to a lens, as
-  does refusal in the lens region's sense — a lens that cannot serve is never
+  does _refusal_ in the lens region's sense — a lens that cannot serve is never
+  offered. That is that region's word, not this module's; what a crossing does
+  when it finds no counterpart is a **decline**.
 - **Deciding which drawing a learner sees.** That is an exercise's call.
 
 ## Related

@@ -10,7 +10,7 @@ import type { WeightMetric } from './types.js';
  * How big is this form, under the chosen metric.
  *
  * @remarks
- * Ruled 2026-09-18: node count by default. Weighting by span length means a form
+ * Node count by default (human ruling 2026-09-18). Weighting by span length means a form
  * dominates its siblings because its NAME is long, not because its subtree is
  * big — the picture measures how much you typed.
  *
@@ -29,10 +29,30 @@ import type { WeightMetric } from './types.js';
  * it: a skeleton must be derivable from the tree alone.
  */
 export default function weighSexp(
-	_sexp: Sexp,
-	_path: SexpPath,
-	_spans: SpansByPath | null,
-	_metric: WeightMetric,
+	sexp: Sexp,
+	path: SexpPath,
+	spans: SpansByPath | null,
+	metric: WeightMetric,
 ): number {
-	throw new Error('weighSexp: not implemented');
+	if (metric === 'chars') {
+		// No spans, no honest answer — and a skeleton must never be handed one.
+		if (!spans) return 0;
+		const span = spans[path];
+		return span ? Math.max(1, span.end - span.start) : 0;
+	}
+	if (typeof sexp === 'string') return 1;
+
+	if (metric === 'leaves') {
+		let total = 0;
+		for (const [index, child] of sexp.entries()) {
+			total += weighSexp(child, `${path}.${index}`, spans, 'leaves');
+		}
+		return Math.max(1, total);
+	}
+
+	let total = 1;
+	for (const [index, child] of sexp.entries()) {
+		total += weighSexp(child, `${path}.${index}`, spans, 'sexps');
+	}
+	return total;
 }

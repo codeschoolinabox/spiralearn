@@ -1,3 +1,6 @@
+import freezeInPlace from '@utils/freeze-in-place.js';
+
+import type { SourceSpan } from '../../../lib/scheming/lib/lexing/types.js';
 import type {
 	ConsSpansByPath,
 	SpansByPath,
@@ -25,6 +28,12 @@ import type {
  * and to tests"*. This module makes that false. Whether the brand should be
  * extended to cover the crossing is **open** — see the loss ledger.
  */
-export default function consSpansAsSpans(_spans: ConsSpansByPath): SpansByPath {
-	throw new Error('consSpansAsSpans: not implemented');
+export default function consSpansAsSpans(spans: ConsSpansByPath): SpansByPath {
+	// A NULL PROTOTYPE, not `Object.fromEntries`: a plain literal would hand a
+	// consumer `toString` typed as a span and crash it one frame later.
+	const restated: Record<string, SourceSpan | undefined> = Object.create(
+		null,
+	) as Record<string, SourceSpan | undefined>;
+	for (const [path, span] of Object.entries(spans)) restated[path] = span;
+	return freezeInPlace(restated);
 }

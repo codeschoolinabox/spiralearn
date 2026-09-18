@@ -1,3 +1,5 @@
+import freezeInPlace from '@utils/freeze-in-place.js';
+
 import type { SourceFailure } from '../../../lib/scheming/lib/lexing/types.js';
 
 import type { SourceIndex, SourceSegment } from './types.js';
@@ -22,9 +24,37 @@ import type { SourceIndex, SourceSegment } from './types.js';
  * has failed.
  */
 export default function segmentSource(
-	_source: string,
-	_index: SourceIndex,
-	_failures: readonly SourceFailure[],
+	source: string,
+	index: SourceIndex,
+	failures: readonly SourceFailure[],
 ): ReadonlyArray<SourceSegment> {
-	throw new Error('segmentSource: not implemented');
+	if (source.length === 0) return [];
+
+	const broken: boolean[] = Array.from({ length: source.length }, () => false);
+	for (const failure of failures) {
+		const start = Math.max(0, Math.min(source.length, failure.span.start));
+		const end = Math.max(start, Math.min(source.length, failure.span.end));
+		for (let at = start; at < end; at += 1) broken[at] = true;
+	}
+
+	const segments: SourceSegment[] = [];
+	let start = 0;
+	for (let at = 1; at <= source.length; at += 1) {
+		const boundary =
+			at === source.length ||
+			index.owner[at] !== index.owner[start] ||
+			index.residue[at] !== index.residue[start] ||
+			broken[at] !== broken[start];
+		if (!boundary) continue;
+		segments.push({
+			start,
+			end: at,
+			text: source.slice(start, at),
+			path: index.owner[start] ?? null,
+			residue: index.residue[start] ?? 'inert',
+			broken: broken[start] === true,
+		});
+		start = at;
+	}
+	return freezeInPlace(segments);
 }

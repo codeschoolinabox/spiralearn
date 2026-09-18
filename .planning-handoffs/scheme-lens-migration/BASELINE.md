@@ -36,6 +36,23 @@ already satisfies all of them (0 violations)"_. **Measured today: 78 eslint
 errors under `src/lib/study-lenses/`.** The comment is stale. Not this
 campaign's to fix, but do not rely on it.
 
+## ⚠ Two eslint invocations, two different numbers
+
+`lint:js` is `eslint "**/*.{js,mjs,jsx,ts,tsx}"` — **code only**. `eslint .`
+additionally lints markdown and walks directories differently, and the two
+disagree by tens of findings on the same tree. A count from one is not
+comparable to a count from the other, and comparing across them manufactures a
+delta that is not there — which happened once during increment 1 and cost a
+detour.
+
+**Compare only like with like**, and say which command produced a number. A
+measurement in a throwaway `git worktree` is also not comparable: without a real
+`node_modules` the type-aware rules do not all run, so it under-reports.
+
+`src/lib/study-lenses` measured **43 errors** under the `lint:js` glob and
+**78** under `eslint .` on the same tree `[measured: 2026-09-18]`. Both are
+true; neither is the other's baseline.
+
 ## The gate this campaign actually runs
 
 Per increment, scoped to the paths it touches:

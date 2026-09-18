@@ -1,9 +1,16 @@
+import freezeInPlace from '@utils/freeze-in-place.js';
+
+import scan from '../../../lib/scheming/lib/lexing/scan.js';
+import type { TokenKind } from '../../../lib/scheming/lib/lexing/types.js';
 import type {
+	Sexp,
+	SexpPath,
 	SexpSequence,
 	SpansByPath,
 } from '../../../lib/scheming/skimming/types.js';
 
-import type { LeavesByPath } from './types.js';
+import SPECIAL_FORMS from './special-forms.js';
+import type { LeafClass, LeavesByPath } from './types.js';
 
 /**
  * Say what each leaf IS, by asking the real lexer.
@@ -42,9 +49,37 @@ import type { LeavesByPath } from './types.js';
  * synthetic ones it is also a tell no synthetic tree can have.
  */
 export default function classifyLeaves(
-	_source: string | null,
-	_tree: SexpSequence,
-	_spans: SpansByPath | null,
+	source: string | null,
+	tree: SexpSequence,
+	spans: SpansByPath | null,
 ): LeavesByPath {
-	throw new Error('classifyLeaves: not implemented');
+	const leaves: Record<SexpPath, LeafClass | undefined> = Object.create(
+		null,
+	) as Record<SexpPath, LeafClass | undefined>;
+	if (source === null || spans === null) return freezeInPlace(leaves);
+	const known = spans;
+
+	const kindAt = new Map<number, TokenKind>();
+	for (const token of scan(source).tokens)
+		kindAt.set(token.span.start, token.kind);
+
+	function step(sexp: Sexp, path: SexpPath, isHead: boolean): void {
+		if (typeof sexp === 'string') {
+			const span = known[path];
+			const lexical = span === undefined ? undefined : kindAt.get(span.start);
+			// No token owns this leaf: say nothing rather than invent a kind.
+			if (lexical === undefined) return;
+			leaves[path] = {
+				lexical,
+				special: isHead && SPECIAL_FORMS[sexp] === true,
+			};
+			return;
+		}
+		for (const [index, child] of sexp.entries()) {
+			step(child, `${path}.${index}`, index === 0);
+		}
+	}
+
+	for (const [index, sexp] of tree.entries()) step(sexp, `$.${index}`, false);
+	return freezeInPlace(leaves);
 }

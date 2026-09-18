@@ -14,19 +14,24 @@ function segmentsOf(source: string) {
 
 describe('segmentSource', () => {
 	describe('zero', () => {
-		it.skip('empty source cuts into no runs at all', () => {
+		it('empty source cuts into no runs at all', () => {
 			expect(segmentsOf('')).toEqual([]);
 		});
 	});
 
 	describe('one', () => {
-		it.skip('a source with one owner throughout is a single run', () => {
-			expect(segmentsOf('(a)')).toHaveLength(1);
+		it('a source with one owner throughout is a single run', () => {
+			expect(segmentsOf('42')).toHaveLength(1);
+		});
+
+		it('a form cuts at every owner change — brackets are the branch, the leaf is not', () => {
+			const runs = segmentsOf('(a)');
+			expect(runs.map((run) => run.path)).toEqual(['$.0', '$.0.0', '$.0']);
 		});
 	});
 
 	describe('many — the covering property, on every fixture', () => {
-		it.skip('runs cover the source exactly: no gaps, no overlaps', () => {
+		it('runs cover the source exactly: no gaps, no overlaps', () => {
 			for (const { label, source } of samples) {
 				const segments = segmentsOf(source);
 				let at = 0;
@@ -38,7 +43,7 @@ describe('segmentSource', () => {
 			}
 		});
 
-		it.skip('concatenating the runs reproduces the source', () => {
+		it('concatenating the runs reproduces the source', () => {
 			for (const { label, source } of samples) {
 				const joined = segmentsOf(source)
 					.map((segment) => segment.text)
@@ -47,7 +52,7 @@ describe('segmentSource', () => {
 			}
 		});
 
-		it.skip('adjacent runs never share both an owner and a verdict', () => {
+		it('adjacent runs never share both an owner and a verdict', () => {
 			for (const { label, source } of samples) {
 				const segments = segmentsOf(source);
 				for (let at = 1; at < segments.length; at += 1) {
@@ -66,7 +71,7 @@ describe('segmentSource', () => {
 	});
 
 	describe('boundary', () => {
-		it.skip('a run with no owner reports null rather than a neighbour', () => {
+		it('a run with no owner reports null rather than a neighbour', () => {
 			const unowned = segmentsOf('(a b) ; note').find(
 				(segment) => segment.path === null,
 			);
@@ -74,7 +79,7 @@ describe('segmentSource', () => {
 			expect(unowned?.text).toContain(';');
 		});
 
-		it.skip('a failure span running past the end of the source is clamped', () => {
+		it('a failure span running past the end of the source is clamped', () => {
 			const source = '(a';
 			const result = skim(source);
 			const index = indexSource(source, result.tree, result.spans);
@@ -95,15 +100,15 @@ describe('segmentSource', () => {
 	});
 
 	describe('exception — leniency', () => {
-		it.skip('a broken run is marked broken', () => {
+		it('a broken run is marked broken', () => {
 			expect(segmentsOf('(a b').some((segment) => segment.broken)).toBe(true);
 		});
 
-		it.skip('a well-formed source marks nothing broken', () => {
+		it('a well-formed source marks nothing broken', () => {
 			expect(segmentsOf('(a b)').some((segment) => segment.broken)).toBe(false);
 		});
 
-		it.skip('a run carries what the reader made of it, not only who owns it', () => {
+		it('a run carries what the reader made of it, not only who owns it', () => {
 			const runs = segmentsOf("(a ')");
 			const dropped = runs.find((run) => run.residue === 'dropped');
 			expect(dropped).toBeDefined();

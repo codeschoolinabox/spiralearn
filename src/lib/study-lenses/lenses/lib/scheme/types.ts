@@ -65,11 +65,20 @@ type DrawingMode = 'full' | 'skeleton';
  * @remarks
  * Three states, and they are genuinely three:
  *
- * - `'sexp'` — this character is part of some sexp's own printed form.
+ * - `'sexp'` — the reader accounted for this character: a leaf's own text, a
+ *   branch's delimiters, or the whitespace that separates what it kept.
  * - `'inert'` — it lies outside every form: whitespace between top-level forms,
  *   a top-level comment, a top-level dropped prefix.
- * - `'dropped'` — it lies INSIDE a branch's span, so a branch owns it, but no
- *   sexp *is* it: an inner comment, a dropped prefix inside a form.
+ * - `'dropped'` — it lies INSIDE a branch's span, so a branch owns it, and the
+ *   reader kept nothing of it: an inner comment, a prefix with no datum.
+ *
+ * **Whitespace inherits its surroundings** (human ruling 2026-09-18): it is
+ * discarded only when what stands on BOTH sides of it was discarded. A blank
+ * separating two kept sexps is accounted for; the blanks inside a comment are
+ * not. That is what makes a comment ONE run rather than a run with holes punched
+ * through it, and it is why nine lenses do not each have to merge runs
+ * themselves. Measured: `(a ; kept nothing\n b)` is **14 dropped and 0 inert** —
+ * the comment entire, and neither blank flanking it. `(a b)` is **0 dropped**.
  *
  * ⚠ **`'dropped'` is not the complement of owned, and an earlier draft of this
  * module claimed the three were disjoint sets of owners.** They are not: a
@@ -80,8 +89,7 @@ type DrawingMode = 'full' | 'skeleton';
  * off the other.
  *
  * It exists because four drawings made over the text each computed it for
- * themselves, which is the duplication this module is for. Measured:
- * `(a ; kept nothing\n b)` is **12 dropped and 0 inert** — an inner comment was
+ * themselves, which is the duplication this module is for. An inner comment was
  * invisible to every drawing before the third state had a name.
  */
 type Residue = 'sexp' | 'inert' | 'dropped';
@@ -254,8 +262,13 @@ type Shape = 'elements' | 'cons';
  * 1. A cons path steps by CONS SLOT (0 = car, 1 = cdr); a sexp path steps by
  *    element index. Same syntax, different meaning — but `ConsPath` is BRANDED,
  *    so the compiler refuses the mix-up that `skimming/types.ts` warns neither
- *    path can detect at runtime. The brand guards one direction only: upstream
- *    measured that `sexpSpans[consPath]` compiles clean.
+ *    path can detect at runtime. **The structural crossings carry the brand**
+ *    (human ruling 2026-09-18): one mints a `ConsPath`, the other accepts only
+ *    one, so a crossing's output cannot reach an element-grammar consumer by
+ *    accident. ⚠ It guards one direction only — upstream measured that
+ *    `sexpSpans[consPath]` compiles clean — and it does not reach the
+ *    span-matching crossing, which works over a re-shaped cons tree in element
+ *    terms on both sides by construction.
  * 2. Hover and selection are keyed on `SexpPath`, and a pair has no element
  *    index. The link is by span AND kind together: in `'x` the cons pair and the
  *    element leaf both span `[1,2)`, and without the kind test a cell would light

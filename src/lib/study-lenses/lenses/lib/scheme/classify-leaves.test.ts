@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import skim from '../../../lib/scheming/skimming/skim.js';
 
 import classifyLeaves from './classify-leaves.js';
+import samples from './samples.js';
 
 function classesOf(source: string) {
 	const result = skim(source);
@@ -11,17 +12,17 @@ function classesOf(source: string) {
 
 describe('classifyLeaves', () => {
 	describe('zero — no source, no classification', () => {
-		it.skip('a synthetic tree classifies nothing rather than guessing', () => {
+		it('a synthetic tree classifies nothing rather than guessing', () => {
 			expect(
 				Object.keys(classifyLeaves(null, [['define', 'x']], null)),
 			).toEqual([]);
 		});
 
-		it.skip('an empty source classifies nothing', () => {
+		it('an empty source classifies nothing', () => {
 			expect(Object.keys(classesOf(''))).toEqual([]);
 		});
 
-		it.skip('the empty result is what forces structure-only colouring', () => {
+		it('the empty result is what forces structure-only colouring', () => {
 			expect(
 				classifyLeaves(null, [['a', 'b', 'c']], null)['$.0.0'],
 			).toBeUndefined();
@@ -29,65 +30,112 @@ describe('classifyLeaves', () => {
 	});
 
 	describe('one', () => {
-		it.skip('an integer reports the lexer’s own kind', () => {
+		it('an integer reports the lexer’s own kind', () => {
 			expect(classesOf('42')['$.0']?.lexical).toBe('integer');
 		});
 
-		it.skip('a string keeps its quotes and reports as a string', () => {
+		it('a string keeps its quotes and reports as a string', () => {
 			expect(classesOf('"hi"')['$.0']?.lexical).toBe('string');
 		});
 	});
 
 	describe('many — the two channels are orthogonal, and neither erases the other', () => {
-		it.skip('define in head position is special AND still a symbol', () => {
+		it('define in head position is special AND still a symbol', () => {
 			const leaf = classesOf('(define x 1)')['$.0.0'];
 			expect(leaf?.special).toBe(true);
 			expect(leaf?.lexical).toBe('symbol');
 		});
 
-		it.skip('define NOT in head position is a symbol and not special', () => {
+		it('define NOT in head position is a symbol and not special', () => {
 			const leaf = classesOf('(list define)')['$.0.1'];
 			expect(leaf?.special).toBe(false);
 			expect(leaf?.lexical).toBe('symbol');
 		});
 
-		it.skip('a symbol off the editorial list is never special, wherever it sits', () => {
+		it('a symbol off the editorial list is never special, wherever it sits', () => {
 			expect(classesOf('(frobnicate x)')['$.0.0']?.special).toBe(false);
 		});
 
-		it.skip('a number in head position is not made special by position alone', () => {
+		it('a number in head position is not made special by position alone', () => {
 			expect(classesOf('(1 2)')['$.0.0']?.special).toBe(false);
 		});
 	});
 
 	describe('boundary', () => {
-		it.skip('a decimal is not an integer', () => {
+		it('a decimal is not an integer', () => {
 			expect(classesOf('1.5')['$.0']?.lexical).toBe('decimal');
 		});
 
-		it.skip('a boolean is a boolean', () => {
+		it('a boolean is a boolean', () => {
 			expect(classesOf('#t')['$.0']?.lexical).toBe('boolean');
 		});
 
-		it.skip('an unknown path misses rather than inheriting from the prototype', () => {
+		it('an unknown path misses rather than inheriting from the prototype', () => {
 			const classes = classesOf('(a)');
 			expect(classes['toString']).toBeUndefined();
 			expect(Object.getPrototypeOf(classes)).toBeNull();
 		});
 
-		it.skip('the result survives a round trip through JSON', () => {
+		it('the result survives a round trip through JSON', () => {
 			const classes = classesOf('(define x 1)');
 			const serialized = JSON.stringify(classes);
 			expect(JSON.parse(serialized)['$.0.0']).toEqual(classes['$.0.0']);
 		});
 	});
 
+	describe('the corpus, including the six malformed fixtures', () => {
+		it('every class it publishes carries a real lexer kind', () => {
+			const kinds = new Set([
+				'open',
+				'close',
+				'symbol',
+				'integer',
+				'decimal',
+				'string',
+				'boolean',
+				'dot',
+				'abbreviation',
+				'datum-comment',
+			]);
+			for (const { label, source } of samples) {
+				for (const [path, leaf] of Object.entries(classesOf(source))) {
+					expect(`${label} ${path}: ${kinds.has(leaf?.lexical ?? '')}`).toBe(
+						`${label} ${path}: true`,
+					);
+				}
+			}
+		});
+
+		it('a malformed source still classifies the leaves that were lexed', () => {
+			for (const { label, source } of samples.filter((row) =>
+				row.label.startsWith('BROKEN'),
+			)) {
+				expect(() => classesOf(source)).not.toThrow();
+				expect(`${label}: ${typeof classesOf(source)}`).toBe(
+					`${label}: object`,
+				);
+			}
+		});
+
+		it('a leaf no token owns is ABSENT, never invented as a kind', () => {
+			// The bench fell back to 'unknown' here, which is a classification the
+			// lexer did not make. Absence says the same thing without inventing one.
+			for (const { label, source } of samples) {
+				for (const leaf of Object.values(classesOf(source))) {
+					expect(`${label}: ${leaf === undefined || 'lexical' in leaf}`).toBe(
+						`${label}: true`,
+					);
+				}
+			}
+		});
+	});
+
 	describe('exception — leniency', () => {
-		it.skip('a malformed source still classifies what it can', () => {
+		it('a malformed source still classifies what it can', () => {
 			expect(() => classesOf('(define x')).not.toThrow();
 		});
 
-		it.skip('an unterminated string does not throw', () => {
+		it('an unterminated string does not throw', () => {
 			expect(() => classesOf('"foo (bar')).not.toThrow();
 		});
 	});

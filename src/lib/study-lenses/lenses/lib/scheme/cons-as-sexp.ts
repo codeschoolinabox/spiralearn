@@ -1,5 +1,9 @@
+import freezeInPlace from '@utils/freeze-in-place.js';
+
 import type {
 	ConsSequence,
+	ConsSexp,
+	Sexp,
 	SexpSequence,
 } from '../../../lib/scheming/skimming/types.js';
 
@@ -22,6 +26,19 @@ import type {
  * hover, marks, blanks — is in one shape's terms, chosen together. It is
  * crossing them that is forbidden, not choosing one.
  */
-export default function consAsSexp(_cons: ConsSequence): SexpSequence {
-	throw new Error('consAsSexp: not implemented');
+export default function consAsSexp(cons: ConsSequence): SexpSequence {
+	return freezeInPlace(cons.map((cell) => shape(cell)));
+}
+
+/**
+ * One cell in the form a generic drawing reads.
+ *
+ * @remarks
+ * Upstream's narrowing: three positive tests and no guard function. A string is
+ * the atom, `null` is the empty list, and what remains is the pair.
+ */
+function shape(cell: ConsSexp): Sexp {
+	if (cell === null) return '()';
+	if (typeof cell === 'string') return cell;
+	return [shape(cell[0]), shape(cell[1])];
 }

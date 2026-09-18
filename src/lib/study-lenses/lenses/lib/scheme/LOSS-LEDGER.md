@@ -33,8 +33,12 @@ arrive, with the reason.
 
 ## The functions
 
-Seventeen pure functions across the bench's two contract files. **All seventeen
-TRANSPORT.**
+Seventeen pure functions across the bench's two contract files. **Fourteen
+TRANSPORT into this module.** One moves up to `lenses/lib/` and is re-authored,
+one defers to the drawings, and one dies. All three departures were found at
+AR-1, not in planning; the two that left the campaign rather than the module are
+kept at
+[`not-migrated/`](../../../../../../.planning-handoffs/scheme-lens-migration/not-migrated/README.md).
 
 ⚠ **The handoff that opened this campaign said fifteen.** It counted
 `harness/views/contract.ts` alone. `harness/contract.ts` holds two more — the
@@ -42,27 +46,27 @@ seeded generator and the tree walk — and a port of only the first file drops
 both silently. The seeded generator is the **only** source for this module's
 reproducible blanking and shuffling.
 
-| bench name             | arrives as                  | disposition                                   |
-| ---------------------- | --------------------------- | --------------------------------------------- |
-| `indexSource`          | `index-source.ts`           | TRANSPORT                                     |
-| `segmentSource`        | `segment-source.ts`         | TRANSPORT                                     |
-| `chainOf`              | `chain-of.ts`               | TRANSPORT                                     |
-| `sexpAt`               | `sexp-at.ts`                | TRANSPORT                                     |
-| `walkSexps`            | `walk-sexps.ts`             | TRANSPORT — from the **second** contract file |
-| `classifyLeaves`       | `classify-leaves.ts`        | TRANSPORT                                     |
-| `displayLeaf`          | `display-leaf.ts`           | TRANSPORT                                     |
-| `abbreviateLeaf`       | `abbreviate-leaf.ts`        | TRANSPORT                                     |
-| `weighSexp`            | `weigh-sexp.ts`             | TRANSPORT                                     |
-| `consFromTree`         | `cons-from-tree.ts`         | TRANSPORT                                     |
-| `isConsPair`           | `is-cons-pair.ts`           | TRANSPORT                                     |
-| `consAsSexp`           | `cons-as-sexp.ts`           | TRANSPORT                                     |
-| `consSpansAsSpans`     | `cons-spans-as-spans.ts`    | TRANSPORT                                     |
-| `translatePath`        | `translate-path.ts`         | TRANSPORT                                     |
-| `structuralToCons`     | `structural-to-cons.ts`     | TRANSPORT                                     |
-| `structuralToElements` | `structural-to-elements.ts` | TRANSPORT                                     |
-| `makeRandom`           | `seeded-random.ts`          | TRANSPORT — from the **second** contract file |
-| `SPECIAL_FORMS`        | `special-forms.ts`          | TRANSPORT — an editorial list, unchanged      |
-| `ABBREVIATION_NAMES`   | `abbreviation-names.ts`     | TRANSPORT                                     |
+| bench name             | arrives as                  | disposition                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `indexSource`          | `index-source.ts`           | TRANSPORT                                                                                                                                                                                                                                                                                                                                                     |
+| `segmentSource`        | `segment-source.ts`         | TRANSPORT                                                                                                                                                                                                                                                                                                                                                     |
+| `chainOf`              | `chain-of.ts`               | TRANSPORT                                                                                                                                                                                                                                                                                                                                                     |
+| `sexpAt`               | `sexp-at.ts`                | TRANSPORT                                                                                                                                                                                                                                                                                                                                                     |
+| `walkSexps`            | `walk-sexps.ts`             | TRANSPORT — from the **second** contract file                                                                                                                                                                                                                                                                                                                 |
+| `classifyLeaves`       | `classify-leaves.ts`        | **RE-AUTHOR.** Returns two orthogonal channels as a null-prototype record, not a `Map` of a flat union. And a leaf no token owns is now **absent** rather than `'unknown'`: the bench's fallback invented a classification for exactly the leaves the malformed fixtures produce, which is the sin rule 3 forbids. `'unknown'` dies with `LeafKind`           |
+| `displayLeaf`          | `display-leaf.ts`           | TRANSPORT                                                                                                                                                                                                                                                                                                                                                     |
+| `abbreviateLeaf`       | —                           | **RE-HOME → increment 2.** How many characters fit on a label is a presentation decision, not a fact about Scheme; its own docstring had to bar its output from feeding a weight, which was the tell. Kept at [`not-migrated/`](../../../../../../.planning-handoffs/scheme-lens-migration/not-migrated/README.md)                                            |
+| `weighSexp`            | `weigh-sexp.ts`             | TRANSPORT                                                                                                                                                                                                                                                                                                                                                     |
+| `consFromTree`         | `cons-from-tree.ts`         | TRANSPORT                                                                                                                                                                                                                                                                                                                                                     |
+| `isConsPair`           | —                           | **DIE, retired at AR-1.** `skimming/README.md`: _"Narrowing is three positive tests and no guard function… `Array.isArray` is never needed and **must not be used**… nothing of that kind belongs here."_ The transported body was exactly that. Kept at [`not-migrated/`](../../../../../../.planning-handoffs/scheme-lens-migration/not-migrated/README.md) |
+| `consAsSexp`           | `cons-as-sexp.ts`           | TRANSPORT                                                                                                                                                                                                                                                                                                                                                     |
+| `consSpansAsSpans`     | `cons-spans-as-spans.ts`    | TRANSPORT                                                                                                                                                                                                                                                                                                                                                     |
+| `translatePath`        | `translate-path.ts`         | TRANSPORT                                                                                                                                                                                                                                                                                                                                                     |
+| `structuralToCons`     | `structural-to-cons.ts`     | TRANSPORT                                                                                                                                                                                                                                                                                                                                                     |
+| `structuralToElements` | `structural-to-elements.ts` | TRANSPORT                                                                                                                                                                                                                                                                                                                                                     |
+| `makeRandom`           | `seeded-random.ts`          | TRANSPORT — from the **second** contract file                                                                                                                                                                                                                                                                                                                 |
+| `SPECIAL_FORMS`        | `special-forms.ts`          | TRANSPORT — an editorial list, unchanged                                                                                                                                                                                                                                                                                                                      |
+| `ABBREVIATION_NAMES`   | `abbreviation-names.ts`     | TRANSPORT                                                                                                                                                                                                                                                                                                                                                     |
 
 **Eighteen files, one export each, against the bench's two.** RE-AUTHOR of the
 file layout, not of any behaviour.
@@ -76,19 +80,19 @@ and said so in the README.
 
 ## The types
 
-| bench name                                        | disposition               | where                                                                                                                                                                                                                        |
-| ------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ViewMode`                                        | TRANSPORT                 | `types.ts`                                                                                                                                                                                                                   |
-| `SourceIndex`                                     | TRANSPORT                 | `types.ts`                                                                                                                                                                                                                   |
-| `SourceSegment`                                   | TRANSPORT                 | `types.ts`                                                                                                                                                                                                                   |
-| `LeafKind`                                        | TRANSPORT                 | `types.ts`                                                                                                                                                                                                                   |
-| `WeightMetric`                                    | TRANSPORT                 | `types.ts`                                                                                                                                                                                                                   |
-| `Projection`                                      | TRANSPORT                 | `types.ts`                                                                                                                                                                                                                   |
-| `ConsProjection`                                  | TRANSPORT                 | `types.ts`                                                                                                                                                                                                                   |
-| `View`                                            | **RE-HOME → increment 2** | names a React component; the parent region is React-free and the ruling exempting the drawings is scoped to `../scheme-views/` alone                                                                                         |
-| `ViewProperties`                                  | **RE-HOME → increment 2** | React-free in itself, but it is the **drawing** contract, not the shape vocabulary. Kept with `View` so the two are read together                                                                                            |
-| `Proto`, `ProtoProperties`                        | **DIE**                   | the bench's exercise contract. `Lens` and `LensProperties` already exist and are the real one; nothing is lost but the name                                                                                                  |
-| the 24 re-exported names in `harness/contract.ts` | **DIE**                   | two `export type {} from` blocks and one value block, forwarding the other file and the upstream library. This repo has **no barrels** — every consumer imports the concrete file. The convenience dies; no declaration does |
+| bench name                                        | disposition                         | where                                                                                                                                                                                                                        |
+| ------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ViewMode`                                        | TRANSPORT                           | `types.ts`                                                                                                                                                                                                                   |
+| `SourceIndex`                                     | TRANSPORT                           | `types.ts`                                                                                                                                                                                                                   |
+| `SourceSegment`                                   | TRANSPORT                           | `types.ts`                                                                                                                                                                                                                   |
+| `LeafKind`                                        | **DIE — replaced**, not transported | superseded by `LeafClass` + `LeavesByPath`; the flat union fused a lexical fact with an editorial one. Its `'unknown'` member did not survive — see the classification row below                                             |
+| `WeightMetric`                                    | TRANSPORT                           | `types.ts`                                                                                                                                                                                                                   |
+| `Projection`                                      | TRANSPORT                           | `types.ts`                                                                                                                                                                                                                   |
+| `ConsProjection`                                  | TRANSPORT                           | `types.ts`                                                                                                                                                                                                                   |
+| `View`                                            | **RE-HOME → increment 2**           | names a React component; the parent region is React-free and the ruling exempting the drawings is scoped to `../scheme-views/` alone                                                                                         |
+| `ViewProperties`                                  | **RE-HOME → increment 2**           | React-free in itself, but it is the **drawing** contract, not the shape vocabulary. Kept with `View` so the two are read together                                                                                            |
+| `Proto`, `ProtoProperties`                        | **DIE**                             | the bench's exercise contract. `Lens` and `LensProperties` already exist and are the real one; nothing is lost but the name                                                                                                  |
+| the 24 re-exported names in `harness/contract.ts` | **DIE**                             | two `export type {} from` blocks and one value block, forwarding the other file and the upstream library. This repo has **no barrels** — every consumer imports the concrete file. The convenience dies; no declaration does |
 
 ## Claims that changed rather than moved
 
@@ -98,7 +102,7 @@ contradicts.
 | the bench said                                                                                                                                       | this module says               | why                                                                                                                                                                                                                                                                                                                                                                                         |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | _"This grouping wants a human ruling; it is the one place this region knowingly stretches its parent's stated shape"_ (the uncommitted draft README) | **No ruling is owed**          | The parent's rule reads _"nothing here may import from embody, the orchestrator, or any lens"_ — a rule about **import direction**, not about directory nesting. The draft read "leaf-level" as _flat files rather than a directory_, and that reading does not survive the sentence. Recorded rather than deleted, because the draft's ask was put to the human and this is the answer     |
-| _"eleven lenses"_                                                                                                                                    | **nine**                       | the human set the roster 2026-09-18. `view-zoo` and `skim-dump` are bench infrastructure with no pedagogical claim. The **measurement** of 7,416 vs 4,617 lines stands as taken — it was measured across eleven protos and says so                                                                                                                                                          |
+| _"eleven lenses"_                                                                                                                                    | **nine**                       | the roster was set by (human ruling 2026-09-18). `view-zoo` and `skim-dump` are bench infrastructure with no pedagogical claim. The **measurement** of 7,416 vs 4,617 lines stands as taken — it was measured across eleven protos and says so                                                                                                                                              |
 | `difficulty`, one number 0–100                                                                                                                       | **named configuration fields** | six protos independently proved one number cannot order their space: two axes that cannot be ordered, a dead four-band step function, half a slider inert, a catalogue with no difficulty at all, and one needing two knobs crammed into one whose top band changes _kind_ rather than degree. RE-AUTHOR deferred to increment 3, where the field names are settled in that lens's glossary |
 | the handoff's `decoys` · `partingDepth` · `helpTier`                                                                                                 | **unsettled**                  | `FINDINGS.md § 1` names `distractors` · `foldDepth` for the same two knobs. Two source documents, two spellings, neither authoritative. **Open** — do not let a name slip in by being typed first                                                                                                                                                                                           |
 | the handoff's `retrospective` settings line                                                                                                          | **`prospective`**              | [DEV.md](../../../../../../DEV.md) blocks `retrospective` outright: under it Phase 0's first two steps and half the third defer, so the design gate has no inputs at all                                                                                                                                                                                                                    |
@@ -117,7 +121,7 @@ can check none went missing.
 | highlighting is by **offset containment, not path prefix**                                                                                                                                | `index-source.ts`                                                      |
 | `'(a b) ; note'` leaves indices 5..11 unowned; `(a ; kept nothing⏎ b)` yields **12 dropped, 0 inert**                                                                                     | `index-source.ts`                                                      |
 | segmentation is linear where the original was O(runs × sexps), and emits _fewer_ runs                                                                                                     | `segment-source.ts`                                                    |
-| the crossing: **111 of 113 translate (98.2%), 2 refused, 0 wrong**; refusals are the dot alone                                                                                            | `translate-path.ts`                                                    |
+| the crossing: **111 of 113 translate (98.2%), 2 declined, 0 wrong**; the declines are the dot alone                                                                                       | `translate-path.ts`                                                    |
 | by hand over 23 sources: element→cons **148/157 (94.3%)**, cons→element **166/254 (65.4%)**; the second number is not a defect but the statement that the element grammar has fewer nodes | `translate-path.ts`                                                    |
 | span alone is not enough: in a quoted atom the pair and the leaf both span `[1,2)`, so kind is load-bearing                                                                               | `translate-path.ts`                                                    |
 | `'()` folds to the same two-element form as `(quote ())` — a head substitution, not a structural invention                                                                                | `display-leaf.ts`                                                      |
@@ -144,27 +148,38 @@ silently would be the loss this ledger exists to prevent.
 
 1. **Blank width on drawings made over the text.** Neutrality and alignment
    genuinely conflict. Unruled; reported as a measurement, never a gate.
-2. **The dot as an unaddressable address.** The cons grammar consumes it as
-   syntax and gives it no node, so an exercise that targets it shows nothing in
-   one drawing and the target in every other. Either it is accepted as
-   unaddressable there, or the family needs a convention an exercise can check
-   _before_ it targets something.
+2. **The dot as an unaddressable path.** The cons grammar consumes it as syntax
+   and gives it no node, so an exercise that targets it shows nothing in one
+   drawing and the target in every other. Either it is accepted as unaddressable
+   there, or the family needs a convention an exercise can check _before_ it
+   targets something.
 3. **Two contract gaps the handoff omitted**, which `FINDINGS.md` calls the most
    valuable carryover into Phase 0: there is **no way to mark something ABSENT**
-   — measured at **75 of 720 wrong cards (10.4%)** showing zero marks, because
-   an address only exists for a node that is there — and the reveal channel,
-   which the focus mechanism may or may not fully answer. Both are decisions for
-   increment 2's `types.ts`, not discoveries for after a lens ships.
+   — measured at **75 of 720 wrong cards (10.4%)** showing zero marks, because a
+   path only exists for a node that is there — and the reveal channel, which the
+   focus mechanism may or may not fully answer. Both are decisions for increment
+   2's `types.ts`, not discoveries for after a lens ships.
 4. **Whether sugar should be annotated rather than rewritten** on drawings made
    over the text. Settled per drawing in the bench; re-examined under governance
    in increment 2.
-5. **The address brand does not reach the structural crossing.** Both structural
-   crossing functions take and return the element-grammar address type and never
-   mention the cons one, so the compiler will not catch a caller who feeds a
-   crossing's output to an element-grammar consumer. The upstream type's own
-   documentation claims the casts are _"confined to this module and to tests"_;
-   this module makes that false unless the brand is extended. **Decide before
-   Phase 1 implements the crossing.**
+5. **Depth counts abbreviation forms**, which have no delimiters of their own:
+   in `(display '(1 2 (3 4)))` the paren after the quote is depth 3, not 2. The
+   bench marked this **"Unresolved on purpose"** and asked for _"ONE human
+   ruling here, not a fudge per view"_, because it hits every depth-driven
+   drawing identically. ⚠ **Dropped in the first transport and restored at
+   AR-1** — the exact class of silent loss this ledger exists to prevent.
+
+### Closed during this increment
+
+6. **The path brand now reaches the structural crossings** (human ruling
+   2026-09-18). This ledger had marked it _"decide before Phase 1 implements the
+   crossing"_ — a gate Phase 1 passed without a decision, which AR-5 caught. One
+   crossing mints a `ConsPath` and the other accepts only one, so a crossing's
+   output cannot reach an element-grammar consumer by accident. The cost is the
+   cast upstream names, now here and in this module's tests rather than in any
+   consumer. ⚠ It guards one direction only, and does not reach the
+   span-matching crossing, which is in element terms on both sides by
+   construction.
 
 ## What AR-1 changed
 

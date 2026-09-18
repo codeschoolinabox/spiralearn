@@ -1,3 +1,5 @@
+import freezeInPlace from '@utils/freeze-in-place.js';
+
 import type { SexpPath } from '../../../lib/scheming/skimming/types.js';
 
 /**
@@ -12,7 +14,13 @@ import type { SexpPath } from '../../../lib/scheming/skimming/types.js';
  * no path at all is empty rather than a throw — hover state is routinely `null`.
  */
 export default function chainOf(
-	_path?: SexpPath | null,
+	path?: SexpPath | null,
 ): ReadonlyArray<SexpPath> {
-	throw new Error('chainOf: not implemented');
+	if (path === null || path === undefined) return [];
+	const steps = path.split('.');
+	const chain: SexpPath[] = [];
+	for (let depth = 2; depth <= steps.length; depth += 1) {
+		chain.push(steps.slice(0, depth).join('.'));
+	}
+	return freezeInPlace(chain);
 }

@@ -1,4 +1,7 @@
-import type { SexpPath } from '../../../lib/scheming/skimming/types.js';
+import type {
+	ConsPath,
+	SexpPath,
+} from '../../../lib/scheming/skimming/types.js';
 
 /**
  * Cross a path back out of the cons grammar where there is no source.
@@ -11,9 +14,26 @@ import type { SexpPath } from '../../../lib/scheming/skimming/types.js';
  * The inverse of the downward crossing on every path the downward crossing
  * can produce: round-tripping is exact, and that identity is a standing gate.
  *
- * ⚠ Same brand gap as its counterpart: element grammar in, element grammar out,
- * though the input is really a cons path. See the loss ledger.
+ * **BRANDED on the way in** (human ruling 2026-09-18): it accepts only a
+ * `ConsPath`, so an element path cannot be crossed back by accident. Its
+ * counterpart mints what this consumes, and the round trip is a standing gate.
  */
-export default function structuralToElements(_path: SexpPath): SexpPath | null {
-	throw new Error('structuralToElements: not implemented');
+export default function structuralToElements(path: ConsPath): SexpPath | null {
+	const steps = path.split('.').slice(1);
+	if (steps.length === 0) return path;
+
+	const out: string[] = [steps[0] ?? '0'];
+	let cdrs = 0;
+	for (const step of steps.slice(1)) {
+		if (step === '1') {
+			cdrs += 1;
+			continue;
+		}
+		out.push(String(cdrs));
+		cdrs = 0;
+	}
+	// Trailing cdr steps name a structural cell — the cdr of `(1 2 3)`'s first
+	// pair stands for the sublist `(2 3)`, which no element node spans.
+	if (cdrs > 0) return null;
+	return `$.${out.join('.')}`;
 }

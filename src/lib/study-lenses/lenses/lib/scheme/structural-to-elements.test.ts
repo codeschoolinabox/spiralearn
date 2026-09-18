@@ -1,27 +1,33 @@
 import { describe, expect, it } from 'vitest';
 
+import type { ConsPath } from '../../../lib/scheming/skimming/types.js';
+
 import structuralToCons from './structural-to-cons.js';
 import structuralToElements from './structural-to-elements.js';
 
+// The cast upstream names: minting a branded path, confined to this module and
+// its tests. A consumer never writes one — it takes what the crossing minted.
+const consPath = (path: string) => path as ConsPath;
+
 describe('structuralToElements', () => {
 	describe('one', () => {
-		it.skip('a car with no cdr steps before it is element zero', () => {
-			expect(structuralToElements('$.0.0')).toBe('$.0.0');
+		it('a car with no cdr steps before it is element zero', () => {
+			expect(structuralToElements(consPath('$.0.0'))).toBe('$.0.0');
 		});
 	});
 
 	describe('many — a run of cdr steps ending in a car is an element index', () => {
-		it.skip('one cdr then a car is element one', () => {
-			expect(structuralToElements('$.0.1.0')).toBe('$.0.1');
+		it('one cdr then a car is element one', () => {
+			expect(structuralToElements(consPath('$.0.1.0'))).toBe('$.0.1');
 		});
 
-		it.skip('two cdrs then a car is element two', () => {
-			expect(structuralToElements('$.0.1.1.0')).toBe('$.0.2');
+		it('two cdrs then a car is element two', () => {
+			expect(structuralToElements(consPath('$.0.1.1.0'))).toBe('$.0.2');
 		});
 	});
 
 	describe('boundary — THE STANDING GATE: the round trip is exact', () => {
-		it.skip('crossing down and back is the identity, at every depth', () => {
+		it('crossing down and back is the identity, at every depth', () => {
 			const paths = [
 				'$.0',
 				'$.0.0',
@@ -38,22 +44,22 @@ describe('structuralToElements', () => {
 			}
 		});
 
-		it.skip('the root crosses back to the root', () => {
-			expect(structuralToElements('$')).toBe('$');
+		it('the root crosses back to the root', () => {
+			expect(structuralToElements(consPath('$'))).toBe('$');
 		});
 	});
 
-	describe('exception — a structural cell has no element node, so it is refused', () => {
-		it.skip('an address ending on a cdr step names a sublist nobody wrote', () => {
-			expect(structuralToElements('$.0.1')).toBeNull();
+	describe('exception — a structural cell has no element node, so it is declined', () => {
+		it('an address ending on a cdr step names a sublist nobody wrote', () => {
+			expect(structuralToElements(consPath('$.0.1'))).toBeNull();
 		});
 
-		it.skip('a run of cdr steps with no car at the end is refused', () => {
-			expect(structuralToElements('$.0.1.1')).toBeNull();
+		it('a run of cdr steps with no car at the end is declined', () => {
+			expect(structuralToElements(consPath('$.0.1.1'))).toBeNull();
 		});
 
-		it.skip('a refusal is never a guess at a neighbour', () => {
-			expect(structuralToElements('$.0.1.1.1')).toBeNull();
+		it('a decline is never a guess at a neighbour', () => {
+			expect(structuralToElements(consPath('$.0.1.1.1'))).toBeNull();
 		});
 	});
 });

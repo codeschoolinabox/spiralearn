@@ -49,7 +49,7 @@ export default tseslint.config(
 			// what it records is what was written, warts included. Neither tree
 			// is in tsconfig's project either, so type-aware rules cannot parse
 			// them at all. See its README.md files.
-			'.planning-handoffs/scheme-lens-migration/**',
+			'.planning-handoffs/scheme-lens-migration/{bench,not-migrated}/**',
 			// WIP tracer engine (top-level src/lib/embody/) — mid-refactor
 			// subtrees where lint rules don't yet apply cleanly; re-included
 			// directory-by-directory as each lands. trace/variables is now in

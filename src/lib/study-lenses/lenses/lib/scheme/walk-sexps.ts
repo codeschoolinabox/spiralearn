@@ -20,8 +20,15 @@ import type {
  * no sexp at `$`.
  */
 export default function walkSexps(
-	_tree: SexpSequence,
-	_visit: (sexp: Sexp, path: SexpPath, depth: number) => void,
+	tree: SexpSequence,
+	visit: (sexp: Sexp, path: SexpPath, depth: number) => void,
 ): void {
-	throw new Error('walkSexps: not implemented');
+	function step(sexp: Sexp, path: SexpPath, depth: number): void {
+		visit(sexp, path, depth);
+		if (typeof sexp === 'string') return;
+		for (const [index, child] of sexp.entries()) {
+			step(child, `${path}.${index}`, depth + 1);
+		}
+	}
+	for (const [index, sexp] of tree.entries()) step(sexp, `$.${index}`, 0);
 }

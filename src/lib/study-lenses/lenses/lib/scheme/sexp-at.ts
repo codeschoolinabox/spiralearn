@@ -17,8 +17,16 @@ import type {
  * tree whose first member is a string is a miss rather than a character.
  */
 export default function sexpAt(
-	_tree: SexpSequence,
-	_path: SexpPath,
+	tree: SexpSequence,
+	path: SexpPath,
 ): Sexp | undefined {
-	throw new Error('sexpAt: not implemented');
+	const steps = path.split('.').slice(1);
+	if (steps.length === 0) return undefined;
+
+	let current: Sexp | undefined = tree[Number(steps[0])];
+	for (const step of steps.slice(1)) {
+		if (current === undefined || typeof current === 'string') return undefined;
+		current = current[Number(step)];
+	}
+	return current;
 }

@@ -1,9 +1,12 @@
+import ABBREVIATION_NAMES from './abbreviation-names.js';
+
 /**
  * Substitute a sugar head for display, or hand the leaf back unchanged.
  *
  * @remarks
  * The single place the expansion happens, so that every consumer agrees rather
- * than each substituting ad hoc. Ruled 2026-09-18: drawings MAY expand.
+ * than each substituting ad hoc. Drawings MAY expand
+ * (human ruling 2026-09-18).
  *
  * ⚠ Drawings made OVER THE TEXT correctly refuse to use this. Their premise is
  * that the characters on screen are the characters that were typed, so they
@@ -17,6 +20,7 @@
  * quoted atom draws as a pair whose car reads `quote`, which is structurally
  * true but no longer matches the source character for character.
  */
-export default function displayLeaf(_leaf: string, _expand: boolean): string {
-	throw new Error('displayLeaf: not implemented');
+export default function displayLeaf(leaf: string, expand: boolean): string {
+	if (!expand) return leaf;
+	return ABBREVIATION_NAMES[leaf] ?? leaf;
 }

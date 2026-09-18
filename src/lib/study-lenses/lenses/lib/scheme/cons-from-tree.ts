@@ -1,5 +1,9 @@
+import freezeInPlace from '@utils/freeze-in-place.js';
+
 import type {
 	ConsSequence,
+	ConsSexp,
+	Sexp,
 	SexpSequence,
 } from '../../../lib/scheming/skimming/types.js';
 
@@ -17,6 +21,18 @@ import type {
  * the distractors beside it cannot have, and anything derived from the real
  * source is a tell.
  */
-export default function consFromTree(_tree: SexpSequence): ConsSequence {
-	throw new Error('consFromTree: not implemented');
+export default function consFromTree(tree: SexpSequence): ConsSequence {
+	return freezeInPlace(tree.map((sexp) => cell(sexp)));
+}
+
+/** One sexp as a right-nested chain of pairs ending in the empty list. */
+function cell(sexp: Sexp): ConsSexp {
+	if (typeof sexp === 'string') return sexp;
+	let tail: ConsSexp = null;
+	for (let at = sexp.length - 1; at >= 0; at -= 1) {
+		const member = sexp[at];
+		if (member === undefined) continue;
+		tail = [cell(member), tail] as ConsSexp;
+	}
+	return tail;
 }

@@ -1,0 +1,14 @@
+# Not migrated — files that left `lenses/lib/scheme/` at AR-1
+
+Kept rather than deleted: a file that was written and then rejected is still the
+record of an answer that was tried. Moved here by the AR-1 (Design Challenge)
+findings on the module's Phase 0, 2026-09-18.
+
+| file                | why it is not in the module                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `is-cons-pair.*`    | **Retired.** `skimming/README.md` § Narrowing is explicit: _"Narrowing is **three positive tests and no guard function**: `typeof sexp === 'string'` is the leaf, `sexp === null` is the empty list, and what remains is the pair. `Array.isArray` is never needed and **must not be used**… nothing of that kind belongs here."_ The transported implementation was `Array.isArray` in a hand-written type predicate over a readonly tuple — the exact combination that paragraph names. It was carried across without anyone noticing the conflict. Consumers use the three positive tests instead. |
+| `abbreviate-leaf.*` | **Deferred to increment 2**, not retired. How many characters fit on a label is a presentation decision, not a fact about Scheme. The tell was already in its own docstring: the module had to bar its output from feeding a weight. It belongs beside the drawings that size labels.                                                                                                                                                                                                                                                                                                                 |
+
+`seeded-random.*` also left the module, but **upward rather than out**: it is
+mulberry32 and knows no language, so it sits flat in `lenses/lib/` where a
+JavaScript lens can reach it without importing from a Scheme one.

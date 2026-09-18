@@ -23,3 +23,4 @@ src/lib/study-lenses/evaluators/lib/step-instrumentation/tests/fixtures/klve-dif
 # is not a git repo and was never prettier-formatted; reformatting it would
 # break every byte-for-byte citation the ledger makes. See its README.md.
 .planning-handoffs/scheme-lens-migration/bench/
+.planning-handoffs/scheme-lens-migration/not-migrated/*.ts

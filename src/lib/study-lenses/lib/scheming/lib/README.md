@@ -147,6 +147,31 @@ Nothing enforces the privacy mechanically. `import/no-restricted-paths` runs at
 `eslint.config.mjs:15-22`, `:461-474`], so this is a rule people keep, not one a
 linter keeps for them — and a violation of it will not turn a build red.
 
+## One consumer outside this region, by ruling
+
+**`lenses/lib/scheme/` may import `lexing/scan.js`** (human ruling 2026-09-18).
+It is the only such consumer, and the exemption is to **this one import**, not
+to the directory generally.
+
+Why it was granted rather than refused. The Scheme study lenses must classify
+leaves — and the one thing they may never do is invent a classification: a
+prototype was retired for colouring leaves with a hand-rolled regex, which
+implies a lexical judgement `skimming/` deliberately refuses to publish. `scan`
+already publishes the real answer for the same characters. Refusing the import
+does not remove the need; it moves it into nine hand-rolled classifiers, which
+is the outcome both this rule and that retirement exist to prevent.
+
+What it costs, stated so nobody rediscovers it. `skim` already calls `scan` and
+discards the kinds by posture, so the consumer performs **a second full lexical
+pass** over every source. If this region ever publishes kinds on its public
+surface, that consumer becomes a lookup and this exemption can be withdrawn —
+which is the preferred resolution, deferred only because an active campaign owns
+this region.
+
+⚠ Nothing mechanical enforces any of this, as § Why a nested `lib/` says of this
+directory generally. A second outside consumer is a signal to revisit the
+posture, not a precedent to follow.
+
 ## What lives here
 
 ```text

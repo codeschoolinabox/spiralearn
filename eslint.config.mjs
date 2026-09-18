@@ -41,13 +41,15 @@ export default tseslint.config(
 			// held to current lint standard. Ignored wholesale rather than
 			// per-lens; nothing in here is meant to gate.
 			'src/lib/study-lenses--deprecated-architecture/**',
-			// Byte-frozen copy of the disposable Scheme lens bench, taken
-			// 2026-09-18 so the migration's loss ledger and its ux/ twins can
-			// cite an immutable source (the bench itself is not a git repo).
-			// An archive is not edited, so it is not held to lint standard —
-			// and it should not be: what it records is what shipped, warts
-			// included. See its README.md.
-			'.planning-handoffs/scheme-lens-migration/bench/**',
+			// The Scheme lens migration's archive: a byte-frozen copy of the
+			// disposable bench (taken 2026-09-18, so the loss ledger and the ux/
+			// twins can cite an immutable source — the bench is not a git repo),
+			// plus the files AR-1 moved out of the module. An archive is not
+			// edited, so it is not held to lint standard, and it should not be:
+			// what it records is what was written, warts included. Neither tree
+			// is in tsconfig's project either, so type-aware rules cannot parse
+			// them at all. See its README.md files.
+			'.planning-handoffs/scheme-lens-migration/**',
 			// WIP tracer engine (top-level src/lib/embody/) — mid-refactor
 			// subtrees where lint rules don't yet apply cleanly; re-included
 			// directory-by-directory as each lands. trace/variables is now in

@@ -9,7 +9,7 @@
  * arrive as a record rather than a map.
  *
  * The DRAWING contract is not here: it names a React component, so it belongs to
- * `../scheme-views/types.ts`.
+ * `../scheme-drawings/types.ts`.
  *
  * VOCABULARY, aligned with the region upstream. `lib/scheming/` calls
  * `skimming/` *"a projection of `read`, in two shapes"* — so a **projection** is

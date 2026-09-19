@@ -20,7 +20,7 @@ rules bind.
   none of them exists yet. The parent's contents list names this directory and
   says the same.
 - **React-free** — holds in full. No JSX, no hooks, no `ComponentType`, not even
-  as a type. The drawings live next door in `scheme-views/`, which holds JSX
+  as a type. The drawings live next door in `scheme-drawings/`, which holds JSX
   under a scoped exemption **now recorded in the parent README** (human ruling
   2026-09-18). That exemption is to that subtree and does not reach here.
 - **Leaf-level** — holds. The parent's wording is _"nothing here may import from
@@ -93,7 +93,7 @@ defect, and three were caught at AR-1: _projection_, _shape_ and _refusal_.
 | **shape**          | one of **two** answers about the same source: **elements** (n-ary arrays) or **cons** (pairs). Upstream's word — a _projection_ there is a whole member directory, and `skimming/` is one, _"in two shapes"_                                                                                                                                                                                                                                                                                                                                                |
 | **crossing**       | translating a path from one shape's grammar into the other's                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | **decline**        | a crossing that returns nothing rather than a wrong node. A result, not a fault. ⚠ **Not called a refusal:** upstream states _"failure and refusal are one concept, not two"_, and the lens region uses _refusal_ for a lens's applicability gate                                                                                                                                                                                                                                                                                                           |
-| **drawing**        | one picture of one tree. This module's word for what the bench called a _view_ and what will live in `scheme-views/`. ⚠ The lens region uses **view** for what a whole lens renders, so that word is avoided here; whether the sibling directory should be renamed is open                                                                                                                                                                                                                                                                                  |
+| **drawing**        | one picture of one tree. This module's word for what the bench called a _view_ and what will live in `scheme-drawings/`. ⚠ The lens region uses **view** for what a whole lens renders, so that word is avoided here. The sibling directory was renamed from `scheme-views/` to `scheme-drawings/` for that reason (human ruling 2026-09-19), and its types are `Drawing`/`DrawingProperties` — so the word means one thing across the whole region                                                                                                         |
 | **skeleton**       | a drawing derived from the **tree alone** — no spans, no source, not for text and not for geometry or weight                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | **synthetic tree** | a tree nobody typed: one an exercise generated, or a learner half-built. It has no source and no spans, so it cannot be lexed and cannot be weighed by characters. Anything derived from real source is a **tell** it cannot have                                                                                                                                                                                                                                                                                                                           |
 | **blank**          | a slot standing in for a hidden sexp. Its **width is an answer**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -201,7 +201,7 @@ versions with their measurements are in the frozen `FINDINGS.md`.
 
 ## What it does not do
 
-**No drawing.** No React, no DOM, no geometry. That is `scheme-views/`.
+**No drawing.** No React, no DOM, no geometry. That is `scheme-drawings/`.
 
 **No parsing — but it does re-lex.** It consumes the reader's output and never
 re-derives the tree. It does run `scan` a second time, because the reader
@@ -222,4 +222,4 @@ Parent rules: [`lenses/lib/README.md`](../README.md). The architecture and its
 data flow: [`DOCS.md`](./DOCS.md). What did and did not survive transport, and
 what remains open: [`LOSS-LEDGER.md`](./LOSS-LEDGER.md). Upstream:
 [`lib/scheming/`](../../../lib/scheming/README.md). The drawings arrive next
-door in `scheme-views/` in the next increment.
+door in `scheme-drawings/` in the next increment.

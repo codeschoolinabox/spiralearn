@@ -89,7 +89,7 @@ and said so in the README.
 | `WeightMetric`                                    | TRANSPORT                           | `types.ts`                                                                                                                                                                                                                   |
 | `Projection`                                      | TRANSPORT                           | `types.ts`                                                                                                                                                                                                                   |
 | `ConsProjection`                                  | TRANSPORT                           | `types.ts`                                                                                                                                                                                                                   |
-| `View`                                            | **RE-HOME → increment 2**           | names a React component; the parent region is React-free and the ruling exempting the drawings is scoped to `../scheme-views/` alone                                                                                         |
+| `View`                                            | **RE-HOME → increment 2**           | names a React component; the parent region is React-free and the ruling exempting the drawings is scoped to `../scheme-drawings/` alone                                                                                      |
 | `ViewProperties`                                  | **RE-HOME → increment 2**           | React-free in itself, but it is the **drawing** contract, not the shape vocabulary. Kept with `View` so the two are read together                                                                                            |
 | `Proto`, `ProtoProperties`                        | **DIE**                             | the bench's exercise contract. `Lens` and `LensProperties` already exist and are the real one; nothing is lost but the name                                                                                                  |
 | the 24 re-exported names in `harness/contract.ts` | **DIE**                             | two `export type {} from` blocks and one value block, forwarding the other file and the upstream library. This repo has **no barrels** — every consumer imports the concrete file. The convenience dies; no declaration does |
@@ -162,14 +162,12 @@ silently would be the loss this ledger exists to prevent.
 4. **Whether sugar should be annotated rather than rewritten** on drawings made
    over the text. Settled per drawing in the bench; re-examined under governance
    in increment 2.
-5. **Depth counts abbreviation forms**, which have no delimiters of their own:
-   in `(display '(1 2 (3 4)))` the paren after the quote is depth 3, not 2. The
-   bench marked this **"Unresolved on purpose"** and asked for _"ONE human
-   ruling here, not a fudge per view"_, because it hits every depth-driven
-   drawing identically. ⚠ **Dropped in the first transport and restored at
-   AR-1** — the exact class of silent loss this ledger exists to prevent.
 
 ### Closed during this increment
+
+Numbering is continuous with the open list above rather than restarted, so an
+item keeps one number for its whole life. Item 5 is below as item 7: it was
+open, and it closed.
 
 6. **The path brand now reaches the structural crossings** (human ruling
    2026-09-18). This ledger had marked it _"decide before Phase 1 implements the
@@ -180,6 +178,29 @@ silently would be the loss this ledger exists to prevent.
    consumer. ⚠ It guards one direction only, and does not reach the
    span-matching crossing, which is in element terms on both sides by
    construction.
+
+7. **A quoted form IS a level, and depth stays as it is** (human ruling
+   2026-09-19), closing what the bench had marked _"Unresolved on purpose"_ and
+   what this ledger had carried as an open ask for _"ONE human ruling here, not
+   a fudge per view"_.
+
+   The question arrived as _"doesn't the reader already desugar `'x`?"_ — and it
+   is half yes, which is what settles it. `skimming/README.md`'s own table:
+   under `reading/` the source `'x` **is** expanded to `(quote x)`; under `skim`
+   it stays `["'", "x"]`, because that module's posture is verbatim slices. This
+   module consumes `skimming/`.
+
+   **But the level is there either way.** `(quote x)` is a two-element branch
+   and `["'", "x"]` is a two-element branch. Desugaring swaps the head _lexeme_;
+   it does not change the _nesting_. So depth 3 for the paren after the quote in
+   `(display '(1 2 (3 4)))` is correct under both readings — which is exactly
+   what the sugar ruling already measured: `'()` folds to the same two-element
+   branch as `(quote ())`, a one-lexeme head substitution rather than a
+   structural invention.
+
+   There was never a choice between truthfulness and convenience here. Recorded
+   at length because the next reader will arrive with the same intuition and
+   deserves the same answer rather than a verdict.
 
 ## What AR-1 changed
 

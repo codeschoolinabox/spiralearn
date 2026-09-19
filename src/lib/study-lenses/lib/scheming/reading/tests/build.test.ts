@@ -689,14 +689,20 @@ describe('build', () => {
 		});
 	});
 
-	describe.skip('interfaces — building reads no characters', () => {
+	describe('interfaces — building reads no characters', () => {
 		it('the source length alone sizes the index', () => {
 			expect(build(scan('a').tokens, 40).byOffset).toHaveLength(40);
 		});
 
+		// WHY: the source has TWO top-level roots, and the earlier `(a b)` had one
+		// [measured]. A single root makes an ordering defect invisible here — a
+		// counter that reverses `datums` on alternate calls passes this test
+		// outright, and was caught only by two unrelated tests whose fixtures
+		// happen to have two roots and happen to land on the right parity. The
+		// property this test names deserves a fixture that can see it fail.
 		it('the same tokens twice give the same datums', () => {
-			expect(build(scan('(a b)').tokens, 5).datums).toStrictEqual(
-				build(scan('(a b)').tokens, 5).datums,
+			expect(build(scan('(a) (b)').tokens, 7).datums).toStrictEqual(
+				build(scan('(a) (b)').tokens, 7).datums,
 			);
 		});
 	});

@@ -384,7 +384,7 @@ describe('build', () => {
 		// increment's other assertions [measured: AR-3 built one and scored it
 		// 18/18], because a table over a closed set always survives that set.
 		// Only an unseen source makes the fold's absence visible, and it misses
-		// SILENTLY — scanning emits no whitespace token, so `(1 2)` and
+		// SILENTLY — lexing emits no whitespace token, so `(1 2)` and
 		// `(1 2 )` carry the same signature and a table hands back the stale
 		// answer rather than failing (human ruling 2026-09-18).
 		it('the suffix rule holds on a source the module has not seen', () => {
@@ -546,7 +546,7 @@ describe('build', () => {
 		// DOCS.md § Structural constraints says nothing classifies a second time,
 		// and `l.includes('.') ? 'decimal' : 'integer'` passes every other test in
 		// the module — an exponent-form decimal is the only atom whose kind the
-		// scanner decided and whose lexeme carries no point [measured].
+		// lexing decided and whose lexeme carries no point [measured].
 		it('every atom kind is one the scanner produced', () => {
 			const source = 'a 1 1.0 1e5 "s" #t';
 			const outcome = build(scan(source).tokens, source.length);

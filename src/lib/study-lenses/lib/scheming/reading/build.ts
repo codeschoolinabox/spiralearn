@@ -2,9 +2,9 @@
  * @file The reader's second stage: tokens folded into datums, with every
  * datum's path and span recorded as it goes.
  *
- * Building READS NO CHARACTERS. Every span it records was measured by scanning,
- * and every atom it builds restates a classification scanning already made; the
- * source string is not among its inputs. The mirror of scanning's constraint,
+ * Building READS NO CHARACTERS. Every span it records was measured by lexing,
+ * and every atom it builds restates a classification lexing already made; the
+ * source string is not among its inputs. The mirror of lexing's constraint,
  * and load-bearing for the same reason.
  *
  * It also FREEZES each cell and each atom as it places one. Freezing at
@@ -40,7 +40,7 @@ import type {
 /**
  * Fold a token sequence into datums, their spans, and both projections.
  *
- * @param tokens - Scanning's complete output for one source.
+ * @param tokens - Lexing's complete output for one source.
  * @param sourceLength - The source's character count, which sizes the offset
  *   index. Taken as a number rather than re-derived, because this stage never
  *   sees the source — and a source ending in whitespace or a comment ends in a

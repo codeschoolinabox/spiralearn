@@ -4,7 +4,7 @@ import read from '../read.js';
 import type { Datum, Pair } from '../types.js';
 
 describe('read', () => {
-	describe.skip('zero — an empty source', () => {
+	describe('zero — an empty source', () => {
 		it('an empty source succeeds', () => {
 			expect(read('').ok).toBe(true);
 		});
@@ -12,6 +12,27 @@ describe('read', () => {
 		it('an empty source yields no datums', () => {
 			const result = read('');
 			expect(result.ok ? result.datums : null).toStrictEqual([]);
+		});
+
+		it('an empty source yields empty projections', () => {
+			const result = read('');
+			expect(result.ok ? Object.keys(result.byPath) : null).toStrictEqual([]);
+			expect(result.ok ? result.byOffset.length : null).toBe(0);
+		});
+
+		// WHY: the by-path index is built on a null prototype (human ruling
+		// 2026-09-17). Under a plain `{}` a consumer holding an arbitrary path
+		// string reads `byPath['toString']` as a `SourceSpan` and crashes a frame
+		// later on `.start`. An emptiness check cannot see the difference — both
+		// spellings have zero own keys — so the prototype is asserted directly.
+		it('an empty source yields a path projection with no prototype', () => {
+			const result = read('');
+			expect(
+				result.ok ? Object.getPrototypeOf(result.byPath) : 'not-read',
+			).toBe(null);
+			expect(
+				result.ok ? result.byPath['toString'] : 'not-read',
+			).toBeUndefined();
 		});
 
 		it('whitespace and comments alone succeed', () => {

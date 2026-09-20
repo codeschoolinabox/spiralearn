@@ -14,7 +14,7 @@
  *
  * Reading produces STRUCTURE AND CLASSIFICATION, NOT VALUES. A datum is plain
  * nested data: a pair is a two-element array `[car, cdr]`, the empty list is
- * `null`, and an atom is a two-field record — what the scanner classified it as
+ * `null`, and an atom is a two-field record — what lexing classified it as
  * and the text it was written with. Nothing here turns `'42'` into the number
  * 42; that is a numeric model, and a consumer brings its own.
  *
@@ -48,7 +48,7 @@ import type { SourceFailure, SourceSpan } from '../lib/lexing/types.js';
  * @remarks
  * Five for Scheme's four kinds of atom: `integer` and `decimal` split number
  * LEXICALLY, on whether the lexeme carries a decimal point or an exponent. That
- * split is a classification the scanner already had to make in order to refuse
+ * split is a classification lexing already had to make in order to refuse
  * `1.2.3` and `1e`, and publishing it costs nothing a consumer would not
  * otherwise re-derive.
  *
@@ -304,7 +304,7 @@ type ReadSuccess = {
 
 /**
  * A source that could not be read: every independent problem the reader found,
- * in source order — by span start, then span end, then scanning's before
+ * in source order — by span start, then span end, then lexing's before
  * building's.
  *
  * @remarks

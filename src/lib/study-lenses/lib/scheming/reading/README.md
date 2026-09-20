@@ -647,9 +647,9 @@ which one you meant.
   used. A pair is a two-element array and nothing else; the empty list is
   `null`; an atom is a record of exactly two fields, `{ k, l }`. There is
   nothing else. **The atom's `k` is a lexical classification, not a metadata
-  wrapper** — it is the answer to "what did the scanner decide this text was",
-  which the reader had to compute in order to refuse `1.2.3`, and publishing it
-  is cheaper for everyone than making each consumer re-derive it.
+  wrapper** — it is the answer to "what did lexing decide this text was", which
+  the reader had to compute in order to refuse `1.2.3`, and publishing it is
+  cheaper for everyone than making each consumer re-derive it.
 - **Every pair is a pair — cons cells, spelled `[car, cdr]`** (human ruling
   2026-09-16). A proper list is a chain of pairs ending in the empty list,
   exactly as Scheme defines it, so `(1 2 3)` is `[1, [2, [3, null]]]` and
@@ -735,7 +735,7 @@ which one you meant.
   is built at runtime.
 
   **An atom's `k` is not that kind of tag, and the difference is the whole
-  point.** `k` records what the scanner read — a decision about characters, made
+  point.** `k` records what lexing read — a decision about characters, made
   once, already made by the time anything could disagree with it. A usage flag
   would record what an evaluator will do, which nothing at read time knows.
   Lexical facts are safe to publish; semantic ones are not.
@@ -867,7 +867,7 @@ which one you meant.
   false). **The lexical half of this claim is stated below the seam** — one
   monotonic cursor, no re-reading, lookahead bounded at two characters
   ([`../lib/lexing/README.md` § Design commitments](../lib/lexing/README.md#design-commitments))
-  — and that half is unqualified: **scanning is linear, full stop**. This bullet
+  — and that half is unqualified: **lexing is linear, full stop**. This bullet
   is the composition's, and the qualifier is the structural stage's alone.
 
   **The quadratic term is the by-path projection's CONTRACT, not an

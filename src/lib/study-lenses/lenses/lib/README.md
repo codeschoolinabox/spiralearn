@@ -50,8 +50,10 @@ or more lenses and must stay lens-agnostic.
   React-free. Nine Scheme lenses **will** consume it; at this increment none
   exists yet, so the cross-lens rule is satisfied prospectively against the
   roster the human set 2026-09-18. See [`scheme/README.md`](./scheme/README.md).
-- `scheme-drawings/` — the shared Scheme drawings and their shell. **JSX, by the
-  ruling above.** Arrives in the next increment.
+- `scheme-drawings/` — the shared Scheme drawings and their shell: eight
+  pictures of one tree, the fixed anatomy they are seated in, and the
+  `Drawing`/`DrawingProperties` contract between them. **JSX, by the ruling
+  above.** See [`scheme-drawings/README.md`](./scheme-drawings/README.md).
 
   **Named `drawings` rather than `views`** (human ruling 2026-09-19). _View_ is
   already taken twice in this region: [`../README.md`](../README.md) uses it for

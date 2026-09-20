@@ -149,7 +149,7 @@ function refuse(
  *
  * THE CONTAINERS ARE THE STRUCTURAL STAGE'S OWN, PASSED THROUGH RATHER THAN
  * REBUILT. `byPath` is built on a null prototype there [read: `build.ts`
- * § spansByPath; `scheming/DOCS.md` § Structural constraints, human ruling
+ * § spansByPath; `../README.md` § Structural constraints, human ruling
  * 2026-09-17], and copying it into a fresh object literal here would silently
  * give it `Object.prototype` back — at which point a consumer holding an
  * arbitrary path string reads `byPath['toString']` as a `SourceSpan` and

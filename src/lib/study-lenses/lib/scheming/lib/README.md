@@ -61,6 +61,17 @@ that fixes it.
 | `scheming/DOCS.md` § Decisions                        | "**No region-level data twin or machine twin**… both twins belong to the members" — and `lexing/` is not a member |
 | `src/lib/study-lenses/lib/README.md` ¶ on `scheming/` | "the parent adds no machinery… mints no shared types"                                                             |
 
+> **`scheming/DOCS.md` NO LONGER EXISTS, and these five rows are kept as they
+> stand.** The column says _as it stood at baseline_, and at that baseline the
+> document was real: it lived from `3175e468` until `2845b560` deleted it on
+> 2026-09-18, one commit after `f5f9ceca` reframed the region as a shelf rather
+> than a module. Repointing the rows would falsify the record they exist to
+> keep. **A reader chasing the region's live rules wants
+> [`../README.md`](../README.md)** — § Structural constraints carries the
+> null-prototype ruling, and § The region's boundary carries what the region
+> excludes. Noted 2026-09-20, after a handoff validator followed the five rows
+> and found nothing at the other end.
+
 **The first five were on no earlier list**, and the shape of the miss is worth
 naming. The exact phrase "region-level `types.ts`" occurs in **one** of the nine
 [measured against the baseline, before this change set]; the looser

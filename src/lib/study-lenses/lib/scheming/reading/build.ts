@@ -176,7 +176,7 @@ import type {
  *
  * THE BY-PATH INDEX IS BUILT ON A NULL PROTOTYPE, `Object.create(null)`, and
  * only its emptiness is asserted. The region requires it of every published
- * path-keyed index (`scheming/DOCS.md` § Structural constraints, human ruling
+ * path-keyed index (`../README.md` § Structural constraints, human ruling
  * 2026-09-17): the keys are machine-minted, but a consumer may hold an
  * arbitrary path string — one read out of a DOM attribute, say — and a `Record`
  * lookup is the only published place this module can hand back something it

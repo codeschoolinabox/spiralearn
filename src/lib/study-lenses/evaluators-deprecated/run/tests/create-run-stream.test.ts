@@ -26,7 +26,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 
-import type { Facts } from '../../../embody/js/types.js';
+import type { Facts } from '../../../languages/js/embodiments/js/types.js';
 import evaluate from '../../../languages/js/lib/engine/evaluate.js';
 import createFakeTransport from '../../../languages/js/lib/engine/testing/fake-transport.js';
 import type { EvaluateSpec } from '../../../languages/js/lib/engine/types.js';

@@ -22,9 +22,9 @@ this region knows what a language level is. A program that does not parse is not
 an error here, either — a failed derivation is itself a fact, carried as data
 and studied in place, never thrown.
 
-The package [README](../../README.md) owns what these words mean; this document
-owns how the embodiment is built and where this region's boundary lies. The
-contract, compactly (the full doc-commented version is
+The package [README](../../../../README.md) owns what these words mean; this
+document owns how the embodiment is built and where this region's boundary lies.
+The contract, compactly (the full doc-commented version is
 [`types.ts`](./types.ts)):
 
 ```ts
@@ -38,7 +38,7 @@ type Embodiment = {
 ## Why an embodiment
 
 Every settle re-embodies the program — the package
-[README § How a program is studied](../../README.md#how-a-program-is-studied)
+[README § How a program is studied](../../../../README.md#how-a-program-is-studied)
 owns that story. At each settle a dozen lenses may need the same truths about
 the same program: where its tokens sit, what shape its tree takes, how its names
 resolve. If each lens parsed for itself, one program would have as many readings
@@ -78,14 +78,13 @@ embodiment then carries facts and accessibility with nothing attached.
 accessibility, and the fitting lenses attached per phase.
 
 **Depends on** — one shared leaf: the scanning derivation
-([`../../languages/js/lib/scanning/`](../../languages/js/lib/scanning/README.md)),
-called at the tokens stage to derive `inputElements` — this region's first
-runtime dependency on the `lib/` tier. No cycle exists: the leaf imports no
-package region, not even for types. The dependency is also a guarantee only
-embody can give: the leaf's one precondition — source, tokens and comments from
-one reading of one source — is satisfied by construction, because the derivation
-that calls it holds the snippet's source and produced both arrays in a single
-tokenizer pass.
+([`../../lib/scanning/`](../../lib/scanning/README.md)), called at the tokens
+stage to derive `inputElements` — this region's first runtime dependency on the
+`lib/` tier. No cycle exists: the leaf imports no package region, not even for
+types. The dependency is also a guarantee only embody can give: the leaf's one
+precondition — source, tokens and comments from one reading of one source — is
+satisfied by construction, because the derivation that calls it holds the
+snippet's source and produced both arrays in a single tokenizer pass.
 
 **Not owned** — rendering (the orchestrator's job); language-level knowledge (a
 level's validator consumes this region's parse facts, and that consumption
@@ -151,9 +150,8 @@ embodiment.
    from one pass, so they travel together. On a successful tokenization the
    value also carries `inputElements`: the same source re-read in the
    specification's own vocabulary, derived over the stream by calling the shared
-   scanning leaf
-   ([`../../languages/js/lib/scanning/`](../../languages/js/lib/scanning/README.md))
-   — optional in the contract, absent only when that derivation itself defects
+   scanning leaf ([`../../lib/scanning/`](../../lib/scanning/README.md)) —
+   optional in the contract, absent only when that derivation itself defects
    ([§ Failure grammar](#failure-grammar)).
 2. **Derive phase accessibility.** From the tagged stages, each of the five
    lifecycle phases learns whether it can open. The rules are fixed and follow
@@ -450,10 +448,10 @@ this region owns.
   itself defects ([§ Failure grammar](#failure-grammar)); within a tokens
   failure, the bounded sequence the token-prefix entry defines. Derived at
   embodiment time by calling the shared scanning leaf
-  ([`../../languages/js/lib/scanning/`](../../languages/js/lib/scanning/README.md)),
-  which owns the vocabulary: the fourteen element kinds and their grounds. Each
-  element carries its element kind, its half-open span, its verbatim source
-  slice, and the indices of the parser tokens it wraps — indices into
+  ([`../../lib/scanning/`](../../lib/scanning/README.md)), which owns the
+  vocabulary: the fourteen element kinds and their grounds. Each element carries
+  its element kind, its half-open span, its verbatim source slice, and the
+  indices of the parser tokens it wraps — indices into
   `facts.tokens.value.tokens`, never token objects, which is what lets the
   sequence live inside the embodiment's deep freeze (an acorn token's type is a
   process-global the freeze must not reach) and what joins the two derivations
@@ -545,8 +543,8 @@ this region owns.
 
 ## Navigation
 
-- Package root: [`../../README.md`](../../README.md) — the domain model and the
-  package glossary.
+- Package root: [`../../../../README.md`](../../../../README.md) — the domain
+  model and the package glossary.
 - [`DOCS.md`](./DOCS.md) — this region's architectural sketch, structural
   constraints, and decisions.
 - [`notional-machine.md`](./notional-machine.md) — the machine twin: the

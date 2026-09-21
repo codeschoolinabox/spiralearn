@@ -36,7 +36,7 @@ import type * as acorn from 'acorn';
  * both: the counting declaration-site shape in `embody/lib/scope/types.ts`
  * (still produced by the legacy `build-scope`, whose `ScopeInfo` /
  * `ScopeAnalysis` the trace and validating leaves import), and the count-free
- * one on embody's public contract (`embody/types.ts`). So this type is named
+ * one on embody's public contract (`languages/js/embodiments/js/types.ts`). So this type is named
  * for what it PROJECTS — usage — rather than for a differentiator a third
  * homonym could take away.
  */

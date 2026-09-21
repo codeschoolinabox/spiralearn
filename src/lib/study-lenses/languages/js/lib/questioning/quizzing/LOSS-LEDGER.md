@@ -25,7 +25,8 @@ The campaign ruled the port realm-free (maintainer, 2026-07-22): the provenance
 and value-category forms read the removed embody realm phase. Port-time
 completeness (Q12) was measured: `RealmBindingData` and `read-realm-binding`
 importers are confined to the quarry quizzing realm surface plus the live legacy
-`embody/types.ts`; no register lib beyond them couples to the removed phase.
+`languages/js/embodiments/js/types.ts`; no register lib beyond them couples to
+the removed phase.
 
 | Item                                                                                                                                                                                                                                                                                                                                                          | Disposition                  | Justification                                                                                         |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------- |

@@ -22,7 +22,7 @@ import type {
 	Entwined,
 	EntwinedNode,
 	NodePath,
-} from '../../embody/js/types.js';
+} from '../../languages/js/embodiments/js/types.js';
 import type {
 	NaturalHaltCore,
 	ThrowHaltCore,

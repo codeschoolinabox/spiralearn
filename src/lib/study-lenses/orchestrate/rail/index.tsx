@@ -33,7 +33,7 @@
 
 import React from 'react';
 
-import type { LifecyclePhaseName } from '../../embody/js/types.js';
+import type { LifecyclePhaseName } from '../../languages/js/embodiments/js/types.js';
 import DISPLAY_LABELS from '../display-labels.js';
 import type { Station, TrayEntry } from '../types.js';
 

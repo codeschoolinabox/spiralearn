@@ -18,8 +18,8 @@ every illegal state a union forecloses; the `DOCS.md` data-flow diagram carries
 the route; [`README.md`](./README.md) names the vocabulary. This document
 carries what none of them can state. Its section set follows the designated
 first instance
-([`../../../embody/js/data-model.md`](../../../embody/js/data-model.md)) — no
-house menu is pinned, so the sections are one per owned concern.
+([`../../../languages/js/embodiments/js/data-model.md`](../../../languages/js/embodiments/js/data-model.md))
+— no house menu is pinned, so the sections are one per owned concern.
 
 ## Identity — what makes two values the same
 

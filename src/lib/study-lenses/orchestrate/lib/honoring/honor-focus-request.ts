@@ -5,7 +5,7 @@ import type {
 	Facts,
 	LifecyclePhase,
 	LifecyclePhaseName,
-} from '../../../embody/js/types.js';
+} from '../../../languages/js/embodiments/js/types.js';
 import type { Lens } from '../../../lenses/types.js';
 
 import type { MountDecision } from './types.js';

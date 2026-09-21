@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../embody/js/index.js';
+import embody from '../../../languages/js/embodiments/js/index.js';
 import summarize from '../core.js';
 
 describe('summarize', () => {

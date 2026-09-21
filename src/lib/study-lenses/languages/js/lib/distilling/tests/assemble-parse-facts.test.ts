@@ -1,8 +1,8 @@
 import type { Program } from 'acorn';
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../../embody/js/index.js';
-import type { Facts } from '../../../../../embody/js/types.js';
+import embody from '../../../embodiments/js/index.js';
+import type { Facts } from '../../../embodiments/js/types.js';
 import assembleParseFacts from '../assemble-parse-facts.js';
 
 describe('assembleParseFacts', () => {

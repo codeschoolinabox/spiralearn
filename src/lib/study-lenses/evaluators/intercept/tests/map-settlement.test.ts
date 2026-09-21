@@ -65,8 +65,11 @@
 
 import { describe, expect, it, vi } from 'vitest';
 
-import deriveFacts from '../../../embody/js/derive-facts.js';
-import type { Entwined, NodePath } from '../../../embody/js/types.js';
+import deriveFacts from '../../../languages/js/embodiments/js/derive-facts.js';
+import type {
+	Entwined,
+	NodePath,
+} from '../../../languages/js/embodiments/js/types.js';
 import type {
 	EngineError,
 	EngineHalt,

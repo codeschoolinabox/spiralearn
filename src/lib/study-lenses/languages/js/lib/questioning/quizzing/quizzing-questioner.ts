@@ -24,7 +24,7 @@ import type {
 	Embodiment,
 	Facts,
 	StageCause,
-} from '../../../../../embody/js/types.js';
+} from '../../../embodiments/js/types.js';
 import classifyTokens from '../../classifying/classify-tokens.js';
 import type { Questioner, QuestionerRefusal } from '../types.js';
 

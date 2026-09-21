@@ -233,8 +233,8 @@ do nothing else here, this refactor is the safe, clearly-good move.
 - [`./README.md`](./README.md) · [`./types.ts`](./types.ts) — the current
   `LensModule` contract (frozen `embodiment` → read-only view) these ideas would
   extend/bend.
-- [`../embody/js/types.ts`](../embody/js/types.ts) — the `Snippet` embodiment
-  shape.
+- [`../languages/js/embodiments/js/types.ts`](../languages/js/embodiments/js/types.ts)
+  — the `Snippet` embodiment shape.
 - [`../embody/language-levels/just-enough-javascript/generator/`](../embody/language-levels/just-enough-javascript/generator/)
   — prior local-model art (impl deferred); `spike-jej--slopp/backend-llm.js` (in
   the `0--home` tree) is the working WebLLM spike.

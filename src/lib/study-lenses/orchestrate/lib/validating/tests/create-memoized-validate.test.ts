@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import embody from '../../../../embody/js/index.js';
 import scaffoldLevel from '../../../../language-levels/scaffold/index.js';
 import type { LanguageLevel } from '../../../../language-levels/types.js';
+import embody from '../../../../languages/js/embodiments/js/index.js';
 import assembleParseFacts from '../../../../languages/js/lib/distilling/assemble-parse-facts.js';
 import createMemoizedValidate from '../create-memoized-validate.js';
 

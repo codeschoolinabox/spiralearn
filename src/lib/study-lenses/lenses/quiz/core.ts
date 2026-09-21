@@ -8,7 +8,7 @@
  * without jsdom (see `./tests/core.test.ts`).
  */
 
-import type { Facts } from '../../embody/js/types.js';
+import type { Facts } from '../../languages/js/embodiments/js/types.js';
 import type { LensConfig } from '../types.js';
 
 import type { MasteryFold } from './types.js';

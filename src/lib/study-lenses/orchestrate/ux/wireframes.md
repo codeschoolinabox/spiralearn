@@ -83,12 +83,12 @@ Three facts about that data shape every drawing below:
   **many-to-one**: an `entwined` failure bars `environment` and `evaluation` —
   the SAME geometry as a grammar break — and says something entirely different,
   because the framing is keyed by the stage that FAILED, not by the phases that
-  wait. [read: `../../embody/js/derive-accessibility.ts` — `environment` and
-  `evaluation` both read `facts.entwined.ok`, so an `ast` failure and an
-  `entwined` failure are indistinguishable in shape and differ only in
-  `cause.stage`.] An earlier revision of this bullet named the geometries
-  "grammar broken" and "spelling broken", which read the framing off the
-  geometry and left the third framing with nowhere to be.
+  wait. [read: `../../languages/js/embodiments/js/derive-accessibility.ts` —
+  `environment` and `evaluation` both read `facts.entwined.ok`, so an `ast`
+  failure and an `entwined` failure are indistinguishable in shape and differ
+  only in `cause.stage`.] An earlier revision of this bullet named the
+  geometries "grammar broken" and "spelling broken", which read the framing off
+  the geometry and left the third framing with nowhere to be.
 
 - **`0` is the ordinary number of lenses on a phase**, not an edge case. Four of
   five phases have none today, and an arrangement that treats zero as a
@@ -496,9 +496,9 @@ geometry is identical, character for character.** Both bar `environment` and
 `evaluation`; both leave `ast` open; both count two waiting. The only difference
 is the sentence, and that is the whole point — **the framing is keyed by the
 stage that failed, and two different stages produce this one shape** [read:
-`../../embody/js/derive-accessibility.ts` — `environment` and `evaluation` both
-read `facts.entwined.ok`, so `ast` and `entwined` origins are indistinguishable
-in geometry].
+`../../languages/js/embodiments/js/derive-accessibility.ts` — `environment` and
+`evaluation` both read `facts.entwined.ok`, so `ast` and `entwined` origins are
+indistinguishable in geometry].
 
 **Drawn rather than declared undrawn**, because this document's own rule is that
 a shape asserted and never drawn is how the single-constant defect survived

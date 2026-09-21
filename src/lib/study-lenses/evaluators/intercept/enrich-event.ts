@@ -42,12 +42,12 @@
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import nodeAtSpan from '../../embody/js/node-at-span.js';
+import nodeAtSpan from '../../languages/js/embodiments/js/node-at-span.js';
 import type {
 	Entwined,
 	EntwinedNode,
 	NodePath,
-} from '../../embody/js/types.js';
+} from '../../languages/js/embodiments/js/types.js';
 
 import type {
 	InterceptEnrichable,

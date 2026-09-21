@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../embody/js/index.js';
-import type { Gateable } from '../../../embody/js/types.js';
+import embody from '../../../languages/js/embodiments/js/index.js';
+import type { Gateable } from '../../../languages/js/embodiments/js/types.js';
 import type { Lens } from '../../types.js';
 import core from '../core.js';
 

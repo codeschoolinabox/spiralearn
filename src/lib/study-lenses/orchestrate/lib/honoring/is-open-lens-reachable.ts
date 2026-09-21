@@ -1,4 +1,4 @@
-import type { Embodiment } from '../../../embody/js/types.js';
+import type { Embodiment } from '../../../languages/js/embodiments/js/types.js';
 import type { Lens } from '../../../lenses/types.js';
 
 /**

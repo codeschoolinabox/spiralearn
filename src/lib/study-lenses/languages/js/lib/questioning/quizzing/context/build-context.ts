@@ -14,7 +14,7 @@ import type { Node } from 'acorn';
 
 import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
 
-import type { Facts } from '../../../../../../embody/js/types.js';
+import type { Facts } from '../../../../embodiments/js/types.js';
 import type { ClassifiedToken } from '../../../classifying/types.js';
 import readScopeForest from '../resolving/read-scope-forest.js';
 

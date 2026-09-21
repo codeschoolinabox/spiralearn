@@ -352,7 +352,7 @@ spans will not join.
 longer a projection at all.** Since the embody integration the factory calls
 this module over a reading it produced itself, so coherence holds **by
 construction** and nobody projects — see § Public API, and
-`../../../../embody/js/types.ts`'s `inputElements` remark for the normative
+`../../embodiments/js/types.ts`'s `inputElements` remark for the normative
 statement of that guarantee, including its one hole: the published sequence is
 absent exactly when the derivation itself defected, which is embody's to report
 and a consumer's to check for. A caller outside the embodiment's reach projects
@@ -368,7 +368,7 @@ characters — is a well-formed `IdentifierName` at this level, and the
 restriction against it is an early error in the syntactic grammar. The tokenizer
 enforces it while reading, so the tokens stage fails and the caller's gate
 closes before this module is called. The consequence is recorded upstream, in
-embody's machine twin (`../../../../embody/js/notional-machine.md`): the tokens
+embody's machine twin (`../../embodiments/js/notional-machine.md`): the tokens
 stage fails, and the phases below tokens close — on a program V8 itself runs.
 
 ## Consumers

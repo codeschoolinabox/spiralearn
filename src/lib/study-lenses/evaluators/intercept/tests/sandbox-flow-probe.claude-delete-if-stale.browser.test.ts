@@ -2,7 +2,7 @@
 // when stale. Mimics the sandbox page's exact flow-2 consumption.
 import { describe, expect, it } from 'vitest';
 
-import deriveFacts from '../../../embody/js/derive-facts.js';
+import deriveFacts from '../../../languages/js/embodiments/js/derive-facts.js';
 import intercept from '../index.js';
 
 function specFor(source: string) {

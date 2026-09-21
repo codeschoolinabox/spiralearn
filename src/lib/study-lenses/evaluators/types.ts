@@ -15,7 +15,7 @@
  * enrichment accessor types.
  */
 
-import type { Facts } from '../embody/js/types.js';
+import type { Facts } from '../languages/js/embodiments/js/types.js';
 
 /**
  * The settle base every handle widens: awaitable, memoized result, cancel.
@@ -171,7 +171,7 @@ export type MachineryDefectKind = 'defect';
  * belongs to the embodiment and the orchestrator, and this union is
  * deliberately NOT widenable, in stated contrast to the execution axis. The
  * second value's spelling matches the lifecycle's fifth phase in
- * `src/lib/study-lenses/embody/js/types.ts`; the reference's `'execution'`
+ * `src/lib/study-lenses/languages/js/embodiments/js/types.ts`; the reference's `'execution'`
  * spelling does not return.
  */
 export type ErrorPhase = 'creation' | 'evaluation';

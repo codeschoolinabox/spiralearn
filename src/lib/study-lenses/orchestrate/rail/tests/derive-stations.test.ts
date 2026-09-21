@@ -5,7 +5,7 @@ import type {
 	LifecyclePhase,
 	LifecyclePhaseName,
 	StageCause,
-} from '../../../embody/js/types.js';
+} from '../../../languages/js/embodiments/js/types.js';
 import type { Lens } from '../../../lenses/types.js';
 import deriveStations from '../derive-stations.js';
 

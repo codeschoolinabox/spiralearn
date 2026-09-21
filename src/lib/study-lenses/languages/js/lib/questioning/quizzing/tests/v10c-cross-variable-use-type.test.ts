@@ -3,8 +3,8 @@
 // rewires: embody-facts fixtures, classifying depth, classify-from-facts
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../../../embody/js/index.js';
-import type { Facts } from '../../../../../../embody/js/types.js';
+import embody from '../../../../embodiments/js/index.js';
+import type { Facts } from '../../../../embodiments/js/types.js';
 import classifyTokens from '../../../classifying/classify-tokens.js';
 import type { ClassifiedToken } from '../../../classifying/types.js';
 import buildContext from '../context/build-context.js';

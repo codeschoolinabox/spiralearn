@@ -8,7 +8,7 @@
  * The region glossary (../README.md) owns the shared vocabulary.
  */
 
-import type { SnippetType } from '../../embody/js/types.js';
+import type { SnippetType } from '../../languages/js/embodiments/js/types.js';
 
 /**
  * The taxonomy: five events announcing committed session choices, and

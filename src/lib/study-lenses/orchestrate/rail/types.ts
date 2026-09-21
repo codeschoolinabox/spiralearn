@@ -7,7 +7,7 @@
  * glossary (../../README.md) owns the shared meanings.
  */
 
-import type { LifecyclePhaseName } from '../../embody/js/types.js';
+import type { LifecyclePhaseName } from '../../languages/js/embodiments/js/types.js';
 import type { Caption, Station } from '../types.js';
 
 /**

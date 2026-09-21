@@ -22,7 +22,7 @@
  * (`../types.js`), `NodePath` / `Facts` from `embody`.
  */
 
-import type { Facts, NodePath } from '../../../../../embody/js/types.js';
+import type { Facts, NodePath } from '../../../embodiments/js/types.js';
 import type { Category, ClassifiedToken } from '../../classifying/types.js';
 import type { BlockCell } from '../types.js';
 

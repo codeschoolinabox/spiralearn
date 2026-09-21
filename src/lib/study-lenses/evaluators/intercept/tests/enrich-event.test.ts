@@ -17,10 +17,10 @@
 
 import { describe, expect, it } from 'vitest';
 
-import deriveAst from '../../../embody/js/derive-ast.js';
-import deriveEntwined from '../../../embody/js/derive-entwined.js';
-import deriveTokens from '../../../embody/js/derive-tokens.js';
-import type { Entwined } from '../../../embody/js/types.js';
+import deriveAst from '../../../languages/js/embodiments/js/derive-ast.js';
+import deriveEntwined from '../../../languages/js/embodiments/js/derive-entwined.js';
+import deriveTokens from '../../../languages/js/embodiments/js/derive-tokens.js';
+import type { Entwined } from '../../../languages/js/embodiments/js/types.js';
 import enrichEvent from '../enrich-event.js';
 import type { InterceptEnrichment } from '../types.js';
 

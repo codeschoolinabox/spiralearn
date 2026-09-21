@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import deriveFacts from '../../../embody/js/derive-facts.js';
+import deriveFacts from '../../../languages/js/embodiments/js/derive-facts.js';
 import run from '../index.js';
 import type { RunHandle, RunSpec } from '../types.js';
 

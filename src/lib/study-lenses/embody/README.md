@@ -274,14 +274,14 @@ live-green: a types-only contract has no behaviour to bank skipped.
 
 ## What lives here
 
-| File                           | Audience       | What it is                                                                       |
-| ------------------------------ | -------------- | -------------------------------------------------------------------------------- |
-| `README.md` (this)             | contributors   | the spine's domain model and glossary                                            |
-| [`DOCS.md`](./DOCS.md)         | developers     | the architectural sketch: the data's journey and the constraints on every module |
-| [`types.ts`](./types.ts)       | every consumer | the contract — the snippet, the module, the embodiment, the two applicabilities  |
-| `tests/type-contracts.test.ts` | implementers   | the type-level claims, live-green                                                |
-| `tests/conformance/`           | implementers   | the behavioural bar, one spec module per clause, registered by each module       |
-| [`js/`](./js/README.md)        | contributors   | the JavaScript embodiment module, with its own documents, twins and tests        |
+| File                                              | Audience       | What it is                                                                       |
+| ------------------------------------------------- | -------------- | -------------------------------------------------------------------------------- |
+| `README.md` (this)                                | contributors   | the spine's domain model and glossary                                            |
+| [`DOCS.md`](./DOCS.md)                            | developers     | the architectural sketch: the data's journey and the constraints on every module |
+| [`types.ts`](./types.ts)                          | every consumer | the contract — the snippet, the module, the embodiment, the two applicabilities  |
+| `tests/type-contracts.test.ts`                    | implementers   | the type-level claims, live-green                                                |
+| `tests/conformance/`                              | implementers   | the behavioural bar, one spec module per clause, registered by each module       |
+| [`js/`](../languages/js/embodiments/js/README.md) | contributors   | the JavaScript embodiment module, with its own documents, twins and tests        |
 
 ## Glossary — the spine's terms
 
@@ -372,6 +372,7 @@ the spine owns.
 - [`DOCS.md`](./DOCS.md) — the architectural sketch, the data flow and the
   structural constraints.
 - [`types.ts`](./types.ts) — the contract.
-- [`js/`](./js/README.md) — the JavaScript embodiment module.
+- [`js/`](../languages/js/embodiments/js/README.md) — the JavaScript embodiment
+  module.
 - [`../orchestrate/`](../orchestrate/README.md) — the study, the rosters, the
   language table, the intake.

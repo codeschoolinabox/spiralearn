@@ -360,13 +360,13 @@ the held verdicts without consulting a level twice.
   here_, `ast` → _the grammar broke here_, `entwined` → _the machinery broke
   here, not your code_. **The key is not derivable from the geometry**, because
   an `ast` failure and an `entwined` failure bar exactly the same phases [read:
-  `../embody/js/derive-accessibility.ts` — `environment` and `evaluation` both
-  read barred by the same upstream stage]. Nor from the phase-order constant,
-  which has no member named `entwined` at all. **So the projection carries the
-  cause's failing STAGE, not its message alone**, and one carrying only the
-  message could not produce the right sentence. The cause travels on the CAPTION
-  rather than on a station: one cause is drawn once beneath the rail, so no
-  station carries one.
+  `../languages/js/embodiments/js/derive-accessibility.ts` — `environment` and
+  `evaluation` both read barred by the same upstream stage]. Nor from the
+  phase-order constant, which has no member named `entwined` at all. **So the
+  projection carries the cause's failing STAGE, not its message alone**, and one
+  carrying only the message could not produce the right sentence. The cause
+  travels on the CAPTION rather than on a station: one cause is drawn once
+  beneath the rail, so no station carries one.
 
   **This makes `display-labels.ts` key against TWO embody vocabularies**, not
   one: the lifecycle phase names it already uses for the labels, and the

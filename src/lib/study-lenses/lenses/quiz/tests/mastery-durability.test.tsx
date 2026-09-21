@@ -24,7 +24,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import embody from '../../../embody/js/index.js';
+import embody from '../../../languages/js/embodiments/js/index.js';
 import quizLens from '../index.jsx';
 
 afterEach(cleanup);

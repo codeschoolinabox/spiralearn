@@ -20,7 +20,7 @@ import type {
 	Environment,
 	Scope,
 	ScopeVariable,
-} from '../../../../embody/js/types.js';
+} from '../../embodiments/js/types.js';
 
 import type { ScopeUsage, VariableUsage } from './types.js';
 

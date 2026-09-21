@@ -133,7 +133,8 @@ flowchart TD
   `ScopeAnalysis`/`DeclarationInfo`, because two live `DeclarationInfo`s already
   exist: the counting declaration-site shape in `embody/lib/scope/types.ts`
   (whose `ScopeInfo`/`ScopeAnalysis` the trace and validating leaves import) and
-  the count-free one on embody's public contract (`embody/types.ts`). This leaf
-  supersedes the legacy walk without replacing it in place, so the vocabularies
-  have to coexist — and naming for the projection survives a fourth homonym in a
-  way naming for a differentiator would not.
+  the count-free one on embody's public contract
+  (`languages/js/embodiments/js/types.ts`). This leaf supersedes the legacy walk
+  without replacing it in place, so the vocabularies have to coexist — and
+  naming for the projection survives a fourth homonym in a way naming for a
+  differentiator would not.

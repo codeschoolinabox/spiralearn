@@ -101,11 +101,12 @@ characters themselves.
 revision hand-drew them and got three of twelve markers wrong in this frame
 alone, each one inverting the exact distinction the lens exists to teach — a
 space drawn as a token, an identifier drawn as evaporated. They are now produced
-by running acorn over the source with the same options `embody/derive-tokens.ts`
-passes and colouring each element by its fate. **Recompute them; do not edit
-them by hand.** The ten elements of this source are `const` · `" "` · `x` ·
-`" "` · `=` · `" "` · `1` · `;` · `" "` · `// hi`, so position 6 has read
-through the space after `=` and everything from `1` onward is untouched.
+by running acorn over the source with the same options
+`languages/js/embodiments/js/derive-tokens.ts` passes and colouring each element
+by its fate. **Recompute them; do not edit them by hand.** The ten elements of
+this source are `const` · `" "` · `x` · `" "` · `=` · `" "` · `1` · `;` · `" "`
+· `// hi`, so position 6 has read through the space after `=` and everything
+from `1` onward is untouched.
 
 **Both controls are present**, because there is somewhere to go in both
 directions. The forward control disappears at the end of the walk and the back

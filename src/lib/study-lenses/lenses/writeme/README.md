@@ -388,5 +388,5 @@ The shared autocomplete is tested beside its source in `../lib/`.
 - **Lens-kind contract**: [`../types.ts`](../types.ts) — `Lens` +
   `LensProperties` + `LensConfig` + `Recommendation`.
 - **Embodiment contract**:
-  [`../../embody/js/types.ts`](../../embody/js/types.ts) — `Embodiment` and
-  `Facts`.
+  [`../../languages/js/embodiments/js/types.ts`](../../languages/js/embodiments/js/types.ts)
+  — `Embodiment` and `Facts`.

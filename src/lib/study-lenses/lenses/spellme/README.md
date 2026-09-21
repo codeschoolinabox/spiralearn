@@ -40,7 +40,7 @@ re-deriving it.
 
 The member is **optional** — absent exactly when the derivation itself defected,
 which is a report about embody's machinery and never a property of the program
-([embody/README.md § Reading the embodiment](../../embody/js/README.md#reading-the-embodiment)).
+([embody/README.md § Reading the embodiment](../../languages/js/embodiments/js/README.md#reading-the-embodiment)).
 
 ## The three fates, and the mark
 
@@ -453,7 +453,7 @@ The package glossary owns the shared meanings;
 [`lib/scanning`](../../languages/js/lib/scanning/README.md) owns _input
 element_, _element kind_, _trivia_, _tiling_ and _run collapsing_, and this lens
 uses all five unchanged. The sequence itself is embody's to publish —
-[embody/README.md § Reading the embodiment](../../embody/js/README.md#reading-the-embodiment)
+[embody/README.md § Reading the embodiment](../../languages/js/embodiments/js/README.md#reading-the-embodiment)
 states its optionality, and embody's own glossary names the concept _input
 elements_. These are this lens's own.
 
@@ -625,4 +625,5 @@ elements_. These are this lens's own.
   serves rather than for one modeled thing, because a wire-frame models the
   interface the user meets and not the user (human ruling 2026-08-14).
 - Kind contract: [`../types.ts`](../types.ts).
-- Embodiment contract: [`../../embody/js/types.ts`](../../embody/js/types.ts).
+- Embodiment contract:
+  [`../../languages/js/embodiments/js/types.ts`](../../languages/js/embodiments/js/types.ts).

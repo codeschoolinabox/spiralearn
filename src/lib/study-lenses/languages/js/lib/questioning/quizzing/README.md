@@ -521,7 +521,7 @@ rules. Module-specific:
   `Role`, `ClassifiedToken`, default-export `classifyTokens`.
 - **Peer register:** [`../socratizing/README.md`](../socratizing/README.md).
 - **Input shapes:**
-  [`../../../../../embody/js/types.ts`](../../../../../embody/js/types.ts) —
+  [`../../../embodiments/js/types.ts`](../../../embodiments/js/types.ts) —
   `Facts`, `Embodiment`, `Environment`.
 
 `Family`, `AnswerMode`, and the answer-key shapes are this module's; `Level` and

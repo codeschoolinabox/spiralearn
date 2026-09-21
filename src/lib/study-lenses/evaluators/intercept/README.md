@@ -753,9 +753,9 @@ node ./node_modules/vitest/vitest.mjs run --project browser \
 - The machinery:
   [`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md).
 - The facts and the entwined record:
-  [`../../embody/js/types.ts`](../../embody/js/types.ts) — `Facts`, `Entwined`,
-  `EntwinedNode`, `NodePath` (the greenfield region; the quarry's same-named
-  file is a superseded two-file citation hazard).
+  [`../../languages/js/embodiments/js/types.ts`](../../languages/js/embodiments/js/types.ts)
+  — `Facts`, `Entwined`, `EntwinedNode`, `NodePath` (the greenfield region; the
+  quarry's same-named file is a superseded two-file citation hazard).
 - The sibling evaluator: [`../run/README.md`](../run/README.md) — the
   result-only fill; the shared discipline rows cite each other.
 - The reference (read-only quarry): `src/lib/embody/lib/evaluating/intercept/`.

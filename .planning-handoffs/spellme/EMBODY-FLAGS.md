@@ -13,7 +13,7 @@ Each carries the command that proves it. Re-run before acting — this file is a
 record of one session's measurements, not a live reading.
 
 The probe form used throughout, against the repo's own acorn and the exact
-options `embody/derive-tokens.ts` passes:
+options `languages/js/embodiments/js/derive-tokens.ts` passes:
 
 ```js
 const { tokenizer, parse } = require('acorn');
@@ -124,11 +124,11 @@ well-formed `IdentifierName` — `\u0069f` is six characters, not the keyword �
 and in property-key position no reserved-word restriction applies at all, which
 is why V8 accepts it. acorn's tokenizer enforces it early anyway.
 
-The consequence is not local. `embody/derive-ast.ts` line 41 short-circuits on a
-failed tokens stage, so `ast`, `entwined` and `environment` all collapse with
-the carried cause — **the whole embodiment closes on a program that runs.**
-Every phase below `tokens` renders barred, and every lens gated on any of those
-facts withdraws.
+The consequence is not local. `languages/js/embodiments/js/derive-ast.ts` line
+41 short-circuits on a failed tokens stage, so `ast`, `entwined` and
+`environment` all collapse with the carried cause — **the whole embodiment
+closes on a program that runs.** Every phase below `tokens` renders barred, and
+every lens gated on any of those facts withdraws.
 
 Also worth noting: the message names a keyword the source never spells. The
 source is `\u0069f`; the message says `keyword if`.

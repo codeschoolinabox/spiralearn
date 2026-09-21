@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../../embody/js/index.js';
-import type { Embodiment, Facts } from '../../../../../embody/js/types.js';
+import embody from '../../../embodiments/js/index.js';
+import type { Embodiment, Facts } from '../../../embodiments/js/types.js';
 import quizzingQuestioner from '../quizzing/quizzing-questioner.js';
 import socratizingQuestioner from '../socratizing/socratizing-questioner.js';
 import type { Questioner, QuestionerRefusal } from '../types.js';

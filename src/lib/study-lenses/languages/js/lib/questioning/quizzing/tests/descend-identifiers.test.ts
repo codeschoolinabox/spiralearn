@@ -4,8 +4,8 @@
 import type { Node } from 'acorn';
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../../../embody/js/index.js';
-import type { Facts } from '../../../../../../embody/js/types.js';
+import embody from '../../../../embodiments/js/index.js';
+import type { Facts } from '../../../../embodiments/js/types.js';
 import descendIdentifiers from '../context/descend-identifiers.js';
 import type {
 	IdentifierAnchor,

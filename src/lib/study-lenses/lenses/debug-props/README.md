@@ -41,12 +41,12 @@ The pure core derives the view-model the component renders — here called the
 **props summary**, one serializable record of the two props:
 
 - **facts** — one entry per fact stage, in the stage order of
-  [`../../embody/js/types.ts`](../../embody/js/types.ts) `Facts` (`source`,
-  `tokens`, `ast`, `entwined`, `environment`, `type`). An ok entry carries the
-  stage name, `ok: true`, and a compact `description` string: character count
-  for `source`, token count for `tokens`, syntax-node count for `ast`,
-  entwined-node count for `entwined`, scope count for `environment`, and the
-  snippet type for `type`. A failed entry carries `ok: false` and a
+  [`../../languages/js/embodiments/js/types.ts`](../../languages/js/embodiments/js/types.ts)
+  `Facts` (`source`, `tokens`, `ast`, `entwined`, `environment`, `type`). An ok
+  entry carries the stage name, `ok: true`, and a compact `description` string:
+  character count for `source`, token count for `tokens`, syntax-node count for
+  `ast`, entwined-node count for `entwined`, scope count for `environment`, and
+  the snippet type for `type`. A failed entry carries `ok: false` and a
   `causeMessage` — the stage's cause message in the machine's own words; the
   summary reports, it never rephrases.
 - **study** — one entry per lifecycle phase, in specification order (`source`,
@@ -87,6 +87,7 @@ never interpreted as markup.
 
 - Region contract: [`../README.md`](../README.md) (kind mechanics) ·
   [`../types.ts`](../types.ts) (`Lens`, `LensProperties`, `LensConfig`).
-- Embodiment contract: [`../../embody/js/types.ts`](../../embody/js/types.ts)
+- Embodiment contract:
+  [`../../languages/js/embodiments/js/types.ts`](../../languages/js/embodiments/js/types.ts)
   (`Embodiment`, `Facts`, the stage envelopes).
 - This lens's architecture: [`./DOCS.md`](./DOCS.md).

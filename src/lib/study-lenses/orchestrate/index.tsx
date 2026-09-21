@@ -24,12 +24,12 @@ import React from 'react';
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import LIFECYCLE_PHASE_ORDER from '../embody/js/lifecycle-phase-order.js';
+import LIFECYCLE_PHASE_ORDER from '../languages/js/embodiments/js/lifecycle-phase-order.js';
 import type {
 	Embodiment,
 	LifecyclePhase,
 	LifecyclePhaseName,
-} from '../embody/js/types.js';
+} from '../languages/js/embodiments/js/types.js';
 import type { Lens, Recommendation } from '../lenses/types.js';
 
 import deriveStudy from './derive-study.js';

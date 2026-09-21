@@ -10,7 +10,7 @@
  * away entirely.
  */
 
-import type { Embodiment, Facts } from '../../../../embody/js/types.js';
+import type { Embodiment, Facts } from '../../embodiments/js/types.js';
 
 /**
  * The three dimensions of the BLOCK model (Schulte 2008).

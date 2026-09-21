@@ -332,9 +332,10 @@ space between `2` and `3` would resolve to the suffix `(2 3)` rather than to the
 list, and the closing paren would resolve to `(3)`. With rule 3 both resolve to
 the list a human would point at — which is the answer the tier's existing offset
 index already gives for its own analogous case:
-[`../../../embody/js/README.md`](../../../embody/js/README.md) rules that _"At a
-paren's own offset, `byOffset` resolves to the enclosing node — a consumer
-needing paren→node builds the one-pass reverse index from this record."_
+[`../../../languages/js/embodiments/js/README.md`](../../../languages/js/embodiments/js/README.md)
+rules that _"At a paren's own offset, `byOffset` resolves to the enclosing node
+— a consumer needing paren→node builds the one-pass reverse index from this
+record."_
 
 ### Both lookups can miss, and the types say so
 
@@ -376,9 +377,9 @@ writing the union by hand is what keeps the type from asserting something the
 
 The names, the path grammar and the two directions are taken deliberately from
 `embody`'s node indexes
-([`../../../embody/js/types.ts`](../../../embody/js/types.ts)) so that a later
-entwining stage meets a familiar shape. It is not the same shape, and a joiner
-has to know where it stops:
+([`../../../languages/js/embodiments/js/types.ts`](../../../languages/js/embodiments/js/types.ts))
+so that a later entwining stage meets a familiar shape. It is not the same
+shape, and a joiner has to know where it stops:
 
 |                    | `embody`                                        | here                                                              |
 | ------------------ | ----------------------------------------------- | ----------------------------------------------------------------- |
@@ -764,14 +765,15 @@ which one you meant.
 - **The projection is shaped for entwining, deliberately.** `embody` already
   addresses AST nodes by a dot-delimited, `postMessage`-safe path and exposes
   `byPath` and `byOffset` over it
-  ([`../../../embody/js/types.ts`](../../../embody/js/types.ts)). This module
-  takes that vocabulary and those conventions — without importing them, since an
-  embody type is not this module's subject — so a later entwining stage meets a
-  familiar shape instead of an invented one. **It is not the same shape**, and
-  the three places it parts company are tabulated above; the claim is a shorter
-  distance to travel, not a free join. The reverse-direction caveat is the same
-  one `embody` states of its own paths — _"a consumer keyed by node identity
-  rather than by path may meet the same node twice, and should tolerate it"_.
+  ([`../../../languages/js/embodiments/js/types.ts`](../../../languages/js/embodiments/js/types.ts)).
+  This module takes that vocabulary and those conventions — without importing
+  them, since an embody type is not this module's subject — so a later entwining
+  stage meets a familiar shape instead of an invented one. **It is not the same
+  shape**, and the three places it parts company are tabulated above; the claim
+  is a shorter distance to travel, not a free join. The reverse-direction caveat
+  is the same one `embody` states of its own paths — _"a consumer keyed by node
+  identity rather than by path may meet the same node twice, and should tolerate
+  it"_.
 - **Domain failure is a value; a throw is an infrastructure fault.** Every
   malformed-source condition returns. The only throws are malformed calls.
 - **No caller code runs inside reading** (human ruling 2026-09-17). There is no

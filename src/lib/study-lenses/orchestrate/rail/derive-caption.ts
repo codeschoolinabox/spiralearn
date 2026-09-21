@@ -25,7 +25,7 @@
 import deepFreezeExcept from '@utils/deep-freeze-except.js';
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { StageCause } from '../../embody/js/types.js';
+import type { StageCause } from '../../languages/js/embodiments/js/types.js';
 import type { Caption, EmptyCount, Station, UnreachedCount } from '../types.js';
 
 export default function deriveCaption(

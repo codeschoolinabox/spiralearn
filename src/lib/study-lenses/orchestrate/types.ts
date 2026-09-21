@@ -11,13 +11,13 @@
  * vocabulary.
  */
 
+import type { LanguageLevel } from '../language-levels/types.js';
 import type {
 	Embodiment,
 	LifecyclePhaseName,
 	SnippetType,
 	StageCause,
-} from '../embody/js/types.js';
-import type { LanguageLevel } from '../language-levels/types.js';
+} from '../languages/js/embodiments/js/types.js';
 import type { Lens, LensConfig } from '../lenses/types.js';
 
 // A deliberate TYPE-ONLY cycle: marking/types.ts imports FitMark from this

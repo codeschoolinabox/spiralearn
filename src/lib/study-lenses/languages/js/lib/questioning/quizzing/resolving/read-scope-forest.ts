@@ -18,7 +18,7 @@ import type {
 	Facts,
 	Scope,
 	ScopeDefinition,
-} from '../../../../../../embody/js/types.js';
+} from '../../../../embodiments/js/types.js';
 
 import type {
 	ForestScopeKind,

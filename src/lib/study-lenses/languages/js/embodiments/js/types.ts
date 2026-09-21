@@ -17,7 +17,7 @@ import type {
 	Token,
 } from 'acorn';
 
-import type { InputElement } from '../../languages/js/lib/scanning/types.js';
+import type { InputElement } from '../../lib/scanning/types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The snippet
@@ -127,7 +127,7 @@ export type Tokens = {
 	readonly tokens: ReadonlyArray<Token>;
 	readonly comments: ReadonlyArray<Comment>;
 	/**
-	 * DERIVED, by calling the shared scanning leaf (`../../languages/js/lib/scanning/`):
+	 * DERIVED, by calling the shared scanning leaf (`../../lib/scanning/`):
 	 * the same source re-read in the specification's own vocabulary — one
 	 * named element per span, covering `[0, source.length)` with no gaps,
 	 * no overlaps, and nothing of zero width. Present on every successful

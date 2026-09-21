@@ -1,7 +1,7 @@
 import { parse } from 'acorn';
 import { describe, expect, it } from 'vitest';
 
-import ECMA_VERSION from '../../../../../embody/js/ecma-version.js';
+import ECMA_VERSION from '../../../embodiments/js/ecma-version.js';
 import PARSE_SETTINGS from '../parse-settings.js';
 
 describe('PARSE_SETTINGS', () => {

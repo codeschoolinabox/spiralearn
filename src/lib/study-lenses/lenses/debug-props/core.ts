@@ -24,7 +24,7 @@ import type {
 	LifecyclePhaseName,
 	LifecyclePhaseOrder,
 	Scope,
-} from '../../embody/js/types.js';
+} from '../../languages/js/embodiments/js/types.js';
 import type { LensConfig } from '../types.js';
 
 import type {

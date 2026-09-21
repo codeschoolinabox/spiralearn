@@ -12,7 +12,7 @@
 import cloneAndFreeze from '@utils/clone-and-freeze.js';
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { Facts } from '../../embody/js/types.js';
+import type { Facts } from '../../languages/js/embodiments/js/types.js';
 import type {
 	InputElement,
 	InputElementKind,

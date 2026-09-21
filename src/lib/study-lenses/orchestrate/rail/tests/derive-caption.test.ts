@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type {
 	LifecyclePhaseName,
 	StageCause,
-} from '../../../embody/js/types.js';
+} from '../../../languages/js/embodiments/js/types.js';
 import type { EmptyCount, Station } from '../../types.js';
 import deriveCaption from '../derive-caption.js';
 

@@ -149,7 +149,7 @@ nine-lens change later"_ [read: [`../scheme/types.ts`](../scheme/types.ts), the
 | `skeletonIsShapeOnly` | whether `skeleton` mode reads **nothing** from spans or source                                                          | **false for `icicle`** — a shape-matching lens filters on this instead of remembering a README        |
 | `blankWidthIsNeutral` | whether a blank hides its lexeme's length                                                                               | **false for `icicle`, `rainbow`, `stack-scrub`**                                                      |
 | `honoursFocus`        | `'root'` — the focused sexp becomes the root — or `'emphasis'` — the whole picture is drawn and the focus is emphasised | `'emphasis'` for all four on-the-source drawings, which cannot remove text without breaking alignment |
-| `channels`            | which of `marked` · `blanks` · `ghosts` it actually draws                                                               | `arcs` and `skyline` draw no ghost                                                                    |
+| `channels`            | which annotation kinds it draws: `'blank'` · `'mark'` · `'ghost'`                                                       | `arcs` and `skyline` draw no ghost                                                                    |
 
 ### `DrawingProperties` — what a drawing is handed
 
@@ -180,7 +180,26 @@ type Target =
 			readonly parent: SexpPath;
 			readonly index: number;
 	  };
+
+type Mark = 'target' | 'right' | 'wrong' | 'dim';
+
+type Annotation =
+	// Hide what is at this path. `at` ONLY — nothing is there to hide.
+	| { readonly as: 'blank'; readonly target: Extract<Target, { kind: 'at' }> }
+	// Emphasise. A mark on a `before` target IS a ghost.
+	| { readonly as: Mark; readonly target: Target };
 ```
+
+**A blank on a `before` target is rejected by the TYPE, not by a runtime check**
+— the `blank` arm narrows its target to the `at` kind, so the nonsensical
+combination cannot be constructed. **And a ghost is not a third kind:** it is a
+mark whose target is `before`. That is what makes the collapse of three bags
+into one a simplification rather than a rename.
+
+`SexpPath` comes from `lib/scheming/skimming/types.js`, **not** from the sibling
+`scheme/types.ts` — that module publishes `DrawingMode`, `Residue`,
+`SourceIndex`, `SourceSegment`, `LeafClass`, `LeavesByPath`, `WeightMetric`,
+`Shape` and `ConsShape`, and nothing else.
 
 **`at` names a node. `before` names a position between siblings.** One
 annotation list carries both, so a blank, a mark and a ghost are one vocabulary
@@ -208,6 +227,16 @@ cannot cross.
 
 ⚠ **A blank on a `before` target is not meaningful** — nothing is there to hide.
 `types.ts` rejects it rather than drawing nothing.
+
+### Where the announcement lives, since it is not a field here
+
+Obligation 4 requires a stranded annotation to be **announced**, and no field
+above carries one. **That is deliberate, not an omission.** The announcement is
+the **shell's**, and it needs nothing from a drawing at render time, because
+both of its inputs exist before one renders: the crossing's result, widened to
+carry its reason, and the drawing's statically-declared `draws.channels`. A
+drawing never reports _"I could not draw that"_ — the shell already knows, and
+says so in the feedback region.
 
 ⚠ **The return path is not the forward path.** Everything above describes what
 the shell hands **down**, measured at **111 of 113 (98.2%)**. A learner clicking

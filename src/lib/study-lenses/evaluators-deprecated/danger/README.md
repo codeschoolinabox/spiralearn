@@ -229,6 +229,7 @@ two layers — `main` maps outcome → settlement.
   [`../DOCS.md`](../DOCS.md) · [`../types.ts`](../types.ts) — the kind contract.
 - [`DOCS.md`](./DOCS.md) — danger's decisions + its own data flow.
 - [`types.ts`](./types.ts) — danger's settlement details.
-- Shared leaf: [`../../lib/loop-guard/`](../../lib/loop-guard/) — the
-  runaway-loop guard danger drives (ported as danger's first increment; see
+- Shared leaf:
+  [`../../languages/js/lib/loop-guard/`](../../languages/js/lib/loop-guard/) —
+  the runaway-loop guard danger drives (ported as danger's first increment; see
   Prerequisite).

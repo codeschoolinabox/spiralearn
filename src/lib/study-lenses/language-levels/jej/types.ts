@@ -7,7 +7,7 @@
  * `LevelDocs` are the region's (`../types.ts`), which also publishes
  * `Violation` and `SourceRange`; the allowlist vocabulary the level's policy
  * is read through — `SyntaxAllowlist`, `NodeRule`, `ConstraintCheck` —
- * belongs to the screening leaf (`../../lib/screening/types.js`). A level that
+ * belongs to the screening leaf (`../../languages/js/lib/screening/types.js`). A level that
  * redefined any of them would be a second source.
  *
  * Level docs: ./README.md (what JEJ curates) · ./DOCS.md (architecture).

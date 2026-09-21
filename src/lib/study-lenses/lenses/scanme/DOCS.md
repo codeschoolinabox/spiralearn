@@ -344,6 +344,6 @@ embodiment.
 - **The sibling over the same sequence:**
   [../spellme/README.md](../spellme/README.md).
 - **The derivation's vocabulary and rules:**
-  [../../lib/scanning/README.md](../../lib/scanning/README.md).
+  [../../languages/js/lib/scanning/README.md](../../languages/js/lib/scanning/README.md).
 - **Kind contract:** [../types.ts](../types.ts). **Region:**
   [../README.md](../README.md).

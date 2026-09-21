@@ -39,10 +39,13 @@ campaign's commits, oldest first, with the step each landed — `b8458e10`
 (pre-flight a1, this brief), `c9bb5bf0` (a4, the grammar dependency), `6a981589`
 (a7, the transport), `e7b2ae27` · `9b506367` · `3f1daffe` · `71a8866e` (the
 ledger's revisions; a2 and a3 are recorded in their bodies, a5 proven by the
-review spawns those bodies name), then unit 1's shell commit — subject
+review spawns those bodies name), `65f00109` (a peer's commit that swept unit
+1's staged 0.1 along — only its two README files are the campaign's, ledger row
+60), then unit 1's shell commit — subject
 `docs: establish embody shell domain model and architectural sketch`, found by
-`git log --format=%h -- src/lib/study-lenses/embody/README.md | tail -1`.
-Discovery:
+`git log --format=%h --grep='^docs: establish embody shell domain model' -- src/lib/study-lenses`
+— and its ledger follow-up `28af8555`; the layout transport's commits of
+2026-09-21 follow, each announced in the ledger. Discovery:
 `git log --format=%h -- .planning-handoffs/language-agnostic-study-lenses` lists
 every scaffolding commit; the two source commits are `c9bb5bf0` and `6a981589`.
 The state of record is the ledger's row-states line
@@ -179,6 +182,15 @@ specifics about the JS engine.
 ## The unifying principle
 
 The human's (human ruling 2026-09-16). Design against it; do not re-derive it.
+
+> ⚠ The design sentences of this section were written before unit 1's rulings
+> and are superseded by the shell README
+> (`src/lib/study-lenses/embody/README.md` from `5a7a981b`;
+> `contracts/embody/README.md` after the layout transport) as the present-tense
+> home — the uniform signature, "the fence's choice, else roster order", and "an
+> embodiment is passive data: `language`, its phase specs, per-phase
+> accessibility" all read differently there; the ledger's § Rulings holds the
+> dated rulings (AR-5 #6, concern 3).
 
 Everything centers on the snippet's **code and language**. The orchestrator
 manages the study experience; every module — embodiments, lenses, language
@@ -721,6 +733,13 @@ a parameter.
 
 ## Scope boundary
 
+> ⚠ The out-of-scope clause "the governance surface — … never edited in this
+> campaign" is superseded by the layout ruling of 2026-09-21: "you will need to
+> update all docs and governance and scripts to match the refactor" — DEV.md,
+> the eslint configuration, the scripts and the affected skills are edited by
+> the transport and its amendment commits, each citing that instruction (ledger
+> § Rulings).
+
 - In:
   `src/lib/study-lenses/{embody, lenses, evaluators, language-levels, orchestrate}`;
   `src/lib/study-lenses/lib/screening` (type-only widening, four files); the
@@ -743,6 +762,12 @@ a parameter.
   campaign (`.claude/cache/` is gitignored and not surface).
 
 ## The join contract
+
+> ⚠ Clauses 1–5 below are the pre-ruling wording and are superseded by the shell
+> README's nine clauses (the same file as above) — a stage's key is not a
+> phase's name, the intake and not the shell asserts, and the module's own
+> freeze replaced `freezeExceptions` (human rulings 2026-09-17; AR-5 #6, concern
+> 3).
 
 Publish it in `embody/README.md`, in the present tense, so a second embodiment
 knows the bar:

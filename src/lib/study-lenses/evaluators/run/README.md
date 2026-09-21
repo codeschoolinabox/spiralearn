@@ -661,7 +661,8 @@ node ./node_modules/vitest/vitest.mjs run --project browser \
 - The iteration guard:
   [`../lib/iteration-guard/README.md`](../lib/iteration-guard/README.md) — the
   trip record and the always-splice commitment.
-- The machinery: [`../../lib/engine/README.md`](../../lib/engine/README.md).
+- The machinery:
+  [`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md).
 - The reference (read-only quarry): `src/lib/embody/lib/evaluating/run/`.
 - The deprecated port (frozen second reference):
   `../../evaluators-deprecated/run/`.

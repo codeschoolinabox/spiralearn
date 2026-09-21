@@ -36,7 +36,7 @@ import type {
 	CallResponse,
 	WorkerApi,
 	WorkerSetupResult,
-} from '../../lib/engine/types.js';
+} from '../../languages/js/lib/engine/types.js';
 import createGuardedWorkerBase from '../lib/guarded-worker-base/create-guarded-worker-base.js';
 import type { FinishHalt } from '../lib/guarded-worker-base/types.js';
 

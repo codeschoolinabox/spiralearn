@@ -42,9 +42,9 @@ game is its own lens** (human ruling 2026-08-13), over the same sequence" [read:
 
 The input-element sequence arrives **already on the facts**, at
 `facts.tokens.value.inputElements`. This lens **reads that member and derives no
-input element**. [`lib/scanning`](../../lib/scanning/README.md) owns the
-vocabulary, the template folding, the `}` disambiguation and the trivia; the
-embodiment's factory calls that leaf and publishes the result.
+input element**. [`lib/scanning`](../../languages/js/lib/scanning/README.md)
+owns the vocabulary, the template folding, the `}` disambiguation and the
+trivia; the embodiment's factory calls that leaf and publishes the result.
 
 The vocabulary is inherited unchanged — _input element_, _element kind_,
 _trivia_, _tiling_ and _run collapsing_ are all that leaf's, and this lens uses
@@ -79,8 +79,9 @@ The **fate** is a reading of the element kind, and it is a **consumer's** word
 by the derivation's own account: "**Destinations.** Where an element goes, what
 it means to a learner, whether it is claimable — all consumer vocabulary. This
 module reports what the scanner produced and says nothing about what becomes of
-it." [read: [`../../lib/scanning/DOCS.md`](../../lib/scanning/DOCS.md) § Out of
-scope.]
+it." [read:
+[`../../languages/js/lib/scanning/DOCS.md`](../../languages/js/lib/scanning/DOCS.md)
+§ Out of scope.]
 
 The **mark** names one property and only this one: **the syntactic grammar reads
 a line break here.** Two elements carry it — a `LineTerminator`, which is one
@@ -467,17 +468,17 @@ The `data-lens` attribute plus the `data-scanme-*` family, `data-position`,
 `data-marked` are harness selectors and CSS hooks; renaming any is a contract
 change. It is `data-element-kind` and never bare `data-kind`: the package
 glossary owns _kind_ for a kind of study utility, and the sibling leaf
-[`lib/classifying`](../../lib/classifying/README.md) publishes a different
-element taxonomy over the same tokens.
+[`lib/classifying`](../../languages/js/lib/classifying/README.md) publishes a
+different element taxonomy over the same tokens.
 
 **Selectors bind to attributes, never to label text.**
 
 ## Glossary — lens terms
 
 The package glossary owns the shared meanings;
-[`lib/scanning`](../../lib/scanning/README.md) owns _input element_, _element
-kind_, _trivia_, _tiling_ and _run collapsing_, and this lens uses all five
-unchanged. These are this lens's own.
+[`lib/scanning`](../../languages/js/lib/scanning/README.md) owns _input
+element_, _element kind_, _trivia_, _tiling_ and _run collapsing_, and this lens
+uses all five unchanged. These are this lens's own.
 
 ⚠ **Three words in this module's neighbourhood are homonyms, and all three are
 resolved here rather than left to collide.**
@@ -652,10 +653,10 @@ are stated here rather than left upstream.
   the tokenizer emits `/`, `re`, `/` where the language has one
   `RegularExpressionLiteral`; "the sequence this module returns is therefore
   wrong on that input, and it cannot detect it" [read:
-  [`../../lib/scanning/README.md`](../../lib/scanning/README.md) § Where this
-  module and the specification part ways]. On this surface that is **three
-  visibly wrong spans** rather than a mis-labelled entry in a list. Programs put
-  in front of this lens should not contain it.
+  [`../../languages/js/lib/scanning/README.md`](../../languages/js/lib/scanning/README.md)
+  § Where this module and the specification part ways]. On this surface that is
+  **three visibly wrong spans** rather than a mis-labelled entry in a list.
+  Programs put in front of this lens should not contain it.
 - **Tiling is not fidelity.** The three elements above cover exactly the span
   the one correct element would have, so the tiling invariant holds on an input
   the sequence reads wrongly. Tiling is a property of the published sequence,
@@ -726,8 +727,8 @@ are stated here rather than left upstream.
 - The sibling over the same sequence:
   [`../spellme/README.md`](../spellme/README.md).
 - The derivation's vocabulary and rules:
-  [`../../lib/scanning/README.md`](../../lib/scanning/README.md) —
-  documentation, not an instruction to call it.
+  [`../../languages/js/lib/scanning/README.md`](../../languages/js/lib/scanning/README.md)
+  — documentation, not an instruction to call it.
 - [`DOCS.md`](./DOCS.md) — this lens's architectural sketch and decisions.
 - [`types.ts`](./types.ts) — the lens-local domain model.
 - **The user twin** (`twin-doc: user`, human ruling 2026-09-05):

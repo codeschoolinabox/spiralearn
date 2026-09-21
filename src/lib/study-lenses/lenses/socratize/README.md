@@ -26,7 +26,7 @@ defining habit. **No analyzer in the catalog reads `var`** [measured 2026-09-11:
 `grep -rn "'var'"` over the analyzers → **0 hits**], because the declaration
 view this engine is built on keeps only `let` and `const` bindings and filters
 `var` out [read:
-[`../../lib/scoping/derive-scope-usage.ts`](../../lib/scoping/derive-scope-usage.ts)].
+[`../../languages/js/lib/scoping/derive-scope-usage.ts`](../../languages/js/lib/scoping/derive-scope-usage.ts)].
 A persona defined by the one habit the lens is blind to would have sent Phase 1
 looking for questions that cannot be generated.
 
@@ -51,8 +51,8 @@ and a choice you cannot see is one you cannot practise making.
 This lens makes them visible one at a time. Pick the `===` and the surface asks
 what it compares and what `==` would have done differently. Pick the variable
 name and it asks who the name is addressed to. The questions come from
-[`lib/questioning/socratizing`](../../lib/questioning/socratizing/README.md) —
-**56 analyzers** [read: that README § The question catalog], which ask about
+[`lib/questioning/socratizing`](../../languages/js/lib/questioning/socratizing/README.md)
+— **56 analyzers** [read: that README § The question catalog], which ask about
 micro-decisions ("what was chosen here, and what else could have been?") and
 about comprehension ("what does this do?").
 
@@ -69,8 +69,8 @@ this module owes precisely because no test here can answer it.
 
 This is the open / Socratic register. Its complement is the closed / gradable
 register over
-[`lib/questioning/quizzing`](../../lib/questioning/quizzing/README.md), and the
-line between them is a single question: **who judges the answer.**
+[`lib/questioning/quizzing`](../../languages/js/lib/questioning/quizzing/README.md),
+and the line between them is a single question: **who judges the answer.**
 
 ⚠ **The `quiz` lens landed while this document was being written, and is a real
 sibling now** [measured 2026-09-11: `ls src/lib/study-lenses/lenses/` → `quiz`
@@ -93,16 +93,17 @@ to make impossible. Comparisons below cite
 Both are `source`-phase lenses over the same program, and a learner moving
 between them is meant to. The shared vocabulary that makes that coherent — the
 BLOCK model's grid, the leveling, the taxonomies — belongs to the family parent
-[`lib/questioning`](../../lib/questioning/README.md) and is **not restated
-here**. The pedagogy theory it rests on (ATT, PBSI, the Explorotron quadrants,
-expertise reversal) lives at [`../../PEDAGOGY.md`](../../PEDAGOGY.md).
+[`lib/questioning`](../../languages/js/lib/questioning/README.md) and is **not
+restated here**. The pedagogy theory it rests on (ATT, PBSI, the Explorotron
+quadrants, expertise reversal) lives at
+[`../../PEDAGOGY.md`](../../PEDAGOGY.md).
 
 **Placing both registers on one grid is a curriculum-level commitment** [read:
 the parent README § One grid], and it is not this lens's to keep. Nothing here
 co-anchors the two registers, and nothing here reports coverage across the grid;
 both are carried, unbuilt, at
-[`../../lib/questioning/DOCS.md`](../../lib/questioning/DOCS.md) § Carried
-collateral.
+[`../../languages/js/lib/questioning/DOCS.md`](../../languages/js/lib/questioning/DOCS.md)
+§ Carried collateral.
 
 ## What the learner does
 
@@ -333,10 +334,10 @@ The module's default export is a frozen `Lens` per [`../types.ts`](../types.ts):
   row and § Socratize DDD rewrite's CHANGE and core.ts briefs]. The engine
   refuses on **two** stages, in order — the syntax tree, then the scope
   environment [read:
-  [`../../lib/questioning/socratizing/analyze-micro-decisions.ts`](../../lib/questioning/socratizing/analyze-micro-decisions.ts),
+  [`../../languages/js/lib/questioning/socratizing/analyze-micro-decisions.ts`](../../languages/js/lib/questioning/socratizing/analyze-micro-decisions.ts),
   the two guards at the top of the entry] — and the family envelope over that
   same entry already gates on both [read:
-  [`../../lib/questioning/socratizing/socratizing-questioner.ts`](../../lib/questioning/socratizing/socratizing-questioner.ts):
+  [`../../languages/js/lib/questioning/socratizing/socratizing-questioner.ts`](../../languages/js/lib/questioning/socratizing/socratizing-questioner.ts):
   `serves: (facts) => facts.ast.ok && facts.environment.ok`, whose file header
   says _"serves-false predicts exactly the inputs ask would refuse"_].
 
@@ -362,10 +363,10 @@ The module's default export is a frozen `Lens` per [`../types.ts`](../types.ts):
   libraries make no promises about any lens's gate; and `serves` was given a
   name distinct from `applicability` precisely so that a questioner is not
   structurally assignable into embody's `Gateable` roster [read:
-  [`../../lib/questioning/DOCS.md`](../../lib/questioning/DOCS.md) § Decisions,
-  human ruling 2026-08-18]. Assigning it in by value would re-open what that
-  ruling closed by name. The predicate is therefore written out here and kept
-  aligned by a **test**, not by a dependency: the core suite pins
+  [`../../languages/js/lib/questioning/DOCS.md`](../../languages/js/lib/questioning/DOCS.md)
+  § Decisions, human ruling 2026-08-18]. Assigning it in by value would re-open
+  what that ruling closed by name. The predicate is therefore written out here
+  and kept aligned by a **test**, not by a dependency: the core suite pins
   `applicability(facts)` against `analyzeMicroDecisions(embodiment).ok` over
   fixtures spanning both refusal arms.
 
@@ -507,7 +508,7 @@ primitive, never a nested object. Unknown keys pass through unchanged.
 **What is deliberately not a configuration key:** which categories or registers
 the analyzers emit. The engine has a rich build-time filter for exactly that
 [read:
-[`../../lib/questioning/socratizing/README.md`](../../lib/questioning/socratizing/README.md)
+[`../../languages/js/lib/questioning/socratizing/README.md`](../../languages/js/lib/questioning/socratizing/README.md)
 § Configuration], and forwarding a slice of it is a coherent future direction —
 but it is a _different_ knob from the runtime disclosure this lens owns, and
 naming them alike would be the third homonym in a module that already has two.
@@ -741,7 +742,7 @@ the character comes first.
 ⚠ **The model's own order is the opposite**, and this is a real re-ordering the
 lens performs. `filterQuestions` sorts ascending `start`, tie-broken by
 ascending `end` [read:
-[`../../lib/questioning/socratizing/filter-questions.ts`](../../lib/questioning/socratizing/filter-questions.ts)],
+[`../../languages/js/lib/questioning/socratizing/filter-questions.ts`](../../languages/js/lib/questioning/socratizing/filter-questions.ts)],
 so the **outermost** span comes first in the model — measured at the worst
 offset, first is the whole `if`/`else` at `[21,95)` and last is the single
 character at `[36,37)`. A surface that showed resolved questions in model order
@@ -806,7 +807,7 @@ CSS, never by emitting markup. ⚠ The `context` prose frequently carries markdo
 bold around PBSI vocabulary, but that is an analyzer-authoring habit rather than
 a contract: nothing validates the markup, many contexts carry none, and a bolded
 word need not be a `PBSILevel` member verbatim [read:
-[`../../lib/questioning/socratizing/types.ts`](../../lib/questioning/socratizing/types.ts),
+[`../../languages/js/lib/questioning/socratizing/types.ts`](../../languages/js/lib/questioning/socratizing/types.ts),
 the `CodeQuestion.context` doc]. v1 renders the asterisks as the characters they
 are. Rendering them as emphasis is § Future direction, and it must never become
 "parse the bold to recover the tags".
@@ -1044,9 +1045,9 @@ program can be almost entirely inert and still be correctly rendered.
 ## Glossary — lens terms
 
 The package glossary owns the shared meanings, and
-[`lib/questioning`](../../lib/questioning/README.md) owns _register_ in its
-pedagogical sense, _BLOCK cell_, _level_ and _questioner_. These are this lens's
-own.
+[`lib/questioning`](../../languages/js/lib/questioning/README.md) owns
+_register_ in its pedagogical sense, _BLOCK cell_, _level_ and _questioner_.
+These are this lens's own.
 
 ⚠ **`register` is a three-way homonym in this repo, and all three are resolved
 here rather than left to collide.**
@@ -1087,12 +1088,12 @@ The lens's own terms:
   ⚠ **The family parent deliberately avoids this word unqualified**, calling
   such a unit an _item_, "because socratizing has an inner `Question` type two
   levels down" [read:
-  [`../../lib/questioning/README.md`](../../lib/questioning/README.md) §
-  Glossary]. This document reverses that locally and on purpose: inside one lens
-  over one engine there is no second register to disambiguate from, and _item_
-  would be the vaguer word in the document where the thing is most concrete. The
-  inner type is called a **prompt** here, so the collision the parent was
-  avoiding does not arise.
+  [`../../languages/js/lib/questioning/README.md`](../../languages/js/lib/questioning/README.md)
+  § Glossary]. This document reverses that locally and on purpose: inside one
+  lens over one engine there is no second register to disambiguate from, and
+  _item_ would be the vaguer word in the document where the thing is most
+  concrete. The inner type is called a **prompt** here, so the collision the
+  parent was avoiding does not arise.
 - **prompt** — one of a question's one-to-three phrasings, typed `Question` by
   the engine. Renamed here for the reason above. Carries its rung, its text, and
   optionally its hints.
@@ -1108,9 +1109,9 @@ The lens's own terms:
   never answers. ⚠ Rare in practice: 3 of 116 prompt literals carry any
   [measured 2026-09-11, summing per-file counts over the analyzers, from the
   repo root: `grep -rc "hints:"
-  src/lib/study-lenses/lib/questioning/socratizing/analyzers/ | awk -F: '{s+=$2}
-  END {print s}'` → 3, and the same form over `register: '` → 116. ⚠ **The path
-  and the analyzers-only scope are load-bearing** — run over
+  src/lib/study-lenses/languages/js/lib/questioning/socratizing/analyzers/ | awk
+  -F: '{s+=$2} END {print s}'` → 3, and the same form over `register: '` → 116.
+  ⚠ **The path and the analyzers-only scope are load-bearing** — run over
   `src/lib/study-lenses/` instead, the second form returns **at least 129**: it
   sweeps the suites that assert on these literals, and ⚠ **two of the extra
   matches are this document and the twin quoting the search string itself**, so
@@ -1357,11 +1358,11 @@ Beyond the region-wide conventions in [`../README.md`](../README.md):
   rulings above and pinned as tests, which is a stronger record than a
   Given/When/Then. **Story sequencing** — the build order is ZOMBIES order.
 - The questions' source:
-  [`../../lib/questioning/socratizing/README.md`](../../lib/questioning/socratizing/README.md).
+  [`../../languages/js/lib/questioning/socratizing/README.md`](../../languages/js/lib/questioning/socratizing/README.md).
 - The family and its shared vocabulary:
-  [`../../lib/questioning/README.md`](../../lib/questioning/README.md).
+  [`../../languages/js/lib/questioning/README.md`](../../languages/js/lib/questioning/README.md).
 - The closed sibling:
-  [`../../lib/questioning/quizzing/README.md`](../../lib/questioning/quizzing/README.md).
+  [`../../languages/js/lib/questioning/quizzing/README.md`](../../languages/js/lib/questioning/quizzing/README.md).
 - The pedagogy theory: [`../../PEDAGOGY.md`](../../PEDAGOGY.md).
 - Kind contract: [`../types.ts`](../types.ts).
 - Embodiment contract: [`../../embody/js/types.ts`](../../embody/js/types.ts).

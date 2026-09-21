@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import embody from '../../../../embody/js/index.js';
 import jejLevel from '../../../../language-levels/jej/index.js';
-import assembleParseFacts from '../../../../lib/distilling/assemble-parse-facts.js';
+import assembleParseFacts from '../../../../languages/js/lib/distilling/assemble-parse-facts.js';
 
 // The seam a real level crosses: embody -> assembleParseFacts ->
 // level.validate. Two independent algorithms stamp the node paths that land

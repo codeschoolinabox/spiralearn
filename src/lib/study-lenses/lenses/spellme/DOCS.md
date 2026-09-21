@@ -342,8 +342,8 @@ flowchart TD
 - **The user twin:** [ux/user-journeys.md](./ux/user-journeys.md) and
   [ux/wireframes.md](./ux/wireframes.md).
 - **The derivation's vocabulary and rules:**
-  [../../lib/scanning/README.md](../../lib/scanning/README.md) — documentation,
-  not an instruction to call it; the acquisition is in
+  [../../languages/js/lib/scanning/README.md](../../languages/js/lib/scanning/README.md)
+  — documentation, not an instruction to call it; the acquisition is in
   [README.md](./README.md)'s orientation.
 - **Kind contract:** [../types.ts](../types.ts). **Region:**
   [../README.md](../README.md).

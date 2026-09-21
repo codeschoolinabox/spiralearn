@@ -49,34 +49,34 @@ consumes its sibling questioners as its internal strategy, and that reach never
 leaves the family — composition stays inside the parent directory, off the
 tier's shared surface.
 
-- [classifying/](./classifying/README.md) — exhaustive, selection-free
-  syntax-element classification: one frozen `ClassifiedToken` per source token
-  (category, role, partner) from a snippet's Acorn tokens + AST.
-- [distilling/](./distilling/README.md) — an envelope-free reading of a
-  program's parse and scope-analysis results: one frozen bundle of the token
-  stream, the set-aside comments, the syntax tree, and the escape list of
-  references no program scope resolves — or nothing at all when any stage the
+- [classifying/](../languages/js/lib/classifying/README.md) — exhaustive,
+  selection-free syntax-element classification: one frozen `ClassifiedToken` per
+  source token (category, role, partner) from a snippet's Acorn tokens + AST.
+- [distilling/](../languages/js/lib/distilling/README.md) — an envelope-free
+  reading of a program's parse and scope-analysis results: one frozen bundle of
+  the token stream, the set-aside comments, the syntax tree, and the escape list
+  of references no program scope resolves — or nothing at all when any stage the
   bundle needs did not complete. Values, never envelopes.
-- [engine/](./engine/README.md) — the generic sandboxed streaming evaluator the
-  evaluators region drives.
+- [engine/](../languages/js/lib/engine/README.md) — the generic sandboxed
+  streaming evaluator the evaluators region drives.
 - [local-llm/](./local-llm/README.md) — the device-local LLM runtime: brings a
   small model up on the learner's own machine and turns a prompt into generated
   code, or refuses with a typed cause.
-- [loop-guard/](./loop-guard/README.md) — line-preserving loop-guard splicer:
-  finds each guarded loop and splices caller-supplied guard/reset call text into
-  it without moving a line, returning the rewritten source and a count of loops
-  guarded.
-- [questioning/](./questioning/README.md) — a family of one kind, questioners:
-  machinery turning embodiment facts into frozen, grid-tagged question items.
-  The parent defines the kind (the `Questioner` envelope, the BLOCK-model grid
-  types) and carries questioning's application of the package pedagogy; today's
-  questioners are socratizing (the open register: questions a human judges) and
-  quizzing (the closed register: questions a machine grades).
-- [scanning/](./scanning/README.md) — the specification's own reading of a token
-  stream: one frozen `InputElement` per span (kind, half-open span, verbatim
-  slice, and the indices of the parser tokens it wraps) folded from embody's
-  tokens fact, tiling the source exactly, for consumers that must account for
-  every character rather than every token.
+- [loop-guard/](../languages/js/lib/loop-guard/README.md) — line-preserving
+  loop-guard splicer: finds each guarded loop and splices caller-supplied
+  guard/reset call text into it without moving a line, returning the rewritten
+  source and a count of loops guarded.
+- [questioning/](../languages/js/lib/questioning/README.md) — a family of one
+  kind, questioners: machinery turning embodiment facts into frozen, grid-tagged
+  question items. The parent defines the kind (the `Questioner` envelope, the
+  BLOCK-model grid types) and carries questioning's application of the package
+  pedagogy; today's questioners are socratizing (the open register: questions a
+  human judges) and quizzing (the closed register: questions a machine grades).
+- [scanning/](../languages/js/lib/scanning/README.md) — the specification's own
+  reading of a token stream: one frozen `InputElement` per span (kind, half-open
+  span, verbatim slice, and the indices of the parser tokens it wraps) folded
+  from embody's tokens fact, tiling the source exactly, for consumers that must
+  account for every character rather than every token.
 - [scheming/](./scheming/README.md) — a region of one subject, Scheme: machinery
   that knows the language and nothing of the package built on it, organized by
   Scheme's own stage list (`source → read → import → expand → evaluate`). Its
@@ -88,17 +88,17 @@ tier's shared surface.
   Reading's product is a **datum** — plain nested data, cons cells and bare
   values — not a syntax tree, and not JavaScript. Beneath both sits the region's
   own `lib/`, holding the lexical seam they share.
-- [scoping/](./scoping/README.md) — a flat, per-declaration usage view of a
-  program's variables: one frozen `VariableUsage` per `let`/`const` binding
-  (name, kind, post-declaration read/write counts, declared identifier node, and
-  whether it is exported) folded from embody's scope environment, for
-  scope-aware consumers.
-- [screening/](./screening/README.md) — the generic default-deny walk over a
-  curated slice of JavaScript: one frozen `Violation` per place a parsed program
-  leaves the slice an allowlist's node-rule table describes, plus the two data
-  artifacts that walk depends on — the parse settings its soundness is relative
-  to, and the structural floor a caller unions under a table it derived by
-  inventorying an existing program.
+- [scoping/](../languages/js/lib/scoping/README.md) — a flat, per-declaration
+  usage view of a program's variables: one frozen `VariableUsage` per
+  `let`/`const` binding (name, kind, post-declaration read/write counts,
+  declared identifier node, and whether it is exported) folded from embody's
+  scope environment, for scope-aware consumers.
+- [screening/](../languages/js/lib/screening/README.md) — the generic
+  default-deny walk over a curated slice of JavaScript: one frozen `Violation`
+  per place a parsed program leaves the slice an allowlist's node-rule table
+  describes, plus the two data artifacts that walk depends on — the parse
+  settings its soundness is relative to, and the structural floor a caller
+  unions under a table it derived by inventorying an existing program.
 
 This tier directory carries a `README.md` and no `DOCS.md`: a `lib/` tier is a
 shelf of independent leaves rather than one functional unit, so it has no single

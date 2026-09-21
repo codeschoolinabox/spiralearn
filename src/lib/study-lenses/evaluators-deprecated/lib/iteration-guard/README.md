@@ -327,4 +327,4 @@ browser-tier evidence, not this module's.
 - [`./DOCS.md`](./DOCS.md) — the architectural sketch and `## Data flow`.
 - [`./types.ts`](./types.ts) — the contract in TypeScript.
 
-[loopguard]: ../../../lib/loop-guard/README.md
+[loopguard]: ../../../languages/js/lib/loop-guard/README.md

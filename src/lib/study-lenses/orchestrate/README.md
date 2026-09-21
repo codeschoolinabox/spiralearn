@@ -229,7 +229,7 @@ lives inside a React component.
 - **One memoized validate per settle and per level**, shared by the selector,
   the gutter, and the mask. The parse facts a level consumes are distilled from
   the embodiment's stage values by the shared leaf
-  [`lib/distilling`](../lib/distilling/README.md), once per settle.
+  [`lib/distilling`](../languages/js/lib/distilling/README.md), once per settle.
 - **Fit marks**, per settle: from the memoized validate's verdict, the level's
   admitted snippet types, and the current type — fits · does not fit · not
   applicable for this snippet type · undetermined while unparsed (the verdict

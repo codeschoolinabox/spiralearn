@@ -14,8 +14,8 @@
 import Layout from '@theme/Layout';
 import React from 'react';
 
-import evaluate from '@site/src/lib/study-lenses/lib/engine/evaluate.js';
-import REFERENCE_THREAD_LOGIC from '@site/src/lib/study-lenses/lib/engine/testing/reference-thread-logic.js';
+import evaluate from '@site/src/lib/study-lenses/languages/js/lib/engine/evaluate.js';
+import REFERENCE_THREAD_LOGIC from '@site/src/lib/study-lenses/languages/js/lib/engine/testing/reference-thread-logic.js';
 
 const PROGRAM =
 	'var reached = 1;' +
@@ -34,7 +34,7 @@ export default function EngineScriptAxisGate(): React.ReactElement {
 			workerFactory: () =>
 				new Worker(
 					new URL(
-						'../lib/study-lenses/lib/engine/testing/test-worker-entry.ts',
+						'../lib/study-lenses/languages/js/lib/engine/testing/test-worker-entry.ts',
 						import.meta.url,
 					),
 					{ type: 'module' },

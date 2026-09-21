@@ -6,7 +6,7 @@ import {
 } from 'acorn';
 import { describe, expect, it } from 'vitest';
 
-import type { ConstraintCheck } from '../../../lib/screening/types.js';
+import type { ConstraintCheck } from '../../../languages/js/lib/screening/types.js';
 import justEnoughJs from '../just-enough-js.js';
 
 function programOf(source: string): Program {

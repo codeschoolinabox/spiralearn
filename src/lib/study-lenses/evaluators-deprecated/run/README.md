@@ -16,11 +16,12 @@ evaluation spec. The kind's [README](../README.md) owns the caller protocol
 (applicability first, then main; laziness and cancellation belong to the
 consumer); this document owns what run adds to it.
 
-run drives the package's shared [engine](../../lib/engine/README.md) — the
-generic sandboxed streaming evaluator — as leaf machinery, and consumes the
-region's shared [iteration-guard](../lib/iteration-guard/README.md) for the
-runaway-loop discipline. It is the simplest proof of that whole seam: one
-evaluator, no events, every kind obligation still honored.
+run drives the package's shared
+[engine](../../languages/js/lib/engine/README.md) — the generic sandboxed
+streaming evaluator — as leaf machinery, and consumes the region's shared
+[iteration-guard](../lib/iteration-guard/README.md) for the runaway-loop
+discipline. It is the simplest proof of that whole seam: one evaluator, no
+events, every kind obligation still honored.
 
 ## Ubiquitous language
 
@@ -31,7 +32,8 @@ iteration count, trip, marker, classification —
 [`../lib/iteration-guard/README.md`](../lib/iteration-guard/README.md)), and the
 engine's (spec, worker factory, worker entry, worker logic, thread logic, halt,
 serializeHalt, termination cause, settlement —
-[`../../lib/engine/README.md`](../../lib/engine/README.md)). This module owns:
+[`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md)).
+This module owns:
 
 - **run evaluator** (this module) vs. **a run** (one execution of the studied
   program, from first pull to settlement) vs. **the run lens** (the
@@ -273,8 +275,8 @@ same paths by hand.
 - Region: [`../README.md`](../README.md) — the evaluator kind this implements.
 - [`../lib/iteration-guard/README.md`](../lib/iteration-guard/README.md) — the
   shared iteration-guard semantics run consumes.
-- [`../../lib/engine/README.md`](../../lib/engine/README.md) — the engine run
-  drives.
+- [`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md)
+  — the engine run drives.
 - Siblings: [`../danger/`](../danger/README.md) — the real-window evaluator
   (shares run's refusal-as-data and eventless-stream shape); `intercept/` — run
   plus the program's own I/O as events (the region README's tree).

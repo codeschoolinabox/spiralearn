@@ -22,7 +22,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type {
 	EngineError,
 	EngineSettlement,
-} from '../../../lib/engine/types.js';
+} from '../../../languages/js/lib/engine/types.js';
 import mapSettlement from '../map-settlement.js';
 import type { InterceptHalt } from '../types.js';
 

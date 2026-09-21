@@ -451,7 +451,7 @@ claim. And the only dotted edge is lifecycle.
 - **The user twin:** [ux/user-journeys.md](./ux/user-journeys.md) and
   [ux/wireframes.md](./ux/wireframes.md).
 - **The questions' source:**
-  [../../lib/questioning/socratizing/README.md](../../lib/questioning/socratizing/README.md).
+  [../../languages/js/lib/questioning/socratizing/README.md](../../languages/js/lib/questioning/socratizing/README.md).
 - **The closed sibling over the same program:**
   [../quiz/README.md](../quiz/README.md).
 - **Kind contract:** [../types.ts](../types.ts). **Region:**

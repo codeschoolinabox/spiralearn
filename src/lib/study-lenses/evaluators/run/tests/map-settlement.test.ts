@@ -43,7 +43,7 @@ import type {
 	EngineError,
 	EngineHalt,
 	EngineSettlement,
-} from '../../../lib/engine/types.js';
+} from '../../../languages/js/lib/engine/types.js';
 import mapSettlement from '../map-settlement.js';
 import type {
 	RunDefectCause,

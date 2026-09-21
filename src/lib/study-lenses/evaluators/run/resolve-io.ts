@@ -20,7 +20,7 @@
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import PROTOCOL from '../../lib/engine/worker/protocol.js';
+import PROTOCOL from '../../languages/js/lib/engine/worker/protocol.js';
 
 import type {
 	IoMocks,

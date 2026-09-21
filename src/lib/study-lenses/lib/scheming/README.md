@@ -241,4 +241,4 @@ shelf's business, not a module's.
 - The sub-tier: [`lib/`](./lib/README.md) — what two members share, and the
   stricter rule governing what may join it.
 - The tier's other family folder:
-  [`../questioning/README.md`](../questioning/README.md).
+  [`../../languages/js/lib/questioning/README.md`](../../languages/js/lib/questioning/README.md).

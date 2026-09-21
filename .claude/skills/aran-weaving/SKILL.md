@@ -122,7 +122,8 @@ Legacy source (READ-ONLY; copy, never modify):
 ## 5. Porting guidance (semantics-tracer sprint)
 
 Greenfield home: `src/lib/study-lenses/evaluators/tracers/semantics/` driving
-the shared engine `src/lib/study-lenses/lib/engine/` (`evaluate(spec)`).
+the shared engine `src/lib/study-lenses/languages/js/lib/engine/`
+(`evaluate(spec)`).
 
 - Main thread: port the instrument pipeline (I-9b situ), build + freeze the
   acyclic ast record at instrument time.

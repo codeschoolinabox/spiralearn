@@ -43,14 +43,14 @@ Everything it draws comes from the embodiment's facts and from two engines that
 read them. It derives no fact of its own.
 
 The program's **syntax elements** come from
-[`lib/classifying`](../../lib/classifying/README.md), which turns the source,
-the token stream and the syntax tree into one classified element per source
-token — its category, its role, and its `[start, end)` span. Those spans **are**
-this lens's clickable anchors.
+[`lib/classifying`](../../languages/js/lib/classifying/README.md), which turns
+the source, the token stream and the syntax tree into one classified element per
+source token — its category, its role, and its `[start, end)` span. Those spans
+**are** this lens's clickable anchors.
 
 The **questions** come from
-[`lib/questioning/quizzing`](../../lib/questioning/quizzing/README.md), which
-takes the same facts plus that classified stream and returns auto-gradable
+[`lib/questioning/quizzing`](../../languages/js/lib/questioning/quizzing/README.md),
+which takes the same facts plus that classified stream and returns auto-gradable
 questions, each carrying its own answer key, its concept group, and the
 explanation to surface. The same module grades a learner's answer.
 
@@ -59,8 +59,8 @@ nothing.** The narrowing is one line at the boundary — the classifier's own
 contract names it: "A consumer holding an `Embodiment` projects these from its
 facts (`facts.source.value`, `facts.tokens.value.tokens`, `facts.ast.value`);
 the narrowing is the caller's one-line boundary" [read:
-[`../../lib/classifying/types.ts`](../../lib/classifying/types.ts), the
-`ClassifyInput` doc]. There is one reading of the program and every consumer
+[`../../languages/js/lib/classifying/types.ts`](../../languages/js/lib/classifying/types.ts),
+the `ClassifyInput` doc]. There is one reading of the program and every consumer
 shares it.
 
 **"Derives no fact" is not "derives nothing."** This lens derives a **mastery
@@ -173,7 +173,7 @@ It is an **allow-list**: the element categories that stay clickable. It is
 declared now, ahead of its consumer, because the question generator has a
 matching **concern** upstream — a declared, oracle-pinned no-op filter with a
 `categories` field of its own [read:
-[`../../lib/questioning/quizzing/types.ts`](../../lib/questioning/quizzing/types.ts),
+[`../../languages/js/lib/questioning/quizzing/types.ts`](../../languages/js/lib/questioning/quizzing/types.ts),
 the `QuizFilter` doc — "Declared, not yet consumed … the no-op is
 oracle-pinned"] — and this lens is the recorded holder of the lens-side half.
 
@@ -536,9 +536,11 @@ This is a rule about construction, not about which tab was rendered.
 ## Glossary — lens terms
 
 The package glossary owns the shared meanings;
-[`lib/classifying`](../../lib/classifying/README.md) owns _category_ and _role_,
-and [`lib/questioning`](../../lib/questioning/README.md) owns _register_,
-_question_, _verdict_ and the Block Model vocabulary. These are this lens's own.
+[`lib/classifying`](../../languages/js/lib/classifying/README.md) owns
+_category_ and _role_, and
+[`lib/questioning`](../../languages/js/lib/questioning/README.md) owns
+_register_, _question_, _verdict_ and the Block Model vocabulary. These are this
+lens's own.
 
 ⚠ **Six words in this module's neighbourhood are homonyms, and all six are
 resolved here rather than left to collide.**
@@ -573,8 +575,8 @@ resolved here rather than left to collide.**
   question register's axis. ⚠ The recommender's axis of the same name is a
   **different, non-isomorphic** partition, and it does not exist in this tree at
   all. This lens displays the first and produces none of the second. See
-  [`../../lib/questioning/README.md`](../../lib/questioning/README.md) §
-  Glossary for the forward guard.
+  [`../../languages/js/lib/questioning/README.md`](../../languages/js/lib/questioning/README.md)
+  § Glossary for the forward guard.
 - **_verdict_** — here, the outcome of grading one answer. ⚠ The orchestrator
   carries a differently-shaped verdict for a program's standing against a
   language level. This document never means that one.
@@ -767,9 +769,9 @@ And this lens's own:
 - [`LOSS-LEDGER.md`](./LOSS-LEDGER.md) — what this module's documents
   transported from the prior architecture, and what did not survive.
 - The questions and the grading:
-  [`../../lib/questioning/quizzing/README.md`](../../lib/questioning/quizzing/README.md).
+  [`../../languages/js/lib/questioning/quizzing/README.md`](../../languages/js/lib/questioning/quizzing/README.md).
 - The classification the anchors come from:
-  [`../../lib/classifying/README.md`](../../lib/classifying/README.md).
+  [`../../languages/js/lib/classifying/README.md`](../../languages/js/lib/classifying/README.md).
 - The open register over the same program:
-  [`../../lib/questioning/socratizing/README.md`](../../lib/questioning/socratizing/README.md).
+  [`../../languages/js/lib/questioning/socratizing/README.md`](../../languages/js/lib/questioning/socratizing/README.md).
 - Embodiment contract: [`../../embody/js/types.ts`](../../embody/js/types.ts).

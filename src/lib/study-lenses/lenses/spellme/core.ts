@@ -16,7 +16,7 @@ import type { Facts } from '../../embody/js/types.js';
 import type {
 	InputElement,
 	InputElementKind,
-} from '../../lib/scanning/types.js';
+} from '../../languages/js/lib/scanning/types.js';
 import type {
 	LensConfig,
 	Recommendation,
@@ -336,7 +336,7 @@ const FATE_BY_KIND = freezeInPlace<
 
 /**
  * The four code points the specification counts as line terminators, per the
- * kind table at `../../lib/scanning/README.md` — "a run of LF, CR, U+2028,
+ * kind table at `../../languages/js/lib/scanning/README.md` — "a run of LF, CR, U+2028,
  * U+2029".
  *
  * All four, and not just `\n`: every fixture STRING asserting a marked comment

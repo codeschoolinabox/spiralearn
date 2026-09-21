@@ -78,13 +78,14 @@ embodiment then carries facts and accessibility with nothing attached.
 accessibility, and the fitting lenses attached per phase.
 
 **Depends on** — one shared leaf: the scanning derivation
-([`../../lib/scanning/`](../../lib/scanning/README.md)), called at the tokens
-stage to derive `inputElements` — this region's first runtime dependency on the
-`lib/` tier. No cycle exists: the leaf imports no package region, not even for
-types. The dependency is also a guarantee only embody can give: the leaf's one
-precondition — source, tokens and comments from one reading of one source — is
-satisfied by construction, because the derivation that calls it holds the
-snippet's source and produced both arrays in a single tokenizer pass.
+([`../../languages/js/lib/scanning/`](../../languages/js/lib/scanning/README.md)),
+called at the tokens stage to derive `inputElements` — this region's first
+runtime dependency on the `lib/` tier. No cycle exists: the leaf imports no
+package region, not even for types. The dependency is also a guarantee only
+embody can give: the leaf's one precondition — source, tokens and comments from
+one reading of one source — is satisfied by construction, because the derivation
+that calls it holds the snippet's source and produced both arrays in a single
+tokenizer pass.
 
 **Not owned** — rendering (the orchestrator's job); language-level knowledge (a
 level's validator consumes this region's parse facts, and that consumption
@@ -150,8 +151,9 @@ embodiment.
    from one pass, so they travel together. On a successful tokenization the
    value also carries `inputElements`: the same source re-read in the
    specification's own vocabulary, derived over the stream by calling the shared
-   scanning leaf ([`../../lib/scanning/`](../../lib/scanning/README.md)) —
-   optional in the contract, absent only when that derivation itself defects
+   scanning leaf
+   ([`../../languages/js/lib/scanning/`](../../languages/js/lib/scanning/README.md))
+   — optional in the contract, absent only when that derivation itself defects
    ([§ Failure grammar](#failure-grammar)).
 2. **Derive phase accessibility.** From the tagged stages, each of the five
    lifecycle phases learns whether it can open. The rules are fixed and follow
@@ -448,10 +450,10 @@ this region owns.
   itself defects ([§ Failure grammar](#failure-grammar)); within a tokens
   failure, the bounded sequence the token-prefix entry defines. Derived at
   embodiment time by calling the shared scanning leaf
-  ([`../../lib/scanning/`](../../lib/scanning/README.md)), which owns the
-  vocabulary: the fourteen element kinds and their grounds. Each element carries
-  its element kind, its half-open span, its verbatim source slice, and the
-  indices of the parser tokens it wraps — indices into
+  ([`../../languages/js/lib/scanning/`](../../languages/js/lib/scanning/README.md)),
+  which owns the vocabulary: the fourteen element kinds and their grounds. Each
+  element carries its element kind, its half-open span, its verbatim source
+  slice, and the indices of the parser tokens it wraps — indices into
   `facts.tokens.value.tokens`, never token objects, which is what lets the
   sequence live inside the embodiment's deep freeze (an acorn token's type is a
   process-global the freeze must not reach) and what joins the two derivations

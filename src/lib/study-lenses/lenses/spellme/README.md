@@ -29,13 +29,13 @@ either (human ruling 2026-08-13). Watching what the scanner discards is the
 point of not being asked about it.
 
 **The element sequence is not this lens's derivation, and this lens does not go
-and get it.** [`lib/scanning`](../../lib/scanning/README.md) turns the tokens
-fact into the specification's input elements — the vocabulary, the template
-folding, the `}` disambiguation, the trivia. **The embodiment's factory calls
-that leaf and publishes the result**, so the sequence arrives already on the
-facts, at `facts.tokens.value.inputElements`. This lens reads that member and
-builds an exercise on it; it calls nothing, it derives no element itself, and a
-second lens of this family reads the same published member rather than
+and get it.** [`lib/scanning`](../../languages/js/lib/scanning/README.md) turns
+the tokens fact into the specification's input elements — the vocabulary, the
+template folding, the `}` disambiguation, the trivia. **The embodiment's factory
+calls that leaf and publishes the result**, so the sequence arrives already on
+the facts, at `facts.tokens.value.inputElements`. This lens reads that member
+and builds an exercise on it; it calls nothing, it derives no element itself,
+and a second lens of this family reads the same published member rather than
 re-deriving it.
 
 The member is **optional** — absent exactly when the derivation itself defected,
@@ -85,18 +85,18 @@ Ten of `lib/scanning`'s fourteen kinds are claimable — `Comment`,
 `TemplateSubstitutionTail` · `RegularExpressionLiteral`
 
 The vocabulary and its grounds live with the derivation
-([`lib/scanning`](../../lib/scanning/README.md) § The vocabulary is the
-specification's). Two of its consequences are this lens's whole payload, so they
-are stated here too:
+([`lib/scanning`](../../languages/js/lib/scanning/README.md) § The vocabulary is
+the specification's). Two of its consequences are this lens's whole payload, so
+they are stated here too:
 
 **Every keyword is an `IdentifierName`** — `CommonToken` has no `ReservedWord`
 arm, so at this phase `if` and `myVar` are the same kind of thing. **And so are
 `null`, `true` and `false`**, which is the sharper case: a learner looking at
 `true` sees a value, and there are two literal buttons inviting the mistake. The
-sibling module [`lib/classifying`](../../lib/classifying/README.md) bins those
-three as `literal`, by what they do in the notional machine. Both are true, of
-different phases — and a learner who meets both should be told that, not left to
-find the contradiction.
+sibling module [`lib/classifying`](../../languages/js/lib/classifying/README.md)
+bins those three as `literal`, by what they do in the notional machine. Both are
+true, of different phases — and a learner who meets both should be told that,
+not left to find the contradiction.
 
 **Nothing in the specification separates this phase from the next.** The lexical
 grammar has its own productions and its own vocabulary, and this curriculum
@@ -339,11 +339,11 @@ The `data-lens` attribute plus the `data-spellme-*` family, `data-cursor`,
 `data-spellme-break` are harness selectors and CSS hooks; renaming any is a
 contract change. It is `data-element-kind` and never bare `data-kind`: the
 package glossary owns _kind_ for a kind of study utility, and the sibling leaf
-[`lib/classifying`](../../lib/classifying/README.md) publishes a different
-element taxonomy over the same tokens, so both halves of the word need saying.
-The three `data-*-verdict` attributes carry `attested` or `diverging` — the
-glossary's word for a per-field judgement, so the surface and the prose use one
-term and not two. They are **absent until the first submitted claim**; treat
+[`lib/classifying`](../../languages/js/lib/classifying/README.md) publishes a
+different element taxonomy over the same tokens, so both halves of the word need
+saying. The three `data-*-verdict` attributes carry `attested` or `diverging` —
+the glossary's word for a per-field judgement, so the surface and the prose use
+one term and not two. They are **absent until the first submitted claim**; treat
 absence as "unclaimed", not as a state.
 
 (human ruling 2026-09-09) **The region carries a visually-hidden sentence, and
@@ -450,9 +450,9 @@ lens nothing and leaves the coloring foundation free to bind them.
 ## Glossary — lens terms
 
 The package glossary owns the shared meanings;
-[`lib/scanning`](../../lib/scanning/README.md) owns _input element_, _element
-kind_, _trivia_, _tiling_ and _run collapsing_, and this lens uses all five
-unchanged. The sequence itself is embody's to publish —
+[`lib/scanning`](../../languages/js/lib/scanning/README.md) owns _input
+element_, _element kind_, _trivia_, _tiling_ and _run collapsing_, and this lens
+uses all five unchanged. The sequence itself is embody's to publish —
 [embody/README.md § Reading the embodiment](../../embody/js/README.md#reading-the-embodiment)
 states its optionality, and embody's own glossary names the concept _input
 elements_. These are this lens's own.
@@ -611,8 +611,8 @@ elements_. These are this lens's own.
 
 - Region: [`../README.md`](../README.md) — the lens kind's mechanics.
 - The derivation's vocabulary and rules:
-  [`../../lib/scanning/README.md`](../../lib/scanning/README.md) —
-  documentation, not an instruction to call it; the acquisition is in the
+  [`../../languages/js/lib/scanning/README.md`](../../languages/js/lib/scanning/README.md)
+  — documentation, not an instruction to call it; the acquisition is in the
   orientation above.
 - [`DOCS.md`](./DOCS.md) — this lens's architectural sketch and decisions.
 - [`types.ts`](./types.ts) — the lens-local domain model.

@@ -12,7 +12,10 @@
  * guard's own shapes (iteration-guard's).
  */
 
-import type { HaltPhase, SerializeHalt } from '../../../lib/engine/types.js';
+import type {
+	HaltPhase,
+	SerializeHalt,
+} from '../../../languages/js/lib/engine/types.js';
 import type { IterationGuard, LimitTrip } from '../iteration-guard/types.js';
 
 /**

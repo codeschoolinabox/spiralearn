@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import embody from '../../../embody/js/index.js';
-import analyzeMicroDecisions from '../../../lib/questioning/socratizing/analyze-micro-decisions.js';
+import analyzeMicroDecisions from '../../../languages/js/lib/questioning/socratizing/analyze-micro-decisions.js';
 import socratizeCore from '../core.js';
 
 function factsOf(source: string) {

@@ -7,20 +7,20 @@
  * and the three pieces of per-pick state the panel needs.
  *
  * Nothing here declares a question, an answer key or a verdict: those
- * belong to `../../lib/questioning/quizzing/types.ts`, and this lens
+ * belong to `../../languages/js/lib/questioning/quizzing/types.ts`, and this lens
  * consumes them. Nothing here declares a syntax element either; that is
- * `../../lib/classifying/types.ts`.
+ * `../../languages/js/lib/classifying/types.ts`.
  *
  * See `./README.md` for the interaction contract, the reset matrix and
  * the vocabulary these types encode, and `./DOCS.md` for the shape a
  * correct implementation takes.
  */
 
-import type { Category } from '../../lib/classifying/types.js';
+import type { Category } from '../../languages/js/lib/classifying/types.js';
 import type {
 	QuizItem,
 	Verdict,
-} from '../../lib/questioning/quizzing/types.js';
+} from '../../languages/js/lib/questioning/quizzing/types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Configuration

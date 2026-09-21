@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import deriveFacts from '../../../embody/js/derive-facts.js';
-import DEFAULT_SECONDS from '../../../lib/engine/default-seconds.js';
-import type { EngineError } from '../../../lib/engine/types.js';
+import DEFAULT_SECONDS from '../../../languages/js/lib/engine/default-seconds.js';
+import type { EngineError } from '../../../languages/js/lib/engine/types.js';
 import type { EvaluationOutcome, Evaluator } from '../../types.js';
 import createInterceptHandle from '../create-intercept-handle.js';
 import intercept from '../index.js';

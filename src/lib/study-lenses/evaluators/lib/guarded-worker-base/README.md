@@ -138,8 +138,8 @@ unit's worker-setup increment, citing E2 and this module — tripwired in tests/
   [`../../README.md`](../../README.md).
 - The guard this base constructs:
   [`../iteration-guard/README.md`](../iteration-guard/README.md).
-- The engine contract the author satisfies: `../../../lib/engine/types.ts`
-  (`SerializeHalt`, `HaltPhase`).
+- The engine contract the author satisfies:
+  `../../../languages/js/lib/engine/types.ts` (`SerializeHalt`, `HaltPhase`).
 - The deprecated kind's two worker setups this hoists from (the frozen second
   reference, HR-11/HR-14):
   `../../../evaluators-deprecated/{run/run-worker-setup.ts,intercept/intercept-worker-setup.ts}`.

@@ -59,16 +59,16 @@ import { describe, expect, it } from 'vitest';
 
 import deriveFacts from '../../../embody/js/derive-facts.js';
 import type { Entwined } from '../../../embody/js/types.js';
-import DEFAULT_SECONDS from '../../../lib/engine/default-seconds.js';
-import evaluate from '../../../lib/engine/evaluate.js';
-import createFakeTransport from '../../../lib/engine/testing/fake-transport.js';
+import DEFAULT_SECONDS from '../../../languages/js/lib/engine/default-seconds.js';
+import evaluate from '../../../languages/js/lib/engine/evaluate.js';
+import createFakeTransport from '../../../languages/js/lib/engine/testing/fake-transport.js';
 import type {
 	CallResponse,
 	EngineHandle,
 	EngineResult,
 	EngineSettlement,
 	EvaluateSpec,
-} from '../../../lib/engine/types.js';
+} from '../../../languages/js/lib/engine/types.js';
 import createInterceptHandle from '../create-intercept-handle.js';
 import interceptWorkerSetup from '../intercept-worker-setup.js';
 import type {

@@ -14,7 +14,7 @@
  * wires the bootstrap (human ruling 2026-07-30, R-5 — run's precedent).
  */
 
-import bootstrap from '../../lib/engine/worker/bootstrap.js';
+import bootstrap from '../../languages/js/lib/engine/worker/bootstrap.js';
 
 import interceptWorkerSetup from './intercept-worker-setup.js';
 

@@ -10,13 +10,13 @@
  * the Feedback Ladder, the anchor, the pick and its resolution — and
  * `./DOCS.md` for the shape a correct implementation must take. The
  * questions themselves are not derived here; see
- * `../../lib/questioning/socratizing/README.md`.
+ * `../../languages/js/lib/questioning/socratizing/README.md`.
  */
 
 import type {
 	CodeQuestion,
 	QuestionRegister,
-} from '../../lib/questioning/socratizing/types.js';
+} from '../../languages/js/lib/questioning/socratizing/types.js';
 
 /**
  * ⚠ **Five types this module deliberately does not declare**, recorded here

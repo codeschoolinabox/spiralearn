@@ -750,7 +750,8 @@ node ./node_modules/vitest/vitest.mjs run --project browser \
   [`../lib/environment-refusal/README.md`](../lib/environment-refusal/README.md).
 - The iteration guard:
   [`../lib/iteration-guard/README.md`](../lib/iteration-guard/README.md).
-- The machinery: [`../../lib/engine/README.md`](../../lib/engine/README.md).
+- The machinery:
+  [`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md).
 - The facts and the entwined record:
   [`../../embody/js/types.ts`](../../embody/js/types.ts) — `Facts`, `Entwined`,
   `EntwinedNode`, `NodePath` (the greenfield region; the quarry's same-named

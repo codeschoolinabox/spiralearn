@@ -50,7 +50,7 @@ import type {
 	SerializeHalt,
 	WorkerApi,
 	WorkerSetupResult,
-} from '../../lib/engine/types.js';
+} from '../../languages/js/lib/engine/types.js';
 import createIterationGuard from '../lib/iteration-guard/create-iteration-guard.js';
 import readLimitTrip from '../lib/iteration-guard/read-limit-trip.js';
 import type { IterationGuard } from '../lib/iteration-guard/types.js';

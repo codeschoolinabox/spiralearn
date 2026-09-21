@@ -9,9 +9,10 @@ the shared kind signature every evaluator answers to; this document opens its
 black box run's way: what runs where, what is counted, what is asked and
 answered, and what an unanswered ask does — run's DECLARED posture. What remains
 closed here is the machinery's own machine (worker, transport, budget mechanics
-— [`../../lib/engine/README.md`](../../lib/engine/README.md)'s business) and the
-handle library's internals (the region's consumption laws are built there once;
-run inherits them structurally).
+—
+[`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md)'s
+business) and the handle library's internals (the region's consumption laws are
+built there once; run inherits them structurally).
 
 Everything stated here is committed contract ([README.md](./README.md);
 [`../types.ts`](../types.ts); the handle library's laws) restated as behavior;
@@ -203,7 +204,7 @@ A holder of this model should be able to answer, before running:
   model extends; its consumption laws are not restated here.
 - [`../lib/execution-handle/README.md`](../lib/execution-handle/README.md) —
   where the consumption laws are built.
-- [`../../lib/engine/README.md`](../../lib/engine/README.md) — the machinery
-  whose machine stays closed here.
+- [`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md)
+  — the machinery whose machine stays closed here.
 - `../intercept/notional-machine.md` — the sibling fill: streaming, asks as
   pending interactions.

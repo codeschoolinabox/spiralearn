@@ -225,8 +225,9 @@ definition: **the offset index's length is asserted to equal the source's
 to the wrong string. That guard is why the UTF-16 pin is load-bearing here and
 not merely stated — a code-point count would quietly falsify it. The tier's
 convention the positions match:
-[`../../loop-guard/types.ts`](../../loop-guard/types.ts),
-[`../../engine/types.ts`](../../engine/types.ts), and acorn beneath both.
+[`../../../languages/js/lib/loop-guard/types.ts`](../../../languages/js/lib/loop-guard/types.ts),
+[`../../../languages/js/lib/engine/types.ts`](../../../languages/js/lib/engine/types.ts),
+and acorn beneath both.
 
 - **Datum path** — a stable, dot-delimited address for one datum inside the
   result, rooted at `$`: the sequence index, then one slot per step — `0` for a
@@ -476,10 +477,11 @@ carry a consequence here that the shared entry does not state:
   the lexical stage cannot see what follows a token.
 - **Reading** collides with a word this tier already owns. On the `lib/` tier "a
   reading of" means an interpretation or projection of facts —
-  [`../../distilling/README.md`](../../distilling/README.md) and
-  [`../../scanning/README.md`](../../scanning/README.md) both use it that way.
-  Here, **reading** means Scheme's `read` stage: text to datum. The module is
-  named for the stage, not for the tier's sense.
+  [`../../../languages/js/lib/distilling/README.md`](../../../languages/js/lib/distilling/README.md)
+  and
+  [`../../../languages/js/lib/scanning/README.md`](../../../languages/js/lib/scanning/README.md)
+  both use it that way. Here, **reading** means Scheme's `read` stage: text to
+  datum. The module is named for the stage, not for the tier's sense.
 - **Kind** has two senses and both are this module's: a **token kind**, which is
   lexical and has ten members including the delimiters and the datum-comment
   marker; and an **atom kind**, which is the five of those a datum can be built

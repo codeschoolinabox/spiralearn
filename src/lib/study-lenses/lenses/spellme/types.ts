@@ -16,10 +16,10 @@
  * See `./README.md` for the claim contract, the gate, the
  * one-more-character question, and the vocabulary these types encode.
  * The element sequence itself is not derived here — see
- * `../../lib/scanning/README.md`.
+ * `../../languages/js/lib/scanning/README.md`.
  */
 
-import type { InputElement } from '../../lib/scanning/types.js';
+import type { InputElement } from '../../languages/js/lib/scanning/types.js';
 
 /**
  * The ten element kinds a learner claims.

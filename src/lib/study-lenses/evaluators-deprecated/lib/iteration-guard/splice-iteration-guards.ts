@@ -17,8 +17,8 @@
  * rewrite (DOCS.md § Structural constraints — guard-first ordering).
  */
 
-import spliceLoopGuards from '../../../lib/loop-guard/splice-loop-guards.js';
-import type { LoopLoc } from '../../../lib/loop-guard/types.js';
+import spliceLoopGuards from '../../../languages/js/lib/loop-guard/splice-loop-guards.js';
+import type { LoopLoc } from '../../../languages/js/lib/loop-guard/types.js';
 
 import type { GuardResult } from './types.js';
 

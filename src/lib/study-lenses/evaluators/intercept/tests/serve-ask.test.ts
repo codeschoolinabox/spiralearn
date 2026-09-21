@@ -28,7 +28,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import PROTOCOL from '../../../lib/engine/worker/protocol.js';
+import PROTOCOL from '../../../languages/js/lib/engine/worker/protocol.js';
 import serveAsk from '../serve-ask.js';
 import type {
 	InterceptAskMessage,

@@ -4,8 +4,8 @@ import deepFreezeExcept from '@utils/deep-freeze-except.js';
 
 import embody from '../embody/js/index.js';
 import type { Embodiment } from '../embody/js/types.js';
+import assembleParseFacts from '../languages/js/lib/distilling/assemble-parse-facts.js';
 import type { Lens, Recommendation } from '../lenses/types.js';
-import assembleParseFacts from '../lib/distilling/assemble-parse-facts.js';
 
 import recoverRenderableLenses from './lib/composing/recover-renderable-lenses.js';
 import type {

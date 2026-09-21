@@ -13,9 +13,9 @@ near-homonyms; this document owns the mechanics.
 The embodiment carries its parse derivations as tagged stages; a level's
 validator consumes **values, never envelopes**. The reduction that produces them
 is not this library's — it is the shared leaf
-[`lib/distilling`](../../../lib/distilling/README.md), which both this region
-and a lens's applicability gate call. The region root distils once per settle
-and passes the result in.
+[`lib/distilling`](../../../languages/js/lib/distilling/README.md), which both
+this region and a lens's applicability gate call. The region root distils once
+per settle and passes the result in.
 
 What arrives is either the `ParseFacts` bundle — the token stream, the set-aside
 comments, the syntax tree, and the scope resolution's escape list — or the
@@ -47,11 +47,12 @@ misleads every level surface at once.
   [`../../README.md`](../../README.md).
 - [`DOCS.md`](./DOCS.md) — this library's architectural sketch.
 - [`types.ts`](./types.ts) — the verdict and assembly contracts.
-- [`../../../lib/distilling/`](../../../lib/distilling/README.md) — where the
-  reduction lives. ⚠ The **seam** between it and a level — two independent walks
-  stamping one node-path dialect, a divergence that would otherwise be silent —
-  is pinned **here**, in `tests/parse-facts-seam.test.ts`, because this is where
-  both halves of it are in scope: the leaf is level-blind by contract.
+- [`../../../languages/js/lib/distilling/`](../../../languages/js/lib/distilling/README.md)
+  — where the reduction lives. ⚠ The **seam** between it and a level — two
+  independent walks stamping one node-path dialect, a divergence that would
+  otherwise be silent — is pinned **here**, in `tests/parse-facts-seam.test.ts`,
+  because this is where both halves of it are in scope: the leaf is level-blind
+  by contract.
 - Siblings: [`../marking/`](../marking/README.md) classifies each level from
   these verdicts; [`../masking/`](../masking/README.md) projects the selected
   level's classification under strict.

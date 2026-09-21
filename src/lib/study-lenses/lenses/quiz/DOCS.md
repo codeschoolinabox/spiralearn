@@ -374,8 +374,8 @@ flowchart TD
 - **The Block Model cells a question carries are displayed and never mapped.**
   The recommender's axis of the same name is a different, non-isomorphic
   partition and does not exist in this tree; the forward guard lives in
-  [`../../lib/questioning/README.md`](../../lib/questioning/README.md) §
-  Glossary.
+  [`../../languages/js/lib/questioning/README.md`](../../languages/js/lib/questioning/README.md)
+  § Glossary.
 - **Every element is reachable without a pointer, and it is contracted rather
   than deferred** (human ruling 2026-09-10). Picking is the only way into this
   lens, so a pointer-only pick is not a degraded experience but a closed door —
@@ -410,8 +410,8 @@ flowchart TD
 - **The user twin:** [ux/user-journeys.md](./ux/user-journeys.md) and
   [ux/wireframes.md](./ux/wireframes.md).
 - **The questions and the grading:**
-  [`../../lib/questioning/quizzing/README.md`](../../lib/questioning/quizzing/README.md).
+  [`../../languages/js/lib/questioning/quizzing/README.md`](../../languages/js/lib/questioning/quizzing/README.md).
 - **The classification the anchors come from:**
-  [`../../lib/classifying/README.md`](../../lib/classifying/README.md).
+  [`../../languages/js/lib/classifying/README.md`](../../languages/js/lib/classifying/README.md).
 - **Kind contract:** [`../types.ts`](../types.ts). **Region:**
   [`../README.md`](../README.md).

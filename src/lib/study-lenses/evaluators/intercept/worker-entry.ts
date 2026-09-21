@@ -18,7 +18,7 @@
  * carried).
  */
 
-import bootstrap from '../../lib/engine/worker/bootstrap.js';
+import bootstrap from '../../languages/js/lib/engine/worker/bootstrap.js';
 
 import interceptWorkerSetup from './intercept-worker-setup.js';
 

@@ -1,7 +1,7 @@
 import { tokenizer, tokTypes } from 'acorn';
 import type { Comment, Token } from 'acorn';
 
-import deriveInputElements from '../../lib/scanning/derive-input-elements.js';
+import deriveInputElements from '../../languages/js/lib/scanning/derive-input-elements.js';
 
 import ECMA_VERSION from './ecma-version.js';
 import toStageCause from './to-stage-cause.js';

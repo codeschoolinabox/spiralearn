@@ -16,14 +16,15 @@ evaluation spec. The kind's [README](../README.md) owns the caller protocol
 (applicability first, then main; laziness and cancellation belong to the
 consumer); this document owns what intercept adds to it.
 
-intercept drives the package's shared [engine](../../lib/engine/README.md) — the
-generic sandboxed streaming evaluator — as leaf machinery, and consumes the
-region's shared [iteration-guard](../lib/iteration-guard/README.md) for the
-runaway-loop discipline. It is the first evaluator to emit anything at all, and
-the first to emit the kind's distinguished **pending interaction**, so it is
-where three kind obligations are proved for the first time: an event union over
-the open envelope, a suspended run, and a resume path that rides the event
-rather than the iterator.
+intercept drives the package's shared
+[engine](../../languages/js/lib/engine/README.md) — the generic sandboxed
+streaming evaluator — as leaf machinery, and consumes the region's shared
+[iteration-guard](../lib/iteration-guard/README.md) for the runaway-loop
+discipline. It is the first evaluator to emit anything at all, and the first to
+emit the kind's distinguished **pending interaction**, so it is where three kind
+obligations are proved for the first time: an event union over the open
+envelope, a suspended run, and a resume path that rides the event rather than
+the iterator.
 
 ## Ubiquitous language
 
@@ -36,7 +37,7 @@ classification, guard call, loc string —
 engine's (spec, worker factory, worker entry, worker logic, thread logic, emit,
 call, item, drop, drain, halt, serializeHalt, termination cause, settlement,
 pause protocol, time budget —
-[`../../lib/engine/README.md`](../../lib/engine/README.md)).
+[`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md)).
 
 **Shared in waiting, re-expressed here.** The region rule keeps evaluators
 self-contained, so intercept cannot import from a sibling: **assemble**,
@@ -443,8 +444,8 @@ page is permanent dev infrastructure for exercising the same paths by hand.
 - Region: [`../README.md`](../README.md) — the evaluator kind this implements.
 - [`../lib/iteration-guard/README.md`](../lib/iteration-guard/README.md) — the
   shared iteration-guard semantics intercept consumes.
-- [`../../lib/engine/README.md`](../../lib/engine/README.md) — the engine
-  intercept drives.
+- [`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md)
+  — the engine intercept drives.
 - Siblings: [`../run/`](../run/README.md) — the baseline evaluator, where the
   shared-in-waiting shapes were pinned first;
   [`../danger/`](../danger/README.md) — the real-window evaluator, which answers

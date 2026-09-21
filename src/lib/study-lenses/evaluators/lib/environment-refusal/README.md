@@ -109,7 +109,7 @@ module is kind-era machinery, not a restored member.
   `EvaluatorRefusal`; [`../../README.md`](../../README.md) § Outcomes, errors,
   refusals.
 - The machinery's own post-spawn check:
-  [`../../../lib/engine/README.md`](../../../lib/engine/README.md).
+  [`../../../languages/js/lib/engine/README.md`](../../../languages/js/lib/engine/README.md).
 - Consumers: the engine-backed evaluators' `main` doors; each unit's own docs
   state where the environment read sits in its refusal order.
 - Architecture: [`DOCS.md`](./DOCS.md).

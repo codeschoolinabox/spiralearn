@@ -27,9 +27,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { Facts } from '../../../embody/js/types.js';
-import evaluate from '../../../lib/engine/evaluate.js';
-import createFakeTransport from '../../../lib/engine/testing/fake-transport.js';
-import type { EvaluateSpec } from '../../../lib/engine/types.js';
+import evaluate from '../../../languages/js/lib/engine/evaluate.js';
+import createFakeTransport from '../../../languages/js/lib/engine/testing/fake-transport.js';
+import type { EvaluateSpec } from '../../../languages/js/lib/engine/types.js';
 import type { EvaluationSpec } from '../../types.js';
 import createRunStream from '../create-run-stream.js';
 import runWorkerSetup from '../run-worker-setup.js';

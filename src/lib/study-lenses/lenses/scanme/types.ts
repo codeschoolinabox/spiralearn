@@ -15,20 +15,20 @@
  * See `./README.md` for the walk, the position model, the three
  * regions of a partial reading, and the vocabulary these types encode.
  * The element sequence itself is not derived here — see
- * `../../lib/scanning/README.md`.
+ * `../../languages/js/lib/scanning/README.md`.
  */
 
 import type {
 	InputElement,
 	InputElementKind,
-} from '../../lib/scanning/types.js';
+} from '../../languages/js/lib/scanning/types.js';
 
 /**
  * Where an element ends up.
  *
  * A **consumer's** word by the derivation's own account: that leaf
  * "reports what the scanner produced and says nothing about what
- * becomes of it" (`../../lib/scanning/DOCS.md` § Out of scope). Every
+ * becomes of it" (`../../languages/js/lib/scanning/DOCS.md` § Out of scope). Every
  * element has one.
  *
  * The three words are `spellme`'s, unchanged, and they name

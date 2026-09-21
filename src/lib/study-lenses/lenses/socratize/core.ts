@@ -11,8 +11,8 @@ import type { Embodiment, Facts } from '../../embody/js/types.js';
 import type {
 	CodeQuestion,
 	QuestionRegister,
-} from '../../lib/questioning/socratizing/types.js';
-import type { InputElement } from '../../lib/scanning/types.js';
+} from '../../languages/js/lib/questioning/socratizing/types.js';
+import type { InputElement } from '../../languages/js/lib/scanning/types.js';
 import type { LensConfig } from '../types.js';
 
 import type {

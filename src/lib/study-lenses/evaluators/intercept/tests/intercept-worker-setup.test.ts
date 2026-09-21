@@ -52,7 +52,7 @@ import type {
 	HaltPhase,
 	WorkerApi,
 	WorkerSetup,
-} from '../../../lib/engine/types.js';
+} from '../../../languages/js/lib/engine/types.js';
 import interceptWorkerSetup from '../intercept-worker-setup.js';
 import narrowRecordMessage from '../narrow-record-message.js';
 import type {

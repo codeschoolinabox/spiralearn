@@ -46,8 +46,8 @@
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { CallResponse } from '../../lib/engine/types.js';
-import PROTOCOL from '../../lib/engine/worker/protocol.js';
+import type { CallResponse } from '../../languages/js/lib/engine/types.js';
+import PROTOCOL from '../../languages/js/lib/engine/worker/protocol.js';
 import type { ExecutionMode } from '../lib/execution-handle/types.js';
 
 import createInteractionChannel from './create-interaction-channel.js';

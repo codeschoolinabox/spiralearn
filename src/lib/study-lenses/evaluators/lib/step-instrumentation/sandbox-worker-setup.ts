@@ -32,7 +32,7 @@ import type {
 	SerializeHalt,
 	WorkerApi,
 	WorkerSetupResult,
-} from '../../../lib/engine/types.js';
+} from '../../../languages/js/lib/engine/types.js';
 
 import createCollector from './runtime/create-collector.js';
 import type { ProgramStamp, ResidualOptions } from './types.js';

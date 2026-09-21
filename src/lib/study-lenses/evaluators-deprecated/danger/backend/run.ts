@@ -19,7 +19,7 @@
  * `for(;;)`, deep recursion) is irreducible — no timer preempts a frozen main thread.
  */
 
-import spliceLoopGuards from '../../../lib/loop-guard/splice-loop-guards.js';
+import spliceLoopGuards from '../../../languages/js/lib/loop-guard/splice-loop-guards.js';
 
 import buildDangerModule from './build-danger-module.js';
 import buildDangerScript from './build-danger-script.js';

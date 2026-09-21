@@ -7,14 +7,14 @@ import spellmeCore from '../core.js';
 // derivation defecting, so the tokens stage publishes `ok` WITHOUT the
 // published member. `vi.mock` of an internal sibling is a code smell (DEV.md
 // § Dependency-order coverage), and the exception is earned narrowly here —
-// the leaf's own suite in `../../../lib/scanning/tests/` covers it directly
+// the leaf's own suite in `../../../languages/js/lib/scanning/tests/` covers it directly
 // and completely, and this mock is the only constructor for a state the types
 // admit and no source text reaches. The file is mock-poisoned throughout, so
 // it holds no healthy control; `./core.test.ts`'s `applicability` block is the
 // pairing that carries the healthy arm. The console spy is here because every
 // `embody()` below drives `deriveTokens`'s catch, which reports the defect
 // loudly by design.
-vi.mock('../../../lib/scanning/derive-input-elements.js', () => ({
+vi.mock('../../../languages/js/lib/scanning/derive-input-elements.js', () => ({
 	default: () => {
 		throw new Error('forced leaf defect');
 	},

@@ -15,12 +15,12 @@ import * as acorn from 'acorn';
 import { describe, expect, it } from 'vitest';
 
 import embody from '../../../embody/js/index.js';
-import classifyTokens from '../../../lib/classifying/classify-tokens.js';
-import generateQuiz from '../../../lib/questioning/quizzing/generate-quiz.js';
+import classifyTokens from '../../../languages/js/lib/classifying/classify-tokens.js';
+import generateQuiz from '../../../languages/js/lib/questioning/quizzing/generate-quiz.js';
 import type {
 	CodeSurfaceQuizItem,
 	SelectInCodeQuizItem,
-} from '../../../lib/questioning/quizzing/types.js';
+} from '../../../languages/js/lib/questioning/quizzing/types.js';
 import gradeRanges from '../lib/grade-ranges.js';
 
 // Local acorn → classifyTokens helper (the build-quiz recipe, inlined so this

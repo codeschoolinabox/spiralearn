@@ -764,7 +764,7 @@ against a section case of 33 [measured 2026-09-01 against **committed** state,
 since the working tree may carry a peer's edits — for the floor, `git ls-files |
 grep 'notional-machine.md' | while read f; do git show HEAD:$f | wc -l; done |
 sort -n | head -1`; for the section case, the span between its heading and the
-next `##` — `grep -n '^## '` on `src/lib/study-lenses/lib/questioning/README.md`
+next `##` — `grep -n '^## '` on `src/lib/study-lenses/languages/js/lib/questioning/README.md`
 gives 407 and 440. The obvious awk range form is wrong here and returns 1,
 because its end pattern also matches its start line]. That section case is worth
 reading before deciding: `git grep -n 'Ownership boundary'` finds

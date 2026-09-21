@@ -13,8 +13,8 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { CallResponse } from '../../../lib/engine/types.js';
-import PROTOCOL from '../../../lib/engine/worker/protocol.js';
+import type { CallResponse } from '../../../languages/js/lib/engine/types.js';
+import PROTOCOL from '../../../languages/js/lib/engine/worker/protocol.js';
 import resolveIo from '../resolve-io.js';
 import type { RunIoResolution } from '../types.js';
 

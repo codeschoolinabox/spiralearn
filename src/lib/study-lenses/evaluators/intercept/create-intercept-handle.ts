@@ -73,14 +73,14 @@ import cloneAndFreeze from '@utils/clone-and-freeze.js';
 import freezeInPlace from '@utils/freeze-in-place.js';
 
 import type { Entwined } from '../../embody/js/types.js';
-import DEFAULT_SECONDS from '../../lib/engine/default-seconds.js';
-import evaluate from '../../lib/engine/evaluate.js';
+import DEFAULT_SECONDS from '../../languages/js/lib/engine/default-seconds.js';
+import evaluate from '../../languages/js/lib/engine/evaluate.js';
 import type {
 	CallResponse,
 	EngineHandle,
 	EngineSettlement,
 	EvaluateSpec,
-} from '../../lib/engine/types.js';
+} from '../../languages/js/lib/engine/types.js';
 import createExecution from '../lib/execution-handle/create-execution.js';
 import type {
 	ExecutionMode,

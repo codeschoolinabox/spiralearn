@@ -14,7 +14,7 @@
  * this unit's TDD rows.
  */
 
-import type { SerializeHalt } from '../../../lib/engine/types.js';
+import type { SerializeHalt } from '../../../languages/js/lib/engine/types.js';
 import type { IterationGuard } from '../iteration-guard/types.js';
 
 import type { FinishHalt } from './types.js';

@@ -19,7 +19,7 @@ import embody from '../../../embody/js/index.js';
 import type {
 	McqQuizItem,
 	SelectInCodeQuizItem,
-} from '../../../lib/questioning/quizzing/types.js';
+} from '../../../languages/js/lib/questioning/quizzing/types.js';
 import quizCore from '../core.js';
 import buildQuiz from '../lib/build-quiz.js';
 import gradeOption from '../lib/grade-option.js';

@@ -17,9 +17,15 @@
  * DOCS.md.
  */
 
-import type { GuardResult, LoopLoc } from '../../../lib/loop-guard/types.js';
+import type {
+	GuardResult,
+	LoopLoc,
+} from '../../../languages/js/lib/loop-guard/types.js';
 
-export type { GuardResult, LoopLoc } from '../../../lib/loop-guard/types.js';
+export type {
+	GuardResult,
+	LoopLoc,
+} from '../../../languages/js/lib/loop-guard/types.js';
 
 // ─── The splice verb (thread-side) ────────────────────────────────────────────
 

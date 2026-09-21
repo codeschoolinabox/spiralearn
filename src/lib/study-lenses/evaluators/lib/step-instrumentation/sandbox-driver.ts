@@ -16,8 +16,11 @@
  * accumulated, and no per-emit pause fees apply. Dialogs stay unmocked.
  */
 
-import evaluate from '../../../lib/engine/evaluate.js';
-import type { EngineHandle, ThreadLogic } from '../../../lib/engine/types.js';
+import evaluate from '../../../languages/js/lib/engine/evaluate.js';
+import type {
+	EngineHandle,
+	ThreadLogic,
+} from '../../../languages/js/lib/engine/types.js';
 
 import instrument from './instrument.js';
 import resolveOptions from './resolve-options.js';

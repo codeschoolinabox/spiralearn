@@ -31,7 +31,7 @@ __screenshots__/
 
 # Generated classic-worker test bundle (vitest.workspace.ts
 # engine-classic-worker-bundle plugin rebuilds it at every server start)
-src/lib/study-lenses/lib/engine/testing/test-worker-entry.bundle.js
+src/lib/study-lenses/languages/js/lib/engine/testing/test-worker-entry.bundle.js
 
 # python bytecode from the hooks test suite
 __pycache__/

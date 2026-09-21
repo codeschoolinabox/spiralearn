@@ -1,6 +1,6 @@
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import createViolation from '../../lib/screening/create-violation.js';
+import createViolation from '../../languages/js/lib/screening/create-violation.js';
 import type { UnresolvedReference, Violation } from '../types.js';
 
 /**

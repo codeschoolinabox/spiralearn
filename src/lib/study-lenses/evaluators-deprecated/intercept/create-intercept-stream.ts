@@ -41,12 +41,12 @@
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import evaluate from '../../lib/engine/evaluate.js';
+import evaluate from '../../languages/js/lib/engine/evaluate.js';
 import type {
 	CallResponse,
 	EngineHandle,
 	EvaluateSpec,
-} from '../../lib/engine/types.js';
+} from '../../languages/js/lib/engine/types.js';
 import spliceIterationGuards from '../lib/iteration-guard/splice-iteration-guards.js';
 import type { EvaluationSpec } from '../types.js';
 

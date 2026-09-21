@@ -449,7 +449,7 @@ function SpellmeMain({ config, embodiment }: LensProperties): ReactElement {
 
 /**
  * The source text a run of stream elements covers. The elements tile the source
- * exactly (`../../lib/scanning/README.md`), so joining their text reproduces
+ * exactly (`../../languages/js/lib/scanning/README.md`), so joining their text reproduces
  * the original characters — whitespace included — rather than approximating it.
  */
 function textOf(run: ReadonlyArray<StreamElement>): string {

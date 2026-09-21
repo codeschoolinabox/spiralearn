@@ -11,7 +11,10 @@
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { HaltKind, HaltPhase } from '../../../lib/engine/types.js';
+import type {
+	HaltKind,
+	HaltPhase,
+} from '../../../languages/js/lib/engine/types.js';
 import createIterationGuard from '../iteration-guard/create-iteration-guard.js';
 import readLimitTrip from '../iteration-guard/read-limit-trip.js';
 import type { IterationGuard } from '../iteration-guard/types.js';

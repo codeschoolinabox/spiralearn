@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import embody from '../../../embody/js/index.js';
-import type { InputElementKind } from '../../../lib/scanning/types.js';
+import type { InputElementKind } from '../../../languages/js/lib/scanning/types.js';
 import scanmeCore from '../core.js';
 
 function scanOf(source: string) {

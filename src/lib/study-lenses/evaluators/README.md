@@ -319,8 +319,8 @@ this region owns, and resolve its homonyms.
 - **the kind** — this region's shared contract. Distinct from the `kind`
   discriminant field per-evaluator error taxonomies use.
 - **the engine** — the generic execution machinery one package level up
-  (`../lib/engine/`): spec in, lazy handle out, worker sandboxing, the time
-  budget. Evaluators build on it; nothing in it knows this region.
+  (`../languages/js/lib/engine/`): spec in, lazy handle out, worker sandboxing,
+  the time budget. Evaluators build on it; nothing in it knows this region.
 - **the reference** — the working implementation this contract is restored from:
   the read-only quarry at `src/lib/embody/lib/evaluating/`. Its names and shapes
   return wholesale (human ruling 2026-08-06); its retired spellings are named
@@ -561,7 +561,8 @@ belong to the units that build those surfaces.
 - Region-internal machinery: [`lib/`](./lib/README.md) — the shared libraries
   the evaluators build on: execution-handle, iteration-guard, and
   environment-refusal
-- The engine beneath: [`../lib/engine/README.md`](../lib/engine/README.md)
+- The engine beneath:
+  [`../languages/js/lib/engine/README.md`](../languages/js/lib/engine/README.md)
 - The frozen previous region:
   [`../evaluators-deprecated/README.md`](../evaluators-deprecated/README.md)
 - The read-only reference (quarry): `src/lib/embody/lib/evaluating/`

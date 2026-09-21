@@ -83,7 +83,7 @@ export default defineWorkspace([
 			// So the entry is pre-bundled to an IIFE at server start — generated
 			// here rather than committed so it can never go stale against the
 			// worker sources it inlines. The bundle is gitignored; see
-			// src/lib/study-lenses/lib/engine/testing/DOCS.md for the rationale.
+			// src/lib/study-lenses/languages/js/lib/engine/testing/DOCS.md for the rationale.
 			{
 				name: 'engine-classic-worker-bundle',
 				async buildStart() {
@@ -91,7 +91,7 @@ export default defineWorkspace([
 						entryPoints: [
 							path.resolve(
 								__dirname,
-								'src/lib/study-lenses/lib/engine/testing/test-worker-entry.ts',
+								'src/lib/study-lenses/languages/js/lib/engine/testing/test-worker-entry.ts',
 							),
 						],
 						bundle: true,
@@ -99,7 +99,7 @@ export default defineWorkspace([
 						target: 'es2022',
 						outfile: path.resolve(
 							__dirname,
-							'src/lib/study-lenses/lib/engine/testing/test-worker-entry.bundle.js',
+							'src/lib/study-lenses/languages/js/lib/engine/testing/test-worker-entry.bundle.js',
 						),
 					});
 				},

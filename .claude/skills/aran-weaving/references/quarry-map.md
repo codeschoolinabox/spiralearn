@@ -141,7 +141,7 @@ probe's real findings, all internal:
 ## Porting to the greenfield (target sketch)
 
 Home: `src/lib/study-lenses/evaluators/tracers/semantics/` driving the shared
-engine at `src/lib/study-lenses/lib/engine/` (`evaluate(spec)`).
+engine at `src/lib/study-lenses/languages/js/lib/engine/` (`evaluate(spec)`).
 
 - **Main thread**: keep the instrument pipeline shape (pre-walk → digest →
   transpile → aspect → weaveFlexible → retropile → generate) with the I-9b situ

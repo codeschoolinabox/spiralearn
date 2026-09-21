@@ -9,7 +9,7 @@ streams what the program said to its host and what it asked of its user, and
 suspends the run at every ask until the consumer answers. The vocabulary is
 pinned in [README.md § Ubiquitous language](./README.md); the kind's obligations
 in [../README.md](../README.md); the engine's machinery in
-[../../lib/engine/DOCS.md](../../lib/engine/DOCS.md).
+[../../languages/js/lib/engine/DOCS.md](../../languages/js/lib/engine/DOCS.md).
 
 ## Architectural sketch
 

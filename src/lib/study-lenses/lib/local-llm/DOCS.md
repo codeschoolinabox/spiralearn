@@ -5,7 +5,8 @@
 Vocabulary: [README.md § Ubiquitous language](./README.md). The refusal map and
 the local-only invariant: [README.md § Edge cases](./README.md). The
 dependency-direction exemplar this module follows (own your contract; consumers
-re-map): [`../engine/DOCS.md`](../engine/DOCS.md).
+re-map):
+[`../../languages/js/lib/engine/DOCS.md`](../../languages/js/lib/engine/DOCS.md).
 
 ## Architectural Sketch
 
@@ -295,9 +296,9 @@ only rejections left are infrastructure faults (the probe — see constraints).
 - [`./types.ts`](./types.ts) — the contract in TypeScript (the catalog, the
   per-runtime load union, the loaded model and its generation outcome, the load
   failure).
-- [`../engine/DOCS.md`](../engine/DOCS.md) — the sibling stateful `lib/`
-  resource and the dependency-direction template (own your contract; consumers
-  re-map).
+- [`../../languages/js/lib/engine/DOCS.md`](../../languages/js/lib/engine/DOCS.md)
+  — the sibling stateful `lib/` resource and the dependency-direction template
+  (own your contract; consumers re-map).
 - [`../../../embody/language-levels/just-enough-javascript/aithor/DOCS.md`](../../../embody/language-levels/just-enough-javascript/aithor/DOCS.md)
   — the primary consumer; aithor injects this as its model runtime and re-maps
   the load failure into its own `no-model-available` refusal.

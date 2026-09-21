@@ -19,7 +19,7 @@
  * R-5 — carried from the run entry's own header).
  */
 
-import bootstrap from '../../../lib/engine/worker/bootstrap.js';
+import bootstrap from '../../../languages/js/lib/engine/worker/bootstrap.js';
 
 import sandboxWorkerSetup from './sandbox-worker-setup.js';
 

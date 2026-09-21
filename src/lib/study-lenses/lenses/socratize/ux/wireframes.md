@@ -264,12 +264,12 @@ to show.
 tension its largest doubt. Measured, **3 of 116 prompt literals in the whole
 catalog carry hints — 2.6%** [measured 2026-09-11, summing per-file counts over
 the analyzers, from the repo root: `grep -rc "hints:"
-src/lib/study-lenses/lib/questioning/socratizing/analyzers/ | awk -F: '{s+=$2}
-END {print s}'` → 3, and the same form over `register: '` → 116. ⚠ The path is
-load-bearing: an earlier revision published this with a bare `.`, which is
-CWD-dependent and sweeps `node_modules/` from the repo root], and the nine-line
-probe program produced **zero** questions carrying any. So the earlier frame
-drew a 3% case at 67% density and ranked its doubts off that drawing.
+src/lib/study-lenses/languages/js/lib/questioning/socratizing/analyzers/ | awk
+-F: '{s+=$2} END {print s}'` → 3, and the same form over `register: '` → 116. ⚠
+The path is load-bearing: an earlier revision published this with a bare `.`,
+which is CWD-dependent and sweeps `node_modules/` from the repo root], and the
+nine-line probe program produced **zero** questions carrying any. So the earlier
+frame drew a 3% case at 67% density and ranked its doubts off that drawing.
 
 **The realistic card has one control**, and the two-control tension is a rare
 shape rather than the design's centre. Where hints do appear they sit as a

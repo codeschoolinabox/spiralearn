@@ -20,8 +20,8 @@ import * as acorn from 'acorn';
 import { describe, expect, it } from 'vitest';
 
 import embody from '../../../embody/js/index.js';
-import classifyTokens from '../../../lib/classifying/classify-tokens.js';
-import generateQuiz from '../../../lib/questioning/quizzing/generate-quiz.js';
+import classifyTokens from '../../../languages/js/lib/classifying/classify-tokens.js';
+import generateQuiz from '../../../languages/js/lib/questioning/quizzing/generate-quiz.js';
 import anchors from '../lib/anchors.js';
 import buildQuiz from '../lib/build-quiz.js';
 

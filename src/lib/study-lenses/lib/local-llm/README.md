@@ -16,7 +16,7 @@ _assumes its models emit code_; like the engine, it leaves what that output
 
 <!-- prettier-ignore -->
 [aithor]: ../../../embody/language-levels/just-enough-javascript/aithor/README.md
-[engine]: ../engine/README.md
+[engine]: ../../languages/js/lib/engine/README.md
 
 ## Where this sits
 
@@ -495,9 +495,10 @@ impure lifecycle) is the test boundary.
 
 - Parent: [`../README.md`](../README.md) — the package-level shared `lib/` (what
   belongs here; peer-independence).
-- Sibling exemplar: [`../engine/README.md`](../engine/README.md) — the generic
-  sandboxed evaluator; the other stateful `lib/` resource and the dependency-
-  direction template (own your contract; consumers re-map).
+- Sibling exemplar:
+  [`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md)
+  — the generic sandboxed evaluator; the other stateful `lib/` resource and the
+  dependency- direction template (own your contract; consumers re-map).
 - Primary consumer: [`aithor`][aithor] — the JeJ generative arm that injects
   this as its model runtime.
 - Future consumer:

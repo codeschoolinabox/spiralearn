@@ -9,7 +9,8 @@ the shared kind signature; this document opens its black box intercept's way —
 and the region model names two things as THIS model's own: the generator surface
 (`next`/`return`/`throw`) and what an unanswered ask does under a drain. What
 stays closed here is the machinery's own machine (worker, transport, budget
-mechanics — [`../../lib/engine/README.md`](../../lib/engine/README.md)'s
+mechanics —
+[`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md)'s
 business) and the handle library's internals (intercept inherits the consumption
 laws structurally and restates only what a holder observes).
 
@@ -236,5 +237,5 @@ A holder of this model should be able to answer, before running:
   batch-only, the ending posture.
 - [`../lib/execution-handle/README.md`](../lib/execution-handle/README.md) —
   where the consumption laws are built.
-- [`../../lib/engine/README.md`](../../lib/engine/README.md) — the machinery
-  whose machine stays closed here.
+- [`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md)
+  — the machinery whose machine stays closed here.

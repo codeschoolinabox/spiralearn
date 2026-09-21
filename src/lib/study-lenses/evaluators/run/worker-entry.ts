@@ -16,7 +16,7 @@
  * entry's recorded ruling, human ruling 2026-07-30, R-5 — carried).
  */
 
-import bootstrap from '../../lib/engine/worker/bootstrap.js';
+import bootstrap from '../../languages/js/lib/engine/worker/bootstrap.js';
 
 import runWorkerSetup from './run-worker-setup.js';
 

@@ -190,7 +190,7 @@ rather than three parallel bags.
 path, and **a path only exists for a node that is there** — so a distractor
 whose only fault was a **missing** form could not be annotated. Measured over
 the whole corpus: **626 of 5,760 wrong cards (10.9%) showed zero marks** [read:
-[`shape-match--proto-1`](../../../../../.planning-handoffs/scheme-lens-migration/bench/protos/shape-match--proto-1/index.tsx)
+[`shape-match--proto-1`](../../../../../../.planning-handoffs/scheme-lens-migration/bench/protos/shape-match--proto-1/index.tsx)
 — _"First measured at 75 of 720 (10.4%); re-measured over 5,760 wrong cards at
 626 (10.9%)"_]. ⚠ The smaller first figure is the one
 [`../scheme/LOSS-LEDGER.md`](../scheme/LOSS-LEDGER.md) still carries; it is

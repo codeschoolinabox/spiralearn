@@ -40,8 +40,25 @@ between ours continuously; three landed during 0.1/0.2 alone.
 | `b3075103` | rulings R1 and R2 recorded; the drawings subtree renamed. **Baseline SHA for increment 2**, recorded at plan approval |
 | `8ecd5625` | increment 2, Phase 0 steps 0.1 + 0.2 — 24 files, 2,519 insertions                                                     |
 | `cbfdbb7f` | a citation resolved to nothing; depth corrected                                                                       |
+| `cc2c3ea7` | the contract made buildable; this file added                                                                          |
 
-**Not ours**, though they sit between: `c45f4811`, `ea79e20c`, `34e30e18`.
+**Not ours**, though they sit between: `c45f4811`, `ea79e20c`, `34e30e18`,
+`20f8d2d7`.
+
+⚠ **This table always lags by one — its own commit.** Do not trust it as
+complete; **recover the list by path**, which is exact:
+
+```bash
+git log --format='%h %ad %s' --date=short -- \
+  "*lenses/lib/scheme*" ".planning-handoffs/scheme-lens-migration*"
+```
+
+Verified 2026-09-21: returns **exactly** the campaign's commits — no misses, no
+foreign ones. ⚠ **Grepping subjects does NOT work** and was tried first: it
+missed three of seven, because not every subject names the module, and it
+returned a Track B commit as a false positive. ⚠ **After the refactor, fix the
+glob** — find the module's new path with
+`git ls-files | grep -i scheme-drawings` and substitute.
 
 ## Rulings of record
 

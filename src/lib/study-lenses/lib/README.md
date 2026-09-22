@@ -77,17 +77,18 @@ tier's shared surface.
   span, verbatim slice, and the indices of the parser tokens it wraps) folded
   from embody's tokens fact, tiling the source exactly, for consumers that must
   account for every character rather than every token.
-- [scheming/](./scheming/README.md) — a region of one subject, Scheme: machinery
-  that knows the language and nothing of the package built on it, organized by
-  Scheme's own stage list (`source → read → import → expand → evaluate`). Its
-  members are reading — the reader, which drains a whole source string into the
-  datums it contains, with a two-way span projection tying each datum back to
-  its text, or refuses with typed failures — and skimming, a projection of the
-  same stage that drains the same string into a flat n-ary array for a tree
-  view, or into cons cells carrying verbatim lexemes for a box-and-pointer one.
-  Reading's product is a **datum** — plain nested data, cons cells and bare
-  values — not a syntax tree, and not JavaScript. Beneath both sits the region's
-  own `lib/`, holding the lexical seam they share.
+- [scheming/](../languages/scm/lib/README.md) — a region of one subject, Scheme:
+  machinery that knows the language and nothing of the package built on it,
+  organized by Scheme's own stage list
+  (`source → read → import → expand → evaluate`). Its members are reading — the
+  reader, which drains a whole source string into the datums it contains, with a
+  two-way span projection tying each datum back to its text, or refuses with
+  typed failures — and skimming, a projection of the same stage that drains the
+  same string into a flat n-ary array for a tree view, or into cons cells
+  carrying verbatim lexemes for a box-and-pointer one. Reading's product is a
+  **datum** — plain nested data, cons cells and bare values — not a syntax tree,
+  and not JavaScript. Beneath both sits the region's own `lib/`, holding the
+  lexical seam they share.
 - [scoping/](../languages/js/lib/scoping/README.md) — a flat, per-declaration
   usage view of a program's variables: one frozen `VariableUsage` per
   `let`/`const` binding (name, kind, post-declaration read/write counts,

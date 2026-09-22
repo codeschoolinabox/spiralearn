@@ -320,11 +320,11 @@ documents, and UI copy use them consistently.
   receives it under. The **study layer** — each lifecycle phase's fit and
   accessibility, keyed by phase name — is the orchestrator's, assembled from the
   embodiment and the lens roster outside it.
-- **embodiment module** — the passive object under one language directory of the
-  embody region: an id, a label, its phase specs, its goals, an applicability
-  over the snippet alone, a builder that never throws, and the guard that
-  recognises its own facts. Not a study utility — it has no main operation; it
-  produces what the utilities consume.
+- **embodiment module** — the passive object under one language's `embodiments/`
+  directory (`languages/<id>/embodiments/<module id>/`): an id, a label, its
+  phase specs, its goals, an applicability over the snippet alone, a builder
+  that never throws, and the guard that recognises its own facts. Not a study
+  utility — it has no main operation; it produces what the utilities consume.
 - **active embodiment** — the one embodiment the orchestrator builds per settle
   from the modules that opted in — the fence's choice, else the learner's
   session choice, else the first in roster order — and the one every consumer
@@ -386,9 +386,28 @@ documents, and UI copy use them consistently.
   configuration cascade resolved per lens name — with the learner's session
   choices and tweaks always the final layer, re-resolved as they change.
 - **lens** — the component kind of study utility: its main operation renders a
-  pedagogical view of the embodiment. Lenses are read-only views — they never
-  mutate the embodiment. A lens that declares no phase is panel-excluded: it
-  mounts only by explicit request.
+  pedagogical view of the program — of the embodiment for a machine lens, of the
+  snippet's text for a text lens. Lenses are read-only views — they never mutate
+  the embodiment. A lens that declares no phase is panel-excluded: it mounts
+  only by explicit request.
+- **text lens** — a lens that reads characters (lines, words, whitespace, a
+  comment marker matched by pattern) and takes the snippet alone; it still works
+  when the program is broken. Lives in `lenses/` (human ruling 2026-09-21).
+- **machine lens** — a lens that reads a structure the language defines (a
+  nesting, a token stream, a tree, scopes), however shallow, and takes the
+  embodiment; a broken program closes it with the barring edge. Lives under
+  `languages/<id>/lenses/` and may declare any phase, `source` included (human
+  ruling 2026-09-21).
+- **canon** — a language's one notional machine,
+  `languages/<id>/notional-machine.md`; every module beneath it is a lens on the
+  canon (human ruling 2026-09-21).
+- **projection** — what a language level is to its language's canon: a filter on
+  static code for the orchestrator to gate, defining a sub-language, not a
+  different language (human ruling 2026-09-21).
+- **container directory** — a directory that holds modules and no machinery of
+  its own (`contracts/`, `lenses/`, `languages/`, `languages/<id>/`, the `lib/`
+  shelves); it carries a README written for a cold start and no DOCS (human
+  ruling 2026-09-21).
 - **evaluator** — the headless runner kind of study utility: its main operation
   executes code and emits events. Evaluators are consumed by lenses and never
   rendered themselves; a lens is never an evaluator. (Deliberately not "the
@@ -406,10 +425,14 @@ documents, and UI copy use them consistently.
   levels never ship lenses.
 - **notional machine (NM)** — a semantic model of how a machine reads or
   executes a program: the bounded conceptual machine a learner can hold in their
-  head. A language level's NM models how JavaScript executes, and that content
-  lives with its level; a region that models a different machine documents it in
-  its own `notional-machine.md` twin (embody's models the factory and the
-  ECMA-262 scanner; `lib/questioning/` carries its own).
+  head. One canon per language — `languages/<id>/notional-machine.md` — and
+  every module beneath it is a lens on that canon: re-interpretive, subtractive,
+  never a second language; a level's NM is a projection, and a module without
+  its own inherits the canon (human ruling 2026-09-21). Today the JavaScript
+  canon is unwritten and three modules carry their own
+  (`languages/js/embodiments/js/`, the reader's; `languages/js/levels/jej/`, a
+  projection; `languages/js/lib/questioning/`); the evaluator kind's is the
+  contract's.
 - **JEJ (Just Enough JavaScript)** — the first language level: just enough
   JavaScript to write imperative, text-and-number interactive programs on a
   precise, bounded notional machine.
@@ -445,8 +468,10 @@ documents, and UI copy use them consistently.
 
 ## The shape of the package
 
-Six regions, mirroring the story above. Each region documents itself in its own
-README and DOCS. (Solid arrows: builds or drives; dotted: consults.)
+Six regions, mirroring the story above — roles, not directories. Each module
+documents itself in its own README and DOCS; a container directory carries a
+README alone (human ruling 2026-09-21). (Solid arrows: builds or drives; dotted:
+consults.)
 
 ```mermaid
 flowchart TD
@@ -474,10 +499,27 @@ flowchart TD
 | **embodiment factory**    | turns a snippet into the frozen embodiment, level-blind                                                                                   |
 | **shared leaf libraries** | parsing, the execution engine, configuration merging                                                                                      |
 
+The table's examples are the pre-transport layout's — parsing and the execution
+engine now sit under `languages/js/lib/`, and `lib/` holds the generic leaves;
+U0 rewrites this section. Since the layout transport of 2026-09-21/22 those
+roles are laid out along a language axis: the four kind contracts in
+[`contracts/`](./contracts/README.md); the text lenses in
+[`lenses/`](./lenses/README.md); everything that knows a language under
+[`languages/<id>/`](./languages/README.md) — its embodiment modules, machine
+lenses, evaluators, levels, translations and private leaves; the orchestrator in
+[`orchestrate/`](./orchestrate/README.md), with telemetry; the generic leaves in
+[`lib/`](./lib/README.md). Each container directory carries a README written for
+a cold start, and the language axis's README states the rules every language
+directory obeys.
+
 ## Navigation
 
 - Parent: [`src/lib/`](../README.md)
 - [`DOCS.md`](./DOCS.md) — the package-level architectural sketch: execution
   phases, data flow, structural constraints.
+- [`contracts/`](./contracts/README.md) · [`lenses/`](./lenses/README.md) ·
+  [`languages/`](./languages/README.md) ·
+  [`orchestrate/`](./orchestrate/README.md) · [`lib/`](./lib/README.md) — the
+  five top-level directories, each with a README for a cold start.
 - [`WORKFLOWS.md`](./WORKFLOWS.md) — the model in motion: an author curating a
   snippet, a learner studying pasted code.

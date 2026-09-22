@@ -1,109 +1,95 @@
-<!-- cspell:ignore socratizing quizzing unbuilt -->
+<!-- cspell:ignore embodiments -->
 
 # lib
 
 Shared leaf libraries of the study-lenses package: peer-independent machinery
 any region may import directly. Nothing here knows the package's domain — no
-lifecycle phases, no levels, no lenses; each library states its own contract in
-its own directory. A leaf may consume embody's **structural fact-types** (a
-scope graph, an AST) **type-only** when that structure is the leaf's own
-subject: a type-only import creates no runtime dependency and no import cycle —
-and no cycle can arise from the other direction either, because a leaf never
-runtime-imports a package region, while a region may call a leaf (embody
-runtime-imports one, `scanning/`, to derive its tokens-stage input-element
-sequence — human ruling 2026-08-18). The leaf stays blind to the lifecycle,
-levels, and lenses built on those facts. This is a widening of the original "no
-package region even for types" rule, scoped to structural fact-types a leaf
-genuinely projects.
+lifecycle phases, no levels, no lenses — and, since the layout transport of
+2026-09-21/22, nothing here knows a language either: a leaf that knows one lives
+under that language ([`../languages/<id>/lib/`](../languages/README.md)), and
+the test for staying here is the one the human put to two candidates on
+2026-09-21 — "could these ever be used by other language evaluators?" — which
+measured generic for both. Each library states its own contract in its own
+directory.
 
-Two entries below are parent directories, not leaves. `scheming/` holds a family
-of one subject — Scheme: machinery that knows the language and nothing of the
-package built on it. It is admissible on this tier's own terms, and for the same
-reason the existing leaves are: knowing a language is not knowing the package's
-domain. Its members are language-level-blind, lens-blind and lifecycle-blind
-exactly as `scanning/` and `classifying/` are, and they carry Scheme knowledge
-where those carry JavaScript knowledge. The parent directory itself adds no
-machinery — it composes nothing and runs nothing — and exists to scope the
-family and state its admission rule. **That is no longer true of the region as a
-whole**, and the sentence that said so is amended rather than argued around
-(2026-09-17): `scheming/lib/` is a sub-tier holding the lexical contract two
-members share. Like `questioning/`'s own shared truth, it is imported **down**
-into by the family's members and imports none of them back, so nothing on this
-tier reaches through it and the parent is still not a layer.
+A leaf may consume a contract's **structural fact-types** (a scope graph, an
+AST) **type-only** when that structure is the leaf's own subject: a type-only
+import creates no runtime dependency and no import cycle — and no cycle can
+arise from the other direction either, because a leaf never runtime-imports a
+package region, while a region may call a leaf (the JavaScript module
+runtime-imports `scanning/`, then a member of this tier, to derive its
+tokens-stage input-element sequence — human ruling 2026-08-18). The leaf stays
+blind to the lifecycle, levels, and lenses built on those facts. This is a
+widening of the original "no package region even for types" rule, scoped to
+structural fact-types a leaf genuinely projects; the ruling's wording was
+"embody's structural fact-types", and this document now says "a contract's"
+because the fact-types a leaf projects are published by the embodiment contract
+under `contracts/embody/` — a re-spelling of the same permission, rowed in the
+ledger.
 
-The other is `questioning/`, which holds a family of one kind — questioners —
-plus, in the parent itself, only the kind's definition and shared truth (the
-`Questioner` envelope, the BLOCK-model grid, taxonomies, leveling) as
-documentation and types. It is admissible on this tier's own terms: the tier's
-"no levels" bar means **language levels**, and the questioning parent and every
-questioner under it are language-level-blind and lens-blind, and read no
-lifecycle payload — the embodiment's study layer crosses the kind's type
-boundary, and a law of the kind bars any questioner from reading it. The tier's
-existing leaves already carry pedagogical domain models (classifying's
-`Category`/`Role`, socratizing's framework stack), so the parent changes the
-tier's depth, not its kind. The parent itself adds no machinery — it composes
-nothing and runs nothing — and what may live inside is governed by the family's
-admission rule: every child implements `Questioner`. Leaf questioners qualify as
-tier leaves in their own right; a higher-order questioner (designated, unbuilt)
-consumes its sibling questioners as its internal strategy, and that reach never
-leaves the family — composition stays inside the parent directory, off the
-tier's shared surface.
-
-- [classifying/](../languages/js/lib/classifying/README.md) — exhaustive,
-  selection-free syntax-element classification: one frozen `ClassifiedToken` per
-  source token (category, role, partner) from a snippet's Acorn tokens + AST.
-- [distilling/](../languages/js/lib/distilling/README.md) — an envelope-free
-  reading of a program's parse and scope-analysis results: one frozen bundle of
-  the token stream, the set-aside comments, the syntax tree, and the escape list
-  of references no program scope resolves — or nothing at all when any stage the
-  bundle needs did not complete. Values, never envelopes.
-- [engine/](../languages/js/lib/engine/README.md) — the generic sandboxed
-  streaming evaluator the evaluators region drives.
-- [local-llm/](./local-llm/README.md) — the device-local LLM runtime: brings a
+- [`environment-refusal/`](./environment-refusal/README.md) — the engine-backed
+  evaluators' shared environment refusal: the machinery's two prerequisites
+  (`Worker`, `SharedArrayBuffer`) read and worded once, so no two evaluators
+  drift on the sentence; host capabilities any worker-hosted evaluator of any
+  language needs.
+- [`execution-handle/`](./execution-handle/README.md) — the execution-handle
+  library: the factory that constructs the evaluator kind's handles, so the
+  consumption laws every evaluator promises (inert creation, ignition, a
+  memoized result, cancel, streaming) are built once and obeyed structurally; it
+  imports only the kind contract's types.
+- [`local-llm/`](./local-llm/README.md) — the device-local LLM runtime: brings a
   small model up on the learner's own machine and turns a prompt into generated
   code, or refuses with a typed cause.
-- [loop-guard/](../languages/js/lib/loop-guard/README.md) — line-preserving
-  loop-guard splicer: finds each guarded loop and splices caller-supplied
-  guard/reset call text into it without moving a line, returning the rewritten
-  source and a count of loops guarded.
-- [questioning/](../languages/js/lib/questioning/README.md) — a family of one
-  kind, questioners: machinery turning embodiment facts into frozen, grid-tagged
-  question items. The parent defines the kind (the `Questioner` envelope, the
-  BLOCK-model grid types) and carries questioning's application of the package
-  pedagogy; today's questioners are socratizing (the open register: questions a
-  human judges) and quizzing (the closed register: questions a machine grades).
-- [scanning/](../languages/js/lib/scanning/README.md) — the specification's own
-  reading of a token stream: one frozen `InputElement` per span (kind, half-open
-  span, verbatim slice, and the indices of the parser tokens it wraps) folded
-  from embody's tokens fact, tiling the source exactly, for consumers that must
-  account for every character rather than every token.
-- [scheming/](../languages/scm/lib/README.md) — a region of one subject, Scheme:
-  machinery that knows the language and nothing of the package built on it,
-  organized by Scheme's own stage list
-  (`source → read → import → expand → evaluate`). Its members are reading — the
-  reader, which drains a whole source string into the datums it contains, with a
-  two-way span projection tying each datum back to its text, or refuses with
-  typed failures — and skimming, a projection of the same stage that drains the
-  same string into a flat n-ary array for a tree view, or into cons cells
-  carrying verbatim lexemes for a box-and-pointer one. Reading's product is a
-  **datum** — plain nested data, cons cells and bare values — not a syntax tree,
-  and not JavaScript. Beneath both sits the region's own `lib/`, holding the
-  lexical seam they share.
-- [scoping/](../languages/js/lib/scoping/README.md) — a flat, per-declaration
-  usage view of a program's variables: one frozen `VariableUsage` per
-  `let`/`const` binding (name, kind, post-declaration read/write counts,
-  declared identifier node, and whether it is exported) folded from embody's
-  scope environment, for scope-aware consumers.
-- [screening/](../languages/js/lib/screening/README.md) — the generic
-  default-deny walk over a curated slice of JavaScript: one frozen `Violation`
-  per place a parsed program leaves the slice an allowlist's node-rule table
-  describes, plus the two data artifacts that walk depends on — the parse
-  settings its soundness is relative to, and the structural floor a caller
-  unions under a table it derived by inventorying an existing program.
+
+## Where the rest went
+
+Until the transport this shelf also held the eight JavaScript leaves and the
+Scheme shelf. They are where they belong now, and each states its own contract
+there:
+
+- `classifying/`, `distilling/`, `engine/`, `loop-guard/`, `questioning/`,
+  `scanning/`, `scoping/`, `screening/` →
+  [`../languages/js/lib/`](../languages/js/README.md) — acorn or eslint-scope at
+  runtime, or importers of the JavaScript module's facts (`loop-guard` by the
+  human's word: "that implementation is js-specific", 2026-09-21).
+- `scheming/` — the shelf of Scheme machinery, with its `reading/`, `skimming/`,
+  its own inner `lib/lexing/` and its sandbox →
+  [`../languages/scm/`](../languages/scm/README.md). The admission argument this
+  README used to make for it — knowing a language is not knowing the package's
+  domain — is stated as the language axis's rule in
+  [`../languages/README.md`](../languages/README.md); the amendment of
+  2026-09-17 that made `scheming/lib/` a sub-tier (imported down into by the
+  family's members and importing none of them back, so the parent is still not a
+  layer) moved with the shelf and stands in its own README.
+- `questioning/`'s admission argument — the tier's "no levels" bar means
+  language levels, every child implements `Questioner`, a higher-order
+  questioner composes its siblings inside the family — moved with it:
+  [`../languages/js/lib/README.md`](../languages/js/lib/README.md) points at it,
+  and
+  [`../languages/js/lib/questioning/README.md`](../languages/js/lib/questioning/README.md)
+  makes it.
+
+Two members arrived with the transport from the evaluators' shelf:
+`execution-handle` and `environment-refusal`, which import only the evaluator
+contract's types and word nothing about JavaScript. The rule that decides is a
+test of need — the human's "could these ever be used by other language
+evaluators?" — and a consumer arriving from outside a language is that need
+showing, the hoisting trigger, not the definition
+([`../languages/README.md`](../languages/README.md) states it).
 
 This tier directory carries a `README.md` and no `DOCS.md`: a `lib/` tier is a
 shelf of independent leaves rather than one functional unit, so it has no single
-architecture to describe and no data flow of its own (human ruling 2026-09-16).
-Each entry below states its own, in its own directory.
+architecture to describe and no data flow of its own (human ruling 2026-09-16,
+generalised to every container directory on 2026-09-21). Each entry above states
+its own, in its own directory.
 
-Package root: [../README.md](../README.md).
+## Navigation
+
+- Parent: [`../README.md`](../README.md) — the package.
+- Siblings: [`../contracts/`](../contracts/README.md),
+  [`../lenses/`](../lenses/README.md),
+  [`../languages/`](../languages/README.md),
+  [`../orchestrate/`](../orchestrate/README.md).
+- The language-private shelves:
+  [`../languages/js/lib/`](../languages/js/lib/README.md),
+  [`../languages/scm/lib/`](../languages/scm/lib/README.md).

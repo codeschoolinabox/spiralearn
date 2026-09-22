@@ -4,7 +4,8 @@ Spine-level architecture for the contract described in [README.md](./README.md).
 The package sketch ([../../DOCS.md](../../DOCS.md)) owns the package-level shape
 — the seams above this contract; its own derive phase and embodiment node are
 the orchestrator's to state under it. Each language module owns its own sketch
-under its directory ([`js/DOCS.md`](../../languages/js/embodiments/js/DOCS.md)
+under its directory
+([`languages/js/embodiments/js/DOCS.md`](../../languages/js/embodiments/js/DOCS.md)
 is the JavaScript module's). This document constrains only what every module and
 every consumer share.
 

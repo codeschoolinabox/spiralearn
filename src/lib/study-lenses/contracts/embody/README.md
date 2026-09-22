@@ -2,13 +2,14 @@
 
 The embodiment spine. Every region that renders or consults the program works
 from one question — _what is true about this program?_ — and the answer is built
-per language, by an **embodiment module** that lives in its own directory here
-(`js/` holds the JavaScript one). This directory holds nothing that runs in a
-learner's session: it states what every module publishes and what every consumer
-may rely on — the snippet, the module contract, the embodiment envelope, and the
-join contract a second language is held to. The package
-[README](../../README.md) owns what the shared words mean; this document owns
-the contract they name.
+per language, by an **embodiment module** that lives in its own directory under
+the language axis, [`languages/<id>/embodiments/`](../../languages/README.md)
+(`languages/js/embodiments/js/` holds the JavaScript one). This directory holds
+nothing that runs in a learner's session: it states what every module publishes
+and what every consumer may rely on — the snippet, the module contract, the
+embodiment envelope, and the join contract a second language is held to. The
+package [README](../../README.md) owns what the shared words mean; this document
+owns the contract they name.
 
 The centre of the design is the human's (human ruling 2026-09-16): everything
 centres on the snippet's code and language; the orchestrator manages the study
@@ -275,14 +276,14 @@ live-green: a types-only contract has no behaviour to bank skipped.
 
 ## What lives here
 
-| File                                                 | Audience       | What it is                                                                       |
-| ---------------------------------------------------- | -------------- | -------------------------------------------------------------------------------- |
-| `README.md` (this)                                   | contributors   | the spine's domain model and glossary                                            |
-| [`DOCS.md`](./DOCS.md)                               | developers     | the architectural sketch: the data's journey and the constraints on every module |
-| [`types.ts`](./types.ts)                             | every consumer | the contract — the snippet, the module, the embodiment, the two applicabilities  |
-| `tests/type-contracts.test.ts`                       | implementers   | the type-level claims, live-green                                                |
-| `tests/conformance/`                                 | implementers   | the behavioural bar, one spec module per clause, registered by each module       |
-| [`js/`](../../languages/js/embodiments/js/README.md) | contributors   | the JavaScript embodiment module, with its own documents, twins and tests        |
+| File                                                                          | Audience       | What it is                                                                       |
+| ----------------------------------------------------------------------------- | -------------- | -------------------------------------------------------------------------------- |
+| `README.md` (this)                                                            | contributors   | the spine's domain model and glossary                                            |
+| [`DOCS.md`](./DOCS.md)                                                        | developers     | the architectural sketch: the data's journey and the constraints on every module |
+| [`types.ts`](./types.ts)                                                      | every consumer | the contract — the snippet, the module, the embodiment, the two applicabilities  |
+| `tests/type-contracts.test.ts`                                                | implementers   | the type-level claims, live-green                                                |
+| `tests/conformance/`                                                          | implementers   | the behavioural bar, one spec module per clause, registered by each module       |
+| [`languages/js/embodiments/js/`](../../languages/js/embodiments/js/README.md) | contributors   | the JavaScript embodiment module, with its own documents, twins and tests        |
 
 ## Glossary — the spine's terms
 
@@ -373,7 +374,7 @@ the spine owns.
 - [`DOCS.md`](./DOCS.md) — the architectural sketch, the data flow and the
   structural constraints.
 - [`types.ts`](./types.ts) — the contract.
-- [`js/`](../../languages/js/embodiments/js/README.md) — the JavaScript
-  embodiment module.
+- [`languages/js/embodiments/js/`](../../languages/js/embodiments/js/README.md)
+  — the JavaScript embodiment module.
 - [`../../orchestrate/`](../../orchestrate/README.md) — the study, the rosters,
   the language table, the intake.

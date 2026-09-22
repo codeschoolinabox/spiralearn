@@ -457,9 +457,10 @@ row 23 · baseline: src/lib/study-lenses/README.md § Glossary — the ubiquitou
 row 23 · quoted: These terms are the naming contract for the whole package · applicability · embodiment · Facts · snippet · snippet type · lifecycle · phase accessibility
 row 23 · detail: from unit 1 on the locators read the index (the package README is in unit 1's pathspec); the old heads read 6 because snippet type is renamed goal in place (row 45); the entry count 27 = 23 + facts, language, embodiment module, active embodiment (rows 46–49)
 row 23 · discharged by: rows 38–49 (a tree state)
-row 23 · locator: awk '/^## Glossary — the ubiquitous language/{f=1;next} f&&/^## /{f=0} f' <(git show HEAD:src/lib/study-lenses/README.md) | grep -cE '^- \*\*(snippet|snippet type|embodiment|applicability|Facts|lifecycle|phase accessibility)\*\*' → 6
-row 23 · locator: awk '/^## Glossary — the ubiquitous language/{f=1;next} f&&/^## /{f=0} f' <(git show HEAD:src/lib/study-lenses/README.md) | grep -c '^- \*\*' → 27
-row 23 · locator: awk '/^## Glossary — the ubiquitous language/{f=1;next} f&&/^## /{f=0} f' <(git show HEAD:src/lib/study-lenses/README.md) | grep -cE '^- \*\*(`facts`|language|embodiment module|active embodiment|goal)\*\*' → 5
+row 23 · locator: awk '/^## Glossary — the ubiquitous language/{f=1;next} f&&/^## /{f=0} f' <(git show :src/lib/study-lenses/README.md) | grep -cE '^- \*\*(snippet|snippet type|embodiment|applicability|Facts|lifecycle|phase accessibility)\*\*' → 6
+row 23 · locator: awk '/^## Glossary — the ubiquitous language/{f=1;next} f&&/^## /{f=0} f' <(git show :src/lib/study-lenses/README.md) | grep -c '^- \*\*' → 32
+row 23 · detail: at the layout transport's authored follow-up (2026-09-22) the package README is in the pathspec, so these three locators read the index; the entry count 27 becomes 32 by row 131's five entries (text lens, machine lens, canon, projection, container directory); the next ledger touch flips them back to HEAD:
+row 23 · locator: awk '/^## Glossary — the ubiquitous language/{f=1;next} f&&/^## /{f=0} f' <(git show :src/lib/study-lenses/README.md) | grep -cE '^- \*\*(`facts`|language|embodiment module|active embodiment|goal)\*\*' → 5
 row 24 · baseline: src/lib/study-lenses/README.md at e28145f2, §§ The five phases and The lifecycle is the interaction model, the opening sentence
 row 24 · quoted: An interactive JavaScript study environment · Every phase is a step the language specification itself names · the five-step journey; the interaction model itself
 row 24 · discharged by: —
@@ -889,9 +890,10 @@ row 75 · discharged by: the move (a tree state)
 row 75 · locator: git grep -c 'languages/js/lib/' 67f85e3d -- src/lib/study-lenses/lib/scheming | cut -d: -f3 | tr '\n' ' ' → 1 4
 row 76 · baseline: src/lib/study-lenses/lib/README.md at 3beb7732
 row 76 · quoted: - [`engine`](./engine/README.md)
-row 76 · discharged by: —
-row 76 · locator: git show HEAD:src/lib/study-lenses/lib/README.md | grep -c 'languages/js/lib/' → 8
-row 76 · locator: git grep -c 'languages/scm/' HEAD -- src/lib/study-lenses/lib/README.md | cut -d: -f3 → 1
+row 76 · discharged by: the layout transport's authored follow-up (a tree state)
+row 76 · locator: git grep --cached -cE '^- \[`(classifying|distilling|engine|loop-guard|questioning|scanning|scoping|screening)/`\]' -- src/lib/study-lenses/lib/README.md | wc -l → 0
+row 76 · locator: git grep --cached -c 'Where the rest went' -- src/lib/study-lenses/lib/README.md | cut -d: -f2 → 1
+row 76 · detail: rewritten at the authored follow-up (2026-09-22): the inventory lists the three generic leaves that remain and, under a heading of their own, where the eight JavaScript leaves and the Scheme shelf went and why; the rewrite's first draft dropped three clauses of the tier's rules and two admission arguments unenumerated and re-spelled one ruling — ar-1's finding, row 134 — and the landed text restores the clauses in place and points where the arguments moved; the language-blindness is stated as the axis's rule in languages/README.md
 row 76 · detail: at the layout transport's seventh commit (2026-09-22) the inventory's scheming entry joins the eight: its link now names languages/scm/lib/README.md and its prose still calls scheming a member of lib/ — the same rewrite, by the same follow-up
 row 77 · baseline: src/lib/study-lenses/lib/questioning/quizzing/LOSS-LEDGER.md at 3beb7732
 row 77 · quoted: '../../../../embody/index.js'
@@ -966,8 +968,10 @@ row 85 · locator: git diff -M --word-diff=porcelain --word-diff-regex='[^[:spac
 row 85 · locator: git show ed7f884a:src/lib/study-lenses/languages/js/lib/questioning/quizzing/LOSS-LEDGER.md | grep -c 'languages/js/embodiments/js/types.ts' → 1
 row 86 · baseline: src/lib/study-lenses/embody/README.md and DOCS.md at 67f85e3d
 row 86 · quoted: (`js/` holds the JavaScript one) · [`js/`](../languages/js/embodiments/js/README.md) · ([`js/DOCS.md`](../languages/js/embodiments/js/DOCS.md)
-row 86 · discharged by: —
-row 86 · locator: git grep -c '`js/' HEAD -- src/lib/study-lenses/contracts/embody/README.md src/lib/study-lenses/contracts/embody/DOCS.md | cut -d: -f3 | tr '\n' ' ' → 1 3
+row 86 · discharged by: the layout transport's authored follow-up (a tree state)
+row 86 · locator: git grep --cached -c '`js/' -- src/lib/study-lenses/contracts/embody/README.md src/lib/study-lenses/contracts/embody/DOCS.md | wc -l → 0
+row 86 · locator: git grep --cached -c 'languages/js/embodiments/js/' -- src/lib/study-lenses/contracts/embody/README.md src/lib/study-lenses/contracts/embody/DOCS.md | cut -d: -f2 | tr '\n' ' ' → 1 3
+row 86 · detail: reworded at the authored follow-up (2026-09-22): the shell README's sentence now says a module lives under languages/<id>/embodiments/ (the JS one at languages/js/embodiments/js/), and its table row, its navigation entry and the DOCS label name the module by that path
 row 87 · baseline: src/lib/study-lenses/evaluators-deprecated/danger/** at 3beb7732
 row 87 · quoted: n/a — a directory the deletion removes whole
 row 87 · discharged by: —
@@ -1028,8 +1032,10 @@ row 93 · discharged by: the move (a tree state)
 row 93 · locator: git diff -M -U0 ed7f884a 5a709980 -- src | awk '/^diff --git/{f=($0 ~ /(run|intercept)\/(create-run-handle|create-intercept-handle|index|serve-ask|types)\.ts$|(run|intercept)\/tests\/(run|intercept)\.test\.ts$/)} f && /^[-+]import/{n++} END{print n+0}' → 56
 row 94 · baseline: src/lib/study-lenses/evaluators/lib/README.md at ed7f884a
 row 94 · quoted: - [`guarded-worker-base/`](./guarded-worker-base/README.md)
-row 94 · discharged by: —
-row 94 · locator: git grep -cE '\]\(\./(guarded-worker-base|iteration-guard|step-instrumentation)/README\.md\)|\]\((\.\./)+lib/(execution-handle|environment-refusal)/README\.md\)' HEAD -- src/lib/study-lenses/languages/js/evaluators/lib/README.md | cut -d: -f3 → 5
+row 94 · discharged by: the layout transport's authored follow-up (a tree state)
+row 94 · locator: git grep --cached -cE '^- \[`(environment-refusal|execution-handle)/`\]\(\./' -- src/lib/study-lenses/languages/js/evaluators/lib/README.md | wc -l → 0
+row 94 · locator: git grep --cached -c 'What left this shelf' -- src/lib/study-lenses/languages/js/evaluators/lib/README.md | cut -d: -f2 → 1
+row 94 · detail: rewritten at the authored follow-up (2026-09-22): titled by its path, listing the three JavaScript leaves as members and the two generic ones under what left, with the hoisting trigger named as the human's question of 2026-09-21
 row 94 · locator: git ls-files src/lib/study-lenses/evaluators src/lib/study-lenses/languages/js/evaluators/lib/README.md | tr '\n' ' ' → src/lib/study-lenses/languages/js/evaluators/lib/README.md
 row 94 · detail: moved to languages/js/evaluators/lib/README.md at the layout transport's sixth commit (2026-09-22), the shelf it describes (row 108); its five inventory links now read ./<leaf>/README.md for the three JavaScript leaves and ../../../../lib/<leaf>/README.md for the two generic ones; the prose still calls all five members of one shelf — rewritten with rows by the authored follow-up
 row 95 · baseline: .prettierignore at ed7f884a
@@ -1084,8 +1090,10 @@ row 99 · discharged by: the move (a tree state)
 row 99 · locator: git diff -M -U0 5a709980 dc970553 -- src | awk '/^diff --git/{f=($0 ~ /levels\/jej\/(check-undeclared-globals|validate)\.ts$|levels\/jej\/tests\/validate\.test\.ts$|orchestrate\/lib\/composing\/(built-in-levels\.ts|tests\/join-level-roster\.test\.ts)$|orchestrate\/lib\/validating\/tests\/(create-memoized-validate|parse-facts-seam)\.test\.ts$|orchestrate\/tests\/(derive-study\.test\.ts|index\.test\.tsx)$/)} f && /^[-+]import/{n++} END{print n+0}' → 26
 row 100 · baseline: src/lib/study-lenses/language-levels/README.md at 5a709980
 row 100 · quoted: scaffold/       the injected-only exemplar level — never on the built-in roster
-row 100 · discharged by: —
-row 100 · locator: git grep -c 'scaffold/\|jej/' HEAD -- src/lib/study-lenses/contracts/levels/README.md | cut -d: -f3 → 3
+row 100 · discharged by: the layout transport's authored follow-up (a tree state)
+row 100 · locator: git grep --cached -cE '^  (<key>|scaffold)/' -- src/lib/study-lenses/contracts/levels/README.md | wc -l → 0
+row 100 · locator: git grep --cached -c 'languages/js/levels/' -- src/lib/study-lenses/contracts/levels/README.md | cut -d: -f2 → 4
+row 100 · detail: reworded at the authored follow-up (2026-09-22): the drawing shows the contract's three files, and a paragraph says the levels live under languages/<id>/levels/ and are projections of the language's notional machine (the human's words of 2026-09-21), which U5's Phase 0 states in full
 ```
 
 **Commit 5 — `lenses/{scanme,spellme,quiz,socratize,debug-props}` →
@@ -1132,10 +1140,12 @@ row 104 · discharged by: the move (a tree state)
 row 104 · locator: git diff -M -U0 dc970553 033dbeb9 -- src | awk '/^diff --git/{f=($0 ~ /js\/lenses\/(debug-props\/(core|types)|quiz\/core|socratize\/core|spellme\/core)\.ts$/)} f && /^[-+]import/{n++} END{print n+0}' → 18
 row 105 · baseline: src/lib/study-lenses/lenses/README.md at dc970553
 row 105 · quoted: - [`scanme/`](./scanme/README.md)
-row 105 · discharged by: —
+row 105 · discharged by: the layout transport's authored follow-up (a tree state)
 row 105 · locator: git grep -c 'languages/js/lenses/' HEAD -- src/lib/study-lenses/contracts/lenses/README.md | cut -d: -f3 → 5
 row 105 · detail: moved to contracts/lenses/README.md at the layout transport's sixth commit (2026-09-22); src/lib/study-lenses/lenses/ holds parsons, writeme, lib and agent-lenses.concept.md and no README until the authored follow-up writes the text-lens shelf's
-row 105 · locator: git ls-files src/lib/study-lenses/lenses | cut -d/ -f5 | sort -u | tr '\n' ' ' → agent-lenses.concept.md lib parsons writeme
+row 105 · locator: git ls-files src/lib/study-lenses/lenses | cut -d/ -f5 | sort -u | tr '\n' ' ' → README.md agent-lenses.concept.md lib parsons writeme
+row 105 · locator: git grep --cached -c 'text lens' -- src/lib/study-lenses/lenses/README.md | cut -d: -f2 → 10
+row 105 · detail: lenses/README.md re-created at the authored follow-up (2026-09-22) as the text-lens shelf's document, carrying the text/machine line verbatim; contracts/lenses/README.md keeps the contract's prose (its five links into languages/js/lenses/ and its roster paragraph are U3's)
 ```
 
 **Commit 6 — the four spines → `contracts/{embody,lenses,evaluators,levels}/`,
@@ -1271,7 +1281,8 @@ row 119 · detail: no eslint --fix this time — the moved code's specifiers kep
 row 120 · baseline: the shelf's documents at 3c3f15b2
 row 120 · quoted: It sits under the shared [`lib/`](../README.md) tier · # lib/scheming · **`lenses/lib/scheme/` may import `lexing/scan.js`** (human ruling 2026-09-18)
 row 120 · discharged by: —
-row 120 · locator: git grep --cached -c 'lib/scheming\|lenses/lib/scheme' -- src/lib/study-lenses/languages/scm | awk -F: '{s+=$2} END{print s}' → 17
+row 120 · locator: git grep --cached -c 'lib/scheming\|lenses/lib/scheme' -- src/lib/study-lenses/languages/scm ':!src/lib/study-lenses/languages/scm/README.md' ':!src/lib/study-lenses/languages/scm/lenses/README.md' ':!src/lib/study-lenses/languages/scm/lenses/lib/README.md' | awk -F: '{s+=$2} END{print s}' → 17
+row 120 · detail: languages/scm/README.md and languages/scm/lenses/{,lib/}README.md, Track A's container documents (authored follow-up, 2026-09-22), name the old paths in their own account of the move (three times, none, once) and are excluded from this count, which is the peers' documents' alone
 row 120 · locator: git grep --cached -c 'scheming/reading' -- src/lib/study-lenses/languages/scm/sandbox/index.html | cut -d: -f2 → 1
 row 121 · baseline: src/lib/study-lenses/lenses/lib/README.md at 3c3f15b2
 row 121 · quoted: - [`scheme/`](./scheme/README.md)
@@ -1333,34 +1344,97 @@ does not fire.
 row 125 · baseline: src/lib/embody/** at 6c21dc3a
 row 125 · quoted: n/a — a whole-directory rename
 row 125 · discharged by: the move (a tree state)
-row 125 · locator: git ls-files src/lib/embody--deprecated | wc -l → 356
-row 125 · locator: git ls-files src/lib/embody | wc -l → 0
-row 125 · locator: git diff --cached -M --name-status 6c21dc3a -- src/lib/embody src/lib/embody--deprecated | grep -c '^R100' → 356
+row 125 · locator: git ls-tree -r --name-only 01188bc4 -- src/lib/embody--deprecated | wc -l → 356
+row 125 · locator: git ls-tree -r --name-only 01188bc4 -- src/lib/embody | wc -l → 0
+row 125 · locator: git diff -M --name-status 6c21dc3a 01188bc4 -- src/lib/embody src/lib/embody--deprecated | grep -c '^R100' → 356
 row 125 · detail: the gate restated at the new path — npx tsc --noEmit prints exactly nine errors, all under src/lib/embody--deprecated/language-levels/just-enough-javascript/aithor/**, and the unit project's eight foreign failing files include src/lib/embody--deprecated/lib/evaluating/shared/guard-loops/sandbox.test.ts
 row 126 · baseline: the tree at 6c21dc3a
 row 126 · quoted: "src/lib/embody/lib/evaluating/trace/semantics/**" · import embody from '@site/src/lib/embody/index.js'; · [oracle]: ../../../../../embody/lib/evaluating/shared/guard-loops/guard-loops.ts
 row 126 · discharged by: the move (a tree state)
-row 126 · locator: git grep --cached -n 'src/lib/embody/' -- . ':!.planning-handoffs' ':!*LOSS-LEDGER.md' ':!START-HERE-paren-truth-followups.md' ':!spiralearn' ':!*.claude-delete-if-stale.md' | wc -l → 0
-row 126 · locator: git grep --cached -c 'src/lib/embody--deprecated/' -- tsconfig.json eslint.config.mjs | cut -d: -f2 | tr '\n' ' ' → 8 7
-row 126 · locator: git grep --cached -c '@site/src/lib/embody--deprecated/' -- src/pages | cut -d: -f2 | tr '\n' ' ' → 1 1 1 1 2 1
-row 126 · locator: git grep --cached -c 'src/lib/embody--deprecated/' -- .claude/skills/aran-weaving/SKILL.md .claude/skills/aran-weaving/references/quarry-map.md DEV-READABILITY-PATTERNS.md | cut -d: -f2 | tr '\n' ' ' → 1 1 1
+row 126 · locator: git grep -n 'src/lib/embody/' 01188bc4 -- . ':!.planning-handoffs' ':!*LOSS-LEDGER.md' ':!START-HERE-paren-truth-followups.md' ':!spiralearn' ':!*.claude-delete-if-stale.md' | wc -l → 0
+row 126 · locator: git grep -c 'src/lib/embody--deprecated/' 01188bc4 -- tsconfig.json eslint.config.mjs | cut -d: -f3 | tr '\n' ' ' → 8 7
+row 126 · locator: git grep -c '@site/src/lib/embody--deprecated/' 01188bc4 -- src/pages | cut -d: -f3 | tr '\n' ' ' → 1 1 1 1 2 1
+row 126 · locator: git grep -c 'src/lib/embody--deprecated/' 01188bc4 -- .claude/skills/aran-weaving/SKILL.md .claude/skills/aran-weaving/references/quarry-map.md DEV-READABILITY-PATTERNS.md | cut -d: -f3 | tr '\n' ' ' → 1 1 1
 row 126 · detail: the mentions that stay are dated records — the quarry's PHASE-1-HANDOFF (three lines), the quizzing LOSS-LEDGER's fixture line, START-HERE-* and the curriculum's prose — by this ledger's rule and row 9
 row 127 · baseline: src/lib/study-lenses--deprecated-architecture/** at 6c21dc3a
 row 127 · quoted: import embody from '../../../../embody/index.js';
 row 127 · discharged by: the move (a tree state)
-row 127 · locator: git grep --cached -nE "(\.\./)+embody--deprecated/" -- src/lib/study-lenses--deprecated-architecture | wc -l → 178
-row 127 · locator: git grep --cached -nE "(\.\./)+embody(/|['\"])" -- src/lib/study-lenses--deprecated-architecture | wc -l → 203
-row 127 · locator: git grep --cached -l 'study-lenses--deprecated-architecture' -- src/pages | wc -l → 10
+row 127 · locator: git grep -nE "(\.\./)+embody--deprecated/" 01188bc4 -- src/lib/study-lenses--deprecated-architecture | wc -l → 178
+row 127 · locator: git grep -nE "(\.\./)+embody(/|['\"])" 01188bc4 -- src/lib/study-lenses--deprecated-architecture | wc -l → 203
+row 127 · locator: git grep -l 'study-lenses--deprecated-architecture' 01188bc4 -- src/pages | wc -l → 10
 row 127 · detail: the 203 are the tree's references to its own embody/ subtree (sixteen files), which the lexical resolver leaves alone because they resolve under the tree, not under src/lib/embody/; without the 178 re-points tsc reported errors in that tree — the gate's nine plus dozens — because the ten src/pages files pull it into the program
 row 128 · baseline: the 13 files at 6c21dc3a, each prettier-clean there
 row 128 · quoted: n/a — whitespace, trailing commas and two prettier-ignore lines
 row 128 · discharged by: the move (a tree state)
-row 128 · locator: git diff --cached -M --word-diff=porcelain --word-diff-regex='[^[:space:]]+' 6c21dc3a -- src tsconfig.json eslint.config.mjs DEV-READABILITY-PATTERNS.md .claude | grep -E '^[-+][^-+]' | awk '{s=substr($0,1,1); for(i=1;i<=NF;i++){t=$i; if(i==1) t=substr(t,2); if(t=="") continue; if(index(t,"/")) continue; sub(/,$/,"",t); c[s t]++}} END{n=0; for(k in c){s=substr(k,1,1); t=substr(k,2); o=(s=="-")?"+":"-"; m=((o t) in c)?c[o t]:0; if(m!=c[k]) n++}; print n}' → 3
-row 128 · locator: git grep --cached -c 'prettier-ignore' -- src/lib/study-lenses/languages/js/lib/loop-guard/README.md | cut -d: -f2 → 4
+row 128 · locator: git diff -M --word-diff=porcelain --word-diff-regex='[^[:space:]]+' 6c21dc3a 01188bc4 -- src tsconfig.json eslint.config.mjs DEV-READABILITY-PATTERNS.md .claude | grep -E '^[-+][^-+]' | awk '{s=substr($0,1,1); for(i=1;i<=NF;i++){t=$i; if(i==1) t=substr(t,2); if(t=="") continue; if(index(t,"/")) continue; sub(/,$/,"",t); c[s t]++}} END{n=0; for(k in c){s=substr(k,1,1); t=substr(k,2); o=(s=="-")?"+":"-"; m=((o t) in c)?c[o t]:0; if(m!=c[k]) n++}; print n}' → 3
+row 128 · locator: git grep -c 'prettier-ignore' 01188bc4 -- src/lib/study-lenses/languages/js/lib/loop-guard/README.md | cut -d: -f3 → 4
 row 129 · baseline: src/pages/blanks-preview.tsx at 6c21dc3a
 row 129 · quoted: n/a — the errors are the file's own
 row 129 · discharged by: —
 row 129 · locator: git diff --cached -M -U0 6c21dc3a -- src/pages/blanks-preview.tsx | grep -cE '^[-+][^-+]' → 2
+```
+
+**The authored follow-up — the first documents of the new layout.** Docs-only:
+eleven container READMEs written (five, then six more on ar-1's finding), two
+inventory READMEs rewritten, and the prose the transport left describing the old
+layout reworded — rows 76, 86, 94, 100 and 105 discharged; commit 9's
+commit-fact rows 125–128 pinned to `01188bc4`; row 120's count narrowed to the
+peers' documents; block 10's pin → `01188bc4`; no check block of § Verification
+changes, so `ar-2` does not fire; `ar-1` runs over the READMEs (the container's
+twin value is `none`, so the README is the complete input).
+
+| #   | item                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | disposition                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | closer | verified |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | -------- |
+| 130 | the eleven container READMEs — `contracts/README.md`, `lenses/README.md`, `languages/README.md`, `languages/js/README.md`, `languages/scm/README.md`, and, on ar-1's finding that six container directories still had none (`languages/js/lib/README.md` promised by row 76), `languages/js/{lib,lenses,evaluators,levels}/README.md` and `languages/scm/lenses/{,lib/}README.md` — each the record of the rulings that shaped its directory, cited by wording and date, with the directory's members and a cold-start orientation                                                                                                                                      | `noted (authored at the follow-up: U0's 0.1 written early, "detailed enough to carry context for a cold-start agent, not just stubby-stubs" — human ruling 2026-09-21; U0 amends them and does not replace them — the human on ar-1's PAUSE, 2026-09-22: "patch in place, these changes will survive U0"; the text/machine line carried verbatim in lenses/ and languages/ until U3 homes it in the lens contract)`                                                                                                                                                            | U0     |          |
+| 131 | the package README's § The shape of the package (a paragraph on the language axis under its regions table, the table's regions restated as roles, its examples flagged as the pre-transport layout's, the README/DOCS sentence qualified for containers), its glossary (the _embodiment module_ entry's home spelled `languages/<id>/embodiments/<module id>/`; the _lens_ entry widened to the program — embodiment or text; five new entries, _text lens_, _machine lens_, _canon_, _projection_, _container directory_; the _notional machine_ entry restated on the canon rule, its pre-transport path gone), and its § Navigation (the five top-level directories) | `superseded in place (the six-regions story and its diagram stand as roles; the layout sentence beneath them and the glossary's new entries are the transport's, each citing the ruling of 2026-09-21; the _language level_ entry still says "a curated slice of JavaScript" — row 133's, U0's to reword; U0 rewrites the section)`                                                                                                                                                                                                                                            | U0     |          |
+| 132 | the quarry `evaluators-deprecated/` is still cited by twelve live documents and comments (twenty lines) under `contracts/`, `languages/`, `lib/` and `orchestrate/` — the danger evaluator's README, the deprecated port's anatomy, provenance comments in three intercept tests                                                                                                                                                                                                                                                                                                                                                                                        | `noted (the human's deletion has not landed; while the quarry stands the citations resolve, and the follow-up leaves them as paths; when the deletion lands they become git show 3beb7732:src/lib/study-lenses/evaluators-deprecated/<file> references in the same ledger touch — rows 8, 17 and 87)`                                                                                                                                                                                                                                                                          | human  |          |
+| 133 | JavaScript-specific language inside `contracts/` — the embody contract's worked example "the JavaScript module" (README ×7, DOCS ×3, `types.ts` ×2, its test ×3), the level contract's "a curated slice of JavaScript" and its acorn types (README ×2, DOCS ×1, `types.ts` ×2), the evaluator contract's Acorn conventions and "all of JavaScript" (README ×3, `types.ts` ×2), the lens contract's import of the JS module's `Facts`                                                                                                                                                                                                                                    | `noted (human ruling 2026-09-22: "all contracts should be language-agnostic" — the contract Phase 0s' to retire: U0 for the embody contract's example and the package, U3, U4, U5 for the three kinds; the transport moved the text as it was, and the follow-up records rather than rewrites it)`                                                                                                                                                                                                                                                                             | U0     |          |
+| 134 | `lib/README.md`'s rewrite against its text at `01188bc4`: "(a scope graph, an AST)", "to derive its tokens-stage input-element sequence", "This is a widening of the original 'no package region even for types' rule, scoped to structural fact-types a leaf genuinely projects", the `scheming/` admission paragraph with its 2026-09-17 sub-tier amendment, the `questioning/` admission paragraph, nine leaf descriptions — and one re-spelling, "embody's structural fact-types" → "a contract's"                                                                                                                                                                  | `split → rows (the three dropped clauses restored in place, and carried in the rule's JavaScript copy in languages/js/lib/README.md; the two admission arguments moved with their shelves — languages/scm/lib/README.md and languages/js/lib/questioning/README.md — and lib/README.md points at both; the nine descriptions moved to languages/js/lib/README.md and languages/scm/README.md; the re-spelling kept, stated in the sentence as a re-spelling of the 2026-08-18 ruling's permission — the fact-types are published by the embodiment contract — ar-1's finding)` | ledger |          |
+| 135 | `languages/js/evaluators/lib/guarded-worker-base/types.ts:15` imports `HaltPhase` and `SerializeHalt` from the engine, against the shelf README's carried rule that a published `types.ts` re-declares the engine shapes structurally; `step-instrumentation`'s sandbox driver and worker setup import engine types at their seam                                                                                                                                                                                                                                                                                                                                       | `noted (measured at the follow-up on ar-1's finding; the README now states the exception beside the rule; whether guarded-worker-base's types.ts is a published surface the rule binds or an engine-seam module it exempts is U4's to settle when it locks the kind's types.ts)`                                                                                                                                                                                                                                                                                               | U4     |          |
+
+```text
+row 130 · baseline: none — new files at the authored follow-up
+row 130 · quoted: n/a
+row 130 · discharged by: —
+row 130 · locator: git ls-files src/lib/study-lenses/contracts/README.md src/lib/study-lenses/lenses/README.md src/lib/study-lenses/languages/README.md src/lib/study-lenses/languages/js/README.md src/lib/study-lenses/languages/scm/README.md src/lib/study-lenses/languages/js/lib/README.md src/lib/study-lenses/languages/js/lenses/README.md src/lib/study-lenses/languages/js/evaluators/README.md src/lib/study-lenses/languages/js/levels/README.md src/lib/study-lenses/languages/scm/lenses/README.md src/lib/study-lenses/languages/scm/lenses/lib/README.md | wc -l → 11
+row 130 · locator: git grep --cached -l 'ruling' -- src/lib/study-lenses/contracts/README.md src/lib/study-lenses/lenses/README.md src/lib/study-lenses/languages/README.md src/lib/study-lenses/languages/js/README.md src/lib/study-lenses/languages/scm/README.md src/lib/study-lenses/languages/js/lib/README.md src/lib/study-lenses/languages/js/lenses/README.md src/lib/study-lenses/languages/js/evaluators/README.md src/lib/study-lenses/languages/js/levels/README.md src/lib/study-lenses/languages/scm/lenses/README.md src/lib/study-lenses/languages/scm/lenses/lib/README.md | wc -l → 11
+row 130 · detail: ar-1 over the first five (PAUSE 85%) found six false or invented statements — the Scheme embodiment module attributed to Track B's Phase 0 where TRACK-B-LAUNCH.md B6 says "Do not build it early" (Track A wave 3's hollow slice, filled at wave 8), a level shape "one rung per SICP subsection" that no document states (six nested levels, six evaluators), a DEV.md inheritance clause cited in the present tense before its amendment lands, nine drawings where there are eight, the 2026-09-22 ruling's home left empty, a 2026-09-21 ruling dated 2026-09-19 — every one corrected before staging, plus its should-fixes: the edge counts stated with the scope that makes each true, the hoisting rule made one test (need) with the consumption trigger its symptom, the text-lens shelf's residue named (writeme's type import, the tests, js-keywords) and the per-language-data question left open for U3, the scm canon's absence and the shelf's test command stated, navigation sections on every container
+row 130 · locator: git grep --cached -c 'The operational test' -- src/lib/study-lenses/lenses/README.md | cut -d: -f2 → 1
+row 131 · baseline: src/lib/study-lenses/README.md at 01188bc4
+row 131 · quoted: Six regions, mirroring the story above. Each region documents itself in its own README and DOCS. · the passive object under one language directory of the embody region
+row 131 · discharged by: —
+row 131 · locator: git grep --cached -c 'roles, not directories' -- src/lib/study-lenses/README.md | cut -d: -f2 → 1
+row 131 · locator: git grep --cached -c 'languages/<id>/embodiments/<module id>/' -- src/lib/study-lenses/README.md | cut -d: -f2 → 1
+row 131 · locator: git grep --cached -c '\](./\(contracts\|lenses\|languages\|orchestrate\|lib\)/README.md)' -- src/lib/study-lenses/README.md | cut -d: -f2 → 8
+row 131 · locator: git grep --cached -cE '^- \*\*(text lens|machine lens|canon|projection|container directory)\*\*' -- src/lib/study-lenses/README.md | cut -d: -f2 → 5
+row 131 · locator: git grep --cached -c 'container directory carries a' -- src/lib/study-lenses/README.md | cut -d: -f2 → 2
+row 132 · baseline: the tree at 01188bc4
+row 132 · quoted: [`../../evaluators-deprecated/README.md`](../../evaluators-deprecated/README.md)
+row 132 · discharged by: —
+row 132 · locator: git grep --cached -l 'evaluators-deprecated' -- src/lib/study-lenses/contracts src/lib/study-lenses/languages src/lib/study-lenses/lib src/lib/study-lenses/lenses src/lib/study-lenses/orchestrate | wc -l → 12
+row 132 · locator: git ls-files src/lib/study-lenses/evaluators-deprecated | wc -l → 71
+row 133 · baseline: src/lib/study-lenses/contracts/** at 01188bc4
+row 133 · quoted: a curated slice of JavaScript packaged as data and pure functions · The JavaScript module's goals are `module` and `script`.
+row 133 · discharged by: —
+row 133 · locator: git grep --cached -ciE 'javascript|\bjs\b|acorn|eslint|babel|ecmascript|estree|\bnode\b|typescript' -- src/lib/study-lenses/contracts ':!src/lib/study-lenses/contracts/README.md' | cut -d: -f2 | tr '\n' ' ' → 3 7 3 2 3 2 1 2 2
+row 133 · detail: contracts/README.md, the container document that records the ruling, names JavaScript twice to state it and is excluded from the count
+row 133 · locator: git grep --cached -l "from '[./]*languages/js" -- src/lib/study-lenses/contracts | wc -l → 4
+row 134 · baseline: src/lib/study-lenses/lib/README.md at 01188bc4
+row 134 · quoted: scope graph, an AST) **type-only** when that structure is the leaf's own · This is a widening of the original "no
+row 134 · discharged by: the authored follow-up (a tree state)
+row 134 · locator: git show 01188bc4:src/lib/study-lenses/lib/README.md | grep -c 'scope graph, an AST\|tokens-stage input-element\|widening of the original' → 3
+row 134 · locator: git grep --cached -c 'a scope graph, an' -- src/lib/study-lenses/lib/README.md src/lib/study-lenses/languages/js/lib/README.md | cut -d: -f2 | tr '\n' ' ' → 1 1
+row 134 · locator: git grep --cached -c 'widening of the original' -- src/lib/study-lenses/lib/README.md src/lib/study-lenses/languages/js/lib/README.md | cut -d: -f2 | tr '\n' ' ' → 1 1
+row 134 · locator: git grep --cached -c 'input-element sequence' -- src/lib/study-lenses/lib/README.md src/lib/study-lenses/languages/js/lib/README.md | cut -d: -f2 | tr '\n' ' ' → 1 1
+row 134 · locator: git grep --cached -c 'every child implements' -- src/lib/study-lenses/lib/README.md src/lib/study-lenses/languages/js/lib/questioning/README.md | cut -d: -f2 | tr '\n' ' ' → 2 1
+row 134 · locator: git grep --cached -c 'imported down into' -- src/lib/study-lenses/lib/README.md | cut -d: -f2 → 1
+row 134 · locator: git grep --cached -c 'down_ into' -- src/lib/study-lenses/languages/scm/lib/README.md | cut -d: -f2 → 1
+row 134 · locator: git grep --cached -c 're-spelling of the same permission' -- src/lib/study-lenses/lib/README.md | cut -d: -f2 → 1
+row 135 · baseline: src/lib/study-lenses/languages/js/evaluators/lib at 01188bc4
+row 135 · quoted: import type { HaltPhase, SerializeHalt } from '../../../lib/engine/types.js';
+row 135 · discharged by: —
+row 135 · locator: git grep --cached -l 'lib/engine/types.js' -- src/lib/study-lenses/languages/js/evaluators/lib | wc -l → 5
+row 135 · locator: git grep --cached -c 'the measured exception' -- src/lib/study-lenses/languages/js/evaluators/lib/README.md | cut -d: -f2 → 1
 ```
 
 ## Rulings recorded here until their end-state home exists
@@ -1794,6 +1868,28 @@ the human's word is quoted and the agent's reading of it is marked as such.
   `spiralearn/` stay the human's (row 9); the Plan-agent pass waited for the
   rate-limit reset and ran (selected).
 
+- (human ruling 2026-09-22 UTC) **Contracts are language-agnostic.** The human,
+  on reading the transported `contracts/`: "I found some js-specific language in
+  contracts/, all contracts should be language-agnostic." A design ruling for
+  the contract Phase 0s — U0 over the package and the container READMEs, U3, U4
+  and U5 over the lens, evaluator and level contracts — and the target the
+  two-tier lint rule encodes once the three `contracts → languages/js` edges are
+  gone (rows 112–114). Measured at the ruling: the embody contract names "the
+  JavaScript module" as its worked example (seven README lines, three DOCS
+  lines, two `types.ts` comments, three test lines — unit 1's text, landed at
+  `5a7a981b`); the level contract calls a level "a curated slice of JavaScript"
+  and reads acorn's types; the evaluator contract speaks of Acorn's conventions
+  and "all of JavaScript"; the lens contract's `types.ts` imports the JS
+  module's `Facts` (row 133). Home: `contracts/README.md` carries the sentence
+  verbatim; each contract's own Phase 0 retires its share.
+- (human ruling 2026-09-22 UTC) **The follow-up's documents survive U0.** On
+  ar-1's PAUSE over the layout transport's authored follow-up (eleven container
+  READMEs, two inventories rewritten, the package README reworded — every
+  finding applied in place before the word was asked): "patch in place, these
+  changes will survive U0". The READMEs are U0's inputs, not its drafts: the
+  package-level Phase 0 amends them by its own `ar-1` and does not rewrite them
+  from nothing (row 130's disposition).
+
 **One-shot approvals, expired on landing (kept for the record, not standing):**
 (human ruling 2026-09-16, plan mode) the read-only quarry
 `evaluators-deprecated/` receives path-only import re-points — landed at
@@ -2063,7 +2159,7 @@ printf 'relative: %s\nbare: %s\nabsolute: %s\n' "$rel" "$bare" "$abs"
 ```
 
 Block 10, the paragraph-presence scan — every paragraph of the brief and the
-ledger at the previous landed revision of this ledger, pinned (`6c21dc3a`; the
+ledger at the previous landed revision of this ledger, pinned (`01188bc4`; the
 next revision re-pins to the one this commit lands as, so the record stays
 reproducible after landing), that no longer occurs whole in the working copy,
 both sides flattened to one line with single spaces (a re-wrap is invisible, a
@@ -2077,7 +2173,7 @@ line here is reconciled there:
 for f in ledgers/embody.md TRACK-A-LAUNCH.md; do
   p=.planning-handoffs/language-agnostic-study-lenses/$f
   cur=$(awk '/^```+log$/{f=1;next} f&&/^```+$/{f=0;next} !f' "$p" | sed 's/^> //' | tr '\n' ' ' | tr -s ' ')
-  git show "6c21dc3a:$p" | awk -v RS= '{sub(/^> /,""); gsub(/\n> /,"\n"); gsub(/\n/," "); gsub(/ +/," "); print}' | while IFS= read -r para; do
+  git show "01188bc4:$p" | awk -v RS= '{sub(/^> /,""); gsub(/\n> /,"\n"); gsub(/\n/," "); gsub(/ +/," "); print}' | while IFS= read -r para; do
     case "$para" in '|'*|'```'*|'#'*|'- '*|'row '*) continue;; esac
     printf '%s' "$cur" | para="$para" awk '{exit !index($0, ENVIRON["para"])}' || printf '%s: %s\n' "$f" "$(printf '%s' "$para" | cut -c1-60)"
   done
@@ -2186,8 +2282,8 @@ block 6: (silent)
 block 7: (silent)
 block 8: (silent)
 block 9: relative: languages/js/lenses/debug-props/types.ts languages/js/lib/questioning/quizzing/LOSS-LEDGER.md lenses/agent-lenses.concept.md ¶ bare: evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md ¶ absolute: .planning-handoffs/spellme/EMBODY-FLAGS.md START-HERE-paren-truth-followups.md spiralearn/frogramming-and-vibetoading/study-lenses.md spiralearn/welcome-to-frogramming/study-lenses.md evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md
-block 10: ledgers/embody.md: **Out of scope.** Source-code changes (the transport is sema ¶ ledgers/embody.md: Block 10, the paragraph-presence scan — every paragraph of
-block 11: 129 rows: closed+verified 10 ( 1 2 3 4 10 18 19 21 30 60 ) · closed, verification pending 69 ( 5 11 12 14 16 17 20 23 31 38 39 40 41 42 43 44 45 46 47 48 49 59 70 71 72 73 74 75 77 78 79 80 81 82 83 84 85 88 89 90 91 92 93 95 96 97 98 99 101 102 103 104 106 107 108 109 110 111 115 116 117 118 119 123 124 125 126 127 128 ) · open 50 ( 6 7 8 9 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 55 56 57 58 61 62 63 64 65 66 67 68 69 76 86 87 94 100 105 112 113 114 120 121 122 129 ) — open by closer: human ( 6 8 9 55 87 129 ) · peer-session ( 120 121 122 ) · unit or wave ( 7 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 86 100 112 113 114 ) · ledger, overdue ( 76 94 105 )
+block 10: ledgers/embody.md: Block 10, the paragraph-presence scan — every paragraph of
+block 11: 135 rows: closed+verified 10 ( 1 2 3 4 10 18 19 21 30 60 ) · closed, verification pending 75 ( 5 11 12 14 16 17 20 23 31 38 39 40 41 42 43 44 45 46 47 48 49 59 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 115 116 117 118 119 123 124 125 126 127 128 134 ) · open 50 ( 6 7 8 9 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 55 56 57 58 61 62 63 64 65 66 67 68 69 87 112 113 114 120 121 122 129 130 131 132 133 135 ) — open by closer: human ( 6 8 9 55 87 129 132 ) · peer-session ( 120 121 122 ) · unit or wave ( 7 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 112 113 114 130 131 133 135 ) · ledger, overdue ( )
 block 12: negative tests and controls: 23 of 23 passed
 ```
 
@@ -2527,6 +2623,23 @@ two census tests' `grep 'FLOOR'` accepted as their own; block 10's
 sixty-character key listed nothing for a revision that reworded four
 descriptions; and the first open row was ambient tree state that the campaign's
 close would have emptied.
+
+### The revision after `01188bc4`
+
+Built from
+`git diff 01188bc4 -- .planning-handoffs/language-agnostic-study-lenses` at the
+layout transport's authored follow-up (2026-09-22); block 10 lists one
+paragraph, the pin sentence of block 10 itself (`6c21dc3a` → `01188bc4`). In
+this ledger: commit 9's commit-fact rows 125–128 pinned to `01188bc4`; rows 76,
+86, 94, 100 and 105 discharged by the documents the follow-up writes, each with
+a re-authored locator over the new text; row 120's count excludes the container
+README Track A wrote; rows 130–135 record the eleven container READMEs, the
+package README's rewordings and glossary entries, the quarry citations that wait
+on the human's deletion, the JavaScript-specific language the human found in
+`contracts/` (the ruling of 2026-09-22, recorded in § Rulings), the losses of
+`lib/README.md`'s first draft restored on ar-1's finding, and the evaluator
+shelf's engine-typed `types.ts`. No paragraph of the brief changed and no check
+block of § Verification, so `ar-2` did not fire.
 
 ### The revision after `6c21dc3a`
 

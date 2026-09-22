@@ -16,13 +16,19 @@ mechanics.
 ## What lives here
 
 ```text
-language-levels/
+contracts/levels/
   README.md       this file — the level contract's mechanics + navigation
   DOCS.md         the region's architectural sketch
   types.ts        the level spine — the contract every level satisfies
-  <key>/          one directory per level — jej/ is the first
-  scaffold/       the injected-only exemplar level — never on the built-in roster
 ```
+
+The levels themselves live with their language, under `languages/<id>/levels/` —
+[`jej/`](../../languages/js/levels/jej/README.md) and
+[`scaffold/`](../../languages/js/levels/scaffold/README.md) under
+`languages/js/levels/` — since the layout transport of 2026-09-21/22. A level is
+a projection of its language's notional machine, "a filter on static code for
+the orchestrator to gate" that defines a sub-language, not a different language
+(human ruling 2026-09-21); U5's Phase 0 states the rule here.
 
 ## The level spine
 
@@ -125,10 +131,11 @@ importing your level directly.
 
 Embedding sites inject levels through the language-levels prop — append-only,
 key collision loud, no replacement or shadowing of built-ins. The scaffolding
-level ([`scaffold/`](../../languages/js/levels/scaffold/README.md)) exercising
-that injection path is the recipe's executable exemplar; it is an injected-only
-artifact — never on the built-in roster, so it can never enter a production
-selector.
+level
+([`languages/js/levels/scaffold/`](../../languages/js/levels/scaffold/README.md))
+exercising that injection path is the recipe's executable exemplar; it is an
+injected-only artifact — never on the built-in roster, so it can never enter a
+production selector.
 
 ## Glossary — region terms
 

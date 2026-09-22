@@ -1023,10 +1023,11 @@ this region owns.
   package's readers meet an interface at all: the `spellme` lens's own twin
   records that "personas were not written because the reader in front of this
   lens is the package's, not this lens's"
-  ([`../lenses/spellme/README.md`](../lenses/spellme/README.md)), and that debt
-  is paid here rather than at the package root, because the orchestrator is what
-  gives the package a user experience. The directory is named for the concern
-  its menu serves rather than for one modeled thing (human ruling 2026-08-14).
+  ([`../languages/js/lenses/spellme/README.md`](../languages/js/lenses/spellme/README.md)),
+  and that debt is paid here rather than at the package root, because the
+  orchestrator is what gives the package a user experience. The directory is
+  named for the concern its menu serves rather than for one modeled thing (human
+  ruling 2026-08-14).
 - [`types.ts`](./types.ts) — the host surface: `StudyLensesProperties`,
   `FitMark`.
 - [`rail/`](./rail/README.md) — the lifecycle surface: its contract, its

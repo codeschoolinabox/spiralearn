@@ -36,11 +36,11 @@ the answer is not always the same one:
 
 `spellme` declined to write personas and said why: _"the reader in front of this
 lens is the package's, not this lens's"_
-([`../../../spellme/README.md`](../../../spellme/README.md)) — handing the debt
-upward, where `orchestrate` paid it. **This module cannot hand it either way.**
-Its learner is any of the nine lenses' learners, so it is nobody's in
-particular; its author is a colleague, not a learner at all. Writing them down
-is how the module stops pretending it serves one reader.
+([`../../../../languages/js/lenses/spellme/README.md`](../../../../languages/js/lenses/spellme/README.md))
+— handing the debt upward, where `orchestrate` paid it. **This module cannot
+hand it either way.** Its learner is any of the nine lenses' learners, so it is
+nobody's in particular; its author is a colleague, not a learner at all. Writing
+them down is how the module stops pretending it serves one reader.
 
 ## The learner who cannot yet see structure
 

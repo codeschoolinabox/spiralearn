@@ -14,10 +14,10 @@ are sibling documents here.
 **Why this region owes personas at all.** The `spellme` lens declined to write
 them, and said why: _"personas were not written because the reader in front of
 this lens is the package's, not this lens's"_
-([`../../lenses/spellme/README.md`](../../lenses/spellme/README.md)). That hands
-the debt upward. It is paid here rather than at the package root because the
-package is a body of program analysis and this region is the only place any of
-it becomes something a person touches.
+([`../../languages/js/lenses/spellme/README.md`](../../languages/js/lenses/spellme/README.md)).
+That hands the debt upward. It is paid here rather than at the package root
+because the package is a body of program analysis and this region is the only
+place any of it becomes something a person touches.
 
 ## The claim this document exists to make
 

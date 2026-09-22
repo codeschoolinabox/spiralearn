@@ -723,7 +723,7 @@ and a module may owe something not listed — the row that fits nothing here is 
 reason to add a row, dated, not a reason to force one of these.
 
 **Two reference shapes, answering different questions.** For a finished twin,
-`src/lib/study-lenses/lenses/spellme/ux/` — `user-journeys.md` over five
+`src/lib/study-lenses/languages/js/lenses/spellme/ux/` — `user-journeys.md` over five
 journeys and `wireframes.md` over five states [measured 2026-08-15: `wc -l` →
 224 and 186]. For the **form** of personas and stories, which `spellme` did not
 need, this org's own curriculum carries the templates it teaches:

@@ -374,11 +374,11 @@ stage fails, and the phases below tokens close — on a program V8 itself runs.
 ## Consumers
 
 The lenses of the tokens phase. The first is
-[`../../../../lenses/spellme/`](../../../../lenses/spellme/README.md), which
-asks a learner to claim each element before the machine confirms it. The family
-it opens — a lens for the goal-symbol question, one for the scanner's stopping
-point, one for one-character sabotage — reads the same sequence and would
-otherwise each re-derive these same two lookaheads.
+[`../../lenses/spellme/`](../../lenses/spellme/README.md), which asks a learner
+to claim each element before the machine confirms it. The family it opens — a
+lens for the goal-symbol question, one for the scanner's stopping point, one for
+one-character sabotage — reads the same sequence and would otherwise each
+re-derive these same two lookaheads.
 
 **And any consumer that must cover the whole source, which is the stronger
 argument.** A colorizer is the case: it has to paint every character, including

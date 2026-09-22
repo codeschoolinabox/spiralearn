@@ -275,5 +275,5 @@ a lens should be offered — never this leaf's.
 - Consumers:
   [`../../../../orchestrate/lib/validating/`](../../../../orchestrate/lib/validating/README.md)
   holds the memoized validate over this bundle, and the seam tests that cross a
-  real level; [`../../../../lenses/quiz/`](../../../../lenses/quiz/README.md)
-  distils inside its applicability gate.
+  real level; [`../../lenses/quiz/`](../../lenses/quiz/README.md) distils inside
+  its applicability gate.

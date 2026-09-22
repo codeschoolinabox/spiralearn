@@ -328,7 +328,8 @@ row 6 · locator: git grep -c 'embodiments/js/' HEAD -- src/lib/study-lenses/len
 row 7 · baseline: src/lib/study-lenses/lenses/debug-props/types.ts at 6a981589
 row 7 · quoted: * contract in ../../embody/types.ts.
 row 7 · discharged by: —
-row 7 · locator: git grep -c 'contract in \.\./\.\./embody/types\.ts' HEAD -- src/lib/study-lenses/lenses/debug-props/types.ts | cut -d: -f3 → 1
+row 7 · locator: git grep --cached -c 'contract in \.\./\.\./embody/types\.ts' -- src/lib/study-lenses/languages/js/lenses/debug-props/types.ts | cut -d: -f2 → 1
+row 7 · detail: debug-props moved to languages/js/lenses/debug-props/ at the layout transport's fifth commit (2026-09-22); the JSDoc line is untouched — undelimited prose the resolver never reads — and from the new location ../../embody/types.ts resolves to nothing (before the move it happened to resolve to the shell's types.ts, which it never meant); the locator reads the index over the new path
 row 8 · baseline: the two files at 6a981589
 row 8 · quoted: [`embody`](../../src/lib/study-lenses/embody/README.md) · `embody/DOCS.md` · `src/lib/study-lenses/embody/` — the **greenfield** embody
 row 8 · discharged by: —
@@ -396,7 +397,8 @@ row 14 · locator: git show HEAD:src/lib/study-lenses/embody/README.md | tr '\n'
 row 15 · baseline: src/lib/study-lenses/lenses/spellme/README.md at 6a981589
 row 15 · quoted: [embody/README.md § Reading the embodiment](../../embody/js/README.md#reading-the-embodiment)
 row 15 · discharged by: —
-row 15 · locator: git grep -n '\[embody/README.md' HEAD -- src/lib/study-lenses/lenses/spellme/README.md | cut -d: -f3 | tr '\n' ' ' → 43 456
+row 15 · locator: git grep --cached -n '\[embody/README.md' -- src/lib/study-lenses/languages/js/lenses/spellme/README.md | cut -d: -f2 | tr '\n' ' ' → 44 461
+row 15 · detail: spellme moved to languages/js/lenses/spellme/ at the layout transport's fifth commit (2026-09-22); the two labels are unchanged, their lines are 44 and 461 after the re-wraps of the second and fourth commits (43 and 456 at 6a981589); the locator reads the index over the new path
 row 16 · baseline: src/lib/study-lenses/lib/scanning/README.md, orchestrate/DOCS.md, orchestrate/ux/wireframes.md at c9bb5bf0
 row 16 · quoted: `../../embody/types.ts`'s `inputElements` remark · (`../../embody/notional-machine.md`) · `../embody/derive-accessibility.ts` —
 row 16 · discharged by: 6a981589
@@ -408,7 +410,7 @@ row 17 · quoted: `embody/types.ts` · `embody/derive-tokens.ts` · `embody/DOCS
 row 17 · detail: lib/questioning/quizzing/LOSS-LEDGER.md line 69 quotes the quiz fixtures' former import string '../../../../embody/index.js' — prose about other files, whose own re-point the transport made (row 3: the seven .oracle-staged fixtures now import embody/js/index.js); resolved from LOSS-LEDGER.md's own location the string would name the legacy tree, from the fixtures' it named the region; the quotation is history and stays. It is why that file appears in block 9's relative set — row 77's quoted string, kept verbatim
 row 17 · discharged by: the layout transport's second commit (a tree state; human ruling 2026-09-21, "both yes")
 row 17 · locator: git grep --cached -nE '`embody/[A-Za-z-]+\.(ts|md)`' -- src/lib/study-lenses .planning-handoffs/spellme/EMBODY-FLAGS.md | grep -v evaluators-deprecated | wc -l → 0
-row 17 · locator: git grep -c 'languages/js/embodiments/js/' HEAD -- src/lib/study-lenses/languages/js/lib/scoping/types.ts src/lib/study-lenses/languages/js/lib/scoping/DOCS.md src/lib/study-lenses/lenses/scanme/ux/wireframes.md src/lib/study-lenses/languages/js/lib/questioning/quizzing/LOSS-LEDGER.md .planning-handoffs/spellme/EMBODY-FLAGS.md | cut -d: -f3 | tr '\n' ' ' → 2 1 1 1 1
+row 17 · locator: git grep --cached -c 'languages/js/embodiments/js/' -- src/lib/study-lenses/languages/js/lib/scoping/types.ts src/lib/study-lenses/languages/js/lib/scoping/DOCS.md src/lib/study-lenses/languages/js/lenses/scanme/ux/wireframes.md src/lib/study-lenses/languages/js/lib/questioning/quizzing/LOSS-LEDGER.md .planning-handoffs/spellme/EMBODY-FLAGS.md | cut -d: -f2 | tr '\n' ' ' → 2 1 1 1 1
 row 17 · detail: re-aimed at the layout transport's second commit (2026-09-21): the four live files under src/lib/study-lenses/ — scoping/types.ts:39, scoping/DOCS.md:136, scanme/ux/wireframes.md:104, quizzing/LOSS-LEDGER.md:28 (the ruled exception to the dated-record rule, row 85) — and the flag file's lines 16 and 127 now read languages/js/embodiments/js/<file>; the quarry's dated handoff keeps its embody/DOCS.md until the human's deletion lands (block 9's bare set names it, row 8)
 row 18 · baseline: git show 3f1daffe:.planning-handoffs/language-agnostic-study-lenses/TRACK-A-LAUNCH.md | grep -n 'Rulings recorded after launch'
 row 18 · detail: sentences the paragraph carried and where each lives now — "j1 no longer halts" (the brief, under j1's fence; § Rulings, foreign dirt) · "was not cut from _TEMPLATE.md" (this ledger's § What this ledger is; the brief, beside the struck paragraph) · "b8458e10 forward-cites the two that bind later" (§ Rulings, the clock paragraph) · "implementers and consumers" (§ Rulings, the Legacy* ruling) · "Binds first at unit 1's gate" (§ Rulings, the six gates) · "which answers the twin-transport question in § Phase 0's twin-ask bullets" (§ Rulings, the transport ruling)
@@ -882,6 +884,8 @@ row 78 · baseline: src/lib/study-lenses/lenses/quiz/LOSS-LEDGER.md at 3beb7732,
 row 78 · quoted: [`../../lib/questioning/quizzing/LOSS-LEDGER.md`](../../lib/questioning/quizzing/LOSS-LEDGER.md)
 row 78 · discharged by: the dated-record rule (a tree state): the line is unchanged and its target is at the new path
 row 78 · locator: git show 67f85e3d:src/lib/study-lenses/lenses/quiz/LOSS-LEDGER.md | grep -c '\.\./\.\./lib/questioning/quizzing/LOSS-LEDGER\.md' → 1
+row 78 · detail: resolves again from the layout transport's fifth commit (2026-09-22): quiz moved under languages/js/lenses/, and from there ../../lib/questioning/quizzing/LOSS-LEDGER.md names languages/js/lib/questioning/quizzing/LOSS-LEDGER.md, which is where the target has been since the first commit — the dangling window closed as row 78 said it would
+row 78 · locator: git ls-files src/lib/study-lenses/languages/js/lib/questioning/quizzing/LOSS-LEDGER.md src/lib/study-lenses/languages/js/lenses/quiz/LOSS-LEDGER.md | wc -l → 2
 row 79 · baseline: src/lib/study-lenses/orchestrate/derive-study.ts at 3beb7732
 row 79 · quoted: import type { Lens, Recommendation } from '../lenses/types.js';
 row 79 · discharged by: the move (a tree state)
@@ -1036,34 +1040,82 @@ on both sides, so they stay — the two-sided walk's ruling); block 10's pin →
 row 96 · baseline: src/lib/study-lenses/language-levels/{jej,scaffold} at 5a709980
 row 96 · quoted: n/a — whole-directory moves
 row 96 · discharged by: the move (a tree state)
-row 96 · locator: git ls-files src/lib/study-lenses/languages/js/levels | wc -l → 28
-row 96 · locator: git diff --cached -M --name-status 5a709980 | grep -c '^R' → 28
-row 96 · locator: git diff --cached -M --name-status 5a709980 | grep -c '^R100' → 12
-row 96 · locator: git diff --cached -M --name-status 5a709980 -- src/lib/study-lenses/language-levels/jej/notional-machine.svg src/lib/study-lenses/languages/js/levels/jej/notional-machine.svg | cut -f1 → R100
-row 96 · locator: git ls-files src/lib/study-lenses/language-levels | cut -d/ -f5 | sort -u | tr '\n' ' ' → DOCS.md README.md types.ts
+row 96 · locator: git ls-tree -r --name-only dc970553 -- src/lib/study-lenses/languages/js/levels | wc -l → 28
+row 96 · locator: git diff -M --name-status 5a709980 dc970553 | grep -c '^R' → 28
+row 96 · locator: git diff -M --name-status 5a709980 dc970553 | grep -c '^R100' → 12
+row 96 · locator: git diff -M --name-status 5a709980 dc970553 -- src/lib/study-lenses/language-levels/jej/notional-machine.svg src/lib/study-lenses/languages/js/levels/jej/notional-machine.svg | cut -f1 → R100
+row 96 · locator: git ls-tree -r --name-only dc970553 -- src/lib/study-lenses/language-levels | cut -d/ -f5 | sort -u | tr '\n' ' ' → DOCS.md README.md types.ts
 row 97 · baseline: the tree at 5a709980
 row 97 · quoted: from '../../language-levels/scaffold/index.js' · ](../language-levels/jej/notional-machine.md) · require('@site/src/lib/study-lenses/language-levels/scaffold/index.ts')
 row 97 · discharged by: the move (a tree state)
-row 97 · locator: git grep --cached -nE "from '[./]+language-levels/(jej|scaffold)/" -- src ':!src/lib/study-lenses--deprecated-architecture' ':!src/lib/embody' | wc -l → 0
-row 97 · locator: git grep --cached -c 'study-lenses/language-levels/\(jej\|scaffold\)' -- . ':!.planning-handoffs' ':!src/lib/study-lenses--deprecated-architecture' ':!src/lib/embody' ':!START-HERE-paren-truth-followups.md' ':!spiralearn/*/study-lenses.md' ':!*LOSS-LEDGER.md' | wc -l → 0
-row 97 · locator: git grep --cached -nE '\]\([^)]*language-levels/(jej|scaffold)' -- src ':!src/lib/embody' ':!src/lib/study-lenses--deprecated-architecture' | wc -l → 0
-row 97 · locator: git grep --cached -c 'languages/js/levels/\*/index.ts' -- docusaurus.config.ts | cut -d: -f2 → 1
-row 97 · locator: git grep --cached -c 'languages/js/levels/scaffold/index.ts' -- spiralearn/sandbox | cut -d: -f2 | tr '\n' ' ' → 1 1
+row 97 · locator: git grep -nE "from '[./]+language-levels/(jej|scaffold)/" dc970553 -- src ':!src/lib/study-lenses--deprecated-architecture' ':!src/lib/embody' | wc -l → 0
+row 97 · locator: git grep -c 'study-lenses/language-levels/\(jej\|scaffold\)' dc970553 -- . ':!.planning-handoffs' ':!src/lib/study-lenses--deprecated-architecture' ':!src/lib/embody' ':!START-HERE-paren-truth-followups.md' ':!spiralearn/*/study-lenses.md' ':!*LOSS-LEDGER.md' | wc -l → 0
+row 97 · locator: git grep -nE '\]\([^)]*language-levels/(jej|scaffold)' dc970553 -- src ':!src/lib/embody' ':!src/lib/study-lenses--deprecated-architecture' | wc -l → 0
+row 97 · locator: git grep -c 'languages/js/levels/\*/index.ts' dc970553 -- docusaurus.config.ts | cut -d: -f3 → 1
+row 97 · locator: git grep -c 'languages/js/levels/scaffold/index.ts' dc970553 -- spiralearn/sandbox | cut -d: -f3 | tr '\n' ' ' → 1 1
 row 97 · detail: one label hand-corrected before staging (ar-4's one finding over this commit): lenses/spellme/README.md:106 linked jej's notional machine under the label `language-levels/jej/notional-machine.md` — a path, but not byte-equal to its href, so the resolver's lockstep rule for self-titled links (row 72) did not fire; the label now mirrors the href. From this commit on, every transport commit's changed markdown is swept for a label naming a moved path against a re-pointed href before staging
-row 97 · locator: git grep --cached -c 'languages/js/levels/jej/notional-machine.md`](../../languages/js/levels/jej/notional-machine.md)' -- src/lib/study-lenses/lenses/spellme/README.md | cut -d: -f2 → 1
+row 97 · locator: git grep -c 'languages/js/levels/jej/notional-machine.md`](../../languages/js/levels/jej/notional-machine.md)' dc970553 -- src/lib/study-lenses/lenses/spellme/README.md | cut -d: -f3 → 1
 row 98 · baseline: the 13 files at 5a709980, each prettier-clean there
 row 98 · quoted: n/a — whitespace, trailing commas and statement order
 row 98 · discharged by: the move (a tree state)
-row 98 · locator: git diff --cached -M --word-diff=porcelain --word-diff-regex='[^[:space:]]+' 5a709980 -- src docusaurus.config.ts spiralearn | grep -E '^[-+][^-+]' | awk '{s=substr($0,1,1); for(i=1;i<=NF;i++){t=$i; if(i==1) t=substr(t,2); if(t=="") continue; if(index(t,"/")) continue; sub(/,$/,"",t); c[s t]++}} END{n=0; for(k in c){s=substr(k,1,1); t=substr(k,2); o=(s=="-")?"+":"-"; m=((o t) in c)?c[o t]:0; if(m!=c[k]) n++}; print n}' → 3
+row 98 · locator: git diff -M --word-diff=porcelain --word-diff-regex='[^[:space:]]+' 5a709980 dc970553 -- src docusaurus.config.ts spiralearn | grep -E '^[-+][^-+]' | awk '{s=substr($0,1,1); for(i=1;i<=NF;i++){t=$i; if(i==1) t=substr(t,2); if(t=="") continue; if(index(t,"/")) continue; sub(/,$/,"",t); c[s t]++}} END{n=0; for(k in c){s=substr(k,1,1); t=substr(k,2); o=(s=="-")?"+":"-"; m=((o t) in c)?c[o t]:0; if(m!=c[k]) n++}; print n}' → 3
 row 98 · detail: the awk is row 92's with one repair — it tests whether the opposite-signed key exists before reading it, since an awk read creates the key and row 92's form would then count the phantom once more (harmless at 0, one too many for every token present on one side only); the three counted tokens are <!--, prettier-ignore and --> — the one line this commit adds that is not a path
 row 99 · baseline: the nine files at 5a709980
 row 99 · quoted: import type { LanguageLevel } from '../../../../language-levels/types.js';
 row 99 · discharged by: the move (a tree state)
-row 99 · locator: git diff --cached -M -U0 5a709980 -- src | awk '/^diff --git/{f=($0 ~ /levels\/jej\/(check-undeclared-globals|validate)\.ts$|levels\/jej\/tests\/validate\.test\.ts$|orchestrate\/lib\/composing\/(built-in-levels\.ts|tests\/join-level-roster\.test\.ts)$|orchestrate\/lib\/validating\/tests\/(create-memoized-validate|parse-facts-seam)\.test\.ts$|orchestrate\/tests\/(derive-study\.test\.ts|index\.test\.tsx)$/)} f && /^[-+]import/{n++} END{print n+0}' → 26
+row 99 · locator: git diff -M -U0 5a709980 dc970553 -- src | awk '/^diff --git/{f=($0 ~ /levels\/jej\/(check-undeclared-globals|validate)\.ts$|levels\/jej\/tests\/validate\.test\.ts$|orchestrate\/lib\/composing\/(built-in-levels\.ts|tests\/join-level-roster\.test\.ts)$|orchestrate\/lib\/validating\/tests\/(create-memoized-validate|parse-facts-seam)\.test\.ts$|orchestrate\/tests\/(derive-study\.test\.ts|index\.test\.tsx)$/)} f && /^[-+]import/{n++} END{print n+0}' → 26
 row 100 · baseline: src/lib/study-lenses/language-levels/README.md at 5a709980
 row 100 · quoted: scaffold/       the injected-only exemplar level — never on the built-in roster
 row 100 · discharged by: —
-row 100 · locator: git grep --cached -c 'scaffold/\|jej/' -- src/lib/study-lenses/language-levels/README.md | cut -d: -f2 → 3
+row 100 · locator: git grep -c 'scaffold/\|jej/' HEAD -- src/lib/study-lenses/language-levels/README.md | cut -d: -f3 → 3
+```
+
+**Commit 5 — `lenses/{scanme,spellme,quiz,socratize,debug-props}` →
+`languages/js/lenses/`.** The fifth ledger-touching commit: commit 4's
+commit-fact rows 96–99 pinned to `dc970553`, row 100 re-pointed to `HEAD:`; rows
+7, 15 and 17's second locator re-authored over the moved files as index reads
+(the two-sided walk named all three: a HEAD read over a file that moves prints
+nothing once the commit lands); row 78's dangling window closes; block 10's pin
+→ `dc970553`; no block of § Verification changes, so `ar-2` does not fire.
+
+| #   | item                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | disposition                                                                                                                                                                                                                                                                                                                 | closer | verified |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------- |
+| 101 | the five machine lenses that read the JS embodiment — `scanme` (9 files), `spellme` (11), `quiz` (18), `socratize` (9), `debug-props` (7) — 54 tracked files                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `moved → src/lib/study-lenses/languages/js/lenses/{scanme,spellme,quiz,socratize,debug-props} (the layout ruling of 2026-09-20/21: language-specific lenses under languages/<id>/lenses/; the text lenses parsons and writeme and the shared lenses/lib/ stay — the human's "text lens / machine lens" line of 2026-09-21)` | ledger |          |
+| 102 | every reference to a moved lens, inside and outside it — 261 rewrites in 52 files: 149 quoted relative paths (imports, 15 lines in 7 of the 8 quiz `.oracle-staged` fixtures, backticked prose), 110 markdown links and reference-style definitions, 2 absolute `src/lib/…` strings (`DEV.md:726` and the `require()` line of `spiralearn/sandbox/orchestrate/index.mdx`, code the site executes); the moved lenses' links to the lens spine (`../README.md`, `../types.ts`, `../DOCS.md`) and to `parsons`/`writeme` gain `../../../../lenses/`; their imports of the JS module and of `languages/js/lib/*` shorten to `../../embodiments/js/…`, `../../lib/…`; `lenses/README.md`'s five inventory links (row 105); Track B's `lenses/lib/scheme-drawings/ux/personas.md:39` (one link, the peer's file, committed and on hold) | `re-pointed (path only — the resolver's dry run reviewed line by line before writing; the lens spine's types.ts and DOCS.md name no lens by path)`                                                                                                                                                                          | ledger |          |
+| 103 | 18 of the rewritten files crossed 80 columns and were reformatted by prettier before staging; `DEV.md`, prettier-dirty at `dc970553`, is not formatted — restored from HEAD and its one path string re-pointed by hand after a first pass had formatted it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `re-pointed (path only — all 18 were prettier-clean at dc970553; the token-multiset proof prints 0)`                                                                                                                                                                                                                        | ledger |          |
+| 104 | five files — `debug-props/{core,types}.ts`, `quiz/core.ts`, `socratize/core.ts`, `spellme/core.ts` — import/order errors created by the re-pointed specifiers' new alphabetical positions, fixed by `eslint --fix` (18 import lines removed and added)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `noted (semantically null — row 93's class, discharged by row 103's token-multiset proof)`                                                                                                                                                                                                                                  | ledger |          |
+| 105 | `lenses/README.md` — the text-lens shelf's README still lists the five machine lenses as members of `lenses/` (its links re-pointed, its prose untouched)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `noted (an inventory is prose, not a path; the file moves to contracts/lenses/ at the transport's sixth commit and lenses/README.md is re-created by the authored follow-up — rows 76 and 94's class)`                                                                                                                      | ledger |          |
+
+```text
+row 101 · baseline: src/lib/study-lenses/lenses/{scanme,spellme,quiz,socratize,debug-props} at dc970553
+row 101 · quoted: n/a — whole-directory moves
+row 101 · discharged by: the move (a tree state)
+row 101 · locator: git ls-files src/lib/study-lenses/languages/js/lenses | wc -l → 54
+row 101 · locator: git diff --cached -M --name-status dc970553 | grep -c '^R' → 54
+row 101 · locator: git diff --cached -M --name-status dc970553 | grep -c '^R100' → 10
+row 101 · locator: git ls-files src/lib/study-lenses/lenses | cut -d/ -f5 | sort -u | tr '\n' ' ' → DOCS.md README.md agent-lenses.concept.md lib parsons types.ts writeme
+row 102 · baseline: the tree at dc970553
+row 102 · quoted: from '../../lenses/spellme/index.js' · ](../lenses/quiz/README.md) · require('@site/src/lib/study-lenses/lenses/spellme/index.tsx')
+row 102 · discharged by: the move (a tree state)
+row 102 · locator: git grep --cached -nE "from '[./]+lenses/(scanme|spellme|quiz|socratize|debug-props)/" -- src ':!src/lib/study-lenses--deprecated-architecture' ':!src/lib/embody' | grep -v 'js/lenses/' | wc -l → 0
+row 102 · locator: git grep --cached -c 'study-lenses/lenses/\(scanme\|spellme\|quiz\|socratize\|debug-props\)' -- . ':!.planning-handoffs' ':!src/lib/study-lenses--deprecated-architecture' ':!src/lib/embody' ':!START-HERE-paren-truth-followups.md' ':!spiralearn/*/study-lenses.md' ':!*LOSS-LEDGER.md' | wc -l → 0
+row 102 · locator: git grep --cached -nE '\]\([^)]*lenses/(scanme|spellme|quiz|socratize|debug-props)' -- src ':!src/lib/embody' ':!src/lib/study-lenses--deprecated-architecture' | grep -vE 'js/lenses/|^src/lib/study-lenses/languages/js/lib/[a-z-]+/README\.md:[0-9]+:.*\]\(\.\./\.\./lenses/' | wc -l → 0
+row 102 · detail: the link sweep's second exclusion is for the two links from languages/js/lib/{distilling,scanning}/README.md that read ../../lenses/quiz/ and ../../lenses/spellme/ — from inside languages/js/lib/ that is languages/js/lenses/, the new home; every other spelling of lenses/<moved> is stale
+row 102 · locator: git grep --cached -c 'languages/js/lenses/spellme' -- DEV.md spiralearn/sandbox/orchestrate/index.mdx | cut -d: -f2 | tr '\n' ' ' → 1 1
+row 102 · locator: git grep --cached -c "from '../../../embodiments/js/index.js'" -- 'src/lib/study-lenses/languages/js/lenses/quiz/tests/*.oracle-staged' | wc -l → 7
+row 103 · baseline: the 18 files at dc970553, each prettier-clean there
+row 103 · quoted: n/a — whitespace, trailing commas and statement order
+row 103 · discharged by: the move (a tree state)
+row 103 · locator: git diff --cached -M --word-diff=porcelain --word-diff-regex='[^[:space:]]+' dc970553 -- src DEV.md spiralearn | grep -E '^[-+][^-+]' | awk '{s=substr($0,1,1); for(i=1;i<=NF;i++){t=$i; if(i==1) t=substr(t,2); if(t=="") continue; if(index(t,"/")) continue; sub(/,$/,"",t); c[s t]++}} END{n=0; for(k in c){s=substr(k,1,1); t=substr(k,2); o=(s=="-")?"+":"-"; m=((o t) in c)?c[o t]:0; if(m!=c[k]) n++}; print n}' → 0
+row 103 · locator: git diff --cached -U0 dc970553 -- DEV.md | grep -cE '^[-+][^-+]' → 2
+row 104 · baseline: the five files at dc970553
+row 104 · quoted: import type { Facts } from '../../embody/js/types.js';
+row 104 · discharged by: the move (a tree state)
+row 104 · locator: git diff --cached -M -U0 dc970553 -- src | awk '/^diff --git/{f=($0 ~ /js\/lenses\/(debug-props\/(core|types)|quiz\/core|socratize\/core|spellme\/core)\.ts$/)} f && /^[-+]import/{n++} END{print n+0}' → 18
+row 105 · baseline: src/lib/study-lenses/lenses/README.md at dc970553
+row 105 · quoted: - [`scanme/`](./scanme/README.md)
+row 105 · discharged by: —
+row 105 · locator: git grep --cached -c 'languages/js/lenses/' -- src/lib/study-lenses/lenses/README.md | cut -d: -f2 → 5
 ```
 
 ## Rulings recorded here until their end-state home exists
@@ -1752,7 +1804,7 @@ printf 'relative: %s\nbare: %s\nabsolute: %s\n' "$rel" "$bare" "$abs"
 ```
 
 Block 10, the paragraph-presence scan — every paragraph of the brief and the
-ledger at the previous landed revision of this ledger, pinned (`5a709980`; the
+ledger at the previous landed revision of this ledger, pinned (`dc970553`; the
 next revision re-pins to the one this commit lands as, so the record stays
 reproducible after landing), that no longer occurs whole in the working copy,
 both sides flattened to one line with single spaces (a re-wrap is invisible, a
@@ -1766,7 +1818,7 @@ line here is reconciled there:
 for f in ledgers/embody.md TRACK-A-LAUNCH.md; do
   p=.planning-handoffs/language-agnostic-study-lenses/$f
   cur=$(awk '/^```+log$/{f=1;next} f&&/^```+$/{f=0;next} !f' "$p" | sed 's/^> //' | tr '\n' ' ' | tr -s ' ')
-  git show "5a709980:$p" | awk -v RS= '{sub(/^> /,""); gsub(/\n> /,"\n"); gsub(/\n/," "); gsub(/ +/," "); print}' | while IFS= read -r para; do
+  git show "dc970553:$p" | awk -v RS= '{sub(/^> /,""); gsub(/\n> /,"\n"); gsub(/\n/," "); gsub(/ +/," "); print}' | while IFS= read -r para; do
     case "$para" in '|'*|'```'*|'#'*|'- '*|'row '*) continue;; esac
     printf '%s' "$cur" | para="$para" awk '{exit !index($0, ENVIRON["para"])}' || printf '%s: %s\n' "$f" "$(printf '%s' "$para" | cut -c1-60)"
   done
@@ -1869,9 +1921,9 @@ block 5: (silent)
 block 6: (silent)
 block 7: (silent)
 block 8: (silent)
-block 9: relative: languages/js/lib/loop-guard/README.md languages/js/lib/questioning/quizzing/LOSS-LEDGER.md lenses/agent-lenses.concept.md lenses/debug-props/types.ts lib/local-llm/DOCS.md lib/local-llm/README.md ¶ bare: evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md ¶ absolute: .planning-handoffs/spellme/EMBODY-FLAGS.md DEV.md START-HERE-paren-truth-followups.md spiralearn/frogramming-and-vibetoading/study-lenses.md spiralearn/welcome-to-frogramming/study-lenses.md evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md
+block 9: relative: languages/js/lenses/debug-props/types.ts languages/js/lib/loop-guard/README.md languages/js/lib/questioning/quizzing/LOSS-LEDGER.md lenses/agent-lenses.concept.md lib/local-llm/DOCS.md lib/local-llm/README.md ¶ bare: evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md ¶ absolute: .planning-handoffs/spellme/EMBODY-FLAGS.md DEV.md START-HERE-paren-truth-followups.md spiralearn/frogramming-and-vibetoading/study-lenses.md spiralearn/welcome-to-frogramming/study-lenses.md evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md
 block 10: ledgers/embody.md: Block 10, the paragraph-presence scan — every paragraph of
-block 11: 100 rows: closed+verified 11 ( 1 2 3 4 5 10 18 19 21 30 60 ) · closed, verification pending 46 ( 11 12 14 16 17 23 31 38 39 40 41 42 43 44 45 46 47 48 49 59 70 71 72 73 74 75 77 78 79 80 81 82 83 84 85 88 89 90 91 92 93 95 96 97 98 99 ) · open 43 ( 6 7 8 9 13 15 20 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 55 56 57 58 61 62 63 64 65 66 67 68 69 76 86 87 94 100 ) — open by closer: human ( 6 8 9 20 55 87 ) · peer-session ( ) · unit or wave ( 7 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 86 100 ) · ledger, overdue ( 76 94 )
+block 11: 105 rows: closed+verified 11 ( 1 2 3 4 5 10 18 19 21 30 60 ) · closed, verification pending 50 ( 11 12 14 16 17 23 31 38 39 40 41 42 43 44 45 46 47 48 49 59 70 71 72 73 74 75 77 78 79 80 81 82 83 84 85 88 89 90 91 92 93 95 96 97 98 99 101 102 103 104 ) · open 44 ( 6 7 8 9 13 15 20 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 55 56 57 58 61 62 63 64 65 66 67 68 69 76 86 87 94 100 105 ) — open by closer: human ( 6 8 9 20 55 87 ) · peer-session ( ) · unit or wave ( 7 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 86 100 ) · ledger, overdue ( 76 94 105 )
 block 12: negative tests and controls: 21 of 21 passed
 ```
 
@@ -2211,6 +2263,25 @@ two census tests' `grep 'FLOOR'` accepted as their own; block 10's
 sixty-character key listed nothing for a revision that reworded four
 descriptions; and the first open row was ambient tree state that the campaign's
 close would have emptied.
+
+### The revision after `dc970553`
+
+Built from
+`git diff dc970553 -- .planning-handoffs/language-agnostic-study-lenses` at the
+layout transport's fifth commit (2026-09-22); block 10 lists one paragraph, the
+pin sentence of block 10 itself (`5a709980` → `dc970553`, fence and prose). In
+this ledger: commit 4's commit-fact rows 96–99 pinned to `dc970553`; row 100
+re-pointed to `HEAD:`; rows 7, 15 and 17's second locator re-authored as index
+reads over their files' new paths under `languages/js/lenses/` (the two-sided
+walk named all three — a HEAD read over a file the commit moves prints nothing
+once it lands — and row 15's line numbers are re-measured, 43 456 → 44 461,
+after the re-wraps of the second and fourth commits); rows 14 and 17's first
+keep the index; row 78 gains the detail that its dangling window closed here;
+rows 101–105 record the move of the five machine lenses, the re-points (the mdx
+`require()` line and `DEV.md:726` among them, `DEV.md` re-pointed by hand after
+a formatting pass that was undone), the prettier set with the token-multiset
+proof, the eslint reorders and the lens shelf's inventory README. No paragraph
+of the brief changed and no block of § Verification, so `ar-2` did not fire.
 
 ### The revision after `5a709980`
 

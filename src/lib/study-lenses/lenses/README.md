@@ -136,7 +136,7 @@ design — not by the kind contract here.
   reachability judgment, which is computed per render while the lens is open, so
   nothing bounds how often and the exception does not reach it. `quiz` takes
   this exception; see
-  [quiz/README.md § The gate, and why it costs what it costs](./quiz/README.md#the-gate-and-why-it-costs-what-it-costs).
+  [quiz/README.md § The gate, and why it costs what it costs](../languages/js/lenses/quiz/README.md#the-gate-and-why-it-costs-what-it-costs).
 
 - **Consultation is private.** A lens may import a language level's validator,
   documentation, or model builders; evaluation-phase lenses import and drive
@@ -165,19 +165,21 @@ goal-symbol question, the scanner's stopping point, one-character sabotage — i
 not either.
 
 **Two `source`-phase lenses ask about the same program, and the line between
-them is who judges the answer.** [`quiz/`](./quiz/README.md) asks what kind of
-element something is and grades the answer against a key;
-[`socratize/`](./socratize/README.md) asks why the code is written the way it
-is, and has no key at all — the answer is reflection, a human judges it, and
-escalating reveals another question rather than a solution. A learner moving
-between them is meant to.
+them is who judges the answer.**
+[`quiz/`](../languages/js/lenses/quiz/README.md) asks what kind of element
+something is and grades the answer against a key;
+[`socratize/`](../languages/js/lenses/socratize/README.md) asks why the code is
+written the way it is, and has no key at all — the answer is reflection, a human
+judges it, and escalating reveals another question rather than a solution. A
+learner moving between them is meant to.
 
 **The family's two members ask and show the same sequence.**
-[`spellme/`](./spellme/README.md) asks the learner to claim each input element
-before the machine confirms it; [`scanme/`](./scanme/README.md) asks nothing and
-draws what became of each one, in place, as the learner steps forward and back.
-Both explain a tokenization that stopped early, and the boundary between them is
-the **trigger** — scanme on passive arrival, spellme only if and after a learner
+[`spellme/`](../languages/js/lenses/spellme/README.md) asks the learner to claim
+each input element before the machine confirms it;
+[`scanme/`](../languages/js/lenses/scanme/README.md) asks nothing and draws what
+became of each one, in place, as the learner steps forward and back. Both
+explain a tokenization that stopped early, and the boundary between them is the
+**trigger** — scanme on passive arrival, spellme only if and after a learner
 mispredicts (human ruling 2026-09-05).
 
 ## Glossary — region terms

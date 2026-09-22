@@ -362,7 +362,8 @@ to hand over.
   published narrowings, no part of `read`.
 - [`../lib/lexing/DOCS.md`](../lib/lexing/DOCS.md) — the lexical stage this
   module calls, and the seam's own architecture.
-- [`../DOCS.md`](../DOCS.md) — the `scheming/` region's own architecture.
+- [`../README.md`](../README.md) — the region's own architecture: its boundary,
+  its structural constraints, and where its members are allowed to disagree.
 - [`../../../../lib/local-llm/DOCS.md`](../../../../lib/local-llm/DOCS.md) — the
   sibling whose `ok`-discriminated result and refusal-map shape this module
   follows.

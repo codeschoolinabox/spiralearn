@@ -636,7 +636,8 @@ distinguishing them (`orchestrate ux`, 2026-09-09).
 
 ### Directory Documentation Convention
 
-Every source directory under `src/` has both a `README.md` and a `DOCS.md`:
+Every module directory under `src/` has both a `README.md` and a `DOCS.md`; a
+container directory has a `README.md` alone (the rule below):
 
 | Content                                             | Where                      | Audience     |
 | --------------------------------------------------- | -------------------------- | ------------ |
@@ -648,7 +649,27 @@ Every source directory under `src/` has both a `README.md` and a `DOCS.md`:
 
 <strong>Rules:</strong>
 
-- Every directory has a `README.md` AND a `DOCS.md`
+- Every **module** directory has a `README.md` AND a `DOCS.md`
+- A **container directory** — one that holds modules and no machinery of its
+  own: `contracts/`, `lenses/`, `languages/`, `languages/<id>/`, the kind
+  directories under a language (`lenses/`, `evaluators/`, `levels/`), the
+  `lib/` shelves — carries a `README.md` and **no `DOCS.md`** (human ruling
+  2026-09-21: container directories get a README, no DOCS, "detailed enough to
+  carry context for a cold-start agent, not just stubby-stubs"). Its README is
+  written for a cold start: which rulings shaped the directory, cited by
+  wording and date; what its members are and why each is here; where a reader
+  goes next. A `DOCS.md` holds an architectural sketch and a data-flow diagram,
+  and a container has no data flow to draw. The package README's glossary
+  entry _container directory_ states the same rule (its list omits the kind
+  directories under a language, which this rule names; U0 reconciles the
+  entry); the eleven READMEs under `src/lib/study-lenses/` written at the
+  layout transport's follow-up (2026-09-22) are the reference shape.
+- A directory that holds a README alone — or a README and a twin — ahead of
+  any code is a **module in Phase 0**, not a container (today
+  `languages/js/translations/`, `orchestrate/telemetry/` and the nine pieces of
+  the Scheme drawings): it owes its `DOCS.md` at step 0.3, not before. A
+  directory that holds machinery and no `DOCS.md` is a module in debt, whatever
+  its README says.
 - `DOCS.md` captures the "why" — tradeoffs, alternatives considered,
   constraints, and the **data flow diagram** for this directory's abstraction
   level. It is NOT an API reference — JSDoc handles that. Hand-maintained: fix
@@ -668,23 +689,49 @@ directory next to `README.md`, `DOCS.md` and `types.ts` — not in a separate
 tree, not under a docs root. **This codifies what the repo already does rather
 than introducing anything** — the machine twin is already written as a
 notional-machine document beside its module's README and DOCS across the regions
-that hold one [measured 2026-09-01: `git ls-files | grep 'notional-machine\.md'`
-→ **10** files in 10 directories, two of which also hold an `.svg`; the tree
-moves, so re-measure rather than quoting this]. All ten sit beside a `README.md`
-and a `DOCS.md`, and all ten of those READMEs link to the twin [measured
-2026-09-01: per-directory `test -f` and `grep -c` over `git ls-files | grep
-'notional-machine.md' | xargs -n1 dirname | sort -u`]. One deviates on the third
-artifact — the just-enough-javascript language level has no `types.ts` — so the
-lookup below is honoured on the two files it turns on.
+that hold one [measured 2026-09-22: `git ls-files | grep 'notional-machine\.md'`
+→ **12** files in 12 directories, eleven under `src/lib/study-lenses/` and one
+in the retired `src/lib/embody--deprecated/` tree; one also holds an `.svg`;
+the tree moves, so re-measure rather than quoting this]. All eleven under the
+package sit beside a `README.md`, a `DOCS.md` and a `types.ts`, and all eleven
+of those READMEs link to the twin [measured 2026-09-22: per-directory `test -f`
+and `grep -c` over `git ls-files src/lib/study-lenses | grep
+'notional-machine.md' | xargs -n1 dirname | sort -u`]. The one deviation the
+2026-09-01 measurement found — the just-enough-javascript level without a
+`types.ts` — is gone: `languages/js/levels/jej/` holds one, so the lookup
+below is honoured on all three files.
 
 | `twin-doc`           | The artifact it names                                                                                                              |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `machine`            | a notional-machine document, `.md` beside the README                                                                               |
+| `machine`            | a notional-machine document, `.md` beside the README — under a language directory, a lens on the language's canon (the rule below) |
 | `data`               | a data-model document, **data-model.md**, beside the README — or, below the size threshold, a section inside the README; see below |
 | `user`               | a ux directory beside the README — see below                                                                                       |
 | `learner`, `teacher` | **unnamed** — no instance has ever been owed                                                                                       |
 | `both`               | **historical** — retired 2026-09-01; the two documents that kind of work named                                                     |
 | `none`               | nothing; the recorded answer discharges 0.2                                                                                        |
+
+**Notional machines under a language directory: canon, lens, projection**
+(human ruling 2026-09-21). A language's own `notional-machine.md`, at
+`languages/<id>/`, is the **canon** — one model of the language's machine, and
+the only one. Every module below it is "implied to have the same nm as their
+parent lang dir unless they specify otherwise in a nm.md": a module without a
+`notional-machine.md` of its own inherits the canon, and the canon is what its
+`machine` twin names; a module that holds one _is_ specifying otherwise, and
+its document is a **lens** on the canon — "re-interpretive, subtractive" —
+never a second source of truth about the machine. A level's notional machine
+is a **projection**: "they only provide a filter on static code for the
+orchestrator to gate. they truly define sub-languages not different
+languages". A kind contract's notional machine
+(`contracts/evaluators/notional-machine.md`) models the kind, not a language,
+and stands outside this rule. Measured 2026-09-22: neither canon exists yet
+(`languages/js/notional-machine.md`, `languages/scm/notional-machine.md` —
+each is its language's Phase 0 to author, never a transport's to concatenate);
+eight modules under `languages/js/` hold their own and one under
+`languages/scm/` does [`git ls-files src/lib/study-lenses/languages | grep -c
+'notional-machine.md'` → 9]. Until a canon is written a module without its own
+document has nothing to inherit — the agent's reading of the rule, not a
+ruling; whether the canon is owed before the modules that inherit it is U0's
+question, the package-level Phase 0's.
 
 **The user twin is a directory, and which documents it holds is the module's own
 call** (human ruling 2026-08-13, given the first time a `user` twin was owed —
@@ -1058,7 +1105,9 @@ contract — workflow rules, AR ceremony, plan discipline — and are out of sco
 
 Within scope, four kinds of documentation, with strict separation:
 
-- **End-state docs** (`README.md`, `DOCS.md`, `types.ts` per source directory):
+- **End-state docs** (`README.md`, `DOCS.md`, `types.ts` per module directory;
+  a container directory carries the README alone — § Directory Documentation
+  Convention):
   describe the **intended end state** of the package/module. What it IS, not
   where the work CURRENTLY STANDS.
   - Forbidden: status snapshots, migration-phase notes,

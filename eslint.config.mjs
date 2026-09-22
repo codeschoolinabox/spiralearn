@@ -8,18 +8,47 @@ import eslintPluginSonarJS from 'eslint-plugin-sonarjs';
 import eslintComments from '@eslint-community/eslint-plugin-eslint-comments';
 import eslintPluginUnicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import newspaperOrder from './eslint-rules/newspaper-order.mjs';
 import noIterableSpread from './eslint-rules/no-iterable-spread.mjs';
 
-const STUDY_LENSES_SUBSYSTEMS = [
-	'embody',
-	'evaluators',
-	'language-levels',
+// The study-lenses package's regions (DEV.md § Module Boundaries). Tier 1 of
+// the boundary rule: a region may depend on a sibling's public surface
+// (index.ts / types.ts) and never on its lib/ internals. The generic shelf
+// lib/ is a target only — its leaves are public by definition and it has no
+// lib/ of its own.
+const STUDY_LENSES_REGIONS = [
+	'contracts',
 	'lenses',
+	'languages/js',
+	'languages/scm',
 	'orchestrate',
-	'translations',
+	'lib',
 ];
+// Tier 2: a language never imports another language (the layout ruling,
+// 2026-09-20/21). What two languages both need is generic and lives in lib/,
+// or is a contract and lives in contracts/.
+const STUDY_LENSES_LANGUAGES = ['languages/js', 'languages/scm'];
+// Leaves of a language's lib/ that a region outside the language still
+// consumes — keyed by leaf, naming the regions permitted to consume it, each
+// a dated exception a ledger row records and a Phase 0 retires: orchestrate/
+// imports distilling/, the level contract imports distilling/ and screening/
+// (.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md rows
+// 56 and 114). Drop a region from a leaf's list the day its import goes, and
+// tier 1 closes over that pair; every other region is already held to it.
+const STUDY_LENSES_LIB_EXCEPTIONS = {
+	'languages/js': {
+		distilling: ['contracts', 'orchestrate'],
+		screening: ['contracts'],
+	},
+};
+// The zones' paths are anchored to this file's directory, not to the cwd
+// eslint happens to be run from (lint-staged, an editor, CI).
+const STUDY_LENSES_BASE = path.dirname(fileURLToPath(import.meta.url));
+const isStudyLensesLanguage = (region) =>
+	STUDY_LENSES_LANGUAGES.includes(region);
 
 export default tseslint.config(
 	// =========================================================================
@@ -448,14 +477,18 @@ export default tseslint.config(
 	},
 
 	// =========================================================================
-	// Zone 2c: study-lenses subsystem boundaries
+	// Zone 2c: study-lenses region boundaries — two tiers
 	// =========================================================================
-	// A subsystem may depend on a sibling's public surface (index.ts/types.ts)
-	// but never reach into its lib/ internals — the one architectural rule
-	// this codebase currently tracks by hand (handoffs, AR review) rather than
-	// by tooling. Scoped to study-lenses/ only; narrow by design — this is the
-	// pattern already in use, not a speculative full dependency graph for a
-	// migration still in flight.
+	// Tier 1: a region may depend on a sibling's public surface (index.ts /
+	// types.ts) but never reach into its lib/ internals. Tier 2: a language
+	// directory never imports another language's. Scoped to study-lenses/ only;
+	// narrow by design — the pattern already in use, not a speculative full
+	// dependency graph. The third tier the layout names — contracts/ imports
+	// only contracts/ — is stated in DEV.md § Module Boundaries and NOT encoded
+	// until the three contracts → languages/js edges retire (ledger rows
+	// 112–114). The cross product also yields zones for a lib/ a region does
+	// not hold today (contracts/ has none): forward protection at no cost, and
+	// a zone count is not a count of zones that can fire.
 	{
 		files: ['src/lib/study-lenses/**/*.ts', 'src/lib/study-lenses/**/*.tsx'],
 		plugins: { import: eslintPluginImport },
@@ -470,15 +503,43 @@ export default tseslint.config(
 			'import/no-restricted-paths': [
 				'error',
 				{
-					zones: STUDY_LENSES_SUBSYSTEMS.flatMap((target) =>
-						STUDY_LENSES_SUBSYSTEMS.filter((from) => from !== target).map(
-							(from) => ({
-								target: `./src/lib/study-lenses/${target}/**/*`,
-								from: `./src/lib/study-lenses/${from}/lib/**/*`,
-								message: `Import ${from}'s public surface (index.ts/types.ts), not its lib/ internals, from ${target}/.`,
+					basePath: STUDY_LENSES_BASE,
+					zones: [
+						...STUDY_LENSES_REGIONS.flatMap((target) =>
+							STUDY_LENSES_REGIONS.filter(
+								(from) =>
+									from !== target &&
+									from !== 'lib' &&
+									!(
+										isStudyLensesLanguage(from) && isStudyLensesLanguage(target)
+									),
+							).map((from) => {
+								const exceptions = Object.entries(
+									STUDY_LENSES_LIB_EXCEPTIONS[from] ?? {},
+								)
+									.filter(([, permitted]) => permitted.includes(target))
+									.map(
+										([leaf]) =>
+											`${path.resolve(STUDY_LENSES_BASE, `src/lib/study-lenses/${from}/lib/${leaf}`)}/**`,
+									);
+								return {
+									target: `./src/lib/study-lenses/${target}/**/*`,
+									from: `./src/lib/study-lenses/${from}/lib/**/*`,
+									...(exceptions.length > 0 ? { except: exceptions } : {}),
+									message: `Import ${from}'s public surface (index.ts/types.ts), not its lib/ internals, from ${target}/.`,
+								};
 							}),
 						),
-					),
+						...STUDY_LENSES_LANGUAGES.flatMap((target) =>
+							STUDY_LENSES_LANGUAGES.filter((from) => from !== target).map(
+								(from) => ({
+									target: `./src/lib/study-lenses/${target}/**/*`,
+									from: `./src/lib/study-lenses/${from}/**/*`,
+									message: `${target}/ never imports ${from}/ — languages are isolated; what both need is generic (lib/) or a contract (contracts/).`,
+								}),
+							),
+						),
+					],
 				},
 			],
 		},

@@ -3256,21 +3256,55 @@ Note: `eslint-plugin-boundaries` is imported and registered in
 active enforcement mechanism. Adding a `boundaries/elements` config will not do
 anything unless a matching rule is added too.
 
-### The one tracked rule: study-lenses subsystem boundaries
+### The tracked rule: study-lenses region boundaries, in two tiers
 
-A subsystem may depend on a sibling's public surface (`index.ts`/`types.ts`) but
-never reach into its `lib/` internals. Configured as a generated
-`import/no-restricted-paths` zone list — one entry per (from, target) pair
-across the `STUDY_LENSES_SUBSYSTEMS` array in `eslint.config.mjs`.
+The package's regions are `contracts/`, `lenses/`, `languages/<id>/` (one per
+language — `js`, `scm`), `orchestrate/` and the generic shelf `lib/` (the
+layout ruling of 2026-09-20/21; the package README's § The shape of the package
+and the container READMEs are the record).
+
+1. **A region may depend on a sibling's public surface (`index.ts`/`types.ts`)
+   but never reach into its `lib/` internals.** Generated as one
+   `import/no-restricted-paths` zone per (target, from) pair over the
+   `STUDY_LENSES_REGIONS` array in `eslint.config.mjs`. The generic shelf is a
+   target only: its leaves are public by definition and it has no `lib/` of its
+   own (the cross product also yields zones for a `lib/` a region does not
+   hold today, `contracts/` for one — forward protection at no cost). A
+   language's `lib/` is that language's, so this tier is also what keeps
+   `languages/js/lib/**` private to `languages/js/` — with dated exceptions
+   listed in `STUDY_LENSES_LIB_EXCEPTIONS`, keyed by leaf and naming the
+   regions permitted to consume it (today `distilling/` for `orchestrate/` and
+   the level contract, `screening/` for the level contract; ledger rows 56 and
+   114); every other region is held to the rule on those leaves too. A region
+   is dropped from a leaf's list the day its import goes, and the rule closes
+   over that pair.
+2. **A language never imports another language.** One zone per ordered pair
+   over `STUDY_LENSES_LANGUAGES` — `languages/js/**` and `languages/scm/**`
+   never import each other, at any depth. What two languages both need is
+   generic and lives in `lib/`, or is a contract and lives in `contracts/`.
+
+**The third tier is stated and not yet encoded:** `contracts/**` imports only
+`contracts/**` — "all contracts should be language-agnostic" (human ruling
+2026-09-22). Three edges still run from `contracts/` into `languages/js/` —
+the lens and evaluator contracts' `Facts` import, the level contract's
+`distilling`/`screening` types (ledger rows 112–114) — and each contract's
+Phase 0 (U3, U4, U5) retires its own. Encode the tier when the last of them is
+gone; encoding it earlier would only be a standing red gate. The generic
+shelf's `execution-handle/` and `environment-refusal/` import the evaluator
+contract's types (a `lib/ → contracts/` edge, type-only) — U4's to settle in
+the same pass.
 
 ### Updating boundaries
 
-When the subsystem list changes:
+When the region list changes:
 
-1. Add/remove the subsystem in the `STUDY_LENSES_SUBSYSTEMS` array
-   (`eslint.config.mjs`) — that array is the source of truth, not restated here
-2. Run `npm run lint` to verify no new violations
-3. Update this section only if the _rule mechanism itself_ changes
+1. Add/remove the region in the `STUDY_LENSES_REGIONS` array (and, for a new
+   language, in `STUDY_LENSES_LANGUAGES`) in `eslint.config.mjs` — those
+   arrays are the source of truth, not restated here
+2. Add or remove a leaf in `STUDY_LENSES_LIB_EXCEPTIONS` only together with the
+   ledger row that dates it
+3. Run `npm run lint` to verify no new violations
+4. Update this section only if the _rule mechanism itself_ changes
 
 ## Code Quality Anti-Patterns
 

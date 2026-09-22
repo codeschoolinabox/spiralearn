@@ -1,9 +1,9 @@
 # jej — Just Enough JavaScript
 
-The package's first [language level](../README.md): just enough JavaScript to
-write **imperative, text-and-number interactive programs** on a precise, bounded
-notional machine — one a learner can twin, building a faithful working copy of
-it in their own head.
+The package's first [language level](../../../../language-levels/README.md):
+just enough JavaScript to write **imperative, text-and-number interactive
+programs** on a precise, bounded notional machine — one a learner can twin,
+building a faithful working copy of it in their own head.
 
 JEJ is a **curated slice**, not a beginner's dialect. Every admitted program is
 ordinary JavaScript that runs anywhere. What the slice buys is not simplicity
@@ -131,11 +131,12 @@ project the answer:
 
 ## Glossary — the level's terms
 
-The [package README](../../README.md) owns the shared vocabulary (embodiment,
-Facts, fit, applicability, level, NM, violation, source range) and the
-[region README](../README.md) owns the level contract's mechanics. These are the
-terms this level adds. Where an entry describes machinery this level does not
-own, it says so — the level speaks the word, it does not define the thing.
+The [package README](../../../../README.md) owns the shared vocabulary
+(embodiment, Facts, fit, applicability, level, NM, violation, source range) and
+the [region README](../../../../language-levels/README.md) owns the level
+contract's mechanics. These are the terms this level adds. Where an entry
+describes machinery this level does not own, it says so — the level speaks the
+word, it does not define the thing.
 
 - **allowlist** — JEJ's curation as machine-readable data: the node-rule table,
   the admitted globals, and the blocked member names. Not a synonym for the
@@ -157,10 +158,11 @@ own, it says so — the level speaks the word, it does not define the thing.
 - **blocked member name** — a property name refused in dot access.
 - **easter egg** — a construct the level admits that `reference.md` does not
   teach.
-- **escape list** _(the region's term — see the [region README](../README.md);
-  JEJ adds only its reading)_ — the whole scope input this level's vocabulary
-  resolution reads: each escaped name is ruled the realm's, outside the level,
-  or the runtime's. The level derives no scopes of its own.
+- **escape list** _(the region's term — see the
+  [region README](../../../../language-levels/README.md); JEJ adds only its
+  reading)_ — the whole scope input this level's vocabulary resolution reads:
+  each escaped name is ruled the realm's, outside the level, or the runtime's.
+  The level derives no scopes of its own.
 - **realm model** — the level's model of the world it teaches: the admitted
   intrinsics and host bindings, each by the form it takes. Needs no program —
   which is why it is a reference a learner consults, not a step their code
@@ -169,14 +171,16 @@ own, it says so — the level speaks the word, it does not define the thing.
 
 ## Navigation
 
-- Parent: [`../README.md`](../README.md) — the level contract's mechanics and §
-  Adding a level.
-- [`../types.ts`](../types.ts) — the level spine this level satisfies.
+- Parent:
+  [`../../../../language-levels/README.md`](../../../../language-levels/README.md)
+  — the level contract's mechanics and § Adding a level.
+- [`../../../../language-levels/types.ts`](../../../../language-levels/types.ts)
+  — the level spine this level satisfies.
 - [`./DOCS.md`](./DOCS.md) — this level's architecture and decisions.
 - [`./types.ts`](./types.ts) — this level's own model types.
 - [`./reference.md`](./reference.md) — the learner-facing reference: what the
   level admits, in the learner's vocabulary.
 - [`./notional-machine.md`](./notional-machine.md) — the semantic models in
   prose, with their correspondence to the language specification.
-- Package root: [`../../README.md`](../../README.md) — the domain model and the
-  package glossary.
+- Package root: [`../../../../README.md`](../../../../README.md) — the domain
+  model and the package glossary.

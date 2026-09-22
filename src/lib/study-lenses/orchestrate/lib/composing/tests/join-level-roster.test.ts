@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import jejLevel from '../../../../language-levels/jej/index.js';
 import type { LanguageLevel } from '../../../../language-levels/types.js';
+import jejLevel from '../../../../languages/js/levels/jej/index.js';
 import joinLevelRoster from '../join-level-roster.js';
 
 describe('joinLevelRoster', () => {

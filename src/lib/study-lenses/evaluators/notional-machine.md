@@ -19,7 +19,7 @@ intercept's own model, not this one.)
 **Which machine, exactly.** The package glossary defines the notional machine as
 a language level's semantic model; the package already extends the instrument
 beyond the levels, and this document extends it again. The
-[JEJ NM](../language-levels/jej/notional-machine.md) and the embody region's
+[JEJ NM](../languages/js/levels/jej/notional-machine.md) and the embody region's
 [notional machine](../languages/js/embodiments/js/notional-machine.md) model the
 language's own machine at its phases; the
 [questioning NM](../languages/js/lib/questioning/notional-machine.md) models a
@@ -243,7 +243,7 @@ A holder of this model should be able to answer, before running:
   — the kind-level precedent this document's shape follows.
 - [`../languages/js/embodiments/js/notional-machine.md`](../languages/js/embodiments/js/notional-machine.md)
   and
-  [`../language-levels/jej/notional-machine.md`](../language-levels/jej/notional-machine.md)
+  [`../languages/js/levels/jej/notional-machine.md`](../languages/js/levels/jej/notional-machine.md)
   — the language's machine, modeled at other phases.
 - [`../languages/js/lib/engine/README.md`](../languages/js/lib/engine/README.md)
   — the machinery beneath every evaluator; its machine is not modeled here.

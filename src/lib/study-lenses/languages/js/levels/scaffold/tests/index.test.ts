@@ -2,7 +2,7 @@ import { parse } from 'acorn';
 import type { Comment, Token } from 'acorn';
 import { describe, expect, it } from 'vitest';
 
-import type { ParseFacts } from '../../types.js';
+import type { ParseFacts } from '../../../../../language-levels/types.js';
 import scaffoldLevel from '../index.js';
 
 function parseFacts(source: string): ParseFacts {

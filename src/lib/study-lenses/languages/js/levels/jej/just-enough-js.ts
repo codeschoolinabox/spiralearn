@@ -18,10 +18,7 @@ import type {
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type {
-	NodeRule,
-	SyntaxAllowlist,
-} from '../../languages/js/lib/screening/types.js';
+import type { NodeRule, SyntaxAllowlist } from '../../lib/screening/types.js';
 
 import buildRealmModel from './realm-model.js';
 

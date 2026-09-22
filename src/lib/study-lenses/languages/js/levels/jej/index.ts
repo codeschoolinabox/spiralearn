@@ -15,7 +15,7 @@
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { LanguageLevel } from '../types.js';
+import type { LanguageLevel } from '../../../../language-levels/types.js';
 
 import KEY from './key.js';
 import LABEL from './label.js';

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import scaffoldLevel from '../../language-levels/scaffold/index.js';
 import type { LanguageLevel } from '../../language-levels/types.js';
 import embody from '../../languages/js/embodiments/js/index.js';
+import scaffoldLevel from '../../languages/js/levels/scaffold/index.js';
 import type { Lens } from '../../lenses/types.js';
 import deriveStudy from '../derive-study.js';
 import createMemoizedValidate from '../lib/validating/create-memoized-validate.js';

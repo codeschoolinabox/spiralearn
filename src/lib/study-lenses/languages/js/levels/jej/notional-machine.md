@@ -11,8 +11,8 @@ the machine, and the reader; twinning it is the focus of the Frogrammer hat.
 
 For the larger story — **JEJ → NM → embody → study lenses**, the four audiences,
 and the Frogrammer's predict-trace-verify practice — see the
-[package README](../../README.md). This document is upstream of all of that: get
-the NM right and embody / lenses / curriculum follow.
+[package README](../../../../README.md). This document is upstream of all of
+that: get the NM right and embody / lenses / curriculum follow.
 
 Covers exactly the language features in [reference.md](./reference.md).
 
@@ -26,20 +26,21 @@ lenses choose what to _teach_. The contract is accuracy.
 **Scope.** The NM is the conceptual model; embody is the per-snippet operational
 data form lenses consume. The system-wide learner state (the "Progress
 modelling" base layer of Malaise & Signer's Explorotron pyramid — see
-[the package README § Pedagogical grounding](../../README.md#pedagogical-grounding))
+[the package README § Pedagogical grounding](../../../../README.md#pedagogical-grounding))
 is the embedding LMS's responsibility, not the NM's or embody's scope.
 
 See also:
 
-- [the package README](../../README.md) — the conceptual chain and the four
-  audiences
+- [the package README](../../../../README.md) — the conceptual chain and the
+  four audiences
 - [`./README.md`](./README.md) — what JEJ curates, and its glossary
 - [`./DOCS.md`](./DOCS.md) — this level's architecture and decisions
 - [`./types.ts`](./types.ts) — this level's own model types
 - [`./reference.md`](./reference.md) — the learner-facing reference: what the
   level admits, in the learner's vocabulary
 
-[metaphor]: ../../../../../spiralearn/frogramming-and-vibetoading/README.md
+<!-- prettier-ignore -->
+[metaphor]: ../../../../../../../spiralearn/frogramming-and-vibetoading/README.md
 
 ---
 

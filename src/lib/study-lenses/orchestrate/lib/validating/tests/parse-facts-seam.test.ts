@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import jejLevel from '../../../../language-levels/jej/index.js';
 import embody from '../../../../languages/js/embodiments/js/index.js';
+import jejLevel from '../../../../languages/js/levels/jej/index.js';
 import assembleParseFacts from '../../../../languages/js/lib/distilling/assemble-parse-facts.js';
 
 // The seam a real level crosses: embody -> assembleParseFacts ->

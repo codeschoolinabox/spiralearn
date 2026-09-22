@@ -1,7 +1,10 @@
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import collectViolations from '../../languages/js/lib/screening/collect-violations.js';
-import type { ParseFacts, Violation } from '../types.js';
+import type {
+	ParseFacts,
+	Violation,
+} from '../../../../language-levels/types.js';
+import collectViolations from '../../lib/screening/collect-violations.js';
 
 import checkUndeclaredGlobals from './check-undeclared-globals.js';
 import justEnoughJs from './just-enough-js.js';

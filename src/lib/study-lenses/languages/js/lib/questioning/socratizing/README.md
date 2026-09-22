@@ -554,5 +554,4 @@ Inherits all conventions from the questioning parent
   [`../../../../../lib/README.md`](../../../../../lib/README.md).
 - **Scope dependency:** [`../../scoping/README.md`](../../scoping/README.md).
 - **Architectural sketch + pedagogical grounding:** [`./DOCS.md`](./DOCS.md).
-- **JeJ language reference:**
-  [`../../../../../language-levels/jej`](../../../../../language-levels/jej).
+- **JeJ language reference:** [`../../../levels/jej`](../../../levels/jej).

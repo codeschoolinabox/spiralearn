@@ -167,7 +167,7 @@ const config: Config = {
 		// --- markdown `?raw` imports → the file's text ---
 		// Language levels ship their learner-facing docs as raw markdown
 		// strings (`import reference from './reference.md?raw'` in
-		// `src/lib/study-lenses/language-levels/*/index.ts`). Vite/vitest
+		// `src/lib/study-lenses/languages/js/levels/*/index.ts`). Vite/vitest
 		// support the `?raw` query natively; webpack needs this rule.
 		// `asset/source` exports the file's text as the module's default
 		// export. Triple-scoped so the rule owns its own safety: `.md`

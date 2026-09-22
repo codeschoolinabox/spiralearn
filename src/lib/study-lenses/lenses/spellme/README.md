@@ -103,7 +103,7 @@ grammar has its own productions and its own vocabulary, and this curriculum
 stops there on purpose — the specification itself never pauses at that boundary,
 folding lexing into the grammar through on-demand goal symbols. The package's
 own account of this is
-[`language-levels/jej/notional-machine.md`](../../language-levels/jej/notional-machine.md)
+[`languages/js/levels/jej/notional-machine.md`](../../languages/js/levels/jej/notional-machine.md)
 § JEJ-pedagogical splits, and it is right: the `tokens`/`ast` split is for
 stepping through. This lens is that stepping-through, and it does not pretend
 the machine takes the step.

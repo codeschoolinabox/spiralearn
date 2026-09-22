@@ -980,40 +980,90 @@ changes) and its commit-fact rows 80–85 pinned to `ed7f884a`; block 10's pin �
 row 89 · baseline: src/lib/study-lenses/evaluators/{run,intercept,lib/guarded-worker-base,lib/iteration-guard,lib/step-instrumentation} at ed7f884a
 row 89 · quoted: n/a — whole-directory moves
 row 89 · discharged by: the move (a tree state)
-row 89 · locator: git ls-files src/lib/study-lenses/languages/js/evaluators | wc -l → 108
-row 89 · locator: git diff --cached -M --name-status ed7f884a | grep -c '^R' → 120
-row 89 · locator: git diff --cached -M --name-status ed7f884a | grep -c '^R100' → 63
-row 89 · locator: git ls-files src/lib/study-lenses/evaluators | cut -d/ -f5 | sort -u | tr '\n' ' ' → DOCS.md README.md lib notional-machine.md tests types.ts
+row 89 · locator: git ls-tree -r --name-only 5a709980 -- src/lib/study-lenses/languages/js/evaluators | wc -l → 108
+row 89 · locator: git diff -M --name-status ed7f884a 5a709980 | grep -c '^R' → 120
+row 89 · locator: git diff -M --name-status ed7f884a 5a709980 | grep -c '^R100' → 63
+row 89 · locator: git ls-tree -r --name-only 5a709980 -- src/lib/study-lenses/evaluators | cut -d/ -f5 | sort -u | tr '\n' ' ' → DOCS.md README.md lib notional-machine.md tests types.ts
 row 90 · baseline: src/lib/study-lenses/evaluators/lib/{execution-handle,environment-refusal} at ed7f884a
 row 90 · quoted: n/a — whole-directory moves
 row 90 · discharged by: the move (a tree state)
-row 90 · locator: git ls-files src/lib/study-lenses/lib/execution-handle src/lib/study-lenses/lib/environment-refusal | wc -l → 12
-row 90 · locator: git ls-files src/lib/study-lenses/lib | cut -d/ -f5 | sort -u | tr '\n' ' ' → README.md environment-refusal execution-handle local-llm scheming
-row 90 · locator: git grep --cached -ciE 'javascript|acorn|babel|estree' -- src/lib/study-lenses/lib/execution-handle src/lib/study-lenses/lib/environment-refusal | wc -l → 0
+row 90 · locator: git ls-tree -r --name-only 5a709980 -- src/lib/study-lenses/lib/execution-handle src/lib/study-lenses/lib/environment-refusal | wc -l → 12
+row 90 · locator: git ls-tree -r --name-only 5a709980 -- src/lib/study-lenses/lib | cut -d/ -f5 | sort -u | tr '\n' ' ' → README.md environment-refusal execution-handle local-llm scheming
+row 90 · locator: git grep -ciE 'javascript|acorn|babel|estree' 5a709980 -- src/lib/study-lenses/lib/execution-handle src/lib/study-lenses/lib/environment-refusal | wc -l → 0
 row 91 · baseline: the tree at ed7f884a
 row 91 · quoted: from '../lib/execution-handle/types.js' · ](./step-instrumentation/README.md) · src/lib/study-lenses/evaluators/run/vite.sandbox.config.ts
 row 91 · discharged by: the move (a tree state)
-row 91 · locator: git grep --cached -nE "from '[./]+evaluators/(run|intercept|lib)/" -- src ':!src/lib/study-lenses--deprecated-architecture' ':!src/lib/embody' | wc -l → 0
-row 91 · locator: git grep --cached -c 'study-lenses/evaluators/\(run\|intercept\|lib/\)' -- . ':!.planning-handoffs' ':!src/lib/study-lenses--deprecated-architecture' ':!src/lib/embody' ':!START-HERE-paren-truth-followups.md' ':!spiralearn' ':!*LOSS-LEDGER.md' | wc -l → 0
-row 91 · locator: git grep --cached -nE '\]\([^)]*evaluators/(run|intercept|lib/(guarded|iteration|step|execution|environment))' -- src ':!src/lib/embody' ':!src/lib/study-lenses--deprecated-architecture' | grep -v 'js/evaluators/' | wc -l → 0
+row 91 · locator: git grep -nE "from '[./]+evaluators/(run|intercept|lib)/" 5a709980 -- src ':!src/lib/study-lenses--deprecated-architecture' ':!src/lib/embody' | wc -l → 0
+row 91 · locator: git grep -c 'study-lenses/evaluators/\(run\|intercept\|lib/\)' 5a709980 -- . ':!.planning-handoffs' ':!src/lib/study-lenses--deprecated-architecture' ':!src/lib/embody' ':!START-HERE-paren-truth-followups.md' ':!spiralearn' ':!*LOSS-LEDGER.md' | wc -l → 0
+row 91 · locator: git grep -nE '\]\([^)]*evaluators/(run|intercept|lib/(guarded|iteration|step|execution|environment))' 5a709980 -- src ':!src/lib/embody' ':!src/lib/study-lenses--deprecated-architecture' | grep -v 'js/evaluators/' | wc -l → 0
 row 92 · baseline: the 22 files at ed7f884a, each prettier-clean there
 row 92 · quoted: n/a — whitespace, trailing commas and statement order
 row 92 · discharged by: the move (a tree state)
-row 92 · locator: git diff --cached -M --word-diff=porcelain --word-diff-regex='[^[:space:]]+' ed7f884a -- src .prettierignore | grep -E '^[-+][^-+]' | awk '{s=substr($0,1,1); for(i=1;i<=NF;i++){t=$i; if(i==1) t=substr(t,2); if(t=="") continue; if(index(t,"/")) continue; sub(/,$/,"",t); c[s t]++}} END{n=0; for(k in c){s=substr(k,1,1); t=substr(k,2); o=(s=="-")?"+":"-"; if(c[o t]!=c[k]) n++}; print n}' → 0
+row 92 · locator: git diff -M --word-diff=porcelain --word-diff-regex='[^[:space:]]+' ed7f884a 5a709980 -- src .prettierignore | grep -E '^[-+][^-+]' | awk '{s=substr($0,1,1); for(i=1;i<=NF;i++){t=$i; if(i==1) t=substr(t,2); if(t=="") continue; if(index(t,"/")) continue; sub(/,$/,"",t); c[s t]++}} END{n=0; for(k in c){s=substr(k,1,1); t=substr(k,2); o=(s=="-")?"+":"-"; if(c[o t]!=c[k]) n++}; print n}' → 0
 row 92 · detail: the awk counts every whitespace-delimited token on each side of the word diff that contains no slash (a path token may change — it is the commit), strips a trailing comma, and prints the number of tokens whose removed and added counts differ; 0 means the non-path content is a permutation of itself. Its blind spot: a token moved from one file to another, or a word swapped for another word that also appears elsewhere in the diff with the opposite sign — neither occurs in a path-only commit, and ar-4 reads the rename census and the dry-run log as well
 row 93 · baseline: the nine files at ed7f884a
 row 93 · quoted: import { createExecution } from '../lib/execution-handle/create-execution.js';
 row 93 · discharged by: the move (a tree state)
-row 93 · locator: git diff --cached -M -U0 ed7f884a -- src | awk '/^diff --git/{f=($0 ~ /(run|intercept)\/(create-run-handle|create-intercept-handle|index|serve-ask|types)\.ts$|(run|intercept)\/tests\/(run|intercept)\.test\.ts$/)} f && /^[-+]import/{n++} END{print n+0}' → 56
+row 93 · locator: git diff -M -U0 ed7f884a 5a709980 -- src | awk '/^diff --git/{f=($0 ~ /(run|intercept)\/(create-run-handle|create-intercept-handle|index|serve-ask|types)\.ts$|(run|intercept)\/tests\/(run|intercept)\.test\.ts$/)} f && /^[-+]import/{n++} END{print n+0}' → 56
 row 94 · baseline: src/lib/study-lenses/evaluators/lib/README.md at ed7f884a
 row 94 · quoted: - [`guarded-worker-base/`](./guarded-worker-base/README.md)
 row 94 · discharged by: —
-row 94 · locator: git grep --cached -cE 'languages/js/evaluators/lib/|\.\./\.\./lib/(execution-handle|environment-refusal)' -- src/lib/study-lenses/evaluators/lib/README.md | cut -d: -f2 → 5
-row 94 · locator: git ls-files src/lib/study-lenses/evaluators/lib | tr '\n' ' ' → src/lib/study-lenses/evaluators/lib/README.md
+row 94 · locator: git grep -cE 'languages/js/evaluators/lib/|\.\./\.\./lib/(execution-handle|environment-refusal)' HEAD -- src/lib/study-lenses/evaluators/lib/README.md | cut -d: -f3 → 5
+row 94 · locator: git ls-tree -r --name-only HEAD -- src/lib/study-lenses/evaluators/lib | tr '\n' ' ' → src/lib/study-lenses/evaluators/lib/README.md
 row 95 · baseline: .prettierignore at ed7f884a
 row 95 · quoted: src/lib/study-lenses/evaluators/lib/step-instrumentation/tests/fixtures/klve-differential.json
 row 95 · discharged by: the move (a tree state)
-row 95 · locator: git grep --cached -c 'languages/js/evaluators/lib/step-instrumentation/tests/fixtures/klve-differential.json' -- .prettierignore | cut -d: -f2 → 1
+row 95 · locator: git grep -c 'languages/js/evaluators/lib/step-instrumentation/tests/fixtures/klve-differential.json' 5a709980 -- .prettierignore | cut -d: -f3 → 1
+```
+
+**Commit 4 — `language-levels/{jej,scaffold}` → `languages/js/levels/`.** The
+fourth ledger-touching commit: commit 3's commit-fact rows 89–93 and 95 pinned
+to `5a709980`, row 94's index reads re-pointed to `HEAD:` (rows 14 and 17 keep
+theirs — their sweep names `src/lib/study-lenses`, which this commit changes;
+rows 15 and 37 read HEAD over two files this commit re-points and print the same
+on both sides, so they stay — the two-sided walk's ruling); block 10's pin →
+`5a709980`; no block of § Verification changes, so `ar-2` does not fire.
+
+| #   | item                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | disposition                                                                                                                                                                                                                                                                                                                       | closer | verified |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------- |
+| 96  | the two JavaScript levels — `jej` (24 files, its `notional-machine.md` and `notional-machine.svg` with it) and `scaffold` (4) — 28 tracked files                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `moved → src/lib/study-lenses/languages/js/levels/{jej,scaffold} (the layout ruling of 2026-09-20/21, "levels/ at all depths"; jej's notional machine stays jej's — the human, 2026-09-21: "the current js nm only applies to jej, so should be under js/levels/jej/" — the svg R100, the md R099 for its four re-pointed links)` | ledger |          |
+| 97  | every reference to a moved level, inside and outside it — 57 rewrites in 29 files: 31 quoted relative paths, 24 markdown links and reference-style definitions, 2 absolute `@site/src/lib/…` strings (the `require()` lines of `spiralearn/sandbox/{level-ui,orchestrate}/index.mdx`, code the site executes — ruled re-pointed 2026-09-21); by hand, `docusaurus.config.ts:170`, a glob in a comment the resolver cannot resolve; the two notional machines that cite jej's (`evaluators/notional-machine.md`, `languages/js/embodiments/js/notional-machine.md`) and the level spine's one link (`language-levels/README.md:127`, its `scaffold/` label prose, row 100) | `re-pointed (path only — the resolver's dry run reviewed line by line before writing; the spine's types.ts and DOCS.md name no level by path)`                                                                                                                                                                                    | ledger |          |
+| 98  | 13 of the rewritten files crossed 80 columns and were reformatted by prettier before staging; jej's `notional-machine.md` reference-style definition `[metaphor]:` grew past 80 columns and prettier's tab-indented continuation trips markdownlint (MD010), so it carries a `<!-- prettier-ignore -->` line — the commit's one non-path addition, row 73's class                                                                                                                                                                                                                                                                                                         | `re-pointed (path only — all 13 were prettier-clean at 5a709980; the token-multiset proof prints 3: the three tokens of the prettier-ignore line, and nothing else)`                                                                                                                                                              | ledger |          |
+| 99  | nine files — `levels/jej/{check-undeclared-globals,validate}.ts`, `levels/jej/tests/validate.test.ts`, `orchestrate/lib/composing/built-in-levels.ts`, `orchestrate/lib/composing/tests/join-level-roster.test.ts`, `orchestrate/lib/validating/tests/{create-memoized-validate,parse-facts-seam}.test.ts`, `orchestrate/tests/{derive-study.test.ts,index.test.tsx}` — import/order errors created by the re-pointed specifiers' new alphabetical positions, fixed by `eslint --fix` (26 import lines removed and added)                                                                                                                                                 | `noted (semantically null — row 93's class, discharged by row 98's token-multiset proof)`                                                                                                                                                                                                                                         | ledger |          |
+| 100 | `language-levels/README.md` — the spine's tree drawing (lines 22–23: `<key>/ … jej/ is the first`, `scaffold/`) and the `scaffold/` label of its § Navigation link still describe the levels as its own subdirectories                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `noted (a drawing and a label are prose, not paths; the spine moves to contracts/levels/ at the transport's sixth commit and is rewritten by U5, the levels contract's Phase 0 — rows 86 and 94's class)`                                                                                                                         | U5     |          |
+
+```text
+row 96 · baseline: src/lib/study-lenses/language-levels/{jej,scaffold} at 5a709980
+row 96 · quoted: n/a — whole-directory moves
+row 96 · discharged by: the move (a tree state)
+row 96 · locator: git ls-files src/lib/study-lenses/languages/js/levels | wc -l → 28
+row 96 · locator: git diff --cached -M --name-status 5a709980 | grep -c '^R' → 28
+row 96 · locator: git diff --cached -M --name-status 5a709980 | grep -c '^R100' → 12
+row 96 · locator: git diff --cached -M --name-status 5a709980 -- src/lib/study-lenses/language-levels/jej/notional-machine.svg src/lib/study-lenses/languages/js/levels/jej/notional-machine.svg | cut -f1 → R100
+row 96 · locator: git ls-files src/lib/study-lenses/language-levels | cut -d/ -f5 | sort -u | tr '\n' ' ' → DOCS.md README.md types.ts
+row 97 · baseline: the tree at 5a709980
+row 97 · quoted: from '../../language-levels/scaffold/index.js' · ](../language-levels/jej/notional-machine.md) · require('@site/src/lib/study-lenses/language-levels/scaffold/index.ts')
+row 97 · discharged by: the move (a tree state)
+row 97 · locator: git grep --cached -nE "from '[./]+language-levels/(jej|scaffold)/" -- src ':!src/lib/study-lenses--deprecated-architecture' ':!src/lib/embody' | wc -l → 0
+row 97 · locator: git grep --cached -c 'study-lenses/language-levels/\(jej\|scaffold\)' -- . ':!.planning-handoffs' ':!src/lib/study-lenses--deprecated-architecture' ':!src/lib/embody' ':!START-HERE-paren-truth-followups.md' ':!spiralearn/*/study-lenses.md' ':!*LOSS-LEDGER.md' | wc -l → 0
+row 97 · locator: git grep --cached -nE '\]\([^)]*language-levels/(jej|scaffold)' -- src ':!src/lib/embody' ':!src/lib/study-lenses--deprecated-architecture' | wc -l → 0
+row 97 · locator: git grep --cached -c 'languages/js/levels/\*/index.ts' -- docusaurus.config.ts | cut -d: -f2 → 1
+row 97 · locator: git grep --cached -c 'languages/js/levels/scaffold/index.ts' -- spiralearn/sandbox | cut -d: -f2 | tr '\n' ' ' → 1 1
+row 97 · detail: one label hand-corrected before staging (ar-4's one finding over this commit): lenses/spellme/README.md:106 linked jej's notional machine under the label `language-levels/jej/notional-machine.md` — a path, but not byte-equal to its href, so the resolver's lockstep rule for self-titled links (row 72) did not fire; the label now mirrors the href. From this commit on, every transport commit's changed markdown is swept for a label naming a moved path against a re-pointed href before staging
+row 97 · locator: git grep --cached -c 'languages/js/levels/jej/notional-machine.md`](../../languages/js/levels/jej/notional-machine.md)' -- src/lib/study-lenses/lenses/spellme/README.md | cut -d: -f2 → 1
+row 98 · baseline: the 13 files at 5a709980, each prettier-clean there
+row 98 · quoted: n/a — whitespace, trailing commas and statement order
+row 98 · discharged by: the move (a tree state)
+row 98 · locator: git diff --cached -M --word-diff=porcelain --word-diff-regex='[^[:space:]]+' 5a709980 -- src docusaurus.config.ts spiralearn | grep -E '^[-+][^-+]' | awk '{s=substr($0,1,1); for(i=1;i<=NF;i++){t=$i; if(i==1) t=substr(t,2); if(t=="") continue; if(index(t,"/")) continue; sub(/,$/,"",t); c[s t]++}} END{n=0; for(k in c){s=substr(k,1,1); t=substr(k,2); o=(s=="-")?"+":"-"; m=((o t) in c)?c[o t]:0; if(m!=c[k]) n++}; print n}' → 3
+row 98 · detail: the awk is row 92's with one repair — it tests whether the opposite-signed key exists before reading it, since an awk read creates the key and row 92's form would then count the phantom once more (harmless at 0, one too many for every token present on one side only); the three counted tokens are <!--, prettier-ignore and --> — the one line this commit adds that is not a path
+row 99 · baseline: the nine files at 5a709980
+row 99 · quoted: import type { LanguageLevel } from '../../../../language-levels/types.js';
+row 99 · discharged by: the move (a tree state)
+row 99 · locator: git diff --cached -M -U0 5a709980 -- src | awk '/^diff --git/{f=($0 ~ /levels\/jej\/(check-undeclared-globals|validate)\.ts$|levels\/jej\/tests\/validate\.test\.ts$|orchestrate\/lib\/composing\/(built-in-levels\.ts|tests\/join-level-roster\.test\.ts)$|orchestrate\/lib\/validating\/tests\/(create-memoized-validate|parse-facts-seam)\.test\.ts$|orchestrate\/tests\/(derive-study\.test\.ts|index\.test\.tsx)$/)} f && /^[-+]import/{n++} END{print n+0}' → 26
+row 100 · baseline: src/lib/study-lenses/language-levels/README.md at 5a709980
+row 100 · quoted: scaffold/       the injected-only exemplar level — never on the built-in roster
+row 100 · discharged by: —
+row 100 · locator: git grep --cached -c 'scaffold/\|jej/' -- src/lib/study-lenses/language-levels/README.md | cut -d: -f2 → 3
 ```
 
 ## Rulings recorded here until their end-state home exists
@@ -1702,7 +1752,7 @@ printf 'relative: %s\nbare: %s\nabsolute: %s\n' "$rel" "$bare" "$abs"
 ```
 
 Block 10, the paragraph-presence scan — every paragraph of the brief and the
-ledger at the previous landed revision of this ledger, pinned (`ed7f884a`; the
+ledger at the previous landed revision of this ledger, pinned (`5a709980`; the
 next revision re-pins to the one this commit lands as, so the record stays
 reproducible after landing), that no longer occurs whole in the working copy,
 both sides flattened to one line with single spaces (a re-wrap is invisible, a
@@ -1716,7 +1766,7 @@ line here is reconciled there:
 for f in ledgers/embody.md TRACK-A-LAUNCH.md; do
   p=.planning-handoffs/language-agnostic-study-lenses/$f
   cur=$(awk '/^```+log$/{f=1;next} f&&/^```+$/{f=0;next} !f' "$p" | sed 's/^> //' | tr '\n' ' ' | tr -s ' ')
-  git show "ed7f884a:$p" | awk -v RS= '{sub(/^> /,""); gsub(/\n> /,"\n"); gsub(/\n/," "); gsub(/ +/," "); print}' | while IFS= read -r para; do
+  git show "5a709980:$p" | awk -v RS= '{sub(/^> /,""); gsub(/\n> /,"\n"); gsub(/\n/," "); gsub(/ +/," "); print}' | while IFS= read -r para; do
     case "$para" in '|'*|'```'*|'#'*|'- '*|'row '*) continue;; esac
     printf '%s' "$cur" | para="$para" awk '{exit !index($0, ENVIRON["para"])}' || printf '%s: %s\n' "$f" "$(printf '%s' "$para" | cut -c1-60)"
   done
@@ -1821,7 +1871,7 @@ block 7: (silent)
 block 8: (silent)
 block 9: relative: languages/js/lib/loop-guard/README.md languages/js/lib/questioning/quizzing/LOSS-LEDGER.md lenses/agent-lenses.concept.md lenses/debug-props/types.ts lib/local-llm/DOCS.md lib/local-llm/README.md ¶ bare: evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md ¶ absolute: .planning-handoffs/spellme/EMBODY-FLAGS.md DEV.md START-HERE-paren-truth-followups.md spiralearn/frogramming-and-vibetoading/study-lenses.md spiralearn/welcome-to-frogramming/study-lenses.md evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md
 block 10: ledgers/embody.md: Block 10, the paragraph-presence scan — every paragraph of
-block 11: 95 rows: closed+verified 11 ( 1 2 3 4 5 10 18 19 21 30 60 ) · closed, verification pending 42 ( 11 12 14 16 17 23 31 38 39 40 41 42 43 44 45 46 47 48 49 59 70 71 72 73 74 75 77 78 79 80 81 82 83 84 85 88 89 90 91 92 93 95 ) · open 42 ( 6 7 8 9 13 15 20 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 55 56 57 58 61 62 63 64 65 66 67 68 69 76 86 87 94 ) — open by closer: human ( 6 8 9 20 55 87 ) · peer-session ( ) · unit or wave ( 7 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 86 ) · ledger, overdue ( 76 94 )
+block 11: 100 rows: closed+verified 11 ( 1 2 3 4 5 10 18 19 21 30 60 ) · closed, verification pending 46 ( 11 12 14 16 17 23 31 38 39 40 41 42 43 44 45 46 47 48 49 59 70 71 72 73 74 75 77 78 79 80 81 82 83 84 85 88 89 90 91 92 93 95 96 97 98 99 ) · open 43 ( 6 7 8 9 13 15 20 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 55 56 57 58 61 62 63 64 65 66 67 68 69 76 86 87 94 100 ) — open by closer: human ( 6 8 9 20 55 87 ) · peer-session ( ) · unit or wave ( 7 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 86 100 ) · ledger, overdue ( 76 94 )
 block 12: negative tests and controls: 21 of 21 passed
 ```
 
@@ -2161,6 +2211,23 @@ two census tests' `grep 'FLOOR'` accepted as their own; block 10's
 sixty-character key listed nothing for a revision that reworded four
 descriptions; and the first open row was ambient tree state that the campaign's
 close would have emptied.
+
+### The revision after `5a709980`
+
+Built from
+`git diff 5a709980 -- .planning-handoffs/language-agnostic-study-lenses` at the
+layout transport's fourth commit (2026-09-22); block 10 lists one paragraph, the
+pin sentence of block 10 itself (`ed7f884a` → `5a709980`, fence and prose). In
+this ledger: commit 3's commit-fact rows 89–93 and 95 pinned to `5a709980`; row
+94's index reads re-pointed to `HEAD:`; rows 14 and 17 keep the index (their
+sweep names `src/lib/study-lenses`); rows 15 and 37, HEAD reads over two files
+this commit re-points, stay on HEAD because the two-sided walk shows both print
+the same in the index; rows 96–100 record the move of the two levels with jej's
+notional machine, the re-points (the two mdx `require()` lines and the
+docusaurus comment among them), the prettier set with the
+`<!-- prettier-ignore -->` line and the repaired token-multiset awk, the eslint
+reorders and the level spine's prose. No paragraph of the brief changed and no
+block of § Verification, so `ar-2` did not fire.
 
 ### The revision after `ed7f884a`
 

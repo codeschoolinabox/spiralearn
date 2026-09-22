@@ -3,8 +3,10 @@
 # jej — Architecture & Decisions
 
 The level described in [README.md](./README.md), at its own abstraction. The
-region sketch ([../DOCS.md](../DOCS.md)) owns the level contract's shape; this
-document constrains only what is inside this level.
+region sketch
+([../../../../language-levels/DOCS.md](../../../../language-levels/DOCS.md))
+owns the level contract's shape; this document constrains only what is inside
+this level.
 
 ## Architectural sketch
 
@@ -201,5 +203,7 @@ nothing and appear on no path; consumers read them where they ship.
 
 - [`./README.md`](./README.md) — what JEJ curates, and its glossary.
 - [`./types.ts`](./types.ts) — the level's own model types.
-- [`../DOCS.md`](../DOCS.md) — the region's architecture.
-- [`../types.ts`](../types.ts) — the level spine.
+- [`../../../../language-levels/DOCS.md`](../../../../language-levels/DOCS.md) —
+  the region's architecture.
+- [`../../../../language-levels/types.ts`](../../../../language-levels/types.ts)
+  — the level spine.

@@ -16,7 +16,11 @@
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { LanguageLevel, ParseFacts, Violation } from '../types.js';
+import type {
+	LanguageLevel,
+	ParseFacts,
+	Violation,
+} from '../../../../language-levels/types.js';
 
 const scaffoldLevel: LanguageLevel = freezeInPlace({
 	key: 'scaffold',

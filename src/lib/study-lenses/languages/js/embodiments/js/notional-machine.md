@@ -21,8 +21,8 @@ head. NM content lives with its level."_ — and the entry has since been widene
 (this campaign's close, 2026-08-19) to say what this file demonstrated: a region
 that models a different machine documents it in its own twin, and the entry now
 names this one. The level-resident evaluation models remain the term's home
-ground (the [JEJ NM](../../../../language-levels/jej/notional-machine.md) is
-one), and the package extends the instrument beyond them:
+ground (the [JEJ NM](../../levels/jej/notional-machine.md) is one), and the
+package extends the instrument beyond them:
 [`../../lib/questioning/notional-machine.md`](../../lib/questioning/notional-machine.md)
 models a utility kind's machine. This document extends it to an earlier phase of
 the same machine — the scanner that turns characters into elements before any
@@ -241,5 +241,5 @@ deliberate: this document asserts none it has not verified.
 - [`DOCS.md`](./DOCS.md) — the admission grounds and the integration decision.
 - [`../../lib/scanning/`](../../lib/scanning/README.md) — the vocabulary owner
   and the derivation itself.
-- [`../../../../language-levels/jej/notional-machine.md`](../../../../language-levels/jej/notional-machine.md)
+- [`../../levels/jej/notional-machine.md`](../../levels/jej/notional-machine.md)
   — the evaluation-phase model, resident with its level.

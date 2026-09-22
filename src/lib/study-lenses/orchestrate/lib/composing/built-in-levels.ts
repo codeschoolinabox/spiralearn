@@ -9,8 +9,8 @@
  * Constant-file form (DEV.md § 1): a named const, exported at the bottom.
  */
 
-import jejLevel from '../../../language-levels/jej/index.js';
 import type { LanguageLevel } from '../../../language-levels/types.js';
+import jejLevel from '../../../languages/js/levels/jej/index.js';
 
 const builtInLevels: ReadonlyArray<LanguageLevel> = [jejLevel];
 

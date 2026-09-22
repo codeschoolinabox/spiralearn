@@ -16,7 +16,7 @@ spiralearn/welcome-to-programming/
 # Generated-once differential oracle (step-instrumentation, klve-121):
 # regeneration must diff only on real reference drift — prettier reflow
 # would bury that signal in formatting churn.
-src/lib/study-lenses/evaluators/lib/step-instrumentation/tests/fixtures/klve-differential.json
+src/lib/study-lenses/languages/js/evaluators/lib/step-instrumentation/tests/fixtures/klve-differential.json
 
 # Byte-frozen copy of the disposable Scheme lens bench (2026-09-18) — the
 # immutable source the migration's loss ledger and ux/ twins cite. The bench

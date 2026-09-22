@@ -1,0 +1,536 @@
+<!doctype html>
+<!-- cspell:ignore COEP btns vite unclonable -->
+<!--
+  step-instrumentation sandbox — permanent dev infrastructure, not part of
+  the library's contract (launch ruling 9's per-feature 🔍 page). The
+  learner's text runs INSTRUMENTED on the ENGINE, light-case: the driver
+  resolves the page's toggles and instruments thread-side; the worker
+  setup creates the collector in the program realm and injects its global
+  under the baked namespace beside the console trap; the trace events ride
+  the halt payload (batch-at-halt — a throwing program still delivers what
+  it accumulated) and finish thread-side through undescribeSteps. Each
+  feature increment grows one toggle, its steps-table rows, and whatever
+  inspection it needs.
+
+  Serve:  npx vite --config src/lib/study-lenses/languages/js/evaluators/lib/step-instrumentation/vite.sandbox.config.ts
+  Open:   /evaluators/lib/step-instrumentation/sandbox.html
+
+  This page drives the ENGINE directly (the light case: code, a worker
+  entry, a few thread hooks — no kind contract). Console records stream
+  live as items; dialogs are deliberately unmocked — a worker has none,
+  and the settlement shows the platform's own truth.
+-->
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>step-instrumentation sandbox</title>
+		<style>
+			* {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
+			body {
+				font-family: monospace;
+				font-size: 13px;
+				padding: 1.5rem;
+				max-width: 900px;
+				margin: 0 auto;
+			}
+			h1 {
+				font-size: 1.1rem;
+				margin-bottom: 0.4rem;
+			}
+			p.note {
+				color: #666;
+				margin-bottom: 1rem;
+			}
+			#banner {
+				margin-bottom: 1rem;
+				padding: 0.6rem;
+				border-left: 3px solid #c00;
+				background: #fff0f0;
+				color: #c00;
+				display: none;
+			}
+			textarea {
+				width: 100%;
+				min-height: 7em;
+				font-family: monospace;
+				font-size: 13px;
+				padding: 0.5rem;
+				border: 2px solid #333;
+			}
+			.presets {
+				margin-top: 0.5rem;
+			}
+			.presets summary {
+				cursor: pointer;
+				color: #555;
+				font-size: 12px;
+			}
+			.preset-btns {
+				margin-top: 0.4rem;
+				display: flex;
+				gap: 0.5rem;
+				flex-wrap: wrap;
+			}
+			.controls {
+				margin-top: 0.75rem;
+				display: flex;
+				gap: 0.75rem;
+				align-items: center;
+				flex-wrap: wrap;
+			}
+			button {
+				padding: 0.4rem 1.2rem;
+				font-family: monospace;
+				font-size: 13px;
+				cursor: pointer;
+				border: 2px solid #333;
+				background: #eee;
+			}
+			button:disabled {
+				opacity: 0.5;
+				cursor: not-allowed;
+			}
+			label {
+				font-size: 12px;
+			}
+			input[type='number'] {
+				width: 7em;
+				font-family: monospace;
+				font-size: 13px;
+				padding: 0.25rem;
+				border: 2px solid #333;
+			}
+			select {
+				font-family: monospace;
+				font-size: 12px;
+				border: 2px solid #333;
+				padding: 0.2rem;
+			}
+			#console {
+				margin-top: 0.75rem;
+			}
+			#console details {
+				margin-top: 0.3rem;
+			}
+			#console summary {
+				cursor: pointer;
+				font-size: 12px;
+			}
+			pre.dump {
+				background: #f4f4f4;
+				padding: 0.5rem;
+				margin-top: 0.2rem;
+				font-size: 11px;
+				overflow-x: auto;
+			}
+			.ev-log,
+			.ev-info {
+				color: #060;
+			}
+			.ev-warn {
+				color: #840;
+			}
+			.ev-error {
+				color: #c00;
+			}
+			#settlement {
+				margin-top: 0.75rem;
+				padding: 0.6rem;
+				border: 1px dashed #999;
+				background: #fafafa;
+				white-space: pre-wrap;
+				min-height: 5em;
+			}
+			#instrumentedView {
+				margin-top: 0.75rem;
+			}
+			#instrumentedView summary {
+				cursor: pointer;
+				font-size: 12px;
+				color: #555;
+			}
+			#steps {
+				margin-top: 0.75rem;
+				border-collapse: collapse;
+				width: 100%;
+				font-size: 12px;
+			}
+			#steps th,
+			#steps td {
+				border: 1px solid #999;
+				padding: 0.2rem 0.45rem;
+				text-align: left;
+			}
+			#steps thead {
+				background: #f4f4f4;
+			}
+			#steps:not(:has(tbody tr)) {
+				display: none;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>step-instrumentation sandbox</h1>
+		<p class="note">
+			Runs the learner's text <strong>instrumented</strong> on the engine (light
+			case): the trace events land in the steps table (finished thread-side by
+			<code>undescribeSteps</code>), the console output streams live, and the
+			instrumented source is inspectable beside the learner's. The toggles grow
+			one language feature at a time. The live handle and result also dump to
+			the dev-tools console as <code>[sandbox handle]</code> /
+			<code>[sandbox result]</code>.
+		</p>
+
+		<div id="banner"></div>
+
+		<textarea
+			id="code"
+			title="the program to run"
+			aria-label="the program to run"
+		>
+1 + 2;
+console.log('between two statements');
+7;</textarea
+		>
+
+		<details open class="presets">
+			<summary>checkpoint snippets</summary>
+			<div class="preset-btns">
+				<button
+					type="button"
+					class="preset"
+					data-code="console.log('hello', 1);
+console.info('three kinds of line:');
+console.warn('careful —', { nested: true });
+console.error('loud');"
+				>
+					[1 · console lines]
+				</button>
+				<button type="button" class="preset" data-code="null();">
+					[2 · runtime error]
+				</button>
+				<button
+					type="button"
+					class="preset"
+					data-code="const cyclic = { name: 'loop' };
+cyclic.self = cyclic;
+console.log(function greet() {}, Symbol('tag'), cyclic);
+console.log([Symbol('nested'), 1], undefined);"
+				>
+					[3 · clone-hostile args]
+				</button>
+				<button
+					type="button"
+					class="preset"
+					data-code="while (true) {
+	let x = 1;
+}"
+					data-seconds="0.5"
+				>
+					[4 · timeout (0.5s)]
+				</button>
+				<button
+					type="button"
+					class="preset"
+					data-code="while (true) {
+	let x = 1;
+}"
+				>
+					[5 · uncapped → cancel]
+				</button>
+				<button
+					type="button"
+					class="preset"
+					data-code='"use strict";
+undeclared = 1;
+console.log(undeclared);'
+				>
+					[6 · directive strict]
+				</button>
+				<button
+					type="button"
+					class="preset"
+					data-code="1 + 2;
+console.log('between two statements');
+7;
+null();
+'never reached';"
+				>
+					[7 · statement steps → throw]
+				</button>
+			</div>
+		</details>
+
+		<div class="controls">
+			<button id="run" type="button">[run]</button>
+			<button id="cancel" type="button" disabled>[cancel]</button>
+			<!-- The select speaks the MODULE's vocabulary: the parse goal,
+			     script | module (klve-075). A script goal is POSED on the
+			     engine's function path — the genuine 'script' engine path
+			     needs importScripts (a classic worker), which Vite dev cannot
+			     serve. There is deliberately NO strict control: strictness
+			     rides the learner's text (the module's B4 posture) — write a
+			     "use strict" directive in the snippet itself. -->
+			<label
+				>parse goal:
+				<select id="parseGoal">
+					<option value="script">script (posed)</option>
+					<option value="module">module</option>
+				</select>
+			</label>
+			<label>
+				max seconds:
+				<input
+					id="seconds"
+					type="number"
+					min="0"
+					step="0.5"
+					placeholder="engine default"
+					title="the run budget in seconds; empty rides the engine default"
+				/>
+			</label>
+			<label>
+				<input id="esToggle" type="checkbox" checked />
+				statements.expressionStatement
+			</label>
+		</div>
+
+		<details id="instrumentedView">
+			<summary>instrumented source</summary>
+			<pre id="instrumented" class="dump">
+run to see the transform's output.</pre
+			>
+		</details>
+
+		<table id="steps">
+			<thead>
+				<tr>
+					<th>step</th>
+					<th>semantics</th>
+					<th>category</th>
+					<th>kind</th>
+					<th>loc</th>
+					<th>dt</th>
+				</tr>
+			</thead>
+			<tbody id="stepsBody"></tbody>
+		</table>
+
+		<div id="console"></div>
+		<div id="settlement">click [run] to begin.</div>
+
+		<script type="module">
+			import sandboxDriver from './sandbox-driver.ts';
+			import undescribeSteps from './undescribe-steps.ts';
+
+			const codeEl = document.getElementById('code');
+			const runBtn = document.getElementById('run');
+			const cancelBtn = document.getElementById('cancel');
+			const parseGoalEl = document.getElementById('parseGoal');
+			const secondsEl = document.getElementById('seconds');
+			const esToggleEl = document.getElementById('esToggle');
+			const instrumentedEl = document.getElementById('instrumented');
+			const stepsBodyEl = document.getElementById('stepsBody');
+			const consoleEl = document.getElementById('console');
+			const settlementEl = document.getElementById('settlement');
+			const bannerEl = document.getElementById('banner');
+
+			// The engine's pause protocol lives on shared memory; without the
+			// isolation headers there is nothing to run in.
+			if (typeof SharedArrayBuffer === 'undefined') {
+				bannerEl.textContent =
+					'⚠ SharedArrayBuffer is unavailable — serve this page with COOP/COEP headers (the vite config named at the top of this file). Runs will fail until then.';
+				bannerEl.style.display = 'block';
+				runBtn.disabled = true;
+			}
+
+			for (const button of document.querySelectorAll('.preset')) {
+				button.addEventListener('click', () => {
+					codeEl.value = button.dataset.code;
+					secondsEl.value = button.dataset.seconds ?? '';
+				});
+			}
+
+			// WHY the empty-string guard: Number('') is 0, and a 0-second budget
+			// times out on arrival — absent stays absent (engine default).
+			function readSeconds() {
+				return secondsEl.value === '' ? undefined : Number(secondsEl.value);
+			}
+
+			// WHY one shared replacer for BOTH renderers: structuredClone
+			// preserves cycles, so a record's args can be genuinely cyclic on
+			// arrival — a bare JSON.stringify anywhere on wire data throws
+			// (the 🔍-caught defect: the summary line had exactly that).
+			function buildReplacer() {
+				const seen = new WeakSet();
+				return (key, entry) => {
+					if (typeof entry === 'function') {
+						return '[function — live, not a wire value]';
+					}
+					if (entry === undefined) {
+						return '[present, undefined]';
+					}
+					if (typeof entry === 'object' && entry !== null) {
+						if (seen.has(entry)) {
+							return '[cyclic — see devtools]';
+						}
+						seen.add(entry);
+					}
+					return entry;
+				};
+			}
+
+			/**
+			 * Every enumerable field, verbatim — a present-but-undefined key
+			 * renders as a marker instead of vanishing; cycles are named (the
+			 * live object goes to devtools).
+			 */
+			function dump(value) {
+				return JSON.stringify(value, buildReplacer(), 2);
+			}
+
+			/** The one-line form for summary text — same guards, no indent. */
+			function summarize(value) {
+				return value === undefined
+					? 'undefined'
+					: JSON.stringify(value, buildReplacer());
+			}
+
+			function appendConsoleRow(record) {
+				const row = document.createElement('details');
+				row.open = true;
+				row.className = `ev-${record.method}`;
+				const summary = document.createElement('summary');
+				// WHY summarize: JSON.stringify(undefined) is the VALUE undefined
+				// (the argument would vanish from the joined line), and a bare
+				// stringify throws on the cyclic args the wire legally carries.
+				summary.textContent = `console.${record.method}(${record.args
+					.map((argument) => summarize(argument))
+					.join(', ')})`;
+				const body = document.createElement('pre');
+				body.className = 'dump';
+				body.textContent = dump(record);
+				row.append(summary, body);
+				consoleEl.appendChild(row);
+				console.log('[sandbox event]', record);
+			}
+
+			function describeSettlement(settlement) {
+				const lines = [`outcome: ${settlement.outcome}`];
+				if (settlement.haltOrigin !== undefined) {
+					lines.push(`haltOrigin: ${settlement.haltOrigin}`);
+				}
+				if (settlement.error !== undefined) {
+					lines.push(
+						`error.cause: ${settlement.error.cause}`,
+						`error.name: ${settlement.error.name}`,
+						`error.message: ${settlement.error.message}`,
+					);
+				}
+				lines.push(`durationMs: ${Math.round(settlement.durationMs)}`);
+				return lines.join('\n');
+			}
+
+			function renderResult(result) {
+				settlementEl.textContent = '';
+				const summary = document.createElement('div');
+				summary.textContent = describeSettlement(result.settlement);
+				const dumpRow = document.createElement('details');
+				dumpRow.open = true;
+				const dumpSummary = document.createElement('summary');
+				dumpSummary.textContent = 'the full result';
+				const body = document.createElement('pre');
+				body.className = 'dump';
+				body.textContent = dump(result);
+				dumpRow.append(dumpSummary, body);
+				settlementEl.append(summary, dumpRow);
+				console.log('[sandbox result]', result);
+			}
+
+			/** step · semantics · category · kind · loc · dt — the ruled
+			 * columns; kind/dt render a dash until their features land. */
+			function renderSteps(finished) {
+				stepsBodyEl.innerHTML = '';
+				for (const event of finished) {
+					const row = document.createElement('tr');
+					for (const cellText of [
+						String(event.step),
+						event.semantics,
+						event.category,
+						'kind' in event ? String(event.kind) : '—',
+						`${event.loc.start.line}:${event.loc.start.column}→${event.loc.end.line}:${event.loc.end.column}`,
+						'dt' in event ? String(event.dt) : '—',
+					]) {
+						const cell = document.createElement('td');
+						cell.textContent = cellText;
+						row.appendChild(cell);
+					}
+					stepsBodyEl.appendChild(row);
+				}
+			}
+
+			let liveHandle = null;
+
+			runBtn.addEventListener('click', async () => {
+				consoleEl.innerHTML = '';
+				stepsBodyEl.innerHTML = '';
+				instrumentedEl.textContent = 'running…';
+				settlementEl.textContent = 'running…';
+
+				// The unexpected-throw catch (the precedent pages' feature): a
+				// THROW out of the engine surface is a defect worth seeing raw —
+				// error outcomes arrive as settlements, never here. The one
+				// expected throw is the library's own typed instrument failure
+				// (parse / with-refusal), rendered as data.
+				try {
+					const { handle, instrumentedCode } = sandboxDriver({
+						code: codeEl.value,
+						seconds: readSeconds(),
+						parseGoal: parseGoalEl.value,
+						options: {
+							statements: { expressionStatement: esToggleEl.checked },
+						},
+					});
+					instrumentedEl.textContent = instrumentedCode;
+					console.log('[sandbox handle]', handle);
+					runBtn.disabled = true;
+					cancelBtn.disabled = false;
+					liveHandle = handle;
+					// One claimed iterator drives the page: the pull IS the demand,
+					// and breaking out (or cancel) routes through the engine's
+					// termination machine.
+					for await (const item of handle) {
+						appendConsoleRow(item);
+					}
+					const result = await handle.result;
+					if (result.settlement.halt?.events) {
+						renderSteps(undescribeSteps(result.settlement.halt.events));
+					}
+					renderResult(result);
+				} catch (error) {
+					if (error?.instrumentFailure) {
+						instrumentedEl.textContent = 'no output — the transform refused.';
+						settlementEl.textContent = `instrument failure: ${error.reason}${error.loc ? ` at ${error.loc.line}:${error.loc.column}` : ''}\n${error.message}`;
+					} else {
+						settlementEl.textContent = `UNEXPECTED THROW (a defect — the engine answers settlements):\n${String(error)}`;
+					}
+				} finally {
+					liveHandle = null;
+					runBtn.disabled = false;
+					cancelBtn.disabled = true;
+				}
+			});
+
+			cancelBtn.addEventListener('click', () => {
+				if (liveHandle !== null) {
+					liveHandle.cancel();
+				}
+			});
+		</script>
+	</body>
+</html>

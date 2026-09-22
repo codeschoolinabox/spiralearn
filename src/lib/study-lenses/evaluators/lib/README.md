@@ -27,23 +27,25 @@ types directly — nine names from `lib/engine/types.ts`, in `run/` and
 `intercept/` only; the deprecated `lib/` itself imports none, which this rule
 explains rather than contradicts (it publishes types and has no engine seam).
 
-- [`environment-refusal/`](./environment-refusal/README.md) — the engine-backed
-  evaluators' shared environment refusal: the machinery's two prerequisites read
-  and worded once, so no two evaluators drift on the sentence.
-- [`execution-handle/`](./execution-handle/README.md) — the execution-handle
-  library: the factory that constructs the kind's handles, so the consumption
-  laws every evaluator promises are built once and obeyed structurally.
-- [`guarded-worker-base/`](./guarded-worker-base/README.md) — the guarded
-  engine-backed evaluators' shared worker-setup opening: the iteration guard's
-  helpers and the halt author answered together, so the two units' authors
-  cannot drift.
-- [`iteration-guard/`](./iteration-guard/README.md) — the engine-backed
-  evaluators' shared iteration-guard semantics: the spliced guard/reset call
-  text, the worker-side counter helpers behind it, and structural classification
-  of the guard's marked throw.
-- [`step-instrumentation/`](./step-instrumentation/README.md) — the
-  instrumentation toolkit that makes a program report its own execution as typed
-  semantic trace events: the Babel transform, the collector, and the value
+- [`environment-refusal/`](../../lib/environment-refusal/README.md) — the
+  engine-backed evaluators' shared environment refusal: the machinery's two
+  prerequisites read and worded once, so no two evaluators drift on the
+  sentence.
+- [`execution-handle/`](../../lib/execution-handle/README.md) — the
+  execution-handle library: the factory that constructs the kind's handles, so
+  the consumption laws every evaluator promises are built once and obeyed
+  structurally.
+- [`guarded-worker-base/`](../../languages/js/evaluators/lib/guarded-worker-base/README.md)
+  — the guarded engine-backed evaluators' shared worker-setup opening: the
+  iteration guard's helpers and the halt author answered together, so the two
+  units' authors cannot drift.
+- [`iteration-guard/`](../../languages/js/evaluators/lib/iteration-guard/README.md)
+  — the engine-backed evaluators' shared iteration-guard semantics: the spliced
+  guard/reset call text, the worker-side counter helpers behind it, and
+  structural classification of the guard's marked throw.
+- [`step-instrumentation/`](../../languages/js/evaluators/lib/step-instrumentation/README.md)
+  — the instrumentation toolkit that makes a program report its own execution as
+  typed semantic trace events: the Babel transform, the collector, and the value
   machinery (the adapted TypeScript port of the klve tracer core, speaking the
   semantics tracer's event/config surface; host-agnostic — a future tracer
   evaluator hosts it on the engine).

@@ -238,7 +238,5 @@ engine is the tracer unit's, deliberately out of scope here.
   [data-model.md](./data-model.md) ·
   [ux/user-journeys.md](./ux/user-journeys.md).
 - [runtime/README.md](./runtime/README.md) — the program-realm half.
-- Container:
-  [../../../../../evaluators/lib/README.md](../../../../../evaluators/lib/README.md);
-  region root:
-  [../../../../../evaluators/README.md](../../../../../evaluators/README.md).
+- Container: [../README.md](../README.md); region root:
+  [../../../../../contracts/evaluators/README.md](../../../../../contracts/evaluators/README.md).

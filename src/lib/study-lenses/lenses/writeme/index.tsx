@@ -42,8 +42,8 @@ import type { ComponentType } from 'react';
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
+import type { Lens, LensProperties } from '../../contracts/lenses/types.js';
 import snippetFreeAutocomplete from '../lib/snippet-free-autocomplete.js';
-import type { Lens, LensProperties } from '../types.js';
 
 import writemeCore from './core.js';
 import buildReadMarkerField from './lib/build-read-marker-field.js';

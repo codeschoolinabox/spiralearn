@@ -15,7 +15,7 @@
 import cloneAndFreeze from '@utils/clone-and-freeze.js';
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { LensConfig } from '../../../../lenses/types.js';
+import type { LensConfig } from '../../../../contracts/lenses/types.js';
 import type {
 	Embodiment,
 	FactStage,

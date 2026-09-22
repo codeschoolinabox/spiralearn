@@ -11,8 +11,8 @@
  * Constant-file form (DEV.md § 1): a named const, exported at the bottom.
  */
 
+import type { Lens } from '../../../contracts/lenses/types.js';
 import parsonsLens from '../../../lenses/parsons/index.jsx';
-import type { Lens } from '../../../lenses/types.js';
 import writemeLens from '../../../lenses/writeme/index.jsx';
 
 const builtInLenses: ReadonlyArray<Lens> = [parsonsLens, writemeLens];

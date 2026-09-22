@@ -10,7 +10,7 @@
  *
  * Deliberately NOT declared here, so the boundary is visible: the handle
  * base and the shared vocabulary (`ExecutionBase`, `EvaluationOutcome`,
- * `ErrorPhase`, `MachineryDefectKind` — the region root's `../../../../evaluators/types.ts`);
+ * `ErrorPhase`, `MachineryDefectKind` — the region root's `../../../../contracts/evaluators/types.ts`);
  * the source seam run's main builds on (the execution-handle library's);
  * the trip record (iteration-guard's, re-exported through this boundary);
  * the engine's shapes (the seam modules import them directly; the one
@@ -28,7 +28,7 @@ import type {
 	ExecutionBase,
 	MachineryDefectKind,
 	PosedPosition,
-} from '../../../../evaluators/types.js';
+} from '../../../../contracts/evaluators/types.js';
 import type { HaltCore } from '../lib/guarded-worker-base/types.js';
 import type { LimitTrip } from '../lib/iteration-guard/types.js';
 
@@ -182,7 +182,7 @@ export type IterationLimitResultError = {
 
 /**
  * The machinery broke, or could not proceed on what it was posed — the
- * region's own definition of the kind (`../../../../evaluators/README.md` § Outcomes, errors,
+ * region's own definition of the kind (`../../../../contracts/evaluators/README.md` § Outcomes, errors,
  * refusals; the second clause added by human ruling 2026-09-10), never an
  * attribution to the learner's own text, and never a phase of the
  * learner's program (no `phase` member, deliberately). The

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type {
 	SnippetType,
 	Violation,
-} from '../../../../language-levels/types.js';
+} from '../../../../contracts/levels/types.js';
 import type { LevelVerdict } from '../../validating/types.js';
 import deriveAssessments from '../derive-assessments.js';
 

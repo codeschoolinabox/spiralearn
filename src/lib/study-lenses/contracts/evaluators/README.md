@@ -320,15 +320,16 @@ this region owns, and resolve its homonyms.
 - **the kind** — this region's shared contract. Distinct from the `kind`
   discriminant field per-evaluator error taxonomies use.
 - **the engine** — the generic execution machinery one package level up
-  (`../languages/js/lib/engine/`): spec in, lazy handle out, worker sandboxing,
-  the time budget. Evaluators build on it; nothing in it knows this region.
+  (`../../languages/js/lib/engine/`): spec in, lazy handle out, worker
+  sandboxing, the time budget. Evaluators build on it; nothing in it knows this
+  region.
 - **the reference** — the working implementation this contract is restored from:
   the read-only quarry at `src/lib/embody/lib/evaluating/`. Its names and shapes
   return wholesale (human ruling 2026-08-06); its retired spellings are named
   where they differ.
 - **the deprecated kind** — the frozen previous region
-  (`../evaluators-deprecated/`), kept as a second reference and regression net;
-  its vocabulary retires with it.
+  (`../../evaluators-deprecated/`), kept as a second reference and regression
+  net; its vocabulary retires with it.
 - **spec** — `EvaluationSpec`: facts, execution axis, budget, cap. Distinct from
   the engine's `EvaluateSpec`, which an evaluator projects from it.
 - **facts** — embody's frozen main-thread graph, gate-guaranteed by the
@@ -549,7 +550,7 @@ belong to the units that build those surfaces.
 
 ## Navigation
 
-- Package root: [`../README.md`](../README.md)
+- Package root: [`../../README.md`](../../README.md)
 - Architecture and decisions: [`DOCS.md`](./DOCS.md)
 - The machine twin: [`notional-machine.md`](./notional-machine.md) — the
   region's notional machine: the handle's consumption surface and the shared
@@ -559,14 +560,15 @@ belong to the units that build those surfaces.
   `EvaluationSpec`, `ExecutionBase`, `Execution`, `EvaluationOutcome`,
   `EvaluatorRefusal`, `ErrorPhase`, `ExecutionAxis`, `MachineryDefectKind`,
   `PendingInteraction`
-- Region-internal machinery: [`lib/`](./lib/README.md) — the shared libraries
+- Region-internal machinery:
+  [`lib/`](../../languages/js/evaluators/lib/README.md) — the shared libraries
   the evaluators build on: execution-handle, iteration-guard, and
   environment-refusal
 - The engine beneath:
-  [`../languages/js/lib/engine/README.md`](../languages/js/lib/engine/README.md)
+  [`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md)
 - The frozen previous region:
-  [`../evaluators-deprecated/README.md`](../evaluators-deprecated/README.md)
+  [`../../evaluators-deprecated/README.md`](../../evaluators-deprecated/README.md)
 - The read-only reference (quarry): `src/lib/embody/lib/evaluating/`
 - The facts and the entwined record:
-  [`../languages/js/embodiments/js/types.ts`](../languages/js/embodiments/js/types.ts)
+  [`../../languages/js/embodiments/js/types.ts`](../../languages/js/embodiments/js/types.ts)
 - Each evaluator's own directory documents that evaluator.

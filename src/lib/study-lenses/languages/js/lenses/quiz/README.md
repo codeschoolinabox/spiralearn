@@ -71,7 +71,7 @@ decided here.
 ## The lens object
 
 The module's default export is a frozen `Lens` per
-[`../../../../lenses/types.ts`](../../../../lenses/types.ts):
+[`../../../../contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts):
 
 - `name: 'quiz'` · `phase: 'source'` — the **pedagogical target**, not a
   statement about which facts are read. This lens consumes the syntax tree, and
@@ -97,7 +97,8 @@ The module's default export is a frozen `Lens` per
 The gate is the **whole** refusal channel. A lens whose applicability is false
 is never offered, so `main` carries no refusal arm and there is no
 unserviceable-program notice anywhere in this contract [read:
-[`../../../../lenses/README.md`](../../../../lenses/README.md) § Totality].
+[`../../../../contracts/lenses/README.md`](../../../../contracts/lenses/README.md)
+§ Totality].
 
 That places the whole admission decision here, and admission has three
 conditions that fail for different reasons:
@@ -142,16 +143,16 @@ for a consumer that failed to gate.
 exception is deliberate** (human ruling 2026-09-10). The region's contract says
 "Applicability is synchronous and budgeted to the Facts it reads — no
 derived-model construction inside a gate" [read:
-[`../../../../lenses/README.md`](../../../../lenses/README.md) § Rules every
-lens obeys], and consulting the level walks the whole syntax tree. The exception
-is granted rather than worked around because **admission to the level is a
-whole-tree property**: a single disallowed construct anywhere makes every answer
-on the program untrustworthy, so there is no cheaper predicate that answers the
-same question. What is bounded instead is the frequency — the host asks each
-lens once per settled program — and the known cost, stated rather than optimized
-away, is that the level is consulted twice per settled program in a session that
-also lints against it. [§ Future direction](#future-direction) names the shape a
-shared answer would take.
+[`../../../../contracts/lenses/README.md`](../../../../contracts/lenses/README.md)
+§ Rules every lens obeys], and consulting the level walks the whole syntax tree.
+The exception is granted rather than worked around because **admission to the
+level is a whole-tree property**: a single disallowed construct anywhere makes
+every answer on the program untrustworthy, so there is no cheaper predicate that
+answers the same question. What is bounded instead is the frequency — the host
+asks each lens once per settled program — and the known cost, stated rather than
+optimized away, is that the level is consulted twice per settled program in a
+session that also lints against it. [§ Future direction](#future-direction)
+names the shape a shared answer would take.
 
 **The decline is silent** — no logging, no side effect of any kind. This
 function is pure and synchronous over the facts alone.
@@ -762,9 +763,11 @@ And this lens's own:
 
 ## Navigation
 
-- Region: [`../../../../lenses/README.md`](../../../../lenses/README.md) — the
-  lens kind's mechanics.
-- Kind contract: [`../../../../lenses/types.ts`](../../../../lenses/types.ts).
+- Region:
+  [`../../../../contracts/lenses/README.md`](../../../../contracts/lenses/README.md)
+  — the lens kind's mechanics.
+- Kind contract:
+  [`../../../../contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts).
 - [`DOCS.md`](./DOCS.md) — this lens's architectural sketch and decisions.
 - [`types.ts`](./types.ts) — the lens-local domain model.
 - [`LOSS-LEDGER.md`](./LOSS-LEDGER.md) — what this module's documents

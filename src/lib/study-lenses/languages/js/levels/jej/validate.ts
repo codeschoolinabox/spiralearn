@@ -3,7 +3,7 @@ import freezeInPlace from '@utils/freeze-in-place.js';
 import type {
 	ParseFacts,
 	Violation,
-} from '../../../../language-levels/types.js';
+} from '../../../../contracts/levels/types.js';
 import collectViolations from '../../lib/screening/collect-violations.js';
 
 import checkUndeclaredGlobals from './check-undeclared-globals.js';

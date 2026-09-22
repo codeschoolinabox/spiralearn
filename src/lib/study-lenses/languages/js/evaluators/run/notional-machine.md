@@ -4,20 +4,20 @@
 
 run's notional machine — the operational model a consumer or contributor
 predicts against when holding a run handle. The region's
-[notional machine](../../../../evaluators/notional-machine.md) models the
-consumption surface and the shared kind signature every evaluator answers to;
-this document opens its black box run's way: what runs where, what is counted,
-what is asked and answered, and what an unanswered ask does — run's DECLARED
-posture. What remains closed here is the machinery's own machine (worker,
-transport, budget mechanics —
+[notional machine](../../../../contracts/evaluators/notional-machine.md) models
+the consumption surface and the shared kind signature every evaluator answers
+to; this document opens its black box run's way: what runs where, what is
+counted, what is asked and answered, and what an unanswered ask does — run's
+DECLARED posture. What remains closed here is the machinery's own machine
+(worker, transport, budget mechanics —
 [`../../lib/engine/README.md`](../../lib/engine/README.md)'s business) and the
 handle library's internals (the region's consumption laws are built there once;
 run inherits them structurally).
 
 Everything stated here is committed contract ([README.md](./README.md);
-[`../../../../evaluators/types.ts`](../../../../evaluators/types.ts); the handle
-library's laws) restated as behavior; nothing narrows or extends it. Pedagogy is
-not decided here.
+[`../../../../contracts/evaluators/types.ts`](../../../../contracts/evaluators/types.ts);
+the handle library's laws) restated as behavior; nothing narrows or extends it.
+Pedagogy is not decided here.
 
 ## The machine at a glance
 
@@ -201,7 +201,7 @@ A holder of this model should be able to answer, before running:
 
 - [README.md](./README.md) — run's contract; [`DOCS.md`](./DOCS.md) — its
   architecture and decisions.
-- [`../../../../evaluators/notional-machine.md`](../../../../evaluators/notional-machine.md)
+- [`../../../../contracts/evaluators/notional-machine.md`](../../../../contracts/evaluators/notional-machine.md)
   — the region machine this model extends; its consumption laws are not restated
   here.
 - [`../../../../lib/execution-handle/README.md`](../../../../lib/execution-handle/README.md)

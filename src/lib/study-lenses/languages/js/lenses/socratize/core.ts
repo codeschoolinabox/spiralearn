@@ -7,7 +7,7 @@
  * `./tests/core.test.ts`).
  */
 
-import type { LensConfig } from '../../../../lenses/types.js';
+import type { LensConfig } from '../../../../contracts/lenses/types.js';
 import type { Embodiment, Facts } from '../../embodiments/js/types.js';
 import type {
 	CodeQuestion,

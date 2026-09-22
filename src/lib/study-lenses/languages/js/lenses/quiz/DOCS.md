@@ -414,5 +414,6 @@ flowchart TD
 - **The classification the anchors come from:**
   [`../../lib/classifying/README.md`](../../lib/classifying/README.md).
 - **Kind contract:**
-  [`../../../../lenses/types.ts`](../../../../lenses/types.ts). **Region:**
-  [`../../../../lenses/README.md`](../../../../lenses/README.md).
+  [`../../../../contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts).
+  **Region:**
+  [`../../../../contracts/lenses/README.md`](../../../../contracts/lenses/README.md).

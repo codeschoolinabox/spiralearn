@@ -4,7 +4,7 @@
  *
  * It imports nothing — every shape the level does not own is declared
  * elsewhere and imported where it is used. `ParseFacts`, `SnippetType`, and
- * `LevelDocs` are the region's (`../../../../language-levels/types.ts`), which also publishes
+ * `LevelDocs` are the region's (`../../../../contracts/levels/types.ts`), which also publishes
  * `Violation` and `SourceRange`; the allowlist vocabulary the level's policy
  * is read through — `SyntaxAllowlist`, `NodeRule`, `ConstraintCheck` —
  * belongs to the screening leaf (`../../lib/screening/types.js`). A level that

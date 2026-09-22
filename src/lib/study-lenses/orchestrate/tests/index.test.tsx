@@ -11,9 +11,9 @@ import {
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { LanguageLevel } from '../../language-levels/types.js';
+import type { Lens } from '../../contracts/lenses/types.js';
+import type { LanguageLevel } from '../../contracts/levels/types.js';
 import scaffoldLevel from '../../languages/js/levels/scaffold/index.js';
-import type { Lens } from '../../lenses/types.js';
 import * as eventBusModule from '../event-bus/create-event-bus.js';
 import * as generatorSocketModule from '../generator/create-generator-socket.js';
 import StudyLenses from '../index.jsx';

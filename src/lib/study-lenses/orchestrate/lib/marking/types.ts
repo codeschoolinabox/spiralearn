@@ -6,7 +6,10 @@
  * region's `FitMark` (../../types.ts) is the assessment's mark vocabulary.
  */
 
-import type { SnippetType, Violation } from '../../../language-levels/types.js';
+import type {
+	SnippetType,
+	Violation,
+} from '../../../contracts/levels/types.js';
 import type { FitMark } from '../../types.js';
 
 /**

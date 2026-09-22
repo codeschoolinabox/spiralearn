@@ -6,7 +6,7 @@ marks, the enforcement mask — without any real curriculum. It is
 **injected-only**: never on the built-in roster, so it can never enter a
 production selector.
 
-The region [README](../../../../language-levels/README.md) owns the level
+The region [README](../../../../contracts/levels/README.md) owns the level
 contract; this document owns what this level curates — which is deliberately
 almost nothing.
 
@@ -36,7 +36,7 @@ editor-support channels; an empty model-builders record. A level ships no lenses
 ## Navigation
 
 - Region root:
-  [`../../../../language-levels/README.md`](../../../../language-levels/README.md)
+  [`../../../../contracts/levels/README.md`](../../../../contracts/levels/README.md)
   — the level contract and the recipe this directory follows.
 - [`DOCS.md`](./DOCS.md) — why this slice is shaped this way.
 - Sibling: [`../jej/`](../jej/README.md) — the first real level.

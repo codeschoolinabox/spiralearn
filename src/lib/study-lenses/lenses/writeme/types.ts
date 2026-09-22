@@ -18,16 +18,16 @@
  * @remarks The lens does NOT mutate `embodiment` (deep-frozen per the `embody/`
  * contract) or `config`. Learner code exists only in per-mount React state — no
  * `localStorage`, no module-level cache, no refs across mounts. There is no
- * cross-mount persistence (disposable practice, per `../README.md`).
+ * cross-mount persistence (disposable practice, per `../../contracts/lenses/README.md`).
  *
- * @remarks `LensConfig` (from `../types.ts`) is the wrapper's prop type for
+ * @remarks `LensConfig` (from `../../contracts/lenses/types.ts`) is the wrapper's prop type for
  * `config`; the lens reads five known fields (`viewMode` and the four scaffold
  * toggles `colorize` / `suggestions` / `keepComments` / `diff`)
  * and ignores the rest. Per-lens narrowing is captured in `WritemeLensConfig`
  * below — it documents the known fields but does NOT exclude unknown ones (config
  * is open-shape at the contract boundary). All documented fields are
  * `SerializableValue`-compliant (string / boolean primitives) — nested objects
- * are forbidden by `LensConfig`'s contract per `../types.ts` JSDoc on
+ * are forbidden by `LensConfig`'s contract per `../../contracts/lenses/types.ts` JSDoc on
  * `SerializablePrimitive`.
  */
 
@@ -138,7 +138,7 @@ type DiffResult = Readonly<{
  * it documents what the lens looks for and what defaults apply when a field is
  * absent.
  *
- * @remarks All fields are `SerializableValue`-compliant per `../types.ts`: a
+ * @remarks All fields are `SerializableValue`-compliant per `../../contracts/lenses/types.ts`: a
  * string primitive (`viewMode`) or booleans (the four scaffold toggles — see
  * above). No arrays, no nested objects.
  *

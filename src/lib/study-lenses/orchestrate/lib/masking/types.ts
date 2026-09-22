@@ -5,7 +5,10 @@
  * region README owns the enforcement story these types serve.
  */
 
-import type { SnippetType, Violation } from '../../../language-levels/types.js';
+import type {
+	SnippetType,
+	Violation,
+} from '../../../contracts/levels/types.js';
 
 /**
  * The mask's three-way split of rendered surfaces — VOCABULARY ONLY: no

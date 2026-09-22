@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { Lens } from '../../../../contracts/lenses/types.js';
 import type {
 	Embodiment,
 	LifecyclePhase,
 	LifecyclePhaseName,
 } from '../../../../languages/js/embodiments/js/types.js';
-import type { Lens } from '../../../../lenses/types.js';
 import isOpenLensReachable from '../is-open-lens-reachable.js';
 
 function buildStudy(

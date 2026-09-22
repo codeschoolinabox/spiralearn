@@ -16,7 +16,7 @@ import type {
 	LensConfig,
 	Recommendation,
 	SerializableValue,
-} from '../types.js';
+} from '../../contracts/lenses/types.js';
 
 /**
  * Resolves the parsons lens's configuration — applies the four documented
@@ -31,7 +31,7 @@ import type {
  * - `indentSize` → `4`
  * - `viewMode` → `'work'`
  *
- * Per the kind contract (`../types.ts` `Lens.config`), an override key
+ * Per the kind contract (`../../contracts/lenses/types.ts` `Lens.config`), an override key
  * present with `undefined` is treated as absent — the default applies —
  * while `null` and `false` are values and win verbatim.
  *

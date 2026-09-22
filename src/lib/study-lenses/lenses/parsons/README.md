@@ -28,7 +28,8 @@ become collapsible **hint blocks** above the board.
 
 ## The lens object
 
-The module's default export is a frozen `Lens` per [`../types.ts`](../types.ts):
+The module's default export is a frozen `Lens` per
+[`../../contracts/lenses/types.ts`](../../contracts/lenses/types.ts):
 
 - `name: 'parsons'` — the lens's identity within the kind.
 - `phase: 'source'` — the lifecycle phase this lens teaches.
@@ -233,11 +234,13 @@ dies on unmount (disposable practice; no cross-mount persistence).
 
 ## Navigation
 
-- Region: [`../README.md`](../README.md) — the lens kind's mechanics.
+- Region: [`../../contracts/lenses/README.md`](../../contracts/lenses/README.md)
+  — the lens kind's mechanics.
 - [`DOCS.md`](./DOCS.md) — this lens's architectural sketch and decisions.
 - [`types.ts`](./types.ts) — the lens-local domain model.
-- Kind contract: [`../types.ts`](../types.ts) — `Lens`, `LensProperties`,
-  `LensConfig`, `Recommendation`.
+- Kind contract:
+  [`../../contracts/lenses/types.ts`](../../contracts/lenses/types.ts) — `Lens`,
+  `LensProperties`, `LensConfig`, `Recommendation`.
 - Embodiment contract:
   [`../../languages/js/embodiments/js/types.ts`](../../languages/js/embodiments/js/types.ts)
   — the `Embodiment` and `Facts` the lens consumes.

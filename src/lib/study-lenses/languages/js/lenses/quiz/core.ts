@@ -8,7 +8,7 @@
  * without jsdom (see `./tests/core.test.ts`).
  */
 
-import type { LensConfig } from '../../../../lenses/types.js';
+import type { LensConfig } from '../../../../contracts/lenses/types.js';
 import type { Facts } from '../../embodiments/js/types.js';
 
 import type { MasteryFold } from './types.js';
@@ -38,7 +38,7 @@ import type { MasteryFold } from './types.js';
  *
  * ⚠ **This exceeds the budget the kind's contract sets for a gate, and
  * the exception is granted rather than worked around** (human ruling
- * 2026-09-10; `../../../../lenses/README.md` § Rules every lens obeys). Consulting the
+ * 2026-09-10; `../../../../contracts/lenses/README.md` § Rules every lens obeys). Consulting the
  * level walks the whole program, and no cheaper predicate answers the
  * same question, because admission to a level **is** a whole-program
  * property: one disallowed construct anywhere makes every answer

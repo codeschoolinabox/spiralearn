@@ -16,7 +16,7 @@
  * so no type edge runs from levels into embody.
  *
  * ⚠ **That invariant now rests on a constraint nothing enforces:**
- * `../languages/js/lib/distilling/types.ts` must import `acorn` only. Whatever that file
+ * `../../languages/js/lib/distilling/types.ts` must import `acorn` only. Whatever that file
  * imports becomes a type edge of this spine, so an embody import there
  * would drag embody into the level region silently, and the repo's existing
  * subsystem-boundary zones do not reach it — they bar `<subsystem>/lib/**`,
@@ -27,8 +27,8 @@
  * package glossary (../README.md) owns the shared vocabulary.
  */
 
-import type { ParseFacts } from '../languages/js/lib/distilling/types.js';
-import type { Violation } from '../languages/js/lib/screening/types.js';
+import type { ParseFacts } from '../../languages/js/lib/distilling/types.js';
+import type { Violation } from '../../languages/js/lib/screening/types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The violation vocabulary, published here for every level-side consumer
@@ -53,7 +53,7 @@ import type { Violation } from '../languages/js/lib/screening/types.js';
 export type {
 	SourceRange,
 	Violation,
-} from '../languages/js/lib/screening/types.js';
+} from '../../languages/js/lib/screening/types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Foreign vocabulary, mirrored
@@ -89,7 +89,7 @@ export type SnippetType = 'script' | 'module';
 export type {
 	ParseFacts,
 	UnresolvedReference,
-} from '../languages/js/lib/distilling/types.js';
+} from '../../languages/js/lib/distilling/types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Level data channels

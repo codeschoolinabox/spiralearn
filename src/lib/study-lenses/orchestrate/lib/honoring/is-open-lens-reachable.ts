@@ -1,5 +1,5 @@
+import type { Lens } from '../../../contracts/lenses/types.js';
 import type { Embodiment } from '../../../languages/js/embodiments/js/types.js';
-import type { Lens } from '../../../lenses/types.js';
 
 /**
  * The one reachability judgment over the OPEN lens and the CURRENT

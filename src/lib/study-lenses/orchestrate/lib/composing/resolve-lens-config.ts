@@ -7,7 +7,7 @@
  * @remarks
  * Resolution runs through the lens's own `config` factory when the lens
  * declares one, else through the shared deep-merge — both paths are canon
- * (`Lens.config` in `../../../lenses/types.ts`), not a design choice made
+ * (`Lens.config` in `../../../contracts/lenses/types.ts`), not a design choice made
  * here. An override key present with value `undefined` is treated as
  * absent; `null` is a value. The resolved configuration leaves frozen.
  */
@@ -19,7 +19,7 @@ import type {
 	Lens,
 	LensConfig,
 	SerializableValue,
-} from '../../../lenses/types.js';
+} from '../../../contracts/lenses/types.js';
 
 import type { ConfigCascade } from './types.js';
 

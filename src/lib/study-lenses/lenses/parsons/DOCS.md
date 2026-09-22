@@ -195,5 +195,7 @@ flowchart TD
 
 - Public spec: [`README.md`](./README.md).
 - Lens-local types: [`types.ts`](./types.ts).
-- Region architecture: [`../DOCS.md`](../DOCS.md).
-- Kind contract: [`../types.ts`](../types.ts).
+- Region architecture:
+  [`../../contracts/lenses/DOCS.md`](../../contracts/lenses/DOCS.md).
+- Kind contract:
+  [`../../contracts/lenses/types.ts`](../../contracts/lenses/types.ts).

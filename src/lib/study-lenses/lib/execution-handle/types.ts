@@ -6,12 +6,15 @@
  *
  * Deliberately NOT declared here, so the boundary is visible: the handle
  * shapes themselves (`Execution` and `ExecutionBase` are the region root's,
- * `../../evaluators/types.ts`); per-evaluator result, event, and error types; the
+ * `../../contracts/evaluators/types.ts`); per-evaluator result, event, and error types; the
  * factory's overload signatures (they live with the factory, the one
  * behavior file this library exports).
  */
 
-import type { Execution, ExecutionBase } from '../../evaluators/types.js';
+import type {
+	Execution,
+	ExecutionBase,
+} from '../../contracts/evaluators/types.js';
 
 /**
  * Which consumption path ignited the run. Fixed at ignition for the

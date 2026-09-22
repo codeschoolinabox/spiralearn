@@ -265,7 +265,7 @@ trustworthy. **This surface distinguishes them, because nothing else will.**
 ## The lens object
 
 The module's default export is a frozen `Lens` per
-[`../../../../lenses/types.ts`](../../../../lenses/types.ts):
+[`../../../../contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts):
 
 - `name: 'scanme'` · `phase: 'tokens'`
 - `label: 'step through the scan'` — what a learner reads where this lens is
@@ -318,7 +318,8 @@ meantime — injected **and** registered puts one name on the roster twice and
 
 **This lens has none, and the absence is a decision.** The kind contract permits
 it: a lens without a factory gets the shared merge applied to the cascade
-directly [read: [`../../../../lenses/types.ts`](../../../../lenses/types.ts),
+directly [read:
+[`../../../../contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts),
 the `config` doc].
 
 Three keys an educator might reach for, and why each is refused:
@@ -725,8 +726,9 @@ are stated here rather than left upstream.
 
 ## Navigation
 
-- Region: [`../../../../lenses/README.md`](../../../../lenses/README.md) — the
-  lens kind's mechanics.
+- Region:
+  [`../../../../contracts/lenses/README.md`](../../../../contracts/lenses/README.md)
+  — the lens kind's mechanics.
 - The sibling over the same sequence:
   [`../spellme/README.md`](../spellme/README.md).
 - The derivation's vocabulary and rules:
@@ -740,6 +742,7 @@ are stated here rather than left upstream.
   still worth taking?) and **arrangement** (one region carrying three fates, a
   binary standing, and — on a partial reading — two further treatments that are
   not fates at all).
-- Kind contract: [`../../../../lenses/types.ts`](../../../../lenses/types.ts).
+- Kind contract:
+  [`../../../../contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts).
 - Embodiment contract:
   [`../../embodiments/js/types.ts`](../../embodiments/js/types.ts).

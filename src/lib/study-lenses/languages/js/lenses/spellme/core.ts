@@ -16,7 +16,7 @@ import type {
 	LensConfig,
 	Recommendation,
 	SerializableValue,
-} from '../../../../lenses/types.js';
+} from '../../../../contracts/lenses/types.js';
 import type { Facts } from '../../embodiments/js/types.js';
 import type {
 	InputElement,

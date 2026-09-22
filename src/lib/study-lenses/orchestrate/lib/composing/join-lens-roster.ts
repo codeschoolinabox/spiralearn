@@ -11,7 +11,7 @@
 
 import deepFreezeExcept from '@utils/deep-freeze-except.js';
 
-import type { Lens } from '../../../lenses/types.js';
+import type { Lens } from '../../../contracts/lenses/types.js';
 
 import builtInLenses from './built-in-lenses.js';
 import type { JoinedLensRoster } from './types.js';

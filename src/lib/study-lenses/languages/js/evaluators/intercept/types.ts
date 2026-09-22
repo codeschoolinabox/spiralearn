@@ -10,7 +10,7 @@
  * family; the additions ride in reference style.
  *
  * Deliberately NOT declared here, so the boundary is visible: the handle
- * base and shared vocabulary (the region root's `../../../../evaluators/types.ts`); the
+ * base and shared vocabulary (the region root's `../../../../contracts/evaluators/types.ts`); the
  * source seam (the execution-handle library's); the trip record
  * (iteration-guard's, aliased through `InterceptLoc`); the engine's
  * shapes (seam modules import them directly; the machinery half of
@@ -26,7 +26,7 @@ import type {
 	MachineryDefectKind,
 	PosedPosition,
 	PendingInteraction,
-} from '../../../../evaluators/types.js';
+} from '../../../../contracts/evaluators/types.js';
 import type {
 	Entwined,
 	EntwinedNode,
@@ -341,7 +341,7 @@ export type IterationLimitResultError = {
 
 /**
  * The machinery broke, or could not proceed on what it was posed — the
- * region's own definition of the kind (`../../../../evaluators/README.md` § Outcomes, errors,
+ * region's own definition of the kind (`../../../../contracts/evaluators/README.md` § Outcomes, errors,
  * refusals; the second clause added by human ruling 2026-09-10), never an
  * attribution to the learner's own text, never a phase of the learner's
  * program (no `phase`, deliberately). Discriminant kind-pinned;

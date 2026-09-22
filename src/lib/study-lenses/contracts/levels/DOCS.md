@@ -3,9 +3,9 @@
 # language-levels — Architecture & Decisions
 
 Region-level architecture for the passive libraries described in
-[README.md](./README.md). The package sketch ([../DOCS.md](../DOCS.md)) owns the
-package-level shape; this document constrains only this region, at its root
-abstraction. Each level's own directory zooms into that level.
+[README.md](./README.md). The package sketch ([../../DOCS.md](../../DOCS.md))
+owns the package-level shape; this document constrains only this region, at its
+root abstraction. Each level's own directory zooms into that level.
 
 ## Architectural sketch
 

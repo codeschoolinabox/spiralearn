@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Lens, Recommendation } from '../../../../lenses/types.js';
+import type {
+	Lens,
+	Recommendation,
+} from '../../../../contracts/lenses/types.js';
 import rankRecommendations from '../rank-recommendations.js';
 
 function proposal(label: string, relevance: number): Recommendation {

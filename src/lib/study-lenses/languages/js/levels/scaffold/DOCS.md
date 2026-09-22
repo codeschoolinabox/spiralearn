@@ -2,7 +2,7 @@
 
 Architecture for the scaffolding level described in [README.md](./README.md).
 The region sketch
-([../../../../language-levels/DOCS.md](../../../../language-levels/DOCS.md))
+([../../../../contracts/levels/DOCS.md](../../../../contracts/levels/DOCS.md))
 owns the level contract's shape; this document constrains only this level.
 
 ## Architectural sketch

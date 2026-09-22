@@ -5,11 +5,11 @@
 The developer's meta-lens: it renders a readable dump of what a lens receives.
 Every lens is mounted with exactly two things — the frozen embodiment and its
 resolved configuration
-([`../../../../lenses/types.ts`](../../../../lenses/types.ts) `LensProperties`)
-— and this lens shows both, summarized, on screen. Mount it against any program
-to see the seam itself: which fact stages derived and which failed, which
-lifecycle phases are accessible and what is attached to them, and which
-configuration record actually arrived.
+([`../../../../contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts)
+`LensProperties`) — and this lens shows both, summarized, on screen. Mount it
+against any program to see the seam itself: which fact stages derived and which
+failed, which lifecycle phases are accessible and what is attached to them, and
+which configuration record actually arrived.
 
 It is a development harness, not a pedagogical surface — no exercise, no
 scoring, no recommendation. Think debug HUD: helpful while building lenses and
@@ -18,7 +18,7 @@ page.
 
 ## What this lens is
 
-A [`Lens`](../../../../lenses/types.ts) like any other:
+A [`Lens`](../../../../contracts/lenses/types.ts) like any other:
 
 - `name`: `"debug-props"`.
 - `main`: a thin component that calls the pure core's summary derivation and
@@ -87,8 +87,9 @@ never interpreted as markup.
 ## Navigation
 
 - Region contract:
-  [`../../../../lenses/README.md`](../../../../lenses/README.md) (kind
-  mechanics) · [`../../../../lenses/types.ts`](../../../../lenses/types.ts)
+  [`../../../../contracts/lenses/README.md`](../../../../contracts/lenses/README.md)
+  (kind mechanics) ·
+  [`../../../../contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts)
   (`Lens`, `LensProperties`, `LensConfig`).
 - Embodiment contract:
   [`../../embodiments/js/types.ts`](../../embodiments/js/types.ts)

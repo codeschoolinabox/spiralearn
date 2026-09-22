@@ -6,8 +6,9 @@ per language, by an **embodiment module** that lives in its own directory here
 (`js/` holds the JavaScript one). This directory holds nothing that runs in a
 learner's session: it states what every module publishes and what every consumer
 may rely on — the snippet, the module contract, the embodiment envelope, and the
-join contract a second language is held to. The package [README](../README.md)
-owns what the shared words mean; this document owns the contract they name.
+join contract a second language is held to. The package
+[README](../../README.md) owns what the shared words mean; this document owns
+the contract they name.
 
 The centre of the design is the human's (human ruling 2026-09-16): everything
 centres on the snippet's code and language; the orchestrator manages the study
@@ -40,7 +41,7 @@ need:
 The orchestrator never reads `facts`. It carries them, sealed, from the module
 that built them to the consumers that know how to open them. What it assembles
 from the answers — the **study**: which lenses sit on which phase — is its own
-and is defined in [`orchestrate/`](../orchestrate/README.md).
+and is defined in [`orchestrate/`](../../orchestrate/README.md).
 
 ```mermaid
 flowchart LR
@@ -151,7 +152,7 @@ must not reach):
   stage's result: in the JavaScript module a spelling failure leaves `tokens`
   open and puts the edge at `ast`. The orchestrator draws the edge _between_
   stations, just before the edge's phase — that rendering is
-  [`orchestrate/`](../orchestrate/README.md)'s, and its glossary entry of the
+  [`orchestrate/`](../../orchestrate/README.md)'s, and its glossary entry of the
   same name names the boundary this value describes. Barring is a suffix by
   construction — there is nothing to normalise and no scattered set to refuse —
   which asks one thing of a module: order its phases so that a phase never
@@ -230,8 +231,8 @@ orchestrator's, and it names the asserting site in its own documents.
   becomes active, and what the orchestrator shows while a build is pending is
   its own. Which module builds, when several opt in, is the orchestrator's
   policy (a fence's choice, else a session choice, else roster order) — see
-  [`orchestrate/`](../orchestrate/README.md). When none opts in, the surface is
-  the editor and the source-phase lenses.
+  [`orchestrate/`](../../orchestrate/README.md). When none opts in, the surface
+  is the editor and the source-phase lenses.
 - A throwing applicability — a module's or a consumer's — is a defect, never a
   program state: the offender is treated as not opted in, a loud
   development-mode report names it, and the settle continues. A throwing or
@@ -274,14 +275,14 @@ live-green: a types-only contract has no behaviour to bank skipped.
 
 ## What lives here
 
-| File                                              | Audience       | What it is                                                                       |
-| ------------------------------------------------- | -------------- | -------------------------------------------------------------------------------- |
-| `README.md` (this)                                | contributors   | the spine's domain model and glossary                                            |
-| [`DOCS.md`](./DOCS.md)                            | developers     | the architectural sketch: the data's journey and the constraints on every module |
-| [`types.ts`](./types.ts)                          | every consumer | the contract — the snippet, the module, the embodiment, the two applicabilities  |
-| `tests/type-contracts.test.ts`                    | implementers   | the type-level claims, live-green                                                |
-| `tests/conformance/`                              | implementers   | the behavioural bar, one spec module per clause, registered by each module       |
-| [`js/`](../languages/js/embodiments/js/README.md) | contributors   | the JavaScript embodiment module, with its own documents, twins and tests        |
+| File                                                 | Audience       | What it is                                                                       |
+| ---------------------------------------------------- | -------------- | -------------------------------------------------------------------------------- |
+| `README.md` (this)                                   | contributors   | the spine's domain model and glossary                                            |
+| [`DOCS.md`](./DOCS.md)                               | developers     | the architectural sketch: the data's journey and the constraints on every module |
+| [`types.ts`](./types.ts)                             | every consumer | the contract — the snippet, the module, the embodiment, the two applicabilities  |
+| `tests/type-contracts.test.ts`                       | implementers   | the type-level claims, live-green                                                |
+| `tests/conformance/`                                 | implementers   | the behavioural bar, one spec module per clause, registered by each module       |
+| [`js/`](../../languages/js/embodiments/js/README.md) | contributors   | the JavaScript embodiment module, with its own documents, twins and tests        |
 
 ## Glossary — the spine's terms
 
@@ -350,8 +351,8 @@ the spine owns.
   module or kind under it implements — the lens spine, the level spine, this
   one.
 - **station** — the orchestrator's word for a phase as its rail renders it;
-  defined in [`orchestrate/`](../orchestrate/README.md), used here only to say
-  what a module does not own.
+  defined in [`orchestrate/`](../../orchestrate/README.md), used here only to
+  say what a module does not own.
 - **roster** — an ordered, append-only collection the orchestrator composes,
   built-in entries before injected ones, collisions loud: there are three —
   embodiment modules, lenses, language levels.
@@ -363,16 +364,16 @@ the spine owns.
 - **conformance suite** — the behavioural bar under `tests/conformance/`: one
   spec module per join-contract clause, registered by every module's tests.
 - **study** — the orchestrator's assembly of which lenses sit on which phase;
-  defined in [`orchestrate/`](../orchestrate/README.md), never here.
+  defined in [`orchestrate/`](../../orchestrate/README.md), never here.
 
 ## Navigation
 
-- Package root: [`../README.md`](../README.md) — the domain model and the
+- Package root: [`../../README.md`](../../README.md) — the domain model and the
   package glossary.
 - [`DOCS.md`](./DOCS.md) — the architectural sketch, the data flow and the
   structural constraints.
 - [`types.ts`](./types.ts) — the contract.
-- [`js/`](../languages/js/embodiments/js/README.md) — the JavaScript embodiment
-  module.
-- [`../orchestrate/`](../orchestrate/README.md) — the study, the rosters, the
-  language table, the intake.
+- [`js/`](../../languages/js/embodiments/js/README.md) — the JavaScript
+  embodiment module.
+- [`../../orchestrate/`](../../orchestrate/README.md) — the study, the rosters,
+  the language table, the intake.

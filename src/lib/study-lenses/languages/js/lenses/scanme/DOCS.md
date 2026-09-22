@@ -345,5 +345,7 @@ embodiment.
   [../spellme/README.md](../spellme/README.md).
 - **The derivation's vocabulary and rules:**
   [../../lib/scanning/README.md](../../lib/scanning/README.md).
-- **Kind contract:** [../../../../lenses/types.ts](../../../../lenses/types.ts).
-  **Region:** [../../../../lenses/README.md](../../../../lenses/README.md).
+- **Kind contract:**
+  [../../../../contracts/lenses/types.ts](../../../../contracts/lenses/types.ts).
+  **Region:**
+  [../../../../contracts/lenses/README.md](../../../../contracts/lenses/README.md).

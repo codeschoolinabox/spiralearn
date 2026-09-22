@@ -7,8 +7,8 @@
  * region glossary (../../README.md) owns the shared vocabulary.
  */
 
+import type { Lens } from '../../../contracts/lenses/types.js';
 import type { LifecyclePhaseName } from '../../../languages/js/embodiments/js/types.js';
-import type { Lens } from '../../../lenses/types.js';
 
 /**
  * How a focus request mounts — or gracefully does not. A phase-declaring

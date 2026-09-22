@@ -454,5 +454,7 @@ claim. And the only dotted edge is lifecycle.
   [../../lib/questioning/socratizing/README.md](../../lib/questioning/socratizing/README.md).
 - **The closed sibling over the same program:**
   [../quiz/README.md](../quiz/README.md).
-- **Kind contract:** [../../../../lenses/types.ts](../../../../lenses/types.ts).
-  **Region:** [../../../../lenses/README.md](../../../../lenses/README.md).
+- **Kind contract:**
+  [../../../../contracts/lenses/types.ts](../../../../contracts/lenses/types.ts).
+  **Region:**
+  [../../../../contracts/lenses/README.md](../../../../contracts/lenses/README.md).

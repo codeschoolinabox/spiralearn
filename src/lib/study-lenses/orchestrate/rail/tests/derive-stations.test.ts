@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Lens } from '../../../contracts/lenses/types.js';
 import type {
 	Gateable,
 	LifecyclePhase,
 	LifecyclePhaseName,
 	StageCause,
 } from '../../../languages/js/embodiments/js/types.js';
-import type { Lens } from '../../../lenses/types.js';
 import deriveStations from '../derive-stations.js';
 
 const ORDER: ReadonlyArray<LifecyclePhaseName> = [

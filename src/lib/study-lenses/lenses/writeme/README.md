@@ -35,7 +35,8 @@ submit-then-grade round-trip.
 
 ## The lens contract
 
-The module's default export is a frozen `Lens` per [`../types.ts`](../types.ts):
+The module's default export is a frozen `Lens` per
+[`../../contracts/lenses/types.ts`](../../contracts/lenses/types.ts):
 
 - `name: 'writeme'` — the lens's identity within the kind.
 - `phase: 'source'` — the lifecycle phase this lens teaches.
@@ -317,10 +318,10 @@ Why Read is the paired solution editor.
 
 ## Two-layer module
 
-Per [`../README.md`](../README.md) § Anatomy of a lens, the lens lives across
-the two layers (pure core + thin component). The core is split into a `lib/`
-subdirectory with one file per internal subsystem so each is independently
-testable:
+Per [`../../contracts/lenses/README.md`](../../contracts/lenses/README.md) §
+Anatomy of a lens, the lens lives across the two layers (pure core + thin
+component). The core is split into a `lib/` subdirectory with one file per
+internal subsystem so each is independently testable:
 
 - `index.tsx` (wrapper) — the React `main` and the frozen `Lens` default export.
   Owns the per-mount UI state (view mode, the four scaffold toggles, and learner
@@ -382,11 +383,14 @@ The shared autocomplete is tested beside its source in `../lib/`.
 
 ## Navigation
 
-- **Region**: [`../README.md`](../README.md) — the lens kind's mechanics.
+- **Region**:
+  [`../../contracts/lenses/README.md`](../../contracts/lenses/README.md) — the
+  lens kind's mechanics.
 - **Architecture & decisions**: [`./DOCS.md`](./DOCS.md).
 - **Type contract**: [`./types.ts`](./types.ts).
-- **Lens-kind contract**: [`../types.ts`](../types.ts) — `Lens` +
-  `LensProperties` + `LensConfig` + `Recommendation`.
+- **Lens-kind contract**:
+  [`../../contracts/lenses/types.ts`](../../contracts/lenses/types.ts) —
+  `Lens` + `LensProperties` + `LensConfig` + `Recommendation`.
 - **Embodiment contract**:
   [`../../languages/js/embodiments/js/types.ts`](../../languages/js/embodiments/js/types.ts)
   — `Embodiment` and `Facts`.

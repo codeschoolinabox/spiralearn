@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Evaluator } from '../../../../../evaluators/types.js';
+import type { Evaluator } from '../../../../../contracts/evaluators/types.js';
 import deriveFacts from '../../../embodiments/js/derive-facts.js';
 import DEFAULT_SECONDS from '../../../lib/engine/default-seconds.js';
 import type { EngineError } from '../../../lib/engine/types.js';

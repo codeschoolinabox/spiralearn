@@ -134,10 +134,8 @@ unit's worker-setup increment, citing E2 and this module — tripwired in tests/
 
 ## Navigation
 
-- Container:
-  [`../../../../../evaluators/lib/README.md`](../../../../../evaluators/lib/README.md);
-  region root:
-  [`../../../../../evaluators/README.md`](../../../../../evaluators/README.md).
+- Container: [`../README.md`](../README.md); region root:
+  [`../../../../../contracts/evaluators/README.md`](../../../../../contracts/evaluators/README.md).
 - The guard this base constructs:
   [`../iteration-guard/README.md`](../iteration-guard/README.md).
 - The engine contract the author satisfies: `../../../lib/engine/types.ts`

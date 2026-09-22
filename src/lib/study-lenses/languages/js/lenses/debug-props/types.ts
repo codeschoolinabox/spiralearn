@@ -10,7 +10,7 @@
  * contract in ../../embody/types.ts.
  */
 
-import type { LensConfig } from '../../../../lenses/types.js';
+import type { LensConfig } from '../../../../contracts/lenses/types.js';
 import type {
 	FactStageName,
 	FailableStageName,

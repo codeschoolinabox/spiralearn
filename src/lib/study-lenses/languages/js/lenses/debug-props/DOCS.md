@@ -3,8 +3,9 @@
 # debug-props — Architecture & Decisions
 
 Architecture for the meta-lens described in [README.md](./README.md). The region
-sketch ([../../../../lenses/DOCS.md](../../../../lenses/DOCS.md)) owns the
-two-layer lens shape; this document zooms into this lens.
+sketch
+([../../../../contracts/lenses/DOCS.md](../../../../contracts/lenses/DOCS.md))
+owns the two-layer lens shape; this document zooms into this lens.
 
 ## Architectural sketch
 

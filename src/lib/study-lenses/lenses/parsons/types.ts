@@ -19,7 +19,7 @@
  *    structures, NOT config — they may be arbitrary objects / Maps.
  * 2. **The config contract** (`ParsonsLensConfig`). This is the shape the
  *    lens reads from `LensConfig` and MUST stay `SerializableValue`-compliant
- *    (primitives + primitive arrays only — see `../types.ts`
+ *    (primitives + primitive arrays only — see `../../contracts/lenses/types.ts`
  *    `SerializablePrimitive`), because config hashes must stay deterministic.
  *    Nested objects / functions are forbidden here.
  *
@@ -290,7 +290,7 @@ export type IndentVerdict = 'correct' | 'wrong-indent';
  *
  * @remarks
  * All fields are `SerializableValue` (primitives only — no nested objects
- * or functions), per `../types.ts` `LensConfig`. A deferred seeded-RNG
+ * or functions), per `../../contracts/lenses/types.ts` `LensConfig`. A deferred seeded-RNG
  * (`random: () => number`) is deliberately NOT a config field (a function is
  * non-serializable); it would be injected at the call-site by the component
  * — see README § Future direction.

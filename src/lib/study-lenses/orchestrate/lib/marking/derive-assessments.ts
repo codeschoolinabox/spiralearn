@@ -1,7 +1,7 @@
 import deepFreezeExcept from '@utils/deep-freeze-except.js';
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { SnippetType } from '../../../language-levels/types.js';
+import type { SnippetType } from '../../../contracts/levels/types.js';
 import type { LevelVerdict } from '../validating/types.js';
 
 import type { LevelAssessment } from './types.js';

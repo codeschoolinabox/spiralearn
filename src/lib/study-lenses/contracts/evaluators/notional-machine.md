@@ -19,11 +19,12 @@ intercept's own model, not this one.)
 **Which machine, exactly.** The package glossary defines the notional machine as
 a language level's semantic model; the package already extends the instrument
 beyond the levels, and this document extends it again. The
-[JEJ NM](../languages/js/levels/jej/notional-machine.md) and the embody region's
-[notional machine](../languages/js/embodiments/js/notional-machine.md) model the
-language's own machine at its phases; the
-[questioning NM](../languages/js/lib/questioning/notional-machine.md) models a
-utility kind's machine and is the shape this document follows — the second
+[JEJ NM](../../languages/js/levels/jej/notional-machine.md) and the embody
+region's
+[notional machine](../../languages/js/embodiments/js/notional-machine.md) model
+the language's own machine at its phases; the
+[questioning NM](../../languages/js/lib/questioning/notional-machine.md) models
+a utility kind's machine and is the shape this document follows — the second
 kind-level notional machine in the package. Everything stated here is committed
 contract ([README.md](./README.md) § The caller protocol,
 [types.ts](./types.ts), [DOCS.md](./DOCS.md) § Structural constraints); nothing
@@ -239,13 +240,13 @@ A holder of this model should be able to answer, before running:
 - [`README.md`](./README.md) — the kind contract and the region glossary.
 - [`DOCS.md`](./DOCS.md) — the architectural sketch and decisions.
 - [`types.ts`](./types.ts) — the contract this model restates as behavior.
-- [`../languages/js/lib/questioning/notional-machine.md`](../languages/js/lib/questioning/notional-machine.md)
+- [`../../languages/js/lib/questioning/notional-machine.md`](../../languages/js/lib/questioning/notional-machine.md)
   — the kind-level precedent this document's shape follows.
-- [`../languages/js/embodiments/js/notional-machine.md`](../languages/js/embodiments/js/notional-machine.md)
+- [`../../languages/js/embodiments/js/notional-machine.md`](../../languages/js/embodiments/js/notional-machine.md)
   and
-  [`../languages/js/levels/jej/notional-machine.md`](../languages/js/levels/jej/notional-machine.md)
+  [`../../languages/js/levels/jej/notional-machine.md`](../../languages/js/levels/jej/notional-machine.md)
   — the language's machine, modeled at other phases.
-- [`../languages/js/lib/engine/README.md`](../languages/js/lib/engine/README.md)
+- [`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md)
   — the machinery beneath every evaluator; its machine is not modeled here.
 - Each evaluator's `notional-machine.md` — the lattice's next level, authored
   with that evaluator's own Phase 0.

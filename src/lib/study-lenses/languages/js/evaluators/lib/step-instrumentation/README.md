@@ -956,11 +956,10 @@ when a second module owes one" trigger fires here, for the human to date there.
 
 ## Navigation
 
-- Container:
-  [`../../../../../evaluators/lib/README.md`](../../../../../evaluators/lib/README.md);
-  region root:
-  [`../../../../../evaluators/README.md`](../../../../../evaluators/README.md)
-  and its [`notional-machine.md`](../../../../../evaluators/notional-machine.md)
+- Container: [`../README.md`](../README.md); region root:
+  [`../../../../../contracts/evaluators/README.md`](../../../../../contracts/evaluators/README.md)
+  and its
+  [`notional-machine.md`](../../../../../contracts/evaluators/notional-machine.md)
   (the kind this library does NOT join; a future tracer evaluator hosts it
   there).
 - The twins: [`notional-machine.md`](./notional-machine.md) ·

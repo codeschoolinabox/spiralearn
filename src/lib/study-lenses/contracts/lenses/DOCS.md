@@ -3,9 +3,9 @@
 # lenses — Architecture & Decisions
 
 Region-level architecture for the component kind described in
-[README.md](./README.md). The package sketch ([../DOCS.md](../DOCS.md)) owns the
-package-level shape; this document constrains only this region, at its root
-abstraction. Each lens's own directory zooms into that lens.
+[README.md](./README.md). The package sketch ([../../DOCS.md](../../DOCS.md))
+owns the package-level shape; this document constrains only this region, at its
+root abstraction. Each lens's own directory zooms into that lens.
 
 ## Architectural sketch
 

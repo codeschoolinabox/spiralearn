@@ -12,12 +12,11 @@ read back when the run halts.
 
 ## Where this sits
 
-Region-internal shared machinery under
-[`evaluators/lib/`](../../../../../evaluators/lib/README.md), consumed by the
-engine-backed evaluators (run, intercept): their assemblers call the splice verb
-on the learner's source, and their worker setups install the guard helpers and
-read the trip inside their halt serializers. Nothing outside the evaluators
-region imports it.
+Region-internal shared machinery under [`evaluators/lib/`](../README.md),
+consumed by the engine-backed evaluators (run, intercept): their assemblers call
+the splice verb on the learner's source, and their worker setups install the
+guard helpers and read the trip inside their halt serializers. Nothing outside
+the evaluators region imports it.
 
 It imports **down** into the package's shared [`lib/loop-guard`][loopguard] (the
 one placement authority — this module authors call text and hands it to
@@ -324,12 +323,11 @@ browser-tier evidence, not this module's.
 
 ## Navigation
 
-- Parent:
-  [`../../../../../evaluators/lib/README.md`](../../../../../evaluators/lib/README.md)
-  — the region-internal shared `lib/`.
+- Parent: [`../README.md`](../README.md) — the region-internal shared `lib/`.
 - Region:
-  [`../../../../../evaluators/README.md`](../../../../../evaluators/README.md) —
-  the evaluator kind this serves (`iterations` arrives on the evaluation spec).
+  [`../../../../../contracts/evaluators/README.md`](../../../../../contracts/evaluators/README.md)
+  — the evaluator kind this serves (`iterations` arrives on the evaluation
+  spec).
 - Placement authority: [`lib/loop-guard`][loopguard] — the splicer, its guarded
   set, and the locked `MakeGuard`/`MakeReset` hook contract; also the home of
   the `GuardResult` and `LoopLoc` types this module re-exports through its

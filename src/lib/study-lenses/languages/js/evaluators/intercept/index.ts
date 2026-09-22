@@ -12,7 +12,7 @@ import freezeInPlace from '@utils/freeze-in-place.js';
 import type {
 	Evaluator,
 	EvaluatorRefusal,
-} from '../../../../evaluators/types.js';
+} from '../../../../contracts/evaluators/types.js';
 import refuseMissingCapability from '../../../../lib/environment-refusal/refuse-missing-capability.js';
 
 import createInterceptHandle from './create-intercept-handle.js';

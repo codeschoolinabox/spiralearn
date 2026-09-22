@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Lens } from '../../../../lenses/types.js';
+import type { Lens } from '../../../../contracts/lenses/types.js';
 import resolveLensConfig from '../resolve-lens-config.js';
 import type { ConfigCascade } from '../types.js';
 

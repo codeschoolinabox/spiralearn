@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type {
 	LanguageLevel,
 	ParseFacts,
-} from '../../../../../language-levels/types.js';
+} from '../../../../../contracts/levels/types.js';
 import getChildNodesWithPath from '../../../lib/screening/get-child-nodes-with-path.js';
 import PARSE_SETTINGS from '../../../lib/screening/parse-settings.js';
 import validate from '../validate.js';

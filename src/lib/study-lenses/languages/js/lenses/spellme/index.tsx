@@ -11,7 +11,10 @@ import type { ReactElement } from 'react';
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { Lens, LensProperties } from '../../../../lenses/types.js';
+import type {
+	Lens,
+	LensProperties,
+} from '../../../../contracts/lenses/types.js';
 
 import spellmeCore from './core.js';
 import type {
@@ -45,7 +48,7 @@ function SpellmeMain({ config, embodiment }: LensProperties): ReactElement {
 	// ⚠ The factory THROWS a `RangeError` on an out-of-range threshold
 	// (`./core.ts`), so this call can throw during render. That is a boundary
 	// refusing invalid input, and it is NOT the refusal barred from `main`: that
-	// bar lives in `./README.md` § Edge cases, citing `../../../../lenses/types.ts`'s `Lens`
+	// bar lives in `./README.md` § Edge cases, citing `../../../../contracts/lenses/types.ts`'s `Lens`
 	// Totality remark, and it is about applicability answering as DATA so `main`
 	// carries no refusal ARM. An educator's malformed setting is instead the
 	// fail-fast case this package refuses at every other boundary.

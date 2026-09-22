@@ -389,5 +389,7 @@ The lens owns its own `README.md`, `DOCS.md`, `types.ts`, source (`core.ts`, the
 `lib/` subsystems, `index.tsx`, `writeme.css`), and tests. The shared
 snippet-free autocomplete lives in `../lib/` (cross-lens, lens-agnostic).
 Cross-cutting lens conventions (two-layer split, read-only views, totality at
-mount, flat serializable config) live in [`../README.md`](../README.md) +
-[`../DOCS.md`](../DOCS.md); this lens inherits them.
+mount, flat serializable config) live in
+[`../../contracts/lenses/README.md`](../../contracts/lenses/README.md) +
+[`../../contracts/lenses/DOCS.md`](../../contracts/lenses/DOCS.md); this lens
+inherits them.

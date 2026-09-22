@@ -26,8 +26,9 @@ or more lenses and must stay lens-agnostic.
   library, not any lens's wiring.
 
 - **Leaf-level.** Shared leaf libraries are ordinary imports for any lens (per
-  the region purity rule in [`../README.md`](../README.md)); nothing here may
-  import from embody, the orchestrator, or any lens.
+  the region purity rule in
+  [`../../contracts/lenses/README.md`](../../contracts/lenses/README.md));
+  nothing here may import from embody, the orchestrator, or any lens.
 
 ## Notes
 
@@ -56,8 +57,9 @@ or more lenses and must stay lens-agnostic.
   above.** See [`scheme-drawings/README.md`](./scheme-drawings/README.md).
 
   **Named `drawings` rather than `views`** (human ruling 2026-09-19). _View_ is
-  already taken twice in this region: [`../README.md`](../README.md) uses it for
-  what a whole lens renders, and `lenses/writeme/types.ts` publishes a live
+  already taken twice in this region:
+  [`../../contracts/lenses/README.md`](../../contracts/lenses/README.md) uses it
+  for what a whole lens renders, and `lenses/writeme/types.ts` publishes a live
   `ViewMode`. Nine lenses will import this subtree's types, and a `View` meaning
   _a picture of a tree_ in a region whose own document says the word means
   something else is one ambiguity too many. Its types are `Drawing` and

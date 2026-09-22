@@ -12,8 +12,9 @@ itself.
 
 The contract is restored from the reference intercept engine (the read-only
 quarry — see § Navigation) under the region's kind contract
-([`../../../../evaluators/README.md`](../../../../evaluators/README.md)): spec
-in, streaming handle or structured refusal out, nothing thrown at the learner.
+([`../../../../contracts/evaluators/README.md`](../../../../contracts/evaluators/README.md)):
+spec in, streaming handle or structured refusal out, nothing thrown at the
+learner.
 
 ## What lives here
 
@@ -59,8 +60,8 @@ intercept satisfies the kind envelope `{ name, applicability, main }`:
   a run is answered at main, as data.
 - **main** — returns the inert `InterceptHandle`, or a structured refusal. The
   two refusal species are the region's
-  ([`../../../../evaluators/README.md`](../../../../evaluators/README.md) §
-  Outcomes, errors, refusals): environment refusals come from the shared
+  ([`../../../../contracts/evaluators/README.md`](../../../../contracts/evaluators/README.md)
+  § Outcomes, errors, refusals): environment refusals come from the shared
   environment-refusal module
   ([`../../../../lib/environment-refusal/README.md`](../../../../lib/environment-refusal/README.md)),
   read FIRST — the deprecated port's pinned order, same as run's — and spec
@@ -433,8 +434,8 @@ parameterized shared author — recorded, not dropped.
 The region glossary owns evaluator, spec, handle, streaming handle, consumption,
 refusal (both species), outcome, ok, echo, machinery, seam, settling, cancel,
 fail, pending interaction, io mocks, enrichment
-([`../../../../evaluators/README.md`](../../../../evaluators/README.md) §
-Glossary); these entries add what intercept owns.
+([`../../../../contracts/evaluators/README.md`](../../../../contracts/evaluators/README.md)
+§ Glossary); these entries add what intercept owns.
 
 - **moment** (homonym, resolved) — one boundary event of the running program: a
   console call, a dialog, an error; the stream yields moments in arrival order.
@@ -469,7 +470,8 @@ Glossary); these entries add what intercept owns.
   record are neighbours there (the program is suspended for the dialog's whole
   span).
 - **the posed source · authoring side · creation gate** — region terms, borrowed
-  whole ([`../../../../evaluators/README.md`](../../../../evaluators/README.md)
+  whole
+  ([`../../../../contracts/evaluators/README.md`](../../../../contracts/evaluators/README.md)
   § Glossary — region terms): they name the machinery's own vocabulary, not
   anything this unit owns.
 - **loc / offsets** (homonym with `posedPosition`, resolved) — the call-site
@@ -740,12 +742,12 @@ node ./node_modules/vitest/vitest.mjs run --project browser \
 ## Navigation
 
 - The region root:
-  [`../../../../evaluators/README.md`](../../../../evaluators/README.md) — the
-  kind contract;
-  [`../../../../evaluators/types.ts`](../../../../evaluators/types.ts) —
-  `Evaluator`, `EvaluationSpec`, `Execution`, `EvaluationOutcome`, `ErrorPhase`,
-  `MachineryDefectKind`, `PendingInteraction`;
-  [`../../../../evaluators/notional-machine.md`](../../../../evaluators/notional-machine.md)
+  [`../../../../contracts/evaluators/README.md`](../../../../contracts/evaluators/README.md)
+  — the kind contract;
+  [`../../../../contracts/evaluators/types.ts`](../../../../contracts/evaluators/types.ts)
+  — `Evaluator`, `EvaluationSpec`, `Execution`, `EvaluationOutcome`,
+  `ErrorPhase`, `MachineryDefectKind`, `PendingInteraction`;
+  [`../../../../contracts/evaluators/notional-machine.md`](../../../../contracts/evaluators/notional-machine.md)
   — the consumption surface this unit's twin opens.
 - The machine twin: [`notional-machine.md`](./notional-machine.md) — intercept's
   fill of the region NM's black box.

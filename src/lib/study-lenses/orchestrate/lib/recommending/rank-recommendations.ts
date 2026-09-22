@@ -1,6 +1,6 @@
 import deepFreezeExcept from '@utils/deep-freeze-except.js';
 
-import type { Recommendation } from '../../../lenses/types.js';
+import type { Recommendation } from '../../../contracts/lenses/types.js';
 
 import type { RankedRecommendations } from './types.js';
 

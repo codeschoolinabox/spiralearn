@@ -9,8 +9,9 @@ documentation, editor-support data, and semantic-model builders. A level
 **answers when consulted — it is never a plugin and never an actor** — and
 levels never ship lenses.
 
-The package [README](../README.md) owns what a language level, the none-state,
-and strict/warn mean; this document owns the level contract's mechanics.
+The package [README](../../README.md) owns what a language level, the
+none-state, and strict/warn mean; this document owns the level contract's
+mechanics.
 
 ## What lives here
 
@@ -124,8 +125,8 @@ importing your level directly.
 
 Embedding sites inject levels through the language-levels prop — append-only,
 key collision loud, no replacement or shadowing of built-ins. The scaffolding
-level ([`scaffold/`](../languages/js/levels/scaffold/README.md)) exercising that
-injection path is the recipe's executable exemplar; it is an injected-only
+level ([`scaffold/`](../../languages/js/levels/scaffold/README.md)) exercising
+that injection path is the recipe's executable exemplar; it is an injected-only
 artifact — never on the built-in roster, so it can never enter a production
 selector.
 
@@ -157,7 +158,7 @@ this region owns.
 
 ## Navigation
 
-- Package root: [`../README.md`](../README.md) — the domain model and the
+- Package root: [`../../README.md`](../../README.md) — the domain model and the
   package glossary.
 - [`DOCS.md`](./DOCS.md) — this region's architectural sketch.
 - [`types.ts`](./types.ts) — the level spine: `LanguageLevel`, `ParseFacts`

@@ -229,7 +229,7 @@ view.
 ## The lens object
 
 The module's default export is a frozen `Lens` per
-[`../../../../lenses/types.ts`](../../../../lenses/types.ts):
+[`../../../../contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts):
 
 - `name: 'spellme'` · `phase: 'tokens'`
 - `label: 'drive the scanner'` — what a learner reads where this lens is
@@ -576,9 +576,10 @@ elements_. These are this lens's own.
   offered and failing at mount would put a refusal in `main`, and the lens
   kind's contract realizes refusal-as-data at applicability precisely so `main`
   carries no refusal arm
-  ([`../../../../lenses/types.ts`](../../../../lenses/types.ts), the `Lens`
-  Totality remark). It would also, there being no error boundary anywhere in
-  this package, take the whole panel down rather than this lens alone.
+  ([`../../../../contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts),
+  the `Lens` Totality remark). It would also, there being no error boundary
+  anywhere in this package, take the whole panel down rather than this lens
+  alone.
 
 - **A program that does not lex** — the lens is not offered. Explaining the
   reader's own error is the **error-interpreting lens**, which the package
@@ -616,8 +617,9 @@ elements_. These are this lens's own.
 
 ## Navigation
 
-- Region: [`../../../../lenses/README.md`](../../../../lenses/README.md) — the
-  lens kind's mechanics.
+- Region:
+  [`../../../../contracts/lenses/README.md`](../../../../contracts/lenses/README.md)
+  — the lens kind's mechanics.
 - The derivation's vocabulary and rules:
   [`../../lib/scanning/README.md`](../../lib/scanning/README.md) —
   documentation, not an instruction to call it; the acquisition is in the
@@ -632,6 +634,7 @@ elements_. These are this lens's own.
   package's, not this lens's. The directory is named for the concern its menu
   serves rather than for one modeled thing, because a wire-frame models the
   interface the user meets and not the user (human ruling 2026-08-14).
-- Kind contract: [`../../../../lenses/types.ts`](../../../../lenses/types.ts).
+- Kind contract:
+  [`../../../../contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts).
 - Embodiment contract:
   [`../../embodiments/js/types.ts`](../../embodiments/js/types.ts).

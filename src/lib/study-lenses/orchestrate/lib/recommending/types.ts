@@ -5,7 +5,7 @@
  * region glossary (../../README.md) owns the shared vocabulary.
  */
 
-import type { Recommendation } from '../../../lenses/types.js';
+import type { Recommendation } from '../../../contracts/lenses/types.js';
 
 /**
  * Collected recommendations, ordered for rendering: relevance descending on the

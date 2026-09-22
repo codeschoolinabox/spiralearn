@@ -368,7 +368,7 @@ describe('createInteractionChannel', () => {
 	describe('the kind contract', () => {
 		it('the authored event binds the region’s generic to intercept’s real shapes', () => {
 			const { pending } = channelOf({ kind: 'alert', message: 'done' });
-			const probe: import('../../../../../evaluators/types.js').PendingInteraction<
+			const probe: import('../../../../../contracts/evaluators/types.js').PendingInteraction<
 				InterceptInteractionRequest,
 				InterceptDialogAnswer
 			> = pending;

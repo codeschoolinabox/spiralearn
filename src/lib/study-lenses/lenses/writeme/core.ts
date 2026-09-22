@@ -12,10 +12,13 @@ import cloneAndFreeze from '@utils/clone-and-freeze.js';
 import freezeInPlace from '@utils/freeze-in-place.js';
 
 import type {
+	LensConfig,
+	Recommendation,
+} from '../../contracts/lenses/types.js';
+import type {
 	Embodiment,
 	Facts,
 } from '../../languages/js/embodiments/js/types.js';
-import type { LensConfig, Recommendation } from '../types.js';
 
 /**
  * Module-level frozen-empty-array constant — shared across all `recommend()`

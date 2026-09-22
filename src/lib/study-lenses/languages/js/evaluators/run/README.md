@@ -12,8 +12,9 @@ intercept evaluator (`../intercept/`, its own unit).
 
 The contract is restored from the reference run engine (the read-only quarry —
 see § Navigation) under the region's kind contract
-([`../../../../evaluators/README.md`](../../../../evaluators/README.md)): spec
-in, result-only handle or structured refusal out, nothing thrown at the learner.
+([`../../../../contracts/evaluators/README.md`](../../../../contracts/evaluators/README.md)):
+spec in, result-only handle or structured refusal out, nothing thrown at the
+learner.
 
 ## What lives here
 
@@ -82,10 +83,10 @@ type RunSpec = EvaluationSpec & {
 
 `facts`, `execution`, `seconds`, and `iterations` mean exactly what the kind
 says they mean
-([`../../../../evaluators/README.md`](../../../../evaluators/README.md) § The
-spec). `io` is run's own: per-verb dialog answers, in the reference's shape —
-`prompt`/`alert`/`confirm`, each independently suppliable, each returning its
-value directly or via Promise.
+([`../../../../contracts/evaluators/README.md`](../../../../contracts/evaluators/README.md)
+§ The spec). `io` is run's own: per-verb dialog answers, in the reference's
+shape — `prompt`/`alert`/`confirm`, each independently suppliable, each
+returning its value directly or via Promise.
 
 ## The handle
 
@@ -257,7 +258,7 @@ carries no phase: a broken machine is not a phase of the learner's program.
 - **`'defect'`** — the machinery broke, or could not proceed on what it was
   posed; never an attribution to the learner's own text. That is the region's
   definition of the kind, not run's widening of it
-  ([`../../../../evaluators/README.md` § Outcomes, errors, refusals](../../../../evaluators/README.md#outcomes-errors-refusals),
+  ([`../../../../contracts/evaluators/README.md` § Outcomes, errors, refusals](../../../../contracts/evaluators/README.md#outcomes-errors-refusals),
   second clause added by human ruling 2026-09-10). The discriminant literal is
   the kind's pin (`MachineryDefectKind`); the record is run's: `name`,
   `message`, an optional `posedPosition`, and a `cause` mirroring the
@@ -279,7 +280,7 @@ carries no phase: a broken machine is not a phase of the learner's program.
   a claim this seam cannot make. The source the engine refused is the
   instrumented text rather than the learner's own — but the region holds
   instrumentation assumed-sound
-  ([`../../../../evaluators/README.md` § Rules every evaluator obeys](../../../../evaluators/README.md#rules-every-evaluator-obeys),
+  ([`../../../../contracts/evaluators/README.md` § Rules every evaluator obeys](../../../../contracts/evaluators/README.md#rules-every-evaluator-obeys),
   human ruling 2026-08-12), and a lens is free to pose an execution axis the
   facts' own parse goal does not match, which refuses a learner's own program
   for the learner's own reason. The event is true whichever it was, and the seam
@@ -367,11 +368,11 @@ the refused-posing arm's removal of a position rendering it carries structurally
 instead — both defect messages name the settlement's raw outcome inside their
 own text, and three defect causes are spelled identically to the machinery's on
 purpose. T1 — the region README's reference-to-deprecated correspondence
-([`../../../../evaluators/README.md`](../../../../evaluators/README.md) § T1) —
-specifies the live mapping by composition, and this section is its run-side
-completion, with one named departure: T1 maps every reference `error` through
-the throw route, while precedence step 1 sends io failures to the `'io'` arm —
-the ledger's named supersede, not drift. Each authoring side's record is
+([`../../../../contracts/evaluators/README.md`](../../../../contracts/evaluators/README.md)
+§ T1) — specifies the live mapping by composition, and this section is its
+run-side completion, with one named departure: T1 maps every reference `error`
+through the throw route, while precedence step 1 sends io failures to the `'io'`
+arm — the ledger's named supersede, not drift. Each authoring side's record is
 narrowed exactly once, thread-side, at its own step; anything failing a
 narrowing routes to the defect arm rather than being read field by field.
 
@@ -393,8 +394,8 @@ with no referent.
 
 The region glossary owns evaluator, spec, handle, result, outcome, ok, echo,
 refusal, machinery, seam, settling, cancel, io mocks
-([`../../../../evaluators/README.md`](../../../../evaluators/README.md) §
-Glossary); these entries add what run owns, and narrow one.
+([`../../../../contracts/evaluators/README.md`](../../../../contracts/evaluators/README.md)
+§ Glossary); these entries add what run owns, and narrow one.
 
 - **trapless** — run's posture toward streams and console: no console traps, no
   event stream. The name predates the dialog traps and does not contradict them
@@ -410,8 +411,9 @@ Glossary); these entries add what run owns, and narrow one.
   ending the run — never a native dialog, never a bare `ReferenceError`, never a
   hang.
 - **environment refusal / spec refusal** — the region glossary owns the species
-  pair ([`../../../../evaluators/README.md`](../../../../evaluators/README.md) §
-  Glossary); run's environment wording comes from
+  pair
+  ([`../../../../contracts/evaluators/README.md`](../../../../contracts/evaluators/README.md)
+  § Glossary); run's environment wording comes from
   `../../../../lib/environment-refusal/`, its spec refusals are its own words.
 - **io error** — the `'io'` arm: the io layer failed the program — unmocked
   verb, throwing or rejecting mock, or invalid mock answer.
@@ -432,7 +434,8 @@ Glossary); these entries add what run owns, and narrow one.
   by the seven-step precedence above (numbered 0-6, and the prose means those
   numbers literally).
 - **the posed source · authoring side · creation gate** — region terms, borrowed
-  whole ([`../../../../evaluators/README.md`](../../../../evaluators/README.md)
+  whole
+  ([`../../../../contracts/evaluators/README.md`](../../../../contracts/evaluators/README.md)
   § Glossary — region terms): they name the machinery's own vocabulary, not
   anything this unit owns.
 - **resolved options** — `ResolvedRunOptions`, the options record echoed on the
@@ -649,12 +652,12 @@ node ./node_modules/vitest/vitest.mjs run --project browser \
 ## Navigation
 
 - The region root:
-  [`../../../../evaluators/README.md`](../../../../evaluators/README.md) — the
-  kind contract;
-  [`../../../../evaluators/types.ts`](../../../../evaluators/types.ts) —
-  `Evaluator`, `EvaluationSpec`, `ExecutionBase`, `EvaluationOutcome`,
+  [`../../../../contracts/evaluators/README.md`](../../../../contracts/evaluators/README.md)
+  — the kind contract;
+  [`../../../../contracts/evaluators/types.ts`](../../../../contracts/evaluators/types.ts)
+  — `Evaluator`, `EvaluationSpec`, `ExecutionBase`, `EvaluationOutcome`,
   `ErrorPhase`, `MachineryDefectKind`;
-  [`../../../../evaluators/notional-machine.md`](../../../../evaluators/notional-machine.md)
+  [`../../../../contracts/evaluators/notional-machine.md`](../../../../contracts/evaluators/notional-machine.md)
   — the consumption surface this unit's twin opens.
 - The machine twin: [`notional-machine.md`](./notional-machine.md) — run's fill
   of the region NM's black box.

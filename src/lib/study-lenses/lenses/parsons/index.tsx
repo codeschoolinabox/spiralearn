@@ -45,7 +45,7 @@ import React from 'react';
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { Lens, LensProperties } from '../types.js';
+import type { Lens, LensProperties } from '../../contracts/lenses/types.js';
 
 import parsonsCore from './core.js';
 import buildEvaluation from './lib/evaluate.js';

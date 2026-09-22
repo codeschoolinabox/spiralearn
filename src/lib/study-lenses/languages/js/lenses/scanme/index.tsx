@@ -10,7 +10,10 @@ import type { ReactElement } from 'react';
 
 import freezeInPlace from '@utils/freeze-in-place.js';
 
-import type { Lens, LensProperties } from '../../../../lenses/types.js';
+import type {
+	Lens,
+	LensProperties,
+} from '../../../../contracts/lenses/types.js';
 
 import scanmeCore from './core.js';
 

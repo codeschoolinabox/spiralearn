@@ -11,7 +11,7 @@ import type {
 	LanguageLevel,
 	ParseFacts,
 	Violation,
-} from '../../../language-levels/types.js';
+} from '../../../contracts/levels/types.js';
 import type { SettledSnippet } from '../../types.js';
 
 /**

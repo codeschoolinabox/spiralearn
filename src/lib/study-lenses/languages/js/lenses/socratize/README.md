@@ -307,7 +307,7 @@ Carrying the index through the split is what makes them the same number.
 ## The lens object
 
 The module's default export is a frozen `Lens` per
-[`../../../../lenses/types.ts`](../../../../lenses/types.ts):
+[`../../../../contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts):
 
 - `name: 'socratize'` · `phase: 'source'`
 - `label` — what a learner reads where this lens is offered, authored for this
@@ -345,10 +345,10 @@ The module's default export is a frozen `Lens` per
   Under the narrower gate, a program that **parses** but whose scope-environment
   stage failed would pass — and then hand `main` a refusal it has no arm for.
   That breaks the kind's own Totality rule [read:
-  [`../../../../lenses/README.md`](../../../../lenses/README.md) § Totality —
-  _"Once mounted, main may assume its gate held … refusal-as-data is realized at
-  the gate, before any component exists"_], and would force back the very
-  unparseable-fallback branch this lens deleted.
+  [`../../../../contracts/lenses/README.md`](../../../../contracts/lenses/README.md)
+  § Totality — _"Once mounted, main may assume its gate held … refusal-as-data
+  is realized at the gate, before any component exists"_], and would force back
+  the very unparseable-fallback branch this lens deleted.
 
   **The failing state is reachable in code, not merely typed**, by two
   non-throwing paths: the entwined derivation returns a failure arm when a valid
@@ -397,7 +397,8 @@ The module's default export is a frozen `Lens` per
 
 - `config` — **present**, and it is a **factory**, not a record: a pure function
   from the cascade's merged overrides to the complete configuration, defaults
-  included [read: [`../../../../lenses/types.ts`](../../../../lenses/types.ts)].
+  included [read:
+  [`../../../../contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts)].
   ⚠ The resolved value that reaches `main` is the wide `LensConfig` — a flat
   record of `SerializableValue` — so the prop type has forgotten that
   `disclosure` is one of two strings. **The narrowing therefore happens twice**:
@@ -405,7 +406,8 @@ The module's default export is a frozen `Lens` per
 - `recommend` — **absent.** This lens proposes no next study step, and the
   optional field is omitted rather than implemented as an empty result. The
   campaign spec specified a frozen `[]`; that predates the field becoming
-  optional [read: [`../../../../lenses/types.ts`](../../../../lenses/types.ts)],
+  optional [read:
+  [`../../../../contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts)],
   and `../scanme/` sets the current precedent. A real recommendation here would
   map the delivered questions' BLOCK cells onto next steps — see § Future
   direction.
@@ -1286,7 +1288,7 @@ The lens's own terms:
 ## What this lens does not do
 
 Beyond the region-wide conventions in
-[`../../../../lenses/README.md`](../../../../lenses/README.md):
+[`../../../../contracts/lenses/README.md`](../../../../contracts/lenses/README.md):
 
 - **No grading, no verdict, no mastery, no answer key.** The open register is
   non-gradable by charter. The `quiz` lens's option buttons, confirm control,
@@ -1340,8 +1342,9 @@ Beyond the region-wide conventions in
 
 ## Navigation
 
-- Region: [`../../../../lenses/README.md`](../../../../lenses/README.md) — the
-  lens kind's mechanics.
+- Region:
+  [`../../../../contracts/lenses/README.md`](../../../../contracts/lenses/README.md)
+  — the lens kind's mechanics.
 - [`DOCS.md`](./DOCS.md) — this lens's architectural sketch and decisions.
 - [`types.ts`](./types.ts) — the lens-local domain model.
 - **The user twin** (`twin-doc: user`): [`ux/`](./ux/user-journeys.md) — a
@@ -1369,6 +1372,7 @@ Beyond the region-wide conventions in
 - The closed sibling:
   [`../../lib/questioning/quizzing/README.md`](../../lib/questioning/quizzing/README.md).
 - The pedagogy theory: [`../../../../PEDAGOGY.md`](../../../../PEDAGOGY.md).
-- Kind contract: [`../../../../lenses/types.ts`](../../../../lenses/types.ts).
+- Kind contract:
+  [`../../../../contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts).
 - Embodiment contract:
   [`../../embodiments/js/types.ts`](../../embodiments/js/types.ts).

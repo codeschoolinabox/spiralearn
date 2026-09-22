@@ -323,9 +323,9 @@ keys, all optional:
   [`../../lib/study-lenses/orchestrate/README.md` § Per-lens config resolution chain](../../lib/study-lenses/orchestrate/README.md).
 
   **Lens-config value shape:** values inside `lenses.<lens-name>` are expected
-  to satisfy [`LensConfig`](../../lib/study-lenses/lenses/types.ts) — a flat
-  record of primitives + primitive arrays. The plugin types them loosely as
-  `Record<string, unknown>` because the cascade resolver does not validate
+  to satisfy [`LensConfig`](../../lib/study-lenses/contracts/lenses/types.ts) —
+  a flat record of primitives + primitive arrays. The plugin types them loosely
+  as `Record<string, unknown>` because the cascade resolver does not validate
   against the lens-side schema; authors who supply richer values (nested
   objects, callbacks, dates) get undefined behavior at the lens boundary.
   Strictness is a **lens-prop-boundary** contract (the orchestrator casts to

@@ -4,12 +4,12 @@
 
 intercept's notional machine — the operational model a consumer or contributor
 predicts against when holding an intercept handle. The region's
-[notional machine](../../../../evaluators/notional-machine.md) models the
-consumption surface and the shared kind signature; this document opens its black
-box intercept's way — and the region model names two things as THIS model's own:
-the generator surface (`next`/`return`/`throw`) and what an unanswered ask does
-under a drain. What stays closed here is the machinery's own machine (worker,
-transport, budget mechanics —
+[notional machine](../../../../contracts/evaluators/notional-machine.md) models
+the consumption surface and the shared kind signature; this document opens its
+black box intercept's way — and the region model names two things as THIS
+model's own: the generator surface (`next`/`return`/`throw`) and what an
+unanswered ask does under a drain. What stays closed here is the machinery's own
+machine (worker, transport, budget mechanics —
 [`../../lib/engine/README.md`](../../lib/engine/README.md)'s business) and the
 handle library's internals (intercept inherits the consumption laws structurally
 and restates only what a holder observes).
@@ -231,7 +231,7 @@ A holder of this model should be able to answer, before running:
 
 - [README.md](./README.md) — intercept's contract; [`DOCS.md`](./DOCS.md) — its
   architecture and decisions.
-- [`../../../../evaluators/notional-machine.md`](../../../../evaluators/notional-machine.md)
+- [`../../../../contracts/evaluators/notional-machine.md`](../../../../contracts/evaluators/notional-machine.md)
   — the region machine this model extends; its consumption laws are not restated
   here.
 - [`../run/notional-machine.md`](../run/notional-machine.md) — the sibling fill:

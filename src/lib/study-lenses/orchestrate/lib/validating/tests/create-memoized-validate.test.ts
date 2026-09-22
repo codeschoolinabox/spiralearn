@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { LanguageLevel } from '../../../../language-levels/types.js';
+import type { LanguageLevel } from '../../../../contracts/levels/types.js';
 import embody from '../../../../languages/js/embodiments/js/index.js';
 import scaffoldLevel from '../../../../languages/js/levels/scaffold/index.js';
 import assembleParseFacts from '../../../../languages/js/lib/distilling/assemble-parse-facts.js';

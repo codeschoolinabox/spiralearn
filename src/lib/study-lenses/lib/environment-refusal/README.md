@@ -5,13 +5,13 @@ runs on the machinery needs the same two capabilities before a run can exist —
 `Worker` to run in, and the `SharedArrayBuffer` its control channel (the pause
 and call protocols) lives on — and the kind's contract answers their absence
 with a structured refusal, never a throw
-([`../../evaluators/README.md`](../../evaluators/README.md) § Outcomes, errors,
-refusals, which owns the two-species refusal taxonomy this module serves). This
-module is where the environment species is WORDED, once: the deprecated region
-carried the probe byte-identical in two evaluators, and two parallel Phase-0
-units were about to re-duplicate it before the human ruled the hoist
-(2026-08-18, P0-R's design review; the leaf split and this module's name ruled
-2026-08-19).
+([`../../contracts/evaluators/README.md`](../../contracts/evaluators/README.md)
+§ Outcomes, errors, refusals, which owns the two-species refusal taxonomy this
+module serves). This module is where the environment species is WORDED, once:
+the deprecated region carried the probe byte-identical in two evaluators, and
+two parallel Phase-0 units were about to re-duplicate it before the human ruled
+the hoist (2026-08-18, P0-R's design review; the leaf split and this module's
+name ruled 2026-08-19).
 
 ## What lives here
 
@@ -61,12 +61,12 @@ the environment away.
 This module words ENVIRONMENT refusals only. Spec refusals — a malformed or
 out-of-gate spec — stay each evaluator's own, in its own words; the split is
 canonical at the region root
-([`../../evaluators/README.md`](../../evaluators/README.md) § Outcomes, errors,
-refusals). The species are distinguishable by wording, not by data — nothing on
-`EvaluatorRefusal` discriminates them, and whether the kind's refusal shape
-grows a discriminating field is P0-K's question, named open in the ledger. The
-residual — every capability present but the machinery still failing — is
-nobody's refusal: it surfaces as the machinery defect it is.
+([`../../contracts/evaluators/README.md`](../../contracts/evaluators/README.md)
+§ Outcomes, errors, refusals). The species are distinguishable by wording, not
+by data — nothing on `EvaluatorRefusal` discriminates them, and whether the
+kind's refusal shape grows a discriminating field is P0-K's question, named open
+in the ledger. The residual — every capability present but the machinery still
+failing — is nobody's refusal: it surfaces as the machinery defect it is.
 
 The capabilities themselves are the MACHINERY's prerequisites, and the machinery
 asserts the shared-memory one itself, on a different channel: a run ignited
@@ -106,11 +106,13 @@ module is kind-era machinery, not a restored member.
 
 ## Navigation
 
-- Container: [`../../evaluators/lib/README.md`](../../evaluators/lib/README.md).
+- Container:
+  [`../../languages/js/evaluators/lib/README.md`](../../languages/js/evaluators/lib/README.md).
 - The refusal shape and species taxonomy:
-  [`../../evaluators/types.ts`](../../evaluators/types.ts) — `EvaluatorRefusal`;
-  [`../../evaluators/README.md`](../../evaluators/README.md) § Outcomes, errors,
-  refusals.
+  [`../../contracts/evaluators/types.ts`](../../contracts/evaluators/types.ts) —
+  `EvaluatorRefusal`;
+  [`../../contracts/evaluators/README.md`](../../contracts/evaluators/README.md)
+  § Outcomes, errors, refusals.
 - The machinery's own post-spawn check:
   [`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md).
 - Consumers: the engine-backed evaluators' `main` doors; each unit's own docs

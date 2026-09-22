@@ -1,6 +1,6 @@
 # jej — Just Enough JavaScript
 
-The package's first [language level](../../../../language-levels/README.md):
+The package's first [language level](../../../../contracts/levels/README.md):
 just enough JavaScript to write **imperative, text-and-number interactive
 programs** on a precise, bounded notional machine — one a learner can twin,
 building a faithful working copy of it in their own head.
@@ -133,7 +133,7 @@ project the answer:
 
 The [package README](../../../../README.md) owns the shared vocabulary
 (embodiment, Facts, fit, applicability, level, NM, violation, source range) and
-the [region README](../../../../language-levels/README.md) owns the level
+the [region README](../../../../contracts/levels/README.md) owns the level
 contract's mechanics. These are the terms this level adds. Where an entry
 describes machinery this level does not own, it says so — the level speaks the
 word, it does not define the thing.
@@ -159,7 +159,7 @@ word, it does not define the thing.
 - **easter egg** — a construct the level admits that `reference.md` does not
   teach.
 - **escape list** _(the region's term — see the
-  [region README](../../../../language-levels/README.md); JEJ adds only its
+  [region README](../../../../contracts/levels/README.md); JEJ adds only its
   reading)_ — the whole scope input this level's vocabulary resolution reads:
   each escaped name is ruled the realm's, outside the level, or the runtime's.
   The level derives no scopes of its own.
@@ -172,9 +172,9 @@ word, it does not define the thing.
 ## Navigation
 
 - Parent:
-  [`../../../../language-levels/README.md`](../../../../language-levels/README.md)
+  [`../../../../contracts/levels/README.md`](../../../../contracts/levels/README.md)
   — the level contract's mechanics and § Adding a level.
-- [`../../../../language-levels/types.ts`](../../../../language-levels/types.ts)
+- [`../../../../contracts/levels/types.ts`](../../../../contracts/levels/types.ts)
   — the level spine this level satisfies.
 - [`./DOCS.md`](./DOCS.md) — this level's architecture and decisions.
 - [`./types.ts`](./types.ts) — this level's own model types.

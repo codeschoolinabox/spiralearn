@@ -345,5 +345,7 @@ flowchart TD
   [../../lib/scanning/README.md](../../lib/scanning/README.md) — documentation,
   not an instruction to call it; the acquisition is in
   [README.md](./README.md)'s orientation.
-- **Kind contract:** [../../../../lenses/types.ts](../../../../lenses/types.ts).
-  **Region:** [../../../../lenses/README.md](../../../../lenses/README.md).
+- **Kind contract:**
+  [../../../../contracts/lenses/types.ts](../../../../contracts/lenses/types.ts).
+  **Region:**
+  [../../../../contracts/lenses/README.md](../../../../contracts/lenses/README.md).

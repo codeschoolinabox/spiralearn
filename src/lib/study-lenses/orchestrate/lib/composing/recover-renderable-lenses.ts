@@ -18,8 +18,8 @@
 
 import deepFreezeExcept from '@utils/deep-freeze-except.js';
 
+import type { Lens } from '../../../contracts/lenses/types.js';
 import type { Gateable } from '../../../languages/js/embodiments/js/types.js';
-import type { Lens } from '../../../lenses/types.js';
 
 import type { JoinedLensRoster } from './types.js';
 

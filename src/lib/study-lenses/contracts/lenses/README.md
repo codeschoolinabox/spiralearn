@@ -8,7 +8,7 @@ the program and interrogate what happened. This region owns the lens kind's
 contract and the lenses themselves: every lens lives in its own directory here
 and satisfies the same contract.
 
-The package [README](../README.md) owns what lens, fit, and phase mean; this
+The package [README](../../README.md) owns what lens, fit, and phase mean; this
 document owns the kind contract's mechanics.
 
 ## What lives here
@@ -136,7 +136,7 @@ design — not by the kind contract here.
   reachability judgment, which is computed per render while the lens is open, so
   nothing bounds how often and the exception does not reach it. `quiz` takes
   this exception; see
-  [quiz/README.md § The gate, and why it costs what it costs](../languages/js/lenses/quiz/README.md#the-gate-and-why-it-costs-what-it-costs).
+  [quiz/README.md § The gate, and why it costs what it costs](../../languages/js/lenses/quiz/README.md#the-gate-and-why-it-costs-what-it-costs).
 
 - **Consultation is private.** A lens may import a language level's validator,
   documentation, or model builders; evaluation-phase lenses import and drive
@@ -166,18 +166,18 @@ not either.
 
 **Two `source`-phase lenses ask about the same program, and the line between
 them is who judges the answer.**
-[`quiz/`](../languages/js/lenses/quiz/README.md) asks what kind of element
+[`quiz/`](../../languages/js/lenses/quiz/README.md) asks what kind of element
 something is and grades the answer against a key;
-[`socratize/`](../languages/js/lenses/socratize/README.md) asks why the code is
-written the way it is, and has no key at all — the answer is reflection, a human
-judges it, and escalating reveals another question rather than a solution. A
-learner moving between them is meant to.
+[`socratize/`](../../languages/js/lenses/socratize/README.md) asks why the code
+is written the way it is, and has no key at all — the answer is reflection, a
+human judges it, and escalating reveals another question rather than a solution.
+A learner moving between them is meant to.
 
 **The family's two members ask and show the same sequence.**
-[`spellme/`](../languages/js/lenses/spellme/README.md) asks the learner to claim
-each input element before the machine confirms it;
-[`scanme/`](../languages/js/lenses/scanme/README.md) asks nothing and draws what
-became of each one, in place, as the learner steps forward and back. Both
+[`spellme/`](../../languages/js/lenses/spellme/README.md) asks the learner to
+claim each input element before the machine confirms it;
+[`scanme/`](../../languages/js/lenses/scanme/README.md) asks nothing and draws
+what became of each one, in place, as the learner steps forward and back. Both
 explain a tokenization that stopped early, and the boundary between them is the
 **trigger** — scanme on passive arrival, spellme only if and after a learner
 mispredicts (human ruling 2026-09-05).
@@ -205,7 +205,7 @@ this region owns.
 
 ## Navigation
 
-- Package root: [`../README.md`](../README.md) — the domain model and the
+- Package root: [`../../README.md`](../../README.md) — the domain model and the
   package glossary.
 - [`DOCS.md`](./DOCS.md) — this region's architectural sketch.
 - [`types.ts`](./types.ts) — the lens-kind contract: `Lens`, `LensProperties`,

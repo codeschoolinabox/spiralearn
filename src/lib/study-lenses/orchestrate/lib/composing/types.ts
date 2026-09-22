@@ -6,8 +6,8 @@
  * region glossary (../../README.md) owns the shared vocabulary.
  */
 
-import type { LanguageLevel } from '../../../language-levels/types.js';
-import type { Lens, LensConfig } from '../../../lenses/types.js';
+import type { Lens, LensConfig } from '../../../contracts/lenses/types.js';
+import type { LanguageLevel } from '../../../contracts/levels/types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The joined rosters

@@ -123,13 +123,14 @@ thing the curriculum keeps asserting in prose becomes a watchable animation.
    not reliably. The cruel irony: the most exciting demo collides hardest with
    the local-only constraint.
 
-2. **A new lens _category_.** Every current lens ([`README.md`](./README.md),
-   [`types.ts`](./types.ts)) is a **read-only view over a frozen `embodiment`**
-   — execution already happened, the lens just renders the streams. An
-   agent-driven run is **live, async, stateful**. A lens _can_ do this (it's a
-   React component; it can drive the engine on demand), but it's a different
-   beast — a "driver" or "simulation" lens. Don't assume it slots into the
-   existing mold for free.
+2. **A new lens _category_.** Every current lens
+   ([`README.md`](../contracts/lenses/README.md),
+   [`types.ts`](../contracts/lenses/types.ts)) is a **read-only view over a
+   frozen `embodiment`** — execution already happened, the lens just renders the
+   streams. An agent-driven run is **live, async, stateful**. A lens _can_ do
+   this (it's a React component; it can drive the engine on demand), but it's a
+   different beast — a "driver" or "simulation" lens. Don't assume it slots into
+   the existing mold for free.
 
 3. **The load-bearing artifact is a recorded transcript, not the live model.** A
    live local LLM is nondeterministic, hardware-gated, and the curriculum prizes
@@ -230,7 +231,8 @@ do nothing else here, this refactor is the safe, clearly-good move.
   async `io.*`; replay; AST-entwined events.
   ([`types.ts`](../embody/lib/evaluating/intercept/types.ts) ·
   [`README.md`](../embody/lib/evaluating/intercept/README.md))
-- [`./README.md`](./README.md) · [`./types.ts`](./types.ts) — the current
+- [`../contracts/lenses/README.md`](../contracts/lenses/README.md) ·
+  [`../contracts/lenses/types.ts`](../contracts/lenses/types.ts) — the current
   `LensModule` contract (frozen `embodiment` → read-only view) these ideas would
   extend/bend.
 - [`../languages/js/embodiments/js/types.ts`](../languages/js/embodiments/js/types.ts)

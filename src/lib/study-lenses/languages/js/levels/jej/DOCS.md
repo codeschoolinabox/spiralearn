@@ -4,7 +4,7 @@
 
 The level described in [README.md](./README.md), at its own abstraction. The
 region sketch
-([../../../../language-levels/DOCS.md](../../../../language-levels/DOCS.md))
+([../../../../contracts/levels/DOCS.md](../../../../contracts/levels/DOCS.md))
 owns the level contract's shape; this document constrains only what is inside
 this level.
 
@@ -203,7 +203,7 @@ nothing and appear on no path; consumers read them where they ship.
 
 - [`./README.md`](./README.md) — what JEJ curates, and its glossary.
 - [`./types.ts`](./types.ts) — the level's own model types.
-- [`../../../../language-levels/DOCS.md`](../../../../language-levels/DOCS.md) —
-  the region's architecture.
-- [`../../../../language-levels/types.ts`](../../../../language-levels/types.ts)
+- [`../../../../contracts/levels/DOCS.md`](../../../../contracts/levels/DOCS.md)
+  — the region's architecture.
+- [`../../../../contracts/levels/types.ts`](../../../../contracts/levels/types.ts)
   — the level spine.

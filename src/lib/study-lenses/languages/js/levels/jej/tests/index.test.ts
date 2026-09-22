@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { LanguageLevel } from '../../../../../language-levels/types.js';
+import type { LanguageLevel } from '../../../../../contracts/levels/types.js';
 import jejLevel from '../index.js';
 import KEY from '../key.js';
 import LABEL from '../label.js';

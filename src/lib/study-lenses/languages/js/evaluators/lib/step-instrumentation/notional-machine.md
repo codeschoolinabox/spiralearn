@@ -14,11 +14,11 @@ time, or observed at run time — and every honesty limit below traces to which
 side decided it.
 
 This models the machinery a FUTURE tracer evaluator will put inside the
-[region machine's](../../../../../evaluators/notional-machine.md) evaluation
-black box; it deliberately does not model hosting — no worker, no budget, no
-settlement, no delivery (the host owns all four). **Pedagogy is not decided
-here** — the contract is accuracy; [ux/](./ux/user-journeys.md) models the
-learners a consuming lens serves.
+[region machine's](../../../../../contracts/evaluators/notional-machine.md)
+evaluation black box; it deliberately does not model hosting — no worker, no
+budget, no settlement, no delivery (the host owns all four). **Pedagogy is not
+decided here** — the contract is accuracy; [ux/](./ux/user-journeys.md) models
+the learners a consuming lens serves.
 
 ## Part 1 — the instrumentation machine
 
@@ -245,6 +245,6 @@ stateDiagram-v2
 - [README.md](./README.md) — the domain model and contract.
 - [data-model.md](./data-model.md) — the water to this document's plumbing.
 - [ux/user-journeys.md](./ux/user-journeys.md) — the learners downstream.
-- [../../../../../evaluators/notional-machine.md](../../../../../evaluators/notional-machine.md)
+- [../../../../../contracts/evaluators/notional-machine.md](../../../../../contracts/evaluators/notional-machine.md)
   — the region's machine, whose evaluation black box a future tracer evaluator
   opens with this machinery inside.

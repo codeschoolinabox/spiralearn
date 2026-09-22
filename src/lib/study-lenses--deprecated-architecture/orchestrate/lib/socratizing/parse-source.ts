@@ -19,7 +19,7 @@
 import { parse } from 'acorn';
 import type { Node } from 'acorn';
 
-import type { SourcePosition } from '../../../../embody/lib/validating/types.js';
+import type { SourcePosition } from '../../../../embody--deprecated/lib/validating/types.js';
 
 import type { ParseResult } from './types.js';
 

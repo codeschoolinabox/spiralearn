@@ -10,7 +10,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../embody/index.js';
+import embody from '../../../../embody--deprecated/index.js';
 import buildQuiz from '../lib/build-quiz.js';
 import masteryDecorations from '../lib/decorations.js';
 

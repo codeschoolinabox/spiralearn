@@ -15,7 +15,7 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import embody from '../../../../embody/index.js';
+import embody from '../../../../embody--deprecated/index.js';
 import annotateLens from '../index.jsx';
 import type { FlowchartSvg } from '../types.js';
 

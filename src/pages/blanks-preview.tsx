@@ -22,7 +22,7 @@
 import Layout from '@theme/Layout';
 import React from 'react';
 
-import embody from '@site/src/lib/embody/index.js';
+import embody from '@site/src/lib/embody--deprecated/index.js';
 import blanksLens from '@site/src/lib/study-lenses--deprecated-architecture/lenses/blanks/index.jsx';
 
 const SAMPLE =

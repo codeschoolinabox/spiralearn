@@ -324,9 +324,9 @@ this region owns, and resolve its homonyms.
   sandboxing, the time budget. Evaluators build on it; nothing in it knows this
   region.
 - **the reference** — the working implementation this contract is restored from:
-  the read-only quarry at `src/lib/embody/lib/evaluating/`. Its names and shapes
-  return wholesale (human ruling 2026-08-06); its retired spellings are named
-  where they differ.
+  the read-only quarry at `src/lib/embody--deprecated/lib/evaluating/`. Its
+  names and shapes return wholesale (human ruling 2026-08-06); its retired
+  spellings are named where they differ.
 - **the deprecated kind** — the frozen previous region
   (`../../evaluators-deprecated/`), kept as a second reference and regression
   net; its vocabulary retires with it.
@@ -568,7 +568,7 @@ belong to the units that build those surfaces.
   [`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md)
 - The frozen previous region:
   [`../../evaluators-deprecated/README.md`](../../evaluators-deprecated/README.md)
-- The read-only reference (quarry): `src/lib/embody/lib/evaluating/`
+- The read-only reference (quarry): `src/lib/embody--deprecated/lib/evaluating/`
 - The facts and the entwined record:
   [`../../languages/js/embodiments/js/types.ts`](../../languages/js/embodiments/js/types.ts)
 - Each evaluator's own directory documents that evaluator.

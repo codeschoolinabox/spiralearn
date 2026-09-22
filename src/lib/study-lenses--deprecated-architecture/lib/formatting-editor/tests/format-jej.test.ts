@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import format from '../../../../embody/lib/formatting/format.js';
+import format from '../../../../embody--deprecated/lib/formatting/format.js';
 import formatJej from '../format-jej.js';
 
 describe('formatJej', () => {

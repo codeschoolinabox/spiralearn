@@ -5,7 +5,7 @@
  *
  * Two lineages, by ruling (KLVE-LEDGER § Rulings of record, 2026-09-05/06):
  * the config/event contracts ADAPT this repo's semantics tracer
- * (`src/lib/embody/lib/evaluating/trace/semantics/` — `config.types.ts` and
+ * (`src/lib/embody--deprecated/lib/evaluating/trace/semantics/` — `config.types.ts` and
  * `tracing/types.ts`, read-only), widened from JEJ scope to full JavaScript;
  * the snapshot codec shapes adapt the klve tracer core by Kelley van Evert
  * (jsviz.klve.nl; the `@study-lenses/trace-js-klve` package's `record/`).

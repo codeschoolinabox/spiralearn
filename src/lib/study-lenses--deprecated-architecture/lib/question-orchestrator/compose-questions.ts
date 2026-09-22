@@ -12,7 +12,7 @@
  * non-null); the sources are never re-parsed. See `./DOCS.md` § Execution phases.
  */
 
-import type { Snippet } from '../../../embody/types.js';
+import type { Snippet } from '../../../embody--deprecated/types.js';
 import classifyTokens from '../classifying/classify-tokens.js';
 import type { ClassifyInput } from '../classifying/types.js';
 

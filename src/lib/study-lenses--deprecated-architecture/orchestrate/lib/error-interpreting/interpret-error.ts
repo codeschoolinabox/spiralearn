@@ -18,7 +18,7 @@ import type { Node } from 'acorn';
 
 import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
 
-import type { Snippet } from '../../../../embody/types.js';
+import type { Snippet } from '../../../../embody--deprecated/types.js';
 
 import EXPLANATIONS from './explanations.js';
 import extractContext from './extract-context.js';

@@ -152,8 +152,8 @@ Inherits all conventions from [`../README.md`](../README.md) and the top-level
 - **Lens purity**. Lens modules MUST NOT import **runtime values** from
   `embody/` (top) or `orchestrate/` (top). Receive `embodiment` via props.
   **Type-only imports** from `embody/types.ts` (e.g.
-  `import type { Snippet } from '../../embody/types.js'`) are OK. May also
-  import (runtime + type) from `lib/*` (JEJ-peer shared adapters — see
+  `import type { Snippet } from '../../embody--deprecated/types.js'`) are OK.
+  May also import (runtime + type) from `lib/*` (JEJ-peer shared adapters — see
   [`../lib/README.md`](../lib/README.md)), `orchestrate/lib/*`, and `@-utils`.
   (Per [`../DOCS.md` § Dependency rules](../DOCS.md).)
 - **Disposable practice**. Lens-internal UI state (parsons shuffle, blanks

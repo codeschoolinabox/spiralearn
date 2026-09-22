@@ -13,7 +13,7 @@
 
 import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
 
-import type { Snippet } from '../../../../embody/types.js';
+import type { Snippet } from '../../../../embody--deprecated/types.js';
 import type { LintDiagnostic } from '../editing/types.js';
 
 import interpretError from './interpret-error.js';

@@ -31,7 +31,7 @@ import type {
 	VariablesTraceHandle,
 	VariablesTraceEvent,
 	VariablesSettlement,
-} from '../../../embody/types.js';
+} from '../../../embody--deprecated/types.js';
 
 // ─── Run-state machine ──────────────────────────────────────
 

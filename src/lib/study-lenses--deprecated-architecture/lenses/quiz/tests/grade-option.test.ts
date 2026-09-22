@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../embody/index.js';
+import embody from '../../../../embody--deprecated/index.js';
 import type { McqQuizItem } from '../../../lib/quizzing/types.js';
 import buildQuiz from '../lib/build-quiz.js';
 import gradeOption from '../lib/grade-option.js';

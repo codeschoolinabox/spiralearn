@@ -17,7 +17,7 @@
  * `BlockCell` from socratizing, `NodePath` / `Snippet` from `embody`.
  */
 
-import type { NodePath, Snippet } from '../../../embody/types.js';
+import type { NodePath, Snippet } from '../../../embody--deprecated/types.js';
 import type { BlockCell } from '../../orchestrate/lib/socratizing/types.js';
 import type { Category, ClassifiedToken } from '../classifying/types.js';
 

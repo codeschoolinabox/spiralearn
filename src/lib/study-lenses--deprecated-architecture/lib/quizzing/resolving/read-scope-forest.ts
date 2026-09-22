@@ -8,9 +8,9 @@
 
 import type { Node } from 'acorn';
 
-import buildScope from '../../../../embody/lib/scope/build-scope.js';
-import type { ScopeAnalysis } from '../../../../embody/lib/scope/types.js';
-import type { Snippet } from '../../../../embody/types.js';
+import buildScope from '../../../../embody--deprecated/lib/scope/build-scope.js';
+import type { ScopeAnalysis } from '../../../../embody--deprecated/lib/scope/types.js';
+import type { Snippet } from '../../../../embody--deprecated/types.js';
 
 /**
  * The lexical scope forest for a parsed snippet.

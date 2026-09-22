@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import embody from '../../../../../embody/index.js';
+import embody from '../../../../../embody--deprecated/index.js';
 import interpretError from '../interpret-error.js';
 
 // Phase B coverage gap: the dual guard `status.parsed && parse.ast`

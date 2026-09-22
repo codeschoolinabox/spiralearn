@@ -26,7 +26,7 @@
 
 import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
 
-import type { RealmBindingData } from '../../../../embody/types.js';
+import type { RealmBindingData } from '../../../../embody--deprecated/types.js';
 import type { GenerationContext, IdentifierAnchor } from '../context/types.js';
 import realmGroupKey from '../keying/realm-group-key.js';
 import readRealmBinding from '../realm/read-realm-binding.js';

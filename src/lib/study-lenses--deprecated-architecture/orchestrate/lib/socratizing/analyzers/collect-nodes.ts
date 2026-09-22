@@ -8,7 +8,7 @@
 
 import type { Node } from 'acorn';
 
-import getChildNodes from '../../../../../embody/lib/parse-old/get-child-nodes.js';
+import getChildNodes from '../../../../../embody--deprecated/lib/parse-old/get-child-nodes.js';
 
 export default function collectNodes(
 	ast: Node,

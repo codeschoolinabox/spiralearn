@@ -30,7 +30,7 @@ import type {
 	VariablesSettlement,
 	VariablesTraceEvent,
 	VariablesTraceHandle,
-} from '../../../embody/types.js';
+} from '../../../embody--deprecated/types.js';
 import type {
 	LensConfig,
 	LensModule,

@@ -18,7 +18,7 @@
  * in `complete-jej.ts`; this function is overlay-only.
  */
 
-import justEnoughJs from '../../../embody/lib/validating/just-enough-js.js';
+import justEnoughJs from '../../../embody--deprecated/lib/validating/just-enough-js.js';
 import type { CompletionItem } from '../../orchestrate/lib/editing/types.js';
 import NOT_IN_JEJ_LABELS from '../documenting/not-in-jej-labels.js';
 

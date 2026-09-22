@@ -11,8 +11,8 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import embody from '../../../../embody/index.js';
-import type { Snippet } from '../../../../embody/types.js';
+import embody from '../../../../embody--deprecated/index.js';
+import type { Snippet } from '../../../../embody--deprecated/types.js';
 import annotateLens from '../index.jsx';
 
 afterEach(cleanup);

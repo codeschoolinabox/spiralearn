@@ -18,7 +18,7 @@
  * `'open'` with different meanings; consumers read each axis at its level.
  */
 
-import type { Snippet } from '../../../embody/types.js';
+import type { Snippet } from '../../../embody--deprecated/types.js';
 import type {
 	BlockCell,
 	CodeQuestion,

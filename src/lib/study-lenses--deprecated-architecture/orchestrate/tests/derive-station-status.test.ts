@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../embody/index.js';
-import type { EmbodyError, Status } from '../../../embody/types.js';
+import embody from '../../../embody--deprecated/index.js';
+import type { EmbodyError, Status } from '../../../embody--deprecated/types.js';
 import deriveStationStatus from '../derive-station-status.js';
 import STATIONS from '../stations.js';
 

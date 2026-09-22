@@ -765,6 +765,7 @@ node ./node_modules/vitest/vitest.mjs run --project browser \
   same-named file is a superseded two-file citation hazard).
 - The sibling evaluator: [`../run/README.md`](../run/README.md) — the
   result-only fill; the shared discipline rows cite each other.
-- The reference (read-only quarry): `src/lib/embody/lib/evaluating/intercept/`.
+- The reference (read-only quarry):
+  `src/lib/embody--deprecated/lib/evaluating/intercept/`.
 - The deprecated port (frozen second reference):
   `../../../../evaluators-deprecated/intercept/`.

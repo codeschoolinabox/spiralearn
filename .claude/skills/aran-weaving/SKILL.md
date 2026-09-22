@@ -74,7 +74,7 @@ See `references/api-map.md` for full signatures. The load-bearing subset:
 ## 3. Quarry map
 
 Legacy source (READ-ONLY; copy, never modify):
-`src/lib/embody/lib/evaluating/trace/semantics/`. Full table in
+`src/lib/embody--deprecated/lib/evaluating/trace/semantics/`. Full table in
 `references/quarry-map.md`. Orientation:
 
 - **Design of record** = the docs (`README.md`, `DOCS.md`, `tracing/DOCS.md`):

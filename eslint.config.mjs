@@ -50,20 +50,20 @@ export default tseslint.config(
 			// is in tsconfig's project either, so type-aware rules cannot parse
 			// them at all. See its README.md files.
 			'.planning-handoffs/scheme-lens-migration/{bench,not-migrated}/**',
-			// WIP tracer engine (top-level src/lib/embody/) — mid-refactor
+			// WIP tracer engine (top-level src/lib/embody--deprecated/) — mid-refactor
 			// subtrees where lint rules don't yet apply cleanly; re-included
 			// directory-by-directory as each lands. trace/variables is now in
 			// CI; trace/semantics (engine-consumer rebuild — see
 			// src/lib/study-lenses/ROADMAP.md) and the trace/syntax design
 			// stub remain excluded. Vitest still runs the un-excluded suites.
-			'src/lib/embody/lib/evaluating/trace/semantics/**',
-			'src/lib/embody/lib/evaluating/trace/syntax/**',
-			'src/lib/embody/lib/evaluating/intercept/**',
-			'src/lib/embody/lib/evaluating/run/**',
-			'src/lib/embody/lib/evaluating/shared/**',
+			'src/lib/embody--deprecated/lib/evaluating/trace/semantics/**',
+			'src/lib/embody--deprecated/lib/evaluating/trace/syntax/**',
+			'src/lib/embody--deprecated/lib/evaluating/intercept/**',
+			'src/lib/embody--deprecated/lib/evaluating/run/**',
+			'src/lib/embody--deprecated/lib/evaluating/shared/**',
 			// Legacy / pre-redesign holdouts (explicit subdir names).
-			'src/lib/embody/lib/parse-old/**',
-			'src/lib/embody/.legacy/**',
+			'src/lib/embody--deprecated/lib/parse-old/**',
+			'src/lib/embody--deprecated/.legacy/**',
 			// Test fixtures are intentional inputs (some malformed, some
 			// using legacy syntax) — ESLint rules don't apply to them.
 			'**/tests/fixtures/**',

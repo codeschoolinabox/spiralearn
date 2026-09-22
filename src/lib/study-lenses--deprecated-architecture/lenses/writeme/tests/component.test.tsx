@@ -20,7 +20,7 @@ import {
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import embody from '../../../../embody/index.js';
+import embody from '../../../../embody--deprecated/index.js';
 import writemeLens from '../index.jsx';
 
 afterEach(cleanup);

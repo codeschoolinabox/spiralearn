@@ -14,7 +14,10 @@
  * canonical station order yields for free.
  */
 
-import type { SnippetType, Validation } from '../../embody/types.js';
+import type {
+	SnippetType,
+	Validation,
+} from '../../embody--deprecated/types.js';
 import type { Station } from '../lenses/types.js';
 
 import STATIONS from './stations.js';

@@ -28,13 +28,13 @@
 		"build",
 		".docusaurus",
 		"**/legacy-aran-trace/**",
-		"src/lib/embody/lib/evaluating/trace/semantics/**",
-		"src/lib/embody/lib/evaluating/trace/syntax/**",
-		"src/lib/embody/lib/evaluating/intercept/**",
-		"src/lib/embody/lib/evaluating/run/**",
-		"src/lib/embody/lib/evaluating/shared/**",
-		"src/lib/embody/lib/parse-old/**",
-		"src/lib/embody/.legacy/**",
+		"src/lib/embody--deprecated/lib/evaluating/trace/semantics/**",
+		"src/lib/embody--deprecated/lib/evaluating/trace/syntax/**",
+		"src/lib/embody--deprecated/lib/evaluating/intercept/**",
+		"src/lib/embody--deprecated/lib/evaluating/run/**",
+		"src/lib/embody--deprecated/lib/evaluating/shared/**",
+		"src/lib/embody--deprecated/lib/parse-old/**",
+		"src/lib/embody--deprecated/.legacy/**",
 		"src/lib/study-lenses--deprecated-architecture/**"
 	]
 }

@@ -65,11 +65,13 @@ now; that coexistence is deliberate, not an oversight.
 [danger]: ../../../../evaluators-deprecated/danger/README.md
 
 <!-- prettier-ignore -->
-[interceptseam]: ../../../../../embody/lib/evaluating/evaluators/intercept/types.ts
-[oracle]: ../../../../../embody/lib/evaluating/shared/guard-loops/guard-loops.ts
+[interceptseam]: ../../../../../embody--deprecated/lib/evaluating/evaluators/intercept/types.ts
+
+<!-- prettier-ignore -->
+[oracle]: ../../../../../embody--deprecated/lib/evaluating/shared/guard-loops/guard-loops.ts
 [docs]: ./DOCS.md
 [dangerrun]: ../../../../evaluators-deprecated/danger/backend/run.ts
-[run]: ../../../../../embody/lib/evaluating/run/run.ts
+[run]: ../../../../../embody--deprecated/lib/evaluating/run/run.ts
 [snippetrydebug]: ../../../../../snippetry/debug/guard-loops/guard-loops.ts
 
 ## Type ownership & dependency direction
@@ -308,7 +310,8 @@ throws a typed `LoopGuardError` on a malformed source (both parse modes failed �
 - **`loc` is the loop statement's own span**, not the body's — a limit trip is
   attributed to the loop, so the consumer receives the loop's location.
 
-[interceptorder]: ../../../../../embody/lib/evaluating/intercept/intercept.ts
+<!-- prettier-ignore -->
+[interceptorder]: ../../../../../embody--deprecated/lib/evaluating/intercept/intercept.ts
 
 ## Testing posture
 
@@ -349,9 +352,9 @@ position vocabulary is what the offsets rule exists to prevent.
   package-level shared `lib/` (peer-independence rules).
 - Behavior oracle (re-authored, **not** imported — tsconfig-excluded):
   [`guard-loops.ts`][oracle] and its
-  [`DOCS.md`](../../../../../embody/lib/evaluating/shared/guard-loops/DOCS.md).
+  [`DOCS.md`](../../../../../embody--deprecated/lib/evaluating/shared/guard-loops/DOCS.md).
 - Structural template:
-  [`instrument-variables.ts`](../../../../../embody/lib/evaluating/trace/variables/instrument-variables.ts)
+  [`instrument-variables.ts`](../../../../../embody--deprecated/lib/evaluating/trace/variables/instrument-variables.ts)
   — the acorn `.start`/`.end` string-splice pattern.
 - The locked consumer contract this serves: [intercept Seam 4][interceptseam].
 - [`./DOCS.md`](./DOCS.md) — the architectural sketch and `## Data flow`.

@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest';
 import type {
 	VariablesSettlement,
 	VariablesTraceEvent,
-} from '../../../../embody/types.js';
+} from '../../../../embody--deprecated/types.js';
 import traceDebuggingCore from '../core.js';
 
 describe('formatEvent', () => {

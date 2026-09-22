@@ -23,7 +23,7 @@ import type {
 	VariablesTraceEvent,
 	VariablesTraceHandle,
 	VariablesTraceResult,
-} from '../../../../embody/types.js';
+} from '../../../../embody--deprecated/types.js';
 
 /**
  * A hand-built `VariablesTraceHandle`. The `events` stream in order (one `await`

@@ -2,7 +2,7 @@ import { parse } from 'acorn';
 import type { Node } from 'acorn';
 import { describe, it, expect } from 'vitest';
 
-import buildScope from '../../../../../embody/lib/scope/build-scope.js';
+import buildScope from '../../../../../embody--deprecated/lib/scope/build-scope.js';
 import consistencyAnalyzers from '../analyzers/consistency.js';
 import type { CodeQuestion, ProgramAnalyzer } from '../types.js';
 

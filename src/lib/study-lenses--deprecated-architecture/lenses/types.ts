@@ -59,7 +59,7 @@
 
 import type { ComponentType } from 'react';
 
-import type { Snippet } from '../../embody/types.js';
+import type { Snippet } from '../../embody--deprecated/types.js';
 
 // --- Placeholders for recommender-owned types (see ../ROADMAP.md § P5b) ---
 
@@ -268,4 +268,4 @@ export type {
 // surface from one place (`'../../lenses/types.js'`) without having to
 // reach into `embody/types.ts` directly. Type-only — runtime imports
 // from `embody/` (top) remain forbidden per the lens-purity rule.
-export type { Snippet } from '../../embody/types.js';
+export type { Snippet } from '../../embody--deprecated/types.js';

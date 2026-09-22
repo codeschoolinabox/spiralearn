@@ -22,14 +22,14 @@ import {
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import embody from '../../../../embody/index.js';
+import embody from '../../../../embody--deprecated/index.js';
 import type {
 	Snippet,
 	TraceVariableLifecycleOptions,
 	VariablesTraceEvent,
 	VariablesTraceHandle,
 	VariablesTraceResult,
-} from '../../../../embody/types.js';
+} from '../../../../embody--deprecated/types.js';
 import traceDebuggingLens from '../index.jsx';
 
 import { COMPLETED, READ, SCOPE_PUSH, makeFakeHandle } from './fake-handle.js';

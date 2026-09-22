@@ -16,7 +16,7 @@
 import * as acorn from 'acorn';
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../embody/index.js';
+import embody from '../../../../embody--deprecated/index.js';
 import classifyTokens from '../../../lib/classifying/classify-tokens.js';
 import generateQuiz from '../../../lib/quizzing/generate-quiz.js';
 import anchors from '../lib/anchors.js';

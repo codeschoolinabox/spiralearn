@@ -1,4 +1,4 @@
-import format from '../../../embody/lib/formatting/format.js';
+import format from '../../../embody--deprecated/lib/formatting/format.js';
 
 /**
  * Format JEJ code via the canonical formatter at

@@ -37,7 +37,7 @@
 
 import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
 
-import type { RealmBindingData } from '../../../../embody/types.js';
+import type { RealmBindingData } from '../../../../embody--deprecated/types.js';
 
 /**
  * The frozen curated realm table — JeJ's 14 known globals, keyed by name. The

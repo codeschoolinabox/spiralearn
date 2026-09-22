@@ -1,4 +1,4 @@
-# Quarry map — src/lib/embody/lib/evaluating/trace/semantics/
+# Quarry map — src/lib/embody--deprecated/lib/evaluating/trace/semantics/
 
 READ-ONLY reference (copy, never modify). ~165 files. Excluded from
 typecheck/lint/test by root `tsconfig.json` + eslint — compile-health was

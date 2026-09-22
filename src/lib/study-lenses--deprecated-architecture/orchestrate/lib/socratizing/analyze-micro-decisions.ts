@@ -9,10 +9,10 @@
 
 import type { Node } from 'acorn';
 
-import getChildNodes from '../../../../embody/lib/parse-old/get-child-nodes.js';
-import buildScope from '../../../../embody/lib/scope/build-scope.js';
-import type { ScopeAnalysis } from '../../../../embody/lib/scope/types.js';
-import type { Snippet } from '../../../../embody/types.js';
+import getChildNodes from '../../../../embody--deprecated/lib/parse-old/get-child-nodes.js';
+import buildScope from '../../../../embody--deprecated/lib/scope/build-scope.js';
+import type { ScopeAnalysis } from '../../../../embody--deprecated/lib/scope/types.js';
+import type { Snippet } from '../../../../embody--deprecated/types.js';
 
 // ─── Analyzer registry ─────────────────────────────────────
 

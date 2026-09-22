@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../../embody/index.js';
+import embody from '../../../../../embody--deprecated/index.js';
 import deriveInterpretedDiagnostics from '../derive-interpreted-diagnostics.js';
 import interpretError from '../interpret-error.js';
 

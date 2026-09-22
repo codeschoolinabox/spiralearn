@@ -11,9 +11,9 @@ where those laws are BUILT, once, so an evaluator obeys them structurally rather
 than by re-implementation. The deprecated region's evaluators each hand-rolled
 this discipline and the settled expectations that pinned it travel here (see §
 The laws, each with its pin). Restored from the reference's `createExecution`
-(`src/lib/embody/lib/evaluating/shared/create-execution.ts`, the read-only
-quarry) minus its replay cache (human ruling 2026-08-05, HR-2) and minus its
-creation-time auto-start (human ruling 2026-08-06, HR-6).
+(`src/lib/embody--deprecated/lib/evaluating/shared/create-execution.ts`, the
+read-only quarry) minus its replay cache (human ruling 2026-08-05, HR-2) and
+minus its creation-time auto-start (human ruling 2026-08-06, HR-6).
 
 ## What lives here
 
@@ -412,7 +412,8 @@ controls builder (§ Widening); the full discharge is P0-I's.
 - Container:
   [`../../languages/js/evaluators/lib/README.md`](../../languages/js/evaluators/lib/README.md).
 - The reference (read-only quarry):
-  `src/lib/embody/lib/evaluating/shared/create-execution.ts` and its tests.
+  `src/lib/embody--deprecated/lib/evaluating/shared/create-execution.ts` and its
+  tests.
 - The deprecated region's pins this design carries:
   `../../../evaluators-deprecated/{run,intercept}/tests/create-*-stream.test.ts`.
 - Architecture and decisions: `DOCS.md` (written at this unit's 0.3).

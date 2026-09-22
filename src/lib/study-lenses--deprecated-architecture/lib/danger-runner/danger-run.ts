@@ -27,7 +27,7 @@
 // (and revert the guard-loops.ts type-fix that makes this import typecheck) once that
 // boundary lands. This up-into-embody import is the arrow-direction violation the
 // re-home exists to fix.
-import guardLoops from '../../../embody/lib/evaluating/shared/guard-loops/guard-loops.js';
+import guardLoops from '../../../embody--deprecated/lib/evaluating/shared/guard-loops/guard-loops.js';
 
 import buildDangerScript from './build-danger-script.js';
 import classifyDangerError from './classify-danger-error.js';

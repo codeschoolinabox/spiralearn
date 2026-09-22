@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import justEnoughJs from '../../../../embody/lib/validating/just-enough-js.js';
+import justEnoughJs from '../../../../embody--deprecated/lib/validating/just-enough-js.js';
 import CURATED_MEMBERS from '../../completing/curated-members.js';
 import KEYWORDS from '../../completing/completing-keywords.js';
 import SUPPRESSED_GLOBALS from '../../completing/suppressed-globals.js';

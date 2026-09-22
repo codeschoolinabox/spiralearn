@@ -12,7 +12,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../embody/index.js';
+import embody from '../../../../embody--deprecated/index.js';
 import type {
 	McqQuizItem,
 	SelectInCodeQuizItem,

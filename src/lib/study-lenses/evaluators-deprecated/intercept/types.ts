@@ -40,7 +40,7 @@ export type InterceptLoc = LoopLoc;
  * `method` rides as an OPEN `string` so a method outside this list is reported
  * faithfully rather than dropped, matching the kind's open `kind` envelope.
  * The list reproduces the console surface the behavior reference pinned; find
- * it with `git grep -n "StandardConsoleMethod" -- src/lib/embody`.
+ * it with `git grep -n "StandardConsoleMethod" -- src/lib/embody--deprecated`.
  */
 export type StandardConsoleMethod =
 	| 'log'

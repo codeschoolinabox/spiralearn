@@ -30,7 +30,7 @@
  * `./README.md` § Conventions inherited).
  */
 
-import type { Snippet } from '../../../embody/types.js';
+import type { Snippet } from '../../../embody--deprecated/types.js';
 import type { LensConfig } from '../types.js';
 
 import type { DisplayTree, Panel } from './types.js';

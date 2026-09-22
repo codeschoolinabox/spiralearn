@@ -36,13 +36,13 @@
 import Layout from '@theme/Layout';
 import React from 'react';
 
-import embody from '@site/src/lib/embody/index.js';
+import embody from '@site/src/lib/embody--deprecated/index.js';
 import type {
 	Snippet,
 	TraceVariableLifecycleOptions,
 	VariablesTraceEvent,
 	VariablesTraceHandle,
-} from '@site/src/lib/embody/types.js';
+} from '@site/src/lib/embody--deprecated/types.js';
 import traceDebuggingLens from '@site/src/lib/study-lenses--deprecated-architecture/lenses/trace-debugging/index.jsx';
 
 const SAMPLE =

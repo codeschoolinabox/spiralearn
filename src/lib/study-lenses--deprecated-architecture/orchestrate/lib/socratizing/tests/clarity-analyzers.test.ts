@@ -2,8 +2,8 @@ import { parse } from 'acorn';
 import type { Node } from 'acorn';
 import { describe, it, expect } from 'vitest';
 
-import getChildNodes from '../../../../../embody/lib/parse-old/get-child-nodes.js';
-import buildScope from '../../../../../embody/lib/scope/build-scope.js';
+import getChildNodes from '../../../../../embody--deprecated/lib/parse-old/get-child-nodes.js';
+import buildScope from '../../../../../embody--deprecated/lib/scope/build-scope.js';
 import clarityAnalyzers from '../analyzers/clarity.js';
 import type { CodeQuestion, PointAnalyzer } from '../types.js';
 

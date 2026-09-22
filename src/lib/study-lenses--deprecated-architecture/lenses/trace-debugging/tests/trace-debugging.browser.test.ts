@@ -16,11 +16,11 @@
 
 import { describe, expect, it, vi } from 'vitest';
 
-import embody from '../../../../embody/index.js';
+import embody from '../../../../embody--deprecated/index.js';
 import type {
 	VariablesSettlement,
 	VariablesTraceEvent,
-} from '../../../../embody/types.js';
+} from '../../../../embody--deprecated/types.js';
 import runTrace from '../run-trace.js';
 import type { TraceController } from '../types.js';
 

@@ -6,7 +6,7 @@
 
 import type { Node } from 'acorn';
 
-import type { ScopeAnalysis } from '../../../../../embody/lib/scope/types.js';
+import type { ScopeAnalysis } from '../../../../../embody--deprecated/lib/scope/types.js';
 import createCodeQuestion from '../create-code-question.js';
 import extractLocation from '../extract-location.js';
 import type { AnalyzerEntry, CodeQuestion } from '../types.js';

@@ -18,7 +18,7 @@
 
 import React from 'react';
 
-import type { SnippetType } from '../../../embody/types.js';
+import type { SnippetType } from '../../../embody--deprecated/types.js';
 import type {
 	DockRunState,
 	EndReportOutcome,

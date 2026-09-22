@@ -12,8 +12,8 @@ import {
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { Snippet } from '../../../embody/types.js';
-import * as embodyModule from '../../../embody/index.js';
+import type { Snippet } from '../../../embody--deprecated/types.js';
+import * as embodyModule from '../../../embody--deprecated/index.js';
 import * as eventBusModule from '../event-bus.js';
 import StudyLenses from '../index.jsx';
 import type { StudyLensesHandle } from '../index.jsx';

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import type { Violation } from '../../../../embody/lib/validating/types.js';
+import type { Violation } from '../../../../embody--deprecated/lib/validating/types.js';
 import violationToDiagnostic from '../violation-to-diagnostic.js';
 
 function fakeViolation(overrides: Partial<Violation> = {}): Violation {

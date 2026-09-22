@@ -1,6 +1,6 @@
 import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
 
-import type { Violation } from '../../../embody/lib/validating/types.js';
+import type { Violation } from '../../../embody--deprecated/lib/validating/types.js';
 import type { LintDiagnostic } from '../../orchestrate/lib/editing/types.js';
 
 /**

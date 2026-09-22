@@ -13,7 +13,11 @@
 
 import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
 
-import type { EmbodyError, EmbodyPhase, Status } from '../../embody/types.js';
+import type {
+	EmbodyError,
+	EmbodyPhase,
+	Status,
+} from '../../embody--deprecated/types.js';
 import type { Station } from '../lenses/types.js';
 
 import type { StationStatus, StationStatusMap } from './types.js';

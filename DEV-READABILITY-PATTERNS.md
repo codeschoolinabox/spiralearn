@@ -138,8 +138,8 @@ const meta = prepareConfig(...);
 return tracerModule.record(code, { meta, options });
 ```
 
-Real example: `src/lib/embody/lib/validating/validate.ts` (three numbered
-phases: parse error / rejections / valid).
+Real example: `src/lib/embody--deprecated/lib/validating/validate.ts` (three
+numbered phases: parse error / rejections / valid).
 
 ## WHY comments for non-obvious JS semantics
 

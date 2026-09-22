@@ -19,8 +19,8 @@
  * `Snippet` (not `code: string`) precisely so it can.
  */
 
-import validate from '../../../embody/lib/validating/validate.js';
-import type { Snippet } from '../../../embody/types.js';
+import validate from '../../../embody--deprecated/lib/validating/validate.js';
+import type { Snippet } from '../../../embody--deprecated/types.js';
 
 /**
  * Is the embodiment admissible at the Just Enough JavaScript level?

@@ -24,7 +24,7 @@
  * the `start` thunk — see `./tests/run-trace.test.ts`.
  */
 
-import type { VariablesTraceHandle } from '../../../embody/types.js';
+import type { VariablesTraceHandle } from '../../../embody--deprecated/types.js';
 
 import type { RunTrace } from './types.js';
 

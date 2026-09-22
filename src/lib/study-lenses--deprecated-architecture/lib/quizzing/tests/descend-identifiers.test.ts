@@ -1,8 +1,8 @@
 import type { Node } from 'acorn';
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../embody/index.js';
-import type { Snippet } from '../../../../embody/types.js';
+import embody from '../../../../embody--deprecated/index.js';
+import type { Snippet } from '../../../../embody--deprecated/types.js';
 import descendIdentifiers from '../context/descend-identifiers.js';
 import type {
 	IdentifierAnchor,

@@ -19,7 +19,7 @@
 
 import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
 
-import validate from '../../../embody/lib/validating/validate.js';
+import validate from '../../../embody--deprecated/lib/validating/validate.js';
 import type {
 	CompletionItem,
 	CompletionRequest,

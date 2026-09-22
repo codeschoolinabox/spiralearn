@@ -1,7 +1,7 @@
 /**
  * @file Expands boolean shorthand to the full object structure, recursively
  * — the seam's first stage. Transported from the semantics tracer's LIVE
- * prepare/ pipeline (`src/lib/embody/lib/evaluating/trace/semantics/
+ * prepare/ pipeline (`src/lib/embody--deprecated/lib/evaluating/trace/semantics/
  * prepare/expand-shorthand.ts`, read-only lineage; the recursive expander
  * whose recursion into user-provided objects applies shorthand at every
  * nesting level), adapted to this module's SchemaNode walker type.

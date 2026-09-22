@@ -16,8 +16,8 @@
 
 import type { Program } from 'acorn';
 
-import buildScope from '../../../embody/lib/scope/build-scope.js';
-import justEnoughJs from '../../../embody/lib/validating/just-enough-js.js';
+import buildScope from '../../../embody--deprecated/lib/scope/build-scope.js';
+import justEnoughJs from '../../../embody--deprecated/lib/validating/just-enough-js.js';
 import type { CompletionRequest } from '../../orchestrate/lib/editing/types.js';
 
 import CURATED_MEMBERS from './curated-members.js';

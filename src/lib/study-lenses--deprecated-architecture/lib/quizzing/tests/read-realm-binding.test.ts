@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { RealmBindingData } from '../../../../embody/types.js';
+import type { RealmBindingData } from '../../../../embody--deprecated/types.js';
 import readRealmBinding from '../realm/read-realm-binding.js';
 
 // The 14 curated JeJ realm globals (notional-machine.md § Realm, L330-405), by

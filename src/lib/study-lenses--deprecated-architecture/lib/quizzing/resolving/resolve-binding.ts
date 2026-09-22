@@ -14,7 +14,7 @@ import type {
 	DeclarationInfo,
 	ScopeAnalysis,
 	ScopeInfo,
-} from '../../../../embody/lib/scope/types.js';
+} from '../../../../embody--deprecated/lib/scope/types.js';
 
 import type { Binding, Occurrence } from './types.js';
 

@@ -9,7 +9,7 @@
  * per-node anchor streams).
  */
 
-import type { ScopeAnalysis } from '../../../../embody/lib/scope/types.js';
+import type { ScopeAnalysis } from '../../../../embody--deprecated/lib/scope/types.js';
 import type { ClassifiedToken } from '../../classifying/types.js';
 
 /**

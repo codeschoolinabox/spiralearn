@@ -13,8 +13,9 @@ campaign ledger,
 `.planning-handoffs/evaluators-api-restoration/KLVE-LEDGER.md`), and the
 **config and event contracts** adopt the semantics tracer's surface — the
 5-layer notional-machine model litigated against the ECMAScript spec (the
-read-only lineage at `src/lib/embody/lib/evaluating/trace/semantics/`) — widened
-from its JEJ scope to full JavaScript (human ruling 2026-09-06, Path B; HR-16's
+read-only lineage at
+`src/lib/embody--deprecated/lib/evaluating/trace/semantics/`) — widened from its
+JEJ scope to full JavaScript (human ruling 2026-09-06, Path B; HR-16's
 config-richness obligation is the standing ground). klve's capability set
 remains the differential-property floor.
 
@@ -849,9 +850,9 @@ The instrumentation mechanics adapt **Kelley van Evert**'s klve tracer core
 package's `record/` engine and the js_visualized_v2 original) — his attribution
 rides every file porting that lineage. The event/config contracts and the
 transported builders adapt this repo's own semantics tracer
-(`src/lib/embody/lib/evaluating/trace/semantics/`, read-only), whose event
-vocabulary was litigated against the ECMAScript specification with the Aran
-author. The klve package around the core is MIT © 2025 Evan Cole — distinct
+(`src/lib/embody--deprecated/lib/evaluating/trace/semantics/`, read-only), whose
+event vocabulary was litigated against the ECMAScript specification with the
+Aran author. The klve package around the core is MIT © 2025 Evan Cole — distinct
 credits, all kept (klve-072).
 
 ## Discharges
@@ -969,8 +970,8 @@ when a second module owes one" trigger fires here, for the human to date there.
   [`../guarded-worker-base/README.md`](../guarded-worker-base/README.md).
 - The lineages (all read-only): the klve package
   (`sl-trace-js-klve/src/record/`); the original app (`js_visualized_v2`); the
-  semantics tracer (`src/lib/embody/lib/evaluating/trace/semantics/` — config,
-  events, and the transported implementation layers).
+  semantics tracer (`src/lib/embody--deprecated/lib/evaluating/trace/semantics/`
+  — config, events, and the transported implementation layers).
 - The campaign ledgers:
   `.planning-handoffs/evaluators-api-restoration/KLVE-LEDGER.md` ·
   `LOSS-LEDGER.md`.

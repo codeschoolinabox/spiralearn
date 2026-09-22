@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../../embody/index.js';
+import embody from '../../../../embody--deprecated/index.js';
 import type { BlockCell } from '../../../orchestrate/lib/socratizing/types.js';
 import composeQuestions from '../compose-questions.js';
 import ladder from '../ladder.js';

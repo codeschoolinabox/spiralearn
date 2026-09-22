@@ -28,7 +28,7 @@
 import type {
 	VariablesSettlement,
 	VariablesTraceEvent,
-} from '../../../embody/types.js';
+} from '../../../embody--deprecated/types.js';
 
 import type { SettlementDisplayModel } from './types.js';
 

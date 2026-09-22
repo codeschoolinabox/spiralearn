@@ -14,8 +14,8 @@
 
 import { describe, it, expect } from 'vitest';
 
-import embody from '../../../../../embody/index.js';
-import type { Snippet } from '../../../../../embody/types.js';
+import embody from '../../../../../embody--deprecated/index.js';
+import type { Snippet } from '../../../../../embody--deprecated/types.js';
 import interpretError from '../interpret-error.js';
 
 // ─── Helper ─────────────────────────────────────────────────

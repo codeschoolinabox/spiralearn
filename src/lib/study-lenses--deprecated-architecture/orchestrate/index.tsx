@@ -46,14 +46,14 @@ import React from 'react';
 import debounce from '@utils/debounce.js';
 
 import deepMerge from '../../utils/deep-merge.js';
-import embody from '../../embody/index.js';
+import embody from '../../embody--deprecated/index.js';
 import type {
 	EvaluateHandle,
 	EvaluateOptions,
 	IoMocks,
 	RunInstance,
 	SnippetType,
-} from '../../embody/types.js';
+} from '../../embody--deprecated/types.js';
 import annotateLens from '../lenses/annotate/index.jsx';
 import blanksLens from '../lenses/blanks/index.jsx';
 import debugPropertiesLens from '../lenses/debug-props/index.jsx';

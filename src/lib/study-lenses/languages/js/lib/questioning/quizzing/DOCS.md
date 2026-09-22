@@ -296,11 +296,11 @@ Dated where ruled; carried entries keep the prior architecture's rationale.
   the prototype staying null, no Map-style `set` survives, and `toString;`
   resolves null. Embody's live `lib/scope` module (the shared scope walker the
   prior architecture's forest read through —
-  `src/lib/embody/lib/scope/types.ts`) keeps its identically-named `ReadonlyMap`
-  field — a deliberate divergence licensed by Q13's quizzing-local projection
-  ownership (that live module is a candidate for the same § 13 conformance, out
-  of this scope). The registration-site `Map.set` comment retires with the
-  freeze-site one — both retirements, not losses.
+  `src/lib/embody--deprecated/lib/scope/types.ts`) keeps its identically-named
+  `ReadonlyMap` field — a deliberate divergence licensed by Q13's quizzing-local
+  projection ownership (that live module is a candidate for the same § 13
+  conformance, out of this scope). The registration-site `Map.set` comment
+  retires with the freeze-site one — both retirements, not losses.
 - **The minted forest types are named for the glossary** (human ruling
   2026-08-18, Stage-3 AR-1): `ScopeForest` / `ForestScope` /
   `TrackedDeclaration` — never the prior `ScopeAnalysis` / `ScopeInfo` /

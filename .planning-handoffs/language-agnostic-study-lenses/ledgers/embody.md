@@ -54,16 +54,18 @@ is rows 14–17 and the corrections to rows 3, 4, 6 and 7, recorded under
 **Out of scope.** Source-code changes (the transport is semantically null;
 nothing but paths is enumerated). Foreign trees: dated briefs, resumption points
 and mothballed records elsewhere (`.planning-handoffs/**`,
-`src/lib/embody/**/.handoff/`) — and the legacy `src/lib/embody/**` tree whole,
-five of whose live files name `src/lib/study-lenses/embody/lib/evaluating/…`
-paths this region never held, a defect of that tree's own in row 6's class (the
-fifth AR-5 round, concern 8) — keep the path they describe and are not
-enumerated; a live flag file is (row 8). `lib/scheming/` was never edited until
-the layout ruling of 2026-09-21: from the layout transport's first commit its
-links are re-pointed path-only (row 75) and the shelf itself moves at the
-transport's seventh commit, under `languages/scm/`, with the peers committed and
-on hold by the human's word; a `peer-session` row is learned by its locator, run
-against `HEAD`, and discharged when that locator prints nothing.
+`src/lib/embody/**/.handoff/`) — and the legacy `src/lib/embody/**` tree whole
+(renamed `src/lib/embody--deprecated/` by the layout transport's ninth commit,
+its references re-pointed path-only, its contents untouched), five of whose live
+files name `src/lib/study-lenses/embody/lib/evaluating/…` paths this region
+never held, a defect of that tree's own in row 6's class (the fifth AR-5 round,
+concern 8) — keep the path they describe and are not enumerated; a live flag
+file is (row 8). `lib/scheming/` was never edited until the layout ruling of
+2026-09-21: from the layout transport's first commit its links are re-pointed
+path-only (row 75) and the shelf itself moves at the transport's seventh commit,
+under `languages/scm/`, with the peers committed and on hold by the human's
+word; a `peer-session` row is learned by its locator, run against `HEAD`, and
+discharged when that locator prints nothing.
 
 ## Vocabulary
 
@@ -436,9 +438,10 @@ row 19 · discharged by: this row (a tree state): the three bodies are immutable
 row 19 · locator: for s in e7b2ae27 9b506367 3f1daffe; do git show -s --format=%B $s | grep -oE "pass-1 tail|§ Pass 2|item 3's loose grep|pass-2--the-split-unit-1-embody-shell--open"; done | sort | uniq -c | tr -s ' ' | sed 's/^ //' | tr '\n' ';' → 1 item 3's loose grep;4 pass-1 tail;1 pass-2--the-split-unit-1-embody-shell--open;4 § Pass 2;
 row 20 · baseline: the three files at 6a981589
 row 20 · quoted: ../../../embody/language-levels/just-enough-javascript/aithor/ · ../../../embody/lib/evaluating/
-row 20 · discharged by: —
+row 20 · discharged by: the layout transport's ninth commit (a tree state; human ruling 2026-09-21, "both yes")
 row 20 · detail: lib/loop-guard moved to languages/js/lib/loop-guard in the layout transport's first commit (2026-09-21); its six links gained the extra ../ the move demands and still resolve into the legacy src/lib/embody tree; the locator reads the index over both (the commit edits local-llm's two docs and moves loop-guard); the item's line numbers are the baseline's — in the index the six links sit at 68, 69, 72, 311, 352 and 354 and every one resolves into the legacy tree. Human ruling 2026-09-21 ("both yes"): the links are re-pointed into src/lib/embody--deprecated/ by the transport's legacy-rename commit, which discharges this row
-row 20 · locator: git grep -nE '(\.\./)+embody/(language-levels|lib/evaluating)' HEAD -- src/lib/study-lenses/lib/local-llm src/lib/study-lenses/languages/js/lib/loop-guard | wc -l → 8
+row 20 · locator: git grep --cached -nE '(\.\./)+embody--deprecated/(language-levels|lib/evaluating)' -- src/lib/study-lenses/lib/local-llm src/lib/study-lenses/languages/js/lib/loop-guard | wc -l → 8
+row 20 · detail: re-pointed into src/lib/embody--deprecated/ at the layout transport's ninth commit (2026-09-22): the eight links resolve to the renamed legacy tree, exactly where they resolved before the rename — the human's "both yes" applied; the locator reads the index because the commit edits both files
 row 20 · detail: re-pointed to HEAD at the next ledger touch (the layout transport's second commit, 2026-09-21), the standing procedure; neither file changes there
 row 21 · baseline: src/lib/study-lenses/README.md at e28145f2 (the locators read HEAD, so a peer edit to the file surfaces as a walk difference)
 row 21 · quoted: These terms are the naming contract for the whole package · applicability · embodiment · Facts · snippet · snippet type · lifecycle
@@ -1299,16 +1302,65 @@ amendment rewrites.
 row 123 · baseline: src/lib/study-lenses/translations/README.md at 71b4853b
 row 123 · quoted: n/a — a byte-identical move
 row 123 · discharged by: the move (a tree state)
-row 123 · locator: git diff --cached -M --name-status 71b4853b -- src/lib/study-lenses/translations/README.md src/lib/study-lenses/languages/js/translations/README.md | cut -f1 → R100
-row 123 · locator: git ls-files src/lib/study-lenses/translations | wc -l → 0
-row 123 · locator: git grep --cached -nE 'study-lenses/(translations|telemetry)/|(\.\./)+(translations|telemetry)/' -- . ':!.planning-handoffs' ':!src/lib/study-lenses--deprecated-architecture' ':!src/lib/embody' | wc -l → 0
+row 123 · locator: git diff -M --name-status 71b4853b 6c21dc3a -- src/lib/study-lenses/translations/README.md src/lib/study-lenses/languages/js/translations/README.md | cut -f1 → R100
+row 123 · locator: git ls-tree -r --name-only 6c21dc3a -- src/lib/study-lenses/translations | wc -l → 0
+row 123 · locator: git grep -nE 'study-lenses/(translations|telemetry)/|(\.\./)+(translations|telemetry)/' 6c21dc3a -- . ':!.planning-handoffs' ':!src/lib/study-lenses--deprecated-architecture' ':!src/lib/embody' | wc -l → 0
 row 124 · baseline: src/lib/study-lenses/telemetry/README.md at 71b4853b
 row 124 · quoted: n/a — a byte-identical move
 row 124 · discharged by: the move (a tree state)
-row 124 · locator: git diff --cached -M --name-status 71b4853b -- src/lib/study-lenses/telemetry/README.md src/lib/study-lenses/orchestrate/telemetry/README.md | cut -f1 → R100
-row 124 · locator: git ls-files src/lib/study-lenses/telemetry | wc -l → 0
-row 124 · locator: git grep --cached -n "'orchestrate'" -- eslint.config.mjs | cut -d: -f2 → 20
+row 124 · locator: git diff -M --name-status 71b4853b 6c21dc3a -- src/lib/study-lenses/telemetry/README.md src/lib/study-lenses/orchestrate/telemetry/README.md | cut -f1 → R100
+row 124 · locator: git ls-tree -r --name-only 6c21dc3a -- src/lib/study-lenses/telemetry | wc -l → 0
+row 124 · locator: git grep -n "'orchestrate'" 6c21dc3a -- eslint.config.mjs | cut -d: -f3 → 20
 row 124 · detail: telemetry was never a subsystem of eslint's list; under orchestrate/ it falls inside the orchestrate zone the list already names (its line 20), so the first DEV.md amendment has nothing to add for it
+```
+
+**Commit 9 — `src/lib/embody` → `src/lib/embody--deprecated`.** The ninth and
+last path-only commit: commit 8's commit-fact rows 123–124 pinned to `6c21dc3a`;
+row 20 discharged on the human's "both yes" and its locator re-authored; the
+sentence in § What this ledger is that names the legacy tree gains the new name;
+block 10's pin → `6c21dc3a`; no check block of § Verification changes, so `ar-2`
+does not fire.
+
+| #   | item                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | disposition                                                                                                                                                                                                                                                                                                                                            | closer | verified |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | -------- |
+| 125 | the legacy tree `src/lib/embody/` — 356 tracked files, the pre-rewrite monolith the greenfield package was carved from                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `moved → src/lib/embody--deprecated/ (the human, 2026-09-21: "same for src/lib/embody/, which can be renamed to embody--deprecated/"; every file R100 — its references are relative and move with it — so tsc's nine foreign errors and the unit baseline's one failing file under it keep their counts at the new path)`                              | ledger |          |
+| 126 | every reference to the legacy tree outside the two deprecated trees — 49 rewrites in 25 files: the excludes that keep six legacy subtrees out of tsc and lint (`tsconfig.json:31–37`, `eslint.config.mjs:53,59–66` — re-pointed in the same commit, so the nine stay nine), the six `src/pages` imports, row 20's eight links, the aran-weaving skill's two quarry paths, `DEV-READABILITY-PATTERNS.md:141`, the package's docs and comments that cite the legacy tree (`contracts/evaluators/README.md`, `languages/js/evaluators/{run,intercept}/README.md`, `step-instrumentation` ×6, `lib/execution-handle/README.md` ×2, `quizzing/DOCS.md`, `socratizing/get-child-nodes.ts`), the quarry's `intercept/types.ts:43` | `re-pointed (path only — the resolver's dry run reviewed line by line before writing; governance and configuration in scope, human ruling 2026-09-21)`                                                                                                                                                                                                 | ledger |          |
+| 127 | the other deprecated tree, `src/lib/study-lenses--deprecated-architecture/` — 178 relative references into the legacy tree in 123 files (109 `.ts`, 13 `.tsx`, one `.md`); the plan's resolver skipped that tree by rule, and the rename broke every one, which tsc sees because ten `src/pages` files import the tree                                                                                                                                                                                                                                                                                                                                                                                                     | `re-pointed (path only, by a lexical resolver written for this commit: each ../embody/… reference is resolved against its file's directory and rewritten only when it lands under src/lib/embody/ — the tree's 203 references into its own embody/ are left alone; the rule that skips the tree stands for prose, and yields to the gate for imports)` | ledger |          |
+| 128 | 9 files outside the deprecated tree and 4 inside it crossed 80 columns and were reformatted by prettier before staging; `languages/js/lib/loop-guard/README.md`'s `[oracle]:` and `[interceptorder]:` definitions, wrapped by prettier past markdownlint's MD010, are joined under a `<!-- prettier-ignore -->` line each — the commit's two non-path additions                                                                                                                                                                                                                                                                                                                                                            | `re-pointed (path only — all 13 were prettier-clean at 6c21dc3a; the token-multiset proof prints 3, the three tokens of the two prettier-ignore lines)`                                                                                                                                                                                                | ledger |          |
+| 129 | `src/pages/blanks-preview.tsx` — two `arrow-body-style` eslint errors at lines 131 and 140, identical at `6c21dc3a` (the file's only change here is its import line)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `noted (foreign: a page's own lint debt, outside the campaign; reported, not edited)`                                                                                                                                                                                                                                                                  | human  |          |
+
+```text
+row 125 · baseline: src/lib/embody/** at 6c21dc3a
+row 125 · quoted: n/a — a whole-directory rename
+row 125 · discharged by: the move (a tree state)
+row 125 · locator: git ls-files src/lib/embody--deprecated | wc -l → 356
+row 125 · locator: git ls-files src/lib/embody | wc -l → 0
+row 125 · locator: git diff --cached -M --name-status 6c21dc3a -- src/lib/embody src/lib/embody--deprecated | grep -c '^R100' → 356
+row 125 · detail: the gate restated at the new path — npx tsc --noEmit prints exactly nine errors, all under src/lib/embody--deprecated/language-levels/just-enough-javascript/aithor/**, and the unit project's eight foreign failing files include src/lib/embody--deprecated/lib/evaluating/shared/guard-loops/sandbox.test.ts
+row 126 · baseline: the tree at 6c21dc3a
+row 126 · quoted: "src/lib/embody/lib/evaluating/trace/semantics/**" · import embody from '@site/src/lib/embody/index.js'; · [oracle]: ../../../../../embody/lib/evaluating/shared/guard-loops/guard-loops.ts
+row 126 · discharged by: the move (a tree state)
+row 126 · locator: git grep --cached -n 'src/lib/embody/' -- . ':!.planning-handoffs' ':!*LOSS-LEDGER.md' ':!START-HERE-paren-truth-followups.md' ':!spiralearn' ':!*.claude-delete-if-stale.md' | wc -l → 0
+row 126 · locator: git grep --cached -c 'src/lib/embody--deprecated/' -- tsconfig.json eslint.config.mjs | cut -d: -f2 | tr '\n' ' ' → 8 7
+row 126 · locator: git grep --cached -c '@site/src/lib/embody--deprecated/' -- src/pages | cut -d: -f2 | tr '\n' ' ' → 1 1 1 1 2 1
+row 126 · locator: git grep --cached -c 'src/lib/embody--deprecated/' -- .claude/skills/aran-weaving/SKILL.md .claude/skills/aran-weaving/references/quarry-map.md DEV-READABILITY-PATTERNS.md | cut -d: -f2 | tr '\n' ' ' → 1 1 1
+row 126 · detail: the mentions that stay are dated records — the quarry's PHASE-1-HANDOFF (three lines), the quizzing LOSS-LEDGER's fixture line, START-HERE-* and the curriculum's prose — by this ledger's rule and row 9
+row 127 · baseline: src/lib/study-lenses--deprecated-architecture/** at 6c21dc3a
+row 127 · quoted: import embody from '../../../../embody/index.js';
+row 127 · discharged by: the move (a tree state)
+row 127 · locator: git grep --cached -nE "(\.\./)+embody--deprecated/" -- src/lib/study-lenses--deprecated-architecture | wc -l → 178
+row 127 · locator: git grep --cached -nE "(\.\./)+embody(/|['\"])" -- src/lib/study-lenses--deprecated-architecture | wc -l → 203
+row 127 · locator: git grep --cached -l 'study-lenses--deprecated-architecture' -- src/pages | wc -l → 10
+row 127 · detail: the 203 are the tree's references to its own embody/ subtree (sixteen files), which the lexical resolver leaves alone because they resolve under the tree, not under src/lib/embody/; without the 178 re-points tsc reported errors in that tree — the gate's nine plus dozens — because the ten src/pages files pull it into the program
+row 128 · baseline: the 13 files at 6c21dc3a, each prettier-clean there
+row 128 · quoted: n/a — whitespace, trailing commas and two prettier-ignore lines
+row 128 · discharged by: the move (a tree state)
+row 128 · locator: git diff --cached -M --word-diff=porcelain --word-diff-regex='[^[:space:]]+' 6c21dc3a -- src tsconfig.json eslint.config.mjs DEV-READABILITY-PATTERNS.md .claude | grep -E '^[-+][^-+]' | awk '{s=substr($0,1,1); for(i=1;i<=NF;i++){t=$i; if(i==1) t=substr(t,2); if(t=="") continue; if(index(t,"/")) continue; sub(/,$/,"",t); c[s t]++}} END{n=0; for(k in c){s=substr(k,1,1); t=substr(k,2); o=(s=="-")?"+":"-"; m=((o t) in c)?c[o t]:0; if(m!=c[k]) n++}; print n}' → 3
+row 128 · locator: git grep --cached -c 'prettier-ignore' -- src/lib/study-lenses/languages/js/lib/loop-guard/README.md | cut -d: -f2 → 4
+row 129 · baseline: src/pages/blanks-preview.tsx at 6c21dc3a
+row 129 · quoted: n/a — the errors are the file's own
+row 129 · discharged by: —
+row 129 · locator: git diff --cached -M -U0 6c21dc3a -- src/pages/blanks-preview.tsx | grep -cE '^[-+][^-+]' → 2
 ```
 
 ## Rulings recorded here until their end-state home exists
@@ -2011,7 +2063,7 @@ printf 'relative: %s\nbare: %s\nabsolute: %s\n' "$rel" "$bare" "$abs"
 ```
 
 Block 10, the paragraph-presence scan — every paragraph of the brief and the
-ledger at the previous landed revision of this ledger, pinned (`71b4853b`; the
+ledger at the previous landed revision of this ledger, pinned (`6c21dc3a`; the
 next revision re-pins to the one this commit lands as, so the record stays
 reproducible after landing), that no longer occurs whole in the working copy,
 both sides flattened to one line with single spaces (a re-wrap is invisible, a
@@ -2025,7 +2077,7 @@ line here is reconciled there:
 for f in ledgers/embody.md TRACK-A-LAUNCH.md; do
   p=.planning-handoffs/language-agnostic-study-lenses/$f
   cur=$(awk '/^```+log$/{f=1;next} f&&/^```+$/{f=0;next} !f' "$p" | sed 's/^> //' | tr '\n' ' ' | tr -s ' ')
-  git show "71b4853b:$p" | awk -v RS= '{sub(/^> /,""); gsub(/\n> /,"\n"); gsub(/\n/," "); gsub(/ +/," "); print}' | while IFS= read -r para; do
+  git show "6c21dc3a:$p" | awk -v RS= '{sub(/^> /,""); gsub(/\n> /,"\n"); gsub(/\n/," "); gsub(/ +/," "); print}' | while IFS= read -r para; do
     case "$para" in '|'*|'```'*|'#'*|'- '*|'row '*) continue;; esac
     printf '%s' "$cur" | para="$para" awk '{exit !index($0, ENVIRON["para"])}' || printf '%s: %s\n' "$f" "$(printf '%s' "$para" | cut -c1-60)"
   done
@@ -2133,9 +2185,9 @@ block 5: (silent)
 block 6: (silent)
 block 7: (silent)
 block 8: (silent)
-block 9: relative: languages/js/lenses/debug-props/types.ts languages/js/lib/loop-guard/README.md languages/js/lib/questioning/quizzing/LOSS-LEDGER.md lenses/agent-lenses.concept.md lib/local-llm/DOCS.md lib/local-llm/README.md ¶ bare: evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md ¶ absolute: .planning-handoffs/spellme/EMBODY-FLAGS.md START-HERE-paren-truth-followups.md spiralearn/frogramming-and-vibetoading/study-lenses.md spiralearn/welcome-to-frogramming/study-lenses.md evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md
-block 10: ledgers/embody.md: Block 10, the paragraph-presence scan — every paragraph of
-block 11: 124 rows: closed+verified 10 ( 1 2 3 4 10 18 19 21 30 60 ) · closed, verification pending 64 ( 5 11 12 14 16 17 23 31 38 39 40 41 42 43 44 45 46 47 48 49 59 70 71 72 73 74 75 77 78 79 80 81 82 83 84 85 88 89 90 91 92 93 95 96 97 98 99 101 102 103 104 106 107 108 109 110 111 115 116 117 118 119 123 124 ) · open 50 ( 6 7 8 9 13 15 20 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 55 56 57 58 61 62 63 64 65 66 67 68 69 76 86 87 94 100 105 112 113 114 120 121 122 ) — open by closer: human ( 6 8 9 20 55 87 ) · peer-session ( 120 121 122 ) · unit or wave ( 7 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 86 100 112 113 114 ) · ledger, overdue ( 76 94 105 )
+block 9: relative: languages/js/lenses/debug-props/types.ts languages/js/lib/questioning/quizzing/LOSS-LEDGER.md lenses/agent-lenses.concept.md ¶ bare: evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md ¶ absolute: .planning-handoffs/spellme/EMBODY-FLAGS.md START-HERE-paren-truth-followups.md spiralearn/frogramming-and-vibetoading/study-lenses.md spiralearn/welcome-to-frogramming/study-lenses.md evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md
+block 10: ledgers/embody.md: **Out of scope.** Source-code changes (the transport is sema ¶ ledgers/embody.md: Block 10, the paragraph-presence scan — every paragraph of
+block 11: 129 rows: closed+verified 10 ( 1 2 3 4 10 18 19 21 30 60 ) · closed, verification pending 69 ( 5 11 12 14 16 17 20 23 31 38 39 40 41 42 43 44 45 46 47 48 49 59 70 71 72 73 74 75 77 78 79 80 81 82 83 84 85 88 89 90 91 92 93 95 96 97 98 99 101 102 103 104 106 107 108 109 110 111 115 116 117 118 119 123 124 125 126 127 128 ) · open 50 ( 6 7 8 9 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 55 56 57 58 61 62 63 64 65 66 67 68 69 76 86 87 94 100 105 112 113 114 120 121 122 129 ) — open by closer: human ( 6 8 9 55 87 129 ) · peer-session ( 120 121 122 ) · unit or wave ( 7 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 86 100 112 113 114 ) · ledger, overdue ( 76 94 105 )
 block 12: negative tests and controls: 23 of 23 passed
 ```
 
@@ -2475,6 +2527,21 @@ two census tests' `grep 'FLOOR'` accepted as their own; block 10's
 sixty-character key listed nothing for a revision that reworded four
 descriptions; and the first open row was ambient tree state that the campaign's
 close would have emptied.
+
+### The revision after `6c21dc3a`
+
+Built from
+`git diff 6c21dc3a -- .planning-handoffs/language-agnostic-study-lenses` at the
+layout transport's ninth commit (2026-09-22); block 10 lists two paragraphs: the
+sentence in § What this ledger is that names the legacy tree, which gains its
+new name in a parenthesis, and block 10's own pin sentence (`71b4853b` →
+`6c21dc3a`). In this ledger: commit 8's commit-fact rows 123–124 pinned to
+`6c21dc3a`; row 20 discharged on the human's "both yes" — its eight links now
+resolve into `src/lib/embody--deprecated/` — with its locator re-authored as an
+index read; rows 125–129 record the rename, the re-points outside and inside the
+other deprecated tree, the prettier set with the two prettier-ignore lines, and
+a page's foreign lint debt. No paragraph of the brief changed and no check block
+of § Verification, so `ar-2` did not fire.
 
 ### The revision after `71b4853b`
 

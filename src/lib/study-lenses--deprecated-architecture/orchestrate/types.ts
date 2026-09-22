@@ -62,7 +62,11 @@
  * internal-only.
  */
 
-import type { EndReport, Snippet, SnippetType } from '../../embody/types.js';
+import type {
+	EndReport,
+	Snippet,
+	SnippetType,
+} from '../../embody--deprecated/types.js';
 import type { LensConfig, Station } from '../lenses/types.js';
 
 // --- Public prop surface (the only externally-visible type) ---

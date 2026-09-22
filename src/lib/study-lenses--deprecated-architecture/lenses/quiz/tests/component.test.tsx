@@ -28,7 +28,7 @@ import {
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import embody from '../../../../embody/index.js';
+import embody from '../../../../embody--deprecated/index.js';
 import type { McqQuizItem } from '../../../lib/quizzing/types.js';
 import quizLens from '../index.jsx';
 import buildQuiz from '../lib/build-quiz.js';

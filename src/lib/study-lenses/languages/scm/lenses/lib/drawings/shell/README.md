@@ -53,15 +53,16 @@ justified by _"6,680 lines of shared React **drawings** serve nine Scheme
 lenses"_ — and the generic third is not drawings, and does not serve nine
 **Scheme** lenses specifically. It would serve every lens in the repo, and it is
 now parked behind a Scheme-specific name and a Scheme-scoped ruling. The first
-non-Scheme lens wanting a collapsible control strip must either import from
-`scheme-drawings/` — absurd — or write the 22nd idiom, which is the exact thing
-this wave existed to stop.
+non-Scheme lens wanting a collapsible control strip must either import from this
+`lenses/components/drawings/` — absurd — or write the 22nd idiom, which is the
+exact thing this wave existed to stop.
 
 **It is homed here anyway, and deliberately:** re-scoping the ruling costs a
 human decision this increment has not asked for, and a shell nobody can use yet
 is worse than one in an imperfect place. **The condition under which it moves**
 is the first non-Scheme lens that wants it — at which point these three files
-and their half of `types.ts` go up to `lenses/lib/`, the JSX exemption is
+and their half of `types.ts` go up to a language-agnostic lens library — ⚠ **not
+this shelf's `lenses/lib/`, which is Scheme-only** — the JSX exemption is
 re-scoped to cover them, and what stays here is the picker and the trail.
 
 Recorded rather than left implicit, because a boundary that is wrong silently is

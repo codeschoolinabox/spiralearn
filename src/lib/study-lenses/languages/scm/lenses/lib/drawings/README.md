@@ -12,25 +12,63 @@ here knows what question a learner is being asked; that belongs to a lens.
 
 ## Where this sits
 
-A subdirectory of [`lenses/lib/`](../../../../../lenses/lib/README.md), so that
-region's three standing rules bind — one of them by exemption.
+`languages/scm/lenses/lib/drawings/` — the one member of the Scheme lens shelf's
+shared-helper tier. Its parent is [`../README.md`](../README.md); the pure shape
+helpers it stands on are at
+[`../../../lib/shapes/`](../../../lib/shapes/README.md), **one tier up and
+across**, not beside it.
+
+⚠ **This module was established under a different layout and moved here by Track
+A's layout transport** (2026-09-22), which re-pointed every reference and
+deliberately changed no prose. The name `drawings/` is the human's choice
+between two proposals (ruling 2026-09-21).
+
+**What the move changed, and it is more than a path.** This module used to sit
+in `lenses/lib/`, a region whose standing rule was **React-free**, and it held
+the region's one scoped exemption from that rule. It is no longer in that
+region, and **the new parent chain states no React-free rule at all** — the
+shelf README above instead describes this directory as _"the shared React"_ in
+so many words.
+
+**So the exemption is moot rather than satisfied: there is no longer a rule here
+to be excepted from.** That is not a licence to forget why it existed, which is
+why the measurement is kept below rather than left behind in a region this
+module no longer belongs to.
+
+⚠ **Two things remain open and are the human's, not this module's.** They are
+recorded rather than resolved, and Track A is carrying them:
+
+- **Where the exemption is homed.** It is still written in the original
+  `src/lib/study-lenses/lenses/lib/README.md`, which no longer contains this
+  subtree. [DEV.md § Ruling provenance](../../../../../../../../DEV.md) says a
+  ruling lives _in the document the ruling governs_, so its home is now wrong —
+  but moving a human's dated ruling is a decision, not a transcription.
+- **Whether a React-free rule should reach here at all.** Its absence on this
+  chain is a consequence of the move, not a decision anyone made.
+
+⚠ **There are now two directories spelled `lenses/lib/`** — the original generic
+one, which still holds `js-keywords`, `seeded-random` and
+`snippet-free-autocomplete`, and this shelf's, which holds only this module. A
+reference to "lenses/lib" is ambiguous without its prefix.
+
+**The reason the exemption recorded, kept because it is measured** (human ruling
+2026-09-18, re-scoped to that subtree by human ruling 2026-09-19, and the
+directory it named is the one now called `drawings/`): **6,680 lines of shared
+React serve nine Scheme lenses, and the alternative is nine copies.** The
+prototype bench measured what that costs — **7,416 lines of per-lens chrome
+against 4,617 lines of actual pictures, and 22+ independently invented idioms
+for the same five widgets.**
+
+**What the move did NOT change:**
 
 - **Cross-lens** — satisfied **prospectively**. Nine Scheme lenses will consume
-  this, against the roster set by (human ruling 2026-09-18); at this increment
-  none of them exists yet. The parent's contents list names this directory and
-  says the same.
-- **React-free** — **exempt, and this is the only exempt subtree** (human ruling
-  2026-09-18, re-scoped to this name by human ruling 2026-09-19). The exemption
-  is recorded in
-  [`../../../../../lenses/lib/README.md`](../../../../../lenses/lib/README.md)
-  with its reason: 6,680 lines of shared React serve nine lenses, and the
-  alternative is nine copies. It does not extend to siblings —
-  [`../../../lib/shapes/`](../../../lib/shapes/README.md) beside this directory
-  is React-free in full, not even importing `ComponentType` as a type.
+  this, against the roster set by human ruling 2026-09-18; none exists yet.
+- **The shape helpers stay React-free.**
+  [`../../../lib/shapes/`](../../../lib/shapes/README.md) imports no React, not
+  even `ComponentType` as a type, and nothing here relaxes that.
 - **Leaf-level** — holds. Every module here imports downward into
   [`../../../lib/shapes/`](../../../lib/shapes/README.md) and sideways into
-  React, and nothing here imports from embody, the orchestrator, or any lens. A
-  drawing knows the shape of its input and nothing about who supplies it.
+  React, and nothing here imports from embody, the orchestrator, or any lens.
 
 ## Why this exists
 
@@ -60,9 +98,9 @@ no synonyms for them.
 
 ⚠ **This glossary extends
 [`../../../lib/shapes/README.md`](../../../lib/shapes/README.md)'s.** Where a
-word is already governed there — or further upstream in `lib/scheming/` — that
-meaning is inherited and is not restated. Inherited unchanged: _sexp · leaf ·
-branch · form · sequence · path · span · owner · residue · shape · crossing ·
+word is already governed there — or further upstream in `languages/scm/lib/` —
+that meaning is inherited and is not restated. Inherited unchanged: _sexp · leaf
+· branch · form · sequence · path · span · owner · residue · shape · crossing ·
 decline · synthetic tree · blank · special form · abbreviation_. **Three
 inherited rows are amended rather than inherited, and each says so below:
 _skeleton_, _focus_ and _drawing_.**
@@ -200,7 +238,7 @@ combination cannot be constructed. **And a ghost is not a third kind:** it is a
 mark whose target is `before`. That is what makes the collapse of three bags
 into one a simplification rather than a rename.
 
-`SexpPath` comes from `lib/scheming/skimming/types.js`, **not** from the sibling
+`SexpPath` comes from `../../../lib/skimming/types.js`, **not** from
 `scheme/types.ts` — that module publishes `DrawingMode`, `Residue`,
 `SourceIndex`, `SourceSegment`, `LeafClass`, `LeavesByPath`, `WeightMetric`,
 `Shape` and `ConsShape`, and nothing else.
@@ -379,10 +417,13 @@ orchestrator's lens list.
 
 ## Navigation
 
-Parent rules: [`lenses/lib/README.md`](../../../../../lenses/lib/README.md). The
-architecture and its data flow: [`DOCS.md`](./DOCS.md). The interface this
-module owes an account of: [`ux/`](./ux/wireframes.md). What did and did not
-survive transport, and what remains open:
+Parent rules: ⚠ **none on this module's own chain** — see § Where this sits. The
+rules it was established under are in
+[the original `lenses/lib/README.md`](../../../../../lenses/lib/README.md),
+which no longer contains this directory. The architecture and its data flow:
+[`DOCS.md`](./DOCS.md). The interface this module owes an account of:
+[`ux/`](./ux/wireframes.md). What did and did not survive transport, and what
+remains open:
 [`../../../lib/shapes/LOSS-LEDGER.md`](../../../lib/shapes/LOSS-LEDGER.md). ⚠
 That ledger's own scope line says _"increment 1 only"_; it is **amended in
 place** to cover this module too rather than a second ledger being opened, so

@@ -24,8 +24,8 @@ widening of the original "no package region even for types" rule, scoped to
 structural fact-types a leaf genuinely projects; the ruling's wording was
 "embody's structural fact-types", and this document now says "a contract's"
 because the fact-types a leaf projects are published by the embodiment contract
-under `contracts/embody/` — a re-spelling of the same permission, rowed in the
-ledger.
+under `contracts/embodiments/` — a re-spelling of the same permission, rowed in
+the ledger.
 
 - [`environment-refusal/`](./environment-refusal/README.md) — the engine-backed
   evaluators' shared environment refusal: the machinery's two prerequisites

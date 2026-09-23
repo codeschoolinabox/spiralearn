@@ -186,7 +186,7 @@ The human's (human ruling 2026-09-16). Design against it; do not re-derive it.
 > ⚠ The design sentences of this section were written before unit 1's rulings
 > and are superseded by the shell README
 > (`src/lib/study-lenses/embody/README.md` from `5a7a981b`;
-> `contracts/embody/README.md` after the layout transport) as the present-tense
+> `contracts/embodiments/README.md` after the layout transport) as the present-tense
 > home — the uniform signature, "the fence's choice, else roster order", and "an
 > embodiment is passive data: `language`, its phase specs, per-phase
 > accessibility" all read differently there; the ledger's § Rulings holds the

@@ -2162,7 +2162,7 @@ resolved the accumulating precedent two AR reviewers had routed to the human
   whose method or existence is not readable from its rows alone (a mock-forced
   defect suite, a source-form guard): it records why the file exists and the
   limits it was accepted with. The criterion governs — the first instances,
-  under `src/lib/study-lenses/contracts/embody/tests/` (`derive-tokens-defect.test.ts`,
+  under `src/lib/study-lenses/contracts/embodiments/tests/` (`derive-tokens-defect.test.ts`,
   `derive-ast-defect.test.ts`, `derive-tokens-drain-guard.test.ts`), are ruled
   cases, not a whitelist.
 - **A WHY comment, inline or module-scope** — the why-not-what rule

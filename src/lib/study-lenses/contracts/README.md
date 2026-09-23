@@ -28,17 +28,17 @@ of the new layout. The package-level Phase 0 (U0) re-opens it.
 ```text
 contracts/
   README.md          this file — what a contract directory is, and the rule between them
-  embody/            the embodiment contract: the snippet, the module, the envelope, the join contract
+  embodiments/       the embodiment contract: the snippet, the module, the envelope, the join contract
   lenses/            the lens-kind contract: the phases a lens declares, fit, the barring edge
   evaluators/        the evaluator-kind contract, with the kind's notional machine
   levels/            the level contract: a passive, consultable slice of a language
 ```
 
-- [`embody/`](./embody/README.md) — the embodiment spine: what every module
-  publishes (id, label, phase specs, goals, an applicability over the snippet, a
-  builder that never throws) and what every consumer may rely on — the snippet,
-  the module contract, the embodiment envelope, and the join contract a second
-  language is held to.
+- [`embodiments/`](./embodiments/README.md) — the embodiment spine: what every
+  module publishes (id, label, phase specs, goals, an applicability over the
+  snippet, a builder that never throws) and what every consumer may rely on —
+  the snippet, the module contract, the embodiment envelope, and the join
+  contract a second language is held to.
 - [`lenses/`](./lenses/README.md) — the lens kind: one pedagogical view of the
   embodiment, offered per phase by fit; the totality rule (the gate is the
   refusal), what a phase declaration means, the rules every lens obeys.
@@ -78,7 +78,7 @@ Two of the four kinds already have a second language's member on the way: the
 Scheme levels are the Track B campaign's, the Scheme embodiment module is Track
 A wave 3's hollow proof slice that Track B fills at wave 8 (TRACK-B-LAUNCH.md
 B6: "Do not build it early"), and the join contract in
-[`embody/`](./embody/README.md) is the bar both are held to.
+[`embodiments/`](./embodiments/README.md) is the bar both are held to.
 
 ## Navigation
 

@@ -12,7 +12,7 @@
  * message contract.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../../../../lib/utils/freeze-in-place.js';
 
 import type { SchemaNode } from './types.js';
 

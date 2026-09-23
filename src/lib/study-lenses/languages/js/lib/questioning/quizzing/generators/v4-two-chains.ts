@@ -16,8 +16,7 @@
  * notional-machine.md` L192-196, L254-328).
  */
 
-import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
-
+import deepFreezeInPlace from '../../../../../../lib/utils/deep-freeze-in-place.js';
 import type {
 	ChainRole,
 	GenerationContext,

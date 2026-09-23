@@ -25,8 +25,7 @@
  * produces, not a `keying/` serializer.
  */
 
-import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
-
+import deepFreezeInPlace from '../../../../../../lib/utils/deep-freeze-in-place.js';
 import type { GenerationContext, IdentifierAnchor } from '../context/types.js';
 import resolveBinding from '../resolving/resolve-binding.js';
 import type { Binding } from '../resolving/types.js';

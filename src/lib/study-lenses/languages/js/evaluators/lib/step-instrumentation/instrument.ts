@@ -26,7 +26,7 @@
 // both runtimes.
 import { packages } from '@babel/standalone';
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../../../../lib/utils/freeze-in-place.js';
 
 import deriveCapturePlan from './derive-capture-plan.js';
 import mintNodePath from './mint-node-path.js';

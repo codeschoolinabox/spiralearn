@@ -19,7 +19,7 @@
  * and unattributable (README § Edge cases).
  */
 
-import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
+import deepFreezeInPlace from '../../../lib/utils/deep-freeze-in-place.js';
 
 import LIMIT_MARKER_KEY from './limit-marker-key.js';
 import type { IterationGuard, LimitTrip, LoopLoc } from './types.js';

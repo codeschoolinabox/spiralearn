@@ -1,9 +1,8 @@
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import type {
 	FailableStageName,
 	LifecyclePhaseName,
 } from '../languages/js/embodiments/js/types.js';
+import freezeInPlace from '../lib/utils/freeze-in-place.js';
 
 import type { MaskCause } from './lib/masking/types.js';
 import type {

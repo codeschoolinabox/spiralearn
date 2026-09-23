@@ -4,7 +4,7 @@
  * phases, phase 4). Separation only: never validates, gates, or cleans.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../utils/freeze-in-place.js';
 
 import type { GenerationResult } from './types.js';
 

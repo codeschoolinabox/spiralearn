@@ -42,8 +42,6 @@
  * leg, the only leg that transfers).
  */
 
-import deepFreezeExcept from '@utils/deep-freeze-except.js';
-
 import type {
 	CallResponse,
 	HaltKind,
@@ -51,6 +49,7 @@ import type {
 	WorkerApi,
 	WorkerSetupResult,
 } from '../../languages/js/lib/engine/types.js';
+import deepFreezeExcept from '../../lib/utils/deep-freeze-except.js';
 import createIterationGuard from '../lib/iteration-guard/create-iteration-guard.js';
 import readLimitTrip from '../lib/iteration-guard/read-limit-trip.js';
 import type { IterationGuard } from '../lib/iteration-guard/types.js';

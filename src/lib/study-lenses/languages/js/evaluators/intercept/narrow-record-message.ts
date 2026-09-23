@@ -36,7 +36,7 @@
  * has no call, so the args requirement is per-arm, never the envelope's.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 
 import type { InterceptWireRecord } from './types.js';
 

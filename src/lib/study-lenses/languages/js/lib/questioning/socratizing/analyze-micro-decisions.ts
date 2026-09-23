@@ -11,8 +11,7 @@
 
 import type { Node } from 'acorn';
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../../../../lib/utils/freeze-in-place.js';
 import type { Embodiment, StageCause } from '../../../embodiments/js/types.js';
 import deriveScopeUsage from '../../scoping/derive-scope-usage.js';
 import type { ScopeUsage } from '../../scoping/types.js';

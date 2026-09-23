@@ -9,12 +9,11 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import type {
 	Lens,
 	LensProperties,
 } from '../../../../contracts/lenses/types.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 
 import spellmeCore from './core.js';
 import type {

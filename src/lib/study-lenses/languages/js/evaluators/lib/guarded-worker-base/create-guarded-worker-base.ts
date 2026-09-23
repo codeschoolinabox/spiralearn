@@ -9,8 +9,7 @@
  * unfinished core, never a lost halt (README.md § The skeleton).
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../../../../lib/utils/freeze-in-place.js';
 import type { HaltKind, HaltPhase } from '../../../lib/engine/types.js';
 import createIterationGuard from '../iteration-guard/create-iteration-guard.js';
 import readLimitTrip from '../iteration-guard/read-limit-trip.js';

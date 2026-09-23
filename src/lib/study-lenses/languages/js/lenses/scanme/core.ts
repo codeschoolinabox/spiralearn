@@ -9,8 +9,7 @@
  * `./tests/core.test.ts`).
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import type { Facts } from '../../embodiments/js/types.js';
 
 import type { Scan, Standing, StepDirection, TailRegions } from './types.js';

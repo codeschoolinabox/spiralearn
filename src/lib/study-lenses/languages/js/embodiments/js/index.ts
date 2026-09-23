@@ -1,4 +1,4 @@
-import deepFreezeExcept from '../../../../../utils/deep-freeze-except.js';
+import deepFreezeExcept from '../../../../lib/utils/deep-freeze-except.js';
 
 import attachLenses from './attach-lenses.js';
 import deriveAccessibility from './derive-accessibility.js';

@@ -1,5 +1,4 @@
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import type { SexpPath } from '../skimming/types.js';
 
 /**

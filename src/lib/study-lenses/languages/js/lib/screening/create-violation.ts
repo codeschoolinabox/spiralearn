@@ -1,4 +1,4 @@
-import cloneAndFreeze from '@utils/clone-and-freeze.js';
+import cloneAndFreeze from '../../../../lib/utils/clone-and-freeze.js';
 
 import type { SourceRange, Violation } from './types.js';
 

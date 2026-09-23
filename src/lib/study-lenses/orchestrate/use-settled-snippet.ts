@@ -1,7 +1,7 @@
 import React from 'react';
 
-import debounce from '@utils/debounce.js';
-import freezeInPlace from '@utils/freeze-in-place.js';
+import debounce from '../lib/utils/debounce.js';
+import freezeInPlace from '../lib/utils/freeze-in-place.js';
 
 import type {
 	SettledSnippet,

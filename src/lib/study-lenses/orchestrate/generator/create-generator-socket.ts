@@ -9,7 +9,7 @@
  * That section is the contract; this file implements it.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../lib/utils/freeze-in-place.js';
 
 import type {
 	GeneratorRefusal,

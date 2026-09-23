@@ -7,7 +7,7 @@
  * separate arm, so the learner sees why the run ended in the machine's own words.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../lib/utils/freeze-in-place.js';
 
 import type { DangerResult } from './backend/types.js';
 import type { DangerErrorReason, DangerSettlement } from './types.js';

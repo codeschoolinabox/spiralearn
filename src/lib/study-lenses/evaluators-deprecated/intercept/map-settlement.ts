@@ -36,12 +36,11 @@
  * freeze.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import type {
 	EngineError,
 	EngineSettlement,
 } from '../../languages/js/lib/engine/types.js';
+import freezeInPlace from '../../lib/utils/freeze-in-place.js';
 
 import type {
 	InterceptEvaluationError,

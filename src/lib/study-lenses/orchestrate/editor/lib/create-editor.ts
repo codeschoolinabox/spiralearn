@@ -30,8 +30,7 @@ import { EditorView, lineNumbers } from '@codemirror/view';
 import type { ViewUpdate } from '@codemirror/view';
 import { minimalSetup } from 'codemirror';
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../../lib/utils/freeze-in-place.js';
 import type { EditorInstance, EditorOptions } from '../types.js';
 
 /**

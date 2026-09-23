@@ -40,9 +40,8 @@ import {
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import type { Lens, LensProperties } from '../../contracts/lenses/types.js';
+import freezeInPlace from '../../lib/utils/freeze-in-place.js';
 import snippetFreeAutocomplete from '../lib/snippet-free-autocomplete.js';
 
 import writemeCore from './core.js';

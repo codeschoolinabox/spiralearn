@@ -12,8 +12,7 @@
  * falls back to a per-occurrence group-of-one (`usage:occ:<start>-<end>`).
  */
 
-import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
-
+import deepFreezeInPlace from '../../../../../../lib/utils/deep-freeze-in-place.js';
 import type {
 	GenerationContext,
 	IdentifierAnchor,

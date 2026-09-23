@@ -9,7 +9,7 @@
  * `./DOCS.md` § Grading for the one-sided seam this realizes.
  */
 
-import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
+import deepFreezeInPlace from '../../../../../lib/utils/deep-freeze-in-place.js';
 
 import type {
 	CodeSurfaceQuizItem,

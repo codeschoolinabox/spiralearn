@@ -11,7 +11,7 @@
 
 import type { Node } from 'acorn';
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../../../../lib/utils/freeze-in-place.js';
 
 /**
  * Extracts the start/end character offsets of an acorn node.

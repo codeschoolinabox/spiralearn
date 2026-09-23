@@ -67,8 +67,7 @@
  * result, reason included).
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import type { Entwined, NodePath } from '../../embodiments/js/types.js';
 import type {
 	EngineError,

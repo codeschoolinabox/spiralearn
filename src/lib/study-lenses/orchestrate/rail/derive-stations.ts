@@ -26,14 +26,13 @@
  * fixture happens to satisfy and the contract forbids.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import type { Lens } from '../../contracts/lenses/types.js';
 import LIFECYCLE_PHASE_ORDER from '../../languages/js/embodiments/js/lifecycle-phase-order.js';
 import type {
 	LifecyclePhase,
 	LifecyclePhaseName,
 } from '../../languages/js/embodiments/js/types.js';
+import freezeInPlace from '../../lib/utils/freeze-in-place.js';
 import recoverRenderableLenses from '../lib/composing/recover-renderable-lenses.js';
 import type { JoinedLensRoster } from '../lib/composing/types.js';
 import type { Station, TrayEntry } from '../types.js';

@@ -1,5 +1,4 @@
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import type { SourceFailure } from '../lib/lexing/types.js';
 
 import type { SourceIndex, SourceSegment } from './types.js';

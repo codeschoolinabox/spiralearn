@@ -27,7 +27,7 @@
  * `Set`-on-frozen-surfaces ban (§ 13) does not reach it.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../lib/utils/freeze-in-place.js';
 
 import type {
 	EventBus,

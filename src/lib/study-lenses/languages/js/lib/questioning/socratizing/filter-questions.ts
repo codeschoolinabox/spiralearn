@@ -15,7 +15,7 @@
  * - Sort is by ascending start offset, tie-broken by ascending end offset
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../../../../lib/utils/freeze-in-place.js';
 
 import type { CodeQuestion, MicroDecisionConfig, Question } from './types.js';
 

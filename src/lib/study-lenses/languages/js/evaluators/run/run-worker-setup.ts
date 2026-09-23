@@ -18,8 +18,7 @@
  * thread-side io wrapper's, at run's own seam.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import type {
 	CallResponse,
 	WorkerApi,

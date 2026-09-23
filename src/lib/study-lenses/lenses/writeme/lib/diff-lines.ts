@@ -25,8 +25,7 @@
  * anything — the dishonesty this lens's feedback design avoids.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../../lib/utils/freeze-in-place.js';
 import type { DiffResult, LineStatus } from '../types.js';
 
 import computeCodeLineMask from './code-lines.js';

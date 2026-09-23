@@ -9,14 +9,13 @@
  * no React. Tests run in vitest without jsdom (see `./tests/core.test.ts`).
  */
 
-import cloneAndFreeze from '@utils/clone-and-freeze.js';
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import type {
 	LensConfig,
 	Recommendation,
 	SerializableValue,
 } from '../../contracts/lenses/types.js';
+import cloneAndFreeze from '../../lib/utils/clone-and-freeze.js';
+import freezeInPlace from '../../lib/utils/freeze-in-place.js';
 
 /**
  * Resolves the parsons lens's configuration — applies the four documented

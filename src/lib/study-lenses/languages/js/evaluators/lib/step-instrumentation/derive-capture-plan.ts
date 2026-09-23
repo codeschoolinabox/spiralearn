@@ -10,7 +10,7 @@
  * @param options - The seam's resolved form.
  * @returns The frozen plan.
  */
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../../../../lib/utils/freeze-in-place.js';
 
 import type {
 	CapturePlan,

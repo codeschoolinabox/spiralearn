@@ -10,7 +10,7 @@
  * seam".
  */
 
-import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
+import deepFreezeInPlace from '../../../../../../lib/utils/deep-freeze-in-place.js';
 
 import type { TrackedDeclaration, ScopeForest, ForestScope } from './types.js';
 import type { Binding, Occurrence } from './types.js';

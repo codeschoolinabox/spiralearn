@@ -12,14 +12,13 @@
  * absent; `null` is a value. The resolved configuration leaves frozen.
  */
 
-import cloneAndFreeze from '@utils/clone-and-freeze.js';
-import deepMerge from '@utils/deep-merge.js';
-
 import type {
 	Lens,
 	LensConfig,
 	SerializableValue,
 } from '../../../contracts/lenses/types.js';
+import cloneAndFreeze from '../../../lib/utils/clone-and-freeze.js';
+import deepMerge from '../../../lib/utils/deep-merge.js';
 
 import type { ConfigCascade } from './types.js';
 

@@ -1,6 +1,6 @@
 import type { Options } from 'acorn';
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 
 /**
  * @file The package's published parse contract, as data — the settings a caller

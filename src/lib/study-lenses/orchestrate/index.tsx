@@ -22,8 +22,6 @@
 
 import React from 'react';
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import type { Lens, Recommendation } from '../contracts/lenses/types.js';
 import LIFECYCLE_PHASE_ORDER from '../languages/js/embodiments/js/lifecycle-phase-order.js';
 import type {
@@ -31,6 +29,7 @@ import type {
 	LifecyclePhase,
 	LifecyclePhaseName,
 } from '../languages/js/embodiments/js/types.js';
+import freezeInPlace from '../lib/utils/freeze-in-place.js';
 
 import deriveStudy from './derive-study.js';
 import DISPLAY_LABELS from './display-labels.js';

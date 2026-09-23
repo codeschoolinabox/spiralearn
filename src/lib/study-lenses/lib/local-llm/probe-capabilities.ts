@@ -11,7 +11,7 @@
  * node-unit tested there.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../utils/freeze-in-place.js';
 
 import bucketDeviceMemory from './bucket-device-memory.js';
 import type { DeviceCapabilities } from './types.js';

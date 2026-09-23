@@ -7,8 +7,7 @@
  * and `./DOCS.md` for the pipeline this file realizes.
  */
 
-import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
-
+import deepFreezeInPlace from '../../../../../lib/utils/deep-freeze-in-place.js';
 import type { Facts } from '../../../embodiments/js/types.js';
 import type { ClassifiedToken } from '../../classifying/types.js';
 

@@ -30,7 +30,7 @@
  * 2026-08-04, carried).
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 
 import type {
 	InterceptAskMessage,

@@ -18,8 +18,7 @@
  * here can the flag still be set.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import PROTOCOL from '../../lib/engine/worker/protocol.js';
 
 import type {

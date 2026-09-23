@@ -9,7 +9,7 @@
  * optional `hints`) is frozen.
  */
 
-import cloneAndFreeze from '@utils/clone-and-freeze.js';
+import cloneAndFreeze from '../../../../../lib/utils/clone-and-freeze.js';
 
 import type { CodeQuestion, CodeQuestionInput } from './types.js';
 

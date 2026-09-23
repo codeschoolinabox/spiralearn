@@ -1,8 +1,7 @@
 import type { Program } from 'acorn';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import isPlainObject from '@utils/is-plain-object.js';
-
+import isPlainObject from '../../../../../lib/utils/is-plain-object.js';
 import deriveAst from '../derive-ast.js';
 import deriveEntwined from '../derive-entwined.js';
 import deriveEnvironment from '../derive-environment.js';

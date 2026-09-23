@@ -1,6 +1,5 @@
-import deepFreezeExcept from '@utils/deep-freeze-except.js';
-
 import type { LanguageLevel } from '../../../contracts/levels/types.js';
+import deepFreezeExcept from '../../../lib/utils/deep-freeze-except.js';
 
 import type {
 	AssembledParseFacts,

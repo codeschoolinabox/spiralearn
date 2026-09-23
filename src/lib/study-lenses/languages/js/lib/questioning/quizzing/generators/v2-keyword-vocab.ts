@@ -14,8 +14,7 @@
  * (`category:keyword`, via `categoryRoleGroupKey`).
  */
 
-import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
-
+import deepFreezeInPlace from '../../../../../../lib/utils/deep-freeze-in-place.js';
 import type { ClassifiedToken } from '../../../classifying/types.js';
 import type { GenerationContext } from '../context/types.js';
 import categoryRoleGroupKey from '../keying/classification-group-key.js';

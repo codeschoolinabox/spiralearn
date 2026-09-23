@@ -1,6 +1,5 @@
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import type { SnippetType } from '../../../../contracts/levels/types.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 
 /**
  * @file The snippet types this level admits — the value that satisfies the spine

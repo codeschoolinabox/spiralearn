@@ -18,8 +18,7 @@
  * oracle-pinned; DOCS § Structural constraints).
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../../../../lib/utils/freeze-in-place.js';
 import type {
 	Embodiment,
 	Facts,

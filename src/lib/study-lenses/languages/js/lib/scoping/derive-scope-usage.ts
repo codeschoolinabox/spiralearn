@@ -14,8 +14,7 @@
  * for the fold rule and `./DOCS.md` for the execution phases.
  */
 
-import deepFreezeExcept from '@utils/deep-freeze-except.js';
-
+import deepFreezeExcept from '../../../../lib/utils/deep-freeze-except.js';
 import type {
 	Environment,
 	Scope,

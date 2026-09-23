@@ -1,6 +1,6 @@
 import * as acorn from 'acorn';
 
-import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
+import deepFreezeInPlace from '../../../../lib/utils/deep-freeze-in-place.js';
 
 import type { InputElement, InputElementKind, ScanInput } from './types.js';
 

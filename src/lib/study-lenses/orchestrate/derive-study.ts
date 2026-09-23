@@ -1,11 +1,10 @@
 // cspell:ignore renderable Renderable
 
-import deepFreezeExcept from '@utils/deep-freeze-except.js';
-
 import type { Lens, Recommendation } from '../contracts/lenses/types.js';
 import embody from '../languages/js/embodiments/js/index.js';
 import type { Embodiment } from '../languages/js/embodiments/js/types.js';
 import assembleParseFacts from '../languages/js/lib/distilling/assemble-parse-facts.js';
+import deepFreezeExcept from '../lib/utils/deep-freeze-except.js';
 
 import recoverRenderableLenses from './lib/composing/recover-renderable-lenses.js';
 import type {

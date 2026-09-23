@@ -1,4 +1,4 @@
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 
 /**
  * Symbols drawn as special forms: SICP's core plus the obvious neighbours.

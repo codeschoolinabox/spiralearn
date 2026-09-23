@@ -30,7 +30,7 @@
  * depending on unmount timing (human ruling 2026-08-04).
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../lib/utils/freeze-in-place.js';
 
 import type {
 	InterceptAnswer,

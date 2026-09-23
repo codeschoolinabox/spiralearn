@@ -30,8 +30,7 @@
 
 import type { Program } from 'acorn';
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import type {
 	EngineError,
 	EngineHalt,

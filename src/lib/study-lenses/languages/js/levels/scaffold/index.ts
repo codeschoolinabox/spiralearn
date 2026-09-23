@@ -14,13 +14,12 @@
  * module-level constant.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import type {
 	LanguageLevel,
 	ParseFacts,
 	Violation,
 } from '../../../../contracts/levels/types.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 
 const scaffoldLevel: LanguageLevel = freezeInPlace({
 	key: 'scaffold',

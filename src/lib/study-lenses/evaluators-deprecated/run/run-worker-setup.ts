@@ -14,14 +14,13 @@
  * run total is read at halt time, so every halt carries a real count.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import type {
 	HaltKind,
 	SerializeHalt,
 	WorkerApi,
 	WorkerSetupResult,
 } from '../../languages/js/lib/engine/types.js';
+import freezeInPlace from '../../lib/utils/freeze-in-place.js';
 import createIterationGuard from '../lib/iteration-guard/create-iteration-guard.js';
 import readLimitTrip from '../lib/iteration-guard/read-limit-trip.js';
 import type { IterationGuard } from '../lib/iteration-guard/types.js';

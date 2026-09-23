@@ -12,7 +12,7 @@
  * @param events - The collector's recorded events.
  * @returns The finalized events.
  */
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../../../../lib/utils/freeze-in-place.js';
 
 import type { FinalTraceEvent, TraceEvent } from './types.js';
 

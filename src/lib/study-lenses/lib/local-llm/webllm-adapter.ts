@@ -10,7 +10,7 @@
 
 import { CreateMLCEngine, prebuiltAppConfig } from '@mlc-ai/web-llm';
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../utils/freeze-in-place.js';
 
 import decompose from './decompose.js';
 import type { AdapterModel, LoadProgress, RuntimeAdapter } from './types.js';

@@ -24,11 +24,10 @@
 
 import type { Program } from 'acorn';
 
-import cloneAndFreeze from '@utils/clone-and-freeze.js';
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import createExecution from '../../../../lib/execution-handle/create-execution.js';
 import type { ResultOnlySource } from '../../../../lib/execution-handle/types.js';
+import cloneAndFreeze from '../../../../lib/utils/clone-and-freeze.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import DEFAULT_SECONDS from '../../lib/engine/default-seconds.js';
 import evaluate from '../../lib/engine/evaluate.js';
 import type { CallResponse, EngineHandle } from '../../lib/engine/types.js';

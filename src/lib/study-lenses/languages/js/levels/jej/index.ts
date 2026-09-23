@@ -13,9 +13,8 @@
  * constant.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import type { LanguageLevel } from '../../../../contracts/levels/types.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 
 import KEY from './key.js';
 import LABEL from './label.js';

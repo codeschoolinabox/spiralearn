@@ -9,13 +9,12 @@
  * nothing: laziness rides the first touch, not this call.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import type {
 	Evaluator,
 	EvaluatorRefusal,
 } from '../../../../contracts/evaluators/types.js';
 import refuseMissingCapability from '../../../../lib/environment-refusal/refuse-missing-capability.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 
 import createRunHandle from './create-run-handle.js';
 import type { RunHandle, RunSpec } from './types.js';

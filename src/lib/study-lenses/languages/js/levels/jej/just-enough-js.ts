@@ -16,8 +16,7 @@ import type {
 	WhileStatement,
 } from 'acorn';
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import type { NodeRule, SyntaxAllowlist } from '../../lib/screening/types.js';
 
 import buildRealmModel from './realm-model.js';

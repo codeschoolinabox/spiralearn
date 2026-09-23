@@ -22,7 +22,7 @@
  * confirm's boolean, prompt's string-or-null.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../lib/utils/freeze-in-place.js';
 
 import type { InterceptRecord } from './types.js';
 

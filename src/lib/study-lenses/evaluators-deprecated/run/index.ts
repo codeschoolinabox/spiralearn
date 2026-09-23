@@ -9,8 +9,7 @@
  * laziness rides the pull, not this call.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../lib/utils/freeze-in-place.js';
 import type { EvaluationSpec, Evaluator, EvaluatorRefusal } from '../types.js';
 
 import createRunStream from './create-run-stream.js';

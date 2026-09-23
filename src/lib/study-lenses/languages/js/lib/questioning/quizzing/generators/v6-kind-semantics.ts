@@ -15,8 +15,7 @@
  * `bindingGroupKey`), so a V10a binding-sameness pass bulk-credits it.
  */
 
-import deepFreezeInPlace from '@utils/deep-freeze-in-place.js';
-
+import deepFreezeInPlace from '../../../../../../lib/utils/deep-freeze-in-place.js';
 import type { GenerationContext, IdentifierAnchor } from '../context/types.js';
 import bindingGroupKey from '../keying/binding-group-key.js';
 import resolveBinding from '../resolving/resolve-binding.js';

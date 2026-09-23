@@ -8,9 +8,6 @@
  * Tests run in vitest without jsdom (see `./tests/core.test.ts`).
  */
 
-import cloneAndFreeze from '@utils/clone-and-freeze.js';
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import type {
 	LensConfig,
 	Recommendation,
@@ -19,6 +16,8 @@ import type {
 	Embodiment,
 	Facts,
 } from '../../languages/js/embodiments/js/types.js';
+import cloneAndFreeze from '../../lib/utils/clone-and-freeze.js';
+import freezeInPlace from '../../lib/utils/freeze-in-place.js';
 
 /**
  * Module-level frozen-empty-array constant — shared across all `recommend()`

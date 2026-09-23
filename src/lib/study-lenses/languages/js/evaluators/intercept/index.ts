@@ -7,13 +7,12 @@
  * the execution-handle library, having executed nothing.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import type {
 	Evaluator,
 	EvaluatorRefusal,
 } from '../../../../contracts/evaluators/types.js';
 import refuseMissingCapability from '../../../../lib/environment-refusal/refuse-missing-capability.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 
 import createInterceptHandle from './create-intercept-handle.js';
 import type { InterceptHandle, InterceptSpec } from './types.js';

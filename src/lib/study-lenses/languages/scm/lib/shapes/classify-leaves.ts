@@ -1,5 +1,4 @@
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import scan from '../lib/lexing/scan.js';
 import type { TokenKind } from '../lib/lexing/types.js';
 import type {

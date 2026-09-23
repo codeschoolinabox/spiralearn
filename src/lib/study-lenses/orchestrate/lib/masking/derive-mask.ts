@@ -1,6 +1,5 @@
-import deepFreezeExcept from '@utils/deep-freeze-except.js';
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import deepFreezeExcept from '../../../lib/utils/deep-freeze-except.js';
+import freezeInPlace from '../../../lib/utils/freeze-in-place.js';
 import type { LevelAssessment } from '../marking/types.js';
 
 import type { MaskState } from './types.js';

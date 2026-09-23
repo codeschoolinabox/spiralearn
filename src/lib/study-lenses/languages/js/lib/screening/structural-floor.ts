@@ -1,4 +1,4 @@
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 
 import type { NodeRule } from './types.js';
 

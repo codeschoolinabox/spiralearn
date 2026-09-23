@@ -1,9 +1,8 @@
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import type {
 	ParseFacts,
 	Violation,
 } from '../../../../contracts/levels/types.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import collectViolations from '../../lib/screening/collect-violations.js';
 
 import checkUndeclaredGlobals from './check-undeclared-globals.js';

@@ -1,9 +1,8 @@
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import type {
 	UnresolvedReference,
 	Violation,
 } from '../../../../contracts/levels/types.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import createViolation from '../../lib/screening/create-violation.js';
 
 /**

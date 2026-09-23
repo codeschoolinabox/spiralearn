@@ -30,8 +30,7 @@
  * (the ruled step gap).
  */
 
-import deepFreezeExcept from '@utils/deep-freeze-except.js';
-
+import deepFreezeExcept from '../../../../lib/utils/deep-freeze-except.js';
 import type {
 	CallResponse,
 	WorkerApi,

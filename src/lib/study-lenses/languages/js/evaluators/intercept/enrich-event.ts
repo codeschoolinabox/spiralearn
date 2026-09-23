@@ -40,8 +40,7 @@
  * enumerable `nodePath` is the durable attribution (README § The events).
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import nodeAtSpan from '../../embodiments/js/node-at-span.js';
 import type {
 	Entwined,

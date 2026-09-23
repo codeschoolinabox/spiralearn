@@ -18,7 +18,7 @@
  * one home and widening it reaches every instrument at once.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../lib/utils/freeze-in-place.js';
 
 export default function hasMachineVocabulary(text: string): boolean {
 	return NEEDS_THE_GLOSSARY.some((term) =>

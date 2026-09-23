@@ -15,13 +15,12 @@
  * per-stream disposable, and the engine's own handle is the pattern's origin.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
 import evaluate from '../../languages/js/lib/engine/evaluate.js';
 import type {
 	EngineHandle,
 	EvaluateSpec,
 } from '../../languages/js/lib/engine/types.js';
+import freezeInPlace from '../../lib/utils/freeze-in-place.js';
 import spliceIterationGuards from '../lib/iteration-guard/splice-iteration-guards.js';
 import type { EvaluationSpec } from '../types.js';
 

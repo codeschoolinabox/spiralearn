@@ -14,7 +14,7 @@
  *   A deliberate departure from DEV.md § 5's base-error-class convention,
  *   named rather than silent.
  */
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../../../../../lib/utils/freeze-in-place.js';
 
 import expandShorthand from './expand-shorthand.js';
 import fillDefaults from './fill-defaults.js';

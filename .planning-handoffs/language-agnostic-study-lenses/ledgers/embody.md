@@ -1514,15 +1514,17 @@ row 139 · locator: git ls-tree --name-only 3beb7732 src/lib/study-lenses/lenses
 Rows 140 onward are U0's — the package-level Phase 0 over the package
 README/DOCS and the container READMEs (the two-tier ruling of 2026-09-21,
 [§ Rulings](#rulings-recorded-here-until-their-end-state-home-exists)), run in
-its own session from the handoff at `39848359`. Its first two commits are not
-Phase-0 artifacts: a governance amendment (`e6417b7c`, no ledger touch —
-row 145) and the rename of the embodiment contract's directory (below), the
-session's first ledger-touching commit, which therefore carries AR-5 #7's
-ledger-only agenda — rows 136 and 138 discharged (C2), block 10's pin, the
-`verified` back-fill `AR-5 #7 @ 1be67ce5`, the corrected row for `ed5a3cbe`'s
-body (C1), the rows for C4, C5 and C6 — while C1's document rewordings, C3 and
-C7 are U0's 0.1, content. The human's answers to U0's checkpoint are in §
-Rulings by wording and date.
+its own session from the handoff at `39848359`. Its first three commits are not
+Phase-0 artifacts: a governance amendment (`e6417b7c`, no ledger touch — row
+145); the rename of the embodiment contract's directory (below), the session's
+first ledger-touching commit, which therefore carries AR-5 #7's ledger-only
+agenda — rows 136 and 138 discharged (C2), block 10's pin, the `verified`
+back-fill `AR-5 #7 @ 1be67ce5`, the corrected row for `ed5a3cbe`'s body (C1),
+the rows for C4, C5 and C6 — while C1's document rewordings, C3 and C7 are U0's
+0.1, content; and the copy of `src/lib/utils/` into the package's `lib/` with
+its `@utils` imports made relative (rows 150–155), the second thing the human
+asked for on 2026-09-22. The human's answers to U0's checkpoint are in § Rulings
+by wording and date.
 
 **The rename `contracts/embody/` → `contracts/embodiments/` (2026-09-23).** A
 tenth path-only transport commit under the standing procedure: the resolver's
@@ -1549,22 +1551,23 @@ row 140 · quoted: n/a — a whole-directory rename
 row 140 · discharged by: the move (a tree state)
 row 140 · locator: git ls-files src/lib/study-lenses/contracts/embodiments | wc -l → 4
 row 140 · locator: git ls-files src/lib/study-lenses/contracts/embody | wc -l → 0
-row 140 · locator: [ "$(git rev-parse :src/lib/study-lenses/contracts/embodiments/types.ts)" = "$(git rev-parse e6417b7c:src/lib/study-lenses/contracts/embody/types.ts)" ] && [ "$(git rev-parse :src/lib/study-lenses/contracts/embodiments/README.md)" = "$(git rev-parse e6417b7c:src/lib/study-lenses/contracts/embody/README.md)" ] && echo identical → identical
-row 140 · detail: the rename census and the R100 count are pinned to the landed SHA at the next ledger touch (git diff -M --name-status e6417b7c <sha> | grep -c '^R100', printing 4), the standing procedure for a commit-fact row
+row 140 · locator: [ "$(git rev-parse 63da8eee:src/lib/study-lenses/contracts/embodiments/types.ts)" = "$(git rev-parse e6417b7c:src/lib/study-lenses/contracts/embody/types.ts)" ] && [ "$(git rev-parse 63da8eee:src/lib/study-lenses/contracts/embodiments/README.md)" = "$(git rev-parse e6417b7c:src/lib/study-lenses/contracts/embody/README.md)" ] && echo identical → identical
+row 140 · locator: git diff -M --name-status e6417b7c 63da8eee | grep -c '^R100' → 4
+row 140 · detail: pinned to the landed SHA 63da8eee at U0's utils commit (2026-09-23), the standing procedure for a commit-fact row
 row 141 · baseline: the tree at e6417b7c
 row 141 · quoted: [`embody/`](./embody/README.md) · under `contracts/embody/` · `src/lib/study-lenses/contracts/embody/tests/` · `contracts/embody/README.md` after the layout transport
 row 141 · discharged by: the move (a tree state)
-row 141 · locator: git grep --cached -c 'contracts/embodiments' -- DEV.md src/lib/study-lenses/lib/README.md .planning-handoffs/language-agnostic-study-lenses/TRACK-A-LAUNCH.md | cut -d: -f2 | tr '\n' ' ' → 1 1 1
-row 141 · locator: git grep --cached -c 'embodiments/' -- src/lib/study-lenses/contracts/README.md | cut -d: -f2 → 3
-row 141 · locator: git grep --cached -cE 'contracts/embody/|\]\(\./embody/' -- src DEV.md .planning-handoffs/language-agnostic-study-lenses/TRACK-A-LAUNCH.md ':!src/lib/embody--deprecated' ':!src/lib/study-lenses--deprecated-architecture' | wc -l → 0
-row 141 · locator: git grep --cached -c 'embody/`\](\./embodiments' -- src | wc -l → 0
+row 141 · locator: git grep -c 'contracts/embodiments' 63da8eee -- DEV.md src/lib/study-lenses/lib/README.md .planning-handoffs/language-agnostic-study-lenses/TRACK-A-LAUNCH.md | cut -d: -f3 | tr '\n' ' ' → 1 1 1
+row 141 · locator: git grep -c 'embodiments/' 63da8eee -- src/lib/study-lenses/contracts/README.md | cut -d: -f3 → 3
+row 141 · locator: git grep -cE 'contracts/embody/|\]\(\./embody/' 63da8eee -- src DEV.md .planning-handoffs/language-agnostic-study-lenses/TRACK-A-LAUNCH.md ':!src/lib/embody--deprecated' ':!src/lib/study-lenses--deprecated-architecture' | wc -l → 0
+row 141 · locator: git grep -c 'embody/`\](\./embodiments' 63da8eee -- src | wc -l → 0
 row 141 · detail: the dry run's three rewrites are the resolver's whole set — the contract's own outward references keep their depth and are left alone, as the resolver's rule requires; the brief line is the callout added at 67f85e3d for AR-5 #6's concern 3, and block 10 lists its paragraph at this revision
 row 142 · baseline: src/lib/study-lenses/lib/README.md and contracts/README.md at e6417b7c, each prettier-clean there
 row 142 · quoted: n/a — whitespace
 row 142 · discharged by: the move (a tree state)
-row 142 · locator: git diff --cached -M --word-diff=porcelain --word-diff-regex='[^[:space:]]+' e6417b7c -- src/lib/study-lenses/contracts src/lib/study-lenses/lib/README.md DEV.md .planning-handoffs/language-agnostic-study-lenses/TRACK-A-LAUNCH.md | grep -E '^[-+][^-+]' | awk '{s=substr($0,1,1); for(i=1;i<=NF;i++){t=$i; if(i==1) t=substr(t,2); if(t=="") continue; if(index(t,"/")) continue; sub(/,$/,"",t); c[s t]++}} END{n=0; for(k in c){s=substr(k,1,1); t=substr(k,2); o=(s=="-")?"+":"-"; m=((o t) in c)?c[o t]:0; if(m!=c[k]) n++}; print n}' → 0
-row 142 · locator: git grep --cached -c 'contracts/embodiments/README.md' -- .planning-handoffs/language-agnostic-study-lenses/TRACK-A-LAUNCH.md | cut -d: -f2 → 1
-row 142 · detail: the word diff compares the index with e6417b7c, the previous landed commit, and keeps printing 0 once this commit lands; the next ledger touch pins it to git diff … e6417b7c <sha> (row 73's procedure); the brief's paragraph carries the one re-pointed line and no re-wrap, the brief being prettier-dirty at e6417b7c already
+row 142 · locator: git diff -M --word-diff=porcelain --word-diff-regex='[^[:space:]]+' e6417b7c 63da8eee -- src/lib/study-lenses/contracts src/lib/study-lenses/lib/README.md DEV.md .planning-handoffs/language-agnostic-study-lenses/TRACK-A-LAUNCH.md | grep -E '^[-+][^-+]' | awk '{s=substr($0,1,1); for(i=1;i<=NF;i++){t=$i; if(i==1) t=substr(t,2); if(t=="") continue; if(index(t,"/")) continue; sub(/,$/,"",t); c[s t]++}} END{n=0; for(k in c){s=substr(k,1,1); t=substr(k,2); o=(s=="-")?"+":"-"; m=((o t) in c)?c[o t]:0; if(m!=c[k]) n++}; print n}' → 0
+row 142 · locator: git grep -c 'contracts/embodiments/README.md' 63da8eee -- .planning-handoffs/language-agnostic-study-lenses/TRACK-A-LAUNCH.md | cut -d: -f3 → 1
+row 142 · detail: pinned to the landed SHA 63da8eee at U0's utils commit (2026-09-23), row 73's procedure; the brief's paragraph carries the one re-pointed line and no re-wrap, the brief being prettier-dirty at e6417b7c already
 row 143 · baseline: src/lib/study-lenses/contracts/README.md, contracts/embodiments/README.md and lib/README.md at the index
 row 143 · quoted: the embody contract · # embody · the embodiment spine
 row 143 · discharged by: —
@@ -1599,6 +1602,62 @@ row 149 · baseline: .claude/skills/aran-weaving/{SKILL.md,references/quarry-map
 row 149 · quoted: src/lib/study-lenses/evaluators/tracers/semantics/
 row 149 · discharged by: —
 row 149 · locator: git grep -c 'study-lenses/evaluators/tracers/semantics/' HEAD -- .claude/skills/aran-weaving/SKILL.md .claude/skills/aran-weaving/references/quarry-map.md | cut -d: -f3 | tr '\n' ' ' → 1 1
+```
+
+**The copy of `src/lib/utils/` into `lib/utils/`, and the package's `@utils`
+imports made relative (2026-09-23).** The human, 2026-09-22: "also copy
+src/lib/utils/ into study-lenses/lib/utils/ then replace @utils imports in
+study-lenses/ with relative paths to the new study-lenses/lib/utils/, for
+self-containedness". A copy, not a move — the root shelf stays for the rest of
+the repository — and a rewrite of specifiers only: every module resolves to
+identical code. `ar-4` (transport-shaped: the body claims semantic nullity).
+
+| #   | item                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | disposition                                                                                                                                                                                                                                                                                                                                                                                                                                                | closer | verified |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------- |
+| 150 | `src/lib/utils/` — 20 tracked files (ten modules, nine tests, a README), copied byte-identical into `src/lib/study-lenses/lib/utils/`                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `noted (added — a copy on the human's instruction, 2026-09-22, "for self-containedness"; the root src/lib/utils/ stays and serves the rest of the repository, so two copies now exist and can drift — the human's call, made with the instruction; the copy's README names no location and describes the members by name; the module carries no DOCS.md, as its original — a module in debt under DEV.md § Directory Documentation Convention, inherited)` | ledger |          |
+| 151 | every quoted `@utils/<name>.js` specifier under the package — 127 in 116 files, the quarry's 13 among them (path-only until the deletion, the transport's rule) — and the one relative path that reached the root shelf without the alias (`languages/js/embodiments/js/index.ts:1`), rewritten to the relative path from each file's directory to `lib/utils/<name>.js`, the specifier's form kept: 128 specifiers in 117 files                                                                                                                                                                         | `re-pointed (path only — a script whose dry run was reviewed line by line before writing; 256 import lines then moved by eslint --fix, a relative specifier sorting in another import/order group than an alias (row 93's class); 29 files re-wrapped by prettier; the token-multiset proof over the package minus the copies prints 0 against 63da8eee)`                                                                                                  | ledger |          |
+| 152 | the 256 import lines eslint --fix moved for import/order in the rewritten files                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `noted (semantically null — row 93's class, discharged by row 151's token-multiset proof; a statement reorder the filtered word diff cannot see, which is why it is a row)`                                                                                                                                                                                                                                                                                | ledger |          |
+| 153 | `@utils` still named under the package where it is not a specifier — nine code files: five `vite.sandbox.config.ts` alias lines (`'@utils': path.resolve('src/lib/utils')`, now unused by the package's own imports) with their comments, and comments in `step-instrumentation/runtime/create-collector.ts`, `socratizing/create-code-question.ts`, `scm/lib/lib/lexing/scan.ts`, `scm/lib/reading/read.ts`; and three documents — `languages/js/lib/classifying/DOCS.md`, `languages/scm/lib/lib/lexing/DOCS.md` (the peers'), `languages/js/lib/questioning/quizzing/LOSS-LEDGER.md` (a dated record) | `noted (comments, dead alias lines and prose are not specifiers; each is its module's own next increment to drop or reword — the alias lines may be removed by any code-touching unit, the dated record never)`                                                                                                                                                                                                                                            | human  |          |
+| 154 | `lib/README.md`'s inventory does not list `utils/`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `noted (an inventory is prose — row 76's precedent; U0's 0.1 adds the member under DEV.md § Pivot, not summary)`                                                                                                                                                                                                                                                                                                                                           | U0     |          |
+| 155 | the copies' own lint debt — 41 eslint messages under the package's scope, 40 of them the same as the originals' and one more (`deep-equal.ts:148`, a directive without a description, a rule the package's eslint scope adds), three of them unused `eslint-disable` directives present in both copies                                                                                                                                                                                                                                                                                                   | `noted (foreign — inherited by the copy from src/lib/utils, outside the campaign; reported, not edited)`                                                                                                                                                                                                                                                                                                                                                   | human  |          |
+
+```text
+row 150 · baseline: src/lib/utils/** at 63da8eee
+row 150 · quoted: n/a — a byte-identical copy
+row 150 · discharged by: the copy (a tree state)
+row 150 · locator: git ls-files src/lib/study-lenses/lib/utils | wc -l → 20
+row 150 · locator: for f in $(git ls-files src/lib/utils); do [ "$(git rev-parse HEAD:$f)" = "$(git rev-parse :src/lib/study-lenses/lib/${f#src/lib/})" ] || echo MISMATCH; done | wc -l → 0
+row 150 · locator: git ls-files src/lib/study-lenses/lib/utils | grep -c 'DOCS.md' → 0
+row 150 · locator: git ls-files src/lib/study-lenses/lib/utils | grep -c 'README.md' → 1
+row 151 · baseline: the package at 63da8eee
+row 151 · quoted: import freezeInPlace from '@utils/freeze-in-place.js';
+row 151 · discharged by: the rewrite (a tree state)
+row 151 · locator: git grep --cached -cE "['\"]@utils/" -- src/lib/study-lenses | wc -l → 0
+row 151 · locator: git grep --cached -cE "from '[./]+lib/utils/[a-z-]+\.js'" -- src/lib/study-lenses | awk -F: '{s+=$2} END{print s}' → 121
+row 151 · locator: git grep --cached -lE "['\"][./]+(lib/)?utils/(clone-and-freeze|debounce|deep-clone|deep-equal|deep-freeze-except|deep-freeze-in-place|deep-freeze|deep-merge|freeze-in-place|is-plain-object)\.js['\"]" -- src/lib/study-lenses ':!src/lib/study-lenses/lib/utils' | wc -l → 117
+row 151 · locator: git grep --cached -cE "['\"](\.\./)+utils/[a-z-]+\.js['\"]" -- src/lib/study-lenses ':!src/lib/study-lenses/lib' | wc -l → 0
+row 151 · locator: git grep --cached -l 'lib/utils/' -- src/lib/study-lenses ':!src/lib/study-lenses/lib/utils' | wc -l → 110
+row 151 · locator: git diff --cached -M --word-diff=porcelain --word-diff-regex='[^[:space:]]+' 63da8eee -- src/lib/study-lenses ':!src/lib/study-lenses/lib/utils' | grep -E '^[-+][^-+]' | awk '{s=substr($0,1,1); for(i=1;i<=NF;i++){t=$i; if(i==1) t=substr(t,2); if(t=="") continue; if(index(t,"/")) continue; sub(/,$/,"",t); c[s t]++}} END{n=0; for(k in c){s=substr(k,1,1); t=substr(k,2); o=(s=="-")?"+":"-"; m=((o t) in c)?c[o t]:0; if(m!=c[k]) n++}; print n}' → 0
+row 151 · detail: the seven files whose count the fifth locator lacks sit on the shelf itself (lib/local-llm, lib/environment-refusal, lib/execution-handle) and reach the copy as ../utils/<name>.js, without the lib/ segment; 127 alias specifiers by the script's own count (its log, the session's scratch) plus the JS module's one relative import into the root shelf, found by the locator that counts what still reaches src/lib/utils/ relatively (now 0) — 121 of the 128 the single-quoted `from` form the third locator counts, the rest vi.mock and dynamic-import forms; the word diff compares the index with 63da8eee and keeps printing 0 once the commit lands; the next ledger touch pins it to git diff … 63da8eee <sha> (row 73's procedure); no html page, fixture or sandbox config carried a quoted @utils specifier, so none changed; tsconfig's paths, vitest's and docusaurus's @utils aliases are untouched — the rest of the repository still resolves the alias
+row 152 · baseline: the 117 files at 63da8eee
+row 152 · quoted: import freezeInPlace from '@utils/freeze-in-place.js';
+row 152 · discharged by: the rewrite (a tree state)
+row 152 · locator: git diff --cached -U0 63da8eee -- src/lib/study-lenses ':!src/lib/study-lenses/lib/utils' | grep -cE '^[-+]import' → 256
+row 153 · baseline: the package at the index
+row 153 · quoted: resolve: { alias: { '@utils': path.resolve('src/lib/utils') } }, · WHY not @utils/freeze-in-place here
+row 153 · discharged by: —
+row 153 · locator: git grep --cached -c '@utils' -- src/lib/study-lenses ':!*.md' | wc -l → 9
+row 153 · locator: git grep --cached -c '@utils' -- 'src/lib/study-lenses/**/*.md' | wc -l → 3
+row 154 · baseline: src/lib/study-lenses/lib/README.md at 63da8eee
+row 154 · quoted: n/a — an absence
+row 154 · discharged by: —
+row 154 · locator: git grep --cached -c 'utils' -- src/lib/study-lenses/lib/README.md | wc -l → 0
+row 154 · locator: git grep --cached -c 'local-llm' -- src/lib/study-lenses/lib/README.md | cut -d: -f2 → 1
+row 155 · baseline: src/lib/utils/** at 63da8eee, the same messages there
+row 155 · quoted: n/a — lint messages, no text changes
+row 155 · discharged by: —
+row 155 · locator: git grep --cached -c 'eslint-disable' -- src/lib/study-lenses/lib/utils | awk -F: '{s+=$2} END{print s+0}' → 6
+row 155 · locator: git grep -c 'eslint-disable' HEAD -- src/lib/utils | awk -F: '{s+=$NF} END{print s+0}' → 6
 ```
 
 ## Rulings recorded here until their end-state home exists
@@ -2361,7 +2420,7 @@ printf 'relative: %s\nbare: %s\nabsolute: %s\n' "$rel" "$bare" "$abs"
 ```
 
 Block 10, the paragraph-presence scan — every paragraph of the brief and the
-ledger at the previous landed revision of this ledger, pinned (`39848359`; the
+ledger at the previous landed revision of this ledger, pinned (`63da8eee`; the
 next revision re-pins to the one this commit lands as, so the record stays
 reproducible after landing), that no longer occurs whole in the working copy,
 both sides flattened to one line with single spaces (a re-wrap is invisible, a
@@ -2375,7 +2434,7 @@ line here is reconciled there:
 for f in ledgers/embody.md TRACK-A-LAUNCH.md; do
   p=.planning-handoffs/language-agnostic-study-lenses/$f
   cur=$(awk '/^```+log$/{f=1;next} f&&/^```+$/{f=0;next} !f' "$p" | sed 's/^> //' | tr '\n' ' ' | tr -s ' ')
-  git show "39848359:$p" | awk -v RS= '{sub(/^> /,""); gsub(/\n> /,"\n"); gsub(/\n/," "); gsub(/ +/," "); print}' | while IFS= read -r para; do
+  git show "63da8eee:$p" | awk -v RS= '{sub(/^> /,""); gsub(/\n> /,"\n"); gsub(/\n/," "); gsub(/ +/," "); print}' | while IFS= read -r para; do
     case "$para" in '|'*|'```'*|'#'*|'- '*|'row '*) continue;; esac
     printf '%s' "$cur" | para="$para" awk '{exit !index($0, ENVIRON["para"])}' || printf '%s: %s\n' "$f" "$(printf '%s' "$para" | cut -c1-60)"
   done
@@ -2484,8 +2543,8 @@ block 6: (silent)
 block 7: (silent)
 block 8: (silent)
 block 9: relative: languages/js/lenses/debug-props/types.ts languages/js/lib/questioning/quizzing/LOSS-LEDGER.md lenses/agent-lenses.concept.md ¶ bare: evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md ¶ absolute: .planning-handoffs/spellme/EMBODY-FLAGS.md START-HERE-paren-truth-followups.md spiralearn/frogramming-and-vibetoading/study-lenses.md spiralearn/welcome-to-frogramming/study-lenses.md evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md
-block 10: ledgers/embody.md: Block 10, the paragraph-presence scan — every paragraph of ¶ TRACK-A-LAUNCH.md: ⚠ The design sentences of this section were written before
-block 11: 149 rows: closed+verified 70 ( 1 2 3 4 5 10 11 16 17 18 19 20 21 23 30 55 59 60 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 115 116 117 118 119 123 124 125 126 127 128 134 ) · closed, verification pending 24 ( 12 14 31 38 39 40 41 42 43 44 45 46 47 48 49 86 136 138 140 141 142 144 145 146 ) · open 55 ( 6 7 8 9 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 87 112 113 114 120 121 122 129 130 131 132 133 135 137 139 143 147 148 149 ) — open by closer: human ( 6 8 9 87 129 132 149 ) · peer-session ( 120 121 122 147 ) · unit or wave ( 7 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 112 113 114 130 131 133 135 137 139 143 148 ) · ledger, overdue ( )
+block 10: ledgers/embody.md: Rows 140 onward are U0's — the package-level Phase 0 over  ¶ ledgers/embody.md: Block 10, the paragraph-presence scan — every paragraph of
+block 11: 155 rows: closed+verified 70 ( 1 2 3 4 5 10 11 16 17 18 19 20 21 23 30 55 59 60 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 115 116 117 118 119 123 124 125 126 127 128 134 ) · closed, verification pending 27 ( 12 14 31 38 39 40 41 42 43 44 45 46 47 48 49 86 136 138 140 141 142 144 145 146 150 151 152 ) · open 58 ( 6 7 8 9 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 87 112 113 114 120 121 122 129 130 131 132 133 135 137 139 143 147 148 149 153 154 155 ) — open by closer: human ( 6 8 9 87 129 132 149 153 155 ) · peer-session ( 120 121 122 147 ) · unit or wave ( 7 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 112 113 114 130 131 133 135 137 139 143 148 154 ) · ledger, overdue ( )
 block 12: negative tests and controls: 23 of 23 passed
 ```
 
@@ -2825,6 +2884,19 @@ two census tests' `grep 'FLOOR'` accepted as their own; block 10's
 sixty-character key listed nothing for a revision that reworded four
 descriptions; and the first open row was ambient tree state that the campaign's
 close would have emptied.
+
+### The revision after `63da8eee`
+
+Built from
+`git diff 63da8eee -- .planning-handoffs/language-agnostic-study-lenses` at U0's
+utils commit (2026-09-23); block 10 lists one paragraph, the pin sentence of
+block 10 itself (`39848359` → `63da8eee`). In this ledger: the rename's
+commit-fact rows 140–142 pinned to `63da8eee`; § U0's introduction names the
+session's third commit; rows 150–155 record the copy of `src/lib/utils/` into
+the package's `lib/`, the specifier rewrite and the import lines eslint moved,
+the `@utils` mentions that are not specifiers, the shelf inventory's missing
+member and the copies' inherited lint debt. No paragraph of the brief changed
+and no check block of § Verification, so `ar-2` did not fire.
 
 ### The revision after `39848359`
 

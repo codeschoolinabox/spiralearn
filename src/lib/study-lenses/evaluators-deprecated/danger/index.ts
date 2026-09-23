@@ -11,8 +11,7 @@
  * never throwing. See DOCS.md § Execution phases / Laziness.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../lib/utils/freeze-in-place.js';
 import type { EvaluationSpec, Evaluator, EvaluatorRefusal } from '../types.js';
 
 import run from './backend/run.js';

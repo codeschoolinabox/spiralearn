@@ -10,8 +10,7 @@
  * tighter serve/refuse alignment than the kind requires.
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
-
+import freezeInPlace from '../../../../../lib/utils/freeze-in-place.js';
 import type { Facts } from '../../../embodiments/js/types.js';
 import type { Questioner } from '../types.js';
 

@@ -10,7 +10,7 @@
    the load-once cache (a Map) and the per-load attempts ledger (an array); every
    write is in this file */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../utils/freeze-in-place.js';
 
 import DEFAULT_CATALOG from './catalog.js';
 import classifyLoadError from './classify-load-error.js';

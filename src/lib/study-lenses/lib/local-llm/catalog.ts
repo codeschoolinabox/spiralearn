@@ -17,7 +17,7 @@
    reads as a self-contained data row (and the test validates each against the
    real prebuiltAppConfig). */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../utils/freeze-in-place.js';
 
 import type { ModelCatalog } from './types.js';
 

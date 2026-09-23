@@ -7,7 +7,7 @@
  * the loader's pick + resolved runtime (LocalLlm.load).
  */
 
-import freezeInPlace from '@utils/freeze-in-place.js';
+import freezeInPlace from '../utils/freeze-in-place.js';
 
 import type {
 	AdapterMap,

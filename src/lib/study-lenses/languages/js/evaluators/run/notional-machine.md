@@ -204,8 +204,8 @@ A holder of this model should be able to answer, before running:
 - [`../../../../contracts/evaluators/notional-machine.md`](../../../../contracts/evaluators/notional-machine.md)
   — the region machine this model extends; its consumption laws are not restated
   here.
-- [`../../../../lib/execution-handle/README.md`](../../../../lib/execution-handle/README.md)
-  — where the consumption laws are built.
+- [`../lib/execution-handle/README.md`](../lib/execution-handle/README.md) —
+  where the consumption laws are built.
 - [`../../lib/engine/README.md`](../../lib/engine/README.md) — the machinery
   whose machine stays closed here.
 - `../intercept/notional-machine.md` — the sibling fill: streaming, asks as

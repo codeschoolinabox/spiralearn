@@ -5,7 +5,7 @@ runs on the machinery needs the same two capabilities before a run can exist —
 `Worker` to run in, and the `SharedArrayBuffer` its control channel (the pause
 and call protocols) lives on — and the kind's contract answers their absence
 with a structured refusal, never a throw
-([`../../contracts/evaluators/README.md`](../../contracts/evaluators/README.md)
+([`../../../../../contracts/evaluators/README.md`](../../../../../contracts/evaluators/README.md)
 § Outcomes, errors, refusals, which owns the two-species refusal taxonomy this
 module serves). This module is where the environment species is WORDED, once:
 the deprecated region carried the probe byte-identical in two evaluators, and
@@ -61,7 +61,7 @@ the environment away.
 This module words ENVIRONMENT refusals only. Spec refusals — a malformed or
 out-of-gate spec — stay each evaluator's own, in its own words; the split is
 canonical at the region root
-([`../../contracts/evaluators/README.md`](../../contracts/evaluators/README.md)
+([`../../../../../contracts/evaluators/README.md`](../../../../../contracts/evaluators/README.md)
 § Outcomes, errors, refusals). The species are distinguishable by wording, not
 by data — nothing on `EvaluatorRefusal` discriminates them, and whether the
 kind's refusal shape grows a discriminating field is P0-K's question, named open
@@ -106,15 +106,14 @@ module is kind-era machinery, not a restored member.
 
 ## Navigation
 
-- Container:
-  [`../../languages/js/evaluators/lib/README.md`](../../languages/js/evaluators/lib/README.md).
+- Container: [`../README.md`](../README.md).
 - The refusal shape and species taxonomy:
-  [`../../contracts/evaluators/types.ts`](../../contracts/evaluators/types.ts) —
-  `EvaluatorRefusal`;
-  [`../../contracts/evaluators/README.md`](../../contracts/evaluators/README.md)
+  [`../../../../../contracts/evaluators/types.ts`](../../../../../contracts/evaluators/types.ts)
+  — `EvaluatorRefusal`;
+  [`../../../../../contracts/evaluators/README.md`](../../../../../contracts/evaluators/README.md)
   § Outcomes, errors, refusals.
 - The machinery's own post-spawn check:
-  [`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md).
+  [`../../../lib/engine/README.md`](../../../lib/engine/README.md).
 - Consumers: the engine-backed evaluators' `main` doors; each unit's own docs
   state where the environment read sits in its refusal order.
 - Architecture: [`DOCS.md`](./DOCS.md).

@@ -6,7 +6,7 @@
  * The consumption laws — inert creation, the closed-touch ignition, the
  * mode latch, the memoized settle, idempotent out-of-band cancel with the
  * teardown latch, one-shot streaming, the self-iteration guarantee — are
- * the library's (`../../../../lib/execution-handle/README.md` § The laws); this
+ * the library's (`../lib/execution-handle/README.md` § The laws); this
  * file builds a source and re-implements none of them. What intercept
  * owns here:
  *
@@ -69,12 +69,6 @@
  * run's source and the engine's own RunState are the precedent.
  */
 
-import createExecution from '../../../../lib/execution-handle/create-execution.js';
-import type {
-	ExecutionMode,
-	SourceControls,
-	StreamingSource,
-} from '../../../../lib/execution-handle/types.js';
 import cloneAndFreeze from '../../../../lib/utils/clone-and-freeze.js';
 import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import type { Entwined } from '../../embodiments/js/types.js';
@@ -86,6 +80,12 @@ import type {
 	EngineSettlement,
 	EvaluateSpec,
 } from '../../lib/engine/types.js';
+import createExecution from '../lib/execution-handle/create-execution.js';
+import type {
+	ExecutionMode,
+	SourceControls,
+	StreamingSource,
+} from '../lib/execution-handle/types.js';
 import spliceIterationGuards from '../lib/iteration-guard/splice-iteration-guards.js';
 
 import enrichEvent from './enrich-event.js';

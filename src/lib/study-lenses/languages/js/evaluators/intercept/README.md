@@ -63,7 +63,7 @@ intercept satisfies the kind envelope `{ name, applicability, main }`:
   ([`../../../../contracts/evaluators/README.md`](../../../../contracts/evaluators/README.md)
   § Outcomes, errors, refusals): environment refusals come from the shared
   environment-refusal module
-  ([`../../../../lib/environment-refusal/README.md`](../../../../lib/environment-refusal/README.md)),
+  ([`../lib/environment-refusal/README.md`](../lib/environment-refusal/README.md)),
   read FIRST — the deprecated port's pinned order, same as run's — and spec
   refusals (a spec driven outside the evaluation phase's gate: its `ast` or
   `entwined` fact is not a success) name the spec in intercept's own words. The
@@ -753,9 +753,9 @@ node ./node_modules/vitest/vitest.mjs run --project browser \
   fill of the region NM's black box.
 - Architecture and decisions: [`DOCS.md`](./DOCS.md).
 - The handle library:
-  [`../../../../lib/execution-handle/README.md`](../../../../lib/execution-handle/README.md).
+  [`../lib/execution-handle/README.md`](../lib/execution-handle/README.md).
 - The environment refusal:
-  [`../../../../lib/environment-refusal/README.md`](../../../../lib/environment-refusal/README.md).
+  [`../lib/environment-refusal/README.md`](../lib/environment-refusal/README.md).
 - The iteration guard:
   [`../lib/iteration-guard/README.md`](../lib/iteration-guard/README.md).
 - The machinery: [`../../lib/engine/README.md`](../../lib/engine/README.md).

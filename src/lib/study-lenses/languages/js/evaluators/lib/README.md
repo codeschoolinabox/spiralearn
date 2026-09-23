@@ -60,12 +60,11 @@ above is the carried practice, and this sentence is the measured exception.
 What left this shelf for the package's `lib/` at the transport:
 
 - `environment-refusal/` →
-  [`../../../../lib/environment-refusal/README.md`](../../../../lib/environment-refusal/README.md)
-  — the shared environment refusal, worded once for `Worker` and
-  `SharedArrayBuffer`.
+  [`./environment-refusal/README.md`](./environment-refusal/README.md) — the
+  shared environment refusal, worded once for `Worker` and `SharedArrayBuffer`.
 - `execution-handle/` →
-  [`../../../../lib/execution-handle/README.md`](../../../../lib/execution-handle/README.md)
-  — the factory behind the kind's consumption laws.
+  [`./execution-handle/README.md`](./execution-handle/README.md) — the factory
+  behind the kind's consumption laws.
 
 ## Navigation
 

@@ -1625,24 +1625,26 @@ identical code. `ar-4` (transport-shaped: the body claims semantic nullity).
 row 150 · baseline: src/lib/utils/** at 63da8eee
 row 150 · quoted: n/a — a byte-identical copy
 row 150 · discharged by: the copy (a tree state)
-row 150 · locator: git ls-files src/lib/study-lenses/lib/utils | wc -l → 20
-row 150 · locator: for f in $(git ls-files src/lib/utils); do [ "$(git rev-parse HEAD:$f)" = "$(git rev-parse :src/lib/study-lenses/lib/${f#src/lib/})" ] || echo MISMATCH; done | wc -l → 0
-row 150 · locator: git ls-files src/lib/study-lenses/lib/utils | grep -c 'DOCS.md' → 0
-row 150 · locator: git ls-files src/lib/study-lenses/lib/utils | grep -c 'README.md' → 1
+row 150 · locator: git ls-tree -r --name-only c002c285 -- src/lib/study-lenses/lib/utils | wc -l → 20
+row 150 · locator: for f in $(git ls-tree -r --name-only c002c285 -- src/lib/utils); do [ "$(git rev-parse c002c285:$f)" = "$(git rev-parse c002c285:src/lib/study-lenses/lib/${f#src/lib/})" ] || echo MISMATCH; done | wc -l → 0
+row 150 · locator: git ls-tree -r --name-only c002c285 -- src/lib/study-lenses/lib/utils | grep -c 'DOCS.md' → 0
+row 150 · locator: git ls-tree -r --name-only c002c285 -- src/lib/study-lenses/lib/utils | grep -c 'README.md' → 1
+row 150 · detail: pinned to the landed SHA c002c285 at the leaves-down commit (2026-09-23), the standing procedure for a commit-fact row
 row 151 · baseline: the package at 63da8eee
 row 151 · quoted: import freezeInPlace from '@utils/freeze-in-place.js';
 row 151 · discharged by: the rewrite (a tree state)
-row 151 · locator: git grep --cached -cE "['\"]@utils/" -- src/lib/study-lenses | wc -l → 0
-row 151 · locator: git grep --cached -cE "from '[./]+lib/utils/[a-z-]+\.js'" -- src/lib/study-lenses | awk -F: '{s+=$2} END{print s}' → 121
-row 151 · locator: git grep --cached -lE "['\"][./]+(lib/)?utils/(clone-and-freeze|debounce|deep-clone|deep-equal|deep-freeze-except|deep-freeze-in-place|deep-freeze|deep-merge|freeze-in-place|is-plain-object)\.js['\"]" -- src/lib/study-lenses ':!src/lib/study-lenses/lib/utils' | wc -l → 117
-row 151 · locator: git grep --cached -cE "['\"](\.\./)+utils/[a-z-]+\.js['\"]" -- src/lib/study-lenses ':!src/lib/study-lenses/lib' | wc -l → 0
-row 151 · locator: git grep --cached -l 'lib/utils/' -- src/lib/study-lenses ':!src/lib/study-lenses/lib/utils' | wc -l → 110
-row 151 · locator: git diff --cached -M --word-diff=porcelain --word-diff-regex='[^[:space:]]+' 63da8eee -- src/lib/study-lenses ':!src/lib/study-lenses/lib/utils' | grep -E '^[-+][^-+]' | awk '{s=substr($0,1,1); for(i=1;i<=NF;i++){t=$i; if(i==1) t=substr(t,2); if(t=="") continue; if(index(t,"/")) continue; sub(/,$/,"",t); c[s t]++}} END{n=0; for(k in c){s=substr(k,1,1); t=substr(k,2); o=(s=="-")?"+":"-"; m=((o t) in c)?c[o t]:0; if(m!=c[k]) n++}; print n}' → 0
-row 151 · detail: the seven files whose count the fifth locator lacks sit on the shelf itself (lib/local-llm, lib/environment-refusal, lib/execution-handle) and reach the copy as ../utils/<name>.js, without the lib/ segment; 127 alias specifiers by the script's own count (its log, the session's scratch) plus the JS module's one relative import into the root shelf, found by the locator that counts what still reaches src/lib/utils/ relatively (now 0) — 121 of the 128 the single-quoted `from` form the third locator counts, the rest vi.mock and dynamic-import forms; the word diff compares the index with 63da8eee and keeps printing 0 once the commit lands; the next ledger touch pins it to git diff … 63da8eee <sha> (row 73's procedure); no html page, fixture or sandbox config carried a quoted @utils specifier, so none changed; tsconfig's paths, vitest's and docusaurus's @utils aliases are untouched — the rest of the repository still resolves the alias
+row 151 · locator: git grep -cE "['\"]@utils/" c002c285 -- src/lib/study-lenses | wc -l → 0
+row 151 · locator: git grep -cE "from '[./]+lib/utils/[a-z-]+\.js'" c002c285 -- src/lib/study-lenses | awk -F: '{s+=$3} END{print s}' → 121
+row 151 · locator: git grep -lE "['\"][./]+(lib/)?utils/(clone-and-freeze|debounce|deep-clone|deep-equal|deep-freeze-except|deep-freeze-in-place|deep-freeze|deep-merge|freeze-in-place|is-plain-object)\.js['\"]" c002c285 -- src/lib/study-lenses ':!src/lib/study-lenses/lib/utils' | wc -l → 117
+row 151 · locator: git grep -cE "['\"](\.\./)+utils/[a-z-]+\.js['\"]" c002c285 -- src/lib/study-lenses ':!src/lib/study-lenses/lib' | wc -l → 0
+row 151 · locator: git grep -l 'lib/utils/' c002c285 -- src/lib/study-lenses ':!src/lib/study-lenses/lib/utils' | wc -l → 110
+row 151 · locator: git diff -M --word-diff=porcelain --word-diff-regex='[^[:space:]]+' 63da8eee c002c285 -- src/lib/study-lenses ':!src/lib/study-lenses/lib/utils' | grep -E '^[-+][^-+]' | awk '{s=substr($0,1,1); for(i=1;i<=NF;i++){t=$i; if(i==1) t=substr(t,2); if(t=="") continue; if(index(t,"/")) continue; sub(/,$/,"",t); c[s t]++}} END{n=0; for(k in c){s=substr(k,1,1); t=substr(k,2); o=(s=="-")?"+":"-"; m=((o t) in c)?c[o t]:0; if(m!=c[k]) n++}; print n}' → 0
+row 151 · detail: the seven files whose count the fifth locator lacks sit on the shelf itself (lib/local-llm, lib/environment-refusal, lib/execution-handle) and reach the copy as ../utils/<name>.js, without the lib/ segment; 127 alias specifiers by the script's own count (its log, the session's scratch) plus the JS module's one relative import into the root shelf, found by the locator that counts what still reaches src/lib/utils/ relatively (now 0) — 121 of the 128 the single-quoted `from` form the third locator counts, the rest vi.mock and dynamic-import forms; the word diff compares the index with 63da8eee and keeps printing 0 once the commit lands; the next ledger touch pins it to git diff … 63da8eee <sha> (row 73's procedure); no html page, fixture or sandbox config carried a quoted @utils specifier, so none changed; tsconfig's paths, vitest's and docusaurus's @utils aliases are untouched — the rest of the repository still resolves the alias; pinned to the landed SHA c002c285 at the leaves-down commit (2026-09-23), the standing procedure for a commit-fact row
 row 152 · baseline: the 117 files at 63da8eee
 row 152 · quoted: import freezeInPlace from '@utils/freeze-in-place.js';
 row 152 · discharged by: the rewrite (a tree state)
-row 152 · locator: git diff --cached -U0 63da8eee -- src/lib/study-lenses ':!src/lib/study-lenses/lib/utils' | grep -cE '^[-+]import' → 256
+row 152 · locator: git diff -U0 63da8eee c002c285 -- src/lib/study-lenses ':!src/lib/study-lenses/lib/utils' | grep -cE '^[-+]import' → 256
+row 152 · detail: pinned to the landed SHA c002c285 at the leaves-down commit (2026-09-23), the standing procedure for a commit-fact row
 row 153 · baseline: the package at the index
 row 153 · quoted: resolve: { alias: { '@utils': path.resolve('src/lib/utils') } }, · WHY not @utils/freeze-in-place here
 row 153 · discharged by: —
@@ -1658,6 +1660,71 @@ row 155 · quoted: n/a — lint messages, no text changes
 row 155 · discharged by: —
 row 155 · locator: git grep --cached -c 'eslint-disable' -- src/lib/study-lenses/lib/utils | awk -F: '{s+=$2} END{print s+0}' → 6
 row 155 · locator: git grep -c 'eslint-disable' HEAD -- src/lib/utils | awk -F: '{s+=$NF} END{print s+0}' → 6
+```
+
+**The JavaScript evaluators' leaves come down (2026-09-23).** The human, on
+`ar-1` round 2's finding that `execution-handle/` and `environment-refusal/` are
+imported by the JavaScript evaluators alone: "execution-handle and
+environment-refusal should move down. rule confirmed" — the lexical shelf rule
+of the same day (row 157), under which a leaf lives on the lowest shelf level
+every importer reaches, and the two leaves' shelf is
+`languages/js/evaluators/lib/`, where they came from at the layout transport's
+fourth commit (row 90). A path-only move under the transport's standing
+procedure: the resolver's dry run reviewed, every reference re-pointed, the
+token-multiset proof, `ar-4`; and the session's third ledger-touching commit,
+which pins the utils commit's rows to `c002c285` and records the rulings of
+2026-09-23 in § Rulings.
+
+| #   | item                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | disposition                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | closer       | verified |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | -------- |
+| 156 | the React-free rule for lens helpers in `lenses/lib/README.md` (Track B's document) and its JSX exemption for the drawings (row 121)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `noted (confirmed, not superseded, by the lexical ruling of 2026-09-23 — a lib/ holds plain TypeScript and no React — so no reword is owed on the rule itself; the exemption paragraph is moot, and its owners retire it in the commit that moves the drawings' React to languages/scm/lenses/components/, before their own 0.3 — the shapes session's answer of 2026-09-23, recorded on row 121's detail at U0's revision)`                                                                                                                                                                                                                                                                                                                                        | peer-session |          |
+| 157 | the shelf rule — a `lib/` or `components/` belongs to the directory that holds it; imports go up or across, never up-then-down; a shared thing lives on the lowest shelf level every importer reaches; a `lib/` holds plain TypeScript and no React; shared React lives in a `components/` with its core in plain TypeScript tested apart from the view — stated in the package README's glossary (**lexical**, **shared component**) and the container READMEs at U0's 0.1, and encoded nowhere: `components` is absent from `eslint.config.mjs`, and no test checks the never-down half                                                                                                                                              | `noted (human ruling 2026-09-23, § Rulings; the encoding — components/ joining STUDY_LENSES_REGIONS as a shelf every region may import and that imports only lib/ and contracts/ ("yup", the human, to the agent's reading), and a test that every lib/ and components/ shelf's importers sit under the shelf's parent with the dated STUDY_LENSES_LIB_EXCEPTIONS excepted, that no .tsx or .jsx sits inside a lib/, and that every components/<name>/ has a plain-TypeScript core beside its view — is a code commit of its own after U0's gate, full ceremony, in the session that resumes U2: "add a consistency check across the codebase for this in the refactor", "linting boundaries should also be updated accordingly"; discharged by that commit's SHA)` | human        |          |
+| 158 | `lib/execution-handle/` and `lib/environment-refusal/` — 12 tracked files — and every reference to them: 61 rewrites in 16 files by the resolver (the two leaves' own outward references deepen by three segments; the evaluators' `intercept/` and `run/` references shorten to `../lib/…`; `lib/README.md`'s two inventory links and `languages/js/evaluators/lib/README.md`'s two "what left this shelf" links re-pointed, their labels mirrored), seven import specifiers in `intercept/` and `run/` rewritten and re-ordered by eslint --fix for import/order (14 changed import lines) and the moved modules' own 15, and one double rewrite of the moved READMEs' `../README.md` by the resolver's second pass reverted by hand | `re-pointed (path only — the human, 2026-09-23: "execution-handle and environment-refusal should move down. rule confirmed"; the dry run reviewed line by line; the token-multiset proof prints 0; tsc nine at baseline, the unit project over languages/js/evaluators 28 files and 920 tests green, the moved browser test 1 of 1 green, eslint 0 over the rewritten files, markdownlint 0 and prettier clean over the re-wrapped documents; the two READMEs that U0's 0.1 also edits were committed from their HEAD text with the re-points alone and U0's text restored after, so no U0 content rides this commit)`                                                                                                                                              | ledger       |          |
+| 159 | DEV.md § Module Boundaries' sentence "The generic shelf's `execution-handle/` and `environment-refusal/` import the evaluator contract's types … U4's to settle in the same pass" (a lib-to-contracts edge, type-only, in its words) — stale since the move: the edge now runs from `languages/js/evaluators/lib/` into `contracts/`, a language-to-contract edge tier 1 already allows, and nothing is left there for U4 to settle                                                                                                                                                                                                                                                                                                    | `noted (governance surface, the human's to retire or reword; a sentence, not a path, so the resolver did not touch it and this commit edits no line of DEV.md)`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | human        |          |
+| 160 | `src/lib/study-lenses/languages/py/embodiments/py/README.md`, untracked — 11,925 bytes, dated 2026-09-22 — a third language directory ahead of any ruling on it, while the READMEs' enumerations say `js/` and `scm/` and `STUDY_LENSES_LANGUAGES` lists two                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `noted (the human, 2026-09-23: "I added it, py is coming soon"; foreign to U0 and never staged; when it lands by its own unit, the language axis's README, the package README's enumerations and the eslint languages array gain py)`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | human        |          |
+| 161 | `lib/README.md`'s inventory entries for the two leaves, its paragraph "Two members arrived with the transport from the evaluators' shelf: `execution-handle` and `environment-refusal`, which import only the evaluator contract's types …", and `languages/js/evaluators/lib/README.md`'s sentence "so `execution-handle/` and `environment-refusal/` now sit in the package's `lib/` and are listed below as what left" with its list under "What left this shelf for the package's `lib/` at the transport" — prose true at c002c285 and false after this move, in the two files this commit re-points (ar-4's finding 1)                                                                                                           | `noted (both files carry U0's uncommitted 0.1 text in the working tree and are committed here from their HEAD text with the re-points alone, so this commit could not reword them without carrying U0's content; U0's commit, the next content commit, rewords both — the inventory entries move to the evaluators' shelf README as members and the paragraphs say the two came back down; row 94's locators still print their recorded values because they grep a bullet form the README does not use, and U0's touch re-records row 94 when the list changes)`                                                                                                                                                                                                    | U0           |          |
+
+```text
+row 156 · baseline: src/lib/study-lenses/lenses/lib/README.md at c002c285
+row 156 · quoted: n/a — a rule confirmed, not a text changed
+row 156 · discharged by: —
+row 156 · locator: git grep -c 'React-free' HEAD -- src/lib/study-lenses/lenses/lib/README.md | cut -d: -f3 → 2
+row 157 · baseline: the tree at c002c285 — eleven lib/ shelves under the package, no components/ directory
+row 157 · quoted: things would go in the lowest lib level that allows import-up|across access only (eg. no up-down paths)
+row 157 · discharged by: —
+row 157 · locator: git grep -c 'components' HEAD -- eslint.config.mjs | wc -l → 0
+row 157 · locator: git grep -c 'STUDY_LENSES_REGIONS' HEAD -- eslint.config.mjs | cut -d: -f3 → 3
+row 157 · locator: git grep --cached -nE "from '[./]+languages/js/lib/" -- src/lib/study-lenses ':!src/lib/study-lenses/languages/js' ':!src/lib/study-lenses/evaluators-deprecated' | wc -l → 7
+row 157 · locator: git ls-files src/lib/study-lenses | grep -v evaluators-deprecated | sed 's#^src/lib/study-lenses/##' | grep -cE '(^|/)lib/.*\.(tsx|jsx)$' → 0
+row 157 · locator: git ls-files src/lib/study-lenses | grep -v evaluators-deprecated | grep -cE '\.(tsx|jsx)$' → 29
+row 157 · detail: the reading recorded at U0: the shelf levels are a module's own directory, its language and the package; languages/ is an axis and carries no shelf; the 2026-09-21 test of prospective need is retired as a placement ground by the human's "should move down" (row 158); the third locator lists the dated distilling/screening exceptions, the only up-then-down imports in the package's live code
+row 158 · baseline: src/lib/study-lenses/lib/{execution-handle,environment-refusal}/** at c002c285
+row 158 · quoted: import createExecution from '../../../../lib/execution-handle/create-execution.js';
+row 158 · discharged by: the move (a tree state)
+row 158 · locator: git ls-files src/lib/study-lenses/languages/js/evaluators/lib/execution-handle src/lib/study-lenses/languages/js/evaluators/lib/environment-refusal | wc -l → 12
+row 158 · locator: git ls-files src/lib/study-lenses/lib/execution-handle src/lib/study-lenses/lib/environment-refusal | wc -l → 0
+row 158 · locator: git diff --cached -M --name-status c002c285 | grep -c '^R' → 12
+row 158 · locator: git diff --cached -M --word-diff=porcelain --word-diff-regex='[^[:space:]]+' c002c285 -- src/lib/study-lenses/languages/js/evaluators/intercept src/lib/study-lenses/languages/js/evaluators/run src/lib/study-lenses/languages/js/evaluators/lib src/lib/study-lenses/lib ':!src/lib/study-lenses/lib/local-llm' | grep -E '^[-+][^-+]' | awk '{s=substr($0,1,1); for(i=1;i<=NF;i++){t=$i; if(i==1) t=substr(t,2); if(t=="") continue; if(index(t,"/")) continue; sub(/,$/,"",t); c[s t]++}} END{n=0; for(k in c){s=substr(k,1,1); t=substr(k,2); o=(s=="-")?"+":"-"; m=((o t) in c)?c[o t]:0; if(m!=c[k]) n++}; print n}' → 0
+row 158 · locator: git grep --cached -lE "from '[./]+lib/execution-handle/|from '[./]+lib/environment-refusal/" -- src/lib/study-lenses ':!src/lib/study-lenses/languages/js/evaluators' | wc -l → 0
+row 158 · locator: git grep --cached -lE "from '\.\./lib/(execution-handle|environment-refusal)/" -- src/lib/study-lenses/languages/js/evaluators | wc -l → 5
+row 158 · detail: the commit-fact locators (--cached, HEAD) are pinned to the landed SHA at the next ledger touch, the standing procedure; row 90 records the move up at 5a709980 and stands as history; row 94's index read over languages/js/evaluators/lib/README.md still prints 0 (the re-pointed lines are not list items of the form it greps)
+row 159 · baseline: DEV.md at c002c285
+row 159 · quoted: The generic shelf's `execution-handle/` and `environment-refusal/` import the evaluator contract's types … U4's to settle in the same pass.
+row 159 · discharged by: —
+row 159 · locator: git grep -c "shelf's \`execution-handle/\` and \`environment-refusal/\` import the evaluator" HEAD -- DEV.md | cut -d: -f3 → 1
+row 160 · baseline: the tree at c002c285 — two language directories
+row 160 · quoted: n/a — an untracked file
+row 160 · discharged by: —
+row 160 · locator: git ls-files src/lib/study-lenses/languages/py | wc -l → 0
+row 160 · locator: git ls-files src/lib/study-lenses/languages | cut -d/ -f5 | sort -u | tr '\n' ' ' → README.md js scm
+row 161 · baseline: the two READMEs at c002c285
+row 161 · quoted: so `execution-handle/` and `environment-refusal/` now sit in the package's `lib/` and are listed below as what left · Two members arrived with the transport from the evaluators' shelf
+row 161 · discharged by: —
+row 161 · locator: git grep --cached -c "sit in the package's \`lib/\` and are listed below" -- src/lib/study-lenses/languages/js/evaluators/lib/README.md | cut -d: -f2 → 1
+row 161 · locator: git grep --cached -c 'What left this shelf' -- src/lib/study-lenses/languages/js/evaluators/lib/README.md | cut -d: -f2 → 1
+row 161 · locator: git grep --cached -c 'Two members arrived with the transport' -- src/lib/study-lenses/lib/README.md | cut -d: -f2 → 1
+row 161 · locator: git grep -c 'lib/environment-refusal' HEAD -- src/lib/study-lenses/contracts/evaluators/README.md | cut -d: -f3 → 2
+row 161 · detail: contracts/evaluators/README.md 207 and 355 name lib/environment-refusal as a bare module name — prose, the evaluator contract's own, U4's (row 133's class; ar-4's finding 2)
 ```
 
 ## Rulings recorded here until their end-state home exists
@@ -2151,6 +2218,52 @@ the human's word is quoted and the agent's reading of it is marked as such.
   And "I'd like some sandbox checkpoints soon" — a 🔍 checkpoint on the dev
   server's cutover page after the two code-touching commits, before U0's 0.1.
 
+- (human ruling 2026-09-23 UTC) **Lenses share components; core apart from the
+  view.** On the agent's re-explanation of Track B's React-free rule: "let's
+  adjust that rule. lenses can share components, this only makes sense. and they
+  can be more complicated than pure stateless display componets too. only these
+  components also need to be written with core ts logic tested separately from
+  the react view. and these can be shared within a languages lenses or top-level
+  if all lanagues would benefit. orchestrator and lenses can even share".
+- (human ruling 2026-09-23 UTC) **Shelves are lexical; shared React lives in
+  `components/`.** "let's rewrite lib/'s rule to be about where they are used
+  rather than their domain knowledge? is that logical? so things would go in the
+  lowest lib level that allows import-up|across access only (eg. no up-down
+  paths)?"; then "but then does that changethe pirpuse of lib/? maybe there
+  should be shared compnent/ or view/ dirs?"; then "the top-level I menat was
+  relative to what needed it, like you said with elxical scoping. my mistake …
+  ok to components/. add a consistency check across the codebase for this in the
+  refactor, we want "lexical" component/ dir for shared react compnents"; and,
+  to the agent's checkpoint, "lgtm … linting boundaries should also be updated
+  accordingly". The agent's reading — three shelf levels, `languages/` carrying
+  no shelf, the package's `components/` joining the eslint regions — answered
+  "yup" (row 157).
+- (human ruling 2026-09-23 UTC) **`execution-handle/` and `environment-refusal/`
+  move down.** On `ar-1` round 2's finding that the two are imported by the
+  JavaScript evaluators alone: "execution-handle and environment-refusal should
+  move down. rule confirmed" — row 158; the 2026-09-21 test of prospective need
+  is no longer a placement ground.
+- (human ruling 2026-09-23 UTC) **The user twin moves to the package root.**
+  "should the orchestorat'rs user twin move to root? for findeability if nothing
+  else?" — the agent recommended the move (the twin models the package's users;
+  the orchestrator is the package's surface; a module without its own `ux/`
+  inherits the package's, the canon rule's shape) — "move it!". Lands as the
+  commit after the leaves-down commit; U0's commit records `twin-doc: user` for
+  the package root. A package-level machine twin is U6's, not U0's (the agent's
+  recommendation, not overruled).
+- (human ruling 2026-09-23 UTC) **`languages/py/` is the human's, coming.** On
+  the untracked Python directory `ar-1` round 2 found: "I added it, py is coming
+  soon" — row 160.
+- (human ruling 2026-09-23 UTC) **0.3 during AR-1, accepted.** The package
+  sketch's layout restatement was written while `ar-1` round 2 read the 0.1
+  files (DOCS.md not among its inputs); the reviewer flagged the order; the
+  human: "ok".
+- (human ruling 2026-09-23 UTC) **Sandbox checkpoint on the cutover page,
+  passed.** After `e6417b7c`, `63da8eee` and `c002c285`: "sandbox looks good
+  mostly. is it normal that all lifecycles are greyed out even if the code is
+  ok?" — the three greyed phases are the roster's empty ones (no lens declares
+  `ast`, `environment` or `evaluation`), explained; "phases lgtm".
+
 **One-shot approvals, expired on landing (kept for the record, not standing):**
 (human ruling 2026-09-16, plan mode) the read-only quarry
 `evaluators-deprecated/` receives path-only import re-points — landed at
@@ -2420,7 +2533,7 @@ printf 'relative: %s\nbare: %s\nabsolute: %s\n' "$rel" "$bare" "$abs"
 ```
 
 Block 10, the paragraph-presence scan — every paragraph of the brief and the
-ledger at the previous landed revision of this ledger, pinned (`63da8eee`; the
+ledger at the previous landed revision of this ledger, pinned (`c002c285`; the
 next revision re-pins to the one this commit lands as, so the record stays
 reproducible after landing), that no longer occurs whole in the working copy,
 both sides flattened to one line with single spaces (a re-wrap is invisible, a
@@ -2434,7 +2547,7 @@ line here is reconciled there:
 for f in ledgers/embody.md TRACK-A-LAUNCH.md; do
   p=.planning-handoffs/language-agnostic-study-lenses/$f
   cur=$(awk '/^```+log$/{f=1;next} f&&/^```+$/{f=0;next} !f' "$p" | sed 's/^> //' | tr '\n' ' ' | tr -s ' ')
-  git show "63da8eee:$p" | awk -v RS= '{sub(/^> /,""); gsub(/\n> /,"\n"); gsub(/\n/," "); gsub(/ +/," "); print}' | while IFS= read -r para; do
+  git show "c002c285:$p" | awk -v RS= '{sub(/^> /,""); gsub(/\n> /,"\n"); gsub(/\n/," "); gsub(/ +/," "); print}' | while IFS= read -r para; do
     case "$para" in '|'*|'```'*|'#'*|'- '*|'row '*) continue;; esac
     printf '%s' "$cur" | para="$para" awk '{exit !index($0, ENVIRON["para"])}' || printf '%s: %s\n' "$f" "$(printf '%s' "$para" | cut -c1-60)"
   done
@@ -2543,8 +2656,8 @@ block 6: (silent)
 block 7: (silent)
 block 8: (silent)
 block 9: relative: languages/js/lenses/debug-props/types.ts languages/js/lib/questioning/quizzing/LOSS-LEDGER.md lenses/agent-lenses.concept.md ¶ bare: evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md ¶ absolute: .planning-handoffs/spellme/EMBODY-FLAGS.md START-HERE-paren-truth-followups.md spiralearn/frogramming-and-vibetoading/study-lenses.md spiralearn/welcome-to-frogramming/study-lenses.md evaluators-deprecated/PHASE-1-HANDOFF.claude-delete-if-stale.md
-block 10: ledgers/embody.md: Rows 140 onward are U0's — the package-level Phase 0 over  ¶ ledgers/embody.md: Block 10, the paragraph-presence scan — every paragraph of
-block 11: 155 rows: closed+verified 70 ( 1 2 3 4 5 10 11 16 17 18 19 20 21 23 30 55 59 60 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 115 116 117 118 119 123 124 125 126 127 128 134 ) · closed, verification pending 27 ( 12 14 31 38 39 40 41 42 43 44 45 46 47 48 49 86 136 138 140 141 142 144 145 146 150 151 152 ) · open 58 ( 6 7 8 9 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 87 112 113 114 120 121 122 129 130 131 132 133 135 137 139 143 147 148 149 153 154 155 ) — open by closer: human ( 6 8 9 87 129 132 149 153 155 ) · peer-session ( 120 121 122 147 ) · unit or wave ( 7 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 112 113 114 130 131 133 135 137 139 143 148 154 ) · ledger, overdue ( )
+block 10: ledgers/embody.md: Block 10, the paragraph-presence scan — every paragraph of
+block 11: 161 rows: closed+verified 70 ( 1 2 3 4 5 10 11 16 17 18 19 20 21 23 30 55 59 60 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 115 116 117 118 119 123 124 125 126 127 128 134 ) · closed, verification pending 28 ( 12 14 31 38 39 40 41 42 43 44 45 46 47 48 49 86 136 138 140 141 142 144 145 146 150 151 152 158 ) · open 63 ( 6 7 8 9 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 87 112 113 114 120 121 122 129 130 131 132 133 135 137 139 143 147 148 149 153 154 155 156 157 159 160 161 ) — open by closer: human ( 6 8 9 87 129 132 149 153 155 157 159 160 ) · peer-session ( 120 121 122 147 156 ) · unit or wave ( 7 13 15 22 24 25 26 27 28 29 32 33 34 35 36 37 50 51 52 53 54 56 57 58 61 62 63 64 65 66 67 68 69 112 113 114 130 131 133 135 137 139 143 148 154 161 ) · ledger, overdue ( )
 block 12: negative tests and controls: 23 of 23 passed
 ```
 
@@ -2884,6 +2997,20 @@ two census tests' `grep 'FLOOR'` accepted as their own; block 10's
 sixty-character key listed nothing for a revision that reworded four
 descriptions; and the first open row was ambient tree state that the campaign's
 close would have emptied.
+
+### The revision after `c002c285`
+
+Built from
+`git diff c002c285 -- .planning-handoffs/language-agnostic-study-lenses` at the
+leaves-down commit (2026-09-23); block 10 lists one paragraph, the pin sentence
+of block 10 itself (`63da8eee` → `c002c285`). In this ledger: the utils commit's
+commit-fact rows 150–152 pinned to `c002c285`; a new subsection under § U0 with
+rows 156–161 (Track B's React-free rule confirmed, the lexical shelf rule and
+its owed encoding, the move of the two leaves down to the JavaScript evaluators'
+shelf, DEV.md's now-stale sentence about them, the untracked Python directory,
+the two re-pointed READMEs' own prose about the leaves — stale until U0's commit
+rewords it); § Rulings gains the 2026-09-23 group. No paragraph of the brief
+changed and no check block of § Verification, so `ar-2` did not fire.
 
 ### The revision after `63da8eee`
 

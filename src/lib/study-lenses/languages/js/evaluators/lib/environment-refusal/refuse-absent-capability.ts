@@ -8,8 +8,8 @@
  * carries the sketch this file follows.
  */
 
-import type { EvaluatorRefusal } from '../../contracts/evaluators/types.js';
-import freezeInPlace from '../utils/freeze-in-place.js';
+import type { EvaluatorRefusal } from '../../../../../contracts/evaluators/types.js';
+import freezeInPlace from '../../../../../lib/utils/freeze-in-place.js';
 
 /** The two environment facts the machinery cannot run without. */
 type HostCapabilities = {

@@ -44,10 +44,10 @@
  * shapes that cross module boundaries.
  */
 
-import type { ExecutionMode } from '../../../../lib/execution-handle/types.js';
 import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import type { CallResponse } from '../../lib/engine/types.js';
 import PROTOCOL from '../../lib/engine/worker/protocol.js';
+import type { ExecutionMode } from '../lib/execution-handle/types.js';
 
 import createInteractionChannel from './create-interaction-channel.js';
 import type {

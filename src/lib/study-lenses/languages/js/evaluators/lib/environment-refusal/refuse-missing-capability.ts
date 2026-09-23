@@ -8,7 +8,7 @@
  * and rename ruled 2026-08-19).
  */
 
-import type { EvaluatorRefusal } from '../../contracts/evaluators/types.js';
+import type { EvaluatorRefusal } from '../../../../../contracts/evaluators/types.js';
 
 import refuseAbsentCapability from './refuse-absent-capability.js';
 

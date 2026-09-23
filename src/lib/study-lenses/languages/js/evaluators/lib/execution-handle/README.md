@@ -3,7 +3,7 @@
 # execution-handle
 
 The library the evaluators build handles on. The kind contract
-([`../../contracts/evaluators/README.md`](../../contracts/evaluators/README.md))
+([`../../../../../contracts/evaluators/README.md`](../../../../../contracts/evaluators/README.md))
 promises every consumer the same consumption laws — inert creation, the
 closed-touch ignition, a memoized always-fulfilling result, idempotent
 out-of-band cancel, the teardown latch, one-shot streaming — and this library is
@@ -403,14 +403,13 @@ controls builder (§ Widening); the full discharge is P0-I's.
 ## Navigation
 
 - The region root:
-  [`../../contracts/evaluators/README.md`](../../contracts/evaluators/README.md)
+  [`../../../../../contracts/evaluators/README.md`](../../../../../contracts/evaluators/README.md)
   — the kind contract this library serves;
-  [`../../contracts/evaluators/types.ts`](../../contracts/evaluators/types.ts) —
-  `Execution` and `ExecutionBase`, the shapes constructed here;
-  [`../../contracts/evaluators/notional-machine.md`](../../contracts/evaluators/notional-machine.md)
+  [`../../../../../contracts/evaluators/types.ts`](../../../../../contracts/evaluators/types.ts)
+  — `Execution` and `ExecutionBase`, the shapes constructed here;
+  [`../../../../../contracts/evaluators/notional-machine.md`](../../../../../contracts/evaluators/notional-machine.md)
   — the machine a consumer predicts against.
-- Container:
-  [`../../languages/js/evaluators/lib/README.md`](../../languages/js/evaluators/lib/README.md).
+- Container: [`../README.md`](../README.md).
 - The reference (read-only quarry):
   `src/lib/embody--deprecated/lib/evaluating/shared/create-execution.ts` and its
   tests.

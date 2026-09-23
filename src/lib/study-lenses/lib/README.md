@@ -27,16 +27,16 @@ because the fact-types a leaf projects are published by the embodiment contract
 under `contracts/embodiments/` — a re-spelling of the same permission, rowed in
 the ledger.
 
-- [`environment-refusal/`](./environment-refusal/README.md) — the engine-backed
-  evaluators' shared environment refusal: the machinery's two prerequisites
-  (`Worker`, `SharedArrayBuffer`) read and worded once, so no two evaluators
-  drift on the sentence; host capabilities any worker-hosted evaluator of any
-  language needs.
-- [`execution-handle/`](./execution-handle/README.md) — the execution-handle
-  library: the factory that constructs the evaluator kind's handles, so the
-  consumption laws every evaluator promises (inert creation, ignition, a
-  memoized result, cancel, streaming) are built once and obeyed structurally; it
-  imports only the kind contract's types.
+- [`../languages/js/evaluators/lib/environment-refusal/`](../languages/js/evaluators/lib/environment-refusal/README.md)
+  — the engine-backed evaluators' shared environment refusal: the machinery's
+  two prerequisites (`Worker`, `SharedArrayBuffer`) read and worded once, so no
+  two evaluators drift on the sentence; host capabilities any worker-hosted
+  evaluator of any language needs.
+- [`../languages/js/evaluators/lib/execution-handle/`](../languages/js/evaluators/lib/execution-handle/README.md)
+  — the execution-handle library: the factory that constructs the evaluator
+  kind's handles, so the consumption laws every evaluator promises (inert
+  creation, ignition, a memoized result, cancel, streaming) are built once and
+  obeyed structurally; it imports only the kind contract's types.
 - [`local-llm/`](./local-llm/README.md) — the device-local LLM runtime: brings a
   small model up on the learner's own machine and turns a prompt into generated
   code, or refuses with a typed cause.

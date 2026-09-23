@@ -52,7 +52,7 @@ run satisfies the kind envelope `{ name, applicability, main }`:
   species, distinguishable by their stated wording convention:
   - **Environment refusals** come from the region's shared environment-refusal
     module
-    ([`../../../../lib/environment-refusal/README.md`](../../../../lib/environment-refusal/README.md),
+    ([`../lib/environment-refusal/README.md`](../lib/environment-refusal/README.md),
     hoisted by human ruling 2026-08-18 so run's and intercept's wordings cannot
     drift): no `Worker` (server-side rendering, plain Node), or no
     `SharedArrayBuffer` (the page is not cross-origin isolated). Their reasons
@@ -414,7 +414,7 @@ refusal, machinery, seam, settling, cancel, io mocks
   pair
   ([`../../../../contracts/evaluators/README.md`](../../../../contracts/evaluators/README.md)
   § Glossary); run's environment wording comes from
-  `../../../../lib/environment-refusal/`, its spec refusals are its own words.
+  `../lib/environment-refusal/`, its spec refusals are its own words.
 - **io error** — the `'io'` arm: the io layer failed the program — unmocked
   verb, throwing or rejecting mock, or invalid mock answer.
 - **io flag** — run's closure-side classification record at the io seam; the
@@ -663,10 +663,10 @@ node ./node_modules/vitest/vitest.mjs run --project browser \
   of the region NM's black box.
 - Architecture and decisions: [`DOCS.md`](./DOCS.md).
 - The handle library:
-  [`../../../../lib/execution-handle/README.md`](../../../../lib/execution-handle/README.md)
-  — the source seam run's main builds on.
+  [`../lib/execution-handle/README.md`](../lib/execution-handle/README.md) — the
+  source seam run's main builds on.
 - The environment refusal:
-  [`../../../../lib/environment-refusal/README.md`](../../../../lib/environment-refusal/README.md)
+  [`../lib/environment-refusal/README.md`](../lib/environment-refusal/README.md)
   — the shared environment-refusal wording.
 - The iteration guard:
   [`../lib/iteration-guard/README.md`](../lib/iteration-guard/README.md) — the

@@ -236,7 +236,7 @@ A holder of this model should be able to answer, before running:
   here.
 - [`../run/notional-machine.md`](../run/notional-machine.md) — the sibling fill:
   batch-only, the ending posture.
-- [`../../../../lib/execution-handle/README.md`](../../../../lib/execution-handle/README.md)
-  — where the consumption laws are built.
+- [`../lib/execution-handle/README.md`](../lib/execution-handle/README.md) —
+  where the consumption laws are built.
 - [`../../lib/engine/README.md`](../../lib/engine/README.md) — the machinery
   whose machine stays closed here.

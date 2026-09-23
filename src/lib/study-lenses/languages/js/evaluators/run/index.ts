@@ -13,8 +13,8 @@ import type {
 	Evaluator,
 	EvaluatorRefusal,
 } from '../../../../contracts/evaluators/types.js';
-import refuseMissingCapability from '../../../../lib/environment-refusal/refuse-missing-capability.js';
 import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
+import refuseMissingCapability from '../lib/environment-refusal/refuse-missing-capability.js';
 
 import createRunHandle from './create-run-handle.js';
 import type { RunHandle, RunSpec } from './types.js';
@@ -42,7 +42,7 @@ function applicability(_spec: RunSpec): boolean {
  *
  * The door's order is the deprecated port's, pinned: the ENVIRONMENT
  * refusal answers first (the region's one shared wording, from
- * `../../../../lib/environment-refusal/`), so where both grounds apply the
+ * `../lib/environment-refusal/`), so where both grounds apply the
  * missing capability is what the consumer hears. Then the gate
  * narrowing, exactly once, at the door: a spec whose `ast` fact is not
  * a success was driven outside the evaluation phase's gate — the

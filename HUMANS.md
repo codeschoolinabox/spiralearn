@@ -555,6 +555,11 @@ agent claims things are done; you verify they actually are.
   ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). Two greps find
   every one of them: `git grep -n 'human ruling'` and `git grep -n 'PINNED('`.
   An agent has invented one before. Ask where it is written.
+- **A rewritten document that reads cleaner is the tell.** Shorter and fluent is
+  what the loss looks like. Ask for the baseline floors (words, links, terms,
+  citations per passage), the word-diff account and the two cold-reader reports
+  ([DEV.md § Pivot, not summary](./DEV.md#pivot-not-summary)). A rewrite without
+  them was regenerated, not pivoted.
 
 **Citation and claim conventions (human ruling 2026-07-30 — re-decide any
 time):** the tag rule is canonical in `DEV.md` with a short invariant in both

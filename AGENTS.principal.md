@@ -246,6 +246,11 @@ content by stable alias or concept plus a discovery command, never by volatile
 source-tree path. Full rule:
 [DEV.md § Documentation migration discipline](./DEV.md#documentation-migration-discipline).
 
+**A rewrite is a pivot, not a summary.** Editing a document that already exists
+keeps what each sentence says and changes what it points at; the measured
+floors, the word-diff account and the two-sided cold-reader test are in
+[DEV.md § Pivot, not summary](./DEV.md#pivot-not-summary).
+
 ### Type System
 
 Full TypeScript strict mode. Types live with the code they document (`types.ts`

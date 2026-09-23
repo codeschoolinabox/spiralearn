@@ -16,9 +16,13 @@ import noIterableSpread from './eslint-rules/no-iterable-spread.mjs';
 
 // The study-lenses package's regions (DEV.md § Module Boundaries). Tier 1 of
 // the boundary rule: a region may depend on a sibling's public surface
-// (index.ts / types.ts) and never on its lib/ internals. The generic shelf
-// lib/ is a target only — its leaves are public by definition and it has no
-// lib/ of its own.
+// (index.ts / types.ts) and never on its lib/ internals — nor on any shelf
+// inside it, a lib/ or a components/ at any depth (up-or-across, the
+// package README's glossary; human rulings 2026-09-23). The generic shelf
+// lib/ and the package's components/ are shelves themselves: their leaves are
+// public by definition to the regions that may import them, and only a
+// member's own nested shelf is private. components/ joins the regions on the
+// human's "yup" (2026-09-23; ledger rows 157 and 202) and has no member yet.
 const STUDY_LENSES_REGIONS = [
 	'contracts',
 	'lenses',
@@ -26,6 +30,22 @@ const STUDY_LENSES_REGIONS = [
 	'languages/scm',
 	'orchestrate',
 	'lib',
+	'components',
+];
+// The two shelf names, and the regions that are shelves at their top.
+const STUDY_LENSES_SHELVES = ['lib', 'components'];
+// The package's components/ edges are the agent's reading of "linting
+// boundaries should also be updated accordingly", not a ruling (ledger row
+// 157): contracts/ imports only contracts/ and a lib/ holds no React, so
+// neither imports components/; a component the orchestrator and the lenses
+// share knows no language and no lens, so it imports only lib/ and
+// contracts/.
+const STUDY_LENSES_COMPONENTS_REFUSED_TO = ['contracts', 'lib'];
+const STUDY_LENSES_COMPONENTS_REFUSES = [
+	'lenses',
+	'languages/js',
+	'languages/scm',
+	'orchestrate',
 ];
 // Tier 2: a language never imports another language (the layout ruling,
 // 2026-09-20/21). What two languages both need is generic and lives in lib/,
@@ -49,6 +69,17 @@ const STUDY_LENSES_LIB_EXCEPTIONS = {
 const STUDY_LENSES_BASE = path.dirname(fileURLToPath(import.meta.url));
 const isStudyLensesLanguage = (region) =>
 	STUDY_LENSES_LANGUAGES.includes(region);
+// Every shelf inside a region, at any depth; inside a region that is itself a
+// shelf, only its members' own shelves.
+const studyLensesShelfGlobs = (region) =>
+	STUDY_LENSES_SHELVES.map((shelf) =>
+		STUDY_LENSES_SHELVES.includes(region)
+			? `./src/lib/study-lenses/${region}/*/**/${shelf}/**/*`
+			: `./src/lib/study-lenses/${region}/**/${shelf}/**/*`,
+	);
+// The shelf test (eslint-rules/study-lenses-shelves.test.ts) reads the same
+// region list and exceptions the zones below are generated from.
+export { STUDY_LENSES_LIB_EXCEPTIONS, STUDY_LENSES_REGIONS };
 
 export default tseslint.config(
 	// =========================================================================
@@ -480,15 +511,25 @@ export default tseslint.config(
 	// Zone 2c: study-lenses region boundaries — two tiers
 	// =========================================================================
 	// Tier 1: a region may depend on a sibling's public surface (index.ts /
-	// types.ts) but never reach into its lib/ internals. Tier 2: a language
-	// directory never imports another language's. Scoped to study-lenses/ only;
-	// narrow by design — the pattern already in use, not a speculative full
-	// dependency graph. The third tier the layout names — contracts/ imports
-	// only contracts/ — is stated in DEV.md § Module Boundaries and NOT encoded
-	// until the three contracts → languages/js edges retire (ledger rows
-	// 112–114). The cross product also yields zones for a lib/ a region does
-	// not hold today (contracts/ has none): forward protection at no cost, and
-	// a zone count is not a count of zones that can fire.
+	// types.ts) but never reach into its lib/ internals, nor into any lib/ or
+	// components/ nested inside it. Tier 2: a language directory never imports
+	// another language's. The package's components/ zones follow the agent's
+	// reading above. Scoped to study-lenses/ only; narrow by design — the
+	// pattern already in use, not a speculative full dependency graph. The
+	// zones see reaches between regions only: a reach down into a sibling's
+	// shelf inside one region (languages/js/lenses/ into
+	// languages/js/evaluators/lib/) is the shelf test's to catch
+	// (eslint-rules/study-lenses-shelves.test.ts), and the zone test beside it
+	// lints fixtures against these zones. The third tier the layout names —
+	// contracts/ imports only contracts/ — is stated in DEV.md § Module
+	// Boundaries and NOT encoded until the three contracts → languages/js
+	// edges retire (ledger rows 112–114). The cross product also yields zones
+	// for a shelf a region does not hold today (contracts/ has none): forward
+	// protection at no cost, and a zone count is not a count of zones that can
+	// fire. No glob spans the whole package, so evaluators-deprecated/, which is
+	// not a region, stays outside every zone.
+	// In a zone, target is the importing region and from the imported shelf —
+	// the plugin's words; the shelf test's target is the imported path.
 	{
 		files: ['src/lib/study-lenses/**/*.ts', 'src/lib/study-lenses/**/*.tsx'],
 		plugins: { import: eslintPluginImport },
@@ -509,7 +550,6 @@ export default tseslint.config(
 							STUDY_LENSES_REGIONS.filter(
 								(from) =>
 									from !== target &&
-									from !== 'lib' &&
 									!(
 										isStudyLensesLanguage(from) && isStudyLensesLanguage(target)
 									),
@@ -524,12 +564,25 @@ export default tseslint.config(
 									);
 								return {
 									target: `./src/lib/study-lenses/${target}/**/*`,
-									from: `./src/lib/study-lenses/${from}/lib/**/*`,
+									from: studyLensesShelfGlobs(from),
 									...(exceptions.length > 0 ? { except: exceptions } : {}),
-									message: `Import ${from}'s public surface (index.ts/types.ts), not its lib/ internals, from ${target}/.`,
+									message: `Import ${from}'s public surface (index.ts/types.ts), not a lib/ or components/ shelf inside it, from ${target}/ (up-or-across).`,
 								};
 							}),
 						),
+						...STUDY_LENSES_COMPONENTS_REFUSED_TO.map((target) => ({
+							target: `./src/lib/study-lenses/${target}/**/*`,
+							from: './src/lib/study-lenses/components/**/*',
+							message: `${target}/ never imports the package's components/ — contracts/ imports only contracts/, and a lib/ holds no React.`,
+						})),
+						{
+							target: './src/lib/study-lenses/components/**/*',
+							from: STUDY_LENSES_COMPONENTS_REFUSES.map(
+								(region) => `./src/lib/study-lenses/${region}/**/*`,
+							),
+							message:
+								"The package's components/ imports only lib/ and contracts/ — a component the orchestrator and the lenses share knows no language and no lens.",
+						},
 						...STUDY_LENSES_LANGUAGES.flatMap((target) =>
 							STUDY_LENSES_LANGUAGES.filter((from) => from !== target).map(
 								(from) => ({

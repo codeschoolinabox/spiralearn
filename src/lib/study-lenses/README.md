@@ -634,12 +634,14 @@ study-lenses/
   (human ruling 2026-09-23; **up-or-across**, in the glossary). No `components/`
   directory exists yet: the first shared component creates it. A `lib/` holds
   plain TypeScript and no React. A language's `components/` reaches what its
-  language's members reach, up or across; the package's own `components/`, when
-  it is created, joins the eslint regions as a shelf every region but
-  `contracts/` and `lib/` may import and that itself imports only `lib/` and
-  `contracts/` — the agent's reading of "linting boundaries should also be
-  updated accordingly", which the human answered "yup" (2026-09-23), encoded by
-  the code commit after U0 (ledger row 157).
+  language's members reach, up or across; the package's own `components/` is one
+  of the eslint regions before its first member exists — the human's "yup"
+  (2026-09-23) answered that and only that (ledger row 202) — as a shelf every
+  region but `contracts/` and `lib/` may import and that itself imports only
+  `lib/` and `contracts/`: those edges are the agent's reading of "linting
+  boundaries should also be updated accordingly", encoded in `eslint.config.mjs`
+  and held by the zone test beside it
+  (`eslint-rules/study-lenses-zones.test.ts`; ledger rows 157 and 194).
 - [`languages/`](./languages/README.md) is the axis: `languages/js/` and
   `languages/scm/`, each named by the id a snippet's `lang` carries, each
   holding its **embodiment modules** (`embodiments/<module id>/` — plural,
@@ -680,7 +682,8 @@ study-lenses/
   handle and the environment refusal, which it had hoisted, went back down to
   the JavaScript evaluators' shelf that day under a stricter reading the human
   relaxed the same day — ledger row 158 — and may stay there). Whether the tree
-  keeps never-down is the shelf test's to say, a code commit after U0 (ledger
+  keeps never-down is the shelf test's to say
+  (`eslint-rules/study-lenses-shelves.test.ts`, run with the unit tests; ledger
   row 157); `lib/README.md` carries what U0 measured, with the command and its
   scope.
 

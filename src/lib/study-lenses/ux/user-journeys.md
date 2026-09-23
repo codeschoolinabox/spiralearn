@@ -4,8 +4,9 @@
 
 The second third of the user twin: the readers in [`personas.md`](./personas.md)
 moving through the instrument, written from where they sit. Not a specification
-— the region [README](../README.md) is that. This document exists so the thing
-most likely to be wrong about the arrangement can be wrong on paper first.
+— the region [README](../orchestrate/README.md) is that. This document exists so
+the thing most likely to be wrong about the arrangement can be wrong on paper
+first.
 
 **What is most likely to be wrong here is what the instrument communicates while
 nothing is happening.** Every behaviour this region has is covered by tests and
@@ -398,7 +399,8 @@ embodiment says; where the embodiment is wrong, that goal is a magnifier.
 
 ## Navigation
 
-- The region: [`../README.md`](../README.md) — what the orchestrator renders.
+- The region: [`../orchestrate/README.md`](../orchestrate/README.md) — what the
+  orchestrator renders.
 - Sibling twin documents: [`personas.md`](./personas.md) — who these readers are
   and what each needs made cheap; [`wireframes.md`](./wireframes.md) — the
   arrangements these journeys are used to choose between.

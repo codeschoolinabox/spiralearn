@@ -2,10 +2,10 @@
 
 # personas — orchestrate
 
-The first third of the user twin. The region [README](../README.md) says what
-the orchestrator renders; this says **who is in front of it and what each of
-them needs it to make cheap** — because the demands do not agree, and the
-arrangement has to choose.
+The first third of the user twin. The region [README](../orchestrate/README.md)
+says what the orchestrator renders; this says **who is in front of it and what
+each of them needs it to make cheap** — because the demands do not agree, and
+the arrangement has to choose.
 
 This document holds no clock and no screen. A persona that acquires a timeline
 has become a journey; one that acquires a position has become a wire-frame. Both
@@ -14,7 +14,7 @@ are sibling documents here.
 **Why this region owes personas at all.** The `spellme` lens declined to write
 them, and said why: _"personas were not written because the reader in front of
 this lens is the package's, not this lens's"_
-([`../../languages/js/lenses/spellme/README.md`](../../languages/js/lenses/spellme/README.md)).
+([`../languages/js/lenses/spellme/README.md`](../languages/js/lenses/spellme/README.md)).
 That hands the debt upward. It is paid here rather than at the package root
 because the package is a body of program analysis and this region is the only
 place any of it becomes something a person touches.
@@ -231,12 +231,12 @@ as a control that failed to load.
 
 ## Navigation
 
-- The region: [`../README.md`](../README.md) — what the orchestrator renders and
-  the region glossary.
+- The region: [`../orchestrate/README.md`](../orchestrate/README.md) — what the
+  orchestrator renders and the region glossary.
 - Sibling twin documents: [`user-journeys.md`](./user-journeys.md) — these
   readers moving through the instrument, with a clock;
   [`wireframes.md`](./wireframes.md) — where it all sits, and what each
   arrangement claims.
 - The package's own statement of the two hats and four audiences:
-  [`../../README.md`](../../README.md) — this document extends it and does not
-  restate it.
+  [`../README.md`](../README.md) — this document extends it and does not restate
+  it.

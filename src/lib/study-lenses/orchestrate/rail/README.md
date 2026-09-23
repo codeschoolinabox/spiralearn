@@ -138,5 +138,5 @@ under strict.
 - [`types.ts`](./types.ts) — what the rail receives and the one intent it
   raises. The station and caption vocabulary lives in
   [`../types.ts`](../types.ts).
-- The twin: [`../ux/wireframes.md`](../ux/wireframes.md) draws the rail through
-  every state.
+- The twin: [`../../ux/wireframes.md`](../../ux/wireframes.md) draws the rail
+  through every state.

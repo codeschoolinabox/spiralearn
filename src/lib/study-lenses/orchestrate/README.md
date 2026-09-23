@@ -198,12 +198,12 @@ content region, so the class-1/class-3 split survives the swap.
   batched with the dispose, and everything re-derives from it; every other exit
   returns the buffer untouched, and the unmount retires any in-flight ask.
   Generation is an excursion from the home base, never a co-equal surface; the
-  view documents itself in [`./generator/`](./generator/README.md).
+  view documents itself in [`./generator/README.md`](./generator/README.md).
 - **The five-phase study panel** — the mechanical render of the embodiment,
   arranged as **the rail**: one station per phase in the machine's fixed order,
   the **barring edge** drawn between the last reachable station and the first
   waiting one, and **one cause, drawn once** — never repeated per waiting phase,
-  which `ux/personas.md` names as telling the learner a single truth two or
+  which `../ux/personas.md` names as telling the learner a single truth two or
   three times. A station's fitting lenses are **disclosed in its tray**, not
   listed on the line: the kit is hidden by default, which is what keeps the
   lifecycle's geometry independent of the kit's size. The phases' learner-facing
@@ -438,7 +438,7 @@ this region owns.
 - **generator** — the pane's third occupant: the AI-authoring view (a read-only
   seed · a prompt · a preview · accept/discard), opened from editor mode by the
   Generate code button. Its own contract lives in
-  [`./generator/`](./generator/README.md).
+  [`./generator/README.md`](./generator/README.md).
 - **generator excursion** — like a lens excursion: the derivation context is
   frozen (the editor is absent; every derivation-context commit disposes first),
   and the job the view carries dies with its unmount.
@@ -795,15 +795,16 @@ this region owns.
   Lives in `rail/` with its stations, their trays and the edge (human ruling
   2026-08-15). **Class 3, by exhaustion against all four class-2 routes** — it
   takes none of them. The derivation is not restated here: it lives in
-  [`ux/wireframes.md`](./ux/wireframes.md) § Strict, covering — editor mode, and
-  the routes themselves live in § Enforcement above. **Not by lineage** either:
-  superseding the strip is a fact about where the rail came from, never about
-  what it is. So it dims **whole** under strict, partial dimming of a lifecycle
-  line reading as a machine state rather than as a posture. **Supersedes the
-  lifecycle strip**, the row of per-phase selects this region shipped first; the
-  strip's own vocabulary is retired with it — lineage, which is why it is
-  recorded here and grounds nothing. Designed in
-  [`ux/wireframes.md`](./ux/wireframes.md) and drawn there through every state.
+  [`../ux/wireframes.md`](../ux/wireframes.md) § Strict, covering — editor mode,
+  and the routes themselves live in § Enforcement above. **Not by lineage**
+  either: superseding the strip is a fact about where the rail came from, never
+  about what it is. So it dims **whole** under strict, partial dimming of a
+  lifecycle line reading as a machine state rather than as a posture.
+  **Supersedes the lifecycle strip**, the row of per-phase selects this region
+  shipped first; the strip's own vocabulary is retired with it — lineage, which
+  is why it is recorded here and grounds nothing. Designed in
+  [`../ux/wireframes.md`](../ux/wireframes.md) and drawn there through every
+  state.
 - **station** — the rail's per-phase element: one per phase, in the machine's
   fixed order, carrying **three** things:
   - the **phase** — the data name, the key everything else zips against. Never
@@ -1018,7 +1019,7 @@ this region owns.
 - Package root: [`../README.md`](../README.md) — the domain model and the
   package glossary.
 - [`DOCS.md`](./DOCS.md) — this region's architectural sketch.
-- The user twin: [`ux/`](./ux/) — `personas.md`, `user-journeys.md`, and
+- The user twin: [`../ux/`](../ux/) — `personas.md`, `user-journeys.md`, and
   `wireframes.md`. All three are written because this region is where the
   package's readers meet an interface at all: the `spellme` lens's own twin
   records that "personas were not written because the reader in front of this

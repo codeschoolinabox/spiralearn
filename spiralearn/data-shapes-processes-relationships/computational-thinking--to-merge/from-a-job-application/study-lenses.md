@@ -37,7 +37,7 @@ I'm currently building a new version of Study Lenses as a react component embedd
 
 ## The Lenses
 
-Lenses (interactive exercises generated from source code) are organized around the phase of a program's life cycle that they help learners understand ([ascii wireframe](https://github.com/codeschoolinabox/spiralearn/blob/main/src/lib/study-lenses/orchestrate/ux/wireframes.md#fresh-mount--the-default-state)). This version of study lenses currently only supports JS, but it can be adapted to support Python or other programming languages by injecting static and dynamic analysis tools for that language. Exercise types include\*:
+Lenses (interactive exercises generated from source code) are organized around the phase of a program's life cycle that they help learners understand ([ascii wireframe](https://github.com/codeschoolinabox/spiralearn/blob/main/src/lib/study-lenses/ux/wireframes.md#fresh-mount--the-default-state)). This version of study lenses currently only supports JS, but it can be adapted to support Python or other programming languages by injecting static and dynamic analysis tools for that language. Exercise types include\*:
 
 - **Parsons**: Converts learner source code into a parsons problem
 - **WriteMe**: Scaffolded practice for re-writing a program from a blank page

@@ -83,7 +83,7 @@ Three facts about that data shape every drawing below:
   **many-to-one**: an `entwined` failure bars `environment` and `evaluation` —
   the SAME geometry as a grammar break — and says something entirely different,
   because the framing is keyed by the stage that FAILED, not by the phases that
-  wait. [read: `../../languages/js/embodiments/js/derive-accessibility.ts` —
+  wait. [read: `../languages/js/embodiments/js/derive-accessibility.ts` —
   `environment` and `evaluation` both read `facts.entwined.ok`, so an `ast`
   failure and an `entwined` failure are indistinguishable in shape and differ
   only in `cause.stage`.] An earlier revision of this bullet named the
@@ -496,7 +496,7 @@ geometry is identical, character for character.** Both bar `environment` and
 `evaluation`; both leave `ast` open; both count two waiting. The only difference
 is the sentence, and that is the whole point — **the framing is keyed by the
 stage that failed, and two different stages produce this one shape** [read:
-`../../languages/js/embodiments/js/derive-accessibility.ts` — `environment` and
+`../languages/js/embodiments/js/derive-accessibility.ts` — `environment` and
 `evaluation` both read `facts.entwined.ok`, so `ast` and `entwined` origins are
 indistinguishable in geometry].
 
@@ -970,8 +970,8 @@ costs and what it does not:
 
 ## Navigation
 
-- The region: [`../README.md`](../README.md) — what the orchestrator renders and
-  the constraints these drawings respect.
+- The region: [`../orchestrate/README.md`](../orchestrate/README.md) — what the
+  orchestrator renders and the constraints these drawings respect.
 - Sibling twin documents: [`personas.md`](./personas.md) — whose competing
   demands the band is spending; [`user-journeys.md`](./user-journeys.md) — the
   journeys this arrangement was chosen against.

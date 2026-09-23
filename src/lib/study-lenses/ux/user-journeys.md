@@ -1,6 +1,6 @@
 <!-- cspell:ignore behaviour spellme unbuilt wireframes -->
 
-# user journeys — orchestrate
+# user journeys — study-lenses
 
 The second third of the user twin: the readers in [`personas.md`](./personas.md)
 moving through the instrument, written from where they sit. Not a specification
@@ -14,7 +14,7 @@ verified in a browser; the settle loop, the pane swap, the mask and the dispose
 paths are all pinned. None of that says whether a learner looking at the band
 knows where the machine is, whether four empty phases read as a lesson or as a
 breakage, or whether leaving the editor feels like a decision or a loss. So the
-journeys are written with a clock, and the places where the author does not
+journeys are written with a clock, and the places where the writer does not
 believe his own design are marked **⚠ doubt**.
 
 **These journeys are deliberately arrangement-neutral.** They name a control
@@ -27,8 +27,10 @@ comparison is now over. It is kept for the reason that outlives it: these
 journeys describe what a learner is trying to do, so they stay usable against
 whatever the region becomes, and they can judge the next arrangement too.
 
-Seven journeys. Two of them — the keyboard and the screen reader — exist because
-this region has three recorded defects that only those readers meet.
+Nine journeys: seven written for the orchestrator, and two at the end moved
+verbatim from the package's former `WORKFLOWS.md`. Two of the seven — the
+keyboard and the screen reader — exist because this region has three recorded
+defects that only those readers meet.
 
 ## Journey 1 — the program that never leaves the editor
 
@@ -354,7 +356,113 @@ this twin is where the learner's experience of waiting is written down, and
 handed across explicitly so they are not left ownerless by a document that
 cannot act on them.
 
+## Journeys 8 and 9 — the model in motion
+
+Moved here verbatim on 2026-09-23 from the package's `WORKFLOWS.md`, which was
+written before the twin convention existed and at the human's word that this
+twin is the package's. They walk the domain model's terms rather than keep a
+clock, and where the instrument does not yet do what they describe — the run
+lens, the learner-worded explanation — the journeys above and
+[`personas.md`](./personas.md) say so. The walkthroughs' own opening, its links
+re-spelled from this directory:
+
+> Two walkthroughs showing the domain model in motion. [README.md](../README.md)
+> owns the model and its glossary; [DOCS.md](../DOCS.md) owns the architectural
+> shape; this document follows the two people who meet at the package boundary —
+> the **author** embedding a snippet and the **learner** studying one — step by
+> step through that model.
+
+### Journey 8 — an author curates a snippet
+
+An educator embeds a program on their site. They hand the study environment: the
+program source; its snippet type; an initial-focus request naming the run lens
+(the run-first posture); per-lens configuration; a selected language level with
+the default **warn** posture.
+
+```mermaid
+sequenceDiagram
+    participant A as author site
+    participant O as orchestrator
+    participant L as learner
+    A->>O: program + type + run-first focus + configs + level (warn)
+    O->>O: join rosters (collisions loud) · resolve cascade per lens name
+    O->>L: rendered environment — evaluation phase, run lens focused
+    L->>O: switches lens · changes level · tweaks config (session-scoped)
+    Note over A,L: the author curates the start; the learner owns the session
+```
+
+What happens, in the model's terms:
+
+1. **At mount**, the orchestrator joins the default lens roster with anything
+   the author injects — a name or level-key collision fails loudly, right here,
+   at the author's desk. The configuration cascade resolves per lens name; the
+   learner's own tweaks will always be its final layer.
+2. **The focus request is honored, not obeyed.** The request is honored only
+   when the run lens is attached to an accessible `evaluation` phase — fit and
+   accessibility both. If the curated program didn't parse, the environment
+   falls back to normal rendering — the parse phases explain why — because an
+   initial focus is never a bypass.
+3. **Every curated choice is a default, not a lock.** Level, posture, snippet
+   type, lens, configuration: all learner-overridable for the session. There is
+   no author-side lock anywhere in the surface.
+4. **Injection is append-only.** An author can add lenses and add language
+   levels; nobody can replace or shadow a built-in, and a level's machine-facing
+   lenses come from that level's own author.
+5. **What the author never gets:** learner identity, progress, grades, or a
+   telemetry channel. Curating the stepping stone is the whole job; the path
+   belongs to the embedding LMS.
+
+### Journey 9 — a learner studies pasted code
+
+A learner pastes a program they found — any JavaScript, currently broken.
+
+```mermaid
+sequenceDiagram
+    participant L as learner
+    participant E as editor
+    participant S as study surface
+    L->>E: pastes broken JS
+    E->>S: settle — parser errors explained, later phases barred
+    L->>E: fixes the typo
+    E->>S: settle — phases open, each listing the lenses that fit
+    L->>S: selects a level · toggles strict
+    S->>L: fit marks · gutter · mask only while out of level
+    L->>S: opens the run lens (it replaces the editor)
+    S->>L: output per audience · cancel available
+    L->>S: Edit code — the editor returns, edits intact
+```
+
+1. **The broken text is already worth studying.** The `source` phase serves any
+   text; the `tokens` and `ast` phases show the parser's real error with a
+   learner-worded explanation — spelling versus grammar. Downstream phases
+   render barred, carrying the cause the upstream failure gave them.
+2. **A level never blames a typo.** With a level selected, the verdict over
+   unparsed code is undetermined: the gutter and mask name no violation, and the
+   parse phases' supports stay available even under strict — the level honestly
+   says it cannot judge yet.
+3. **Fixing the typo is the transition.** Typing settles; the program is
+   re-embodied; phases open, each listing the lenses that fit the code as it now
+   stands. Lenses that don't fit simply aren't there.
+4. **Levels are self-assessment, on demand.** The selector shows a fit mark per
+   registered level — the learner discovers where their code sits. Selecting one
+   lights the gutter for that level only; hovering surfaces its documentation.
+   Toggling **strict** turns the level into a guardrail: the study surfaces mask
+   while the code is out of level, the editor and every restoring control stay
+   alive, and the toggle lifts the guardrail at any time.
+5. **Running is studying.** The run lens lives in the `evaluation` phase: output
+   renders per audience — dialogs speak to the learner-as-user, the console to
+   the developer — and a run can be canceled. Opening the lens replaced the
+   editor and fixed the program for the excursion; returning to edit — the Edit
+   code button, or the open lens's own tray entry — disposes the lens and
+   cancels the in-flight run, and the next open mounts fresh against the code as
+   edited: every excursion is a fresh program.
+6. **The kit leaves with the learner.** Nothing above depended on the snippet
+   being curated — the same environment, phases, and lenses serve whatever code
+   they meet next.
+
 ## One thing every journey above assumes, which is not currently true
+
+(Journeys 1 to 7 — Journeys 8 and 9 walk the model, not the band.)
 
 Each journey treats what the band shows as a faithful report of what the machine
 did. There is a recorded case where it is not: when the spelling stage fails,
@@ -383,7 +491,7 @@ embodiment says; where the embodiment is wrong, that goal is a magnifier.
    reads as loss rather than commitment, the ruling that created it is still
    right and its presentation is still wrong, and those need to be judged
    separately.
-4. **Journey 4 contains a trap the author cannot see around**: if the way out of
+4. **Journey 4 contains a trap the writer cannot see around**: if the way out of
    the guardrail is easier to reach than the way back into conformance, strict
    teaches escape. That is a geometry question, and the wire-frames should be
    asked it explicitly.
@@ -391,11 +499,11 @@ embodiment says; where the embodiment is wrong, that goal is a magnifier.
    uncertainties.** They should be read as requirements, not as observations.
 6. **Journey 7 is written about an instrument that does not exist yet** — no
    model runs behind the socket today. Designing its pacing now is a bet that
-   the wait will be long. The author thinks that bet is safe and notes that it
+   the wait will be long. The writer thinks that bet is safe and notes that it
    is still a bet.
-7. **No journey here is the author's.** Every one is written by someone holding
-   the whole design in their head, which is the one reader who can never have
-   these experiences.
+7. **No journey here is its writer's own.** Every one is written by someone
+   holding the whole design in their head, which is the one reader who can never
+   have these experiences.
 
 ## Navigation
 

@@ -74,18 +74,21 @@ To run what is here:
 files, 911 tests at the authored follow-up (2026-09-22; re-measure, Track B
 moves fast).
 
-## Where this came from, and what its owners still hold
+## What its owners still hold
 
-The shelf was `lib/scheming/`, the shapes `lenses/lib/scheme/` and the drawings
-`lenses/lib/scheme-drawings/` until the layout transport's seventh commit
-(2026-09-22), which moved them here path-only under the human's word ("the
-agents building scheming/ can adjust to a path change"). The shelf's own
-documents still speak from the old place — a title `# lib/scheming`, the
-sentence "It sits under the shared lib/ tier", tree drawings, a ruling quoted
-with the old path of the shapes — and so do Track B's dated handoffs under
+The shelf, the shapes and the drawings moved here path-only under the human's
+word ("the agents building scheming/ can adjust to a path change", 2026-09-21;
+ledgered under § The layout transport, commit 7, in
+`.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md`). The
+shelf's own documents still speak from their former places — `lib/scheming/` for
+the shelf, `lenses/lib/scheme/` for the shapes, `lenses/lib/scheme-drawings/`
+for the drawings: a title `# lib/scheming`, the sentence "It sits under the
+shared lib/ tier", tree drawings, a ruling quoted with the shapes' former path —
+and so do Track B's dated handoffs under
 `.planning-handoffs/scheme-lens-migration/`; those are the peer sessions' to
-rewrite when they resume, with the move map they were sent (ledger rows
-120–122). Nothing here is authored by Track A beyond this file.
+rewrite, with the move map they hold (ledger rows 120–122). Nothing here is
+authored by Track A beyond this file and the two container READMEs under
+`lenses/`.
 
 ## Navigation
 

@@ -1,6 +1,6 @@
 <!-- cspell:ignore colour spellme wireframes -->
 
-# personas — orchestrate
+# personas — study-lenses
 
 The first third of the user twin. The region [README](../orchestrate/README.md)
 says what the orchestrator renders; this says **who is in front of it and what
@@ -11,13 +11,15 @@ This document holds no clock and no screen. A persona that acquires a timeline
 has become a journey; one that acquires a position has become a wire-frame. Both
 are sibling documents here.
 
-**Why this region owes personas at all.** The `spellme` lens declined to write
+**Why this twin owes personas at all.** The `spellme` lens declined to write
 them, and said why: _"personas were not written because the reader in front of
 this lens is the package's, not this lens's"_
 ([`../languages/js/lenses/spellme/README.md`](../languages/js/lenses/spellme/README.md)).
-That hands the debt upward. It is paid here rather than at the package root
-because the package is a body of program analysis and this region is the only
-place any of it becomes something a person touches.
+That hands the debt upward. It is paid at the package root, and written about
+the orchestrator's region, because the package is a body of program analysis and
+that region is the only place any of it becomes something a person touches (the
+twin moved here from `orchestrate/ux/` on 2026-09-23, the human's "package's
+twin").
 
 ## The claim this document exists to make
 
@@ -101,12 +103,13 @@ failed at anything.
 
 > ⚠ **doubt, and it is the largest one in this document.** The instrument cannot
 > serve this persona today. Their path is the run lens in the `evaluation`
-> phase, and there is no run lens — the package README and WORKFLOWS both
-> narrate one, and `lenses/` does not contain one. So this persona is written
-> against an intended instrument, and every wire-frame that claims to serve them
-> is claiming it about a surface nobody has built. The honest consequence: the
-> Vibetoader's needs may only be **testable** later, and an arrangement chosen
-> now on their behalf is chosen on an argument, not on an observation.
+> phase, and there is no run lens — the package README and Journey 9 in
+> [`user-journeys.md`](./user-journeys.md) both narrate one, and `lenses/` does
+> not contain one. So this persona is written against an intended instrument,
+> and every wire-frame that claims to serve them is claiming it about a surface
+> nobody has built. The honest consequence: the Vibetoader's needs may only be
+> **testable** later, and an arrangement chosen now on their behalf is chosen on
+> an argument, not on an observation.
 
 ## The reader who does not see the screen
 
@@ -189,12 +192,13 @@ category error rather than a feature:
 - **The observer.** Nothing leaves this region, and no session choice outlives
   the session — so no arrangement may depend on remembering what this learner
   did last time, and none may render an affordance whose only purpose is to be
-  reported. Stated as a constraint on the arrangement rather than on the
-  package: a sibling region exists whose stated job is to gather and report use
-  patterns, and reconciling that with the package's own "no telemetry channel
-  leaves the study surface" is not this twin's to do. What binds here is
-  narrower and unaffected by how that resolves — **the band answers to the
-  learner in front of it, never to a reader elsewhere.**
+  reported. Stated as a constraint on the arrangement as well as on the package:
+  a sibling region was planned whose stated job was to gather and report use
+  patterns, and the human withdrew it rather than reconcile it with the
+  package's own "no telemetry channel leaves the study surface" (2026-09-23:
+  "this can go away entirely"). What binds here is narrower and holds either way
+  — **the band answers to the learner in front of it, never to a reader
+  elsewhere.**
 
 ## The four audiences — readers of the output, not users of the instrument
 
@@ -225,9 +229,12 @@ as a control that failed to load.
 4. **"What they can afford" is the weakest claim in every section.** Each one is
    an assertion about a reader's patience, made by an author who is not that
    reader, and none of them has been observed.
-5. **The author persona has no journey.** Their whole experience is a mount that
-   either works or throws, which is why no journey is written for them — but
-   that also means nothing in this twin tests whether the failure is legible.
+5. **The author persona's one journey is the walkthrough moved in from the
+   package's former `WORKFLOWS.md`** — Journey 8 in
+   [`user-journeys.md`](./user-journeys.md). Their whole experience at the
+   instrument is a mount that either works or throws, and that walkthrough
+   follows them through the model's terms, not through a clock — so nothing in
+   this twin yet tests whether the failure is legible.
 
 ## Navigation
 

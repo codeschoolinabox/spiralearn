@@ -1,4 +1,4 @@
-# embody
+# embodiments
 
 The embodiment spine. Every region that renders or consults the program works
 from one question — _what is true about this program?_ — and the answer is built

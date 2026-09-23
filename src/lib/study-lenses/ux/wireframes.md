@@ -1,6 +1,6 @@
 <!-- cspell:ignore affordances spellme undrawn wireframes -->
 
-# wireframes — orchestrate
+# wireframes — study-lenses
 
 The spatial third of the user twin. [`personas.md`](./personas.md) says who is
 in front of this region; [`user-journeys.md`](./user-journeys.md) says what
@@ -33,20 +33,21 @@ arrangement cannot work without; read as a totality over the DATA, it is exact.
 **A totality is only worth the sweep that produced it, and this one has now been
 swept three times, finding a hole each time.** The **snippet type** was missing
 while being drawn in every full-frame drawing. The **selected level's cause**
-was missing while the blocked overlay drew it twice — `README.md` § Enforcement
-names that content outright ("The blocked state names the level and the first
-violation, or the type-admission cause") and `glossary · assessment` confirms
-the region holds it. And **the source** was missing while every code box drew
-it, though it is the region's only required input [read: `types.ts`
-`StudyLensesProperties` — "The program source"] and `README.md` states that "the
-`snippet` prop is the source text alone", the package glossary's _snippet_ being
-that prop together with its `type` — so the contract granted half a snippet.
-**Both the cause and the source were granted in one pass, rather than one
-granted and the other declared** (human ruling 2026-08-26) — a totality with a
-declared hole is not a totality. The first was found by a reviewer, the second
-by a reviewer, the **third by an instrument** — `RESUME.md` § The instruments,
-CP-η check 4, which walks every drawn datum and asks whether this list grants
-it. **Read the list as complete only as far as that check is green.**
+was missing while the blocked overlay drew it twice — `../orchestrate/README.md`
+§ Enforcement names that content outright ("The blocked state names the level
+and the first violation, or the type-admission cause") and
+`glossary · assessment` confirms the region holds it. And **the source** was
+missing while every code box drew it, though it is the region's only required
+input [read: `../orchestrate/types.ts` `StudyLensesProperties` — "The program
+source"] and `../orchestrate/README.md` states that "the `snippet` prop is the
+source text alone", the package glossary's _snippet_ being that prop together
+with its `type` — so the contract granted half a snippet. **Both the cause and
+the source were granted in one pass, rather than one granted and the other
+declared** (human ruling 2026-08-26) — a totality with a declared hole is not a
+totality. The first was found by a reviewer, the second by a reviewer, the
+**third by an instrument** — `RESUME.md` § The instruments, CP-η check 4, which
+walks every drawn datum and asks whether this list grants it. **Read the list as
+complete only as far as that check is green.**
 
 ```text
 per phase, in the machine's fixed order:
@@ -503,7 +504,8 @@ indistinguishable in geometry].
 **Drawn rather than declared undrawn**, because this document's own rule is that
 a shape asserted and never drawn is how the single-constant defect survived
 eight AR-1 rounds — and until now the third framing was the asserted-and-undrawn
-one, authored in `README.md` and appearing nowhere else in the package.
+one, authored in `../orchestrate/README.md` and appearing nowhere else in the
+package.
 
 **What it is honest about.** `entwined` and `environment` fail only as guarded
 defects of the embodiment, reported loudly — so a learner meets this sentence
@@ -774,8 +776,8 @@ rearrangement here:
   that restore conformance" and its own members falsified it twice: the guide
   restores nothing, and the strict toggle lifts the boundary rather than
   conforming to it. Two of them are not controls at all — the roster and its
-  size live in `README.md` § Enforcement, which this list cites rather than
-  restates.
+  size live in `../orchestrate/README.md` § Enforcement, which this list cites
+  rather than restates.
 - **Edit code is in the control row, leading, whenever an excursion is open**,
   and it is the guaranteed way home. It is never drawn inside the pane and never
   below it: a class-2 control inside the maskable container would be covered by

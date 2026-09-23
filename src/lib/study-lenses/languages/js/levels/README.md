@@ -16,11 +16,14 @@ which owns the spine and the injection recipe.
 - [`scaffold/`](./scaffold/README.md) — the injected-only exemplar level: it
   exercises the injection path and is never on the built-in roster.
 
-Both sat under the package's `language-levels/` until the layout transport's
-fourth commit (2026-09-22). jej's notional machine is jej's ("the current js nm
-only applies to jej, so should be under js/levels/jej/" — the human,
-2026-09-21): a projection of the JavaScript canon, which is itself unwritten
-until the language's Phase 0.
+Both live under the language — "levels/ at all depths", the layout ruling of
+2026-09-20/21 (their move here from the package's `language-levels/` is ledgered
+under § The layout transport, commit 4, in
+`.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md`). jej's
+notional machine is jej's ("the current js nm only applies to jej, so should be
+under js/levels/jej/" — the human, 2026-09-21): a projection of the JavaScript
+canon, which is itself unwritten until the unit the human numbers for it authors
+it.
 
 ## Navigation
 

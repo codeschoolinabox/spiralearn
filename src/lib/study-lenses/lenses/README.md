@@ -3,11 +3,11 @@
 # lenses
 
 The **text lenses** — the lenses that read a program as characters and take the
-snippet alone — and the helpers they share. A text lens still works when the
-program is broken: parsons scrambles lines, writeme writes into a blank. Every
-lens that instead reads a structure the language defines lives with its language
-under [`../languages/<id>/lenses/`](../languages/README.md), and the contract
-both kinds satisfy is [`../contracts/lenses/`](../contracts/lenses/README.md).
+snippet alone — and their helpers. A text lens still works when the program is
+broken: parsons scrambles lines, writeme writes into a blank. Every lens that
+instead reads a structure the language defines lives with its language under
+[`../languages/<id>/lenses/`](../languages/README.md), and the contract both
+kinds satisfy is [`../contracts/lenses/`](../contracts/lenses/README.md).
 
 ## What lives here
 
@@ -16,7 +16,8 @@ lenses/
   README.md                this file — the text-lens shelf, and the line that puts a lens here
   parsons/                 reorder the program's lines — a text lens
   writeme/                 write the program from a prompt — a text lens
-  lib/                     helpers shared by lenses (Track B's README; React-free, lens-agnostic)
+  lib/                     the text lenses' helpers — plain TypeScript, no React (Track B's README; lens-agnostic)
+  components/              ○ none yet — React the text lenses would share, core logic beside the view
   agent-lenses.concept.md  a concept note on agent-driven lenses (not a lens)
 ```
 
@@ -25,16 +26,38 @@ lenses/
 - [`writeme/`](./writeme/README.md) — the blank-page exercise: the learner
   writes the program; the lens supplies the editor, the keyword vocabulary and
   the snippet-free autocomplete.
-- [`lib/`](./lib/README.md) — the shared helpers: `seeded-random`,
-  `snippet-free-autocomplete` and `js-keywords`; a helper used by one lens lives
-  in that lens's own `lib/`.
+- [`lib/`](./lib/README.md) — the text lenses' helpers: `seeded-random`,
+  `snippet-free-autocomplete` and `js-keywords` (today writeme imports the
+  autocomplete, the autocomplete reads the keyword table, and nothing but its
+  own test imports `seeded-random` — measured 2026-09-23:
+  `git grep -lE "lib/(seeded-random|snippet-free-autocomplete|js-keywords)" -- 'src/lib/study-lenses/lenses/*.ts' 'src/lib/study-lenses/lenses/*.tsx' ':!src/lib/study-lenses/lenses/lib'`
+  → `writeme/index.tsx`); the shelf's own README asks that a helper used by
+  exactly one lens live in that lens's own `lib/` — Track B's rule, stricter
+  than the package's since 2026-09-23 and no longer required by it (ledger
+  row 156) — and nothing a machine lens imports sits here. The three stay on
+  this shelf because later text lenses may want them — a seeded shuffle, an
+  editor's completion without snippet templates, a keyword table — and, being
+  single-file leaves on a shelf outside any module, they are documented in the
+  shelf's own README rather than a DOCS (the package sketch's ownership
+  statement; the agent's choice on the human's delegation, 2026-09-23). The
+  package's rule for every shelf is **up-or-across**: a member may sit on any
+  shelf every importer reaches by going up or across (human rulings 2026-09-23;
+  the package glossary states it). Components more than one lens shares —
+  stateful ones as well, each with its core logic in plain TypeScript, tested
+  apart from its React view — live in a `components/` shelf every importer
+  reaches: `lenses/components/` if two text lenses ever share one, a language's
+  `lenses/components/` for its own, the package's `components/` when the
+  orchestrator or a second language shares it (the same ruling; none exists
+  yet). The shelf's own README states a React-free rule for lens helpers, Track
+  B's; the ruling confirms it for every `lib/` and gives React its own directory
+  (ledger row 156).
 - `agent-lenses.concept.md` — a concept note, kept where it was written.
 
 ## The line: text lens, machine lens
 
-The human ruled the line on 2026-09-21 ("all clear!"), and its home is the lens
-contract's README (U3's Phase 0 writes it there); it is carried here early,
-verbatim, because this shelf is defined by it.
+The human ruled the line on 2026-09-21 ("all clear!"); its home is the lens
+contract's README (U3's Phase 0 writes it there; it is not there yet), and it is
+carried here early, verbatim, because this shelf is defined by it.
 
 The line is what a lens **reads**, never why it reads it or how simplified its
 picture is:
@@ -90,19 +113,22 @@ close them — so their kind is not in question; the residue is. Where a text
 lens's per-language _data_ lives when Scheme arrives (a keyword table, the
 comment-marker table the light-layer allowance names) — here as `lib/<lang>-…`,
 under `languages/<id>/`, or behind a registry — is open, and is U3's to decide
-before `types.ts` locks (raised by the follow-up's ar-1).
+before the lens contract's `types.ts` locks (raised by the follow-up's ar-1).
 
 ## Why this shelf is thin
 
-Before the layout transport of 2026-09-21/22 this directory held every lens and
-the lens contract. The five machine lenses that read the JavaScript embodiment
-(scanme, spellme, quiz, socratize, debug-props) now live under
-[`../languages/js/lenses/`](../languages/js/README.md), the Scheme drawings
-under [`../languages/scm/lenses/lib/drawings/`](../languages/scm/README.md), and
-the contract under [`../contracts/lenses/`](../contracts/lenses/README.md). What
-stays is what reads text. `lib/` is Track B's document, written for the shared
-helpers before the move; it still names the Scheme members it used to hold, and
-its owners rewrite it when they resume (ledger row 121).
+This directory holds neither every lens nor the lens contract. The five machine
+lenses that read the JavaScript embodiment (scanme, spellme, quiz, socratize,
+debug-props) live under [`../languages/js/lenses/`](../languages/js/README.md)
+because they read that embodiment; the Scheme drawings under
+[`../languages/scm/lenses/lib/drawings/`](../languages/scm/README.md) because
+Scheme's lenses share them; the contract under
+[`../contracts/lenses/`](../contracts/lenses/README.md) beside the other three
+kinds (each move is ledgered under § The layout transport, commits 5 to 7, in
+`.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md`). What
+stays is what reads text. `lib/`'s README is Track B's document, written for the
+shared helpers when the Scheme members sat here; it still names them, and its
+owners rewrite it when they resume (ledger row 121).
 
 ## Navigation
 

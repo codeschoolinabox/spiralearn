@@ -1,4 +1,4 @@
-# embody — Architecture & Decisions
+# embodiments — Architecture & Decisions
 
 Spine-level architecture for the contract described in [README.md](./README.md).
 The package sketch ([../../DOCS.md](../../DOCS.md)) owns the package-level shape

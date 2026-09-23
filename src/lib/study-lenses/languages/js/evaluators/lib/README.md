@@ -9,12 +9,20 @@ same admission logic: today's consumers are `run/` and `intercept/` beside this
 shelf, and a consumer arriving from beyond the language is not a violation but
 the hoisting trigger — the member moves to the package's
 [`lib/`](../../../../lib/README.md), it is not imported across the boundary in
-place. That trigger fired at the layout transport (2026-09-21): the human asked
-of two members, "could these ever be used by other language evaluators?", and
-the measured answer was yes, so `execution-handle/` and `environment-refusal/`
-now sit in the package's `lib/` and are listed below as what left.
+place. The human put that question to two members once — "could these ever be
+used by other language evaluators?" (2026-09-21) — the measured answer was yes,
+and they moved up; `execution-handle/` and `environment-refusal/` came back to
+this shelf on 2026-09-23, where their only importers are (their trip up to the
+package's `lib/` and back is ledgered under rows 90 and 158 in
+`.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md`), and move
+up again the day a second language's evaluators import them. The admission rule
+of 2026-09-05 stands beside the package's shelf rule, **up-or-across** (human
+rulings 2026-09-23), which lets a member sit higher than its importers need and
+does not require it. Since 2026-09-23 the consumer from beyond the language that
+hoists is a second language's; the orchestrator or a contract importing from
+here would be a dated edge to retire (the package glossary's **up-or-across**).
 
-Modules here are free to import down into the package's shared
+Modules here are free to import, going up, the package's shared
 [`lib/`](../../../../lib/README.md) leaves and into the language's own
 [`../../lib/`](../../README.md). Type imports follow the same arrow: a module
 here may import types from the leaves it consumes (and re-export them through
@@ -57,14 +65,18 @@ above is the carried practice, and this sentence is the measured exception.
   semantics tracer's event/config surface; host-agnostic — a future tracer
   evaluator hosts it on the engine).
 
-What left this shelf for the package's `lib/` at the transport:
+Two members both evaluators share, on this shelf where their importers are:
 
-- `environment-refusal/` →
-  [`./environment-refusal/README.md`](./environment-refusal/README.md) — the
-  shared environment refusal, worded once for `Worker` and `SharedArrayBuffer`.
-- `execution-handle/` →
-  [`./execution-handle/README.md`](./execution-handle/README.md) — the factory
-  behind the kind's consumption laws.
+- [`environment-refusal/`](./environment-refusal/README.md) — the engine-backed
+  evaluators' shared environment refusal: the machinery's two prerequisites
+  (`Worker`, `SharedArrayBuffer`) read and worded once, so no two evaluators
+  drift on the sentence; host capabilities any worker-hosted evaluator of any
+  language needs.
+- [`execution-handle/`](./execution-handle/README.md) — the execution-handle
+  library: the factory that constructs the evaluator kind's handles, so the
+  consumption laws every evaluator promises (inert creation, ignition, a
+  memoized result, cancel, streaming) are built once and obeyed structurally; it
+  imports only the kind contract's types.
 
 ## Navigation
 

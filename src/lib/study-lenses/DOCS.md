@@ -2,8 +2,9 @@
 
 Package-level architecture for the study environment described in
 [README.md](./README.md): what shape a correct implementation takes, at the root
-abstraction level. Each region's own DOCS.md zooms into its internals; this
-document constrains only the package-level shape.
+abstraction level. Each module's own DOCS.md zooms into its internals, and each
+contract owns a sketch under `contracts/<kind>/DOCS.md`; § Out of scope says
+where each lives. This document constrains only the package-level shape.
 
 ## Architectural sketch
 
@@ -136,7 +137,24 @@ flowchart TD
   machinery consumed by lenses.
 - **Reporting back to the host** — no data or telemetry channel leaves the study
   surface, and no session choice persists beyond the session.
-- **Region internals** — each region (orchestrator, lenses, evaluators, language
-  levels, the embodiment factory, shared leaves) owns its own architecture in
-  its own DOCS.md; this sketch binds only the package-level shape and the seams
-  above.
+- **Module internals** — each role of the story (orchestrator, lenses,
+  evaluators, language levels, the embodiment factory, shared leaves) is laid
+  out along the language axis, and each module in it owns its own architecture
+  in its own DOCS.md: the orchestrator's under `orchestrate/`, a lens's under
+  `lenses/<name>/` or `languages/<id>/lenses/<name>/`, an evaluator's and a
+  level's under its language, an embodiment module's under
+  `languages/<id>/embodiments/<module id>/`, a shared leaf's or a shared
+  component's on the shelf that holds it (`lib/<name>/`, `components/<name>/`,
+  at any level a shelf may sit); each contract owns its sketch under
+  `contracts/<kind>/DOCS.md`. A container directory carries a README and no
+  sketch — `contracts/`, `lenses/`, `languages/`, a language directory, its kind
+  directories, and a shelf whose entries are module directories; a `lib/` whose
+  entries are files is its enclosing module's machinery, under that module's
+  DOCS.md; a shelf outside any module whose entries are single-file leaves — the
+  package's `lib/utils/`, the text lenses' `lib/` — documents each leaf in its
+  README, and a leaf that grows into several files serving one contract becomes
+  a module and owes its own DOCS.md (human ruling 2026-09-21;
+  [DEV.md § Directory Documentation Convention](../../../DEV.md#directory-documentation-convention)).
+  The deprecated evaluators' tree, read-only until its ruled deletion, is
+  outside this statement. This sketch binds only the package-level shape and the
+  seams above.

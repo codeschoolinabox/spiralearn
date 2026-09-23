@@ -2,11 +2,14 @@
 
 # js
 
-JavaScript: the package's first language, complete on every kind. Everything
-under this directory knows JavaScript — acorn's tokens and syntax tree,
-eslint-scope's scopes, the engine that runs a program in a worker — and nothing
-outside it needs to. The language-agnostic contracts every member satisfies are
-in [`../../contracts/`](../../contracts/README.md).
+JavaScript: the package's first language, complete on every kind. Almost
+everything under this directory knows JavaScript — acorn's tokens and syntax
+tree, eslint-scope's scopes, the engine that runs a program in a worker — and
+nothing outside it needs to; the evaluators' shelf also holds two members that
+know none of it, `execution-handle` and `environment-refusal`, here because only
+JavaScript's evaluators import them (**up-or-across**; ledger row 158). The
+language-agnostic contracts every member satisfies are in
+[`../../contracts/`](../../contracts/README.md).
 
 ## What lives here
 
@@ -41,7 +44,8 @@ js/
   [`intercept/`](./evaluators/intercept/README.md) (runs it and pauses at the
   seams a lens asks about), both built on the engine and on the shelf
   [`evaluators/lib/`](./evaluators/lib/README.md) (the guarded worker base, the
-  iteration guard, step instrumentation).
+  iteration guard, step instrumentation, the execution handle and the
+  environment refusal).
 - [`levels/`](./levels/README.md) — [`jej/`](./levels/jej/README.md), Just
   Enough JavaScript, the first level, with its own `notional-machine.md` and
   `.svg` (a projection of the language, moved as a strict copy — human ruling
@@ -66,38 +70,55 @@ js/
 ## Notional machines under this directory
 
 The language's canon — `languages/js/notional-machine.md` — is not yet written;
-it is authored at the package-level Phase 0 or at this language's own, composed
-from the reader's model and the engine's, never by transport. Until then three
-notional machines sit under this directory, each a lens on the canon to come:
-the reader's
-([`embodiments/js/notional-machine.md`](./embodiments/js/notional-machine.md)),
+it is composed from the reader's model and the engine's by the unit the human
+numbers for it, never by transport, and the package-level Phase 0 states the
+rule without authoring it (human ruling 2026-09-22). Until then eight notional
+machines sit under this directory, each a lens on the canon to come [measured
+2026-09-23: `git ls-files src/lib/study-lenses/languages/js | grep -c
+'notional-machine\.md$'` → 8; the tree moves, so re-measure rather than quoting
+this]: the reader's
+([`embodiments/js/notional-machine.md`](./embodiments/js/notional-machine.md));
 jej's ([`levels/jej/notional-machine.md`](./levels/jej/notional-machine.md), a
 projection — "they only provide a filter on static code for the orchestrator to
-gate"), and the questioning family's
-([`lib/questioning/notional-machine.md`](./lib/questioning/notional-machine.md)).
+gate"); the engine's
+([`lib/engine/notional-machine.md`](./lib/engine/notional-machine.md)); the
+questioning family's
+([`lib/questioning/notional-machine.md`](./lib/questioning/notional-machine.md))
+and the quizzers'
+([`lib/questioning/quizzing/notional-machine.md`](./lib/questioning/quizzing/notional-machine.md));
+and three under the evaluators — run's
+([`evaluators/run/notional-machine.md`](./evaluators/run/notional-machine.md)),
+intercept's
+([`evaluators/intercept/notional-machine.md`](./evaluators/intercept/notional-machine.md))
+and step instrumentation's
+([`evaluators/lib/step-instrumentation/notional-machine.md`](./evaluators/lib/step-instrumentation/notional-machine.md)).
 The evaluator **kind's** notional machine is the contract's, at
 [`../../contracts/evaluators/notional-machine.md`](../../contracts/evaluators/notional-machine.md),
 and models the kind, not JavaScript's execution. A module here without its own
-inherits the canon (the inheritance clause the language axis's README states and
-the first DEV.md amendment after the transport carries into the documentation
-convention).
+inherits the canon (the inheritance clause DEV.md § Directory Documentation
+Convention carries, amended 2026-09-22, and the language axis's README
+restates).
 
-## Where this came from
+## What reaches in from outside
 
-Every member here sat elsewhere until the layout transport of 2026-09-21/22: the
-leaves under the package's `lib/`, the module under `embody/js/`, the evaluators
-under `evaluators/`, the levels under `language-levels/`, the lenses under
-`lenses/`, translations at the package root. Each move is a path-only commit
-with its own nullity proof, ledgered in
-`.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md` § The
-layout transport (rows 70–129). Edges into this directory from outside it,
-measured at the authored follow-up: the three contract edges (ledger rows
-112–114, U3/U4/U5); the orchestrator's imports of the module, its
-lifecycle-phase order, `lib/distilling` and the level roster — by design until
-the language table lands; one page, `src/pages/engine-script-axis-gate.tsx`,
-reaching `lib/engine` from outside the package; and the quarry's imports of
-`lib/engine` and `lib/loop-guard`, which its ruled deletion retires. The
-language axis's README states the rule.
+Everything that knows JavaScript lives under this directory by the layout ruling
+of 2026-09-20/21 ("with embody/, lenses/, evaluators/, levels/ and the JS-only
+lib/ leaves under each language"); each member's move here is a path-only commit
+with its own nullity proof, ledgered under § The layout transport (rows 70–129)
+in `.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md`. Edges
+into this directory from outside it, measured at the authored follow-up
+(2026-09-22; re-measure rather than quoting): the three contract edges (ledger
+rows 112–114, each its contract's Phase 0 to retire); the orchestrator's imports
+of the module, its lifecycle-phase order, `lib/distilling` and the level roster
+— by design until the language table lands; one page,
+`src/pages/engine-script-axis-gate.tsx`, reaching `lib/engine` from outside the
+package; and `evaluators-deprecated/`'s imports of `lib/engine` and
+`lib/loop-guard`, which its ruled deletion retires. The language axis's README
+states the rule. Older documents across the package still name the former homes
+— the package's `lib/<leaf>/` for the leaves, `embody/js/` for the module,
+`evaluators/` for the evaluators, `language-levels/` for the levels,
+`lenses/<name>/` for the lenses, translations at the package root — and wherever
+they do, they mean these directories.
 
 ## Navigation
 

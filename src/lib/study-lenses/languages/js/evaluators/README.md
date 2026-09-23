@@ -17,16 +17,19 @@ streaming evaluator in a worker.
 - [`intercept/`](./intercept/README.md) — runs the program and pauses at the
   seams a lens asks about, answering the lens's questions before going on.
 - [`lib/`](./lib/README.md) — the shelf: the guarded worker base, the iteration
-  guard and step instrumentation; two members that turned out generic
-  (`execution-handle`, `environment-refusal`) moved to the package's `lib/` at
-  the transport (ruled generic, 2026-09-21).
+  guard, step instrumentation, and the two members both evaluators share —
+  `execution-handle` and `environment-refusal` — on this shelf where their
+  importers are (ruled generic on 2026-09-21 and hoisted, back on 2026-09-23
+  since nothing else imports them — ledger row 158).
 
-Both evaluators and the shelf sat under the package's `evaluators/` until the
-layout transport's third commit (2026-09-22) — "evaluators … under each
-language", the layout ruling of 2026-09-20/21; the kind's contract, README, DOCS
-and notional machine moved to `contracts/evaluators/` at the sixth. A future
-evaluator — the real-window `danger` evaluator the quarry still holds — is a
-post-U4 unit of its own (ledger row 87).
+Both evaluators and the shelf live under the language — "evaluators … under each
+language", the layout ruling of 2026-09-20/21 — and the kind's contract, README,
+DOCS and notional machine live with the other contracts under
+`contracts/evaluators/` (the moves are ledgered under § The layout transport,
+commits 3 and 6, in
+`.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md`). A future
+evaluator — the real-window `danger` evaluator `evaluators-deprecated/` still
+holds — is a post-U4 unit of its own (ledger row 87).
 
 ## Navigation
 

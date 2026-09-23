@@ -27,7 +27,7 @@ when more than one opts in on a snippet the orchestrator offers the choice — a
 fence's, else the learner's session choice, else the first in roster order
 (human ruling 2026-09-17). The contract every module here satisfies is
 [`../../../contracts/embodiments/`](../../../contracts/embodiments/README.md),
-and its join contract is the bar a second module is held to.
+and its join contract says what a second language is held to.
 
 ## Navigation
 

@@ -68,15 +68,16 @@ imports the JS module's `Facts` type (`lenses/types.ts` — U3), the evaluator
 contract and its test import the JS module (`evaluators/` — U4), and the level
 contract imports two JS leaves' types (`levels/types.ts` — U5). Until they are
 gone the contracts tier of the boundary rule — `contracts/**` imports only
-`contracts/**` — is stated in DEV.md § Module Boundaries and not encoded (ledger
-rows 112–114); the two tiers that are encoded, no region into a sibling's `lib/`
-and no language into another, hold today (the first DEV.md amendment after the
-transport, 2026-09-22). Other edges into `languages/js/` are by design or
-foreign, not the contracts': the orchestrator's imports of the JS module and the
-level roster (by design until the language table lands), a page under
-`src/pages/` reaching the language's `lib/engine` from outside the package, and
-`evaluators-deprecated/`'s imports of `lib/engine` and `lib/loop-guard`, which
-its ruled deletion retires.
+`contracts/**` — is stated in
+[DEV.md § Module Boundaries](../../../../DEV.md#module-boundaries) and not
+encoded (ledger rows 112–114); the two tiers that are encoded, no region into a
+sibling's `lib/` and no language into another, hold today (the first DEV.md
+amendment after the transport, 2026-09-22). Other edges into `languages/js/` are
+by design or foreign, not the contracts': the orchestrator's imports of the JS
+module and the level roster (by design until the language table lands), a page
+under `src/pages/` reaching the language's `lib/engine` from outside the
+package, and `evaluators-deprecated/`'s imports of `lib/engine` and
+`lib/loop-guard`, which its ruled deletion retires.
 
 Two of the four kinds already have a second language's member on the way: the
 Scheme levels are the Track B campaign's, the Scheme embodiment module is Track

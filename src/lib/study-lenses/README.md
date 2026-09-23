@@ -448,43 +448,33 @@ documents, and UI copy use them consistently.
   uses, each with its core logic in plain TypeScript tested apart from its view
   (human rulings 2026-09-23). Where a shelf may sit, and who may import it, is
   **up-or-across**.
-- **up-or-across** (shelf placement) — the one rule for where a shelf's members
-  may sit and who may import them (human ruling 2026-09-23: "things would go in
-  the lowest lib level that allows import-up|across access only (eg. no up-down
-  paths)"; then, at U0's third design review, the lowest-level half dropped —
-  "should we dash this rule and let things sit at higher-than-lowest shelf? was
-  that an overly-restricitve rule with no benefit?", answered "Never-down only"
-  — and this name chosen the same day over "lexical", which the package already
-  spends on lexical stages, seams and scopes). Any directory may hold a shelf
-  except the axis `languages/`. An importer takes from its own directory's
-  shelves and every enclosing directory's, or from its own module's files (up),
-  or from a sibling's public surface — its `index.ts` or `types.ts`, DEV.md §
-  Module Boundaries (across) — and never from a sibling's shelf (down); a shelf
-  member importing another member of its shelf is going up, since that shelf is
-  its enclosing directory's, and a test file is an importer like any other. A
-  shared thing may sit on any shelf every importer reaches that way: the lowest
-  such shelf is not required, and where it goes is the author's judgement. When
-  a new importer cannot reach a leaf, who it is decides: a second language
-  hoists it to the package's `lib/` (a language never imports another — the
-  eslint config's tier 2); the orchestrator or a contract does not, since
-  neither may know a language (the courier model, human ruling 2026-09-17; "all
-  contracts should be language-agnostic", human ruling 2026-09-22), so its edge
-  is a dated exception a Phase 0 retires (`STUDY_LENSES_LIB_EXCEPTIONS` in
-  `eslint.config.mjs`; DEV.md § Module Boundaries; ledger rows 56 and 112–114);
-  and a React component the orchestrator and the lenses share goes to the
-  package's `components/`, because the human's "orchestrator and lenses can even
-  share" covers components, not leaves. Two narrower rules sit on top:
-  `contracts/` imports only `contracts/` (DEV.md § Module Boundaries, stated and
-  not yet encoded), and a leaf on the package's `lib/` or a language's `lib/`
-  reaches a contract only for structural fact-types, type-only, when that
-  structure is the leaf's own subject (`lib/README.md`, human ruling 2026-08-18)
-  — a kind directory's shelf imports its own kind's contract types
-  (`languages/js/evaluators/lib/README.md`), and a region's own shelf is that
-  region's machinery (`orchestrate/lib/`). The eslint tiers encode never-down
-  between the regions for each region's top-level `lib/` only; nested shelves
-  (`languages/js/evaluators/lib/`, `lenses/writeme/lib/`) and `components/` are
-  unencoded until the code commit after U0 that lands the shelf test (ledger row
-  157).
+- **up-or-across** (shelf placement) — where a shelf's members may sit and who
+  may import them (human rulings 2026-09-23: "things would go in the lowest lib
+  level that allows import-up|across access only (eg. no up-down paths)"; then
+  "or should we dash this rule and let things sit at higher-than-lowest shelf?
+  was that an overly-restricitve rule with no benefit?" and, to the agent's
+  assessment, "Never-down only"). Any directory may hold a shelf except the axis
+  `languages/`. An importer takes from its own directory's shelves and every
+  enclosing directory's, or from its own module's files (up), or from a
+  sibling's public surface — its `index.ts` or `types.ts` (across) — and never
+  from a sibling's shelf (down); a shelf member taking another member of its
+  shelf is going up, and a test file is an importer like any other. A shared
+  thing may sit on any shelf every importer reaches that way; the lowest is not
+  required. When a new importer cannot reach a leaf, who it is decides: a second
+  language hoists it to the package's `lib/`, since a language never imports
+  another; the orchestrator or a contract does not, since neither may know a
+  language (the courier model, human ruling 2026-09-17; "all contracts should be
+  language-agnostic", human ruling 2026-09-22), so its edge is a dated exception
+  a Phase 0 retires (`STUDY_LENSES_LIB_EXCEPTIONS` in `eslint.config.mjs`); and
+  React the orchestrator and the lenses share goes to the package's
+  `components/`, because the human's "orchestrator and lenses can even share"
+  covers components, not leaves. Two narrower rules sit on top: `contracts/`
+  imports only `contracts/`, and a leaf on the package's `lib/` or a language's
+  `lib/` reaches a contract only for structural fact-types, type-only, when that
+  structure is its own subject (`lib/README.md`, human ruling 2026-08-18); a
+  kind directory's shelf imports its own kind's contract types, and a region's
+  own shelf is that region's machinery. The boundaries are
+  [DEV.md § Module Boundaries](../../../DEV.md#module-boundaries).
 - **canon** — a language's one notional machine,
   `languages/<id>/notional-machine.md`; every module beneath it is a lens on the
   canon (human ruling 2026-09-21).
@@ -498,8 +488,10 @@ documents, and UI copy use them consistently.
   entries are files is its enclosing module's machinery, under that module's
   DOCS, or, outside any module, documents its single-file leaves in its README);
   it carries a README written for a cold start and no DOCS (human ruling
-  2026-09-21). A directory holding a README ahead of any code is a module in
-  Phase 0, not a container: it owes its DOCS at step 0.3.
+  2026-09-21; the file-entry clauses, human ruling 2026-09-23 —
+  [DEV.md § Directory Documentation Convention](../../../DEV.md#directory-documentation-convention)).
+  A directory holding a README ahead of any code is a module in Phase 0, not a
+  container: it owes its DOCS at step 0.3.
 - **evaluator** — the headless runner kind of study utility: its main operation
   executes code and emits events. Evaluators are consumed by lenses and never
   rendered themselves; a lens is never an evaluator. (Deliberately not "the
@@ -564,9 +556,10 @@ documents, and UI copy use them consistently.
 Six roles, mirroring the story above — roles, not directories, and not the
 boundary rule's regions either (those are the entries of `STUDY_LENSES_REGIONS`
 in `eslint.config.mjs` — `contracts`, `lenses`, `orchestrate`, `lib` and one per
-language — DEV.md § Module Boundaries). Each module documents itself in its own
-README and DOCS; a container directory carries a README alone (human ruling
-2026-09-21). (Solid arrows: builds or drives; dotted: consults.)
+language — [DEV.md § Module Boundaries](../../../DEV.md#module-boundaries)).
+Each module documents itself in its own README and DOCS; a container directory
+carries a README alone (human ruling 2026-09-21). (Solid arrows: builds or
+drives; dotted: consults.)
 
 ```mermaid
 flowchart TD
@@ -663,13 +656,14 @@ study-lenses/
   the guide, the composition root — and nothing that reports on the learner (a
   planned `telemetry/` withdrawn by the human, 2026-09-23: "this can go away
   entirely"); the study, which lenses sit on which phase, is assembled here and
-  nowhere else, though the JavaScript module still computes it too today (the
-  **study** entry). The package's user twin, `ux/` at the root, models the
-  readers this component serves and the interface it renders — the orchestrator
-  is where a person meets the package, so the twin is drawn there (human rulings
-  2026-09-23: "move it!", on the agent's recommendation, and "package's twin");
-  whether a module without a `ux/` of its own inherits the package's is the
-  human's to rule (ledger row 163).
+  nowhere else, though today the JavaScript module computes it and the
+  orchestrator reads it off the embodiment (the **study** entry). The package's
+  user twin, `ux/` at the root, models the readers this component serves and the
+  interface it renders — the orchestrator is where a person meets the package,
+  so the twin is drawn there (human rulings 2026-09-23: "move it!", on the
+  agent's recommendation, and "package's twin"); whether a module without a
+  `ux/` of its own inherits the package's is the human's to rule (ledger row
+  163).
 - [`lib/`](./lib/README.md) holds the package's shelf of generic leaves — the
   local LLM runtime and, since the human's instruction of 2026-09-22, the
   package's own copy of the deep-object utilities, so that no import in the

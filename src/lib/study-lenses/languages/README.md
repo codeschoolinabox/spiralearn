@@ -67,13 +67,14 @@ of levels, "they only provide a filter on static code for the orchestrator to
 gate. they truly define sub-languages not different languages." So a module
 under a language directory without its own `notional-machine.md` inherits the
 language's canon, and one that carries its own is specifying otherwise —
-re-interpretive, subtractive, never a second language. DEV.md § Directory
-Documentation Convention carries the inheritance clause (amended 2026-09-22);
-this paragraph restates it for the axis. Until a language's canon is written, a
-module without its own document has nothing to inherit — the agent's reading of
-the rule, not a ruling — and the JavaScript canon is authored by the unit the
-human numbers for it, never by the package-level Phase 0 and never by transport
-(human ruling 2026-09-22).
+re-interpretive, subtractive, never a second language.
+[DEV.md § Directory Documentation Convention](../../../../DEV.md#directory-documentation-convention)
+carries the inheritance clause (amended 2026-09-22); this paragraph restates it
+for the axis. Until a language's canon is written, a module without its own
+document has nothing to inherit — the agent's reading of the rule, not a ruling
+— and the JavaScript canon is authored by the unit the human numbers for it,
+never by the package-level Phase 0 and never by transport (human ruling
+2026-09-22).
 
 **Two kinds of lens** (human ruling 2026-09-21): a **text lens** reads
 characters and takes the snippet alone — it lives in

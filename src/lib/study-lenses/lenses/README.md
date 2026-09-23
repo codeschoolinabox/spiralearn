@@ -27,30 +27,25 @@ lenses/
   writes the program; the lens supplies the editor, the keyword vocabulary and
   the snippet-free autocomplete.
 - [`lib/`](./lib/README.md) — the text lenses' helpers: `seeded-random`,
-  `snippet-free-autocomplete` and `js-keywords` (today writeme imports the
-  autocomplete, the autocomplete reads the keyword table, and nothing but its
-  own test imports `seeded-random` — measured 2026-09-23:
-  `git grep -lE "lib/(seeded-random|snippet-free-autocomplete|js-keywords)" -- 'src/lib/study-lenses/lenses/*.ts' 'src/lib/study-lenses/lenses/*.tsx' ':!src/lib/study-lenses/lenses/lib'`
-  → `writeme/index.tsx`); the shelf's own README asks that a helper used by
-  exactly one lens live in that lens's own `lib/` — Track B's rule, stricter
-  than the package's since 2026-09-23 and no longer required by it (ledger
-  row 156) — and nothing a machine lens imports sits here. The three stay on
-  this shelf because later text lenses may want them — a seeded shuffle, an
-  editor's completion without snippet templates, a keyword table — and, being
-  single-file leaves on a shelf outside any module, they are documented in the
-  shelf's own README rather than a DOCS (the package sketch's ownership
-  statement; the agent's choice on the human's delegation, 2026-09-23). The
-  package's rule for every shelf is **up-or-across**: a member may sit on any
-  shelf every importer reaches by going up or across (human rulings 2026-09-23;
-  the package glossary states it). Components more than one lens shares —
-  stateful ones as well, each with its core logic in plain TypeScript, tested
-  apart from its React view — live in a `components/` shelf every importer
-  reaches: `lenses/components/` if two text lenses ever share one, a language's
+  `snippet-free-autocomplete` and `js-keywords`, single-file leaves the shelf's
+  own README documents
+  ([DEV.md § Directory Documentation Convention](../../../../DEV.md#directory-documentation-convention),
+  human ruling 2026-09-23). Today writeme imports the autocomplete, the
+  autocomplete reads the keyword table, and nothing but its own test imports
+  `seeded-random` (ledger row 177); they stay here because later text lenses may
+  want a seeded shuffle, an editor's completion without snippet templates or a
+  keyword table (the agent's choice on the human's delegation, 2026-09-23). The
+  shelf's README states Track B's two rules for it — a helper used by exactly
+  one lens lives in that lens's own `lib/`, and no React — the first stricter
+  than the package's **up-or-across**, which lets a member sit on any shelf its
+  importers reach, the second the package's rule for every `lib/` (ledger row
+  156). Nothing a machine lens imports sits here. Components more than one lens
+  shares — stateful ones as well, their core logic in plain TypeScript tested
+  apart from the view — live in a `components/` shelf every importer reaches:
+  `lenses/components/` if two text lenses ever share one, a language's
   `lenses/components/` for its own, the package's `components/` when the
-  orchestrator or a second language shares it (the same ruling; none exists
-  yet). The shelf's own README states a React-free rule for lens helpers, Track
-  B's; the ruling confirms it for every `lib/` and gives React its own directory
-  (ledger row 156).
+  orchestrator or a second language shares it (human ruling 2026-09-23; none
+  exists yet).
 - `agent-lenses.concept.md` — a concept note, kept where it was written.
 
 ## The line: text lens, machine lens

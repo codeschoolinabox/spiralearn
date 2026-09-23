@@ -4,23 +4,24 @@
 
 Shared leaf libraries of the study-lenses package: peer-independent machinery
 every region but `contracts/` may import directly (`contracts/` imports only
-contracts — DEV.md § Module Boundaries). The rule that places a leaf here is
-**up-or-across** (human rulings 2026-09-23; the package README's glossary states
-it): a shelf belongs to the directory that holds it, a member reaches its own
-and enclosing shelves and never a sibling's, and a shared leaf may sit on any
-shelf every importer reaches — this one is reached by every region, so it is
-where what two languages import sits, and what the orchestrator and a language
-both import when it knows no language — a language's own leaf the orchestrator
-reaches for is a dated edge to retire, not a leaf to hoist (the package
-glossary's **up-or-across**). The lowest reachable shelf is not required; where
-a leaf sits above that is judgement. The human's test of 2026-09-21 — "could
-these ever be used by other language evaluators?" — asked about prospective use,
-and for two candidates the measured answer was yes (they import only the
-evaluator contract's types); it was a placement ground until 2026-09-23 and is
-judgement now. `execution-handle/` and `environment-refusal/`, hoisted here on
-that test, went back down to `../languages/js/evaluators/lib/` on 2026-09-23
-(ledger row 158) under a stricter reading the human relaxed the same day;
-JavaScript's evaluators alone import them (measured that day:
+contracts — [DEV.md § Module Boundaries](../../../../DEV.md#module-boundaries)).
+The rule that places a leaf here is **up-or-across** (human rulings 2026-09-23;
+the package README's glossary states it): a shelf belongs to the directory that
+holds it, a member reaches its own and enclosing shelves and never a sibling's,
+and a shared leaf may sit on any shelf every importer reaches — this one is
+reached by every region, so it is where what two languages import sits, and what
+the orchestrator and a language both import when it knows no language — a
+language's own leaf the orchestrator reaches for is a dated edge to retire, not
+a leaf to hoist (the package glossary's **up-or-across**). The lowest reachable
+shelf is not required; where a leaf sits above that is judgement. The human's
+test of 2026-09-21 — "could these ever be used by other language evaluators?" —
+asked about prospective use, and for two candidates the measured answer was yes
+(they import only the evaluator contract's types); it was a placement ground
+until 2026-09-23 and is judgement now. `execution-handle/` and
+`environment-refusal/`, hoisted here on that test, went back down to
+`../languages/js/evaluators/lib/` on 2026-09-23 (ledger row 158) under a
+stricter reading the human relaxed the same day; JavaScript's evaluators alone
+import them (measured that day:
 `git grep -l "lib/execution-handle/\|lib/environment-refusal/" c002c285 -- src/lib/study-lenses ':!src/lib/study-lenses/lib' ':!src/lib/study-lenses/evaluators-deprecated' | cut -d/ -f4-6 | sort -u`
 → `languages/js/evaluators`). `local-llm/` has no importer in the package yet
 (`git grep -lE "from '[./]+lib/local-llm/" -- src/lib/study-lenses ':!src/lib/study-lenses/lib/local-llm'`
@@ -43,9 +44,12 @@ and `screening` exceptions the eslint config lists in
 `STUDY_LENSES_LIB_EXCEPTIONS` (measured 2026-09-23:
 `git grep -nE "from '[./]+languages/js/lib/" -- src/lib/study-lenses ':!src/lib/study-lenses/languages/js' ':!src/lib/study-lenses/evaluators-deprecated' | wc -l`
 → 7 lines, every one of them `distilling` or `screening`; the same form over
-`lenses/lib/`, `languages/scm/lib/` and `orchestrate/lib/` → 0). The page under
-`src/pages/` that imports `languages/js/lib/engine/` and the deprecated tree's
-imports are outside the package's own code;
+`lenses/lib/`, `languages/scm/lib/` and `orchestrate/lib/` → 0). The eslint
+config's tier 1 checks each region's top-level `lib/` only — nested shelves such
+as `languages/js/evaluators/lib/` and `lenses/writeme/lib/`, and any
+`components/`, are unchecked until the shelf test lands (ledger row 157). The
+page under `src/pages/` that imports `languages/js/lib/engine/` and the
+deprecated tree's imports are outside the package's own code;
 [`../languages/README.md`](../languages/README.md) names them. Each library
 states its own contract in its own directory.
 
@@ -75,8 +79,8 @@ and the re-spelling is rowed in the ledger.
   repository's `src/lib/utils/`, kept so that no import in the package's code
   resolves outside `study-lenses/` (the human, 2026-09-22: "for
   self-containedness"); the root copy stays for the rest of the repository, and
-  the package's code imports this one by relative path, never the `@utils`
-  alias.
+  the package's code imports this one by relative path rather than through the
+  `@utils` alias, which resolves to the root copy.
 
 ## Where the rest went
 

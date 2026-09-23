@@ -95,9 +95,9 @@ and step instrumentation's
 The evaluator **kind's** notional machine is the contract's, at
 [`../../contracts/evaluators/notional-machine.md`](../../contracts/evaluators/notional-machine.md),
 and models the kind, not JavaScript's execution. A module here without its own
-inherits the canon (the inheritance clause DEV.md § Directory Documentation
-Convention carries, amended 2026-09-22, and the language axis's README
-restates).
+inherits the canon (the inheritance clause
+[DEV.md § Directory Documentation Convention](../../../../../DEV.md#directory-documentation-convention)
+carries, amended 2026-09-22, and the language axis's README restates).
 
 ## What reaches in from outside
 

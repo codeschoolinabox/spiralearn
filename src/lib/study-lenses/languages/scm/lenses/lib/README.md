@@ -13,7 +13,7 @@ components may hold React and state so long as each keeps its core logic in
 plain TypeScript, tested apart from its React view, and their home is a
 `components/` directory beside this shelf, not the shelf itself — a `lib/` holds
 no React (human ruling 2026-09-23, which confirms the text-lens shelf's
-React-free rule for every `lib/`); the drawings module is in Phase 0 here — nine
+React-free rule for every `lib/`); the drawings module is in Phase 0 here — its
 READMEs and their ux menus, no code yet — and its React lands in
 `../components/`, its owners' move before their own 0.3 (ledger row 121). A
 helper used by one lens may live in that lens's own `lib/` or here — the lowest

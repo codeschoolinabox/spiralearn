@@ -19,7 +19,6 @@ orchestrate/
   README.md       this file — the host surface + the orchestrator's mechanics
   DOCS.md         the region's architectural sketch
   types.ts        the host surface, plus region-internal shared vocabulary
-  ux/             the user twin — who meets this instrument, and how it is arranged
   index.tsx       the top component — the composition root the host mounts,
                   and the home of the nameplate and the announcer
   use-settled-snippet.ts   the settle hook — debounced edits, immediate type toggle

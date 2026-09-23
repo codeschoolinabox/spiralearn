@@ -414,5 +414,5 @@ controls builder (§ Widening); the full discharge is P0-I's.
   `src/lib/embody--deprecated/lib/evaluating/shared/create-execution.ts` and its
   tests.
 - The deprecated region's pins this design carries:
-  `../../../evaluators-deprecated/{run,intercept}/tests/create-*-stream.test.ts`.
+  `../../../../../evaluators-deprecated/{run,intercept}/tests/create-*-stream.test.ts`.
 - Architecture and decisions: `DOCS.md` (written at this unit's 0.3).

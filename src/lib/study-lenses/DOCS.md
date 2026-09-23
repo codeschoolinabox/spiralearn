@@ -153,7 +153,8 @@ flowchart TD
   DOCS.md; a shelf outside any module whose entries are single-file leaves — the
   package's `lib/utils/`, the text lenses' `lib/` — documents each leaf in its
   README, and a leaf that grows into several files serving one contract becomes
-  a module and owes its own DOCS.md (human ruling 2026-09-21;
+  a module and owes its own DOCS.md (human ruling 2026-09-21; the file-entry and
+  single-file-leaf clauses, human ruling 2026-09-23 —
   [DEV.md § Directory Documentation Convention](../../../DEV.md#directory-documentation-convention)).
   The deprecated evaluators' tree, read-only until its ruled deletion, is
   outside this statement. This sketch binds only the package-level shape and the

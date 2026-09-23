@@ -670,6 +670,15 @@ container directory has a `README.md` alone (the rule below):
   the Scheme drawings): it owes its `DOCS.md` at step 0.3, not before. A
   directory that holds machinery and no `DOCS.md` is a module in debt, whatever
   its README says.
+- A `lib/` whose entries are files rather than module directories is its
+  enclosing module's machinery: that module's `DOCS.md` documents it, and it
+  owes no README or DOCS of its own. A shelf outside any module — a `lib/`
+  directly under a container directory, or a directory on the package's shelf
+  such as `src/lib/study-lenses/lib/utils/` — whose entries are single-file
+  leaves documents each leaf in its `README.md` and owes no `DOCS.md`; a leaf
+  that grows into several files serving one contract becomes a module and owes
+  its own (human ruling 2026-09-23, adopting the two clauses the package sketch
+  stated first: "Adopt both into DEV.md").
 - `DOCS.md` captures the "why" — tradeoffs, alternatives considered,
   constraints, and the **data flow diagram** for this directory's abstraction
   level. It is NOT an API reference — JSDoc handles that. Hand-maintained: fix

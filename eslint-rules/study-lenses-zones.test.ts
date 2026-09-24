@@ -115,12 +115,9 @@ describe("Zone 2c — the package's components/", () => {
 		expect(hasZone(region, 'components/**/*')).toBe(true);
 	});
 
-	it.each(['lenses', 'languages/js', 'languages/scm', 'orchestrate'])(
-		'refuses %s',
-		(region) => {
-			expect(hasZone('components', `${region}/**/*`)).toBe(true);
-		},
-	);
+	it.each(['lenses', 'languages', 'orchestrate'])('refuses %s', (region) => {
+		expect(hasZone('components', `${region}/**/*`)).toBe(true);
+	});
 
 	it.each(['lib', 'contracts'])('may import %s', (region) => {
 		expect(hasZone('components', `${region}/**/*`)).toBe(false);
@@ -132,13 +129,13 @@ describe("Zone 2c — the package's components/", () => {
 });
 
 describe('Zone 2c — its globs', () => {
-	it('each sit inside one region, so evaluators-deprecated/ is in none', () => {
+	it('each sit inside one region or the languages/ axis, so evaluators-deprecated/ is in none', () => {
 		expect(
 			zones
 				.flatMap((zone) => [zone.target, zone.from].flat())
 				.filter(
 					(glob) =>
-						!STUDY_LENSES_REGIONS.some((region) =>
+						![...STUDY_LENSES_REGIONS, 'languages'].some((region) =>
 							glob.startsWith(`./${PACKAGE}/${region}/`),
 						),
 				),

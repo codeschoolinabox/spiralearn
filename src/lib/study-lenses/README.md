@@ -639,9 +639,9 @@ study-lenses/
   (2026-09-23) answered that and only that (ledger row 202) — as a shelf every
   region but `contracts/` and `lib/` may import and that itself imports only
   `lib/` and `contracts/`: those edges are the agent's reading of "linting
-  boundaries should also be updated accordingly", encoded in `eslint.config.mjs`
-  and held by the zone test beside it
-  (`eslint-rules/study-lenses-zones.test.ts`; ledger rows 157 and 194).
+  boundaries should also be updated accordingly", which the human ruled "ok"
+  (2026-09-23), encoded in `eslint.config.mjs` and held by the zone test beside
+  it (`eslint-rules/study-lenses-zones.test.ts`; ledger rows 157 and 194).
 - [`languages/`](./languages/README.md) is the axis: `languages/js/` and
   `languages/scm/`, each named by the id a snippet's `lang` carries, each
   holding its **embodiment modules** (`embodiments/<module id>/` — plural,

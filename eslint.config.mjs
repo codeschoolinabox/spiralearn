@@ -35,18 +35,13 @@ const STUDY_LENSES_REGIONS = [
 // The two shelf names, and the regions that are shelves at their top.
 const STUDY_LENSES_SHELVES = ['lib', 'components'];
 // The package's components/ edges are the agent's reading of "linting
-// boundaries should also be updated accordingly", not a ruling (ledger row
-// 157): contracts/ imports only contracts/ and a lib/ holds no React, so
-// neither imports components/; a component the orchestrator and the lenses
-// share knows no language and no lens, so it imports only lib/ and
-// contracts/.
+// boundaries should also be updated accordingly", ruled "ok" by the human
+// (2026-09-23; ledger row 157; DEV.md § Module Boundaries): contracts/
+// imports only contracts/ and a lib/ holds no React, so neither imports
+// components/; a component the orchestrator and the lenses share knows no
+// language and no lens, so it imports only lib/ and contracts/.
 const STUDY_LENSES_COMPONENTS_REFUSED_TO = ['contracts', 'lib'];
-const STUDY_LENSES_COMPONENTS_REFUSES = [
-	'lenses',
-	'languages/js',
-	'languages/scm',
-	'orchestrate',
-];
+const STUDY_LENSES_COMPONENTS_REFUSES = ['lenses', 'languages', 'orchestrate'];
 // Tier 2: a language never imports another language (the layout ruling,
 // 2026-09-20/21). What two languages both need is generic and lives in lib/,
 // or is a contract and lives in contracts/.
@@ -513,8 +508,8 @@ export default tseslint.config(
 	// Tier 1: a region may depend on a sibling's public surface (index.ts /
 	// types.ts) but never reach into its lib/ internals, nor into any lib/ or
 	// components/ nested inside it. Tier 2: a language directory never imports
-	// another language's. The package's components/ zones follow the agent's
-	// reading above. Scoped to study-lenses/ only; narrow by design — the
+	// another language's. The package's components/ zones follow the ruled
+	// edges above. Scoped to study-lenses/ only; narrow by design — the
 	// pattern already in use, not a speculative full dependency graph. The
 	// zones see reaches between regions only: a reach down into a sibling's
 	// shelf inside one region (languages/js/lenses/ into

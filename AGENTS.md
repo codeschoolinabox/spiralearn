@@ -49,8 +49,9 @@ encouragement. They cannot be overridden by momentum.
    Agents routinely skip this under time pressure. Do not skip it. **What binds
    unconditionally is the artifact order**, even where a step's deliverable is a
    recorded answer rather than a file; the chain above draws the gates at
-   `ceremony: full`, and which of AR-1 and AR-2 actually fire is set by the
-   declared level — each `### AR-N` section's **Skip:** line carries that caveat
+   `ceremony: full`; whether AR-1 fires is set by the declared level, and AR-2
+   fires at every level because 0.3 writes `types.ts` — each `### AR-N`
+   section's **Trigger** and **Skip:** lines carry that
    ([DEV.md § ceremony](./DEV.md#ceremony)). Reading a missing AR — or a step
    that produced no file — as license to reorder or drop an artifact inverts
    this invariant.

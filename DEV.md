@@ -1764,16 +1764,23 @@ because it cost two corrections.
 `ceremony` names **which reviews fire**. It is a separate question from
 `twin-doc` and from the kind of work.
 
-| Value                    | Fires                                                |
-| ------------------------ | ---------------------------------------------------- |
-| `full`                   | AR-1 · AR-2 · AR-3 · AR-4 · AR-5                     |
-| **`medium`** _(default)_ | **AR-1 · AR-5** — the design gate and the drift read |
-| `light`                  | AR-5 only                                            |
+| Value                    | Fires                                                                        |
+| ------------------------ | ---------------------------------------------------------------------------- |
+| `full`                   | AR-1 · AR-2 · AR-3 · AR-4 · AR-5                                             |
+| **`medium`** _(default)_ | **AR-1 · AR-3 · AR-5** — the design gate, the test challenge, the drift read |
+| `light`                  | AR-5 only                                                                    |
 
 **No value removes AR-5.** When its floor fires is stated once, in
 [§ AR-5: Pre-Merge Review](#ar-5-pre-merge-review)'s **Trigger** line — a second
 copy here would be a second thing to keep in sync, and the first edit to that
 trigger already missed it.
+
+**AR-2 fires on the change: whenever a commit changes a `types.ts` — any change,
+a doc comment, a move or a deletion included — at every level; at `full`, a
+`DOCS.md` sketch change fires it too. Documentation-only work — a changeset
+touching no `types.ts` — never triggers it below `full`. AR-4 fires only at
+`full`** (human rulings 2026-09-23: "Fires when types.ts changes"; "Slim it,
+full-only"; 2026-09-24: "Full also on sketch change"; "types.ts wins").
 
 **Ceremony is the human's to set, per increment or per campaign — the agent
 never states it and never lowers it** (human ruling 2026-08-04). This is the
@@ -1803,7 +1810,7 @@ play. Three, and no others:
 - **The narrower scope wins for the increment it names, and leaves the level
   standing afterwards.** Scope beats value; increment beats campaign; later
   beats earlier. A per-increment opt-out does not lower the campaign's level.
-- **The per-review opt-out only ever subtracts.** There is no "add AR-2 this
+- **The per-review opt-out only ever subtracts.** There is no "add AR-4 this
   increment" — a review is put back by raising the level, and an
   increment-scoped raise applies to that increment alone, after which the
   campaign level resumes.
@@ -1823,16 +1830,20 @@ and beats omitting the line entirely. The human-facing half of this rule,
 including the phrases that set a level, is
 [HUMANS.md § Override grammar](./HUMANS.md#override-grammar).
 
-⚠ **`full` is not fully defined for work with no code.** All three values are
-specified in ARs that presuppose an implementation — AR-3 needs a failing test,
-AR-4 an implementation file. A documentation-only campaign running `full` must
-name its real gate set explicitly rather than assume one.
+⚠ **`full` and `medium` are not fully defined for work with no code.** All three
+values are specified in ARs that presuppose an implementation — AR-3 needs a
+failing test, AR-4 an implementation file — and `medium` includes AR-3. A
+documentation-only campaign running `full` or `medium` must name its real gate
+set explicitly rather than assume one.
 
 **The gate set docs-only work has actually used, twice, and may adopt by citing
-it** (human ruling 2026-07-30, followed 2026-08-05): **AR-1 on the content of
-each documentation commit-group, AR-2 where a sketch or structural artifact is
-among the changed files, and AR-5 over the campaign's own SHA list.** AR-3 and
-AR-4 are `n/a` and the settings line says so — a documentation change has no
+it** (human ruling 2026-07-30, followed 2026-08-05; narrowed 2026-09-23, amended
+2026-09-24): **AR-1 on the content of each documentation commit-group, and AR-5
+over the campaign's own SHA list.** Those campaigns also ran AR-2 where a sketch
+or structural artifact was among the changed files; it now fires on
+documentation-only work only at `full`, when a `DOCS.md` sketch changes, since
+such work changes no `types.ts` (human rulings 2026-09-23 and 2026-09-24). AR-3
+and AR-4 are `n/a` and the settings line says so — a documentation change has no
 failing test to challenge and no implementation to audit, so declaring them
 fired would be ceremony-without-substance. A campaign whose changeset also
 touches source declares that increment under the ordinary set. This is a
@@ -2432,14 +2443,15 @@ AR gates sit between them:
      → HUMAN GATE
 ```
 
-**The chain above draws the gates at `ceremony: full`.** Which of AR-1 and AR-2
-actually fire is set by the declared level — each `### AR-N` section's **Skip:**
-line carries that caveat ([§ ceremony](#ceremony)). What binds unconditionally
-is the **artifact order**: 0.1 → 0.2 → 0.3 → the human gate, at every level —
-**even where a step's deliverable is a recorded answer rather than a file**
-(human ruling 2026-08-13). The order is about sequence, not about what each step
-leaves in the tree: you ask before types lock. Reading a missing AR — or a step
-that produced no file — as license to reorder or drop an artifact inverts
+**The chain above draws the gates at `ceremony: full`.** Whether AR-1 fires is
+set by the declared level, and AR-2 fires at every level because 0.3 writes
+`types.ts` — each `### AR-N` section's **Trigger** and **Skip:** lines carry
+that ([§ ceremony](#ceremony)). What binds unconditionally is the **artifact
+order**: 0.1 → 0.2 → 0.3 → the human gate, at every level — **even where a
+step's deliverable is a recorded answer rather than a file** (human ruling
+2026-08-13). The order is about sequence, not about what each step leaves in the
+tree: you ask before types lock. Reading a missing AR — or a step that produced
+no file — as license to reorder or drop an artifact inverts
 [non-negotiable invariant 2](./AGENTS.principal.md#non-negotiable-invariants).
 
 **0.1. README.md — and the ubiquitous language inside it.** The README is the
@@ -3124,10 +3136,15 @@ reports ([§ Pivot, not summary](#pivot-not-summary)).
 
 ### AR-2: Architectural Sketch Challenge
 
-**Trigger:** After the architectural sketch is written in DOCS.md, inside 0.3,
-before the review-and-commit that closes Phase 0. **Skip:** Only when the human
-explicitly opts out, or when the declared ceremony level does not include this
-review.
+**Trigger:** Whenever a `types.ts` changes, at any ceremony level (human ruling
+2026-09-23): in Phase 0, after the architectural sketch is written in DOCS.md
+inside 0.3, before the review-and-commit that closes Phase 0; outside Phase 0,
+before the commit that changes the `types.ts` — any change, a doc comment, a
+move or a deletion included; at `full`, also before a commit that changes a
+`DOCS.md` sketch (human rulings 2026-09-24). Documentation-only work — a
+changeset touching no `types.ts` — never triggers it below `full`. **Skip:**
+Only when the human explicitly opts out — no level removes the `types.ts`
+trigger.
 
 <strong>Focus areas:</strong>
 
@@ -3164,12 +3181,13 @@ review.
   library nodes or the prop/callback edge labels as violations: the
   node-and-identifier bans are suspended for that diagram mode.
 
-**Provide to agent:** DOCS.md architectural sketch, README.md, types.ts. **On a
-documentation-only changeset there is neither a sketch nor a `types.ts`** —
-there the structural artifact is whatever workflow-shaping block the change
-rewrites, and the dispatching agent **names it in the prompt**. A reviewer left
-to invent its own input reviews something nobody chose (recorded 2026-08-13, the
-third docs-only campaign to hit this).
+**Provide to agent:** DOCS.md architectural sketch, README.md, types.ts.
+**Wherever one of the three inputs is absent — a `types.ts` with no sketch
+beside it, a deleted `types.ts`, a sketch change in a module with no `types.ts`
+— or the commit spans several modules**, the dispatching agent **names the input
+in the prompt** — a reviewer left to invent its own input reviews something
+nobody chose (recorded 2026-08-13, the third docs-only campaign to hit this;
+re-pointed to the new trigger, human ruling 2026-09-24).
 
 ### AR-3: Test Strategy Challenge
 
@@ -3272,7 +3290,7 @@ prompt, **or at the last commit before a handoff, whichever comes first**. **A
 mid-session tier downgrade with work not yet reviewed fires it the same way** —
 see [§ Sub-model dispatch](#sub-model-dispatch) for why, what you can and cannot
 detect, and what else a tier change moves. **Skip:** Only when the human
-explicitly opts out. The second disjunct AR-1 through AR-4 carry — "when the
+explicitly opts out. The second disjunct AR-1, AR-3 and AR-4 carry — "when the
 declared ceremony level does not include this review" — **can never be true
 here**: [§ ceremony](#ceremony) states that **no value removes AR-5**. An agent
 reading only this section's Trigger and Skip lines, which is what

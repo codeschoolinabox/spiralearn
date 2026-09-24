@@ -307,12 +307,13 @@ considered choice:
   `this increment` to scope it to one — so **"ceremony: light this increment, my
   call"** is the other end of the grammar, written out here because this list
   promises literals. `full` fires AR-1 · AR-2 · AR-3 · AR-4 · AR-5; `medium`
-  fires AR-1 and AR-5; `light` fires AR-5 alone; **no level removes AR-5**
-  ([DEV.md § ceremony](./DEV.md#ceremony)). Both directions are yours: `medium`
-  is the default, so `full` is a level someone has to ask for, and the agent may
-  not pick one, raise one, or lower one. Say nothing and the work runs at
-  `medium` — a declared position, not a lapse — but see the ask above before
-  that silence reaches a commit body.
+  fires AR-1, AR-3 and AR-5; `light` fires AR-5; AR-2 fires on any `types.ts`
+  change whatever the level, and at `full` on a `DOCS.md` sketch change too;
+  **no level removes AR-5** ([DEV.md § ceremony](./DEV.md#ceremony)). Both
+  directions are yours: `medium` is the default, so `full` is a level someone
+  has to ask for, and the agent may not pick one, raise one, or lower one. Say
+  nothing and the work runs at `medium` — a declared position, not a lapse — but
+  see the ask above before that silence reaches a commit body.
 - **"override and proceed"** — when the agent has flagged a risk and you
   acknowledge it. Agent proceeds with the risk noted.
 - **"trivial fix mode"** — for typo fixes, lint cleanup, format-only changes, or
@@ -485,11 +486,11 @@ agent claims things are done; you verify they actually are.
   present at all: an increment that ships without one ships without it forever,
   since amend is forbidden.
 - **Verify the ARs your ceremony level actually fires** (check for the spawned
-  agents in conversation history). At `full` that is AR-1 **and** AR-2; at
-  `medium` — the default — it is **AR-1 only**, and a missing AR-2 is correct,
-  not a lapse; at `light` neither fires and AR-5 carries the whole gate. Check
-  the level before you check the agents, or you will flag a compliant agent for
-  skipping a review its level never asked for.
+  agents in conversation history). AR-2 fires at every level, because 0.3 writes
+  `types.ts`; AR-1 fires at `full` and at `medium` — the default; at `light` it
+  does not, and a missing AR-1 there is correct, not a lapse. Check the level
+  before you check the agents, or you will flag a compliant agent for skipping a
+  review its level never asked for.
 - Whichever fired, verify **AR-1 was handed every twin the value names, as well
   as the README** — it challenges them together, so at any `twin-doc` other than
   `none` an AR-1 that saw only the README, or only some of the twins, reviewed a

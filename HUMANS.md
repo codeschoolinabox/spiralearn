@@ -542,12 +542,13 @@ agent claims things are done; you verify they actually are.
   mechanical, and the only instrument in the 2026-09-01 twin-doc campaign that
   caught anything by itself: four published commands did not return the number
   printed beside them, and each was found by running it, never by reading it.
-- **An untagged repo-state claim is the tell — ask for the command.** When the
-  agent says what a file contains, what a command outputs, or what was ruled, it
-  owes you `[measured:]`, `[read:]`, or `[relayed:]` with the evidence
-  ([DEV.md § Sourced claims](./DEV.md#sourced-claims)). The dangerous ones do
-  not sound uncertain; they sound settled. "Which command?" costs you four
-  words.
+- **A repo-state claim with no command behind it is the tell — ask for the
+  command.** When the agent says what a file contains, what a command outputs,
+  or what was ruled, it owes you the command on request, and in anything written
+  other than a commit body or chat the `[measured:]`, `[read:]` or `[relayed:]`
+  tag itself ([DEV.md § Sourced claims](./DEV.md#sourced-claims)). The dangerous
+  ones do not sound uncertain; they sound settled. "Which command?" costs you
+  four words.
 - **"You ruled X" with no citation is the other tell.** Rulings live in
   `PINNED(...)` beside the assertion they settle, or in a dated
   `(human ruling YYYY-MM-DD)` line in the document they govern

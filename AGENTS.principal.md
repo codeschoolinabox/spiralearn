@@ -136,9 +136,10 @@ encouragement. They cannot be overridden by momentum.
     code. **This step is routinely skipped — writing the handoff feels like
     finishing, so the validation never runs. Do not skip it.** Only the human
     waives it. (Full protocol: [§ Cold-start handoffs](#cold-start-handoffs).)
-13. **Every repo-state claim carries its source** — a statement about what a
-    file says, what a command outputs, what was ruled, or what a subagent found
-    is never made bare. It carries `[measured: <command run this session>]`,
+13. **Every repo-state claim in writing carries its source, except in commit
+    bodies and chat** — a statement about what a file says, what a command
+    outputs, what was ruled, or what a subagent found is never made bare. It
+    carries `[measured: <command run this session>]`,
     `[read: <file> § <heading> — "<quoted words>"]`, or
     `[relayed: <who said it>]`. **This fires regardless of felt certainty** — it
     exists for the confident repetition of something read once, relayed, or
@@ -447,12 +448,24 @@ artifact — not the mechanical change. Prefixes: `add:` (new behavior), `docs:`
 (documentation/types/README), `fix:` (correcting broken behavior), `refactor:`
 (structural change, no behavior change).
 
-**Commit bodies carry sourced claims.** A body that states a repo fact — a
-count, what a command returned, what a file says, what was ruled — tags it
-`[measured:]`/`[read:]`/`[relayed:]` with its evidence
-([DEV.md § Sourced claims](./DEV.md#sourced-claims)). The body is the one
-durable record of what was actually verified, and it is immutable once written
-since amend is forbidden. AR-4 and AR-5 audit this.
+**Commit bodies follow one contract** (human ruling 2026-09-23). In order: the
+subject line; what changed and why, in at most three sentences; the settings
+line
+([DEV.md § Who decides, and where the answers are recorded](./DEV.md#who-decides-and-where-the-answers-are-recorded));
+one line per review that fired —
+`ar-4 CONSIDER 85% — 4 concerns: 3 fixed, 1 declined: <reason>` — a declined
+concern keeping its reason and the line naming no model tier; the rulings
+recorded in the same turn, if any — the human's words and where each now lives
+(and in a campaign's closing commit, where each of its rulings went)
+([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)); what was dropped, if
+anything — each removal and its reason
+([DEV.md § Large-task discipline](./DEV.md#large-task-discipline)); and the
+gates run, named without tags. About 150–250 words. The body is the one durable
+record of the commit, and it is immutable once written since amend is forbidden.
+The "Rulings relied on", "Foreign dirt" and "reviewed as" sections earlier
+bodies copied from one another are not written; sourced-claim tags belong in the
+rest of what is written, not here
+([DEV.md § Sourced claims](./DEV.md#sourced-claims)).
 
 ---
 
@@ -466,8 +479,9 @@ reporting any task complete, all six answer YES:
 - Did I see the expected result with my own observation (including GUI / dev
   server output)?
 - Did I check for error messages?
-- **Does every claim in this report carry its evidence — or am I repeating
-  something I read once, was told, or remember from a superseded state?**
+- **Does every claim in this report rest on evidence I could produce in one
+  command — or am I repeating something I read once, was told, or remember from
+  a superseded state?**
   ([§ Non-Negotiable Invariants](#non-negotiable-invariants), invariant 13.
   Always Works™ verifies code; this question verifies claims.)
 - Would I stake the claim on it without hedging?
@@ -842,10 +856,11 @@ Project-specific requirements:
 - Lead with problems and risks, not optimism — architectural drift is the most
   expensive thing this codebase has historically suffered.
 - **Repo-state claims carry `[measured:]` / `[read:]` / `[relayed:]` with their
-  evidence**, in chat as in writing. Certainty quantification says how sure you
-  are; the tag says what you are sure _from_ — and the failures this repo has
-  actually shipped were confident, not uncertain. Full rule and the audit
-  command: [DEV.md § Sourced claims](./DEV.md#sourced-claims).
+  evidence** in writing; commit bodies carry none, and chat is not required to.
+  Certainty quantification says how sure you are; the tag says what you are sure
+  _from_ — and the failures this repo has actually shipped were confident, not
+  uncertain. Full rule and the audit command:
+  [DEV.md § Sourced claims](./DEV.md#sourced-claims).
 - **You may say anything whose worst case is more expense. You may never say
   anything whose worst case is fewer gates.** Naming a model is a resource call
   and is yours to make; `ceremony` is not. Full rule — including what a

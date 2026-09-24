@@ -35,11 +35,9 @@ Adversarial Review Protocol (typically defined in
      baseline, absent in the result, and missing from the change's list of what
      was dropped. Do this BEFORE judging style. A deletion nobody enumerated is
      a finding even when the result reads better.
-   - **Sourced claims** — every repo-state claim in the changeset's prose and
-     its commit bodies carries `[measured:]`, `[read:]`, or `[relayed:]` with
-     its evidence. Run the commands yourself rather than accepting a reported
-     count; a commit body is immutable, so this is the last gate before a wrong
-     number is permanent.
+   - **Sourced claims** — every repo-state claim in the changeset's prose, plans
+     and handoffs carries `[measured:]`, `[read:]`, or `[relayed:]` with its
+     evidence. Run the commands yourself rather than accepting a reported count.
 3. The full diff of the changeset. **If the prompt names the changeset as a list
    of SHAs, that list is the changeset — use it and do not run a range.** In a
    shared worktree, unrelated campaigns commit between a campaign's own commits,

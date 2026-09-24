@@ -1444,9 +1444,10 @@ fastest-rotting form there is: during one campaign `DEV.md`'s numbering drifted
 
 ### Sourced claims
 
-**Every repo-state claim carries its source.** A statement about what a file
-says, what a command outputs, what was ruled, or what a subagent found is never
-made bare. It carries one of three tags, and the tag carries its evidence:
+**Every repo-state claim in writing carries its source, except in commit bodies
+and chat.** A statement about what a file says, what a command outputs, what was
+ruled, or what a subagent found is never made bare. It carries one of three
+tags, and the tag carries its evidence:
 
 | tag                                      | carries                                                                   | example                                                                                       |
 | ---------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -1508,9 +1509,10 @@ pattern has one, and a search still misses. `tr '\n' ' ' | tr -s ' '` is the
 form. Measured on one phrase in this file, the three instruments returned 5, 7
 and 8; only the last is right.
 
-The four written surfaces where this is auditable are **plan files, commit
-bodies, AR reports, and handoffs**. Chat is not auditable and never will be; the
-tag's value there is that a missing one is visible to the reader.
+The four written surfaces where this is auditable are **plan files, AR reports,
+handoffs, and the repository's documents** (human rulings 2026-09-23 and
+2026-09-24). A commit body names the gates it ran without tags, and chat is not
+required to carry them — chat is not auditable and never will be.
 
 ### Ruling provenance
 
@@ -1998,11 +2000,12 @@ restates.
   [§ AR-5: Pre-Merge Review](#ar-5-pre-merge-review)'s _Provide to agent_ line
   both still describe the range, and neither is edited to suit one campaign. Per
   commit, `git show -M <sha>` carries the body, the rename similarity indices
-  and the patch together — the three things the sourced-claims audit, the rename
-  post-condition and the Loss lens respectively need. `git show --stat -M`
-  elides the leading segments of long paths and prints no similarity index, so
-  it cannot evidence a rename. Uncommitted changeset members are reviewed in the
-  working tree by pathspec, as the reviewer's own contract already provides.
+  and the patch together — the three things AR-5's settings-line check, the
+  rename post-condition and the Loss lens respectively need.
+  `git show --stat -M` elides the leading segments of long paths and prints no
+  similarity index, so it cannot evidence a rename. Uncommitted changeset
+  members are reviewed in the working tree by pathspec, as the reviewer's own
+  contract already provides.
 
 ### 1. Setup
 
@@ -2870,6 +2873,11 @@ Each passing TDD cycle = one atomic commit:
   module's own contract — it lands alone, with the amendment as the subject
   line. An amendment buried inside a batch is invisible to `git log --oneline`,
   which is where a later reader looks for when a rule changed and why.
+- **The body follows one contract** — subject, what and why, the settings line,
+  one line per review, rulings, what was dropped, gates run — stated in
+  [AGENTS.md § Git checkpoints](./AGENTS.md#git-checkpoints), or
+  [AGENTS.principal.md § Git Policy](./AGENTS.principal.md#git-policy) if that
+  is the file `CLAUDE.md` routed you to.
 
 ### What NOT to Do
 
@@ -3235,10 +3243,6 @@ include this review.
   closures)?
 - Are there subtle bugs (off-by-one, null handling, async footguns)?
 - Is error handling appropriate (validate at boundaries only)?
-- **Sourced claims**: every repo-state claim in this increment's prose and
-  commit body carries `[measured:]`/`[read:]`/`[relayed:]` with its evidence
-  ([§ Sourced claims](#sourced-claims)). Catch it here rather than at AR-5 — a
-  commit body is immutable once written, since amend is forbidden.
 - Dead code: are there commented-out blocks, unreachable branches, or leftover
   TODO stubs to remove?
 - Would a junior developer understand this without explanation?
@@ -3315,9 +3319,10 @@ that has none.
   changeset — no-op for pure content, thorough where code touches untrusted
   input or a trust boundary.
 - **Sourced claims**: across the whole changeset, every repo-state claim in the
-  prose and the commit bodies carries `[measured:]`/`[read:]`/`[relayed:]` with
-  its evidence ([§ Sourced claims](#sourced-claims)). Run
-  `npm run check:governance` yourself rather than accepting a reported count.
+  changeset's prose, plans and handoffs carries
+  `[measured:]`/`[read:]`/`[relayed:]` with its evidence
+  ([§ Sourced claims](#sourced-claims)). Run `npm run check:governance` yourself
+  rather than accepting a reported count.
 - Non-Negotiable Invariants: confirm every invariant in
   [§ Non-Negotiable Invariants](AGENTS.md#non-negotiable-invariants) holds
   across the full changeset.

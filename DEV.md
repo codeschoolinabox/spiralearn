@@ -3590,10 +3590,10 @@ When the region list changes:
    ledger row that dates it
 3. A change to the package `components/` edges goes in
    `STUDY_LENSES_COMPONENTS_REFUSED_TO` (the regions that never import it) or
-   `STUDY_LENSES_COMPONENTS_REFUSES` (the regions it never imports; an entry
-   names a whole region, so one entry can cover an axis); the shelf names are
-   `STUDY_LENSES_SHELVES`. Run `eslint-rules/` tests: the shelf test and the
-   zone test read these lists live
+   `STUDY_LENSES_COMPONENTS_REFUSES` (the directories it never imports — each
+   entry refuses its whole subtree, so the entry `languages` covers every
+   language region); the shelf names are `STUDY_LENSES_SHELVES`. Run
+   `eslint-rules/` tests: the shelf test and the zone test read these lists live
 4. Run `npm run lint` to verify no new violations
 5. Update this section only if the _rule mechanism itself_ changes
 

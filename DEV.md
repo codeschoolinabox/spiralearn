@@ -652,20 +652,20 @@ container directory has a `README.md` alone (the rule below):
 - Every **module** directory has a `README.md` AND a `DOCS.md`
 - A **container directory** — one that holds modules and no machinery of its
   own: `contracts/`, `lenses/`, `languages/`, `languages/<id>/`, the kind
-  directories under a language (`lenses/`, `evaluators/`, `levels/`), the
-  `lib/` shelves — carries a `README.md` and **no `DOCS.md`** (human ruling
-  2026-09-21: container directories get a README, no DOCS, "detailed enough to
-  carry context for a cold-start agent, not just stubby-stubs"). Its README is
-  written for a cold start: which rulings shaped the directory, cited by
-  wording and date; what its members are and why each is here; where a reader
-  goes next. A `DOCS.md` holds an architectural sketch and a data-flow diagram,
-  and a container has no data flow to draw. The package README's glossary
-  entry _container directory_ states the same rule (its list omits the kind
-  directories under a language, which this rule names; U0 reconciles the
-  entry); the eleven READMEs under `src/lib/study-lenses/` written at the
-  layout transport's follow-up (2026-09-22) are the reference shape.
-- A directory that holds a README alone — or a README and a twin — ahead of
-  any code is a **module in Phase 0**, not a container (today
+  directories under a language (`lenses/`, `evaluators/`, `levels/`), the `lib/`
+  shelves — carries a `README.md` and **no `DOCS.md`** (human ruling 2026-09-21:
+  container directories get a README, no DOCS, "detailed enough to carry context
+  for a cold-start agent, not just stubby-stubs"). Its README is written for a
+  cold start: which rulings shaped the directory, cited by wording and date;
+  what its members are and why each is here; where a reader goes next. A
+  `DOCS.md` holds an architectural sketch and a data-flow diagram, and a
+  container has no data flow to draw. The package README's glossary entry
+  _container directory_ states the same rule (its list omits the kind
+  directories under a language, which this rule names; U0 reconciles the entry);
+  the eleven READMEs under `src/lib/study-lenses/` written at the layout
+  transport's follow-up (2026-09-22) are the reference shape.
+- A directory that holds a README alone — or a README and a twin — ahead of any
+  code is a **module in Phase 0**, not a container (today
   `languages/js/translations/`, `orchestrate/telemetry/` and the nine pieces of
   the Scheme drawings): it owes its `DOCS.md` at step 0.3, not before. A
   directory that holds machinery and no `DOCS.md` is a module in debt, whatever
@@ -700,15 +700,15 @@ than introducing anything** — the machine twin is already written as a
 notional-machine document beside its module's README and DOCS across the regions
 that hold one [measured 2026-09-22: `git ls-files | grep 'notional-machine\.md'`
 → **12** files in 12 directories, eleven under `src/lib/study-lenses/` and one
-in the retired `src/lib/embody--deprecated/` tree; one also holds an `.svg`;
-the tree moves, so re-measure rather than quoting this]. All eleven under the
+in the retired `src/lib/embody--deprecated/` tree; one also holds an `.svg`; the
+tree moves, so re-measure rather than quoting this]. All eleven under the
 package sit beside a `README.md`, a `DOCS.md` and a `types.ts`, and all eleven
 of those READMEs link to the twin [measured 2026-09-22: per-directory `test -f`
 and `grep -c` over `git ls-files src/lib/study-lenses | grep
 'notional-machine.md' | xargs -n1 dirname | sort -u`]. The one deviation the
 2026-09-01 measurement found — the just-enough-javascript level without a
-`types.ts` — is gone: `languages/js/levels/jej/` holds one, so the lookup
-below is honoured on all three files.
+`types.ts` — is gone: `languages/js/levels/jej/` holds one, so the lookup below
+is honoured on all three files.
 
 | `twin-doc`           | The artifact it names                                                                                                              |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -719,28 +719,27 @@ below is honoured on all three files.
 | `both`               | **historical** — retired 2026-09-01; the two documents that kind of work named                                                     |
 | `none`               | nothing; the recorded answer discharges 0.2                                                                                        |
 
-**Notional machines under a language directory: canon, lens, projection**
-(human ruling 2026-09-21). A language's own `notional-machine.md`, at
+**Notional machines under a language directory: canon, lens, projection** (human
+ruling 2026-09-21). A language's own `notional-machine.md`, at
 `languages/<id>/`, is the **canon** — one model of the language's machine, and
 the only one. Every module below it is "implied to have the same nm as their
 parent lang dir unless they specify otherwise in a nm.md": a module without a
 `notional-machine.md` of its own inherits the canon, and the canon is what its
-`machine` twin names; a module that holds one _is_ specifying otherwise, and
-its document is a **lens** on the canon — "re-interpretive, subtractive" —
-never a second source of truth about the machine. A level's notional machine
-is a **projection**: "they only provide a filter on static code for the
-orchestrator to gate. they truly define sub-languages not different
-languages". A kind contract's notional machine
-(`contracts/evaluators/notional-machine.md`) models the kind, not a language,
-and stands outside this rule. Measured 2026-09-22: neither canon exists yet
-(`languages/js/notional-machine.md`, `languages/scm/notional-machine.md` —
-each is its language's Phase 0 to author, never a transport's to concatenate);
-eight modules under `languages/js/` hold their own and one under
-`languages/scm/` does [`git ls-files src/lib/study-lenses/languages | grep -c
-'notional-machine.md'` → 9]. Until a canon is written a module without its own
-document has nothing to inherit — the agent's reading of the rule, not a
-ruling; whether the canon is owed before the modules that inherit it is U0's
-question, the package-level Phase 0's.
+`machine` twin names; a module that holds one _is_ specifying otherwise, and its
+document is a **lens** on the canon — "re-interpretive, subtractive" — never a
+second source of truth about the machine. A level's notional machine is a
+**projection**: "they only provide a filter on static code for the orchestrator
+to gate. they truly define sub-languages not different languages". A kind
+contract's notional machine (`contracts/evaluators/notional-machine.md`) models
+the kind, not a language, and stands outside this rule. Measured 2026-09-22:
+neither canon exists yet (`languages/js/notional-machine.md`,
+`languages/scm/notional-machine.md` — each is its language's Phase 0 to author,
+never a transport's to concatenate); eight modules under `languages/js/` hold
+their own and one under `languages/scm/` does [`git ls-files
+src/lib/study-lenses/languages | grep -c 'notional-machine.md'` → 9]. Until a
+canon is written a module without its own document has nothing to inherit — the
+agent's reading of the rule, not a ruling; whether the canon is owed before the
+modules that inherit it is U0's question, the package-level Phase 0's.
 
 **The user twin is a directory, and which documents it holds is the module's own
 call** (human ruling 2026-08-13, given the first time a `user` twin was owed —
@@ -779,10 +778,10 @@ and a module may owe something not listed — the row that fits nothing here is 
 reason to add a row, dated, not a reason to force one of these.
 
 **Two reference shapes, answering different questions.** For a finished twin,
-`src/lib/study-lenses/languages/js/lenses/spellme/ux/` — `user-journeys.md` over five
-journeys and `wireframes.md` over five states [measured 2026-08-15: `wc -l` →
-224 and 186]. For the **form** of personas and stories, which `spellme` did not
-need, this org's own curriculum carries the templates it teaches:
+`src/lib/study-lenses/languages/js/lenses/spellme/ux/` — `user-journeys.md` over
+five journeys and `wireframes.md` over five states [measured 2026-08-15: `wc -l`
+→ 224 and 186]. For the **form** of personas and stories, which `spellme` did
+not need, this org's own curriculum carries the templates it teaches:
 `0-zakey/0-planning-and-collaborating/06-user-personas.md` (Bio / Needs-Goals /
 Frustrations / Scenario) and `07-backlog.md` (_"As a [type of user] I want to
 [do something] so that [I achieve some goal]"_, Given/When/Then, bucketed Must /
@@ -820,12 +819,13 @@ against a section case of 33 [measured 2026-09-01 against **committed** state,
 since the working tree may carry a peer's edits — for the floor, `git ls-files |
 grep 'notional-machine.md' | while read f; do git show HEAD:$f | wc -l; done |
 sort -n | head -1`; for the section case, the span between its heading and the
-next `##` — `grep -n '^## '` on `src/lib/study-lenses/languages/js/lib/questioning/README.md`
-gives 407 and 440. The obvious awk range form is wrong here and returns 1,
-because its end pattern also matches its start line]. That section case is worth
-reading before deciding: `git grep -n 'Ownership boundary'` finds
-holder-ownership, a shared coordinate system and a between-calls lifetime rule,
-carried in a README and reaching AR-1 exactly as a twin would.
+next `##` — `grep -n '^## '` on
+`src/lib/study-lenses/languages/js/lib/questioning/README.md` gives 407 and 440.
+The obvious awk range form is wrong here and returns 1, because its end pattern
+also matches its start line]. That section case is worth reading before
+deciding: `git grep -n 'Ownership boundary'` finds holder-ownership, a shared
+coordinate system and a between-calls lifetime rule, carried in a README and
+reaching AR-1 exactly as a twin would.
 
 **Where the machine twin ends and the data twin begins — the split matters more
 than any other boundary here, because the two documents sit side by side**
@@ -1114,11 +1114,10 @@ contract — workflow rules, AR ceremony, plan discipline — and are out of sco
 
 Within scope, four kinds of documentation, with strict separation:
 
-- **End-state docs** (`README.md`, `DOCS.md`, `types.ts` per module directory;
-  a container directory carries the README alone — § Directory Documentation
-  Convention):
-  describe the **intended end state** of the package/module. What it IS, not
-  where the work CURRENTLY STANDS.
+- **End-state docs** (`README.md`, `DOCS.md`, `types.ts` per module directory; a
+  container directory carries the README alone — § Directory Documentation
+  Convention): describe the **intended end state** of the package/module. What
+  it IS, not where the work CURRENTLY STANDS.
   - Forbidden: status snapshots, migration-phase notes,
     `(under active development)`, `(will be deprecated)`, `(will be split)`,
     `implementation begins in phase X`, `we tried Y, then migrated to X`
@@ -1205,17 +1204,16 @@ Citation form — how to cite a path or a section — is in
 **Scope.** This rule governs every edit that changes what an existing
 `README.md`, `DOCS.md`, twin, container README or doc comment says — a reshape
 at Phase 0, a re-point after a move, a correction, a glossary reword.
-[§ Documentation migration discipline](#documentation-migration-discipline)
-says what a transport owes — verbatim by default, every loss a row — and
-assumes the author tried to keep the text. This section is for the case where
-the author is asked to change the text and the pull toward re-generating it is
-strongest; the two share one ledger and one loss lens. The failure it names
-has recurred since the transport rule was written (2026-07-29) and does not
-feel like a failure while it happens (human ruling 2026-09-17: "necessary
-changes for this refactor _without losing nuance or otherwise
-LLMcrapifyingcompressifying what's there_"; human ruling 2026-09-22: "they
-should be pivoted, not summarized! if anything, they should be more
-human-approachable than before your rewrite").
+[§ Documentation migration discipline](#documentation-migration-discipline) says
+what a transport owes — verbatim by default, every loss a row — and assumes the
+author tried to keep the text. This section is for the case where the author is
+asked to change the text and the pull toward re-generating it is strongest; the
+two share one ledger and one loss lens. The failure it names has recurred since
+the transport rule was written (2026-07-29) and does not feel like a failure
+while it happens (human ruling 2026-09-17: "necessary changes for this refactor
+_without losing nuance or otherwise LLMcrapifyingcompressifying what's there_";
+human ruling 2026-09-22: "they should be pivoted, not summarized! if anything,
+they should be more human-approachable than before your rewrite").
 
 **The failure mode, named.** An agent asked to update a document re-generates
 the passage from its understanding of the document instead of editing the
@@ -1223,15 +1221,15 @@ passage that is there. The result is fluent, shorter, and correct on the point
 it was asked to change, and it has silently lost the author's specifics: the
 example, the aside that carried the reason, the quoted ruling, the concrete
 path, the sentence that answered a question nobody re-asked. Every sentence in
-the result is true, so nothing in the diff looks wrong; the loss is visible
-only against the baseline, and only to a reader who asks the questions the old
-text answered.
+the result is true, so nothing in the diff looks wrong; the loss is visible only
+against the baseline, and only to a reader who asks the questions the old text
+answered.
 
-**A pivot changes what a sentence points at and keeps what it says.** A path,
-a ruling's home, a count, a directory name — those move. The reason, the
-example, the voice, the aside — those stay, and where the pivot adds a fact
-the passage grows by that fact. One sentence three ways, after a directory
-rename (an illustration, not a quotation):
+**A pivot changes what a sentence points at and keeps what it says.** A path, a
+ruling's home, a count, a directory name — those move. The reason, the example,
+the voice, the aside — those stay, and where the pivot adds a fact the passage
+grows by that fact. One sentence three ways, after a directory rename (an
+illustration, not a quotation):
 
 - the baseline: "A container directory carries a `README.md` and no `DOCS.md`
   (human ruling 2026-09-21: 'detailed enough to carry context for a cold-start
@@ -1241,82 +1239,78 @@ rename (an illustration, not a quotation):
   (human ruling 2026-09-21: 'detailed enough to carry context for a cold-start
   agent, not just stubby-stubs'); `languages/scm/lenses/lib/drawings/` is one."
 
-Nine mechanisms follow. Each is a command or a step the author runs, except
-the fifth, which is a judgement, and it is the reviewer's to make blind.
+Nine mechanisms follow. Each is a command or a step the author runs, except the
+fifth, which is a judgement, and it is the reviewer's to make blind.
 
 1. **Edit in place; never regenerate.** Start from the committed text
    (`git show <baseline>:<file>`) and change it by word-level edits. A section
    re-drafted from a blank buffer is a transport of the old section under the
-   rule above and owes a row for every sentence it did not keep. A diagram
-   keeps every node and edge label, a table every cell, a list every item —
-   unless a row says which one went, and why. If the old text is wrong,
-   correct the wrong clause and say so in a row: a correction is a pivot too.
-2. **Measure floors at the baseline and hold them.** Before the first edit,
-   for every passage that will change: words (`wc -w` over the section), links
+   rule above and owes a row for every sentence it did not keep. A diagram keeps
+   every node and edge label, a table every cell, a list every item — unless a
+   row says which one went, and why. If the old text is wrong, correct the wrong
+   clause and say so in a row: a correction is a pivot too.
+2. **Measure floors at the baseline and hold them.** Before the first edit, for
+   every passage that will change: words (`wc -w` over the section), links
    (`grep -o '\](' | wc -l`), distinct terms (bold and backticked tokens) and
    `human ruling` citations. After the rewrite each count is at or above its
    baseline; a decrease is a row quoting the dropped words and the reason. A
-   floor is not a goal — growth is a path, a quoted ruling or an example,
-   never an adjective — and a floor held discharges nothing below it: an empty
+   floor is not a goal — growth is a path, a quoted ruling or an example, never
+   an adjective — and a floor held discharges nothing below it: an empty
    mechanical listing never discharges the ledger.
 3. **Account for every removed word-run.**
    `git diff --word-diff=porcelain <baseline> -- <file>`; each removed run is
-   classified moved (to where), reworded (its row, quoting both runs and
-   naming the fact that changed — "cleaner" is not a justification) or
-   dropped (its row, with the reason). The counts go in the commit body, the
-   rows in the ledger: AR-5's loss lens, run by the author before AR-1 and
-   again by AR-5.
+   classified moved (to where), reworded (its row, quoting both runs and naming
+   the fact that changed — "cleaner" is not a justification) or dropped (its
+   row, with the reason). The counts go in the commit body, the rows in the
+   ledger: AR-5's loss lens, run by the author before AR-1 and again by AR-5.
 4. **Count filler on the added lines, then read them.** Over
-   `git diff -U0 <baseline> -- <files>`, the hits of seamlessly · streamlined
-   · utilize · delve · pivotal · facilitate · "it is important to note" ·
-   "as mentioned" on `^+[^+]` lines are no more than on `^-[^-]` lines — a
-   moved hit is not a new one, and this list's own lines are the licensed
-   exception.
-   Leverage, robust, ensures, comprehensive, crucial, holistic and "in order
-   to" have honest senses in this repository and are read, not counted. By
-   reading: no prose paragraph turned into bullets; no heading that is a
-   label with a colon; no Overview or Summary heading the baseline lacked; no
-   sentence restating its neighbour; no table cell shortened, no two lists
-   merged, no section "tightened", no example generalised away, no quoted
-   ruling paraphrased; nothing dropped as "redundant" — two documents read
-   cold may say the same thing on purpose.
+   `git diff -U0 <baseline> -- <files>`, the hits of seamlessly · streamlined ·
+   utilize · delve · pivotal · facilitate · "it is important to note" · "as
+   mentioned" on `^+[^+]` lines are no more than on `^-[^-]` lines — a moved hit
+   is not a new one, and this list's own lines are the licensed exception.
+   Leverage, robust, ensures, comprehensive, crucial, holistic and "in order to"
+   have honest senses in this repository and are read, not counted. By reading:
+   no prose paragraph turned into bullets; no heading that is a label with a
+   colon; no Overview or Summary heading the baseline lacked; no sentence
+   restating its neighbour; no table cell shortened, no two lists merged, no
+   section "tightened", no example generalised away, no quoted ruling
+   paraphrased; nothing dropped as "redundant" — two documents read cold may say
+   the same thing on purpose.
 5. **Keep the voice, and let the reviewer test it blind.** Present tense; a
-   concrete path or the human's quoted words in nearly every sentence; an
-   aside where the reason is not obvious. AR-5 is handed the result without
-   the diff and asked which sentences are new; each right guess is a seam,
-   fixed.
-6. **The cold-reader test, both sides.** For any rewrite whose word-diff
-   removes a whole sentence: two context-free agents — one handed the baseline
-   document, one the rewrite — answer the same list of reader questions, the
-   questions a newcomer brings to this document, by quoting the sentence that
-   answers each. Every question the baseline answers, the rewrite answers at
-   least as concretely, and the rewrite also answers the questions the change
-   exists to answer. A question the baseline answers and the rewrite does not
-   is the failure this section names, fixed before the first review the
-   ceremony level fires ([§ ceremony](#ceremony)); both reports go to that
-   reviewer. The list is
-   written into the plan file before the first edit and quoted in the commit
+   concrete path or the human's quoted words in nearly every sentence; an aside
+   where the reason is not obvious. AR-5 is handed the result without the diff
+   and asked which sentences are new; each right guess is a seam, fixed.
+6. **The cold-reader test, both sides.** For any rewrite whose word-diff removes
+   a whole sentence: two context-free agents — one handed the baseline document,
+   one the rewrite — answer the same list of reader questions, the questions a
+   newcomer brings to this document, by quoting the sentence that answers each.
+   Every question the baseline answers, the rewrite answers at least as
+   concretely, and the rewrite also answers the questions the change exists to
+   answer. A question the baseline answers and the rewrite does not is the
+   failure this section names, fixed before the first review the ceremony level
+   fires ([§ ceremony](#ceremony)); both reports go to that reviewer. The list
+   is written into the plan file before the first edit and quoted in the commit
    body — a list written after asks what the new text happens to answer.
 7. **A number carries its command and lives where it is re-measured** — an
-   inventory in the container README, a count beside its command — never
-   inside a definition ([§ Sourced claims](#sourced-claims) carries the two
-   rules for a published number).
+   inventory in the container README, a count beside its command — never inside
+   a definition ([§ Sourced claims](#sourced-claims) carries the two rules for a
+   published number).
 8. **Terms stay the glossary's.** Every bold glossary head is used as spelled
-   and no synonym enters; AR-1's synonyms-and-redefinitions bullet is pointed
-   at the rewrite.
-9. **Announce each file's word-diff account as it is done** — in the commit
-   body always, and before the next file is touched where the human is in the
-   loop. This adds no gate: commits stay autonomous and announced
+   and no synonym enters; AR-1's synonyms-and-redefinitions bullet is pointed at
+   the rewrite.
+9. **Announce each file's word-diff account as it is done** — in the commit body
+   always, and before the next file is touched where the human is in the loop.
+   This adds no gate: commits stay autonomous and announced
    ([AGENTS.principal.md § Non-Negotiable Invariants](./AGENTS.principal.md#non-negotiable-invariants)),
    and the human's stop is a revert of one file.
 
 **What a reviewer checks** — AR-1 on a reshape, AR-5 over the changeset: the
 floors and their baseline commands in the body; the word-diff account; the
-filler count; the two cold-reader reports and the questions they were asked;
-the blind seam test; one sentence of the rewrite picked at random and read
-against its baseline neighbour for lost specifics. No mechanical check covers
-`src/**` documents today — `npm run check:governance`'s corpus is the root and
-governance markdown — so until one does, this paragraph is the floor.
+filler count; the two cold-reader reports and the questions they were asked; the
+blind seam test; one sentence of the rewrite picked at random and read against
+its baseline neighbour for lost specifics. No mechanical check covers `src/**`
+documents today — `npm run check:governance`'s corpus is the root and governance
+markdown — so until one does, this paragraph is the floor.
 
 ### Test Organization
 
@@ -2171,9 +2165,9 @@ resolved the accumulating precedent two AR reviewers had routed to the human
   whose method or existence is not readable from its rows alone (a mock-forced
   defect suite, a source-form guard): it records why the file exists and the
   limits it was accepted with. The criterion governs — the first instances,
-  under `src/lib/study-lenses/contracts/embodiments/tests/` (`derive-tokens-defect.test.ts`,
-  `derive-ast-defect.test.ts`, `derive-tokens-drain-guard.test.ts`), are ruled
-  cases, not a whitelist.
+  under `src/lib/study-lenses/contracts/embodiments/tests/`
+  (`derive-tokens-defect.test.ts`, `derive-ast-defect.test.ts`,
+  `derive-tokens-drain-guard.test.ts`), are ruled cases, not a whitelist.
 - **A WHY comment, inline or module-scope** — the why-not-what rule
   ([§ Codebase Conventions](#codebase-conventions) **Comments**) applies inside
   tests too: a constraint the assertion cannot state (why the inline test data
@@ -3169,13 +3163,12 @@ include this review.
   change and the twin disagree, FLAG the divergence; do not decide it.** A twin
   is an architectural contract on the same footing as `DOCS.md`, so which of the
   two is wrong is the human's call. Report the specific line of the twin and the
-  specific behaviour that departs from it.
-  _This check reaches inconsistency with the **written** model only._ Whether a
-  change fits the model nobody wrote down is not automatable and is what the
-  human gate is for; treating this bullet as if it covered that is the
-  ceremony-without-twin failure the same section names. At `twin-doc: none` the
-  bullet is n/a and the DOCS.md sketch above carries the structural question
-  alone.
+  specific behaviour that departs from it. _This check reaches inconsistency
+  with the **written** model only._ Whether a change fits the model nobody wrote
+  down is not automatable and is what the human gate is for; treating this
+  bullet as if it covered that is the ceremony-without-twin failure the same
+  section names. At `twin-doc: none` the bullet is n/a and the DOCS.md sketch
+  above carries the structural question alone.
 - **Fake It residue**: Are there hardcoded or special-cased values that should
   have been triangulated away? If the implementation returns a fixed value for
   any non-trivial input, triangulation was incomplete.
@@ -3445,8 +3438,8 @@ anything unless a matching rule is added too.
 
 The package's regions are `contracts/`, `lenses/`, `languages/<id>/` (one per
 language — `js`, `scm`), `orchestrate/`, the generic shelf `lib/` (the layout
-ruling of 2026-09-20/21; the package README's § The shape of the package and
-the container READMEs are the record) and the package's shared-component shelf
+ruling of 2026-09-20/21; the package README's § The shape of the package and the
+container READMEs are the record) and the package's shared-component shelf
 `components/`, a region before its first member (human ruling 2026-09-23,
 "yup").
 
@@ -3455,15 +3448,15 @@ the container READMEs are the record) and the package's shared-component shelf
 **shelf**, **up-or-across**, **shared component**). A shelf is a `lib/` or a
 `components/`, the shared machinery of the directory that holds it; any
 directory but the axis `languages/` may hold one. An importer takes from its own
-and every enclosing directory's shelves, or from a sibling's public surface,
-and never from a sibling's shelf; a shared thing may sit on any shelf every
-importer reaches, the lowest not required. A `lib/` holds plain TypeScript and
-no React; a shared React component lives in a `components/` with its core logic
-in plain TypeScript tested apart from its view. The zones below see reaches
-between regions only; `eslint-rules/study-lenses-shelves.test.ts` (the shelf
-test) checks every import in the package against the rule, reaches inside one
-region included, and `eslint-rules/study-lenses-zones.test.ts` (the zone test)
-lints fixtures against the live zones.
+and every enclosing directory's shelves, or from a sibling's public surface, and
+never from a sibling's shelf; a shared thing may sit on any shelf every importer
+reaches, the lowest not required. A `lib/` holds plain TypeScript and no React;
+a shared React component lives in a `components/` with its core logic in plain
+TypeScript tested apart from its view. The zones below see reaches between
+regions only; `eslint-rules/study-lenses-shelves.test.ts` (the shelf test)
+checks every import in the package against the rule, reaches inside one region
+included, and `eslint-rules/study-lenses-zones.test.ts` (the zone test) lints
+fixtures against the live zones.
 
 1. **A region may depend on a sibling's public surface (`index.ts`/`types.ts`)
    but never reach into its `lib/` internals — nor into any `lib/` or
@@ -3475,19 +3468,18 @@ lints fixtures against the live zones.
    definition to the regions that may import them, and only a member's own
    nested shelf is private (the cross product also yields zones for a shelf a
    region does not hold today, `contracts/` for one — forward protection at no
-   cost). A
-   language's `lib/` is that language's, so this tier is also what keeps
-   `languages/js/lib/**` private to `languages/js/` — with dated exceptions
-   listed in `STUDY_LENSES_LIB_EXCEPTIONS`, keyed by leaf and naming the
-   regions permitted to consume it (today `distilling/` for `orchestrate/` and
-   the level contract, `screening/` for the level contract; ledger rows 56 and
-   114); every other region is held to the rule on those leaves too. A region
-   is dropped from a leaf's list the day its import goes, and the rule closes
-   over that pair.
-2. **A language never imports another language.** One zone per ordered pair
-   over `STUDY_LENSES_LANGUAGES` — `languages/js/**` and `languages/scm/**`
-   never import each other, at any depth. What two languages both need is
-   generic and lives in `lib/`, or is a contract and lives in `contracts/`.
+   cost). A language's `lib/` is that language's, so this tier is also what
+   keeps `languages/js/lib/**` private to `languages/js/` — with dated
+   exceptions listed in `STUDY_LENSES_LIB_EXCEPTIONS`, keyed by leaf and naming
+   the regions permitted to consume it (today `distilling/` for `orchestrate/`
+   and the level contract, `screening/` for the level contract; ledger rows 56
+   and 114); every other region is held to the rule on those leaves too. A
+   region is dropped from a leaf's list the day its import goes, and the rule
+   closes over that pair.
+2. **A language never imports another language.** One zone per ordered pair over
+   `STUDY_LENSES_LANGUAGES` — `languages/js/**` and `languages/scm/**` never
+   import each other, at any depth. What two languages both need is generic and
+   lives in `lib/`, or is a contract and lives in `contracts/`.
 
 **The package's `components/` edges** are three more zones (human ruling
 2026-09-23, "ok", on the agent's reading of "linting boundaries should also be
@@ -3499,25 +3491,24 @@ exists the zone test holds these three by their shape on the live object.
 
 **The third tier is stated and not yet encoded:** `contracts/**` imports only
 `contracts/**` — "all contracts should be language-agnostic" (human ruling
-2026-09-22). Three edges still run from `contracts/` into `languages/js/` —
-the lens and evaluator contracts' `Facts` import, the level contract's
-`distilling`/`screening` types (ledger rows 112–114) — and each contract's
-Phase 0 (U3, U4, U5) retires its own. Encode the tier when the last of them is
-gone; encoding it earlier would only be a standing red gate. The
-`execution-handle/` and `environment-refusal/` leaves, now in
-`languages/js/evaluators/lib/` ("execution-handle and environment-refusal
-should move down. rule confirmed", human ruling 2026-09-23), import the
-evaluator contract's types (type-only) from `contracts/` — a
-language-to-contract edge tier 1 already allows, so nothing is left there for
-U4 to settle.
+2026-09-22). Three edges still run from `contracts/` into `languages/js/` — the
+lens and evaluator contracts' `Facts` import, the level contract's
+`distilling`/`screening` types (ledger rows 112–114) — and each contract's Phase
+0 (U3, U4, U5) retires its own. Encode the tier when the last of them is gone;
+encoding it earlier would only be a standing red gate. The `execution-handle/`
+and `environment-refusal/` leaves, now in `languages/js/evaluators/lib/`
+("execution-handle and environment-refusal should move down. rule confirmed",
+human ruling 2026-09-23), import the evaluator contract's types (type-only) from
+`contracts/` — a language-to-contract edge tier 1 already allows, so nothing is
+left there for U4 to settle.
 
 ### Updating boundaries
 
 When the region list changes:
 
 1. Add/remove the region in the `STUDY_LENSES_REGIONS` array (and, for a new
-   language, in `STUDY_LENSES_LANGUAGES`) in `eslint.config.mjs` — those
-   arrays are the source of truth, not restated here
+   language, in `STUDY_LENSES_LANGUAGES`) in `eslint.config.mjs` — those arrays
+   are the source of truth, not restated here
 2. Add or remove a leaf in `STUDY_LENSES_LIB_EXCEPTIONS` only together with the
    ledger row that dates it
 3. A change to the package `components/` edges goes in

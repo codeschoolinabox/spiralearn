@@ -3444,17 +3444,38 @@ anything unless a matching rule is added too.
 ### The tracked rule: study-lenses region boundaries, in two tiers
 
 The package's regions are `contracts/`, `lenses/`, `languages/<id>/` (one per
-language — `js`, `scm`), `orchestrate/` and the generic shelf `lib/` (the
-layout ruling of 2026-09-20/21; the package README's § The shape of the package
-and the container READMEs are the record).
+language — `js`, `scm`), `orchestrate/`, the generic shelf `lib/` (the layout
+ruling of 2026-09-20/21; the package README's § The shape of the package and
+the container READMEs are the record) and the package's shared-component shelf
+`components/`, a region before its first member (human ruling 2026-09-23,
+"yup").
+
+**The shelf rule is up-or-across** (human rulings 2026-09-23: "Any directory",
+"Never-down only", "up-or-across"; the package README's glossary states it —
+**shelf**, **up-or-across**, **shared component**). A shelf is a `lib/` or a
+`components/`, the shared machinery of the directory that holds it; any
+directory but the axis `languages/` may hold one. An importer takes from its own
+and every enclosing directory's shelves, or from a sibling's public surface,
+and never from a sibling's shelf; a shared thing may sit on any shelf every
+importer reaches, the lowest not required. A `lib/` holds plain TypeScript and
+no React; a shared React component lives in a `components/` with its core logic
+in plain TypeScript tested apart from its view. The zones below see reaches
+between regions only; `eslint-rules/study-lenses-shelves.test.ts` (the shelf
+test) checks every import in the package against the rule, reaches inside one
+region included, and `eslint-rules/study-lenses-zones.test.ts` (the zone test)
+lints fixtures against the live zones.
 
 1. **A region may depend on a sibling's public surface (`index.ts`/`types.ts`)
-   but never reach into its `lib/` internals.** Generated as one
+   but never reach into its `lib/` internals — nor into any `lib/` or
+   `components/` nested inside it, at any depth.** Generated as one
    `import/no-restricted-paths` zone per (target, from) pair over the
-   `STUDY_LENSES_REGIONS` array in `eslint.config.mjs`. The generic shelf is a
-   target only: its leaves are public by definition and it has no `lib/` of its
-   own (the cross product also yields zones for a `lib/` a region does not
-   hold today, `contracts/` for one — forward protection at no cost). A
+   `STUDY_LENSES_REGIONS` array in `eslint.config.mjs`, each zone's `from`
+   listing every shelf inside the region. The generic shelf `lib/` and the
+   package's `components/` are shelves at their top: their leaves are public by
+   definition to the regions that may import them, and only a member's own
+   nested shelf is private (the cross product also yields zones for a shelf a
+   region does not hold today, `contracts/` for one — forward protection at no
+   cost). A
    language's `lib/` is that language's, so this tier is also what keeps
    `languages/js/lib/**` private to `languages/js/` — with dated exceptions
    listed in `STUDY_LENSES_LIB_EXCEPTIONS`, keyed by leaf and naming the
@@ -3468,16 +3489,27 @@ and the container READMEs are the record).
    never import each other, at any depth. What two languages both need is
    generic and lives in `lib/`, or is a contract and lives in `contracts/`.
 
+**The package's `components/` edges** are three more zones (human ruling
+2026-09-23, "ok", on the agent's reading of "linting boundaries should also be
+updated accordingly"): `contracts/` and `lib/` never import `components/` —
+`contracts/` imports only `contracts/`, and a `lib/` holds no React — and
+`components/` imports only `lib/` and `contracts/`, since a component the
+orchestrator and the lenses share knows no language and no lens. Until a member
+exists the zone test holds these three by their shape on the live object.
+
 **The third tier is stated and not yet encoded:** `contracts/**` imports only
 `contracts/**` — "all contracts should be language-agnostic" (human ruling
 2026-09-22). Three edges still run from `contracts/` into `languages/js/` —
 the lens and evaluator contracts' `Facts` import, the level contract's
 `distilling`/`screening` types (ledger rows 112–114) — and each contract's
 Phase 0 (U3, U4, U5) retires its own. Encode the tier when the last of them is
-gone; encoding it earlier would only be a standing red gate. The generic
-shelf's `execution-handle/` and `environment-refusal/` import the evaluator
-contract's types (a `lib/ → contracts/` edge, type-only) — U4's to settle in
-the same pass.
+gone; encoding it earlier would only be a standing red gate. The
+`execution-handle/` and `environment-refusal/` leaves, now in
+`languages/js/evaluators/lib/` ("execution-handle and environment-refusal
+should move down. rule confirmed", human ruling 2026-09-23), import the
+evaluator contract's types (type-only) from `contracts/` — a
+language-to-contract edge tier 1 already allows, so nothing is left there for
+U4 to settle.
 
 ### Updating boundaries
 
@@ -3488,8 +3520,13 @@ When the region list changes:
    arrays are the source of truth, not restated here
 2. Add or remove a leaf in `STUDY_LENSES_LIB_EXCEPTIONS` only together with the
    ledger row that dates it
-3. Run `npm run lint` to verify no new violations
-4. Update this section only if the _rule mechanism itself_ changes
+3. A change to the package `components/` edges goes in
+   `STUDY_LENSES_COMPONENTS_REFUSED_TO` (the regions that never import it) or
+   `STUDY_LENSES_COMPONENTS_REFUSES` (the regions it never imports); the shelf
+   names are `STUDY_LENSES_SHELVES`. Run `eslint-rules/` tests: the shelf test
+   and the zone test read these lists live
+4. Run `npm run lint` to verify no new violations
+5. Update this section only if the _rule mechanism itself_ changes
 
 ## Code Quality Anti-Patterns
 

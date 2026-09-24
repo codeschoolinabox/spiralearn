@@ -200,14 +200,13 @@ You and the agent each have responsibilities. Yours, in priority order:
 "simplifications", architectural changes — these are exactly the patterns where
 the agent has historically broken working systems. AGENTS.md has the warnings.
 For any commit that moves, restructures, or trims documentation, **demand the
-loss ledger**
-([DEV.md § Documentation migration discipline](./DEV.md#documentation-migration-discipline)):
-every omission, merge, or reword enumerated with its justification. "Cleaner" is
-not a justification, and an empty mechanical listing does not discharge the
-ledger — your refusal to accept unledgered loss is the enforcement half of that
-rule. When you read a "Mandatory user warning" from the agent, read it
-seriously. The fact that it fired means the agent is in the danger zone, not
-that it's being overcautious.
+list of what was dropped, and on a large task the task inventory**
+([DEV.md § Large-task discipline](./DEV.md#large-task-discipline)): every
+omission listed with its reason. "Cleaner" is not a justification, and an empty
+mechanical listing does not discharge the list — your refusal to accept unlisted
+loss is the enforcement half of that rule. When you read a "Mandatory user
+warning" from the agent, read it seriously. The fact that it fired means the
+agent is in the danger zone, not that it's being overcautious.
 
 **Insist on plan mode for non-trivial work.** Even when the agent is confident.
 Especially when the agent is confident. The plan mode discipline catches

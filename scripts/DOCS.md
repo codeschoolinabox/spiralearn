@@ -72,7 +72,7 @@ destination set, FILTERED to heading-kind terms, reporting advisories.
 source document is read at a git ref, destinations from the working tree, and
 every extracted term present in the source and absent from every destination is
 listed as a candidate loss. It judges nothing and exits 0 on every SUCCESSFUL
-run — the list is input to a human-authored loss ledger, not a verdict.
+run — the list is input to a human-authored task inventory, not a verdict.
 Operational failures (unresolvable ref, unreadable source or destination) fail
 loudly, nonzero.
 

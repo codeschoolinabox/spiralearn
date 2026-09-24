@@ -32,9 +32,9 @@ Adversarial Review Protocol (typically defined in
    remember to type them into the prompt:
    - **Loss lens (doc changes)** — across the whole changeset, diff every
      touched doc against the baseline and enumerate anything present at
-     baseline, absent in the result, and missing from the change's loss ledger.
-     Do this BEFORE judging style. A deletion nobody enumerated is a finding
-     even when the result reads better.
+     baseline, absent in the result, and missing from the change's list of what
+     was dropped. Do this BEFORE judging style. A deletion nobody enumerated is
+     a finding even when the result reads better.
    - **Sourced claims** — every repo-state claim in the changeset's prose and
      its commit bodies carries `[measured:]`, `[read:]`, or `[relayed:]` with
      its evidence. Run the commands yourself rather than accepting a reported

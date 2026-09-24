@@ -75,8 +75,8 @@ consistency, never intent or style.
 - **candidate loss** — an extracted term present in a source document at a git
   ref and absent from every destination file (`--migration` output). Matching is
   exact text, no case folding — a recapitalized term shows up as a candidate
-  loss for the ledger to answer; a term repeated in the source is listed once,
-  at its first location.
+  loss for the task inventory to answer; a term repeated in the source is listed
+  once, at its first location.
 
 ### Scope of each check
 
@@ -156,8 +156,8 @@ consistency, never intent or style.
   working tree (any paths, not corpus-restricted), and prints candidate losses.
   It judges nothing and exits 0 on every SUCCESSFUL run — the list is never a
   verdict; operational failures (unresolvable ref, unreadable source or
-  destination) fail loudly, nonzero. The list is what a migration's **loss
-  ledger** must answer.
+  destination) fail loudly, nonzero. The list is what a migration's task
+  inventory and its list of what was dropped must answer.
 
 **Honest reach of the loss-lister** — detectable: headings, bold terms,
 backticked tokens, Mermaid node labels. **Undetectable:** plain
@@ -165,7 +165,7 @@ constraint/rationale sentences, unbackticked bullet items and table cells,
 code-fence bodies, link targets, semantic weakening ("must" → "should" — text
 present, force gone), and multiplicity loss — a term that appears more than once
 in the source is detected only when ALL of its occurrences vanish. **An empty
-loss-lister does not discharge the ledger.**
+loss-lister does not discharge the list of what was dropped.**
 
 ### Tests
 

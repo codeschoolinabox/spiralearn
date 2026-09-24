@@ -239,12 +239,12 @@ and
 [DEV.md § Directory Documentation Convention](./DEV.md#directory-documentation-convention).
 
 **Migration is transport, not authorship.** Moving, splitting, or restructuring
-documentation transports content verbatim by default; every omission, merge, or
-reword is enumerated with its justification in a **loss ledger** (commit body or
-plan) — silent loss is a defect of the same severity as a failing test. Cite
-content by stable alias or concept plus a discovery command, never by volatile
-source-tree path. Full rule:
-[DEV.md § Documentation migration discipline](./DEV.md#documentation-migration-discipline).
+documentation transports content verbatim by default; every omission is listed
+with its reason in the commit body, and a large task keeps a **task inventory**
+of its scope — silent loss is a defect of the same severity as a failing test.
+Cite content by stable alias or concept plus a discovery command, never by
+volatile source-tree path. Full rule:
+[DEV.md § Large-task discipline](./DEV.md#large-task-discipline).
 
 **A rewrite is a pivot, not a summary.** Editing a document that already exists
 keeps what each sentence says and changes what it points at; the measured

@@ -2930,6 +2930,19 @@ Every adversarial review prompt follows this structure:
   This sets the default proposal only — it changes nothing about "present
   concerns to human, wait for decision"; the human can still choose to patch
   instead.
+- **Fix rounds re-verify just the quoted sentences and their paragraph** (human
+  ruling 2026-09-23, "Adopt, for every AR"). When fixes are re-reviewed, a fix
+  round edits only the sentences the reviewer quoted, plus their paragraph, and
+  the same reviewer re-verifies just those. A new full round runs only when the
+  human asks for one or the change grows. For tests and code the scope is the
+  lines the reviewer cited plus their enclosing function or test block. **The
+  change grows** when the fix's diff touches anything outside the fix round's
+  scope (prose or code), or when a finding about something missing has no quoted
+  paragraph or cited block to land in — one `git diff` decides it, not the
+  agent's judgement. The re-verify is a fresh instance of the same `ar-N`,
+  handed its own prior report and the fix round's diff. A discard-and-retry
+  after an AR-4 PAUSE (the bullet above) is not a fix round; it gets a full AR-4
+  (human rulings 2026-09-24, on ar-1's challenge to this bullet).
 - Never skip a PAUSE verdict — it exists to protect the codebase
 - **Cite the ruling you are resolving against.** A resolution that appeals to
   what the human, an AR, or a prior decision settled produces the record — see

@@ -223,3 +223,277 @@ router reach, not SessionStart) — so orchestrators paste this script's OUTPUT
 into worker briefs, never a retyped number (the fanout skill encodes this).
 Tests live in `scripts/lib/repo-facts/tests/`; pure functions only — no test
 shells out.
+
+## Staged-format checker
+
+The pre-commit checker. Git runs it before recording a commit, and it blocks a
+commit that would record a file prettier would reformat: it asks prettier about
+each blob the commit is about to record, names every one that is not already
+formatted, and formats nothing — writing nothing and stashing nothing (human
+ruling 2026-09-23, "Yes, in that order": a staged-blob prettier check, no
+writes, no stash). Fixing is the committer's own step. Sketch:
+[DOCS.md § Staged-format checker](./DOCS.md#staged-format-checker).
+
+### Ubiquitous language
+
+The terms both git-hook checkers share are defined here, once;
+[§ Commit-message checker](#commit-message-checker) uses them as they stand.
+
+- **git hook** — a script git runs at a commit event, here through husky
+  (`.husky/pre-commit`, `.husky/pre-merge-commit`, `.husky/commit-msg`).
+  Distinct from a _tool hook_ (the harness's, under `.claude/hooks/`).
+- **checker** and **check** — as in [§ Governance checker](#governance-checker):
+  a checker is the whole tool; a check is one verification it runs. This checker
+  runs one, the **commit-blob check** (human ruling 2026-09-24, "Checker +
+  checks (Recommended)").
+- **finding** and **severity** — as in § Governance checker: a finding is one
+  thing a check reports, in the same shape (path, line, reporting check,
+  severity, message) with each checker's own check names, declared in its own
+  types home; a commit-message finding names the message file, with no line. Its
+  severity is `error` (sets exit 1) or `advisory` (printed, never affects the
+  exit code).
+- **hook index** — the index git hands its commit hooks in `GIT_INDEX_FILE`.
+  Under a pathspec commit (`git commit -- <paths>`, git's default `--only`) it
+  is a temporary index holding HEAD plus the named paths, their content taken
+  from the working tree, so a peer's staged entries are not in it. Under a plain
+  `git commit`, `git commit --include`, or a merge, it is the repository's own
+  index; under the first two, a peer's staged entries are in it. `git commit -a`
+  also takes every tracked file's working-tree changes, a peer's unstaged edits
+  included. Run outside any hook, the checker reads the repository's own index.
+- **base tree** — what the hook index is compared against: HEAD's tree, or the
+  empty tree on a branch with no commit yet.
+- **changed path** — a path whose hook-index entry differs from the base tree:
+  added, modified, deleted, or changed in type. A renamed file is two changed
+  paths, the old deleted and the new added.
+- **commit path** — a changed path the hook index still holds (not deleted).
+- **hook-index reading** — the listing of changed paths and the reading of blobs
+  from the object store: this checker's, and the one the commit-message checker
+  uses as it stands.
+- **commit blob** — the content the hook index records for a commit path:
+  exactly what the commit will record.
+- **checked path** — a commit path that is a regular file (not a symlink, not a
+  submodule), that prettier infers a parser for, and that is not
+  prettier-ignored (human ruling 2026-09-24, "Everything prettier parses").
+- **prettier-ignored** — ignored under prettier's own resolution of the root
+  `.gitignore` and `.prettierignore`.
+- **format outcome** — one per checked path: `formatted` (the answer
+  `npx prettier --check` gives for that content at that path, under the
+  configuration resolved for it, `.editorconfig` included), `unformatted`, or
+  `unparseable` (prettier cannot parse the blob; never read as formatted).
+- **peer** — another session staging into the same index
+  ([DEV.md § Shared-worktree git mechanics](../DEV.md#shared-worktree-git-mechanics)).
+- **the bypass** — `SKIP_GOVERNANCE_HOOKS=1` in the committing environment,
+  exactly `1`: both git-hook checkers pass at once and print one line saying
+  they were bypassed. It is the human's (human ruling 2026-09-23, "Yes, in that
+  order": `SKIP_GOVERNANCE_HOOKS=1` as the human's bypass); an agent never sets
+  it — blocked on something it cannot fix in its own files, it stops and
+  reports. It does not touch the tool hooks under `.claude/hooks/`. Distinct
+  from git's `--no-verify` and husky's `HUSKY=0`, which skip the git hooks
+  without running them, and from the determined bypass of
+  [the tool hooks' threat model](../.claude/hooks/README.md#threat-model).
+- **fails closed** — anything that stops a checker from finishing (a git error,
+  prettier failing to load, an unreadable blob, an unreadable message file)
+  blocks the commit with a message naming what failed. The opposite of the tool
+  hooks' _fail-open_, on purpose: a checker that passed because it could not run
+  would pass the very commit it exists to stop (human ruling 2026-09-24, "Block,
+  with a clear message (Recommended)").
+
+### Boundary
+
+- Reads the hook index, the object store, and prettier's configuration and
+  ignore files in the working tree.
+- Never writes the working tree, any index, a stash or a prettier cache, and
+  never runs `git status` (which rewrites the index).
+- Judges every merge commit as well as every commit: it runs as the
+  pre-merge-commit hook too (human ruling 2026-09-24, "Judge every merge"), so
+  an automatic `git merge` and a conflicted merge finished with `git commit` are
+  both judged. A fast-forward records no commit and runs no hook. Under a merge
+  every path the other side changed is a commit path, so drift the other side
+  brought — through a `git pull` that merges, too — blocks the merge.
+- Judges each commit blob whole, not the lines that changed: a file carrying
+  older drift — renamed, or touched by one line — blocks the first commit that
+  records it.
+- Cannot tell whose file a path is. Under a pathspec commit every checked path
+  is one the committer named; under a plain commit a peer's staged entry, and
+  under a merge the other side's file, can be the one that blocks.
+- Configuration comes from the working tree, not the commit: a peer's
+  uncommitted edit to prettier's configuration or ignore files judges everyone's
+  commits.
+- Judges more kinds than `npm run format:check`, whose glob in `package.json`
+  names fewer: a css, html, jsonc or yml drift blocks here and goes uncounted
+  there.
+- Not covered: deleted paths; symlinks and submodules; paths prettier infers no
+  parser for; prettier-ignored paths; lint; commits git makes without running
+  pre-commit or pre-merge-commit (`git revert` runs neither; `git cherry-pick`,
+  `git rebase` and `git am` are unmeasured); a commit whose git hooks were
+  skipped.
+
+### Exit
+
+- `0` — every checked path is formatted, there are none, or the bypass is set.
+- `1` — one `error` finding per unformatted path, with its fix
+  (`npx prettier --write <path>`, then stage it — for the committer's own
+  files), and per unparseable path, whose fix is its syntax, or a
+  `.prettierignore` line where the file is malformed on purpose.
+- `1` — the checker could not finish (fails closed).
+
+### Running
+
+`.husky/pre-commit` and `.husky/pre-merge-commit` each run
+`node scripts/check-staged-format.mjs`. Under a pathspec commit git takes the
+named paths from the working tree, so the pre-flight for one is
+`npx prettier --check --ignore-unknown <paths that still exist>`; run
+standalone, the checker judges the repository's own index against HEAD — every
+staged entry, a peer's included — which is the pre-flight for a plain commit. It
+needs node 20 or later: a git hook runs on whatever `node` is first on the
+committer's `PATH`.
+
+### Tests
+
+The pure layer (the listing, the selection, the report) is tested with injected
+strings in `lib/check-staged-format/tests/`, touching no filesystem and no
+process. What a hook index holds is provable only in a real git, so
+`scripts/tests/` holds integration tests that shell out to git in throwaway
+repositories under the OS temp directory, isolated from every global and system
+git configuration; they never touch this repository's index or working tree
+(human ruling 2026-09-24, "scripts/tests/ (Recommended)"). That departs on
+purpose from the governance checker's and the oracle's tests above. Run with
+`npm run test:unit scripts/`; `npm run typecheck:scripts` enforces the typedefs.
+
+## Commit-message checker
+
+The commit-msg checker. Git runs it on the message file before recording a
+commit or a merge, and it runs three checks: the **settings-line check** and the
+**pin check** report `error` findings, which block the commit; the
+**word-ceiling check** reports an `advisory` one, which never does. The terms of
+[§ Staged-format checker](#staged-format-checker) mean the same here, and its
+listing of changed paths and reading of blobs are the ones this checker uses
+(human ruling 2026-09-24, "Staged-format owns it (Recommended)"). Sketch:
+[DOCS.md § Commit-message checker](./DOCS.md#commit-message-checker).
+
+### Ubiquitous language
+
+- **message file** — the file git passes the hook: the proposed message, which
+  may carry git's `#` comment template and, under `git commit -v`, a scissors
+  line with a diff below it.
+- **message** — the message file less every line starting with `#`, and less the
+  scissors line and everything below it. (Under `git commit -F` git itself keeps
+  `#` lines in the recorded message; the checker drops them all the same, since
+  it cannot see the cleanup mode.)
+- **subject** — the message's first non-blank paragraph, as git takes it.
+  **body** — every line after the subject's paragraph.
+- **settings line** — the answers of
+  [DEV.md § Who decides, and where the answers are recorded](../DEV.md#who-decides-and-where-the-answers-are-recorded),
+  recognized by the contract below.
+- **body words** — the whitespace-separated tokens of the body, trailers
+  included. **Word ceiling** — 250 (human ruling 2026-09-23: "Hook warns above
+  250").
+- **pin marker** — a line containing `// PINNED(` in a file whose name ends
+  `.test.ts` or `.test.tsx`: the marker of a pinned expectation
+  ([DEV.md § Pinned expectations](../DEV.md#pinned-expectations)). "Pin" never
+  means a model pin here.
+- **pin count** — over every changed path whose name ends `.test.ts` or
+  `.test.tsx`: the pin markers in its base-tree blob minus those in its
+  hook-index blob, a side where the path does not exist counting zero; summed
+  over the commit. Per file this is the removed marker lines minus the added
+  ones (human ruling 2026-09-24: "Count (approved text)"); a deleted test file
+  counts every marker it held.
+- **pin-change line** — a body line whose first non-blank text is `pin-change:`
+  followed by at least one non-blank character: the ruling that allows the
+  removal — the human's sign-off, cited, as
+  [DEV.md § Pinned expectations](../DEV.md#pinned-expectations) requires for
+  inverting a pinned expectation. One line covers the commit.
+- **exempt commit** — a merge or a revert, detected as below; the whole checker
+  passes it (human ruling 2026-09-24: "Exempt merge + revert").
+
+### Boundary
+
+- Reads the message file, git's merge and revert state, and the base-tree and
+  hook-index blobs of the changed test files.
+- Never rewrites the message file, though git allows a commit-msg hook to.
+- Reads shape, not truth: whether the settings line's values are right is AR-5's
+  settings-line check, and the rest of the body contract is the reviewers'.
+- Not covered: the Python suites' `# PINNED(` analog; pin markers outside test
+  files; an assertion inverted under a marker that stays verbatim (reviewers
+  hold all three); commits git makes without running the commit-msg hook
+  (`git revert` runs none; `git cherry-pick`, `git rebase` and `git am` are
+  unmeasured); a commit whose git hooks were skipped.
+- An amend is judged against the commit it replaces: a pin removal that commit
+  already made counts zero, so its pin-change line can be dropped unseen.
+
+### Recognition contract — the settings line
+
+1. **Where** — the body only.
+2. **Start** — a line whose first non-blank text is `work:`; leading whitespace
+   is allowed. A mention mid-line, inside backticks, or after a `>` quote marker
+   never starts one.
+3. **Extent** — the start line and the lines after it in the same paragraph,
+   joined with single spaces (a wrapped line is one line —
+   [DEV.md § twin-doc](../DEV.md#twin-doc)'s flatten rule), up to and including
+   the first whole word `prospective` or `retrospective`.
+4. **Shape** — within the extent, in this order: `work:` followed by a value,
+   `twin-doc:` followed by a value, then the word `prospective` or
+   `retrospective`; a value is at least one non-blank character. A `ceremony:`
+   field between them is allowed, and so is its absence (human ruling
+   2026-09-24: "Ceremony key optional"). Separators, values and parenthesised
+   annotations are not judged.
+5. One recognized settings line passes the check. A body with none gets an
+   `error` finding that shows the form with the human's level left open:
+   `work: software · twin-doc: none · ceremony: <the human's level, or unset> · prospective`.
+6. Named non-matches: a line with no `twin-doc:`, or with no `prospective` or
+   `retrospective`; a line cut off from its continuation by a blank line; a line
+   in the subject. Named limits: an example line in the body — fenced or not —
+   counts, since the check reads shape; and a squash merge's message quotes the
+   squashed commits' messages, indented, so a settings line among them is
+   recognized.
+7. The rule that the line carries `ceremony` — `unset` when nobody answered,
+   never omitted ([DEV.md § ceremony](../DEV.md#ceremony)) — still binds; AR-5's
+   settings-line check holds it, not this one.
+
+### Pin check
+
+- A pin count above zero is an `error` finding, unless the body carries a
+  pin-change line.
+- A pin moved within or across test files, or reworded, counts zero and passes.
+  So does a removal matched by an unrelated marker added elsewhere in the same
+  commit — a stated limit of counting.
+- The count is taken over the hook index, so under a pathspec commit a peer's
+  staged removal never counts against it.
+
+### Exemptions
+
+- **Merge** — git's merge state exists (`MERGE_HEAD`). An automatic `git merge`
+  and a conflicted merge finished with `git commit` both run this hook with it
+  present. A `--squash` merge's commit has none and is judged like any commit.
+- **Revert** — git's revert state exists (`REVERT_HEAD`) and the body carries a
+  line starting `This reverts commit` followed by the full name of the commit
+  `REVERT_HEAD` points to — as git writes it when `git revert --no-commit` is
+  finished with `git commit` (human ruling 2026-09-24: "REVERT_HEAD + its commit
+  named"). The state alone is not enough: while a revert is pending git lets
+  another session's pathspec commit through, and that commit is judged like any,
+  and it clears the revert state, so the revert finished after it is judged too.
+  A revert written by hand is judged like any commit, whatever its message says.
+
+### Exit
+
+- `0` — no `error` finding (an `advisory` one printed), an exempt commit, or the
+  bypass.
+- `1` — any `error` finding, each printed with its fix; or the checker could not
+  finish (fails closed).
+
+### Running
+
+`.husky/commit-msg` runs `node scripts/check-commit-message.mjs "$1"` — git
+passes the message file as the hook's first argument. Node 20 or later, as
+above. Stated restrictions: a `core.commentChar` other than `#`, and CRLF line
+endings in the message file.
+
+### Tests
+
+The pure layer (cleaning, the exemption, recognition, the pin count, the checks,
+the report) is tested with injected strings in
+`lib/check-commit-message/tests/`; what the hook index and git's merge and
+revert state hold, in the integration tests of `scripts/tests/`, as
+[§ Staged-format checker](#staged-format-checker) describes. Test data never
+spells the pin marker in one piece — it is assembled from parts, so no test file
+gains a pin of its own.

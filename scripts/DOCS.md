@@ -294,3 +294,182 @@ flowchart TD
 - When and whether the oracle runs (the SessionStart registration, briefs, CI) —
   the callers' business, registered at their own gates.
 - Remediation — the oracle never fixes what it measures.
+
+## Staged-format checker
+
+Bounded context: whether a commit records only blobs prettier would leave as
+they are, judged from the hook index by the checker's one check, the commit-blob
+check. Ubiquitous language and boundary live in
+[README.md § Staged-format checker](./README.md#staged-format-checker); typedefs
+live in `lib/check-staged-format/types.mjs`, which also holds the types the
+hook-index reading hands out and the severity both git-hook checkers report in,
+since this module owns that reading.
+
+### Phases
+
+1. **Gate** — the thin entry reads the bypass; when it is set, the checker
+   prints one line and passes. From here on anything that stops the checker from
+   finishing blocks the commit (fails closed), and prettier is loaded inside
+   that boundary, so a missing install reads as the checker's own message rather
+   than a module-loader trace.
+2. **List** — the hook-index reading asks git, read-only, for the hook index's
+   changed paths against the base tree, each with both sides' modes and object
+   names; the pure layer parses git's NUL-delimited plumbing output into changed
+   paths.
+3. **Select** — pure: keep the commit paths whose hook-index mode is a regular
+   file. Deleted paths, symlinks and submodules leave here.
+4. **Screen** — the entry asks prettier, by path alone, whether each selected
+   path is prettier-ignored and whether prettier infers a parser for it. The
+   paths that remain are the checked paths; no blob has been read yet.
+5. **Read** — the hook-index reading takes each checked path's commit blob from
+   the object store by its object name, whole, never from the working tree.
+6. **Judge** — the entry asks prettier for each commit blob's format outcome
+   under the configuration resolved for its path.
+7. **Report** — pure: format outcomes become findings — one `error` per
+   unformatted or unparseable path, carrying its fix — and an exit status.
+
+### Data flow
+
+```mermaid
+flowchart TD
+    A[committing environment] -->|bypass set| P[pass, one line printed]
+    A -->|bypass unset| B[hook index against base tree]
+    B -->|list, read-only plumbing; a malformed record fails closed| C[changed paths]
+    C -->|keep regular files the hook index holds, pure| D[selected commit paths]
+    D -->|drop prettier-ignored paths and those prettier infers no parser for, async, path only| F[checked paths]
+    F -->|read from the object store, whole| E[commit blobs of checked paths]
+    E -->|judge under the configuration resolved per path, async| G[format outcomes]
+    G -->|assemble, pure| H[findings]
+    H -->|any error| X[blocked, findings printed, exit 1]
+    H -->|none| Y[pass, exit 0]
+```
+
+Every phase after the Gate fails closed: one that cannot finish blocks the
+commit with its cause (exit 1). The diagram draws the data path only.
+
+### Constraints
+
+- Writes nothing — no working-tree file, no index, no stash, no prettier cache —
+  and never runs a command that refreshes the index.
+- The hook index is the only index read. The working tree is read only for
+  prettier's configuration and ignore files; that the commit's own configuration
+  does not judge it is a stated restriction.
+- Paths are chosen in the pure layer from the listing, never by a git pathspec
+  glob: a pathspec environment variable can make a glob match nothing, and a
+  checker that saw nothing would pass. A listing record not in git's raw form
+  fails closed — a truncated listing never reads as a shorter one.
+- A blob or a listing is read whole, whatever its size — never capped or
+  truncated; the Screen keeps blobs prettier never judges from being read at
+  all.
+- The prettier load, the Screen and the Judge are async; the entry awaits every
+  judgement inside the fail-closed boundary and sets the exit status only from a
+  settled report. Every other phase is synchronous, single-process.
+- A parse error in one blob is that path's `unparseable` outcome. A
+  configuration that cannot be resolved, or a plugin that cannot load, means the
+  checker cannot finish.
+- Each blob is judged whole. `unparseable` is an `error`, never read as
+  formatted.
+- The hook-index reading (the List and Read phases) is owned here, and the
+  commit-message checker uses it one way; nothing here reads from that module
+  (human ruling 2026-09-24, "Staged-format owns it (Recommended)").
+- The hook-index reading's two git-touching functions are the only non-entry
+  code that starts a process; they are exercised by the integration tests in
+  `scripts/tests/`, not by the pure-layer tests. No test imports an entry — an
+  entry acts when it is loaded.
+- Stated restrictions: an amend's base is the commit it replaces, so blobs that
+  commit recorded and the amend leaves untouched are not judged again; Windows
+  path shapes and git clean/smudge filters are out of reach. Node 20 APIs.
+
+### Out of scope
+
+- Fixing formatting — the committer runs prettier.
+- Lint — the per-file checkpoints and `npm run validate` own it.
+- Choosing which paths a commit records — the pathspec discipline does.
+- The commit message — the commit-message checker's.
+- Who may set the bypass or skip the git hooks — the Git Policy's and the repo
+  guard's.
+- When the checker runs — husky's registration of the pre-commit and
+  pre-merge-commit hooks.
+
+## Commit-message checker
+
+Bounded context: whether a commit message carries its settings line and stays
+under the word ceiling, and whether a commit that removes pin markers names the
+ruling that allows it. Ubiquitous language, the recognition contract and the
+boundary live in
+[README.md § Commit-message checker](./README.md#commit-message-checker);
+typedefs live in `lib/check-commit-message/types.mjs`, which imports the
+hook-index reading's types and the shared severity from the staged-format
+checker's.
+
+### Phases
+
+1. **Gate** — the bypass, as in the staged-format checker; fails closed from
+   here on.
+2. **Load** — the thin entry reads the message file, whether git's merge state
+   exists, and which commit git's revert state names, if any.
+3. **Clean** — pure: the message file becomes the message — comment lines and
+   the scissors section dropped — split into subject and body.
+4. **Exempt** — pure: a merge, or a revert whose body names the commit the
+   revert state names, passes here, before any index is read.
+5. **List** — the staged-format checker's hook-index reading lists the changed
+   paths.
+6. **Select test files** — pure: keep the changed paths whose name ends
+   `.test.ts` or `.test.tsx`, deleted ones included.
+7. **Read both sides** — the hook-index reading takes each selected path's
+   base-tree and hook-index blobs, whole; a side the path does not have is read
+   as nothing.
+8. **Count** — pure: pin markers per side, summed into the pin count.
+9. **Check** — pure: the settings-line check, the pin check and the word-ceiling
+   check turn the message and the pin count into findings.
+10. **Report** — pure: findings become text and an exit status; any `error`
+    blocks, an `advisory` is printed and never changes the exit.
+
+### Data flow
+
+```mermaid
+flowchart TD
+    A[committing environment] -->|bypass set| P[pass, one line printed]
+    A -->|bypass unset, read the message file| M[message file]
+    A -->|bypass unset, read git's merge and revert state| S[merge and revert state]
+    M -->|drop comment lines and scissors section, pure| N[message: subject and body]
+    N --> E{exempt?}
+    S --> E
+    E -->|merge, or revert naming its commit| P2[pass, exit 0]
+    E -->|no, list read-only plumbing| C[changed paths]
+    C -->|keep test-file names, pure| T[changed test files]
+    T -->|read both sides from the object store, whole| U[test-file blob pairs]
+    U -->|count markers per side, pure| K[pin count]
+    E -->|no, the message| Q[message to judge]
+    Q -->|settings-line, pin and word-ceiling checks, pure| F[findings]
+    K -->|pin check| F
+    F -->|any error| X[blocked, findings printed, exit 1]
+    F -->|advisories or none| Y[pass, advisories printed, exit 0]
+```
+
+Every phase after the Gate fails closed, as in the staged-format checker.
+
+### Constraints
+
+- The recognition contract in the README is implemented as written.
+- The exemption is decided before the hook index is read.
+- The pin count comes from whole blobs, never from diff output, so no diff
+  setting can reshape it; test files are chosen from the listing by name, never
+  by a pathspec glob.
+- Two severities: an `advisory` never changes the exit status.
+- Writes nothing, the message file included.
+- Depends on the staged-format checker's hook-index reading, one way.
+- All phases are synchronous, single-process.
+- Stated restrictions: a `core.commentChar` other than `#`, git's cleanup modes
+  (the checker drops every `#` line whatever the mode), CRLF line endings, and
+  an amend's base being the commit it replaces. Node 20 APIs.
+
+### Out of scope
+
+- Whether the settings line's values are true — AR-5's settings-line check.
+- Whether a pin-change line's ruling was really given — the check reads that one
+  is named, not that it exists; nothing mechanical verifies the sign-off.
+- The rest of the commit-body contract and the subject's style — the reviewers'.
+- Pin markers outside test files, and the Python suites' `# PINNED(` analog.
+- Merges and reverts — exempt, as the README states.
+- When the checker runs — husky's registration of the commit-msg hook.

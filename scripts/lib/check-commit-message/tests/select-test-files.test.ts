@@ -3,13 +3,13 @@ import selectTestFiles from '../select-test-files.mjs';
 
 describe('selectTestFiles', () => {
 	describe('zero', () => {
-		it.skip('no changed paths select nothing', () => {
+		it('no changed paths select nothing', () => {
 			expect(selectTestFiles([])).toEqual([]);
 		});
 	});
 
 	describe('one', () => {
-		it.skip('a .test.ts file is kept', () => {
+		it('a .test.ts file is kept', () => {
 			expect(selectTestFiles([changed('a.test.ts')])).toStrictEqual([
 				changed('a.test.ts'),
 			]);
@@ -17,7 +17,7 @@ describe('selectTestFiles', () => {
 	});
 
 	describe('many', () => {
-		it.skip('the kept paths keep their order', () => {
+		it('the kept paths keep their order', () => {
 			const selected = selectTestFiles([
 				changed('b.test.ts'),
 				changed('b.ts'),
@@ -28,25 +28,37 @@ describe('selectTestFiles', () => {
 				'a.test.tsx',
 			]);
 		});
+
+		it('a non-test path is dropped from any position', () => {
+			const selected = selectTestFiles([
+				changed('a.ts'),
+				changed('a.test.ts'),
+				changed('b.test.tsx'),
+				changed('z.ts'),
+			]);
+			expect(selected.map((kept) => kept.path)).toEqual([
+				'a.test.ts',
+				'b.test.tsx',
+			]);
+		});
 	});
 
 	describe('boundaries', () => {
-		it.skip.each([
-			['a.test.tsx'],
-			['x.browser.test.ts'],
-			['deep/dir/a.test.ts'],
-		])('%s is kept', (path) => {
-			expect(selectTestFiles([changed(path)])).toHaveLength(1);
-		});
+		it.each([['a.test.tsx'], ['x.browser.test.ts'], ['deep/dir/a.test.ts']])(
+			'%s is kept',
+			(path) => {
+				expect(selectTestFiles([changed(path)])).toHaveLength(1);
+			},
+		);
 
-		it.skip.each([['a.ts'], ['test.ts'], ['a.test.ts.md'], ['a.spec.ts']])(
+		it.each([['a.ts'], ['test.ts'], ['a.test.ts.md'], ['a.spec.ts']])(
 			'%s is dropped',
 			(path) => {
 				expect(selectTestFiles([changed(path)])).toEqual([]);
 			},
 		);
 
-		it.skip('a deleted test file is kept', () => {
+		it('a deleted test file is kept', () => {
 			expect(
 				selectTestFiles([
 					{

@@ -8,10 +8,20 @@
  */
 
 /**
- * @param {ChangedPath[]} _changed
+ * @param {ChangedPath[]} changed
  * @returns {ChangedPath[]} The test files, in their given order, deleted ones
  *   included.
  */
-export default function selectTestFiles(_changed) {
-	throw new Error('selectTestFiles: not implemented');
+export default function selectTestFiles(changed) {
+	return changed.filter(isTestFile);
+}
+
+const TEST_FILE_ENDINGS = ['.test.ts', '.test.tsx'];
+
+/**
+ * @param {ChangedPath} changedPath
+ * @returns {boolean}
+ */
+function isTestFile({ path }) {
+	return TEST_FILE_ENDINGS.some((ending) => path.endsWith(ending));
 }

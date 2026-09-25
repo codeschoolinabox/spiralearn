@@ -28,29 +28,29 @@ describe('check-staged-format as the pre-commit and pre-merge-commit hooks', () 
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('our pathspec commit passes', () => {
+		it('our pathspec commit passes', () => {
 			expect(result.status).toBe(0);
 		});
 
-		it.skip("the peer's index entry is unchanged", () => {
+		it("the peer's index entry is unchanged", () => {
 			expect(runGit(repo, ['ls-files', '-s', 'peer.md']).stdout).toBe(
 				peerEntryBefore,
 			);
 		});
 
-		it.skip("the peer's working-tree bytes are unchanged", () => {
+		it("the peer's working-tree bytes are unchanged", () => {
 			expect(readFileSync(path.join(repo.worktree, 'peer.md'), 'utf8')).toBe(
 				UNFORMATTED_MD,
 			);
 		});
 
-		it.skip("the peer's file is still staged", () => {
+		it("the peer's file is still staged", () => {
 			expect(runGit(repo, ['diff', '--cached', '--name-only']).stdout).toBe(
 				'peer.md\n',
 			);
 		});
 
-		it.skip('no stash entry exists', () => {
+		it('no stash entry exists', () => {
 			expect(runGit(repo, ['stash', 'list']).stdout).toBe('');
 		});
 	});
@@ -68,12 +68,26 @@ describe('check-staged-format as the pre-commit and pre-merge-commit hooks', () 
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('a pathspec commit, which takes the disk content, is blocked', () => {
+		it('a pathspec commit, which takes the disk content, is blocked', () => {
 			expect(result.status).toBe(1);
 		});
 
-		it.skip('the finding names the path', () => {
+		it('the finding names the path', () => {
 			expect(result.stderr).toContain('ours.md');
+		});
+
+		it('a blocked commit leaves our working-tree bytes unchanged', () => {
+			expect(readFileSync(path.join(repo.worktree, 'ours.md'), 'utf8')).toBe(
+				UNFORMATTED_MD,
+			);
+		});
+
+		it('a blocked commit leaves no stash entry', () => {
+			expect(runGit(repo, ['stash', 'list']).stdout).toBe('');
+		});
+
+		it('only the base commit is recorded', () => {
+			expect(runGit(repo, ['log', '--format=%s']).stdout).toBe('test commit\n');
 		});
 	});
 
@@ -90,7 +104,7 @@ describe('check-staged-format as the pre-commit and pre-merge-commit hooks', () 
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('passes: the staged blob is judged, not the disk', () => {
+		it('passes: the staged blob is judged, not the disk', () => {
 			expect(result.status).toBe(0);
 		});
 	});
@@ -98,16 +112,33 @@ describe('check-staged-format as the pre-commit and pre-merge-commit hooks', () 
 	describe('a deleted path in the pathspec', () => {
 		let repo: TempRepo;
 		let result: RunResult;
+		let unformattedBaseRepo: TempRepo;
+		let unformattedBaseResult: RunResult;
 
 		beforeAll(() => {
 			repo = repoWithBase();
 			rmSync(path.join(repo.worktree, 'base.md'));
 			result = commitPaths(repo, ['base.md']);
+			unformattedBaseRepo = createTempRepo(['pre-commit']);
+			writeWorktreeFile(unformattedBaseRepo, 'old.md', UNFORMATTED_MD);
+			runGit(unformattedBaseRepo, ['add', 'old.md']);
+			commitPaths(unformattedBaseRepo, ['old.md'], {
+				SKIP_GOVERNANCE_HOOKS: '1',
+			});
+			rmSync(path.join(unformattedBaseRepo.worktree, 'old.md'));
+			unformattedBaseResult = commitPaths(unformattedBaseRepo, ['old.md']);
 		});
-		afterAll(() => removeTempRepo(repo));
+		afterAll(() => {
+			removeTempRepo(repo);
+			removeTempRepo(unformattedBaseRepo);
+		});
 
-		it.skip('passes: a deleted path has no blob to judge', () => {
+		it('passes: a deleted path has no blob to judge', () => {
 			expect(result.status).toBe(0);
+		});
+
+		it('passes when the deleted path last recorded unformatted content', () => {
+			expect(unformattedBaseResult.status).toBe(0);
 		});
 	});
 
@@ -128,11 +159,11 @@ describe('check-staged-format as the pre-commit and pre-merge-commit hooks', () 
 			removeTempRepo(passedRepo);
 		});
 
-		it.skip('an unformatted first file is blocked', () => {
+		it('an unformatted first file is blocked', () => {
 			expect(commitPaths(blockedRepo, ['first.md']).status).toBe(1);
 		});
 
-		it.skip('a formatted first file passes', () => {
+		it('a formatted first file passes', () => {
 			expect(commitPaths(passedRepo, ['first.md']).status).toBe(0);
 		});
 	});
@@ -150,8 +181,16 @@ describe('check-staged-format as the pre-commit and pre-merge-commit hooks', () 
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('is blocked when the new path records unformatted content', () => {
+		it('is blocked when the new path records unformatted content', () => {
 			expect(result.status).toBe(1);
+		});
+
+		it('the finding names the new path', () => {
+			expect(result.stderr).toContain('moved.md');
+		});
+
+		it('no finding names the deleted old path', () => {
+			expect(result.stderr).not.toContain('base.md');
 		});
 	});
 
@@ -176,7 +215,7 @@ describe('check-staged-format as the pre-commit and pre-merge-commit hooks', () 
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('a symlink, a prettier-ignored path, a parserless kind and a submodule all pass', () => {
+		it('a symlink, a prettier-ignored path, a parserless kind and a submodule all pass', () => {
 			expect(result.status).toBe(0);
 		});
 	});
@@ -193,7 +232,7 @@ describe('check-staged-format as the pre-commit and pre-merge-commit hooks', () 
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('passes: a large blob prettier never judges does not block', () => {
+		it('passes: a large blob prettier never judges does not block', () => {
 			expect(result.status).toBe(0);
 		});
 	});
@@ -201,6 +240,8 @@ describe('check-staged-format as the pre-commit and pre-merge-commit hooks', () 
 	describe('a parseable blob over 1 MiB', () => {
 		let repo: TempRepo;
 		let result: RunResult;
+		let formattedRepo: TempRepo;
+		let formattedResult: RunResult;
 
 		beforeAll(() => {
 			repo = repoWithBase();
@@ -211,11 +252,30 @@ describe('check-staged-format as the pre-commit and pre-merge-commit hooks', () 
 			);
 			runGit(repo, ['add', 'big.md']);
 			result = commitPaths(repo, ['big.md']);
+			formattedRepo = repoWithBase();
+			writeWorktreeFile(
+				formattedRepo,
+				'big.json',
+				`{\n  "text": "${'x'.repeat(2 * 1024 * 1024)}"\n}\n`,
+			);
+			runGit(formattedRepo, ['add', 'big.json']);
+			formattedResult = commitPaths(formattedRepo, ['big.json']);
 		});
-		afterAll(() => removeTempRepo(repo));
+		afterAll(() => {
+			removeTempRepo(repo);
+			removeTempRepo(formattedRepo);
+		});
 
-		it.skip('is read whole and judged: its unformatted content blocks', () => {
+		it('is read whole and judged: its unformatted content blocks', () => {
 			expect(result.status).toBe(1);
+		});
+
+		it('the finding names the path', () => {
+			expect(result.stderr).toContain('big.md');
+		});
+
+		it('a formatted one passes: a capped or truncated read would break its syntax', () => {
+			expect(formattedResult.status).toBe(0);
 		});
 	});
 
@@ -231,11 +291,11 @@ describe('check-staged-format as the pre-commit and pre-merge-commit hooks', () 
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('is blocked', () => {
+		it('is blocked', () => {
 			expect(result.status).toBe(1);
 		});
 
-		it.skip('the finding names the path', () => {
+		it('the finding names the path', () => {
 			expect(result.stderr).toContain('broken.json');
 		});
 	});
@@ -255,8 +315,18 @@ describe('check-staged-format as the pre-commit and pre-merge-commit hooks', () 
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('is blocked: a type change is a commit path', () => {
+		it('is blocked: a type change is a commit path', () => {
 			expect(result.status).toBe(1);
+		});
+
+		it('the finding names the path', () => {
+			expect(result.stderr).toContain('shape.md');
+		});
+
+		it('HEAD still records the path as a symlink', () => {
+			expect(runGit(repo, ['ls-tree', 'HEAD', 'shape.md']).stdout).toMatch(
+				/^120000 /,
+			);
 		});
 	});
 
@@ -272,7 +342,11 @@ describe('check-staged-format as the pre-commit and pre-merge-commit hooks', () 
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('the finding names the path verbatim', () => {
+		it('is blocked', () => {
+			expect(result.status).toBe(1);
+		});
+
+		it('the finding names the path verbatim', () => {
 			expect(result.stderr).toContain('two words.md');
 		});
 	});
@@ -281,6 +355,8 @@ describe('check-staged-format as the pre-commit and pre-merge-commit hooks', () 
 		let repo: TempRepo;
 		let bypassed: RunResult;
 		let notBypassed: RunResult;
+		let noRepo: TempRepo;
+		let bypassedOutsideRepo: RunResult;
 
 		beforeAll(() => {
 			repo = repoWithBase();
@@ -288,21 +364,33 @@ describe('check-staged-format as the pre-commit and pre-merge-commit hooks', () 
 			runGit(repo, ['add', 'a.md']);
 			notBypassed = commitPaths(repo, ['a.md'], { SKIP_GOVERNANCE_HOOKS: '0' });
 			bypassed = commitPaths(repo, ['a.md'], { SKIP_GOVERNANCE_HOOKS: '1' });
+			noRepo = createTempRepo([]);
+			rmSync(path.join(noRepo.worktree, '.git'), { recursive: true });
+			bypassedOutsideRepo = runEntry(noRepo, 'check-staged-format.mjs', [], {
+				SKIP_GOVERNANCE_HOOKS: '1',
+			});
 		});
-		afterAll(() => removeTempRepo(repo));
+		afterAll(() => {
+			removeTempRepo(repo);
+			removeTempRepo(noRepo);
+		});
 
-		it.skip('SKIP_GOVERNANCE_HOOKS=0 is not the bypass', () => {
+		it('SKIP_GOVERNANCE_HOOKS=0 is not the bypass', () => {
 			expect(notBypassed.status).toBe(1);
 		});
 
-		it.skip('SKIP_GOVERNANCE_HOOKS=1 passes an unformatted file', () => {
+		it('SKIP_GOVERNANCE_HOOKS=1 passes an unformatted file', () => {
 			expect(bypassed.status).toBe(0);
 		});
 
-		it.skip('a bypassed run says so', () => {
+		it('a bypassed run says so', () => {
 			expect(bypassed.stdout + bypassed.stderr).toContain(
 				'SKIP_GOVERNANCE_HOOKS',
 			);
+		});
+
+		it('the bypass passes before git is asked anything', () => {
+			expect(bypassedOutsideRepo.status).toBe(0);
 		});
 	});
 
@@ -324,28 +412,74 @@ describe('check-staged-format as the pre-commit and pre-merge-commit hooks', () 
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('is blocked by an unformatted file the other side brought', () => {
+		it('is blocked by an unformatted file the other side brought', () => {
 			expect(result.status).not.toBe(0);
+		});
+
+		it('the finding names the path', () => {
+			expect(result.stderr).toContain('side.md');
+		});
+
+		it('main holds its own commit past the base, so the merge is a real one', () => {
+			expect(runGit(repo, ['rev-list', '--count', 'main']).stdout).toBe('2\n');
 		});
 	});
 
 	describe('run where it cannot finish', () => {
 		let repo: TempRepo;
 		let result: RunResult;
+		let brokenConfigRepo: TempRepo;
+		let brokenConfigResult: RunResult;
+		let missingPluginRepo: TempRepo;
+		let missingPluginResult: RunResult;
 
 		beforeAll(() => {
 			repo = createTempRepo([]);
 			rmSync(path.join(repo.worktree, '.git'), { recursive: true });
 			result = runEntry(repo, 'check-staged-format.mjs');
+			brokenConfigRepo = repoWithBase();
+			writeWorktreeFile(brokenConfigRepo, '.prettierrc.json', '{ not json\n');
+			writeWorktreeFile(brokenConfigRepo, 'ok.md', FORMATTED_MD);
+			runGit(brokenConfigRepo, ['add', 'ok.md']);
+			brokenConfigResult = commitPaths(brokenConfigRepo, ['ok.md']);
+			missingPluginRepo = repoWithBase();
+			writeWorktreeFile(
+				missingPluginRepo,
+				'.prettierrc.json',
+				'{ "parser": "markdown", "plugins": ["./no-such-plugin.mjs"] }\n',
+			);
+			writeWorktreeFile(missingPluginRepo, 'ok.md', FORMATTED_MD);
+			runGit(missingPluginRepo, ['add', 'ok.md']);
+			missingPluginResult = commitPaths(missingPluginRepo, ['ok.md']);
 		});
-		afterAll(() => removeTempRepo(repo));
+		afterAll(() => {
+			removeTempRepo(repo);
+			removeTempRepo(brokenConfigRepo);
+			removeTempRepo(missingPluginRepo);
+		});
 
-		it.skip('outside any repository it fails closed', () => {
+		it('outside any repository it fails closed', () => {
 			expect(result.status).toBe(1);
 		});
 
-		it.skip('the message names the checker', () => {
+		it('the message names the checker', () => {
 			expect(result.stderr).toContain('check-staged-format');
+		});
+
+		it('a prettier configuration that cannot be resolved fails closed', () => {
+			expect(brokenConfigResult.status).toBe(1);
+		});
+
+		it('a configuration failure is the checker message, not a finding on the path', () => {
+			expect(brokenConfigResult.stderr).toContain('check-staged-format');
+		});
+
+		it('a plugin that cannot load fails closed', () => {
+			expect(missingPluginResult.status).toBe(1);
+		});
+
+		it('a plugin failure is not read as the path being unparseable', () => {
+			expect(missingPluginResult.stderr).not.toContain('[commit-blob]');
 		});
 	});
 });

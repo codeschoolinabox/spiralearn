@@ -3,27 +3,27 @@ import assembleReport from '../assemble-report.mjs';
 
 describe('assembleReport', () => {
 	describe('zero', () => {
-		it.skip('no outcomes pass', () => {
+		it('no outcomes pass', () => {
 			expect(assembleReport([]).exitCode).toBe(0);
 		});
 
-		it.skip('no outcomes print nothing', () => {
+		it('no outcomes print nothing', () => {
 			expect(assembleReport([]).text).toBe('');
 		});
 	});
 
 	describe('one', () => {
-		it.skip('a formatted path reports no finding', () => {
+		it('a formatted path reports no finding', () => {
 			expect(assembleReport([outcome('a.md', 'formatted')]).findings).toEqual(
 				[],
 			);
 		});
 
-		it.skip('an unformatted path blocks', () => {
+		it('an unformatted path blocks', () => {
 			expect(assembleReport([outcome('a.md', 'unformatted')]).exitCode).toBe(1);
 		});
 
-		it.skip('an unformatted path is one error finding of the commit-blob check', () => {
+		it('an unformatted path is one error finding of the commit-blob check', () => {
 			expect(
 				assembleReport([outcome('a.md', 'unformatted')]).findings,
 			).toStrictEqual([
@@ -36,10 +36,23 @@ describe('assembleReport', () => {
 				},
 			]);
 		});
+
+		it("an unformatted path's fix names that path", () => {
+			expect(
+				assembleReport([outcome('lib/format-me.mjs', 'unformatted')])
+					.findings[0]?.message,
+			).toContain('npx prettier --write lib/format-me.mjs');
+		});
+
+		it('an unformatted path is printed', () => {
+			expect(assembleReport([outcome('a.md', 'unformatted')]).text).toContain(
+				'a.md',
+			);
+		});
 	});
 
 	describe('many', () => {
-		it.skip('every unformatted path is named, in order', () => {
+		it('every unformatted path is named, in order', () => {
 			const report = assembleReport([
 				outcome('b.md', 'unformatted'),
 				outcome('ok.md', 'formatted'),
@@ -51,35 +64,68 @@ describe('assembleReport', () => {
 			]);
 		});
 
-		it.skip('the text names every unformatted path', () => {
+		it('the text names every unformatted path', () => {
 			const report = assembleReport([
 				outcome('b.md', 'unformatted'),
 				outcome('a.md', 'unformatted'),
 			]);
 			expect(report.text).toMatch(/b\.md[\s\S]*a\.md/);
 		});
+
+		it("each finding carries its own path's fix", () => {
+			const report = assembleReport([
+				outcome('b.md', 'unformatted'),
+				outcome('a.md', 'unformatted'),
+			]);
+			expect(report.findings[1]?.message).toContain(
+				'npx prettier --write a.md',
+			);
+		});
+
+		it('many formatted paths pass', () => {
+			expect(
+				assembleReport([
+					outcome('a.md', 'formatted'),
+					outcome('b.md', 'formatted'),
+				]).exitCode,
+			).toBe(0);
+		});
 	});
 
 	describe('boundaries', () => {
-		it.skip('an unparseable path blocks', () => {
+		it('an unparseable path blocks', () => {
 			expect(
 				assembleReport([outcome('x.json', 'unparseable', 'Unexpected token')])
 					.exitCode,
 			).toBe(1);
 		});
 
-		it.skip("an unparseable path's finding carries prettier's detail", () => {
+		it("an unparseable path's finding carries prettier's detail", () => {
 			expect(
 				assembleReport([outcome('x.json', 'unparseable', 'Unexpected token')])
 					.findings[0]?.message,
 			).toContain('Unexpected token');
 		});
 
-		it.skip("an unparseable path's fix names .prettierignore for a file malformed on purpose", () => {
+		it("an unparseable path's fix names .prettierignore for a file malformed on purpose", () => {
 			expect(
 				assembleReport([outcome('x.json', 'unparseable', 'Unexpected token')])
 					.findings[0]?.message,
 			).toContain('.prettierignore');
+		});
+
+		it("another unparseable path's finding carries its own detail", () => {
+			expect(
+				assembleReport([outcome('y.ts', 'unparseable', 'Unterminated string')])
+					.findings[0]?.message,
+			).toContain('Unterminated string');
+		});
+
+		it("an unparseable path's .prettierignore fix names that path", () => {
+			expect(
+				assembleReport([outcome('y.ts', 'unparseable', 'Unterminated string')])
+					.findings[0]?.message,
+			).toContain('y.ts');
 		});
 	});
 });

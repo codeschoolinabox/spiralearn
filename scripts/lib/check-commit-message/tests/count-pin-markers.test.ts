@@ -3,23 +3,31 @@ import countPinMarkers from '../count-pin-markers.mjs';
 
 describe('countPinMarkers', () => {
 	describe('zero', () => {
-		it.skip('no test files count zero', () => {
+		it('no test files count zero', () => {
 			expect(countPinMarkers([])).toBe(0);
 		});
 	});
 
 	describe('one', () => {
-		it.skip('one removed marker counts one', () => {
+		it('one removed marker counts one', () => {
 			expect(
 				countPinMarkers([
 					file('a.test.ts', lines(pin('rule'), ASSERT), ASSERT),
 				]),
 			).toBe(1);
 		});
+
+		it('one changed file holding no marker counts zero', () => {
+			expect(
+				countPinMarkers([
+					file('a.test.ts', lines(ASSERT), lines(ASSERT, ASSERT)),
+				]),
+			).toBe(0);
+		});
 	});
 
 	describe('many', () => {
-		it.skip('removals across files sum', () => {
+		it('removals across files sum', () => {
 			expect(
 				countPinMarkers([
 					file('a.test.ts', lines(pin('one'), ASSERT), ASSERT),
@@ -27,10 +35,19 @@ describe('countPinMarkers', () => {
 				]),
 			).toBe(2);
 		});
+
+		it('unequal removals across files sum marker lines, not files', () => {
+			expect(
+				countPinMarkers([
+					file('a.test.ts', lines(pin('one'), pin('two'), ASSERT), ASSERT),
+					file('b.test.ts', lines(pin('three'), ASSERT), ASSERT),
+				]),
+			).toBe(3);
+		});
 	});
 
 	describe('boundaries', () => {
-		it.skip('a pin moved within a file counts zero', () => {
+		it('a pin moved within a file counts zero', () => {
 			expect(
 				countPinMarkers([
 					file(
@@ -42,7 +59,7 @@ describe('countPinMarkers', () => {
 			).toBe(0);
 		});
 
-		it.skip('a pin moved across files counts zero', () => {
+		it('a pin moved across files counts zero', () => {
 			expect(
 				countPinMarkers([
 					file('a.test.ts', lines(pin('rule'), ASSERT), ASSERT),
@@ -51,7 +68,7 @@ describe('countPinMarkers', () => {
 			).toBe(0);
 		});
 
-		it.skip('a reworded pin counts zero', () => {
+		it('a reworded pin counts zero', () => {
 			expect(
 				countPinMarkers([
 					file(
@@ -63,7 +80,7 @@ describe('countPinMarkers', () => {
 			).toBe(0);
 		});
 
-		it.skip('an unrelated added marker masks a removal — the stated limit of counting', () => {
+		it('an unrelated added marker masks a removal — the stated limit of counting', () => {
 			expect(
 				countPinMarkers([
 					file('a.test.ts', lines(pin('removed'), ASSERT), ASSERT),
@@ -72,7 +89,7 @@ describe('countPinMarkers', () => {
 			).toBe(0);
 		});
 
-		it.skip('a deleted test file counts every marker it held', () => {
+		it('a deleted test file counts every marker it held', () => {
 			expect(
 				countPinMarkers([
 					file('gone.test.ts', lines(pin('a'), pin('b'), pin('c')), null),
@@ -80,7 +97,7 @@ describe('countPinMarkers', () => {
 			).toBe(3);
 		});
 
-		it.skip('a new test file with a marker counts below zero', () => {
+		it('a new test file with a marker counts below zero', () => {
 			expect(
 				countPinMarkers([
 					file('new.test.ts', null, lines(pin('fresh'), ASSERT)),
@@ -88,7 +105,7 @@ describe('countPinMarkers', () => {
 			).toBe(-1);
 		});
 
-		it.skip('of two identical markers, one re-added, one counts', () => {
+		it('of two identical markers, one re-added, one counts', () => {
 			expect(
 				countPinMarkers([
 					file('a.test.ts', lines(pin('same'), pin('same')), pin('same')),
@@ -96,10 +113,18 @@ describe('countPinMarkers', () => {
 			).toBe(1);
 		});
 
-		it.skip('a marker after code on its line counts', () => {
+		it('a marker after code on its line counts', () => {
 			expect(
 				countPinMarkers([
 					file('a.test.ts', `${ASSERT} ${pin('trailing')}`, ASSERT),
+				]),
+			).toBe(1);
+		});
+
+		it('two markers on one line count as one marker line', () => {
+			expect(
+				countPinMarkers([
+					file('a.test.ts', `${pin('same')} ${pin('same')}`, ASSERT),
 				]),
 			).toBe(1);
 		});

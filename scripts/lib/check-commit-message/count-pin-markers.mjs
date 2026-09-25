@@ -10,10 +10,31 @@
  */
 
 /**
- * @param {TestFileBlobs[]} _testFiles
+ * @param {TestFileBlobs[]} testFiles
  * @returns {number} Above zero when the commit removes more markers than it
  *   adds; zero or below otherwise.
  */
-export default function countPinMarkers(_testFiles) {
-	throw new Error('countPinMarkers: not implemented');
+export default function countPinMarkers(testFiles) {
+	return testFiles.map(countRemovedMarkers).reduce((sum, n) => sum + n, 0);
+}
+
+const PIN_MARKER = '// PINNED(';
+
+/**
+ * @param {TestFileBlobs} testFile
+ * @returns {number} The file's base-side marker lines minus its index-side
+ *   ones.
+ */
+function countRemovedMarkers({ baseText, indexText }) {
+	return countMarkerLines(baseText) - countMarkerLines(indexText);
+}
+
+/**
+ * @param {string | null} blobText `null` when the side does not exist.
+ * @returns {number}
+ */
+function countMarkerLines(blobText) {
+	if (blobText === null) return 0;
+	return blobText.split('\n').filter((line) => line.includes(PIN_MARKER))
+		.length;
 }

@@ -3,19 +3,19 @@ import findSettingsLine from '../find-settings-line.mjs';
 
 describe('findSettingsLine', () => {
 	describe('zero', () => {
-		it.skip('an empty body has no settings line', () => {
+		it('an empty body has no settings line', () => {
 			expect(findSettingsLine([])).toBeNull();
 		});
 	});
 
 	describe('one', () => {
-		it.skip('the canonical line is recognized, as written', () => {
+		it('the canonical line is recognized, as written', () => {
 			expect(findSettingsLine([CANONICAL])).toBe(CANONICAL);
 		});
 	});
 
 	describe('many — every form in the record is recognized', () => {
-		it.skip.each([
+		it.each([
 			[
 				'a ceremony annotation',
 				'work: software · twin-doc: none · ceremony: medium (AR-3 n/a) · prospective',
@@ -59,10 +59,22 @@ describe('findSettingsLine', () => {
 		])('%s', (_form, line) => {
 			expect(findSettingsLine(['what and why', '', line])).not.toBeNull();
 		});
+
+		it("the recognized line is returned, not the body's first line", () => {
+			expect(
+				findSettingsLine([
+					'what and why',
+					'',
+					'work: software · twin-doc: none · ceremony: full (AR-1 n/a, AR-2 ran) · prospective',
+				]),
+			).toBe(
+				'work: software · twin-doc: none · ceremony: full (AR-1 n/a, AR-2 ran) · prospective',
+			);
+		});
 	});
 
 	describe('boundaries', () => {
-		it.skip('a line wrapped inside its paragraph is flattened', () => {
+		it('a line wrapped inside its paragraph is flattened', () => {
 			expect(
 				findSettingsLine([
 					'work: software · twin-doc: machine +',
@@ -73,19 +85,43 @@ describe('findSettingsLine', () => {
 			);
 		});
 
-		it.skip('the extent ends at the first direction word', () => {
+		it('the extent ends at the first direction word', () => {
 			expect(
 				findSettingsLine([`${CANONICAL} and more`, 'ar-1 PROCEED 85%']),
 			).toBe(CANONICAL);
 		});
 
-		it.skip('a malformed line gives way to a later recognized one', () => {
+		it('a malformed line gives way to a later recognized one', () => {
 			expect(
 				findSettingsLine(['work: software · prospective', '', CANONICAL]),
 			).toBe(CANONICAL);
 		});
 
-		it.skip.each([
+		it('a line with no direction word gives way to a later recognized one', () => {
+			expect(
+				findSettingsLine([
+					'work: software · twin-doc: none · ceremony: medium',
+					'',
+					CANONICAL,
+				]),
+			).toBe(CANONICAL);
+		});
+
+		it('the first of two recognized lines is returned', () => {
+			expect(
+				findSettingsLine([
+					CANONICAL,
+					'',
+					'work: curriculum authoring · twin-doc: none · retrospective',
+				]),
+			).toBe(CANONICAL);
+		});
+
+		it('an example line inside a fence is recognized', () => {
+			expect(findSettingsLine(['```text', CANONICAL, '```'])).toBe(CANONICAL);
+		});
+
+		it.each([
 			['no twin-doc field', 'work: software · ceremony: medium · prospective'],
 			[
 				'no direction word',
@@ -103,7 +139,7 @@ describe('findSettingsLine', () => {
 			expect(findSettingsLine([line])).toBeNull();
 		});
 
-		it.skip('a line cut off from its continuation by a blank line is not recognized', () => {
+		it('a line cut off from its continuation by a blank line is not recognized', () => {
 			expect(
 				findSettingsLine([
 					'work: software · twin-doc: none ·',

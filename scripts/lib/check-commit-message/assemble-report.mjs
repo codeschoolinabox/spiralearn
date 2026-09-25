@@ -8,9 +8,20 @@
  */
 
 /**
- * @param {Finding[]} _findings
+ * @param {Finding[]} findings
  * @returns {Report}
  */
-export default function assembleReport(_findings) {
-	throw new Error('assembleReport: not implemented');
+export default function assembleReport(findings) {
+	const isBlocked = findings.some((found) => found.severity === 'error');
+	const text = findings.map(printFinding).join('\n');
+
+	return { exitCode: isBlocked ? 1 : 0, findings, text };
+}
+
+/**
+ * @param {Finding} found
+ * @returns {string}
+ */
+function printFinding({ path, check, severity, message }) {
+	return `${severity} [${check}] ${path}: ${message}`;
 }

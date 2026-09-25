@@ -3,37 +3,53 @@ import assembleReport from '../assemble-report.mjs';
 
 describe('assembleReport', () => {
 	describe('zero', () => {
-		it.skip('no findings pass', () => {
+		it('no findings pass', () => {
 			expect(assembleReport([]).exitCode).toBe(0);
 		});
 
-		it.skip('no findings print nothing', () => {
+		it('no findings print nothing', () => {
 			expect(assembleReport([]).text).toBe('');
+		});
+
+		it('no findings report no findings', () => {
+			expect(assembleReport([]).findings).toEqual([]);
 		});
 	});
 
 	describe('one', () => {
-		it.skip('an advisory alone passes', () => {
+		it('an advisory alone passes', () => {
 			expect(
 				assembleReport([finding('word-ceiling', 'advisory', 'long')]).exitCode,
 			).toBe(0);
 		});
 
-		it.skip('an advisory is printed', () => {
+		it('an advisory is printed', () => {
 			expect(
 				assembleReport([finding('word-ceiling', 'advisory', 'long')]).text,
 			).toContain('long');
 		});
 
-		it.skip('an error blocks', () => {
+		it('an error blocks', () => {
 			expect(
 				assembleReport([finding('settings-line', 'error', 'missing')]).exitCode,
 			).toBe(1);
 		});
+
+		it("an error's message is printed", () => {
+			expect(
+				assembleReport([finding('settings-line', 'error', 'missing')]).text,
+			).toContain('missing');
+		});
+
+		it('a finding is reported as found', () => {
+			expect(
+				assembleReport([finding('settings-line', 'error', 'missing')]).findings,
+			).toStrictEqual([finding('settings-line', 'error', 'missing')]);
+		});
 	});
 
 	describe('many', () => {
-		it.skip('an error beside an advisory blocks', () => {
+		it('an error beside an advisory blocks', () => {
 			expect(
 				assembleReport([
 					finding('pin', 'error', 'removed'),
@@ -42,7 +58,28 @@ describe('assembleReport', () => {
 			).toBe(1);
 		});
 
-		it.skip('the text carries every finding, in order', () => {
+		it('an error after an advisory blocks', () => {
+			expect(
+				assembleReport([
+					finding('word-ceiling', 'advisory', 'long'),
+					finding('pin', 'error', 'removed'),
+				]).exitCode,
+			).toBe(1);
+		});
+
+		it('every finding is reported, in order', () => {
+			expect(
+				assembleReport([
+					finding('pin', 'error', 'removed'),
+					finding('word-ceiling', 'advisory', 'long'),
+				]).findings,
+			).toStrictEqual([
+				finding('pin', 'error', 'removed'),
+				finding('word-ceiling', 'advisory', 'long'),
+			]);
+		});
+
+		it('the text carries every finding, in order', () => {
 			expect(
 				assembleReport([
 					finding('pin', 'error', 'removed'),

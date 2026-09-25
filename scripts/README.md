@@ -10,13 +10,14 @@ repo. Nothing here ships with the Docusaurus site build.
 
 ## Inventory
 
-| Script                      | What it does                                                                      | npm entry                       |
-| --------------------------- | --------------------------------------------------------------------------------- | ------------------------------- |
-| `lint-all.mjs`              | Compound linter: eslint (code + `.mdx`), markdownlint-cli2, ls-lint               | `npm run lint`                  |
-| `lint-fix-study-lenses.mjs` | The one sanctioned, scoped autofix (study-lenses tree only)                       | `npm run lint:fix:study-lenses` |
-| `check-governance.mjs`      | Governance checker: verifies the governance corpus keeps naming things that exist | `npm run check:governance`      |
-| `repo-facts.mjs`            | Measured-facts oracle: prints the numbers governance keeps misquoting, live       | `npm run repo:facts`            |
-| `check-staged-format.mjs`   | Staged-format checker: the pre-commit and pre-merge-commit prettier check         | `npm run check:staged-format`   |
+| Script                      | What it does                                                                                  | npm entry                       |
+| --------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------- |
+| `lint-all.mjs`              | Compound linter: eslint (code + `.mdx`), markdownlint-cli2, ls-lint                           | `npm run lint`                  |
+| `lint-fix-study-lenses.mjs` | The one sanctioned, scoped autofix (study-lenses tree only)                                   | `npm run lint:fix:study-lenses` |
+| `check-governance.mjs`      | Governance checker: verifies the governance corpus keeps naming things that exist             | `npm run check:governance`      |
+| `repo-facts.mjs`            | Measured-facts oracle: prints the numbers governance keeps misquoting, live                   | `npm run repo:facts`            |
+| `check-staged-format.mjs`   | Staged-format checker: the pre-commit and pre-merge-commit prettier check                     | `npm run check:staged-format`   |
+| `check-commit-message.mjs`  | Commit-message checker: the commit-msg check of the settings line, pin removals, word ceiling | `npm run check:commit-message`  |
 
 **Standing rule:** new checks get their own npm script — never added to
 `lint-all.mjs`, and never a blocking CI step while repo-wide lint debt burns

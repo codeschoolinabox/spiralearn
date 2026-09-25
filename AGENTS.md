@@ -266,8 +266,9 @@ details. Summary:
 - Pre-commit hooks check Prettier formatting (only) of the files the commit adds
   or changes and block on one that is unformatted or unparseable, writing
   nothing — run `npx prettier --check --ignore-unknown <file>` (fix: `--write`)
-  first; linters run via per-file checkpoints and `npm run validate`, never the
-  hook
+  first; the commit-msg hook checks the message
+  ([§ Git checkpoints](#git-checkpoints)); linters run via per-file checkpoints
+  and `npm run validate`, never the hook
 - Manual review for: default `= {}` params, verb-first naming, file granularity,
   comment quality
 - `npm run validate` checks every tool at once — it is the aspirational full
@@ -445,11 +446,13 @@ recorded in the same turn, if any — the human's words and where each now lives
 ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)); what was dropped, if
 anything — each removal and its reason
 ([DEV.md § Large-task discipline](./DEV.md#large-task-discipline)); and the
-gates run, named without tags. About 150–250 words. The body is the one durable
-record of the commit, and it is immutable once written since amend is forbidden.
-The "Rulings relied on", "Foreign dirt" and "reviewed as" sections earlier
-bodies copied from one another are not written; sourced-claim tags belong in the
-rest of what is written, not here
+gates run, named without tags. About 150–250 words. The commit-msg hook checks
+the settings line and warns above 250 body words; a commit that removes a pinned
+expectation carries `pin-change: <ruling>`. The body is the one durable record
+of the commit, and it is immutable once written since amend is forbidden. The
+"Rulings relied on", "Foreign dirt" and "reviewed as" sections earlier bodies
+copied from one another are not written; sourced-claim tags belong in the rest
+of what is written, not here
 ([DEV.md § Sourced claims](./DEV.md#sourced-claims)).
 
 **Default workflow: commit directly to main.** Frequent atomic commits on main

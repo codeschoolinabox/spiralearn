@@ -17,7 +17,9 @@ their own reviews.
 
 - **tool hook** — a PreToolUse/PostToolUse script registered in settings.
   Distinct from the git hooks (husky;
-  [scripts/README.md § Staged-format checker](../../scripts/README.md#staged-format-checker)),
+  [scripts/README.md § Staged-format checker](../../scripts/README.md#staged-format-checker)
+  and
+  [§ Commit-message checker](../../scripts/README.md#commit-message-checker)),
   of which _the_ pre-commit hook is what existing governance prose calls "the
   hook".
 - **matcher** — the tool-name pattern a registration binds a tool hook to (the

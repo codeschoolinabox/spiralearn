@@ -297,8 +297,9 @@ Full details: [DEV.md § Linting Conventions](./DEV.md#linting-conventions).
   that adds or changes a file prettier would reformat (or cannot parse) and
   writes nothing — format your own files first (the prettier row above). Linters
   do not run at commit time — auto-fix was deliberately removed because `--fix`
-  is severity-blind. Lint violations are caught by the per-file checkpoints and
-  `npm run validate`, not the hook.
+  is severity-blind. The commit-msg hook checks the message
+  ([§ Git Policy](#git-policy)). Lint violations are caught by the per-file
+  checkpoints and `npm run validate`, not the hook.
 
 ---
 
@@ -465,11 +466,13 @@ recorded in the same turn, if any — the human's words and where each now lives
 ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)); what was dropped, if
 anything — each removal and its reason
 ([DEV.md § Large-task discipline](./DEV.md#large-task-discipline)); and the
-gates run, named without tags. About 150–250 words. The body is the one durable
-record of the commit, and it is immutable once written since amend is forbidden.
-The "Rulings relied on", "Foreign dirt" and "reviewed as" sections earlier
-bodies copied from one another are not written; sourced-claim tags belong in the
-rest of what is written, not here
+gates run, named without tags. About 150–250 words. The commit-msg hook checks
+the settings line and warns above 250 body words; a commit that removes a pinned
+expectation carries `pin-change: <ruling>`. The body is the one durable record
+of the commit, and it is immutable once written since amend is forbidden. The
+"Rulings relied on", "Foreign dirt" and "reviewed as" sections earlier bodies
+copied from one another are not written; sourced-claim tags belong in the rest
+of what is written, not here
 ([DEV.md § Sourced claims](./DEV.md#sourced-claims)).
 
 ---

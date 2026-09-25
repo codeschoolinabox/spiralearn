@@ -947,10 +947,13 @@ delegation — was removed, and the step it discharged is now
 had claimed to be "the one rule in § Work routing and ceremony that a check can
 find"; that was never true — nothing under `scripts/` ever looked for it
 [measured 2026-08-13: `grep -rIn "Epistem" scripts/ .claude/hooks/` → no
-matches]. **So [§ Work routing and ceremony](#work-routing-and-ceremony) now
-contains no rule a check can find**, which is a description of the status quo
-and not a regression: building a checker for the settings line would be new
-ground, not restored parity.
+matches]. **So [§ Work routing and ceremony](#work-routing-and-ceremony) until
+the commit-msg hook landed (2026-09-25) contained no rule a check could find**,
+which was a description of the status quo and not a regression: building a
+checker for the settings line was new ground, not restored parity. That ground
+is now built — the commit-msg hook's settings-line check
+([scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker))
+finds the settings line's shape, not whether its values are true.
 
 **Architectural sketch format** (for DOCS.md, written prospectively in Phase 0):
 
@@ -2258,15 +2261,18 @@ its ruling with it:
 
 on the line above the settled assertion. The obligation: **never invert a pinned
 expectation without human sign-off** — the pinned-guard hook asks before an edit
-erases one. Inventory, zero rot:
-`git grep -n "// PINNED" -- "*.test.ts" "*.test.tsx"`. Python suites use a
-`# PINNED(<reason>)` analog — convention-only: it sits outside both the
-inventory one-liner and the pinned-guard's suffix scope, so reviewers alone hold
-it. Honest limit, stated: coverage equals seeding discipline — plant a pin at
-every AR PAUSE resolution and human ruling, and never bulk-sweep pins onto
-expectations nobody ruled on. Disambiguation: elsewhere in this file "pin" means
-a _model pin_ ([§ Sub-model dispatch](#sub-model-dispatch)); a pinned
-expectation is a different concept — a test-level ruling marker.
+erases one, and a commit that removes one carries a body line
+`pin-change: <the human's sign-off, cited>`, which the commit-msg hook requires
+([scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker)).
+Inventory, zero rot: `git grep -n "// PINNED" -- "*.test.ts" "*.test.tsx"`.
+Python suites use a `# PINNED(<reason>)` analog — convention-only: it sits
+outside the inventory one-liner, the pinned-guard's suffix scope, and the
+commit-msg hook's pin check, so reviewers alone hold it. Honest limit, stated:
+coverage equals seeding discipline — plant a pin at every AR PAUSE resolution
+and human ruling, and never bulk-sweep pins onto expectations nobody ruled on.
+Disambiguation: elsewhere in this file "pin" means a _model pin_
+([§ Sub-model dispatch](#sub-model-dispatch)); a pinned expectation is a
+different concept — a test-level ruling marker.
 
 **A marker cites what a reader can grep TODAY** (human ruling 2026-07-30). The
 reason inside the parentheses states the rule the assertion answers to, in
@@ -3395,23 +3401,31 @@ use the underlying tools directly:
 
 ### Pre-commit Hooks
 
-Husky runs the staged-format checker automatically before each commit and each
-merge commit (`.husky/pre-commit`, `.husky/pre-merge-commit`):
+Husky runs two checkers automatically: the staged-format checker before each
+commit and each merge commit (`.husky/pre-commit`, `.husky/pre-merge-commit`),
+and the commit-message checker on each commit's message (`.husky/commit-msg`);
+their shared bypass is the human's, never an agent's
+([scripts/README.md § Staged-format checker](./scripts/README.md#staged-format-checker),
+"the bypass"):
 
 - `node scripts/check-staged-format.mjs` — a prettier check of each file the
   commit adds or changes that prettier infers a parser for and does not ignore;
   it blocks on one that is unformatted or unparseable, and writes nothing,
   stashes nothing
-  ([scripts/README.md § Staged-format checker](./scripts/README.md#staged-format-checker));
-  its bypass is the human's, never an agent's (§ Staged-format checker, "the
-  bypass")
+  ([scripts/README.md § Staged-format checker](./scripts/README.md#staged-format-checker))
+- `node scripts/check-commit-message.mjs "$1"` — blocks a body with no settings
+  line, and a commit that removes pin markers from test files without a
+  `pin-change:` line; warns (never blocks) above 250 body words; merges and
+  reverts are exempt
+  ([scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker))
 
-Formatting is the only thing checked at commit time, and nothing is fixed there:
-the committer formats their own files first (the prettier row of the per-file
-checkpoints above). **Linters do not run in the hook** — `--fix` applies fixers
-regardless of severity (warn-level autofixes land as readily as errors), so lint
-violations are caught by the per-file checkpoints and `npm run validate`, never
-by the hook.
+Of what the commit changes, style is checked only as formatting at commit time —
+the commit-message checker judges the message and counts pin markers, never
+style — and nothing is fixed there: the committer formats their own files first
+(the prettier row of the per-file checkpoints above). **Linters do not run in
+the hook** — `--fix` applies fixers regardless of severity (warn-level autofixes
+land as readily as errors), so lint violations are caught by the per-file
+checkpoints and `npm run validate`, never by the hook.
 
 ### Enforced Conventions
 

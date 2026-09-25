@@ -26,19 +26,38 @@ SHELL_KEYWORDS = {
     "for", "while", "until", "do", "done",
     "case", "esac", "in", "select", "function", "time", "!",
 }
-GIT_VALUE_OPTIONS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace"}
+GIT_VALUE_OPTIONS = {
+    "-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env",
+}
 # git-commit short options that take a (possibly glued) value; scanning a
 # cluster stops at the first of these — the rest is a value, not more flags
 # (git semantics: -am == -a -m; -ma == -m "a"; -uall == -u "all", not -a)
 COMMIT_VALUE_SHORTS = {"m", "F", "C", "c", "t", "u", "S"}
-SWEEP_PATHSPECS = {".", ":/", "*"}
+# of those, the ones whose value is REQUIRED — typed detached (`-m x`), the
+# value is the next token; -u and -S take only a glued optional value
+COMMIT_REQUIRED_VALUE_SHORTS = {"m", "F", "C", "c", "t"}
+COMMIT_VALUE_LONGS = {"--message", "--file"}  # detached-value long forms
+# whole-tree pathspecs, shared by the commit-pathspec and index-sweep rules;
+# membership is exact, so `.gitignore` and `./scripts/x.mjs` are named files
+SWEEP_PATHSPECS = {".", "./", ":/", ":/*", "*", ":(top)"}
+# long options as typed -> the shortest abbreviation git accepts for each
+# (git takes any unambiguous prefix; `--no-ver` is ambiguous with
+# `--no-verbose` and git itself rejects it)
+ABBREVIATED_LONGS = {"--all": "--a", "--update": "--u", "--no-verify": "--no-veri"}
+ADD_SWEEP_SHORTS = {"A", "u"}  # git add has no value-taking short option
+BYPASS_VARIABLES = {"SKIP_GOVERNANCE_HOOKS", "HUSKY"}
+EXPORT_WORDS = {"export", "declare", "typeset"}
+HOOKS_PATH_KEY = "core.hookspath"  # git config keys are case-insensitive
+CONFIG_WRITE_FLAGS = {"--unset", "--unset-all", "--add", "--replace-all"}
+CONFIG_WRITE_VERBS = {"set", "unset"}
+CONFIG_READ_FLAGS = {"--get", "--get-all", "--get-regexp", "get", "--list", "-l"}
 
 CORRECTED_FORM = (
-    "Correct form: git add <paths> -> verify `git diff --cached --name-only` "
-    "in a separate call -> git commit -m \"...\" -- <paths>. A pathspec commit "
-    "takes WORKING-TREE content of those paths, not staged content — in this "
-    "shared worktree run `git status --short -- <paths>` first and confirm "
-    "every listed change is yours."
+    "Correct form, in ONE invocation: git add <paths> && "
+    "git diff --staged --name-only && git commit -m \"...\" -- <paths>. A "
+    "pathspec commit takes WORKING-TREE content of those paths, not staged "
+    "content — in this shared worktree run `git status --short -- <paths>` "
+    "first and confirm every listed change is yours."
 )
 
 
@@ -185,14 +204,62 @@ def git_subcommand(args):
     return "", []
 
 
-def judge_commit_pathspec(tokens):
-    """The commit-pathspec rule (README roster item 1). Returns reasons."""
+def abbreviates(arg, full):
+    """True when `arg` is `full` or an abbreviation git accepts for it."""
+    return full.startswith(arg) and arg.startswith(ABBREVIATED_LONGS[full])
+
+
+def short_clusters(flags):
+    """The short-option clusters among `flags` (`-am`, not `--all` or `-`)."""
+    return [
+        flag[1:]
+        for flag in flags
+        if flag.startswith("-") and not flag.startswith("--") and len(flag) > 1
+    ]
+
+
+def commit_short_flags(flags):
+    """git-commit short flags present in the clusters: each cluster's chars
+    up to AND including its first value-taking short — everything after it
+    is that flag's glued value, not more flags (-nm == -n -m; -mn == -m "n").
+    A required value typed detached is the NEXT token, never a cluster:
+    `-m "- note"` is a message, not -n."""
+    found = set()
+    value_next = False
+    for flag in flags:
+        if value_next:
+            value_next = False
+            continue
+        if flag in COMMIT_VALUE_LONGS:
+            value_next = True
+            continue
+        if not short_clusters([flag]):
+            continue
+        for position, char in enumerate(flag[1:]):
+            found.add(char)
+            if char in COMMIT_VALUE_SHORTS:
+                last = position == len(flag) - 2
+                value_next = last and char in COMMIT_REQUIRED_VALUE_SHORTS
+                break
+    return found
+
+
+def git_invocation(tokens):
+    """(subcommand, rest, global options) of a git segment, or None."""
     basename, args = invocation_of(tokens)
     if basename != "git":
-        return []
+        return None
     subcommand, rest = git_subcommand(args)
-    if subcommand != "commit":
+    global_options = args[: len(args) - len(rest) - 1] if subcommand else args
+    return subcommand, rest, global_options
+
+
+def judge_commit_pathspec(tokens):
+    """The commit-pathspec rule (README roster item 1). Returns reasons."""
+    invocation = git_invocation(tokens)
+    if invocation is None or invocation[0] != "commit":
         return []
+    rest = invocation[1]
 
     if "--" in rest:
         split_at = rest.index("--")
@@ -200,26 +267,15 @@ def judge_commit_pathspec(tokens):
     else:
         flags, pathspec = rest, None
 
+    shorts = commit_short_flags(flags)
     has_amend = "--amend" in flags
-    has_all = "--all" in flags
-    has_message = any(
+    has_all = "--all" in flags or "a" in shorts
+    has_message = "m" in shorts or "F" in shorts or any(
         flag in ("--message", "--file")
         or flag.startswith("--message=")
         or flag.startswith("--file=")
         for flag in flags
     )
-    # short-flag clusters: scan chars until the first value-taking flag —
-    # everything after it is that flag's glued value, not more flags
-    # (git semantics: -am == -a -m; -ma == -m "a"; -uall == -u "all")
-    for flag in flags:
-        if flag.startswith("-") and not flag.startswith("--") and len(flag) > 1:
-            for char in flag[1:]:
-                if char in COMMIT_VALUE_SHORTS:
-                    if char in ("m", "F"):
-                        has_message = True
-                    break
-                if char == "a":
-                    has_all = True
 
     reasons = []
     if has_amend:
@@ -370,6 +426,151 @@ def judge_markdownlint_globs(tokens):
     return []
 
 
+def judge_git_stash(tokens):
+    """The git-stash rule (bespoke: a subcommand with no flag to match).
+    Every subcommand, `list` included — no form is special-cased."""
+    invocation = git_invocation(tokens)
+    if invocation is None or invocation[0] != "stash":
+        return []
+    return [
+        "[git-stash] `git stash` works on the index and worktree every "
+        "concurrent session shares — a stash can carry a peer's staged work "
+        "away, and a pop can land it in the wrong place. Stash is the "
+        "human's to run, every subcommand included. Set your own work aside "
+        "by committing your paths; inspect with `git status --short` or "
+        "`git diff`."
+    ]
+
+
+def judge_index_sweep(tokens):
+    """The index-sweep rule (bespoke: short clusters, git's abbreviations
+    and positional pathspecs). Options are read only before `--`; every
+    non-option argument, and everything after `--`, is a pathspec."""
+    invocation = git_invocation(tokens)
+    if invocation is None or invocation[0] != "add":
+        return []
+    rest = invocation[1]
+    if "--" in rest:
+        split_at = rest.index("--")
+        before, pathspec = rest[:split_at], rest[split_at + 1 :]
+    else:
+        before, pathspec = rest, []
+    options = [arg for arg in before if arg.startswith("-")]
+    paths = [arg for arg in before if not arg.startswith("-")] + pathspec
+    sweeps = (
+        any(set(cluster) & ADD_SWEEP_SHORTS for cluster in short_clusters(options))
+        or any(
+            abbreviates(option, "--all")
+            or abbreviates(option, "--update")
+            or option == "--no-ignore-removal"
+            for option in options
+        )
+        or any(path in SWEEP_PATHSPECS for path in paths)
+    )
+    if not sweeps:
+        return []
+    return [
+        "[index-sweep] -A/--all, -u/--update, --no-ignore-removal or a "
+        "whole-tree pathspec stages every change in a worktree shared by "
+        "concurrent sessions — a peer's edits ride your next commit. Name "
+        "the files. " + CORRECTED_FORM
+    ]
+
+
+def bypass_assignments(tokens):
+    """Bypass variables being SET: assignments in the segment's runner
+    prefix (`HUSKY=0 git …`, `env HUSKY=0 …`, a bare `HUSKY=0`) — read here
+    because strip_runners discards them — or arguments of export/declare.
+    Reading or naming a variable (`echo HUSKY=0`, `grep HUSKY`) is not."""
+    prefix = tokens[: len(tokens) - len(strip_runners(tokens))]
+    basename, args = invocation_of(tokens)
+    candidates = prefix + (args if basename in EXPORT_WORDS else [])
+    return sorted(
+        {
+            token.split("=", 1)[0]
+            for token in candidates
+            if "=" in token and token.split("=", 1)[0] in BYPASS_VARIABLES
+        }
+    )
+
+
+def overrides_hooks_path(global_options):
+    """`git -c core.hooksPath=…` or `--config-env[=]core.hooksPath=…`."""
+    i = 0
+    while i < len(global_options):
+        option = global_options[i]
+        value = None
+        if option in ("-c", "--config-env") and i + 1 < len(global_options):
+            value = global_options[i + 1]
+            i += 1
+        elif option.startswith("--config-env="):
+            value = option.split("=", 1)[1]
+        if value is not None and value.split("=", 1)[0].lower() == HOOKS_PATH_KEY:
+            return True
+        i += 1
+    return False
+
+
+def writes_hooks_path(config_args):
+    """`git config` writing or removing core.hooksPath; every read passes.
+    Arguments end at the first redirection (`2>/dev/null` lexes as `2`,
+    `>`, `/dev/null` — the `2` is a file descriptor, not a value)."""
+    args = config_args
+    for index, arg in enumerate(config_args):
+        if arg and set(arg) <= set("<>&"):
+            args = config_args[:index]
+            if args and args[-1].isdigit():
+                args = args[:-1]
+            break
+    lowered = [arg.lower() for arg in args]
+    if HOOKS_PATH_KEY not in lowered:
+        return False
+    positionals = [arg for arg in args if not arg.startswith("-")]
+    if any(arg in CONFIG_WRITE_FLAGS for arg in args):
+        return True
+    if positionals and positionals[0] in CONFIG_WRITE_VERBS:
+        return True
+    if any(arg in CONFIG_READ_FLAGS for arg in args):
+        return False
+    after_key = args[lowered.index(HOOKS_PATH_KEY) + 1 :]
+    return any(not arg.startswith("-") for arg in after_key)
+
+
+def judge_hook_bypass(tokens):
+    """The hook-bypass rule (bespoke: assignments, commit clusters and
+    config keys). Targets the typed habits only (README § Threat model)."""
+    found = []
+    variables = bypass_assignments(tokens)
+    if variables:
+        found.append("setting " + " / ".join(variables))
+    invocation = git_invocation(tokens)
+    if invocation is not None:
+        subcommand, rest, global_options = invocation
+        if overrides_hooks_path(global_options):
+            found.append("overriding core.hooksPath with -c/--config-env")
+        if subcommand == "commit":
+            flags = rest[: rest.index("--")] if "--" in rest else rest
+            if "n" in commit_short_flags(flags) or any(
+                abbreviates(flag, "--no-verify") for flag in flags
+            ):
+                found.append("git commit --no-verify/-n")
+        if subcommand == "config" and writes_hooks_path(rest):
+            found.append("changing core.hooksPath")
+    if not found:
+        return []
+    return [
+        "[hook-bypass] "
+        + ", ".join(found)
+        + " skips the git hooks — pre-commit's format check and commit-msg's "
+        "settings-line and pin checks. They judge only your commit's own "
+        "blobs and message and write nothing, so a peer's staged work is safe: commit "
+        "through them and fix what they report. SKIP_GOVERNANCE_HOOKS=1 is "
+        "the human's bypass — blocked on something you cannot fix in your "
+        "own files, stop and report. Run the same commit without the "
+        "bypass. " + CORRECTED_FORM
+    ]
+
+
 COARSE_COMMIT = re.compile(
     r"^\s*(?:\w+=\S*\s+)*(?:(?:sudo|env|npx|nice|nohup)\s+)*"
     r"\S*git\s+(?:-\S+\s+)*commit\b"
@@ -388,7 +589,14 @@ def judge_unparseable(piece):
     return []
 
 
-RULES = [judge_commit_pathspec, judge_flag_rows, judge_markdownlint_globs]
+RULES = [
+    judge_commit_pathspec,
+    judge_flag_rows,
+    judge_markdownlint_globs,
+    judge_git_stash,
+    judge_index_sweep,
+    judge_hook_bypass,
+]
 
 
 def decide(command):

@@ -1975,16 +1975,20 @@ restates.
   collision, wait briefly and retry. **The pathspec protects other files, never
   another agent's edits to yours** — a file a peer has modified or staged cannot
   be committed by you without taking their work with it, so leave it and say so.
-- **When a peer's files are staged, `git commit --no-verify` is the right
-  call.** The pre-commit hook's lint-staged runs over the whole staged set, not
-  your pathspec, so it would rewrite a peer's work as a side effect of your
-  commit. Run the per-file checkpoints yourself first — that is what
-  `--no-verify` costs you here. It is permitted as a standing allowance by
+- **Commit through the git hooks, even when a peer's files are staged.** The git
+  hooks check only your commit's own blobs and message and write nothing, so a
+  peer's staged work is safe. Run
+  `npx prettier --check --ignore-unknown <your files>` first and fix what the
+  hooks report. The message body carries the settings line your brief gives
+  (`-m "<subject>" -m "<settings line>"`, or `-F <body file>`), plus a
+  `pin-change: <ruling>` line if you remove a pinned expectation — the
+  commit-msg hook blocks a body without them. `git commit --no-verify`/`-n`,
+  setting `HUSKY` or `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`,
+  `git stash` (any form) and index sweeps (`git add -A`/`-u`/`.`) are denied by
+  the governance-guard — see
   [AGENTS.md § Git: Additive Actions Only](./AGENTS.md#git-additive-actions-only),
   or [AGENTS.principal.md § Git Policy](./AGENTS.principal.md#git-policy) if
-  that is the file `CLAUDE.md` routed you to — as a repo carrying hook debt,
-  which covers this without naming it. Expect transient stash entries from the
-  hook's stash cycle; never clean them up.
+  that is the file `CLAUDE.md` routed you to.
 - **This rule has copies, and only one pair is kept in sync.**
   `.claude/agents/tdd-worker.md`'s commit-form paragraph is the canonical
   partner — a worker's brief cannot assume it read this file, so keep the two
@@ -1992,7 +1996,9 @@ restates.
   `START-HERE-*.md` carry their own paraphrases and several still teach the
   retired "staged diff must be exclusively yours" precondition; reconcile on
   contact rather than trusting them
-  (`git grep -niE "exclusively (yours|mine)"`).
+  (`git grep -niE "exclusively (yours|mine)"`); several also still teach
+  `--no-verify` or `git stash`, both now denied
+  (`git grep -niE "no-verify|git stash"`).
 - **A script-driven fan-out inherits this form only through the worker
   contract.** Workers spawned by a workflow script carry the pathspec discipline
   because they are spawned as `tdd-worker`, not because a script is driving

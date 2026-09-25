@@ -433,10 +433,11 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
   with a cheap probe after a change lands, or restart at the next clean boundary
   (peers too).
 - **`.claude/hooks/`** — three occupants. The governance-guard (denies bad
-  command shapes: pathspec commits, autofix, markdownlint form, write-flags).
-  The governance-advisory (after an agent edits a governance doc, it relays the
-  checker's findings into that agent's context — invisible to you, never
-  blocking). The **pinned-guard**: when an edit would erase a
+  command shapes: pathspec commits, autofix, markdownlint form, write-flags,
+  `git stash`, index sweeps, git-hook bypasses — so a stash check is yours to
+  run). The governance-advisory (after an agent edits a governance doc, it
+  relays the checker's findings into that agent's context — invisible to you,
+  never blocking). The **pinned-guard**: when an edit would erase a
   `// PINNED(<reason>)` test ruling, you get an ASK prompt quoting the pin —
   approving it is YOUR sign-off on inverting a settled expectation; decline if
   the ruling stands. After ANY hook edit: `npm run test:hooks` — the suites are

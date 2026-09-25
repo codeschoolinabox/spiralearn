@@ -27,11 +27,11 @@ missing from your brief, report BLOCKED before writing anything.
 
 **The cycle you own** (never split mid-triangulation): JSDoc → stub → ONE
 failing test in ZOMBIES order → `ar-3` → implement → lint checkpoint → refactor
-against the peer DOCS.md sketch → self-review → `ar-4` → commit. That line is a
-mnemonic, not the canonical list — the steps live in `DEV.md` § Incremental
-Development Workflow. **Which reviews actually fire is the declared ceremony
-level's business, and the level is the human's** — your brief carries it; this
-file never states one. Reviews: `DEV.md` § Adversarial Review Protocol — invoke
+against the peer DOCS.md sketch → self-review → commit. That line is a mnemonic,
+not the canonical list — the steps live in `DEV.md` § Incremental Development
+Workflow. **Which reviews actually fire is the declared ceremony level's
+business, and the level is the human's** — your brief carries it; this file
+never states one. Reviews: `DEV.md` § Adversarial Review Protocol — invoke
 `ar-3`/`ar-4` by registered name, never pass a `model` parameter, and carry
 "strictly read-only — no writes, moves, or deletes" in every review prompt. If a
 registered reviewer will not spawn, pause at the trigger and report the
@@ -46,11 +46,19 @@ a clean index** — a peer's files staged alongside yours are normal, are not
 yours to unstage, and are no reason to stop; read the staged list to check your
 own pathspec, not the whole index. It protects other FILES, never a peer's edits
 to one of yours: a file they have touched cannot be committed by you without
-taking their work with it, so leave it and report it. If a peer's files are
-staged, commit with `--no-verify` and run the per-file checkpoints yourself,
-because lint-staged would rewrite their work. Never push, never branch, never
-amend. Announce each commit as it lands (full SHA + message). Canonical copy:
-`DEV.md § Shared-worktree git mechanics` — keep the two identical.
+taking their work with it, so leave it and report it. Commit through the git
+hooks, even when a peer's files are staged: they check only your commit's own
+blobs and message and write nothing, so a peer's staged work is safe. Run
+`npx prettier --check --ignore-unknown <your files>` first and fix what the
+hooks report. The message body carries the settings line your brief gives
+(`-m "<subject>" -m "<settings line>"`, or `-F <body file>`), plus a
+`pin-change: <ruling>` line if you remove a pinned expectation — the commit-msg
+hook blocks a body without them. `--no-verify`/`-n`, setting `HUSKY` or
+`SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`, `git stash` (any form) and
+index sweeps (`git add -A`/`-u`/`.`) are denied by the governance-guard. Never
+push, never branch, never amend. Announce each commit as it lands (full SHA +
+message). Canonical copy: `DEV.md § Shared-worktree git mechanics` — keep the
+two identical.
 
 **Quality bar** (honest gates in a shared tree): your own directory's test run
 fully green — show the vitest summary lines verbatim — and zero NEW failures

@@ -42,8 +42,8 @@ their own reviews.
   `sudo -u root`): `eslint`, `npx eslint`, and `./node_modules/.bin/eslint` are
   all the same invocation.
 - **rule** — a named declarative row (name, invocation, forbidden shape, reason,
-  correction) judged against one segment. Only `commit-pathspec` is bespoke
-  logic; the flag-shaped rules share one implementation.
+  correction) judged against one segment. The flag-shaped rules share one
+  implementation; the rest are bespoke logic (DOCS.md § Structural constraints).
 - **reason** — a rule's explanation for a deny; it lands in the wire field
   `permissionDecisionReason` and always carries the corrected command.
 - **decision** — a tool hook's single output: `deny | ask | context | silence`.
@@ -75,10 +75,11 @@ a command tripping two rules teaches both corrections in one round-trip:
    (`-m`/`--message`/`-F`/`--file`, glued, `=`, or space-separated values all
    recognized); or no bare `--` pathspec (or nothing after it); or `-a`/`--all`
    (including bundled short flags — note `-ma` is `-m` with the glued value `a`,
-   per git's own semantics); or a whole-tree sweep (`-- .`, `-- :/`, `-- *`); or
-   `--amend` — history rewrites are forbidden by governance, and covering them
-   here keeps a fresh checkout guarded (the user-global destructive-git sibling
-   also denies them where it exists; overlapping denies are harmless).
+   per git's own semantics); or a whole-tree sweep (`-- .`, `-- ./`, `-- :/`,
+   `-- :/*`, `-- *`, `-- :(top)`); or `--amend` — history rewrites are forbidden
+   by governance, and covering them here keeps a fresh checkout guarded (the
+   user-global destructive-git sibling also denies them where it exists;
+   overlapping denies are harmless).
 2. **`eslint-autofix`** — denies any eslint invocation carrying any
    `--fix`-prefixed flag (`--fix`, `--fix-dry-run`, `--fix-type`, …), at any
    token position, across runner families (`npx` — version pins included —
@@ -95,6 +96,23 @@ a command tripping two rules teaches both corrections in one round-trip:
    real flags, and `-O<orderfile>` reorders, it does not write) and `--fix` on
    markdownlint-cli2, at any token position (the settings denies are
    leading-position belts only).
+5. **`git-stash`** — denies `git stash`, every subcommand (`list` included): a
+   stash works on the index and worktree every concurrent session shares. The
+   human runs it.
+6. **`index-sweep`** — denies a `git add` that stages the whole tree: `-A` or
+   `-u` in any short cluster, `--all`/`--update` and the abbreviations git
+   accepts (`--a`, `--u`), `--no-ignore-removal`, or a whole-tree pathspec (`.`,
+   `./`, `:/`, `:/*`, `*`, `:(top)` — the set `commit-pathspec` also uses;
+   membership is exact, so `.gitignore` is a named file). `-n` (dry-run) is not
+   itself a sweep: `git add -n src/` passes, `git add -n .` still denies.
+7. **`hook-bypass`** — denies skipping the git hooks: `git commit --no-verify`
+   (and `--no-veri`/`--no-verif`), `-n` in a cluster before a value-taking short
+   (`-nm x` denies, `-mn` is `-m "n"`); setting `HUSKY` or
+   `SKIP_GOVERNANCE_HOOKS` as a command prefix, after `env`, bare, or through
+   `export`/`declare`/`typeset` (naming or reading them passes);
+   `git -c core.hooksPath=…` and `--config-env`; and `git config` writing or
+   unsetting `core.hooksPath` (reads pass, a trailing `2>/dev/null` included).
+   Keys match case-insensitively, as git's do.
 
 ## Roster — the governance-advisory
 
@@ -169,8 +187,13 @@ fire (2026-07-29 probe ledger).
 
 The adversary is the agent itself running a forbidden shape by accident or
 momentum — not a malicious actor. Determined bypass (shell wrappers like
-`bash -c`, aliasing, encoding, command substitution) is out of scope, as in the
-precedent; closing it would be an unwinnable arms race inside a fail-open guard.
+`bash -c`, `xargs`, aliasing, encoding, backticks, a QUOTED `"$(…)"`, git's
+`GIT_CONFIG_*` environment, and `git merge --no-verify` — merging is the
+human's) is out of scope, as in the precedent; closing it would be an unwinnable
+arms race inside a fail-open guard. An UNQUOTED `$(…)` is covered: the lexer
+splits it into its own segment, judged like any other. The `hook-bypass` rule
+targets typed habits only — the forms an agent reaches for out of momentum, not
+every way git can be told to skip a hook.
 
 ## Tests
 

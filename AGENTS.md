@@ -476,12 +476,10 @@ rewrites branches, publishes to remotes, or destroys work.
   `git grep`
 - Additive: `git add <specific-files>`, `git commit -m "…" -- <your paths>` (new
   commits only; the pathspec is required — see below), `git fetch`
-  (remote-read-only), `git stash push` (reversible)
+  (remote-read-only)
 - Branch creation: `git branch <new-name>`, `git checkout -b <new-name>` — only
   when the user has explicitly instructed a branch in the current conversation
   (the default workflow is commit-to-main)
-- Bypassing pre-commit hooks on commit: `git commit --no-verify` (permitted —
-  deliberate workflow for repos carrying pre-existing hook/lint debt)
 
 > **This worktree is shared, and the commit form is enforced by a hook.** A
 > commit with no explicit pathspec after `--` is DENIED at `PreToolUse`, because
@@ -502,9 +500,13 @@ rewrites branches, publishes to remotes, or destroys work.
 - Publishing: `git push` (any form, including `--force`, `--force-with-lease`,
   `--tags`, `--delete`)
 - Destroying work: `git checkout -- <file>` / `git restore <file>` (discards
-  unstaged changes), `git clean -f`, `git stash drop`, `git stash clear`,
-  `git branch -D`, `git branch -d`, `git tag -d`, `git fetch --prune` (deletes
-  local remote-tracking refs)
+  unstaged changes), `git clean -f`, `git branch -D`, `git branch -d`,
+  `git tag -d`, `git fetch --prune` (deletes local remote-tracking refs)
+- Shared-index hazards, denied by the governance-guard: `git stash` (any form,
+  `list` included), index sweeps (`git add -A`/`--all`/`-u`/`--update`, `.` or
+  `:/`), and hook bypasses (`git commit --no-verify`/`-n`, setting `HUSKY` or
+  `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`) — the git hooks judge only
+  your commit's own blobs and message and write nothing, so commit through them
 - Merging: `git merge` (any form) — branch topology is the human's decision
 - Skipping signing: `--no-gpg-sign` (unless the user explicitly requests)
 

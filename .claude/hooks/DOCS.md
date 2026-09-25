@@ -174,10 +174,15 @@ flowchart TD
   mode — prefix for a flag FAMILY, exact-or-`=` where an unrelated real flag
   shares the prefix — and reason) sharing one judging implementation. Subcommand
   scoping is meaningful only for git rows; the suite statically asserts that
-  constraint. Two rules are bespoke logic by necessity: `commit-pathspec`
-  (multi-condition) and `markdownlint-globs` (conditional on flag ABSENCE — a
-  shape rows cannot express). Adding a flag-shaped rule is a data edit, not a
-  new predicate.
+  constraint. Five rules are bespoke logic by necessity, each a shape rows
+  cannot express: `commit-pathspec` (multi-condition), `markdownlint-globs`
+  (conditional on flag ABSENCE), `git-stash` (a subcommand with no flag),
+  `index-sweep` (short clusters, git's abbreviations, positional pathspecs) and
+  `hook-bypass` (variable assignments, commit clusters, config keys). Shared
+  helpers keep one reading of each git shape: `git_subcommand` (global options),
+  `commit_short_flags` (clusters up to the first value-taking short) and
+  `SWEEP_PATHSPECS` (commit and add). Adding a flag-shaped rule is a data edit,
+  not a new predicate.
 - **shlex before any matching**: no rule ever scans the raw command string — a
   commit message _about_ the pathspec rule legitimately contains `--`, and a
   naive scan would pass or deny on prose. The coarse fallback fires only on lex
@@ -191,7 +196,9 @@ flowchart TD
   cannot tell a forbidden flag from a preceding flag's VALUE that happens to
   start with the same characters. Accepted per the momentum threat model — real
   path/glob values essentially never begin with a literal `--fix` — and pinned
-  by a documented test case.
+  by a documented test case. `git commit`'s cluster scan is the exception: a
+  required-value flag's detached value (`-m "- note"`, `--message "-n"`) is
+  skipped, so a message starting with `-` is never read as `-n` or `-a`.
 - **No hook reads test results or lint results as a gate**: the workflow
   mandates a failing test, a lint-red stub, and `any` placeholders; a guard
   firing on those fires on correct work. Quality-tool output reaches agents only
@@ -216,10 +223,15 @@ flowchart TD
 - **Child processes** — hooks see the command line, never what it spawns; the
   sanctioned autofix script passes by construction because its own command line
   carries no eslint invocation.
-- **Determined bypass** — shell wrappers (`bash -c`), aliasing, encoding,
-  command substitution. The threat model is agent momentum, not malice (README §
-  Threat model); closing bypass would be an unwinnable arms race inside a
-  fail-open guard.
+- **Determined bypass** — shell wrappers (`bash -c`, `xargs`), aliasing,
+  encoding, backticks, a QUOTED `"$(…)"` (one token — and it must stay one, or
+  the heredoc commit-message form would split), git's `GIT_CONFIG_*`
+  environment. An UNQUOTED `$(…)` is covered: the lexer splits it into its own
+  segment. `git merge --no-verify` is out of scope too: merging is the human's.
+  The threat model is agent momentum, not malice (README § Threat model);
+  closing bypass would be an unwinnable arms race inside a fail-open guard. The
+  tests pin each uncovered shape that has a typed form (quoted `$(…)`,
+  backticks, `bash -c`, `xargs`, `GIT_CONFIG_*`, merge) as a known limitation.
 - **Bash-mediated file edits** — `sed -i` or shell redirection over a test file
   erases a pin with no Edit/Write payload ever fired: a different tool channel
   than the Bash guard's evasion item above. Accepted per the momentum threat
@@ -232,5 +244,5 @@ flowchart TD
   shell's.
 - **Non-commit destructive git shapes** (`push`, `reset`, `rebase`, …) — owned
   by the user-global destructive-git sibling, which is machine-local; this hook
-  covers the commit shapes (including `--amend`) so the repo's own guarantee is
-  self-contained on a fresh checkout.
+  covers the commit shapes (including `--amend`), `git stash` and index sweeps
+  so the repo's own guarantee is self-contained on a fresh checkout.

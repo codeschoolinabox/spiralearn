@@ -421,10 +421,8 @@ branches unless explicitly instructed in the current conversation.
 - Read-only: `git status`, `git diff`, `git log`, `git show`, `git blame`,
   `git branch --list`, `git ls-files`, `git remote -v`, `git rev-parse`,
   `git grep`
-- Additive: `git add <specific-files>`, `git commit -m "..."` (new commits
-  only), `git fetch` (without `--prune`), `git stash push`
-- `git commit --no-verify` is permitted — deliberate workflow for repos carrying
-  pre-existing hook/lint debt
+- Additive: `git add <specific-files>`, `git commit -m "..." -- <your paths>`
+  (new commits only), `git fetch` (without `--prune`)
 
 **Forbidden** (the human runs these, or explicitly instructs):
 
@@ -433,8 +431,13 @@ branches unless explicitly instructed in the current conversation.
   instruction for a specific unstage
 - Publishing: `git push` (any form)
 - Destroying work: `git checkout -- <file>` / `git restore <file>`,
-  `git clean -f`, `git stash drop` / `clear`, `git branch -D`/`-d`,
-  `git tag -d`, `git fetch --prune` (deletes local remote-tracking refs)
+  `git clean -f`, `git branch -D`/`-d`, `git tag -d`, `git fetch --prune`
+  (deletes local remote-tracking refs)
+- Shared-index hazards, denied by the governance-guard: `git stash` (any form,
+  `list` included), index sweeps (`git add -A`/`--all`/`-u`/`--update`, `.` or
+  `:/`), and hook bypasses (`git commit --no-verify`/`-n`, setting `HUSKY` or
+  `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`) — the git hooks judge only
+  your commit's own blobs and message and write nothing, so commit through them
 - Undoing history: `git revert`, `git cherry-pick` — these are additive, but the
   agent does not unilaterally undo or replay history; prompt the human
 - Merging: `git merge` — branch topology is the human's decision

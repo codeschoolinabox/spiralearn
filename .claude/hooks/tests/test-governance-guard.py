@@ -19,8 +19,13 @@ HOOK = str(pathlib.Path(__file__).resolve().parent.parent / "governance-guard.py
 # --- commit-pathspec rule ---------------------------------------------------
 
 DENY = [
-    # no pathspec at all
-    ("git commit -m 'x'", "pathspec"),
+    # no pathspec at all; the corrected form teaches the ONE-invocation
+    # sequence (DEV.md § Shared-worktree git mechanics), never a separate
+    # verify call
+    (
+        "git commit -m 'x'",
+        ("pathspec", "git diff --staged --name-only && git commit"),
+    ),
     # no message and no pathspec — aggregation: BOTH reasons in one decision
     ("git commit", ("-m", "pathspec")),
     # -a sweeps the shared index; separate, long, and bundled forms
@@ -33,6 +38,11 @@ DENY = [
     ("git commit -m 'x' -- .", "name the files"),
     ("git commit -m 'x' -- :/", "name the files"),
     ("git commit -m 'x' -- *", "name the files"),
+    # the sweep set is shared with the index-sweep rule: its wider members
+    # sweep a commit's pathspec just the same
+    ("git commit -m 'x' -- ./", "name the files"),
+    ("git commit -m 'x' -- ':/*'", "name the files"),
+    ("git commit -m 'x' -- ':(top)'", "name the files"),
     # PINNED(Wave-3 ruling 2026-07-29: --amend is denied — history rewrites are
     # forbidden by governance, and the repo's own guarantee must hold on a fresh
     # checkout without the machine-local destructive-git sibling)
@@ -95,7 +105,6 @@ DENY = [
 ALLOW = [
     # the corrected form itself
     "git commit -m 'x' -- DEV.md",
-    "git commit -m 'x' --no-verify -- DEV.md",
     "git commit -m 'subject' -m 'body' -- a.md b.md",
     "git commit --message='x' -- src/lib/a.ts",
     "git commit --message x -- DEV.md",
@@ -274,6 +283,215 @@ ALLOW_WRITEFLAG = [
 
 DENY += DENY_WRITEFLAG
 ALLOW += ALLOW_WRITEFLAG
+
+# --- git-stash rule ---------------------------------------------------------
+
+DENY_STASH = [
+    # any subcommand: a stash rewrites the index and worktree every session
+    # shares — even `list` is the human's to run, so no form is special-cased
+    ("git stash", ("git-stash", "human")),
+    ("git stash list", "git-stash"),
+    ("git stash push -m wip -- a.md", "git-stash"),
+    ("git stash pop", "git-stash"),
+    ("git stash 2>/dev/null", "git-stash"),
+    # git global options must not hide the subcommand — --config-env's
+    # space form included (a value option: its value is not the subcommand)
+    ("git -C /tmp stash", "git-stash"),
+    ("git -c k=v stash list", "git-stash"),
+    ("git --config-env k=HOME stash", "git-stash"),
+    # every segment, grouping, and an UNQUOTED command substitution, which
+    # the lexer splits into its own segment
+    ("git status && git stash", "git-stash"),
+    ("(git stash)", "git-stash"),
+    ("echo $(git stash list)", "git-stash"),
+    # two new rules in two segments: both teach in one decision
+    ("git stash && git add -A", ("git-stash", "index-sweep")),
+]
+
+ALLOW_STASH = [
+    # prose and quoted mentions are not invocations
+    'grep -n "git stash" DEV.md',
+    "echo git stash",
+    "git commit -m 'never git stash' -- DEV.md",
+    "git log --grep=stash --oneline",
+    # KNOWN LIMITATION, pinned (README § Threat model): a QUOTED command
+    # substitution is one token — and must stay one, or the heredoc commit
+    # message form above would split — and backticks, `bash -c` and xargs
+    # hide the invocation. Momentum, not malice.
+    'echo "$(git stash list)"',
+    "echo `git stash list`",
+    'bash -c "git stash"',
+    "echo x | xargs git stash",
+    # KNOWN LIMITATION, pinned (DOCS.md § Structural constraints): the coarse
+    # fallback judges only commit-shaped unparseable pieces
+    "git stash push -m 'unterminated",
+]
+
+DENY += DENY_STASH
+ALLOW += ALLOW_STASH
+
+# --- index-sweep rule -------------------------------------------------------
+
+DENY_SWEEP = [
+    # whole-tree pathspecs — the set shared with commit-pathspec
+    ("git add .", ("index-sweep", "name the files")),
+    ("git add ./", "index-sweep"),
+    ("git add -- .", "index-sweep"),
+    ("git add :/", "index-sweep"),
+    ("git add ':/*'", "index-sweep"),
+    ("git add '*'", "index-sweep"),
+    ("git add ':(top)'", "index-sweep"),
+    # -A in any short cluster (git add has no value-taking short option)
+    ("git add -A", "index-sweep"),
+    ("git add -Av", "index-sweep"),
+    ("git add -vA", "index-sweep"),
+    ("git add -fA src/", "index-sweep"),
+    ("git add -nA", "index-sweep"),
+    ("git add -A -- src/", "index-sweep"),
+    # the long forms and the abbreviations git accepts
+    ("git add --all", "index-sweep"),
+    ("git add --a", "index-sweep"),
+    ("git add --no-ignore-removal", "index-sweep"),
+    ("git add --all --dry-run", "index-sweep"),
+    # -u / --update stage every tracked change
+    ("git add -u", "index-sweep"),
+    ("git add --update", "index-sweep"),
+    ("git add --up", "index-sweep"),
+    ("git add --u", "index-sweep"),
+    # -u in a cluster, either order — the same scan as -A
+    ("git add -vu", "index-sweep"),
+    ("git add -fu src/", "index-sweep"),
+    ("git add -uv", "index-sweep"),
+    # every segment is judged
+    ("git add a.md && git add .", "index-sweep"),
+    # KNOWN SETTLED CALL, pinned: the guard cannot know the working
+    # directory, so a sweep in another repo denies too — name the files
+    ("git -C /tmp/r add .", "index-sweep"),
+]
+
+ALLOW_SWEEP = [
+    # sweep membership is exact: dot-files and ./-relative paths are named
+    "git add .gitignore",
+    "git add .planning-handoffs/x.md",
+    "git add ./scripts/x.mjs",
+    "git add src/",
+    # -n is dry-run for add; -N is intent-to-add; --no-all is the opposite
+    # of a sweep
+    "git add -n src/",
+    "git add -N new.ts",
+    "git add --no-all src/",
+    "git add -p src/a.ts",
+    # a quoted glob of named files is not the whole tree
+    "git add -- '*.md'",
+    # redirections are not pathspecs
+    "git add a.md 2>&1 | tail -1",
+    # the corrected one-invocation form itself
+    "git add a.md b.md && git diff --staged --name-only && git commit -m 'x' -- a.md b.md",
+]
+
+DENY += DENY_SWEEP
+ALLOW += ALLOW_SWEEP
+
+# --- hook-bypass rule -------------------------------------------------------
+
+DENY_BYPASS = [
+    # --no-verify skips pre-commit AND commit-msg; the unique abbreviations
+    # git accepts (--no-ver is ambiguous with --no-verbose: git rejects it)
+    ("git commit -m 'x' --no-verify -- DEV.md", ("hook-bypass", "human")),
+    ("git commit --no-verify -m x -- a.md", "hook-bypass"),
+    ("git commit --no-veri -m x -- a.md", "hook-bypass"),
+    ("git commit --no-verif -m x -- a.md", "hook-bypass"),
+    # -n alone and in a cluster BEFORE a value-taking short
+    ("git commit -n -m x -- a.md", "hook-bypass"),
+    ("git commit -nm x -- a.md", "hook-bypass"),
+    ("git commit -vn -m x -- a.md", "hook-bypass"),
+    # -n after a detached message value is a flag again; -u and -S take only
+    # a GLUED optional value, so the next token is still a flag
+    ("git commit -m x -n -- a.md", "hook-bypass"),
+    ("git commit -u -n -m x -- a.md", "hook-bypass"),
+    ("git commit -S -n -m x -- a.md", "hook-bypass"),
+    # setting a bypass variable: command prefix, after env, bare, exported
+    ("HUSKY=0 git commit -m x -- a.md", "hook-bypass"),
+    ("SKIP_GOVERNANCE_HOOKS=1 git commit -m x -- a.md", "hook-bypass"),
+    ("env HUSKY=0 git commit -m x -- a.md", "hook-bypass"),
+    ("HUSKY=0", "hook-bypass"),
+    ("export HUSKY=0; git commit -m x -- a.md", "hook-bypass"),
+    ("export A=1 SKIP_GOVERNANCE_HOOKS=1", "hook-bypass"),
+    ("declare -x HUSKY=0", "hook-bypass"),
+    ("declare HUSKY=0", "hook-bypass"),
+    ("typeset SKIP_GOVERNANCE_HOOKS=1", "hook-bypass"),
+    # KNOWN SETTLED CALL, pinned: any assignment denies, whatever command
+    # follows — husky reads HUSKY at every git hook
+    ("HUSKY=0 npm ci", "hook-bypass"),
+    # core.hooksPath overridden for one command — key case-insensitive, as
+    # git's own config keys are
+    ("git -c core.hooksPath=/dev/null commit -m x -- a.md", "hook-bypass"),
+    ("git -c CORE.HOOKSPATH=x commit -m x -- a.md", "hook-bypass"),
+    ("git --config-env=core.hooksPath=HOME commit -m x -- a.md", "hook-bypass"),
+    ("git --config-env core.hooksPath=HOME commit -m x -- a.md", "hook-bypass"),
+    # core.hooksPath written or removed
+    ("git config core.hooksPath /dev/null", "hook-bypass"),
+    ("git config --local core.hooksPath x", "hook-bypass"),
+    ("git config --global core.hooksPath x", "hook-bypass"),
+    ("git config --unset core.hooksPath", "hook-bypass"),
+    ("git config set core.hooksPath x", "hook-bypass"),
+    ("git config unset core.hooksPath", "hook-bypass"),
+    ("git config --unset-all core.hooksPath", "hook-bypass"),
+    ("git config --add core.hooksPath x", "hook-bypass"),
+    ("git config --replace-all core.hooksPath x", "hook-bypass"),
+    ("git config CORE.HOOKSPATH x", "hook-bypass"),
+    # a write keeps its value when a redirection follows it
+    ("git config core.hooksPath x 2>/dev/null", "hook-bypass"),
+    ("git config core.hooksPath x 2>&1", "hook-bypass"),
+    # two rules, one decision
+    ("HUSKY=0 git commit --no-verify -m x", ("hook-bypass", "pathspec")),
+]
+
+ALLOW_BYPASS = [
+    # -mn is -m with the glued value "n"; -uno is -u with the value "no"
+    "git commit -mn -- a.md",
+    "git commit -uno -m x -- a.md",
+    # a DETACHED value of a required-value flag is not a cluster: messages
+    # that start with '-' are prose (AR-1 concern 2)
+    'git commit -m "- rename foo" -- a.md',
+    'git commit -m x -m "-nothing" -- a.md',
+    'git commit --message "-n" -- a.md',
+    'git commit -m "-am" -- a.md',
+    # -u's value is optional and glued only: a detached -u leaves -m a flag
+    "git commit -u -m x -- a.md",
+    # the flags that re-enable hooks, and --no-* flags that are not bypasses
+    "git commit --verify -m x -- a.md",
+    "git commit --no-ver -m x -- a.md",
+    "git commit --no-verbose -m x -- a.md",
+    "git commit --no-post-rewrite -m x -- a.md",
+    # reading or naming a variable is not setting it
+    "echo HUSKY=0",
+    "grep -rn SKIP_GOVERNANCE_HOOKS scripts/",
+    "export HUSKY",
+    "unset HUSKY",
+    "env | grep HUSKY",
+    "env -u HUSKY git status",
+    "PATH=/x:$PATH git status",
+    "git commit -m 'HUSKY=0 and --no-verify are denied' -- a.md",
+    # other config keys, and every read of core.hooksPath
+    "git -c user.name=x commit -m x -- a.md",
+    "git config core.hooksPath",
+    "git config --get core.hooksPath",
+    "git config --get-all core.hooksPath",
+    "git config get core.hooksPath",
+    "git config core.hooksPath 2>/dev/null || echo unset",
+    "git config core.hooksPath 2>&1",
+    "git config CORE.HOOKSPATH",
+    "git config --list | grep -i hookspath",
+    # KNOWN LIMITATION, pinned (README § Threat model): git's environment
+    # config is out of scope, and merging is the human's, so merge's own
+    # --no-verify is not this rule's
+    "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=x git status",
+    "git merge --no-verify topic",
+]
+
+DENY += DENY_BYPASS
+ALLOW += ALLOW_BYPASS
 
 # --- protocol: fail-open on malformed or degenerate payloads ----------------
 

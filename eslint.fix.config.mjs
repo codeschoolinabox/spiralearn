@@ -13,7 +13,7 @@
  * against this config can therefore touch nothing else.
  *
  * This is a MANUAL tool (see scripts/lint-fix-study-lenses.mjs). It is NOT wired
- * into husky/lint-staged — pre-commit stays prettier-only. Run it, then REVIEW
+ * into the git hooks — pre-commit stays a prettier check only. Run it, then REVIEW
  * THE DIFF before staging.
  *
  * Grow the allowlist one rule at a time, only after confirming clean diffs.

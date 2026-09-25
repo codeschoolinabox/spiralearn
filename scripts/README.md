@@ -16,6 +16,7 @@ repo. Nothing here ships with the Docusaurus site build.
 | `lint-fix-study-lenses.mjs` | The one sanctioned, scoped autofix (study-lenses tree only)                       | `npm run lint:fix:study-lenses` |
 | `check-governance.mjs`      | Governance checker: verifies the governance corpus keeps naming things that exist | `npm run check:governance`      |
 | `repo-facts.mjs`            | Measured-facts oracle: prints the numbers governance keeps misquoting, live       | `npm run repo:facts`            |
+| `check-staged-format.mjs`   | Staged-format checker: the pre-commit and pre-merge-commit prettier check         | `npm run check:staged-format`   |
 
 **Standing rule:** new checks get their own npm script — never added to
 `lint-all.mjs`, and never a blocking CI step while repo-wide lint debt burns
@@ -342,11 +343,11 @@ The terms both git-hook checkers share are defined here, once;
 `.husky/pre-commit` and `.husky/pre-merge-commit` each run
 `node scripts/check-staged-format.mjs`. Under a pathspec commit git takes the
 named paths from the working tree, so the pre-flight for one is
-`npx prettier --check --ignore-unknown <paths that still exist>`; run
-standalone, the checker judges the repository's own index against HEAD — every
-staged entry, a peer's included — which is the pre-flight for a plain commit. It
-needs node 20 or later: a git hook runs on whatever `node` is first on the
-committer's `PATH`.
+`npx prettier --check --ignore-unknown <paths that still exist>`; run standalone
+(`npm run check:staged-format`), the checker judges the repository's own index
+against HEAD — every staged entry, a peer's included — which is the pre-flight
+for a plain commit. It needs node 20 or later: a git hook runs on whatever
+`node` is first on the committer's `PATH`.
 
 ### Tests
 

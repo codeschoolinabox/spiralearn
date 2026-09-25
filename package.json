@@ -12,6 +12,7 @@
 		"typecheck": "tsc --noEmit",
 		"typecheck:scripts": "tsc --noEmit -p tsconfig.scripts.json",
 		"check:governance": "node scripts/check-governance.mjs",
+		"check:staged-format": "node scripts/check-staged-format.mjs",
 		"repo:facts": "node scripts/repo-facts.mjs",
 		"lint:js": "eslint \"**/*.{js,mjs,jsx,ts,tsx}\"",
 		"lint:md": "markdownlint-cli2 \"**/*.md\" \"#node_modules\"",
@@ -35,20 +36,6 @@
 		"validate": "npm run typecheck &&  npm run lint && npm run format:check && npm run test",
 		"postinstall": "patch-package",
 		"prepare": "husky"
-	},
-	"lint-staged": {
-		"*.{js,mjs,jsx,ts,tsx}": [
-			"prettier --write"
-		],
-		"*.mdx": [
-			"prettier --write"
-		],
-		"*.md": [
-			"prettier --write"
-		],
-		"*.{json,yml,yaml}": [
-			"prettier --write"
-		]
 	},
 	"dependencies": {
 		"@babel/standalone": "^8.0.5",
@@ -108,7 +95,6 @@
 		"fast-glob": "^3.3.3",
 		"husky": "^9.1.7",
 		"jsdom": "^26.1.0",
-		"lint-staged": "^16.0.0",
 		"markdownlint-cli2": "^0.21.0",
 		"patch-package": "^8.0.1",
 		"playwright": "^1.59.1",

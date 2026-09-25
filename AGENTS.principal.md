@@ -286,15 +286,19 @@ Full details: [DEV.md § Linting Conventions](./DEV.md#linting-conventions).
   prettier (formatting) and tsc (types). `npm run validate` runs everything.
 - Per-file checkpoints (the compound script does not forward file args):
 
-  | File type          | Command                                     |
-  | ------------------ | ------------------------------------------- |
-  | `.ts` `.js` `.mdx` | `npx eslint <file>`                         |
-  | `.md`              | `npx markdownlint-cli2 --no-globs "<file>"` |
+  | File type          | Command                                                         |
+  | ------------------ | --------------------------------------------------------------- |
+  | `.ts` `.js` `.mdx` | `npx eslint <file>`                                             |
+  | `.md`              | `npx markdownlint-cli2 --no-globs "<file>"`                     |
+  | any file           | `npx prettier --check --ignore-unknown <file>` (fix: `--write`) |
 
-- **Pre-commit runs prettier only** (husky → lint-staged → `prettier --write`).
-  Linters do not run at commit time — auto-fix was deliberately removed because
-  `--fix` is severity-blind. Lint violations are caught by the per-file
-  checkpoints and `npm run validate`, not the hook.
+- **Pre-commit runs a prettier check only** (husky's pre-commit and
+  pre-merge-commit → `node scripts/check-staged-format.mjs`): it blocks a commit
+  that adds or changes a file prettier would reformat (or cannot parse) and
+  writes nothing — format your own files first (the prettier row above). Linters
+  do not run at commit time — auto-fix was deliberately removed because `--fix`
+  is severity-blind. Lint violations are caught by the per-file checkpoints and
+  `npm run validate`, not the hook.
 
 ---
 

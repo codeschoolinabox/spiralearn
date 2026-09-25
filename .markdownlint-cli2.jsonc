@@ -29,10 +29,11 @@
 		"MD013": false,
 		// Emphasis style handled by Prettier — it has no option to configure this
 		// and always normalises emphasis to _underscore_, strong to **asterisk**.
-		// MD049 left at "consistent" fights the pre-commit hook (which always
-		// wins), and pinning it to "underscore" surfaces every not-yet-formatted
-		// file: 97 -> 147 repo-wide errors [measured: npm run lint:md]. Prettier
-		// owns emphasis, same as it owns line length above.
+		// MD049 left at "consistent" fights prettier (which always wins — the
+		// pre-commit hook blocks what prettier would reformat), and pinning it
+		// to "underscore" surfaces every not-yet-formatted file: 97 -> 147
+		// repo-wide errors [measured: npm run lint:md]. Prettier owns emphasis,
+		// same as it owns line length above.
 		"MD049": false,
 		// MD050 is pinned rather than disabled: "asterisk" is what Prettier emits
 		// and costs 0 errors today [measured: npm run lint:md], so it is a free

@@ -2047,6 +2047,7 @@ For quick reference:
 ```bash
 npx eslint <changed files>                        # code + .mdx
 npx markdownlint-cli2 --no-globs "<changed .md>"
+npx prettier --check --ignore-unknown <changed files>  # the pre-commit hook blocks what this flags; fix with --write
 npx tsc --noEmit                                  # stays at the measured baseline
 ./node_modules/.bin/vitest run --project unit <changed test paths>
 ```
@@ -3386,21 +3387,31 @@ npm run validate       # typecheck + format check + lint + test
 Per-file checkpoints — the compound script does not forward file arguments, so
 use the underlying tools directly:
 
-| File type          | Command                                     |
-| ------------------ | ------------------------------------------- |
-| `.ts` `.js` `.mdx` | `npx eslint <file>`                         |
-| `.md`              | `npx markdownlint-cli2 --no-globs "<file>"` |
+| File type          | Command                                                         |
+| ------------------ | --------------------------------------------------------------- |
+| `.ts` `.js` `.mdx` | `npx eslint <file>`                                             |
+| `.md`              | `npx markdownlint-cli2 --no-globs "<file>"`                     |
+| any file           | `npx prettier --check --ignore-unknown <file>` (fix: `--write`) |
 
 ### Pre-commit Hooks
 
-Husky + lint-staged run automatically before each commit:
+Husky runs the staged-format checker automatically before each commit and each
+merge commit (`.husky/pre-commit`, `.husky/pre-merge-commit`):
 
-- `prettier --write` on staged source, markdown, MDX, JSON, and YAML files
+- `node scripts/check-staged-format.mjs` — a prettier check of each file the
+  commit adds or changes that prettier infers a parser for and does not ignore;
+  it blocks on one that is unformatted or unparseable, and writes nothing,
+  stashes nothing
+  ([scripts/README.md § Staged-format checker](./scripts/README.md#staged-format-checker));
+  its bypass is the human's, never an agent's (§ Staged-format checker, "the
+  bypass")
 
-Formatting is the only thing fixed at commit time. **Linters do not run in the
-hook** — `--fix` applies fixers regardless of severity (warn-level autofixes
-land as readily as errors), so lint violations are caught by the per-file
-checkpoints and `npm run validate`, never by the hook.
+Formatting is the only thing checked at commit time, and nothing is fixed there:
+the committer formats their own files first (the prettier row of the per-file
+checkpoints above). **Linters do not run in the hook** — `--fix` applies fixers
+regardless of severity (warn-level autofixes land as readily as errors), so lint
+violations are caught by the per-file checkpoints and `npm run validate`, never
+by the hook.
 
 ### Enforced Conventions
 

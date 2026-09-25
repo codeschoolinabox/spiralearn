@@ -263,8 +263,11 @@ details. Summary:
   (`.md`) + ls-lint (file names); plus Prettier (formatting) and TypeScript
   (types)
 - Most functional/import/style conventions auto-enforced via ESLint
-- Pre-commit hooks run Prettier (formatting only) on staged files; linters run
-  via per-file checkpoints and `npm run validate`, never the hook
+- Pre-commit hooks check Prettier formatting (only) of the files the commit adds
+  or changes and block on one that is unformatted or unparseable, writing
+  nothing — run `npx prettier --check --ignore-unknown <file>` (fix: `--write`)
+  first; linters run via per-file checkpoints and `npm run validate`, never the
+  hook
 - Manual review for: default `= {}` params, verb-first naming, file granularity,
   comment quality
 - `npm run validate` checks every tool at once — it is the aspirational full
@@ -372,7 +375,9 @@ the steps out.
   `npx eslint <file>` for code and `.mdx`,
   `npx markdownlint-cli2 --no-globs "<file>"` for `.md` (the compound
   `npm run lint` does not forward file arguments, and markdownlint-cli2 treats a
-  bare file argument as a glob unless `--no-globs` is passed)
+  bare file argument as a glob unless `--no-globs` is passed), and
+  `npx prettier --check --ignore-unknown <file>` for formatting (the pre-commit
+  hook blocks what it flags)
 - Write tests in ZOMBIES order (Zero → One → Many...) to force triangulation.
   After the first test, ask: _could this be passed by returning a hardcoded
   value?_ If yes, the second test must make that impossible before you

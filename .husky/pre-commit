@@ -1,1 +1,1 @@
-npx lint-staged
+node scripts/check-staged-format.mjs

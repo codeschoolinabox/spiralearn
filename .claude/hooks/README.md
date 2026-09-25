@@ -16,8 +16,10 @@ their own reviews.
 ## Ubiquitous language
 
 - **tool hook** — a PreToolUse/PostToolUse script registered in settings.
-  Distinct from _the_ pre-commit hook (husky → lint-staged), which existing
-  governance prose calls "the hook".
+  Distinct from the git hooks (husky;
+  [scripts/README.md § Staged-format checker](../../scripts/README.md#staged-format-checker)),
+  of which _the_ pre-commit hook is what existing governance prose calls "the
+  hook".
 - **matcher** — the tool-name pattern a registration binds a tool hook to (the
   governance-guard's matcher is `Bash`).
 - **registration** — the settings entry that makes a tool hook live. An

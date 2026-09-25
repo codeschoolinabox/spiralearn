@@ -4,8 +4,8 @@
  *
  *   node scripts/lint-fix-study-lenses.mjs
  *
- * This is a MANUAL tool. It is NOT wired into husky/lint-staged — pre-commit
- * stays prettier-only. After it runs, REVIEW THE DIFF before staging: the fixers
+ * This is a MANUAL tool. It is NOT wired into the git hooks — pre-commit stays
+ * a prettier check only. After it runs, REVIEW THE DIFF before staging: the fixers
  * are deterministic and semantics-preserving, but the whole point is automation
  * you can verify, not silent changes.
  */

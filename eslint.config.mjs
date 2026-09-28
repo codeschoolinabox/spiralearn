@@ -91,11 +91,13 @@ export default tseslint.config(
 			'src/lib/sl-trace-js-aran-legacy/src/record/legacy-aran-trace/**',
 			// Test snippet JS files — exercise inputs, not source code
 			'src/lib/sl-trace-js-aran-legacy/src/record/tests/test-snippets/**',
-			// Deprecated architecture tree (pre-greenfield-rewrite reference
-			// copy) — kept on disk during the study-lenses migration, but not
-			// held to current lint standard. Ignored wholesale rather than
-			// per-lens; nothing in here is meant to gate.
-			'src/lib/study-lenses--deprecated-architecture/**',
+			// The deprecated trees (src/lib/embody--deprecated/ and
+			// src/lib/study-lenses--deprecated-architecture/) are kept on disk
+			// for reference and held to no lint standard. The same glob keeps
+			// them out of tsconfig's include set and the vitest unit project;
+			// files src/pages/ still imports are type-checked through that
+			// import, and the browser project still runs their browser tests.
+			'src/lib/*--deprecated*/**',
 			// The Scheme lens migration's archive: a byte-frozen copy of the
 			// disposable bench (taken 2026-09-18, so the loss ledger and the ux/
 			// twins can cite an immutable source — the bench is not a git repo),
@@ -105,20 +107,6 @@ export default tseslint.config(
 			// is in tsconfig's project either, so type-aware rules cannot parse
 			// them at all. See its README.md files.
 			'.planning-handoffs/scheme-lens-migration/{bench,not-migrated}/**',
-			// WIP tracer engine (top-level src/lib/embody--deprecated/) — mid-refactor
-			// subtrees where lint rules don't yet apply cleanly; re-included
-			// directory-by-directory as each lands. trace/variables is now in
-			// CI; trace/semantics (engine-consumer rebuild — see
-			// src/lib/study-lenses/ROADMAP.md) and the trace/syntax design
-			// stub remain excluded. Vitest still runs the un-excluded suites.
-			'src/lib/embody--deprecated/lib/evaluating/trace/semantics/**',
-			'src/lib/embody--deprecated/lib/evaluating/trace/syntax/**',
-			'src/lib/embody--deprecated/lib/evaluating/intercept/**',
-			'src/lib/embody--deprecated/lib/evaluating/run/**',
-			'src/lib/embody--deprecated/lib/evaluating/shared/**',
-			// Legacy / pre-redesign holdouts (explicit subdir names).
-			'src/lib/embody--deprecated/lib/parse-old/**',
-			'src/lib/embody--deprecated/.legacy/**',
 			// Test fixtures are intentional inputs (some malformed, some
 			// using legacy syntax) — ESLint rules don't apply to them.
 			'**/tests/fixtures/**',

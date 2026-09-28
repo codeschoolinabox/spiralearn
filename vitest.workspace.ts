@@ -37,7 +37,12 @@ export default defineWorkspace([
 				// tooling-outside-src precedent as eslint-rules.
 				'scripts/**/*.test.ts',
 			],
-			exclude: ['src/lib/**/*.browser.test.ts'],
+			exclude: [
+				'src/lib/**/*.browser.test.ts',
+				// The deprecated trees are kept on disk for reference only;
+				// their suites are not a gate.
+				'src/lib/*--deprecated*/**',
+			],
 			environment: 'node',
 			// WHY server.deps.inline for CM packages: CodeMirror 6 uses
 			// instanceof checks on its Extension class. Vitest's default

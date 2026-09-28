@@ -2380,3 +2380,5 @@ guide what each region of each chapter delivers.
 - `assets/spiral-curriculum.png` and `assets/curriculum-spider-web.svg` — the
   topology + trajectory views
 - `study-lenses/` — the JEJ → NM → embody → lenses → orchestrator infrastructure
+
+<!-- markdownlint-disable-file MD024 — every chapter repeats the same "Learning objectives by layer" and layer headings; the file-level form keeps every cited line number in place -->

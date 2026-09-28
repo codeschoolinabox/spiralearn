@@ -113,17 +113,19 @@ function guardLoops(evalCode: CodeInput, maxIterations: number): CodeOutput {
 	if (loops.length === 0) return evalCode;
 
 	// Pass 2: apply guards in reverse source order so splice indices stay stable.
-	// Each loop gets its reading-order number (i + 1).
-	for (let i = loops.length - 1; i >= 0; i--) {
-		const { variable, check } = generateLoopGuard(i + 1, maxIterations);
+	// Each loop gets its reading-order number (loopIndex + 1).
+	for (let loopIndex = loops.length - 1; loopIndex >= 0; loopIndex--) {
+		const { variable, check } = generateLoopGuard(loopIndex + 1, maxIterations);
 
 		// WHY: recast preserves source formatting via in-place AST mutation.
 		// New nodes would lose whitespace/comments. Exception to pure-functional
 		// convention.
-		loops[i].node.body.body.unshift(...check);
+		loops[loopIndex].node.body.body.unshift(...check);
 
-		const indexOfNode = loops[i].parent.body.indexOf(loops[i].node);
-		loops[i].parent.body.splice(indexOfNode, 0, variable);
+		const indexOfNode = loops[loopIndex].parent.body.indexOf(
+			loops[loopIndex].node,
+		);
+		loops[loopIndex].parent.body.splice(indexOfNode, 0, variable);
 	}
 
 	return typeof evalCode === 'object'

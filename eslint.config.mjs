@@ -6,6 +6,7 @@ import * as mdx from 'eslint-plugin-mdx';
 import eslintPluginSecurity from 'eslint-plugin-security';
 import eslintPluginSonarJS from 'eslint-plugin-sonarjs';
 import eslintComments from '@eslint-community/eslint-plugin-eslint-comments';
+import { includeIgnoreFile } from '@eslint/compat';
 import eslintPluginUnicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
 import path from 'node:path';
@@ -60,7 +61,7 @@ const STUDY_LENSES_LIB_EXCEPTIONS = {
 	},
 };
 // The zones' paths are anchored to this file's directory, not to the cwd
-// eslint happens to be run from (lint-staged, an editor, CI).
+// eslint happens to be run from (an editor, CI).
 const STUDY_LENSES_BASE = path.dirname(fileURLToPath(import.meta.url));
 const isStudyLensesLanguage = (region) =>
 	STUDY_LENSES_LANGUAGES.includes(region);
@@ -80,6 +81,12 @@ export default tseslint.config(
 	// =========================================================================
 	// Global ignores
 	// =========================================================================
+	// Whatever git ignores, ESLint ignores too — generated bundles above all
+	// (the engine's classic-worker test bundle, the scm reading sandbox's).
+	includeIgnoreFile(
+		path.join(path.dirname(fileURLToPath(import.meta.url)), '.gitignore'),
+		'.gitignore',
+	),
 	{
 		ignores: [
 			'node_modules/',
@@ -116,10 +123,10 @@ export default tseslint.config(
 			// using `let`) — ESLint autofix is pedagogically wrong.
 			// Mirrors the .prettierignore exclusion from Sprint 2.7.
 			'spiralearn/welcome-to-programming/**',
-			// Sandbox plugin-fixtures contain pedagogical snippets used as
+			// The remark plugin's fixtures contain pedagogical snippets used as
 			// test inputs (single-line `let x = 1;` to demonstrate the
 			// 'declare' concept). Autofix to const defeats the demo.
-			'spiralearn/sandbox/**',
+			'spiralearn/sandbox--pre-migration/plugin-fixtures/**',
 			// Per-package scaffolding (will be removed after Phase 7)
 			'src/lib/*/node_modules/**',
 			'src/lib/*/dist/**',
@@ -187,12 +194,12 @@ export default tseslint.config(
 		...config,
 		files: ['src/**/*.ts', 'src/**/*.tsx'],
 	})),
-	// Repo tooling tests (scripts/**) carry TS syntax espree cannot parse;
-	// non-type-checked TS parsing only — `npm run typecheck:scripts` owns the
-	// type gate for scripts/.
+	// Repo tooling tests (scripts/**, eslint-rules/**) carry TS syntax espree
+	// cannot parse; non-type-checked TS parsing only — `npm run
+	// typecheck:scripts` owns the type gate for scripts/.
 	...tseslint.configs.recommended.map((config) => ({
 		...config,
-		files: ['scripts/**/*.ts'],
+		files: ['scripts/**/*.ts', 'eslint-rules/**/*.ts'],
 	})),
 	...tseslint.configs.recommendedTypeChecked.map((config) => ({
 		...config,
@@ -293,8 +300,8 @@ export default tseslint.config(
 			// typecheck. `--fix` applies fixers regardless of severity — so
 			// `warn` does NOT disarm it (a `warn` here is exactly what caused
 			// the 124-error autofix cascade). `off` is the only setting that
-			// stops the autofix. The hook is prettier-only; never re-add a
-			// linter `--fix` to lint-staged.
+			// stops the autofix. The pre-commit hook only checks formatting;
+			// never add a linter `--fix` to it.
 			'functional/prefer-readonly-type': 'off',
 			'functional/no-let': 'off',
 			'functional/no-loop-statements': 'off',

@@ -38,7 +38,7 @@ import type { Program } from 'estree';
 import { valueToEstree } from 'estree-util-value-to-estree';
 import type { Code } from 'mdast';
 
-import type { LensName, StudyLensesHastProps } from './types.js';
+import type { LensName, StudyLensesHastProperties } from './types.js';
 
 /**
  * Builds an `mdxJsxFlowElement` node representing `<StudyLenses>` from a
@@ -97,7 +97,7 @@ export default function codeBlockToJsx(
 
 /**
  * Builds an expression-valued `mdxJsxAttribute` whose value is the
- * estree representation of `obj`. MDX's compiler emits the estree
+ * estree representation of `payload`. MDX's compiler emits the estree
  * program directly into the compiled JSX; the React component receives
  * a real object (not a JSON string).
  *
@@ -108,11 +108,11 @@ export default function codeBlockToJsx(
  * what the cascade resolver produces.
  */
 function buildObjectAttribute(
-	name: keyof StudyLensesHastProps,
-	obj: Readonly<Record<string, unknown>>,
+	name: keyof StudyLensesHastProperties,
+	payload: Readonly<Record<string, unknown>>,
 ): StudyLensesJsxExpressionAttribute {
-	const sourceCode = JSON.stringify(obj);
-	const expression = valueToEstree(obj);
+	const sourceCode = JSON.stringify(payload);
+	const expression = valueToEstree(payload);
 	const program: Program = {
 		type: 'Program',
 		sourceType: 'module',
@@ -138,7 +138,7 @@ function buildObjectAttribute(
 // (consistent with the existing `appendTabsEmbed` inline `as const` casts
 // in `remark-study-lenses.ts`).
 //
-// `name` is narrowed to `keyof StudyLensesHastProps` so the contract type
+// `name` is narrowed to `keyof StudyLensesHastProperties` so the contract type
 // in `./types.ts` is the single source of truth for emitted attribute
 // names — a typo or drift between the emission helper and the contract
 // fails at compile time.
@@ -148,13 +148,13 @@ function buildObjectAttribute(
 // estree program MDX evaluates to produce the object at runtime.
 type StudyLensesJsxStringAttribute = {
 	type: 'mdxJsxAttribute';
-	name: keyof StudyLensesHastProps;
+	name: keyof StudyLensesHastProperties;
 	value: string;
 };
 
 type StudyLensesJsxExpressionAttribute = {
 	type: 'mdxJsxAttribute';
-	name: keyof StudyLensesHastProps;
+	name: keyof StudyLensesHastProperties;
 	value: {
 		type: 'mdxJsxAttributeValueExpression';
 		value: string;

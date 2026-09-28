@@ -76,11 +76,12 @@ export default function createRemarkStudyLenses(
 				: undefined;
 
 		// 3. Transform — rewrite fences whose language is configured.
-		for (let i = 0; i < tree.children.length; i++) {
-			const node = tree.children[i];
+		for (let childIndex = 0; childIndex < tree.children.length; childIndex++) {
+			const node = tree.children[childIndex];
 			if (node === undefined || node.type !== 'code') continue;
 			const jsx = transformFence(node, config, frontmatterDefaultLens);
-			if (jsx !== undefined) (tree.children as Array<unknown>)[i] = jsx;
+			if (jsx !== undefined)
+				(tree.children as Array<unknown>)[childIndex] = jsx;
 		}
 
 		// 4. Embed siblings — only for sibling-bearing pages.
@@ -167,10 +168,10 @@ function groupSiblings(
 ): ReadonlyArray<{ groupKey: string; members: ReadonlyArray<Sibling> }> {
 	const map = new Map<string, Sibling[]>();
 	for (const s of siblings) {
-		const slashIdx = s.label.indexOf('/');
-		const key = slashIdx === -1 ? '' : s.label.slice(0, slashIdx);
-		const arr = map.get(key);
-		if (arr !== undefined) arr.push(s);
+		const slashIndex = s.label.indexOf('/');
+		const key = slashIndex === -1 ? '' : s.label.slice(0, slashIndex);
+		const members = map.get(key);
+		if (members !== undefined) members.push(s);
 		else map.set(key, [s]);
 	}
 	const groups: Array<{ groupKey: string; members: ReadonlyArray<Sibling> }> =
@@ -403,9 +404,9 @@ function transformFence(
 		if (lensName === '') return; // malformed: empty lens name
 		suffixLens = lensName;
 		if (queryIndex !== -1) {
-			const queryStr = suffix.slice(queryIndex + 1);
-			if (queryStr !== '') {
-				const parsed = parseFenceQuery(queryStr);
+			const queryString = suffix.slice(queryIndex + 1);
+			if (queryString !== '') {
+				const parsed = parseFenceQuery(queryString);
 				// Skip vacuous queries (e.g. `?&` or `?&&`) so
 				// `configs.lenses[lens]` isn't overlaid with an empty
 				// merge (which would be a no-op but produces noise).
@@ -442,7 +443,7 @@ function transformFence(
  *   same key overwrites the previous value — last occurrence wins.
  *   No multi-value accumulation; the result is a flat record.
  *   Mechanically equivalent to
- *   `Object.fromEntries(new URLSearchParams(queryStr))` for
+ *   `Object.fromEntries(new URLSearchParams(queryString))` for
  *   ASCII-safe keys (with the caveat that `URLSearchParams`
  *   percent-decodes its inputs, which this parser does not — fence
  *   queries are not URL-encoded).
@@ -451,9 +452,11 @@ function transformFence(
  *   leniency applies to a leading `&` (`?&a=1`) or trailing `&`
  *   (`?a=1&`). This matches lenient URL-parser behavior.
  */
-function parseFenceQuery(queryStr: string): Readonly<Record<string, unknown>> {
+function parseFenceQuery(
+	queryString: string,
+): Readonly<Record<string, unknown>> {
 	const out: Record<string, unknown> = {};
-	for (const part of queryStr.split('&')) {
+	for (const part of queryString.split('&')) {
 		if (part === '') continue;
 		const eqIndex = part.indexOf('=');
 		if (eqIndex === -1) {

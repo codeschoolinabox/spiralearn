@@ -336,8 +336,8 @@ keys, all optional:
   orchestrator's `configs.lenses?.[lens]` lookup is an internal structural
   assumption at the cast boundary inside `resolvePerLensConfig`, NOT a
   constraint on the public type. The plugin's
-  `StudyLensesHastProps.configs: ResolvedConfig` emission type is concrete — the
-  asymmetry is intentional (plugin = strict emission, consumer = tolerant
+  `StudyLensesHastProperties.configs: ResolvedConfig` emission type is concrete
+  — the asymmetry is intentional (plugin = strict emission, consumer = tolerant
   accept).
 
 - **`exerciseSetPrefixes`** is an array of directory-name prefixes that mark
@@ -597,7 +597,7 @@ Query-parameter semantics (URL-semantic; no parse-time numeric coercion):
 - `?a=1&b=2` → multiple keys joined by `&`.
 - `?a=1&a=2` → `{a: "2"}` (duplicate key; last occurrence wins, no multi-value
   accumulation — mechanically equivalent to
-  `Object.fromEntries(new URLSearchParams(queryStr))` for ASCII-safe keys).
+  `Object.fromEntries(new URLSearchParams(queryString))` for ASCII-safe keys).
 - `?a=1&&b=2` → `{a: "1", b: "2"}` (empty segments skipped; same leniency
   applies to leading/trailing `&`).
 
@@ -713,7 +713,7 @@ type Sibling = Readonly<{
 // needed). Per-fence URL-query / sibling directive JSON overrides are
 // deep-merged INTO `configs.lenses[lens]` at emission time — there is
 // no separate `config` prop.
-type StudyLensesHastProps = Readonly<{
+type StudyLensesHastProperties = Readonly<{
 	snippet: string;
 	lens?: LensName;
 	configs?: ResolvedConfig;

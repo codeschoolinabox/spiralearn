@@ -187,7 +187,7 @@ type Sibling = Readonly<{
  * is dropped entirely (transforms are a lens-internal concern per the
  * lenses peer's `DOCS.md` §Structural constraints).
  */
-type StudyLensesHastProps = Readonly<{
+type StudyLensesHastProperties = Readonly<{
 	snippet: string;
 	lens?: LensName;
 	configs?: ResolvedConfig;
@@ -253,5 +253,5 @@ export type {
 	ResolvedConfig,
 	SidebarGeneratorOptions,
 	Sibling,
-	StudyLensesHastProps,
+	StudyLensesHastProperties,
 };

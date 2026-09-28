@@ -17,7 +17,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run format:check
-      - run: npm run test
+      # The unit project only: the browser project (Playwright workers)
+      # runs locally, not here.
+      - run: npm run test:unit
       # Lint is intentionally NON-BLOCKING: the repo carries pre-existing
       # ESLint style debt slated for incremental burndown. Errors surface
       # here but must not gate merge until the debt clears. Restore this as

@@ -295,7 +295,7 @@ The test runtime-imports `embody/index.js` and `language-levels/jej/index.js`.
 
 ⚠ **I claimed no `lib/` leaf test does this. That claim was false, and it was
 false because I truncated a verification grep with `head -20`.**
-`[measured, untruncated: grep -rln over lib/**/*.test.ts → **31 files** runtime-import embody, including the closest structural analogue `lib/scoping/tests/derive-scope-usage.test.ts`and`lib/screening/tests/parse-settings.test.ts`]`.
+``[measured, untruncated: grep -rln over lib/**/*.test.ts → **31 files** runtime-import embody, including the closest structural analogue `lib/scoping/tests/derive-scope-usage.test.ts` and `lib/screening/tests/parse-settings.test.ts`]``.
 The charter's "never runtime-imports a package region" is a cycle argument about
 a leaf's **source**, not its suite.
 

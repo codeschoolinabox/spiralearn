@@ -1,4 +1,4 @@
-> https://gist.github.com/onlurking/fc5c81d18cfce9ff81bc968a7f342fb1
+> <https://gist.github.com/onlurking/fc5c81d18cfce9ff81bc968a7f342fb1>
 
 # Programming as Theory Building
 
@@ -678,7 +678,7 @@ next programmer build an accurate theory about the system.
 
 ## HN Discussions
 
-- https://news.ycombinator.com/item?id=23375193
-- https://news.ycombinator.com/item?id=20487652
-- https://news.ycombinator.com/item?id=10833278
-- https://news.ycombinator.com/item?id=7491661
+- <https://news.ycombinator.com/item?id=23375193>
+- <https://news.ycombinator.com/item?id=20487652>
+- <https://news.ycombinator.com/item?id=10833278>
+- <https://news.ycombinator.com/item?id=7491661>

@@ -139,7 +139,7 @@ testable functions.
 
 ## Dependencies & Prerequisites
 
-```
+```text
 Part I (can be studied sequentially):
   Ch 1 → Ch 2 → Ch 3
 

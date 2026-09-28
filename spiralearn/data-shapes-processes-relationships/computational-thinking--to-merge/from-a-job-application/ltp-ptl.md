@@ -39,11 +39,11 @@ writing, then to gradually integrate AI deeper into a learner's development
 process. To make this explicit the course names
 [3 levels of involvement with AI](https://github.com/codeschoolinabox/spiralearn/blob/main/spiralearn/frogramming-and-vibetoading/ontology.md#11-the-llm-shift-workflow-side--how-ai-participates-in-your-work):
 
-1.  A study partner reading your code and helping you understand it without edit
-    access.
-2.  A co-developer that helps you modify and write your code.
-3.  An integrated part of your deployed software (#3 is named for clarity but
-    intentionally out of scope).
+1. A study partner reading your code and helping you understand it without edit
+   access.
+2. A co-developer that helps you modify and write your code.
+3. An integrated part of your deployed software (#3 is named for clarity but
+   intentionally out of scope).
 
 To be sure the transition from role #1 to #2 doesn't come at the cost of skill
 development, the course spends the first chapters only using AI in role #1 and

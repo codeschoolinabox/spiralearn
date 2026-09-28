@@ -69,8 +69,8 @@ writing or studying:
 
 ## The Latest Version (under development)
 
-> Read more about Study Lenses architecture and pedagogy principles
-> [here](https://github.com/codeschoolinabox/spiralearn/tree/main/src/lib/study-lenses).
+> Read more about
+> [Study Lenses architecture and pedagogy principles](https://github.com/codeschoolinabox/spiralearn/tree/main/src/lib/study-lenses).
 
 I'm currently building a new version of Study Lenses as a react component
 embedded in Docusaurus sites, this means you can turn any markdown with JS code

@@ -14,7 +14,7 @@
 > RESUMPTION POINT. Next: maintainer review + push; Phase-1 TDD and all later
 > work runs on opus (ar-2/ar-5 inherit opus — the historical normal). This
 > brief's mission is fulfilled; the sections below remain as the wave's record.
-
+>
 > Written 2026-07-14 at the Phase-0 #1 human gate, by the session that authored
 > the package-root docs. Phase-0 #1 committed `aa9496a` (root README.md +
 > DOCS.md). **Do not start until the maintainer has approved that gate AND

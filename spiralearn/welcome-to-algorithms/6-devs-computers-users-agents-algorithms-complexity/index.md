@@ -342,3 +342,5 @@ theory) compress space by reusing it. You can never compress time.
   (Ch5 gatherers, holders) vs. step consumption
 - 🐥 Appreciating that "correct" and "efficient" are both dependent on
   definitions that can be gamed (the cheating trio)
+
+<!-- markdownlint-disable-file MD029 — the separate optimization question is numbered 6 on purpose, continuing the five analysis questions above it -->

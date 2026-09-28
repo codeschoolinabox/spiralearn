@@ -71,7 +71,7 @@ bodies.** Nine optional-chain reads and nine empty-array fallbacks remain across
 guarded** by an earlier non-empty assertion in the same `it` — **exactly one is
 unguarded** and goes vacuous over an empty array: the check that every admitted
 question anchors to a classified element
-`[measured: guards at lines 23, 29, 65; `.every()` at 35, 39, 70, 97 — only 97 is unguarded]`.
+``[measured: guards at lines 23, 29, 65; `.every()` at 35, 39, 70, 97 — only 97 is unguarded]``.
 ⚠ An earlier draft of this prompt said "four", escalating its own source's "at
 least one"; do not go hunting for three guards that already exist. The
 derivation now **throws**. `U1` owes each surviving assertion a re-read against
@@ -292,7 +292,7 @@ written it went **8 → 9 → 10 failing files**, because peers are committing i
 this tree continuously. **Do not carry a number from this document. Measure it
 yourself before your first edit and treat that run as your baseline.**
 
-```
+```bash
 ./node_modules/.bin/vitest run --project unit
 ```
 

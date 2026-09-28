@@ -161,11 +161,12 @@ dated whole-program-admission exception under the cheap-gates bullet. **That is
 a region contract edit and it is in this changeset** — the commit body must name
 it and the human has approved it.
 
-Census run in **both** directions `[measured 2026-09-10, flattened with `tr -s '
-'`]`: five negative controls all **0** ("the matching field", "admission has two
-conditions", "Both decisions transport", "A graded verdict is announced to
-nobody", `ReadonlyArray<string>`); **eleven** positive controls all fired.
-markdownlint `Summary: 0 error(s)` and prettier clean over all five files.
+Census run in **both** directions
+``[measured 2026-09-10, flattened with `tr -s '\n'`]``: five negative controls
+all **0** ("the matching field", "admission has two conditions", "Both decisions
+transport", "A graded verdict is announced to nobody", `ReadonlyArray<string>`);
+**eleven** positive controls all fired. markdownlint `Summary: 0 error(s)` and
+prettier clean over all five files.
 
 ⚠ **Re-verification is with the reviewer that raised the findings**, per its own
 request — BLOCKER 4 was a document asserting its own correctness, so a
@@ -875,7 +876,7 @@ copy-conform pass** — README ≈ 450–550 lines, DOCS ≈ 350–450, LOSS-LED
 > `status.parsed` residue the end-state-docs invariant forbids. Budget real doc
 > work per port; **guard against over-stripping load-bearing rationale**."_
 > `[read: SPEC.md § Stage-1 learnings]`
-
+>
 > _"Silent loss is a defect of the same severity as a failing test … **'Cleaner'
 > is not a justification; the depth is the asset.**"_
 > `[read: DEV.md § Documentation migration discipline]`

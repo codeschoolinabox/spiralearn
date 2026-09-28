@@ -46,7 +46,29 @@
 		// Allow hard tabs inside fenced code blocks (curriculum JS samples
 		// legitimately use tabs to match Prettier's useTabs: true)
 		"MD010": { "code_blocks": false },
+		// Allow a preamble before the first heading (the welcome-to-algorithms
+		// pages open with a "← Chapter N Overview" breadcrumb above their H1)
+		"MD041": { "allow_preamble": true },
 	},
-	"ignores": ["node_modules/**", "build/**", ".docusaurus/**"],
+	// Whatever git ignores, markdownlint ignores too (.translationing/ above all)
+	"gitignore": true,
+	"ignores": [
+		"node_modules/**",
+		"build/**",
+		".docusaurus/**",
+		// The deprecated trees: kept on disk for reference, out of tsc, the
+		// vitest unit project and ESLint by the same glob
+		"src/lib/*--deprecated*/**",
+		// A remark plugin test input: its no-language fence is the case
+		// remark-study-lenses.test.ts exercises
+		"spiralearn/sandbox--pre-migration/plugin-fixtures/mixed-langs/index.md",
+		// Byte-frozen: the Scheme lens migration's loss ledger cites the
+		// bench byte for byte (it is prettier-ignored for the same reason)
+		".planning-handoffs/scheme-lens-migration/bench/**",
+		// Deprecated curriculum tree, unrouted and prettier-ignored
+		"spiralearn/welcome-to-programming/**",
+		// A PR body template opens at the PR's own heading level (##)
+		".github/PULL_REQUEST_TEMPLATE.md",
+	],
 	"globs": ["**/*.md"],
 }

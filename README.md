@@ -21,7 +21,7 @@ Educational content for learning to program, powered by
 | `npm test`                  | Run vitest test suite                                     |
 | `npm run lint`              | Run all linters                                           |
 | `npm run format`            | Auto-format all files                                     |
-| `npm run validate`          | typecheck + format check + lint + test (CI gate)          |
+| `npm run validate`          | typecheck + governance + hooks + format + test + lint     |
 | `npm run lint:js`           | ESLint on JS/MJS/JSX/TS/TSX files                         |
 | `npm run lint:md`           | markdownlint on Markdown files                            |
 | `npm run lint:mdx`          | ESLint + MDX plugin on MDX files                          |

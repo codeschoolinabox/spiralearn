@@ -2061,8 +2061,9 @@ npx tsc --noEmit                                  # stays at the measured baseli
 ./node_modules/.bin/vitest run --project unit <changed test paths>
 ```
 
-`npm run validate` (typecheck + format check + lint + test) is the full
-aspirational gate — restore it as the per-commit gate once the lint debt clears.
+`npm run validate` (typecheck + governance check + hook tests + format check +
+test + lint, lint last) is the full aspirational gate — restore it as the
+per-commit gate once the lint debt clears.
 
 ### 3. Conventions Checklist
 
@@ -3394,7 +3395,7 @@ npm run typecheck      # TypeScript
 npm run format         # Prettier
 
 # Run all checks at once
-npm run validate       # typecheck + format check + lint + test
+npm run validate       # typecheck + governance check + hook tests + format check + test + lint
 ```
 
 Per-file checkpoints — the compound script does not forward file arguments, so

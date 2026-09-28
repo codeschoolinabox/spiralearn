@@ -36,7 +36,8 @@ When reporting issues, please include:
 
 ## Pull Request Process
 
-1. Run `npm run validate` (lint, typecheck, and tests must all pass)
+1. Run `npm run validate` (typecheck, governance check, hook tests, format
+   check, tests and lint must all pass)
 2. Update relevant documentation
 3. Ensure `README.md` is current in every modified directory
 4. Follow existing code patterns

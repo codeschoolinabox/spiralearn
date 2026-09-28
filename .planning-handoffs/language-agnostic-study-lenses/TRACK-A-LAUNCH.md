@@ -186,11 +186,11 @@ The human's (human ruling 2026-09-16). Design against it; do not re-derive it.
 > ⚠ The design sentences of this section were written before unit 1's rulings
 > and are superseded by the shell README
 > (`src/lib/study-lenses/embody/README.md` from `5a7a981b`;
-> `contracts/embodiments/README.md` after the layout transport) as the present-tense
-> home — the uniform signature, "the fence's choice, else roster order", and "an
-> embodiment is passive data: `language`, its phase specs, per-phase
-> accessibility" all read differently there; the ledger's § Rulings holds the
-> dated rulings (AR-5 #6, concern 3).
+> `contracts/embodiments/README.md` after the layout transport) as the
+> present-tense home — the uniform signature, "the fence's choice, else roster
+> order", and "an embodiment is passive data: `language`, its phase specs,
+> per-phase accessibility" all read differently there; the ledger's § Rulings
+> holds the dated rulings (AR-5 #6, concern 3).
 
 Everything centers on the snippet's **code and language**. The orchestrator
 manages the study experience; every module — embodiments, lenses, language

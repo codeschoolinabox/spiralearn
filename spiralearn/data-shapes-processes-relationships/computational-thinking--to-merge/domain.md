@@ -43,8 +43,8 @@ discipline, and name the alternative explicitly:
 
 > "This differs markedly from teaching computational thinking as part of a
 > standalone course in which the assignments that students are given tend to be
-> divorced from real-world problems and applications." [read: Weintrop et al., >
-> *J Sci Educ Technol* (2016) 25:127–147, **p.128**, > right column]
+> divorced from real-world problems and applications." \[read: Weintrop et al.,
+> _J Sci Educ Technol_ (2016) 25:127–147, **p.128**, right column]
 
 Two things to be honest about when using this. The sentence sits in a motivation
 paragraph and the claim is attributed onward (Hambrusch; Jona; Lin; Wilensky) —
@@ -141,7 +141,7 @@ enumerated in prose on p.128 [read]; Fig. 2 on p.135 is a raster diagram of the
 same. One practice in the modeling category is worth lifting directly:
 
 > **Assessing Computational Models** asks which aspects of a phenomenon have
-> been faithfully modeled and which have been simplified or ignored [read: >
+> been faithfully modeled and which have been simplified or ignored \[read:
 > p.137].
 
 That is condition (a) turned into a teachable practice, and it is close to the

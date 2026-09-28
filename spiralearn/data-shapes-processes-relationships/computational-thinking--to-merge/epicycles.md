@@ -23,8 +23,8 @@ Two positions sit in the source material and read as a contradiction.
 > "Learning a programming language is a separate process from learning
 > computational thinking. Courses often try teaching both at once. I prefer to
 > teach programming language and composition skills first then build higher
-> level thinking on this foundation." [read: >
-> `from-a-job-application/ltp-ptl.md:3`]
+> level thinking on this foundation." \[read:
+> `from-a-job-application/ltp-ptl.md:4-6`]
 >
 > "So this course will gradually interweave more complex forms of computational
 > thinking as it introduces the JEJ language features to express and manipulate
@@ -44,7 +44,7 @@ rests on a real observation:
 
 > "Some studies have even found almost no correlation between how well learners
 > understand their theoretical solution to a coding challenge and learners whose
-> code passes the tests!" [read: > `from-a-job-application/study-lenses.md:5`]
+> code passes the tests!" \[read: `from-a-job-application/study-lenses.md:6-9`]
 
 - **Orthogonal as competencies.** You can have either without the other. The
   dissociation above is exactly the evidence for this, and dissociation is the
@@ -137,8 +137,8 @@ told about it.
 The V flavour does not run through Ch1. The chapter design already says why:
 
 > "The proposals stayed modest (greet, gate, retry, validate) so the discoveries
-> could go deep. Ch2 swings the other hand: the proposals get the depth." [read:
-> > `chapters.md:1117-1119`]
+> could go deep. Ch2 swings the other hand: the proposals get the depth."
+> \[read: `chapters.md:1117-1119`]
 
 Running V half-beats through Ch1 would dissolve the F-hand / V-hand split the
 whole course is built on. And it is unnecessary: **Ch2's V1–V5 ladder is already
@@ -258,7 +258,7 @@ placement is SOLO-based and would otherwise be quietly contradicted.
   Paradox. A Belgian café is not a universal target system. If partner
   communities are expected to localise them, say so and design for it.
 - **Welcome to Algorithms** is characterised here only from
-  `from-a-job-application/ltp-ptl.md:27-35`. The live plan at
+  `from-a-job-application/ltp-ptl.md:63-93`. The live plan at
   `spiralearn/welcome-to-algorithms/chapters-plan.md` has not been read into
   this document.
 

@@ -1,8 +1,8 @@
 /**
  * @file Unit tests for the remark plugin orchestrator.
  *
- * Most fixtures live at `/spiralearn/sandbox/plugin-fixtures/` (they
- * double as live demo pages in the sandbox docs instance). The one
+ * Most fixtures live at `/spiralearn/sandbox--pre-migration/plugin-fixtures/`
+ * (a tree the site does not route, so they are no longer demo pages). The one
  * holdout, `readme-with-index/`, stays under `./fixtures/` because
  * Docusaurus 3.x routing errors on dirs containing both `README.md`
  * and `index.md` — that co-existence is exactly what the fixture
@@ -31,7 +31,7 @@ const FIXTURES_DIR = path.resolve(
 	'..',
 	'..',
 	'spiralearn',
-	'sandbox',
+	'sandbox--pre-migration',
 	'plugin-fixtures',
 );
 

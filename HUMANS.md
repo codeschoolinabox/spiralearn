@@ -432,16 +432,21 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
   hot-reload live-fired the same day) — treat it as version-dependent: verify
   with a cheap probe after a change lands, or restart at the next clean boundary
   (peers too).
-- **`.claude/hooks/`** — three occupants. The governance-guard (denies bad
-  command shapes: pathspec commits, autofix, markdownlint form, write-flags,
+- **`.claude/hooks/`** — two occupants. The governance-guard (denies bad command
+  shapes: pathspec commits, autofix, markdownlint form, write-flags,
   `git stash`, index sweeps, git-hook bypasses — so a stash check is yours to
   run). The governance-advisory (after an agent edits a governance doc, it
   relays the checker's findings into that agent's context — invisible to you,
-  never blocking). The **pinned-guard**: when an edit would erase a
-  `// PINNED(<reason>)` test ruling, you get an ASK prompt quoting the pin —
-  approving it is YOUR sign-off on inverting a settled expectation; decline if
-  the ruling stands. After ANY hook edit: `npm run test:hooks` — the suites are
+  never blocking). After ANY hook edit: `npm run test:hooks` — the suites are
   the layer's only behavioral contract.
+- **`.husky/`** — the git hooks. Pre-commit and pre-merge-commit block a commit
+  recording a file prettier would reformat or cannot parse; commit-msg blocks a
+  body without its settings line, and a commit that removes a
+  `// PINNED(<reason>)` test ruling unless its body carries
+  `pin-change: <your sign-off, cited>`. The agent writes that line, so each one
+  is a claim of YOUR sign-off; list them with
+  `git log -E --grep='^[[:space:]]*pin-change:'`. Tested by
+  `npm run test:unit scripts/` (unit and temp-repo integration suites).
 - **`/btw` (`Cmd+;`)** — side-question overlay that does NOT enter the
   conversation context; use it for questions that don't need to steer the
   running task.

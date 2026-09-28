@@ -1526,8 +1526,8 @@ one command is one you are inventing. Say so and ask.
 
 Two homes already exist; **add no new file**:
 
-- `PINNED(<reason>)` beside a settled test assertion, defended by the
-  pinned-guard hook — see [§ Pinned expectations](#pinned-expectations).
+- `PINNED(<reason>)` beside a settled test assertion, defended by the commit-msg
+  hook's pin check — see [§ Pinned expectations](#pinned-expectations).
 - A dated inline `(human ruling YYYY-MM-DD)` parenthetical **in the document the
   ruling governs** — the module's `README.md`, `DOCS.md`, or `types.ts`. A
   ruling whose end-state home does not exist yet rides its campaign's own
@@ -2223,8 +2223,8 @@ exceptions — the first machine-checked, the other two adopted by the ruling th
 resolved the accumulating precedent two AR reviewers had routed to the human
 (human ruling 2026-09-09):
 
-- **The `// PINNED(<reason>)` marker** (next section) — a machine-checked
-  expectation guard, not commentary.
+- **The `// PINNED(<reason>)` marker** (next section) — a settled-expectation
+  marker the commit-msg hook's pin check counts, not commentary.
 - **A hazard-context header** — a module-scope header comment placed above the
   construct it explains (the mock, the guard, the `describe`), on a test file
   whose method or existence is not readable from its rows alone (a mock-forced
@@ -2266,17 +2266,17 @@ its ruling with it:
 ```
 
 on the line above the settled assertion. The obligation: **never invert a pinned
-expectation without human sign-off** — the pinned-guard hook asks before an edit
-erases one, and a commit that removes one carries a body line
-`pin-change: <the human's sign-off, cited>`, which the commit-msg hook requires
+expectation without human sign-off** — a commit that removes one carries a body
+line `pin-change: <the human's sign-off, cited>`, which the commit-msg hook
+requires
 ([scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker)).
 Inventory, zero rot: `git grep -n "// PINNED" -- "*.test.ts" "*.test.tsx"`.
 Python suites use a `# PINNED(<reason>)` analog — convention-only: it sits
-outside the inventory one-liner, the pinned-guard's suffix scope, and the
-commit-msg hook's pin check, so reviewers alone hold it. Honest limit, stated:
-coverage equals seeding discipline — plant a pin at every AR PAUSE resolution
-and human ruling, and never bulk-sweep pins onto expectations nobody ruled on.
-Disambiguation: elsewhere in this file "pin" means a _model pin_
+outside the inventory one-liner and the commit-msg hook's pin check, so
+reviewers alone hold it. Honest limit, stated: coverage equals seeding
+discipline — plant a pin at every AR PAUSE resolution and human ruling, and
+never bulk-sweep pins onto expectations nobody ruled on. Disambiguation:
+elsewhere in this file "pin" means a _model pin_
 ([§ Sub-model dispatch](#sub-model-dispatch)); a pinned expectation is a
 different concept — a test-level ruling marker.
 
@@ -2287,16 +2287,17 @@ review round is not a citation, because the reader in front of the assertion
 cannot resolve it. Where the ruling has a durable home, name the rule and its
 date, not the file.
 
-**A guard-down period accepts no NEW pins** (human ruling 2026-08-06, resolving
-two same-day campaign rulings that had gone opposite ways). When the
-pinned-guard hook is not registered — the working tree can differ from HEAD
-here, so check rather than assume — a marker planted then reads as protected
-while nothing defends it, which is worse than a clear absence. Ship the
-assertion, and plant its marker when the guard is re-armed. Existing pins keep
-their full authority throughout: the sign-off obligation is a rule about
-inverting a ruling, not a property of the hook, and it binds whether or not
-anything mechanical is watching. The hook is also `ask`-only and cannot be
-satisfied non-interactively, so an unattended run never trips it.
+**The pin check guards removal; plant pins again** (human ruling 2026-09-28,
+"Pin check re-arms pins", which retires the 2026-08-06 no-new-pins rule for
+guard-down periods — its premise, an unregistered pinned-guard, went with the
+hook). A commit that removes a marker is blocked unless its body carries
+`pin-change:`; an assertion inverted under a marker kept verbatim passes the
+check, and reviewers hold it. What else it counts and misses — a moved or
+reworded marker, a removal offset by one added elsewhere, an amend, a commit
+whose hooks were skipped, and whether the cited sign-off exists — is stated in
+[scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker).
+The sign-off obligation is a rule about inverting a ruling, not a property of
+any hook, and binds whether or not anything mechanical is watching.
 
 #### Triangulation
 

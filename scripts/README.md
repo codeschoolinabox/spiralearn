@@ -569,7 +569,8 @@ what would be pushed, and one that cheks thecurrent tree"). Sketch:
 - Writes outside the repository: the HEAD clone in the OS temp directory,
   removed when the run ends, including on an interrupt; act's caches under
   `~/.cache/act` and `~/.cache/actcache`; Docker's runner image (1.63 GB,
-  measured 2026-09-29) and the volumes act keeps for its tool cache and jobs.
+  measured 2026-09-29) and act's tool-cache volume, kept between runs; the job's
+  container and volumes are removed when the run ends, passing or failing.
 - Not identical to GitHub: the runner image is a close copy of GitHub's, not
   GitHub's own; on an arm64 host amd64 is emulated, and a push-mode run took 403
   s (measured 2026-09-29).

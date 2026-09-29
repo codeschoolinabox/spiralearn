@@ -560,6 +560,9 @@ flowchart TD
 - The runner image is named by digest in `lib/ci-act/run-settings.mjs`, and act
   runs with `--pull=false`: it reuses the image Docker holds instead of
   re-pulling it on every run. A new digest is a deliberate edit there.
+- act runs with `--rm`, so a failed job leaves no container or job volume
+  behind; act removes them after a passing job on its own (measured 2026-09-29:
+  without it, a failed run left its container running).
 - The workflow's steps are the workflow's; the tool knows only the job's name,
   the event and the workflow's path.
 - act's `.env`, `.secrets` and `.vars` inputs are pointed at an empty file, so

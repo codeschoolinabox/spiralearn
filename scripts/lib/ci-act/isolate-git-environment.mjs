@@ -9,11 +9,15 @@
  */
 
 /**
- * @param {Readonly<Record<string, string | undefined>>} _environment
- * @param {readonly string[]} _localVariables The names git lists as
+ * @param {Readonly<Record<string, string | undefined>>} environment
+ * @param {readonly string[]} localVariables The names git lists as
  *   repository-local.
  * @returns {Record<string, string | undefined>}
  */
-export default function isolateGitEnvironment(_environment, _localVariables) {
-	throw new Error('isolateGitEnvironment: not implemented');
+export default function isolateGitEnvironment(environment, localVariables) {
+	return Object.fromEntries(
+		Object.entries(environment).filter(
+			([name]) => !localVariables.includes(name),
+		),
+	);
 }

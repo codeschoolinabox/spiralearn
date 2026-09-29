@@ -9,9 +9,30 @@
  */
 
 /**
- * @param {Probes} _probes
+ * @param {Probes} probes
  * @returns {PreflightResult}
  */
-export default function judgePreflight(_probes) {
-	throw new Error('judgePreflight: not implemented');
+export default function judgePreflight(probes) {
+	if (!probes.actFound) {
+		return {
+			ok: false,
+			failure: 'act is not on PATH',
+			fix: 'brew install act',
+		};
+	}
+	if (!probes.dockerAnswers) {
+		return {
+			ok: false,
+			failure: 'the Docker daemon does not answer',
+			fix: 'start Docker Desktop',
+		};
+	}
+	if (probes.mode === 'push' && probes.headBranch === null) {
+		return {
+			ok: false,
+			failure: 'HEAD is not on a branch',
+			fix: 'check out a branch',
+		};
+	}
+	return { ok: true };
 }

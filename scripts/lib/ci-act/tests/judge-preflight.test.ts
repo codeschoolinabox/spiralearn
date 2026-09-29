@@ -3,7 +3,7 @@ import judgePreflight from '../judge-preflight.mjs';
 
 describe('judgePreflight', () => {
 	describe('one', () => {
-		it.skip('push mode with act, Docker and a branch may go on', () => {
+		it('push mode with act, Docker and a branch may go on', () => {
 			expect(
 				judgePreflight({
 					mode: 'push',
@@ -14,7 +14,7 @@ describe('judgePreflight', () => {
 			).toEqual({ ok: true });
 		});
 
-		it.skip('tree mode with act and Docker may go on', () => {
+		it('tree mode with act and Docker may go on', () => {
 			expect(
 				judgePreflight({
 					mode: 'tree',
@@ -26,50 +26,59 @@ describe('judgePreflight', () => {
 	});
 
 	describe('exceptions', () => {
-		it.skip('a missing act names its install', () => {
+		it('a missing act names its install', () => {
 			const result = judgePreflight({
 				mode: 'tree',
 				actFound: false,
 				dockerAnswers: true,
 			});
-			expect(result).toMatchObject({ ok: false, fix: 'brew install act' });
+			expect(result).toEqual({
+				ok: false,
+				failure: 'act is not on PATH',
+				fix: 'brew install act',
+			});
 		});
 
-		it.skip('a silent Docker daemon names starting Docker', () => {
+		it('a silent Docker daemon names starting Docker', () => {
 			const result = judgePreflight({
 				mode: 'tree',
 				actFound: true,
 				dockerAnswers: false,
 			});
-			expect(result).toMatchObject({
+			expect(result).toEqual({
 				ok: false,
+				failure: 'the Docker daemon does not answer',
 				fix: 'start Docker Desktop',
 			});
 		});
 
-		it.skip('a detached HEAD in push mode is refused', () => {
+		it('a detached HEAD in push mode is refused', () => {
 			const result = judgePreflight({
 				mode: 'push',
 				actFound: true,
 				dockerAnswers: true,
 				headBranch: null,
 			});
-			expect(result).toMatchObject({ ok: false, fix: 'check out a branch' });
+			expect(result).toEqual({
+				ok: false,
+				failure: 'HEAD is not on a branch',
+				fix: 'check out a branch',
+			});
 		});
 	});
 
 	describe('boundaries', () => {
-		it.skip('act is reported before Docker when both are missing', () => {
+		it('act is reported before Docker when both are missing', () => {
 			const result = judgePreflight({
 				mode: 'push',
 				actFound: false,
 				dockerAnswers: false,
-				headBranch: null,
+				headBranch: 'main',
 			});
 			expect(result).toMatchObject({ fix: 'brew install act' });
 		});
 
-		it.skip('Docker is reported before a detached HEAD when both fail', () => {
+		it('Docker is reported before a detached HEAD when both fail', () => {
 			const result = judgePreflight({
 				mode: 'push',
 				actFound: true,
@@ -77,6 +86,16 @@ describe('judgePreflight', () => {
 				headBranch: null,
 			});
 			expect(result).toMatchObject({ fix: 'start Docker Desktop' });
+		});
+
+		it('act is reported before a detached HEAD', () => {
+			const result = judgePreflight({
+				mode: 'push',
+				actFound: false,
+				dockerAnswers: true,
+				headBranch: null,
+			});
+			expect(result).toMatchObject({ fix: 'brew install act' });
 		});
 	});
 });

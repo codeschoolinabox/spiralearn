@@ -604,13 +604,15 @@ exit code from act's outcome, the banner, the git environment's isolation) is
 tested with injected values in `lib/ci-act/tests/`. The HEAD clone is proven in
 the integration tests of `scripts/tests/`, in throwaway repositories as
 [§ Staged-format checker](#staged-format-checker) describes: the clone holds
-HEAD's tree and none of a dirty edit, a staged file or an untracked file; an
-inherited `GIT_DIR` and `GIT_INDEX_FILE` pointing at another repository do not
-redirect it; a repository with no `origin` gives a clone with none; a failed
-stage leaves nothing under the temp root; and the source repository's status and
-index are unchanged. Verified by reading only: the HEAD-mismatch refusal, which
-needs a commit landing mid-clone. Verified by hand, since it needs Docker: the
-act run itself, the clone's removal after a run, and the interrupt rule: a
-terminal interrupt and one sent to the entry alone, during Preflight, Stage
-(push mode) and Run, each exit `1`, leave no clone and no act container, and
-reach act once.
+HEAD's tree and none of a dirty edit, a staged file or an untracked file; it is
+shallow, sits directly under the temp root, and its own `origin` remote carries
+the repository's URL; an inherited `GIT_DIR` and `GIT_INDEX_FILE` pointing at
+another repository do not redirect it; a repository with no `origin` gives a
+clone with no remote; a branch other than the one HEAD is on is refused by the
+HEAD check; a failed stage leaves nothing under the temp root; and the source
+repository's status and index are unchanged. Verified by reading only: the
+HEAD-mismatch refusal for a commit landing mid-clone. Verified by hand, since it
+needs Docker: the act run itself, the clone's removal after a run, and the
+interrupt rule: a terminal interrupt and one sent to the entry alone, during
+Preflight, Stage (push mode) and Run, each exit `1`, leave no clone and no act
+container, and reach act once.

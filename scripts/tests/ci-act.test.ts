@@ -58,41 +58,64 @@ describe('stageHeadClone against a throwaway repository', () => {
 			rmSync(temporaryRoot, { recursive: true, force: true });
 		});
 
-		it.skip('the clone’s HEAD is the repository’s HEAD', () => {
+		it('the clone’s HEAD is the repository’s HEAD', () => {
 			expect(clone.headSha).toBe(
 				runGit(repo, ['rev-parse', 'HEAD']).stdout.trim(),
 			);
 		});
 
-		it.skip('the clone holds the committed file', () => {
+		it('the clone holds the committed file', () => {
 			expect(existsSync(path.join(clone.directory, 'committed.md'))).toBe(true);
 		});
 
-		it.skip('the clone holds the committed content, not the dirty edit', () => {
+		it('the clone holds the committed content, not the dirty edit', () => {
 			expect(
 				readFileSync(path.join(clone.directory, 'edited.md'), 'utf8'),
 			).toBe('as committed\n');
 		});
 
-		it.skip('the clone holds no staged file', () => {
+		it('the clone holds no staged file', () => {
 			expect(existsSync(path.join(clone.directory, 'staged.md'))).toBe(false);
 		});
 
-		it.skip('the clone holds no untracked file', () => {
+		it('the clone holds no untracked file', () => {
 			expect(existsSync(path.join(clone.directory, 'untracked.md'))).toBe(
 				false,
 			);
 		});
 
-		it.skip('the clone’s origin is the repository’s origin URL', () => {
+		it('the clone’s origin is the repository’s origin URL', () => {
 			expect(clone.originUrl).toBe('git@github.com:example/repo.git');
 		});
 
-		it.skip('the repository’s status is unchanged', () => {
+		it('the clone’s own origin remote is set to that URL', () => {
+			expect(
+				runGit(cloneAsRepo(clone, temporaryRoot), [
+					'remote',
+					'get-url',
+					'origin',
+				]).stdout.trim(),
+			).toBe('git@github.com:example/repo.git');
+		});
+
+		it('the clone is shallow', () => {
+			expect(
+				runGit(cloneAsRepo(clone, temporaryRoot), [
+					'rev-parse',
+					'--is-shallow-repository',
+				]).stdout.trim(),
+			).toBe('true');
+		});
+
+		it('the clone lives directly under the given temp root', () => {
+			expect(path.dirname(clone.directory)).toBe(temporaryRoot);
+		});
+
+		it('the repository’s status is unchanged', () => {
 			expect(runGit(repo, ['status', '--porcelain']).stdout).toBe(statusBefore);
 		});
 
-		it.skip('the repository’s index is unchanged', () => {
+		it('the repository’s index is unchanged', () => {
 			expect(runGit(repo, ['ls-files', '-s']).stdout).toBe(indexBefore);
 		});
 	});
@@ -130,7 +153,7 @@ describe('stageHeadClone against a throwaway repository', () => {
 			rmSync(temporaryRoot, { recursive: true, force: true });
 		});
 
-		it.skip('the clone is of the given repository, not the inherited one', () => {
+		it('the clone is of the given repository, not the inherited one', () => {
 			expect(existsSync(path.join(clone.directory, 'ours.md'))).toBe(true);
 		});
 	});
@@ -138,7 +161,7 @@ describe('stageHeadClone against a throwaway repository', () => {
 	describe('a repository with no origin', () => {
 		let repo: TempRepo;
 		let temporaryRoot: string;
-		let originUrl: string | null;
+		let clone: HeadClone;
 
 		beforeAll(() => {
 			repo = createTempRepo([]);
@@ -146,20 +169,26 @@ describe('stageHeadClone against a throwaway repository', () => {
 			runGit(repo, ['add', 'a.md']);
 			runGit(repo, ['commit', '--quiet', '-m', 'base']);
 			temporaryRoot = mkdtempSync(path.join(tmpdir(), 'ci-act-test-'));
-			originUrl = stageHeadClone({
+			clone = stageHeadClone({
 				repositoryRoot: repo.worktree,
 				branch: 'main',
 				temporaryRoot,
 				environment: isolatedEnvironment(repo),
-			}).originUrl;
+			});
 		});
 		afterAll(() => {
 			removeTempRepo(repo);
 			rmSync(temporaryRoot, { recursive: true, force: true });
 		});
 
-		it.skip('the clone has no origin', () => {
-			expect(originUrl).toBeNull();
+		it('the clone has no origin', () => {
+			expect(clone.originUrl).toBeNull();
+		});
+
+		it('the clone keeps no remote at all', () => {
+			expect(runGit(cloneAsRepo(clone, temporaryRoot), ['remote']).stdout).toBe(
+				'',
+			);
 		});
 	});
 
@@ -188,11 +217,49 @@ describe('stageHeadClone against a throwaway repository', () => {
 			rmSync(temporaryRoot, { recursive: true, force: true });
 		});
 
-		it.skip('throws', () => {
+		it('throws', () => {
 			expect(failure).toBeInstanceOf(Error);
 		});
 
-		it.skip('leaves nothing under the temp root', () => {
+		it('leaves nothing under the temp root', () => {
+			expect(readdirSync(temporaryRoot)).toEqual([]);
+		});
+	});
+
+	describe('a branch other than the one HEAD is on', () => {
+		let repo: TempRepo;
+		let temporaryRoot: string;
+		let failure: unknown;
+
+		beforeAll(() => {
+			repo = createTempRepo([]);
+			writeWorktreeFile(repo, 'a.md', 'a\n');
+			runGit(repo, ['add', 'a.md']);
+			runGit(repo, ['commit', '--quiet', '-m', 'base']);
+			runGit(repo, ['branch', 'other']);
+			writeWorktreeFile(repo, 'b.md', 'b\n');
+			runGit(repo, ['add', 'b.md']);
+			runGit(repo, ['commit', '--quiet', '-m', 'main moves on']);
+			temporaryRoot = mkdtempSync(path.join(tmpdir(), 'ci-act-test-'));
+			failure = errorFrom(() =>
+				stageHeadClone({
+					repositoryRoot: repo.worktree,
+					branch: 'other',
+					temporaryRoot,
+					environment: isolatedEnvironment(repo),
+				}),
+			);
+		});
+		afterAll(() => {
+			removeTempRepo(repo);
+			rmSync(temporaryRoot, { recursive: true, force: true });
+		});
+
+		it('throws, since the clone’s HEAD is not the recorded HEAD', () => {
+			expect(failure).toBeInstanceOf(Error);
+		});
+
+		it('leaves nothing under the temp root', () => {
 			expect(readdirSync(temporaryRoot)).toEqual([]);
 		});
 	});
@@ -211,6 +278,16 @@ function isolatedEnvironment(repo: TempRepo): Record<string, string> {
 		GIT_CONFIG_SYSTEM: devNull,
 		GIT_CONFIG_NOSYSTEM: '1',
 		GIT_TERMINAL_PROMPT: '0',
+	};
+}
+
+// The clone as temp-repo.ts's runGit expects a repository: its worktree is the
+// clone, and the isolated HOME sits in the temp root beside it.
+function cloneAsRepo(clone: HeadClone, temporaryRoot: string): TempRepo {
+	return {
+		root: temporaryRoot,
+		worktree: clone.directory,
+		hooks: temporaryRoot,
 	};
 }
 

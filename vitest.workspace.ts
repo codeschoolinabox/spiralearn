@@ -28,6 +28,8 @@ export default defineWorkspace([
 		resolve: { alias },
 		test: {
 			name: 'unit',
+			// jsdom's Range has no geometry; CodeMirror's text measure needs it.
+			setupFiles: ['vitest-stubs/jsdom-range-layout.ts'],
 			include: [
 				'src/{lib,plugins}/**/*.test.{ts,tsx}',
 				// Local ESLint rules (tooling) live outside src/; their

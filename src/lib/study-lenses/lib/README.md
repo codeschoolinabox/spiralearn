@@ -48,12 +48,12 @@ and `screening` exceptions the eslint config lists in
 config's tier 1 checks every shelf inside another region — a `lib/` or a
 `components/` at any depth, nested shelves such as
 `languages/js/evaluators/lib/` and `lenses/writeme/lib/` included — and the
-shelf test (`eslint-rules/study-lenses-shelves.test.ts`, ledger row 157) checks
-the reaches the zones cannot see, one member of a region into a sibling's shelf
-inside it, over the same tracked files read by import syntax; it admits the
-dated exceptions and fails when one of them is no longer used. The page under
-`src/pages/` that imports `languages/js/lib/engine/` and the deprecated tree's
-imports are outside the package's own code;
+shelf test (`eslint-rules/tests/study-lenses-shelves.test.ts`, ledger row 157)
+checks the reaches the zones cannot see, one member of a region into a sibling's
+shelf inside it, over the same tracked files read by import syntax; it admits
+the dated exceptions and fails when one of them is no longer used. The page
+under `src/pages/` that imports `languages/js/lib/engine/` and the deprecated
+tree's imports are outside the package's own code;
 [`../languages/README.md`](../languages/README.md) names them. Each library
 states its own contract in its own directory.
 

@@ -2,7 +2,7 @@ import { RuleTester } from '@typescript-eslint/rule-tester';
 import path from 'node:path';
 import { afterAll, describe, it } from 'vitest';
 
-import rule from './no-iterable-spread.mjs';
+import rule from '../no-iterable-spread.mjs';
 
 // vitest.config has globals off, so RuleTester's default global hooks aren't
 // present — wire vitest's in so cases register as real tests.
@@ -13,7 +13,7 @@ RuleTester.it = it;
 // Unlike `newspaper-order`, this rule reads the TypeScript checker: the hazard
 // is a property of the operand's TYPE, not its syntax. So it is tested with
 // typescript-eslint's own tester, which parses every case as the program's
-// `file.ts` (tests/fixtures/typed-program/) and keeps the parser out of its
+// `file.ts` (fixtures/typed-program/) and keeps the parser out of its
 // CI-only "single run" mode — that mode reads files from disk, never the
 // case's in-memory code, so under CI=true the checker saw none of it.
 const ruleTester = new RuleTester({
@@ -22,7 +22,6 @@ const ruleTester = new RuleTester({
 			project: './tsconfig.json',
 			tsconfigRootDir: path.join(
 				import.meta.dirname,
-				'tests',
 				'fixtures',
 				'typed-program',
 			),

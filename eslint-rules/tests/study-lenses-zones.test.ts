@@ -6,7 +6,7 @@ import eslintPluginImport from 'eslint-plugin-import';
 import tseslint from 'typescript-eslint';
 import { describe, expect, it } from 'vitest';
 
-import config, { STUDY_LENSES_REGIONS } from '../eslint.config.mjs';
+import config, { STUDY_LENSES_REGIONS } from '../../eslint.config.mjs';
 
 // The permanent test of Zone 2c, the study-lenses boundary zones
 // (.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md rows
@@ -18,7 +18,7 @@ import config, { STUDY_LENSES_REGIONS } from '../eslint.config.mjs';
 // wrong path passes vacuously. Plain JavaScript in a .ts file, as in
 // study-lenses-shelves.test.ts.
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const PACKAGE = 'src/lib/study-lenses';
 const IMPORTER = '__zone-fixture__.ts';
 const zoneBlock = config.find(

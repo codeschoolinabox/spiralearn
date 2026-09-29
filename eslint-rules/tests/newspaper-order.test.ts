@@ -2,7 +2,7 @@ import { RuleTester } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { describe, it } from 'vitest';
 
-import rule from './newspaper-order.mjs';
+import rule from '../newspaper-order.mjs';
 
 // vitest.config has globals off, so RuleTester's default global describe/it
 // aren't present — wire vitest's in so cases register as real tests.

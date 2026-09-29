@@ -3563,10 +3563,10 @@ never from a sibling's shelf; a shared thing may sit on any shelf every importer
 reaches, the lowest not required. A `lib/` holds plain TypeScript and no React;
 a shared React component lives in a `components/` with its core logic in plain
 TypeScript tested apart from its view. The zones below see reaches between
-regions only; `eslint-rules/study-lenses-shelves.test.ts` (the shelf test)
+regions only; `eslint-rules/tests/study-lenses-shelves.test.ts` (the shelf test)
 checks every import in the package against the rule, reaches inside one region
-included, and `eslint-rules/study-lenses-zones.test.ts` (the zone test) lints
-fixtures against the live zones.
+included, and `eslint-rules/tests/study-lenses-zones.test.ts` (the zone test)
+lints fixtures against the live zones.
 
 1. **A region may depend on a sibling's public surface (`index.ts`/`types.ts`)
    but never reach into its `lib/` internals — nor into any `lib/` or

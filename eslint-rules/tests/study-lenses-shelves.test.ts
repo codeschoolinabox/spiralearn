@@ -7,18 +7,18 @@ import { describe, expect, it } from 'vitest';
 import {
 	STUDY_LENSES_LIB_EXCEPTIONS,
 	STUDY_LENSES_REGIONS,
-} from '../eslint.config.mjs';
+} from '../../eslint.config.mjs';
 import {
 	isExceptedEdge,
 	relativeSpecifiers,
 	violatedShelf,
-} from './study-lenses-shelves.mjs';
+} from '../study-lenses-shelves.mjs';
 
 // The suite is plain JavaScript in a .ts file: eslint-rules/ has no
 // TypeScript parser configured, so TS-only syntax here would be a parse error
 // under `npm run lint` (as no-iterable-spread.test.ts already is).
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const PACKAGE = 'src/lib/study-lenses/';
 // Not a region and outside every zone until the human's deletion lands
 // (ledger rows 87, 132); its imports are not the package's own.

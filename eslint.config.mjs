@@ -73,8 +73,8 @@ const studyLensesShelfGlobs = (region) =>
 			? `./src/lib/study-lenses/${region}/*/**/${shelf}/**/*`
 			: `./src/lib/study-lenses/${region}/**/${shelf}/**/*`,
 	);
-// The shelf test (eslint-rules/study-lenses-shelves.test.ts) reads the same
-// region list and exceptions the zones below are generated from.
+// The shelf test (eslint-rules/tests/study-lenses-shelves.test.ts) reads the
+// same region list and exceptions the zones below are generated from.
 export { STUDY_LENSES_LIB_EXCEPTIONS, STUDY_LENSES_REGIONS };
 
 export default tseslint.config(
@@ -509,9 +509,9 @@ export default tseslint.config(
 	// zones see reaches between regions only: a reach down into a sibling's
 	// shelf inside one region (languages/js/lenses/ into
 	// languages/js/evaluators/lib/) is the shelf test's to catch
-	// (eslint-rules/study-lenses-shelves.test.ts), and the zone test beside it
-	// lints fixtures against these zones. The third tier the layout names —
-	// contracts/ imports only contracts/ — is stated in DEV.md § Module
+	// (eslint-rules/tests/study-lenses-shelves.test.ts), and the zone test
+	// beside it lints fixtures against these zones. The third tier the layout
+	// names — contracts/ imports only contracts/ — is stated in DEV.md § Module
 	// Boundaries and NOT encoded until the three contracts → languages/js
 	// edges retire (ledger rows 112–114). The cross product also yields zones
 	// for a shelf a region does not hold today (contracts/ has none): forward

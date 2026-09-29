@@ -9,9 +9,13 @@
  */
 
 /**
- * @param {BannerFacts} _facts
+ * @param {BannerFacts} facts
  * @returns {string} One line, no trailing newline.
  */
-export default function renderBanner(_facts) {
-	throw new Error('renderBanner: not implemented');
+export default function renderBanner(facts) {
+	if (facts.mode === 'tree') {
+		return "ci-act (tree mode): the working tree is checked as it stands, peers' uncommitted work included; this is not a verdict on the push";
+	}
+	const originNote = facts.hasOrigin ? '' : '; the clone has no origin';
+	return `ci-act (push mode): checking HEAD ${facts.headSha} on a fresh clone, what a push would send${originNote}`;
 }

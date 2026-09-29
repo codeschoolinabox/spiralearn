@@ -1,7 +1,15 @@
 name: Deploy to GitHub Pages
 
+# Deploys only after CI passes on a push to main: this workflow starts when the
+# CI workflow completes, and the build job's `if` is the trust boundary. A
+# workflow_run run holds this repository's write token whatever triggered CI,
+# and the github-pages environment's branch policy sees the default branch, so
+# neither can tell a pull request's CI run from a push's. A manual dispatch
+# deploys without consulting CI.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -10,15 +18,22 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: 'pages'
-  cancel-in-progress: false
+env:
+  # The commit CI checked; under a manual dispatch, the dispatched commit.
+  BUILT_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
 
 jobs:
   build:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BUILT_SHA }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -35,7 +50,32 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    # Job-level, not workflow-level: every CI completion on main starts this
+    # workflow, and a run whose jobs are all skipped would otherwise take the
+    # group's one pending slot and cancel a real deploy waiting in it.
+    concurrency:
+      group: 'pages'
+      cancel-in-progress: false
     steps:
-      - uses: actions/configure-pages@v5
+      # CI runs can finish out of order, so deploy only while the built commit
+      # is still main's tip: an older commit never replaces a newer one.
+      - id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ -z "$tip" ]; then
+            echo "::error::Could not read main's tip."
+            exit 1
+          fi
+          if [ "$tip" = "$BUILT_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Not deployed: $BUILT_SHA is no longer main's tip ($tip)."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.tip.outputs.current == 'true'
+        uses: actions/configure-pages@v5
       - id: deployment
+        if: steps.tip.outputs.current == 'true'
         uses: actions/deploy-pages@v4

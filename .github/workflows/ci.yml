@@ -1,3 +1,5 @@
+# deploy.yml's workflow_run trigger names this workflow: renaming it stops
+# every deploy, silently.
 name: CI
 
 on:

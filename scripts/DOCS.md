@@ -484,26 +484,37 @@ tree as it stands (tree mode). Ubiquitous language and boundary live in
 
 ### Phases
 
+Before any phase, the entry installs its SIGINT and SIGTERM handlers, in both
+modes, so an interrupt in any phase still ends the run as
+[README.md § CI dry run › Exit](./README.md#exit-2) states.
+
 1. **Preflight** — the entry first reads `git rev-parse --local-env-vars` and
    builds the isolated git environment, which the branch probe and Stage both
    use. It then probes, as plain data: whether `act --version` runs, whether
    `docker info` answers, and (push mode) HEAD's branch. Pure: the probes become
    a preflight result; a failure prints what failed and its fix and exits 2.
-2. **Stage** (push mode only) — the entry installs its SIGINT and SIGTERM
-   handlers first, so an interrupt during the clone still cleans up. Then the
-   HEAD clone is made in a new directory under the OS temp directory: HEAD
-   recorded, a depth-1 clone of the branch the preflight read from the local
-   object store, its HEAD checked against the recorded one, its `origin` set to
-   the repository's (or removed). Every git call runs in the isolated git
-   environment. A failure removes the partly made directory, prints its cause
-   and exits 2.
+2. **Stage** (push mode only) — the HEAD clone is made in a new directory under
+   the OS temp directory: HEAD recorded, a depth-1 clone of the branch the
+   preflight read from the local object store, its HEAD checked against the
+   recorded one, its `origin` set to the repository's (or removed). Every git
+   call runs in the isolated git environment. A failure removes the partly made
+   directory, prints its cause and exits 2.
 3. **Run** — the entry prints the banner, then runs act in the HEAD clone (push
    mode) or the repository root (tree mode) with the argument list built from
-   the run settings, its output streamed to the terminal. Pure: act's outcome
-   becomes the exit code.
-4. **Clean up** — the HEAD clone's directory is removed however the run ends: on
-   act's exit, on an error, and on SIGINT or SIGTERM, which are passed to act
-   first.
+   the run settings, its output streamed to the terminal. act runs in its own
+   process group, so the terminal's interrupt reaches it only through the entry.
+   Pure: act's outcome becomes the exit code.
+4. **Clean up** — the HEAD clone's directory (push mode) is removed however the
+   run ends: on act's exit, on an error, and on an interrupt. An error while act
+   runs sends act its SIGINT and waits, as an interrupt does, and exits 1. act
+   is sent at most one SIGINT per run, whether an error or an interrupt sent it
+   first. On the first interrupt, act (if running) is sent that SIGINT,
+   whichever of SIGINT or SIGTERM the entry received, and the entry waits for
+   act to exit before the clone is removed; further interrupts are ignored. An
+   interrupt takes precedence over every other outcome: the run exits 1, even
+   where a Preflight or Stage failure that followed it would otherwise exit 2,
+   and even where act exits 0. The rule is the entry's, not the verdict
+   mapping's.
 
 ### Data flow
 
@@ -521,15 +532,26 @@ flowchart TD
     G -->|map, pure| H{exit code}
     H -->|0| Y[job passed]
     H -->|1| N[act nonzero or killed]
+    S[interrupt, any phase] -->|act, if running, gets one SIGINT; overrides exit 2| I[interrupted, exit 1]
+    S -.->|push mode, clone made| R
     D -->|clone failed: Stage removes its partial directory| X2
-    G -.->|push mode, always: on exit, error or signal| R[HEAD clone removed]
+    G -.->|push mode, always: on exit, error| R[HEAD clone removed]
 ```
 
 ### Constraints
 
 - Fails loudly: a missing act, a silent Docker daemon, a detached HEAD in push
   mode, or a clone that cannot be made ends the run with exit 2 and the reason.
-  There is no fallback that runs the workflow without a container.
+  There is no fallback that runs the workflow without a container. An interrupt
+  overrides this: a failure that follows an interrupt exits 1.
+- Preflight and Stage are synchronous, and Stage removes its own partial
+  directory. So an interrupt during them is acted on at the next check: after
+  each phase, and before any exit-2 decision, the entry yields one timer turn so
+  a pending signal is delivered (one immediate turn is not enough, measured
+  2026-09-29 on node 20 and 22) and re-checks; an interrupt pending before Run
+  means act is never started. During Run the handler acts at once, sending act
+  its one SIGINT. The entry holds the interrupt state — the § 8 low-level
+  exception in DEV.md, marked in its header.
 - Never binds the working tree into the container, never runs a git command that
   writes this repository's index or refs, and never fetches from or pushes to
   `origin`. The tool's own git calls — the preflight's branch probe and every
@@ -544,8 +566,9 @@ flowchart TD
   nothing in the directory act runs in reaches the job that way.
 - Stated restrictions: a flag in any `.actrc` other than the image mapping still
   reaches act; two runs at once on one machine are unsupported; the runner image
-  is a copy of GitHub's, not GitHub's; amd64 is emulated on an arm64 host. Node
-  20 APIs.
+  is a copy of GitHub's, not GitHub's; amd64 is emulated on an arm64 host; an
+  entry killed outright (SIGKILL) leaves act running in its own process group,
+  and an act that never exits after its SIGINT holds the run open. Node 20 APIs.
 
 ### Out of scope
 

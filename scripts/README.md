@@ -543,6 +543,9 @@ what would be pushed, and one that cheks thecurrent tree"). Sketch:
   files, minus what act's ignore matcher excludes (the repository's `.gitignore`
   files; not `core.excludesFile`). In a shared worktree the tree carries peers'
   uncommitted work too, so a tree-mode result is not a verdict on the push.
+- **interrupt** — SIGINT or SIGTERM received by the dry run itself, in any
+  phase. Distinct from act being **killed**, which is act's own death by any
+  signal, from any source.
 - **verdict** — the job's outcome: it passes when every blocking step passes. A
   step the workflow marks `continue-on-error` may fail inside a passing job.
 
@@ -577,11 +580,14 @@ what would be pushed, and one that cheks thecurrent tree"). Sketch:
 ### Exit
 
 - `0` — the job passed.
-- `1` — act exited nonzero or was killed. Usually a blocking step failed; act
-  also exits nonzero when it cannot pull the image or an action, or Docker fails
-  mid-run — the log says which.
+- `1` — act exited nonzero or was killed, or the run was interrupted. Usually a
+  blocking step failed; act also exits nonzero when it cannot pull the image or
+  an action, or Docker fails mid-run — the log says which. An interrupt in any
+  phase ends the run with `1`, whatever act's own status and whatever failed
+  after it: act, if running, receives exactly one SIGINT, and in push mode the
+  HEAD clone is removed (human ruling 2026-09-29, "Always exit 1").
 - `2` — the preflight failed, or the HEAD clone could not be made or did not
-  match HEAD. The message names what failed and its fix.
+  match HEAD, with no interrupt. The message names what failed and its fix.
 
 ### Running
 
@@ -604,4 +610,7 @@ redirect it; a repository with no `origin` gives a clone with none; a failed
 stage leaves nothing under the temp root; and the source repository's status and
 index are unchanged. Verified by reading only: the HEAD-mismatch refusal, which
 needs a commit landing mid-clone. Verified by hand, since it needs Docker: the
-act run itself, and the clone's removal after a run and on an interrupt.
+act run itself, the clone's removal after a run, and the interrupt rule: a
+terminal interrupt and one sent to the entry alone, during Preflight, Stage
+(push mode) and Run, each exit `1`, leave no clone and no act container, and
+reach act once.

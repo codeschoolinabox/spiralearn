@@ -42,7 +42,9 @@
  *   passed; `1` act exited nonzero or was killed.
  *
  * @typedef {ActExitCode | 2} ExitCode The dry run's exit: an `ActExitCode`,
- *   or `2` when the preflight or the HEAD clone failed.
+ *   or `2` when the preflight or the HEAD clone failed; `1` instead whenever
+ *   the run was interrupted, in any phase, whatever failed after it or act's
+ *   own status. The interrupt rule is the entry's, not `exitCodeFromAct`'s.
  */
 
 export {};

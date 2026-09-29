@@ -20,6 +20,10 @@ const ruleTester = new RuleTester({
 				allowDefaultProject: ['*.ts*'],
 			},
 			tsconfigRootDir: import.meta.dirname,
+			// WHY: typescript-eslint infers a "single run" when CI=true and then
+			// builds its program without the default project's lib types, so
+			// `number[]` reads as `{}` and every valid case fails in CI only.
+			disallowAutomaticSingleRunInference: true,
 		},
 	},
 });

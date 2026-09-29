@@ -10,14 +10,15 @@ repo. Nothing here ships with the Docusaurus site build.
 
 ## Inventory
 
-| Script                      | What it does                                                                                  | npm entry                       |
-| --------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------- |
-| `lint-all.mjs`              | Compound linter: eslint (code + `.mdx`), markdownlint-cli2, ls-lint                           | `npm run lint`                  |
-| `lint-fix-study-lenses.mjs` | The one sanctioned, scoped autofix (study-lenses tree only)                                   | `npm run lint:fix:study-lenses` |
-| `check-governance.mjs`      | Governance checker: verifies the governance corpus keeps naming things that exist             | `npm run check:governance`      |
-| `repo-facts.mjs`            | Measured-facts oracle: prints the numbers governance keeps misquoting, live                   | `npm run repo:facts`            |
-| `check-staged-format.mjs`   | Staged-format checker: the pre-commit and pre-merge-commit prettier check                     | `npm run check:staged-format`   |
-| `check-commit-message.mjs`  | Commit-message checker: the commit-msg check of the settings line, pin removals, word ceiling | `npm run check:commit-message`  |
+| Script                      | What it does                                                                                  | npm entry                               |
+| --------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `lint-all.mjs`              | Compound linter: eslint (code + `.mdx`), markdownlint-cli2, ls-lint                           | `npm run lint`                          |
+| `lint-fix-study-lenses.mjs` | The one sanctioned, scoped autofix (study-lenses tree only)                                   | `npm run lint:fix:study-lenses`         |
+| `check-governance.mjs`      | Governance checker: verifies the governance corpus keeps naming things that exist             | `npm run check:governance`              |
+| `repo-facts.mjs`            | Measured-facts oracle: prints the numbers governance keeps misquoting, live                   | `npm run repo:facts`                    |
+| `check-staged-format.mjs`   | Staged-format checker: the pre-commit and pre-merge-commit prettier check                     | `npm run check:staged-format`           |
+| `check-commit-message.mjs`  | Commit-message checker: the commit-msg check of the settings line, pin removals, word ceiling | `npm run check:commit-message`          |
+| `ci-act.mjs`                | CI dry run: runs `.github/workflows/ci.yml` locally under act, on HEAD or on the working tree | `npm run ci:act`, `npm run ci:act:tree` |
 
 **Standing rule:** new checks get their own npm script — never added to
 `lint-all.mjs`, and never a blocking CI step while repo-wide lint debt burns
@@ -499,3 +500,108 @@ revert state hold, in the integration tests of `scripts/tests/`, as
 [§ Staged-format checker](#staged-format-checker) describes. Test data never
 spells the pin marker in one piece — it is assembled from parts, so no test file
 gains a pin of its own.
+
+## CI dry run
+
+Runs `.github/workflows/ci.yml` on this machine the way GitHub runs it, so an
+agent knows before it asks the human to push whether CI will pass (human ruling
+2026-09-28, "ok" to "a small `npm run ci:act` entry … pinned image … if Docker
+isn't running, fail with a clear message rather than quietly falling back"). It
+drives [act](https://github.com/nektos/act), which runs the workflow's job in a
+container built from a runner image, so it needs a running Docker daemon and
+`act` on `PATH`. It has two modes (human ruling 2026-09-29, "one that checks
+what would be pushed, and one that cheks thecurrent tree"). Sketch:
+[DOCS.md § CI dry run](./DOCS.md#ci-dry-run).
+
+### Ubiquitous language
+
+- **workflow** — `.github/workflows/ci.yml`. The dry run never edits it: what
+  the steps are is the workflow's to say, not this tool's. Push mode runs the
+  workflow as committed; tree mode runs it as it stands in the working tree.
+- **job** — the workflow's `validate` job, the one job the dry run runs. Its
+  name is this tool's one piece of knowledge about the workflow: act is told to
+  run that job by name, so a job act would otherwise skip cannot pass as green.
+- **runner image** — the container image act runs the job in, standing in for
+  GitHub's `ubuntu-latest` machine. It is **pinned**: named by digest, not by a
+  tag, and run as `linux/amd64`, GitHub's architecture, whatever the host's.
+- **preflight** — the first phase: `act` is on `PATH`, the Docker daemon
+  answers, and (push mode) HEAD is on a branch. Its **preflight result** either
+  lets the run go on or names what failed and its fix; there is no fallback that
+  runs the workflow without a container.
+- **HEAD clone** — a depth-1 clone of HEAD's branch, made from this repository's
+  local object store (never from `origin`), whose HEAD must equal the HEAD
+  recorded before cloning. Its `origin` is set to this repository's `origin`
+  URL, so the workflow sees the repository name it sees on GitHub (for a
+  repository with no `origin`, the dry run removes the clone's own `origin`,
+  which would name the local path, and the banner says so). It holds exactly
+  what `git push` would send: no uncommitted, staged, untracked or peer work.
+- **push mode** — `npm run ci:act`: the job runs on the HEAD clone. Off `main`
+  the workflow would run on GitHub through `pull_request`, not `push`; naming
+  the job makes it run either way.
+- **tree mode** — `npm run ci:act:tree`: the job runs on a copy of the working
+  tree as it stands — tracked files with their uncommitted changes and untracked
+  files, minus what act's ignore matcher excludes (the repository's `.gitignore`
+  files; not `core.excludesFile`). In a shared worktree the tree carries peers'
+  uncommitted work too, so a tree-mode result is not a verdict on the push.
+- **verdict** — the job's outcome: it passes when every blocking step passes. A
+  step the workflow marks `continue-on-error` may fail inside a passing job.
+
+### Boundary
+
+- Never touches this repository's working tree, index, stash or refs. Its own
+  git calls run without the variables git treats as repository-local (the list
+  `git rev-parse --local-env-vars` prints: `GIT_DIR`, `GIT_INDEX_FILE`,
+  `GIT_WORK_TREE`, `GIT_OBJECT_DIRECTORY`, `GIT_COMMON_DIR` and the rest), so no
+  inherited value redirects them. The HEAD clone reads committed objects only;
+  tree mode copies the tree into the container and never binds it, which would
+  let the job's `npm ci` rewrite the real `node_modules`.
+- Never fetches from or pushes to `origin`. Network traffic is act pulling the
+  runner image and the workflow's actions from GitHub, and the job's own
+  `npm ci`.
+- Configuration act would otherwise read on its own: the dry run passes the
+  pinned image mapping on act's command line, where it wins over any `.actrc`,
+  and points its `.env`, `.secrets` and `.vars` inputs at an empty file. Other
+  flags in a `.actrc` — `~/.actrc`, one in the directory act runs in, or
+  `$XDG_CONFIG_HOME/act/actrc` — still reach act.
+- Writes outside the repository: the HEAD clone in the OS temp directory,
+  removed when the run ends, including on an interrupt; act's caches under
+  `~/.cache/act` and `~/.cache/actcache`; Docker's runner image (1.63 GB,
+  measured 2026-09-29) and the volumes act keeps for its tool cache and jobs.
+- Not identical to GitHub: the runner image is a close copy of GitHub's, not
+  GitHub's own; on an arm64 host amd64 is emulated, and a push-mode run took 403
+  s (measured 2026-09-29).
+- A push-mode verdict covers the HEAD it names; a commit landing between the dry
+  run and the push is not covered. Two dry runs at once on one machine are
+  unsupported; what they do is unmeasured.
+
+### Exit
+
+- `0` — the job passed.
+- `1` — act exited nonzero or was killed. Usually a blocking step failed; act
+  also exits nonzero when it cannot pull the image or an action, or Docker fails
+  mid-run — the log says which.
+- `2` — the preflight failed, or the HEAD clone could not be made or did not
+  match HEAD. The message names what failed and its fix.
+
+### Running
+
+Start Docker, then `npm run ci:act` before asking the human to push, and
+`npm run ci:act:tree` to try the working tree before committing. act's output is
+streamed as it runs, after one banner line: in push mode, the HEAD sha checked;
+in tree mode, that the tree is checked as it stands, peers' uncommitted work
+included, and that the result is not a verdict on the push.
+
+### Tests
+
+The pure layer (act's argument list, the preflight result from its probes, the
+exit code from act's outcome, the banner, the git environment's isolation) is
+tested with injected values in `lib/ci-act/tests/`. The HEAD clone is proven in
+the integration tests of `scripts/tests/`, in throwaway repositories as
+[§ Staged-format checker](#staged-format-checker) describes: the clone holds
+HEAD's tree and none of a dirty edit, a staged file or an untracked file; an
+inherited `GIT_DIR` and `GIT_INDEX_FILE` pointing at another repository do not
+redirect it; a repository with no `origin` gives a clone with none; a failed
+stage leaves nothing under the temp root; and the source repository's status and
+index are unchanged. Verified by reading only: the HEAD-mismatch refusal, which
+needs a commit landing mid-clone. Verified by hand, since it needs Docker: the
+act run itself, and the clone's removal after a run and on an interrupt.

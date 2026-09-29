@@ -1,0 +1,16 @@
+/**
+ * The Run phase's verdict mapping (scripts/DOCS.md § CI dry run): act's exit
+ * status `0` is the dry run's `0`; any other status, or a death by signal, is
+ * `1`. Never `2`, which belongs to the preflight and the HEAD clone.
+ *
+ * @typedef {import('./types.mjs').ActOutcome} ActOutcome
+ * @typedef {import('./types.mjs').ActExitCode} ActExitCode
+ */
+
+/**
+ * @param {ActOutcome} _outcome
+ * @returns {ActExitCode}
+ */
+export default function exitCodeFromAct(_outcome) {
+	throw new Error('exitCodeFromAct: not implemented');
+}

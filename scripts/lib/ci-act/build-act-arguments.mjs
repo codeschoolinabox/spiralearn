@@ -10,10 +10,30 @@
  */
 
 /**
- * @param {RunSettings} _settings
- * @param {string} _emptyFile An absolute path to a file with no content.
+ * @param {RunSettings} settings
+ * @param {string} emptyFile An absolute path to a file with no content.
  * @returns {string[]} act's arguments, in order.
  */
-export default function buildActArguments(_settings, _emptyFile) {
-	throw new Error('buildActArguments: not implemented');
+export default function buildActArguments(
+	{ workflow, job, event, runnerImage, architecture },
+	emptyFile,
+) {
+	return [
+		event,
+		'-j',
+		job,
+		'-W',
+		workflow,
+		'-P',
+		`ubuntu-latest=${runnerImage}`,
+		'--container-architecture',
+		architecture,
+		'--pull=false',
+		'--env-file',
+		emptyFile,
+		'--secret-file',
+		emptyFile,
+		'--var-file',
+		emptyFile,
+	];
 }

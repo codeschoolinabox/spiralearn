@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import buildActArguments from '../build-act-arguments.mjs';
+import RUN_SETTINGS from '../run-settings.mjs';
 
 describe('buildActArguments', () => {
 	describe('one', () => {
-		it.skip('names the event, job, workflow, image, architecture, no pull and the empty inputs', () => {
+		it('names the event, job, workflow, image, architecture, no pull and the empty inputs', () => {
 			expect(
 				buildActArguments(
 					{
@@ -37,7 +38,7 @@ describe('buildActArguments', () => {
 	});
 
 	describe('many', () => {
-		it.skip('takes every value from the settings and the empty file it is given', () => {
+		it('takes every value from the settings and the empty file it is given', () => {
 			expect(
 				buildActArguments(
 					{
@@ -71,7 +72,7 @@ describe('buildActArguments', () => {
 	});
 
 	describe('interfaces', () => {
-		it.skip('never binds the working directory', () => {
+		it('never binds the working directory', () => {
 			const args = buildActArguments(
 				{
 					workflow: 'w.yml',
@@ -83,6 +84,14 @@ describe('buildActArguments', () => {
 				'/e',
 			);
 			expect(args).not.toContain('--bind');
+		});
+	});
+
+	describe('simple', () => {
+		it('maps ubuntu-latest to the pinned runner image', () => {
+			expect(buildActArguments(RUN_SETTINGS, '/dev/null')).toContain(
+				'ubuntu-latest=catthehacker/ubuntu@sha256:c58e2b364da03b0c804c7d660f2ecbedf2f221a382b9baa0b344b0144780ff43',
+			);
 		});
 	});
 });

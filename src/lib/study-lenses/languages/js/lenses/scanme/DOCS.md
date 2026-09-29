@@ -1,5 +1,3 @@
-<!-- cspell:ignore scanme spellme wireframes -->
-
 # scanme — Architecture & Decisions
 
 The watch-the-scanner exercise for the `tokens` phase. [README.md](./README.md)

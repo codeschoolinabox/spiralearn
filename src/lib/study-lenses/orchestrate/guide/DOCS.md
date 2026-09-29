@@ -1,5 +1,3 @@
-<!-- cspell:ignore affordances -->
-
 # guide — Architecture & Decisions
 
 Architecture for the embedded guide described in [README.md](./README.md). The

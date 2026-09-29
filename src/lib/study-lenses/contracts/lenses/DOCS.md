@@ -1,5 +1,3 @@
-<!-- cspell:ignore Gateable -->
-
 # lenses — Architecture & Decisions
 
 Region-level architecture for the component kind described in

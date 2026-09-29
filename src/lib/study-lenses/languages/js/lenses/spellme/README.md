@@ -1,8 +1,3 @@
-<!-- cspell:ignore Punctuator IdentifierName PrivateIdentifier NumericLiteral -->
-<!-- cspell:ignore StringLiteral RegularExpressionLiteral TemplateSubstitutionTail -->
-<!-- cspell:ignore DivPunctuator RightBracePunctuator LineTerminator CommonToken -->
-<!-- cspell:ignore HashbangComment munch colour colours spellme lookahead -->
-
 # spellme
 
 The `spellme` lens — a **drive-the-scanner exercise** over the frozen

@@ -1,5 +1,3 @@
-<!-- cspell:ignore Aran unlengthened pasteable unbuilt socratizing -->
-
 # Follow-ons from the paren-truth campaign
 
 What the campaign left behind, one section per unit of work, each with a

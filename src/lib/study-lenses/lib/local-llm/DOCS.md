@@ -1,5 +1,3 @@
-<!-- cspell:ignore unre -->
-
 # local-llm — Architecture & Decisions
 
 Vocabulary: [README.md § Ubiquitous language](./README.md). The refusal map and

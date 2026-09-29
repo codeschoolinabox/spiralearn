@@ -1,5 +1,3 @@
-// cspell:ignore Gateable
-
 /**
  * The lens kind's contract: what every lens under `lenses/<name>/` exports.
  * A lens is the component kind of study utility — `Gateable` (embody's

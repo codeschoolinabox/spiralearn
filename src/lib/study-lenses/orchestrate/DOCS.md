@@ -1,5 +1,3 @@
-<!-- cspell:ignore renderable affordances behaviour unrepresentable keyspace failable -->
-
 # orchestrate — Architecture & Decisions
 
 Region-level architecture for the orchestrator described in

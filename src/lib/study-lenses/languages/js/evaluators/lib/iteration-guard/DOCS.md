@@ -1,5 +1,3 @@
-<!-- cspell:ignore callees enumerability instrumenter unforgeability -->
-
 # evaluators/lib/iteration-guard — Architecture & Decisions
 
 ## Context

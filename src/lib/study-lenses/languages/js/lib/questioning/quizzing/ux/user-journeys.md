@@ -1,5 +1,3 @@
-<!-- cspell:ignore quizzing socratizing mcq distractor distractors liminality -->
-
 # Learner journeys through quizzing
 
 The user twin of the quizzing engine — the closed register's journeys at module

@@ -1,5 +1,3 @@
-// cspell:ignore Interner
-
 import type { AnyNode, Identifier, Literal, Node, Program } from 'acorn';
 import { analyze } from 'eslint-scope';
 

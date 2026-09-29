@@ -1,5 +1,3 @@
-// cspell:ignore distractor misordered
-
 /**
  * Per-line INDENT correctness for a Parsons arrangement — ports the indent
  * check of the legacy JSParsons `LineBasedGrader.grade`

@@ -1,5 +1,3 @@
-// cspell:ignore affordance
-
 /**
  * The generator view — the pane's THIRD occupant, where a learner remixes their
  * own program with a prompt. It mounts over the program exactly as it stood at

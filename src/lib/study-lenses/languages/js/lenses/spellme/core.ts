@@ -1,5 +1,3 @@
-// cspell:ignore spellme
-
 /**
  * The pure core of the `spellme` lens — the configuration factory, the
  * gate, and the phases the surface is a rendering of.

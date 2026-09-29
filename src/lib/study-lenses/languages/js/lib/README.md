@@ -1,5 +1,3 @@
-<!-- cspell:ignore socratizing quizzing unbuilt embodiments -->
-
 # languages/js/lib
 
 The JavaScript language's private leaf libraries: machinery that knows

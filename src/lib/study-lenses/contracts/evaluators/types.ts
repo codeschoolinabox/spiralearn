@@ -1,4 +1,3 @@
-// cspell:ignore bivariant widenable widenings
 /**
  * The evaluator kind's contract: the envelope every evaluator satisfies, the
  * spec it is driven with, the handle lattice it answers with, and the shared

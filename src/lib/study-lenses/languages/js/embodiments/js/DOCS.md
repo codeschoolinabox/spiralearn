@@ -1,5 +1,3 @@
-<!-- cspell:ignore Gateable entwine entwined entwining gateables -->
-
 # embody — Architecture & Decisions
 
 Region-level architecture for the embodiment factory described in

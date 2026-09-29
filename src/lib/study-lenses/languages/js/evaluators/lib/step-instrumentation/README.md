@@ -1,5 +1,3 @@
-<!-- cspell:ignore klve stepperize undescribe undescribed undescribes undescribing jsviz subkind subkinds -->
-
 # step-instrumentation
 
 The instrumentation toolkit that makes a JavaScript program report its own

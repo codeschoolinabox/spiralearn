@@ -1,5 +1,3 @@
-<!-- cspell:ignore entrancy -->
-
 # event-bus
 
 The region's internal event bus: one per mounted instance, synchronous, typed.

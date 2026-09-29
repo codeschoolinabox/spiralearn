@@ -1,5 +1,3 @@
-// cspell:ignore scanme spellme
-
 /**
  * The pure core of the `scanme` lens — the gate, and the phases the
  * surface is a rendering of.

@@ -1,5 +1,3 @@
-// cspell:ignore distractor distractors
-
 import type { ParsonsLine } from '../types.js';
 
 import normalizeIndents from './normalize-indents.js';

@@ -1,5 +1,3 @@
-<!-- cspell:ignore backpressure empts -->
-
 # execution-handle — Architecture & Decisions
 
 Unit-level architecture for the factory described in [README.md](./README.md).

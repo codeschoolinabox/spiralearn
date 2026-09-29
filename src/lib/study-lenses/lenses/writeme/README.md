@@ -1,5 +1,3 @@
-<!-- cspell:ignore reseed unhighlighted -->
-
 # lenses/writeme
 
 The `writeme` lens — a **write-the-code-from-scratch recall exercise** over the

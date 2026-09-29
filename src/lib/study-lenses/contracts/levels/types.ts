@@ -1,5 +1,3 @@
-// cspell:ignore consultable reprojection unconstructible renderable
-
 /**
  * The level spine: the contract every language level under
  * `language-levels/<key>/` exports. A level is a passive, consultable

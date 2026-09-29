@@ -1,5 +1,3 @@
-<!-- cspell:ignore lookaheads spellme tokenizer gapless -->
-
 # lib/scanning — Architecture & Decisions
 
 ## Why this module exists

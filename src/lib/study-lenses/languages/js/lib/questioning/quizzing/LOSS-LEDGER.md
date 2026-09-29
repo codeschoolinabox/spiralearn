@@ -1,6 +1,3 @@
-<!-- cspell:ignore quizzing socratizing unshadowed mcq distractor -->
-<!-- cspell:ignore unbuilt reassignability gradable pointered injectivity gradability cloneability chokepoint reassignable distractors -->
-
 # Loss ledger — the Stage-3 quizzing transport
 
 The enumerated deltas of the quizzing port: every omission, merge, and reword

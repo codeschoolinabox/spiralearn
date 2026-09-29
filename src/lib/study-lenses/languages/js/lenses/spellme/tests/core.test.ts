@@ -1,5 +1,3 @@
-// cspell:ignore spellme
-
 import { describe, expect, it } from 'vitest';
 
 import embody from '../../../embodiments/js/index.js';

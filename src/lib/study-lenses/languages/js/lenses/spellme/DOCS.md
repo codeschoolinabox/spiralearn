@@ -1,5 +1,3 @@
-<!-- cspell:ignore spellme wireframes -->
-
 # spellme — Architecture & Decisions
 
 The drive-the-scanner exercise for the `tokens` phase. [README.md](./README.md)

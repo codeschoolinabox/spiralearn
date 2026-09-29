@@ -1,5 +1,3 @@
-<!-- cspell:ignore unconstructible -->
-
 # jej — Architecture & Decisions
 
 The level described in [README.md](./README.md), at its own abstraction. The

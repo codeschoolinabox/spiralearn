@@ -1,8 +1,3 @@
-<!-- cspell:ignore scanme spellme Punctuator IdentifierName PrivateIdentifier -->
-<!-- cspell:ignore NumericLiteral StringLiteral RegularExpressionLiteral -->
-<!-- cspell:ignore TemplateSubstitutionTail DivPunctuator RightBracePunctuator -->
-<!-- cspell:ignore HashbangComment LineTerminator wireframes -->
-
 # scanme
 
 The `scanme` lens — a **watch-the-scanner exercise** over the frozen embodiment,

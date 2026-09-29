@@ -1,5 +1,3 @@
-// cspell:ignore reassignable reassignability
-
 /**
  * @file The V6 kind-semantics generator — the execution × atom question "can this
  * binding be updated after initialization?", one per binding. A `node`-anchored

@@ -1,5 +1,3 @@
-<!-- cspell:ignore tripwired unfrozen -->
-
 # guarded-worker-base
 
 The GUARDED engine-backed evaluators' shared worker-setup opening: one call —

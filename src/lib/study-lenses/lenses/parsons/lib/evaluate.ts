@@ -1,5 +1,3 @@
-// cspell:ignore distractor distractors
-
 /**
  * Compose the per-line evaluators into one `EvaluationResult` for a Check —
  * the "heart of Check": it takes the learner's arrangement + the parsed

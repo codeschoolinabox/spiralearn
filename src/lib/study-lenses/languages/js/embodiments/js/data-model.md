@@ -1,6 +1,3 @@
-<!-- cspell:ignore entwined entwining Gateable paren interner -->
-<!-- cspell:ignore recomputable subsetting failable -->
-
 # embody — Data Model
 
 This document is the embody region's **data twin** (human ruling 2026-09-01:

@@ -1,11 +1,6 @@
 <!-- TRANSITIONAL — retire with SPEC.md when the last lens ledger closes. What
 survives is each lens's `## What this lens does NOT do` section, which this
 method exists to make complete. -->
-<!-- cspell:ignore blankenate parsonizer socratize reenrichment lezer dropdowns writeme parsons blankenated colorizing Gateable -->
-<!-- cspell:ignore colour colours distractor distractors ledgered Leitner throughs unfilled -->
-<!-- cspell:ignore PRNG affordances assertable unrenderable reopenable unrebutted bwMode QASM -->
-<!-- cspell:ignore socratizing ontract oldd clauding -->
-<!-- cspell:ignore recognises firstblock glossterm -->
 
 # The fidelity method
 

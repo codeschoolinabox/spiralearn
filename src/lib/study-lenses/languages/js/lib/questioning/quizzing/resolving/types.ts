@@ -1,5 +1,3 @@
-// cspell:ignore quizzing reassignable
-
 /**
  * @file The scope forest's own types — the minted three-kind projection view
  * (`ScopeForest` / `ForestScope` / `TrackedDeclaration`) plus the resolver's

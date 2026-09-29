@@ -1,5 +1,3 @@
-// cspell:ignore Gateable entwine entwined entwining Failable
-
 /**
  * The embody region's keystone contracts: the snippet that comes in, the
  * Facts and per-phase study payloads the factory derives, the structural view

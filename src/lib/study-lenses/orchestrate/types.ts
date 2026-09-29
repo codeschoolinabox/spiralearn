@@ -1,5 +1,3 @@
-// cspell:ignore unrepresentable
-
 /**
  * The orchestrator's contract: the package's public host surface, plus the
  * region-internal shared vocabulary — the fit marks the level surfaces

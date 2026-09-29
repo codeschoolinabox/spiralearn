@@ -1,5 +1,3 @@
-<!-- cspell:ignore embodiments -->
-
 # languages/js/embodiments
 
 The JavaScript language's embodiment modules — the passive objects that turn a

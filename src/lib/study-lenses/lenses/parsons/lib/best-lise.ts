@@ -1,5 +1,3 @@
-// cspell:ignore lises lise parsonizer
-
 /**
  * Pick the "best" LIS among candidates: the one with the most consecutive
  * runs (adjacent values differing by exactly 1), first-max on ties.

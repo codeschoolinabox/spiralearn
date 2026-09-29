@@ -1,5 +1,3 @@
-// cspell:ignore chokepoint
-
 /**
  * @file `buildContext` — the generation-context phase of the quizzing
  * pipeline (see `../DOCS.md` § Execution phases). Assembles the single

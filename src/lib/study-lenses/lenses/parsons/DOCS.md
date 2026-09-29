@@ -1,5 +1,3 @@
-<!-- cspell:ignore distractor distractors outdent parsonizer lise lises desync -->
-
 # parsons — Architecture & Decisions
 
 The `parsons` lens is the learner's **assembly workbench**: a place to

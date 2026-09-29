@@ -1,5 +1,3 @@
-<!-- cspell:ignore reseed desync keymaps gameable misalign -->
-
 # writeme — Architecture & Decisions
 
 ## Why this module exists

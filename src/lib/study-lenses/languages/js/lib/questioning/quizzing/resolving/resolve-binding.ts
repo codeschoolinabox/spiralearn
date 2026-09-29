@@ -1,5 +1,3 @@
-// cspell:ignore reassignability
-
 /**
  * @file The `resolveBinding` resolver — quizzing's permanent occurrence→binding
  * resolution layer. Given an identifier occurrence and the scope forest (from

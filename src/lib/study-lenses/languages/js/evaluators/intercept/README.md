@@ -1,5 +1,3 @@
-<!-- cspell:ignore backpressure unmocked -->
-
 # intercept
 
 Step-through execution: a live event stream, the full generator surface,

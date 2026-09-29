@@ -1,5 +1,3 @@
-<!-- cspell:ignore alikes callees forgeable instrumenter -->
-
 # iteration-guard
 
 The engine-backed evaluators' shared **iteration-guard semantics**: the

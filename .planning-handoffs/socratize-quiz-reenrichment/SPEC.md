@@ -6,10 +6,6 @@ and 5 have all landed — EXCEPT § Orchestrator collateral, which is
 promotion-only and retires only into its durable home — promoted 2026-08-11
 to lib/questioning/DOCS.md § Carried collateral, superseding the 2026-08-10
 socratizing placement; see that section's preamble. -->
-<!-- cspell:ignore socratizing socratize quizzing reenrichment stonebraker -->
-<!-- cspell:ignore unbuilt subgraph relitigate PBSI bannered bannering -->
-<!-- cspell:ignore repoint readwrite Behaviour unleveled rebuilder distractor -->
-<!-- cspell:ignore dispositioned blankable narrowings Explorotron PBIS -->
 
 # Question-register lenses — forward canon (re-homed)
 

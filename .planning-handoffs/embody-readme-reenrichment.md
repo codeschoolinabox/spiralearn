@@ -1,5 +1,3 @@
-<!-- cspell:ignore reenrichment socratizing entwinement -->
-
 # Handoff — re-enrich embody's README (and DOCS why-section) for humans
 
 Status: ready to launch, one fresh session, validated context-free 2026-08-12.

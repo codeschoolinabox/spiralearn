@@ -1,5 +1,3 @@
-<!-- cspell:ignore entwined failable -->
-
 # debug-props — Architecture & Decisions
 
 Architecture for the meta-lens described in [README.md](./README.md). The region

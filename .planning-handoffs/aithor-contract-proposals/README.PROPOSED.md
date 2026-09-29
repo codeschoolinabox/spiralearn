@@ -1,5 +1,3 @@
-<!-- cspell:ignore aithor Explorotron Malaise Signer Begel unparseable ungated unrenderable unioned hrefs -->
-
 # aithor — PROPOSED README (design dossier, pre-ratification)
 
 > **Dossier artifact — not the live contract.** This is the full proposed

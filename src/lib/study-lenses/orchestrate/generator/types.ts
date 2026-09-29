@@ -1,5 +1,3 @@
-// cspell:ignore affordances
-
 /**
  * The generator view's contract: the result vocabulary the aithor seam
  * speaks, the socket the view calls, the per-mount generation job, and the

@@ -1,5 +1,3 @@
-<!-- cspell:ignore aithor unparseable ungated repoints repoint resh -->
-
 # Sequencing memo — aithor contract proposals
 
 Which deltas land in which wave, with the per-wave evals-impact and

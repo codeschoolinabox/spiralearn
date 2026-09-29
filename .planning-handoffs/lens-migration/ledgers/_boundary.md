@@ -1,8 +1,6 @@
 <!-- TRANSITIONAL — retires with SPEC.md, but ONLY once every row below has an
 acknowledged recipient. A boundary row with no acknowledgement is an OPEN row at
 campaign close, and an open row blocks the close. -->
-<!-- cspell:ignore socratize socratizing reenrichment qasm dropdowns writeme parsons Leitner Loupe promisees esprima Preact -->
-<!-- cspell:ignore colour distractor distractors ledgered throughs reloadable ordinally spellme -->
 
 # Boundary ledger — material this campaign does not build
 

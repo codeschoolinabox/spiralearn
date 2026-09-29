@@ -1,5 +1,3 @@
-<!-- cspell:ignore embodiments -->
-
 # contracts
 
 The four kind contracts of the study-lenses package, gathered in one directory:

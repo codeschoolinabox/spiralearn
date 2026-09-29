@@ -1,5 +1,3 @@
-<!-- cspell:ignore distractor distractors outdent colour Haden footgun gameable PRNG -->
-
 # parsons
 
 The `parsons` lens — a **drag-to-order code exercise** over the frozen

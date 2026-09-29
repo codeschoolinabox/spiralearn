@@ -1,5 +1,3 @@
-// cspell:ignore parsonizer lise
-
 /**
  * Patience-sort an array of numbers into "decks" (the classic LIS building
  * block): each element is appended to the current deck while it is strictly

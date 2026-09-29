@@ -1,5 +1,3 @@
-<!-- cspell:ignore failable behaviour behavioural colouring colours generalise neighbourhood spellme wireframes -->
-
 # orchestrate
 
 The orchestrator — the one component the host mounts. It renders the study

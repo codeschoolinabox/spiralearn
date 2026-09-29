@@ -1,5 +1,3 @@
-<!-- cspell:ignore klve stepperize undescribe undescribed Bayman Kaczmarczyk Sorva -->
-
 # User journeys — misconceptions meeting the event data
 
 The user twin's journeys: learners arriving with specific, documented

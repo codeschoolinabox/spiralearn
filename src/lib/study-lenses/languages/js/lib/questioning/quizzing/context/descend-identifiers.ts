@@ -1,5 +1,3 @@
-// cspell:ignore disjointness
-
 /**
  * @file The single AST descent — the anchor-stream half of the quizzing generation
  * context (see `../DOCS.md` § Execution phases). Walks a parsed JeJ AST **once** and emits two

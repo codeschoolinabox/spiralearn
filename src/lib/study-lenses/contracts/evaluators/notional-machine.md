@@ -1,5 +1,3 @@
-<!-- cspell:ignore kinding -->
-
 # The evaluator machine
 
 The notional machine of the evaluator kind — the operational model a consumer or

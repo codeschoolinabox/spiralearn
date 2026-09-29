@@ -1,5 +1,3 @@
-// cspell:ignore entrancy
-
 /**
  * The internal event bus's contracts: the event taxonomy and the bus shape.
  * Internal coordination only — nothing here appears on the host surface.

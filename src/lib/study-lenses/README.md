@@ -1,5 +1,3 @@
-<!-- cspell:ignore Explorotron consultable Chiaburu Marinova Begel -->
-
 # study-lenses
 
 An interactive JavaScript study environment. One program at a time is embodied

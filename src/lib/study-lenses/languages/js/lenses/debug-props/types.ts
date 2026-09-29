@@ -1,5 +1,3 @@
-// cspell:ignore entwined failable
-
 /**
  * @file Domain model for the `debug-props` meta-lens: the props summary —
  * the serializable view-model the pure core derives from the two props

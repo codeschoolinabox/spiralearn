@@ -1,5 +1,3 @@
-// cspell:ignore distractor parsonizer
-
 import type { HintBlock } from '../types.js';
 
 /**

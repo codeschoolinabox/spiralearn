@@ -1,5 +1,3 @@
-// cspell:ignore quizzing chokepoint disjointness
-
 /**
  * @file Internal types for the quizzing generation context — the two anchor
  * streams the single AST descent produces (the `identifierAnchors` stream the

@@ -1,5 +1,3 @@
-<!-- cspell:ignore klve stepperize undescribe undescribed undescribes undescribing subkind subkinds -->
-
 # step-instrumentation — Architecture & Decisions
 
 Vocabulary, the contracts, and the correspondence tables:

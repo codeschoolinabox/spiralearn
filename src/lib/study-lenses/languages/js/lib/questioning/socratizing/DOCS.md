@@ -84,8 +84,6 @@ linearization (defined in [`../README.md`](../README.md) § Leveling). The raw
 `block` cells are retained in each question for auditing. Consumers filter by
 `levels`; the curriculum team audits by `block`.
 
-<!-- cspell:ignore unbuilt reenrichment socratize -->
-
 ### Carried collateral (homed in the parent)
 
 The three concepts carried from the retired question-orchestrator (the

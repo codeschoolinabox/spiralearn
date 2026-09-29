@@ -1,5 +1,3 @@
-<!-- cspell:ignore spellme failable unbuilt -->
-
 # embody partial facts — Phase 0 campaign record
 
 Executed 2026-09-01/02 by a Fable session from [`BRIEF.md`](./BRIEF.md). **Phase

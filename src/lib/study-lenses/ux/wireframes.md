@@ -1,5 +1,3 @@
-<!-- cspell:ignore affordances spellme undrawn wireframes -->
-
 # wireframes — study-lenses
 
 The spatial third of the user twin. [`personas.md`](./personas.md) says who is

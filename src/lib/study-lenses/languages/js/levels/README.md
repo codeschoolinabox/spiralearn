@@ -1,5 +1,3 @@
-<!-- cspell:ignore jej embodiments -->
-
 # languages/js/levels
 
 The JavaScript language's levels: passive, consultable slices of the language,

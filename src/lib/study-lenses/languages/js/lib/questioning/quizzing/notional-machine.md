@@ -1,5 +1,3 @@
-<!-- cspell:ignore quizzing socratizing mcq unshadowed reassignability Disjointness -->
-
 # The quiz machine
 
 The notional machine of the quizzing engine — the operational model a

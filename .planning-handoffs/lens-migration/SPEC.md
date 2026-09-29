@@ -3,12 +3,6 @@ FIDELITY-METHOD.md and everything under ledgers/, families/ and handoffs/, when
 the last lens lands and its ledger closes. What survives the retirement is each
 lens's own README/DOCS and its `## What this lens does NOT do` section. -->
 
-<!-- cspell:ignore blankenate parsonizer socratize socratizing reenrichment Wong okaidia lezer stepthroughs qasm dropdowns writeme parsons blankenated colorizing Infima deuteranopia Gateable jsdom -->
-<!-- cspell:ignore colour colours distractor distractors ledgered Leitner WCAG clauding oldd throughs reloadable ordinally spellme gamified -->
-<!-- cspell:ignore behaviour behaviours pointcut unbuilt errormsg recognises parentheticals personas wireframes zakey -->
-<!-- cspell:ignore reorganising -->
-<!-- cspell:ignore affordances enshittifying -->
-
 # Lens migration — campaign canon
 
 The study-lenses package has passed through three generations of lenses, and

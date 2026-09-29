@@ -1,5 +1,3 @@
-// cspell:ignore distractors reassignable
-
 /**
  * @file The V6b const-update-twin generator — the execution × atom question
  * "reassigning this `const` throws which error?", one per `const` binding. A

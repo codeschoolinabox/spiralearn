@@ -1,10 +1,3 @@
-<!-- cspell:ignore Schulte Explorotron Chiaburu Marinova Begel -->
-<!-- cspell:ignore liminality PBSI frontierland wuzzles socratizing -->
-<!-- cspell:ignore Malaise Signer Sweller Vibetoader Frogrammer -->
-<!-- cspell:ignore Carsten granularities linearization automaticity -->
-<!-- cspell:ignore affordances Yoshi wireframes PBIS operationalized -->
-<!-- cspell:ignore prestructural Cutts Esper Fecho denepo -->
-
 # The pedagogical foundation
 
 The pedagogy this package's study utilities build on — one statement of the

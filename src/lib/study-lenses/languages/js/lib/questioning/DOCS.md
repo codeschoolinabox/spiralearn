@@ -1,6 +1,3 @@
-<!-- cspell:ignore socratizing quizzing socratize Schulte unbuilt -->
-<!-- cspell:ignore reenrichment linearization Gateable gradability unlegislated unmodeled -->
-
 # lib/questioning — Architecture & Decisions
 
 Region-level architecture for the questioning parent. This document constrains

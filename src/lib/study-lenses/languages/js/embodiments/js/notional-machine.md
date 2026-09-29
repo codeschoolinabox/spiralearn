@@ -1,10 +1,3 @@
-<!-- cspell:ignore Punctuator Punctuators IdentifierName PrivateIdentifier -->
-<!-- cspell:ignore NumericLiteral StringLiteral RegularExpressionLiteral -->
-<!-- cspell:ignore TemplateSubstitutionTail DivPunctuator LineTerminator -->
-<!-- cspell:ignore RightBracePunctuator HashbangComment InputElementDiv -->
-<!-- cspell:ignore InputElementRegExp CommonToken ReservedWord tokenizer -->
-<!-- cspell:ignore entwined spellme -->
-
 # embody — Notional Machine
 
 This document is the embody region's **machine twin**: the precise, bounded

@@ -1,5 +1,3 @@
-<!-- cspell:ignore scheming datums sicping tombstoned -->
-
 # Track A — make study-lenses language-agnostic: orchestrator launch brief
 
 **Written for:** a fresh Fable 5.1 (`claude-fable-5-1`) session rooted in this

@@ -1,5 +1,3 @@
-// cspell:ignore distractor reassignable
-
 /**
  * @file The V2 keyword-vocab generator — the text-surface × atom question "what
  * does this keyword do?", one per `let` / `const` keyword token. A `token`-anchored

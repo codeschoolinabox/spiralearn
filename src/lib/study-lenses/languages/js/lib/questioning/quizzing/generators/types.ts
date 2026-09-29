@@ -1,5 +1,3 @@
-// cspell:ignore socratizing quizzing
-
 /**
  * @file The generator registry contract (DOCS § Execution phases, the run phase). A
  * `Generator` declares the **anchor type** it binds to; the run phase selects the

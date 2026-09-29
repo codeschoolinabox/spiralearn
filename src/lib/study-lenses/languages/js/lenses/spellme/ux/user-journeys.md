@@ -1,7 +1,3 @@
-<!-- cspell:ignore munch Punctuator IdentifierName NumericLiteral spellme -->
-<!-- cspell:ignore colours practised practises generalises wireframes -->
-<!-- cspell:ignore unbuilt spellme -->
-
 # user journeys — spellme
 
 The user twin for this lens: an account of the learner in front of it, written

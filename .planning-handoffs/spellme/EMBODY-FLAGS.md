@@ -1,6 +1,3 @@
-<!-- cspell:ignore Punctuator IdentifierName LineTerminator HashbangComment -->
-<!-- cspell:ignore spellme tokenizes retokenize lookaheads eull -->
-
 # embody — five flags, measured and unexecuted
 
 Surfaced 2026-08-13/14 while designing `lib/scanning` and `lenses/spellme`.

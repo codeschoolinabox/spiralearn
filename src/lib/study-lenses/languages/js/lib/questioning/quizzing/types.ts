@@ -1,5 +1,3 @@
-// cspell:ignore socratizing quizzing
-
 /**
  * @file Canonical types for the quizzing module.
  *

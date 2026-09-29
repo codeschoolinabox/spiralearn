@@ -1,5 +1,3 @@
-<!-- cspell:ignore blankable -->
-
 # lib/classifying — Architecture & Decisions
 
 ## Why this module exists

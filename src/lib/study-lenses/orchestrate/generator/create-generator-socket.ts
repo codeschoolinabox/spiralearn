@@ -1,5 +1,3 @@
-// cspell:ignore affordances
-
 /**
  * @file `createGeneratorSocket()` — the generator view's DEFAULT socket: a
  * deterministic placeholder that never runs a model.

@@ -1,5 +1,3 @@
-<!-- cspell:ignore embodiments -->
-
 # lib
 
 Shared leaf libraries of the study-lenses package: peer-independent machinery

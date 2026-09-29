@@ -1,5 +1,3 @@
-<!-- cspell:ignore steppable unmocked -->
-
 # The intercept machine
 
 intercept's notional machine — the operational model a consumer or contributor

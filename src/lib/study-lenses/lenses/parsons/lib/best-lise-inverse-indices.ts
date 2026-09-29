@@ -1,5 +1,3 @@
-// cspell:ignore lises lise
-
 import bestLise from './best-lise.js';
 import findLises from './find-lises.js';
 import patienceSort from './patience-sort.js';

@@ -1,5 +1,3 @@
-/* cspell:ignore colour colours distractor distractors */
-
 /*
  * Visual styling for the `parsons` lens. Scoped to `[data-lens='parsons']` so it
  * cannot leak into Docusaurus's global code blocks or other lenses' surfaces.

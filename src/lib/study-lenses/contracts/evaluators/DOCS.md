@@ -1,5 +1,3 @@
-<!-- cspell:ignore bivariance bivariant Subsetting widenings -->
-
 # evaluators — Architecture & Decisions
 
 Region-level architecture for the evaluator kind described in

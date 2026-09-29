@@ -1,5 +1,3 @@
-<!-- cspell:ignore behaviour spellme unbuilt wireframes -->
-
 # user journeys — study-lenses
 
 The second third of the user twin: the readers in [`personas.md`](./personas.md)

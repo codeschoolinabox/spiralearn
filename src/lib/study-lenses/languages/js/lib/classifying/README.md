@@ -1,5 +1,3 @@
-<!-- cspell:ignore blankable -->
-
 # lib/classifying
 
 Exhaustive syntax-element classification for a parsed JavaScript snippet. Given

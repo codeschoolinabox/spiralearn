@@ -1,9 +1,5 @@
 <!-- TRANSITIONAL — this lens's fidelity ledger. Retires with SPEC.md, but only
 once every row below carries a resolving `discharged by`. -->
-<!-- cspell:ignore socratize dropdowns writeme parsons colorize blankenate parsonizer -->
-<!-- cspell:ignore colour distractor ledgered throughs unrebutted oldd clauding -->
-<!-- cspell:ignore firstblock glossterm behaviour normalised -->
-<!-- cspell:ignore parameterised normalisation -->
 
 # `writeme` — fidelity ledger
 

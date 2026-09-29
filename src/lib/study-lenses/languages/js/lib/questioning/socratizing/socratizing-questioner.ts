@@ -1,5 +1,3 @@
-// cspell:ignore socratizing Socratizing
-
 /**
  * @file The socratizing questioner — the open register's leaf questioner:
  * the live engine behind the family's `Questioner` envelope

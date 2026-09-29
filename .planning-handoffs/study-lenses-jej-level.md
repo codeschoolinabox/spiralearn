@@ -1,5 +1,3 @@
-<!-- cspell:ignore Parenthesized preserveParens curric quiescent relitigate frontmatter unreviewable destructures -->
-
 # Handoff — study-lenses greenfield: build the JEJ language level
 
 > Written 2026-07-15 by the session running the parallel **embody** stream,

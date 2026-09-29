@@ -8,7 +8,6 @@ the absorption/loss accounting is in that commit's body) and the global
 plan file `~/.claude/plans/planning-handoffs-evaluators-api-restor-
 playful-ocean.md` (tombstoned to a pointer at this file). Deleted when
 the migration completes; the ledgers are the durable record. -->
-<!-- cspell:ignore klve stepperize undescribe undescribes vitest -->
 
 # RESUME — klve step-instrumentation, Phase 1 (MOTHBALLED 2026-09-16)
 

@@ -1,5 +1,3 @@
-<!-- cspell:ignore embodiments scanme spellme socratize jej Legesher -->
-
 # js
 
 JavaScript: the package's first language, complete on every kind. Almost

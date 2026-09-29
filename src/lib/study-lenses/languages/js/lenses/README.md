@@ -1,5 +1,3 @@
-<!-- cspell:ignore scanme spellme socratize embodiments -->
-
 # languages/js/lenses
 
 The JavaScript language's **machine lenses**: each reads a structure the

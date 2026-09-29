@@ -1,21 +1,5 @@
 <!-- TRANSITIONAL — the skeleton every per-lens ledger is cut from. Copy it to
 `<lens>.md`, fill it, and delete nothing structural. It retires with SPEC.md. -->
-<!-- cspell:ignore socratize reenrichment dropdowns writeme parsons colorizing blankenate -->
-<!-- cspell:ignore colour distractor distractors ledgered throughs unrebutted -->
-<!-- cspell:ignore firstblock orphanclusters oldd clauding -->
-<!-- cspell:ignore gsub RSTART RLENGTH -->
-<!-- cspell:ignore glossterm normalised normalisation parsonizer -->
-<!-- cspell:ignore behaviour behaviours affordances pointcut QASM -->
-<!-- cspell:ignore towc multibyte Normalising -->
-<!-- cspell:ignore keyable legitimise nocite quotemeta mktemp licence unrun -->
-<!-- cspell:ignore capitalisation loosenings initialised -->
-<!-- structure-check.sh awk locals; see § The structural-integrity check: -->
-<!-- cspell:ignore isledger lslice bslice bbanner lrow ochar incomment hasreal rowline -->
-<!-- transport-check.sh schema locals; see § The transport check: -->
-<!-- cspell:ignore QCOL RCOL NCELL PCOL provless istemplate -->
-<!-- gen1-arm.sh locals; see § The Gen-1 arm: -->
-<!-- cspell:ignore toks unesc qmisplaced uninitialised srcpath qfrags -->
-<!-- cspell:ignore fragdiff FRAGCENSUS reparented mkfixture -->
 
 # `<lens>` — fidelity ledger
 

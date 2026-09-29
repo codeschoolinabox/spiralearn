@@ -1,5 +1,3 @@
-// cspell:ignore outdent
-
 import type { Arrangement } from '../types.js';
 
 /**

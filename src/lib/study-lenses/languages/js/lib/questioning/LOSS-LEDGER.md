@@ -1,7 +1,3 @@
-<!-- cspell:ignore socratizing quizzing socratize Schulte unbuilt -->
-<!-- cspell:ignore reenrichment linearization PBSI PBIS deixis gradability -->
-<!-- cspell:ignore Explorotron liminality foundationally denepo Cutts Begel -->
-
 # Loss ledger — the questioning-parent transport
 
 Per DEV.md § Documentation migration discipline: content transported into this

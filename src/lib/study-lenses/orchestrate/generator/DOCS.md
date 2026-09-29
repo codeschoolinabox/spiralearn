@@ -1,5 +1,3 @@
-<!-- cspell:ignore affordances affordance -->
-
 # generator — Architecture & Decisions
 
 Architecture for the AI-authoring view described in [README.md](./README.md).

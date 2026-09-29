@@ -1,5 +1,3 @@
-// cspell:ignore lises lise parsonizer
-
 /**
  * Given patience-sort decks, enumerate the maximal-length increasing
  * subsequences. Returns every candidate of the maximum length so `bestLise`

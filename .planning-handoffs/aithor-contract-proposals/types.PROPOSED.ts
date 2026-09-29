@@ -1,4 +1,3 @@
-// cspell:ignore aithor unparseable ungated unrepresentable UNIONED
 /**
  * @file PROPOSED aithor contract (design dossier, pre-ratification) — the
  * domain model in TypeScript after all seven contract proposals land.

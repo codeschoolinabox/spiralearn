@@ -1,5 +1,3 @@
-<!-- cspell:ignore parsons writeme scanme spellme socratize embodiments -->
-
 # lenses
 
 The **text lenses** — the lenses that read a program as characters and take the

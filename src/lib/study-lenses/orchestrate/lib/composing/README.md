@@ -1,5 +1,3 @@
-<!-- cspell:ignore renderable Gateable -->
-
 # composing
 
 The composition library: the mount-time joins, the configuration cascade, and

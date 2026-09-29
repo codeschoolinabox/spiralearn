@@ -1,5 +1,3 @@
-// cspell:ignore renderable Renderable
-
 /**
  * StudyLenses — the one component the host mounts, and the region's
  * composition root: the mount-time joins (loud), the session choices'

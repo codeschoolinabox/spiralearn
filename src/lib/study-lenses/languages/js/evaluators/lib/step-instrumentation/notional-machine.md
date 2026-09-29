@@ -1,5 +1,3 @@
-<!-- cspell:ignore klve stepperize undescribe undescribed undescribes undescribing subkind subkinds -->
-
 # The step-instrumentation machine
 
 The notional machine of this library — the operational model a host author or

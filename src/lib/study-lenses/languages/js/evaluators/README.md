@@ -1,5 +1,3 @@
-<!-- cspell:ignore embodiments -->
-
 # languages/js/evaluators
 
 The JavaScript language's evaluators — headless program execution driven by the

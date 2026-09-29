@@ -1,4 +1,3 @@
-// cspell:ignore keymap inited
 /**
  * @file React wrapper for the `writeme` lens — default-exports the frozen
  * `Lens` object the composition root imports by reference.

@@ -1,5 +1,3 @@
-<!-- cspell:ignore affordances -->
-
 # generator
 
 The study instrument's AI-authoring view — the pane's THIRD occupant. A learner

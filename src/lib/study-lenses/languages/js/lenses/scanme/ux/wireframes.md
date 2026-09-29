@@ -1,5 +1,3 @@
-<!-- cspell:ignore scanme spellme wireframes IdentifierName Punctuator -->
-
 # wireframes — scanme
 
 The spatial half of the user twin. [`../README.md`](../README.md) says what each

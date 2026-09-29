@@ -1,7 +1,5 @@
 <!-- TRANSITIONAL — the omission record for the playbook's retirement. It travels
 with the transported content and retires with SPEC.md. -->
-<!-- cspell:ignore socratize socratizing reenrichment lezer dropdowns writeme parsons colorizing Gateable jsdom parse-old blankenate -->
-<!-- cspell:ignore colour distractor distractors ledgered throughs reloadable ordinally -->
 
 # `MIGRATION-PLAYBOOK.md` → `SPEC.md` — transport loss ledger
 

@@ -1,5 +1,3 @@
-<!-- cspell:ignore spellme colorizing colorizer retarget -->
-
 # Brief — should `scanning` and `classifying` become embodiment facts?
 
 **This file is `.planning-handoffs/embody-derivation-facts/BRIEF.md`.** Cite it

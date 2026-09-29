@@ -1,5 +1,3 @@
-<!-- cspell:ignore Gateable entwine entwined entwining spellme -->
-
 # embody
 
 The embodiment factory. Every region that renders or consults the program works

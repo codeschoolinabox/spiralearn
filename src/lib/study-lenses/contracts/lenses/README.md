@@ -1,5 +1,3 @@
-<!-- cspell:ignore Gateable spellme -->
-
 # lenses
 
 The component kind of study utility. A lens renders one pedagogical view of the

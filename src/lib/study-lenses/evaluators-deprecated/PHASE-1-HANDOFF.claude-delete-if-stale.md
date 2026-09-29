@@ -1,5 +1,3 @@
-<!-- cspell:ignore respec -->
-
 # Phase-1 Handoff — building the concrete evaluators
 
 > **Transitional coordination scaffolding, NOT an end-state doc.** Delete when

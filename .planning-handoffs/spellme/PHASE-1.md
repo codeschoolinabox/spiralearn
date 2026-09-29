@@ -1,6 +1,3 @@
-<!-- cspell:ignore spellme lookaheads tokenizer ZWNBSP undercounts -->
-<!-- cspell:ignore wireframes worktrees Rects -->
-
 # Phase 1 — `lib/scanning`, then `spellme`
 
 > ## ⏸ MOTHBALLED 2026-09-16 — READ THIS BEFORE ANYTHING BELOW

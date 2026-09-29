@@ -1,5 +1,3 @@
-<!-- cspell:ignore backpressure empts widenable -->
-
 # execution-handle
 
 The library the evaluators build handles on. The kind contract

@@ -1,5 +1,3 @@
-// cspell:ignore distractor distractors
-
 /**
  * Domain model for the `parsons` lens — a drag-to-order code exercise.
  * The parser (`./lib/parse-parsons.ts`) splits a program's source into

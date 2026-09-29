@@ -1,5 +1,3 @@
-// cspell:ignore spellme wireframes colour
-
 /**
  * The `spellme` lens — default-exports the frozen `Lens` object the
  * composition root imports by reference. See `./README.md` § UI

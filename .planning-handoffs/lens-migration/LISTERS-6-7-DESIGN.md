@@ -1,11 +1,5 @@
 <!-- TRANSITIONAL — a DESIGN awaiting a human ruling and its own AR cycle. It
 amends nothing yet. Fold into FIDELITY-METHOD.md §§ 4-5 when ruled, then delete. -->
-<!-- cspell:ignore parsonizer ugrep classref switchoff blankenate socratize dropdowns writeme parsons behaviour -->
-<!-- cspell:ignore behaviour oldd clauding jsparson qlcjs pointcut -->
-<!-- cspell:ignore generalisation -->
-<!-- a Gen-1 class name and the deliberate substring M-A2 plants against it;
-     do not "fix" either spelling — the near-miss IS the mutation test: -->
-<!-- cspell:ignore errormsg errorms -->
 
 # Listers 6 and 7 — a design for Gen-1's second root
 

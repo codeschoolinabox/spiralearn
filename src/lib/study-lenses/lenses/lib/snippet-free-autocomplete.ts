@@ -1,4 +1,3 @@
-// cspell:ignore Lezer keymap
 /**
  * @file Snippet-free autocomplete for recall lenses. Returns a CodeMirror
  * extension that offers JavaScript keywords plus identifiers ALREADY in the

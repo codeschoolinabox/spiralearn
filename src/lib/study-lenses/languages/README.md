@@ -1,5 +1,3 @@
-<!-- cspell:ignore embodiments scanme spellme socratize -->
-
 # languages
 
 The language axis of the package: one directory per language, named by its ruled

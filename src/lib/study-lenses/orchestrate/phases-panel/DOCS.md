@@ -1,5 +1,3 @@
-<!-- cspell:ignore affordances -->
-
 # phases-panel — Architecture & Decisions
 
 Architecture for the study panel described in [README.md](./README.md). The

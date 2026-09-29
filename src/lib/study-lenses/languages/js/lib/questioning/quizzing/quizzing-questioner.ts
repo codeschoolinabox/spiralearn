@@ -1,5 +1,3 @@
-// cspell:ignore quizzing socratizing
-
 /**
  * @file The quizzing questioner — the closed register's leaf questioner:
  * the generator engine behind the family's `Questioner` envelope

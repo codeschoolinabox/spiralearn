@@ -1,5 +1,3 @@
-<!-- cspell:ignore entwined renderable -->
-
 # debug-props
 
 The developer's meta-lens: it renders a readable dump of what a lens receives.

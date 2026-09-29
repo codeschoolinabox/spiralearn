@@ -1,5 +1,3 @@
-// cspell:ignore scanme spellme
-
 /**
  * @file Canonical types for the scanme lens.
  *

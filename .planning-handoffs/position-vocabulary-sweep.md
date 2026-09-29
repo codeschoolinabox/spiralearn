@@ -1,5 +1,3 @@
-<!-- cspell:ignore socratizing -->
-
 # Position-vocabulary sweep — package-wide
 
 One unit of work: align the remaining "character offset" phrasings across

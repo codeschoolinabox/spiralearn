@@ -1,6 +1,3 @@
-<!-- cspell:ignore Punctuator IdentifierName NumericLiteral munch -->
-<!-- cspell:ignore wireframes colour spellme -->
-
 # wireframes — spellme
 
 The spatial half of the user twin. The README says what each region holds; this

@@ -1,6 +1,3 @@
-<!-- cspell:ignore socratizing quizzing socratize Schulte unbuilt -->
-<!-- cspell:ignore linearization unleveled gradability -->
-
 # lib/questioning
 
 A folder of one kind — **questioners**: machinery that turns a program's

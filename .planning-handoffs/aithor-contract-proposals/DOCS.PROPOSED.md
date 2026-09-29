@@ -1,5 +1,3 @@
-<!-- cspell:ignore aithor unparseable ungated unioned -->
-
 # aithor — PROPOSED Architecture & Decisions (design dossier, pre-ratification)
 
 > **Dossier artifact — not the live sketch.** The full proposed `DOCS.md` for

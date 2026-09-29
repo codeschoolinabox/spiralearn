@@ -1,5 +1,3 @@
-<!-- cspell:ignore ungranted widenings pinnable accountings overclaim Tokenz actioned acyclicity affordances authorised behaviour behavioural brok bytearray checkability checkpointed codemod codepoint CPETA cutover deixis failable finditer generalises homehood licence lstrip misdescribes neighbouring organise organised parentheticals pathspec respecified scriptable spellme synchronisation ugrep discharged elif unattacked endswith findall fullmatch importants keyspace misalign renderable rindex startswith unargued unfiled unfound unglossed uninspected unactioned unbannered unbuilt undercount undercounted undercounts undrawn unmigrated unretired unrun wireframes hypothesised misdeclared numstat unprobed unsourced unsqueezed unarchived unstruck -->
-
 # orchestrate ux — resumption point
 
 **STATE: Phase 0 step 0.2. AR-5 HAS RUN FIVE TIMES, each on the previous fix

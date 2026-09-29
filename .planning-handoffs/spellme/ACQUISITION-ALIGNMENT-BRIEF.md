@@ -1,5 +1,3 @@
-<!-- cspell:ignore spellme undercounts -->
-
 # Brief — align spellme's docs to the published input-element member
 
 **This file is `.planning-handoffs/spellme/ACQUISITION-ALIGNMENT-BRIEF.md`.**

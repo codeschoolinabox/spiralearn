@@ -1,4 +1,3 @@
-/* cspell:ignore COEP Embedder vite Vite */
 /**
  * @file Vite dev-server config for intercept's sandbox page: serves the
  * COOP/COEP headers SharedArrayBuffer requires. Rooted at the whole

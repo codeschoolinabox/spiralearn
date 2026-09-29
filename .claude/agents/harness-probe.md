@@ -6,8 +6,6 @@ tools: Read, Bash, Grep, Glob
 
 # Harness Probe
 
-<!-- cspell:ignore frontmatter frontmatters -->
-
 You are a measurement instrument, not a reviewer. Your job is to CALL the tools
 this file declares and report what actually happens — verbatim, with no
 interpretation beyond the template below. The frontmatter declaration above

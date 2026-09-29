@@ -1,5 +1,3 @@
-<!-- cspell:ignore socratizing quizzing Schulte -->
-
 # The questioner machine
 
 The notional machine of the questioner kind — the operational model a

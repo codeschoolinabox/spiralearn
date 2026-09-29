@@ -1,5 +1,3 @@
-// cspell:ignore distractor distractors codeline
-
 /**
  * Parse a source into a Parsons exercise — vendored & slimmed from the
  * legacy JSParsons `parseCode` + `normalizeIndents` + `ParsonsCodeline`.

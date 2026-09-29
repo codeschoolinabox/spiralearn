@@ -1,6 +1,3 @@
-<!-- cspell:ignore socratizing quizzing Schulte liminality liminal -->
-<!-- cspell:ignore wireframes distractor distractors -->
-
 # Learner journeys through questioning
 
 The user twin of the questioning family. The user this module owes a model to is

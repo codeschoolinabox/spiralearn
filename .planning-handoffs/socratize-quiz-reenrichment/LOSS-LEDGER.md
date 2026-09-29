@@ -1,8 +1,6 @@
 <!-- TRANSITIONAL — retire together with SPEC.md (see its banner); this
 ledger is the transport's omission record and travels with the transported
 content. -->
-<!-- cspell:ignore socratizing socratize quizzing reenrichment stonebraker -->
-<!-- cspell:ignore tombstoned unbuilt relitigate PBSI -->
 
 # Canon re-home — loss ledger
 

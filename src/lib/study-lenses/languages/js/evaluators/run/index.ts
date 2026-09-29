@@ -1,4 +1,3 @@
-// cspell:ignore trapless
 /**
  * run's `Evaluator` object — the kind's identity for the region's
  * trapless evaluator. `main` answers the environment refusal first (the

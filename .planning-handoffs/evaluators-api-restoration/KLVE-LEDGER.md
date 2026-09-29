@@ -4,7 +4,6 @@ body. Since the migration-first split (launch-discussion ruling 2,
 2026-09-05) the ledger binds TWO units in sequence; it retires when the
 second — the tracer evaluator unit — closes its last open row in its own
 Phase 1. -->
-<!-- cspell:ignore blankenated cname jsviz klve thenable undescribe undescribed undescribes renumber renumbered renumbering -->
 
 # klve — FIDELITY LEDGER (the port library and the tracer evaluator)
 

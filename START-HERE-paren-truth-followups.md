@@ -1,4 +1,3 @@
-<!-- cspell:ignore Aran socratizing unbuilt injectivity -->
 <!-- DISPOSABLE. Written for the maintainer, 2026-08-05. Delete once the agents
      you want are running — nothing depends on this file. The durable copy of
      everything here is .planning-handoffs/paren-truth/FOLLOW-ONS.md, committed. -->

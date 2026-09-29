@@ -1,5 +1,3 @@
-// cspell:ignore entwined failable
-
 /**
  * @file The debug-props pure core: embodiment + resolved config → the props
  * summary (`./types.ts`). One entry per fact stage in stage order — ok

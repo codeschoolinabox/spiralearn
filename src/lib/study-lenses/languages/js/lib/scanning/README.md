@@ -1,11 +1,3 @@
-<!-- cspell:ignore Punctuator Punctuators IdentifierName PrivateIdentifier -->
-<!-- cspell:ignore NumericLiteral StringLiteral RegularExpressionLiteral -->
-<!-- cspell:ignore TemplateSubstitutionTail CommonToken DivPunctuator LineTerminator -->
-<!-- cspell:ignore RightBracePunctuator OtherPunctuator OptionalChainingPunctuator -->
-<!-- cspell:ignore NoSubstitutionTemplate TemplateHead TemplateMiddle TemplateTail -->
-<!-- cspell:ignore HashbangComment InputElementDiv InputElementRegExp tokenizer -->
-<!-- cspell:ignore retokenize lookaheads spellme ZWNBSP -->
-
 # lib/scanning
 
 Turns a snippet's token stream back into the sequence the language specification

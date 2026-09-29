@@ -1,5 +1,3 @@
-// cspell:ignore distractor distractors lise
-
 /**
  * Per-line ORDER correctness for a Parsons arrangement — ports the
  * order-grading logic of the legacy JSParsons `LineBasedGrader.grade` onto

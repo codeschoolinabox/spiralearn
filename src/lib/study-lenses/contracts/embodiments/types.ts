@@ -1,5 +1,3 @@
-// cspell:ignore scm
-
 /**
  * The embody spine's contract: the snippet a module opts in on, the module
  * every language directory exports, the embodiment a build returns, and the

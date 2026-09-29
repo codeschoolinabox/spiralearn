@@ -1,4 +1,3 @@
-// cspell:ignore Prec keymap
 /**
  * @file CodeMirror 6 extension array that blocks paste operations from both
  * keyboard shortcuts (Mod-V, i.e. Ctrl-V on Windows/Linux and Cmd-V on macOS)

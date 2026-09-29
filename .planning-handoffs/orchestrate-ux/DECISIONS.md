@@ -1,5 +1,3 @@
-<!-- cspell:ignore affordance affordances renderable deixis deicticizing referentless unglossed keyspace generalisation generalises authorised behaviour behavioural codemod codepoint cutover failable finditer misalign organised restor spellme unbuilt undercount undercounted undercounts undrawn unfiled unretired wireframes -->
-
 # the arrangement's decisions — and who asserts them
 
 **What this file is.** One row per decision the Rail arrangement has taken, with

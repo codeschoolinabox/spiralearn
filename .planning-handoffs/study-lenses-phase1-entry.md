@@ -1,5 +1,3 @@
-<!-- cspell:ignore curric quiescent -->
-
 # Handoff — study-lenses greenfield: Phase-1 entry (post-keystone-wave)
 
 > Written 2026-07-15, at keystone-wave completion, by the session that ran all

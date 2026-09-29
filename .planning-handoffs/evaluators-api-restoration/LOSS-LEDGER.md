@@ -1,5 +1,4 @@
 <!-- TRANSITIONAL — pruned when the restoration campaign completes. -->
-<!-- cspell:ignore arities astless backpressure blackbox blackboxing kinding codegen desugars disjointness Embedder empts extensioned instrumentable instrumenter lifecycles mistrace mistracing numstat retarget rethrowing thunked unbuilt uncoerced widenings unproduced unrun -->
 
 # Evaluator public-API restoration — LOSS LEDGER
 

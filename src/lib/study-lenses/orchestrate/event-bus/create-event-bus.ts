@@ -1,5 +1,3 @@
-// cspell:ignore entrancy
-
 /**
  * @file `createEventBus()` — factory for per-instance typed pub/sub buses used
  * inside the orchestrate region for INTERNAL coordination only.

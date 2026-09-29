@@ -1,5 +1,3 @@
-<!-- cspell:ignore consultable gatekeep -->
-
 # language-levels — Architecture & Decisions
 
 Region-level architecture for the passive libraries described in

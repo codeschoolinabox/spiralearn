@@ -7,9 +7,6 @@ module docs (lib/questioning/quizzing for the Stage-3 clusters, lenses/quiz
 for the
 Stage-5 clusters — each cluster below carries its stage tag). Retiring at
 Stage-3 close would orphan the lens contracts. -->
-<!-- cspell:ignore socratizing socratize quizzing reenrichment unbuilt -->
-<!-- cspell:ignore groupKey rekeys undercounts Disjointness reassignable -->
-<!-- cspell:ignore distractors isomorphically -->
 
 # Quizzing library contracts — the fine print the plan never restated
 

@@ -1,5 +1,3 @@
-<!-- cspell:ignore bivariant sandboxing unservable widenable widenings -->
-
 # evaluators
 
 The evaluator kind: strategies that run the learner's program and answer with

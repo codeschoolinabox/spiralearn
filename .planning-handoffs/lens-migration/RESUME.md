@@ -1,18 +1,6 @@
 <!-- TRANSITIONAL — the campaign's working record. Delete when the campaign
 closes; nothing here is end-state documentation. -->
 
-<!-- cspell:ignore socratize reenrichment dropdowns writeme parsons colorizing spellme lezer blankenate -->
-<!-- cspell:ignore colour distractor distractors ledgered throughs -->
-<!-- cspell:ignore firstblock glossterm parsonizer parsonize errormsg recognises -->
-<!-- cspell:ignore unbuilt ugrep affordances behaviour behavioural flexbox -->
-<!-- cspell:ignore normalisation unrunnable unrepaired toplevel -->
-<!-- cspell:ignore loosenings capitalisation enshittifying keyable unbuildable -->
-<!-- cspell:ignore normalises undercounted oldd clauding zakey nocite -->
-<!-- cspell:ignore Explorotron multibyte provless unreachable -->
-<!-- cspell:ignore qfrags fragdiff mkfixture reparented -->
-<!-- a human ruling quoted verbatim; do not translate it and do not "fix" it: -->
-<!-- cspell:ignore séparé -->
-
 # RESUME — where this campaign stands and what comes next
 
 > ⛔ **THIS CAMPAIGN IS MOTHBALLED (2026-09-16). THIS FILE IS NO LONGER THE

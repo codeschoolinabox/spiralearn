@@ -1,6 +1,3 @@
-<!-- cspell:ignore quizzing socratizing mcq unshadowed reassignability -->
-<!-- cspell:ignore distractors gradable unbuilt unpromised chokepoint injectivity precomputes -->
-
 # lib/questioning/quizzing — Architecture & Decisions
 
 ## Why this module exists

@@ -1,5 +1,3 @@
-<!-- cspell:ignore consultable unconstructible reprojection -->
-
 # language-levels
 
 Language levels as passive, consultable libraries. A level is a curated slice of

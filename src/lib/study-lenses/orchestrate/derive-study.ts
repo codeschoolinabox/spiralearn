@@ -1,5 +1,3 @@
-// cspell:ignore renderable Renderable
-
 import type { Lens, Recommendation } from '../contracts/lenses/types.js';
 import embody from '../languages/js/embodiments/js/index.js';
 import type { Embodiment } from '../languages/js/embodiments/js/types.js';

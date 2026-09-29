@@ -1,5 +1,3 @@
-<!-- cspell:ignore colour spellme wireframes -->
-
 # personas — study-lenses
 
 The first third of the user twin. The region [README](../orchestrate/README.md)

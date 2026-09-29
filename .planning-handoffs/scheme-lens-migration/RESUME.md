@@ -1,9 +1,6 @@
 <!-- TRANSITIONAL — the campaign's working record. Delete when the campaign
 closes; nothing here is end-state documentation. -->
 
-<!-- cspell:ignore scheming skimming sexp sexps icicle skyline scrub jazzy globe -->
-<!-- cspell:ignore behaviour behavioural normalises colour unstaged -->
-
 # RESUME — the Scheme lens migration
 
 **The campaign's durable record, inside git.** It exists because everything

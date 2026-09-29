@@ -1,5 +1,3 @@
-<!-- cspell:ignore aithor webllm behavioral -->
-
 # Brief — local-llm's outward contract: one failure channel, and a generation lifecycle
 
 > **Status: OPEN. Nothing executed.** Opens a Phase-0 campaign in

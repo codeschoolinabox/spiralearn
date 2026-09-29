@@ -1,5 +1,3 @@
-<!-- cspell:ignore trapless unmocked unrestorable widenings -->
-
 # run
 
 Plain execution: program in, result out, io answered by mocks. run is the

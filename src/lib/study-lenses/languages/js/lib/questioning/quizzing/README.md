@@ -1,7 +1,3 @@
-<!-- cspell:ignore quizzing socratizing gradable unshadowed reassignability -->
-<!-- cspell:ignore mcq distractors bindingGroupKey usageKind gradability -->
-<!-- cspell:ignore granularities unbuilt reassignable injectivity chokepoint -->
-
 # lib/questioning/quizzing
 
 The **closed register's** leaf questioner: pure, deterministic question

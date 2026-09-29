@@ -1,19 +1,5 @@
 <!-- TRANSITIONAL — this lens's fidelity ledger. Retires with SPEC.md, but only
 once every row below carries a resolving `discharged by`. -->
-<!-- cspell:ignore socratize dropdowns writeme parsons colorizing blankenate parsonizer -->
-<!-- cspell:ignore colour distractor distractors ledgered throughs unrebutted -->
-<!-- cspell:ignore Haden Explorotron underscored gsub RSTART RLENGTH oldd clauding -->
-<!-- cspell:ignore firstblock glossterm behaviour -->
-<!-- cspell:ignore affordances colours recognised recognises flexbox rgba srcdoc -->
-<!-- cspell:ignore parsonize unclickable -->
-<!-- quoted verbatim from Gen-2 sources; do not "fix" the spelling: -->
-<!-- cspell:ignore misordered lise -->
-<!-- quoted verbatim from Gen-1's second root; do not "fix" the spelling: -->
-<!-- cspell:ignore intead descore jsparson unittests vartests Codeline -->
-<!-- cspell:ignore dequery distrators codestring toggleable -->
-<!-- cspell:ignore nocite idlist sortables -->
-<!-- Finnish, quoted verbatim from Gen-1's translation table: -->
-<!-- cspell:ignore Raahaa rivit ohjelmaasi tästä -->
 
 # `parsons` — fidelity ledger
 

@@ -1,5 +1,3 @@
-<!-- cspell:ignore catchable trapless unmocked -->
-
 # The run machine
 
 run's notional machine — the operational model a consumer or contributor

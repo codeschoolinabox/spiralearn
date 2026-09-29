@@ -1,5 +1,3 @@
-<!-- cspell:ignore spellme -->
-
 # ⏸ spellme Phase 1 — MOTHBALLED 2026-09-16
 
 **This is the ONLY resumption pointer for this workstream.** Every plan, brief

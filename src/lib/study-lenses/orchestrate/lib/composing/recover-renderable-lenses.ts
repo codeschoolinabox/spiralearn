@@ -1,5 +1,3 @@
-// cspell:ignore renderable Gateable
-
 /**
  * Recovers a phase's renderable lenses: the phase's attached `Gateable` refs
  * filter the joined lens roster by reference identity — the joined roster is

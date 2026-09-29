@@ -1,5 +1,3 @@
-<!-- cspell:ignore curric subdirs explorotron worktree -->
-
 # Handoff — study-lenses greenfield: Phase-0 #2 (keystone contracts)
 
 > **WAVE COMPLETE (2026-07-15).** All five region Phase-0s ran the full

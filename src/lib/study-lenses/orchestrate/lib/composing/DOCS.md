@@ -1,5 +1,3 @@
-<!-- cspell:ignore renderable -->
-
 # composing — Architecture & Decisions
 
 Architecture for the composition library described in [README.md](./README.md).

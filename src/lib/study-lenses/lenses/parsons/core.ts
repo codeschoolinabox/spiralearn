@@ -1,5 +1,3 @@
-// cspell:ignore distractor distractors
-
 /**
  * Lens defaults for the `parsons` lens — the pure functions
  * (`config`, `applicability`, `recommend`) that the React component module

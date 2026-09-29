@@ -1,5 +1,3 @@
-// cspell:ignore unbuilt
-
 /**
  * @file The `grade` public export — the quizzing module's grading entry point.
  * A pure comparator: it reads only the `QuizItem` and the `LearnerResponse`

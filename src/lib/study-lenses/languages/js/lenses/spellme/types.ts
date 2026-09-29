@@ -1,5 +1,3 @@
-// cspell:ignore spellme
-
 /**
  * @file Canonical types for the spellme lens.
  *

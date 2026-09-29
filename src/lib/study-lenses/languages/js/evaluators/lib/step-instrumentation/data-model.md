@@ -1,5 +1,3 @@
-<!-- cspell:ignore klve stepperize undescribe undescribed undescribes undescribing subkind subkinds -->
-
 # The step-instrumentation data model
 
 The data twin: what this library's shapes ARE — identity, ownership, lifetimes,

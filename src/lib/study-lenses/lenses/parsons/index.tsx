@@ -1,5 +1,3 @@
-// cspell:ignore distractor distractors colour colours desync footgun
-
 /**
  * The `parsons` lens — default-exports the frozen `Lens` object the
  * composition root imports by reference.

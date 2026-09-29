@@ -1,5 +1,3 @@
-<!-- cspell:ignore entrancy -->
-
 # event-bus — Architecture & Decisions
 
 Architecture for the internal bus described in [README.md](./README.md). The

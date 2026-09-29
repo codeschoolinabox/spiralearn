@@ -1,6 +1,3 @@
-<!-- cspell:ignore scanme spellme IdentifierName Punctuator NumericLiteral -->
-<!-- cspell:ignore wireframes generalises -->
-
 # user journeys — scanme
 
 The user twin for this lens: an account of the learner in front of it, written

@@ -1,5 +1,3 @@
-<!-- cspell:ignore Gateable entwine entwined entwining Failable curric eslint escope Entwinement chokepoint overclaimed relitigate relitigating touchpoint unpushed -->
-
 # Handoff — embody: the Phase-0 amendment, then Phase-1 TDD
 
 > Written 2026-07-15. **Ground truth churns — it went stale under this campaign

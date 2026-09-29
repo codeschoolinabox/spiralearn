@@ -1,5 +1,3 @@
-// cspell:ignore Failable
-
 import type { Position } from 'acorn';
 
 import type { FailableStageName, StageCause } from './types.js';

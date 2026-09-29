@@ -1,5 +1,3 @@
-// cspell:ignore Schulte omittable bivariant
-
 /**
  * @file Shared types of the questioning parent — the BLOCK-model grid
  * vocabulary every questioner's items are tagged with, and the `Questioner`

@@ -1,5 +1,3 @@
-<!-- cspell:ignore ultracode ultrareview -->
-
 # HUMANS.md — Operating Manual for the Human in the Loop
 
 > **Audience: you, the human collaborator.** This file is your protocol; the

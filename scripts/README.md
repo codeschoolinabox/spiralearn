@@ -581,12 +581,13 @@ what would be pushed, and one that cheks thecurrent tree"). Sketch:
 ### Exit
 
 - `0` — the job passed.
-- `1` — act exited nonzero or was killed, or the run was interrupted. Usually a
-  blocking step failed; act also exits nonzero when it cannot pull the image or
-  an action, or Docker fails mid-run — the log says which. An interrupt in any
-  phase ends the run with `1`, whatever act's own status and whatever failed
-  after it: act, if running, receives exactly one SIGINT, and in push mode the
-  HEAD clone is removed (human ruling 2026-09-29, "Always exit 1").
+- `1` — act exited nonzero, was killed or could not start, or the run was
+  interrupted. Usually a blocking step failed; act also exits nonzero when it
+  cannot pull the image or an action, or Docker fails mid-run — the log says
+  which. An interrupt in any phase ends the run with `1`, whatever act's own
+  status and whatever failed after it: act, if running, receives exactly one
+  SIGINT, and in push mode the HEAD clone is removed (human ruling 2026-09-29,
+  "Always exit 1").
 - `2` — the preflight failed, or the HEAD clone could not be made or did not
   match HEAD, with no interrupt. The message names what failed and its fix.
 

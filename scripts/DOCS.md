@@ -505,16 +505,14 @@ modes, so an interrupt in any phase still ends the run as
    process group, so the terminal's interrupt reaches it only through the entry.
    Pure: act's outcome becomes the exit code.
 4. **Clean up** — the HEAD clone's directory (push mode) is removed however the
-   run ends: on act's exit, on an error, and on an interrupt. An error while act
-   runs sends act its SIGINT and waits, as an interrupt does, and exits 1. act
-   is sent at most one SIGINT per run, whether an error or an interrupt sent it
-   first. On the first interrupt, act (if running) is sent that SIGINT,
-   whichever of SIGINT or SIGTERM the entry received, and the entry waits for
-   act to exit before the clone is removed; further interrupts are ignored. An
-   interrupt takes precedence over every other outcome: the run exits 1, even
-   where a Preflight or Stage failure that followed it would otherwise exit 2,
-   and even where act exits 0. The rule is the entry's, not the verdict
-   mapping's.
+   run ends: on act's exit, on an error, and on an interrupt. act failing to
+   start is a Run failure and exits 1. On the first interrupt, act (if running)
+   is sent one SIGINT, whichever of SIGINT or SIGTERM the entry received, and
+   the entry waits for act to exit before the clone is removed; further
+   interrupts are ignored. An interrupt takes precedence over every other
+   outcome: the run exits 1, even where a Preflight or Stage failure that
+   followed it would otherwise exit 2, and even where act exits 0. The rule is
+   the entry's, not the verdict mapping's.
 
 ### Data flow
 
@@ -546,12 +544,13 @@ flowchart TD
   overrides this: a failure that follows an interrupt exits 1.
 - Preflight and Stage are synchronous, and Stage removes its own partial
   directory. So an interrupt during them is acted on at the next check: after
-  each phase, and before any exit-2 decision, the entry yields one timer turn so
-  a pending signal is delivered (one immediate turn is not enough, measured
-  2026-09-29 on node 20 and 22) and re-checks; an interrupt pending before Run
-  means act is never started. During Run the handler acts at once, sending act
-  its one SIGINT. The entry holds the interrupt state — the § 8 low-level
-  exception in DEV.md, marked in its header.
+  each phase, and before any exit-2 decision, the entry yields until the event
+  loop has polled once, so a pending signal is delivered — two immediate turns;
+  one is not enough, and a timer turn is not reliable, since an expired timer
+  runs before the poll (measured 2026-09-29 on node 20 and 22) — and re-checks;
+  an interrupt pending before Run means act is never started. During Run the
+  handler acts at once, sending act its one SIGINT. The entry holds the
+  interrupt state — the § 8 low-level exception in DEV.md, marked in its header.
 - Never binds the working tree into the container, never runs a git command that
   writes this repository's index or refs, and never fetches from or pushes to
   `origin`. The tool's own git calls — the preflight's branch probe and every

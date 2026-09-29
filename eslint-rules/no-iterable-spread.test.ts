@@ -1,29 +1,31 @@
-import { RuleTester } from 'eslint';
-import tseslint from 'typescript-eslint';
-import { describe, it } from 'vitest';
+import { RuleTester } from '@typescript-eslint/rule-tester';
+import path from 'node:path';
+import { afterAll, describe, it } from 'vitest';
 
 import rule from './no-iterable-spread.mjs';
 
-// vitest.config has globals off, so RuleTester's default global describe/it
-// aren't present — wire vitest's in so cases register as real tests.
+// vitest.config has globals off, so RuleTester's default global hooks aren't
+// present — wire vitest's in so cases register as real tests.
+RuleTester.afterAll = afterAll;
 RuleTester.describe = describe;
 RuleTester.it = it;
 
 // Unlike `newspaper-order`, this rule reads the TypeScript checker: the hazard
-// is a property of the operand's TYPE, not its syntax. So the tester runs a
-// real program over an in-memory file rather than parse-only.
+// is a property of the operand's TYPE, not its syntax. So it is tested with
+// typescript-eslint's own tester, which parses every case as the program's
+// `file.ts` (tests/fixtures/typed-program/) and keeps the parser out of its
+// CI-only "single run" mode — that mode reads files from disk, never the
+// case's in-memory code, so under CI=true the checker saw none of it.
 const ruleTester = new RuleTester({
 	languageOptions: {
-		parser: tseslint.parser as never,
 		parserOptions: {
-			projectService: {
-				allowDefaultProject: ['*.ts*'],
-			},
-			tsconfigRootDir: import.meta.dirname,
-			// WHY: typescript-eslint infers a "single run" when CI=true and then
-			// builds its program without the default project's lib types, so
-			// `number[]` reads as `{}` and every valid case fails in CI only.
-			disallowAutomaticSingleRunInference: true,
+			project: './tsconfig.json',
+			tsconfigRootDir: path.join(
+				import.meta.dirname,
+				'tests',
+				'fixtures',
+				'typed-program',
+			),
 		},
 	},
 });

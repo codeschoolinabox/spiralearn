@@ -28,12 +28,9 @@ knows that `define` is special, or that `(1 2 3)` is a call rather than data.
 
 ## Where this sits
 
-A member of the [`scheming/`](../README.md) region. The admission rule is now
-**a member speaks only Scheme** — the stage-or-projection clause was struck on
-2026-09-18 (human ruling), because this module is about **reading quickly**
-rather than about a lifecycle phase, and a rule counting stages could not admit
-a second shape under one posture. **This module projects `read`, in two
-shapes.**
+A directory in [`languages/scm/lib/`](../README.md), Scheme's helpers. This
+module is about **reading quickly** rather than about a lifecycle phase. **It
+projects `read`, in two shapes.**
 
 Under the shared [`lib/`](../../../../lib/README.md) tier, so the tier's bar
 binds: it knows Scheme, and knows nothing of the study-lenses lifecycle, its
@@ -52,10 +49,7 @@ to frame, prefix or marker semantics must be made in both files
 ([§ Design commitments](#design-commitments)).
 
 **It imports no member and no member imports it.** It reaches `scan` by going
-down into `lib/`, never across into `reading/` — which is the shape that keeps
-the region's non-composition rule true [read: `../README.md`
-[§ Structural constraints](../README.md#structural-constraints) — "Entries do
-not import each other"].
+down into `lib/`, never across into `reading/`.
 
 ## Purpose, and why this is a second answer rather than a conversion
 
@@ -217,10 +211,9 @@ of them are this module's, and both are deliberate rather than accidental.
   both must alias one. The parallel name is kept because the two mean the same
   thing about two different trees; renaming one would hide that. **The key type
   is the only axis they differ on.** Both are built on a null prototype, so a
-  missed lookup returns `undefined` in either — a region rule rather than this
-  module's choice
-  ([`../README.md` § Structural constraints](../README.md#structural-constraints),
-  human ruling 2026-09-17).
+  missed lookup returns `undefined` in either — a rule `reading/` and this
+  module both carry rather than this module's choice (human ruling 2026-09-17;
+  stated in this module's [`DOCS.md`](./DOCS.md) and in `reading/`'s).
 - **`SexpPath` and `DatumPath`** share the `$.0.1.0` syntax and **not its
   meaning**. A step is an element index here; there it is `0` for a car and `1`
   for a cdr, so the same string walks a cons chain. **Neither type can detect
@@ -480,8 +473,7 @@ document and [`./types.ts`](./types.ts).
 
 ## Navigation
 
-- Up: [`../README.md`](../README.md) — the `scheming/` region and its admission
-  rule.
+- Up: [`../README.md`](../README.md) — `languages/scm/lib/`, Scheme's helpers.
 - Tier: [`../../../../lib/README.md`](../../../../lib/README.md) — the shared
   `lib/` tier.
 - [`./DOCS.md`](./DOCS.md) — this module's architectural sketch and decisions.

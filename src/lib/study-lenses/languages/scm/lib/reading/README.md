@@ -16,12 +16,13 @@ nested JS data that _stands for_ a Scheme datum, and stops. What any of it means
 
 ## Where this sits
 
-A member of the [`scheming/`](../README.md) region, which owns Scheme's `read`
-stage. Under the shared [`lib/`](../../../../lib/README.md) tier, so the tier's
-bar binds: this module knows Scheme, and knows nothing of the study-lenses
-lifecycle, its language levels, or its lenses. It **owns its contract and
-depends on no consumer** — a consumer imports these types and re-maps them into
-its own vocabulary; the dependency arrow points down into `lib/`, never up.
+A directory in [`languages/scm/lib/`](../README.md), Scheme's helpers; it owns
+Scheme's `read` stage. Under the shared [`lib/`](../../../../lib/README.md)
+tier, so the tier's bar binds: this module knows Scheme, and knows nothing of
+the study-lenses lifecycle, its language levels, or its lenses. It **owns its
+contract and depends on no consumer** — a consumer imports these types and
+re-maps them into its own vocabulary; the dependency arrow points down into
+`lib/`, never up.
 
 There are no barrel files here. [`read.ts`](./read.ts) is the entry point a
 consumer imports. **`read` is one stage in two halves, and only one of them
@@ -990,8 +991,7 @@ are under no obligation to do.
 
 ## Navigation
 
-- Up: [`../README.md`](../README.md) — the `scheming/` region and its admission
-  rule.
+- Up: [`../README.md`](../README.md) — `languages/scm/lib/`, Scheme's helpers.
 - Tier: [`../../../../lib/README.md`](../../../../lib/README.md) — the shared
   `lib/` tier.
 - [`./DOCS.md`](./DOCS.md) — this module's architectural sketch and decisions.

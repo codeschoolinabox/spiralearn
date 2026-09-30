@@ -409,4 +409,4 @@ Four more a caller should be able to answer without reading the code:
 - [`./data-model.md`](./data-model.md) — the data twin: what the shapes this
   machine produces are, once you are holding them.
 - [`./types.ts`](./types.ts) — the contract in TypeScript.
-- Up: [`../README.md`](../README.md) — the `scheming/` region.
+- Up: [`../README.md`](../README.md) — `languages/scm/lib/`, Scheme's helpers.

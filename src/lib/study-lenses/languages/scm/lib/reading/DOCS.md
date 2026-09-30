@@ -298,6 +298,23 @@ to hand over.
   binds the structural stage's own list too, not only the merge: unwinding a
   frame stack finds the innermost unclosed open first, and `(((` must still
   report its three failures at offsets 0, 1, 2.
+- **A published index keyed by a path is built on a null prototype** (human
+  ruling 2026-09-17). `Object.create(null)`, so a path a member never minted
+  reads as `undefined` rather than as an inherited `toString`. The keys are
+  machine-minted, but a consumer may hold an arbitrary string — one read out of
+  a DOM attribute, say — and a `Record` lookup is the only published place a
+  member can hand back something it never put there; on a plain object literal
+  the lookup returns a function typed as a span and the crash lands a frame
+  later on `.start` [measured: `node -e "console.log(typeof ({})['toString'])"`
+  → `function`]. It reaches `SpansByPath`, which both members declare, and
+  nothing else today — `PathsByOffset` is an array rather than a `Record`, so no
+  key of a caller's can reach it.
+
+  **The rule was stated ahead of either member implementing it.** `skimming/`
+  ships it on both surfaces. `reading/` shipped it in `4f4b661a`. The
+  alternative considered and rejected was recording the divergence as permanent:
+  it would have made "assume neither" a standing cost on every consumer holding
+  both, to save one line.
 
 ## Out of scope
 
@@ -362,8 +379,7 @@ to hand over.
   published narrowings, no part of `read`.
 - [`../lib/lexing/DOCS.md`](../lib/lexing/DOCS.md) — the lexical stage this
   module calls, and the seam's own architecture.
-- [`../README.md`](../README.md) — the region's own architecture: its boundary,
-  its structural constraints, and where its members are allowed to disagree.
+- [`../README.md`](../README.md) — `languages/scm/lib/`, Scheme's helpers.
 - [`../../../../lib/local-llm/DOCS.md`](../../../../lib/local-llm/DOCS.md) — the
   sibling whose `ok`-discriminated result and refusal-map shape this module
   follows.

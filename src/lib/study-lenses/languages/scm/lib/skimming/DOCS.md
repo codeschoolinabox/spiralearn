@@ -160,16 +160,14 @@ the boundary, before any of this runs.)
   recursion — the chain's length is the source's.
 - **Nothing here imports a member, and no member imports this.** The only import
   that crosses a directory is down into
-  [`../lib/lexing/`](../lib/lexing/DOCS.md), which keeps the region's
-  non-composition rule true as written.
-- **`spans` is built on a null prototype**, inherited from the region rather
-  than minted here
-  ([`../README.md` § Structural constraints](../README.md#structural-constraints),
-  human ruling 2026-09-17). `Object.create(null)`, so an unknown path is
-  `undefined` rather than an inherited member. Its keys are paths this module
-  minted, but a consumer may hold an arbitrary string — a lens reading one out
-  of a DOM attribute, say — and a `Record` lookup is the one place this module
-  could hand back something it never put there. On a plain object literal
+  [`../lib/lexing/`](../lib/lexing/DOCS.md).
+- **`spans` is built on a null prototype**, a rule `reading/` and this module
+  both carry rather than one minted here (human ruling 2026-09-17; `reading/`'s
+  DOCS states it too). `Object.create(null)`, so an unknown path is `undefined`
+  rather than an inherited member. Its keys are paths this module minted, but a
+  consumer may hold an arbitrary string — a lens reading one out of a DOM
+  attribute, say — and a `Record` lookup is the one place this module could hand
+  back something it never put there. On a plain object literal
   `spans['toString']` is a function typed as a span, and the crash lands a frame
   later on `.start` [measured: `node -e "console.log(typeof ({})['toString'])"`
   → `function`].
@@ -228,5 +226,4 @@ the boundary, before any of this runs.)
   a structural pair spans what it contains, and a synthesized terminator is
   zero-width at the end of its sibling car. The same holds for `misplaced-dot`,
   which `reading/` owes by contract and constructs nowhere.
-- [`../README.md`](../README.md) — the shelf, its bar, and the four rules more
-  than one entry has to agree on.
+- [`../README.md`](../README.md) — `languages/scm/lib/`, Scheme's helpers.

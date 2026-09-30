@@ -2,19 +2,9 @@
 
 # lib/scheming/lib
 
-Machinery two or more members of the [`scheming/`](../README.md) region share.
-**Not a member**: it owns no stage on the region's stage list
-(`source → read → import → expand → evaluate`), and is named for none. Members
-import **down** into here; nothing here imports a member, and nothing here
-composes or runs anything of its own.
-
-That shape is what keeps the region's **non-composition** rule true as written:
-members still do not import each other. The region's **admission** rule is a
-different matter — it is widened in this same change set to admit a projection
-member, and this directory does not claim to have saved it. What this directory
-does keep intact is the part that would otherwise have bent worst: a shared seam
-exists without any member importing another, and without the region growing a
-layer members reach through.
+Machinery two or more members of [`languages/scm/lib/`](../README.md) share.
+**Not a member**: members import **down** into here; nothing here imports a
+member, and nothing here composes or runs anything of its own.
 
 ## Why a nested `lib/` and not the parent directory
 
@@ -37,10 +27,11 @@ theoretical. This region takes the nested one, on three grounds:
 - **It is a house pattern with live instances.** `orchestrate/lib/`,
   `evaluators/lib/` and `lenses/lib/` are all nested `lib/` directories under a
   region, each with a README and no DOCS.md. This directory follows that shape.
-- **The alternative collides with the region's own rule.** A peer
-  `scheming/lexing/` would sit beside the members, be named for something that
-  is not on the stage list, and be a thing members import — colliding head-on
-  with "members do not import each other". The nesting is what avoids that.
+- **The alternative collided with the region's rule of the time.** A peer
+  `scheming/lexing/` would have sat beside the members, been named for something
+  not on the stage list, and been a thing members import — colliding head-on
+  with "members do not import each other" (a rule dropped 2026-09-30). The
+  nesting is what avoided that.
 
 **What the nesting does not do is make this change free.** **Nine** sentences in
 **three** committed documents are falsified in substance by this directory
@@ -66,11 +57,14 @@ that fixes it.
 > document was real: it lived from `3175e468` until `2845b560` deleted it on
 > 2026-09-18, one commit after `f5f9ceca` reframed the region as a shelf rather
 > than a module. Repointing the rows would falsify the record they exist to
-> keep. **A reader chasing the region's live rules wants
-> [`../README.md`](../README.md)** — § Structural constraints carries the
-> null-prototype ruling, and § The region's boundary carries what the region
+> keep. **A reader chasing the region's live rules wanted
+> [`../README.md`](../README.md)** — § Structural constraints carried the
+> null-prototype ruling, and § The region's boundary carried what the region
 > excludes. Noted 2026-09-20, after a handoff validator followed the five rows
-> and found nothing at the other end.
+> and found nothing at the other end. Re-pointed 2026-09-30, when `../README.md`
+> dropped its rules: the null-prototype ruling is now in
+> [`../reading/DOCS.md`](../reading/DOCS.md) and
+> [`../skimming/DOCS.md`](../skimming/DOCS.md).
 
 **The first five were on no earlier list**, and the shape of the miss is worth
 naming. The exact phrase "region-level `types.ts`" occurs in **one** of the nine
@@ -202,7 +196,6 @@ its own pair.
 
 ## Navigation
 
-- Up: [`../README.md`](../README.md) — the `scheming/` region and its admission
-  rule.
+- Up: [`../README.md`](../README.md) — `languages/scm/lib/`, Scheme's helpers.
 - Tier: [`../../../../lib/README.md`](../../../../lib/README.md) — the shared
   `lib/` tier and its bar.

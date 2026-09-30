@@ -15,7 +15,7 @@ contracts they will satisfy are in
 scm/
   README.md              this file
   lib/                   the Scheme shelf: reading, skimming, shapes, and the lexical sub-tier
-    README.md            the shelf's own document (Track B's), organized by Scheme's stage list
+    README.md            the shelf's own document — a place for Scheme's helpers
     reading/             the reader — a source string into the datums it contains, or typed failures
     skimming/            a projection of the same stage — a flat n-ary array, or cons cells
     shapes/              the shared Scheme shapes the drawings and lenses read
@@ -28,14 +28,12 @@ scm/
   levels/                ○ Track B's — six nested levels, six evaluators (TRACK-B-LAUNCH.md § 19.1)
 ```
 
-- [`lib/`](./lib/README.md) — the shelf: machinery that knows the language and
-  nothing of the package built on it, organized by Scheme's own stage list
-  (`source → read → import → expand → evaluate`). Its members are
-  [`reading/`](./lib/reading/README.md), which drains a whole source string into
-  the datums it contains with a two-way span projection tying each datum back to
-  its text, and [`skimming/`](./lib/skimming/README.md), a projection of the
-  same stage that drains the same string into a flat n-ary array for a tree view
-  or into cons cells for a box-and-pointer one;
+- [`lib/`](./lib/README.md) — the shelf: a place for Scheme's helpers. Its
+  members include [`reading/`](./lib/reading/README.md), which drains a whole
+  source string into the datums it contains with a two-way span projection tying
+  each datum back to its text, and [`skimming/`](./lib/skimming/README.md), a
+  projection of the same stage that drains the same string into a flat n-ary
+  array for a tree view or into cons cells for a box-and-pointer one;
   [`shapes/`](./lib/shapes/README.md) holds the shared shapes; beneath them
   [`lib/lexing/`](./lib/lib/lexing/README.md) holds the lexical seam they share
   — the shelf's sub-tier, kept as an inner `lib/` by the human's ruling ("I want
@@ -82,9 +80,8 @@ ledgered under § The layout transport, commit 7, in
 `.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md`). The
 shelf's own documents still speak from their former places — `lib/scheming/` for
 the shelf, `lenses/lib/scheme/` for the shapes, `lenses/lib/scheme-drawings/`
-for the drawings: a title `# lib/scheming`, the sentence "It sits under the
-shared lib/ tier", tree drawings, a ruling quoted with the shapes' former path —
-and so do Track B's dated handoffs under
+for the drawings: a title `# lib/scheming/lib`, tree drawings, a ruling quoted
+with the shapes' former path — and so do Track B's dated handoffs under
 `.planning-handoffs/scheme-lens-migration/`; those are the peer sessions' to
 rewrite, with the move map they hold (ledger rows 120–122). Nothing here is
 authored by Track A beyond this file and the two container READMEs under

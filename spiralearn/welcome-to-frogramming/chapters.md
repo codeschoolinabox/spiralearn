@@ -414,9 +414,9 @@ of LLM-collaborative Frogramming; traditional engineering is humans-only
 Frogramming. The house terms name the underlying stance; the wider vocabulary
 names specific working modes within it.
 
-## Learning objectives by layer
+### Learning objectives by layer
 
-### Layer 0 — Mastery
+#### Layer 0 — Mastery
 
 <em>(sparse — no code yet)</em>
 
@@ -424,7 +424,7 @@ names specific working modes within it.
   well enough to direct it precisely — _the notional machine is what gets
   programmed_
 
-### Layer 1 — Rhetoric
+#### Layer 1 — Rhetoric
 
 - 🥚 Articulate the four audiences of source code: 🧑‍💻 developers, 💻 the
   computer, users, 🤖 agents (LLMs)
@@ -446,7 +446,7 @@ names specific working modes within it.
 - 🥚 Understand why WtF constrains itself to Just Enough JavaScript and why
   those constraints are temporary
 
-### Layer 2 — Methodology
+#### Layer 2 — Methodology
 
 - 🥚 Distinguish Vibetoading from Frogramming by which audience they twin in
   depth (the user vs the notional machine) and by what they intentionally
@@ -465,7 +465,7 @@ names specific working modes within it.
   Vibetoading as an equally non-delegable practice (taught at gesture-level
   here, with referrals out to follow-on courses)
 
-### Layer 3 — Snippetry
+#### Layer 3 — Snippetry
 
 <em>(sparse at L3 in Ch0 — snippetry formalizes in Ch5)</em>
 
@@ -474,7 +474,7 @@ names specific working modes within it.
 - 🐣 Identify what you'd want to play with first, given the curriculum's
   trajectory
 
-### Layer 4 — Philosophy
+#### Layer 4 — Philosophy
 
 - 🥚 _(footnote/easter-egg)_ Notice the recursion in this preamble: the course
   is designed to do for you what it will ask you to do
@@ -594,9 +594,9 @@ included? Why `.info` and not `.log`? Is `.warn` ever appropriate here? Each
 choice communicates different things to the developer watching the console. The
 discipline of comments — _every word is a choice_ — extends here.
 
-## Learning objectives by layer
+### Learning objectives by layer
 
-### Layer 0 — Mastery
+#### Layer 0 — Mastery
 
 - 🥚 Recognize that source code is **static** (the text) — comments live here
 - 🥚 Recognize that program evaluation is **dynamic** (the runtime) — logs are
@@ -604,7 +604,7 @@ discipline of comments — _every word is a choice_ — extends here.
 - 🐣 Identify the `console` API as the developer-facing dynamic channel
   (devtools console = developer space, separate from user space)
 
-### Layer 1 — Rhetoric
+#### Layer 1 — Rhetoric
 
 - 🥚 Write comments that describe what a program should do and why
 - 🥚 Identify and apply comment conventions: inline (`//`), block (`/* */`),
@@ -623,7 +623,7 @@ discipline of comments — _every word is a choice_ — extends here.
   poetic examples of developer-to-developer communication)
 - 🥚 Top-level program comments — name and purpose at the top of every program
 
-### Layer 2 — Methodology
+#### Layer 2 — Methodology
 
 - 🥚 Recognize that "twinning the developer audience" is what programming
   culture has always done: _"Programs must be written for people to read, and
@@ -634,14 +634,14 @@ discipline of comments — _every word is a choice_ — extends here.
   grounds in the future reader's experience; an F-hat comment grounds in the
   mechanism the reader needs to understand
 
-### Layer 3 — Snippetry
+#### Layer 3 — Snippetry
 
 <em>(sparse)</em>
 
 - 🥚 _(future feature)_ Share code with others via save-to-gist / pop-up sandbox
   — early gesture toward Ch5's collaborative gist system
 
-### Layer 4 — Philosophy
+#### Layer 4 — Philosophy
 
 <em>(sparse — Ch1 is dense at L1, light elsewhere)</em>
 
@@ -978,129 +978,11 @@ Date instance methods: `getFullYear()`, `getMonth()` (0-indexed), `getDate()`,
 time, formatting, and internationalization — numbers and arithmetic applied to
 time as a domain.
 
-## Learning objectives by layer
+### Learning objectives by layer
 
-### Layer 0 — Mastery
+#### Layer 0 — Mastery
 
-#### NM core
-
-- 🥚 **Evaluation events**: a running program produces an ordered stream of
-  observable moments; the tracer captures these automatically; trace tables
-  record them by hand
-- 🥚 Static source code vs dynamic evaluation: reading a file vs running it
-- 🥚 Fix errors: parse errors (creation phase) vs runtime errors (evaluation
-  phase)
-- 🥚 Identify expressions as syntax that produces a value: operators, literals,
-  identifiers, calls, templates, property access, assignment
-- 🥚 Trace how a compound expression evaluates step by step: sub-expressions
-  resolve in order; precedence; parentheses
-- 🥚 **Resolve**: every expression produces exactly one value
-- 🥚 All operators (arithmetic, comparison, equality, logical, negation,
-  `typeof`, grouping, compound assignment, increment/decrement)
-- 🥚 **Implicit coercion**: the VM silently transforms types — a
-  _behind-the-scenes_ event, invisible in syntax
-- 🥚 **Asserting on expressions**: `console.assert(1 + 1 === 2)` as a claim
-  about what an expression resolves to
-- 🥚 Block scope as container; nested blocks
-- 🐣 Explicit type conversion vs implicit coercion: `Number()`, `String()`,
-  `Boolean()`, `parseInt`/`parseFloat`
-- 🥚 Binding lifecycle: declare → initialize → available → access / update
-- 🥚 `let` vs `const`: what each allows and what it communicates to the reader
-- 🥚 Variable names as communication choices: naming conventions (camelCase,
-  snake_case, CONSTANT_CASE, PascalCase)
-- 🥚 Log variable values; observe state change over time
-- 🥚 **Trace tables**: systematic notation of evaluation in steps-format and
-  values-format
-- 🥚 **Predictive stepping with a debugger**: predict → step → check →
-  investigate
-- 🥚 **Scope chain walk**: innermost → parent → global; miss/hit
-- 🥚 Block scope with variables: `let` declared inside `{}` is not accessible
-  outside
-- 🥚 **Asserting on bindings**: predict what a binding holds at a specific point
-- 🐣 Write code to satisfy assertions sprinkled through a script
-- 🥚 Conditionals: `if`/`else if`/`else`
-- 🥚 Ternary expressions
-- 🥚 While loops, do-while loops, for loops, for-of loops: reading and tracing
-- 🥚 `break` and `continue`
-- 🐣 Refactoring between equivalent loop forms
-- 🐣 Block scope inside control flow
-- 🐣 **Auto-boxing**: when a method is called on a primitive, the VM temporarily
-  wraps it
-- 🐣 **Prototype chain lookup**: one-hop lookup for primitives — a
-  _behind-the-scenes_ event parallel to scope chain lookup
-- 🐣 Reading `str.toUpperCase()` as: look up on `String.prototype` → call with
-  `str` as receiver
-- 🐔 The same mechanism for Number methods and RegExp methods
-
-#### Errors as information
-
-- 🥚 An error is not a personal failure and not the machine breaking; it is the
-  machine being precisely honest about a spec it can't interpret
-- 🥚 Read errors as information — locate the source line; categorize the failure
-  type
-
-#### Computational idioms (2A required; 2B required; ≥1 of 2C-2E; 2F optional)
-
-- 🥚 **2A Logic and Truthiness**: truthiness/falsiness; the six falsy values;
-  short-circuit evaluation (`&&` / `||` / `??`); logical compound assignment
-  (`&&=` / `||=` / `??=`)
-- 🥚 **2B Strings**: methods (measuring, accessing, searching, transforming,
-  extracting/replacing); template literals;
-  `String.fromCharCode`/`fromCodePoint`
-- 🐣 Optional chaining: `str?.method()`
-- 🥚 **2C Numbers and Math**: Math methods/constants; Number helpers; Number
-  prototype methods; floating-point representation; BigInt
-- 🐔 **2D Pattern Matching**: regex; `/pattern/flags`; `.test()`, `.match()`,
-  `.replace()` with regex
-- 🐔 **2E Integers and Bits**: bitwise operators; bit-level computation
-- 🐔 **2F Dates** _(optional)_: `Date.now()`, `new Date()` (sole `new` exception
-  in JEJ), date methods
-
-### Layer 1 — Rhetoric
-
-- 🥚 **PBIS Framework**: Purpose, Behavior, Implementation, Strategy — four
-  perspectives for reading any program simultaneously
-- 🥚 "Why not what" comments applied to programs with logic
-- 🥚 **Logging strategies**: structured `console.log` placement
-- 🐣 **Backtracing**: reasoning backwards from output to input
-- 🐣 **Describing programs**: close reading across all PBIS levels
-- 🐣 **Naming variables**: variable analysis → generic role-based names →
-  specific domain names → variable roles (fixed value, stepper, flag, gatherer,
-  holder, temporary)
-- 🥚 **Linting**: recognizing and fixing style issues automatically
-- 🐣 **Refactoring**: changing implementation or strategy without changing
-  program output
-- 🐣 **Code review**: structured template (behavior, goals, comments, linting,
-  variables)
-- 🐣 **Comparing programs**: same behavior, different approaches
-
-### Layer 2 — Methodology
-
-- 🥚 Wear the F hat consciously: predict-trace-verify is _F's bridging practice_
-  operationalized
-- 🐣 Recognize that the tracer is **both training wheels AND power tool** —
-  extends working memory beyond what can be held in head
-- 🐔 Discuss when verification by output is sufficient and when internal-event
-  prediction is required (the two-layer misconception mechanism)
-
-### Layer 3 — Snippetry
-
-- 🐣 Write a small snippet that uses one computational idiom in three different
-  ways
-- 🐣 Trace a snippet using one of the idioms you haven't yet chosen (e.g.,
-  regex); predict before running
-
-### Layer 4 — Philosophy
-
-<em>(sparse)</em>
-
-- 🥚 _(footnote)_ Notice that an "error" is the machine telling you _exactly_
-  where it can't interpret your specification. The machine's honesty is
-  information you can trust — unlike most channels in life
-
-### Layer 0 — Mastery
-
-#### NM core
+##### NM core
 
 - 🥚 **Evaluation events**: a running program produces an ordered stream of
   observable moments; the tracer captures these automatically; trace tables
@@ -1150,14 +1032,14 @@ time as a domain.
   `str` as receiver
 - 🐔 The same mechanism for Number methods and RegExp methods
 
-#### Errors as information
+##### Errors as information
 
 - 🥚 An error is not a personal failure and not the machine breaking; it is the
   machine being precisely honest about a spec it can't interpret
 - 🥚 Read errors as information — locate the source line; categorize the failure
   type
 
-#### Computational idioms (2A required; 2B required; ≥1 of 2C-2E; 2F optional)
+##### Computational idioms (2A required; 2B required; ≥1 of 2C-2E; 2F optional)
 
 - 🥚 **2A Logic and Truthiness**: truthiness/falsiness; the six falsy values;
   short-circuit evaluation (`&&` / `||` / `??`); logical compound assignment
@@ -1174,7 +1056,7 @@ time as a domain.
 - 🐔 **2F Dates** _(optional)_: `Date.now()`, `new Date()` (sole `new` exception
   in JEJ), date methods
 
-### Layer 1 — Rhetoric
+#### Layer 1 — Rhetoric
 
 - 🥚 **PBIS Framework**: Purpose, Behavior, Implementation, Strategy — four
   perspectives for reading any program simultaneously
@@ -1192,7 +1074,7 @@ time as a domain.
   variables)
 - 🐣 **Comparing programs**: same behavior, different approaches
 
-### Layer 2 — Methodology
+#### Layer 2 — Methodology
 
 - 🥚 Wear the F hat consciously: predict-trace-verify is _F's bridging practice_
   operationalized
@@ -1201,14 +1083,14 @@ time as a domain.
 - 🐔 Discuss when verification by output is sufficient and when internal-event
   prediction is required (the two-layer misconception mechanism)
 
-### Layer 3 — Snippetry
+#### Layer 3 — Snippetry
 
 - 🐣 Write a small snippet that uses one computational idiom in three different
   ways
 - 🐣 Trace a snippet using one of the idioms you haven't yet chosen (e.g.,
   regex); predict before running
 
-### Layer 4 — Philosophy
+#### Layer 4 — Philosophy
 
 <em>(sparse)</em>
 
@@ -1364,9 +1246,9 @@ The exercise teaches concretely what IDE tools do: by experiencing their
 absence, you understand what each tool was compensating for. The crutch is
 identified as a tool, not as essential infrastructure.
 
-## Learning objectives by layer
+### Learning objectives by layer
 
-### Layer 0 — Mastery
+#### Layer 0 — Mastery
 
 - 🥚 `prompt`, `alert`, `confirm`: user-facing I/O; devtools console is
   developer space, these are user space
@@ -1374,7 +1256,7 @@ identified as a tool, not as essential infrastructure.
 - 🥚 **emit events**: data crossing the computation/interaction boundary (the NM
   doc's I/O channel events)
 
-### Layer 1 — Rhetoric
+#### Layer 1 — Rhetoric
 
 - 🥚 Top-level doc comments: program name, purpose, and behavior
 - 🥚 Writing simple programs that process user input or perform string/number
@@ -1409,7 +1291,7 @@ identified as a tool, not as essential infrastructure.
   highlighting
 - 🐥 Appreciating concretely what IDE tools do (by experiencing their absence)
 
-### Layer 2 — Methodology
+#### Layer 2 — Methodology
 
 - 🥚 Wear the V hat consciously: prototype-test-iterate is V's bridging practice
   operationalized — even on tiny user programs
@@ -1427,14 +1309,14 @@ identified as a tool, not as essential infrastructure.
   the user's experience arises from interaction; the _concert_ is what your work
   serves
 
-### Layer 3 — Snippetry
+#### Layer 3 — Snippetry
 
 - 🐣 Write a snippet whose user-visible behavior is the same as another
   snippet's, but whose implementation/strategy differs
 - 🐣 Sketch a user interaction in plain English; predict what NM events would
   need to happen; implement and verify
 
-### Layer 4 — Philosophy
+#### Layer 4 — Philosophy
 
 <em>(sparse)</em>
 
@@ -1673,9 +1555,9 @@ V-corner work; done without any twin is the no-twin corner, not Vibetoading. The
 distinction matters because the practice that works and the practice that decays
 look similar from outside.
 
-## Learning objectives by layer
+### Learning objectives by layer
 
-### Layer 0 — Mastery
+#### Layer 0 — Mastery
 
 - 🥚 Recognize the visual NM view (`embody/` + study lenses) as the _direct_ NM
   view that complements the code text
@@ -1685,7 +1567,7 @@ look similar from outside.
 - 🐥 Evaluate LLM-generated traces for correctness — they often produce
   plausible-looking but wrong traces; identify why
 
-### Layer 1 — Rhetoric
+#### Layer 1 — Rhetoric
 
 - 🥚 Explain why an LLM is not a database or keyword-lookup system
 - 🥚 Describe what "predicting the next token" means in practical terms
@@ -1720,7 +1602,7 @@ look similar from outside.
 - 🐥 Debug LLM-generated code: detect bugs, identify root causes, fix them
 - 🐥 Full documentation generation and review
 
-### Layer 2 — Methodology
+#### Layer 2 — Methodology
 
 - 🥚 Use NM-grounded conversation explicitly: specify behavior in NM terms;
   predict-trace-verify the LLM's output against the NM
@@ -1750,14 +1632,14 @@ look similar from outside.
 - 🐔 **Code is content, not deliverable** — AI-generated code is material to
   study, not work-product to ship
 
-### Layer 3 — Snippetry
+#### Layer 3 — Snippetry
 
 - 🐣 Have an LLM produce a snippet you can predict-trace-verify; evaluate where
   its NM-model diverges from yours
 - 🐣 Use the LLM to surface affordances neither of you saw alone (the L2 → L3
   transition: defensive divergence-detection → offensive divergence-discovery)
 
-### Layer 4 — Philosophy
+#### Layer 4 — Philosophy
 
 - 🐣 Compare LLM "theory of mind" to human theory of mind: what transfers, what
   doesn't
@@ -1935,9 +1817,9 @@ develop your voice, and think with the medium. Whatever LLMs become next, _doing
 it yourself sometimes_ remains the practice that builds the model AI can't have
 for you.
 
-## Learning objectives by layer
+### Learning objectives by layer
 
-### Layer 0 — Mastery (maintenance mode)
+#### Layer 0 — Mastery (maintenance mode)
 
 - 🥚 Trace code with the full browser devtools debugging toolkit: breakpoints,
   conditional breakpoints, logpoints, `debugger` statements, step over/into/out,
@@ -1961,13 +1843,13 @@ for you.
 - 🐔 Explore "historic" vs "modern" JS: write the same thing using a historic
   idiom and its modern equivalent; trace both
 
-### Layer 1 — Rhetoric
+#### Layer 1 — Rhetoric
 
 - 🥚 Write a snippet for a specific audience beyond yourself; save as a gist
 - 🐥 Conduct a full self-review of one of your own snippets: PBIS,
   micro-decisions, NM trace, voice reflection
 
-### Layer 2 — Methodology
+#### Layer 2 — Methodology
 
 - 🥚 Name the major programming paradigms JS supports (imperative, functional,
   object-oriented, declarative); identify which paradigm a snippet uses
@@ -1983,7 +1865,7 @@ for you.
   unification — the merged form of the both-twins corner from the twin/process
   2×2 in ontology §4)
 
-### Layer 3 — Snippetry
+#### Layer 3 — Snippetry
 
 - 🥚 Write a snippet under a productive constraint (a single feature in 3 ways;
   a specific error on purpose; one loop + zero conditionals)
@@ -2015,7 +1897,7 @@ for you.
 - 🐣 _(cross-medium translation)_ Write something like _insomnicat.js_:
   translate a non-code concept into a small JS program
 
-### Layer 4 — Philosophy
+#### Layer 4 — Philosophy
 
 - 🐔 Articulate why Frogramming-for-its-own-sake remains valuable in an
   LLM-assisted world — your answer, grounded in your experience
@@ -2071,5 +1953,3 @@ guide what each region of each chapter delivers.
 - `assets/spiral-curriculum.png` and `assets/curriculum-spider-web.svg` — the
   topology + trajectory views
 - `study-lenses/` — the JEJ → NM → embody → lenses → orchestrator infrastructure
-
-<!-- markdownlint-disable-file MD024 — every chapter repeats the same "Learning objectives by layer" and layer headings; the file-level form keeps every cited line number in place -->

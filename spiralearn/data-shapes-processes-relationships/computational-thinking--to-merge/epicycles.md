@@ -24,7 +24,7 @@ Two positions sit in the source material and read as a contradiction.
 > computational thinking. Courses often try teaching both at once. I prefer to
 > teach programming language and composition skills first then build higher
 > level thinking on this foundation." \[read:
-> `from-a-job-application/ltp-ptl.md:4-6`]
+> `from-a-job-application/ltp-ptl.md:3-6`]
 >
 > "So this course will gradually interweave more complex forms of computational
 > thinking as it introduces the JEJ language features to express and manipulate

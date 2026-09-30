@@ -541,9 +541,9 @@ V-hand through Ch2, both hands named whole and accelerated in Ch3, and as a
 lifelong practice in Ch4. There is no recipe to memorize. You have already run
 one turn.
 
-## Learning objectives by layer
+### Learning objectives by layer
 
-### Layer 0 — Mastery
+#### Layer 0 — Mastery
 
 <em>(sparse — code is read and run here, never written)</em>
 
@@ -560,7 +560,7 @@ one turn.
 - 🥚 Recognize `null` as what `prompt` hands back on Cancel — a value that marks
   an absence, distinct from an empty answer
 
-### Layer 1 — Rhetoric
+#### Layer 1 — Rhetoric
 
 - 🥚 Articulate the four audiences of source code: 🧑‍💻 developers, 💻 the
   computer, users, 🤖 agents (LLMs)
@@ -591,7 +591,7 @@ one turn.
 - 🥚 Understand why F&V constrains itself to Just Enough JavaScript and why
   those constraints are temporary
 
-### Layer 2 — Methodology
+#### Layer 2 — Methodology
 
 - 🥚 Distinguish Vibetoading from Frogramming by which audience they twin in
   depth (the user vs the notional machine) and by what they intentionally
@@ -614,7 +614,7 @@ one turn.
   to this course's slice of design practice, with referrals out to the field for
   the deeper disciplines
 
-### Layer 3 — Snippetry
+#### Layer 3 — Snippetry
 
 <em>(sparse at L3 in Ch0 — snippetry formalizes in Ch4)</em>
 
@@ -623,7 +623,7 @@ one turn.
 - 🐣 Identify what you'd want to play with first, given the curriculum's
   trajectory
 
-### Layer 4 — Philosophy
+#### Layer 4 — Philosophy
 
 - 🥚 _(footnote/easter-egg)_ Notice the recursion in this preamble: the course
   is designed to do for you what it will ask you to do
@@ -1165,11 +1165,11 @@ string to a timestamp. Instance methods: `getFullYear()`, `getMonth()`
 computation programs cover elapsed time, formatting, and internationalization —
 numbers and arithmetic applied to time as a domain.
 
-## Learning objectives by layer
+### Learning objectives by layer
 
-### Layer 0 — Mastery
+#### Layer 0 — Mastery
 
-#### C0 — the machine and its events
+##### C0 — the machine and its events
 
 - 🥚 **Evaluation events**: a running program produces an ordered stream of
   observable moments; the tracer captures these automatically; trace tables
@@ -1181,7 +1181,7 @@ numbers and arithmetic applied to time as a domain.
 - 🥚 An error is not a personal failure and not the machine breaking; it is the
   machine being precisely honest about a spec it can't interpret
 
-#### C1 — bindings
+##### C1 — bindings
 
 - 🥚 Binding lifecycle: declare → initialize → available → access / update
 - 🥚 `let` vs `const`: what each allows and what it communicates to the reader
@@ -1193,7 +1193,7 @@ numbers and arithmetic applied to time as a domain.
 - 🥚 **Asserting on bindings**: predict what a binding holds at a specific point
 - 🐣 Write code to satisfy assertions sprinkled through a script
 
-#### C2 — strings, expressions, lookup
+##### C2 — strings, expressions, lookup
 
 - 🥚 Identify expressions as syntax that produces a value; trace how a compound
   expression evaluates step by step: sub-expressions resolve in order;
@@ -1208,7 +1208,7 @@ numbers and arithmetic applied to time as a domain.
 - 🥚 The transform methods (`toUpperCase` / `toLowerCase`, `trim`, `replace` /
   `replaceAll`): string in, string out, immediately recombinable
 
-#### C3 — conditionals on strings
+##### C3 — conditionals on strings
 
 - 🥚 Conditionals: `if` / `else if` / `else`; `switch` on strings; ternary
   expressions as the compact two-way form
@@ -1222,7 +1222,7 @@ numbers and arithmetic applied to time as a domain.
   value; defaults and guard clauses; logical compound assignment (`&&=` / `||=`
   / `??=`); optional chaining (`answer?.method()`)
 
-#### C4 — loops and counters
+##### C4 — loops and counters
 
 - 🥚 While loops, do-while loops, for loops, for-of loops: reading and tracing
 - 🥚 `break` and `continue`
@@ -1237,7 +1237,7 @@ numbers and arithmetic applied to time as a domain.
 - 🐣 `String.fromCharCode` / `fromCodePoint`: strings as sequences of encoded
   characters; `split` as a list of pieces to walk with `for-of`
 
-#### C5 — numbers, coercion, validation
+##### C5 — numbers, coercion, validation
 
 - 🥚 Explicit type conversion vs implicit coercion: `Number()`, `String()`,
   `Boolean()`, `parseInt` / `parseFloat` vs the VM's silent transformations
@@ -1252,7 +1252,7 @@ numbers and arithmetic applied to time as a domain.
 - 🥚 Truthiness completed: the six falsy values
 - 🥚 The validation discipline: cast → validate the cast → validate the range
 
-#### C6 — structure
+##### C6 — structure
 
 - 🥚 **Program structure pattern**: input + validation (while loop) → logic
   (conditional) → output
@@ -1264,7 +1264,7 @@ numbers and arithmetic applied to time as a domain.
   fix is upstream in the predictive model
 - 🐣 **Modifying programs**: one change at a time, predict, run, note the result
 
-#### Electives
+##### Electives
 
 - 🥚 **BigInt**: `42n`, `BigInt()`; `typeof 'bigint'`; no mixing with `number`
 - 🐔 **Regular Expressions**: `/pattern/flags`; `.test()`, `.match()`,
@@ -1273,7 +1273,7 @@ numbers and arithmetic applied to time as a domain.
 - 🐔 **Dates**: `Date.now()`, `new Date()` (sole `new` exception in JEJ), date
   methods
 
-### Layer 1 — Rhetoric
+#### Layer 1 — Rhetoric
 
 - 🥚 Write comments that explain _why_, not _what_; identify and apply comment
   conventions: inline (`//`), block (`/* */`), doc-style (`/** */`), `*`-aligned
@@ -1304,7 +1304,7 @@ numbers and arithmetic applied to time as a domain.
 - 🐥 Read and appreciate real comments from real codebases (funny, desperate,
   poetic examples of developer-to-developer communication)
 
-### Layer 2 — Methodology
+#### Layer 2 — Methodology
 
 - 🥚 Wear the F hat consciously: predict-trace-verify is _F's bridging practice_
   operationalized
@@ -1323,14 +1323,14 @@ numbers and arithmetic applied to time as a domain.
 - 🐔 Discuss when verification by output is sufficient and when internal-event
   prediction is required (the two-layer misconception mechanism)
 
-### Layer 3 — Snippetry
+#### Layer 3 — Snippetry
 
 - 🐣 Write a small snippet that uses one chain skill (a transform, a branch
   shape, a loop form) in three different ways
 - 🐣 Trace a snippet from an elective you haven't taken (e.g., regex); predict
   before running
 
-### Layer 4 — Philosophy
+#### Layer 4 — Philosophy
 
 <em>(sparse)</em>
 
@@ -1570,9 +1570,9 @@ premise of Ch3: **the LLM is a new beast — neither user nor notional machine �
 and it needs its own twinning.** You built a user-twin in this chapter and a
 machine-twin in Ch1; the next chapter asks what kind of twin an LLM deserves.
 
-## Learning objectives by layer
+### Learning objectives by layer
 
-### Layer 0 — Mastery
+#### Layer 0 — Mastery
 
 - 🥚 **emit events**: data crossing the computation/interaction boundary (the NM
   doc's I/O channel events)
@@ -1581,7 +1581,7 @@ machine-twin in Ch1; the next chapter asks what kind of twin an LLM deserves.
 - 🐣 Hold the deterministic/emergent split: NM events can be predicted;
   interaction events can only be hypothesized and observed
 
-### Layer 1 — Rhetoric
+#### Layer 1 — Rhetoric
 
 - 🥚 Treat prompt wording, alert text, and dialog sequencing as the program's
   **communication surface** — every word of it is a micro-decision aimed at the
@@ -1609,7 +1609,7 @@ machine-twin in Ch1; the next chapter asks what kind of twin an LLM deserves.
 - 🐔 Writing programs from unstructured guidance (plain English, word problems,
   your own ideas)
 
-### Layer 2 — Methodology
+#### Layer 2 — Methodology
 
 - 🥚 Wear the V hat consciously: propose-prototype-predict-observe-refine is V's
   bridging practice operationalized — even on tiny text-dialog programs
@@ -1638,7 +1638,7 @@ machine-twin in Ch1; the next chapter asks what kind of twin an LLM deserves.
   the user's experience arises from interaction; the _concert_ is what your work
   serves
 
-### Layer 3 — Snippetry
+#### Layer 3 — Snippetry
 
 - 🐣 Write a snippet whose user-visible behavior is the same as another
   snippet's, but whose implementation/strategy differs
@@ -1647,7 +1647,7 @@ machine-twin in Ch1; the next chapter asks what kind of twin an LLM deserves.
 - 🐣 Prototype one experience-goal three ways in ten minutes each — and let two
   of them die (disposability as a snippetry skill)
 
-### Layer 4 — Philosophy
+#### Layer 4 — Philosophy
 
 <em>(sparse)</em>
 
@@ -1961,9 +1961,9 @@ briefly to it in its closing moments. Whatever the delegation level, the anchor
 holds: **AI accelerates the cycle; it cannot run it for you** — the proposing,
 the observing, and the judgment that closes each turn have no substitute.
 
-## Learning objectives by layer
+### Learning objectives by layer
 
-### Layer 0 — Mastery
+#### Layer 0 — Mastery
 
 - 🥚 Recognize the visual NM view (`embody/` + study lenses) as the _direct_ NM
   view that complements the code text
@@ -1973,7 +1973,7 @@ the observing, and the judgment that closes each turn have no substitute.
 - 🐥 Evaluate LLM-generated traces for correctness — they often produce
   plausible-looking but wrong traces; identify why
 
-### Layer 1 — Rhetoric
+#### Layer 1 — Rhetoric
 
 - 🥚 Explain why an LLM is not a database or keyword-lookup system
 - 🥚 Describe what "predicting the next token" means in practical terms
@@ -2012,7 +2012,7 @@ the observing, and the judgment that closes each turn have no substitute.
 - 🐣 Use the LLM to widen a proposal space (five variations where you had one),
   then choose with the user-twin
 
-### Layer 2 — Methodology
+#### Layer 2 — Methodology
 
 - 🥚 Use NM-grounded conversation explicitly: specify behavior in NM terms;
   predict-trace-verify the LLM's output against the NM
@@ -2049,14 +2049,14 @@ the observing, and the judgment that closes each turn have no substitute.
 - 🐔 **Code is content, not deliverable** — AI-generated code is material to
   study, not work-product to ship
 
-### Layer 3 — Snippetry
+#### Layer 3 — Snippetry
 
 - 🐣 Have an LLM produce a snippet you can predict-trace-verify; evaluate where
   its NM-model diverges from yours
 - 🐣 Use the LLM to surface affordances neither of you saw alone (the L2 → L3
   transition: defensive divergence-detection → offensive divergence-discovery)
 
-### Layer 4 — Philosophy
+#### Layer 4 — Philosophy
 
 - 🐣 Compare LLM "theory of mind" to human theory of mind: what transfers, what
   doesn't
@@ -2244,9 +2244,9 @@ develop your voice, and think with the medium. Whatever LLMs become next, _doing
 it yourself sometimes_ remains the practice that builds the model AI can't have
 for you — the cycle stays yours to run.
 
-## Learning objectives by layer
+### Learning objectives by layer
 
-### Layer 0 — Mastery (maintenance mode)
+#### Layer 0 — Mastery (maintenance mode)
 
 - 🥚 Trace code with the full browser devtools debugging toolkit: breakpoints,
   conditional breakpoints, logpoints, `debugger` statements, step over/into/out,
@@ -2270,13 +2270,13 @@ for you — the cycle stays yours to run.
 - 🐔 Explore "historic" vs "modern" JS: write the same thing using a historic
   idiom and its modern equivalent; trace both
 
-### Layer 1 — Rhetoric
+#### Layer 1 — Rhetoric
 
 - 🥚 Write a snippet for a specific audience beyond yourself; save as a gist
 - 🐥 Conduct a full self-review of one of your own snippets: PBIS,
   micro-decisions, NM trace, voice reflection
 
-### Layer 2 — Methodology
+#### Layer 2 — Methodology
 
 - 🥚 Name the major programming paradigms JS supports (imperative, functional,
   object-oriented, declarative); identify which paradigm a snippet uses
@@ -2292,7 +2292,7 @@ for you — the cycle stays yours to run.
   unification — the merged form of the both-twins corner from the twin/process
   2×2 in ontology §4)
 
-### Layer 3 — Snippetry
+#### Layer 3 — Snippetry
 
 - 🥚 Write a snippet under a productive constraint (a single feature in 3 ways;
   a specific error on purpose; one loop + zero conditionals)
@@ -2324,7 +2324,7 @@ for you — the cycle stays yours to run.
 - 🐣 _(cross-medium translation)_ Write something like _insomnicat.js_:
   translate a non-code concept into a small JS program
 
-### Layer 4 — Philosophy
+#### Layer 4 — Philosophy
 
 - 🐔 Articulate why Frogramming-for-its-own-sake remains valuable in an
   LLM-assisted world — your answer, grounded in your experience
@@ -2380,5 +2380,3 @@ guide what each region of each chapter delivers.
 - `assets/spiral-curriculum.png` and `assets/curriculum-spider-web.svg` — the
   topology + trajectory views
 - `study-lenses/` — the JEJ → NM → embody → lenses → orchestrator infrastructure
-
-<!-- markdownlint-disable-file MD024 — every chapter repeats the same "Learning objectives by layer" and layer headings; the file-level form keeps every cited line number in place -->

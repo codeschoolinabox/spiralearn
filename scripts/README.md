@@ -530,14 +530,33 @@ what would be pushed, and one that cheks thecurrent tree"). Sketch:
   runs the workflow without a container.
 - **HEAD clone** — a depth-1 clone of HEAD's branch, made from this repository's
   local object store (never from `origin`), whose HEAD must equal the HEAD
-  recorded before cloning. Its `origin` is set to this repository's `origin`
-  URL, so the workflow sees the repository name it sees on GitHub (for a
-  repository with no `origin`, the dry run removes the clone's own `origin`,
-  which would name the local path, and the banner says so). It holds exactly
-  what `git push` would send: no uncommitted, staged, untracked or peer work.
+  recorded before cloning, or the given commit when one is named. Its `origin`
+  is set to this repository's `origin` URL, so the workflow sees the repository
+  name it sees on GitHub (for a repository with no `origin`, the dry run removes
+  the clone's own `origin`, which would name the local path, and the banner says
+  so). It holds exactly what `git push` would send: no uncommitted, staged,
+  untracked or peer work.
 - **push mode** — `npm run ci:act`: the job runs on the HEAD clone. Off `main`
   the workflow would run on GitHub through `pull_request`, not `push`; naming
   the job makes it run either way.
+- **given commit** — the commit push mode's `--head <sha>` names, as a full
+  object name (40 or 64 lowercase hex digits, as `git rev-parse HEAD` prints
+  it): `node scripts/ci-act.mjs --head <sha>`, or
+  `npm run ci:act -- --head <sha>` (without the `--`, npm keeps the flag for
+  itself). When one is named, the HEAD clone must be that commit or the run
+  stops before act starts, with exit `3`, so a commit landing between the moment
+  whatever runs the dry run reads HEAD and the clone is never checked in its
+  place (human ruling 2026-09-29, "R3: ci-act gets --head (Recommended)", for a
+  git pre-push hook that runs the dry run on the commit it pushes; a branch tip
+  that moved past the given commit is refused, not fetched around: human ruling
+  2026-09-29, "Refuse (as drafted)"). Push mode only.
+- **invocation** — what the command line asks for: the mode, and in push mode
+  the given commit, if any. One the dry run cannot read — `--head` without a
+  full object name after it, a second `--head`, `--head` with `--tree`, or any
+  argument other than `--tree`, `--head` and the name after `--head` (so
+  `--head=<sha>` and a bare object name are refused too) — stops the run with
+  exit `3` before the preflight, naming the argument and the accepted forms
+  (human ruling 2026-09-29, "Refuse it (Recommended)").
 - **tree mode** — `npm run ci:act:tree`: the job runs on a copy of the working
   tree as it stands — tracked files with their uncommitted changes and untracked
   files, minus what act's ignore matcher excludes (the repository's `.gitignore`
@@ -574,9 +593,13 @@ what would be pushed, and one that cheks thecurrent tree"). Sketch:
 - Not identical to GitHub: the runner image is a close copy of GitHub's, not
   GitHub's own; on an arm64 host amd64 is emulated, and a push-mode run took 403
   s (measured 2026-09-29).
-- A push-mode verdict covers the HEAD it names; a commit landing between the dry
-  run and the push is not covered. Two dry runs at once on one machine are
-  unsupported; what they do is unmeasured.
+- A push-mode verdict covers the HEAD it names — the given commit, when one is
+  named; a commit landing between the dry run and the push is not covered, and,
+  with no given commit, neither is one landing between the moment whatever runs
+  the dry run reads HEAD and the clone. Which commit to give, and judging that
+  it is the one being pushed, is that caller's; the dry run only refuses a clone
+  that is not it. Two dry runs at once on one machine are unsupported; what they
+  do is unmeasured.
 
 ### Exit
 
@@ -589,7 +612,13 @@ what would be pushed, and one that cheks thecurrent tree"). Sketch:
   SIGINT, and in push mode the HEAD clone is removed (human ruling 2026-09-29,
   "Always exit 1").
 - `2` — the preflight failed, or the HEAD clone could not be made or did not
-  match HEAD, with no interrupt. The message names what failed and its fix.
+  match the HEAD recorded before cloning, with no interrupt: the dry run could
+  not run here. The message names what failed and its fix.
+- `3` — the invocation could not be read, or the HEAD clone is not the given
+  commit, with no interrupt: the caller's mistake, or a branch that moved after
+  the caller read it, never a reason to run something else in its place (human
+  ruling 2026-09-29, "Own code 3, hook refuses (Recommended)"). The message
+  names what failed and its fix.
 
 ### Running
 
@@ -601,20 +630,26 @@ included, and that the result is not a verdict on the push.
 
 ### Tests
 
-The pure layer (act's argument list, the preflight result from its probes, the
-exit code from act's outcome, the banner, the git environment's isolation) is
-tested with injected values in `lib/ci-act/tests/`. The HEAD clone is proven in
-the integration tests of `scripts/tests/`, in throwaway repositories as
+The pure layer (the invocation from the arguments, act's argument list, the
+preflight result from its probes, the exit code from act's outcome, the banner,
+the git environment's isolation) is tested with injected values in
+`lib/ci-act/tests/`. The HEAD clone is proven in the integration tests of
+`scripts/tests/`, in throwaway repositories as
 [§ Staged-format checker](#staged-format-checker) describes: the clone holds
 HEAD's tree and none of a dirty edit, a staged file or an untracked file; it is
 shallow, sits directly under the temp root, and its own `origin` remote carries
 the repository's URL; an inherited `GIT_DIR` and `GIT_INDEX_FILE` pointing at
 another repository do not redirect it; a repository with no `origin` gives a
 clone with no remote; a branch other than the one HEAD is on is refused by the
-HEAD check; a failed stage leaves nothing under the temp root; and the source
-repository's status and index are unchanged. Verified by reading only: the
-HEAD-mismatch refusal for a commit landing mid-clone. Verified by hand, since it
-needs Docker: the act run itself, the clone's removal after a run, and the
-interrupt rule: a terminal interrupt and one sent to the entry alone, during
-Preflight, Stage (push mode) and Run, each exit `1`, leave no clone and no act
-container, and reach act once.
+HEAD check; a given commit that is not the branch's tip is refused, one that is
+its tip is the clone's HEAD, and a given commit that is the tip of a branch HEAD
+is not on is cloned though HEAD is elsewhere; a failed stage leaves nothing
+under the temp root; and the source repository's status and index are unchanged.
+Verified by reading only: the HEAD-mismatch refusal for a commit landing
+mid-clone when no commit is given; with one given, the same refusal is tested by
+giving a commit that is not the branch's tip. Verified by hand, since it needs
+Docker: a `--head` naming a commit that is not the branch's tip exits `3`
+through the entry, before act starts; the act run itself, the clone's removal
+after a run, and the interrupt rule: a terminal interrupt and one sent to the
+entry alone, during Preflight, Stage (push mode) and Run, each exit `1`, leave
+no clone and no act container, and reach act once.

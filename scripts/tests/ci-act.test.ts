@@ -221,6 +221,10 @@ describe('stageHeadClone against a throwaway repository', () => {
 			expect(failure).toBeInstanceOf(Error);
 		});
 
+		it.skip('marks the failure as could not stage', () => {
+			expect(failure).toMatchObject({ kind: 'could-not-stage' });
+		});
+
 		it('leaves nothing under the temp root', () => {
 			expect(readdirSync(temporaryRoot)).toEqual([]);
 		});
@@ -259,7 +263,140 @@ describe('stageHeadClone against a throwaway repository', () => {
 			expect(failure).toBeInstanceOf(Error);
 		});
 
+		it.skip('marks the failure as could not stage', () => {
+			expect(failure).toMatchObject({ kind: 'could-not-stage' });
+		});
+
 		it('leaves nothing under the temp root', () => {
+			expect(readdirSync(temporaryRoot)).toEqual([]);
+		});
+	});
+
+	describe('a given commit that is the branch’s tip', () => {
+		let repo: TempRepo;
+		let temporaryRoot: string;
+		let clone: HeadClone;
+		let tip: string;
+
+		beforeAll(() => {
+			repo = createTempRepo([]);
+			writeWorktreeFile(repo, 'a.md', 'a\n');
+			runGit(repo, ['add', 'a.md']);
+			runGit(repo, ['commit', '--quiet', '-m', 'base']);
+			tip = runGit(repo, ['rev-parse', 'HEAD']).stdout.trim();
+			temporaryRoot = mkdtempSync(path.join(tmpdir(), 'ci-act-test-'));
+			clone = stageHeadClone({
+				repositoryRoot: repo.worktree,
+				branch: 'main',
+				givenCommit: tip,
+				temporaryRoot,
+				environment: isolatedEnvironment(repo),
+			});
+		});
+		afterAll(() => {
+			removeTempRepo(repo);
+			rmSync(temporaryRoot, { recursive: true, force: true });
+		});
+
+		it.skip('the clone’s HEAD is the given commit', () => {
+			expect(clone.headSha).toBe(tip);
+		});
+	});
+
+	describe('a given commit that is the tip of a branch HEAD is not on', () => {
+		let repo: TempRepo;
+		let temporaryRoot: string;
+		let clone: HeadClone;
+		let sideTip: string;
+
+		beforeAll(() => {
+			repo = createTempRepo([]);
+			writeWorktreeFile(repo, 'a.md', 'a\n');
+			runGit(repo, ['add', 'a.md']);
+			runGit(repo, ['commit', '--quiet', '-m', 'base']);
+			runGit(repo, ['checkout', '--quiet', '-b', 'side']);
+			writeWorktreeFile(repo, 'side.md', 'side\n');
+			runGit(repo, ['add', 'side.md']);
+			runGit(repo, ['commit', '--quiet', '-m', 'side']);
+			sideTip = runGit(repo, ['rev-parse', 'HEAD']).stdout.trim();
+			runGit(repo, ['checkout', '--quiet', 'main']);
+			temporaryRoot = mkdtempSync(path.join(tmpdir(), 'ci-act-test-'));
+			clone = stageHeadClone({
+				repositoryRoot: repo.worktree,
+				branch: 'side',
+				givenCommit: sideTip,
+				temporaryRoot,
+				environment: isolatedEnvironment(repo),
+			});
+		});
+		afterAll(() => {
+			removeTempRepo(repo);
+			rmSync(temporaryRoot, { recursive: true, force: true });
+		});
+
+		it.skip('the clone’s HEAD is the given commit, not HEAD', () => {
+			expect(clone.headSha).toBe(sideTip);
+		});
+	});
+
+	describe('a given commit that is not the branch’s tip', () => {
+		let repo: TempRepo;
+		let temporaryRoot: string;
+		let failure: unknown;
+		let given: string;
+		let tip: string;
+
+		beforeAll(() => {
+			repo = createTempRepo([]);
+			writeWorktreeFile(repo, 'a.md', 'a\n');
+			runGit(repo, ['add', 'a.md']);
+			runGit(repo, ['commit', '--quiet', '-m', 'base']);
+			given = runGit(repo, ['rev-parse', 'HEAD']).stdout.trim();
+			writeWorktreeFile(repo, 'b.md', 'b\n');
+			runGit(repo, ['add', 'b.md']);
+			runGit(repo, ['commit', '--quiet', '-m', 'main moves on']);
+			tip = runGit(repo, ['rev-parse', 'HEAD']).stdout.trim();
+			temporaryRoot = mkdtempSync(path.join(tmpdir(), 'ci-act-test-'));
+			failure = errorFrom(() =>
+				stageHeadClone({
+					repositoryRoot: repo.worktree,
+					branch: 'main',
+					givenCommit: given,
+					temporaryRoot,
+					environment: isolatedEnvironment(repo),
+				}),
+			);
+		});
+		afterAll(() => {
+			removeTempRepo(repo);
+			rmSync(temporaryRoot, { recursive: true, force: true });
+		});
+
+		it.skip('throws, since the clone’s HEAD is not the given commit', () => {
+			expect(failure).toBeInstanceOf(Error);
+		});
+
+		it.skip('marks the failure as not the given commit', () => {
+			expect(failure).toMatchObject({ kind: 'not-the-given-commit' });
+		});
+
+		it.skip('names the given commit', () => {
+			expect(failure).toMatchObject({
+				message: expect.stringContaining(given),
+			});
+		});
+
+		it.skip('names the branch’s tip', () => {
+			expect(failure).toMatchObject({ message: expect.stringContaining(tip) });
+		});
+
+		it.skip('carries a fix naming the commit being pushed', () => {
+			expect(failure).toMatchObject({
+				fix: expect.stringContaining('commit being pushed'),
+			});
+		});
+
+		it.skip('leaves nothing under the temp root', () => {
 			expect(readdirSync(temporaryRoot)).toEqual([]);
 		});
 	});

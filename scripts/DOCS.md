@@ -486,7 +486,11 @@ tree as it stands (tree mode). Ubiquitous language and boundary live in
 
 Before any phase, the entry installs its SIGINT and SIGTERM handlers, in both
 modes, so an interrupt in any phase still ends the run as
-[README.md § CI dry run › Exit](./README.md#exit-2) states.
+[README.md § CI dry run › Exit](./README.md#exit-2) states. Then, with the
+handlers installed, it reads the invocation from its arguments, pure: the mode,
+and in push mode the given commit, if any. An invocation it cannot read prints
+what failed and its fix and exits 3, no phase having run — after the same
+interrupt re-check as any other exit-3 decision.
 
 1. **Preflight** — the entry first reads `git rev-parse --local-env-vars` and
    builds the isolated git environment, which the branch probe and Stage both
@@ -494,11 +498,16 @@ modes, so an interrupt in any phase still ends the run as
    `docker info` answers, and (push mode) HEAD's branch. Pure: the probes become
    a preflight result; a failure prints what failed and its fix and exits 2.
 2. **Stage** (push mode only) — the HEAD clone is made in a new directory under
-   the OS temp directory: HEAD recorded, a depth-1 clone of the branch the
-   preflight read from the local object store, its HEAD checked against the
-   recorded one, its `origin` set to the repository's (or removed). Every git
-   call runs in the isolated git environment. A failure removes the partly made
-   directory, prints its cause and exits 2.
+   the OS temp directory: HEAD recorded — or, when the invocation names a given
+   commit, that commit taken in its place — a depth-1 clone of the branch the
+   preflight read from the local object store, its HEAD checked against that
+   commit (the recorded HEAD, or the given commit), its `origin` set to the
+   repository's (or removed). Every git call runs in the isolated git
+   environment. A failure removes the partly made directory and names its kind:
+   the clone could not be staged (exit 2), or it is not the given commit (exit
+   3). The entry prints the failure's cause and fix and maps the kind to the
+   exit code; a clone that is not the given commit names the given commit and
+   the branch's tip, and its fix is to name the commit being pushed.
 3. **Run** — the entry prints the banner, then runs act in the HEAD clone (push
    mode) or the repository root (tree mode) with the argument list built from
    the run settings, its output streamed to the terminal. act runs in its own
@@ -511,46 +520,60 @@ modes, so an interrupt in any phase still ends the run as
    the entry waits for act to exit before the clone is removed; further
    interrupts are ignored. An interrupt takes precedence over every other
    outcome: the run exits 1, even where a Preflight or Stage failure that
-   followed it would otherwise exit 2, and even where act exits 0. The rule is
-   the entry's, not the verdict mapping's.
+   followed it would otherwise exit 2 or 3, and even where act exits 0. The rule
+   is the entry's, not the verdict mapping's.
 
 ### Data flow
 
 ```mermaid
 flowchart TD
-    A[mode, from --tree] --> B[probes: act, docker, HEAD branch]
+    A0[command-line arguments] -->|read, pure| A{invocation}
+    A -->|unreadable| X3[what failed and its fix, exit 3]
+    A -->|mode| B[probes: act, docker, HEAD branch]
+    A -.->|push mode: the given commit, if any| D
     B -->|judge, pure| C{preflight result}
     C -->|failed| X2[what failed and its fix, exit 2]
     C -->|push mode| D[HEAD clone in the OS temp dir]
     C -->|tree mode| E[repository root]
-    D -->|HEAD mismatch| X2
     D --> F[act, argument list from the run settings, pure]
     E --> F
     F -->|output streamed| G[act outcome]
     G -->|map, pure| H{exit code}
     H -->|0| Y[job passed]
     H -->|1| N[act nonzero or killed]
-    S[interrupt, any phase] -->|act, if running, gets one SIGINT; overrides exit 2| I[interrupted, exit 1]
+    S[interrupt, any phase] -->|act, if running, gets one SIGINT; overrides exit 2 and 3| I[interrupted, exit 1]
     S -.->|push mode, clone made| R
-    D -->|clone failed: Stage removes its partial directory| X2
+    D -->|could not stage: clone failed, or not the recorded HEAD; Stage removes its partial directory| X2
+    D -->|not the given commit: Stage removes its partial directory| X3
     G -.->|push mode, always: on exit, error| R[HEAD clone removed]
 ```
 
 ### Constraints
 
 - Fails loudly: a missing act, a silent Docker daemon, a detached HEAD in push
-  mode, or a clone that cannot be made ends the run with exit 2 and the reason.
-  There is no fallback that runs the workflow without a container. An interrupt
-  overrides this: a failure that follows an interrupt exits 1.
+  mode, or a clone that cannot be made ends the run with exit 2 and the reason;
+  an invocation it cannot read, or a clone that is not the given commit, with
+  exit 3 and the reason. The two codes stay apart so a caller can tell "the dry
+  run could not run here" from "the caller asked wrongly, or the branch moved"
+  (human ruling 2026-09-29, "Own code 3, hook refuses (Recommended)"). There is
+  no fallback that runs the workflow without a container. An interrupt overrides
+  this: a failure that follows an interrupt exits 1.
+- The given commit is compared whole with the clone's HEAD, which git reads as a
+  full object name, so `--head` takes a full object name, never an abbreviation.
+  The branch decides what is cloned and the comparison whether it runs: a branch
+  whose tip moved past the given commit fails the Stage. A name of the wrong
+  length for the repository's object format is not refused when the invocation
+  is read; it fails that comparison.
 - Preflight and Stage are synchronous, and Stage removes its own partial
   directory. So an interrupt during them is acted on at the next check: after
-  each phase, and before any exit-2 decision, the entry yields until the event
-  loop has polled once, so a pending signal is delivered — two immediate turns;
-  one is not enough, and a timer turn is not reliable, since an expired timer
-  runs before the poll (measured 2026-09-29 on node 20 and 22) — and re-checks;
-  an interrupt pending before Run means act is never started. During Run the
-  handler acts at once, sending act its one SIGINT. The entry holds the
-  interrupt state — the § 8 low-level exception in DEV.md, marked in its header.
+  each phase, and before any exit-2 or exit-3 decision, the entry yields until
+  the event loop has polled once, so a pending signal is delivered — two
+  immediate turns; one is not enough, and a timer turn is not reliable, since an
+  expired timer runs before the poll (measured 2026-09-29 on node 20 and 22) —
+  and re-checks; an interrupt pending before Run means act is never started.
+  During Run the handler acts at once, sending act its one SIGINT. The entry
+  holds the interrupt state — the § 8 low-level exception in DEV.md, marked in
+  its header.
 - Never binds the working tree into the container, never runs a git command that
   writes this repository's index or refs, and never fetches from or pushes to
   `origin`. The tool's own git calls — the preflight's branch probe and every
@@ -579,3 +602,6 @@ flowchart TD
   does not run them.
 - Deciding to push, and pushing — the human's.
 - Installing act or Docker — the preflight names the fix; the human runs it.
+- Which commit to give, and judging that it is the one being pushed — the
+  caller's (the pre-push hook's); the dry run only refuses a clone that is not
+  it, and what a caller does with exit 2 or 3 is the caller's too.

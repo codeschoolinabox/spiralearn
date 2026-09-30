@@ -1,15 +1,18 @@
 /**
  * The Stage phase (scripts/DOCS.md § CI dry run): make the HEAD clone of the
- * branch the preflight read. Records HEAD, clones that branch at depth 1 from
+ * branch the preflight read. Records HEAD — or takes the given commit in its
+ * place, when the invocation names one — clones that branch at depth 1 from
  * the repository's local object store into a new directory under the given temp
- * root, checks the clone's HEAD equals the recorded one, and sets the clone's
+ * root, checks the clone's HEAD equals that commit, and sets the clone's
  * `origin` to the repository's `origin` URL (or removes it when the repository
  * has none). Its git calls run in the isolated git environment, the
- * repository-local list read from `git rev-parse --local-env-vars`. Throws,
- * naming what failed, when any step fails; the partly made directory is
- * removed first.
+ * repository-local list read from `git rev-parse --local-env-vars`. Throws a
+ * `StageFailure` when any step fails — `not-the-given-commit` when a given
+ * commit is not the clone's HEAD, `could-not-stage` for every other failure —
+ * naming what failed and its fix; the partly made directory is removed first.
  *
  * @typedef {import('./types.mjs').HeadClone} HeadClone
+ * @typedef {import('./types.mjs').StageFailure} StageFailure
  */
 
 import { spawnSync } from 'node:child_process';
@@ -19,8 +22,12 @@ import { pathToFileURL } from 'node:url';
 import isolateGitEnvironment from './isolate-git-environment.mjs';
 
 /**
- * @param {{ repositoryRoot: string, branch: string, temporaryRoot: string,
+ * @param {{ repositoryRoot: string, branch: string,
+ *   givenCommit?: string | null, temporaryRoot: string,
  *   environment: Readonly<Record<string, string | undefined>> }} input
+ *   `givenCommit` is a full object name; absent or `null`, HEAD is recorded
+ *   instead. (Optional until Phase 1 wires the entry, which then makes it
+ *   required, so a caller that forgets it fails the typecheck.)
  * @returns {HeadClone}
  */
 export default function stageHeadClone({

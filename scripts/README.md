@@ -566,8 +566,8 @@ what would be pushed, and one that cheks thecurrent tree"). Sketch:
   files, minus what act's ignore matcher excludes (the repository's `.gitignore`
   files; not `core.excludesFile`). In a shared worktree the tree carries peers'
   uncommitted work too, so a tree-mode result is not a verdict on the push.
-- **interrupt** — SIGINT or SIGTERM received by the dry run itself, in any
-  phase. Distinct from act being **killed**, which is act's own death by any
+- **interrupt** — SIGINT, SIGTERM or SIGHUP received by the dry run itself, in
+  any phase. Distinct from act being **killed**, which is act's own death by any
   signal, from any source.
 - **verdict** — the job's outcome: it passes when every blocking step passes. A
   step the workflow marks `continue-on-error` may fail inside a passing job.
@@ -590,10 +590,11 @@ what would be pushed, and one that cheks thecurrent tree"). Sketch:
   flags in a `.actrc` — `~/.actrc`, one in the directory act runs in, or
   `$XDG_CONFIG_HOME/act/actrc` — still reach act.
 - Writes outside the repository: the HEAD clone in the OS temp directory,
-  removed when the run ends, including on an interrupt; act's caches under
-  `~/.cache/act` and `~/.cache/actcache`; Docker's runner image (1.63 GB,
-  measured 2026-09-29) and act's tool-cache volume, kept between runs; the job's
-  container and volumes are removed when the run ends, passing or failing.
+  removed when the run ends, including on an interrupt, though not when the dry
+  run is killed outright (SIGKILL); act's caches under `~/.cache/act` and
+  `~/.cache/actcache`; Docker's runner image (1.63 GB, measured 2026-09-29) and
+  act's tool-cache volume, kept between runs; the job's container and volumes
+  are removed when the run ends, passing or failing.
 - Not identical to GitHub: the runner image is a close copy of GitHub's, not
   GitHub's own; on an arm64 host amd64 is emulated, and a push-mode run took 403
   s (measured 2026-09-29).

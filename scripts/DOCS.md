@@ -484,8 +484,8 @@ tree as it stands (tree mode). Ubiquitous language and boundary live in
 
 ### Phases
 
-Before any phase, the entry installs its SIGINT and SIGTERM handlers, in both
-modes, so an interrupt in any phase still ends the run as
+Before any phase, the entry installs its SIGINT, SIGTERM and SIGHUP handlers, in
+both modes, so an interrupt in any phase still ends the run as
 [README.md § CI dry run › Exit](./README.md#exit-2) states. Then, with the
 handlers installed, it reads the invocation from its arguments, pure: the mode,
 and in push mode the given commit, if any. An invocation it cannot read prints
@@ -516,10 +516,10 @@ interrupt re-check as any other exit-3 decision.
 4. **Clean up** — the HEAD clone's directory (push mode) is removed however the
    run ends: on act's exit, on an error, and on an interrupt. act failing to
    start is a Run failure and exits 1. On the first interrupt, act (if running)
-   is sent one SIGINT, whichever of SIGINT or SIGTERM the entry received, and
-   the entry waits for act to exit before the clone is removed; further
-   interrupts are ignored. An interrupt takes precedence over every other
-   outcome: the run exits 1, even where a Preflight or Stage failure that
+   is sent one SIGINT, whichever of SIGINT, SIGTERM or SIGHUP the entry
+   received, and the entry waits for act to exit before the clone is removed;
+   further interrupts are ignored. An interrupt takes precedence over every
+   other outcome: the run exits 1, even where a Preflight or Stage failure that
    followed it would otherwise exit 2 or 3, and even where act exits 0. The rule
    is the entry's, not the verdict mapping's.
 
@@ -593,7 +593,8 @@ flowchart TD
   reaches act; two runs at once on one machine are unsupported; the runner image
   is a copy of GitHub's, not GitHub's; amd64 is emulated on an arm64 host; an
   entry killed outright (SIGKILL) leaves act running in its own process group,
-  and an act that never exits after its SIGINT holds the run open. Node 20 APIs.
+  and in push mode the HEAD clone in the OS temp directory; an act that never
+  exits after its SIGINT holds the run open. Node 20 APIs.
 
 ### Out of scope
 

@@ -32,7 +32,8 @@ import stageHeadClone from './lib/ci-act/stage-head-clone.mjs';
 /**
  * @typedef {object} RunState The entry's mutable state, shared with the
  *   signal handlers.
- * @property {boolean} interrupted Whether SIGINT or SIGTERM has arrived.
+ * @property {boolean} interrupted Whether SIGINT, SIGTERM or SIGHUP has
+ *   arrived.
  * @property {import('node:child_process').ChildProcess | null} act The running
  *   act process, if any.
  * @property {boolean} actSignalled Whether act has been sent its one SIGINT.
@@ -136,8 +137,8 @@ async function dryRun(mode, state) {
 }
 
 /**
- * The first SIGINT or SIGTERM marks the run interrupted and, if act runs,
- * sends it its one SIGINT; later ones are ignored.
+ * The first SIGINT, SIGTERM or SIGHUP marks the run interrupted and, if act
+ * runs, sends it its one SIGINT; later ones are ignored.
  *
  * @param {RunState} state
  */
@@ -149,6 +150,9 @@ function watchInterrupts(state) {
 	}
 	process.on('SIGINT', onInterrupt);
 	process.on('SIGTERM', onInterrupt);
+	// WHY SIGHUP too: act runs detached, so a hangup reaches only the entry,
+	// whose default action would kill it before act's SIGINT and the clean-up.
+	process.on('SIGHUP', onInterrupt);
 }
 
 /**

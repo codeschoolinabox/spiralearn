@@ -30,6 +30,7 @@ Educational content for learning to program, powered by
 | `npm run repo:facts`        | Emit measured repo facts (the oracle)                     |
 | `npm run typecheck:scripts` | Type-check `scripts/` (checked-JS project)                |
 | `npm run test:hooks`        | Behavioral suites for the `.claude` tool hooks            |
+| `npm run test:mutate`       | Mutation testing (StrykerJS); usage: `stryker.config.mjs` |
 
 ## Architecture
 

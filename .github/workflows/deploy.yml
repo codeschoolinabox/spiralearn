@@ -2,10 +2,10 @@ name: Deploy to GitHub Pages
 
 # Deploys only after CI passes on a push to main: this workflow starts when the
 # CI workflow completes, and the build job's `if` is the trust boundary. A
-# workflow_run run holds this repository's write token whatever triggered CI,
-# and the github-pages environment's branch policy sees the default branch, so
-# neither can tell a pull request's CI run from a push's. A manual dispatch
-# deploys without consulting CI.
+# workflow_run run holds this repository's token, with the permissions below,
+# whatever triggered CI, and under workflow_run the github-pages environment's
+# branch policy sees the default branch, so neither can tell a pull request's CI
+# run from a push's. A manual dispatch deploys without consulting CI.
 on:
   workflow_run:
     workflows: [CI]
@@ -58,7 +58,10 @@ jobs:
       cancel-in-progress: false
     steps:
       # CI runs can finish out of order, so deploy only while the built commit
-      # is still main's tip: an older commit never replaces a newer one.
+      # is still main's tip: an older commit never replaces a newer one. So a
+      # green commit superseded by a red or CI-skipped one never deploys; the
+      # site waits for a green tip. After each push: gh run list --workflow
+      # deploy.yml.
       - id: tip
         env:
           GH_TOKEN: ${{ github.token }}

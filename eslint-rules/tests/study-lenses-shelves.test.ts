@@ -14,10 +14,6 @@ import {
 	violatedShelf,
 } from '../study-lenses-shelves.mjs';
 
-// The suite is plain JavaScript in a .ts file: eslint-rules/ has no
-// TypeScript parser configured, so TS-only syntax here would be a parse error
-// under `npm run lint` (as no-iterable-spread.test.ts already is).
-
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const PACKAGE = 'src/lib/study-lenses/';
 // Not a region and outside every zone until the human's deletion lands

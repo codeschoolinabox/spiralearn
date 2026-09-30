@@ -32,11 +32,12 @@
 		// MD049 left at "consistent" fights prettier (which always wins — the
 		// pre-commit hook blocks what prettier would reformat), and pinning it
 		// to "underscore" surfaces every not-yet-formatted file: 97 -> 147
-		// repo-wide errors [measured: npm run lint:md]. Prettier owns emphasis,
+		// repo-wide errors [measured 2026-08-04: npm run lint:md, before the
+		// ignores that later cut the repo-wide count]. Prettier owns emphasis,
 		// same as it owns line length above.
 		"MD049": false,
 		// MD050 is pinned rather than disabled: "asterisk" is what Prettier emits
-		// and costs 0 errors today [measured: npm run lint:md], so it is a free
+		// and cost 0 errors [measured 2026-08-04: npm run lint:md], so it is a free
 		// guard rather than a fight.
 		"MD050": { "style": "asterisk" },
 		// Allow duplicate headings in sibling sections

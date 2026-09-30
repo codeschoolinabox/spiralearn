@@ -103,7 +103,8 @@ export default tseslint.config(
 			// for reference and held to no lint standard. The same glob keeps
 			// them out of tsconfig's include set and the vitest unit project;
 			// files src/pages/ still imports are type-checked through that
-			// import, and the browser project still runs their browser tests.
+			// import, and the browser project runs their browser tests locally; no
+			// CI step tests these trees.
 			'src/lib/*--deprecated*/**',
 			// The Scheme lens migration's archive: a byte-frozen copy of the
 			// disposable bench (taken 2026-09-18, so the loss ledger and the ux/

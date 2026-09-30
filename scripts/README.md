@@ -438,19 +438,21 @@ listing of changed paths and reading of blobs are the ones this checker uses
    the first whole word `prospective` or `retrospective`.
 4. **Shape** — within the extent, in this order: `work:` followed by a value,
    `twin-doc:` followed by a value, then the word `prospective` or
-   `retrospective`; a value is at least one non-blank character. A `ceremony:`
-   field between them is allowed, and so is its absence (human ruling
-   2026-09-24: "Ceremony key optional"). Separators, values and parenthesised
+   `retrospective`; a value holds at least one ASCII letter or digit, so a
+   separator such as `·` alone is not a value. A `ceremony:` field between them
+   is allowed, and so is its absence (human ruling 2026-09-24: "Ceremony key
+   optional"). Beyond that, separators, a value's content and parenthesised
    annotations are not judged.
 5. One recognized settings line passes the check. A body with none gets an
    `error` finding that shows the form with the human's level left open:
    `work: software · twin-doc: none · ceremony: <the human's level, or unset> · prospective`.
 6. Named non-matches: a line with no `twin-doc:`, or with no `prospective` or
-   `retrospective`; a line cut off from its continuation by a blank line; a line
-   in the subject. Named limits: an example line in the body — fenced or not —
-   counts, since the check reads shape; and a squash merge's message quotes the
-   squashed commits' messages, indented, so a settings line among them is
-   recognized.
+   `retrospective`; a `work:` or `twin-doc:` followed only by separators
+   (`work: · twin-doc: none · prospective`); a line cut off from its
+   continuation by a blank line; a line in the subject. Named limits: an example
+   line in the body — fenced or not — counts, since the check reads shape; and a
+   squash merge's message quotes the squashed commits' messages, indented, so a
+   settings line among them is recognized.
 7. The rule that the line carries `ceremony` — `unset` when nobody answered,
    never omitted ([DEV.md § ceremony](../DEV.md#ceremony)) — still binds; AR-5's
    settings-line check holds it, not this one.

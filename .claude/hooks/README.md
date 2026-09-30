@@ -29,7 +29,12 @@ reviews.
   governance-guard's matcher is `Bash`).
 - **registration** — the settings entry that makes a tool hook live. An
   unregistered hook is inert, and a registration binds a session only at session
-  start — which is why every hook lands with a restart-then-live-fire gate.
+  start, and only a session whose project directory is this repository's root
+  (the registration lives in this repository's project settings, which a session
+  rooted elsewhere does not load — measured 2026-09-29): a session rooted
+  anywhere else, even with this repository as an additional working directory,
+  runs unguarded. That is why every hook lands with a restart-then-live-fire
+  gate, fired from a session rooted here.
 - **payload** — the JSON object the harness writes to a tool hook's stdin. A
   `Bash`-matched payload carries a **command**; file-tool payloads differ and
   their hooks define their own terms in their amendments.

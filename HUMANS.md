@@ -433,17 +433,20 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
 - **`.claude/hooks/`** — two occupants. The governance-guard (denies bad command
   shapes: pathspec commits, autofix, markdownlint form, write-flags,
   `git stash`, index sweeps, git-hook bypasses — so a stash check is yours to
-  run). The governance-advisory (after an agent edits a governance doc, it
-  relays the checker's findings into that agent's context — invisible to you,
-  never blocking). After ANY hook edit: `npm run test:hooks` — the suites are
-  the layer's only behavioral contract.
+  run; it binds only a session whose project directory is this repository's
+  root, not one rooted elsewhere, even with this repository as an additional
+  working directory, since a session rooted elsewhere does not load this
+  repository's project settings — measured 2026-09-29). The governance-advisory
+  (after an agent edits a governance doc, it relays the checker's findings into
+  that agent's context — invisible to you, never blocking). After ANY hook edit:
+  `npm run test:hooks` — the suites are the layer's only behavioral contract.
 - **`.husky/`** — the git hooks. Pre-commit and pre-merge-commit block a commit
   recording a file prettier would reformat or cannot parse; commit-msg blocks a
   body without its settings line, and a commit that removes a
   `// PINNED(<reason>)` test ruling unless its body carries
-  `pin-change: <your sign-off, cited>`. The agent writes that line, so each one
-  is a claim of YOUR sign-off; list them with
-  `git log -E --grep='^[[:space:]]*pin-change:'`. Tested by
+  `pin-change: <your sign-off, cited>`; merges and reverts pass both checks. The
+  agent writes that line, so each one is a claim of YOUR sign-off; list them
+  with `git log -E --grep='^[[:space:]]*pin-change:'`. Tested by
   `npm run test:unit scripts/` (unit and temp-repo integration suites).
 - **`/btw` (`Cmd+;`)** — side-question overlay that does NOT enter the
   conversation context; use it for questions that don't need to steer the

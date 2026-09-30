@@ -1997,8 +1997,10 @@ restates.
   retired "staged diff must be exclusively yours" precondition; reconcile on
   contact rather than trusting them
   (`git grep -niE "exclusively (yours|mine)"`); several also still teach
-  `--no-verify` or `git stash`, both now denied
-  (`git grep -niE "no-verify|git stash"`).
+  `git commit --no-verify` or `git stash`, both now denied
+  (`git grep -niE "git commit.*--no-verify|git stash" -- .planning-handoffs/ 'START-HERE-*.md'`;
+  `git commit -n`, abbreviated flags and the bypass variables are denied too,
+  and this grep finds none of them).
 - **A script-driven fan-out inherits this form only through the worker
   contract.** Workers spawned by a workflow script carry the pathspec discipline
   because they are spawned as `tdd-worker`, not because a script is driving

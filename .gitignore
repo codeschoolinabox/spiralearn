@@ -49,3 +49,6 @@ src/lib/study-lenses/languages/scm/sandbox/reader.bundle.js
 # StrykerJS (npm run test:mutate): its sandbox and its incremental file and reports
 /.stryker-tmp/
 /reports/
+
+# vitest coverage output (the trial reads the text reporter; this guards the default directory)
+/coverage/

@@ -90,6 +90,7 @@
 		"@types/unist": "^3.0.3",
 		"@typescript-eslint/rule-tester": "^8.57.1",
 		"@vitest/browser": "^2.1.9",
+		"@vitest/coverage-v8": "2.1.9",
 		"esbuild": "0.21.5",
 		"eslint": "^9.18.0",
 		"eslint-config-prettier": "^10.1.0",

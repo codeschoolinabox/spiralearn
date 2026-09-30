@@ -10,15 +10,16 @@ repo. Nothing here ships with the Docusaurus site build.
 
 ## Inventory
 
-| Script                      | What it does                                                                                  | npm entry                               |
-| --------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------- |
-| `lint-all.mjs`              | Compound linter: eslint (code + `.mdx`), markdownlint-cli2, ls-lint                           | `npm run lint`                          |
-| `lint-fix-study-lenses.mjs` | The one sanctioned, scoped autofix (study-lenses tree only)                                   | `npm run lint:fix:study-lenses`         |
-| `check-governance.mjs`      | Governance checker: verifies the governance corpus keeps naming things that exist             | `npm run check:governance`              |
-| `repo-facts.mjs`            | Measured-facts oracle: prints the numbers governance keeps misquoting, live                   | `npm run repo:facts`                    |
-| `check-staged-format.mjs`   | Staged-format checker: the pre-commit and pre-merge-commit prettier check                     | `npm run check:staged-format`           |
-| `check-commit-message.mjs`  | Commit-message checker: the commit-msg check of the settings line, pin removals, word ceiling | `npm run check:commit-message`          |
-| `ci-act.mjs`                | CI dry run: runs `.github/workflows/ci.yml` locally under act, on HEAD or on the working tree | `npm run ci:act`, `npm run ci:act:tree` |
+| Script                      | What it does                                                                                                                 | npm entry                                                       |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `lint-all.mjs`              | Compound linter: eslint (code + `.mdx`), markdownlint-cli2, ls-lint                                                          | `npm run lint`                                                  |
+| `lint-fix-study-lenses.mjs` | The one sanctioned, scoped autofix (study-lenses tree only)                                                                  | `npm run lint:fix:study-lenses`                                 |
+| `check-governance.mjs`      | Governance checker: verifies the governance corpus keeps naming things that exist                                            | `npm run check:governance`                                      |
+| `repo-facts.mjs`            | Measured-facts oracle: prints the numbers governance keeps misquoting, live                                                  | `npm run repo:facts`                                            |
+| `check-staged-format.mjs`   | Staged-format checker: the pre-commit and pre-merge-commit prettier check                                                    | `npm run check:staged-format`                                   |
+| `check-commit-message.mjs`  | Commit-message checker: the commit-msg check of the settings line, pin removals, word ceiling                                | `npm run check:commit-message`                                  |
+| `ci-act.mjs`                | CI dry run: runs `.github/workflows/ci.yml` locally under act, on HEAD or on the working tree                                | `npm run ci:act`, `npm run ci:act:tree`                         |
+| `pre-push.mjs`              | Pre-push hook: refuses a push of anything but HEAD, then runs the CI dry run, or ci.yml's blocking steps on the working tree | `npm run hook:pre-push` (git runs it through `.husky/pre-push`) |
 
 **Standing rule:** new checks get their own npm script — never added to
 `lint-all.mjs`, and never a blocking CI step while repo-wide lint debt burns
@@ -242,9 +243,10 @@ writes, no stash). Fixing is the committer's own step. Sketch:
 The terms both git-hook checkers share are defined here, once;
 [§ Commit-message checker](#commit-message-checker) uses them as they stand.
 
-- **git hook** — a script git runs at a commit event, here through husky
-  (`.husky/pre-commit`, `.husky/pre-merge-commit`, `.husky/commit-msg`).
-  Distinct from a _tool hook_ (the harness's, under `.claude/hooks/`).
+- **git hook** — a script git runs at a commit or push event, here through husky
+  (`.husky/pre-commit`, `.husky/pre-merge-commit`, `.husky/commit-msg`, and
+  `.husky/pre-push`, [§ Pre-push hook](#pre-push-hook)). Distinct from a _tool
+  hook_ (the harness's, under `.claude/hooks/`).
 - **checker** and **check** — as in [§ Governance checker](#governance-checker):
   a checker is the whole tool; a check is one verification it runs. This checker
   runs one, the **commit-blob check** (human ruling 2026-09-24, "Checker +
@@ -653,3 +655,235 @@ through the entry, before act starts; the act run itself, the clone's removal
 after a run, and the interrupt rule: a terminal interrupt and one sent to the
 entry alone, during Preflight, Stage (push mode) and Run, each exit `1`, leave
 no clone and no act container, and reach act once.
+
+## Pre-push hook
+
+The git hook that runs before a push. Git runs it after `git push` has talked to
+the remote and before it sends anything, to stop a push CI would fail. It
+refuses a push of anything other than HEAD, then runs
+[§ CI dry run](#ci-dry-run) on HEAD, or — when the dry run cannot run — ci.yml's
+blocking steps on the working tree (human ruling 2026-09-29: "is it possible to
+run ci:act as a pre-push hook? including it in general workflows is wasteful and
+slowing"; "can the pre-push hook check for docker and run ci:act if it's
+available, otherwise keep the full-suite npm script as blocking? --no-verify can
+be my human perogative, manually added ot he push command"; picks "ci.yml's
+blocking steps (Recommended)" and "Refuse with a message (Recommended)").
+Sketch: [DOCS.md § Pre-push hook](./DOCS.md#pre-push-hook).
+
+### Ubiquitous language
+
+The terms of [§ Staged-format checker](#staged-format-checker) — git hook and
+fails closed (here: exit `2`) — mean the same here, and so do § CI dry run's
+HEAD clone and given commit. **Peer** is widened: another session working in the
+same worktree, whether or not it stages.
+
+- **push line** — one line of what git hands the hook on stdin: the local ref,
+  the local object, the remote ref and the remote object, as `git help githooks`
+  states. A deletion's local ref is `(delete)` and its local object all zeros; a
+  local commit named by something git cannot expand (`HEAD~`, an object name)
+  arrives as it was typed. The hook reads stdin whole before anything runs
+  (human ruling 2026-09-29, "Confirm: read stdin").
+- **pushes HEAD** — said of a push line whose local object, peeled to a commit,
+  is HEAD's commit. Judged by commit, never by name: `main`, `HEAD:main`,
+  `<sha>:main`, HEAD pushed to another branch, and a tag at HEAD all push HEAD
+  (human ruling 2026-09-29, "By commit (Recommended)").
+- **HEAD facts** — what the hook reads from the pushed repository for its
+  judgement: HEAD's commit, and each push line's local object peeled to a
+  commit, or to nothing when it names no commit or is not in the repository.
+- **push judgement** — what at least one push line and the HEAD facts come to:
+  refused, naming every refused line, or a push check of HEAD's commit.
+- **refusal** — the hook stops the push without sending it: before any push
+  check, for push lines that do not push HEAD, naming every one with what failed
+  and its fix (the pick "Refuse with a message (Recommended)" above); or after
+  the dry run's exit `3`, printing the dry run's own message and fix. One
+  refusing line refuses the whole push (human ruling 2026-09-29, "Judge each;
+  one check (Recommended)"). Its fix depends on the line's kind:
+  - **not HEAD** — the line's commit is not HEAD's. The fix is to push HEAD, or
+    the human's `--no-verify`; never to check the other commit out, which in a
+    shared worktree would move HEAD under every peer.
+  - **not a commit** — the line's object peels to no commit (a tag of a tree,
+    say). The fix is the human's `--no-verify`.
+  - **deletion** — the line deletes a remote ref and pushes no commit; its fix
+    names `--no-verify` (human ruling 2026-09-29, "Refuse, fix names --no-verify
+    (Recommended)").
+- **nothing to push** — no push lines. git 2.39 runs the hook even when every
+  ref is up to date (a test pins it once Phase 1 enables it), and is believed to
+  leave out of stdin the refs it has already rejected (unmeasured), so a push
+  whose every ref git rejects would arrive empty too. The hook passes with one
+  line printed and runs no check (human ruling 2026-09-29, "Pass, one line
+  printed (Recommended)"); git then reports any rejection itself.
+- **push check** — what a push that pushes HEAD gets: once per push, however
+  many lines it has and whatever the remote (human ruling 2026-09-29, "Every
+  remote (Recommended)"). It is the dry run, or the fallback.
+- **the dry run** — § CI dry run in push mode, with HEAD's commit as its given
+  commit. It probes act and Docker itself; the hook probes neither (human ruling
+  2026-09-29, "D: ci-act probes; 2 → fallback"). Its exit `2` (it could not run
+  here) sends the hook to the fallback; its exit `3` (the clone is not the given
+  commit — HEAD moved after the hook read it — or its invocation was wrong) is a
+  refusal, never a fallback (human ruling 2026-09-29, "Own code 3, hook refuses
+  (Recommended)"). It keeps its own rule that nothing runs the workflow without
+  a container; the fallback lives only here.
+- **dry-run outcome** — what the dry run's end means to the hook: passed (exit
+  `0`), not run (exit `2`), refused (exit `3`), or failed (exit `1`, any other
+  status, or a death by signal — a signal never sends the hook to the fallback).
+- **excluded commands** — the `run:` commands the fallback leaves out, each
+  compared whole: today only `npm ci`, which would rewrite the shared
+  `node_modules`.
+- **fallback** — the dry run's job's `run:` steps less the excluded commands,
+  read from the working tree's ci.yml at each push (human ruling 2026-09-29,
+  "Read ci.yml at run time") and run on the working tree as it stands with
+  `CI=true` (human ruling 2026-09-29, "Working tree"; "Set CI=true
+  (Recommended)"), in ci.yml's order, stopping after the first blocking step
+  that fails, as a GitHub job does. Today typecheck, format:check, test:unit and
+  build block, and lint runs and never blocks, as ci.yml's `continue-on-error`
+  marks it. It runs whenever the dry run exits `2` — a silent Docker daemon, a
+  missing act, a detached HEAD, or a HEAD clone that could not be made — and
+  says so loudly (human ruling 2026-09-29, "Loud (Recommended)"). **It is not a
+  verdict on the push:** it judges the tree, with every uncommitted and
+  untracked file in it, peers' included.
+- **fallback step** — one of the job's `run:` steps as the fallback runs it: a
+  plain command, run without a shell, blocking unless ci.yml marks it
+  `continue-on-error: true`. The hook reads an allow-list: a one-line `- run:`
+  whose words use only letters, digits and `@ % + = : , . / _ -` (nothing a
+  shell would interpret), with no key under it but `continue-on-error: true`; a
+  `- uses:` step, which the fallback skips, may carry only a `with:` block; no
+  step may carry a `name:`; and the job and the workflow carry no `env:` or
+  `defaults:`, and the job no `if:`, `container:`, `services:` or `strategy:`.
+  Anything else — a `run: |` block, a named step, a quote, `&&`, `$`, a step's
+  `if:` — makes the hook fail closed rather than misrun or skip the step.
+- **fallback outcome** — what the fallback's steps come to: it passes only when
+  at least one blocking step ran and every blocking step ran and passed.
+- **interrupt** — SIGINT, SIGTERM or SIGHUP received by the hook itself, in any
+  phase. The running child's process group is sent one SIGINT and waited for.
+- **time limit** — 20 minutes over the whole hook, the dry run and the fallback
+  together (human ruling 2026-09-29, "Wall-clock limit, blocks"; "20 min").
+  Reaching it ends the push check as an interrupt does.
+- **run lock** — a second push check never starts while one runs (human ruling
+  2026-09-29, "Single-run lock (Recommended)"). The lock is one file per user,
+  named with the user's id, in the OS temp directory, whatever the repository or
+  worktree, since two dry runs at once are unsupported; it is created
+  exclusively and holds the hook's process id and, once a child starts, the
+  child's process-group id. A second hook finds it and stops, naming both ids
+  and the lock's path; a lock is taken over only when neither the hook nor the
+  child's group still runs. (The per-user scope and the takeover rule are design
+  choices within the ruling.) An `npm run ci:act` started outside the hook does
+  not take the lock, so it can still overlap a push check.
+- **push bypasses** — `git push --no-verify` skips the hook without running it,
+  and it is the human's (the ruling above: "--no-verify can be my human
+  perogative"). `HUSKY=0` is a second, silent skip the human holds beside it:
+  husky's own runner exits 0 before the hook runs (human ruling 2026-09-29,
+  "Name it as a 2nd skip (Recommended)"). § Staged-format checker's bypass,
+  `SKIP_GOVERNANCE_HOOKS=1`, does not reach this hook (human ruling 2026-09-29,
+  "No, commit hooks only (Recommended)"). Neither push bypass is an agent's:
+  `--no-verify` is the human's by the ruling above, and setting `HUSKY` is
+  forbidden to agents by
+  [AGENTS.principal.md § Git Policy](../AGENTS.principal.md#git-policy), which
+  also leaves pushing itself to the human.
+
+### Boundary
+
+- Reads stdin whole before it spawns anything, HEAD, each push line's local
+  object peeled to a commit, and — when the fallback runs — the working tree's
+  ci.yml and `package.json`'s `engines`. The two arguments git passes (the
+  remote's name and URL — the URL twice for a push to a URL) are not used. A
+  terminal on stdin is refused at once rather than waited on.
+- Its git calls and its children run without the variables
+  `git rev-parse --local-env-vars` lists as repository-local, as § CI dry run's
+  do, so no value git exported for the push redirects them.
+- The pushed repository is the one git runs the hook in, while the dry run finds
+  its repository from where its own script lives. So before any push check the
+  hook refuses to go on unless the two are the same repository: the push check
+  then always judges the repository being pushed, and a test in a throwaway
+  repository never reaches the dry run.
+- Never writes this repository's index, stash, refs or configuration, never
+  fetches, and never pushes: the push is git's.
+- Writes the run lock, and removes the lock it took (never another hook's) when
+  it ends; and what the push check writes: the dry run, what § CI dry run ›
+  Boundary says; the fallback, what its steps write into the working tree —
+  `build/` and `.docusaurus/` (gitignored; a peer's running `npm start` uses
+  `.docusaurus/` too) and caches under `node_modules/`.
+- The fallback runs on the host and on the first `node` on the pusher's `PATH`,
+  not in the runner image. Its banner names that node's version beside
+  `package.json`'s `engines`, and the steps run either way (human ruling
+  2026-09-29, "Name both, run anyway"). A passing fallback can hide a failure at
+  HEAD behind an uncommitted file, and cannot see a lockfile change.
+- The dry run checks ci.yml as committed at HEAD; the fallback reads the working
+  tree's copy, so a peer's uncommitted edit to it changes which steps run. A dry
+  run that fails for its own infrastructure — the image or an action cannot be
+  pulled, Docker fails mid-run — exits `1`, so the push is blocked, never sent
+  to the fallback; and a first run that must pull the runner image (1.63 GB) can
+  pass the time limit and block too.
+- Neither push check covers GitHub's own runner, a `pull_request` run on the
+  merge commit, `.github/workflows/deploy.yml`, or the browser test project.
+- The connection stays open. git runs the hook after it has talked to the
+  remote, so an SSH connection idles for the length of the push check — 403 s
+  and 652 s on two dry runs measured 2026-09-29, more when the runner image must
+  first be pulled. Whether GitHub drops it in that time is unmeasured and
+  accepted (human ruling 2026-09-29, "Accept, measure live"): if it drops, the
+  push fails after the hook passed, and a re-push runs the push check again.
+- Its code is the working tree's: husky runs `.husky/pre-push` from the working
+  tree, so a peer's uncommitted edit to it, to `scripts/pre-push.mjs` or to
+  `lib/pre-push/` changes the push check for everyone, and a deleted
+  `.husky/pre-push` skips it silently.
+- Stated limits: a child that ignores its SIGINT holds the push open, past the
+  time limit; SIGKILL to the hook leaves the child's process group running, and
+  its run lock with it, until that group ends — except in the moment between the
+  child's start and its group being recorded; two hooks that find the same stale
+  lock at once can both take it over; whether git itself outlives a terminal
+  Ctrl-C while the hook cleans up, and whether a remote with several push URLs
+  runs the hook once per URL, are unmeasured. A push cancelled from outside the
+  terminal can leave its push check running; the run lock turns the retry into a
+  stop naming it.
+- Not covered: a push made with a push bypass, from another clone, or from
+  GitHub's web interface.
+
+### Exit
+
+- `0` — the push check passed, or there was nothing to push. git sends the push.
+- `1` — the push check failed: the dry-run outcome was failed, or the fallback
+  outcome was failed; or the time limit was reached, or the hook was
+  interrupted, in any phase.
+- `2` — the hook could not run: a terminal on stdin, a malformed push line, a
+  failing git call, a pushed repository that is not the scripts' own, a ci.yml
+  step the hook cannot read, another push check holding the run lock, or any
+  error the hook did not expect (it catches every one). It fails closed; the
+  message names what failed and its fix.
+- `3` — the push was refused: push lines that do not push HEAD, each printed
+  with its fix, or the dry run's exit `3`, its message and fix printed (human
+  ruling 2026-09-29, "Align: 2 couldn't run, 3 refused (Recommended)").
+
+Any exit other than `0` makes git abort the push without sending anything.
+
+### Running
+
+`.husky/pre-push` runs `node scripts/pre-push.mjs "$@"`: git passes the remote's
+name and URL as arguments and the push lines on stdin. By hand, with push lines
+in a file: `npm run hook:pre-push -- origin <url> < <file>` (human ruling
+2026-09-29, "`hook:pre-push`"). It needs node 20 or later — the first `node` on
+the pusher's `PATH`, so a git client that does not load the pusher's shell setup
+can reach an older one, and the hook then fails and blocks the push; husky runs
+`${XDG_CONFIG_HOME:-$HOME/.config}/husky/init.sh` before every hook, which is
+where such a client's `PATH` can be set. With the dry run it takes minutes (see
+Boundary); the fallback's time is unmeasured.
+
+### Tests
+
+The pure layer (the push lines from stdin, the judgement, the dry-run outcome
+from its exit, the fallback outcome from its steps, the banner, and the reading
+of ci.yml's steps) is tested with injected values in `lib/pre-push/tests/`.
+`scripts/tests/pre-push.test.ts` runs real git in throwaway repositories, as
+[§ Staged-format checker](#staged-format-checker) describes, and pushes only to
+local bare repositories under the OS temp directory, never to `origin` (human
+ruling 2026-09-29, "Yes, local bare only"): a recording hook captures what git
+hands a pre-push hook for each kind of push line, the up-to-date push included;
+the hook's own entry refuses each kind it must refuse — not HEAD, not a commit,
+a deletion — with exit `3`, leaving the bare repository's refs as they were; and
+it passes a push with nothing to push, fails closed on a malformed push line and
+outside a repository, and judges the repository it runs in whatever `GIT_DIR` it
+inherits. A push that reaches a push check never runs through the entry in a
+test. `scripts/tests/pre-push-steps.test.ts` reads this repository's ci.yml as
+the fallback does, so a step outside the allow-list fails the tests before it
+fails a push. Verified by hand, since they need a terminal, Docker or minutes:
+the terminal-on-stdin refusal, the same-repository guard, the run lock, the dry
+run and the fallback through the entry, the time limit, and interrupts during
+each.

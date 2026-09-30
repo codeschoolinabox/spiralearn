@@ -605,3 +605,163 @@ flowchart TD
 - Which commit to give, and judging that it is the one being pushed — the
   caller's (the pre-push hook's); the dry run only refuses a clone that is not
   it, and what a caller does with exit 2 or 3 is the caller's too.
+
+## Pre-push hook
+
+Bounded context: whether a push may leave, judged from what git says it will
+send and from a push check of HEAD's commit — the dry run's, or, when the dry
+run cannot run, the fallback's on the working tree. Ubiquitous language and
+boundary live in [README.md § Pre-push hook](./README.md#pre-push-hook);
+typedefs live in `lib/pre-push/types.mjs`, and what the hook pins — the excluded
+commands, the time limit and the run lock's name — in
+`lib/pre-push/hook-settings.mjs`. The workflow and the job the fallback reads
+are the dry run's own, from `lib/ci-act/run-settings.mjs`.
+
+### Phases
+
+Before any phase, the entry installs its SIGINT, SIGTERM and SIGHUP handlers and
+starts the time limit, so an interrupt or the limit in any phase ends the hook
+with exit 1. It catches every error it did not expect and exits 2.
+
+1. **Read** — a terminal on stdin is refused at once, exit 2: git always hands
+   the hook a pipe. Otherwise stdin is read whole, before anything is spawned.
+   Pure: it becomes push lines; a malformed line fails closed, exit 2. No push
+   lines is nothing to push: one line printed, exit 0, before git is asked
+   anything.
+2. **Inspect** — the entry reads `git rev-parse --local-env-vars` and builds the
+   isolated git environment every later git call and child runs in, then reads
+   HEAD's commit and each non-deletion local object peeled to a commit, as plain
+   data: the HEAD facts. A peel that finds no commit — the object is not a
+   commit, or not in this repository — is recorded as none, and the judgement
+   refuses it; only a failure to read HEAD or the variable list fails closed,
+   exit 2.
+3. **Judge** — pure: the push lines and the HEAD facts become the push
+   judgement. A refusal prints every refused line with what failed and its fix,
+   exit 3.
+4. **Admit** — the pushed repository (the one git runs the hook in) must be the
+   one the hook's own scripts live in, compared by real path; otherwise exit 2.
+   Then the run lock is created, exclusively: a lock whose hook or child group
+   still runs stops the hook, naming both and the lock's path, exit 2; one whose
+   hook and child group are both gone is taken over.
+5. **Dry run** — the hook's banner, then the CI dry run in push mode, with
+   HEAD's commit as its given commit, as a child in its own process group, whose
+   id the lock records. Pure: its end becomes the dry-run outcome — passed, exit
+   0; failed, exit 1; refused (its exit 3), its message and fix printed, exit 3;
+   not run (its exit 2), the fallback.
+6. **Fallback** — the working tree's workflow is read and, pure, the dry run's
+   job's `run:` steps become the fallback steps, less the excluded commands; a
+   step outside the allow-list fails closed, exit 2. Then the loud banner, with
+   the node the hook runs on and `package.json`'s `engines`, and each step in
+   order, on the working tree, with `CI=true`, each as a child in its own
+   process group, stopping after the first blocking step that fails. Pure: the
+   step outcomes become the fallback outcome, exit 0 or 1, its summary printed.
+7. **Clean up** — the run lock this hook took, and only that, is removed however
+   the hook ends, after any running child has exited.
+
+On the first interrupt, or when the time limit is reached, a running child's
+process group is sent one SIGINT and the entry waits for the child to exit;
+further interrupts are ignored, and the hook exits 1 whatever the child's own
+status, and whatever a phase that followed would otherwise have exited — the
+rule is the entry's, not an outcome's.
+
+### Data flow
+
+```mermaid
+flowchart TD
+    A[git: stdin] -->|a terminal| X2[could not run, exit 2]
+    A -->|read whole, parse, pure; a malformed line fails closed| L[push lines]
+    L -->|none| P0[nothing to push, exit 0]
+    L -->|peel each local object; read HEAD's commit, isolated git env| H[HEAD facts]
+    H -->|HEAD or the variable list unreadable| X2
+    L --> J{push judgement, pure}
+    H --> J
+    J -->|a line does not push HEAD| X3[refused, exit 3]
+    J -->|every line pushes HEAD| G{pushed repository is the scripts' own, and the run lock is free?}
+    G -->|no| X2
+    G -->|yes, lock taken| D[dry run on HEAD's commit, own process group]
+    D -->|its end, pure| V{dry-run outcome}
+    V -->|passed| Y[push goes on, exit 0]
+    V -->|failed| N[blocked, exit 1]
+    V -->|refused: HEAD moved, or asked wrongly| X3
+    V -->|not run| W0[the working tree's workflow text]
+    W0 -->|read the job's run steps less the excluded commands, pure| F[fallback steps]
+    W0 -->|a step outside the allow-list| X2
+    F -->|run in order on the working tree, CI=true, each in its own group; stop at the first blocking failure| O[step outcomes]
+    O -->|judge, pure| W{fallback outcome}
+    W -->|0| Y
+    W -->|1| N
+    I[interrupt or time limit, any phase] -->|a running child's group gets one SIGINT; wait for it| E1[exit 1]
+    G -.->|lock taken| R[this hook's run lock removed, however it ends]
+```
+
+Any exit but 0 makes git abort the push without sending anything.
+
+### Constraints
+
+- Reads stdin whole before it spawns anything, so no child ever holds git's
+  pipe, and judges by commit, never by ref name. A push line not proven to push
+  HEAD is refused: a local object the HEAD facts do not name, or peel to no
+  commit, is refused, never checked (fails closed). At most one push check per
+  push, however many lines.
+- Exit codes keep the dry run's split: 2 means the hook could not run, 3 that
+  the push was refused (human ruling 2026-09-29, "Align: 2 couldn't run, 3
+  refused (Recommended)"). The dry run's own 2 sends the hook to the fallback;
+  its 3 is a refusal and nothing else runs (human ruling 2026-09-29, "Own code
+  3, hook refuses (Recommended)"). A death by signal is a failure, never a
+  fallback.
+- Every git call and every child runs without the variables
+  `git rev-parse --local-env-vars` lists as repository-local, reusing the dry
+  run's `lib/ci-act/isolate-git-environment.mjs`, and the fallback reads the dry
+  run's workflow and job from `lib/ci-act/run-settings.mjs` (one way: nothing in
+  `lib/ci-act/` reads from here).
+- The repository is read from the directory git runs the hook in, not from the
+  hook's own location; Admit ties the two before any push check, so the dry run
+  — which finds its repository from its own location — always checks the
+  repository being pushed.
+- The fallback's steps are read from the working tree's workflow at each push
+  (human ruling 2026-09-29, "Read ci.yml at run time"), so there is one list;
+  the dry run instead runs the workflow as committed at HEAD. The reader is an
+  allow-list over the dry run's job only: plain one-line commands, run without a
+  shell, `continue-on-error: true` as the only key under a run step, `with:` as
+  the only key under a skipped `uses:` step, no `name:` on any step, and no
+  `env:`, `defaults:`, `if:`, `container:`, `services:` or `strategy:` around
+  the steps; anything else fails closed rather than being misrun or skipped. The
+  excluded commands are data, compared whole. An empty or all-non-blocking step
+  list blocks.
+- A second push check never starts while one runs (human ruling 2026-09-29,
+  "Single-run lock (Recommended)"). As design choices within the ruling: the
+  lock is one file per user, named with the user's id, in the OS temp directory,
+  created exclusively, holding the hook's process id and its child's
+  process-group id, and taken over only when neither still runs — so a killed
+  hook's orphaned child still holds it, except in the moment between the child's
+  start and its group being recorded.
+- Every child runs detached, in its own process group, so the hook alone decides
+  when a child is interrupted: one SIGINT per child, whatever reached the hook.
+  The entry holds the interrupt, time-limit and lock state — the § 8 low-level
+  exception in DEV.md, marked in its header — and, after each synchronous phase
+  and before any exit decision, yields as the dry run's entry does (two
+  immediate turns, measured there) and re-checks; each entry's WHY comment names
+  the other, so the two copies are changed together.
+- The hook's own banner names only what runs; the dry run names the commit it
+  checks in its own banner.
+- Stated restrictions: a child that ignores its SIGINT holds the push open, past
+  the time limit; SIGKILL to the hook orphans the child's group, which keeps the
+  lock until it ends; a reused process id can make a dead lock look held, and
+  the stop message names the lock's path for the human to remove; two hooks that
+  find the same stale lock at once can both take it over; an `npm run ci:act`
+  outside the hook takes no lock; whether git itself outlives a terminal Ctrl-C
+  while the hook cleans up is unmeasured; the fallback runs on the host's first
+  `node`, not in the runner image. Node 20 APIs.
+
+### Out of scope
+
+- Deciding to push, pushing, and the push bypasses — the human's.
+- What the dry run does inside itself, installing act or Docker, and the runner
+  image's first pull — [§ CI dry run](#ci-dry-run).
+- Which `node` runs the hook — the pusher's `PATH`, and husky's own start-up
+  file (README § Pre-push hook › Running).
+- Editing ci.yml — the workflow is its own source of truth.
+- Keeping the SSH connection alive through the push check (human ruling
+  2026-09-29, "Accept, measure live").
+- Remembering an outcome between pushes: every push is checked afresh.
+- When the hook runs — husky's registration of `.husky/pre-push`.

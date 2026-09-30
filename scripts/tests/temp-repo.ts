@@ -5,7 +5,10 @@
  * configuration and from any git environment the test run inherited, and its
  * hooks are shims that run the checkers' real entries. An untracked, empty
  * `.prettierrc.json` pins prettier to its defaults. Nothing here touches
- * this repository's index or working tree.
+ * this repository's index or working tree. For the pre-push hook's tests a
+ * repository can gain a local bare remote, pushed to only inside its temp root
+ * (human ruling 2026-09-29, "Yes, local bare only"), and a recording hook that
+ * keeps what git hands it and refuses every push, so nothing lands.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -13,13 +16,18 @@ import {
 	chmodSync,
 	mkdirSync,
 	mkdtempSync,
+	readFileSync,
 	rmSync,
 	writeFileSync,
 } from 'node:fs';
 import { devNull, tmpdir } from 'node:os';
 import path from 'node:path';
 
-export type HookName = 'pre-commit' | 'pre-merge-commit' | 'commit-msg';
+export type HookName =
+	| 'pre-commit'
+	| 'pre-merge-commit'
+	| 'commit-msg'
+	| 'pre-push';
 
 export type TempRepo = {
 	root: string;
@@ -31,6 +39,13 @@ export type RunResult = {
 	status: number | null;
 	stdout: string;
 	stderr: string;
+};
+
+/** What git handed the recording hook on its last run. */
+export type Recording = {
+	stdin: string;
+	args: string[];
+	cwd: string;
 };
 
 /**
@@ -68,15 +83,61 @@ export function runGit(
 	return run(repo, 'git', args, extraEnv);
 }
 
-/** Runs a checker entry directly, as a hook would, from the worktree. */
+/**
+ * Runs a checker entry directly, as a hook would, from the worktree, with
+ * `input` on its stdin.
+ */
 export function runEntry(
 	repo: TempRepo,
 	entry: string,
 	args: string[] = [],
 	extraEnv: Record<string, string> = {},
+	input = '',
 ): RunResult {
 	const entryPath = path.join(scriptsDirectory(), entry);
-	return run(repo, process.execPath, [entryPath, ...args], extraEnv);
+	return run(repo, process.execPath, [entryPath, ...args], extraEnv, input);
+}
+
+/**
+ * A bare clone of the repository under its temp root, added as its `origin`;
+ * returns the bare repository's path. Call it after the first commit.
+ */
+export function createBareRemote(repo: TempRepo): string {
+	const remote = path.join(repo.root, 'remote.git');
+	runGit(repo, ['clone', '--bare', '--quiet', repo.worktree, remote]);
+	runGit(repo, ['remote', 'add', 'origin', remote]);
+	return remote;
+}
+
+/**
+ * Replaces the named hook with one that keeps its stdin, arguments and working
+ * directory and exits 1, so git aborts the push; returns a reader of the last
+ * run's recording.
+ */
+export function installRecordingHook(
+	repo: TempRepo,
+	hookName: HookName,
+): () => Recording {
+	const record = path.join(repo.root, `${hookName}-recording`);
+	mkdirSync(record, { recursive: true });
+	const hook = [
+		'#!/bin/sh',
+		`cat > "${record}/stdin"`,
+		`printf '%s\n' "$@" > "${record}/args"`,
+		`pwd > "${record}/cwd"`,
+		'exit 1',
+		'',
+	].join('\n');
+	const hookPath = path.join(repo.hooks, hookName);
+	writeFileSync(hookPath, hook);
+	chmodSync(hookPath, 0o755);
+	return () => ({
+		stdin: readFileSync(path.join(record, 'stdin'), 'utf8'),
+		args: readFileSync(path.join(record, 'args'), 'utf8')
+			.split('\n')
+			.filter((arg) => arg !== ''),
+		cwd: readFileSync(path.join(record, 'cwd'), 'utf8').trim(),
+	});
 }
 
 export function writeWorktreeFile(
@@ -102,11 +163,13 @@ function run(
 	command: string,
 	args: string[],
 	extraEnv: Record<string, string>,
+	input = '',
 ): RunResult {
 	const result = spawnSync(command, args, {
 		cwd: repo.worktree,
 		env: { ...isolatedEnvironment(repo), ...extraEnv },
 		encoding: 'utf8',
+		input,
 	});
 	return {
 		status: result.status,
@@ -155,4 +218,5 @@ const ENTRY_BY_HOOK: Record<HookName, string> = {
 	'pre-commit': 'check-staged-format.mjs',
 	'pre-merge-commit': 'check-staged-format.mjs',
 	'commit-msg': 'check-commit-message.mjs',
+	'pre-push': 'pre-push.mjs',
 };

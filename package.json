@@ -16,6 +16,7 @@
 		"check:commit-message": "node scripts/check-commit-message.mjs",
 		"ci:act": "node scripts/ci-act.mjs",
 		"ci:act:tree": "node scripts/ci-act.mjs --tree",
+		"hook:pre-push": "node scripts/pre-push.mjs",
 		"repo:facts": "node scripts/repo-facts.mjs",
 		"lint:js": "eslint \"**/*.{js,mjs,jsx,ts,tsx}\"",
 		"lint:md": "markdownlint-cli2 \"**/*.md\" \"#node_modules\"",

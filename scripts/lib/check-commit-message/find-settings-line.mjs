@@ -4,8 +4,9 @@
  * non-blank text is `work:` starts it; the rest of its paragraph, joined with
  * single spaces, extends it to the first whole word `prospective` or
  * `retrospective`; within that extent `work:` and `twin-doc:` must each carry
- * a value, in that order, before the word. `ceremony:` may be present or
- * absent; separators, values and annotations are not judged.
+ * a value — at least one ASCII letter or digit, so a separator alone is none —
+ * in that order, before the word. `ceremony:` may be present or absent; beyond
+ * that, separators, a value's content and annotations are not judged.
  *
  * @typedef {import('./types.mjs').CommitMessage} CommitMessage
  */
@@ -85,8 +86,8 @@ function hasShape(extent) {
 
 /**
  * @param {string} text
- * @returns {boolean} At least one non-blank character.
+ * @returns {boolean} At least one ASCII letter or digit.
  */
 function isValue(text) {
-	return /\S/.test(text);
+	return /[A-Za-z0-9]/.test(text);
 }

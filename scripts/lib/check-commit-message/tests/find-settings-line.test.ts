@@ -132,6 +132,19 @@ describe('findSettingsLine', () => {
 				'work: software · twin-doc: none · prospectively',
 			],
 			['an empty work value', 'work:   twin-doc: none · prospective'],
+			['separators alone as the values', 'work: · twin-doc: · prospective'],
+			[
+				'a separator alone as the twin-doc value, before ceremony',
+				'work: software · twin-doc: · ceremony: full · prospective',
+			],
+			[
+				'a separator alone as the work value',
+				'work: · twin-doc: none · prospective',
+			],
+			[
+				'a value of punctuation only, not the dot separator',
+				'work: --- · twin-doc: none · prospective',
+			],
 			['a mention mid-line', `see ${CANONICAL}`],
 			['backticks', `\`${CANONICAL}\``],
 			['a quote marker', `> ${CANONICAL}`],

@@ -38,4 +38,5 @@ jobs:
       # a required step once `npm run lint` is green.
       - run: npm run lint
         continue-on-error: true
+      - run: npm run check:governance
       - run: npm run build

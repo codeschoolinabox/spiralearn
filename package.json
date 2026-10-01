@@ -116,12 +116,21 @@
 		"vitest": "^2.1.9"
 	},
 	"engines": {
-		"node": ">=22.13.0"
+		"node": ">=22.18.0",
+		"npm": ">=11.17.0"
 	},
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/codeschoolinabox/spiralearn"
 	},
 	"author": "@codeschoolinabox",
-	"license": "MIT"
+	"license": "MIT",
+	"allowScripts": {
+		"core-js": false,
+		"core-js-pure": false,
+		"esbuild": false,
+		"msw": false,
+		"unrs-resolver": false,
+		"fsevents": false
+	}
 }

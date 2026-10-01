@@ -8,8 +8,15 @@ Educational content for learning to program, powered by
 ## Getting Started
 
 1. Clone this repository
-2. Run `npm install`
-3. Run `npm start` to launch the dev server
+2. Use node 22.18 or later and npm 11.17 or later (`nvm use`, then
+   `npm install -g npm@11.20.0` if your npm is older); an older one refuses to
+   install (human rulings 2026-10-01: "N-b: upgrade npm now"; "Raise floor to
+   22.18 (Recommended)", the floor 15 Babel 8 packages already declare)
+3. Run `npm install`. A dependency's install script runs only if
+   `package.json`'s `allowScripts` approves it: a new dependency with one fails
+   the install until you run `npm install-scripts approve <pkg>` or
+   `npm install-scripts deny <pkg>`
+4. Run `npm start` to launch the dev server
 
 ## Available Scripts
 

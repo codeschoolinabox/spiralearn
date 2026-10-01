@@ -582,8 +582,8 @@ what would be pushed, and one that cheks thecurrent tree"). Sketch:
   tree mode copies the tree into the container and never binds it, which would
   let the job's `npm ci` rewrite the real `node_modules`.
 - Never fetches from or pushes to `origin`. Network traffic is act pulling the
-  runner image and the workflow's actions from GitHub, and the job's own
-  `npm ci`.
+  runner image and the workflow's actions from GitHub, and the job's own npm
+  upgrade and `npm ci`.
 - Configuration act would otherwise read on its own: the dry run passes the
   pinned image mapping on act's command line, where it wins over any `.actrc`,
   and points its `.env`, `.secrets` and `.vars` inputs at an empty file. Other
@@ -593,8 +593,9 @@ what would be pushed, and one that cheks thecurrent tree"). Sketch:
   removed when the run ends, including on an interrupt, though not when the dry
   run is killed outright (SIGKILL); act's caches under `~/.cache/act` and
   `~/.cache/actcache`; Docker's runner image (1.63 GB, measured 2026-09-29) and
-  act's tool-cache volume, kept between runs; the job's container and volumes
-  are removed when the run ends, passing or failing.
+  act's tool-cache volume, kept between runs and shared by every act run on the
+  machine, so the npm the job installs stays in its node for the next run; the
+  job's container and volumes are removed when the run ends, passing or failing.
 - Not identical to GitHub: the runner image is a close copy of GitHub's, not
   GitHub's own; on an arm64 host amd64 is emulated, and a push-mode run took 403
   s (measured 2026-09-29).

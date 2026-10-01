@@ -730,30 +730,48 @@ same worktree, whether or not it stages.
   `0`), not run (exit `2`), refused (exit `3`), or failed (exit `1`, any other
   status, or a death by signal — a signal never sends the hook to the fallback).
 - **excluded commands** — the `run:` commands the fallback leaves out, each
-  compared whole: today only `npm ci`, which would rewrite the shared
-  `node_modules`.
+  compared whole: `npm ci`, which would rewrite the shared `node_modules`, and
+  `npm install -g npm@11.20.0`, which would reinstall npm on the pusher's
+  machine at every push (a design choice within the human's rulings 2026-10-01,
+  "N-b: upgrade npm now" and "Floor 11.17, use 11.20.0 (Recommended)"). The
+  second must name ci.yml's npm upgrade step word for word, so ci.yml's step and
+  this entry change together; `scripts/tests/pre-push-steps.test.ts` pins that
+  every excluded command is one of ci.yml's steps.
 - **fallback** — the dry run's job's `run:` steps less the excluded commands,
   read from the working tree's ci.yml at each push (human ruling 2026-09-29,
   "Read ci.yml at run time") and run on the working tree as it stands with
   `CI=true` (human ruling 2026-09-29, "Working tree"; "Set CI=true
   (Recommended)"), in ci.yml's order, stopping after the first blocking step
-  that fails, as a GitHub job does. Today typecheck, format:check, test:unit and
-  build block, and lint runs and never blocks, as ci.yml's `continue-on-error`
-  marks it. It runs whenever the dry run exits `2` — a silent Docker daemon, a
-  missing act, a detached HEAD, or a HEAD clone that could not be made — and
-  says so loudly (human ruling 2026-09-29, "Loud (Recommended)"). **It is not a
-  verdict on the push:** it judges the tree, with every uncommitted and
-  untracked file in it, peers' included.
+  that fails, as a GitHub job does. Every fallback step ci.yml does not mark
+  `continue-on-error: true` blocks; a step it marks runs and never blocks. It
+  runs whenever the dry run exits `2` — a silent Docker daemon, a missing act, a
+  detached HEAD, or a HEAD clone that could not be made — and says so loudly
+  (human ruling 2026-09-29, "Loud (Recommended)"). **It is not a verdict on the
+  push:** it judges the tree, with every uncommitted and untracked file in it,
+  peers' included.
 - **fallback step** — one of the job's `run:` steps as the fallback runs it: a
   plain command, run without a shell, blocking unless ci.yml marks it
-  `continue-on-error: true`. The hook reads an allow-list: a one-line `- run:`
-  whose words use only letters, digits and `@ % + = : , . / _ -` (nothing a
-  shell would interpret), with no key under it but `continue-on-error: true`; a
-  `- uses:` step, which the fallback skips, may carry only a `with:` block; no
-  step may carry a `name:`; and the job and the workflow carry no `env:` or
-  `defaults:`, and the job no `if:`, `container:`, `services:` or `strategy:`.
-  Anything else — a `run: |` block, a named step, a quote, `&&`, `$`, a step's
-  `if:` — makes the hook fail closed rather than misrun or skip the step.
+  `continue-on-error: true`. The hook reads the steps through an allow-list: a
+  one-line `- run:` whose words use only letters, digits and
+  `@ % + = : , . / _ -` (nothing a shell would interpret), with no key under it
+  but `continue-on-error: true`; a `- uses:` step, which the fallback skips, may
+  carry only a `with:` block, and its `uses:` line may end in a comment
+  (`# v4.4.0` after a pinned commit; human ruling 2026-10-01, "Yes, on uses:
+  lines"); no step may carry a `name:`. Any other step form — a `run: |` block,
+  a named step, a quote, `&&`, `$`, a step's `if:` — makes the hook fail closed
+  rather than misrun or skip the step. It reads the workflow and the job around
+  the steps through a deny-list: the job and the workflow carry no `env:` or
+  `defaults:`, and the job no `if:`, `container:`, `services:` or `strategy:`;
+  every other key (all but `jobs:` and `steps:`), `name:`, `on:`, `runs-on:` and
+  `permissions:` among them, is read past with its keys unread (human rulings
+  2026-10-01, "a. a1"; for `permissions:` and comment lines, "b. ok, ok, what?,
+  ok"). A line the reader reads past — a comment line wherever it stands, or any
+  line inside a read-past key or a `with:` block — is read past whole, a
+  trailing comment included; a trailing comment on a line the reader interprets
+  (`jobs:`, the job, `steps:`, a `run:` line, or a key directly under a step)
+  fails closed, a `uses:` line excepted (design choices within these rulings: a
+  line read past never changes what runs, and a line the reader interprets is
+  read exactly, so no comment can pass for part of it).
 - **fallback outcome** — what the fallback's steps come to: it passes only when
   at least one blocking step ran and every blocking step ran and passed.
 - **interrupt** — SIGINT, SIGTERM or SIGHUP received by the hook itself, in any
@@ -808,8 +826,10 @@ same worktree, whether or not it stages.
 - The fallback runs on the host and on the first `node` on the pusher's `PATH`,
   not in the runner image. Its banner names that node's version beside
   `package.json`'s `engines`, and the steps run either way (human ruling
-  2026-09-29, "Name both, run anyway"). A passing fallback can hide a failure at
-  HEAD behind an uncommitted file, and cannot see a lockfile change.
+  2026-09-29, "Name both, run anyway"). It leaves ci.yml's npm upgrade out, so
+  its npm steps run on the pusher's own npm, whatever its version. A passing
+  fallback can hide a failure at HEAD behind an uncommitted file, and cannot see
+  a lockfile change.
 - The dry run checks ci.yml as committed at HEAD; the fallback reads the working
   tree's copy, so a peer's uncommitted edit to it changes which steps run. A dry
   run that fails for its own infrastructure — the image or an action cannot be
@@ -848,9 +868,10 @@ same worktree, whether or not it stages.
   interrupted, in any phase.
 - `2` — the hook could not run: a terminal on stdin, a malformed push line, a
   failing git call, a pushed repository that is not the scripts' own, a ci.yml
-  step the hook cannot read, another push check holding the run lock, or any
-  error the hook did not expect (it catches every one). It fails closed; the
-  message names what failed and its fix.
+  the hook cannot read (a step outside the allow-list, a denied key, or no such
+  job), another push check holding the run lock, or any error the hook did not
+  expect (it catches every one). It fails closed; the message names what failed
+  and its fix.
 - `3` — the push was refused: push lines that do not push HEAD, each printed
   with its fix, or the dry run's exit `3`, its message and fix printed (human
   ruling 2026-09-29, "Align: 2 couldn't run, 3 refused (Recommended)").

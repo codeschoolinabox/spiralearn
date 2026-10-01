@@ -651,11 +651,12 @@ with exit 1. It catches every error it did not expect and exits 2.
    not run (its exit 2), the fallback.
 6. **Fallback** — the working tree's workflow is read and, pure, the dry run's
    job's `run:` steps become the fallback steps, less the excluded commands; a
-   step outside the allow-list fails closed, exit 2. Then the loud banner, with
-   the node the hook runs on and `package.json`'s `engines`, and each step in
-   order, on the working tree, with `CI=true`, each as a child in its own
-   process group, stopping after the first blocking step that fails. Pure: the
-   step outcomes become the fallback outcome, exit 0 or 1, its summary printed.
+   step outside the allow-list or a denied key fails closed, exit 2. Then the
+   loud banner, with the node the hook runs on and `package.json`'s `engines`,
+   and each step in order, on the working tree, with `CI=true`, each as a child
+   in its own process group, stopping after the first blocking step that fails.
+   Pure: the step outcomes become the fallback outcome, exit 0 or 1, its summary
+   printed.
 7. **Clean up** — the run lock this hook took, and only that, is removed however
    the hook ends, after any running child has exited.
 
@@ -686,7 +687,7 @@ flowchart TD
     V -->|refused: HEAD moved, or asked wrongly| X3
     V -->|not run| W0[the working tree's workflow text]
     W0 -->|read the job's run steps less the excluded commands, pure| F[fallback steps]
-    W0 -->|a step outside the allow-list| X2
+    W0 -->|a step outside the allow-list, or a denied key| X2
     F -->|run in order on the working tree, CI=true, each in its own group; stop at the first blocking failure| O[step outcomes]
     O -->|judge, pure| W{fallback outcome}
     W -->|0| Y
@@ -721,14 +722,29 @@ Any exit but 0 makes git abort the push without sending anything.
   repository being pushed.
 - The fallback's steps are read from the working tree's workflow at each push
   (human ruling 2026-09-29, "Read ci.yml at run time"), so there is one list;
-  the dry run instead runs the workflow as committed at HEAD. The reader is an
-  allow-list over the dry run's job only: plain one-line commands, run without a
-  shell, `continue-on-error: true` as the only key under a run step, `with:` as
-  the only key under a skipped `uses:` step, no `name:` on any step, and no
-  `env:`, `defaults:`, `if:`, `container:`, `services:` or `strategy:` around
-  the steps; anything else fails closed rather than being misrun or skipped. The
-  excluded commands are data, compared whole. An empty or all-non-blocking step
-  list blocks.
+  the dry run instead runs the workflow as committed at HEAD. The reader reads
+  the dry run's job only: its steps through an allow-list, and the workflow and
+  the job around them through a deny-list. The allow-list: plain one-line
+  commands, run without a shell, `continue-on-error: true` as the only key under
+  a run step, `with:` as the only key under a skipped `uses:` step, whose
+  `uses:` line may end in a comment (human ruling 2026-10-01, "Yes, on uses:
+  lines"), and no `name:` on any step; any other step form fails closed rather
+  than being misrun or skipped. The deny-list: no `env:` or `defaults:` on the
+  workflow or the job, and no `if:`, `container:`, `services:` or `strategy:` on
+  the job, the keys that would change what an allow-listed command does on the
+  host (a design choice; `runs-on:` is read past because the fallback runs on
+  the host whatever it names); every other workflow or job key (all but `jobs:`
+  and `steps:`), `name:`, `on:`, `runs-on:` and `permissions:` among them, is
+  read past with its keys unread (human rulings 2026-10-01, "a. a1"; for
+  `permissions:` and comment lines, "b. ok, ok, what?, ok"). A line the reader
+  reads past — a comment line wherever it stands, or any line inside a read-past
+  key or a `with:` block — is read past whole, a trailing comment included; a
+  trailing comment on a line the reader interprets (`jobs:`, the job, `steps:`,
+  a `run:` line, or a key directly under a step) fails closed, a `uses:` line
+  excepted (design choices within these rulings: a line read past never changes
+  what runs, and a line the reader interprets is read exactly, so no comment can
+  pass for part of it). The excluded commands are data, compared whole. An empty
+  or all-non-blocking step list blocks.
 - A second push check never starts while one runs (human ruling 2026-09-29,
   "Single-run lock (Recommended)"). As design choices within the ruling: the
   lock is one file per user, named with the user's id, in the OS temp directory,

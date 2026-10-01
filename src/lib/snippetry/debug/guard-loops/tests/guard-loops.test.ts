@@ -1,3 +1,4 @@
+import type { Node } from 'estree';
 import * as recast from 'recast';
 import { describe, expect, it } from 'vitest';
 
@@ -11,7 +12,7 @@ describe('guardLoops', () => {
 		});
 
 		it('returns original AST node unchanged', () => {
-			const ast = recast.parse('let x = 1;');
+			const ast = recast.parse('let x = 1;') as Node;
 			expect(guardLoops(ast, 100)).toBe(ast);
 		});
 
@@ -94,14 +95,14 @@ describe('guardLoops', () => {
 		});
 
 		it('returns Node when input is Node', () => {
-			const ast = recast.parse('while (true) {\n  break;\n}');
+			const ast = recast.parse('while (true) {\n  break;\n}') as Node;
 			const result = guardLoops(ast, 100);
 			expect(typeof result).toBe('object');
 			expect(result).toHaveProperty('type');
 		});
 
 		it('returns a frozen AST when input is Node', () => {
-			const ast = recast.parse('while (true) {\n  break;\n}');
+			const ast = recast.parse('while (true) {\n  break;\n}') as Node;
 			const result = guardLoops(ast, 100);
 			expect(Object.isFrozen(result)).toBe(true);
 		});

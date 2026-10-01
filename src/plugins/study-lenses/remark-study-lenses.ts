@@ -24,7 +24,6 @@ import type { VFile } from 'vfile';
 import deepMerge from '../../lib/utils/deep-merge.js';
 
 import codeBlockToJsx from './code-block-to-jsx.js';
-import type { StudyLensesJsxNode } from './code-block-to-jsx.js';
 import discoverSiblings from './discover-siblings.js';
 import prettifyDirName from './prettify-dir-name.js';
 import resolveCascade from './resolve-cascade.js';
@@ -388,7 +387,7 @@ function transformFence(
 	node: Code,
 	config: ReturnType<typeof resolveCascade>,
 	frontmatterDefaultLens: string | undefined,
-): StudyLensesJsxNode | undefined {
+): ReturnType<typeof codeBlockToJsx> | undefined {
 	const info = node.lang;
 	if (info === null || info === undefined) return;
 

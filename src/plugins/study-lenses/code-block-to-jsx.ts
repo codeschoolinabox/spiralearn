@@ -172,10 +172,3 @@ type StudyLensesJsxNode = {
 	attributes: StudyLensesJsxAttribute[];
 	children: [];
 };
-
-export type {
-	StudyLensesJsxAttribute,
-	StudyLensesJsxStringAttribute,
-	StudyLensesJsxExpressionAttribute,
-	StudyLensesJsxNode,
-};

@@ -282,12 +282,12 @@ function stripFormFromLines(
 	return [...before.slice(0, lastContentIndex + 1), ...after];
 }
 
-export type StudyLensDirective = Readonly<{
+type StudyLensDirective = Readonly<{
 	lens: string;
 	lensConfig?: Readonly<Record<string, unknown>>;
 }>;
 
-export type StudyLensDirectiveMatch = Readonly<{
+type StudyLensDirectiveMatch = Readonly<{
 	directive: StudyLensDirective;
 	strippedCode: string;
 }>;

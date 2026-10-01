@@ -5,8 +5,8 @@ Thank you for your interest in contributing!
 ## Quick Start
 
 1. Fork and clone the repository
-2. Install dependencies with node 22.18+ and npm 11.17+: `npm install` (see
-   [README § Getting Started](./README.md#getting-started))
+2. Install dependencies with node 22.18+ or 24.11+ and npm 11.17+: `npm install`
+   (see [README § Getting Started](./README.md#getting-started))
 3. Create a feature branch: `git checkout -b feature/your-feature`
 4. Make your changes following our conventions (see DEV.md)
 5. Run tests: `npm test`

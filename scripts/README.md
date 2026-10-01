@@ -178,10 +178,11 @@ the vitest `unit` project: `npm run test:unit scripts/`. Checks take parsed
 documents plus an entry-built snapshot — tests never touch the filesystem. The
 entry's one git-dependent judgement, which missing paths git ignores, is pinned
 in `scripts/tests/check-governance.test.ts` in a throwaway repository with no
-global excludes, as a fresh checkout or CI runner has. The typedefs are
-load-bearing, not decorative: `npm run typecheck:scripts` (a `checkJs` pass over
-`scripts/**`) enforces them; it runs standalone and is deliberately not part of
-`npm run validate` or `lint-all.mjs`.
+global excludes, as a fresh checkout or CI runner has (human ruling 2026-10-01,
+"Fix the checker (Recommended)"). The typedefs are load-bearing, not decorative:
+`npm run typecheck:scripts` (a `checkJs` pass over `scripts/**`) enforces them;
+it runs standalone and is deliberately not part of `npm run validate` or
+`lint-all.mjs`.
 
 ## Measured-facts oracle
 

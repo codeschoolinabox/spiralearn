@@ -8,10 +8,11 @@ Educational content for learning to program, powered by
 ## Getting Started
 
 1. Clone this repository
-2. Use node 22.18 or later and npm 11.17 or later (`nvm use`, then
-   `npm install -g npm@11.20.0` if your npm is older); an older one refuses to
-   install (human rulings 2026-10-01: "N-b: upgrade npm now"; "Raise floor to
-   22.18 (Recommended)", the floor 15 Babel 8 packages already declare)
+2. Use node 22.18+ or 24.11+ (not 23, nor 24.0–24.10) and npm 11.17 or later
+   (`nvm use`, then `npm install -g npm@11.20.0` if your npm is older); any
+   other refuses to install (human rulings 2026-10-01: "N-b: upgrade npm now";
+   "Raise floor to 22.18 (Recommended)", the floor 15 Babel 8 packages already
+   declare)
 3. Run `npm install`. A dependency's install script runs only if
    `package.json`'s `allowScripts` approves it: a new dependency with one fails
    the install until you run `npm install-scripts approve <pkg>` or

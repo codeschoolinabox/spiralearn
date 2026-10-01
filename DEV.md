@@ -2034,7 +2034,7 @@ restates.
 ### 1. Setup
 
 ```bash
-npm install         # needs node 22.18+ and npm 11.17+ (README § Getting Started)
+npm install         # needs node 22.18+ or 24.11+, npm 11.17+ (README § Getting Started)
 npm run test:watch  # Run tests in watch mode
 ```
 

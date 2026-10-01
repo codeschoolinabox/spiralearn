@@ -13,7 +13,8 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Each job is granted only what it needs.
+# Each job is granted only what it needs, and the build restores no npm cache
+# (human rulings 2026-10-01, "In: units 1, 3, 4"; "optional: ok").
 permissions: {}
 
 env:
@@ -39,7 +40,7 @@ jobs:
         with:
           node-version: '22'
       # package.json's engines need npm >= 11.17 (allowScripts); node 22's
-      # bundled npm is older.
+      # bundled npm is older. ci.yml's step names the same version.
       - run: npm install -g npm@11.20.0
       - run: npm ci
       - run: npm run build

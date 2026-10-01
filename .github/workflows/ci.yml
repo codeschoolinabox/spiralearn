@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
 
-# The job only reads the repository.
+# The job only reads the repository (human ruling 2026-10-01, "d. ok").
 permissions:
   contents: read
 
@@ -38,5 +38,9 @@ jobs:
       # a required step once `npm run lint` is green.
       - run: npm run lint
         continue-on-error: true
+      # npm audit signatures is left out: on a fresh install it asks the registry
+      # for react-loadable@6.0.0, which exists only as Docusaurus's alias
+      # @docusaurus/react-loadable (human ruling 2026-10-01, "Defer it, keep
+      # check:governance (Recommended)").
       - run: npm run check:governance
       - run: npm run build

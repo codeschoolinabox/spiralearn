@@ -13,10 +13,8 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# Each job is granted only what it needs.
+permissions: {}
 
 env:
   # The commit CI checked; under a manual dispatch, the dispatched commit.
@@ -30,14 +28,16 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.BUILT_SHA }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
       # package.json's engines need npm >= 11.17 (allowScripts); node 22's
       # bundled npm is older.
       - run: npm install -g npm@11.20.0
@@ -53,6 +53,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     # Job-level, not workflow-level: every CI completion on main starts this
     # workflow, and a run whose jobs are all skipped would otherwise take the
     # group's one pending slot and cancel a real deploy waiting in it.

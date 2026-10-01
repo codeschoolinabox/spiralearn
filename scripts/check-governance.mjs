@@ -254,10 +254,14 @@ function buildSnapshot(parsedDocs) {
 		}
 	}
 
+	// WHY the trailing slash stays: a directory-only .gitignore pattern
+	// (`.claude/cache/`) matches a path that does not exist only when git is
+	// given that slash — which is every fresh checkout and CI runner.
 	const ignoredPaths = ignoredAmong(
-		[...candidates]
-			.map((candidate) => candidate.replace(/\/$/, ''))
-			.filter((candidate) => candidate !== '' && !existingPaths.has(candidate)),
+		[...candidates].filter((candidate) => {
+			const clean = candidate.replace(/\/$/, '');
+			return clean !== '' && !existingPaths.has(clean);
+		}),
 	);
 
 	return {
@@ -287,7 +291,7 @@ function ignoredAmong(missing) {
 			input: missing.join('\0'),
 		});
 		for (const entry of out.split('\0')) {
-			if (entry !== '') ignored.add(entry);
+			if (entry !== '') ignored.add(entry.replace(/\/$/, ''));
 		}
 	} catch (error) {
 		if (!isCheckIgnoreMiss(error)) throw error;

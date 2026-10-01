@@ -53,8 +53,8 @@ export default function deepClone<T>(
 
 	// Handle Set — construct from mapped spread
 	if (value instanceof Set) {
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Generic utility pattern
 		return new Set(
+			// eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Generic utility pattern
 			Array.from(value).map((item) => deepClone(item, visited)),
 		) as T;
 	}

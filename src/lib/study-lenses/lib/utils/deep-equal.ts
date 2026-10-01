@@ -39,7 +39,7 @@ import isPlainObject from './is-plain-object.js';
  * const b: { self?: unknown } = { }; b.self = b;
  * deepEqual(a, b) // true
  */
-/* eslint-disable functional/immutable-data, functional/prefer-readonly-type -- seenA/seenB are mutable tracking stacks scoped to one call tree, same pattern as deepClone's visited WeakSet */
+/* eslint-disable functional/immutable-data -- seenA/seenB are mutable tracking stacks scoped to one call tree, same pattern as deepClone's visited WeakSet */
 export default function deepEqual(
 	a: unknown,
 	b: unknown,
@@ -145,4 +145,4 @@ export default function deepEqual(
 	seenB.pop();
 	return result;
 }
-/* eslint-enable functional/immutable-data, functional/prefer-readonly-type */
+/* eslint-enable functional/immutable-data -- end of deepEqual's tracking stacks */

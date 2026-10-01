@@ -31,6 +31,6 @@ export default function isPlainObject(
 	if (thing === null) return false;
 	if (Array.isArray(thing)) return false;
 
-	const proto = Object.getPrototypeOf(thing);
+	const proto: unknown = Object.getPrototypeOf(thing);
 	return proto === Object.prototype;
 }

@@ -163,7 +163,7 @@ function foldFile(
 ): ResolvedConfig {
 	const fileEmbedSiblings = file.embedSiblings ?? {};
 	return {
-		defaults: { ...base.defaults, ...(file.defaults ?? {}) },
+		defaults: { ...base.defaults, ...file.defaults },
 		embedSiblings: {
 			// Scalar fields shallow-spread: child wins when present;
 			// child-undefined leaves parent value intact.

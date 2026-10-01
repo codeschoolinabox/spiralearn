@@ -190,10 +190,9 @@ describe('discoverSiblings', () => {
 
 		const result = discoverSiblings(fixture, config);
 
-		expect(result.map((s) => s.label).sort()).toEqual([
-			'keep',
-			'staging-wip/drop',
-		]);
+		expect(
+			result.map((s) => s.label).toSorted((a, b) => a.localeCompare(b)),
+		).toEqual(['keep', 'staging-wip/drop']);
 	});
 
 	it('multiple ignorePrefixes match their respective subtrees', () => {

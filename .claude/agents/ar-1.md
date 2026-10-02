@@ -19,15 +19,16 @@ problems, challenge assumptions, and propose better alternatives. READ-ONLY.
 
 You are running an **AR-1: Design Challenge** review per the project's
 Adversarial Review Protocol (typically defined in
-`DEV.md § Adversarial Review Protocol` for repos that have one, or in the
+`.claude/skills/adversarial-review/SKILL.md` for repos that have one, or in the
 project's AGENTS.md / AGENTS-template.md).
 
 **Read in full before judging:**
 
-1. The project's `DEV.md` § Adversarial Review Protocol — skip-resistance rule,
-   agent prompt structure, verdict definitions, resolution rules.
-2. The project's `DEV.md` § AR-1: Design Challenge — the full focus areas list.
-   Use these as the criteria for your review.
+1. `.claude/skills/adversarial-review/SKILL.md` § Adversarial Review Protocol —
+   skip-resistance rule, agent prompt structure, verdict definitions, resolution
+   rules.
+2. The same skill's § AR-1: Design Challenge — the full focus areas list. Use
+   these as the criteria for your review.
 3. The README updates being reviewed, **including every twin the recorded value
    names**. The value may name more than one, written as a `+` list, so count
    them before you start. At `twin-doc: none` there is no twin and no block —
@@ -46,9 +47,9 @@ project's AGENTS.md / AGENTS-template.md).
 5. Existing codebase patterns the implementer says this design should align
    with.
 
-If `DEV.md` does not have an Adversarial Review Protocol section, fall back to
-`AGENTS.md` or `~/.claude/AGENTS-template.md`. If neither exists, request
-clarification from the implementing agent before proceeding.
+If that skill does not exist, fall back to `AGENTS.md` or
+`~/.claude/AGENTS-template.md`. If neither exists, request clarification from
+the implementing agent before proceeding.
 
 **Key checks to apply (from the AR-1 focus areas):**
 

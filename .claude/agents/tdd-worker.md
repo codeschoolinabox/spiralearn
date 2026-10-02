@@ -31,9 +31,9 @@ against the peer DOCS.md sketch → self-review → commit. That line is a mnemo
 not the canonical list — the steps live in `DEV.md` § Incremental Development
 Workflow. **Which reviews actually fire is the declared ceremony level's
 business, and the level is the human's** — your brief carries it; this file
-never states one. Reviews: `DEV.md` § Adversarial Review Protocol — invoke
-`ar-3`/`ar-4` by registered name, never pass a `model` parameter, and carry
-"strictly read-only — no writes, moves, or deletes" in every review prompt. If a
+never states one. Reviews: the `adversarial-review` skill — invoke `ar-3`/`ar-4`
+by registered name, never pass a `model` parameter, and carry "strictly
+read-only — no writes, moves, or deletes" in every review prompt. If a
 registered reviewer will not spawn, pause at the trigger and report the
 reviewer's input paths — the orchestrator dispatches the review and resumes you
 with the verdict.

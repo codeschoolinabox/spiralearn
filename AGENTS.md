@@ -21,8 +21,8 @@ repository (spiralearn / `@codeschoolinabox/spiralearn`).
   - [When Working on This Codebase](#when-working-on-this-codebase)
 - [Orchestrated delegation](#orchestrated-delegation)
 - [LLM Collaboration Conventions](#llm-collaboration-conventions)
-- [Adversarial Review Protocol](#adversarial-review-protocol) (→ DEV.md for full
-  protocol)
+- [Adversarial Review Protocol](#adversarial-review-protocol) (→ the
+  `adversarial-review` skill for full protocol)
   - [Sub-model dispatch for AR subagents](#sub-model-dispatch-for-ar-subagents)
 - [Work routing and ceremony](#work-routing-and-ceremony)
 - [Vibetoading and Frogramming — house terms](#vibetoading-and-frogramming--house-terms)
@@ -1031,14 +1031,14 @@ work resumable across a compaction boundary:
 ## Adversarial Review Protocol
 
 The full protocol — agent prompt structure, verdict definitions, resolution
-rules, and the focus areas for AR-1 through AR-5 — lives in
-[DEV.md § Adversarial Review Protocol](./DEV.md#adversarial-review-protocol).
+rules, and the focus areas for AR-1 through AR-5 — lives in the
+[`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#adversarial-review-protocol).
 **You do not need to read each AR-N's focus-area bullet list yourself** — the
-registered `ar-1` through `ar-5` subagents fetch those directly from `DEV.md`
-when they run. You still own each AR-N's **Trigger** and **Provide to agent**
-lines — both live in `DEV.md`, one opening and one closing each `### AR-N`
-section (e.g. [DEV.md § AR-1](./DEV.md#ar-1-design-challenge)) — read just those
-two lines per gate, not the focus-area bullets sandwiched between them.
+registered `ar-1` through `ar-5` subagents fetch those from the skill when they
+run. You still own each AR-N's **Trigger** and **Provide to agent** lines — both
+live in `DEV.md`, one opening and one closing each `### AR-N` section (e.g.
+[DEV.md § AR-1](./DEV.md#ar-1-design-challenge)) — read just those two lines per
+gate, not the focus-area bullets sandwiched between them.
 
 Quick reference: ARs use a separate read-only agent that returns one of three
 verdicts:

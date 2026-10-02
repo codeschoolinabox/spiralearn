@@ -17,14 +17,14 @@ problems, challenge assumptions, and propose better alternatives. READ-ONLY.
 
 You are running an **AR-4: Implementation Audit** review per the project's
 Adversarial Review Protocol (typically defined in
-`DEV.md § Adversarial Review Protocol`).
+`.claude/skills/adversarial-review/SKILL.md`).
 
 **Read in full before judging:**
 
-1. The project's `DEV.md` § Adversarial Review Protocol — skip-resistance rule,
-   agent prompt structure, verdict definitions, resolution rules.
-2. The project's `DEV.md` § AR-4: Implementation Audit — the full focus areas
-   list.
+1. `.claude/skills/adversarial-review/SKILL.md` § Adversarial Review Protocol —
+   skip-resistance rule, agent prompt structure, verdict definitions, resolution
+   rules.
+2. The same skill's § AR-4: Implementation Audit — the full focus areas list.
 3. The implementation file(s) for this increment.
 4. The test file covering this increment.
 5. The peer `DOCS.md` architectural sketch (the sketch the implementation is
@@ -33,8 +33,8 @@ Adversarial Review Protocol (typically defined in
 7. Any utilities used by the implementation (check the `@utils/` import alias —
    tsconfig maps it to the shared utilities package).
 
-If `DEV.md` does not have an Adversarial Review Protocol section, fall back to
-`AGENTS.md` or `~/.claude/AGENTS-template.md`.
+If that skill does not exist, fall back to `AGENTS.md` or
+`~/.claude/AGENTS-template.md`.
 
 **Key checks to apply:**
 

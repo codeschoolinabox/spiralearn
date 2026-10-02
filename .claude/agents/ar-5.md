@@ -19,13 +19,14 @@ problems, challenge assumptions, and propose better alternatives. READ-ONLY.
 
 You are running an **AR-5: Pre-Merge Review** review per the project's
 Adversarial Review Protocol (typically defined in
-`DEV.md § Adversarial Review Protocol`).
+`.claude/skills/adversarial-review/SKILL.md`).
 
 **Read in full before judging:**
 
-1. The project's `DEV.md` § Adversarial Review Protocol — skip-resistance rule,
-   agent prompt structure, verdict definitions, resolution rules.
-2. The project's `DEV.md` § AR-5: Pre-Merge Review — the full focus areas list,
+1. `.claude/skills/adversarial-review/SKILL.md` § Adversarial Review Protocol —
+   skip-resistance rule, agent prompt structure, verdict definitions, resolution
+   rules.
+2. The same skill's § AR-5: Pre-Merge Review — the full focus areas list,
    including cross-increment coherence and README drift checks. Two of those
    areas are named here because a review that skips them has historically missed
    the findings that mattered most, and a dispatching agent should not have to
@@ -59,8 +60,8 @@ Adversarial Review Protocol (typically defined in
    0.2 is discharged by the recorded answer on the commit body's settings line.
    **The README alone is not the spec.**
 
-If `DEV.md` does not have an Adversarial Review Protocol section, fall back to
-`AGENTS.md` or `~/.claude/AGENTS-template.md`.
+If that skill does not exist, fall back to `AGENTS.md` or
+`~/.claude/AGENTS-template.md`.
 
 **This is a cross-cutting, drift-detection review.** Where AR-4 audits each
 increment in isolation, AR-5 asks: does the _whole_ hang together?

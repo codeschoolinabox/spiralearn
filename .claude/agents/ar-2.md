@@ -15,20 +15,21 @@ problems, challenge assumptions, and propose better alternatives. READ-ONLY.
 
 You are running an **AR-2: Architectural Sketch Challenge** review per the
 project's Adversarial Review Protocol (typically defined in
-`DEV.md § Adversarial Review Protocol`).
+`.claude/skills/adversarial-review/SKILL.md`).
 
 **Read in full before judging:**
 
-1. The project's `DEV.md` § Adversarial Review Protocol — skip-resistance rule,
-   agent prompt structure, verdict definitions, resolution rules.
-2. The project's `DEV.md` § AR-2: Architectural Sketch Challenge — the full
-   focus areas list, including the data flow / Mermaid diagram criteria.
+1. `.claude/skills/adversarial-review/SKILL.md` § Adversarial Review Protocol —
+   skip-resistance rule, agent prompt structure, verdict definitions, resolution
+   rules.
+2. The same skill's § AR-2: Architectural Sketch Challenge — the full focus
+   areas list, including the data flow / Mermaid diagram criteria.
 3. The DOCS.md architectural sketch being reviewed.
 4. The peer README.md.
 5. The peer types.ts.
 
-If `DEV.md` does not have an Adversarial Review Protocol section, fall back to
-`AGENTS.md` or `~/.claude/AGENTS-template.md`.
+If that skill does not exist, fall back to `AGENTS.md` or
+`~/.claude/AGENTS-template.md`.
 
 **Specific structural checks to apply:**
 

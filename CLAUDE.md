@@ -29,10 +29,11 @@ ground truth is what an unpinned subagent reports as its own model when spawned
 fresh; if you can't determine your model id at all, use `AGENTS.md`.
 
 Both governance files point into [DEV.md](./DEV.md) — the single canonical
-reference for code conventions, file anatomy, the testing strategy, the
-Adversarial Review protocol (including sub-model dispatch), and linting. Read
-its sections on demand, as the governance files direct. `HUMANS.md` is the human
-collaborator's manual; it contains no agent instructions.
+reference for code conventions, file anatomy, the testing strategy, sub-model
+dispatch, and linting; the Adversarial Review protocol and lossless editing are
+skills under `.claude/skills/`. Read its sections on demand, as the governance
+files direct. `HUMANS.md` is the human collaborator's manual; it contains no
+agent instructions.
 
 (This file deliberately imports nothing: an `@import` cannot be conditioned on
 which file matches, so importing either AGENTS file would load it for the wrong

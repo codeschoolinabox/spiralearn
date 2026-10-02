@@ -653,13 +653,13 @@ style preferences.
 
 **Lesson routing — where does a new lesson go?**
 
-| Lesson is about...                                                              | Goes in...                                                                                                                            |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| A rule that binds **every** agent and tool, whichever governance file routed it | `DEV.md` — one copy, both `AGENTS*.md` point in (the [§ Adversarial Review Protocol](./DEV.md#adversarial-review-protocol) precedent) |
-| A this-project workflow detail specific to one agent tier                       | The matching `AGENTS.md` / `AGENTS.principal.md` — and say which                                                                      |
-| A this-project human discipline                                                 | `HUMANS.md` (this file)                                                                                                               |
-| A cross-project personal style                                                  | `~/.claude/CLAUDE.md`                                                                                                                 |
-| A specific feedback pattern that should fire across sessions                    | Memory file (project-scoped)                                                                                                          |
+| Lesson is about...                                                              | Goes in...                                                                                                          |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| A rule that binds **every** agent and tool, whichever governance file routed it | `DEV.md` — one copy, both `AGENTS*.md` point in (the [§ Sub-model dispatch](./DEV.md#sub-model-dispatch) precedent) |
+| A this-project workflow detail specific to one agent tier                       | The matching `AGENTS.md` / `AGENTS.principal.md` — and say which                                                    |
+| A this-project human discipline                                                 | `HUMANS.md` (this file)                                                                                             |
+| A cross-project personal style                                                  | `~/.claude/CLAUDE.md`                                                                                               |
+| A specific feedback pattern that should fire across sessions                    | Memory file (project-scoped)                                                                                        |
 
 When a lesson could go in multiple places, pick the most-narrowly-scoped home;
 the broader docs reference it if needed.
@@ -771,6 +771,30 @@ it links to; nothing here is an agent instruction.
   the result is true, so nothing in the diff looks wrong; the loss is visible
   only against the baseline, and only to a reader who asks the questions the old
   text answered.
+
+### adversarial-review
+
+- [Adversarial Review Protocol](./.claude/skills/adversarial-review/SKILL.md#adversarial-review-protocol),
+  why reviewers source their own claims: A review's authority comes from
+  independence, and a relayed claim has none: one of the false assertions this
+  rule exists to stop was relayed out of an AR-1 report and repeated downstream
+  as verified.
+- [Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules):
+  why the AR-4 PAUSE default is discard-and-retry — Nothing is lost by
+  discarding since nothing is committed, and patching a wrongly-shaped
+  implementation into shape typically costs more than a clean second attempt.
+  Fix rounds (human ruling 2026-09-23, "Adopt, for every AR"); the
+  discard-and-retry exception to fix rounds (human rulings 2026-09-24, on ar-1's
+  challenge to the fix-round bullet).
+- [AR-4: Implementation Audit](./.claude/skills/adversarial-review/SKILL.md#ar-4-implementation-audit),
+  why twin-doc conformance is checked and what it cannot reach: A correct change
+  and a change that fits the module's model are different things, and tests
+  cannot tell them apart: a desired modification can usually be realized several
+  ways, all correct, some extending the model and some patching around it. _This
+  check reaches inconsistency with the **written** model only._ Whether a change
+  fits the model nobody wrote down is not automatable and is what the human gate
+  is for; treating this bullet as if it covered that is the
+  ceremony-without-twin failure the same section names.
 
 ---
 

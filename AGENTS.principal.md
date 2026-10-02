@@ -45,8 +45,8 @@ rely on.
 - [Emergency Brake and Redirects](#emergency-brake-and-redirects)
 - [Context Discipline](#context-discipline)
 - [Orchestrated delegation](#orchestrated-delegation)
-- [Adversarial Review Protocol](#adversarial-review-protocol) (→ DEV.md for the
-  full protocol)
+- [Adversarial Review Protocol](#adversarial-review-protocol) (→ the
+  `adversarial-review` skill for the full protocol)
 - [Sub-Model Dispatch for Subagents](#sub-model-dispatch-for-subagents)
 - [Communication](#communication)
 - [Work routing and ceremony](#work-routing-and-ceremony)
@@ -800,15 +800,17 @@ session.
 
 ## Adversarial Review Protocol
 
-The full protocol — prompt structure, verdict definitions, resolution rules,
-focus areas for AR-1 through AR-5, and sub-model dispatch — lives in
-[DEV.md § Adversarial Review Protocol](./DEV.md#adversarial-review-protocol).
-**You do not need to read each AR-N's focus-area bullet list yourself** — the
-registered `ar-1` through `ar-5` subagents fetch those directly from `DEV.md`
-when they run. You still own each AR-N's **Trigger** and **Provide to agent**
-lines — both live in `DEV.md`, one opening and one closing each `### AR-N`
-section — read just those two lines per gate, not the focus-area bullets between
-them. Quick reference below has the mechanics.
+The full protocol — prompt structure, verdict definitions, resolution rules and
+focus areas for AR-1 through AR-5 — lives in the
+[`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#adversarial-review-protocol);
+sub-model dispatch lives in
+[DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch). **You do not need to
+read each AR-N's focus-area bullet list yourself** — the registered `ar-1`
+through `ar-5` subagents fetch those from the skill when they run. You still own
+each AR-N's **Trigger** and **Provide to agent** lines — both live in `DEV.md`,
+one opening and one closing each `### AR-N` section — read just those two lines
+per gate, not the focus-area bullets between them. Quick reference below has the
+mechanics.
 
 Quick reference:
 
@@ -936,7 +938,9 @@ ceremony on its own assessment.
 
 ## References
 
-- [DEV.md](./DEV.md) — conventions, testing strategy, AR protocol, linting
+- [DEV.md](./DEV.md) — conventions, testing strategy, AR triggers and sub-model
+  dispatch, linting
+- `.claude/skills/` — the `lossless-editing` and `adversarial-review` skills
 - [AGENTS.md](./AGENTS.md) — governance for agents and tools not on CLAUDE.md's
   qualifying list
 - `src/` directory READMEs — module-specific context

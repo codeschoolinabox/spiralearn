@@ -42,7 +42,8 @@ the file `CLAUDE.md` routed you to).
 - **`skills/`** — repo skills, loadable from this repo root.
 
 `settings.local.json` is personal, per-machine state (session-accumulated
-permission grants). It is untracked by global gitignore and never committed.
+permission grants). The repo's `.gitignore` ignores it, as does the global
+excludes file on the human's machine, and it is never committed.
 
 ## How settings compose
 

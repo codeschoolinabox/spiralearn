@@ -32,11 +32,12 @@ otherwise.
 - [Testing Strategy](#testing-strategy) — (core)
 - [Incremental Development Workflow](#incremental-development-workflow) — (core
   — the Phase 0-2 workflow skeleton)
-- [Adversarial Review Protocol](#adversarial-review-protocol) — (sub-model
-  dispatch and each AR's Trigger, Skip and Provide lines. The protocol and the
-  **AR-1 through AR-5 focus-area checklists** are in the `adversarial-review`
-  skill, which the registered `ar-1`…`ar-5` subagents read. You do not need to
-  read them.)
+- [Adversarial Review Protocol](#adversarial-review-protocol) — (core: sub-model
+  dispatch and each AR's Trigger, Skip and Provide lines. The protocol's
+  mechanics — how to run a review, verdicts, resolution rules — are in the
+  `adversarial-review` skill and bind you. The **AR-1 through AR-5 focus-area
+  checklists** there are **`ar-N` subagent-only** — the registered `ar-1`…`ar-5`
+  subagents read them. You do not need to read them.)
 - [Linting Conventions](#linting-conventions) — (core for the command reference;
   Enforced/Manual Review Conventions are pointers back to
   [§ Codebase Conventions](#codebase-conventions) and Teaching Moments for rules

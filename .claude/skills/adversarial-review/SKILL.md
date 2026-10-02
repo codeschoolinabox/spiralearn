@@ -213,8 +213,10 @@ Trigger, Skip and Provide:
   change and the twin disagree, FLAG the divergence; do not decide it.** A twin
   is an architectural contract on the same footing as `DOCS.md`, so which of the
   two is wrong is the human's call. Report the specific line of the twin and the
-  specific behaviour that departs from it. At `twin-doc: none` the bullet is n/a
-  and the DOCS.md sketch above carries the structural question alone.
+  specific behaviour that departs from it. _This check reaches inconsistency
+  with the **written** model only_ — whether a change fits the model nobody
+  wrote down is the human gate's. At `twin-doc: none` the bullet is n/a and the
+  DOCS.md sketch above carries the structural question alone.
 - **Fake It residue**: Are there hardcoded or special-cased values that should
   have been triangulated away? If the implementation returns a fixed value for
   any non-trivial input, triangulation was incomplete.
@@ -280,8 +282,9 @@ Trigger, Skip and Provide:
   style
   ([§ Large-task discipline](../lossless-editing/SKILL.md#large-task-discipline)).
   For a rewrite of an existing document, also the floors and their baseline
-  commands, the word-diff account, both cold-reader reports, the blind seam
-  test, and one sentence picked at random read against its baseline neighbour
+  commands, the word-diff account, the filler count, both cold-reader reports
+  and the questions they were asked, the blind seam test, and one sentence
+  picked at random read against its baseline neighbour
   ([`lossless-editing` § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary)).
 - Type contract integrity: is types.ts still the single source of truth? Flag
   casts, `any`s, or parallel type definitions added during increments. No-op for

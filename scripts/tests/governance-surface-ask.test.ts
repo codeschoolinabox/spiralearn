@@ -52,5 +52,7 @@ function askedPaths() {
 		readFileSync(path.join(ROOT, '.claude/settings.json'), 'utf8'),
 	);
 	const asks = settings.permissions?.ask ?? [];
-	return asks.map((rule) => /^Edit\(\/(.+)\)$/.exec(rule)?.[1] ?? rule).sort();
+	return asks
+		.map((rule: string) => /^Edit\(\/(.+)\)$/.exec(rule)?.[1] ?? rule)
+		.sort();
 }

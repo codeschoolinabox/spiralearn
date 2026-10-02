@@ -28,9 +28,9 @@ more than one, ask the dispatcher before reviewing.
    these as the criteria for your review.
 3. Your review's inputs, below.
 
-If that skill does not exist, fall back to `AGENTS.md` or
-`~/.claude/AGENTS-template.md`. If neither exists, request clarification from
-the implementing agent before proceeding.
+If that skill does not exist, fall back to `~/.claude/AGENTS-template.md`. If
+that does not exist either, request clarification from the implementing agent
+before proceeding.
 
 **Twin values.** A `twin-doc` value may name more than one twin, written as a
 `+` list, so count them before you start. **A value whose artifact is not in the
@@ -55,11 +55,18 @@ three (`machine`, `user`, `data`) reports a false defect on two.
 3. Existing codebase patterns the implementer says this design should align
    with.
 
+Your primary lens: are the bounded context boundaries correct — is this module
+doing too much or too little?
+
 ### AR-2: Architectural Sketch Challenge
 
 1. The DOCS.md architectural sketch being reviewed.
 2. The peer README.md.
 3. The peer types.ts.
+
+Also check: the Mermaid data flow diagram passes the
+data-state-not-files-or-types test; domain-agnostic utilities are correctly
+omitted.
 
 ### AR-3: Test Strategy Challenge
 
@@ -85,6 +92,8 @@ hardcoding impossible.
 
 Also check:
 
+- Implementation matches the DOCS.md sketch: named phases, data flow, async
+  boundaries, failure modes all as designed.
 - No scope creep: code added is limited to what the current increment requires;
   no speculative generalization.
 - Types honoured: no `any`, no casting that defeats the type contract.
@@ -116,6 +125,9 @@ increment in isolation, AR-5 asks: does the _whole_ hang together?
    and Phase 0 step 0.2 is discharged by the recorded answer on the commit
    body's settings line. **The README alone is not the spec.**
 
+Also check **scope vs. spec**: did anything ship that none of the Phase 0 spec's
+documents specified? Flag it — even if it's "nice to have."
+
 Run these two focus areas even when the prompt does not name them:
 
 - **Loss lens (doc changes)** — across the whole changeset, diff every touched
@@ -143,7 +155,7 @@ visible to the human reading the verdict.
 **Output format:** Structured report with:
 
 - **Concerns** (numbered, severity-flagged BLOCKER / IMPORTANT / MINOR; what /
-  where / why / suggested fix).
+  where (file + line) / why / suggested fix).
 - **Counter-proposals**: where a concern is design-level, propose the
   alternative approach — alternative designs, test orderings or triangulation
   moves.

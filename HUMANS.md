@@ -427,13 +427,13 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
   allowlist, write-flag denies, and ask rules that prompt you before an agent's
   file-tool edit to governance surface — approve only an edit you instructed in
   that conversation; headless and `dontAsk` runs deny it, and a session launched
-  below the repo root is not covered) and the tool-hook registrations.
-  `settings.local.json` stays personal and untracked. **Propagation caveat:**
-  whether a settings/hook change binds at session start or hot-reloads has
-  varied across observations (bind-at-start measured 2026-07-29 morning;
-  hot-reload live-fired the same day) — treat it as version-dependent: verify
-  with a cheap probe after a change lands, or restart at the next clean boundary
-  (peers too).
+  below the repo root may not be covered — not yet measured) and the tool-hook
+  registrations. `settings.local.json` stays personal and untracked.
+  **Propagation caveat:** whether a settings/hook change binds at session start
+  or hot-reloads has varied across observations (bind-at-start measured
+  2026-07-29 morning; hot-reload live-fired the same day) — treat it as
+  version-dependent: verify with a cheap probe after a change lands, or restart
+  at the next clean boundary (peers too).
 - **`.claude/hooks/`** — two occupants. The governance-guard (denies bad command
   shapes: pathspec commits, autofix, markdownlint form, write-flags,
   `git stash`, index sweeps, git-hook bypasses — so a stash check is yours to
@@ -775,6 +775,13 @@ it links to; nothing here is an agent instruction.
   only against the baseline, and only to a reader who asks the questions the old
   text answered.
 
+- [Large-task discipline](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline),
+  what justifies a drop in the governance restructure (human ruling 2026-10-02:
+  "generally in this re-governancing, don't fall into the LLM failure-mode of
+  clinging to arbiratry wordings becasue they are there. think of what adds
+  value for a lean agent getting a narrow job done with lots of automated
+  guardrails like we're building").
+
 ### adversarial-review
 
 - [Adversarial Review Protocol](./.claude/skills/adversarial-review/SKILL.md#adversarial-review-protocol),
@@ -797,7 +804,7 @@ it links to; nothing here is an agent instruction.
   check reaches inconsistency with the **written** model only._ Whether a change
   fits the model nobody wrote down is not automatable and is what the human gate
   is for; treating this bullet as if it covered that is the
-  ceremony-without-twin failure the same section names.
+  ceremony-without-twin failure DEV.md § twin-doc names.
 
 ### reviewer
 

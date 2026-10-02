@@ -809,8 +809,8 @@ read each AR-N's focus-area bullet list yourself** — the registered `ar-1`
 through `ar-5` subagents fetch those from the skill when they run. You still own
 each AR-N's **Trigger** and **Provide to agent** lines — both live in `DEV.md`,
 one opening and one closing each `### AR-N` section — read just those two lines
-per gate, not the focus-area bullets between them. Quick reference below has the
-mechanics.
+per gate, not the pointer to the focus areas between them. Quick reference below
+has the mechanics.
 
 Quick reference:
 

@@ -24,8 +24,9 @@ sentence compressed inside one.
 restructuring documentation (or any authored artifact), content transports
 **verbatim by default**. Every omission is listed with its reason in the commit
 body — **what was dropped** — and that list is the whole of what the body owes:
-no floor tables and no counts. Merges and rewords are accounted in the plan's
-word-diff account and handed to the reviewer
+no floor tables and no counts. A drop may cite no value to a lean agent;
+"cleaner" alone is still not a reason. Merges and rewords are accounted in the
+plan's word-diff account and handed to the reviewer
 ([§ Pivot, not summary](#pivot-not-summary), mechanism 3). Silent loss (content
 present at baseline, absent in the result, unlisted) is a defect of the same
 severity as a failing test. The corollary covers updates: an edit that removes

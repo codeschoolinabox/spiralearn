@@ -796,6 +796,12 @@ it links to; nothing here is an agent instruction.
   is for; treating this bullet as if it covered that is the
   ceremony-without-twin failure the same section names.
 
+### reviewer
+
+- `.claude/agents/reviewer.md` carries no `model:` line, so every review runs at
+  the spawning session's tier (human ruling 2026-10-02: "One reviewer,
+  inherit").
+
 ---
 
 ## Update triggers

@@ -1181,118 +1181,8 @@ Moved to the
 
 #### Pivot, not summary
 
-**Scope.** This rule governs every edit that changes what an existing
-`README.md`, `DOCS.md`, twin, container README or doc comment says — a reshape
-at Phase 0, a re-point after a move, a correction, a glossary reword.
-[§ Large-task discipline](#large-task-discipline) says what a transport owes —
-verbatim by default, every loss listed — and assumes the author tried to keep
-the text. This section is for the case where the author is asked to change the
-text and the pull toward re-generating it is strongest; the two share one list
-of what was dropped and one loss lens. The failure it names has recurred since
-the transport rule was written (2026-07-29) and does not feel like a failure
-while it happens (human ruling 2026-09-17: "necessary changes for this refactor
-_without losing nuance or otherwise LLMcrapifyingcompressifying what's there_";
-human ruling 2026-09-22: "they should be pivoted, not summarized! if anything,
-they should be more human-approachable than before your rewrite").
-
-**The failure mode, named.** An agent asked to update a document re-generates
-the passage from its understanding of the document instead of editing the
-passage that is there. The result is fluent, shorter, and correct on the point
-it was asked to change, and it has silently lost the author's specifics: the
-example, the aside that carried the reason, the quoted ruling, the concrete
-path, the sentence that answered a question nobody re-asked. Every sentence in
-the result is true, so nothing in the diff looks wrong; the loss is visible only
-against the baseline, and only to a reader who asks the questions the old text
-answered.
-
-**A pivot changes what a sentence points at and keeps what it says.** A path, a
-ruling's home, a count, a directory name — those move. The reason, the example,
-the voice, the aside — those stay, and where the pivot adds a fact the passage
-grows by that fact. One sentence three ways, after a directory rename (an
-illustration, not a quotation):
-
-- the baseline: "A container directory carries a `README.md` and no `DOCS.md`
-  (human ruling 2026-09-21: 'detailed enough to carry context for a cold-start
-  agent, not just stubby-stubs'); `lenses/lib/scheme-drawings/` is one."
-- a summary: "Container directories get a README, no DOCS."
-- the pivot: "A container directory carries a `README.md` and no `DOCS.md`
-  (human ruling 2026-09-21: 'detailed enough to carry context for a cold-start
-  agent, not just stubby-stubs'); `languages/scm/lenses/lib/drawings/` is one."
-
-Nine mechanisms follow. Each is a command or a step the author runs, except the
-fifth, which is a judgement, and it is the reviewer's to make blind.
-
-1. **Edit in place; never regenerate.** Start from the committed text
-   (`git show <baseline>:<file>`) and change it by word-level edits. A section
-   re-drafted from a blank buffer is a transport of the old section under the
-   rule above and owes a line — in the dropped list or the word-diff account —
-   for every sentence it did not keep. A diagram keeps every node and edge
-   label, a table every cell, a list every item — unless a line says which one
-   went, and why. If the old text is wrong, correct the wrong clause and say so
-   in the word-diff account: a correction is a pivot too.
-2. **Measure floors at the baseline and hold them.** Before the first edit, for
-   every passage that will change: words (`wc -w` over the section), links
-   (`grep -o '\](' | wc -l`), distinct terms (bold and backticked tokens) and
-   `human ruling` citations. After the rewrite each count is at or above its
-   baseline; a decrease is a line in the plan quoting the dropped words and the
-   reason. A floor is not a goal — growth is a path, a quoted ruling or an
-   example, never an adjective — and a floor held discharges nothing below it:
-   an empty mechanical listing never discharges the list.
-3. **Account for every removed word-run.**
-   `git diff --word-diff=porcelain <baseline> -- <file>`; each removed run is
-   classified moved (to where), reworded (its line, quoting both runs and naming
-   the fact that changed — "cleaner" is not a justification) or dropped (its
-   line, with the reason). The counts and the lines go in the plan and the AR
-   inputs, and the commit body lists only what was dropped; the account is
-   AR-5's loss lens, run by the author before AR-1 and again by AR-5.
-4. **Count filler on the added lines, then read them.** Over
-   `git diff -U0 <baseline> -- <files>`, the hits of seamlessly · streamlined ·
-   utilize · delve · pivotal · facilitate · "it is important to note" · "as
-   mentioned" on `^+[^+]` lines are no more than on `^-[^-]` lines — a moved hit
-   is not a new one, and this list's own lines are the licensed exception.
-   Leverage, robust, ensures, comprehensive, crucial, holistic and "in order to"
-   have honest senses in this repository and are read, not counted. By reading:
-   no prose paragraph turned into bullets; no heading that is a label with a
-   colon; no Overview or Summary heading the baseline lacked; no sentence
-   restating its neighbour; no table cell shortened, no two lists merged, no
-   section "tightened", no example generalised away, no quoted ruling
-   paraphrased; nothing dropped as "redundant" — two documents read cold may say
-   the same thing on purpose.
-5. **Keep the voice, and let the reviewer test it blind.** Present tense; a
-   concrete path or the human's quoted words in nearly every sentence; an aside
-   where the reason is not obvious. AR-5 is handed the result without the diff
-   and asked which sentences are new; each right guess is a seam, fixed.
-6. **The cold-reader test, both sides.** For any rewrite whose word-diff removes
-   a whole sentence: two context-free agents — one handed the baseline document,
-   one the rewrite — answer the same list of reader questions, the questions a
-   newcomer brings to this document, by quoting the sentence that answers each.
-   Every question the baseline answers, the rewrite answers at least as
-   concretely, and the rewrite also answers the questions the change exists to
-   answer. A question the baseline answers and the rewrite does not is the
-   failure this section names, fixed before the first review the ceremony level
-   fires ([§ ceremony](#ceremony)); both reports go to that reviewer. The list
-   is written into the plan file before the first edit — a list written after
-   asks what the new text happens to answer.
-7. **A number carries its command and lives where it is re-measured** — an
-   inventory in the container README, a count beside its command — never inside
-   a definition ([§ Sourced claims](#sourced-claims) carries the two rules for a
-   published number).
-8. **Terms stay the glossary's.** Every bold glossary head is used as spelled
-   and no synonym enters; AR-1's synonyms-and-redefinitions bullet is pointed at
-   the rewrite.
-9. **Announce what was dropped from each file as it is done** — in the commit
-   body always, and before the next file is touched where the human is in the
-   loop. This adds no gate: commits stay autonomous and announced
-   ([AGENTS.principal.md § Non-Negotiable Invariants](./AGENTS.principal.md#non-negotiable-invariants)),
-   and the human's stop is a revert of one file.
-
-**What a reviewer checks** — AR-1 on a reshape, AR-5 over the changeset: the
-floors and their baseline commands in the plan and the AR inputs; the word-diff
-account; the filler count; the two cold-reader reports and the questions they
-were asked; the blind seam test; one sentence of the rewrite picked at random
-and read against its baseline neighbour for lost specifics. No mechanical check
-covers `src/**` documents today — `npm run check:governance`'s corpus is the
-root and governance markdown — so until one does, this paragraph is the floor.
+Moved to the
+[`lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary).
 
 ### Test Organization
 
@@ -2859,7 +2749,7 @@ Each passing TDD cycle = one atomic commit:
 - **No full implementations in plans** — plans describe BEHAVIOR and INTENT, not
   code. Pseudocode is allowed when describing a proposed strategy.
 - **No regenerating a document you were asked to edit** — pivot it
-  ([§ Pivot, not summary](#pivot-not-summary)).
+  ([`lossless-editing` § Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary)).
 
 ## Adversarial Review Protocol
 
@@ -3091,7 +2981,8 @@ challenges the README and every named twin together, so handing over the README
 alone — or a subset of what the value names — gives it a fraction of its inputs.
 On a reshape of a document that already exists, the inputs also include the
 floors and their baseline commands, the word-diff account and both cold-reader
-reports ([§ Pivot, not summary](#pivot-not-summary)).
+reports
+([`lossless-editing` § Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary)).
 
 ### AR-2: Architectural Sketch Challenge
 
@@ -3285,7 +3176,7 @@ that has none.
   existing document, also the floors and their baseline commands, the word-diff
   account, both cold-reader reports, the blind seam test, and one sentence
   picked at random read against its baseline neighbour
-  ([§ Pivot, not summary](#pivot-not-summary)).
+  ([`lossless-editing` § Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary)).
 - Type contract integrity: is types.ts still the single source of truth? Flag
   casts, `any`s, or parallel type definitions added during increments. No-op for
   pure content/markdown increments.

@@ -14,11 +14,11 @@ description:
 should**. This section governs work on existing documentation, code or tests — a
 migration, refactor, rewrite or update — that is large enough to have those
 gaps, and large is measured against the unit being changed. It has two tools:
-[§ Pivot, not summary](../../../DEV.md#pivot-not-summary) for what happens
-inside one artifact that is rewritten, and the **task inventory** below for what
-happens across the artifacts a task touches. Neither covers the other: a pivot
-cannot see an item that falls out of scope between artifacts, and an inventory
-cannot see a sentence compressed inside one.
+[§ Pivot, not summary](#pivot-not-summary) for what happens inside one artifact
+that is rewritten, and the **task inventory** below for what happens across the
+artifacts a task touches. Neither covers the other: a pivot cannot see an item
+that falls out of scope between artifacts, and an inventory cannot see a
+sentence compressed inside one.
 
 **Migration is transport, not authorship.** When moving, splitting, or
 restructuring documentation (or any authored artifact), content transports
@@ -26,11 +26,10 @@ restructuring documentation (or any authored artifact), content transports
 body — **what was dropped** — and that list is the whole of what the body owes:
 no floor tables and no counts. Merges and rewords are accounted in the plan's
 word-diff account and handed to the reviewer
-([§ Pivot, not summary](../../../DEV.md#pivot-not-summary), mechanism 3). Silent
-loss (content present at baseline, absent in the result, unlisted) is a defect
-of the same severity as a failing test. The corollary covers updates: an edit
-that removes content from a `README.md`, `DOCS.md`, or `types.ts` follows the
-same listing.
+([§ Pivot, not summary](#pivot-not-summary), mechanism 3). Silent loss (content
+present at baseline, absent in the result, unlisted) is a defect of the same
+severity as a failing test. The corollary covers updates: an edit that removes
+content from a `README.md`, `DOCS.md`, or `types.ts` follows the same listing.
 
 The list is built from the baseline diff by hand: diff the source at baseline
 against the destination set and account for every heading, term, constraint,
@@ -60,8 +59,98 @@ deletion is listed as dropped like any other removal.
   ([§ Ruling provenance](../../../DEV.md#ruling-provenance)).
 - The task is done when every line has a disposition and the re-run lister finds
   nothing new.
-- [§ Pivot, not summary](../../../DEV.md#pivot-not-summary) applies within each
-  item that is rewritten.
+- [§ Pivot, not summary](#pivot-not-summary) applies within each item that is
+  rewritten.
 
 Citation form — how to cite a path or a section — is in
 [§ Citation and claim conventions](../../../DEV.md#citation-and-claim-conventions).
+
+## Pivot, not summary
+
+**Scope.** This rule governs every edit that changes what an existing
+`README.md`, `DOCS.md`, twin, container README or doc comment says — a reshape
+at Phase 0, a re-point after a move, a correction, a glossary reword.
+[§ Large-task discipline](#large-task-discipline) says what a transport owes —
+verbatim by default, every loss listed — and assumes the author tried to keep
+the text. This section is for the case where the author is asked to change the
+text and the pull toward re-generating it is strongest; the two share one list
+of what was dropped and one loss lens.
+
+**A pivot changes what a sentence points at and keeps what it says.** A path, a
+ruling's home, a count, a directory name — those move. The reason, the example,
+the voice, the aside — those stay, and where the pivot adds a fact the passage
+grows by that fact. One sentence three ways, after a directory rename (an
+illustration, not a quotation):
+
+- the baseline: "A container directory carries a `README.md` and no `DOCS.md`
+  (human ruling 2026-09-21: 'detailed enough to carry context for a cold-start
+  agent, not just stubby-stubs'); `lenses/lib/scheme-drawings/` is one."
+- a summary: "Container directories get a README, no DOCS."
+- the pivot: "A container directory carries a `README.md` and no `DOCS.md`
+  (human ruling 2026-09-21: 'detailed enough to carry context for a cold-start
+  agent, not just stubby-stubs'); `languages/scm/lenses/lib/drawings/` is one."
+
+Nine mechanisms follow. Each is a command or a step the author runs, except the
+fifth, which is a judgement, and it is the reviewer's to make blind.
+
+1. **Edit in place; never regenerate.** Start from the committed text
+   (`git show <baseline>:<file>`) and change it by word-level edits. A section
+   re-drafted from a blank buffer is a transport of the old section under the
+   rule above and owes a line — in the dropped list or the word-diff account —
+   for every sentence it did not keep. A diagram keeps every node and edge
+   label, a table every cell, a list every item — unless a line says which one
+   went, and why. If the old text is wrong, correct the wrong clause and say so
+   in the word-diff account: a correction is a pivot too.
+2. **Measure floors at the baseline and hold them.** Before the first edit, for
+   every passage that will change: words (`wc -w` over the section), links
+   (`grep -o '\](' | wc -l`), distinct terms (bold and backticked tokens) and
+   `human ruling` citations. After the rewrite each count is at or above its
+   baseline; a decrease is a line in the plan quoting the dropped words and the
+   reason. A floor is not a goal — growth is a path, a quoted ruling or an
+   example, never an adjective — and a floor held discharges nothing below it:
+   an empty mechanical listing never discharges the list.
+3. **Account for every removed word-run.**
+   `git diff --word-diff=porcelain <baseline> -- <file>`; each removed run is
+   classified moved (to where), reworded (its line, quoting both runs and naming
+   the fact that changed) or dropped (its line, with the reason). The counts and
+   the lines go in the plan and the AR inputs, and the commit body lists only
+   what was dropped; the account is AR-5's loss lens, run by the author before
+   AR-1 and again by AR-5.
+4. **Count filler on the added lines, then read them.** Over
+   `git diff -U0 <baseline> -- <files>`, the hits of seamlessly · streamlined ·
+   utilize · delve · pivotal · facilitate · "it is important to note" · "as
+   mentioned" on `^+[^+]` lines are no more than on `^-[^-]` lines — a moved hit
+   is not a new one, and this list's own lines are the licensed exception.
+   Leverage, robust, ensures, comprehensive, crucial, holistic and "in order to"
+   have honest senses in this repository and are read, not counted. By reading:
+   no prose paragraph turned into bullets; no heading that is a label with a
+   colon; no Overview or Summary heading the baseline lacked; no sentence
+   restating its neighbour; no table cell shortened, no two lists merged, no
+   section "tightened", no example generalised away, no quoted ruling
+   paraphrased; nothing dropped as "redundant" — two documents read cold may say
+   the same thing on purpose.
+5. **Keep the voice, and let the reviewer test it blind.** Present tense; a
+   concrete path or the human's quoted words in nearly every sentence; an aside
+   where the reason is not obvious. AR-5 is handed the result without the diff
+   and asked which sentences are new; each right guess is a seam, fixed.
+6. **The cold-reader test, both sides.** For any rewrite whose word-diff removes
+   a whole sentence: two context-free agents — one handed the baseline document,
+   one the rewrite — answer the same list of reader questions, the questions a
+   newcomer brings to this document, by quoting the sentence that answers each.
+   Every question the baseline answers, the rewrite answers at least as
+   concretely, and the rewrite also answers the questions the change exists to
+   answer. A question the baseline answers and the rewrite does not is a loss,
+   fixed before the first review the ceremony level fires
+   ([§ ceremony](../../../DEV.md#ceremony)); both reports go to that reviewer.
+   The list is written into the plan file before the first edit — a list written
+   after asks what the new text happens to answer.
+7. **A number carries its command and lives where it is re-measured** — an
+   inventory in the container README, a count beside its command — never inside
+   a definition ([§ Sourced claims](../../../DEV.md#sourced-claims) carries the
+   two rules for a published number).
+8. **Terms stay the glossary's.** Every bold glossary head is used as spelled
+   and no synonym enters; AR-1's synonyms-and-redefinitions bullet is pointed at
+   the rewrite.
+9. **Announce what was dropped from each file as it is done** — in the commit
+   body always, and before the next file is touched where the human is in the
+   loop.

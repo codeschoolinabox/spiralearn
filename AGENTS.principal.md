@@ -251,7 +251,7 @@ volatile source-tree path. Full rule:
 **A rewrite is a pivot, not a summary.** Editing a document that already exists
 keeps what each sentence says and changes what it points at; the measured
 floors, the word-diff account and the two-sided cold-reader test are in
-[DEV.md § Pivot, not summary](./DEV.md#pivot-not-summary).
+[the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary).
 
 ### Type System
 

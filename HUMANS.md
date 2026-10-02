@@ -567,8 +567,8 @@ agent claims things are done; you verify they actually are.
 - **A rewritten document that reads cleaner is the tell.** Shorter and fluent is
   what the loss looks like. Ask for the baseline floors (words, links, terms,
   citations per passage), the word-diff account and the two cold-reader reports
-  ([DEV.md § Pivot, not summary](./DEV.md#pivot-not-summary)). A rewrite without
-  them was regenerated, not pivoted.
+  ([the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary)).
+  A rewrite without them was regenerated, not pivoted.
 
 **Citation and claim conventions (human ruling 2026-07-30 — re-decide any
 time):** the tag rule is canonical in `DEV.md` with a short invariant in both
@@ -754,6 +754,23 @@ it links to; nothing here is an agent instruction.
   is relative to how much that unit is changing, not the number of commits");
   what the commit body owes (human ruling 2026-09-23: "Only what was dropped");
   the task inventory (human ruling 2026-09-24, "Adopt").
+- [Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary):
+  The failure it names has recurred since the transport rule was written
+  (2026-07-29) and does not feel like a failure while it happens (human ruling
+  2026-09-17: "necessary changes for this refactor _without losing nuance or
+  otherwise LLMcrapifyingcompressifying what's there_"; human ruling 2026-09-22:
+  "they should be pivoted, not summarized! if anything, they should be more
+  human-approachable than before your rewrite").
+
+  **The failure mode, named.** An agent asked to update a document re-generates
+  the passage from its understanding of the document instead of editing the
+  passage that is there. The result is fluent, shorter, and correct on the point
+  it was asked to change, and it has silently lost the author's specifics: the
+  example, the aside that carried the reason, the quoted ruling, the concrete
+  path, the sentence that answered a question nobody re-asked. Every sentence in
+  the result is true, so nothing in the diff looks wrong; the loss is visible
+  only against the baseline, and only to a reader who asks the questions the old
+  text answered.
 
 ---
 

@@ -246,7 +246,7 @@ with its reason in the commit body, and a large task keeps a **task inventory**
 of its scope — silent loss is a defect of the same severity as a failing test.
 Cite content by stable alias or concept plus a discovery command, never by
 volatile source-tree path. Full rule:
-[DEV.md § Large-task discipline](./DEV.md#large-task-discipline).
+[the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline).
 
 **A rewrite is a pivot, not a summary.** Editing a document that already exists
 keeps what each sentence says and changes what it points at; the measured
@@ -468,14 +468,14 @@ recorded in the same turn, if any — the human's words and where each now lives
 (and in a campaign's closing commit, where each of its rulings went)
 ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)); what was dropped, if
 anything — each removal and its reason
-([DEV.md § Large-task discipline](./DEV.md#large-task-discipline)); and the
-gates run, named without tags. About 150–250 words. The commit-msg hook checks
-the settings line and warns above 250 body words; a commit that removes a pinned
-expectation carries `pin-change: <ruling>`. The body is the one durable record
-of the commit, and it is immutable once written since amend is forbidden. The
-"Rulings relied on", "Foreign dirt" and "reviewed as" sections earlier bodies
-copied from one another are not written; sourced-claim tags belong in the rest
-of what is written, not here
+([the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline));
+and the gates run, named without tags. About 150–250 words. The commit-msg hook
+checks the settings line and warns above 250 body words; a commit that removes a
+pinned expectation carries `pin-change: <ruling>`. The body is the one durable
+record of the commit, and it is immutable once written since amend is forbidden.
+The "Rulings relied on", "Foreign dirt" and "reviewed as" sections earlier
+bodies copied from one another are not written; sourced-claim tags belong in the
+rest of what is written, not here
 ([DEV.md § Sourced claims](./DEV.md#sourced-claims)).
 
 ---

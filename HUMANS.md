@@ -43,6 +43,7 @@ without sacrificing the rigor that makes the work hold up.
 - [Field protocols](#field-protocols)
 - [Anti-protocol — patterns to catch yourself in](#anti-protocol--patterns-to-catch-yourself-in)
 - [What NOT to delegate to the agent](#what-not-to-delegate-to-the-agent)
+- [Governance rationale](#governance-rationale)
 - [Update triggers](#update-triggers)
 
 ---
@@ -199,12 +200,12 @@ You and the agent each have responsibilities. Yours, in priority order:
 the agent has historically broken working systems. AGENTS.md has the warnings.
 For any commit that moves, restructures, or trims documentation, **demand the
 list of what was dropped, and on a large task the task inventory**
-([DEV.md § Large-task discipline](./DEV.md#large-task-discipline)): every
-omission listed with its reason. "Cleaner" is not a justification, and an empty
-mechanical listing does not discharge the list — your refusal to accept unlisted
-loss is the enforcement half of that rule. When you read a "Mandatory user
-warning" from the agent, read it seriously. The fact that it fired means the
-agent is in the danger zone, not that it's being overcautious.
+([the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline)):
+every omission listed with its reason. "Cleaner" is not a justification, and an
+empty mechanical listing does not discharge the list — your refusal to accept
+unlisted loss is the enforcement half of that rule. When you read a "Mandatory
+user warning" from the agent, read it seriously. The fact that it fired means
+the agent is in the danger zone, not that it's being overcautious.
 
 **Insist on plan mode for non-trivial work.** Even when the agent is confident.
 Especially when the agent is confident. The plan mode discipline catches
@@ -733,6 +734,26 @@ Some things are yours to do. Don't outsource these:
 - Save your state (git commit) before letting it make large changes
 - Core business logic needs close human oversight; peripheral features can run
   more autonomously
+
+---
+
+## Governance rationale
+
+The human's rulings and the reasons behind rules that live in skills (human
+ruling 2026-10-02: "HUMANS.md, as each moves"). Each rule binds from the skill
+it links to; nothing here is an agent instruction.
+
+### lossless-editing
+
+- [Large-task discipline](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline):
+  what a large task is (human ruling 2026-09-24: "it's about more than docs,
+  it's about migrating or updating or other large refactory tasks that risk
+  llm-ification. compression or just are prone to gaps because of the task
+  size"); what "large" is measured against (human ruling 2026-09-24: "it
+  actually has more to do with working on existing code or docs, imo. and large
+  is relative to how much that unit is changing, not the number of commits");
+  what the commit body owes (human ruling 2026-09-23: "Only what was dropped");
+  the task inventory (human ruling 2026-09-24, "Adopt").
 
 ---
 

@@ -10,6 +10,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import compareToEngineRange from './lib/repo-facts/compare-to-engine-range.mjs';
 import condenseForeignDirt from './lib/repo-facts/condense-foreign-dirt.mjs';
 import formatFacts from './lib/repo-facts/format-facts.mjs';
 import parseTscOutput from './lib/repo-facts/parse-tsc-output.mjs';
@@ -26,6 +27,7 @@ try {
 	const refresh = process.argv.includes('--refresh');
 	const measurements = [
 		measureNodeVersion(),
+		measureNpmVersion(),
 		measureTsc(),
 		measureMarkdownlint(refresh),
 		measureHead(),
@@ -43,17 +45,31 @@ try {
  */
 function measureNodeVersion() {
 	const timestamp = new Date().toISOString();
-	/** @type {{engines?: {node?: string}}} */
-	const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
-	const engines = packageJson.engines?.node ?? 'unset';
-	const runningMajor = Number(process.version.slice(1).split('.')[0]);
-	const requiredMajor = Number(/\d+/.exec(engines)?.[0] ?? '0');
-	const inequality =
-		runningMajor < requiredMajor ? ' — BELOW the engines minimum' : '';
+	const engines = readEngines().node;
 	return {
 		label: 'node version vs engines',
 		command: 'node --version',
-		value: `${process.version} vs engines "${engines}"${inequality}`,
+		value: describeFit(process.version, engines),
+		timestamp,
+	};
+}
+
+/**
+ * @returns {Measurement}
+ */
+function measureNpmVersion() {
+	const timestamp = new Date().toISOString();
+	const label = 'npm version vs engines';
+	const command = 'npm --version';
+	const run = runCommand(['npm', '--version']);
+	if (run.spawnFailed || run.stdout.trim() === '') {
+		return failedMeasurement(label, command, run, timestamp);
+	}
+	const engines = readEngines().npm;
+	return {
+		label,
+		command,
+		value: describeFit(run.stdout.trim(), engines),
 		timestamp,
 	};
 }
@@ -140,6 +156,37 @@ function measureForeignDirt() {
 		value: lines.length === 0 ? 'clean' : lines.join('\n'),
 		timestamp,
 	};
+}
+
+/**
+ * package.json is a boundary: an engines value that is not a string reads as
+ * unset rather than crashing the whole report.
+ *
+ * @returns {{ node: string, npm: string }}
+ */
+function readEngines() {
+	/** @type {{engines?: {node?: unknown, npm?: unknown}}} */
+	const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
+	const { node, npm } = packageJson.engines ?? {};
+	return {
+		node: typeof node === 'string' ? node : 'unset',
+		npm: typeof npm === 'string' ? npm : 'unset',
+	};
+}
+
+/**
+ * @param {string} version
+ * @param {string} engines
+ * @returns {string}
+ */
+function describeFit(version, engines) {
+	const placement = compareToEngineRange(version, engines);
+	const suffix = {
+		within: '',
+		outside: ' — OUTSIDE the engines range',
+		unparsed: ' — not compared (version or range form not read)',
+	}[placement];
+	return `${version} vs engines "${engines}"${suffix}`;
 }
 
 /**

@@ -27,10 +27,11 @@ the file `CLAUDE.md` routed you to).
   snapshot tests today — re-evaluate the entry if snapshot tests ever land. The
   ask list makes every file-tool edit (Edit, Write, NotebookEdit) to governance
   surface — the list in the AGENTS files' "Governance surface (invariant)" —
-  prompt the human first; `dontAsk` and headless runs deny it instead. Its paths
-  anchor at the session's launch directory by the docs' reading (a subdirectory
-  launch is not yet measured), so launch from the repo root. Writes through Bash
-  or a script are not covered (the momentum-not-malice threat model again).
+  prompt the human first; `dontAsk` and headless runs deny it instead. Where its
+  paths anchor is unsettled — two readings of the docs disagree (the project
+  root, the launch directory) and a subdirectory launch is not yet measured — so
+  launch from the repo root. Writes through Bash or a script are not covered
+  (the momentum-not-malice threat model again).
   `scripts/tests/governance-surface-ask.test.ts` pins the list to that sentence.
 - **`hooks/`** — project tool hooks: the governance-guard (PreToolUse Bash,
   deny-capable), the governance-advisory (PostToolUse Edit|Write, context-only —

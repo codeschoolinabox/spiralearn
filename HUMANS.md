@@ -424,7 +424,10 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
 **Tracked project guardrails (in-repo, reach every session and checkout):**
 
 - **`.claude/settings.json`** — shared permissions (read-only verification
-  allowlist, write-flag denies) and the tool-hook registrations.
+  allowlist, write-flag denies, and ask rules that prompt you before an agent's
+  file-tool edit to governance surface — approve only an edit you instructed in
+  that conversation; headless and `dontAsk` runs deny it, and a session launched
+  below the repo root is not covered) and the tool-hook registrations.
   `settings.local.json` stays personal and untracked. **Propagation caveat:**
   whether a settings/hook change binds at session start or hot-reloads has
   varied across observations (bind-at-start measured 2026-07-29 morning;

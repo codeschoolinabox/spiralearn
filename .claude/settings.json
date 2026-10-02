@@ -21,6 +21,15 @@
 			"Bash(git log --output:*)",
 			"Bash(git show --output:*)",
 			"Bash(npx markdownlint-cli2 --no-globs --fix:*)"
+		],
+		"ask": [
+			"Edit(/CLAUDE.md)",
+			"Edit(/.claude/agents/*.md)",
+			"Edit(/.claude/skills/**)",
+			"Edit(/.claude/hooks/**)",
+			"Edit(/.claude/settings.json)",
+			"Edit(/DEV.md)",
+			"Edit(/AGENTS*.md)"
 		]
 	},
 	"hooks": {

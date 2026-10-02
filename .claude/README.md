@@ -24,7 +24,14 @@ the file `CLAUDE.md` routed you to).
   all execute local JS) is accepted under the hooks' stated momentum-not-malice
   threat model. Known gap, measured 2026-07-29: the vitest allow admits
   `--update` and first-run snapshot writes; the unit project contains zero
-  snapshot tests today — re-evaluate the entry if snapshot tests ever land.
+  snapshot tests today — re-evaluate the entry if snapshot tests ever land. The
+  ask list makes every file-tool edit (Edit, Write, NotebookEdit) to governance
+  surface — the list in the AGENTS files' "Governance surface (invariant)" —
+  prompt the human first; `dontAsk` and headless runs deny it instead. Its paths
+  anchor at the session's launch directory, so launch from the repo root. Writes
+  through Bash or a script are not covered (the momentum-not-malice threat model
+  again). `scripts/tests/governance-surface-ask.test.ts` pins the list to that
+  sentence.
 - **`hooks/`** — project tool hooks: the governance-guard (PreToolUse Bash,
   deny-capable), the governance-advisory (PostToolUse Edit|Write, context-only —
   relays the governance checker's findings for an edited corpus document, never

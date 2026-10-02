@@ -185,23 +185,27 @@ timestamp it prints beside that value.
 
 ### Phases
 
-1. **Measure** — the thin entry runs each producing command (node version
-   against `package.json` engines — printing both values and their inequality is
-   measurement, concluding "therefore do Y" would be judging and stays out;
-   `tsc --noEmit` count + locations; markdownlint count; prettier drift count
-   (`npm run format:check`); `HEAD`; foreign dirty files from
-   `git status --porcelain`) and captures raw output with a timestamp. eslint is
-   deliberately absent from the injected path (measured 16–19s). "Slow" is a
-   fixed design-time classification — the slow set is exactly the markdownlint
-   and prettier-drift measurements — never a live runtime threshold: nothing
-   measures a command's duration to decide. A slow measurement whose cached
-   value is fresh — and no `--refresh` — is read from the cache instead of run:
-   the cached measurement joins the set with its ORIGINAL timestamp intact.
+1. **Measure** — the thin entry runs each producing command (node and npm
+   versions and their `package.json` engines ranges — printing both values and
+   where the version falls is measurement, concluding "therefore do Y" would be
+   judging and stays out; `tsc --noEmit` count + locations; markdownlint count;
+   prettier drift count (`npm run format:check`); `HEAD`; foreign dirty files
+   from `git status --porcelain`) and captures raw output with a timestamp.
+   eslint is deliberately absent from the injected path (measured 16–19s).
+   "Slow" is a fixed design-time classification — the slow set is exactly the
+   markdownlint and prettier-drift measurements — never a live runtime
+   threshold: nothing measures a command's duration to decide. A slow
+   measurement whose cached value is fresh — and no `--refresh` — is read from
+   the cache instead of run: the cached measurement joins the set with its
+   ORIGINAL timestamp intact.
 2. **Condense** — pure functions reduce raw command output to measurement
    values: tsc output to a count plus locations (a location-less global
    diagnostic still counts), porcelain output to a foreign-dirt line list
-   (renames and quoted paths verbatim), prettier-check output to a drift count
-   or a failure value per the README's prettier-drift recognition contract.
+   (renames and quoted paths verbatim), a version and its engines range to a
+   placement (within, outside, or unparsed and printed as not compared — the
+   README's `engines range` glossary entry), and prettier-check output to a
+   drift count or a failure value per the README's prettier-drift recognition
+   contract.
 3. **Persist** — the thin entry writes each freshly-run successful slow
    measurement to the cache through the pure merge, temp-then-rename. The pure
    layer owns the merge; the entry owns the write, over cache text re-read
@@ -248,11 +252,11 @@ flowchart TD
   here" is itself a measured fact, and precisely the fact this oracle exists to
   inject.
 - Pure functions (report assembly, tsc parsing, prettier-check parsing,
-  porcelain condensing, cache merging, staleness) are exported and vitest-tested
-  with injected strings — a deliberate, blessed narrowing of the plan's
-  "injected runners": pure functions over strings need no runner seam at all. No
-  test shells out; the thin entry (`repo-facts.mjs`) owns every process/fs/git
-  touch.
+  porcelain condensing, cache merging, staleness, engine-range comparison) are
+  exported and vitest-tested with injected strings — a deliberate, blessed
+  narrowing of the plan's "injected runners": pure functions over strings need
+  no runner seam at all. No test shells out; the thin entry (`repo-facts.mjs`)
+  owns every process/fs/git touch.
 - The header line is contract, verbatim, on its own line — downstream skills and
   briefs quote it; changing it breaks them.
 - A false zero is the worst failure: a tsc diagnostic without a file(line,col)

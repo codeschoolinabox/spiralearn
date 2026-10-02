@@ -186,16 +186,22 @@ it runs standalone and is deliberately not part of `npm run validate` or
 
 ## Measured-facts oracle
 
-The oracle prints repo numbers nobody should ever quote from memory: node
-version vs engines, tsc error count and locations, markdownlint count, prettier
-drift count, `HEAD`, and the foreign dirty files ("working tree not yours until
-proven"). Sketch:
+The oracle prints repo numbers nobody should ever quote from memory: node and
+npm versions vs their engines ranges, tsc error count and locations,
+markdownlint count, prettier drift count, `HEAD`, and the foreign dirty files
+("working tree not yours until proven"). Sketch:
 [DOCS.md § Measured-facts oracle](./DOCS.md#measured-facts-oracle).
 
 - **measurement** — a value produced by a command the oracle just ran, carried
   with its label, the producing command verbatim, and an ISO timestamp. (Named
   `measurement`, not "fact" — `facts.*` is a live domain term in the
   embody/evaluators tree.)
+- **engines range** — a `package.json` `engines` value a running node or npm
+  version is placed against. The oracle reads `^X.Y.Z` (X at least 1), `>=X.Y.Z`
+  and `||` unions of them, a whole range or none of it, and a version `X.Y.Z`
+  with an optional leading `v`. It places the version **within** or **outside**
+  the range; any other range or version form, a prerelease included, is
+  **unparsed** and printed as "not compared" — never a verdict.
 - **cache** — `.claude/cache/repo-facts.json`, one record per successful slow
   measurement, keyed by producing tool (`markdownlint`, `prettier`), merged on
   write, temp-then-rename, gitignored: only slow measurements read through it (a

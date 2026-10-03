@@ -17,7 +17,8 @@ this area; every phase. **(reference)** — consult only for the task named; ski
 otherwise.
 
 - [Architecture Overview](#architecture-overview) — (core)
-- [Codebase Conventions](#codebase-conventions) — (core)
+- [Codebase Conventions](#codebase-conventions) — (core; the conventions are in
+  the `conventions` skill)
   - [12. Readability Patterns](#12-readability-patterns) — (reference: full
     guide with worked examples is
     [DEV-READABILITY-PATTERNS.md](./DEV-READABILITY-PATTERNS.md); consult when
@@ -42,9 +43,8 @@ otherwise.
   checklists** there are **`ar-N` subagent-only** — the registered `ar-1`…`ar-5`
   subagents read them. You do not need to read them.)
 - [Linting Conventions](#linting-conventions) — (core for the command reference;
-  Enforced/Manual Review Conventions are pointers back to
-  [§ Codebase Conventions](#codebase-conventions) and Teaching Moments for rules
-  that have a home there, plus a short list of rules that don't)
+  Enforced/Manual Review Conventions point to the `conventions` skill's lint
+  map; Teaching Moments and the `DOCS-FLAG` definition stay here)
 - [Module Boundaries](#module-boundaries) — (reference: consult when adding an
   architectural layer or import-boundary rule)
 - [Code Quality Anti-Patterns](#code-quality-anti-patterns) — (pointer only —
@@ -54,583 +54,96 @@ otherwise.
 ## Architecture Overview
 
 See [README.md § Architecture](./README.md#architecture) for an overview.
-Detailed conventions and module boundaries are documented in sections below.
+Detailed conventions are in the `conventions` skill, and module boundaries are
+documented in sections below.
 
 ## Codebase Conventions
 
-> This codebase is designed to be accessible for first-time contributors and
-> less experienced developers. Conventions prioritize learnability,
-> debuggability, and consistency over brevity or "idiomatic JS."
+The conventions are in
+[the `conventions` skill](./.claude/skills/conventions/SKILL.md), with the full
+rules and examples in its
+[codebase-conventions.md](./.claude/skills/conventions/codebase-conventions.md).
+Each heading below forwards to its section there.
 
 ### Conventions Summary
 
-| Situation                       | Convention                                                                                                                                  |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Non-trivial function            | Named `function` declaration                                                                                                                |
-| Inline callback (trivial)       | Arrow OK: `user => user.id`, `n => n > 0`                                                                                                   |
-| Arrow assigned to variable      | **Not allowed** — use named `function` declaration                                                                                          |
-| Arrow with body block `{}`      | **Not allowed** — use named `function` declaration                                                                                          |
-| Callback (non-trivial)          | Extract as named `function`, pass by name                                                                                                   |
-| Hoisting below call site        | Encouraged for readability                                                                                                                  |
-| `this` keyword                  | **Banned** (functional codebase)                                                                                                            |
-| Classes                         | **Banned** (exception: error classes in `/errors`)                                                                                          |
-| Error handling                  | Use base error class for catch-all                                                                                                          |
-| Mutable closures                | **Banned**                                                                                                                                  |
-| Immutable closures              | OK (e.g. currying over cached config)                                                                                                       |
-| Method shorthand in objects     | Allowed (`{ process() {} }`)                                                                                                                |
-| Variable bindings               | Prefer `const`; `let` only when reassignment needed                                                                                         |
-| Export                          | Function files: inline `export default function` at top. Constant files: define first, `export default` at bottom (file-kind signal)        |
-| Import paths                    | Always include `.js` extension                                                                                                              |
-| Multiple things from one file   | Split into separate files                                                                                                                   |
-| Destructured object params      | Default empty object: `{ ... } = {}`                                                                                                        |
-| Boolean functions               | Prefix with `is`/`has`/`can`/`should`                                                                                                       |
-| Return values (objects/arrays)  | Deep freeze (clone+freeze for external, freeze-in-place for own)                                                                            |
-| Shape of frozen/serialized data | Plain object (`Record`, string keys) + arrays — never `Map`/`Set`/`Date` ([§ 13. Deep Freeze Return Values](#13-deep-freeze-return-values)) |
+[`conventions` § Conventions Summary](./.claude/skills/conventions/SKILL.md#conventions-summary).
 
 ### 1. Export Conventions
 
-**CRITICAL**: All internal files use default-only exports. The export form is a
-**file-kind signal**: function files export inline at the top; constant files
-keep the named-then-export form at the bottom. A top inline export marks a
-behavior file; a bottom name-export marks a value file.
-
-```javascript
-// ✅ CORRECT - Function file: inline default export opens the file
-export default function myFunction() { ... }
-
-// ✅ CORRECT - Constant file: named, then export at bottom
-// (`export default const` is invalid syntax, and an anonymous value would
-// have no binding for internal reference — the asymmetry is the signal)
-const MY_CONSTANT = Symbol('description');
-
-export default MY_CONSTANT;
-
-// ❌ WRONG - Anonymous default export (no binding; nothing can reference it)
-export default function () { ... }
-
-// ❌ WRONG - Named exports in internal files
-export function myFunction() { ... }
-```
-
-**NO BARREL FILES**: Import directly from the source file. No internal
-`index.ts` re-exports.
-
-```javascript
-// ✅ CORRECT - Direct imports
-import createConfig from './configuring/create.js';
-import applyPreset from './configuring/apply-preset.js';
-
-// ❌ WRONG - Barrel imports
-import { createConfig, applyPreset } from './configuring/index.js';
-
-// ✅ EXCEPTION - Public API only
-import { doThing } from '@study-lenses/this-package';
-```
-
-**Import naming**: import under the export's canonical name by default; rename
-at the import site only when it genuinely clarifies the consumption context.
-(The import path always carries the canonical filename, so provenance greps stay
-safe either way.)
-
-**Rationale**:
-
-- Explicit dependency graph (no indirection)
-- Better tree-shaking
-- No circular dependency traps
-- IDE "go to definition" works directly
-- Tooling gets function names from declarations
-- Simpler mental model for contributors
+[`conventions` § 1. Export Conventions](./.claude/skills/conventions/codebase-conventions.md#1-export-conventions).
 
 ### 2. Type Location Convention
 
-Types live **with their module**, not in a centralized location.
-
-| Location                | Purpose                               |
-| ----------------------- | ------------------------------------- |
-| `src/<module>/types.ts` | Types for that module                 |
-| `src/index.ts`          | Re-exports consumer-facing types flat |
-
-<strong>Rules:</strong>
-
-1. Each module has its own `types.ts` (if needed)
-2. Types stay with the code they document (transparency, portability)
-3. Internal code imports directly from module's `types.ts`
-4. `/src/index.ts` re-exports consumer-facing types (flat, no namespace)
-
-<strong>Rationale:</strong>
-
-- Transparency: Types are discoverable where they're used
-- Portability: Renaming/moving folders doesn't break unrelated code
-- Consistency: Parallels `/src/index.ts` as entry point for code
+[`conventions` § 2. Type Location Convention](./.claude/skills/conventions/codebase-conventions.md#2-type-location-convention).
 
 ### 2.5. When `any` is OK
 
-The `@typescript-eslint/no-explicit-any` rule is set to **warn** (not error)
-because `any` has legitimate uses. All `any` usage MUST be justified during code
-review.
-
-<strong>Acceptable uses:</strong>
-
-1. **Dynamic runtime values** — data parsed from JSON, user input, or eval
-   results
-2. **Untyped library boundaries** — wrapping third-party libraries without type
-   definitions
-3. **Generic utilities** — functions operating on arbitrary structures
-4. **Test fixtures** — intentionally breaking types to test error handling
-5. **Stub implementations** — temporary mock data during TDD cycles
-
-<strong>Unacceptable uses:</strong>
-
-- Business logic with known types (use proper interfaces)
-- Public API parameters (force callers to use correct types)
-- Return values from internal functions (be explicit)
-- Lazy typing ("I don't know the type so I'll use `any`")
-
-**Code review requirement:** Every `any` type must have a comment explaining WHY
-it's necessary.
+[`conventions` § 2.5. When `any` is OK](./.claude/skills/conventions/codebase-conventions.md#25-when-any-is-ok).
 
 ### 2.6. Using `eslint-disable` Comments
 
-`eslint-disable` comments are a code review tool, NOT a development shortcut.
-
-<strong>Rules:</strong>
-
-1. **Never add `eslint-disable` in initial implementation** — fix the violation
-   instead
-2. **Only add during code review** — after discussing with reviewer
-3. **Require justification comment** — explain WHY the rule doesn't apply
-
-<strong>Format:</strong>
-
-```typescript
-// eslint-disable-next-line rule-name -- Justification for disabling
-const problematicCode = ...;
-```
+[`conventions` § 2.6. Using `eslint-disable` Comments](./.claude/skills/conventions/codebase-conventions.md#26-using-eslint-disable-comments).
 
 ### 3. Object-Threading Pattern
 
-Functions accept and return objects with predetermined keys:
-
-```javascript
-// Input object with known keys
-const input = { code: 'let x = 5', config: expandedConfig };
-
-// Function adds new keys while preserving input
-const output = process(input);
-// Returns: { code, config, result }
-```
-
-**Benefits**:
-
-- Explicit data flow
-- Easy debugging (inspect objects between stages)
-- Composable pipeline stages
-- No hidden state
+[`conventions` § 3. Object-Threading Pattern](./.claude/skills/conventions/codebase-conventions.md#3-object-threading-pattern).
 
 ### 4. Pure Functional Approach
 
-- No mutations — always return new objects
-- No side effects in core functions
-- State passed explicitly through parameters
-- Deterministic behavior for testing
-- Prefer `const`; use `let` only when reassignment is genuinely needed (loop
-  counters, accumulators)
+[`conventions` § 4. Pure Functional Approach](./.claude/skills/conventions/codebase-conventions.md#4-pure-functional-approach).
 
 ### 5. Error Handling Strategy
 
-**Error Classes**: Library errors extend a base error class. This enables
-catch-all handling while preserving specific error discrimination via
-`instanceof`.
-
-```javascript
-// Catch-all for any library error
-try {
-	const result = await doThing(input);
-} catch (error) {
-	if (error instanceof BaseError) {
-		showUserError(error.message); // Library error - handle gracefully
-	} else {
-		throw error; // Not ours - propagate
-	}
-}
-```
-
-**General Patterns**:
-
-```javascript
-// Graceful degradation for config errors
-if (invalidConfig) {
-	console.warn('Invalid config value, using default');
-	return defaultValue;
-}
-
-// Fail fast for critical errors (use specific error classes)
-if (!input) {
-	throw new ArgumentInvalidError('input', 'Input is required');
-}
-```
+[`conventions` § 5. Error Handling Strategy](./.claude/skills/conventions/codebase-conventions.md#5-error-handling-strategy).
 
 ### 6. Function Conventions
 
-Use **named `function` declarations** by default. Arrow functions (`=>`) are
-allowed only as short, single-expression forms with implicit return.
+[`conventions` § 6. Function Conventions](./.claude/skills/conventions/codebase-conventions.md#6-function-conventions).
 
 #### Arrow Functions: When They're Fine
 
-Arrow functions are allowed **only** as anonymous inline callbacks when **all**
-of these hold:
-
-1. **Single expression** with implicit return (no `{` body block)
-2. **At a glance** — you can read it without slowing down
-3. **Inline as a callback** — not assigned to a variable
-
-```javascript
-// ✅ — trivial transforms and predicates, inline
-users.map((user) => user.id);
-items.filter((item) => item.enabled);
-values.some((v) => v === null);
-amounts.reduce((sum, n) => sum + n, 0);
-```
-
-```javascript
-// ❌ — assigned to a variable: use a named function declaration
-const extractId = (user) => user.id;
-
-// ❌ — has a body block: use a named function declaration
-const process = (config) => {
-	const expanded = expandShorthand(config);
-	return applyPreset(expanded);
-};
-```
+[`conventions` § Arrow Functions: When They're Fine](./.claude/skills/conventions/codebase-conventions.md#arrow-functions-when-theyre-fine).
 
 #### Named `function` Declarations: Everything Else
 
-```javascript
-// ✅ — named function declaration
-function processConfig(config) {
-	const expanded = expandShorthand(config);
-	return applyPreset(expanded);
-}
-```
+[`conventions` § Named `function` Declarations: Everything Else](./.claude/skills/conventions/codebase-conventions.md#named-function-declarations-everything-else).
 
 #### Callbacks Longer Than a Quick Expression
 
-When a callback grows beyond a simple expression, **extract it** as a named
-`function` declaration and pass the name into the chain.
-
-```javascript
-// ✅ — extracted named functions, passed by name
-const results = users.filter(isActiveAdmin).map(formatUserSummary);
-
-function isActiveAdmin(user) {
-	return user.status === 'active' && user.role === 'admin' && !user.suspended;
-}
-
-function formatUserSummary(user) {
-	return {
-		id: user.id,
-		display: `${user.firstName} ${user.lastName}`,
-		since: user.createdAt.toISOString(),
-	};
-}
-```
-
-<strong>Why?</strong>
-
-- `users.filter(isActiveAdmin)` reads like English
-- Named functions show in stack traces
-- Extracted functions are independently testable
-- Forces naming, which clarifies intent
+[`conventions` § Callbacks Longer Than a Quick Expression](./.claude/skills/conventions/codebase-conventions.md#callbacks-longer-than-a-quick-expression).
 
 #### File Anatomy: Newspaper Order
 
-Files read top-down like a newspaper: **imports → main → consts → hoisted
-helpers**. The main function is the first thing after imports — for function
-files it carries the inline `export default`, so the export marker and the main
-marker are the same line. Helpers are supporting details, defined below. This is
-safe because `function` declarations hoist (and arrows assigned to variables are
-banned, so there is nothing in the file that doesn't).
-
-Module-level constants live directly below `main`, above the helpers (imports →
-main → consts → helpers). This is safe because a `const` is read only inside a
-function body, which runs at call time, after the module has fully evaluated;
-`function` declarations hoist, so main and the helpers can read any const
-regardless of source position. Consts that reference each other must still be
-ordered among themselves.
-
-```javascript
-// ✅ — main flow reads top-down, then consts, then helpers below
-export default function processCode(config, code) {
-	const pipeline = buildPipeline(config);
-	const result = executePipeline(pipeline, code);
-	return formatOutput(result);
-}
-
-const DEFAULT_STAGES = ['parse', 'lint', 'emit'];
-
-function buildPipeline(config) { ... }
-function executePipeline(pipeline, code) { ... }
-function formatOutput(result) { ... }
-```
+[`conventions` § File Anatomy: Newspaper Order](./.claude/skills/conventions/codebase-conventions.md#file-anatomy-newspaper-order).
 
 ### 7. No `this` Keyword
 
-This is a functional codebase. The `this` keyword is banned.
-
-**Exception**: Low-level code may use `this` when interfacing with libraries
-that require it. These modules should be clearly marked.
+[`conventions` § 7. No `this` Keyword](./.claude/skills/conventions/codebase-conventions.md#7-no-this-keyword).
 
 ### 8. No Mutable Closures
 
-Closures over **mutable** variables (`let`, reassigned bindings) are banned in
-core code.
-
-```javascript
-// ✅ OK - closure over immutable values
-function embodyWithClosedConfig({ code }) {
-	// cachedConfig was set once and never changes
-	return trace({ code, config: cachedConfig });
-}
-
-// ❌ BANNED - closure over mutable state
-function createCounter(initialCount = 0) {
-	let count = initialCount;
-	return {
-		increment() {
-			count++;
-			return count;
-		},
-	};
-}
-```
-
-**Exception**: Low-level code may use mutable closures when interfacing with
-libraries that require stateful patterns. Same boundary as the `this` exception.
+[`conventions` § 8. No Mutable Closures](./.claude/skills/conventions/codebase-conventions.md#8-no-mutable-closures).
 
 ### 9. Method Shorthand, Default Empty Object, const
 
-**Method shorthand**: Use method shorthand syntax in object literals.
-
-```javascript
-// ✅ CORRECT
-const pipeline = {
-  process() { ... },
-  validate() { ... },
-};
-
-// ❌ AVOID
-const pipeline = {
-  process: function process() { ... },
-};
-```
-
-**Default empty object**: All functions that destructure object parameters
-should provide a default empty object.
-
-```javascript
-// ✅ CORRECT
-function processConfig({ preset = 'detailed', variables = true } = {}) {}
-
-// ❌ AVOID - no default
-function processConfig({ preset = 'detailed', variables = true }) {}
-```
-
-**Prefer `const`**: Use `let` only when reassignment is genuinely needed.
+[`conventions` § 9. Method Shorthand, Default Empty Object, const](./.claude/skills/conventions/codebase-conventions.md#9-method-shorthand-default-empty-object-const).
 
 ### 10. Naming
 
-<strong>Functions: verb first</strong>
-
-```javascript
-// ✅ CORRECT
-function extractId(user) {}
-function isActive(item) {}
-function hasPermission(user, action) {}
-function createConfig(options) {}
-```
-
-**Predicates**: Boolean-returning functions start with `is`, `has`, `can`,
-`should`.
-
-**Callbacks: describe the transform** (`extractId` not `mapUser`, `isEnabled`
-not `filterItem`).
+[`conventions` § 10. Naming](./.claude/skills/conventions/codebase-conventions.md#10-naming).
 
 ### 11. Imports, Types, Comments
 
-**Imports**: Always include `.js` extension. Group and order:
-
-```javascript
-// 1. External dependencies (node_modules)
-import { describe, it } from 'vitest';
-
-// 2. Internal modules (relative paths)
-import processConfig from './process-config.js';
-import validateInput from '../helpers/validate-input.js';
-
-// 3. Type imports (last)
-import type { Config } from './types.js';
-```
-
-**Types**: Prefer `type` over `interface`. Each module can have a `types.ts`
-file.
-
-```typescript
-// ✅ PREFERRED
-type Config = {
-	preset: string;
-	variables: boolean;
-};
-```
-
-**Comments**: JSDoc/TSDoc for public functions. Use `@remarks` for
-consumer-facing "why" context that should appear in generated API documentation.
-Inline comments explain **why**, not what.
-
-```javascript
-// ❌ WRONG - says what (obvious from code)
-// Loop through users
-for (const user of users) {
-}
-
-// ✅ CORRECT - says why (not obvious)
-// Skip inactive users to avoid rate limiting on the API
-for (const user of users.filter(isActive)) {
-}
-```
+[`conventions` § 11. Imports, Types, Comments](./.claude/skills/conventions/codebase-conventions.md#11-imports-types-comments).
 
 ### 12. Readability Patterns
 
-These patterns shape how code reads, not just what it does. The goal: a reader
-should be able to follow a function without holding the whole thing in their
-head. Full guide with worked before/after examples:
-[DEV-READABILITY-PATTERNS.md](./DEV-READABILITY-PATTERNS.md).
+[`conventions` § 12. Readability Patterns](./.claude/skills/conventions/codebase-conventions.md#12-readability-patterns).
 
 ### 13. Deep Freeze Return Values
 
-Objects and arrays returned from functions must be deep frozen before leaving
-the function boundary. These libraries are consumed by LLMs — freezing catches
-accidental mutation at the return boundary rather than producing silent bugs
-downstream.
-
-Use the freeze utilities from this package's shared utilities:
-
-```typescript
-// One default export per file, no barrel (see § 1. Export Conventions):
-import freezeInPlace from '@utils/freeze-in-place.js';
-import cloneAndFreeze from '@utils/clone-and-freeze.js';
-```
-
-<strong>Two operations, one ownership rule:</strong>
-
-| Operation        | When to use                                         | Behavior                      |
-| ---------------- | --------------------------------------------------- | ----------------------------- |
-| `freezeInPlace`  | Objects we just built (fresh results, new wrappers) | Freezes in place, same ref    |
-| `cloneAndFreeze` | Objects we don't own (caller-provided, external)    | Clones first, returns new ref |
-
-The distinction is about **ownership**: if you just constructed the object
-(e.g., a spread result, a new config wrapper), freeze it in place — there's no
-reason to clone something nobody else has a reference to. If the object came
-from outside (a parameter, imported data), clone-then-freeze to avoid mutating
-the caller's data.
-
-<strong>What to freeze:</strong>
-
-- All function return values that are objects or arrays
-- Config objects and resolved options
-- Constants and shared defaults
-- Module-level data structures
-
-<strong>Shape frozen data as plain objects and arrays — not
-`Map`/`Set`.</strong>
-
-`Object.freeze` **cannot** make a `Map` or `Set` immutable: their entries live
-in internal slots, not ordinary properties, so `Object.freeze(map)` freezes the
-container object while `map.set(…)` / `set.add(…)` / `.delete()` / `.clear()`
-still succeed (`Date` setters have the same trap). A "frozen" `Map`/`Set` is
-therefore a **false immutability guarantee**. Two more strikes at the
-serialization boundary: `Map`/`Set` are **silently lossy under
-`JSON.stringify`** (`JSON.stringify(new Map([['a', 1]]))` → `'{}'`), and
-although they _do_ survive `structuredClone`/`postMessage`, they clone back **as
-a `Map`/`Set`** — not the plain-`Record`/array shape this package standardizes
-on. Plain objects and arrays freeze hard, `JSON` round-trip, and clone to a
-stable shape.
-
-**The rule:** any value that will be **deep-frozen or serialized** (a return
-value, a fact, anything that crosses a `postMessage` boundary) uses a
-`Record`/plain object (string keys) and arrays — never a `Map`/`Set`. Index by a
-stable string key (a path, an id) instead of by object identity. Store
-timestamps as epoch numbers or ISO strings, not `Date` (same frozen-slot
-mutability, and it does not `JSON` round-trip back to a `Date`). When you hold a
-foreign object whose own shape uses `Map`/`Set` (a parser's or analyzer's
-internal node), **project the fields you expose into your own plain objects**
-rather than holding the foreign object by reference — the projection is what
-your freeze can actually guarantee, and it keeps the library's private
-bookkeeping off your contract. (Canonical example: `embody`'s
-`Entwined`/`Environment` facts expose `byPath` / `byOffset` as frozen
-`Record`/array projections keyed by a node path — never the analyzer's `Map`s.)
-
-`Map`/`Set` remain the right tool for **transient, internal computation** that
-is never frozen and never serialized — e.g. a build-time `Map<Node, string>`
-keyed by object identity, used and discarded within one pass. There,
-object-identity keys are a genuine need a `Record` cannot serve, and
-immutability is not claimed. (`WeakMap`/`WeakSet` are transient-only by
-construction — not enumerable, not serializable — so they never reach a frozen
-surface anyway, and they are the natural choice when this case needs
-object-identity keys without iteration.) If a `Map`/`Set` ever does end up
-inside owned-then-frozen data, document the limitation at that site (the freeze
-does not reach its entries). A compile-time `ReadonlyMap` type is **not** a
-substitute for projection: it binds only well-typed callers, whereas this freeze
-is a runtime guarantee against the untyped LLM consumer
-[§ 13. Deep Freeze Return Values](#13-deep-freeze-return-values) exists to
-protect — a type annotation cannot enforce it, and it does nothing for `JSON`
-serialization.
-
-**Exception:** Performance-critical hot paths where profiling shows freeze
-overhead is unacceptable. Document with a `// perf: skip freeze — [reason]`
-comment.
-
-```typescript
-// ✅ — freshly built result, freeze in place
-function createResult(steps, meta) {
-	const result = { ok: true, steps, meta };
-	return freezeInPlace(result);
-}
-
-// ✅ — caller-provided config, clone + freeze
-function resolveConfig(userConfig) {
-	const resolved = merge(defaults, userConfig);
-	return cloneAndFreeze(resolved);
-}
-
-// ❌ — returned object is mutable; LLM consumer can accidentally mutate
-function createResult(steps, meta) {
-	return { ok: true, steps, meta };
-}
-```
-
-**Freezing does not type-check the shape it freezes, and a union arm needs its
-own annotation.** `freezeInPlace<T>(value: T)` infers `T` from whatever it is
-handed, so `return freezeInPlace({ ... })` gets **no** excess-property check — a
-stray field on the literal is silently legal. Where the return type is a
-discriminated union, annotate each arm at construction:
-
-```typescript
-// ✅ — the annotation is the guard; a stray field here is a compile error
-const bare: Station = { phase, standing: 'bare' };
-return freezeInPlace(bare);
-
-// ✅ — equivalent, one line
-return freezeInPlace({ phase, standing: 'bare' } satisfies Station);
-
-// ❌ — infers through the generic; `bogus` type-checks clean
-return freezeInPlace({ phase, standing: 'bare', bogus: 1 });
-```
-
-The annotation reaches **object literals only**. A spread of the same wrong
-shape — `{ ...source, standing }` — type-checks clean either way, so where a
-union arm is built by spreading, a runtime test is the only guard. Measured
-against three region derivers, which had three different idioms and no rule
-distinguishing them (`orchestrate ux`, 2026-09-09).
+[`conventions` § 13. Deep Freeze Return Values](./.claude/skills/conventions/codebase-conventions.md#13-deep-freeze-return-values).
 
 ## Directory Structure
 
@@ -2036,12 +1549,13 @@ resolved the accumulating precedent two AR reviewers had routed to the human
   (`derive-tokens-defect.test.ts`, `derive-ast-defect.test.ts`,
   `derive-tokens-drain-guard.test.ts`), are ruled cases, not a whitelist.
 - **A WHY comment, inline or module-scope** — the why-not-what rule
-  ([§ Codebase Conventions](#codebase-conventions) **Comments**) applies inside
-  tests too: a constraint the assertion cannot state (why the inline test data
-  is shaped as it is, what a passing run actually proves). Judge the comment as
-  a whole — a WHAT clause that exists to carry its WHY is part of it; a comment
-  that is only WHAT, narrating the next line or restating its test's name,
-  remains the defect this section exists to catch.
+  ([`conventions` § 11. Imports, Types, Comments](./.claude/skills/conventions/codebase-conventions.md#11-imports-types-comments)
+  **Comments**) applies inside tests too: a constraint the assertion cannot
+  state (why the inline test data is shaped as it is, what a passing run
+  actually proves). Judge the comment as a whole — a WHAT clause that exists to
+  carry its WHY is part of it; a comment that is only WHAT, narrating the next
+  line or restating its test's name, remains the defect this section exists to
+  catch.
 
 #### Assertions that pass without asserting
 
@@ -2998,49 +2512,10 @@ checkpoints and `npm run validate`, never by the hook.
 
 ### Enforced Conventions
 
-ESLint auto-enforces these; see [eslint.config.mjs](./eslint.config.mjs) for the
-exact rule-to-convention mapping. One canonical copy per rule that has another
-home — not duplicated here:
-
-- No `this` keyword: [§7](#7-no-this-keyword)
-- Named functions, implicit-return arrows: [§6](#6-function-conventions) (the
-  `func-names`/`arrow-body-style` rule names and rationale are in
-  [Teaching Moments](#teaching-moments-for-linting-errors))
-- `for-of` for side effects, `.map()`/`.filter()` for transforms, and template
-  literals over string concatenation: rule names and rationale in
-  [Teaching Moments](#teaching-moments-for-linting-errors)
-- `type` over `interface`: [§11](#11-imports-types-comments)
-  (`@typescript-eslint/consistent-type-definitions`)
-- No named exports except the package's public entry point (`src/index.ts`) and
-  each module's `types.ts`: [§1](#1-export-conventions)
-- `kebab-case` filenames (`unicorn/filename-case`):
-  [Directory Structure](#directory-structure)
-- `const` by default: [§9](#9-method-shorthand-default-empty-object-const)
-
-Convention, not lint-enforced (`import/extensions` is off in
-[eslint.config.mjs](./eslint.config.mjs), despite the rule name suggesting
-otherwise) — kept here since it has no other home:
-
-- Always include the `.js` extension in imports:
-  [§11](#11-imports-types-comments)
-
-Not documented elsewhere — kept here:
-
-- No classes (use factory functions)
-- No parameter reassignment (create new bindings) — also stated in
-  [AGENTS.md § Non-Negotiable Invariants](./AGENTS.md#non-negotiable-invariants),
-  or
-  [AGENTS.principal.md § Non-Negotiable Invariants](./AGENTS.principal.md#non-negotiable-invariants)
-  if that is the file `CLAUDE.md` routed you to
-- Immutable data / no mutations (`functional/immutable-data`, warn —
-  `**.current` exempted for React refs, `eslint.config.mjs:212-217`; see also
-  [§4](#4-pure-functional-approach) for the design principle)
-- Imports ordered `builtin → external → internal → parent → sibling → index`,
-  alphabetized within groups (the real `import/order` config,
-  `eslint.config.mjs:191-205`). **DOCS-FLAG**:
-  [§11](#11-imports-types-comments)'s own example shows a different, older
-  3-group scheme with no alphabetization — that example has drifted from the
-  real config; needs its own future fix, out of scope here.
+The conventions lint enforces, and in which trees, are mapped in
+[the `conventions` skill § What lint enforces, and where](./.claude/skills/conventions/SKILL.md#what-lint-enforces-and-where)
+— the one copy. [§ 11](#11-imports-types-comments)'s import example carries its
+`DOCS-FLAG` there.
 
 **`DOCS-FLAG` — what the marker means.** It records a **known documentation
 drift** that is genuinely outside the current change and **names its fix**. It
@@ -3062,20 +2537,11 @@ All TypeScript strict checks are enabled. Run `npm run typecheck` to verify.
 
 ### Manual Review Conventions
 
-The conventions ESLint cannot auto-check are the same ones already stated in
-full above — one canonical copy per rule, not duplicated here:
-
-- Default `{}` for destructured params:
-  [§9](#9-method-shorthand-default-empty-object-const)
-- Verb-first naming: [§10](#10-naming)
-- One concept per file: [Directory Structure](#directory-structure)
-- No mutable closures: [§8](#8-no-mutable-closures)
-- Comments explain why not what: [§11](#11-imports-types-comments)
-- `README.md` updated in every modified directory:
-  [Conventions Checklist](#3-conventions-checklist)
-
-This section exists only to flag that these particular rules require human code
-review — ESLint cannot check them.
+The conventions no lint rule checks are listed in
+[the `conventions` skill § What lint enforces, and where](./.claude/skills/conventions/SKILL.md#what-lint-enforces-and-where);
+these particular rules require human code review — ESLint cannot check them. One
+more, not a code convention: `README.md` updated in every modified directory
+([Conventions Checklist](#3-conventions-checklist)).
 
 ### Teaching Moments for Linting Errors
 

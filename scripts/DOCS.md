@@ -154,15 +154,16 @@ flowchart TD
   territory, measured by the harness-probe agent, never asserted by a checker.
 - `--migration` splits `<src>@<ref>` on the LAST `@`; a nonexistent destination
   path is a loud error, never an empty-diff pass.
-- Code conventions: `scripts/` follows DEV.md's functional conventions (named
-  function declarations, no `this`, no mutable closures, validate at boundaries)
-  with two stated exemptions — no deep-freeze helper (`@utils` is not reachable
-  from `scripts/`; outputs stay internal), and the shared pure modules (the
-  parse, the slugger, the term-extraction core) are exported and tested directly
-  rather than only through a consuming check (these are tooling scripts, not
-  product modules, so the test-through-the-public-export rule is deliberately
-  relaxed at module grain — a check's internal helpers still stay unexported and
-  are tested through the check).
+- Code conventions: `scripts/` follows the `conventions` skill's functional
+  conventions (named function declarations, no `this`, no mutable closures) and
+  DEV.md's validate-at-boundaries rule, with two stated exemptions — no
+  deep-freeze helper (`@utils` is not reachable from `scripts/`; outputs stay
+  internal), and the shared pure modules (the parse, the slugger, the
+  term-extraction core) are exported and tested directly rather than only
+  through a consuming check (these are tooling scripts, not product modules, so
+  the test-through-the-public-export rule is deliberately relaxed at module
+  grain — a check's internal helpers still stay unexported and are tested
+  through the check).
 
 ### Out of scope
 

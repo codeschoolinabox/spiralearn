@@ -186,8 +186,8 @@ organized. Internal conventions and module boundaries live in
 
 ### Critical Conventions
 
-Full reference: [DEV.md § Codebase Conventions](./DEV.md#codebase-conventions).
-The rules that bite most often:
+Full reference: [the `conventions` skill](./.claude/skills/conventions/SKILL.md)
+(`.claude/skills/conventions/SKILL.md`). The rules that bite most often:
 
 - **One concept per file**, `kebab-case` filename matching the export
 - **Newspaper anatomy**: imports → main → hoisted helpers. Function files open
@@ -661,14 +661,14 @@ override to synchronous.
   split mid-triangulation. Parallelize only committed-and-covered subtrees that
   pass the guard, bottom-up
   ([§ Dependency-order coverage](./DEV.md#dependency-order-coverage)). Each
-  worker is a mini cold-start — its launch prompt spells out DEV.md's
-  conventions, the module README/DOCS/types, its cluster contract, AND an
-  explicit instruction to read its own governance file per the repo-root
-  `CLAUDE.md` router before starting — a deliberate backstop, not decoration:
-  router-text reach into a spawned worker's context has been observed both
-  present (measured 2026-07-29) and absent (2026-07-28), so the launch prompt
-  names the step rather than assuming it. Validate the **decomposition** before
-  each fan-out wave.
+  worker is a mini cold-start — its launch prompt spells out the `conventions`
+  skill, the module README/DOCS/types, its cluster contract, AND an explicit
+  instruction to read its own governance file per the repo-root `CLAUDE.md`
+  router before starting — a deliberate backstop, not decoration: router-text
+  reach into a spawned worker's context has been observed both present (measured
+  2026-07-29) and absent (2026-07-28), so the launch prompt names the step
+  rather than assuming it. Validate the **decomposition** before each fan-out
+  wave.
 - **The orchestrator** holds the spine — `types.ts`, the DOCS `## Data flow`
   diagram, the plan/gate ledger — and reads committed contracts at DAG joins to
   catch seam-slop (Always Works™ at the seam can't be delegated). Lean ≠ blind:
@@ -923,9 +923,10 @@ ceremony on its own assessment.
 
 ## References
 
-- [DEV.md](./DEV.md) — conventions, testing strategy, AR triggers and sub-model
-  dispatch, linting
-- `.claude/skills/` — the `lossless-editing` and `adversarial-review` skills
+- [DEV.md](./DEV.md) — testing strategy, AR triggers and sub-model dispatch,
+  linting
+- `.claude/skills/` — the `lossless-editing`, `adversarial-review`, `commit` and
+  `conventions` skills
 - [AGENTS.md](./AGENTS.md) — governance for agents and tools not on CLAUDE.md's
   qualifying list
 - `src/` directory READMEs — module-specific context

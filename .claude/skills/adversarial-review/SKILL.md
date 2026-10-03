@@ -274,7 +274,8 @@ Trigger, Skip and Provide:
   whether it was ever _wise_** — the latter is AR-1's question, and re-opening
   it here turns the merge gate into a second design review.
 - Missing test scenarios: are there untested code paths?
-- Convention compliance: does the full changeset follow DEV.md conventions?
+- Convention compliance: does the full changeset follow the `conventions` skill
+  and DEV.md?
 - Architecture: does this fit cleanly into the existing layer stack? Does the
   final implementation match the DOCS.md architectural sketch, or did
   implementation drift from the Phase 0 design?

@@ -665,19 +665,19 @@ paid for on 2026-07-29.
 
 **Onboarding sequence (future-self or new collaborator).** Read this file first;
 then your governance file per `CLAUDE.md`'s router (`AGENTS.md` or
-`AGENTS.principal.md`); then `DEV.md` for code-level conventions.
-`~/.claude/CLAUDE.md` is personal — don't assume a new collaborator has your
-style preferences.
+`AGENTS.principal.md`); then the `conventions` skill for code-level conventions,
+and `DEV.md` for what has not moved into a skill yet. `~/.claude/CLAUDE.md` is
+personal — don't assume a new collaborator has your style preferences.
 
 **Lesson routing — where does a new lesson go?**
 
-| Lesson is about...                                                              | Goes in...                                                                                                          |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| A rule that binds **every** agent and tool, whichever governance file routed it | `DEV.md` — one copy, both `AGENTS*.md` point in (the [§ Sub-model dispatch](./DEV.md#sub-model-dispatch) precedent) |
-| A this-project workflow detail specific to one agent tier                       | The matching `AGENTS.md` / `AGENTS.principal.md` — and say which                                                    |
-| A this-project human discipline                                                 | `HUMANS.md` (this file)                                                                                             |
-| A cross-project personal style                                                  | `~/.claude/CLAUDE.md`                                                                                               |
-| A specific feedback pattern that should fire across sessions                    | Memory file (project-scoped)                                                                                        |
+| Lesson is about...                                                              | Goes in...                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A rule that binds **every** agent and tool, whichever governance file routed it | The skill that owns that kind of work (`.claude/skills/<name>/SKILL.md`), or `DEV.md` where no skill owns it yet — one copy, both `AGENTS*.md` point in (the [§ Sub-model dispatch](./DEV.md#sub-model-dispatch) precedent) |
+| A this-project workflow detail specific to one agent tier                       | The matching `AGENTS.md` / `AGENTS.principal.md` — and say which                                                                                                                                                            |
+| A this-project human discipline                                                 | `HUMANS.md` (this file)                                                                                                                                                                                                     |
+| A cross-project personal style                                                  | `~/.claude/CLAUDE.md`                                                                                                                                                                                                       |
+| A specific feedback pattern that should fire across sessions                    | Memory file (project-scoped)                                                                                                                                                                                                |
 
 When a lesson could go in multiple places, pick the most-narrowly-scoped home;
 the broader docs reference it if needed.
@@ -877,6 +877,45 @@ instruction. This section is the third home
   2026-10-02: "we'll keep fuzzing afterall and make it opt-out like stryker" and
   "Every full unit, JSDoc opt-out (Recommended)"); `security` and its default
   are under adversarial-review above.
+
+### conventions
+
+- [1. Export Conventions](./.claude/skills/conventions/codebase-conventions.md#1-export-conventions),
+  its reasons, moved from the rule:
+
+  **Rationale**:
+  - Explicit dependency graph (no indirection)
+  - Better tree-shaking
+  - No circular dependency traps
+  - IDE "go to definition" works directly
+  - Tooling gets function names from declarations
+  - Simpler mental model for contributors
+
+- [2. Type Location Convention](./.claude/skills/conventions/codebase-conventions.md#2-type-location-convention),
+  its reasons, moved from the rule:
+
+  <strong>Rationale:</strong>
+  - Transparency: Types are discoverable where they're used
+  - Portability: Renaming/moving folders doesn't break unrelated code
+  - Consistency: Parallels `/src/index.ts` as entry point for code
+
+- [3. Object-Threading Pattern](./.claude/skills/conventions/codebase-conventions.md#3-object-threading-pattern),
+  its reasons, moved from the rule:
+
+  **Benefits**:
+  - Explicit data flow
+  - Easy debugging (inspect objects between stages)
+  - Composable pipeline stages
+  - No hidden state
+
+- [Callbacks Longer Than a Quick Expression](./.claude/skills/conventions/codebase-conventions.md#callbacks-longer-than-a-quick-expression),
+  its reasons, moved from the rule:
+
+  <strong>Why?</strong>
+  - `users.filter(isActiveAdmin)` reads like English
+  - Named functions show in stack traces
+  - Extracted functions are independently testable
+  - Forces naming, which clarifies intent
 
 ---
 

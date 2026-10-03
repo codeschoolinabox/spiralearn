@@ -8,7 +8,8 @@ Thank you for your interest in contributing!
 2. Install dependencies with node 22.18+ or 24.11+ and npm 11.17+: `npm install`
    (see [README § Getting Started](./README.md#getting-started))
 3. Create a feature branch: `git checkout -b feature/your-feature`
-4. Make your changes following our conventions (see DEV.md)
+4. Make your changes following our conventions (see the `conventions` skill,
+   `.claude/skills/conventions/SKILL.md`)
 5. Run tests: `npm test`
 6. Run full validation: `npm run validate`
 7. Submit a pull request
@@ -16,7 +17,7 @@ Thank you for your interest in contributing!
 ## Development Guidelines
 
 - Follow all conventions in
-  [DEV.md § Codebase Conventions](./DEV.md#codebase-conventions)
+  [the `conventions` skill](./.claude/skills/conventions/SKILL.md)
 - Maintain pure functional approach
 - Add tests in a `tests/` subdirectory alongside source (see
   [DEV.md § Test Organization](./DEV.md#test-organization))

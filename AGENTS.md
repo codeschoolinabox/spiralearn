@@ -8,7 +8,7 @@ repository (spiralearn / `@codeschoolinabox/spiralearn`).
 - [Project Overview](#project-overview)
 - [Key Technical Context](#key-technical-context)
   - [Architecture](#architecture)
-  - [Critical Conventions](#critical-conventions) (→ DEV.md)
+  - [Critical Conventions](#critical-conventions) (→ the `conventions` skill)
   - [Readability Patterns](#readability-patterns) (→
     DEV-READABILITY-PATTERNS.md)
   - [Documentation Convention](#documentation-convention) (→ DEV.md)
@@ -165,13 +165,14 @@ organized.
 ### Architecture
 
 See [README.md § Architecture](./README.md#architecture) for an overview and
-[DEV.md](./DEV.md) for internal conventions and module boundaries.
+[the `conventions` skill](./.claude/skills/conventions/SKILL.md) for internal
+conventions and [DEV.md](./DEV.md) for module boundaries.
 
 ### Critical Conventions
 
-See [DEV.md § Codebase Conventions](./DEV.md#codebase-conventions) for the full
-conventions reference. Quick agent-facing summary of the rules that bite most
-often:
+See [the `conventions` skill](./.claude/skills/conventions/SKILL.md)
+(`.claude/skills/conventions/SKILL.md`) for the full conventions reference.
+Quick agent-facing summary of the rules that bite most often:
 
 - One default export per file (named-then-export); no barrel files; `.js`
   extension always in imports
@@ -191,11 +192,12 @@ often:
 
 Full guide with worked before/after examples:
 [DEV-READABILITY-PATTERNS.md](./DEV-READABILITY-PATTERNS.md)
-([DEV.md § 12. Readability Patterns](./DEV.md#12-readability-patterns) now just
-points here). Headline patterns: guard-first/happy-path-last, named intermediate
-values, ternary for value selection only, within-file helpers for readability
-(single-use OK), WHY comments for non-obvious JS semantics, numbered step
-comments for multi-phase functions, blank lines as paragraph breaks.
+([DEV.md § 12. Readability Patterns](./DEV.md#12-readability-patterns) forwards
+there through the `conventions` skill). Headline patterns:
+guard-first/happy-path-last, named intermediate values, ternary for value
+selection only, within-file helpers for readability (single-use OK), WHY
+comments for non-obvious JS semantics, numbered step comments for multi-phase
+functions, blank lines as paragraph breaks.
 
 ### Documentation Convention
 
@@ -822,9 +824,9 @@ lightweight mode.
 > guard.
 
 **A worker is also a mini cold-start**, so its launch prompt is a cold-start
-launch prompt: `DEV.md`'s conventions, the module README/DOCS/types, its cluster
-contract, and an explicit instruction to read its own governance file per the
-repo-root `CLAUDE.md` router before starting — a deliberate backstop:
+launch prompt: the `conventions` skill, the module README/DOCS/types, its
+cluster contract, and an explicit instruction to read its own governance file
+per the repo-root `CLAUDE.md` router before starting — a deliberate backstop:
 router-text reach into a spawned worker's context has been observed both present
 (measured 2026-07-29) and absent (2026-07-28), so the launch prompt names the
 step rather than assuming it happens automatically. The orchestrator's
@@ -912,8 +914,8 @@ reviewers read the working copy, not the baseline.
 
 ### Code Organization for LLM Generation
 
-The conventions in DEV.md are designed to help LLMs generate correct code on the
-first attempt:
+The conventions in the `conventions` skill are designed to help LLMs generate
+correct code on the first attempt:
 
 - **Complete TypeScript types** prevent guessing field names/types
 - **Predictable `kebab-case` filenames** enable discovery without searching
@@ -1107,7 +1109,8 @@ ceremony on its own assessment.
 
 ## References
 
-- See DEV.md for architecture and code conventions
+- See DEV.md for architecture, and the `conventions` skill
+  (`.claude/skills/conventions/SKILL.md`) for code conventions
 - See `src/` directory READMEs for module-specific context
 - API contracts live as JSDoc/TSDoc in source; no generated-docs pipeline is
   currently wired

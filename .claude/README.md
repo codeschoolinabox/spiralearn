@@ -27,12 +27,28 @@ the file `CLAUDE.md` routed you to).
   snapshot tests today — re-evaluate the entry if snapshot tests ever land. The
   ask list makes every file-tool edit (Edit, Write, NotebookEdit) to governance
   surface — the list in the AGENTS files' "Governance surface (invariant)" —
-  prompt the human first; `dontAsk` and headless runs deny it instead. Where its
-  paths anchor is unsettled — two readings of the docs disagree (the project
-  root, the launch directory) and a subdirectory launch is not yet measured — so
-  launch from the repo root. Writes through Bash or a script are not covered
-  (the momentum-not-malice threat model again).
+  prompt the human first — a foreground subagent's edit included (live-fired
+  2026-10-02 [relayed: the human]); `dontAsk` and headless runs deny it instead.
+  Where its paths anchor is unsettled — two readings of the docs disagree (the
+  project root, the launch directory) and a subdirectory launch is not yet
+  measured — so launch from the repo root. Writes through Bash or a script are
+  not covered (the momentum-not-malice threat model again).
   `scripts/tests/governance-surface-ask.test.ts` pins the list to that sentence.
+  The `env` key sets `ENABLE_CODE_SECURITY_REVIEW=0`, which switches off the
+  security-guidance plugin's model reviews (2.0.8: at every Stop and
+  SubagentStop, per commit and per push) and keeps its non-model hooks, the
+  regex edit warnings among them (human ruling 2026-10-02: "With the security
+  commit"). It reached the plugin mid-session, without a restart [measured:
+  `grep -n "LLM review disabled" ~/.claude/security/log.txt` — the first
+  SubagentStop after the change, 2026-10-02, logs "Stop hook: LLM review
+  disabled or no API credentials" and no `review_set=`; earlier fires that
+  reached `review_set=` rule out missing credentials]. The levelled security
+  review in the
+  [`adversarial-review` skill](./skills/adversarial-review/SKILL.md#security-review)
+  takes their place — until the governance cutover, only where the human sets a
+  level other than `off` — so until then work with no level set gets no model
+  security review beyond AR-4's and AR-5's security bullets where those fire.
+  The plugin itself is enabled in each user's own settings, not here.
 - **`hooks/`** — project tool hooks: the governance-guard (PreToolUse Bash,
   deny-capable), the governance-advisory (PostToolUse Edit|Write, context-only —
   relays the governance checker's findings for an edited corpus document, never
@@ -58,8 +74,11 @@ excludes file on the human's machine, and it is never committed.
 
 Settings files merge across levels (user-global, project, project-local). Hooks
 registered at every level all fire; for permissions, **any deny wins over any
-allow**, regardless of level. Project-level entries here therefore extend — and
-can tighten, but never loosen — the user's global configuration.
+allow**, regardless of level. Project-level permissions and hooks here therefore
+extend — and can tighten, but never loosen — the user's global configuration.
+The `env` key is the exception: a project environment variable can switch off a
+check that a user-level plugin runs, as `ENABLE_CODE_SECURITY_REVIEW` does
+above.
 
 ## The snapshot caveat
 

@@ -432,14 +432,20 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
 - **`.claude/settings.json`** — shared permissions (read-only verification
   allowlist, write-flag denies, and ask rules that prompt you before an agent's
   file-tool edit to governance surface — approve only an edit you instructed in
-  that conversation; headless and `dontAsk` runs deny it, and a session launched
-  below the repo root may not be covered — not yet measured) and the tool-hook
-  registrations. `settings.local.json` stays personal and untracked.
-  **Propagation caveat:** whether a settings/hook change binds at session start
-  or hot-reloads has varied across observations (bind-at-start measured
-  2026-07-29 morning; hot-reload live-fired the same day) — treat it as
-  version-dependent: verify with a cheap probe after a change lands, or restart
-  at the next clean boundary (peers too).
+  that conversation; a foreground subagent's edit prompts too, live-fired
+  2026-10-02 [relayed: the human]; headless and `dontAsk` runs deny it, and a
+  session launched below the repo root may not be covered — not yet measured)
+  and the tool-hook registrations, and an `env` key that switches off the
+  security-guidance plugin's model reviews (`ENABLE_CODE_SECURITY_REVIEW=0`) —
+  the levelled security review takes their place — until the cutover, only where
+  you set a level other than `off` — so until then, work with no level gets no
+  model security review beyond AR-4's and AR-5's security bullets where those
+  fire. `settings.local.json` stays personal and untracked. **Propagation
+  caveat:** whether a settings/hook change binds at session start or hot-reloads
+  has varied across observations (bind-at-start measured 2026-07-29 morning;
+  hot-reload live-fired the same day) — treat it as version-dependent: verify
+  with a cheap probe after a change lands, or restart at the next clean boundary
+  (peers too).
 - **`.claude/hooks/`** — two occupants. The governance-guard (denies bad command
   shapes: pathspec commits, autofix, markdownlint form, write-flags,
   `git stash`, index sweeps, git-hook bypasses — so a stash check is yours to

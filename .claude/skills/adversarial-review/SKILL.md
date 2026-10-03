@@ -96,10 +96,14 @@ Every adversarial review prompt follows this structure:
   function or test block. **The change grows** when the fix's diff touches
   anything outside the fix round's scope (prose or code), or when a finding
   about something missing has no quoted paragraph or cited block to land in —
-  one `git diff` decides it, not the agent's judgement. The re-verify is a fresh
-  instance of the same `ar-N`, handed its own prior report and the fix round's
-  diff. A discard-and-retry after an AR-4 PAUSE (the bullet above) is not a fix
-  round; it gets a full AR-4.
+  one `git diff` decides it, not the agent's judgement. The re-verify resumes
+  the reviewer instance that raised the findings (`SendMessage` to its agent id
+  — a deferred tool, loaded with ToolSearch `select:SendMessage`), handed the
+  fix round's diff, so it re-reads with its own context; only where that
+  instance cannot be resumed — its agent id is lost, or the send fails — does a
+  fresh instance of the same agent run, handed the earlier instance's report and
+  the diff. A discard-and-retry after an AR-4 PAUSE (the bullet above) is not a
+  fix round; it gets a full AR-4. A full round is always a fresh instance.
 - Never skip a PAUSE verdict — it exists to protect the codebase
 - **Cite the ruling you are resolving against.** A resolution that appeals to
   what the human, an AR, or a prior decision settled produces the record — see

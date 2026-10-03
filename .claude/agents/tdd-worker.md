@@ -57,8 +57,8 @@ hook blocks a body without them. `--no-verify`/`-n`, setting `HUSKY` or
 `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`, `git stash` (any form) and
 index sweeps (`git add -A`/`-u`/`.`) are denied by the governance-guard. Never
 push, never branch, never amend. Announce each commit as it lands (full SHA +
-message). Canonical copy: `DEV.md § Shared-worktree git mechanics` — keep the
-two identical.
+message). Canonical copy: the `commit` skill (`.claude/skills/commit/SKILL.md` §
+Shared-worktree commit form) — keep the two identical.
 
 **Quality bar** (honest gates in a shared tree): your own directory's test run
 fully green — show the vitest summary lines verbatim — and zero NEW failures

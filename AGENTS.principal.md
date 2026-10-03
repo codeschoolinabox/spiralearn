@@ -96,7 +96,7 @@ encouragement. They cannot be overridden by momentum.
    are still announced individually for audit (full SHA + message); the
    orchestrator only orders the ledger per-subtree — presentation, not
    aggregation — and the safe revert unit is the subtree. Message format in
-   [§ Git Policy](#git-policy).
+   [the `commit` skill](./.claude/skills/commit/SKILL.md#messages-and-bodies).
 6. **Plans are execution checklists, not references** — every plan document
    explicitly lists every required workflow step: Phase 0 DDD steps, AR trigger
    points (AR-1 through AR-5), sandbox checkpoints, commit steps, and quality
@@ -298,8 +298,9 @@ Full details: [DEV.md § Linting Conventions](./DEV.md#linting-conventions).
   writes nothing — format your own files first (the prettier row above). Linters
   do not run at commit time — auto-fix was deliberately removed because `--fix`
   is severity-blind. The commit-msg hook checks the message
-  ([§ Git Policy](#git-policy)). Lint violations are caught by the per-file
-  checkpoints and `npm run validate`, not the hook.
+  ([the `commit` skill](./.claude/skills/commit/SKILL.md#messages-and-bodies)).
+  Lint violations are caught by the per-file checkpoints and `npm run validate`,
+  not the hook.
 
 ---
 
@@ -452,31 +453,9 @@ For forbidden actions, prompt: "Ready to [action] — would you like me to run
 `git [command]`, or would you prefer to do it yourself?" For allowed actions,
 describe what's about to happen in plain language before running it.
 
-**Commit messages**: imperative voice, one line, describe the behavior or
-artifact — not the mechanical change. Prefixes: `add:` (new behavior), `docs:`
-(documentation/types/README), `fix:` (correcting broken behavior), `refactor:`
-(structural change, no behavior change).
-
-**Commit bodies follow one contract** (human ruling 2026-09-23). In order: the
-subject line; what changed and why, in at most three sentences; the settings
-line
-([DEV.md § Who decides, and where the answers are recorded](./DEV.md#who-decides-and-where-the-answers-are-recorded));
-one line per review that fired —
-`ar-4 CONSIDER 85% — 4 concerns: 3 fixed, 1 declined: <reason>` — a declined
-concern keeping its reason and the line naming no model tier; the rulings
-recorded in the same turn, if any — the human's words and where each now lives
-(and in a campaign's closing commit, where each of its rulings went)
-([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)); what was dropped, if
-anything — each removal and its reason
-([the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline));
-and the gates run, named without tags. About 150–250 words. The commit-msg hook
-checks the settings line and warns above 250 body words; a commit that removes a
-pinned expectation carries `pin-change: <ruling>`. The body is the one durable
-record of the commit, and it is immutable once written since amend is forbidden.
-The "Rulings relied on", "Foreign dirt" and "reviewed as" sections earlier
-bodies copied from one another are not written; sourced-claim tags belong in the
-rest of what is written, not here
-([DEV.md § Sourced claims](./DEV.md#sourced-claims)).
+**Commit messages and bodies** follow the contract in the `commit` skill
+(`.claude/skills/commit/SKILL.md`): the subject prefixes, the body's parts in
+order, the settings line, and the pathspec commit form.
 
 ---
 
@@ -726,15 +705,17 @@ reviewers read the working copy, not the baseline.
 Field-proven rules for running the fan-out; they bind every orchestrated
 session.
 
-- **The shared-worktree git mechanics are canonical in DEV.md, not here** —
+- **The shared-worktree git mechanics are canonical in DEV.md and the `commit`
+  skill, not here** —
   [DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics)
-  carries the pathspec commit form, the `index.lock` retry, and the foreign-debt
-  baselines. They bind every agent and tool in this repo, not only orchestrated
-  sessions, so they live where both governance files point rather than in one.
-  Read them; they are not restated here. Fan-out adds one obligation on top: the
-  orchestrator captures those baselines **before** launching and bakes the
-  numbers into every worker brief, so each worker knows which failures are not
-  its own.
+  carries the foreign-debt baselines, and
+  [the `commit` skill](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form)
+  the pathspec commit form and the `index.lock` retry. They bind every agent and
+  tool in this repo, not only orchestrated sessions, so they live where both
+  governance files point rather than in one. Read them; they are not restated
+  here. Fan-out adds one obligation on top: the orchestrator captures those
+  baselines **before** launching and bakes the numbers into every worker brief,
+  so each worker knows which failures are not its own.
 - **Validate every fan-out decomposition context-free** (the "validate every
   handoff with a context-free agent" invariant applied to launches, not just
   handoffs): before launching a wave of workers, a fresh agent holding only the
@@ -774,7 +755,7 @@ session.
   keeps them from being discovered in production: whether a script can set its
   workers' agent type to `tdd-worker` at all — without that, nothing carries the
   pathspec commit form into a shared index
-  ([DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics));
+  ([the `commit` skill](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form));
   whether a script can deliver the brief `tdd-worker` requires, measured
   foreign-debt baselines included, or every worker reports BLOCKED on arrival;
   whether a script-spawned worker can spawn `ar-3`/`ar-4` itself, and whether

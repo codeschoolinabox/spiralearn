@@ -62,11 +62,11 @@ encouragement. They cannot be overridden by momentum.
 5. **Atomic commits with clear messages** — commit autonomously after each
    passing TDD cycle and after completing Phase 0 artifacts. Each commit
    captures one behavior or milestone; never batch multiple increments. Message
-   format lives in [§ Git checkpoints](#git-checkpoints). No per-commit approval
-   prompt — announce each commit as it lands (SHA + message) so the human can
-   audit and revert; new commits only, so every checkpoint is droppable. Pushing
-   remains human-gated; the Phase-0 → Phase-1 human review gate is unchanged.
-   Under orchestrated fan-out
+   format lives in the `commit` skill (`.claude/skills/commit/SKILL.md`). No
+   per-commit approval prompt — announce each commit as it lands (SHA + message)
+   so the human can audit and revert; new commits only, so every checkpoint is
+   droppable. Pushing remains human-gated; the Phase-0 → Phase-1 human review
+   gate is unchanged. Under orchestrated fan-out
    ([§ Orchestrated delegation](#orchestrated-delegation)) each worker's commits
    are still announced individually for audit (full SHA + message); the
    orchestrator only orders the ledger per-subtree — presentation, not
@@ -266,9 +266,9 @@ details. Summary:
 - Pre-commit hooks check Prettier formatting (only) of the files the commit adds
   or changes and block on one that is unformatted or unparseable, writing
   nothing — run `npx prettier --check --ignore-unknown <file>` (fix: `--write`)
-  first; the commit-msg hook checks the message
-  ([§ Git checkpoints](#git-checkpoints)); linters run via per-file checkpoints
-  and `npm run validate`, never the hook
+  first; the commit-msg hook checks the message (the `commit` skill,
+  `.claude/skills/commit/SKILL.md`); linters run via per-file checkpoints and
+  `npm run validate`, never the hook
 - Manual review for: default `= {}` params, verb-first naming, file granularity,
   comment quality
 - `npm run validate` checks every tool at once — it is the aspirational full
@@ -429,31 +429,9 @@ the steps out.
   itself stays with the human
   ([§ Git: Additive Actions Only](#git-additive-actions-only)).
 
-Commit message format: imperative voice, one line, describes the behavior or
-artifact — not the mechanical change. Prefixes: `add:` (new behavior), `docs:`
-(documentation/types/README), `fix:` (correcting broken behavior), `refactor:`
-(structural changes with no behavior change).
-
-**Commit bodies follow one contract** (human ruling 2026-09-23). In order: the
-subject line; what changed and why, in at most three sentences; the settings
-line
-([DEV.md § Who decides, and where the answers are recorded](./DEV.md#who-decides-and-where-the-answers-are-recorded));
-one line per review that fired —
-`ar-4 CONSIDER 85% — 4 concerns: 3 fixed, 1 declined: <reason>` — a declined
-concern keeping its reason and the line naming no model tier; the rulings
-recorded in the same turn, if any — the human's words and where each now lives
-(and in a campaign's closing commit, where each of its rulings went)
-([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)); what was dropped, if
-anything — each removal and its reason
-([the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline));
-and the gates run, named without tags. About 150–250 words. The commit-msg hook
-checks the settings line and warns above 250 body words; a commit that removes a
-pinned expectation carries `pin-change: <ruling>`. The body is the one durable
-record of the commit, and it is immutable once written since amend is forbidden.
-The "Rulings relied on", "Foreign dirt" and "reviewed as" sections earlier
-bodies copied from one another are not written; sourced-claim tags belong in the
-rest of what is written, not here
-([DEV.md § Sourced claims](./DEV.md#sourced-claims)).
+**Commit messages and bodies** follow the contract in the `commit` skill
+(`.claude/skills/commit/SKILL.md`): the subject prefixes, the body's parts in
+order, the settings line, and the pathspec commit form.
 
 **Default workflow: commit directly to main.** Frequent atomic commits on main
 provide rollback points without branching overhead. Feature branches are the
@@ -484,8 +462,10 @@ rewrites branches, publishes to remotes, or destroys work.
 > **This worktree is shared, and the commit form is enforced by a hook.** A
 > commit with no explicit pathspec after `--` is DENIED at `PreToolUse`, because
 > an unscoped commit takes whatever is staged — including a peer's files. The
-> canonical rules — the stage-and-commit sequence, the `index.lock` retry, and
-> the foreign-debt baselines your quality gates are measured against — live in
+> canonical rules — the stage-and-commit sequence and the `index.lock` retry in
+> [the `commit` skill](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form)
+> (`.claude/skills/commit/SKILL.md`), the foreign-debt baselines your quality
+> gates are measured against in
 > [DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics).
 > Read them before your first commit; they bind every agent and tool here.
 
@@ -909,7 +889,7 @@ overriding to synchronous. Five things are unmeasured, and the block is what
 keeps them from being discovered in production: whether a script can set its
 workers' agent type to `tdd-worker` at all — without that, nothing carries the
 pathspec commit form into a shared index
-([DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics));
+([the `commit` skill](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form));
 whether a script can deliver the brief `tdd-worker` requires, measured
 foreign-debt baselines included, or every worker reports BLOCKED on arrival;
 whether a script-spawned worker can spawn `ar-3`/`ar-4` itself, and whether the

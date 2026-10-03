@@ -436,7 +436,7 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
   2026-10-02 [relayed: the human]; headless and `dontAsk` runs deny it, and a
   session launched below the repo root may not be covered — not yet measured)
   and the tool-hook registrations, and an `env` key that switches off the
-  security-guidance plugin's model reviews (`ENABLE_CODE_SECURITY_REVIEW=0`) —
+  security-guidance plugin's model reviews (`ENABLE_CODE_SECURITY_REVIEW=0`);
   the levelled security review takes their place — until the cutover, only where
   you set a level other than `off` — so until then, work with no level gets no
   model security review beyond AR-4's and AR-5's security bullets where those
@@ -847,6 +847,36 @@ instruction. This section is the third home
 - `.claude/agents/reviewer.md` carries no `model:` line, so every review runs at
   the spawning session's tier (human ruling 2026-10-02: "One reviewer,
   inherit").
+
+### commit
+
+- [Messages and bodies](./.claude/skills/commit/SKILL.md#messages-and-bodies):
+  the body contract (human ruling 2026-09-23); a rule amendment ships as its own
+  commit (human ruling 2026-07-30), because an amendment buried inside a batch
+  is invisible to `git log --oneline`, which is where a later reader looks for
+  when a rule changed and why.
+- [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line): the
+  dial terms defined there (human ruling 2026-10-02: "Define the dial terms,
+  reviewer.md + Field protocols, HUMANS.md Contents line"); work the human runs
+  under the dials carries them and no `ceremony` (human ruling 2026-10-02:
+  "cermony: can you start trialing the rules we're drafting?"). The dials
+  themselves: three, the human's (human ruling 2026-10-01: "level dials: I think
+  there should be 3: - ddd or not (no DDD phase 0 just does the oneshotting, for
+  true "gimme something to try quick" mode. especially acceptable since READMEs
+  are now signals not contract) - fuzz+stryker or not (and any other types of
+  augmented testing) - 0-context reviewers or not. self-review stays in the
+  one-shotting workflow"); `ddd: off` still writes the tests and the shared data
+  types (human ruling 2026-10-01: "yes to both, those are non-negociable") and
+  the human sets them (human ruling 2026-10-01: "4. i set the dials"); the
+  defaults (human ruling 2026-10-01: "defaults; review:fresh, test:full, DDD:on?
+  pending some data from the trial."); an unset dial records its default (the
+  approved design's R36, agent's wording); properties in `base` (human ruling
+  2026-10-02: "record as written."); Stryker at `full`, the dial being its
+  opt-out (human ruling 2026-10-02: "No; the dial is the opt-out
+  (Recommended)"); fuzz at `full` with a JSDoc opt-out (human rulings
+  2026-10-02: "we'll keep fuzzing afterall and make it opt-out like stryker" and
+  "Every full unit, JSDoc opt-out (Recommended)"); `security` and its default
+  are under adversarial-review above.
 
 ---
 

@@ -27,11 +27,14 @@ otherwise.
   how docs cite paths and sections, what a repo-state claim must carry, and
   where a ruling has to be recorded to count)
 - [Work routing and ceremony](#work-routing-and-ceremony) — (core — what kind of
-  work this is, and how heavily it is reviewed)
-- [Development Workflow](#development-workflow) — (core)
+  work this is, and how heavily it is reviewed; the settings line's form is in
+  the `commit` skill)
+- [Development Workflow](#development-workflow) — (core; the commit form is in
+  the `commit` skill)
 - [Testing Strategy](#testing-strategy) — (core)
 - [Incremental Development Workflow](#incremental-development-workflow) — (core
-  — the Phase 0-2 workflow skeleton)
+  — the Phase 0-2 workflow skeleton; the message and body contract is in the
+  `commit` skill)
 - [Adversarial Review Protocol](#adversarial-review-protocol) — (core: sub-model
   dispatch and each AR's Trigger, Skip and Provide lines. The protocol's
   mechanics — how to run a review, verdicts, resolution rules — are in the
@@ -1783,14 +1786,8 @@ same default the agent would have supplied anyway. What it buys for that price
 is that the default becomes a **recorded answer** instead of an assumption
 nobody was ever asked to confirm.
 
-**Where:** the **commit body**. It is reachable through `git log --grep`,
-immutable once written, and bound to the exact changeset the answers govern. A
-plan file under `~/.claude/plans/` is **not** a record — see
-[§ Ruling provenance](#ruling-provenance). The form:
-
-```text
-work: software · twin-doc: none · ceremony: full (AR-3 n/a) · prospective
-```
+**Where:** the commit body — its form, and every key the line can carry, are in
+[the `commit` skill](./.claude/skills/commit/SKILL.md#the-settings-line).
 
 ## Development Workflow
 
@@ -1799,47 +1796,10 @@ work: software · twin-doc: none · ceremony: full (AR-3 n/a) · prospective
 Canonical for **every** agent and tool that commits here, whichever governance
 file routed it — this worktree is shared, and concurrent sessions stage into the
 same index. Both `AGENTS.md` and `AGENTS.principal.md` point in; neither
-restates.
+restates. The commit form — the pathspec, committing through the git hooks, and
+the copies kept in step — is in
+[the `commit` skill](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form).
 
-- **Concurrent commits share one worktree — commit with a pathspec.** Stage and
-  commit in ONE shell invocation, so a peer's `git add` cannot land between your
-  add and your commit: `git add <explicit paths>` →
-  `git diff --staged --name-only` → `git commit -m "…" -- <your paths>`. **The
-  pathspec is the protection, not a clean index.** A peer staging into the same
-  index is normal and is not yours to fix: never unstage their files, and never
-  treat their presence as a reason to stop. Read the staged list to see what you
-  are about to commit and to catch your own over-staging — it is a check on your
-  pathspec, not a precondition on the whole index, because "the staged set is
-  exclusively mine" is not something a shared tree can offer. On an `index.lock`
-  collision, wait briefly and retry. **The pathspec protects other files, never
-  another agent's edits to yours** — a file a peer has modified or staged cannot
-  be committed by you without taking their work with it, so leave it and say so.
-- **Commit through the git hooks, even when a peer's files are staged.** The git
-  hooks check only your commit's own blobs and message and write nothing, so a
-  peer's staged work is safe. Run
-  `npx prettier --check --ignore-unknown <your files>` first and fix what the
-  hooks report. The message body carries the settings line your brief gives
-  (`-m "<subject>" -m "<settings line>"`, or `-F <body file>`), plus a
-  `pin-change: <ruling>` line if you remove a pinned expectation — the
-  commit-msg hook blocks a body without them. `git commit --no-verify`/`-n`,
-  setting `HUSKY` or `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`,
-  `git stash` (any form) and index sweeps (`git add -A`/`-u`/`.`) are denied by
-  the governance-guard — see
-  [AGENTS.md § Git: Additive Actions Only](./AGENTS.md#git-additive-actions-only),
-  or [AGENTS.principal.md § Git Policy](./AGENTS.principal.md#git-policy) if
-  that is the file `CLAUDE.md` routed you to.
-- **This rule has copies, and only one pair is kept in sync.**
-  `.claude/agents/tdd-worker.md`'s commit-form paragraph is the canonical
-  partner — a worker's brief cannot assume it read this file, so keep the two
-  identical when either changes. Launch briefs under `.planning-handoffs/` and
-  `START-HERE-*.md` carry their own paraphrases and several still teach the
-  retired "staged diff must be exclusively yours" precondition; reconcile on
-  contact rather than trusting them
-  (`git grep -niE "exclusively (yours|mine)"`); several also still teach
-  `git commit --no-verify` or `git stash`, both now denied
-  (`git grep -niE "git commit.*--no-verify|git stash" -- .planning-handoffs/ 'START-HERE-*.md'`;
-  `git commit -n`, abbreviated flags and the bypass variables are denied too,
-  and this grep finds none of them).
 - **A script-driven fan-out inherits this form only through the worker
   contract.** Workers spawned by a workflow script carry the pathspec discipline
   because they are spawned as `tdd-worker`, not because a script is driving
@@ -2738,16 +2698,10 @@ Each passing TDD cycle = one atomic commit:
 - One behavior per commit
 - Descriptive message: `add: createConfig expands boolean shorthand`
 - Commits go directly to main; branches only when the human explicitly instructs
-- **A rule amendment ships as its own commit** (human ruling 2026-07-30). When a
-  change alters a standing rule — in this file, in the governance files, or in a
-  module's own contract — it lands alone, with the amendment as the subject
-  line. An amendment buried inside a batch is invisible to `git log --oneline`,
-  which is where a later reader looks for when a rule changed and why.
-- **The body follows one contract** — subject, what and why, the settings line,
-  one line per review, rulings, what was dropped, gates run — stated in
-  [AGENTS.md § Git checkpoints](./AGENTS.md#git-checkpoints), or
-  [AGENTS.principal.md § Git Policy](./AGENTS.principal.md#git-policy) if that
-  is the file `CLAUDE.md` routed you to.
+- **A rule amendment ships as its own commit** — see
+  [the `commit` skill](./.claude/skills/commit/SKILL.md#messages-and-bodies).
+- **The body follows one contract** — see
+  [the `commit` skill](./.claude/skills/commit/SKILL.md#messages-and-bodies).
 
 ### What NOT to Do
 

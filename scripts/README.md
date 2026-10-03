@@ -464,8 +464,11 @@ listing of changed paths and reading of blobs are the ones this checker uses
    squash merge's message quotes the squashed commits' messages, indented, so a
    settings line among them is recognized.
 7. The rule that the line carries `ceremony` — `unset` when nobody answered,
-   never omitted ([DEV.md § ceremony](../DEV.md#ceremony)) — still binds; AR-5's
-   settings-line check holds it, not this one.
+   never omitted ([DEV.md § ceremony](../DEV.md#ceremony)) — still binds, except
+   on work the human runs under the dials
+   ([the `commit` skill § The settings line](../.claude/skills/commit/SKILL.md#the-settings-line);
+   human ruling 2026-10-02: "cermony: can you start trialing the rules we're
+   drafting?"); AR-5's settings-line check holds it, not this one.
 
 ### Pin check
 

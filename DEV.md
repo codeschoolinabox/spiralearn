@@ -1355,7 +1355,7 @@ AR, or a prior decision settled anything, produce the record. The citation is
 the ruling's existence proof, not its footnote — a ruling you cannot locate in
 one command is one you are inventing. Say so and ask.
 
-Two homes already exist; **add no new file**:
+Three homes already exist; **add no new file**:
 
 - `PINNED(<reason>)` beside a settled test assertion, defended by the commit-msg
   hook's pin check — see [§ Pinned expectations](#pinned-expectations).
@@ -1365,14 +1365,22 @@ Two homes already exist; **add no new file**:
   durable artifact — a spec, a ledger, a brief — and moves into that document
   when it is written; the campaign's closing commit body enumerates what went
   where (human ruling 2026-08-06).
+- For a rule that lives in a skill or an agent definition under `.claude/`, a
+  dated `(human ruling YYYY-MM-DD: "<the human's words>")` entry in
+  [HUMANS.md § Governance rationale](./HUMANS.md#governance-rationale), under
+  the skill's or agent's name and beside a link to the rule — the skill or agent
+  carries the rule, HUMANS.md its ruling and its reasons (human rulings
+  2026-10-02: "HUMANS.md, as each moves"; "With the commit skill (S3–S4)";
+  "Widen to skills + agents (Recommended)").
 
 `git grep -n 'human ruling'` and `git grep -n 'PINNED('` are the two lookups.
 Both read the working tree, so a ruling is found by grepping the thing it
-governs — never by knowing which commit to open.
+governs — or HUMANS.md, for a rule that lives in a skill or an agent definition
+— never by knowing which commit to open.
 
 **Record on confirmation, not eventually.** The read half of this rule is
 useless without the write half: when the human confirms a ruling, write it into
-one of the two homes **in the same turn**, and state it in that turn's commit
+one of the three homes **in the same turn**, and state it in that turn's commit
 body. A rule that says "grep the homes, and finding nothing means you invented
 it" degrades into a near-always-fail gate agents learn to route around, unless
 the corpus actually accumulates. A ruling that lives only in a plan file under

@@ -563,7 +563,9 @@ agent claims things are done; you verify they actually are.
   four words.
 - **"You ruled X" with no citation is the other tell.** Rulings live in
   `PINNED(...)` beside the assertion they settle, or in a dated
-  `(human ruling YYYY-MM-DD)` line in the document they govern
+  `(human ruling YYYY-MM-DD)` line in the document they govern, or — for a rule
+  that lives in a skill or an agent definition — in
+  [§ Governance rationale](#governance-rationale)
   ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). Two greps find
   every one of them: `git grep -n 'human ruling'` and `git grep -n 'PINNED('`.
   An agent has invented one before. Ask where it is written.
@@ -742,9 +744,11 @@ Some things are yours to do. Don't outsource these:
 
 ## Governance rationale
 
-The human's rulings and the reasons behind rules that live in skills (human
-ruling 2026-10-02: "HUMANS.md, as each moves"). Each rule binds from the skill
-it links to; nothing here is an agent instruction.
+The human's rulings and the reasons behind rules that live in skills and agent
+definitions (human ruling 2026-10-02: "HUMANS.md, as each moves"). Each rule
+binds from the skill or agent definition it links to; nothing here is an agent
+instruction. This section is the third home
+[DEV.md § Ruling provenance](./DEV.md#ruling-provenance) names.
 
 ### lossless-editing
 

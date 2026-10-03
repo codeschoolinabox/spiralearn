@@ -220,7 +220,8 @@ Full reference: [the `conventions` skill](./.claude/skills/conventions/SKILL.md)
 ### Readability Patterns
 
 Full guide with worked examples:
-[DEV-READABILITY-PATTERNS.md](./DEV-READABILITY-PATTERNS.md). Headlines:
+[the `conventions` skill's readability.md](./.claude/skills/conventions/readability.md)
+(`.claude/skills/conventions/readability.md`). Headlines:
 guard-first/happy-path-last, named intermediate values, ternary for value
 selection only, within-file helpers that make the caller read as prose, WHY
 comments for non-obvious JS semantics, numbered step comments for multi-phase

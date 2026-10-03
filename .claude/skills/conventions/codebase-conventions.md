@@ -395,7 +395,7 @@ for (const user of users.filter(isActive)) {
 These patterns shape how code reads, not just what it does. The goal: a reader
 should be able to follow a function without holding the whole thing in their
 head. Full guide with worked before/after examples:
-[DEV-READABILITY-PATTERNS.md](../../../DEV-READABILITY-PATTERNS.md).
+[readability.md](./readability.md).
 
 ## 13. Deep Freeze Return Values
 

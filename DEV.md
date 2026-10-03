@@ -1,14 +1,15 @@
 # Developer Guide
 
 Internal architecture, conventions, and implementation details for contributors.
-This file has one companion reference file,
-[DEV-READABILITY-PATTERNS.md](./DEV-READABILITY-PATTERNS.md) — it is part of
-DEV.md's canon ("DEV.md conventions," as referenced elsewhere in this governance
-chain, includes it). A section earns its own `DEV-*.md` companion only when it
-is ≥150 lines, dominated by worked before/after code examples (not a rules
-list), and already headline-summarized in every governance file that cites it
-(so no citation loses its target) — this is the only current example; don't
-split further without meeting that bar.
+This file had one companion reference file,
+[DEV-READABILITY-PATTERNS.md](./DEV-READABILITY-PATTERNS.md); its worked
+examples now live in the `conventions` skill
+([readability.md](./.claude/skills/conventions/readability.md)), and the
+companion keeps only forwarding headings. A section earns its own `DEV-*.md`
+companion only when it is ≥150 lines, dominated by worked before/after code
+examples (not a rules list), and already headline-summarized in every governance
+file that cites it (so no citation loses its target) — that file was the only
+example; don't split further without meeting that bar.
 
 ## Table of Contents
 
@@ -20,8 +21,8 @@ otherwise.
 - [Codebase Conventions](#codebase-conventions) — (core; the conventions are in
   the `conventions` skill)
   - [12. Readability Patterns](#12-readability-patterns) — (reference: full
-    guide with worked examples is
-    [DEV-READABILITY-PATTERNS.md](./DEV-READABILITY-PATTERNS.md); consult when
+    guide with worked examples is the `conventions` skill's
+    [readability.md](./.claude/skills/conventions/readability.md); consult when
     writing or reviewing code style, not required reading up front)
 - [Directory Structure](#directory-structure) — (core)
 - [Citation and claim conventions](#citation-and-claim-conventions) — (core —

@@ -9,8 +9,7 @@ repository (spiralearn / `@codeschoolinabox/spiralearn`).
 - [Key Technical Context](#key-technical-context)
   - [Architecture](#architecture)
   - [Critical Conventions](#critical-conventions) (→ the `conventions` skill)
-  - [Readability Patterns](#readability-patterns) (→
-    DEV-READABILITY-PATTERNS.md)
+  - [Readability Patterns](#readability-patterns) (→ the `conventions` skill)
   - [Documentation Convention](#documentation-convention) (→ DEV.md)
   - [Type System](#type-system)
   - [Testing Approach](#testing-approach) (→ DEV.md)
@@ -191,8 +190,9 @@ Quick agent-facing summary of the rules that bite most often:
 ### Readability Patterns
 
 Full guide with worked before/after examples:
-[DEV-READABILITY-PATTERNS.md](./DEV-READABILITY-PATTERNS.md)
-([DEV.md § 12. Readability Patterns](./DEV.md#12-readability-patterns) forwards
+[the `conventions` skill's readability.md](./.claude/skills/conventions/readability.md)
+(`.claude/skills/conventions/readability.md`;
+[DEV.md § 12. Readability Patterns](./DEV.md#12-readability-patterns) forwards
 there through the `conventions` skill). Headline patterns:
 guard-first/happy-path-last, named intermediate values, ternary for value
 selection only, within-file helpers for readability (single-use OK), WHY

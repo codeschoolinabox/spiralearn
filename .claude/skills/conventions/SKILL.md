@@ -59,6 +59,7 @@ summary is not the whole rule. The full rules, with examples, are in
 · [12. Readability Patterns](./codebase-conventions.md#12-readability-patterns)
 ·
 [13. Deep Freeze Return Values](./codebase-conventions.md#13-deep-freeze-return-values).
+The worked readability examples are in [readability.md](./readability.md).
 
 ## What lint enforces, and where
 

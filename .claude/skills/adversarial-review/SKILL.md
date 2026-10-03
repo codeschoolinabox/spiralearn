@@ -4,7 +4,9 @@ description:
   The adversarial review protocol and the AR-1…AR-5 focus areas that the
   registered ar-1…ar-5 reviewers read. Loading it runs no review — spawn the
   registered reviewer by name. Each AR's Trigger, Skip and Provide lines are in
-  DEV.md's AR sections.
+  DEV.md's AR sections. It also carries the levelled security review (off · diff
+  · trace) and its three threat models, run by the registered reviewer where the
+  human set a level.
 ---
 
 # adversarial-review
@@ -307,3 +309,189 @@ Trigger, Skip and Provide:
 - Non-Negotiable Invariants: confirm every invariant in
   [§ Non-Negotiable Invariants](../../../AGENTS.md#non-negotiable-invariants)
   holds across the full changeset.
+
+## Security review
+
+A security review runs where the human has set a `security` level for the work,
+recorded as `security: <level>` on the commit settings line, after the `review`
+key and before the direction word (`prospective`). Until the governance cutover,
+work with no level set gets none; from the cutover an unset level means the
+default, `trace`. It is not an AR: DEV.md's AR Trigger, Skip and Provide lines
+do not apply to it, and AR-4's and AR-5's security bullets stay in force beside
+it.
+
+### Levels
+
+| Level   | The reviewer reads                                                                                                                                                                                                                             | It reports                                                                          |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `off`   | nothing — no agent security review runs                                                                                                                                                                                                        | —                                                                                   |
+| `diff`  | the session's changed lines, against the checklist of every threat model whose paths the changeset touches                                                                                                                                     | each finding as file:line and its class, with source → sink, or "source not traced" |
+| `trace` | everything `diff` reads; then, for each sink the changeset touches or adds, the code from every untrusted source its threat model names to that sink, across files; and, from each source the changeset adds, forward to every sink it reaches | `diff`'s report, with file:line for every hop of a path                             |
+
+At `trace`, a suspect line with no reachable untrusted source is not a finding;
+the report names the sources it looked for.
+
+### When it runs
+
+Once per session, over the session's SHA list, after the deterministic checks
+the session ran have passed — or fail only where they failed at the session's
+baseline — and before AR-5 over the same SHA list (the full review). No security
+reviewer spawns on a tree that is red anywhere it was green. Until one script
+runs every deterministic check, the dispatcher pastes into the prompt each
+command it ran with its exit code and its baseline result, and names any check
+it did not run; a check that is not pasted did not run, and nothing claims a
+scanner the repository does not have (Semgrep, zizmor) ran. Lint is not a gate
+here today: its `sonarjs` rules overlap some checklist items below, and the
+items stay.
+
+It is always run by a fresh registered `reviewer`, whatever the `review` dial
+says — that dial (`fresh` or `self`) names who runs the review each commit gets
+on its way in, and does not reach this one. Spawn it with no `model` parameter
+and name the review in the prompt: "security review (diff)" or "security review
+(trace)".
+
+### Threat models
+
+The reviewer applies every model whose paths the changeset touches; a path no
+model names gets the developer and agent environment's.
+
+#### The learner-facing site
+
+Paths: `src/**` except `src/plugins/**`, `static/**`, and the pages
+`spiralearn/**` renders.
+
+- **What runs where.** GitHub Pages serves the static site Docusaurus built, at
+  `https://codeschoolinabox.github.io/spiralearn/`: no server and no accounts.
+  Learner-typed code runs in a Web Worker or an iframe in that learner's own
+  browser — the snippetry debug runner's iframe is same-origin and unsandboxed
+  (`src/lib/snippetry/debug/index.ts`). The local-LLM library downloads model
+  weights from huggingface.co (`src/lib/study-lenses/lib/local-llm/catalog.ts`);
+  no page outside a deprecated tree imports it today.
+- **Assets.** The learner's browser session and the storage of the
+  `codeschoolinabox.github.io` origin, which the organisation's other project
+  sites share; the integrity of what the published pages show.
+- **Untrusted.** Learner-typed code and text; URL parameters; messages crossing
+  a Worker or iframe boundary; model weights fetched at run time and the text a
+  local model generates.
+- **Trust boundaries.** The Worker or iframe boundary between learner code and
+  the page; every place learner, URL or model text becomes markup or code.
+- **Out of scope.** A learner running hostile code against their own session; a
+  compromise of GitHub Pages itself. Today no source reads `location.hash` or
+  `location.search` to load code
+  (`git grep -nE 'location\.(hash|search)' -- 'src/**'`), so no link carries
+  code into another learner's browser; a change that adds one — sharing a
+  snippet by URL — brings that case into scope, and a page that starts using the
+  local-LLM library brings its weights and output into scope.
+
+Checklist:
+
+- A message across a Worker or iframe boundary: its shape validated, its origin
+  or source checked, and nothing learner- or model-controlled reaching the page
+  as code or markup.
+- `eval`, `new Function`, `srcdoc`, a Blob URL or a same-origin unsandboxed
+  iframe fed by anything but the learner's own code.
+- `dangerouslySetInnerHTML`, `innerHTML` or rendering of learner, URL or model
+  text.
+- Prototype pollution or catastrophic-backtracking regexes on learner text or
+  parsed input.
+- Storage of the shared origin read back as code or markup, or written under a
+  key another site could collide with.
+
+#### Build and supply chain
+
+Paths: `package.json`, `package-lock.json`, `.npmrc`, `patches/**`,
+`.github/**`, and the code that runs at build time: `docusaurus.config.ts`,
+`src/plugins/**`, `sidebars/**`, `babel.config.js`, and the MDX under
+`spiralearn/**`.
+
+- **What runs where.** npm installs dependencies on maintainers' machines, in CI
+  and in the deploy workflow; `.npmrc` refuses an npm outside the `engines`
+  range and fails an install whose dependency install script `allowScripts` does
+  not list. The build runs Docusaurus, its plugins and every MDX file's imports
+  and JSX expressions in Node. GitHub Actions run `.github/workflows/ci.yml` and
+  `.github/workflows/deploy.yml`; the deploy workflow starts when CI completes,
+  its build job's `if` is the guard on what gets published, and its deploy job
+  holds `pages: write` and `id-token: write`. Dependabot proposes updates.
+- **Assets.** The published site; the deploy job's token; maintainers' machines,
+  where install scripts and the build run.
+- **Untrusted.** Every npm package and its install scripts; GitHub event
+  payloads a workflow reads (pull-request titles, branch names, commit
+  messages); a fork's pull request. MDX content is committed straight to `main`
+  by maintainers more often than it arrives by pull request, so no pull-request
+  review stands between most of it and the build.
+- **Trust boundaries.** Install time; the build, where MDX and plugins run as
+  Node code; every `run:` step that reads event data; the deploy build job's
+  `if`; the deploy job's permissions.
+- **Out of scope.** A compromise of GitHub, of npm's registry, or of an action's
+  repository beyond what pinning to a full SHA prevents.
+
+Checklist:
+
+- A new or changed dependency, install script, `patches/` file or `allowScripts`
+  entry.
+- `.npmrc` relaxed, or the lockfile changed without a matching `package.json`
+  change.
+- MDX, a plugin or the Docusaurus config that reads files, the network or the
+  environment at build time.
+- A workflow's `permissions:` widened; the deploy build job's `if` weakened;
+  `pull_request_target` or `workflow_run` checking out untrusted code;
+  `${{ github.event… }}` expanded inside `run:`.
+- A `uses:` not pinned to a full SHA; a checkout without
+  `persist-credentials: false`; a secret reaching a step that runs untrusted
+  code.
+
+#### The developer and agent environment
+
+Paths: `scripts/**`, `.claude/**`, `.husky/**`, `.vscode/**`, and the files that
+define the quality gates: `eslint.config.mjs`, `eslint.fix.config.mjs`,
+`eslint-rules/**`, `vitest.config.ts`, `vitest.workspace.ts`,
+`stryker.config.mjs`, `CLAUDE.md`, `AGENTS.md`, `AGENTS.principal.md`, `DEV.md`.
+A path no other model names falls here too.
+
+- **What runs where.** Node scripts, git hooks and Claude Code hooks run on
+  maintainers' machines with their privileges; agents run shell commands through
+  the Claude Code hooks; `.claude/settings.json` sets what an agent may run
+  without asking; the lint and test configs and the governance files decide what
+  counts as passing.
+- **Assets.** Maintainers' credentials (git, GitHub, npm, SSH) and files; the
+  repo's quality gates — the lint rules and test configs, the hooks that block
+  bad commits, and the settings that ask before a governance edit.
+- **Untrusted.** Git-controlled strings that scripts and hooks read (file paths,
+  branch names, commit messages, a tool call's JSON); content an agent reads —
+  files, web pages, a subagent's output — which can carry instructions.
+- **Trust boundaries.** A script or hook turning a string into a shell command
+  or a path; a hook's allow or deny; the settings' permission lists; the gate
+  definitions.
+- **Out of scope.** An agent or maintainer deliberately defeating the hooks:
+  they guard against momentum, not malice (`.claude/README.md`).
+
+Checklist:
+
+- A child process started through a shell or from an interpolated command string
+  instead of an argument array.
+- A path built from git output or tool input that can leave the repository.
+- A hook that fails open on a security decision — failing open is right only for
+  an advisory hook.
+- `.claude/settings.json` widening `allow`, dropping a `deny` or `ask` entry, or
+  an `env` key that switches a check off.
+- A gate weakened: a lint rule turned off or scoped down, a test or check
+  excluded, a governance rule that names a check dropped.
+- A secret in code, docs, fixtures or logs.
+
+### Built-in review commands
+
+The reviewer cannot run slash commands. The dispatcher may add, as extra inputs,
+the findings of `/code-review` (never with `--fix` or `--comment`) and of
+`/security-review`. `/security-review` reviews the branch against origin's
+default branch, so the dispatcher runs it only when `refs/remotes/origin/HEAD`
+is set and `git rev-list origin/HEAD..HEAD` lists only the session's own SHAs,
+and otherwise says it was skipped and why. Their findings only add to the
+checklist's; nothing depends on them.
+
+### Fixes and record
+
+Findings are fixed in commits that go through the same gates as the work they
+fix and are re-verified by the reviewer instance that raised them
+([§ Resolution Rules](#resolution-rules)). The verdict is recorded as a review
+line — `security trace CONSIDER 85% — 2 concerns: 2 fixed` — in the body of the
+next commit the campaign makes.

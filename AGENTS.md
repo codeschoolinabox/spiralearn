@@ -1031,8 +1031,12 @@ work resumable across a compaction boundary:
 ## Adversarial Review Protocol
 
 The full protocol — agent prompt structure, verdict definitions, resolution
-rules, and the focus areas for AR-1 through AR-5 — lives in the
+rules, the focus areas for AR-1 through AR-5, and the levelled security review —
+lives in the
 [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#adversarial-review-protocol).
+When you dispatch a security review, read its § When it runs, § Built-in review
+commands and § Fixes and record yourself
+([the skill's § Security review](./.claude/skills/adversarial-review/SKILL.md#security-review)).
 **You do not need to read each AR-N's focus-area bullet list yourself** — the
 registered `ar-1` through `ar-5` subagents fetch those from the skill when they
 run. You still own each AR-N's **Trigger** and **Provide to agent** lines — both

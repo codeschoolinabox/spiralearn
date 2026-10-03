@@ -2762,8 +2762,12 @@ Each passing TDD cycle = one atomic commit:
 
 ## Adversarial Review Protocol
 
-The protocol and the AR-1…AR-5 focus areas are in the
+The protocol, the AR-1…AR-5 focus areas and the levelled security review are in
+the
 [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#adversarial-review-protocol).
+When you dispatch a security review, read its § When it runs, § Built-in review
+commands and § Fixes and record yourself
+([the skill's § Security review](./.claude/skills/adversarial-review/SKILL.md#security-review)).
 [§ Sub-model dispatch](#sub-model-dispatch) and each AR's Trigger, Skip and
 Provide lines stay here.
 

@@ -42,11 +42,12 @@ the file `CLAUDE.md` routed you to).
 - **`agents/`** — the registered adversarial reviewers (`ar-1`…`ar-5`), invoked
   by name per the
   [`adversarial-review` skill](./skills/adversarial-review/SKILL.md);
-  `reviewer`, the five merged into one, spawned only when the human names it
-  until the governance cutover; the harness-probe (measures the live subagent
-  harness at harness/model upgrades); and the tdd-worker (the orchestrated
-  fan-out's worker contract — the registry snapshots at session start, so a
-  fresh registration is spawnable after the next restart).
+  `reviewer`, the five merged into one, which takes over from them at the
+  governance cutover — until then spawned for an AR only when the human names
+  it, and for every security review; the harness-probe (measures the live
+  subagent harness at harness/model upgrades); and the tdd-worker (the
+  orchestrated fan-out's worker contract — the registry snapshots at session
+  start, so a fresh registration is spawnable after the next restart).
 - **`skills/`** — repo skills, loadable from this repo root.
 
 `settings.local.json` is personal, per-machine state (session-accumulated

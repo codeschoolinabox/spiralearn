@@ -43,6 +43,7 @@ without sacrificing the rigor that makes the work hold up.
 - [Field protocols](#field-protocols)
 - [Anti-protocol — patterns to catch yourself in](#anti-protocol--patterns-to-catch-yourself-in)
 - [What NOT to delegate to the agent](#what-not-to-delegate-to-the-agent)
+- [Working with the agent — quick habits](#working-with-the-agent--quick-habits)
 - [Governance rationale](#governance-rationale)
 - [Update triggers](#update-triggers)
 
@@ -377,9 +378,14 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
 
 **Local-session tools (burn 5-hour limit):**
 
-- **`/security-review`** — built-in skill. Reviews pending changes for security
-  issues. Useful before any commit that touches auth, validation, or network
-  code.
+- **`/security-review`** — built-in skill. Reviews the branch against origin's
+  default branch, so it fails until `refs/remotes/origin/HEAD` is set
+  (`git remote set-head origin main`; the agent may run that for it — human
+  ruling 2026-10-02: "always has permission for the purpose of
+  /security-review") and then covers every unpushed commit, not one session's.
+  The levelled security review in the
+  [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#security-review)
+  adds its findings only when that scope is the session's own SHAs.
 - **Local AR-5 via Agent tool** — what the AR Protocol describes
   ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)). AR-1/3/4 pin
   opus/sonnet/sonnet via their agent definitions; AR-2/5 inherit. Never pass a
@@ -463,8 +469,9 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
 
 **NOT a substitute for AR-5:**
 
-- `/review` — built-in skill, but **only for GitHub PRs**, not generic local
-  changesets. Don't reach for it as a local AR-5 substitute.
+- `/review` — now an alias of the built-in `/code-review` (Claude Code 2.1.285,
+  2026-10-02), which reviews a diff, PR, branch or path for correctness bugs.
+  Its findings can add to a review's inputs; they never replace one.
 
 ---
 
@@ -805,6 +812,20 @@ instruction. This section is the third home
   2026-10-02: "Fix all four (Recommended)"); the discard-and-retry exception to
   fix rounds (human rulings 2026-09-24, on ar-1's challenge to the fix-round
   bullet).
+- [Security review](./.claude/skills/adversarial-review/SKILL.md#security-review):
+  why it exists (human ruling 2026-10-02: "there's still room for an agent-based
+  security review _after_ all automated checks have run, similar to how the
+  one-shot workflow is structured. that review can be of different levels too");
+  the built-in commands as extras only (human ruling 2026-10-02: "I might rather
+  not rely on them. only use them as icing if they exist"); the design and its
+  documented threat model (human ruling 2026-10-02: "adopt as drafted, unless
+  there's simple change that would allow using the built-in /security-review"
+  and "also, what's our threat model? we should document that"); three focused
+  models (human ruling 2026-10-02: "Three focused models (Recommended)"); the
+  default level (human rulings 2026-10-02: "default security dial is ... full?"
+  and "Keep the names, 'full' = trace"); the corrected site facts and the paths
+  each model covers, with the fallback model (human rulings 2026-10-02: "Correct
+  all four (Recommended)" and "Reassign + fallback (Recommended)").
 - [AR-4: Implementation Audit](./.claude/skills/adversarial-review/SKILL.md#ar-4-implementation-audit),
   why twin-doc conformance is checked and what it cannot reach: A correct change
   and a change that fits the module's model are different things, and tests

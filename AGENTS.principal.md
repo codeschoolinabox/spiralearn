@@ -801,16 +801,20 @@ session.
 ## Adversarial Review Protocol
 
 The full protocol — prompt structure, verdict definitions, resolution rules and
-focus areas for AR-1 through AR-5 — lives in the
+focus areas for AR-1 through AR-5, and the levelled security review — lives in
+the
 [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#adversarial-review-protocol);
 sub-model dispatch lives in
-[DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch). **You do not need to
-read each AR-N's focus-area bullet list yourself** — the registered `ar-1`
-through `ar-5` subagents fetch those from the skill when they run. You still own
-each AR-N's **Trigger** and **Provide to agent** lines — both live in `DEV.md`,
-one opening and one closing each `### AR-N` section — read just those two lines
-per gate, not the pointer to the focus areas between them. Quick reference below
-has the mechanics.
+[DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch). When you dispatch a
+security review, read its § When it runs, § Built-in review commands and § Fixes
+and record yourself
+([the skill's § Security review](./.claude/skills/adversarial-review/SKILL.md#security-review)).
+**You do not need to read each AR-N's focus-area bullet list yourself** — the
+registered `ar-1` through `ar-5` subagents fetch those from the skill when they
+run. You still own each AR-N's **Trigger** and **Provide to agent** lines — both
+live in `DEV.md`, one opening and one closing each `### AR-N` section — read
+just those two lines per gate, not the pointer to the focus areas between them.
+Quick reference below has the mechanics.
 
 Quick reference:
 

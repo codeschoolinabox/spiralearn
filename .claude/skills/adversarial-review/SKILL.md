@@ -464,7 +464,9 @@ A path no other model names falls here too.
   or a path; a hook's allow or deny; the settings' permission lists; the gate
   definitions.
 - **Out of scope.** An agent or maintainer deliberately defeating the hooks:
-  they guard against momentum, not malice (`.claude/README.md`).
+  they guard against momentum, not malice (`.claude/README.md`). An agent
+  steered by content it read is in scope — that content is untrusted input
+  above.
 
 Checklist:
 

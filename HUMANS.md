@@ -440,12 +440,13 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
   the levelled security review takes their place — until the cutover, only where
   you set a level other than `off` — so until then, work with no level gets no
   model security review beyond AR-4's and AR-5's security bullets where those
-  fire. `settings.local.json` stays personal and untracked. **Propagation
-  caveat:** whether a settings/hook change binds at session start or hot-reloads
-  has varied across observations (bind-at-start measured 2026-07-29 morning;
-  hot-reload live-fired the same day) — treat it as version-dependent: verify
-  with a cheap probe after a change lands, or restart at the next clean boundary
-  (peers too).
+  fire. Nothing mechanical checks that a levelled review ran — ask for its
+  review line in the campaign's next commit. `settings.local.json` stays
+  personal and untracked. **Propagation caveat:** whether a settings/hook change
+  binds at session start or hot-reloads has varied across observations
+  (bind-at-start measured 2026-07-29 morning; hot-reload live-fired the same
+  day) — treat it as version-dependent: verify with a cheap probe after a change
+  lands, or restart at the next clean boundary (peers too).
 - **`.claude/hooks/`** — two occupants. The governance-guard (denies bad command
   shapes: pathspec commits, autofix, markdownlint form, write-flags,
   `git stash`, index sweeps, git-hook bypasses — so a stash check is yours to

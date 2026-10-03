@@ -48,6 +48,9 @@ the file `CLAUDE.md` routed you to).
   takes their place — until the governance cutover, only where the human sets a
   level other than `off` — so until then work with no level set gets no model
   security review beyond AR-4's and AR-5's security bullets where those fire.
+  Unlike the plugin's hooks, nothing mechanical checks that a levelled review
+  ran: no script or hook reads the `security` key, so a skipped review passes
+  every check until a checker pairs `security: diff|trace` with a review line.
   The plugin itself is enabled in each user's own settings, not here.
 - **`hooks/`** — project tool hooks: the governance-guard (PreToolUse Bash,
   deny-capable), the governance-advisory (PostToolUse Edit|Write, context-only —

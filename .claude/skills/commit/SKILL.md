@@ -93,9 +93,10 @@ lands alone, with the amendment as the subject line.
 
 ## The settings line
 
-`ceremony` binds until the governance cutover, except on work the human runs
-under the dials; the dials (`ddd`, `tests`, `review`, `security`) are opt-ins
-the human sets per piece of work until then.
+`ceremony` binds until the governance cutover, except on work the human runs as
+a trial of the drafted governance (this restructure's trial; the ruling is in
+HUMANS.md); the dials (`ddd`, `tests`, `review`, `security`) are opt-ins the
+human sets per piece of work until then.
 
 **Where:** the **commit body**. It is reachable through `git log --grep`,
 immutable once written, and bound to the exact changeset the answers govern. A
@@ -121,12 +122,15 @@ The keys a settings line can carry, in this order, separated by `·`:
 
 Until the governance cutover a line carries `ceremony`, and a dial (`ddd`,
 `tests`, `review`, `security`) only where the human set it for the work; work
-the human runs under the dials instead of a ceremony level carries every dial,
-an unset one at its default, and no `ceremony`. From the cutover `ceremony`
+the human runs as a trial of the drafted governance carries every dial, an unset
+one at its default, and no `ceremony`. The table defines each value, not its
+procedure: the lite Phase 0, the property and Stryker steps and the per-commit
+review are written in later skills, and until they land, work run under the
+dials follows the gate set the human names for it. From the cutover `ceremony`
 retires and every dial is recorded, an unset one at its default.
 
 The commit-msg hook finds the line by `work:` … `twin-doc:` … the direction word
 (`scripts/lib/check-commit-message/find-settings-line.mjs`) and checks only that
-`work` and `twin-doc` carry a value. It reads no key but `ceremony`, so a
-missing or misspelt dial — or an empty `twin-doc:` followed by a dial — passes
-it: check the line yourself.
+`work` and `twin-doc` carry a value; beyond those it parses only an optional
+`ceremony`, so a missing or misspelt dial — or an empty `twin-doc:` followed by
+a dial — passes it: check the line yourself.

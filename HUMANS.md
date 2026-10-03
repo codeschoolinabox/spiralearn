@@ -380,10 +380,9 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
 
 - **`/security-review`** — built-in skill. Reviews the branch against origin's
   default branch, so it fails until `refs/remotes/origin/HEAD` is set
-  (`git remote set-head origin main`; the agent may run that for it — human
-  ruling 2026-10-02: "always has permission for the purpose of
-  /security-review") and then covers every unpushed commit, not one session's.
-  The levelled security review in the
+  (`git remote set-head origin main`; the agent may run that for it — its ruling
+  is under § Governance rationale) and then covers every unpushed commit, not
+  one session's. The levelled security review in the
   [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#security-review)
   adds its findings only when that scope is the session's own SHAs.
 - **Local AR-5 via Agent tool** — what the AR Protocol describes
@@ -830,9 +829,11 @@ instruction. This section is the third home
   and "also, what's our threat model? we should document that"); three focused
   models (human ruling 2026-10-02: "Three focused models (Recommended)"); the
   default level (human rulings 2026-10-02: "default security dial is ... full?"
-  and "Keep the names, 'full' = trace"); the corrected site facts and the paths
-  each model covers, with the fallback model (human rulings 2026-10-02: "Correct
-  all four (Recommended)" and "Reassign + fallback (Recommended)").
+  and "Keep the names, 'full' = trace"); the agent may set `origin/HEAD` for it
+  (human ruling 2026-10-02: "always has permission for the purpose of
+  /security-review"); the corrected site facts and the paths each model covers,
+  with the fallback model (human rulings 2026-10-02: "Correct all four
+  (Recommended)" and "Reassign + fallback (Recommended)").
 - [AR-4: Implementation Audit](./.claude/skills/adversarial-review/SKILL.md#ar-4-implementation-audit),
   why twin-doc conformance is checked and what it cannot reach: A correct change
   and a change that fits the module's model are different things, and tests
@@ -859,25 +860,26 @@ instruction. This section is the third home
 - [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line): the
   dial terms defined there (human ruling 2026-10-02: "Define the dial terms,
   reviewer.md + Field protocols, HUMANS.md Contents line"); work the human runs
-  under the dials carries them and no `ceremony` (human ruling 2026-10-02:
-  "cermony: can you start trialing the rules we're drafting?"). The dials
-  themselves: three, the human's (human ruling 2026-10-01: "level dials: I think
-  there should be 3: - ddd or not (no DDD phase 0 just does the oneshotting, for
-  true "gimme something to try quick" mode. especially acceptable since READMEs
-  are now signals not contract) - fuzz+stryker or not (and any other types of
-  augmented testing) - 0-context reviewers or not. self-review stays in the
-  one-shotting workflow"); `ddd: off` still writes the tests and the shared data
-  types (human ruling 2026-10-01: "yes to both, those are non-negociable") and
-  the human sets them (human ruling 2026-10-01: "4. i set the dials"); the
-  defaults (human ruling 2026-10-01: "defaults; review:fresh, test:full, DDD:on?
-  pending some data from the trial."); an unset dial records its default (the
-  approved design's R36, agent's wording); properties in `base` (human ruling
-  2026-10-02: "record as written."); Stryker at `full`, the dial being its
-  opt-out (human ruling 2026-10-02: "No; the dial is the opt-out
-  (Recommended)"); fuzz at `full` with a JSDoc opt-out (human rulings
-  2026-10-02: "we'll keep fuzzing afterall and make it opt-out like stryker" and
-  "Every full unit, JSDoc opt-out (Recommended)"); `security` and its default
-  are under adversarial-review above.
+  as a trial of the drafted governance carries every dial and no `ceremony`
+  (human ruling 2026-10-02: "cermony: can you start trialing the rules we're
+  drafting?"). The dials themselves: three, the human's (human ruling
+  2026-10-01: "level dials: I think there should be 3: - ddd or not (no DDD
+  phase 0 just does the oneshotting, for true "gimme something to try quick"
+  mode. especially acceptable since READMEs are now signals not contract) -
+  fuzz+stryker or not (and any other types of augmented testing) - 0-context
+  reviewers or not. self-review stays in the one-shotting workflow"); `ddd: off`
+  still writes the tests and the shared data types (human ruling 2026-10-01:
+  "yes to both, those are non-negociable") and the human sets them (human ruling
+  2026-10-01: "4. i set the dials"); the defaults (human ruling 2026-10-01:
+  "defaults; review:fresh, test:full, DDD:on? pending some data from the
+  trial."); an unset dial records its default (the approved design's R36,
+  agent's wording); properties in `base` (human ruling 2026-10-02: "record as
+  written."); Stryker at `full`, the dial being its opt-out (human ruling
+  2026-10-02: "No; the dial is the opt-out (Recommended)"); fuzz at `full` with
+  a JSDoc opt-out (human rulings 2026-10-02: "we'll keep fuzzing afterall and
+  make it opt-out like stryker" and "Every full unit, JSDoc opt-out
+  (Recommended)"); `security` and its default are under adversarial-review
+  above.
 
 ### conventions
 

@@ -347,9 +347,9 @@ items stay.
 
 It is always run by a fresh registered `reviewer`, whatever the `review` dial
 says — that dial (`fresh` or `self`) names who runs the review each commit gets
-on its way in, and does not reach this one. Spawn it with no `model` parameter
-and name the review in the prompt: "security review (diff)" or "security review
-(trace)".
+on its way in where the human runs work under the dials, and does not reach this
+one. Spawn it with no `model` parameter and name the review in the prompt:
+"security review (diff)" or "security review (trace)".
 
 ### Threat models
 
@@ -367,7 +367,9 @@ Paths: `src/**` except `src/plugins/**`, `static/**`, and the pages
   browser — the snippetry debug runner's iframe is same-origin and unsandboxed
   (`src/lib/snippetry/debug/index.ts`). The local-LLM library downloads model
   weights from huggingface.co (`src/lib/study-lenses/lib/local-llm/catalog.ts`);
-  no page outside a deprecated tree imports it today.
+  no code or page outside a deprecated tree imports it today
+  (`git grep -lE "from '[^']*local-llm" -- 'src/**/*.ts' 'src/**/*.tsx' 'spiralearn/**' ':(exclude,glob)src/lib/**/*deprecated*/**' ':(exclude)src/lib/study-lenses/lib/local-llm'`
+  finds nothing).
 - **Assets.** The learner's browser session and the storage of the
   `codeschoolinabox.github.io` origin, which the organisation's other project
   sites share; the integrity of what the published pages show.
@@ -488,8 +490,10 @@ the findings of `/code-review` (never with `--fix` or `--comment`) and of
 `/security-review`. `/security-review` reviews the branch against origin's
 default branch, so the dispatcher runs it only when `refs/remotes/origin/HEAD`
 is set and `git rev-list origin/HEAD..HEAD` lists only the session's own SHAs,
-and otherwise says it was skipped and why. Their findings only add to the
-checklist's; nothing depends on them.
+and otherwise says it was skipped and why. The dispatcher may set
+`refs/remotes/origin/HEAD` for it with `git remote set-head origin main`, which
+writes a local ref only. Their findings only add to the checklist's; nothing
+depends on them.
 
 ### Fixes and record
 

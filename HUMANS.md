@@ -356,14 +356,16 @@ pattern to catch yourself in.
 **Ceremony's record has a narrower home than the other overrides.** The closing
 rule below accepts a conversation, a commit message, or a plan-file note. For a
 ceremony level a plan-file note is **not enough**: the level is a ruling, and
-rulings live in the commit body that carries the work — and, where the level
-governs a module's ongoing practice, **also** in a dated line in that module's
-own docs ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). Both, not
-either: the commit body is where the level binds a changeset, and the dated line
-is where a later reader finds it — by grepping the thing it governs, with no
-commit to look up. A level that reached neither is not set. This campaign
-learned that the expensive way — seven increments shipped carrying a ceremony
-value no ruling recorded.
+rulings live in the commit body that carries the work
+([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). A module's own docs
+carry no dated ruling line
+([DEV.md § No task references in module docs or code](./DEV.md#no-task-references-in-module-docs-or-code)),
+so where the level governs a module's ongoing practice a later reader reads it
+from the settings lines of that module's own commits,
+`git log --format=%B -- <module directory>` (a commit run as a trial of the
+drafted governance carries the dials instead). A level that reached no commit
+body is not set. This campaign learned that the expensive way — seven increments
+shipped carrying a ceremony value no ruling recorded.
 
 **Override is not skip-with-no-record.** Every override should be visible: in
 the conversation, in the commit message, or in a plan-file note. Future-you
@@ -459,7 +461,7 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
 - **`.husky/`** — the git hooks. Pre-commit and pre-merge-commit block a commit
   recording a file prettier would reformat or cannot parse; commit-msg blocks a
   body without its settings line, and a commit that removes a
-  `// PINNED(<reason>)` test ruling unless its body carries
+  `// PINNED(<the rule>)` marker unless its body carries
   `pin-change: <your sign-off, cited>`; merges and reverts pass both checks. The
   agent writes that line, so each one is a claim of YOUR sign-off; list them
   with `git log -E --grep='^[[:space:]]*pin-change:'`. Tested by
@@ -575,13 +577,16 @@ agent claims things are done; you verify they actually are.
   ones do not sound uncertain; they sound settled. "Which command?" costs you
   four words.
 - **"You ruled X" with no citation is the other tell.** Rulings live in
-  `PINNED(...)` beside the assertion they settle, or in a dated
-  `(human ruling YYYY-MM-DD)` line in the document they govern, or — for a rule
-  that lives in a skill or an agent definition — in
-  [§ Governance rationale](#governance-rationale)
-  ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). Two greps find
-  every one of them: `git grep -n 'human ruling'` and `git grep -n 'PINNED('`.
-  An agent has invented one before. Ask where it is written.
+  `PINNED(...)` beside the assertion they settle — the rule there, its sign-off
+  in the commits that wrote that line — or in the commit body that applied a
+  rule in a module's docs or code, or in a dated `(human ruling YYYY-MM-DD)`
+  line in a governance document, or — for a rule that lives in a skill or an
+  agent definition — in [§ Governance rationale](#governance-rationale)
+  ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). Two greps find the
+  working-tree ones, `git grep -n 'human ruling'` and `git grep -n 'PINNED('`;
+  `git log --follow -G '<a few words of the rule>' -p -- <file>` finds the
+  commits behind the rest. An agent has invented one before. Ask where it is
+  written.
 - **A rewritten document that reads cleaner is the tell.** Shorter and fluent is
   what the loss looks like. Ask for the baseline floors (words, links, terms,
   citations per passage), the word-diff account and the two cold-reader reports
@@ -798,6 +803,12 @@ instruction. This section is the third home
   clinging to arbiratry wordings becasue they are there. think of what adds
   value for a lean agent getting a narrow job done with lots of automated
   guardrails like we're building").
+- [Large-task discipline](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline)
+  and
+  [Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary),
+  mechanism 2: task references removed from a touched module doc or code file
+  are listed once per file as a class, and the `human ruling` floor does not
+  hold there — the rulings are quoted under [§ conventions](#conventions) below.
 
 ### adversarial-review
 
@@ -919,6 +930,20 @@ instruction. This section is the third home
   - Named functions show in stack traces
   - Extracted functions are independently testable
   - Forces naming, which clarifies intent
+
+- [11. Imports, Types, Comments](./.claude/skills/conventions/codebase-conventions.md#11-imports-types-comments):
+  comments name no task, and neither do a module's docs; the rule binds on
+  touch, per file, and lives in
+  [DEV.md § No task references in module docs or code](./DEV.md#no-task-references-in-module-docs-or-code)
+  (human ruling 2026-10-01, on task-referencing comments: "we should revise
+  ruling prvenence then! these comments seem like bloat and drift-risks. ban on
+  touch"; human rulings 2026-10-03, on its scope: "code + modules I think." and
+  "all docs should imo list the way things are and why thats the right choice,
+  not the history or along-the-way hcoices." and "commit messages can store
+  that"; on the marker's form: "The rule alone (Recommended)"; on what a touch
+  cleans: "The whole file (Recommended)"; human rulings 2026-10-04, on which
+  directories' docs: "Every code directory's (Recommended)"; on what a touch is:
+  "Any content edit (Recommended)").
 
 ---
 

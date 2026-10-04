@@ -113,5 +113,5 @@ file you write, and read the scope before trusting a clean run.
   ([DEV.md § Directory Structure](../../../DEV.md#directory-structure)), `= {}`
   on destructured parameters, verb-first names and `is`/`has`/`can`/`should`
   predicates, arrows assigned to variables, no mutable closures, object
-  threading, error classes, deep freeze and plain-object data shapes, and
-  comments that say why.
+  threading, error classes, deep freeze and plain-object data shapes, comments
+  that say why, and comments that name no task.

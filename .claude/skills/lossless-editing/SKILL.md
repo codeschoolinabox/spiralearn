@@ -25,7 +25,11 @@ restructuring documentation (or any authored artifact), content transports
 **verbatim by default**. Every omission is listed with its reason in the commit
 body — **what was dropped** — and that list is the whole of what the body owes:
 no floor tables and no counts. A drop may cite no value to a lean agent;
-"cleaner" alone is still not a reason. Merges and rewords are accounted in the
+"cleaner" alone is still not a reason. A removal a standing rule requires — the
+task references
+[DEV.md § No task references in module docs or code](../../../DEV.md#no-task-references-in-module-docs-or-code)
+takes out of a touched file — is listed once per file, as a class: the rule and
+the file; the diff is the item list. Merges and rewords are accounted in the
 plan's word-diff account and handed to the reviewer
 ([§ Pivot, not summary](#pivot-not-summary), mechanism 3). Silent loss (content
 present at baseline, absent in the result, unlisted) is a defect of the same
@@ -56,9 +60,10 @@ deletion is listed as dropped like any other removal.
   the lister is re-run at the end.
 - It is temporary and bound to the task: it lives in the task's plan or handoff
   and is deleted when the task ends. Its open lines move to the backlog; its
-  rulings move into the documents they govern, or into HUMANS.md for a rule that
-  lives in a skill or an agent definition
-  ([§ Ruling provenance](../../../DEV.md#ruling-provenance)).
+  rules move into the documents they govern, and its rulings to their homes —
+  inline in a governance document, the commit body for a rule in a module's
+  documentation or code, HUMANS.md for a rule that lives in a skill or an agent
+  definition ([§ Ruling provenance](../../../DEV.md#ruling-provenance)).
 - The task is done when every line has a disposition and the re-run lister finds
   nothing new.
 - [§ Pivot, not summary](#pivot-not-summary) applies within each item that is
@@ -108,9 +113,13 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
    (`grep -o '\](' | wc -l`), distinct terms (bold and backticked tokens) and
    `human ruling` citations. After the rewrite each count is at or above its
    baseline; a decrease is a line in the plan quoting the dropped words and the
-   reason. A floor is not a goal — growth is a path, a quoted ruling or an
-   example, never an adjective — and a floor held discharges nothing below it:
-   an empty mechanical listing never discharges the list.
+   reason — except a removal
+   [DEV.md § No task references in module docs or code](../../../DEV.md#no-task-references-in-module-docs-or-code)
+   requires: there the citations and the words they took leave the floors, one
+   class line per file lists them, and what must survive is the reason each
+   carried. A floor is not a goal — growth is a path or an example, never an
+   adjective — and a floor held discharges nothing below it: an empty mechanical
+   listing never discharges the list.
 3. **Account for every removed word-run.**
    `git diff --word-diff=porcelain <baseline> -- <file>`; each removed run is
    classified moved (to where), reworded (its line, quoting both runs and naming
@@ -128,11 +137,12 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
    no prose paragraph turned into bullets; no heading that is a label with a
    colon; no Overview or Summary heading the baseline lacked; no sentence
    restating its neighbour; no table cell shortened, no two lists merged, no
-   section "tightened", no example generalised away, no quoted ruling
-   paraphrased; nothing dropped as "redundant" — two documents read cold may say
-   the same thing on purpose.
+   section "tightened", no example generalised away, no quoted ruling or reason
+   paraphrased (a citation the task-reference rule removes goes whole, and its
+   reason stays in its own words); nothing dropped as "redundant" — two
+   documents read cold may say the same thing on purpose.
 5. **Keep the voice, and let the reviewer test it blind.** Present tense; a
-   concrete path or the human's quoted words in nearly every sentence; an aside
+   concrete path or a present-tense reason in nearly every sentence; an aside
    where the reason is not obvious. AR-5 is handed the result without the diff
    and asked which sentences are new; each right guess is a seam, fixed.
 6. **The cold-reader test, both sides.** For any rewrite whose word-diff removes

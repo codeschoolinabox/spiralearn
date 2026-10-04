@@ -174,14 +174,16 @@ container directory has a `README.md` alone (the rule below):
   shelves — carries a `README.md` and **no `DOCS.md`** (human ruling 2026-09-21:
   container directories get a README, no DOCS, "detailed enough to carry context
   for a cold-start agent, not just stubby-stubs"). Its README is written for a
-  cold start: which rulings shaped the directory, cited by wording and date;
-  what its members are and why each is here; where a reader goes next. A
+  cold start: which decisions shaped the directory and why each is the right
+  choice; what its members are and why each is here; where a reader goes next. A
   `DOCS.md` holds an architectural sketch and a data-flow diagram, and a
   container has no data flow to draw. The package README's glossary entry
   _container directory_ states the same rule (its list omits the kind
   directories under a language, which this rule names; U0 reconciles the entry);
   the eleven READMEs under `src/lib/study-lenses/` written at the layout
-  transport's follow-up (2026-09-22) are the reference shape.
+  transport's follow-up (2026-09-22) are the reference shape, less the ruling
+  citations they carry
+  ([§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)).
 - A directory that holds a README alone — or a README and a twin — ahead of any
   code is a **module in Phase 0**, not a container (today
   `languages/js/translations/`, `orchestrate/telemetry/` and the nine pieces of
@@ -642,7 +644,9 @@ Within scope, four kinds of documentation, with strict separation:
   - Forbidden: status snapshots, migration-phase notes,
     `(under active development)`, `(will be deprecated)`, `(will be split)`,
     `implementation begins in phase X`, `we tried Y, then migrated to X`
-    narratives.
+    narratives, and the history of a choice — who ruled it, when, in which
+    review or campaign
+    ([§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)).
   - Allowed: present-tense rationale (`X is shaped this way because Y`),
     structural constraints
     (`this field is intentionally left unspecified — locking it would foreclose Z`),
@@ -874,14 +878,25 @@ one command is one you are inventing. Say so and ask.
 
 Three homes already exist; **add no new file**:
 
-- `PINNED(<reason>)` beside a settled test assertion, defended by the commit-msg
-  hook's pin check — see [§ Pinned expectations](#pinned-expectations).
-- A dated inline `(human ruling YYYY-MM-DD)` parenthetical **in the document the
-  ruling governs** — the module's `README.md`, `DOCS.md`, or `types.ts`. A
-  ruling whose end-state home does not exist yet rides its campaign's own
-  durable artifact — a spec, a ledger, a brief — and moves into that document
-  when it is written; the campaign's closing commit body enumerates what went
-  where (human ruling 2026-08-06).
+- `PINNED(<the rule>)` beside a settled test assertion, defended by the
+  commit-msg hook's pin check — see
+  [§ Pinned expectations](#pinned-expectations). The marker states the rule; who
+  settled it, and when, is in the commits that wrote that line — a body or a
+  diff.
+- **The commit body that applies the ruling**, for a rule in a module's
+  documentation or code — its `README.md`, `DOCS.md`, a twin, `types.ts` or any
+  code comment. The document states the rule and why it is the right choice; the
+  commit body carries the human's words and the date
+  ([§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)).
+  A rule in a governance document (the list closes
+  [§ No task references in module docs or code](#no-task-references-in-module-docs-or-code))
+  keeps a dated inline `(human ruling YYYY-MM-DD)` parenthetical **in the
+  document the ruling governs**, except a rule in a skill or an agent
+  definition, whose ruling is in HUMANS.md (the next home). A ruling whose
+  end-state home does not exist yet rides its campaign's own durable artifact —
+  a spec, a ledger, a brief — and its rule moves into that document when it is
+  written; the campaign's closing commit body enumerates what went where (human
+  ruling 2026-08-06).
 - For a rule that lives in a skill or an agent definition under `.claude/`, a
   dated `(human ruling YYYY-MM-DD: "<the human's words>")` entry in
   [HUMANS.md § Governance rationale](./HUMANS.md#governance-rationale), under
@@ -890,10 +905,18 @@ Three homes already exist; **add no new file**:
   2026-10-02: "HUMANS.md, as each moves"; "With the commit skill (S3–S4)";
   "Widen to skills + agents (Recommended)").
 
-`git grep -n 'human ruling'` and `git grep -n 'PINNED('` are the two lookups.
-Both read the working tree, so a ruling is found by grepping the thing it
-governs — or HUMANS.md, for a rule that lives in a skill or an agent definition
-— never by knowing which commit to open.
+`git grep -n 'human ruling'` and `git grep -n 'PINNED('` are the two
+working-tree lookups: the first finds a ruling behind a governance rule — inline
+in a governance document, or in HUMANS.md for a rule that lives in a skill or an
+agent definition — and the second a settled assertion. A ruling behind a
+module's documentation or code, or behind a pinned marker, is found from the
+rule's own words in the file it governs:
+`git log --follow -G '<a few words of the rule, from one line>' -p -- <file>`
+lists every commit that changed a line carrying them, across renames — the
+oldest wrote the rule, and each diff shows the line's earlier forms, dated
+citations included. `git log --grep '<a fragment of the human's words>'` finds a
+ruling by its wording; a body wraps, so the fragment must sit on one body line.
+Neither needs knowing which commit to open.
 
 **Record on confirmation, not eventually.** The read half of this rule is
 useless without the write half: when the human confirms a ruling, write it into
@@ -902,8 +925,49 @@ body. A rule that says "grep the homes, and finding nothing means you invented
 it" degrades into a near-always-fail gate agents learn to route around, unless
 the corpus actually accumulates. A ruling that lives only in a plan file under
 `~/.claude/plans/` does not exist — `git grep` cannot see it. A ruling recorded
-only in a commit body is findable but not readable where it binds: the body is
-the timestamp, the document is the home.
+only in a commit body, with its rule absent from the document it governs, is
+findable but not readable where it binds: the document states the rule, the body
+is its timestamp.
+
+#### No task references in module docs or code
+
+A module's documentation — the `README.md`, `DOCS.md`, twins and `types.ts` of
+any directory that holds code: under `src/`, `scripts/`, `eslint-rules/` and
+`.claude/hooks/`, and the repository root's `README.md` — and all code, its
+comments and test titles included (JSDoc, line and block comments, `#` comments,
+`describe` and `it` names), say the way things are and why that is the right
+choice. They name no task: no review or finding (`AR-5 BLOCKER 1`), no ruling,
+ruling id or ruling date (`(human ruling …)`, `R-8`), no campaign, increment,
+wave, ledger row, plan or handoff. That history lives in commit bodies (human
+rulings 2026-10-01: "these comments seem like bloat and drift-risks. ban on
+touch"; 2026-10-03: "code + modules I think.", "all docs should imo list the way
+things are and why thats the right choice, not the history or along-the-way
+hcoices." and "commit messages can store that"; 2026-10-04, on which
+directories: "Every code directory's (Recommended)").
+
+The rule binds **on touch, per file** (human ruling 2026-10-03: "The whole file
+(Recommended)"): a commit that changes such a file's content — a fix, a link or
+import re-point, a reflow — leaves the whole file with no task reference; a
+rename or move that leaves the content unchanged is not a touch (human ruling
+2026-10-04: "Any content edit (Recommended)"). Each reason a reference carried
+stays, in the present tense and in its own words where they stand alone; the
+who, the when and the task go. A pinned marker is reworded to the rule alone,
+never removed ([§ Pinned expectations](#pinned-expectations)). A file nobody
+touches keeps its references until someone does. The commit body lists the
+removals once per file, as a class — the rule and the file — and the diff is the
+item list
+([the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline));
+the `-G` lookup in [§ Ruling provenance](#ruling-provenance) finds the commits
+behind a line, and `git log --follow -p -S 'human ruling' -- <file>` lists every
+commit that added or removed a citation in the file.
+
+Governance documents are outside this rule: this file, `CLAUDE.md`, the AGENTS
+files, `HUMANS.md`, `CONTRIBUTING.md`, `CODE-OF-CONDUCT.md`,
+`.claude/README.md`, and the skills and agent definitions under `.claude/`. They
+describe process as their end-state contract — as
+[§ What goes in docs vs. plans vs. handoffs](#what-goes-in-docs-vs-plans-vs-handoffs)
+says of the root ones — and a rule's ruling moves to HUMANS.md when its section
+moves into a skill. Curriculum content under `spiralearn/` is outside it too.
 
 ## Work routing and ceremony
 
@@ -1406,6 +1470,8 @@ per-commit gate once the lint debt clears.
 - [ ] `DOCS.md` written (new module) or updated (structural change); reflects
       actual implementation phases and constraints
 - [ ] JSDoc/TSDoc on public functions; `@remarks` for consumer-facing "why"
+- [ ] Every module doc or code file the change touched carries no task reference
+      ([§ No task references in module docs or code](#no-task-references-in-module-docs-or-code))
 
 ## Testing Strategy
 
@@ -1539,7 +1605,7 @@ exceptions — the first machine-checked, the other two adopted by the ruling th
 resolved the accumulating precedent two AR reviewers had routed to the human
 (human ruling 2026-09-09):
 
-- **The `// PINNED(<reason>)` marker** (next section) — a settled-expectation
+- **The `// PINNED(<the rule>)` marker** (next section) — a settled-expectation
   marker the commit-msg hook's pin check counts, not commentary.
 - **A hazard-context header** — a module-scope header comment placed above the
   construct it explains (the mock, the guard, the `describe`), on a test file
@@ -1576,10 +1642,10 @@ only because a reviewer re-ran the suite and read what it actually proved:
 #### Pinned expectations
 
 A settled test expectation — one an AR PAUSE or a human ruling decided — carries
-its ruling with it:
+its rule with it:
 
 ```ts
-// PINNED(AR-4 2026-07-29: duplicate rows must never silently overwrite)
+// PINNED(duplicate rows must never silently overwrite)
 ```
 
 on the line above the settled assertion. The obligation: **never invert a pinned
@@ -1588,7 +1654,7 @@ line `pin-change: <the human's sign-off, cited>`, which the commit-msg hook
 requires
 ([scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker)).
 Inventory, zero rot: `git grep -n "// PINNED" -- "*.test.ts" "*.test.tsx"`.
-Python suites use a `# PINNED(<reason>)` analog — convention-only: it sits
+Python suites use a `# PINNED(<the rule>)` analog — convention-only: it sits
 outside the inventory one-liner and the commit-msg hook's pin check, so
 reviewers alone hold it. Honest limit, stated: coverage equals seeding
 discipline — plant a pin at every AR PAUSE resolution and human ruling, and
@@ -1601,8 +1667,15 @@ different concept — a test-level ruling marker.
 reason inside the parentheses states the rule the assertion answers to, in
 enough words to stand alone; a pointer to a document, an increment id, or a
 review round is not a citation, because the reader in front of the assertion
-cannot resolve it. Where the ruling has a durable home, name the rule and its
-date, not the file.
+cannot resolve it. Name the rule alone — not its date, its review or the file
+(human ruling 2026-10-03: "The rule alone (Recommended)"): who settled it and
+when is in the commits that wrote the marker's line, a body or a diff —
+`git log --follow -G '<a few words of the rule>' -p -- <test file>`. A marker in
+the older form, `PINNED(AR-4 2026-07-29: …)`, is reworded to the rule alone when
+its file is touched
+([§ No task references in module docs or code](#no-task-references-in-module-docs-or-code));
+the pin check counts a reworded marker as one removed and one added, so the
+rewording owes no `pin-change:` line.
 
 **The pin check guards removal; plant pins again** (human ruling 2026-09-28,
 "Pin check re-arms pins", which retires the 2026-08-06 no-new-pins rule for
@@ -1967,8 +2040,8 @@ invisible to any check reading only the record — the human who was or was not
 asked is the observation channel that still discriminates, which is why
 [HUMANS.md § Verification rituals](./HUMANS.md#verification-rituals) asks them
 that first; the working tree carries **no artifact for the step at all**, so
-[§ Ruling provenance](#ruling-provenance)'s "the body is the timestamp, the
-document is the home" bites here; and the stripped block's **Falsified if**
+[§ Ruling provenance](#ruling-provenance)'s "the document states the rule, the
+body is its timestamp" bites here; and the stripped block's **Falsified if**
 field was this repo's only falsification-condition mechanism, so the vocabulary
 for "the condition under which a standing decision stops holding" leaves with
 it. None is re-opened by finding it again; re-opening takes a new ruling.
@@ -2576,8 +2649,8 @@ anything unless a matching rule is added too.
 
 The package's regions are `contracts/`, `lenses/`, `languages/<id>/` (one per
 language — `js`, `scm`), `orchestrate/`, the generic shelf `lib/` (the layout
-ruling of 2026-09-20/21; the package README's § The shape of the package and the
-container READMEs are the record) and the package's shared-component shelf
+ruling of 2026-09-20/21, which the package README's § The shape of the package
+and the container READMEs state) and the package's shared-component shelf
 `components/`, a region before its first member (human ruling 2026-09-23,
 "yup").
 

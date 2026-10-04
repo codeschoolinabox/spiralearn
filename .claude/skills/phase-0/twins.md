@@ -2,7 +2,83 @@
 
 What Phase 0 step 0.2 produces when the twin ask names a model
 ([the skill's § 0.2](./SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)):
-where each twin lives, what it is named, and what each kind holds.
+the `twin-doc` value that records which twins are owed, where each twin lives,
+what it is named, and what each kind holds.
+
+## The twin-doc value
+
+`twin-doc` names **which model this work owes a written account of**. Values:
+
+| Kind            | Values                                   |
+| --------------- | ---------------------------------------- |
+| software work   | `machine` · `user` · `data` · **`none`** |
+| curriculum work | `learner` · `teacher` · **`none`**       |
+
+**The value is settled by asking — the twin ask, at Phase 0 step 0.2**. The
+question, both of its branches, which values each kind of work is offered, what
+silence means, and where the answer is recorded are stated once, in
+[the `phase-0` skill § 0.2](./SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)'s
+twin ask — not restated here, so the two cannot drift apart.
+
+**A value may name more than one model, written as a `+` list in the canonical
+order — `machine + user + data` for software work, `learner + teacher` for
+curriculum work**. `both` is **retired from new records** and survives only as
+the historical value it was: in a commit body written before 2026-09-01 it means
+the two documents that kind of work named, which is unambiguous there because
+the row had exactly two members when it was written. Its meaning is kept on the
+naming table's own row in
+[§ Where twins live and what they are named](#where-twins-live-and-what-they-are-named),
+which is where a reader who lands on a historical `both` goes to decode it.
+
+**Flatten before you grep, and match the value token, never the full list.** A
+list is longer than the quantifier it replaces, and the settings line wraps (a
+long one is hard-wrapped in the body) — so a break falling inside a list defeats
+both `twin-doc: machine + user` and the line-anchored `twin-doc:.*machine`, and
+it defeats them worst for whichever value sits last in canonical order. The
+wrap-immune form puts the record separator **before** each commit, so flattening
+yields one line per commit with its SHA attached, and anchors the match on the
+settings line's own prefix so the pattern cannot wander into prose:
+
+```bash
+git log --all --format='%x00%H %B' | tr '\n' ' ' | tr -s ' ' | tr '\0' '\n' \
+  | grep -E 'work: [a-z]+ (-|·) twin-doc: [a-z+ ]*machine'
+```
+
+The canonical order stays append-only, and it is _the_ order and not _an_ order
+— two renderings of one set would defeat the grep this retirement exists to buy.
+
+**`data` is a software value only.** The curriculum row **gains no new value** —
+whether a curriculum unit owes a data model is unruled, and no curriculum unit
+has yet been owed a twin. It does lose `both`, because the list grammar is
+grammar and applies to both kinds; its canonical order is given above so that a
+curriculum unit owing two twins has a form to record, which retiring the
+quantifier without one would have taken away.
+
+**What the axis can admit is stated rather than left implicit.** "Model … of"
+admits anything nameable, so without a stop the axis drifts toward a value per
+artifact. The stop: **a value is admitted where a module owes a written account
+that must precede its own contract, and no 0.1 or 0.3 artifact can carry it at
+the size it needs.** Both halves are required, and the second is what the `data`
+row argues in [§ The data twin](#the-data-twin). The `user` row argues something
+different — its name and its menu — which is itself the point: each value earns
+its row on its own ground. Note also what `twin-doc` is not: this is a
+**documentation** axis, and `twin` is its inherited name, not a claim on
+`spiralearn/frogramming-and-vibetoading/ontology.md` § 4's predict-and-twin
+stance — which is the same point the blockquote closing this section already
+makes from the other direction.
+
+**The curriculum row is defined, and no curriculum unit has yet been owed a
+twin** ([§ Unnamed values, and the default](#unnamed-values-and-the-default)
+measures it). Phase 0's artifacts are a module `README.md`, `types.ts`, a
+`DOCS.md` sketch and a test suite, none of which a curriculum document has. How
+curriculum work reaches the twin ask is therefore an open seam; the values above
+are what it is offered when it does.
+
+> **Declaring a `twin-doc` names which model is owed a document. It never
+> asserts that the author holds that twin.** The taught term for producing the
+> artifact of a practice without the stance behind it is
+> _ceremony-without-twin_, and it is a failure symptom. No `twin-doc` value is
+> evidence of twinning, and neither is any ceremony value.
 
 ## Where twins live and what they are named
 

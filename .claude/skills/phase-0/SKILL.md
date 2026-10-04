@@ -111,8 +111,8 @@ options (UserOptions), which may be partial.
 
 **This is the twin ask's full statement, and it governs on conflict.** Other
 sections name single facts about it where their own argument needs one —
-[§ twin-doc](../../../DEV.md#twin-doc) for how the value is set,
-[§ ceremony](../../../DEV.md#ceremony) to contrast its silence rule,
+[twins.md § The twin-doc value](./twins.md#the-twin-doc-value) for how the value
+is set, [§ ceremony](../../../DEV.md#ceremony) to contrast its silence rule,
 [§ Who decides](../../../DEV.md#who-decides-and-where-the-answers-are-recorded)
 for its ownership category, and both `AGENTS` files plus `HUMANS.md` in one line
 each. Those are pointers carrying a fact, not second statements: **where one
@@ -129,14 +129,14 @@ _are any twin docs required?_
   this work's kind — `machine` · `user` · `data` for software work, `learner` ·
   `teacher` for curriculum work. More than one may be named, and the answer is
   then recorded as a `+` list in the canonical order
-  ([§ twin-doc](../../../DEV.md#twin-doc)). **The kind is never asked**: it is
-  derived from the path, mechanically
+  ([twins.md § The twin-doc value](./twins.md#the-twin-doc-value)). **The kind
+  is never asked**: it is derived from the path, mechanically
   ([§ Software work and curriculum work](../../../DEV.md#software-work-and-curriculum-work)),
   so the right values are offered without a third question.
 - **At any value other than `none`, the step produces every twin document the
   value names** — one per value in the list, not one per answer. `twin-doc`
   keeps every value it has, less the retired quantifier `both`
-  ([§ twin-doc](../../../DEV.md#twin-doc)).
+  ([twins.md § The twin-doc value](./twins.md#the-twin-doc-value)).
 
 **This is an ask, not a gate.** It does not block, and it does not add a second
 human gate — Phase 0 still has exactly one, at the end. It fires **once per

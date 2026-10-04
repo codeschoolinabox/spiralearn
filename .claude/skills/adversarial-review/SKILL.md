@@ -214,15 +214,16 @@ Trigger, Skip and Provide:
   concerns properly separated, or have phases been collapsed into an
   undifferentiated block to pass tests?
 - **Twin-doc conformance**: where the module owes a twin
-  ([§ twin-doc](../../../DEV.md#twin-doc)), does this change conform to it — the
-  identities, ownership, lifetimes and predictions it records? **Where the
-  change and the twin disagree, FLAG the divergence; do not decide it.** A twin
-  is an architectural contract on the same footing as `DOCS.md`, so which of the
-  two is wrong is the human's call. Report the specific line of the twin and the
-  specific behaviour that departs from it. _This check reaches inconsistency
-  with the **written** model only_ — whether a change fits the model nobody
-  wrote down is the human gate's. At `twin-doc: none` the bullet is n/a and the
-  DOCS.md sketch above carries the structural question alone.
+  ([`phase-0` twins.md § The twin-doc value](../phase-0/twins.md#the-twin-doc-value)),
+  does this change conform to it — the identities, ownership, lifetimes and
+  predictions it records? **Where the change and the twin disagree, FLAG the
+  divergence; do not decide it.** A twin is an architectural contract on the
+  same footing as `DOCS.md`, so which of the two is wrong is the human's call.
+  Report the specific line of the twin and the specific behaviour that departs
+  from it. _This check reaches inconsistency with the **written** model only_ —
+  whether a change fits the model nobody wrote down is the human gate's. At
+  `twin-doc: none` the bullet is n/a and the DOCS.md sketch above carries the
+  structural question alone.
 - **Fake It residue**: Are there hardcoded or special-cased values that should
   have been triangulated away? If the implementation returns a fixed value for
   any non-trivial input, triangulation was incomplete.

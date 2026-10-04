@@ -31,8 +31,8 @@ otherwise.
   how docs cite paths and sections, what a repo-state claim must carry, and
   where a ruling has to be recorded to count)
 - [Work routing and ceremony](#work-routing-and-ceremony) — (core — what kind of
-  work this is, and how heavily it is reviewed; the settings line's form is in
-  the `commit` skill)
+  work this is, and how heavily it is reviewed; the `twin-doc` value is in the
+  `phase-0` skill's twins.md, the settings line's form in the `commit` skill)
 - [Development Workflow](#development-workflow) — (core; the commit form is in
   the `commit` skill)
 - [Testing Strategy](#testing-strategy) — (core; the test conventions are in the
@@ -465,8 +465,9 @@ artifact rather than by reading it.
    and late — one such count was true for months and is false now, and another
    grew a false positive the moment someone wrote about it. Exclude the
    documenting commits, state the claim structurally, or publish no number. The
-   paragraph in [§ twin-doc](#twin-doc) that deliberately carries no corpus size
-   is the worked example.
+   "Why this claim carries no corpus size" paragraph in
+   [HUMANS.md § Governance rationale › phase-0](./HUMANS.md#phase-0) is the
+   worked example.
 
 **Flattening a body to defeat the wrap needs its spaces squeezed.** `proseWrap`
 indents a continuation, so `tr '\n' ' '` alone leaves two spaces where the
@@ -630,9 +631,10 @@ whole reason they are two kinds:**
   V-twin — and may additionally owe a written account of its **data** (human
   ruling 2026-09-01). That third document adds no third _stance_: F and V remain
   the pair, and `twin-doc` is a documentation axis that never asserts who holds
-  what (the blockquote closing [§ twin-doc](#twin-doc)). What it adds is a third
-  thing that can be modelled — the water, as well as the plumbing and the
-  person.
+  what (the blockquote closing
+  [`phase-0` twins.md § The twin-doc value](./.claude/skills/phase-0/twins.md#the-twin-doc-value)).
+  What it adds is a third thing that can be modelled — the water, as well as the
+  plumbing and the person.
 - **Curriculum work** owes the **learner** and the **teacher** — two audiences
   of one artifact, and two genuinely different twinnings, not two readings of
   one (human ruling 2026-08-04). A teacher running material in class needs
@@ -649,148 +651,7 @@ whole reason they are two kinds:**
 
 ### twin-doc
 
-`twin-doc` names **which model this work owes a written account of**. Values:
-
-| Kind            | Values                                   |
-| --------------- | ---------------------------------------- |
-| software work   | `machine` · `user` · `data` · **`none`** |
-| curriculum work | `learner` · `teacher` · **`none`**       |
-
-**The value is settled by asking — the twin ask, at Phase 0 step 0.2** (human
-ruling 2026-08-11, the epistemology strip). The question, both of its branches,
-which values each kind of work is offered, what silence means, and where the
-answer is recorded are stated once, in
-[the `phase-0` skill § 0.2](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)'s
-twin ask — not restated here, so the two cannot drift apart.
-
-**A value may name more than one model, written as a `+` list in the canonical
-order — `machine + user + data` for software work, `learner + teacher` for
-curriculum work** (human ruling 2026-09-01). `both` is **retired from new
-records** and survives only as the historical value it was: in a commit body
-written before 2026-09-01 it means the two documents that kind of work named,
-which is unambiguous there because the row had exactly two members when it was
-written. Its meaning is kept on the naming table's own row in
-[the `phase-0` skill's twins.md](./.claude/skills/phase-0/twins.md#where-twins-live-and-what-they-are-named),
-which is where a reader who lands on a historical `both` goes to decode it.
-
-**The ground for retiring it is measured, not stylistic.**
-`git log --all --grep='twin-doc: machine'` returns 40 commits — 39 genuine
-settings-line records and one that only discusses the value in prose — and
-misses all 31 that record `twin-doc: both`, every one of which is
-`work: software` and so owed a machine twin [all measured 2026-09-01; the corpus
-moves, so re-measure rather than quoting these] — so the corpus under-reports
-machine twins by nearly half, and no quantifier value can repair that. Renaming
-it `all` was considered and rejected: it inherits the same blindness, and it
-re-runs the silent widening the first time a fourth value lands.
-
-**Flatten before you grep, and match the value token, never the full list.** A
-list is longer than the quantifier it replaces, and the settings line wraps (the
-hazard below) — so a break falling inside a list defeats both
-`twin-doc: machine + user` and the line-anchored `twin-doc:.*machine`, and it
-defeats them worst for whichever value sits last in canonical order. The
-wrap-immune form puts the record separator **before** each commit, so flattening
-yields one line per commit with its SHA attached, and anchors the match on the
-settings line's own prefix so the pattern cannot wander into prose:
-
-```bash
-git log --all --format='%x00%H %B' | tr '\n' ' ' | tr '\0' '\n' \
-  | grep -E 'work: [a-z]+ (-|·) twin-doc: [a-z+ ]*machine'
-```
-
-**Three traps were found by mutation-testing this before publishing it, and each
-one shipped in a draft first** — the counts below are measured; the claim about
-drafts is this author's own record rather than a repo fact. Separating by
-_field_ rather than by record emits two lines per commit and leaves every match
-unattributed. An unanchored `twin-doc:.*machine` over a flattened body crosses
-into prose and reported **29** records of `data`, a value with **zero**. And
-putting `·` inside a bracket expression — `[-·]`, `[^·-]` — makes the command
-**locale-dependent**: under `LC_ALL=C` it returned 4 where it should return 39,
-because a multibyte character in a bracket expression is only well-defined under
-a UTF-8 locale. The form above is ASCII-only inside its brackets and takes the
-separator as an alternation instead, so it gives the same answer under both. Its
-passing conditions: counts on ground truth, one line per commit, a fixture whose
-settings line breaks mid-list still matches, a value that is not first in its
-list still matches, and a prose-only body does not.
-
-**The hazard is latent, not yet realized** — no settings line in the corpus
-currently wraps inside `twin-doc` [measured 2026-09-01: **flattened minus
-anchored is empty** — every record the line-anchored `--grep='twin-doc:
-machine'` finds, the flattened pipeline finds too, and none is reachable only by
-flattening, which is what a wrap would produce. The two sets are **not** equal,
-and an earlier revision of this tag wrongly said they were: the anchored form
-returns more, because **every prose mention of the value is a false positive** —
-the case documented three paragraphs above. No count is given here on purpose:
-this document is itself one of the things that mention it], which is why the
-naive grep's error today is the `both` blindness rather than a wrap. It is
-written down now because the list form is what makes wrapping likely.
-
-Putting the newest value first in canonical order was considered as a cheaper
-mitigation and rejected: it reduces one value's exposure and leaves the form
-broken for the others. The order stays append-only, and it is _the_ order and
-not _an_ order — two renderings of one set would defeat the grep this retirement
-exists to buy.
-
-**`data` is a software value only** (human ruling 2026-09-01). The curriculum
-row **gains no new value** — whether a curriculum unit owes a data model is
-unruled, and that row is still unexercised. It does lose `both`, because the
-list grammar is grammar and applies to both kinds; its canonical order is given
-above so that a curriculum unit owing two twins has a form to record, which
-retiring the quantifier without one would have taken away.
-
-**The definition sentence changed, and the change is a correction rather than an
-accommodation** (human ruling 2026-09-01, at plan approval). It read "which
-**reader** this work owes a written account **to**" — false of every value the
-axis has ever had. A notional machine reads nothing, and the `user` twin is not
-written for users either, which was ruled when that directory was named `ux`:
-"user-docs reads as documentation _for_ users, which is close to the opposite of
-what a twin is"
-([HUMANS.md § Governance rationale › phase-0](./HUMANS.md#phase-0), human ruling
-2026-08-14). Adding `data`, which reads nothing either, made a latent inaccuracy
-load-bearing.
-
-**The correction widens what the axis can admit, so the criterion is stated
-rather than left implicit** (adopted 2026-09-01 under AR-1's challenge; not
-separately ruled). "Reader" was false, but it was also **bounded** — it admitted
-only things that could be cast as audiences. "Model … of" admits anything
-nameable, so without a stop the axis drifts toward a value per artifact. The
-stop: **a value is admitted where a module owes a written account that must
-precede its own contract, and no 0.1 or 0.3 artifact can carry it at the size it
-needs.** Both halves are required, and the second is what the `data` row argues
-at length below. The `user` row argues something different — its name and its
-menu — which is itself the point: each value earns its row on its own ground.
-Note also what `twin-doc` is not: this is a **documentation** axis, and `twin`
-is its inherited name, not a claim on
-`spiralearn/frogramming-and-vibetoading/ontology.md` § 4's predict-and-twin
-stance — which is the same point the blockquote closing this section already
-makes from the other direction.
-
-**The curriculum row is defined and currently unexercised.** Phase 0's artifacts
-are a module `README.md`, `types.ts`, a `DOCS.md` sketch and a test suite, none
-of which a curriculum document has — and no commit has yet recorded
-`work: curriculum` on a settings line [measured 2026-09-01 structurally, over a
-settings-field parse of `git log --all --format=%B`]. **The substring count this
-tag used to publish is now self-poisoned and returns 3**: every hit is prose
-inside a commit body discussing this very command, one of which argues the
-substring form is wrap-immune — and writing that argument is one of the three
-strings that broke it. How curriculum work reaches the twin ask is therefore an
-open seam, recorded here rather than answered; the values above are what it is
-offered when it does.
-
-**Why this claim carries no corpus size, deliberately.** Two drafts of this
-paragraph shipped a count of the settings lines and both were wrong, in opposite
-directions, because **a settings line wraps** — prettier breaks it mid-line, so
-every single-line `grep` for all four keys counts too few, and the "honest"
-four-key rewrite was further from the truth than the loose count it replaced.
-The claim above needs no denominator, and the substring it does use is
-wrap-immune. This is the hazard [§ Sourced claims](#sourced-claims) already
-names for tags; it applies to the settings line itself, and it is recorded here
-because it cost two corrections.
-
-> **Declaring a `twin-doc` names which model is owed a document. It never
-> asserts that the author holds that twin.** The taught term for producing the
-> artifact of a practice without the stance behind it is
-> _ceremony-without-twin_, and it is a failure symptom. No `twin-doc` value is
-> evidence of twinning, and neither is any ceremony value.
+[`phase-0` twins.md § The twin-doc value](./.claude/skills/phase-0/twins.md#the-twin-doc-value).
 
 ### ceremony
 

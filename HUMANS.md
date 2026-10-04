@@ -853,7 +853,9 @@ instruction. This section is the third home
   check reaches inconsistency with the **written** model only._ Whether a change
   fits the model nobody wrote down is not automatable and is what the human gate
   is for; treating this bullet as if it covered that is the
-  ceremony-without-twin failure DEV.md § twin-doc names.
+  ceremony-without-twin failure
+  [the `phase-0` skill's twins.md § The twin-doc value](./.claude/skills/phase-0/twins.md#the-twin-doc-value)
+  names.
 
 ### reviewer
 
@@ -1075,6 +1077,97 @@ instruction. This section is the third home
   trivial fix stays outside Phase 0.
 - [Twin documents](./.claude/skills/phase-0/twins.md), moved from DEV.md with
   their rulings and history:
+  - [The twin-doc value](./.claude/skills/phase-0/twins.md#the-twin-doc-value):
+    settled by asking (human ruling 2026-08-11, the epistemology strip); the `+`
+    list (human ruling 2026-09-01); `data` a software value only (human ruling
+    2026-09-01); the criterion for admitting a value (adopted 2026-09-01 under
+    AR-1's challenge; not separately ruled). The history and evidence:
+
+    **The ground for retiring it [`both`] is measured, not stylistic.**
+    `git log --all --grep='twin-doc: machine'` returns 40 commits — 39 genuine
+    settings-line records and one that only discusses the value in prose — and
+    misses all 31 that record `twin-doc: both`, every one of which is
+    `work: software` and so owed a machine twin [all measured 2026-09-01; the
+    corpus moves, so re-measure rather than quoting these] — so the corpus
+    under-reports machine twins by nearly half, and no quantifier value can
+    repair that. Renaming it `all` was considered and rejected: it inherits the
+    same blindness, and it re-runs the silent widening the first time a fourth
+    value lands.
+
+    **Three traps were found by mutation-testing this before publishing it, and
+    each one shipped in a draft first** — the counts below are measured; the
+    claim about drafts is this author's own record rather than a repo fact.
+    Separating by _field_ rather than by record emits two lines per commit and
+    leaves every match unattributed. An unanchored `twin-doc:.*machine` over a
+    flattened body crosses into prose and reported **29** records of `data`, a
+    value with **zero**. And putting `·` inside a bracket expression — `[-·]`,
+    `[^·-]` — makes the command **locale-dependent**: under `LC_ALL=C` it
+    returned 4 where it should return 39, because a multibyte character in a
+    bracket expression is only well-defined under a UTF-8 locale. The form above
+    [in twins.md] is ASCII-only inside its brackets and takes the separator as
+    an alternation instead, so it gives the same answer under both. Its passing
+    conditions: counts on ground truth, one line per commit, a fixture whose
+    settings line breaks mid-list still matches, a value that is not first in
+    its list still matches, and a prose-only body does not.
+
+    **The hazard is latent, not yet realized** — no settings line in the corpus
+    currently wraps inside `twin-doc` [measured 2026-09-01: **flattened minus
+    anchored is empty** — every record the line-anchored
+    `--grep='twin-doc: machine'` finds, the flattened pipeline finds too, and
+    none is reachable only by flattening, which is what a wrap would produce.
+    The two sets are **not** equal, and an earlier revision of this tag wrongly
+    said they were: the anchored form returns more, because **every prose
+    mention of the value is a false positive** — the case documented three
+    paragraphs above [here, two: the ground for retiring `both`]. No count is
+    given here on purpose: this document is itself one of the things that
+    mention it], which is why the naive grep's error today is the `both`
+    blindness rather than a wrap. It is written down now because the list form
+    is what makes wrapping likely.
+
+    Putting the newest value first in canonical order was considered as a
+    cheaper mitigation and rejected: it reduces one value's exposure and leaves
+    the form broken for the others.
+
+    **The definition sentence changed, and the change is a correction rather
+    than an accommodation** (human ruling 2026-09-01, at plan approval). It read
+    "which **reader** this work owes a written account **to**" — false of every
+    value the axis has ever had. A notional machine reads nothing, and the
+    `user` twin is not written for users either, which was ruled when that
+    directory was named `ux`: "user-docs reads as documentation _for_ users,
+    which is close to the opposite of what a twin is"
+    ([HUMANS.md § Governance rationale › phase-0](#phase-0), human ruling
+    2026-08-14). Adding `data`, which reads nothing either, made a latent
+    inaccuracy load-bearing.
+
+    The criterion for admitting a value replaces the bound "reader" gave:
+    "Reader" was false, but it was also **bounded** — it admitted only things
+    that could be cast as audiences.
+
+    The curriculum row: Phase 0's artifacts are a module `README.md`,
+    `types.ts`, a `DOCS.md` sketch and a test suite, none of which a curriculum
+    document has — and no commit has yet recorded `work: curriculum` on a
+    settings line [measured 2026-09-01 structurally, over a settings-field parse
+    of `git log --all --format=%B`] [two have since: 0e83953f and afffa140,
+    measured 2026-10-04: `git log --all --format='%x00%h %B' | tr '\n' ' ' | tr
+    -s ' ' | tr '\0' '\n' | grep -E 'work: curriculum (-|·) twin-doc:'`]. **The
+    substring count this tag used to publish is now self-poisoned and returns
+    3**: every hit is prose inside a commit body discussing this very command,
+    one of which argues the substring form is wrap-immune — and writing that
+    argument is one of the three strings that broke it. How curriculum work
+    reaches the twin ask is therefore an open seam, recorded here rather than
+    answered.
+
+    **Why this claim carries no corpus size, deliberately.** Two drafts of this
+    paragraph shipped a count of the settings lines and both were wrong, in
+    opposite directions, because **a settings line wraps** — prettier breaks it
+    mid-line, so every single-line `grep` for all four keys counts too few, and
+    the "honest" four-key rewrite was further from the truth than the loose
+    count it replaced. The claim above needs no denominator, and the substring
+    it does use is wrap-immune. This is the hazard
+    [DEV.md § Sourced claims](./DEV.md#sourced-claims) already names for tags;
+    it applies to the settings line itself, and it is recorded here because it
+    cost two corrections.
+
   - [Where twins live and what they are named](./.claude/skills/phase-0/twins.md#where-twins-live-and-what-they-are-named)
     (human ruling 2026-08-13). **This codifies what the repo already does rather
     than introducing anything** — the machine twin is already written as a

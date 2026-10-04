@@ -3,7 +3,9 @@ name: conventions
 description:
   The code conventions — exports, types, functions and file anatomy, naming,
   imports and comments, deep freeze and data shapes — and which of them lint
-  enforces, and where. Load before writing or reviewing code.
+  enforces, and where. It also carries drafted rules (data and code types,
+  folder signals, types before main) that apply only to work the human runs as a
+  trial of the drafted governance. Load before writing or reviewing code.
 ---
 
 # conventions
@@ -59,7 +61,9 @@ summary is not the whole rule. The full rules, with examples, are in
 · [12. Readability Patterns](./codebase-conventions.md#12-readability-patterns)
 ·
 [13. Deep Freeze Return Values](./codebase-conventions.md#13-deep-freeze-return-values).
-The worked readability examples are in [readability.md](./readability.md).
+The worked readability examples are in [readability.md](./readability.md). The
+drafted rules for trial work are in
+[§ Drafted rules — trial work only](./codebase-conventions.md#drafted-rules--trial-work-only).
 
 ## What lint enforces, and where
 
@@ -115,3 +119,6 @@ file you write, and read the scope before trusting a clean run.
   predicates, arrows assigned to variables, no mutable closures, object
   threading, error classes, deep freeze and plain-object data shapes, comments
   that say why, and comments that name no task.
+- No rule checks the drafted rules either: one type per `types/` file, plain
+  shapes there, the index door, or types before main — `local/newspaper-order`
+  neither flags a type alias nor uses one to place main.

@@ -212,6 +212,11 @@ container directory has a `README.md` alone (the rule below):
 - Public functions have JSDoc/TSDoc in source; no generated-docs pipeline is
   currently wired
 
+Work the human runs as a trial of the drafted governance follows the
+`conventions` skill's
+[folder signals](./.claude/skills/conventions/codebase-conventions.md#folder-signals-and-the-index-door)
+instead of the `README.md` and `DOCS.md` mandates above.
+
 **Twin documents live beside the module's other DDD artifacts, and are named
 after the twin they hold** (human ruling 2026-08-13). A twin sits in the module
 directory next to `README.md`, `DOCS.md` and `types.ts` — not in a separate

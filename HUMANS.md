@@ -945,6 +945,26 @@ instruction. This section is the third home
   directories' docs: "Every code directory's (Recommended)"; on what a touch is:
   "Any content edit (Recommended)").
 
+- [Drafted rules — trial work only](./.claude/skills/conventions/codebase-conventions.md#drafted-rules--trial-work-only):
+  where a type lives (human rulings 2026-10-01: "yes, adopt the data v.s code
+  type rule", worded by the human's heuristic "to me the code/data heuristic for
+  types is whtether they are statically defined anywhere using TS, not if
+  they're an object or a function"; "ok to types/ instead of flat"; "keep
+  contracts/"; "migrate on touch" — per file, as the task-reference ban's touch
+  is (the entry above), is the agent's reading); folders as signals (human
+  rulings 2026-10-01: "where attributes are signals about what's in a folder,
+  but not contracts. except maybe limiting imports to the index.ts file if it
+  exists becaus that's the only public0-facing signature with a guarantee of
+  stability?" and "yes, DEV.md's README ruling needs to change too. READMEs
+  become a signal not a contract"); the index door (human rulings 2026-10-01:
+  "Tests exempt" and "ok to the main function being in index.ts. the implication
+  is that the name of the directory describes it"); types before main (human
+  ruling 2026-10-01: "I lean toward types before functions"). Until the cutover
+  they bind only trial work, so that each lands correct on the day it lands
+  (human ruling 2026-10-02: "Correct on the day it lands (Recommended)"). The
+  agent's readings, not ruled: a plain shape bans only `Map`, `Set` and `Date`;
+  the shelf rule and the `ddd` dial's Phase 0 artifacts still bind trial work.
+
 ---
 
 ## Update triggers

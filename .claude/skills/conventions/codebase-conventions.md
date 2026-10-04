@@ -63,6 +63,9 @@ Types live **with their module**, not in a centralized location.
 3. Internal code imports directly from module's `types.ts`
 4. `/src/index.ts` re-exports consumer-facing types (flat, no namespace)
 
+Work the human runs as a trial of the drafted governance places types by
+[§ Data types and code types](#data-types-and-code-types) instead.
+
 ## 2.5. When `any` is OK
 
 The `@typescript-eslint/no-explicit-any` rule is set to **warn** (not error)
@@ -260,6 +263,9 @@ function executePipeline(pipeline, code) { ... }
 function formatOutput(result) { ... }
 ```
 
+Work the human runs as a trial of the drafted governance puts types between the
+imports and main: [§ Types before main](#types-before-main).
+
 ## 7. No `this` Keyword
 
 This is a functional codebase. The `this` keyword is banned.
@@ -364,7 +370,8 @@ each group with a blank line between groups; in `src/**/*.ts(x)` the rule
 decides. The fix is to rewrite the example to the config's groups.
 
 **Types**: Prefer `type` over `interface`. Each module can have a `types.ts`
-file.
+file. Work the human runs as a trial of the drafted governance places types by
+[§ Data types and code types](#data-types-and-code-types) instead.
 
 ```typescript
 // ✅ PREFERRED
@@ -529,3 +536,69 @@ shape — `{ ...source, standing }` — type-checks clean either way, so where a
 union arm is built by spreading, a runtime test is the only guard. Measured
 against three region derivers, which had three different idioms and no rule
 distinguishing them (`orchestrate ux`, 2026-09-09).
+
+## Drafted rules — trial work only
+
+The rules in this section apply only to work the human runs as a trial of the
+drafted governance — its commit bodies carry the dials and no `ceremony`
+([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
+Each names the rule it replaces in that work; everywhere else, the replaced rule
+binds. They replace only the rules they name: the shelf rule
+([DEV.md § Module Boundaries](../../../DEV.md#module-boundaries)) and the
+artifacts Phase 0 writes at the `ddd` dial's setting still bind trial work,
+except that Phase 0's `types.ts` follows
+[§ Data types and code types](#data-types-and-code-types).
+
+### Data types and code types
+
+Replaces [§ 2. Type Location Convention](#2-type-location-convention) in trial
+work. Which kind of type it is decides where it lives:
+
+- **A type for something statically defined in TypeScript** — a function, a
+  constant, an exported object literal — lives in that code's file, unexported,
+  between the imports and main. A consumer derives it from the code rather than
+  importing it: `typeof value`, `Parameters<typeof fn>`,
+  `ReturnType<typeof fn>`.
+- **A type for dynamic data** — data the code consumes or creates at run time —
+  lives in a `types/` folder, one type per file, the file named after the type
+  in kebab-case. It is default-exported the way a constant file is:
+  `type Thing = …;`, then `export default Thing;` at the bottom — imported, for
+  example, as `import type Thing from './types/thing.js';`. A `types/` folder
+  inside a door folder is behind its door
+  ([§ Folder signals and the index door](#folder-signals-and-the-index-door)).
+- A `types/` file holds a plain shape — never a `Map`, `Set` or `Date`
+  ([§ 13. Deep Freeze Return Values](#13-deep-freeze-return-values)).
+- `src/lib/study-lenses/contracts/` stays the package's shelf of shared types.
+  Whether its `types.ts` files split into one-type files is not ruled yet: leave
+  them as they are.
+- An existing `types.ts` outside `src/lib/study-lenses/contracts/` migrates on
+  touch: a commit that changes it moves its types to where this rule puts them.
+- `export default Thing` of a type compiles only while `verbatimModuleSyntax`
+  stays off (TS1284 under it); the repository's `tsconfig.json` leaves it off.
+
+### Folder signals and the index door
+
+Replaces, in trial work, the `README.md` and `DOCS.md` mandates of
+[DEV.md § Directory Documentation Convention](../../../DEV.md#directory-documentation-convention).
+
+- `README.md`, `DOCS.md`, `index.*`, `lib/` and `components/` are **signals**:
+  each tells a reader what a folder is likely to hold. None is owed by what the
+  folder is — the `ddd` dial decides what Phase 0 writes. The shelf rule still
+  binds every shelf in `src/lib/study-lenses/`
+  ([DEV.md § Module Boundaries](../../../DEV.md#module-boundaries)).
+- **Beyond the shelf rule, only `index.*` carries a contract — the index door.**
+  A folder with an `index.*` keeps its main function there, and the folder's
+  name names that function. A source file outside the folder enters it only
+  through its `index.*`. Tests are exempt, and so are the deprecated trees:
+  `src/lib/embody--deprecated/`,
+  `src/lib/study-lenses--deprecated-architecture/` and
+  `src/lib/study-lenses/evaluators-deprecated/`. An `index.*` that only
+  re-exports is a barrel, and refused
+  ([§ 1. Export Conventions](#1-export-conventions)).
+
+### Types before main
+
+Replaces, in trial work, the order in
+[§ File Anatomy: Newspaper Order](#file-anatomy-newspaper-order): imports →
+types → main → constants → helpers. A reader meets the shapes before the flow
+that moves them.

@@ -382,9 +382,9 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
 
 - **`/security-review`** — built-in skill. Reviews the branch against origin's
   default branch, so it fails until `refs/remotes/origin/HEAD` is set
-  (`git remote set-head origin main`; the agent may run that for it — its ruling
-  is under § Governance rationale) and then covers every unpushed commit, not
-  one session's. The levelled security review in the
+  (`git remote set-head origin main`; the agent may run that for it — why, under
+  [§ Governance rationale](#governance-rationale)) and then covers every
+  unpushed commit, not one session's. The levelled security review in the
   [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#security-review)
   adds its findings only when that scope is the session's own SHAs.
 - **Local AR-5 via Agent tool** — what the AR Protocol describes
@@ -579,14 +579,18 @@ agent claims things are done; you verify they actually are.
 - **"You ruled X" with no citation is the other tell.** Rulings live in
   `PINNED(...)` beside the assertion they settle — the rule there, its sign-off
   in the commits that wrote that line — or in the commit body that applied a
-  rule in a module's docs or code, or in a dated `(human ruling YYYY-MM-DD)`
-  line in a governance document, or — for a rule that lives in a skill or an
-  agent definition — in [§ Governance rationale](#governance-rationale)
+  rule — in a module's docs or code, or in a skill or an agent definition (whose
+  reason is under [§ Governance rationale](#governance-rationale)) — or in a
+  dated `(human ruling YYYY-MM-DD)` line in the other governance documents
   ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). Two greps find the
   working-tree ones, `git grep -n 'human ruling'` and `git grep -n 'PINNED('`;
   `git log --follow -G '<a few words of the rule, from one line, with no quote mark or regex metacharacter>' -p -- <file>`
-  finds the commits behind the rest. An agent has invented one before. Ask where
-  it is written.
+  finds the commits behind the rest;
+  `git log -F --grep '<a fragment of your words, from one body line, with no quote mark>'`
+  finds a commit body by your words; and
+  `git log -G '<a few words of an entry, from one line, with no quote mark or regex metacharacter>' -p -- HUMANS.md`
+  shows what [§ Governance rationale](#governance-rationale) once cited for it.
+  An agent has invented one before. Ask where it is written.
 - **A rewritten document that reads cleaner is the tell.** Shorter and fluent is
   what the loss looks like. Ask for the baseline floors (words, links, terms,
   citations per passage), the word-diff account and the two cold-reader reports
@@ -762,11 +766,18 @@ Some things are yours to do. Don't outsource these:
 
 ## Governance rationale
 
-The human's rulings and the reasons behind rules that live in skills and agent
-definitions (human ruling 2026-10-02: "HUMANS.md, as each moves"). Each rule
-binds from the skill or agent definition it links to; nothing here is an agent
-instruction. This section is the third home
-[DEV.md § Ruling provenance](./DEV.md#ruling-provenance) names.
+Why the rules that live in skills and agent definitions are the way they are,
+and how you work with each: which dial or gate is yours (where there is one),
+what to ask for, what to check at a gate. This file is, in your words, "meant
+for humans to learn why this repository's workflows & conventions are the way
+they are (not the history that got here!) and help them work agentially within
+this codebase." Each rule binds from the skill or agent definition it links to;
+nothing here is an agent instruction, and "not yet ruled:" marks the agent's own
+readings. Who ruled a rule, when and in what words is in the commit that landed
+it, not here; until an entry is next edited it may still carry its ruling, its
+history and an older marker for the agent's readings. This section is the third
+home [DEV.md § Ruling provenance](./DEV.md#ruling-provenance) names, and that
+section gives the lookups.
 
 ### lossless-editing
 
@@ -806,9 +817,16 @@ instruction. This section is the third home
 - [Large-task discipline](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline)
   and
   [Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary),
-  mechanism 2: task references removed from a touched module doc or code file
-  are listed once per file as a class, and the `human ruling` floor does not
-  hold there — the rulings are quoted under [§ conventions](#conventions) below.
+  mechanism 2: the task references
+  [DEV.md § No task references in module docs or code](./DEV.md#no-task-references-in-module-docs-or-code)
+  removes from a touched module doc or code file, and the rulings and history
+  [DEV.md § Ruling provenance](./DEV.md#ruling-provenance) sends from an entry
+  here to git, are listed once per file as a class, and no floor holds for those
+  runs — a floor meant to catch accidental loss would otherwise block the
+  removal a rule asks for; what must survive is each reason. In a commit body,
+  expect one class line per file naming the rule (for rulings and history, also
+  the commits that put them there); the diff is the item list, so ask for it
+  when you want the items.
 
 ### adversarial-review
 

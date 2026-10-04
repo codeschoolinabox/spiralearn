@@ -28,15 +28,19 @@ no floor tables and no counts. A drop may cite no value to a lean agent;
 "cleaner" alone is still not a reason. A removal a standing rule requires — the
 task references
 [DEV.md § No task references in module docs or code](../../../DEV.md#no-task-references-in-module-docs-or-code)
-takes out of a touched file — is listed once per file, as a class: the rule and
-the file; the diff is the item list. The class covers only the removed runs that
-are task references; any other removed run in that file is listed by itself.
-Merges and rewords are accounted in the plan's word-diff account and handed to
-the reviewer ([§ Pivot, not summary](#pivot-not-summary), mechanism 3). Silent
-loss (content present at baseline, absent in the result, unlisted) is a defect
-of the same severity as a failing test. The corollary covers updates: an edit
-that removes content from a `README.md`, `DOCS.md`, or `types.ts` follows the
-same listing.
+takes out of a touched file, or the rulings and history
+[DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance) sends from an
+entry of
+[HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale) to
+git — is listed once per file, as a class: the rule and the file, and for
+rulings and history also the commits that put them there; the diff is the item
+list. The class covers only the removed runs that rule requires; any other
+removed run in that file is listed by itself. Merges and rewords are accounted
+in the plan's word-diff account and handed to the reviewer
+([§ Pivot, not summary](#pivot-not-summary), mechanism 3). Silent loss (content
+present at baseline, absent in the result, unlisted) is a defect of the same
+severity as a failing test. The corollary covers updates: an edit that removes
+content from a `README.md`, `DOCS.md`, or `types.ts` follows the same listing.
 
 The list is built from the baseline diff by hand: diff the source at baseline
 against the destination set and account for every heading, term, constraint,
@@ -63,9 +67,11 @@ deletion is listed as dropped like any other removal.
 - It is temporary and bound to the task: it lives in the task's plan or handoff
   and is deleted when the task ends. Its open lines move to the backlog; its
   rules move into the documents they govern, and its rulings to their homes —
-  inline in a governance document, the commit body for a rule in a module's
-  documentation or code, HUMANS.md for a rule that lives in a skill or an agent
-  definition ([§ Ruling provenance](../../../DEV.md#ruling-provenance)).
+  inline in a governance document other than a skill or an agent definition; the
+  commit body for a rule in a module's documentation or code, and for a rule in
+  a skill or an agent definition, whose reason goes to
+  [HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale)
+  ([§ Ruling provenance](../../../DEV.md#ruling-provenance)).
 - The task is done when every line has a disposition and the re-run lister finds
   nothing new.
 - [§ Pivot, not summary](#pivot-not-summary) applies within each item that is
@@ -115,14 +121,15 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
    (`grep -o '\](' | wc -l`), distinct terms (bold and backticked tokens) and
    `human ruling` citations. After the rewrite each count is at or above its
    baseline; a decrease is a line in the plan quoting the dropped words and the
-   reason — except a removal
-   [DEV.md § No task references in module docs or code](../../../DEV.md#no-task-references-in-module-docs-or-code)
-   requires: there the citations and the words they took leave the floors, one
-   class line per file lists them, and what must survive is the reason each
-   carried. A floor is not a goal — growth is a path, an example or, in a
-   governance document, a quoted ruling, never an adjective — and a floor held
-   discharges nothing below it: an empty mechanical listing never discharges the
-   list.
+   reason — except a removal a standing rule requires
+   ([§ Large-task discipline](#large-task-discipline) names the two): there the
+   removed runs leave the floors, one class line per file lists them, and what
+   must survive is the reason each carried. A floor is not a goal — growth is a
+   path, an example or, in a governance document, a quoted ruling (in
+   [HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale),
+   only the human's words that are the reason), never an adjective — and a floor
+   held discharges nothing below it: an empty mechanical listing never
+   discharges the list.
 3. **Account for every removed word-run.**
    `git diff --word-diff=porcelain <baseline> -- <file>`; each removed run is
    classified moved (to where), reworded (its line, quoting both runs and naming
@@ -146,9 +153,11 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
    documents read cold may say the same thing on purpose.
 5. **Keep the voice, and let the reviewer test it blind.** Present tense; a
    concrete path, a present-tense reason or, in a governance document, the
-   human's quoted words in nearly every sentence; an aside where the reason is
-   not obvious. AR-5 is handed the result without the diff and asked which
-   sentences are new; each right guess is a seam, fixed.
+   human's quoted words — in
+   [HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale),
+   only where they are the reason — in nearly every sentence; an aside where the
+   reason is not obvious. AR-5 is handed the result without the diff and asked
+   which sentences are new; each right guess is a seam, fixed.
 6. **The cold-reader test, both sides.** For any rewrite whose word-diff removes
    a whole sentence: two context-free agents — one handed the baseline document,
    one the rewrite — answer the same list of reader questions, the questions a

@@ -94,9 +94,10 @@ lands alone, with the amendment as the subject line.
 ## The settings line
 
 `ceremony` binds until the governance cutover, except on work the human runs as
-a trial of the drafted governance (this restructure's trial; the ruling is in
-HUMANS.md); the dials (`ddd`, `tests`, `review`, `security`) are opt-ins the
-human sets per piece of work until then.
+a trial of the drafted governance (this restructure's trial; why, in
+[HUMANS.md § Governance rationale › commit](../../../HUMANS.md#commit)); the
+dials (`ddd`, `tests`, `review`, `security`) are opt-ins the human sets per
+piece of work until then.
 
 **Where:** the **commit body**. It is reachable through `git log --grep`,
 immutable once written, and bound to the exact changeset the answers govern. A

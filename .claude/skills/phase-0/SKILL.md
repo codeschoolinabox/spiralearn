@@ -226,8 +226,10 @@ channel that still discriminates, which is why
 them that first; the working tree carries no artifact for the step, so the
 commit body is its only record; and the `## Epistemology` block's **Falsified
 if** field, this repo's only falsification-condition mechanism, went with the
-block. The ruling and its wording are in
-[HUMANS.md § Governance rationale › phase-0](../../../HUMANS.md#phase-0).
+block. The four costs, and what they ask of the human, are in
+[HUMANS.md § Governance rationale › phase-0](../../../HUMANS.md#phase-0); who
+ruled them, and when, is in the commits behind this paragraph
+([§ Ruling provenance](../../../DEV.md#ruling-provenance) gives the lookups).
 
 **→ AR-1 fires here.** It challenges the README, plus the twin wherever one is
 owed. At `twin-doc: none` the recorded answer discharges 0.2 and AR-1 challenges

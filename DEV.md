@@ -503,32 +503,53 @@ Three homes already exist; **add no new file**:
   [§ No task references in module docs or code](#no-task-references-in-module-docs-or-code))
   keeps a dated inline `(human ruling YYYY-MM-DD)` parenthetical **in the
   document the ruling governs**, except a rule in a skill or an agent
-  definition, whose ruling is in HUMANS.md (the next home). A ruling whose
-  end-state home does not exist yet rides its campaign's own durable artifact —
-  a spec, a ledger, a brief — and its rule moves into that document when it is
-  written; the campaign's closing commit body enumerates what went where (human
-  ruling 2026-08-06).
-- For a rule that lives in a skill or an agent definition under `.claude/`, a
-  dated `(human ruling YYYY-MM-DD: "<the human's words>")` entry in
-  [HUMANS.md § Governance rationale](./HUMANS.md#governance-rationale), under
-  the skill's or agent's name and beside a link to the rule — the skill or agent
-  carries the rule, HUMANS.md its ruling and its reasons (human rulings
-  2026-10-02: "HUMANS.md, as each moves"; "With the commit skill (S3–S4)";
-  "Widen to skills + agents (Recommended)").
+  definition, whose ruling is in the commit body that lands it and whose reason
+  is in HUMANS.md (the next home). A ruling whose end-state home does not exist
+  yet rides its campaign's own durable artifact — a spec, a ledger, a brief —
+  and its rule moves into that document when it is written; the campaign's
+  closing commit body enumerates what went where (human ruling 2026-08-06).
+- For a rule that lives in a skill or an agent definition under `.claude/`, an
+  entry in [HUMANS.md § Governance rationale](./HUMANS.md#governance-rationale),
+  under the skill's or agent's name and beside a link to the rule: the skill or
+  agent carries the rule, HUMANS.md its reason, and the commit body that lands
+  the rule carries who ruled, when and their words — the split
+  [§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)
+  gives a module's docs. Each entry says, per rule: why the rule is right, in
+  the present tense; the human's quoted words only where they are the reason;
+  how the human works with it agentially — which dial or gate is theirs (where
+  there is one), what to ask for, what to check at a gate; and "not yet ruled:
+  …" before each of the agent's readings. Dates, dated counts, superseded names,
+  how the rule got here, the order its reviews were adopted in, "moved from"
+  notes and the human's words that are not the reason stay in git; a
+  present-tense claim an entry keeps that rests on repo state carries the
+  command that re-measures it ([§ Sourced claims](#sourced-claims)), not a count
+  (human rulings 2026-10-04: "it's bloaty already, no human will read it all,
+  and it risks going so stale" and "that file is meant for humans to learn why
+  this repository's workflows & conventions are the way they are (not the
+  history that got here!) and help them work agentially within this codebase.";
+  2026-10-02: "Widen to skills + agents (Recommended)"). An entry written before
+  this shape takes it when it is next edited.
 
 `git grep -n 'human ruling'` and `git grep -n 'PINNED('` are the two
-working-tree lookups: the first finds a ruling behind a governance rule — inline
-in a governance document, or in HUMANS.md for a rule that lives in a skill or an
-agent definition — and the second a settled assertion. A ruling behind a
-module's documentation or code, or behind a pinned marker, is found from the
-rule's own words in the file it governs:
+working-tree lookups: the first finds a ruling behind a rule in a governance
+document that keeps its rulings inline, and the second a settled assertion. A
+ruling behind a module's documentation or code, behind a pinned marker, or
+behind a rule in a skill or an agent definition, is found from the rule's own
+words in the file it governs:
 `git log --follow -G '<a few words of the rule, from one line, with no quote mark or regex metacharacter>' -p -- <file>`
 lists every commit that changed a line carrying them, across renames — the
 oldest wrote the rule, and each diff shows the line's earlier forms, dated
 citations included.
 `git log -F --grep '<a fragment of the human's words, with no quote mark>'`
-finds a ruling by its wording; a body wraps, so the fragment must sit on one
-body line. Neither needs knowing which commit to open.
+finds a ruling by its wording in a commit body; a body wraps, so the fragment
+must sit on one body line. A ruling that
+[HUMANS.md § Governance rationale](./HUMANS.md#governance-rationale) cited
+before its entry took the shape above — the human's words, or only a date — is
+in the diffs of the commits that changed the entry:
+`git log -G '<a few words of the entry, from one line, with no quote mark or regex metacharacter>' -p -- HUMANS.md`;
+`git log -F -S '<a fragment, from one line, with no quote mark>' -p -- HUMANS.md`
+checks a quotation someone claims HUMANS.md once carried. None of these needs
+knowing which commit to open.
 
 **Record on confirmation, not eventually.** The read half of this rule is
 useless without the write half: when the human confirms a ruling, write it into
@@ -579,8 +600,10 @@ files, `HUMANS.md`, `CONTRIBUTING.md`, `CODE-OF-CONDUCT.md`,
 `.claude/README.md`, and the skills and agent definitions under `.claude/`. They
 describe process as their end-state contract — as
 [§ What goes in docs vs. plans vs. handoffs](#what-goes-in-docs-vs-plans-vs-handoffs)
-says of the root ones — and a rule's ruling moves to HUMANS.md when its section
-moves into a skill. Curriculum content under `spiralearn/` is outside it too.
+says of the root ones — and when a rule's section moves into a skill, its reason
+moves to HUMANS.md and its ruling to the commit body
+([§ Ruling provenance](#ruling-provenance)). Curriculum content under
+`spiralearn/` is outside it too.
 
 ## Work routing and ceremony
 

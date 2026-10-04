@@ -167,7 +167,7 @@ Trigger, Skip and Provide:
   correctly shown as nodes?
 - **Presentation-component exception**: if the DOCS is a presentation-component
   module under
-  [§ Directory Documentation Convention](../../../DEV.md#directory-documentation-convention)'s
+  [`phase-0` docs-sketch.md § Data flow diagram](../phase-0/docs-sketch.md#data-flow-diagram)'s
   presentation-component exception (a render component owning no
   downstream-consumed derivation), apply the component/prop-flow rules instead —
   confirm the diagram is genuinely wiring (props-down / callbacks-up) and that

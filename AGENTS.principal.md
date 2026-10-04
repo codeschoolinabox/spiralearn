@@ -239,7 +239,9 @@ thing IS, never where the work currently STANDS. Status, migration phases, and
 hedging go in plan files, handoffs, or commit messages. See
 [DEV.md § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs)
 and
-[DEV.md § Directory Documentation Convention](./DEV.md#directory-documentation-convention).
+[DEV.md § Directory Documentation Convention](./DEV.md#directory-documentation-convention);
+the sketch format, the data flow diagram rules and the template are in
+[the `phase-0` skill's docs-sketch.md](./.claude/skills/phase-0/docs-sketch.md).
 
 **Migration is transport, not authorship.** Moving, splitting, or restructuring
 documentation transports content verbatim by default; every omission is listed
@@ -262,8 +264,11 @@ per module).
 ### Testing
 
 Full conventions: the `conventions` skill's
-[testing.md](./.claude/skills/conventions/testing.md); the test-writing process
-is in [DEV.md § Testing Strategy](./DEV.md#testing-strategy). Quick rules:
+[testing.md](./.claude/skills/conventions/testing.md); triangulation and ZOMBIES
+are in
+[the `phase-0` skill § Writing the test suite](./.claude/skills/phase-0/SKILL.md#writing-the-test-suite),
+pinned expectations and Fake It in
+[DEV.md § Testing Strategy](./DEV.md#testing-strategy). Quick rules:
 
 - Tests in `tests/` subdirectories; `.test.ts` suffix (never `.spec.ts`)
 - Explicit vitest imports; inline test data only; no shared fixtures; one
@@ -927,8 +932,8 @@ ceremony on its own assessment.
 
 ## References
 
-- [DEV.md](./DEV.md) — the test-writing process, AR triggers and sub-model
-  dispatch, linting
+- [DEV.md](./DEV.md) — pinned expectations and Fake It, AR triggers and
+  sub-model dispatch, linting
 - `.claude/skills/` — the `lossless-editing`, `adversarial-review`, `commit`,
   `conventions` (code and test conventions) and `phase-0` skills
 - [AGENTS.md](./AGENTS.md) — governance for agents and tools not on CLAUDE.md's

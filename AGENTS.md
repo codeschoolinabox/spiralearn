@@ -226,7 +226,9 @@ volatile source-tree path. Full rule:
 
 See
 [DEV.md § Directory Documentation Convention](./DEV.md#directory-documentation-convention)
-for the full format, the data flow diagram rules, and the architectural sketch
+for the full convention, and
+[the `phase-0` skill's docs-sketch.md](./.claude/skills/phase-0/docs-sketch.md)
+for the architectural sketch format, the data flow diagram rules and the
 template.
 
 **A rewrite is a pivot, not a summary.** Editing a document that already exists
@@ -244,8 +246,10 @@ per module).
 See the `conventions` skill's
 [testing.md](./.claude/skills/conventions/testing.md) for full conventions,
 including dependency-order coverage, and
-[DEV.md § Testing Strategy](./DEV.md#testing-strategy) for triangulation,
-ZOMBIES sequencing and the Fake It pattern. Quick agent-facing rules:
+[the `phase-0` skill § Writing the test suite](./.claude/skills/phase-0/SKILL.md#writing-the-test-suite)
+for triangulation and ZOMBIES sequencing, and
+[DEV.md § Testing Strategy](./DEV.md#testing-strategy) for the Fake It pattern.
+Quick agent-facing rules:
 
 - Tests in `tests/` subdirectory; `.test.ts` suffix (never `.spec.ts`)
 - Explicit vitest imports (no globals); inline test data only; no shared

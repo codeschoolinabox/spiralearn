@@ -1,7 +1,9 @@
 # Test conventions
 
-How tests are organised, named and written here. The test-writing process —
-pinned expectations, triangulation, ZOMBIES sequencing and Fake It — is in
+How tests are organised, named and written here. Triangulation and ZOMBIES
+sequencing, which shape the suite Phase 0 writes, are in
+[the `phase-0` skill § Writing the test suite](../phase-0/SKILL.md#writing-the-test-suite);
+pinned expectations and Fake It are in
 [DEV.md § Testing Strategy](../../../DEV.md#testing-strategy).
 
 ## Test Organization

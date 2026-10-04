@@ -3,9 +3,10 @@ name: phase-0
 description:
   How Phase 0 is done before any code in a module, contract or region being
   established or reshaped — the README with its glossary, the twin ask,
-  types.ts, the DOCS.md sketch with its data-flow diagram, the test suite
-  written first and committed skipped, the reviews that fire, and the human
-  gate. Load before establishing or reshaping a module, contract or region.
+  types.ts, the DOCS.md sketch with its data-flow diagram and template, the test
+  suite written first — triangulated, in ZOMBIES order — and committed skipped,
+  the reviews that fire, and the human gate. Load before establishing or
+  reshaping a module, contract or region.
 ---
 
 # phase-0
@@ -241,12 +242,11 @@ Three artifacts, one step, because they are one contract expressed three ways:
 - **The architectural sketch in DOCS.md** — the structural target the Refactor
   step is later held against, including the Mermaid `## Data flow` diagram. The
   sketch answers one question: **what shape must a correct implementation
-  take?** See
-  [§ Directory Documentation Convention](../../../DEV.md#directory-documentation-convention)
-  for the format.
+  take?** See [docs-sketch.md](./docs-sketch.md) for the format.
 - **The tests — written for real, and committed skipped.** The full ZOMBIES
-  suite is written now and committed in a skipped state; Phase 1 un-skips **one
-  at a time**, in ZOMBIES order, and **AR-3 fires on each un-skip**.
+  suite ([§ Writing the test suite](#writing-the-test-suite)) is written now and
+  committed in a skipped state; Phase 1 un-skips **one at a time**, in ZOMBIES
+  order, and **AR-3 fires on each un-skip**.
 
 **→ AR-2 fires here**, challenging the sketch against the types. The sketch is
 the **single most consequential document in the workflow** — it is what the
@@ -260,3 +260,40 @@ what this gate exists to catch.
 shape it will take? If not, the ambiguity will surface as a bug or a structural
 mess — resolve it now. Commit the Phase 0 artifacts (autonomous, announced) and
 present them to the human. **Phase 1 does not start until the human approves.**
+
+### Writing the test suite
+
+These two bind wherever a test is written: here, where 0.3 writes the whole
+suite, and in Phase 1, where a test is brought live
+([DEV.md § Phase 1: TDD Implementation](../../../DEV.md#phase-1-tdd-implementation),
+step 5).
+
+#### Triangulation
+
+A test suite is **triangulated** when no individual test can be passed by
+returning a hardcoded value — each test constrains the implementation from a
+different angle. Un-triangulated suites produce implementations with hardcoded
+special cases that survive code review because all tests pass.
+
+After writing the first test for any increment, ask: _could this be passed by
+`return someFixedValue`?_ If yes, write the second test to make that impossible
+before implementing.
+
+#### ZOMBIES Sequencing
+
+**ZOMBIES** is a test-ordering heuristic that naturally produces triangulation.
+Write tests in this order:
+
+| Letter               | Scenario                                         | Why first                                               |
+| -------------------- | ------------------------------------------------ | ------------------------------------------------------- |
+| **Z**ero             | Null, empty, zero — degenerate inputs            | Simplest possible case; often reveals boundary handling |
+| **O**ne              | Single item, simplest non-trivial input          | Forces a real (if minimal) implementation               |
+| **M**any             | Multiple items                                   | Makes hardcoding structurally impossible                |
+| **B**oundaries       | Edge values (min/max, empty vs. one, off-by-one) | Catches range errors                                    |
+| **I**nterfaces       | Contract enforcement at module boundary          | Validates the public API                                |
+| **E**xceptions       | Error paths, throws, invalid input               | Tests the failure modes in the sketch                   |
+| **S**imple scenarios | Additional happy-path sanity checks              | Fills coverage after structure is proven                |
+
+Zero → One → Many is the minimum triangulation sequence. Writing One before Many
+means you can still hardcode; writing Many before One means you're testing the
+general case before the degenerate case, missing the simpler failure modes.

@@ -24,7 +24,8 @@ otherwise.
     guide with worked examples is the `conventions` skill's
     [readability.md](./.claude/skills/conventions/readability.md); consult when
     writing or reviewing code style, not required reading up front)
-- [Directory Structure](#directory-structure) — (core)
+- [Directory Structure](#directory-structure) — (core; the DOCS.md sketch format
+  is in the `phase-0` skill's docs-sketch.md)
 - [Citation and claim conventions](#citation-and-claim-conventions) — (core —
   how docs cite paths and sections, what a repo-state claim must carry, and
   where a ruling has to be recorded to count)
@@ -34,7 +35,8 @@ otherwise.
 - [Development Workflow](#development-workflow) — (core; the commit form is in
   the `commit` skill)
 - [Testing Strategy](#testing-strategy) — (core; the test conventions are in the
-  `conventions` skill's testing.md)
+  `conventions` skill's testing.md, triangulation and ZOMBIES in the `phase-0`
+  skill)
 - [Incremental Development Workflow](#incremental-development-workflow) — (core
   — the Phase 0-2 workflow skeleton; Phase 0 itself is in the `phase-0` skill,
   the message and body contract in the `commit` skill)
@@ -201,12 +203,15 @@ container directory has a `README.md` alone (the rule below):
   its own (human ruling 2026-09-23, adopting the two clauses the package sketch
   stated first: "Adopt both into DEV.md").
 - `DOCS.md` captures the "why" — tradeoffs, alternatives considered,
-  constraints, and the **data flow diagram** for this directory's abstraction
-  level. It is NOT an API reference — JSDoc handles that. Hand-maintained: fix
-  it or delete it if it goes stale.
+  constraints, and the **data flow diagram**
+  ([its rules](./.claude/skills/phase-0/docs-sketch.md#data-flow-diagram)) for
+  this directory's abstraction level. It is NOT an API reference — JSDoc handles
+  that. Hand-maintained: fix it or delete it if it goes stale.
 - For **new modules**, DOCS.md is written inside Phase 0 step 0.3 as an
   **architectural sketch**, before any implementation exists. This is the
-  structural target the Refactor step is held against. See format below.
+  structural target the Refactor step is held against. See
+  [the `phase-0` skill's docs-sketch.md](./.claude/skills/phase-0/docs-sketch.md)
+  for the format.
 - Tests directories (`tests/`) are exempt from needing `README.md`
 - `README.md` is cross-referenced: parent links down, child links up, siblings
   link to each other
@@ -481,138 +486,9 @@ is now built — the commit-msg hook's settings-line check
 ([scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker))
 finds the settings line's shape, not whether its values are true.
 
-**Architectural sketch format** (for DOCS.md, written prospectively in Phase 0):
-
-The sketch describes _structure_, not _implementation_. It constrains the space
-of acceptable implementations without fixing one.
-
-Format constraints:
-
-- Named execution phases with input/output state described in **domain terms**
-- A **`## Data flow`** section with a Mermaid flowchart diagram at the
-  directory's abstraction level (see "Data flow diagram" below)
-- Structural constraints (what must fail loudly vs. degrade gracefully)
-- Out-of-scope concerns (explicit boundary)
-- **No function names, no variable names, no pseudocode** — if it looks like
-  code, it has crossed the line into implementation. Rewrite in prose.
-
-**Data flow diagram** — in every `DOCS.md`, a `## Data flow` section contains a
-Mermaid flowchart depicting the **data's journey** through the module:
-
-- **Nodes are data states**, not files or types. Each node names a shape the
-  data takes at some phase of processing — `raw source string`, `validated AST`,
-  `frozen RunResult`, `event stream`, `formatted source`. Domain vocabulary from
-  the ubiquitous language in step 0.1; never code identifiers, symbol names, or
-  filenames.
-- **Edges are transformations** that produce the next state. The label names the
-  operation and its structural constraint — `parse, throws on SyntaxError`,
-  `validate, pure`, `execute in Worker, async`, `inject loop guards, pure`.
-- **Files / directories that don't transform data are invisible.** A re-export,
-  a wrapper, a delegating shim — none are nodes. If multiple files cooperate on
-  a single transformation, one edge labels it; the files are inside the
-  implementation, not on the diagram. Domain-agnostic utilities (freeze, merge,
-  clone) are also invisible.
-- **Branching / joining**: when the data takes a different shape based on
-  validation or config (e.g. parse-success vs. parse-error), use Mermaid's
-  branch syntax (`{decision} -->|yes| ...`). When two pipelines merge into the
-  same downstream state, draw both edges to the same node.
-- **Abstraction level**: the depth of detail matches the directory's place in
-  the tree. Top-level `DOCS.md` shows the user-source → final-result arc with
-  maybe 4–6 nodes. A leaf module's `DOCS.md` zooms in on the intermediate shapes
-  that module produces and consumes.
-- The diagram answers "what shape is the data in at each phase, and what changes
-  between phases" — not "what imports what." If you can answer the diagram by
-  reading the import statements, you've drawn the wrong thing.
-- **Exception — presentation-component module DOCS.** A module whose job is to
-  _render_ — a React component that receives props and routes intent back up,
-  owning no derivation of its own (e.g. `orchestrate/phases-panel/`,
-  `orchestrate/dock/`) — MAY instead draw its `## Data flow` as a
-  **component/prop-flow** diagram. In this mode the rules above are **suspended
-  for this diagram**: the "nodes are data states / never filenames or
-  identifiers / wrappers invisible" rules AND the architectural-sketch ban on
-  function and variable names do not apply here. Nodes are the **owning
-  orchestrator**, **this component**, its **rendered sub-regions**, and any
-  **external surface it routes intent toward** (an engine, a library) drawn as a
-  boundary node via a dotted edge; edges are props-down and callbacks-up, and
-  their labels MAY name the actual props and callbacks — for a wiring diagram
-  those names are the content. (The relaxation covers only this diagram's nodes
-  and edge labels; prose phases and every other diagram keep the rules above.) A
-  data-state diagram for a pure render component would be near-contentless,
-  which is why this mode exists.
-- **The qualifying test is ownership of derivation, not absence of reshaping.**
-  A module qualifies for the exception only if every non-trivial shape it
-  renders was derived by an upstream owner and handed in as a prop, and the
-  module itself does only **render-local formatting** (mapping a roster to
-  columns, formatting a label, assembling an options bag it hands straight
-  onward). If it _computes_ a shape that **downstream consumers depend on** — a
-  derivation, a parse, an accumulation that outlives the render — it is
-  **data-transforming** and the data-state rules apply, wherever it sits in the
-  tree. (The `derive-*.ts` siblings of these components are the contrast class:
-  they own derivation, so they get data-state diagrams.) When in doubt: "does
-  this module own a shape something downstream reads?" — if yes, data-state.
-
-The same Mermaid syntax handles linear, branching, and joining flows. Use
-whatever topology the actual data flow requires; there is no separate choice of
-format.
-
-````markdown
-## Architectural Sketch
-
-> Written Phase 0, before implementation. The Refactor step is held against this
-> document — not what the code does, but what shape it takes.
-
-### Execution phases
-
-1. **Validate** (sync, throws) — reject malformed input at the boundary; loud
-   failure, no silent fallbacks. Input: raw user-provided options (may be
-   partial or malformed). Output: structurally sound input, confirmed at the
-   boundary.
-
-2. **Prepare** (sync, pure) — resolve defaults, expand shorthands, apply
-   presets; no I/O or side effects. Input: validated options. Output: fully
-   resolved config, no optional fields remaining.
-
-3. **Execute** (async, delegates) — hand off to the registered tracer strategy;
-   this is the only async phase. Input: resolved config + code string. Output:
-   trace result.
-
-### Data flow
-
-```mermaid
-flowchart TD
-    A[rawOptions<br/>partial, unvalidated] -->|validate<br/>throws on malformed| B[cleanedOptions]
-    B -->|prepare<br/>pure, resolves defaults| C[resolvedConfig]
-    C -->|execute<br/>async, delegates to tracer| D[TraceResult]
-```
-
-### Structural constraints
-
-- Tracer lookup: loud failure — no silent fallback to a default tracer
-- Config preparation: pure — no I/O, no observable side effects
-- Execute: the only async phase; everything before it is synchronous
-
-### Out of scope
-
-- Caching results (caller responsibility)
-- Selecting which tracer to use (caller provides the name)
-````
-
-**Branching example** — when flow has conditionals, joins, or parallel paths,
-the same Mermaid syntax handles it without any change of format:
-
-````markdown
-### Data flow
-
-```mermaid
-flowchart TD
-    A[userConfig] -->|resolve| B{presetSpecified?}
-    B -->|yes| C[applyPreset]
-    B -->|no| D[applyDefaults]
-    C --> E[resolvedConfig]
-    D --> E
-    E -->|validate<br/>throws on malformed| F[validatedConfig]
-```
-````
+**Architectural sketch format** — the format, the data flow diagram rules and
+the template are in
+[the `phase-0` skill's docs-sketch.md](./.claude/skills/phase-0/docs-sketch.md).
 
 <strong>Public function documentation:</strong>
 
@@ -660,8 +536,9 @@ Within scope, four kinds of documentation, with strict separation:
     `(deprecated)`, `(internal)` — labels that classify what the API IS).
   - **Architectural sketches** (a Phase 0 prospective `DOCS.md`) ARE end-state
     docs — they describe the intended structural target, written before code
-    exists. The "Written Phase 0" framing in the sketch template is a
-    meta-comment to the reader, not part of the contract.
+    exists. The "Written Phase 0" framing in the sketch template
+    ([docs-sketch.md § Template](./.claude/skills/phase-0/docs-sketch.md#template))
+    is a meta-comment to the reader, not part of the contract.
   - **Rationale framing matters**: "X is shaped this way because Y has property
     Z" is end-state. "We considered Y, then chose X" is past-tense process
     narrative — that goes in the commit message or git history. The contract is
@@ -1565,14 +1442,7 @@ any hook, and binds whether or not anything mechanical is watching.
 
 #### Triangulation
 
-A test suite is **triangulated** when no individual test can be passed by
-returning a hardcoded value — each test constrains the implementation from a
-different angle. Un-triangulated suites produce implementations with hardcoded
-special cases that survive code review because all tests pass.
-
-After writing the first test for any increment, ask: _could this be passed by
-`return someFixedValue`?_ If yes, write the second test to make that impossible
-before implementing.
+[`phase-0` § Triangulation](./.claude/skills/phase-0/SKILL.md#triangulation).
 
 #### Dependency-order coverage
 
@@ -1580,22 +1450,7 @@ before implementing.
 
 #### ZOMBIES Sequencing
 
-**ZOMBIES** is a test-ordering heuristic that naturally produces triangulation.
-Write tests in this order:
-
-| Letter               | Scenario                                         | Why first                                               |
-| -------------------- | ------------------------------------------------ | ------------------------------------------------------- |
-| **Z**ero             | Null, empty, zero — degenerate inputs            | Simplest possible case; often reveals boundary handling |
-| **O**ne              | Single item, simplest non-trivial input          | Forces a real (if minimal) implementation               |
-| **M**any             | Multiple items                                   | Makes hardcoding structurally impossible                |
-| **B**oundaries       | Edge values (min/max, empty vs. one, off-by-one) | Catches range errors                                    |
-| **I**nterfaces       | Contract enforcement at module boundary          | Validates the public API                                |
-| **E**xceptions       | Error paths, throws, invalid input               | Tests the failure modes in the sketch                   |
-| **S**imple scenarios | Additional happy-path sanity checks              | Fills coverage after structure is proven                |
-
-Zero → One → Many is the minimum triangulation sequence. Writing One before Many
-means you can still hardcode; writing Many before One means you're testing the
-general case before the degenerate case, missing the simpler failure modes.
+[`phase-0` § ZOMBIES Sequencing](./.claude/skills/phase-0/SKILL.md#zombies-sequencing).
 
 #### Fake It (Till You Make It)
 

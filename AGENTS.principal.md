@@ -80,7 +80,10 @@ encouragement. They cannot be overridden by momentum.
    each `### AR-N` section's **Trigger** and **Skip:** lines carry that
    ([DEV.md § ceremony](./DEV.md#ceremony)). Reading a missing AR — or a step
    that produced no file — as license to reorder or drop an artifact inverts
-   this invariant.
+   this invariant. (On work the human runs as a trial of the drafted governance,
+   the chain and its gates follow the drafted paths instead, and the lite path
+   at `ddd: off` writes no README, DOCS or twins —
+   [the `phase-0` skill § Drafted paths — trial work only](./.claude/skills/phase-0/SKILL.md#drafted-paths--trial-work-only).)
 3. **Plan before implementing** — enter plan mode for anything beyond a trivial
    fix. Exception: user explicitly says "skip plan mode."
 4. **One increment at a time** — complete Red → Green → Refactor → Lint before
@@ -91,11 +94,14 @@ encouragement. They cannot be overridden by momentum.
    (SHA + message) so the human can audit and revert; new commits only, so every
    checkpoint is droppable. Pushing remains human-gated
    ([§ Git Policy](#git-policy)). The Phase-0 → Phase-1 human review gate is
-   unchanged. Under orchestrated fan-out
-   ([§ Orchestrated delegation](#orchestrated-delegation)) each worker's commits
-   are still announced individually for audit (full SHA + message); the
-   orchestrator only orders the ledger per-subtree — presentation, not
-   aggregation — and the safe revert unit is the subtree. Message format in
+   unchanged (on trial work it fires as
+   [the `phase-0` skill § Drafted paths — trial work only](./.claude/skills/phase-0/SKILL.md#drafted-paths--trial-work-only)
+   says: always on path A, on path B when a contract changed, a reading was
+   listed or a twin answer came late, and never on the lite path). Under
+   orchestrated fan-out ([§ Orchestrated delegation](#orchestrated-delegation))
+   each worker's commits are still announced individually for audit (full SHA +
+   message); the orchestrator only orders the ledger per-subtree — presentation,
+   not aggregation — and the safe revert unit is the subtree. Message format in
    [the `commit` skill](./.claude/skills/commit/SKILL.md#messages-and-bodies).
 6. **Plans are execution checklists, not references** — every plan document
    explicitly lists every required workflow step: Phase 0 DDD steps, AR trigger
@@ -125,8 +131,10 @@ encouragement. They cannot be overridden by momentum.
     registered agents `ar-1` through `ar-5`; broad fan-out reads go to Explore
     subagents. Do not substitute in-context self-review for either (on work the
     human runs as a trial of the drafted governance, the human may set
-    `review: self` — the `phase-0` skill § Drafted paths). Current-generation
-    agents under-reach for subagents by default; this line is the counterweight.
+    `review: self` —
+    [the `phase-0` skill § Drafted paths — trial work only](./.claude/skills/phase-0/SKILL.md#drafted-paths--trial-work-only)).
+    Current-generation agents under-reach for subagents by default; this line is
+    the counterweight.
 12. **Validate every handoff with a context-free agent** — before handing off at
     any increment-cluster or phase boundary (and before any deliberate
     cold-start), spawn a fresh subagent with NO session context, give it the
@@ -138,8 +146,9 @@ encouragement. They cannot be overridden by momentum.
     code. **This step is routinely skipped — writing the handoff feels like
     finishing, so the validation never runs. Do not skip it.** Only the human
     waives it — setting `review: self` on work run as a trial of the drafted
-    governance is such a waiver (the `phase-0` skill § Drafted paths). (Full
-    protocol: [§ Cold-start handoffs](#cold-start-handoffs).)
+    governance is such a waiver
+    ([the `phase-0` skill § Drafted paths — trial work only](./.claude/skills/phase-0/SKILL.md#drafted-paths--trial-work-only)).
+    (Full protocol: [§ Cold-start handoffs](#cold-start-handoffs).)
 13. **Every repo-state claim in writing carries its source, except in commit
     bodies and chat** — a statement about what a file says, what a command
     outputs, what was ruled, or what a subagent found is never made bare. It

@@ -53,7 +53,10 @@ encouragement. They cannot be overridden by momentum.
    section's **Trigger** and **Skip:** lines carry that
    ([DEV.md § ceremony](./DEV.md#ceremony)). Reading a missing AR — or a step
    that produced no file — as license to reorder or drop an artifact inverts
-   this invariant.
+   this invariant. (On work the human runs as a trial of the drafted governance,
+   the chain and its gates follow the drafted paths instead, and the lite path
+   at `ddd: off` writes no README, DOCS or twins —
+   [the `phase-0` skill § Drafted paths — trial work only](./.claude/skills/phase-0/SKILL.md#drafted-paths--trial-work-only).)
 3. **Plan before implementing** — enter plan mode for anything beyond a trivial
    fix. Exception: user explicitly says "skip plan mode."
 4. **One increment at a time** — complete Red → Green → Refactor → Lint before
@@ -65,11 +68,14 @@ encouragement. They cannot be overridden by momentum.
    per-commit approval prompt — announce each commit as it lands (SHA + message)
    so the human can audit and revert; new commits only, so every checkpoint is
    droppable. Pushing remains human-gated; the Phase-0 → Phase-1 human review
-   gate is unchanged. Under orchestrated fan-out
-   ([§ Orchestrated delegation](#orchestrated-delegation)) each worker's commits
-   are still announced individually for audit (full SHA + message); the
-   orchestrator only orders the ledger per-subtree — presentation, not
-   aggregation — and the safe revert unit is the subtree.
+   gate is unchanged (on trial work it fires as
+   [the `phase-0` skill § Drafted paths — trial work only](./.claude/skills/phase-0/SKILL.md#drafted-paths--trial-work-only)
+   says: always on path A, on path B when a contract changed, a reading was
+   listed or a twin answer came late, and never on the lite path). Under
+   orchestrated fan-out ([§ Orchestrated delegation](#orchestrated-delegation))
+   each worker's commits are still announced individually for audit (full SHA +
+   message); the orchestrator only orders the ledger per-subtree — presentation,
+   not aggregation — and the safe revert unit is the subtree.
 6. **Plans are execution checklists, not references** — every plan document must
    explicitly list every required workflow step: Phase 0 DDD steps, AR trigger
    points (AR-1 through AR-5), commit steps, and quality checks. "Follow
@@ -109,8 +115,9 @@ encouragement. They cannot be overridden by momentum.
     code. **This step is routinely skipped — writing the handoff feels like
     finishing, so the validation never runs. Do not skip it.** Only the human
     waives it — setting `review: self` on work run as a trial of the drafted
-    governance is such a waiver (the `phase-0` skill § Drafted paths). (Full
-    protocol:
+    governance is such a waiver
+    ([the `phase-0` skill § Drafted paths — trial work only](./.claude/skills/phase-0/SKILL.md#drafted-paths--trial-work-only)).
+    (Full protocol:
     [§ Cold-start handoffs](#cold-start-handoffs-prefer-over-riding-compaction).)
 12. **Every repo-state claim in writing carries its source, except in commit
     bodies and chat** — a statement about what a file says, what a command

@@ -584,7 +584,7 @@ agent claims things are done; you verify they actually are.
   agent definition — in [§ Governance rationale](#governance-rationale)
   ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). Two greps find the
   working-tree ones, `git grep -n 'human ruling'` and `git grep -n 'PINNED('`;
-  `git log --follow -G '<a few words of the rule, with no quote mark or regex metacharacter>' -p -- <file>`
+  `git log --follow -G '<a few words of the rule, from one line, with no quote mark or regex metacharacter>' -p -- <file>`
   finds the commits behind the rest. An agent has invented one before. Ask where
   it is written.
 - **A rewritten document that reads cleaner is the tell.** Shorter and fluent is

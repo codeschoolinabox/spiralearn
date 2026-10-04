@@ -218,12 +218,15 @@ binds the recorded value, not prose.
 
 **The accepted cost, recorded so it is not rediscovered as a defect.** Four
 costs of this design were accepted by ruling, and none is re-opened by finding
-it again; re-opening takes a new ruling. The first two: at `twin-doc: none` a
-deliberate "no", an unanswered ask and an ask never put look the same in the
-record, so the human who was or was not asked is the one observation channel
-that still discriminates, which is why
+it again; re-opening takes a new ruling. At `twin-doc: none` a deliberate "no"
+and an unanswered ask look the same in the record; so do an ask that was put and
+one never put, so the human who was or was not asked is the one observation
+channel that still discriminates, which is why
 [HUMANS.md § Verification rituals](../../../HUMANS.md#verification-rituals) asks
-them that first. All four are stated in
+them that first; the working tree carries no artifact for the step, so the
+commit body is its only record; and the `## Epistemology` block's **Falsified
+if** field, this repo's only falsification-condition mechanism, went with the
+block. The ruling and its wording are in
 [HUMANS.md § Governance rationale › phase-0](../../../HUMANS.md#phase-0).
 
 **→ AR-1 fires here.** It challenges the README, plus the twin wherever one is
@@ -306,18 +309,23 @@ general case before the degenerate case, missing the simpler failure modes.
 This section applies only to work the human runs as a trial of the drafted
 governance — its commit bodies carry the dials and no `ceremony`
 ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
-There it replaces § Phase 0's chain and gates — AR-1 and AR-2 at Phase 0, the
-one human gate on every path, and the hand-off to a one-test-at-a-time Phase 1 —
-with the paths below, and with them, for that work only — cited by name, since
-the two AGENTS files number their invariants differently: the artifact order of
-the "Phase 0 before Phase 1" invariant, on the lite path, which writes no
-README; the "Atomic commits" invariant's unchanged Phase-0 → Phase-1 human
-review gate; AGENTS.principal.md's "Invoke the machinery by name" ban on
-self-review, and both files' "Validate every handoff with a context-free agent",
-where `review: self` is set; and the Trigger lines of DEV.md § AR-1, § AR-2 and
-§ AR-3. What each artifact is and how it is written — the README and its
-glossary, the twin ask, the DOCS sketch, triangulation and ZOMBIES — still comes
-from § Phase 0 above, except that types follow the `conventions` skill's
+There it replaces
+[§ Phase 0](#phase-0-documentation-specification-before-any-code)'s chain and
+gates — AR-1 and AR-2 at Phase 0, the one human gate on every path, and the
+hand-off to a one-test-at-a-time Phase 1 — with the paths below, and with them,
+for that work only — cited by name, since the two AGENTS files number their
+invariants differently: the artifact order of the "Phase 0 before Phase 1"
+invariant, on the lite path, which writes no README; the "Atomic commits"
+invariant's unchanged Phase-0 → Phase-1 human review gate; AGENTS.principal.md's
+"Invoke the machinery by name" ban on self-review, and both files' "Validate
+every handoff with a context-free agent", where `review: self` is set; and the
+Trigger lines of [DEV.md § AR-1](../../../DEV.md#ar-1-design-challenge),
+[§ AR-2](../../../DEV.md#ar-2-architectural-sketch-challenge) and
+[§ AR-3](../../../DEV.md#ar-3-test-strategy-challenge). What each artifact is
+and how it is written — the README and its glossary, the twin ask, the DOCS
+sketch, triangulation and ZOMBIES — still comes from
+[§ Phase 0](#phase-0-documentation-specification-before-any-code) above, except
+that types follow the `conventions` skill's
 [§ Data types and code types](../conventions/codebase-conventions.md#data-types-and-code-types)
 and test files its
 [§ One test file per test type](../conventions/testing.md#one-test-file-per-test-type--trial-work-only).
@@ -336,21 +344,25 @@ what they mean:
 - the gate set the implementation after Phase 0 runs under, until a skill covers
   that step — which reviews fire is the human's, so this is asked with no
   recommended answer;
-- the twin ask (§ 0.2): on path A as § 0.2 puts it; on path B with the module's
-  standing `twin-doc` value as the recommended answer;
+- the twin ask
+  ([§ 0.2](#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)): on
+  path A as § 0.2 puts it; on path B with the module's standing `twin-doc` value
+  as the recommended answer;
 - every ambiguity found while reading the inputs: two sources that disagree, a
   term with two meanings, an edge of the scope.
 
 The dials are settled first; `ddd` decides the path. Silence takes a stated
-default: a dial's own, and the twin ask's own (§ 0.2, including its bound where
-a twin already exists). The twin ask's window closes when the one-shot starts; a
-later answer is a change asked at the human gate, and on path B it makes that
-gate fire. An ambiguity left unanswered is not guessed away: the one-shot uses
-the recommended answer, the commit body lists it as the agent's reading, and the
-human gate asks it again. On path B such a reading counts as a contract change
-at step 6, so the gate fires; on the lite path, which has no human gate, the
-one-shot waits for the answer. An unanswered gate set has no default: the human
-gate asks it again, and where none follows, implementation waits for it.
+default: a dial's own, and the twin ask's own
+([§ 0.2](#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed),
+including its bound where a twin already exists). The twin ask's window closes
+when the one-shot starts; a later answer is a change asked at the human gate,
+and on path B it makes that gate fire. An ambiguity left unanswered is not
+guessed away: the one-shot uses the recommended answer, the commit body lists it
+as the agent's reading, and the human gate asks it again. On path B such a
+reading counts as a contract change at step 6, so the gate fires; on the lite
+path, which has no human gate, the one-shot waits for the answer. An unanswered
+gate set has no default: the human gate asks it again, and where none follows,
+implementation waits for it.
 
 ### Which path
 

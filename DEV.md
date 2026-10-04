@@ -1026,7 +1026,7 @@ review round is not a citation, because the reader in front of the assertion
 cannot resolve it. Name the rule alone — not its date, its review or the file
 (human ruling 2026-10-03: "The rule alone (Recommended)"): who settled it and
 when is in the commits that wrote the marker's line, a body or a diff —
-`git log --follow -G '<a few words of the rule, with no quote mark or regex metacharacter>' -p -- <test file>`.
+`git log --follow -G '<a few words of the rule, from one line, with no quote mark or regex metacharacter>' -p -- <test file>`.
 A marker in the older form, `PINNED(AR-4 2026-07-29: …)`, is reworded to the
 rule alone when its file is touched
 ([§ No task references in module docs or code](#no-task-references-in-module-docs-or-code));

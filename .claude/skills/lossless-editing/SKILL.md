@@ -119,9 +119,10 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
    [DEV.md § No task references in module docs or code](../../../DEV.md#no-task-references-in-module-docs-or-code)
    requires: there the citations and the words they took leave the floors, one
    class line per file lists them, and what must survive is the reason each
-   carried. A floor is not a goal — growth is a path or an example, never an
-   adjective — and a floor held discharges nothing below it: an empty mechanical
-   listing never discharges the list.
+   carried. A floor is not a goal — growth is a path, an example or, in a
+   governance document, a quoted ruling, never an adjective — and a floor held
+   discharges nothing below it: an empty mechanical listing never discharges the
+   list.
 3. **Account for every removed word-run.**
    `git diff --word-diff=porcelain <baseline> -- <file>`; each removed run is
    classified moved (to where), reworded (its line, quoting both runs and naming
@@ -144,9 +145,10 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
    reason stays in its own words); nothing dropped as "redundant" — two
    documents read cold may say the same thing on purpose.
 5. **Keep the voice, and let the reviewer test it blind.** Present tense; a
-   concrete path or a present-tense reason in nearly every sentence; an aside
-   where the reason is not obvious. AR-5 is handed the result without the diff
-   and asked which sentences are new; each right guess is a seam, fixed.
+   concrete path, a present-tense reason or, in a governance document, the
+   human's quoted words in nearly every sentence; an aside where the reason is
+   not obvious. AR-5 is handed the result without the diff and asked which
+   sentences are new; each right guess is a seam, fixed.
 6. **The cold-reader test, both sides.** For any rewrite whose word-diff removes
    a whole sentence: two context-free agents — one handed the baseline document,
    one the rewrite — answer the same list of reader questions, the questions a

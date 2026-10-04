@@ -324,10 +324,11 @@ Trigger, Skip and Provide:
 A security review runs where the human has set a `security` level for the work,
 recorded as `security: <level>` on the commit settings line, after the `review`
 key and before the direction word (`prospective`). Until the governance cutover,
-work with no level set gets none; from the cutover an unset level means the
-default, `trace`. It is not an AR: DEV.md's AR Trigger, Skip and Provide lines
-do not apply to it, and AR-4's and AR-5's security bullets stay in force beside
-it.
+work with no level set gets none, except work the human runs as a trial of the
+drafted governance, which records every dial and so an unset level at its
+default; from the cutover an unset level means the default, `trace`. It is not
+an AR: DEV.md's AR Trigger, Skip and Provide lines do not apply to it, and
+AR-4's and AR-5's security bullets stay in force beside it.
 
 ### Levels
 

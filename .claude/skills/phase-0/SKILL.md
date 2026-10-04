@@ -2,14 +2,14 @@
 name: phase-0
 description:
   How Phase 0 is done before any code in a module, contract or region being
-  established or reshaped — the README with its glossary, the twin ask,
-  types.ts, the DOCS.md sketch with its data-flow diagram and template, the test
-  suite written first — triangulated, in ZOMBIES order — and committed skipped,
-  the reviews that fire, and the human gate. It also carries the drafted paths A
-  and B, the lite Phase 0 and the property and fuzz opt-outs, which apply only
-  to work the human runs as a trial of the drafted governance. Load before
-  establishing or reshaping a module, contract or region, and in trial work
-  before a change to existing code.
+  established or reshaped — the README with its glossary, the twin ask and the
+  twin documents it may owe, types.ts, the DOCS.md sketch with its data-flow
+  diagram and template, the test suite written first — triangulated, in ZOMBIES
+  order — and committed skipped, the reviews that fire, and the human gate. It
+  also carries the drafted paths A and B, the lite Phase 0 and the property and
+  fuzz opt-outs, which apply only to work the human runs as a trial of the
+  drafted governance. Load before establishing or reshaping a module, contract
+  or region, and in trial work before a change to existing code.
 ---
 
 # phase-0
@@ -207,10 +207,10 @@ not fire AR-1**, because the step that owed that document did not produce it.
 **Finding the twin is a lookup, not a search.** A twin document lives in the
 module directory beside `README.md`, `DOCS.md` and `types.ts`, under the name
 its own row gives it —
-[§ Directory Documentation Convention](../../../DEV.md#directory-documentation-convention)
-carries the naming table. (That row is what to read, not a rule of thumb about
-it: the machine row names the thing it models and the user row names the concern
-its menu serves, so no single formula covers both.) So "does a twin exist?" is
+[twins.md](./twins.md#where-twins-live-and-what-they-are-named) carries the
+naming table. (That row is what to read, not a rule of thumb about it: the
+machine row names the thing it models and the user row names the concern its
+menu serves, so no single formula covers both.) So "does a twin exist?" is
 answered by looking in one place. One row — `learner` and `teacher` — is still
 deliberately unnamed; the bound holds for every named row, which is `machine`,
 `data` and `user`. The enumeration here is a reading order; the canonical order

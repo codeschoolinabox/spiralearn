@@ -241,7 +241,8 @@ hedging go in plan files, handoffs, or commit messages. See
 and
 [DEV.md § Directory Documentation Convention](./DEV.md#directory-documentation-convention);
 the sketch format, the data flow diagram rules and the template are in
-[the `phase-0` skill's docs-sketch.md](./.claude/skills/phase-0/docs-sketch.md).
+[the `phase-0` skill's docs-sketch.md](./.claude/skills/phase-0/docs-sketch.md),
+the twin documents in its [twins.md](./.claude/skills/phase-0/twins.md).
 
 **Migration is transport, not authorship.** Moving, splitting, or restructuring
 documentation transports content verbatim by default; every omission is listed

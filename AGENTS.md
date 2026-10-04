@@ -229,7 +229,8 @@ See
 for the full convention, and
 [the `phase-0` skill's docs-sketch.md](./.claude/skills/phase-0/docs-sketch.md)
 for the architectural sketch format, the data flow diagram rules and the
-template.
+template, and its [twins.md](./.claude/skills/phase-0/twins.md) for the twin
+documents.
 
 **A rewrite is a pivot, not a summary.** Editing a document that already exists
 keeps what each sentence says and changes what it points at; the measured

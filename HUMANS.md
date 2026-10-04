@@ -1073,6 +1073,92 @@ instruction. This section is the third home
   only where a human gate follows, and on path B counts as a contract change; a
   dial is recommended at its default; on path B, tests already live stay live; a
   trivial fix stays outside Phase 0.
+- [Twin documents](./.claude/skills/phase-0/twins.md), moved from DEV.md with
+  their rulings and history:
+  - [Where twins live and what they are named](./.claude/skills/phase-0/twins.md#where-twins-live-and-what-they-are-named)
+    (human ruling 2026-08-13). **This codifies what the repo already does rather
+    than introducing anything** — the machine twin is already written as a
+    notional-machine document beside its module's README and DOCS across the
+    regions that hold one [measured 2026-09-22: `git ls-files | grep
+    'notional-machine\.md'` → **12** files in 12 directories, eleven under
+    `src/lib/study-lenses/` and one in the retired `src/lib/embody--deprecated/`
+    tree; one also holds an `.svg`; the tree moves, so re-measure rather than
+    quoting this]. All eleven under the package sit beside a `README.md`, a
+    `DOCS.md` and a `types.ts`, and all eleven of those READMEs link to the twin
+    [measured 2026-09-22: per-directory `test -f` and `grep -c` over `git
+    ls-files src/lib/study-lenses | grep 'notional-machine.md' | xargs -n1
+    dirname | sort -u`]. The one deviation the 2026-09-01 measurement found —
+    the just-enough-javascript level without a `types.ts` — is gone:
+    `languages/js/levels/jej/` holds one, so the lookup below [the twin lookup
+    in the `phase-0` skill's § 0.2] is honoured on all three files.
+  - [The machine twin](./.claude/skills/phase-0/twins.md#the-machine-twin):
+    canon, lens and projection (human ruling 2026-09-21). Measured 2026-09-22:
+    neither canon exists yet (`languages/js/notional-machine.md`,
+    `languages/scm/notional-machine.md` — each is its language's Phase 0 to
+    author, never a transport's to concatenate); eight modules under
+    `languages/js/` hold their own and one under `languages/scm/` does [`git
+    ls-files src/lib/study-lenses/languages | grep -c 'notional-machine.md'` →
+    9]. Until a canon is written a module without its own document has nothing
+    to inherit — the agent's reading of the rule, not a ruling; whether the
+    canon is owed before the modules that inherit it is U0's question, the
+    package-level Phase 0's.
+  - [The user twin](./.claude/skills/phase-0/twins.md#the-user-twin): a
+    directory (human ruling 2026-08-13, given the first time a `user` twin was
+    owed — the `spellme` lens under the study-lenses region); its name is ux
+    (human ruling 2026-08-14), superseding the user-docs name confirmed the day
+    before. Two grounds, and the second is the general one: user-docs reads as
+    documentation _for_ users, which is close to the opposite of what a twin is;
+    and a wire-frame — one of the menu items below [twins.md's menu] — models
+    the interface the user meets rather than the user, so no name claiming to be
+    a model of the user is true of the whole directory. The menu, not a fixture
+    (human ruling 2026-08-15, given when the lens-migration campaign owed eight
+    at once — an earlier revision declined to name the menu at all, on the
+    ground that pinning a set ahead of its second use invents the convention);
+    the finished ux twin's two files [measured 2026-08-15: `wc -l` → 224 and
+    186].
+  - [The data twin](./.claude/skills/phase-0/twins.md#the-data-twin): one
+    document (human ruling 2026-09-01); gate position alone not claimed to
+    choose between the twin and a README section (human ruling 2026-09-01, on
+    AR-1's challenge); where the machine twin ends and the data twin begins
+    (adopted 2026-09-01 under AR-1's challenge; not separately ruled) and the
+    tie-break where the module is the machine (adopted 2026-09-01 under AR-1's
+    second challenge; not separately ruled); no format pinned (human ruling
+    2026-09-01, at plan approval) — The ux menu was named only when a campaign
+    owed eight at once, and the revision before it declined to name a menu at
+    all on the ground that pinning a set ahead of its second use invents the
+    convention — this document [the data twin] has no instances yet [measured
+    2026-09-01: `git ls-files | grep -c data-model` → **0**]. `data`, not
+    `state` (adopted 2026-09-01 under AR-1's challenge; not separately ruled):
+    Five of the six sections the repo has written on this material are named for
+    _state_ — `State slots` twice, `State design`, `State mutation model` and
+    `State residency`; only `Ownership boundary` is not [measured 2026-09-01:
+    `git grep -nE '^#{2,4} (State|Ownership) '`, discarding the three hits whose
+    headings are about work status rather than data]. Why the row is named while
+    `learner` and `teacher` stay unnamed (adopted 2026-09-01 under AR-1's
+    challenge; not separately ruled); `embody` the designated first instance
+    (human ruling 2026-09-01).
+  - [Unnamed values, and the default](./.claude/skills/phase-0/twins.md#unnamed-values-and-the-default):
+    `learner` and `teacher` never owed [measured 2026-08-13: no commit body
+    records either value] — naming a document nobody has written yet is how a
+    convention gets invented ahead of its use, which is precisely what the
+    stripped `## Epistemology` block demonstrated, one instance and
+    self-falsifying. No README block at `twin-doc: none` (human ruling
+    2026-08-11, the epistemology strip): The `## Epistemology` block that used
+    to sit here [in DEV.md § Directory Documentation Convention] — a fixed
+    heading naming the twin not built, its delegate, and what would falsify that
+    delegation — was removed, and the step it discharged is now
+    [the `phase-0` skill § 0.2](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)'s
+    twin ask. It had claimed to be "the one rule in § Work routing and ceremony
+    that a check can find"; that was never true — nothing under `scripts/` ever
+    looked for it [measured 2026-08-13: `grep -rIn "Epistem" scripts/
+    .claude/hooks/` → no matches]. **So
+    [§ Work routing and ceremony](./DEV.md#work-routing-and-ceremony) until the
+    commit-msg hook landed (2026-09-25) contained no rule a check could find**,
+    which was a description of the status quo and not a regression: building a
+    checker for the settings line was new ground, not restored parity. That
+    ground is now built — the commit-msg hook's settings-line check
+    ([scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker))
+    finds the settings line's shape, not whether its values are true.
 
 ---
 

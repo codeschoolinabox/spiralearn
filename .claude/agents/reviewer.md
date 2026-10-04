@@ -39,10 +39,11 @@ before proceeding.
 **Twin values.** A `twin-doc` value may name more than one twin, written as a
 `+` list, so count them before you start. **A value whose artifact is not in the
 tree is itself a defect to report**: the step that owed it did not produce it.
-Artifact, not document — `DEV.md`'s naming table gives each value's form, and
-two are not a file beside the README (`user` is a ux directory; `data` below the
-size threshold is a section inside the README). Demanding a document of all
-three (`machine`, `user`, `data`) reports a false defect on two.
+Artifact, not document — the naming table in `.claude/skills/phase-0/twins.md`
+gives each value's form, and two are not a file beside the README (`user` is a
+ux directory; `data` below the size threshold is a section inside the README).
+Demanding a document of all three (`machine`, `user`, `data`) reports a false
+defect on two.
 
 ## Per review
 

@@ -25,7 +25,8 @@ otherwise.
     [readability.md](./.claude/skills/conventions/readability.md); consult when
     writing or reviewing code style, not required reading up front)
 - [Directory Structure](#directory-structure) — (core; the DOCS.md sketch format
-  is in the `phase-0` skill's docs-sketch.md)
+  is in the `phase-0` skill's docs-sketch.md, the twin documents in its
+  twins.md)
 - [Citation and claim conventions](#citation-and-claim-conventions) — (core —
   how docs cite paths and sections, what a repo-state claim must carry, and
   where a ruling has to be recorded to count)
@@ -223,268 +224,9 @@ Work the human runs as a trial of the drafted governance follows the
 [folder signals](./.claude/skills/conventions/codebase-conventions.md#folder-signals-and-the-index-door)
 instead of the `README.md` and `DOCS.md` mandates above.
 
-**Twin documents live beside the module's other DDD artifacts, and are named
-after the twin they hold** (human ruling 2026-08-13). A twin sits in the module
-directory next to `README.md`, `DOCS.md` and `types.ts` — not in a separate
-tree, not under a docs root. **This codifies what the repo already does rather
-than introducing anything** — the machine twin is already written as a
-notional-machine document beside its module's README and DOCS across the regions
-that hold one [measured 2026-09-22: `git ls-files | grep 'notional-machine\.md'`
-→ **12** files in 12 directories, eleven under `src/lib/study-lenses/` and one
-in the retired `src/lib/embody--deprecated/` tree; one also holds an `.svg`; the
-tree moves, so re-measure rather than quoting this]. All eleven under the
-package sit beside a `README.md`, a `DOCS.md` and a `types.ts`, and all eleven
-of those READMEs link to the twin [measured 2026-09-22: per-directory `test -f`
-and `grep -c` over `git ls-files src/lib/study-lenses | grep
-'notional-machine.md' | xargs -n1 dirname | sort -u`]. The one deviation the
-2026-09-01 measurement found — the just-enough-javascript level without a
-`types.ts` — is gone: `languages/js/levels/jej/` holds one, so the lookup below
-is honoured on all three files.
-
-| `twin-doc`           | The artifact it names                                                                                                              |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `machine`            | a notional-machine document, `.md` beside the README — under a language directory, a lens on the language's canon (the rule below) |
-| `data`               | a data-model document, **data-model.md**, beside the README — or, below the size threshold, a section inside the README; see below |
-| `user`               | a ux directory beside the README — see below                                                                                       |
-| `learner`, `teacher` | **unnamed** — no instance has ever been owed                                                                                       |
-| `both`               | **historical** — retired 2026-09-01; the two documents that kind of work named                                                     |
-| `none`               | nothing; the recorded answer discharges 0.2                                                                                        |
-
-**Notional machines under a language directory: canon, lens, projection** (human
-ruling 2026-09-21). A language's own `notional-machine.md`, at
-`languages/<id>/`, is the **canon** — one model of the language's machine, and
-the only one. Every module below it is "implied to have the same nm as their
-parent lang dir unless they specify otherwise in a nm.md": a module without a
-`notional-machine.md` of its own inherits the canon, and the canon is what its
-`machine` twin names; a module that holds one _is_ specifying otherwise, and its
-document is a **lens** on the canon — "re-interpretive, subtractive" — never a
-second source of truth about the machine. A level's notional machine is a
-**projection**: "they only provide a filter on static code for the orchestrator
-to gate. they truly define sub-languages not different languages". A kind
-contract's notional machine (`contracts/evaluators/notional-machine.md`) models
-the kind, not a language, and stands outside this rule. Measured 2026-09-22:
-neither canon exists yet (`languages/js/notional-machine.md`,
-`languages/scm/notional-machine.md` — each is its language's Phase 0 to author,
-never a transport's to concatenate); eight modules under `languages/js/` hold
-their own and one under `languages/scm/` does [`git ls-files
-src/lib/study-lenses/languages | grep -c 'notional-machine.md'` → 9]. Until a
-canon is written a module without its own document has nothing to inherit — the
-agent's reading of the rule, not a ruling; whether the canon is owed before the
-modules that inherit it is U0's question, the package-level Phase 0's.
-
-**The user twin is a directory, and which documents it holds is the module's own
-call** (human ruling 2026-08-13, given the first time a `user` twin was owed —
-the `spellme` lens under the study-lenses region). It is a conventionally-named
-sub-directory sitting beside the module's README, like every other twin.
-
-**Its name is ux** (human ruling 2026-08-14), superseding the user-docs name
-confirmed the day before. Two grounds, and the second is the general one:
-user-docs reads as documentation _for_ users, which is close to the opposite of
-what a twin is; and a wire-frame — one of the menu items below — models the
-interface the user meets rather than the user, so no name claiming to be a model
-of the user is true of the whole directory. **A user twin is therefore named for
-the concern its menu serves, not for the thing it models**, which is where this
-row and the machine row part company: a notional-machine document names what it
-models because it is one document about one thing, and a directory holding a
-menu cannot.
-
-What goes inside is a **menu, not a fixture**. Which items exist is decided per
-module and justified where that module documents itself; **the menu below names
-what each item models and when it is owed, and nothing on it is required**
-(human ruling 2026-08-15, given when the lens-migration campaign owed eight at
-once — an earlier revision declined to name the menu at all, on the ground that
-pinning a set ahead of its second use invents the convention).
-
-| item                 | what it models                                           | owed when the module's risk is…                                   |
-| -------------------- | -------------------------------------------------------- | ----------------------------------------------------------------- |
-| **personas**         | who arrives, and what they already believe               | serving readers who differ in what they can already do            |
-| **user journeys**    | one person's path through a session, in order            | **pacing** — sequence, what a wrong turn earns, when help appears |
-| **wireframes**       | the interface met at each state, not the person          | **arrangement** — panels, controls, what sits beside what         |
-| **user stories**     | one capability, with Given/When/Then acceptance criteria | a capability whose done-ness is arguable                          |
-| **story sequencing** | which capability must exist before which                 | a build whose increments are not obviously ordered                |
-
-**Naming the menu is not pinning it.** A surface whose risk is pacing owes a
-journey, one whose risk is arrangement owes wire-frames, a module may owe both,
-and a module may owe something not listed — the row that fits nothing here is a
-reason to add a row, dated, not a reason to force one of these.
-
-**Two reference shapes, answering different questions.** For a finished twin,
-`src/lib/study-lenses/languages/js/lenses/spellme/ux/` — `user-journeys.md` over
-five journeys and `wireframes.md` over five states [measured 2026-08-15: `wc -l`
-→ 224 and 186]. For the **form** of personas and stories, which `spellme` did
-not need, this org's own curriculum carries the templates it teaches:
-`0-zakey/0-planning-and-collaborating/06-user-personas.md` (Bio / Needs-Goals /
-Frustrations / Scenario) and `07-backlog.md` (_"As a [type of user] I want to
-[do something] so that [I achieve some goal]"_, Given/When/Then, bucketed Must /
-Should / Could). **Prefer the curriculum's forms to inventing house ones** where
-the module's audience is taught them — a twin in a private vocabulary is one
-more thing between the module and the people it models.
-
-**The data twin is one document, named for what it models** (human ruling
-2026-09-01). Where the machine twin models what does the processing, the data
-twin models what is processed — the plumbing, and the negative-space shape the
-water takes. A module may owe both; neither is nested in the other, and this row
-therefore follows the machine row's formula rather than the user row's.
-
-**Why it is not a `## Data model` section in `DOCS.md` — gate position.**
-`DOCS.md` is written at step 0.3, alongside `types.ts` and after AR-1, so a
-section there can only describe the types. A twin is written at 0.2 and
-challenged by AR-1 before the types lock, so it constrains them. Identity,
-residency and lifetime are decisions that belong before a contract locks, not
-after.
-
-**Why it is not a section in the README either — volume and separability, not
-gate position.** The README also sits before the types, at 0.1, so gate position
-alone does not choose between them and it is not claimed to (human ruling
-2026-09-01, on AR-1's challenge). Two other things do. A data model large enough
-to constrain a `types.ts` is large enough to unbalance a README whose job is to
-explain the module in plain language — the same reason the machine twin is a
-document rather than a README section, and the machine twins now run from 116 to
-840 lines. And a separate document is separately reviewable, separately
-staleable, and separately citable from the prose that introduces the module.
-**Below that size the separate document is not owed and a README section is
-right — the value is still recorded**, because what the value names is the
-account, not the file it happens to live in. The threshold is a judgement and no
-number is pinned; the machine twins' floor of 116 lines is the usable marker,
-against a section case of 33 [measured 2026-09-01 against **committed** state,
-since the working tree may carry a peer's edits — for the floor, `git ls-files |
-grep 'notional-machine.md' | while read f; do git show HEAD:$f | wc -l; done |
-sort -n | head -1`; for the section case, the span between its heading and the
-next `##` — `grep -n '^## '` on
-`src/lib/study-lenses/languages/js/lib/questioning/README.md` gives 407 and 440.
-The obvious awk range form is wrong here and returns 1, because its end pattern
-also matches its start line]. That section case is worth reading before
-deciding: `git grep -n 'Ownership boundary'` finds holder-ownership, a shared
-coordinate system and a between-calls lifetime rule, carried in a README and
-reaching AR-1 exactly as a twin would.
-
-**Where the machine twin ends and the data twin begins — the split matters more
-than any other boundary here, because the two documents sit side by side**
-(adopted 2026-09-01 under AR-1's challenge; not separately ruled). A machine
-twin already models entities, not merely run phases:
-`git grep -n '^### Bindings'` finds a machine twin giving each binding a scope
-it lives in, a `'tdz' | 'initialized' | 'dead'` status, and a declare-to-dead
-lifecycle, beneath a containment model that distinguishes direct containment
-from reference. Identity, ownership, lifetime and temporal invariants, all of
-them, in a notional-machine document. **The line is whose data it is.** A
-machine twin models the entities the modelled machine holds as part of being
-that machine — the language's bindings, scopes and realms are furniture of the
-machine a reader must predict. A data twin models the shapes **this module
-itself** produces, holds and hands on: what crosses its boundary, what lives in
-its own holders, and what a consumer receives.
-
-**Where the module _is_ the machine, "whose" does not decide, and the tie-break
-is what a reader needs the shape for** (adopted 2026-09-01 under AR-1's second
-challenge; not separately ruled). This is not the edge case but the common one:
-only the language-level machine twins model something other than their own
-module, and in `lib/engine` the handle, the item stream and the time budget are
-each simultaneously furniture of the modelled machine and a shape the module
-hands on. So: if a reader needs the shape to **predict what the machine will
-do**, it is machine-twin material — which is what a machine twin's
-`## Predictions worth making` section is usually for. **That heading is where
-the test tends to be written down, not a precondition for applying it**: seven
-of the ten machine twins carry it, and the designated first instance is not
-among them, yet the test still decides its central object below [measured
-2026-09-01: `git grep -ln 'Predictions worth making' -- '*notional-machine.md' |
-wc -l` → 7, against `git ls-files | grep -c 'notional-machine.md'` → 10; these
-counts move, so re-measure rather than quoting them]. If a reader needs it to
-**hold the value correctly once received** — who owns it now, how long it lives,
-whether it is ground or recomputable, what makes two of them the same — it is
-data-twin material, **even though this module produced it**. The designated
-first instance turns on exactly this: its machine twin already says its
-published sequence is "derived from the channels plus the source, never by
-scanning again", which is a prediction about the machine; that sequence's
-holders and lifetime are not, and they are what its data twin is for.
-
-**What the data twin owns, stated against the artifacts that overlap it.**
-`types.ts` carries one shape's structure; a `## Data flow` diagram carries the
-route, its nodes shapes and its edges transformations. For the module's own
-shapes, the data twin carries what neither can state: what makes two values
-**the same** value; which holder **owns** each shape, where the data-flow rules
-make holders deliberately invisible; each shape's **lifetime**, its creation and
-destruction conditions; which shapes are **ground truth** and which are
-recomputable cache; the invariants binding two separately-held values **at the
-same instant**; and **non-persistence stated positively** — this shape is never
-written down, it exists only between here and there. The last of those is why
-the row exists at all: a shape that is only generated or transformed looks
-identical to a persisted one in every other artifact.
-
-**One boundary rule, because the two names are one word apart.** A
-`## Data flow` section is the route; the data twin is the water. The flow draws
-each shape as a node and each transformation as an edge, and **a statement that
-fits in a node label or an edge label belongs in the flow**. What the twin adds
-about a node it cannot draw — who holds that shape, how long, what makes two of
-them the same, and whether it is ground or cache — belongs here.
-
-**Deliberately unrepresentable states are not this document's alone.**
-`types.ts` is the enforcement mechanism and stays authoritative for the illegal
-states a union can foreclose. The data twin names the ones the type system
-**cannot** reach — temporal ("this must never outlive that") and cross-holder
-("these two must never disagree") — and records which reachable-illegal states
-were left representable, and why.
-
-**No format is pinned and no menu is named** (human ruling 2026-09-01, at plan
-approval). What the document owns is fixed above; which sections it uses is the
-module's own call, justified where that module documents itself. The ux menu was
-named only when a campaign owed eight at once, and the revision before it
-declined to name a menu at all on the ground that pinning a set ahead of its
-second use invents the convention — this document has no instances yet [measured
-2026-09-01: `git ls-files | grep -c data-model` → **0**]. Revisit when a second
-module owes one, and date the ruling here. For the shape of this material as the
-repo writes it today, `git grep -n 'State residency'` finds the closest thing
-there is.
-
-**`data`, not `state` — the synonym is dispatched here rather than left
-standing** (adopted 2026-09-01 under AR-1's challenge; not separately ruled).
-Five of the six sections the repo has written on this material are named for
-_state_ — `State slots` twice, `State design`, `State mutation model` and
-`State residency`; only `Ownership boundary` is not [measured 2026-09-01: `git
-grep -nE '^#{2,4} (State|Ownership) '`, discarding the three hits whose headings
-are about work status rather than data]. The axis value is `data` anyway,
-because _state_ names a subset: what a holder currently holds. This row also
-covers shapes produced and handed straight on without ever being held, which is
-the non-persistence case it exists for. A module that titles a section of its
-data twin `## State residency` is using the narrower word correctly; the value
-stays `data`, and step 0.1's synonym rule is discharged by saying which is which
-rather than by picking one and hoping.
-
-**Why this row is named while `learner` and `teacher` stay unnamed, when all
-three have zero instances** (adopted 2026-09-01 under AR-1's challenge; not
-separately ruled). The row is a **precondition** of its first instance in a way
-a menu is not: without the value, the twin ask at 0.2 has nothing to offer and
-the commit body nothing to record, so the first data model could not be written
-at all. `learner` and `teacher` have no pending instance, so naming their
-documents would be invention rather than precondition. That is the test — not
-that someone intends to write one.
-
-**`embody` is the designated first instance** (human ruling 2026-09-01) — the
-data core of the study-lenses region, whose model is derived from learner needs
-intersected with the ECMAScript specification and the Acorn / ESLint tooling
-models. `orchestrate` is the next candidate, and its transport is gated on its
-own next Phase-0 reshape, under a loss ledger then rather than now.
-
-**`learner` and `teacher` stay parked, deliberately.** Neither has ever been
-owed [measured 2026-08-13: no commit body records either value]. Naming a
-document nobody has written yet is how a convention gets invented ahead of its
-use — which is precisely what the stripped `## Epistemology` block demonstrated,
-one instance and self-falsifying. **Name each one when the first is owed, and
-date the ruling here.**
-
-**No README block is owed at `twin-doc: none`** (human ruling 2026-08-11, the
-epistemology strip). The `## Epistemology` block that used to sit here — a fixed
-heading naming the twin not built, its delegate, and what would falsify that
-delegation — was removed, and the step it discharged is now
-[the `phase-0` skill § 0.2](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)'s
-twin ask. It had claimed to be "the one rule in § Work routing and ceremony that
-a check can find"; that was never true — nothing under `scripts/` ever looked
-for it [measured 2026-08-13: `grep -rIn "Epistem" scripts/ .claude/hooks/` → no
-matches]. **So [§ Work routing and ceremony](#work-routing-and-ceremony) until
-the commit-msg hook landed (2026-09-25) contained no rule a check could find**,
-which was a description of the status quo and not a regression: building a
-checker for the settings line was new ground, not restored parity. That ground
-is now built — the commit-msg hook's settings-line check
-([scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker))
-finds the settings line's shape, not whether its values are true.
+**Twin documents** — where each twin lives, what it is named and what each kind
+holds are in
+[the `phase-0` skill's twins.md](./.claude/skills/phase-0/twins.md).
 
 **Architectural sketch format** — the format, the data flow diagram rules and
 the template are in
@@ -928,7 +670,7 @@ records** and survives only as the historical value it was: in a commit body
 written before 2026-09-01 it means the two documents that kind of work named,
 which is unambiguous there because the row had exactly two members when it was
 written. Its meaning is kept on the naming table's own row in
-[§ Directory Documentation Convention](#directory-documentation-convention),
+[the `phase-0` skill's twins.md](./.claude/skills/phase-0/twins.md#where-twins-live-and-what-they-are-named),
 which is where a reader who lands on a historical `both` goes to decode it.
 
 **The ground for retiring it is measured, not stylistic.**
@@ -999,12 +741,12 @@ retiring the quantifier without one would have taken away.
 accommodation** (human ruling 2026-09-01, at plan approval). It read "which
 **reader** this work owes a written account **to**" — false of every value the
 axis has ever had. A notional machine reads nothing, and the `user` twin is not
-written for users either, which this file ruled when it named that directory
-`ux`: "user-docs reads as documentation _for_ users, which is close to the
-opposite of what a twin is"
-([§ Directory Documentation Convention](#directory-documentation-convention),
-human ruling 2026-08-14). Adding `data`, which reads nothing either, made a
-latent inaccuracy load-bearing.
+written for users either, which was ruled when that directory was named `ux`:
+"user-docs reads as documentation _for_ users, which is close to the opposite of
+what a twin is"
+([HUMANS.md § Governance rationale › phase-0](./HUMANS.md#phase-0), human ruling
+2026-08-14). Adding `data`, which reads nothing either, made a latent inaccuracy
+load-bearing.
 
 **The correction widens what the axis can admit, so the criterion is stated
 rather than left implicit** (adopted 2026-09-01 under AR-1's challenge; not

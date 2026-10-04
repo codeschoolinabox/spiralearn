@@ -54,10 +54,14 @@ function's file and kept in the nearest `tests/` folder:
 - `<name>.test.ts` — the example tests, at every `tests` level.
 - `<name>.property.test.ts` — the property tests, written with fast-check, at
   every `tests` level. A function with no property worth stating says why in its
-  stub's JSDoc instead (`@remarks No property tests: <reason>.`).
+  stub's JSDoc instead (`@remarks No property tests: <reason>.`), with a reason
+  from the list in
+  [the `phase-0` skill § Test files and opt-outs at Phase 0](../phase-0/SKILL.md#test-files-and-opt-outs-at-phase-0).
 - `<name>.fuzz.ts` — at `tests: full`, a Jazzer.js fuzz harness, or a reason in
-  the stub's JSDoc why there is none. It is not a `*.test.ts`, so vitest never
-  runs it; until `tests: full` includes the fuzz step
+  the stub's JSDoc why there is none, from the list in
+  [the `phase-0` skill § Test files and opt-outs at Phase 0](../phase-0/SKILL.md#test-files-and-opt-outs-at-phase-0).
+  It is not a `*.test.ts`, so vitest never runs it; until `tests: full` includes
+  the fuzz step
   ([the `commit` skill's `tests` row](../commit/SKILL.md#the-settings-line)), no
   harness and no reason is owed.
 

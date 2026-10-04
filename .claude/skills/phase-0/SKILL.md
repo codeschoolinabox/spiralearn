@@ -5,8 +5,11 @@ description:
   established or reshaped — the README with its glossary, the twin ask,
   types.ts, the DOCS.md sketch with its data-flow diagram and template, the test
   suite written first — triangulated, in ZOMBIES order — and committed skipped,
-  the reviews that fire, and the human gate. Load before establishing or
-  reshaping a module, contract or region.
+  the reviews that fire, and the human gate. It also carries the drafted paths A
+  and B, the lite Phase 0 and the property and fuzz opt-outs, which apply only
+  to work the human runs as a trial of the drafted governance. Load before
+  establishing or reshaping a module, contract or region, and in trial work
+  before a change to existing code.
 ---
 
 # phase-0
@@ -297,3 +300,160 @@ Write tests in this order:
 Zero → One → Many is the minimum triangulation sequence. Writing One before Many
 means you can still hardcode; writing Many before One means you're testing the
 general case before the degenerate case, missing the simpler failure modes.
+
+## Drafted paths — trial work only
+
+This section applies only to work the human runs as a trial of the drafted
+governance — its commit bodies carry the dials and no `ceremony`
+([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
+There it replaces § Phase 0's chain and gates — AR-1 and AR-2 at Phase 0, the
+one human gate on every path, and the hand-off to a one-test-at-a-time Phase 1 —
+with the paths below, and with them, for that work only — cited by name, since
+the two AGENTS files number their invariants differently: the artifact order of
+the "Phase 0 before Phase 1" invariant, on the lite path, which writes no
+README; the "Atomic commits" invariant's unchanged Phase-0 → Phase-1 human
+review gate; AGENTS.principal.md's "Invoke the machinery by name" ban on
+self-review, and both files' "Validate every handoff with a context-free agent",
+where `review: self` is set; and the Trigger lines of DEV.md § AR-1, § AR-2 and
+§ AR-3. What each artifact is and how it is written — the README and its
+glossary, the twin ask, the DOCS sketch, triangulation and ZOMBIES — still comes
+from § Phase 0 above, except that types follow the `conventions` skill's
+[§ Data types and code types](../conventions/codebase-conventions.md#data-types-and-code-types)
+and test files its
+[§ One test file per test type](../conventions/testing.md#one-test-file-per-test-type--trial-work-only).
+A trivial fix, a single-file edit with no public-API surface, or a correction
+inside an existing contract stays outside Phase 0 here too.
+
+### Asks before the Phase-0 one-shot
+
+Before writing anything, the main session — before any fan-out across modules —
+puts every open question to the human in one batched ask, each with a
+recommended answer, so the human only has to say what they mean:
+
+- the dials the human has not set for this work — `ddd`, `tests`, `review`,
+  `security` — each recommended at its default, never a leaner setting;
+- the twin ask (§ 0.2): on path A as § 0.2 puts it; on path B with the module's
+  standing `twin-doc` value as the recommended answer;
+- every ambiguity found while reading the inputs: two sources that disagree, a
+  term with two meanings, an edge of the scope.
+
+The dials are settled first; `ddd` decides the path. Silence takes a stated
+default: a dial's own, and the twin ask's own (§ 0.2, including its bound where
+a twin already exists). The twin ask's window closes when the one-shot starts; a
+later answer is a change asked at the human gate, and on path B it makes that
+gate fire. An ambiguity left unanswered is not guessed away: the one-shot uses
+the recommended answer, the commit body lists it as the agent's reading, and the
+human gate asks it again. On path B such a reading counts as a contract change
+at step 6, so the gate fires; on the lite path, which has no human gate, the
+one-shot waits for the answer.
+
+### Which path
+
+| Work                      | `ddd: on`                          | `ddd: off`                |
+| ------------------------- | ---------------------------------- | ------------------------- |
+| new code                  | [path A](#path-a--a-new-module)    | [lite](#the-lite-phase-0) |
+| a change to existing code | [path B](#path-b--a-delta-phase-0) | [lite](#the-lite-phase-0) |
+
+Work on docs, governance and prose alone, and moves, splits and renames, are not
+Phase 0 work: the [`lossless-editing` skill](../lossless-editing/SKILL.md)
+governs how they are edited.
+
+### The static gate
+
+On your own files, in this order: `npx prettier --write` → `npx tsc --noEmit`
+(it runs project-wide) → `npx eslint` → `npx markdownlint-cli2 --no-globs` →
+`npx ls-lint` → `npx prettier --check`. On an existing document, run
+`npx prettier --check` before `--write`: `--write` reflows a document that has
+drifted, and the commit body lists such a reflow as format-only. Deterministic
+checks run before anything that spends tokens.
+
+### Fix or reroll
+
+Every check passes to the next one or fails into a choice:
+
+- **FIX** — the failure can be named in one sentence: fix it and re-enter the
+  static gate.
+- **REROLL** — the failure crosses the sketch, a fix met the same failure again,
+  or green came by guessing: write the artifacts again from the inputs, not by
+  patching — on path A all of them, on path B every touched one.
+- **HUMAN** — the same signal across two rerolls, more than five rerolls, or a
+  reviewer's PAUSE: stop and put it to the human.
+
+### Path A — a new module
+
+1. The asks, including the twin ask.
+2. The Phase-0 one-shot: every artifact at once — the README with its glossary,
+   every twin owed, the DOCS sketch, the types, and each function's stub (its
+   JSDoc, its signature and its own types) with its test files, skipped.
+3. The static gate, then the whole unit project run against the session's
+   baseline.
+4. The review (below).
+5. Commit Phase 0 ([the `commit` skill](../commit/SKILL.md)).
+6. The human gate: the human reads the artifacts, every opt-out reason and every
+   reading the one-shot listed; changes asked send the work back to step 2.
+7. Approved: a handoff ([the `handoff` skill](../handoff/SKILL.md)), itself
+   reviewed at the `review` dial's setting; a fresh session implements the
+   module, under the gate set the human names for it until a skill covers that
+   step
+   ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
+
+### Path B — a delta Phase 0
+
+1. The asks, including the twin ask.
+2. The Phase-0 one-shot of only the artifacts the change touches, migrating each
+   touched file to the drafted rules. A touched function owes its test files:
+   tests the change adds or changes are committed skipped; tests already live
+   stay live.
+3. The static gate; then, if anything runnable was touched — code, types or
+   tests — the whole unit project run against the baseline.
+4. The review (below).
+5. Commit the delta.
+6. If a contract changed — the types, the DOCS data-flow diagram or a public
+   signature — or the one-shot listed a reading, or a twin answer came late, the
+   human gate, as in path A's step 6; otherwise implementation follows, under
+   the gate set the human names for it.
+
+### The lite Phase 0
+
+At `ddd: off`, on new or existing code: the Phase-0 one-shot of the TypeScript
+artifacts only — the types, and each function's stub with its JSDoc, signature
+and own types, with its test files as on path A or B. No README, DOCS or twins
+are written. The static gate, the whole unit project run against the baseline,
+the review, and the commit follow; there is no human gate.
+
+### Test files and opt-outs at Phase 0
+
+Each function's test files are written at Phase 0, for real
+([`conventions` § One test file per test type](../conventions/testing.md#one-test-file-per-test-type--trial-work-only)).
+A function with no property worth stating — or, once `tests: full` includes the
+fuzz step (that section), no input worth fuzzing — says why in its stub's JSDoc
+instead, choosing a reason from the list or writing "other" and one sentence:
+
+- `@remarks No property tests: <reason>.` — no natural invariant · I/O glue · UI
+  component · lookup table · other: one sentence.
+- `@remarks No fuzz harness: <reason>.` — no string, byte or structured input ·
+  UI component · I/O glue · lookup table · other: one sentence.
+
+`tests: base` never fuzzes. The review checks each reason on every path; where a
+human gate follows, the human reads them too. Nothing checks them mechanically.
+
+### What the review checks at Phase 0
+
+Until per-artifact review checklists exist, the review at `review: fresh` is one
+fresh registered `reviewer` run for each kind of artifact the one-shot wrote or
+touched, one review named in each prompt: AR-1's focus areas over the README and
+any twins, AR-2's over the DOCS sketch, the types and the stubs, and AR-3's over
+the skipped test files
+([the `adversarial-review` skill](../adversarial-review/SKILL.md#adversarial-review-protocol)).
+On the lite path, with no README or DOCS, AR-1 does not run and AR-2 covers the
+types and stubs. The AR-3 run — or, where none fires, the AR-2 run — also
+checks:
+
+- every opt-out reason is one from the lists above, or an "other" sentence that
+  holds for the function;
+- at `tests: full`, that the property tests have teeth — no tautology, no
+  property that uses the code under test as its own oracle, no generator too
+  narrow to reach the cases that matter. At `tests: base` nothing checks teeth.
+
+At `review: self` the author runs the same checks. Either way the review comes
+after the deterministic checks and before the commit.

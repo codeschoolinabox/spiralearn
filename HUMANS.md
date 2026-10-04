@@ -1048,6 +1048,31 @@ instruction. This section is the third home
   thinking without banking it, and over a live red suite, which would expire
   Fake It immediately — see
   [DEV.md § Fake It (Till You Make It)](./DEV.md#fake-it-till-you-make-it).
+- [Drafted paths — trial work only](./.claude/skills/phase-0/SKILL.md#drafted-paths--trial-work-only):
+  the paths, their gates and fix-or-reroll come from the workflow the human
+  adopted (human ruling 2026-10-02: "ok, make that our current working
+  version."); tests first stays and the one-test-at-a-time cycle goes (human
+  rulings 2026-10-01: "remove TDD entirely" and "Yes, tests-first stays"); the
+  opt-out reasons, where they live and how they are checked (human rulings
+  2026-10-02: "Named list + 'other: …' (Recommended)", "The stub's JSDoc
+  (Recommended)" and "Reading only"); a fuzz harness or an opt-out for every
+  unit at `tests: full` (human ruling 2026-10-02: "Every full unit, JSDoc
+  opt-out (Recommended)"); no teeth check at `tests: base` (human ruling
+  2026-10-02: "this is a 'yolo' mode for building fast and accepting the
+  risks."); the asks before the one-shot (human ruling 2026-10-03: "should there
+  be a phase 0 skill or agent that knows to ask things like that? then the dev
+  just needs to quickly say what they mean if you find them?"). Path B and its
+  human gate only on a contract change (human ruling 2026-10-01: "ok", on a
+  delta Phase 0 for changes to existing code with a human gate only when a
+  contract changed, with "let's revisit this after the trial using data from the
+  run"); the twin ask unchanged (human ruling 2026-10-01: "yes to twins staying
+  the same"). The agent's readings, not ruled: the Phase-0 review runs AR-1's,
+  AR-2's and AR-3's focus areas as separate reviews until per-artifact
+  checklists exist; a contract is the types, the DOCS data-flow diagram or a
+  public signature; an unanswered ambiguity proceeds on its recommended answer
+  only where a human gate follows, and on path B counts as a contract change; a
+  dial is recommended at its default; on path B, tests already live stay live; a
+  trivial fix stays outside Phase 0.
 
 ---
 

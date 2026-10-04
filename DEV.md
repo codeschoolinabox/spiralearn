@@ -522,12 +522,13 @@ in a governance document, or in HUMANS.md for a rule that lives in a skill or an
 agent definition — and the second a settled assertion. A ruling behind a
 module's documentation or code, or behind a pinned marker, is found from the
 rule's own words in the file it governs:
-`git log --follow -G '<a few words of the rule, from one line>' -p -- <file>`
+`git log --follow -G '<a few words of the rule, from one line, with no quote mark or regex metacharacter>' -p -- <file>`
 lists every commit that changed a line carrying them, across renames — the
 oldest wrote the rule, and each diff shows the line's earlier forms, dated
-citations included. `git log --grep '<a fragment of the human's words>'` finds a
-ruling by its wording; a body wraps, so the fragment must sit on one body line.
-Neither needs knowing which commit to open.
+citations included.
+`git log -F --grep '<a fragment of the human's words, with no quote mark>'`
+finds a ruling by its wording; a body wraps, so the fragment must sit on one
+body line. Neither needs knowing which commit to open.
 
 **Record on confirmation, not eventually.** The read half of this rule is
 useless without the write half: when the human confirms a ruling, write it into
@@ -562,11 +563,12 @@ import re-point, a reflow — leaves the whole file with no task reference; a
 rename or move that leaves the content unchanged is not a touch (human ruling
 2026-10-04: "Any content edit (Recommended)"). Each reason a reference carried
 stays, in the present tense and in its own words where they stand alone; the
-who, the when and the task go. A pinned marker is reworded to the rule alone,
-never removed ([§ Pinned expectations](#pinned-expectations)). A file nobody
-touches keeps its references until someone does. The commit body lists the
-removals once per file, as a class — the rule and the file — and the diff is the
-item list
+who, the when and the task go. Whose decision a thing is — "the human's", "an
+agent never …" — is a standing rule, not history, and stays. A pinned marker is
+reworded to the rule alone, never removed
+([§ Pinned expectations](#pinned-expectations)). A file nobody touches keeps its
+references until someone does. The commit body lists the removals once per file,
+as a class — the rule and the file — and the diff is the item list
 ([the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline));
 the `-G` lookup in [§ Ruling provenance](#ruling-provenance) finds the commits
 behind a line, and `git log --follow -p -S 'human ruling' -- <file>` lists every
@@ -1024,12 +1026,13 @@ review round is not a citation, because the reader in front of the assertion
 cannot resolve it. Name the rule alone — not its date, its review or the file
 (human ruling 2026-10-03: "The rule alone (Recommended)"): who settled it and
 when is in the commits that wrote the marker's line, a body or a diff —
-`git log --follow -G '<a few words of the rule>' -p -- <test file>`. A marker in
-the older form, `PINNED(AR-4 2026-07-29: …)`, is reworded to the rule alone when
-its file is touched
+`git log --follow -G '<a few words of the rule, with no quote mark or regex metacharacter>' -p -- <test file>`.
+A marker in the older form, `PINNED(AR-4 2026-07-29: …)`, is reworded to the
+rule alone when its file is touched
 ([§ No task references in module docs or code](#no-task-references-in-module-docs-or-code));
-the pin check counts a reworded marker as one removed and one added, so the
-rewording owes no `pin-change:` line.
+the pin check counts a reworded marker as one removed and one added, so a
+rewording that keeps the rule and the assertion below it unchanged owes no
+`pin-change:` line; one that changes either is an inversion and owes it.
 
 **The pin check guards removal; plant pins again** (human ruling 2026-09-28,
 "Pin check re-arms pins", which retires the 2026-08-06 no-new-pins rule for

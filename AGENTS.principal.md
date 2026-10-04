@@ -123,9 +123,10 @@ encouragement. They cannot be overridden by momentum.
     gaps the implementing agent rationalizes away. Only the human can waive it.
 11. **Invoke the machinery by name** — adversarial reviews run via the
     registered agents `ar-1` through `ar-5`; broad fan-out reads go to Explore
-    subagents. Do not substitute in-context self-review for either.
-    Current-generation agents under-reach for subagents by default; this line is
-    the counterweight.
+    subagents. Do not substitute in-context self-review for either (on work the
+    human runs as a trial of the drafted governance, the human may set
+    `review: self` — the `phase-0` skill § Drafted paths). Current-generation
+    agents under-reach for subagents by default; this line is the counterweight.
 12. **Validate every handoff with a context-free agent** — before handing off at
     any increment-cluster or phase boundary (and before any deliberate
     cold-start), spawn a fresh subagent with NO session context, give it the
@@ -136,7 +137,9 @@ encouragement. They cannot be overridden by momentum.
     blind to their own gaps — this is the same bias-correction the ARs apply to
     code. **This step is routinely skipped — writing the handoff feels like
     finishing, so the validation never runs. Do not skip it.** Only the human
-    waives it. (Full protocol: [§ Cold-start handoffs](#cold-start-handoffs).)
+    waives it — setting `review: self` on work run as a trial of the drafted
+    governance is such a waiver (the `phase-0` skill § Drafted paths). (Full
+    protocol: [§ Cold-start handoffs](#cold-start-handoffs).)
 13. **Every repo-state claim in writing carries its source, except in commit
     bodies and chat** — a statement about what a file says, what a command
     outputs, what was ruled, or what a subagent found is never made bare. It

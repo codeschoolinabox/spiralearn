@@ -249,6 +249,10 @@ Trigger, Skip and Provide:
   trust boundary (parsing untrusted input, shelling out, rendering user-supplied
   content), check for injection, XSS, and the OWASP Top 10. No-op for pure
   content/markdown increments.
+- **Pinned expectations**: every changed `// PINNED(` line states the same rule
+  as before, and the assertion below it is unchanged; a reword that changes
+  either is an inversion and owes a `pin-change:` line
+  ([DEV.md § Pinned expectations](../../../DEV.md#pinned-expectations)).
 - **Data flow**: Sketch the actual intra-file data flow as Mermaid (ephemeral,
   not committed). Compare the file's inputs and outputs against the peer DOCS.md
   Mermaid flow diagram for contract match. Is the intra-file flow simpler or
@@ -300,6 +304,9 @@ Trigger, Skip and Provide:
 - Test coverage coherence: read together, do the tests form a coherent ZOMBIES
   story? Any integration-level gaps invisible in a single increment's test file?
   No-op for pure content/markdown increments.
+- Pinned expectations: across the changeset, every changed `// PINNED(` line
+  states the same rule as before over an unchanged assertion, or its commit
+  carries `pin-change:`.
 - Security: an OWASP Top 10 pass across the changed files, scaled to the
   changeset — no-op for pure content, thorough where code touches untrusted
   input or a trust boundary.

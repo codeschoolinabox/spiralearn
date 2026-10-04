@@ -332,20 +332,23 @@ recommended answer, so the human only has to say what they mean:
 
 - the dials the human has not set for this work — `ddd`, `tests`, `review`,
   `security` — each recommended at its default, never a leaner setting;
+- the gate set the implementation after Phase 0 runs under, until a skill covers
+  that step — recommended: AR-4 over each implemented unit, with AR-5 and the
+  security review as always;
 - the twin ask (§ 0.2): on path A as § 0.2 puts it; on path B with the module's
   standing `twin-doc` value as the recommended answer;
 - every ambiguity found while reading the inputs: two sources that disagree, a
   term with two meanings, an edge of the scope.
 
 The dials are settled first; `ddd` decides the path. Silence takes a stated
-default: a dial's own, and the twin ask's own (§ 0.2, including its bound where
-a twin already exists). The twin ask's window closes when the one-shot starts; a
-later answer is a change asked at the human gate, and on path B it makes that
-gate fire. An ambiguity left unanswered is not guessed away: the one-shot uses
-the recommended answer, the commit body lists it as the agent's reading, and the
-human gate asks it again. On path B such a reading counts as a contract change
-at step 6, so the gate fires; on the lite path, which has no human gate, the
-one-shot waits for the answer.
+default: a dial's own, the gate set's recommendation, and the twin ask's own (§
+0.2, including its bound where a twin already exists). The twin ask's window
+closes when the one-shot starts; a later answer is a change asked at the human
+gate, and on path B it makes that gate fire. An ambiguity left unanswered is not
+guessed away: the one-shot uses the recommended answer, the commit body lists it
+as the agent's reading, and the human gate asks it again. On path B such a
+reading counts as a contract change at step 6, so the gate fires; on the lite
+path, which has no human gate, the one-shot waits for the answer.
 
 ### Which path
 
@@ -362,10 +365,11 @@ governs how they are edited.
 
 On your own files, in this order: `npx prettier --write` → `npx tsc --noEmit`
 (it runs project-wide) → `npx eslint` → `npx markdownlint-cli2 --no-globs` →
-`npx ls-lint` → `npx prettier --check`. On an existing document, run
-`npx prettier --check` before `--write`: `--write` reflows a document that has
-drifted, and the commit body lists such a reflow as format-only. Deterministic
-checks run before anything that spends tokens.
+`npm run lint:names` (never `npx ls-lint`, which fetches an unrelated package
+where the local one is missing) → `npx prettier --check`. On an existing
+document, run `npx prettier --check` before `--write`: `--write` reflows a
+document that has drifted, and the commit body lists such a reflow as
+format-only. Deterministic checks run before anything that spends tokens.
 
 ### Fix or reroll
 

@@ -29,12 +29,14 @@ no floor tables and no counts. A drop may cite no value to a lean agent;
 task references
 [DEV.md § No task references in module docs or code](../../../DEV.md#no-task-references-in-module-docs-or-code)
 takes out of a touched file — is listed once per file, as a class: the rule and
-the file; the diff is the item list. Merges and rewords are accounted in the
-plan's word-diff account and handed to the reviewer
-([§ Pivot, not summary](#pivot-not-summary), mechanism 3). Silent loss (content
-present at baseline, absent in the result, unlisted) is a defect of the same
-severity as a failing test. The corollary covers updates: an edit that removes
-content from a `README.md`, `DOCS.md`, or `types.ts` follows the same listing.
+the file; the diff is the item list. The class covers only the removed runs that
+are task references; any other removed run in that file is listed by itself.
+Merges and rewords are accounted in the plan's word-diff account and handed to
+the reviewer ([§ Pivot, not summary](#pivot-not-summary), mechanism 3). Silent
+loss (content present at baseline, absent in the result, unlisted) is a defect
+of the same severity as a failing test. The corollary covers updates: an edit
+that removes content from a `README.md`, `DOCS.md`, or `types.ts` follows the
+same listing.
 
 The list is built from the baseline diff by hand: diff the source at baseline
 against the destination set and account for every heading, term, constraint,

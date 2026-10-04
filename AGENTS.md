@@ -108,7 +108,9 @@ encouragement. They cannot be overridden by momentum.
     blind to their own gaps — this is the same bias-correction the ARs apply to
     code. **This step is routinely skipped — writing the handoff feels like
     finishing, so the validation never runs. Do not skip it.** Only the human
-    waives it. (Full protocol:
+    waives it — setting `review: self` on work run as a trial of the drafted
+    governance is such a waiver (the `phase-0` skill § Drafted paths). (Full
+    protocol:
     [§ Cold-start handoffs](#cold-start-handoffs-prefer-over-riding-compaction).)
 12. **Every repo-state claim in writing carries its source, except in commit
     bodies and chat** — a statement about what a file says, what a command

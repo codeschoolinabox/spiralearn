@@ -261,12 +261,13 @@ per module).
 
 ### Testing
 
-Full conventions: [DEV.md § Testing Strategy](./DEV.md#testing-strategy). Quick
-rules:
+Full conventions: the `conventions` skill's
+[testing.md](./.claude/skills/conventions/testing.md); the test-writing process
+is in [DEV.md § Testing Strategy](./DEV.md#testing-strategy). Quick rules:
 
 - Tests in `tests/` subdirectories; `.test.ts` suffix (never `.spec.ts`)
 - Explicit vitest imports; inline test data only; no shared fixtures; one
-  assertion per `it`; no comments in tests beyond DEV.md's sanctioned
+  assertion per `it`; no comments in tests beyond testing.md's sanctioned
   exceptions; `.toThrow()` for errors
 - **ZOMBIES order** (Zero → One → Many → Boundaries → Interfaces → Exceptions →
   Simple); triangulate the first test before implementing — if a hardcoded
@@ -661,15 +662,15 @@ override to synchronous.
   implement → refactor → `ar-4`) and committing green — full ceremony, never
   split mid-triangulation. Parallelize only committed-and-covered subtrees that
   pass the guard, bottom-up
-  ([§ Dependency-order coverage](./DEV.md#dependency-order-coverage)). Each
-  worker is a mini cold-start — its launch prompt spells out the `conventions`
-  skill, the module README/DOCS/types, its cluster contract, AND an explicit
-  instruction to read its own governance file per the repo-root `CLAUDE.md`
-  router before starting — a deliberate backstop, not decoration: router-text
-  reach into a spawned worker's context has been observed both present (measured
-  2026-07-29) and absent (2026-07-28), so the launch prompt names the step
-  rather than assuming it. Validate the **decomposition** before each fan-out
-  wave.
+  ([§ Dependency-order coverage](./.claude/skills/conventions/testing.md#dependency-order-coverage)).
+  Each worker is a mini cold-start — its launch prompt spells out the
+  `conventions` skill, the module README/DOCS/types, its cluster contract, AND
+  an explicit instruction to read its own governance file per the repo-root
+  `CLAUDE.md` router before starting — a deliberate backstop, not decoration:
+  router-text reach into a spawned worker's context has been observed both
+  present (measured 2026-07-29) and absent (2026-07-28), so the launch prompt
+  names the step rather than assuming it. Validate the **decomposition** before
+  each fan-out wave.
 - **The orchestrator** holds the spine — `types.ts`, the DOCS `## Data flow`
   diagram, the plan/gate ledger — and reads committed contracts at DAG joins to
   catch seam-slop (Always Works™ at the seam can't be delegated). Lean ≠ blind:
@@ -924,10 +925,10 @@ ceremony on its own assessment.
 
 ## References
 
-- [DEV.md](./DEV.md) — testing strategy, AR triggers and sub-model dispatch,
-  linting
+- [DEV.md](./DEV.md) — the test-writing process, AR triggers and sub-model
+  dispatch, linting
 - `.claude/skills/` — the `lossless-editing`, `adversarial-review`, `commit` and
-  `conventions` skills
+  `conventions` (code and test conventions) skills
 - [AGENTS.md](./AGENTS.md) — governance for agents and tools not on CLAUDE.md's
   qualifying list
 - `src/` directory READMEs — module-specific context

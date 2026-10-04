@@ -965,6 +965,21 @@ instruction. This section is the third home
   agent's readings, not ruled: a plain shape bans only `Map`, `Set` and `Date`;
   the shelf rule and the `ddd` dial's Phase 0 artifacts still bind trial work.
 
+- [No Comments in Tests](./.claude/skills/conventions/testing.md#no-comments-in-tests):
+  the second and third exceptions were adopted by the ruling that resolved the
+  accumulating precedent two AR reviewers had routed to the human (human ruling
+  2026-09-09).
+- [One test file per test type — trial work only](./.claude/skills/conventions/testing.md#one-test-file-per-test-type--trial-work-only)
+  (human ruling 2026-10-01: "we can have separate test files for one function,
+  one per test type? a normal .tests.ts, then one for each type of testing which
+  can be dialed on or off - .mutations.test.ts, .fuzz.test.ts, ... this would
+  make it easy to detect which level was used to build something."); the file
+  names and which `tests` level owes each follow the dial rulings quoted under
+  [§ commit](#commit) above — Stryker needs no file, the dial being its opt-out,
+  and the fuzz harness is `.fuzz.ts`, not a vitest file. The agent's readings,
+  not ruled: one file per kind per exported function; a `.browser.test.ts` is an
+  environment split, not a kind.
+
 ---
 
 ## Update triggers

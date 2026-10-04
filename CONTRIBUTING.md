@@ -20,7 +20,7 @@ Thank you for your interest in contributing!
   [the `conventions` skill](./.claude/skills/conventions/SKILL.md)
 - Maintain pure functional approach
 - Add tests in a `tests/` subdirectory alongside source (see
-  [DEV.md § Test Organization](./DEV.md#test-organization))
+  [the `conventions` skill § Test Organization](./.claude/skills/conventions/testing.md#test-organization))
 - Maintain `README.md` in every source directory (see
   [DEV.md § Directory Documentation Convention](./DEV.md#directory-documentation-convention))
 - Update documentation as needed

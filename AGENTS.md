@@ -12,7 +12,7 @@ repository (spiralearn / `@codeschoolinabox/spiralearn`).
   - [Readability Patterns](#readability-patterns) (→ the `conventions` skill)
   - [Documentation Convention](#documentation-convention) (→ DEV.md)
   - [Type System](#type-system)
-  - [Testing Approach](#testing-approach) (→ DEV.md)
+  - [Testing Approach](#testing-approach) (→ the `conventions` skill, DEV.md)
   - [Linting Approach](#linting-approach) (→ DEV.md)
   - [Incremental TDD Workflow](#incremental-tdd-workflow)
   - [Context Compaction Protocol](#context-compaction-protocol)
@@ -241,15 +241,17 @@ per module).
 
 ### Testing Approach
 
-See [DEV.md § Testing Strategy](./DEV.md#testing-strategy) for full conventions,
-including triangulation, ZOMBIES sequencing, the Fake It pattern, and
-dependency-order coverage. Quick agent-facing rules:
+See the `conventions` skill's
+[testing.md](./.claude/skills/conventions/testing.md) for full conventions,
+including dependency-order coverage, and
+[DEV.md § Testing Strategy](./DEV.md#testing-strategy) for triangulation,
+ZOMBIES sequencing and the Fake It pattern. Quick agent-facing rules:
 
 - Tests in `tests/` subdirectory; `.test.ts` suffix (never `.spec.ts`)
 - Explicit vitest imports (no globals); inline test data only; no shared
   fixtures
 - One assertion per `it`; nest `describe` for grouping; no comments in tests
-  beyond DEV.md's sanctioned exceptions
+  beyond testing.md's sanctioned exceptions
 - ZOMBIES sequencing: Zero → One → Many → Boundaries → Interfaces → Exceptions →
   Simple. Triangulate the first test before writing the implementation.
 - `.toThrow()` for errors (no try-catch in tests)
@@ -819,9 +821,9 @@ lightweight mode.
 > split a worker mid-triangulation: the clean commit boundary is the clean
 > delegation boundary (the same rule as cold-start's "never hand off between a
 > red test and its green"). Order the DAG bottom-up — leaf → engine → API, per
-> [§ Dependency-order coverage](./DEV.md#dependency-order-coverage) — and
-> parallelize only across subtrees already committed-and-covered that pass the
-> guard.
+> [§ Dependency-order coverage](./.claude/skills/conventions/testing.md#dependency-order-coverage)
+> — and parallelize only across subtrees already committed-and-covered that pass
+> the guard.
 
 **A worker is also a mini cold-start**, so its launch prompt is a cold-start
 launch prompt: the `conventions` skill, the module README/DOCS/types, its
@@ -1110,7 +1112,7 @@ ceremony on its own assessment.
 ## References
 
 - See DEV.md for architecture, and the `conventions` skill
-  (`.claude/skills/conventions/SKILL.md`) for code conventions
+  (`.claude/skills/conventions/SKILL.md`) for code and test conventions
 - See `src/` directory READMEs for module-specific context
 - API contracts live as JSDoc/TSDoc in source; no generated-docs pipeline is
   currently wired

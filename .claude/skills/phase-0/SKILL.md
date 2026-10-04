@@ -328,27 +328,29 @@ inside an existing contract stays outside Phase 0 here too.
 
 Before writing anything, the main session — before any fan-out across modules —
 puts every open question to the human in one batched ask, each with a
-recommended answer, so the human only has to say what they mean:
+recommended answer where the list below gives one, so the human only has to say
+what they mean:
 
 - the dials the human has not set for this work — `ddd`, `tests`, `review`,
   `security` — each recommended at its default, never a leaner setting;
 - the gate set the implementation after Phase 0 runs under, until a skill covers
-  that step — recommended: AR-4 over each implemented unit, with AR-5 and the
-  security review as always;
+  that step — which reviews fire is the human's, so this is asked with no
+  recommended answer;
 - the twin ask (§ 0.2): on path A as § 0.2 puts it; on path B with the module's
   standing `twin-doc` value as the recommended answer;
 - every ambiguity found while reading the inputs: two sources that disagree, a
   term with two meanings, an edge of the scope.
 
 The dials are settled first; `ddd` decides the path. Silence takes a stated
-default: a dial's own, the gate set's recommendation, and the twin ask's own (§
-0.2, including its bound where a twin already exists). The twin ask's window
-closes when the one-shot starts; a later answer is a change asked at the human
-gate, and on path B it makes that gate fire. An ambiguity left unanswered is not
-guessed away: the one-shot uses the recommended answer, the commit body lists it
-as the agent's reading, and the human gate asks it again. On path B such a
-reading counts as a contract change at step 6, so the gate fires; on the lite
-path, which has no human gate, the one-shot waits for the answer.
+default: a dial's own, and the twin ask's own (§ 0.2, including its bound where
+a twin already exists). The twin ask's window closes when the one-shot starts; a
+later answer is a change asked at the human gate, and on path B it makes that
+gate fire. An ambiguity left unanswered is not guessed away: the one-shot uses
+the recommended answer, the commit body lists it as the agent's reading, and the
+human gate asks it again. On path B such a reading counts as a contract change
+at step 6, so the gate fires; on the lite path, which has no human gate, the
+one-shot waits for the answer. An unanswered gate set has no default: the human
+gate asks it again, and where none follows, implementation waits for it.
 
 ### Which path
 

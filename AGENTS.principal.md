@@ -71,7 +71,7 @@ encouragement. They cannot be overridden by momentum.
    **human gate**. Three artifact-named steps, not seven numbered ones — though
    at `twin-doc: none`, the near-universal case, step 0.2 produces no file and
    its discharge is the recorded answer (human ruling 2026-08-13)
-   ([DEV.md § Phase 0](./DEV.md#phase-0-documentation-specification-before-any-code)).
+   ([the `phase-0` skill](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code)).
    The pull to skip this under time pressure is real for every agent generation.
    Do not skip it. **What binds unconditionally is the artifact order**, even
    where a step's deliverable is a recorded answer rather than a file; the chain
@@ -309,7 +309,9 @@ Full details: [DEV.md § Linting Conventions](./DEV.md#linting-conventions).
 ## Incremental TDD Workflow
 
 All development uses TDD with atomic increments. Full process:
-[DEV.md § Incremental Development Workflow](./DEV.md#incremental-development-workflow).
+[DEV.md § Incremental Development Workflow](./DEV.md#incremental-development-workflow);
+Phase 0 is in
+[the `phase-0` skill](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code).
 
 **Phase 0 — Documentation specification** (all three steps, in order, before any
 code): **0.1 README** — the domain model in prose and its bounded context, with
@@ -927,8 +929,8 @@ ceremony on its own assessment.
 
 - [DEV.md](./DEV.md) — the test-writing process, AR triggers and sub-model
   dispatch, linting
-- `.claude/skills/` — the `lossless-editing`, `adversarial-review`, `commit` and
-  `conventions` (code and test conventions) skills
+- `.claude/skills/` — the `lossless-editing`, `adversarial-review`, `commit`,
+  `conventions` (code and test conventions) and `phase-0` skills
 - [AGENTS.md](./AGENTS.md) — governance for agents and tools not on CLAUDE.md's
   qualifying list
 - `src/` directory READMEs — module-specific context

@@ -30,10 +30,11 @@ fresh; if you can't determine your model id at all, use `AGENTS.md`.
 
 Both governance files point into [DEV.md](./DEV.md) — the single canonical
 reference for the test-writing process, sub-model dispatch, and linting; the
-code and test conventions and file anatomy, the Adversarial Review protocol,
-lossless editing and the commit form are skills under `.claude/skills/`. Read
-its sections on demand, as the governance files direct. `HUMANS.md` is the human
-collaborator's manual; it contains no agent instructions.
+code and test conventions and file anatomy, Phase 0, the Adversarial Review
+protocol, lossless editing and the commit form are skills under
+`.claude/skills/`. Read its sections on demand, as the governance files direct.
+`HUMANS.md` is the human collaborator's manual; it contains no agent
+instructions.
 
 (This file deliberately imports nothing: an `@import` cannot be conditioned on
 which file matches, so importing either AGENTS file would load it for the wrong

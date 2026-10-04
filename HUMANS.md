@@ -100,7 +100,7 @@ quality cliff is small or absent.
   wherever one is owed; and types.ts with the architectural sketch in DOCS.md
   **and the ZOMBIES suite** — 0.3 is three artifacts, and the suite is the one
   that makes it expensive
-  ([DEV.md § Phase 0](./DEV.md#phase-0-documentation-specification-before-any-code))
+  ([the `phase-0` skill](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code))
 - AR-1 (Design Challenge) — drift / cross-cutting (the one pinned judgment
   review; AR-2 and AR-5 are deliberately NOT pinned — they inherit the session's
   model so they track the authoring tier, see
@@ -263,7 +263,7 @@ say nothing and it records `twin-doc: none`, which is the same value it would
 otherwise have supplied — so a non-answer costs you nothing and blocks nothing.
 That is the opposite of the ceremony rule above, deliberately; the two axes
 differ in who owns them, not in whether they have a safe default. Canonical in
-[DEV.md § Phase 0](./DEV.md#phase-0-documentation-specification-before-any-code)'s
+[the `phase-0` skill § 0.2](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)'s
 twin ask.
 
 **What is yours here is telling a permitted ask from a banned one**, because
@@ -321,7 +321,7 @@ considered choice:
   **not bypassed** — Phase 0 governs _new module establishment work_: the README
   with the ubiquitous-language glossary inside it, the twin ask and the twin
   wherever one is owed, and types.ts with the DOCS.md sketch and the test suite
-  ([DEV.md § Phase 0](./DEV.md#phase-0-documentation-specification-before-any-code)).
+  ([the `phase-0` skill](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code)).
   Trivial fixes aren't Phase 0 work in the first place. If the change touches a
   public type, an exported function signature, a peer-file contract, or a
   `DOCS.md` data flow, **trivial fix mode does NOT apply** and the agent must
@@ -980,6 +980,75 @@ instruction. This section is the third home
   not ruled: one file per kind per exported function; a `.browser.test.ts` is an
   environment split, not a kind.
 
+### phase-0
+
+- [Phase 0: Documentation Specification (before any code)](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code):
+  the three steps are named for the artifact each produces (human ruling
+  2026-08-04, **narrowed** 2026-08-13) — but "a step number and a deliverable
+  are the same thing" is false on the default path, and saying so is what keeps
+  the rest of the sentence usable; the artifact order binds even where a step's
+  deliverable is a recorded answer rather than a file (human ruling 2026-08-13).
+- [0.1. README.md — and the ubiquitous language inside it](./.claude/skills/phase-0/SKILL.md#01-readmemd--and-the-ubiquitous-language-inside-it):
+  the ubiquitous language is established inside 0.1 (human ruling 2026-08-04).
+- [0.2. The twin — and the twin ask that settles whether one is owed](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed):
+  the twin ask (human ruling 2026-08-11, the epistemology strip); silence
+  resolves to `none` (human ruling 2026-08-11), and two asymmetries make its
+  divergence from `ceremony` correct, both checkable rather than asserted:
+  1. **Record-default versus work-default.**
+     [DEV.md § ceremony](./DEV.md#ceremony) separates them explicitly: silence
+     answers for the _work_ (it runs at `medium`) but not for the _record_, so
+     its record has no safe default and an honest greppable gap beats an
+     invented value. `twin-doc`'s work-default and record-default are the same
+     value, `none`, so recording it invents nothing.
+  2. **The silence window differs by an order of magnitude.** The ceremony ask
+     fires at the moment of recording, so its window is one turn. The twin ask
+     fires at 0.2 and the record is written a step or two later, possibly across
+     a session boundary. Two questions whose windows differ that much cannot
+     resolve silence identically.
+
+  Underneath both: `ceremony` is the human's **alone**, so filling it after
+  silence would attribute to them a decision they never made. `twin-doc` has
+  always been agent-statable at its default, and this ruling puts an ask in
+  front of it **without transferring sole authority** — which is the only reason
+  the same ruling can direct the agent to record `none` when nobody answered.
+
+  The answer is re-asked, not remembered (human ruling 2026-08-13). The bound
+  resolves per value, not per module (adopted 2026-09-01 under AR-1's challenge;
+  not separately ruled); the partial state was already reachable at the retired
+  `both`, where two documents were owed and one could be missing; the list form
+  makes it expressible rather than creating it. Finding the twin is a lookup,
+  not a search (human ruling 2026-08-13). (This closes a gap recorded earlier
+  the same day, when nothing fixed a twin's location and the bound above was
+  therefore inert. One row — `learner` and `teacher` — is still deliberately
+  unnamed; the bound holds for every named row, which is `machine`, `data` and
+  `user`. Only `machine` and `user` have ever been owed by a module [measured
+  2026-09-01: `git log --all --format=%B | grep -c 'twin-doc: data'` → 0]. The
+  enumeration in this parenthesis is a reading order; the canonical order binds
+  the recorded value, not prose.)
+
+  **The accepted cost, recorded so it is not rediscovered as a defect** (human
+  ruling 2026-08-13). Four things are true and were in view when this was ruled:
+  at `twin-doc: none` a deliberate "no" and an unanswered ask are
+  **indistinguishable in the record**; so, for the same reason, are an ask that
+  was put and one that was **never put at all**, which makes a skipped 0.2
+  invisible to any check reading only the record — the human who was or was not
+  asked is the observation channel that still discriminates, which is why
+  [HUMANS.md § Verification rituals](#verification-rituals) asks them that
+  first; the working tree carries **no artifact for the step at all**, so
+  [DEV.md § Ruling provenance](./DEV.md#ruling-provenance)'s "the document
+  states the rule, the body is its timestamp" bites here; and the stripped
+  block's **Falsified if** field was this repo's only falsification-condition
+  mechanism, so the vocabulary for "the condition under which a standing
+  decision stops holding" leaves with it. None is re-opened by finding it again;
+  re-opening takes a new ruling.
+
+- [0.3. types.ts, the DOCS.md sketch, and the tests](./.claude/skills/phase-0/SKILL.md#03-typests-the-docsmd-sketch-and-the-tests):
+  the tests are written for real and committed skipped (human ruling
+  2026-08-04). This was chosen over a plan-only test list, which duplicates the
+  thinking without banking it, and over a live red suite, which would expire
+  Fake It immediately — see
+  [DEV.md § Fake It (Till You Make It)](./DEV.md#fake-it-till-you-make-it).
+
 ---
 
 ## Update triggers
@@ -1030,7 +1099,7 @@ keep teaching the old shape. Re-read all six against the changed step:
   step 0.2 changes what exists to hand over.
 
 The source of truth is
-[DEV.md § Phase 0](./DEV.md#phase-0-documentation-specification-before-any-code);
+[the `phase-0` skill](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code);
 both AGENTS files carry a summary of it, so if the three disagree, one of them
 is stale and you do not get to pick which. If you ever add a seventh recital,
 add it to this list. (`npm run check:governance` verifies these links resolve,

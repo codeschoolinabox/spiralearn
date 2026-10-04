@@ -44,7 +44,7 @@ encouragement. They cannot be overridden by momentum.
    **human gate**. Three artifact-named steps, not seven numbered ones — though
    at `twin-doc: none`, the near-universal case, step 0.2 produces no file and
    its discharge is the recorded answer (human ruling 2026-08-13)
-   ([DEV.md § Phase 0](./DEV.md#phase-0-documentation-specification-before-any-code)).
+   ([the `phase-0` skill](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code)).
    Agents routinely skip this under time pressure. Do not skip it. **What binds
    unconditionally is the artifact order**, even where a step's deliverable is a
    recorded answer rather than a file; the chain above draws the gates at
@@ -284,7 +284,9 @@ details. Summary:
 
 All development uses TDD with atomic increments. See
 [DEV.md § Incremental Development Workflow](./DEV.md#incremental-development-workflow)
-for the full process.
+for the full process, and
+[the `phase-0` skill](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code)
+for Phase 0.
 
 **Summary:**
 

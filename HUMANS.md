@@ -862,9 +862,13 @@ that section gives the lookups.
   resumed does a fresh instance run, handed the earlier report. A new full round
   runs only when you ask for one or when the fix grows past what was reviewed,
   and it is always a fresh instance, because an instance that has already judged
-  the change is no longer independent of it. How you work with it: you may ask
-  for a full round at any time; each review that fired has its line in the
-  commit body.
+  the change is no longer independent of it. An edit made after a reviewer's
+  last verdict and before the commit goes back to that same instance too,
+  because a verdict covers only the text it read, and a late edit is written
+  with its attention on what it changes, so a new defect in it goes unseen by
+  its author; one that reaches past what was reviewed gets a new full round. How
+  you work with it: you may ask for a full round at any time; each review that
+  fired has its line in the commit body.
 - [Security review](./.claude/skills/adversarial-review/SKILL.md#security-review):
   it exists because "there's still room for an agent-based security review
   _after_ all automated checks have run, similar to how the one-shot workflow is

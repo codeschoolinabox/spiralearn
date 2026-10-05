@@ -106,6 +106,17 @@ Every adversarial review prompt follows this structure:
   fresh instance of the same agent run, handed the earlier instance's report and
   the diff. A discard-and-retry after an AR-4 PAUSE (the bullet above) is not a
   fix round; it gets a full AR-4. A full round is always a fresh instance.
+- **An edit after a reviewer's verdict goes back to that reviewer before the
+  commit.** A discard-and-retry after an AR-4 PAUSE stays a full AR-4. Any other
+  edit that answers a finding is a fix round whenever it is made (the bullet
+  above), and is re-verified before the commit that carries it. Any other change
+  made after a reviewer's last verdict and before the commit that carries it — a
+  reflow, a wording of the author's own, however small — is re-verified by the
+  instance whose verdict it follows, handed its own diff against the text that
+  instance last read (so keep a copy at each verdict), with the fix round's
+  fresh-instance fallback; where it touches anything outside what that instance
+  has reviewed, the change grows and a full round runs (the bullet above).
+  Either way every line the commit changes is one a reviewer has read.
 - Never skip a PAUSE verdict — it exists to protect the codebase
 - **Cite the ruling you are resolving against.** A resolution that appeals to
   what the human, an AR, or a prior decision settled produces the record — see

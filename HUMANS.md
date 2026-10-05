@@ -909,6 +909,27 @@ that section gives the lookups.
   [the `phase-0` skill's twins.md § The twin-doc value](./.claude/skills/phase-0/twins.md#the-twin-doc-value)
   names. How you work with it: a divergence between a change and its twin comes
   to you as a FLAG, and which of the two is wrong is your call.
+- [Review nodes — trial work only](./.claude/skills/adversarial-review/SKILL.md#review-nodes--trial-work-only),
+  [the full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review--trial-work-only)
+  and [the checklists](./.claude/skills/adversarial-review/checklists.md): in
+  trial work each review reads one kind of artifact against a checklist for that
+  kind — eight of them, from the README and twins to the full review — because a
+  review that reads every kind of artifact against one list spends its attention
+  evenly where the risks are not even. Each checklist starts from what the
+  deterministic checks printed — the `signal:` lines and the evidence bundle —
+  so a reviewer's tokens go to what no check can see, and a fresh reviewer gets
+  those lines and the bundle's path rather than the author's summary of them.
+  How you work with it: the `review` dial is yours; at `self` the author runs
+  each checklist, the full review included, and only the security review still
+  runs fresh; a PAUSE from any node comes to you. Not yet ruled: the `signal:`
+  line's form, and its writing by hand until a script prints it; the bundle,
+  until then, as the pasted commands and their summary lines; a full review
+  fanned out by SHA range taking the worst of its verdicts; the full review not
+  running again over its own fix commits; whether the security review reads the
+  full review's fix commits; a `signal:` line counting as open only while its
+  failure, absent at the baseline, still occurs; a node's review line naming its
+  checklist and fresh or self; checklist 2 checking the readings the one-shot
+  listed.
 
 ### reviewer
 
@@ -919,10 +940,12 @@ that section gives the lookups.
   the authoring model's tier
   ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)), and inheriting
   the session's tier is how it does. How you work with it: the model you pick
-  for a session is the tier the `reviewer` runs at — every security review, and
-  until the cutover an AR only where you name the `reviewer` for it, AR-1, AR-3
-  and AR-4 otherwise running at their `ar-N` pins; from the cutover, every
-  review. Every report opens with a `Reviewed as:` line that shows the tier.
+  for a session is the tier the `reviewer` runs at — every security review,
+  every review node and full review of trial work at `review: fresh`, and
+  elsewhere, until the cutover, an AR only where you name the `reviewer` for it,
+  AR-1, AR-3 and AR-4 otherwise running at their `ar-N` pins; from the cutover,
+  every review. Every report opens with a `Reviewed as:` line that shows the
+  tier.
 
 ### commit
 
@@ -1167,13 +1190,11 @@ they surface.
   ask, every ambiguity found), knowing silence takes only a stated default; on
   path A's gate, read the artifacts, every opt-out reason and every reading the
   one-shot listed; on path B, the same, when its gate fires; the lite path, at
-  `ddd: off`, has no gate. Not yet ruled: the Phase-0 review runs AR-1's, AR-2's
-  and AR-3's focus areas as separate reviews until per-artifact checklists
-  exist; a contract is the types, the DOCS data-flow diagram or a public
-  signature; an unanswered ambiguity proceeds on its recommended answer only
-  where a human gate follows, and on path B counts as a contract change; a dial
-  is recommended at its default; on path B, tests already live stay live; a
-  trivial fix stays outside Phase 0.
+  `ddd: off`, has no gate. Not yet ruled: a contract is the types, the DOCS
+  data-flow diagram or a public signature; an unanswered ambiguity proceeds on
+  its recommended answer only where a human gate follows, and on path B counts
+  as a contract change; a dial is recommended at its default; on path B, tests
+  already live stay live; a trivial fix stays outside Phase 0.
 - [Twin documents](./.claude/skills/phase-0/twins.md):
   - [The twin-doc value](./.claude/skills/phase-0/twins.md#the-twin-doc-value):
     the value is settled by asking, and may be a `+` list. `both` is retired

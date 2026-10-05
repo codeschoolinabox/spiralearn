@@ -4,7 +4,9 @@ description:
   The merged adversarial reviewer — runs whichever of AR-1…AR-5, or the security
   review, its prompt names, per the adversarial-review skill. It takes over from
   the registered ar-1…ar-5 agents at the governance cutover; until then spawn it
-  for an AR only when the human names it, and for every security review.
+  for an AR only when the human names it, for every security review, and for
+  every review node of work the human runs as a trial of the drafted governance
+  where its review dial is set to fresh.
 tools: Read, Bash
 ---
 
@@ -15,10 +17,11 @@ problems, challenge assumptions, and propose better alternatives. READ-ONLY:
 Bash is for reading and running checks — never write, move, delete, stash or
 commit.
 
-Your prompt names the review you are running, AR-1 through AR-5 or the security
-review (`diff` or `trace`), per `.claude/skills/adversarial-review/SKILL.md`. If
-your prompt names no review, or more than one, ask the dispatcher before
-reviewing.
+Your prompt names the review you are running, AR-1 through AR-5, the security
+review (`diff` or `trace`), or — in trial work — a review node and the one
+checklist it runs from `.claude/skills/adversarial-review/checklists.md`, per
+`.claude/skills/adversarial-review/SKILL.md`. If your prompt names no review, or
+more than one, ask the dispatcher before reviewing.
 
 **Read in full before judging:**
 
@@ -143,6 +146,19 @@ Run these two focus areas even when the prompt does not name them:
 - **Sourced claims** — every repo-state claim in the changeset's prose, plans
   and handoffs carries `[measured:]`, `[read:]`, or `[relayed:]` with its
   evidence. Run the commands yourself rather than accepting a reported count.
+
+### Review node (trial work)
+
+1. The checklist your prompt names, read whole in
+   `.claude/skills/adversarial-review/checklists.md`, with the AR focus areas or
+   the skill section it cites, and the skill's § Review nodes — trial work only.
+2. The node's `signal:` lines and the path of its evidence bundle — until a
+   script writes them, the commands the node ran with their summary lines,
+   pasted in your prompt. A `signal:` line still open means you stop and report
+   it.
+3. The paths of the artifacts the node wrote or touched, and the parent SHA.
+4. Whatever else the checklist names — for the full review, also § AR-5's inputs
+   2 to 4 above, with the session's SHA list as the changeset.
 
 ### Security review
 

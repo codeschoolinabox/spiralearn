@@ -459,15 +459,18 @@ human gate follows, the human reads them too. Nothing checks them mechanically.
 
 ### What the review checks at Phase 0
 
-Until per-artifact review checklists exist, the review at `review: fresh` is one
-fresh registered `reviewer` run for each kind of artifact the one-shot wrote or
-touched, one review named in each prompt: AR-1's focus areas over the README and
-any twins, AR-2's over the DOCS sketch, the types and the stubs, and AR-3's over
-the skipped test files
-([the `adversarial-review` skill](../adversarial-review/SKILL.md#adversarial-review-protocol)).
-On the lite path, with no README or DOCS, AR-1 does not run and AR-2 covers the
-types and stubs. The AR-3 run — or, where none fires, the AR-2 run — also
-checks:
+The review is a review node
+([the `adversarial-review` skill § Review nodes — trial work only](../adversarial-review/SKILL.md#review-nodes--trial-work-only)):
+at `review: fresh`, one fresh registered `reviewer` run for each kind of
+artifact the one-shot wrote or touched, one checklist named in each prompt —
+[checklist 1](../adversarial-review/checklists.md#1-readme-and-twins) over the
+README and any twins, built on AR-1's focus areas;
+[checklist 2](../adversarial-review/checklists.md#2-docs-sketch-types-and-stubs)
+over the DOCS sketch, the types and the stubs, built on AR-2's; and
+[checklist 3](../adversarial-review/checklists.md#3-skipped-test-files) over the
+skipped test files, built on AR-3's. On the lite path, with no README or DOCS,
+checklist 1 does not run and checklist 2 covers the types and stubs. The
+checklist 3 run — or, where none fires, the checklist 2 run — also checks:
 
 - every opt-out reason is one from the lists above, or an "other" sentence that
   holds for the function;

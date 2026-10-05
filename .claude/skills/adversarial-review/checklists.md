@@ -1,0 +1,142 @@
+# Review checklists — trial work only
+
+One checklist per kind of artifact a review node reads, for work the human runs
+as a trial of the drafted governance
+([the skill's § Review nodes — trial work only](./SKILL.md#review-nodes--trial-work-only)).
+A prompt names one checklist; the reviewer reads it here whole, with the section
+it cites. Each checklist starts from what the node's deterministic checks
+printed — its `signal:` lines and its bundle — and spends its reading on what no
+check can see. Each cites the focus areas or the skill section it builds on
+rather than restating them, and adds only what trial work needs. Items marked
+for a `tests` level scale with that dial.
+
+## 1. README and twins
+
+At a Phase-0 or delta node, where the one-shot wrote or touched a `README.md` or
+a twin; the lite path writes neither.
+
+- Start from the static gate's output for these files.
+- [AR-1's focus areas](./SKILL.md#ar-1-design-challenge), over the README and
+  every twin the `twin-doc` value names — at `twin-doc: none` the README is the
+  complete input.
+- Every reading the one-shot listed — an ambiguity it answered with the
+  recommended answer — is named where the human gate will see it.
+
+## 2. DOCS sketch, types and stubs
+
+At a Phase-0, delta or lite node, where the one-shot wrote or touched the
+sketch, the types or a stub.
+
+- Start from `tsc` and `eslint` output for these files.
+- [AR-2's focus areas](./SKILL.md#ar-2-architectural-sketch-challenge), over the
+  sketch, its data-flow diagram
+  ([`phase-0` docs-sketch.md](../phase-0/docs-sketch.md)) and the types. On the
+  lite path there is no sketch, and the types and stubs are the whole input.
+- The types follow
+  [`conventions` § Data types and code types](../conventions/codebase-conventions.md#data-types-and-code-types).
+- Each stub carries its JSDoc, its signature and its own types, and no body
+  beyond a stub.
+- Every reading the one-shot listed about these files is named where the human
+  gate will see it — on the lite path, which has no gate, there is no reading to
+  find: the one-shot waits for the answer
+  ([`phase-0` § Asks before the Phase-0 one-shot](../phase-0/SKILL.md#asks-before-the-phase-0-one-shot)).
+- Each opt-out in a stub's JSDoc gives a reason from the list in
+  [`phase-0` § Test files and opt-outs at Phase 0](../phase-0/SKILL.md#test-files-and-opt-outs-at-phase-0),
+  or an "other" sentence that holds for the function — where no test file was
+  written, so checklist 3 does not run.
+
+## 3. Skipped test files
+
+At a Phase-0, delta or lite node, where the one-shot wrote or touched a test
+file.
+
+- Start from the unit run's three summary lines — `Test Files`, `Tests` and
+  `Errors`
+  ([`conventions` testing.md](../conventions/testing.md#assertions-that-pass-without-asserting))
+  — against the session's baseline: the new and changed tests are skipped, and
+  nothing else went red.
+- [AR-3's focus areas](./SKILL.md#ar-3-test-strategy-challenge), over the suite
+  as a whole: triangulation across it, ZOMBIES order, and a test for each
+  transition of the data-flow diagram.
+- One file per kind of test
+  ([`conventions` § One test file per test type](../conventions/testing.md#one-test-file-per-test-type--trial-work-only)),
+  or the stub's JSDoc opt-out, with a reason from the list or an "other"
+  sentence that holds for the function.
+- At `tests: full`, the property tests have teeth: no tautology, no property
+  that uses the code under test as its own oracle, no generator too narrow to
+  reach the cases that matter. At `tests: base` nothing checks teeth.
+
+## 4. Code
+
+A function's implementation before its commit, where the review is spawned on a
+green handback — once a skill defines that node, or where the gate set the human
+names includes it.
+
+- Start from the `signal:` lines: every one is closed. A review handed an open
+  signal stops there and reports it.
+- [AR-4's focus areas](./SKILL.md#ar-4-implementation-audit), over the
+  function's files against its DOCS sketch, its types and its tests — Fake It
+  residue included, since a hardcoded value can pass a suite that was written
+  whole.
+- Every test added after Phase 0 is additive — no existing assertion changed —
+  and red-first: shown failing before the fix, or catching a named wrong
+  version, a surviving mutant, a shrunk counterexample or a fuzz crash. Each
+  cites the artifact sentence it rests on; an uncited test is a new contract and
+  should have come as a FLAG. Its behaviour is in its name, with no comment.
+- Every gap is closed by a test, never only explained: every uncovered line and
+  branch, and at `tests: full` every surviving or uncovered mutant — except a
+  mutant shown equivalent, named with its reason.
+- A function grown into a folder keeps the DOCS signature at the folder's index
+  file and changes no docs or diagram.
+
+## 5. Handoff
+
+A resumption point and launch prompt, before the human gets them.
+
+- The orientation check of
+  [the `handoff` skill § 3](../handoff/SKILL.md#3-validate-context-free-mandatory):
+  with only the resumption point and the launch prompt, could a fresh agent
+  orient and execute the next step, and where would it stumble, guess or block.
+- Every number in it was measured for it
+  ([§ 2](../handoff/SKILL.md#2-measured-never-remembered)), and the human's last
+  mile
+  ([§ 4](../handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off))
+  is complete.
+
+## 6. Docs and governance
+
+A commit of documentation, governance or prose, reviewed one commit at a time.
+
+- Start from the static gate and `npm run check:governance`, with
+  `npm run test:hooks` and `npm run typecheck:scripts` where they apply.
+- [AR-5's focus areas](./SKILL.md#ar-5-pre-merge-review) scoped to the commit,
+  its loss lens and its sourced-claims check first; where the commit rewrites
+  existing text, the whole account
+  [`lossless-editing` § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary)
+  owes.
+- Each drop is in the body with its reason
+  ([`lossless-editing` § Large-task discipline](../lossless-editing/SKILL.md#large-task-discipline)).
+- Nothing elsewhere goes false on the day the commit lands, and a rule amendment
+  is alone in its commit.
+
+## 7. Transport
+
+A commit that moves, splits or renames.
+
+- Start from the static gate and the unit run.
+- [`lossless-editing` § Large-task discipline](../lossless-editing/SKILL.md#large-task-discipline):
+  copied, then modified in place; every drop listed with its reason; the task
+  inventory's lister re-run at the end and finding nothing new.
+
+## 8. The full review
+
+The session's SHA list
+([the skill's § The full review — trial work only](./SKILL.md#the-full-review--trial-work-only)).
+
+- Start from the deterministic checks the session ran, each pasted with its exit
+  code and its baseline result, and the security review's report.
+- [AR-5's focus areas](./SKILL.md#ar-5-pre-merge-review), over the SHA list:
+  `git show -M <sha>` per commit.
+- Across the list: each commit's review lines are present, each ruling is
+  recorded where [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)
+  puts it, and each replacement of an in-force rule is an opt-in for trial work.

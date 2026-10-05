@@ -130,8 +130,10 @@ encouragement. They cannot be overridden by momentum.
 11. **Invoke the machinery by name** — adversarial reviews run via the
     registered agents `ar-1` through `ar-5`; broad fan-out reads go to Explore
     subagents. Do not substitute in-context self-review for either (on work the
-    human runs as a trial of the drafted governance, the human may set
-    `review: self` —
+    human runs as a trial of the drafted governance, reviews run as review nodes
+    on the registered `reviewer` —
+    [the `adversarial-review` skill § Review nodes — trial work only](./.claude/skills/adversarial-review/SKILL.md#review-nodes--trial-work-only)
+    — and the human may set `review: self` —
     [the `phase-0` skill § Drafted paths — trial work only](./.claude/skills/phase-0/SKILL.md#drafted-paths--trial-work-only)).
     Current-generation agents under-reach for subagents by default; this line is
     the counterweight.
@@ -811,13 +813,18 @@ sub-model dispatch lives in
 [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch). When you dispatch a
 security review, read its § When it runs, § Built-in review commands and § Fixes
 and record yourself
-([the skill's § Security review](./.claude/skills/adversarial-review/SKILL.md#security-review)).
-**You do not need to read each AR-N's focus-area bullet list yourself** — the
-registered `ar-1` through `ar-5` subagents fetch those from the skill when they
-run. You still own each AR-N's **Trigger** and **Provide to agent** lines — both
-live in `DEV.md`, one opening and one closing each `### AR-N` section — read
-just those two lines per gate, not the pointer to the focus areas between them.
-Quick reference below has the mechanics.
+([the skill's § Security review](./.claude/skills/adversarial-review/SKILL.md#security-review));
+when you dispatch a review node in trial work, or run one yourself at
+`review: self`, read
+[its § Review nodes — trial work only](./.claude/skills/adversarial-review/SKILL.md#review-nodes--trial-work-only)
+and the checklist the node names, with the focus areas or the skill section it
+cites. For an AR dispatched to `ar-1`…`ar-5`, **you do not need to read each
+AR-N's focus-area bullet list yourself** — the registered `ar-1` through `ar-5`
+subagents fetch those from the skill when they run. You still own each AR-N's
+**Trigger** and **Provide to agent** lines — both live in `DEV.md`, one opening
+and one closing each `### AR-N` section — read just those two lines per gate,
+not the pointer to the focus areas between them. Quick reference below has the
+mechanics.
 
 Quick reference:
 

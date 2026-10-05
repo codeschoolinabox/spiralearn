@@ -6,7 +6,9 @@ description:
   registered reviewer by name. Each AR's Trigger, Skip and Provide lines are in
   DEV.md's AR sections. It also carries the levelled security review (off · diff
   · trace) and its three threat models, run by the registered reviewer where the
-  human set a level.
+  human set a level; and, for work the human runs as a trial of the drafted
+  governance, the review nodes, the full review and one checklist per kind of
+  artifact (checklists.md), run at the review dial.
 ---
 
 # adversarial-review
@@ -54,9 +56,12 @@ then responds to each concern before proceeding.
 Tool-specific examples:
 
 - **Claude Code**: invoke the registered reviewer agents `ar-1` through `ar-5`
-  by name — they carry the role, constraints, and output format below. Fall back
-  to a general-purpose subagent with the prompt structure pasted in only where
-  the registered agents are unavailable.
+  by name — they carry the role, constraints, and output format below; in work
+  the human runs as a trial of the drafted governance, the registered `reviewer`
+  runs each review node at `review: fresh` instead
+  ([§ Review nodes — trial work only](#review-nodes--trial-work-only)). Fall
+  back to a general-purpose subagent with the prompt structure pasted in only
+  where the registered agents are unavailable.
 
 ### Agent Prompt Structure
 
@@ -366,8 +371,8 @@ here today: its `sonarjs` rules overlap some checklist items below, and the
 items stay.
 
 It is always run by a fresh registered `reviewer`, whatever the `review` dial
-says — that dial (`fresh` or `self`) names who runs the review each commit gets
-on its way in where the human runs work under the dials, and does not reach this
+says — that dial (`fresh` or `self`) names who runs each review node and the
+full review where the human runs work under the dials, and does not reach this
 one. Spawn it with no `model` parameter and name the review in the prompt:
 "security review (diff)" or "security review (trace)".
 
@@ -522,8 +527,10 @@ on its way in — its deterministic checks; the reviews such a commit fires, whi
 under `ceremony` are the ARs whose Trigger lines it meets at the work's level,
 or for documentation-only work the gate set its campaign names
 ([DEV.md § ceremony](../../../DEV.md#ceremony)), and, in work the human runs as
-a trial of the drafted governance, the gate set the human named for it, its
-review run by whoever the `review` dial names
+a trial of the drafted governance, the review node its path owes
+([§ Review nodes](#review-nodes--trial-work-only)) (for a function's
+implementation, until a skill defines its node, the gate set the human named for
+it), its review run by whoever the `review` dial names
 ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line))
 — and then, before the commit that carries the fix, the re-verify by the
 reviewer instance that raised the finding
@@ -533,3 +540,71 @@ reads these fix commits with the rest of the session's SHA list. The final
 verdict is recorded as a review line —
 `security trace CONSIDER 85% — 2 concerns: 2 fixed` — in the body of the next
 commit the campaign makes.
+
+## Review nodes — trial work only
+
+This section applies only to work the human runs as a trial of the drafted
+governance — its commit bodies carry the dials and no `ceremony`
+([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
+There a review node is the review a piece of work gets, at one of these points:
+a Phase 0 on path A, path B or the lite path
+([the `phase-0` skill § Drafted paths — trial work only](../phase-0/SKILL.md#drafted-paths--trial-work-only));
+a function's implementation, once a skill defines that node; a handoff; a commit
+of documentation, governance or prose; a move, split or rename; and
+[§ The full review](#the-full-review--trial-work-only) below. The nodes take the
+place of the ARs that [DEV.md § AR-1](../../../DEV.md#ar-1-design-challenge),
+[§ AR-2](../../../DEV.md#ar-2-architectural-sketch-challenge),
+[§ AR-3](../../../DEV.md#ar-3-test-strategy-challenge) and
+[§ AR-4](../../../DEV.md#ar-4-implementation-audit) trigger, and at
+`review: fresh` run on the registered `reviewer` rather than `ar-1` … `ar-4`;
+until a skill defines the implementation node, a function's implementation gets
+the gate set the human names for it. AR-5 runs as the full review. The security
+review is unchanged.
+
+A review node runs at the `review` dial:
+
+- **`fresh`** — a context-free registered `reviewer`, spawned with no `model`
+  parameter, its prompt naming one checklist from
+  [checklists.md](./checklists.md). Where a node wrote several kinds of artifact
+  — a Phase-0, delta or lite node — one fresh run per kind it wrote or touched,
+  checklists 1 to 3; elsewhere one run for the node. In a fan-out the
+  orchestrator spawns it, never the worker.
+- **`self`** — the author runs the same checklist in its own context and records
+  the verdict the same way.
+
+It runs after the node's deterministic checks pass and before its commit, where
+it has one: no reviewer spawns while a check is red where it was green at the
+session's baseline, or while a `signal:` line is open — one whose failure did
+not occur at the baseline and still occurs on the current tree. Its inputs are
+the artifacts' paths, the parent SHA, the node's `signal:` lines and its
+evidence bundle, and whatever the checklist names. A `signal:` line names one
+machine-named failure — a rule id, a test name, a mutator — with its file and
+line, `signal: <check> <id> <file>:<line>`. Until a script prints them and
+writes the bundle to a path, the author writes one per failing check by hand,
+and the bundle — the commands the node ran with their summary lines, verbatim —
+is pasted in the prompt. Verdicts are resolved per
+[§ Resolution Rules](#resolution-rules) — fix rounds and residuals go back to
+the same instance, and a PAUSE goes to the human — and each run is one review
+line in the commit body, naming its checklist and whether it ran fresh or self.
+
+## The full review — trial work only
+
+In work the human runs as a trial of the drafted governance, AR-5 runs as the
+full review: at the end of a session, over the session's SHA list
+(`git show -M <sha>` per commit), after the security review — and, as
+[DEV.md § AR-5](../../../DEV.md#ar-5-pre-merge-review)'s Trigger states, at a
+mid-session tier downgrade with work not yet reviewed — with
+[checklist 8](./checklists.md#8-the-full-review). It is handed what that
+section's Provide line names, the SHA list standing for the changeset. At
+`review: fresh` it is a fresh registered `reviewer` with no `model` parameter;
+where one reviewer cannot read the list whole, one fresh reviewer per range of
+SHAs, the session's verdict the worst of theirs, and each range's findings
+re-verified by the instance that raised them. At `review: self` the author runs
+it — the one place the dial reaches what AR-5 does for other work. Each of its
+fixes passes the gates [§ Fixes and record](#fixes-and-record)'s first sentence
+names, the session's deterministic checks run again over the tree it makes, and
+the instance that raised the finding re-verifies it, all before it lands; the
+full review does not run again over its own fix commits unless the human asks or
+a fix grows ([§ Resolution Rules](#resolution-rules)). Its verdict is a review
+line — `full review CONSIDER 85% — 6 concerns: 6 fixed` — in the body of the
+session's next commit.

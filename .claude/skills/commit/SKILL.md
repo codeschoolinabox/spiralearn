@@ -117,7 +117,7 @@ The keys a settings line can carry, in this order, separated by `·`:
 | `ceremony`  | `medium` · `full` · `light`, with `(AR-n n/a)` notes; `unset` when the human did not answer | the human's alone                                                             | which ARs fire — [DEV.md § ceremony](../../../DEV.md#ceremony); until the governance cutover                                                                                                                                                                                  |
 | `ddd`       | `on` · `off`                                                                                | the human's                                                                   | `off` is the lite Phase 0: types, JSDoc'd stubs and skipped tests, with no README, DOCS or twins and no human gate                                                                                                                                                            |
 | `tests`     | `full` · `base`                                                                             | the human's                                                                   | `base` runs example and property tests (or a JSDoc opt-out) with coverage; `full` adds Stryker, and — once Jazzer.js and a long fast-check script are in `package.json` — long fast-check runs and a fuzz step (or a JSDoc opt-out); until then `full` is `base` plus Stryker |
-| `review`    | `fresh` · `self`                                                                            | the human's                                                                   | who runs the review each commit gets on its way in: a context-free registered `reviewer`, or the author                                                                                                                                                                       |
+| `review`    | `fresh` · `self`                                                                            | the human's                                                                   | who runs each review node and the full review: a context-free registered `reviewer`, or the author                                                                                                                                                                            |
 | `security`  | `trace` · `diff` · `off`                                                                    | the human's                                                                   | [`adversarial-review` § Security review](../adversarial-review/SKILL.md#security-review)                                                                                                                                                                                      |
 | (direction) | `prospective` · `retrospective`, which is blocked                                           | the agent states it                                                           | [DEV.md § Prospective and retrospective documentation](../../../DEV.md#prospective-and-retrospective-documentation)                                                                                                                                                           |
 
@@ -130,10 +130,12 @@ puts work into the trial nor sets a dial for new work. The table defines each
 value, not its procedure: the lite Phase 0, paths A and B and the Phase 0
 opt-outs are in
 [the `phase-0` skill § Drafted paths — trial work only](../phase-0/SKILL.md#drafted-paths--trial-work-only);
-the property and Stryker steps and the per-commit review outside Phase 0 are
-written in later skills, and until they land, work run under the dials follows
-the gate set the human names for it. From the cutover `ceremony` retires and
-every dial is recorded, an unset one at its default.
+the per-commit review is a review node of
+[the `adversarial-review` skill](../adversarial-review/SKILL.md#review-nodes--trial-work-only);
+the property and Stryker steps outside Phase 0 are written in a later skill, and
+until it lands, implementation under the dials follows the gate set the human
+names for it. From the cutover `ceremony` retires and every dial is recorded, an
+unset one at its default.
 
 The commit-msg hook finds the line by `work:` … `twin-doc:` … the direction word
 (`scripts/lib/check-commit-message/find-settings-line.mjs`) and checks only that

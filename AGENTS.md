@@ -1036,11 +1036,16 @@ lives in the
 [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#adversarial-review-protocol).
 When you dispatch a security review, read its § When it runs, § Built-in review
 commands and § Fixes and record yourself
-([the skill's § Security review](./.claude/skills/adversarial-review/SKILL.md#security-review)).
-**You do not need to read each AR-N's focus-area bullet list yourself** — the
-registered `ar-1` through `ar-5` subagents fetch those from the skill when they
-run. You still own each AR-N's **Trigger** and **Provide to agent** lines — both
-live in `DEV.md`, one opening and one closing each `### AR-N` section (e.g.
+([the skill's § Security review](./.claude/skills/adversarial-review/SKILL.md#security-review));
+when you dispatch a review node in trial work, or run one yourself at
+`review: self`, read
+[its § Review nodes — trial work only](./.claude/skills/adversarial-review/SKILL.md#review-nodes--trial-work-only)
+and the checklist the node names, with the focus areas or the skill section it
+cites. For an AR dispatched to `ar-1`…`ar-5`, **you do not need to read each
+AR-N's focus-area bullet list yourself** — the registered `ar-1` through `ar-5`
+subagents fetch those from the skill when they run. You still own each AR-N's
+**Trigger** and **Provide to agent** lines — both live in `DEV.md`, one opening
+and one closing each `### AR-N` section (e.g.
 [DEV.md § AR-1](./DEV.md#ar-1-design-challenge)) — read just those two lines per
 gate, not the pointer to the focus areas between them.
 

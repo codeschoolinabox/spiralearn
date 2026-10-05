@@ -39,7 +39,12 @@ exactly where it would stumble, guess, or block. Apply its must-fix findings
 before the handoff is final. The author holds all the context the next agent
 lacks and is structurally blind to their own gaps — this step is the one that
 catches them, and it is the one most often skipped because writing the handoff
-feels like finishing. Only the human waives it.
+feels like finishing. Only the human waives it. In work the human runs as a
+trial of the drafted governance, the check runs at the `review` dial as the
+handoff's review node
+([the `adversarial-review` skill's checklist 5](../adversarial-review/checklists.md#5-handoff)):
+at `fresh`, a context-free agent, as above; at `self` — the human's waiver that
+rule names — the author runs checklist 5 on its own handoff.
 
 ## 4. Hand the swap to the human — an agent never hands itself off
 

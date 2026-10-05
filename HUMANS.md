@@ -1311,7 +1311,9 @@ they surface.
   user-visible change reaches you as a FLAG with the action to take, the
   observation to expect and the dev-server port, and the worker resumes with
   what you saw, verbatim; the tripwire brings a function to you when one signal
-  repeats across attempts or a sixth reroll would start.
+  repeats across attempts or a sixth reroll would start. Not yet ruled: a line
+  only a browser test reaches can never pass step 5, so such a function reaches
+  you through the tripwire, perhaps only after six attempts.
 - [Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll): a fix keeps
   the worker's context because a failure nameable in one sentence needs nothing
   more; a reroll starts a fresh worker with the Phase 0 artifacts and one line
@@ -1344,6 +1346,36 @@ they surface.
   as a 🔍 checkpoint, where your ruling had the cluster's own check build
   whenever an edited file is build-reachable; browser-split tests stay skipped
   until that point too.
+
+### fanout
+
+- [1. Decompose from the type-defined DAG](./.claude/skills/fanout/SKILL.md#1-decompose-from-the-type-defined-dag):
+  everything the DAG allows runs in parallel, because serializing it wastes your
+  wall-clock and saves no tokens; a type edge, or a coupling the sweep cannot
+  clear, serializes that pair only. How you work with it: you may override to
+  synchronous at any time
+  ([AGENTS.principal.md § Orchestrated delegation](./AGENTS.principal.md#orchestrated-delegation)).
+- [6. Trial work only](./.claude/skills/fanout/SKILL.md#6-trial-work-only): you
+  approve the DAG and the briefs in plan mode before any worker starts, because
+  a brief is the whole of what a fresh worker is told about its task; the
+  orchestrator re-runs each worker's checks itself, because a reported pass is a
+  claim; and it tallies the signals across functions so that a failure that
+  keeps coming back becomes a sensor rather than a longer guide. How you work
+  with it: read the briefs at the plan, and rule on each sensor proposal — a
+  lint rule or a test before a guide line; setting `review: self` also drops the
+  fresh check of the launch prompts. Not yet ruled: the tally kept in the plan's
+  ledger, digest lines included, until a script writes the trial log;
+  `review: self` waiving that fresh check, read from the AGENTS files' framing
+  of launch prompts as a handoff; a red re-run or a broken seam going to a fresh
+  worker, in a commit of its own.
+
+### handoff
+
+- [3. Validate context-free (mandatory)](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory):
+  a handoff is checked by a reader with none of the author's context, because
+  the author cannot see what only lives in its own. How you work with it: in
+  trial work, `review: self` is your waiver of that reader — the author then
+  runs checklist 5 on its own handoff.
 
 ---
 

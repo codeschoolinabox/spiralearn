@@ -1,26 +1,28 @@
 ---
 name: fanout
 description:
-  Launch an orchestrated worker fan-out with measured baselines in every brief.
+  Launch an orchestrated worker fan-out with measured baselines in every brief —
+  and, in trial work, the orchestrator's duties through the wave, from the first
+  build to the steps after the last DONE.
 ---
 
 # fanout
 
 Run the orchestrated delegation fan-out per the AGENTS files' § Orchestrated
 delegation — this skill is the launch checklist, not a replacement for that
-section.
+section; § 6 adds, for trial work, the orchestrator's duties through the wave.
 
 ## 1. Decompose from the type-defined DAG
 
 Dispatch is mechanical: read the dependency DAG the human locked at the Phase-0
 → Phase-1 gate. A type edge serializes that pair. Everything else runs PARALLEL
 BY DEFAULT — serializing work the DAG allows in parallel wastes the human's
-wall-clock and saves no tokens (human ruling 2026-07-29). Before launching,
-sweep the candidates for non-type couplings (environment colocation,
-frozen-singleton or registration order, semantic protocol): a cleared sweep
-launches parallel; a coupling you cannot clear serializes THAT PAIR only, never
-the wave; a hidden dependency the types cannot see is a `types.ts` modeling gap
-to surface, not a reason to go serial.
+wall-clock and saves no tokens. Before launching, sweep the candidates for
+non-type couplings (environment colocation, frozen-singleton or registration
+order, semantic protocol): a cleared sweep launches parallel; a coupling you
+cannot clear serializes THAT PAIR only, never the wave; a hidden dependency the
+types cannot see is a `types.ts` modeling gap to surface, not a reason to go
+serial.
 
 ## 2. Measure the baselines, paste the output
 
@@ -56,3 +58,62 @@ with the reviewer's proposed resolution while every independent thread keeps
 moving. The orchestrator reads committed contracts at DAG joins to catch
 seam-slop, writes no per-worker churn, and serializes its own spine edits.
 🔍-bearing (user-observable) increments never fan out.
+
+## 6. Trial work only
+
+In work the human runs as a trial of the drafted governance — its commit bodies
+carry the dials and no `ceremony`
+([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line))
+— each worker runs [the `one-shot` skill](../one-shot/SKILL.md)'s cluster, and
+for that work:
+
+- **Plan mode first**, with its Plan-agent pass — short, because Phase 0 settled
+  the design: the DAG and the worker briefs, which the human approves before any
+  worker spawns.
+- **Before the first worker spawns**, the orchestrator builds once and records
+  the hashes, as
+  [`one-shot` § After the last DONE](../one-shot/SKILL.md#after-the-last-done)
+  gives them, and starts the one dev server it runs
+  ([`one-shot` § Reports](../one-shot/SKILL.md#reports)).
+- **Every brief carries** the settings line, its dials included, the Phase 0
+  commit's SHA, the cluster's commands as
+  [`one-shot` § What runs today](../one-shot/SKILL.md#what-runs-today) gives
+  them, the `signal:` line form, the attempt digest — empty for a first attempt
+  — and the skills to load first: `one-shot`, `conventions` and `commit`, less
+  any the worker's definition already preloads.
+- **Rerolls and the tripwire** go as
+  [`one-shot` § Fix or reroll](../one-shot/SKILL.md#fix-or-reroll) gives them:
+  the orchestrator adds each `BLOCKED — REROLL:` line to the function's digest
+  and, unless the tripwire fires, spawns the fresh worker.
+- **The review.** On a `BLOCKED — REVIEW:` report at `review: fresh`, the
+  orchestrator runs step 9's review node
+  ([`one-shot` § The cluster](../one-shot/SKILL.md#the-cluster)): a fresh
+  `reviewer` on [checklist 4](../adversarial-review/checklists.md#4-code),
+  handed the report's files, parent SHA, `signal:` lines and bundle — the
+  commands and summary lines the report pasted. A fix round's REVIEW goes back
+  to the instance that raised the findings
+  ([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules)),
+  and a PAUSE goes to the human (§ 5).
+- **The re-run.** After each DONE the orchestrator re-runs the commands the
+  report pasted — step 3's prettier with `--check`, not `--write`, and step 8's
+  with `-- --force`, so Stryker retests every mutant rather than reading the
+  worker's incremental file — and judges them against § 2's baselines; and it
+  reads the committed contract at each DAG join. A red re-run or a broken seam
+  goes to a fresh worker for that function, through the cluster's gates, in a
+  commit of its own, as
+  [`one-shot` § After the last DONE](../one-shot/SKILL.md#after-the-last-done)
+  fixes a failing browser test.
+- **After the last DONE**, the browser-split tests and the second build, as that
+  section gives them.
+- **The tally.** The orchestrator keeps every `signal:` line from every DONE,
+  and every digest line, in its plan's ledger until a script writes the trial
+  log; when one recurs across functions it proposes a sensor — a lint rule or a
+  test first, a guide line last — and the human decides.
+- **User-visible changes fan out too.** § 5's last rule does not apply: a
+  worker's FLAG carries the action and the observation to expect
+  ([`one-shot` § Reports](../one-shot/SKILL.md#reports)), and the orchestrator
+  adds its dev server's port, puts it to the human and resumes the worker with
+  the observation, verbatim.
+- **§ 4's check runs at the `review` dial:** a fresh agent at `fresh`, as
+  written; at `self` the orchestrator runs the same check on its own launch
+  prompts.

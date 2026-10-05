@@ -773,12 +773,11 @@ for humans to learn why this repository's workflows & conventions are the way
 they are (not the history that got here!) and help them work agentially within
 this codebase." Each rule binds from the skill or agent definition it links to;
 nothing here is an agent instruction, and "not yet ruled:" marks the agent's own
-readings. Who ruled a rule, when and in what words is in the commit that landed
-it, not here; until an entry is next edited it may still carry its ruling, its
-history and an older marker for the agent's readings ("The agent's readings, not
-ruled:"). This section is the third home
-[DEV.md § Ruling provenance](./DEV.md#ruling-provenance) names, and that section
-gives the lookups.
+readings. Who ruled a rule, when and in what words is in git, not here — in the
+commit that landed the rule, or, for a rule moved into a skill from DEV.md, in
+DEV.md's history, or in an earlier revision of this file. This section is the
+third home [DEV.md § Ruling provenance](./DEV.md#ruling-provenance) names, and
+that section gives the lookups.
 
 ### lossless-editing
 
@@ -1073,17 +1072,23 @@ they surface.
 ### phase-0
 
 - [Phase 0: Documentation Specification (before any code)](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code):
-  the three steps are named for the artifact each produces (human ruling
-  2026-08-04, **narrowed** 2026-08-13) — but "a step number and a deliverable
-  are the same thing" is false on the default path, and saying so is what keeps
-  the rest of the sentence usable; the artifact order binds even where a step's
-  deliverable is a recorded answer rather than a file (human ruling 2026-08-13).
+  the three steps are named for the artifact each produces, so a step number and
+  a deliverable are the same thing at 0.1 and 0.3 — but not at 0.2, which on the
+  default path produces no file; the skill says so outright, because a reader
+  who took the step number for the deliverable would look for a 0.2 file that is
+  not there. The artifact order binds even where a step's deliverable is a
+  recorded answer, because the order is about asking before the types lock, not
+  about what each step leaves in the tree. How you work with it: the twin ask
+  reaches you before any types do, on every path but the lite one (`ddd: off`),
+  which writes no twin; on those paths, types that arrive without a twin ask put
+  to you mean 0.2 was skipped ([§ Verification rituals](#verification-rituals)).
 - [0.1. README.md — and the ubiquitous language inside it](./.claude/skills/phase-0/SKILL.md#01-readmemd--and-the-ubiquitous-language-inside-it):
-  the ubiquitous language is established inside 0.1 (human ruling 2026-08-04).
+  the glossary is established inside 0.1, not as a step of its own, because it
+  is the naming contract the README's own prose is written in.
 - [0.2. The twin — and the twin ask that settles whether one is owed](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed):
-  the twin ask (human ruling 2026-08-11, the epistemology strip); silence
-  resolves to `none` (human ruling 2026-08-11), and two asymmetries make its
-  divergence from `ceremony` correct, both checkable rather than asserted:
+  the twin ask opens with "are any twin docs required?", and its silence
+  resolves to `none`; two asymmetries make that divergence from `ceremony`
+  correct, both checkable rather than asserted:
   1. **Record-default versus work-default.**
      [DEV.md § ceremony](./DEV.md#ceremony) separates them explicitly: silence
      answers for the _work_ (it runs at `medium`) but not for the _record_, so
@@ -1096,250 +1101,160 @@ they surface.
      a session boundary. Two questions whose windows differ that much cannot
      resolve silence identically.
 
-  Underneath both: `ceremony` is the human's **alone**, so filling it after
-  silence would attribute to them a decision they never made. `twin-doc` has
-  always been agent-statable at its default, and this ruling puts an ask in
-  front of it **without transferring sole authority** — which is the only reason
-  the same ruling can direct the agent to record `none` when nobody answered.
+  Underneath both: `ceremony` is yours **alone**, so filling it after silence
+  would attribute to you a decision you never made. `twin-doc` has always been
+  agent-statable at its default, and the twin ask puts a question in front of it
+  **without transferring sole authority** — which is the only reason the agent
+  may record `none` when nobody answered.
 
-  The answer is re-asked, not remembered (human ruling 2026-08-13). The bound
-  resolves per value, not per module (adopted 2026-09-01 under AR-1's challenge;
-  not separately ruled); the partial state was already reachable at the retired
-  `both`, where two documents were owed and one could be missing; the list form
-  makes it expressible rather than creating it. Finding the twin is a lookup,
-  not a search (human ruling 2026-08-13). (This closes a gap recorded earlier
-  the same day, when nothing fixed a twin's location and the bound above was
-  therefore inert. One row — `learner` and `teacher` — is still deliberately
-  unnamed; the bound holds for every named row, which is `machine`, `data` and
-  `user`. Only `machine` and `user` have ever been owed by a module [measured
-  2026-09-01: `git log --all --format=%B | grep -c 'twin-doc: data'` → 0]. The
-  enumeration in this parenthesis is a reading order; the canonical order binds
-  the recorded value, not prose.)
+  The answer is re-asked, not remembered, because a plan file is not a record
+  and a session can end between the ask and the commit. Finding the twin is a
+  lookup, not a search: a twin lives beside its module's README under the name
+  its row gives it, so "does a twin exist?" has one place to look. Not yet
+  ruled: the bound that keeps an existing twin standing resolves per value, not
+  per module — a module can hold one twin and owe another, and silence leaves
+  standing exactly the values whose artifacts are present.
 
-  **The accepted cost, recorded so it is not rediscovered as a defect** (human
-  ruling 2026-08-13). Four things are true and were in view when this was ruled:
-  at `twin-doc: none` a deliberate "no" and an unanswered ask are
-  **indistinguishable in the record**; so, for the same reason, are an ask that
-  was put and one that was **never put at all**, which makes a skipped 0.2
-  invisible to any check reading only the record — the human who was or was not
-  asked is the observation channel that still discriminates, which is why
-  [HUMANS.md § Verification rituals](#verification-rituals) asks them that
-  first; the working tree carries **no artifact for the step at all**, so
-  [DEV.md § Ruling provenance](./DEV.md#ruling-provenance)'s "the document
-  states the rule, the body is its timestamp" bites here; and the stripped
-  block's **Falsified if** field was this repo's only falsification-condition
-  mechanism, so the vocabulary for "the condition under which a standing
-  decision stops holding" leaves with it. None is re-opened by finding it again;
-  re-opening takes a new ruling.
+  **The four accepted costs.** At `twin-doc: none` a deliberate "no" and an
+  unanswered ask look the same in the record, and so do an ask that was put and
+  one never put; the working tree carries no artifact for the step, so the
+  commit body is its only record — "the document states the rule, the body is
+  its timestamp" ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)); and
+  the removed `## Epistemology` README block's **Falsified if** field, this
+  repo's only falsification-condition mechanism, went with the block. How you
+  work with it: you are the one observation channel that tells a "no" from a
+  skipped ask, which is why [§ Verification rituals](#verification-rituals) asks
+  you first whether you were asked; finding one of these costs again re-opens
+  nothing — only a new ruling from you does. The ask itself is yours to answer:
+  "no" ends it, "yes" brings a second question about which model, and silence
+  records `none` unless a twin already exists.
 
 - [0.3. types.ts, the DOCS.md sketch, and the tests](./.claude/skills/phase-0/SKILL.md#03-typests-the-docsmd-sketch-and-the-tests):
-  the tests are written for real and committed skipped (human ruling
-  2026-08-04). This was chosen over a plan-only test list, which duplicates the
-  thinking without banking it, and over a live red suite, which would expire
-  Fake It immediately — see
-  [DEV.md § Fake It (Till You Make It)](./DEV.md#fake-it-till-you-make-it).
+  the tests are written for real and committed skipped, because a plan-only test
+  list duplicates the thinking without banking it, and a live red suite would
+  expire Fake It immediately — see
+  [DEV.md § Fake It (Till You Make It)](./DEV.md#fake-it-till-you-make-it). How
+  you work with it: at the Phase-0 gate, read the skipped tests against what you
+  meant the module to do.
 - [Drafted paths — trial work only](./.claude/skills/phase-0/SKILL.md#drafted-paths--trial-work-only):
-  the paths, their gates and fix-or-reroll come from the workflow the human
-  adopted (human ruling 2026-10-02: "ok, make that our current working
-  version."); tests first stays and the one-test-at-a-time cycle goes (human
-  rulings 2026-10-01: "remove TDD entirely" and "Yes, tests-first stays"); the
-  opt-out reasons, where they live and how they are checked (human rulings
-  2026-10-02: "Named list + 'other: …' (Recommended)", "The stub's JSDoc
-  (Recommended)" and "Reading only"); a fuzz harness or an opt-out for every
-  unit at `tests: full` (human ruling 2026-10-02: "Every full unit, JSDoc
-  opt-out (Recommended)"); no teeth check at `tests: base` (human ruling
-  2026-10-02: "this is a 'yolo' mode for building fast and accepting the
-  risks."); the asks before the one-shot (human ruling 2026-10-03: "should there
-  be a phase 0 skill or agent that knows to ask things like that? then the dev
-  just needs to quickly say what they mean if you find them?"). Path B and its
-  human gate only on a contract change (human ruling 2026-10-01: "ok", on a
-  delta Phase 0 for changes to existing code with a human gate only when a
-  contract changed, with "let's revisit this after the trial using data from the
-  run"); the twin ask unchanged (human ruling 2026-10-01: "yes to twins staying
-  the same"). The agent's readings, not ruled: the Phase-0 review runs AR-1's,
-  AR-2's and AR-3's focus areas as separate reviews until per-artifact
-  checklists exist; a contract is the types, the DOCS data-flow diagram or a
-  public signature; an unanswered ambiguity proceeds on its recommended answer
-  only where a human gate follows, and on path B counts as a contract change; a
-  dial is recommended at its default; on path B, tests already live stay live; a
+  these paths are for trial work, which runs under the dials
+  ([§ commit](#commit) above). The one-test-at-a-time cycle goes because, in
+  your words, "I am sick of how slow and not necessarily better the
+  one-test-at-a-time thing was"; tests first stays — the suite is still written,
+  skipped, before the code. The asks come before the one-shot so that, in your
+  words, "the dev just needs to quickly say what they mean". The opt-out reasons
+  come from a named list plus "other" and live in the stub's JSDoc, beside the
+  function they excuse; the review reads them, and you do where a human gate
+  follows, and nothing checks them mechanically —
+  `git grep -nE 'No (property tests|fuzz harness)' -- scripts eslint-rules .husky .claude/hooks`
+  finds nothing. No one checks that properties have teeth at `tests: base` — in
+  your words, "this is a 'yolo' mode for building fast and accepting the risks."
+  Path B — a delta to existing code — has a human gate only when there is
+  something new for you to approve: a changed contract, a reading the one-shot
+  listed, or a twin answer that came late; a delta with none of these brings
+  nothing new, and the trial's data may move that line. How you work with it:
+  answer the one batched ask (the dials you have not set, the gate set, the twin
+  ask, every ambiguity found), knowing silence takes only a stated default; on
+  path A's gate, read the artifacts, every opt-out reason and every reading the
+  one-shot listed; on path B, the same, when its gate fires; the lite path, at
+  `ddd: off`, has no gate. Not yet ruled: the Phase-0 review runs AR-1's, AR-2's
+  and AR-3's focus areas as separate reviews until per-artifact checklists
+  exist; a contract is the types, the DOCS data-flow diagram or a public
+  signature; an unanswered ambiguity proceeds on its recommended answer only
+  where a human gate follows, and on path B counts as a contract change; a dial
+  is recommended at its default; on path B, tests already live stay live; a
   trivial fix stays outside Phase 0.
-- [Twin documents](./.claude/skills/phase-0/twins.md), moved from DEV.md with
-  their rulings and history:
+- [Twin documents](./.claude/skills/phase-0/twins.md):
   - [The twin-doc value](./.claude/skills/phase-0/twins.md#the-twin-doc-value):
-    settled by asking (human ruling 2026-08-11, the epistemology strip); the `+`
-    list (human ruling 2026-09-01); `data` a software value only (human ruling
-    2026-09-01); the criterion for admitting a value (adopted 2026-09-01 under
-    AR-1's challenge; not separately ruled). The history and evidence:
+    the value is settled by asking, and may be a `+` list. `both` is retired
+    because a quantifier names no model: a search for `machine` misses every
+    record that owed a machine twin through `both`, and no quantifier value can
+    repair that — `all` would inherit the same blindness and widen silently the
+    first time a value is added. Putting the newest value first in canonical
+    order would reduce one value's exposure and leave the form broken for the
+    others.
 
-    **The ground for retiring it [`both`] is measured, not stylistic.**
-    `git log --all --grep='twin-doc: machine'` returns 40 commits — 39 genuine
-    settings-line records and one that only discusses the value in prose — and
-    misses all 31 that record `twin-doc: both`, every one of which is
-    `work: software` and so owed a machine twin [all measured 2026-09-01; the
-    corpus moves, so re-measure rather than quoting these] — so the corpus
-    under-reports machine twins by nearly half, and no quantifier value can
-    repair that. Renaming it `all` was considered and rejected: it inherits the
-    same blindness, and it re-runs the silent widening the first time a fourth
-    value lands.
+    The twin-value grep is flattened, anchored and ASCII-only inside its
+    brackets because each simpler form fails: a settings line wraps, so a
+    line-anchored grep misses a list broken across lines; an unanchored pattern
+    over a flattened body crosses into prose; and a `·` inside a bracket
+    expression is well-defined only under a UTF-8 locale, so the form takes the
+    separator as an alternation instead. Separating by field rather than by
+    record would emit two lines per commit and leave every match unattributed.
 
-    **Three traps were found by mutation-testing this before publishing it, and
-    each one shipped in a draft first** — the counts below are measured; the
-    claim about drafts is this author's own record rather than a repo fact.
-    Separating by _field_ rather than by record emits two lines per commit and
-    leaves every match unattributed. An unanchored `twin-doc:.*machine` over a
-    flattened body crosses into prose and reported **29** records of `data`, a
-    value with **zero**. And putting `·` inside a bracket expression — `[-·]`,
-    `[^·-]` — makes the command **locale-dependent**: under `LC_ALL=C` it
-    returned 4 where it should return 39, because a multibyte character in a
-    bracket expression is only well-defined under a UTF-8 locale. The form above
-    [in twins.md] is ASCII-only inside its brackets and takes the separator as
-    an alternation instead, so it gives the same answer under both. Its passing
-    conditions: counts on ground truth, one line per commit, a fixture whose
-    settings line breaks mid-list still matches, a value that is not first in
-    its list still matches, and a prose-only body does not.
-
-    **The hazard is latent, not yet realized** — no settings line in the corpus
-    currently wraps inside `twin-doc` [measured 2026-09-01: **flattened minus
-    anchored is empty** — every record the line-anchored
-    `--grep='twin-doc: machine'` finds, the flattened pipeline finds too, and
-    none is reachable only by flattening, which is what a wrap would produce.
-    The two sets are **not** equal, and an earlier revision of this tag wrongly
-    said they were: the anchored form returns more, because **every prose
-    mention of the value is a false positive** — the case documented three
-    paragraphs above [here, two: the ground for retiring `both`]. No count is
-    given here on purpose: this document is itself one of the things that
-    mention it], which is why the naive grep's error today is the `both`
-    blindness rather than a wrap. It is written down now because the list form
-    is what makes wrapping likely.
-
-    Putting the newest value first in canonical order was considered as a
-    cheaper mitigation and rejected: it reduces one value's exposure and leaves
-    the form broken for the others.
-
-    **The definition sentence changed, and the change is a correction rather
-    than an accommodation** (human ruling 2026-09-01, at plan approval). It read
-    "which **reader** this work owes a written account **to**" — false of every
-    value the axis has ever had. A notional machine reads nothing, and the
-    `user` twin is not written for users either, which was ruled when that
-    directory was named `ux`: "user-docs reads as documentation _for_ users,
-    which is close to the opposite of what a twin is"
-    ([HUMANS.md § Governance rationale › phase-0](#phase-0), human ruling
-    2026-08-14). Adding `data`, which reads nothing either, made a latent
-    inaccuracy load-bearing.
-
-    The criterion for admitting a value replaces the bound "reader" gave:
-    "Reader" was false, but it was also **bounded** — it admitted only things
-    that could be cast as audiences.
-
-    The curriculum row: Phase 0's artifacts are a module `README.md`,
+    `twin-doc` names "which model this work owes a written account of", not
+    which reader, because "reader" is false of every value: a notional machine
+    reads nothing, and the `user` twin is not written for users either: a name
+    like user-docs reads as documentation _for_ users, which is close to the
+    opposite of what a twin is; and `data` reads nothing either. "Reader" was
+    also **bounded**: it admitted only things that could be cast as audiences,
+    so the criterion for admitting a value replaces that bound. Not yet ruled:
+    the criterion itself. Phase 0's artifacts are a module `README.md`,
     `types.ts`, a `DOCS.md` sketch and a test suite, none of which a curriculum
-    document has — and no commit has yet recorded `work: curriculum` on a
-    settings line [measured 2026-09-01 structurally, over a settings-field parse
-    of `git log --all --format=%B`] [two have since: 0e83953f and afffa140,
-    measured 2026-10-04: `git log --all --format='%x00%h %B' | tr '\n' ' ' | tr
-    -s ' ' | tr '\0' '\n' | grep -E 'work: curriculum (-|·) twin-doc:'`]. **The
-    substring count this tag used to publish is now self-poisoned and returns
-    3**: every hit is prose inside a commit body discussing this very command,
-    one of which argues the substring form is wrap-immune — and writing that
-    argument is one of the three strings that broke it. How curriculum work
-    reaches the twin ask is therefore an open seam, recorded here rather than
-    answered.
+    document has, so how curriculum work reaches the twin ask is an open seam.
 
-    **Why this claim carries no corpus size, deliberately.** Two drafts of this
-    paragraph shipped a count of the settings lines and both were wrong, in
-    opposite directions, because **a settings line wraps** — prettier breaks it
-    mid-line, so every single-line `grep` for all four keys counts too few, and
-    the "honest" four-key rewrite was further from the truth than the loose
-    count it replaced. The claim above needs no denominator, and the substring
-    it does use is wrap-immune. This is the hazard
-    [DEV.md § Sourced claims](./DEV.md#sourced-claims) already names for tags;
-    it applies to the settings line itself, and it is recorded here because it
-    cost two corrections.
+    **Why this claim carries no corpus size.** The curriculum seam above is
+    stated without a count of curriculum records, deliberately. A settings line
+    wraps — a long one is hard-wrapped in the body — so a single-line `grep` for
+    its keys counts too few, and a count published here gets discussed in the
+    bodies of the commits that edit it, which its own search then matches. The
+    claim needs no denominator. This is the hazard
+    [DEV.md § Sourced claims](./DEV.md#sourced-claims) names for tags, applied
+    to the settings line itself.
 
-  - [Where twins live and what they are named](./.claude/skills/phase-0/twins.md#where-twins-live-and-what-they-are-named)
-    (human ruling 2026-08-13). **This codifies what the repo already does rather
-    than introducing anything** — the machine twin is already written as a
-    notional-machine document beside its module's README and DOCS across the
-    regions that hold one [measured 2026-09-22: `git ls-files | grep
-    'notional-machine\.md'` → **12** files in 12 directories, eleven under
-    `src/lib/study-lenses/` and one in the retired `src/lib/embody--deprecated/`
-    tree; one also holds an `.svg`; the tree moves, so re-measure rather than
-    quoting this]. All eleven under the package sit beside a `README.md`, a
-    `DOCS.md` and a `types.ts`, and all eleven of those READMEs link to the twin
-    [measured 2026-09-22: per-directory `test -f` and `grep -c` over `git
-    ls-files src/lib/study-lenses | grep 'notional-machine.md' | xargs -n1
-    dirname | sort -u`]. The one deviation the 2026-09-01 measurement found —
-    the just-enough-javascript level without a `types.ts` — is gone:
-    `languages/js/levels/jej/` holds one, so the lookup below [the twin lookup
-    in the `phase-0` skill's § 0.2] is honoured on all three files.
-  - [The machine twin](./.claude/skills/phase-0/twins.md#the-machine-twin):
-    canon, lens and projection (human ruling 2026-09-21). Measured 2026-09-22:
-    neither canon exists yet (`languages/js/notional-machine.md`,
-    `languages/scm/notional-machine.md` — each is its language's Phase 0 to
-    author, never a transport's to concatenate); eight modules under
-    `languages/js/` hold their own and one under `languages/scm/` does [`git
-    ls-files src/lib/study-lenses/languages | grep -c 'notional-machine.md'` →
-    9]. Until a canon is written a module without its own document has nothing
-    to inherit — the agent's reading of the rule, not a ruling; whether the
-    canon is owed before the modules that inherit it is U0's question, the
-    package-level Phase 0's.
+  - [Where twins live and what they are named](./.claude/skills/phase-0/twins.md#where-twins-live-and-what-they-are-named):
+    the rule codifies what the repo already does — machine twins sit as
+    notional-machine documents beside their module's README and DOCS [measured:
+    `git ls-files | grep 'notional-machine\.md'`]. How you work with it: to see
+    whether a module holds a twin, look beside its README under the name its row
+    in the naming table gives; what it owes is the `twin-doc` value on the
+    settings line of the commits that touch it.
+  - [The machine twin](./.claude/skills/phase-0/twins.md#the-machine-twin): one
+    canon per language, so the modules below it cannot drift into rival models
+    of one machine; a module's own document is a lens on it, and a level's is a
+    projection. Not yet ruled: until a canon is written, a module without its
+    own document has nothing to inherit; whether the canon is owed before the
+    modules that inherit it is the package-level Phase 0's question.
   - [The user twin](./.claude/skills/phase-0/twins.md#the-user-twin): a
-    directory (human ruling 2026-08-13, given the first time a `user` twin was
-    owed — the `spellme` lens under the study-lenses region); its name is ux
-    (human ruling 2026-08-14), superseding the user-docs name confirmed the day
-    before. Two grounds, and the second is the general one: user-docs reads as
+    directory, because it holds a menu of documents rather than one, and named
+    ux on two grounds, the second the general one: user-docs reads as
     documentation _for_ users, which is close to the opposite of what a twin is;
-    and a wire-frame — one of the menu items below [twins.md's menu] — models
-    the interface the user meets rather than the user, so no name claiming to be
-    a model of the user is true of the whole directory. The menu, not a fixture
-    (human ruling 2026-08-15, given when the lens-migration campaign owed eight
-    at once — an earlier revision declined to name the menu at all, on the
-    ground that pinning a set ahead of its second use invents the convention);
-    the finished ux twin's two files [measured 2026-08-15: `wc -l` → 224 and
-    186].
+    and a wire-frame — one of the menu items — models the interface the user
+    meets rather than the user, so no name claiming to be a model of the user is
+    true of the whole directory. It holds a menu, not a fixture — personas, user
+    journeys, wireframes, user stories, story sequencing, none required —
+    because which documents a user twin needs follows the module's risk: pacing
+    wants a journey, arrangement wants wire-frames, and a fixed set would force
+    documents nobody needs. How you work with it: a module whose risk fits no
+    item on the menu is a reason to add an item, and that ruling is yours.
   - [The data twin](./.claude/skills/phase-0/twins.md#the-data-twin): one
-    document (human ruling 2026-09-01); gate position alone not claimed to
-    choose between the twin and a README section (human ruling 2026-09-01, on
-    AR-1's challenge); where the machine twin ends and the data twin begins
-    (adopted 2026-09-01 under AR-1's challenge; not separately ruled) and the
-    tie-break where the module is the machine (adopted 2026-09-01 under AR-1's
-    second challenge; not separately ruled); no format pinned (human ruling
-    2026-09-01, at plan approval) — The ux menu was named only when a campaign
-    owed eight at once, and the revision before it declined to name a menu at
-    all on the ground that pinning a set ahead of its second use invents the
-    convention — this document [the data twin] has no instances yet [measured
-    2026-09-01: `git ls-files | grep -c data-model` → **0**]. `data`, not
-    `state` (adopted 2026-09-01 under AR-1's challenge; not separately ruled):
-    Five of the six sections the repo has written on this material are named for
-    _state_ — `State slots` twice, `State design`, `State mutation model` and
-    `State residency`; only `Ownership boundary` is not [measured 2026-09-01:
-    `git grep -nE '^#{2,4} (State|Ownership) '`, discarding the three hits whose
-    headings are about work status rather than data]. Why the row is named while
-    `learner` and `teacher` stay unnamed (adopted 2026-09-01 under AR-1's
-    challenge; not separately ruled); `embody` the designated first instance
-    (human ruling 2026-09-01).
+    document beside the README — or, below the size where it would unbalance a
+    README written to explain the module plainly, a section inside it — named
+    `data`. No format is pinned because pinning sections ahead of their use
+    invents the convention before it is needed. The skill's "Revisit when a
+    second module owes one" has fired — more than one **data-model.md** exists
+    [measured: `git ls-files | grep 'data-model'`] — so a ruling on its format
+    or menu is yours to give. Not yet ruled: why `data` and not `state` —
+    _state_ names a subset, what a holder holds, while the row also covers
+    shapes produced and handed on without being held; where the machine twin
+    ends and the data twin begins — whose data it is: the modelled machine's own
+    furniture, or the shapes this module produces, holds and hands on; the
+    tie-break where the module is the machine — what a reader needs the shape
+    for: to predict the machine, or to hold the value once received; and why the
+    row is named while `learner` and `teacher` stay unnamed — without the value,
+    the twin ask would have nothing to offer for the first data model.
   - [Unnamed values, and the default](./.claude/skills/phase-0/twins.md#unnamed-values-and-the-default):
-    `learner` and `teacher` never owed [measured 2026-08-13: no commit body
-    records either value] — naming a document nobody has written yet is how a
-    convention gets invented ahead of its use, which is precisely what the
-    stripped `## Epistemology` block demonstrated, one instance and
-    self-falsifying. No README block at `twin-doc: none` (human ruling
-    2026-08-11, the epistemology strip): The `## Epistemology` block that used
-    to sit here [in DEV.md § Directory Documentation Convention] — a fixed
-    heading naming the twin not built, its delegate, and what would falsify that
-    delegation — was removed, and the step it discharged is now
-    [the `phase-0` skill § 0.2](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)'s
-    twin ask. It had claimed to be "the one rule in § Work routing and ceremony
-    that a check can find"; that was never true — nothing under `scripts/` ever
-    looked for it [measured 2026-08-13: `grep -rIn "Epistem" scripts/
-    .claude/hooks/` → no matches]. **So
-    [§ Work routing and ceremony](./DEV.md#work-routing-and-ceremony) until the
-    commit-msg hook landed (2026-09-25) contained no rule a check could find**,
-    which was a description of the status quo and not a regression: building a
-    checker for the settings line was new ground, not restored parity. That
-    ground is now built — the commit-msg hook's settings-line check
+    `learner` and `teacher` stay unnamed because naming a document nobody has
+    written yet is how a convention gets invented ahead of its use; each is
+    named when the first is owed, and that ruling is yours. No README block is
+    owed at `twin-doc: none` because the recorded answer on the settings line
+    discharges 0.2, and a block in the README would add nothing a check reads —
+    the commit-msg hook's settings-line check
     ([scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker))
-    finds the settings line's shape, not whether its values are true.
+    finds the line's shape, not whether its values are true. How you work with
+    it: the hook checks only the line's shape — a `work:` and a `twin-doc:`
+    value and the direction word; whether the values are true is AR-5's
+    settings-line check, and yours.
 
 ---
 

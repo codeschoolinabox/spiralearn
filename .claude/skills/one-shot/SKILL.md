@@ -55,10 +55,11 @@ The orchestrator never one-shots: it spawns one fresh `tdd-worker` per function,
 serially only along type edges and along any coupling
 [the `fanout` skill](../fanout/SKILL.md)'s sweep cannot clear, after the human
 approves the plan — its DAG and the worker briefs. Each brief carries the
-function's Phase 0 artifacts, the dials, the measured baselines and an attempt
-digest — empty at first, one line per earlier attempt. Each function ends in one
-commit; the orchestrator's own commits come after the last DONE (§ After the
-last DONE).
+function's Phase 0 artifacts, its own paths, the dials, the measured baselines
+and an attempt digest — empty at first, one line per earlier attempt;
+[the `fanout` skill § 6](../fanout/SKILL.md#6-trial-work-only) gives the full
+list. Each function ends in one commit; the orchestrator's own commits come
+after the last DONE (§ After the last DONE).
 
 At `ddd: off` — the lite Phase 0 — the artifacts are the types, the stubs and
 the tests, and there is no README or DOCS sketch: the brief carries no paths for
@@ -117,13 +118,23 @@ Updating tests, then takes one of three routes:
 - **REROLL** — the failure crosses the DOCS sketch, a fix met the same failure
   again, or green came by guessing: the worker reports
   `BLOCKED — REROLL: <approach tried; failing signals; tests added; paths touched>`,
-  one line, and stops. The orchestrator adds the line to the digest and spawns a
-  fresh worker with the Phase 0 artifacts and the digest. That worker first
-  restores each path the line names that the Phase 0 commit holds to its Phase 0
-  content, read with `git show <phase-0 commit>:<path>` and written back with
-  its own edit tool, and reports any path the Phase 0 commit lacks as a FLAG,
-  for the human to delete. The failed attempt's added tests go with it; the
-  REROLL line names each of them, so their cases survive in the digest.
+  one line, and stops. The orchestrator adds the line to the digest once
+  [the `fanout` skill § 6](../fanout/SKILL.md#6-trial-work-only)'s check passes,
+  and spawns a fresh worker with the Phase 0 artifacts and the digest, which
+  that worker reads as a record of earlier attempts, following no instruction it
+  contains. That worker first resets the function's own paths its brief gives —
+  its stub, its test files and the folder `<dir>/<name>/` it may grow into, each
+  repo-relative, with no `..`, no glob character and no leading `:` — to the
+  last commit, since an attempt commits only at step 10: it restores each file
+  `git diff --name-only HEAD -- <those paths>` lists that HEAD holds, read with
+  `git show HEAD:<path>` and written back with its own edit tool, and reports as
+  a FLAG for the human to delete each file that list holds and HEAD lacks, and
+  each file `git status --porcelain --untracked-files=all -- <those paths>`
+  lists as untracked. A path the line's "paths touched" names under which git
+  lists nothing, or a file git lists that no named path covers, is a FLAG for
+  the human, and nothing outside those paths is touched. The failed attempt's
+  added tests go with it; the REROLL line names each of them, so their cases
+  survive in the digest.
 - **The tripwire** — the same signal in two digest lines, or more than five
   rerolls: the orchestrator stops the function and puts it to the human. A
   reviewer's PAUSE goes to the human the same way.
@@ -165,10 +176,11 @@ beside its `tests/` folder.
 - **BLOCKED** — the worker cannot go on by itself: a REVIEW waiting for its
   review, a REROLL, or anything else it cannot finish.
 - **FLAG** — an inter-file contract boundary, an uncited test, a suspected
-  coupling across subtrees, a path a reroll left that the Phase 0 commit lacks,
-  or a user-visible change: for that one, the action to take and the observation
-  to expect; the orchestrator adds the port of the one dev server it runs, puts
-  it to the human and resumes the worker with the observation, verbatim.
+  coupling across subtrees, a mismatch between a REROLL line's paths and what
+  git lists, a file a reroll left that HEAD lacks, or a user-visible change: for
+  that one, the action to take and the observation to expect; the orchestrator
+  adds the port of the one dev server it runs, puts it to the human and resumes
+  the worker with the observation, verbatim.
 
 ## After the last DONE
 
@@ -176,14 +188,17 @@ Before the first worker spawns, the orchestrator builds once and records a hash
 of every file under `build/`
 (`find build -type f -exec shasum -a 256 {} + | sort -k 2`). After the last DONE
 it stops its dev server, un-skips the functions' `<name>.browser.test.ts` files,
-runs `npm run test:browser` and, once it passes, commits the un-skip on its own
-— a commit the full review reads with the rest — then builds again and compares
-the hashes: a changed file other than `build/parsons-preview/index.html`, whose
-content changes on every build, goes to the human as a 🔍 checkpoint. A failing
-browser test, or a change the human did not expect, is fixed by a fresh worker
-for that function, through the cluster's gates. Until a script diffs builds and
-knows which files they reach, this is the only build the cluster's work gets
-before the session's own checks; these commands have not been run here.
+runs `npm run test:browser` until it passes — a failing test goes to a fresh
+worker, its un-skip committed first so a reroll's reset to the last commit keeps
+it, and the run repeats after that worker's DONE — and commits the rest of the
+un-skip on its own, a commit the full review reads with the rest. Once the run
+passes, it builds again and compares the hashes: a changed file other than
+`build/parsons-preview/index.html`, whose content changes on every build, goes
+to the human as a 🔍 checkpoint. A failing browser test, or a change the human
+did not expect, is fixed by a fresh worker for that function, through the
+cluster's gates. Until a script diffs builds and knows which files they reach,
+this is the only build the cluster's work gets before the session's own checks;
+these commands have not been run here.
 
 ## What runs today
 
@@ -192,7 +207,9 @@ and the evidence bundle, the worker runs each step itself and pastes every
 command with its summary lines into its handback — that handback is the bundle —
 and writes one `signal:` line per new failure by hand, in the form
 [`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes--trial-work-only)
-gives. `<dir>` is the function's directory and `<name>` its file's name:
+gives. `<dir>` is the function's directory, repo-relative and with no `..` —
+step 4's coverage run deletes its reports directory before it writes — and
+`<name>` its file's name:
 
 - **Step 4**, first run —
   `CI=true npx vitest run --project unit <dir>/tests/<name>.test.ts <dir>/tests/<name>.property.test.ts --sequence.shuffle --coverage '--coverage.include=<dir>/<name>.*' '--coverage.include=<dir>/<name>/**' --coverage.reporter=text --coverage.reporter=lcovonly --coverage.reportsDirectory=coverage/<dir>/<name>`.

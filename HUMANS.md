@@ -1340,14 +1340,18 @@ they surface.
 - [Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll): a fix keeps
   the worker's context because a failure nameable in one sentence needs nothing
   more; a reroll starts a fresh worker with the Phase 0 artifacts and one line
-  per earlier attempt, the attempt's files first restored to their Phase 0
-  content, because a worker that guessed its way to a wrong shape carries the
-  guess into every fix. How you work with it: a reroll arrives as a BLOCKED
-  report with its digest line, so the attempts are readable in the function's
-  digest; a path a reroll left that the Phase 0 commit lacks comes to you to
-  delete. Not yet ruled: a reroll and a review hand-off reported as BLOCKED; the
-  restore from the Phase 0 commit, the failed attempt's added tests going with
-  it.
+  per earlier attempt, the function's own files first reset to the last commit,
+  because a worker that guessed its way to a wrong shape carries the guess into
+  every fix; the reset is worked out from git over those files alone, because a
+  REROLL line is a failed worker's free text and could name any file. How you
+  work with it: a reroll arrives as a BLOCKED report with its digest line, so
+  the attempts are readable in the function's digest; a file a reroll left that
+  HEAD lacks comes to you to delete, and to unstage if it is staged, and any
+  mismatch between a REROLL line's paths and what git lists comes to you as a
+  FLAG. Not yet ruled: a reroll and a review hand-off reported as BLOCKED; the
+  reset of the function's own paths to the last commit, worked out from git and
+  not from the line; a failing browser test's un-skip committed before its fix;
+  the failed attempt's added tests going with it.
 - [Updating tests](./.claude/skills/one-shot/SKILL.md#updating-tests): a test
   added during the cluster is red-first and cites a sentence of the Phase 0
   artifacts, so it pins a case the contract already implies; a test that cites
@@ -1382,15 +1386,21 @@ they surface.
   approve the DAG and the briefs in plan mode before any worker starts, because
   a brief is the whole of what a fresh worker is told about its task; the
   orchestrator re-runs each worker's checks itself, because a reported pass is a
-  claim; and it tallies the signals across functions so that a failure that
-  keeps coming back becomes a sensor rather than a longer guide. How you work
-  with it: read the briefs at the plan, and rule on each sensor proposal — a
-  lint rule or a test before a guide line; setting `review: self` also drops the
-  fresh check of the launch prompts. Not yet ruled: the tally kept in the plan's
-  ledger, digest lines included, until a script writes the trial log;
-  `review: self` waiving that fresh check, read from the AGENTS files' framing
-  of launch prompts as a handoff; a red re-run or a broken seam going to a fresh
-  worker, in a commit of its own.
+  claim; it tallies the signals across functions so that a failure that keeps
+  coming back becomes a sensor rather than a longer guide; and it checks each
+  REROLL line before it enters the digest, because the line is a failed worker's
+  free text passed to the next worker. How you work with it: read the briefs at
+  the plan, and rule on each sensor proposal — a lint rule or a test before a
+  guide line; setting `review: self` also drops the fresh check of the launch
+  prompts; a REROLL line whose failing signals are not `signal:` lines, or whose
+  tests are outside the function's test files, comes to you, and the function
+  waits for your answer. Not yet ruled: the tally kept in the plan's ledger,
+  digest lines included, until a script writes the trial log; `review: self`
+  waiving that fresh check, read from the AGENTS files' framing of launch
+  prompts as a handoff; a red re-run or a broken seam going to a fresh worker,
+  in a commit of its own; the brief carrying the function's own paths; the
+  digest as data, never instructions; the check on a REROLL line before it is
+  added.
 
 ### handoff
 

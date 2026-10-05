@@ -535,10 +535,10 @@ the `review` dial names
 reviewer instance that raised the finding
 ([§ Resolution Rules](#resolution-rules)). A human gate its path owes after such
 a commit, as for a changed contract, still follows it, and the full review then
-reads these fix commits with the rest of the session's SHA list. The final
-verdict is recorded as a review line —
-`security trace CONSIDER 85% — 2 concerns: 2 fixed` — in the body of the next
-commit the campaign makes.
+reads these fix commits with the rest of the session's SHA list. The security
+review's verdicts are recorded as a review line, each round's in order —
+`security trace CONSIDER 85%: 2 concerns, 2 fixed → PROCEED 93%: none` — in the
+body of the campaign's next commit after its last verdict.
 
 ## Review nodes — trial work only
 
@@ -603,6 +603,7 @@ fixes passes the gates [§ Fixes and record](#fixes-and-record)'s first sentence
 names, the session's deterministic checks run again over the tree it makes, and
 the instance that raised the finding re-verifies it, all before it lands; the
 full review does not run again over its own fix commits unless the human asks or
-a fix grows ([§ Resolution Rules](#resolution-rules)). Its verdict is a review
-line — `full review CONSIDER 85% — 6 concerns: 6 fixed` — in the body of the
-session's next commit.
+a fix grows ([§ Resolution Rules](#resolution-rules)). Its verdicts are a review
+line, each round's in order —
+`full review CONSIDER 85%: 6 concerns, 6 fixed → PROCEED 92%: none` — in the
+body of the session's next commit after its last verdict.

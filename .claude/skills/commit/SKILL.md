@@ -70,13 +70,17 @@ your paths are staged, and a pin finding on a peer's staged file is theirs.
 
 **Commit bodies follow one contract**. In order: the subject line; what changed
 and why, in at most three sentences; the settings line
-([§ The settings line](#the-settings-line)); one line per review that fired —
-`ar-4 CONSIDER 85% — 4 concerns: 3 fixed, 1 declined: <reason>` — a declined
-concern keeping its reason and the line naming no model tier; the rulings
-recorded in the same turn, if any — the human's words and where each now lives
-(and in a campaign's closing commit, where each of its rulings went)
-([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)); what was
-dropped, if anything — each removal and its reason
+([§ The settings line](#the-settings-line)); one line per review that fired,
+giving each round's verdict, the reviewer's percentage and that round's
+concerns, in order —
+`ar-4 CONSIDER 85%: 4 concerns, 3 fixed, 1 declined: <reason> → PROCEED 92%: 2 minors, 2 fixed → PROCEED 95%: none`
+— with a re-verify counted as a round, `none` for a round that raised nothing
+and the last verdict given on the text as last edited, so every fix has a later
+verdict that read it, a declined concern keeping its reason and the line naming
+no model tier; the rulings recorded in the same turn, if any — the human's words
+and where each now lives (and in a campaign's closing commit, where each of its
+rulings went) ([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance));
+what was dropped, if anything — each removal and its reason
 ([the `lossless-editing` skill](../lossless-editing/SKILL.md#large-task-discipline));
 and the gates run, named without tags. About 150–250 words. The commit-msg hook
 checks the settings line and warns above 250 body words; a commit that removes a

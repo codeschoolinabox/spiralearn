@@ -970,9 +970,16 @@ that section gives the lookups.
   commit, and immutable once written; a rule amendment ships as its own commit
   because an amendment buried inside a batch is invisible to
   `git log --oneline`, which is where a later reader looks for when a rule
-  changed and why. How you work with it: read a body's settings line, its review
-  lines, its rulings and what it dropped; a commit that changes a rule its
-  subject does not name is the one to flag.
+  changed and why. A review line gives each round's verdict with that round's
+  concerns, in order, so it records that every fix it lists was read by a later
+  verdict — on the author's word, which the line makes checkable. How you work
+  with it: read a body's settings line, its review lines, its rulings and what
+  it dropped; a commit that changes a rule its subject does not name is the one
+  to flag, and so is a review line written under this form
+  (`git grep -c 'PROCEED 95%: none' <sha> -- .claude/skills/commit/SKILL.md`
+  prints a count) whose last verdict's concerns include a fix — that fix went in
+  after the last verdict, unread. Not yet ruled: the review line's
+  round-by-round form, and this check.
 - [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line), the
   dials: they are yours, three for the choices you named — "ddd or not (no DDD
   phase 0 just does the oneshotting, for true "gimme something to try quick"

@@ -27,9 +27,9 @@ depicting the **data's journey** through the module:
 
 - **Nodes are data states**, not files or types. Each node names a shape the
   data takes at some phase of processing — `raw source string`, `validated AST`,
-  `frozen RunResult`, `event stream`, `formatted source`. Domain vocabulary from
-  the ubiquitous language in step 0.1; never code identifiers, symbol names, or
-  filenames.
+  `frozen run result`, `event stream`, `formatted source`. Domain vocabulary
+  from the ubiquitous language in step 0.1; never code identifiers, symbol
+  names, or filenames.
 - **Edges are transformations** that produce the next state. The label names the
   operation and its structural constraint — `parse, throws on SyntaxError`,
   `validate, pure`, `execute in Worker, async`, `inject loop guards, pure`.
@@ -89,12 +89,12 @@ format.
 > Written Phase 0, before implementation. The Refactor step is held against this
 > document — not what the code does, but what shape it takes.
 
-### Execution phases
+## Execution phases
 
 1. **Validate** (sync, throws) — reject malformed input at the boundary; loud
    failure, no silent fallbacks. Input: raw user-provided options (may be
-   partial or malformed). Output: structurally sound input, confirmed at the
-   boundary.
+   partial or malformed). Output: validated options — structurally sound,
+   confirmed at the boundary.
 
 2. **Prepare** (sync, pure) — resolve defaults, expand shorthands, apply
    presets; no I/O or side effects. Input: validated options. Output: fully
@@ -104,22 +104,22 @@ format.
    this is the only async phase. Input: resolved config + code string. Output:
    trace result.
 
-### Data flow
+## Data flow
 
 ```mermaid
 flowchart TD
-    A[rawOptions<br/>partial, unvalidated] -->|validate<br/>throws on malformed| B[cleanedOptions]
-    B -->|prepare<br/>pure, resolves defaults| C[resolvedConfig]
-    C -->|execute<br/>async, delegates to tracer| D[TraceResult]
+    A[raw options<br/>partial, unvalidated] -->|validate<br/>throws on malformed| B[validated options]
+    B -->|prepare<br/>pure, resolves defaults| C[resolved config]
+    C -->|execute<br/>async, delegates to tracer| D[trace result]
 ```
 
-### Structural constraints
+## Structural constraints
 
 - Tracer lookup: loud failure — no silent fallback to a default tracer
 - Config preparation: pure — no I/O, no observable side effects
 - Execute: the only async phase; everything before it is synchronous
 
-### Out of scope
+## Out of scope
 
 - Caching results (caller responsibility)
 - Selecting which tracer to use (caller provides the name)
@@ -131,15 +131,13 @@ When flow has conditionals, joins, or parallel paths, the same Mermaid syntax
 handles it without any change of format:
 
 ````markdown
-### Data flow
+## Data flow
 
 ```mermaid
 flowchart TD
-    A[userConfig] -->|resolve| B{presetSpecified?}
-    B -->|yes| C[applyPreset]
-    B -->|no| D[applyDefaults]
-    C --> E[resolvedConfig]
-    D --> E
-    E -->|validate<br/>throws on malformed| F[validatedConfig]
+    A[user config] --> B{preset named?}
+    B -->|yes · apply the preset<br/>pure| E[resolved config]
+    B -->|no · apply the defaults<br/>pure| E
+    E -->|validate<br/>throws on malformed| F[validated config]
 ```
 ````

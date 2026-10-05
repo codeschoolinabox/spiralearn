@@ -997,9 +997,9 @@ that section gives the lookups.
   default. Trial work records every dial, an unset one at its default, whether
   or not Phase 0 ran; outside the trial, until the cutover, a dial applies only
   where you set it, and `ceremony` stays yours; from the cutover every dial is
-  recorded, an unset one at its default. The gate set the implementation after
-  Phase 0 runs under is yours to name and has no default: unanswered, that work
-  waits.
+  recorded, an unset one at its default. After Phase 0, trial implementation
+  follows the `one-shot` skill: the `tests` and `review` dials you set decide
+  its steps and who runs its review.
 - [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line), trial
   work: it carries every dial and no `ceremony` because the trial runs the
   drafted rules as written, so its records carry what those rules record. How
@@ -1186,10 +1186,10 @@ they surface.
   something new for you to approve: a changed contract, a reading the one-shot
   listed, or a twin answer that came late; a delta with none of these brings
   nothing new, and the trial's data may move that line. How you work with it:
-  answer the one batched ask (the dials you have not set, the gate set, the twin
-  ask, every ambiguity found), knowing silence takes only a stated default; on
-  path A's gate, read the artifacts, every opt-out reason and every reading the
-  one-shot listed; on path B, the same, when its gate fires; the lite path, at
+  answer the one batched ask (the dials you have not set, the twin ask, every
+  ambiguity found), knowing silence takes only a stated default; on path A's
+  gate, read the artifacts, every opt-out reason and every reading the one-shot
+  listed; on path B, the same, when its gate fires; the lite path, at
   `ddd: off`, has no gate. Not yet ruled: a contract is the types, the DOCS
   data-flow diagram or a public signature; an unanswered ambiguity proceeds on
   its recommended answer only where a human gate follows, and on path B counts
@@ -1286,6 +1286,53 @@ they surface.
     it: the hook checks only the line's shape — a `work:` and a `twin-doc:`
     value and the direction word; whether the values are true is AR-5's
     settings-line check, and yours.
+
+### one-shot
+
+- [The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster): in trial work a
+  fresh worker implements one function whole against the suite Phase 0 wrote,
+  for the reason the phase-0 entry above quotes. Its deterministic checks run
+  cheapest first and the first failure stops the run, so no tokens go to a
+  review while a machine can still say no; every gap is closed by a test, never
+  only explained, because an explained gap is one nobody checks again — an
+  equivalent mutant excepted, since no test can kill it. How you work with it:
+  the `tests` and `review` dials decide its steps and who reviews; a
+  user-visible change reaches you as a FLAG with the action to take, the
+  observation to expect and the dev-server port, and the worker resumes with
+  what you saw, verbatim; the tripwire brings a function to you when one signal
+  repeats across attempts or a sixth reroll would start.
+- [Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll): a fix keeps
+  the worker's context because a failure nameable in one sentence needs nothing
+  more; a reroll starts a fresh worker with the Phase 0 artifacts and one line
+  per earlier attempt, the attempt's files first restored to their Phase 0
+  content, because a worker that guessed its way to a wrong shape carries the
+  guess into every fix. How you work with it: a reroll arrives as a BLOCKED
+  report with its digest line, so the attempts are readable in the function's
+  digest; a path a reroll left that the Phase 0 commit lacks comes to you to
+  delete. Not yet ruled: a reroll and a review hand-off reported as BLOCKED; the
+  restore from the Phase 0 commit, the failed attempt's added tests going with
+  it.
+- [Updating tests](./.claude/skills/one-shot/SKILL.md#updating-tests): a test
+  added during the cluster is red-first and cites a sentence of the Phase 0
+  artifacts, so it pins a case the contract already implies; a test that cites
+  none adds to the contract, and the contract is yours, so it reaches you as a
+  FLAG and goes through a delta Phase 0. How you work with it: read the DONE
+  report's added tests, what each caught and the sentence each cites.
+- [Growth](./.claude/skills/one-shot/SKILL.md#growth): a function may grow into
+  a folder of its own with helpers beside its entry, because helpers inside the
+  folder change no contract while the entry keeps the signature the DOCS sketch
+  gives it. Not yet ruled: re-pointing a test's import is the only edit growth
+  makes to a test file; at `tests: full` a function stays one file until Stryker
+  can mutate a folder's files from one test file.
+- [What runs today](./.claude/skills/one-shot/SKILL.md#what-runs-today): until
+  one script runs steps 3 to 8, the worker runs each and pastes its output, so
+  the review reads the evidence rather than the worker's summary of it. Not yet
+  ruled: no build runs inside the cluster — parallel workers share the build's
+  output folders and nothing yet computes which files a build reaches — so the
+  orchestrator builds once after the last DONE and a changed page comes to you
+  as a 🔍 checkpoint, where your ruling had the cluster's own check build
+  whenever an edited file is build-reachable; browser-split tests stay skipped
+  until that point too.
 
 ---
 

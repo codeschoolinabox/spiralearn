@@ -528,9 +528,8 @@ under `ceremony` are the ARs whose Trigger lines it meets at the work's level,
 or for documentation-only work the gate set its campaign names
 ([DEV.md § ceremony](../../../DEV.md#ceremony)), and, in work the human runs as
 a trial of the drafted governance, the review node its path owes
-([§ Review nodes](#review-nodes--trial-work-only)) (for a function's
-implementation, until a skill defines its node, the gate set the human named for
-it), its review run by whoever the `review` dial names
+([§ Review nodes](#review-nodes--trial-work-only)), its review run by whoever
+the `review` dial names
 ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line))
 — and then, before the commit that carries the fix, the re-verify by the
 reviewer instance that raised the finding
@@ -549,17 +548,16 @@ governance — its commit bodies carry the dials and no `ceremony`
 There a review node is the review a piece of work gets, at one of these points:
 a Phase 0 on path A, path B or the lite path
 ([the `phase-0` skill § Drafted paths — trial work only](../phase-0/SKILL.md#drafted-paths--trial-work-only));
-a function's implementation, once a skill defines that node; a handoff; a commit
-of documentation, governance or prose; a move, split or rename; and
+a function's implementation (step 9 of
+[the `one-shot` skill's cluster](../one-shot/SKILL.md#the-cluster)); a handoff;
+a commit of documentation, governance or prose; a move, split or rename; and
 [§ The full review](#the-full-review--trial-work-only) below. The nodes take the
 place of the ARs that [DEV.md § AR-1](../../../DEV.md#ar-1-design-challenge),
 [§ AR-2](../../../DEV.md#ar-2-architectural-sketch-challenge),
 [§ AR-3](../../../DEV.md#ar-3-test-strategy-challenge) and
 [§ AR-4](../../../DEV.md#ar-4-implementation-audit) trigger, and at
-`review: fresh` run on the registered `reviewer` rather than `ar-1` … `ar-4`;
-until a skill defines the implementation node, a function's implementation gets
-the gate set the human names for it. AR-5 runs as the full review. The security
-review is unchanged.
+`review: fresh` run on the registered `reviewer` rather than `ar-1` … `ar-4`.
+AR-5 runs as the full review. The security review is unchanged.
 
 A review node runs at the `review` dial:
 
@@ -580,9 +578,9 @@ the artifacts' paths, the parent SHA, the node's `signal:` lines and its
 evidence bundle, and whatever the checklist names. A `signal:` line names one
 machine-named failure — a rule id, a test name, a mutator — with its file and
 line, `signal: <check> <id> <file>:<line>`. Until a script prints them and
-writes the bundle to a path, the author writes one per failing check by hand,
-and the bundle — the commands the node ran with their summary lines, verbatim —
-is pasted in the prompt. Verdicts are resolved per
+writes the bundle to a path, the author writes one per new failure by hand, and
+the bundle — the commands the node ran with their summary lines, verbatim — is
+pasted in the prompt. Verdicts are resolved per
 [§ Resolution Rules](#resolution-rules) — fix rounds and residuals go back to
 the same instance, and a PAUSE goes to the human — and each run is one review
 line in the commit body, naming its checklist and whether it ran fresh or self.

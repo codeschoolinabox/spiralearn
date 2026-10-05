@@ -87,7 +87,10 @@ encouragement. They cannot be overridden by momentum.
 3. **Plan before implementing** — enter plan mode for anything beyond a trivial
    fix. Exception: user explicitly says "skip plan mode."
 4. **One increment at a time** — complete Red → Green → Refactor → Lint before
-   starting the next behavior.
+   starting the next behavior. (On work the human runs as a trial of the drafted
+   governance, a function is implemented whole against its Phase 0 suite instead
+   —
+   [the `one-shot` skill](./.claude/skills/one-shot/SKILL.md#what-this-replaces-for-trial-work-only).)
 5. **Atomic commits, announced** — commit autonomously after each passing TDD
    cycle and after completing Phase 0 artifacts; one behavior or milestone per
    commit. No per-commit approval prompt — announce each commit as it lands

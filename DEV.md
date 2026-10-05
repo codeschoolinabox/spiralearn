@@ -1104,7 +1104,9 @@ cause of hardcoded magic values in otherwise-passing implementations.
 ## Incremental Development Workflow
 
 All development uses TDD with atomic increments. One unit test = one increment
-of work.
+of work. (Work the human runs as a trial of the drafted governance implements a
+function whole against its Phase 0 suite instead —
+[the `one-shot` skill](./.claude/skills/one-shot/SKILL.md#what-this-replaces-for-trial-work-only).)
 
 ### Phase 0: Documentation Specification (before any code)
 

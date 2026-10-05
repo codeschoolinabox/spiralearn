@@ -69,15 +69,15 @@ file.
 ## 4. Code
 
 A function's implementation before its commit, where the review is spawned on a
-green handback — once a skill defines that node, or where the gate set the human
-names includes it.
+green handback — step 9 of
+[the `one-shot` skill's cluster](../one-shot/SKILL.md#the-cluster).
 
 - Start from the `signal:` lines: every one is closed. A review handed an open
   signal stops there and reports it.
 - [AR-4's focus areas](./SKILL.md#ar-4-implementation-audit), over the
-  function's files against its DOCS sketch, its types and its tests — Fake It
-  residue included, since a hardcoded value can pass a suite that was written
-  whole.
+  function's files against its DOCS sketch (at `ddd: off`, its stub's signature
+  and JSDoc), its types and its tests — Fake It residue included, since a
+  hardcoded value can pass a suite that was written whole.
 - Every test added after Phase 0 is additive — no existing assertion changed —
   and red-first: shown failing before the fix, or catching a named wrong
   version, a surviving mutant, a shrunk counterexample or a fuzz crash. Each

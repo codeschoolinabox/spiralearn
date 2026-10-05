@@ -343,9 +343,6 @@ what they mean:
 
 - the dials the human has not set for this work — `ddd`, `tests`, `review`,
   `security` — each recommended at its default, never a leaner setting;
-- the gate set the implementation after Phase 0 runs under, until a skill covers
-  that step — which reviews fire is the human's, so this is asked with no
-  recommended answer;
 - the twin ask
   ([§ 0.2](#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)): on
   path A as § 0.2 puts it; on path B with the module's standing `twin-doc` value
@@ -362,9 +359,7 @@ and on path B it makes that gate fire. An ambiguity left unanswered is not
 guessed away: the one-shot uses the recommended answer, the commit body lists it
 as the agent's reading, and the human gate asks it again. On path B such a
 reading counts as a contract change at step 6, so the gate fires; on the lite
-path, which has no human gate, the one-shot waits for the answer. An unanswered
-gate set has no default: the human gate asks it again, and where none follows,
-implementation waits for it.
+path, which has no human gate, the one-shot waits for the answer.
 
 ### Which path
 
@@ -413,9 +408,8 @@ Every check passes to the next one or fails into a choice:
    reading the one-shot listed; changes asked send the work back to step 2.
 7. Approved: a handoff ([the `handoff` skill](../handoff/SKILL.md)), itself
    reviewed at the `review` dial's setting; a fresh session implements the
-   module, under the gate set the human names for it until a skill covers that
-   step
-   ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
+   module, one fresh worker per function, by
+   [the `one-shot` skill](../one-shot/SKILL.md).
 
 ### Path B — a delta Phase 0
 
@@ -430,8 +424,8 @@ Every check passes to the next one or fails into a choice:
 5. Commit the delta.
 6. If a contract changed — the types, the DOCS data-flow diagram or a public
    signature — or the one-shot listed a reading, or a twin answer came late, the
-   human gate, as in path A's step 6; otherwise implementation follows, under
-   the gate set the human names for it.
+   human gate, as in path A's step 6; otherwise implementation follows, by
+   [the `one-shot` skill](../one-shot/SKILL.md).
 
 ### The lite Phase 0
 
@@ -439,7 +433,8 @@ At `ddd: off`, on new or existing code: the Phase-0 one-shot of the TypeScript
 artifacts only — the types, and each function's stub with its JSDoc, signature
 and own types, with its test files as on path A or B. No README, DOCS or twins
 are written. The static gate, the whole unit project run against the baseline,
-the review, and the commit follow; there is no human gate.
+the review, and the commit follow; there is no human gate, and implementation
+follows by [the `one-shot` skill](../one-shot/SKILL.md).
 
 ### Test files and opt-outs at Phase 0
 

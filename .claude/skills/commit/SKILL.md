@@ -132,10 +132,9 @@ opt-outs are in
 [the `phase-0` skill § Drafted paths — trial work only](../phase-0/SKILL.md#drafted-paths--trial-work-only);
 the per-commit review is a review node of
 [the `adversarial-review` skill](../adversarial-review/SKILL.md#review-nodes--trial-work-only);
-the property and Stryker steps outside Phase 0 are written in a later skill, and
-until it lands, implementation under the dials follows the gate set the human
-names for it. From the cutover `ceremony` retires and every dial is recorded, an
-unset one at its default.
+the property and Stryker steps outside Phase 0 are
+[the `one-shot` skill](../one-shot/SKILL.md)'s. From the cutover `ceremony`
+retires and every dial is recorded, an unset one at its default.
 
 The commit-msg hook finds the line by `work:` … `twin-doc:` … the direction word
 (`scripts/lib/check-commit-message/find-settings-line.mjs`) and checks only that

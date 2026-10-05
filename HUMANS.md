@@ -947,6 +947,22 @@ that section gives the lookups.
   every review. Every report opens with a `Reviewed as:` line that shows the
   tier.
 
+### tdd-worker
+
+- [`.claude/agents/tdd-worker.md`](./.claude/agents/tdd-worker.md) preloads the
+  `one-shot`, `conventions` and `commit` skills through its `skills:` list,
+  because a fresh worker then starts with the cluster, the conventions summary
+  and the commit form in its context, and, of those three, reads only the files
+  they point to [measured:
+  `grep -o '<command-name>[a-z0-9-]*</command-name>' ~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl | sort | uniq -c`
+  → one each for `commit`, `conventions` and `one-shot`]. How you work with it:
+  after a change to the list, ask for a probe a quarter of an hour later or in a
+  fresh session — a worker spawned within half a minute of an edit to its file
+  still ran the old text, and one spawned thirteen minutes after ran the new
+  [relayed: this repo's probe workers, asked to quote their own definition]. Not
+  yet ruled: a worker whose context lacks a listed skill loads it itself,
+  because a harness may not serve the preload.
+
 ### commit
 
 - [Messages and bodies](./.claude/skills/commit/SKILL.md#messages-and-bodies):

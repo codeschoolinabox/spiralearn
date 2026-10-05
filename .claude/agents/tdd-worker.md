@@ -4,6 +4,10 @@ description:
   Owns one triangulated TDD unit inside an orchestrated fan-out — pathspec
   commits, DONE/BLOCKED/FLAG reporting.
 tools: '*'
+skills:
+  - one-shot
+  - conventions
+  - commit
 ---
 
 # tdd-worker
@@ -29,8 +33,10 @@ trial work at `ddd: off` the brief carries no README or DOCS paths, because the
 lite Phase 0 writes neither.
 
 **In work the human runs as a trial of the drafted governance, your cycle is the
-`one-shot` skill's cluster** (`.claude/skills/one-shot/SKILL.md`) — load it
-first; the "cycle you own" paragraph below is for all other work.
+`one-shot` skill's cluster** (`.claude/skills/one-shot/SKILL.md`); this file's
+`skills:` list preloads it with the `conventions` and `commit` skills — before
+you start, load any of the three your context lacks; the "cycle you own"
+paragraph below is for all other work.
 
 **The cycle you own** (never split mid-triangulation): JSDoc → stub → ONE
 failing test in ZOMBIES order → `ar-3` → implement → lint checkpoint → refactor

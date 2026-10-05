@@ -880,15 +880,21 @@ that section gives the lookups.
   not rely on them" — so their findings only add to the checklist's and nothing
   depends on a command the reviewer cannot run. The agent may set `origin/HEAD`
   for `/security-review` because `git remote set-head origin main` writes only a
-  local ref. How you work with it: the level is yours, set for the work — `off`,
-  `diff` or `trace`. In trial work silence takes `trace`; other work gets no
-  security review until you set a level, and from the cutover silence takes
-  `trace` everywhere. The review runs once per session, after the deterministic
-  checks and before the full review, always by a fresh reviewer — the `review`
-  dial does not reach it — and its prompt pastes each deterministic check with
-  its exit code: a check not pasted did not run. At `diff` a finding may say
-  "source not traced"; at `trace` every hop has its file and line, and the
-  report names the sources it looked for. `/security-review` runs only when
+  local ref. A commit that fixes a security finding passes every gate the work
+  gives such a commit, its own review and any human gate its path owes included,
+  and, before it lands, the re-verify by the reviewer that raised the finding,
+  because a fix is new text: its own review judges it on its own terms, and the
+  re-verify checks that it answers the finding. How you work with it: a fix
+  commit's body carries its own review line, and the security review's line is
+  in the campaign's next commit after its final verdict; the level is yours, set
+  for the work — `off`, `diff` or `trace`. In trial work silence takes `trace`;
+  other work gets no security review until you set a level, and from the cutover
+  silence takes `trace` everywhere. The review runs once per session, after the
+  deterministic checks and before the full review, always by a fresh reviewer —
+  the `review` dial does not reach it — and its prompt pastes each deterministic
+  check with its exit code: a check not pasted did not run. At `diff` a finding
+  may say "source not traced"; at `trace` every hop has its file and line, and
+  the report names the sources it looked for. `/security-review` runs only when
   `origin/HEAD..HEAD` holds just the session's own commits, so it is skipped
   while other work is unpushed.
 - [AR-4: Implementation Audit](./.claude/skills/adversarial-review/SKILL.md#ar-4-implementation-audit),

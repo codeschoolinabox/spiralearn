@@ -517,8 +517,19 @@ depends on them.
 
 ### Fixes and record
 
-Findings are fixed in commits that go through the same gates as the work they
-fix and are re-verified by the reviewer instance that raised them
-([§ Resolution Rules](#resolution-rules)). The verdict is recorded as a review
-line — `security trace CONSIDER 85% — 2 concerns: 2 fixed` — in the body of the
-next commit the campaign makes.
+Findings are fixed in commits that pass every gate the work gives such a commit
+on its way in — its deterministic checks; the reviews such a commit fires, which
+under `ceremony` are the ARs whose Trigger lines it meets at the work's level,
+or for documentation-only work the gate set its campaign names
+([DEV.md § ceremony](../../../DEV.md#ceremony)), and, in work the human runs as
+a trial of the drafted governance, the gate set the human named for it, its
+review run by whoever the `review` dial names
+([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line))
+— and then, before the commit that carries the fix, the re-verify by the
+reviewer instance that raised the finding
+([§ Resolution Rules](#resolution-rules)). A human gate its path owes after such
+a commit, as for a changed contract, still follows it, and the full review then
+reads these fix commits with the rest of the session's SHA list. The final
+verdict is recorded as a review line —
+`security trace CONSIDER 85% — 2 concerns: 2 fixed` — in the body of the next
+commit the campaign makes.

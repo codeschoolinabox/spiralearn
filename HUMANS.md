@@ -775,28 +775,41 @@ this codebase." Each rule binds from the skill or agent definition it links to;
 nothing here is an agent instruction, and "not yet ruled:" marks the agent's own
 readings. Who ruled a rule, when and in what words is in the commit that landed
 it, not here; until an entry is next edited it may still carry its ruling, its
-history and an older marker for the agent's readings. This section is the third
-home [DEV.md § Ruling provenance](./DEV.md#ruling-provenance) names, and that
-section gives the lookups.
+history and an older marker for the agent's readings ("The agent's readings, not
+ruled:"). This section is the third home
+[DEV.md § Ruling provenance](./DEV.md#ruling-provenance) names, and that section
+gives the lookups.
 
 ### lossless-editing
 
 - [Large-task discipline](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline):
-  what a large task is (human ruling 2026-09-24: "it's about more than docs,
-  it's about migrating or updating or other large refactory tasks that risk
-  llm-ification. compression or just are prone to gaps because of the task
-  size"); what "large" is measured against (human ruling 2026-09-24: "it
-  actually has more to do with working on existing code or docs, imo. and large
-  is relative to how much that unit is changing, not the number of commits");
-  what the commit body owes (human ruling 2026-09-23: "Only what was dropped");
-  the task inventory (human ruling 2026-09-24, "Adopt").
+  content goes missing in a large task without anyone deciding it should. The
+  rule is "about more than docs, it's about migrating or updating or other large
+  refactory tasks that risk llm-ification. compression or just are prone to gaps
+  because of the task size", and large "is relative to how much that unit is
+  changing, not the number of commits" — so a one-commit rewrite of a long
+  section is large, and a long campaign that changes each unit a little is not.
+  A drop is listed because silent loss leaves nothing wrong in the diff to see;
+  the body lists only what was dropped, and merges and rewords go to the
+  reviewer in the plan's word-diff account. How you work with it: read the list
+  of what was dropped in a commit body, and ask about a move or rewrite that
+  lists none; on a large task, ask for the task inventory in the plan — one line
+  per item, each with a disposition — and check that every line has one at the
+  end. An empty mechanical listing never discharges the list: listers cannot see
+  prose-level loss.
+- [Large-task discipline](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline),
+  what a drop may cite: in your words, "don't fall into the LLM failure-mode of
+  clinging to arbiratry wordings becasue they are there. think of what adds
+  value for a lean agent getting a narrow job done with lots of automated
+  guardrails like we're building" — so a drop may rest on the wording's having
+  no value to a lean agent. "Cleaner" alone is still not a reason. How you work
+  with it: each drop in a body names its reason; challenge one that gives none.
 - [Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary):
-  The failure it names has recurred since the transport rule was written
-  (2026-07-29) and does not feel like a failure while it happens (human ruling
-  2026-09-17: "necessary changes for this refactor _without losing nuance or
-  otherwise LLMcrapifyingcompressifying what's there_"; human ruling 2026-09-22:
-  "they should be pivoted, not summarized! if anything, they should be more
-  human-approachable than before your rewrite").
+  the failure it names recurs, and does not feel like a failure while it
+  happens. The rule exists so that a rewrite makes its change "_without losing
+  nuance or otherwise LLMcrapifyingcompressifying what's there_" — rewritten
+  documents "should be pivoted, not summarized! if anything, they should be more
+  human-approachable than before your rewrite".
 
   **The failure mode, named.** An agent asked to update a document re-generates
   the passage from its understanding of the document instead of editing the
@@ -808,12 +821,11 @@ section gives the lookups.
   only against the baseline, and only to a reader who asks the questions the old
   text answered.
 
-- [Large-task discipline](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline),
-  what justifies a drop in the governance restructure (human ruling 2026-10-02:
-  "generally in this re-governancing, don't fall into the LLM failure-mode of
-  clinging to arbiratry wordings becasue they are there. think of what adds
-  value for a lean agent getting a narrow job done with lots of automated
-  guardrails like we're building").
+  How you work with it: a rewrite that reads cleaner is the tell
+  ([§ Verification rituals](#verification-rituals)); ask for the floors, the
+  word-diff account and both cold-reader reports, and expect the reviewer's
+  blind seam test in its report.
+
 - [Large-task discipline](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline)
   and
   [Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary),
@@ -831,40 +843,53 @@ section gives the lookups.
 ### adversarial-review
 
 - [Adversarial Review Protocol](./.claude/skills/adversarial-review/SKILL.md#adversarial-review-protocol),
-  why reviewers source their own claims: A review's authority comes from
-  independence, and a relayed claim has none: one of the false assertions this
-  rule exists to stop was relayed out of an AR-1 report and repeated downstream
-  as verified.
-- [Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules):
-  why the AR-4 PAUSE default is discard-and-retry — Nothing is lost by
-  discarding since nothing is committed, and patching a wrongly-shaped
-  implementation into shape typically costs more than a clean second attempt.
-  Fix rounds (human ruling 2026-09-23, "Adopt, for every AR"); re-verified by
-  the instance that raised them (human ruling 2026-10-02: "Resume + amend the
-  rule (Recommended)"); the fresh-instance fallback over sending an unresumable
-  fix round to the human (human ruling 2026-10-02: "Apply as shown
-  (Recommended)"); a full round is always a fresh instance (human ruling
-  2026-10-02: "Fix all four (Recommended)"); the discard-and-retry exception to
-  fix rounds (human rulings 2026-09-24, on ar-1's challenge to the fix-round
-  bullet).
+  why reviewers source their own claims: a review's authority comes from
+  independence, and a relayed claim has none — a claim relayed out of a review
+  report and repeated downstream reads as verified when nobody verified it. How
+  you work with it: a review report's claims carry `[measured:]`, `[read:]` or
+  `[relayed:]`; a bare count in one is worth "which command?".
+- [Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules),
+  why the default after an AR-4 PAUSE on an increment not yet committed is
+  discard-and-retry: nothing is lost by discarding since nothing is committed,
+  and patching a wrongly-shaped implementation into shape typically costs more
+  than a clean second attempt. The retry is a new implementation, not a fix, so
+  it gets a full AR-4 rather than a fix round. How you work with it: the agent
+  presents the PAUSE to you with the reviewer's concerns and proposes
+  discard-and-retry; the call is yours, and you may choose to patch instead.
+- [Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules),
+  fix rounds: a fix round goes back to the reviewer instance that raised the
+  findings because that instance re-reads the fix with its own context, so it
+  checks its own concern rather than reviewing afresh; only where it cannot be
+  resumed does a fresh instance run, handed the earlier report. A new full round
+  runs only when you ask for one or when the fix grows past what was reviewed,
+  and it is always a fresh instance, because an instance that has already judged
+  the change is no longer independent of it. How you work with it: you may ask
+  for a full round at any time; each review that fired has its line in the
+  commit body.
 - [Security review](./.claude/skills/adversarial-review/SKILL.md#security-review):
-  why it exists (human ruling 2026-10-02: "there's still room for an agent-based
-  security review _after_ all automated checks have run, similar to how the
-  one-shot workflow is structured. that review can be of different levels too");
-  the built-in commands as extras only (human ruling 2026-10-02: "I might rather
-  not rely on them. only use them as icing if they exist"); the design and its
-  documented threat model (human ruling 2026-10-02: "adopt as drafted, unless
-  there's simple change that would allow using the built-in /security-review"
-  and "also, what's our threat model? we should document that"); three focused
-  models (human ruling 2026-10-02: "Three focused models (Recommended)"); the
-  default level (human rulings 2026-10-02: "default security dial is ... full?"
-  and "Keep the names, 'full' = trace"); the agent may set `origin/HEAD` for it
-  (human ruling 2026-10-02: "always has permission for the purpose of
-  /security-review"); the corrected site facts and the paths each model covers,
-  with the fallback model (human rulings 2026-10-02: "Correct all four
-  (Recommended)" and "Reassign + fallback (Recommended)").
+  it exists because "there's still room for an agent-based security review
+  _after_ all automated checks have run, similar to how the one-shot workflow is
+  structured. that review can be of different levels too". Its threat models —
+  three, each for the paths it names, and a path none names falls to the
+  developer and agent environment's — are written down so the review checks
+  named assets, untrusted inputs and trust boundaries rather than a generic
+  list. `/security-review` and `/code-review` are extras only — "I might rather
+  not rely on them" — so their findings only add to the checklist's and nothing
+  depends on a command the reviewer cannot run. The agent may set `origin/HEAD`
+  for `/security-review` because `git remote set-head origin main` writes only a
+  local ref. How you work with it: the level is yours, set for the work — `off`,
+  `diff` or `trace`. In trial work silence takes `trace`; other work gets no
+  security review until you set a level, and from the cutover silence takes
+  `trace` everywhere. The review runs once per session, after the deterministic
+  checks and before the full review, always by a fresh reviewer — the `review`
+  dial does not reach it — and its prompt pastes each deterministic check with
+  its exit code: a check not pasted did not run. At `diff` a finding may say
+  "source not traced"; at `trace` every hop has its file and line, and the
+  report names the sources it looked for. `/security-review` runs only when
+  `origin/HEAD..HEAD` holds just the session's own commits, so it is skipped
+  while other work is unpushed.
 - [AR-4: Implementation Audit](./.claude/skills/adversarial-review/SKILL.md#ar-4-implementation-audit),
-  why twin-doc conformance is checked and what it cannot reach: A correct change
+  why twin-doc conformance is checked and what it cannot reach: a correct change
   and a change that fits the module's model are different things, and tests
   cannot tell them apart: a desired modification can usually be realized several
   ways, all correct, some extending the model and some patching around it. _This
@@ -873,49 +898,92 @@ section gives the lookups.
   is for; treating this bullet as if it covered that is the
   ceremony-without-twin failure
   [the `phase-0` skill's twins.md § The twin-doc value](./.claude/skills/phase-0/twins.md#the-twin-doc-value)
-  names.
+  names. How you work with it: a divergence between a change and its twin comes
+  to you as a FLAG, and which of the two is wrong is your call.
 
 ### reviewer
 
-- `.claude/agents/reviewer.md` carries no `model:` line, so every review runs at
-  the spawning session's tier (human ruling 2026-10-02: "One reviewer,
-  inherit").
+- [`.claude/agents/reviewer.md`](./.claude/agents/reviewer.md) carries no
+  `model:` line [measured: `grep -c '^model:' .claude/agents/reviewer.md`], so
+  it runs at the spawning session's tier — its report section says "This review
+  carries no model pin" — because a judgment-heavy review should run at least at
+  the authoring model's tier
+  ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)), and inheriting
+  the session's tier is how it does. How you work with it: the model you pick
+  for a session is the tier the `reviewer` runs at — every security review, and
+  until the cutover an AR only where you name the `reviewer` for it, AR-1, AR-3
+  and AR-4 otherwise running at their `ar-N` pins; from the cutover, every
+  review. Every report opens with a `Reviewed as:` line that shows the tier.
 
 ### commit
 
 - [Messages and bodies](./.claude/skills/commit/SKILL.md#messages-and-bodies):
-  the body contract (human ruling 2026-09-23); a rule amendment ships as its own
-  commit (human ruling 2026-07-30), because an amendment buried inside a batch
-  is invisible to `git log --oneline`, which is where a later reader looks for
-  when a rule changed and why.
-- [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line): the
-  dial terms defined there (human ruling 2026-10-02: "Define the dial terms,
-  reviewer.md + Field protocols, HUMANS.md Contents line"); work the human runs
-  as a trial of the drafted governance carries every dial and no `ceremony`
-  (human ruling 2026-10-02: "cermony: can you start trialing the rules we're
-  drafting?"). The dials themselves: three, the human's (human ruling
-  2026-10-01: "level dials: I think there should be 3: - ddd or not (no DDD
+  the body follows one contract because it is the one durable record of the
+  commit, and immutable once written; a rule amendment ships as its own commit
+  because an amendment buried inside a batch is invisible to
+  `git log --oneline`, which is where a later reader looks for when a rule
+  changed and why. How you work with it: read a body's settings line, its review
+  lines, its rulings and what it dropped; a commit that changes a rule its
+  subject does not name is the one to flag.
+- [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line), the
+  dials: they are yours, three for the choices you named — "ddd or not (no DDD
   phase 0 just does the oneshotting, for true "gimme something to try quick"
   mode. especially acceptable since READMEs are now signals not contract) -
   fuzz+stryker or not (and any other types of augmented testing) - 0-context
-  reviewers or not. self-review stays in the one-shotting workflow"); `ddd: off`
-  still writes the tests and the shared data types (human ruling 2026-10-01:
-  "yes to both, those are non-negociable") and the human sets them (human ruling
-  2026-10-01: "4. i set the dials"); the defaults (human ruling 2026-10-01:
-  "defaults; review:fresh, test:full, DDD:on? pending some data from the
-  trial."); an unset dial records its default (the approved design's R36,
-  agent's wording); properties in `base` (human ruling 2026-10-02: "record as
-  written."); Stryker at `full`, the dial being its opt-out (human ruling
-  2026-10-02: "No; the dial is the opt-out (Recommended)"); fuzz at `full` with
-  a JSDoc opt-out (human rulings 2026-10-02: "we'll keep fuzzing afterall and
-  make it opt-out like stryker" and "Every full unit, JSDoc opt-out
-  (Recommended)"); `security` and its default are under adversarial-review
-  above.
+  reviewers or not. self-review stays in the one-shotting workflow" — which are
+  the `ddd`, `tests` and `review` keys, and `security` a fourth, the level of
+  the security review above. `review` is `fresh` (a context-free reviewer) or
+  `self` (the author). How you work with it: set them per piece of work.
+- [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line),
+  `ddd: off`: the lite path still writes the tests and the shared data types,
+  because on a path with no README, no DOCS and no human gate, the tests and the
+  stubs' JSDoc are the only statement of what the code must do, and the shared
+  types are what other code builds against. How you work with it: at `ddd: off`
+  no gate stops for you, so what you read, if anything, is the stubs, their
+  JSDoc and the tests.
+- [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line), the
+  `tests` levels: properties are in `tests: base` because a few properties catch
+  wrong implementations that pass every example, and a function with no property
+  worth stating says why in its stub's JSDoc
+  (`@remarks No property tests: <reason>.`). Stryker and the fuzz step are the
+  augmented testing the second dial switches on, and the slowest steps, so they
+  are in `full`: Stryker with the dial as its opt-out — work not worth it is set
+  to `base` — and the fuzz step with a JSDoc opt-out per unit, once Jazzer.js
+  and a long fast-check script are in `package.json`; until then `full` is
+  `base` plus Stryker [measured: `grep -ci jazzer package.json`]. How you work
+  with it: the review reads each opt-out's reason, and where a human gate
+  follows so do you; nothing checks them mechanically —
+  `git grep -nE 'No (property tests|fuzz harness)' -- scripts eslint-rules .husky .claude/hooks`
+  finds nothing.
+- [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line), the
+  defaults and their scope: `ddd: on`, `tests: full`, `review: fresh`,
+  `security: trace`, which wait on the trial's data. How you work with it: in
+  trial work the agent asks, before the Phase-0 one-shot, for each dial you have
+  not set
+  ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)),
+  recommending its default and never a leaner one, and silence takes the
+  default. Trial work records every dial, an unset one at its default, whether
+  or not Phase 0 ran; outside the trial, until the cutover, a dial applies only
+  where you set it, and `ceremony` stays yours; from the cutover every dial is
+  recorded, an unset one at its default. The gate set the implementation after
+  Phase 0 runs under is yours to name and has no default: unanswered, that work
+  waits.
+- [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line), trial
+  work: it carries every dial and no `ceremony` because the trial runs the
+  drafted rules as written, so its records carry what those rules record. How
+  you work with it: work is trial work only where you put it there in the
+  current conversation; a settings line in history neither puts work into the
+  trial nor sets a dial for new work.
 
 ### conventions
 
-- [1. Export Conventions](./.claude/skills/conventions/codebase-conventions.md#1-export-conventions),
-  its reasons, moved from the rule:
+Which of these rules lint enforces, and where, is in
+[the skill's map](./.claude/skills/conventions/SKILL.md#what-lint-enforces-and-where);
+the rest are checked by reading, so a reviewer's convention findings are where
+they surface.
+
+- [1. Export Conventions](./.claude/skills/conventions/codebase-conventions.md#1-export-conventions)
+  — default-only exports, and no barrel files — its reasons:
 
   **Rationale**:
   - Explicit dependency graph (no indirection)
@@ -926,7 +994,7 @@ section gives the lookups.
   - Simpler mental model for contributors
 
 - [2. Type Location Convention](./.claude/skills/conventions/codebase-conventions.md#2-type-location-convention),
-  its reasons, moved from the rule:
+  its reasons:
 
   <strong>Rationale:</strong>
   - Transparency: Types are discoverable where they're used
@@ -934,7 +1002,7 @@ section gives the lookups.
   - Consistency: Parallels `/src/index.ts` as entry point for code
 
 - [3. Object-Threading Pattern](./.claude/skills/conventions/codebase-conventions.md#3-object-threading-pattern),
-  its reasons, moved from the rule:
+  its reasons:
 
   **Benefits**:
   - Explicit data flow
@@ -943,7 +1011,7 @@ section gives the lookups.
   - No hidden state
 
 - [Callbacks Longer Than a Quick Expression](./.claude/skills/conventions/codebase-conventions.md#callbacks-longer-than-a-quick-expression),
-  its reasons, moved from the rule:
+  its reasons:
 
   <strong>Why?</strong>
   - `users.filter(isActiveAdmin)` reads like English
@@ -952,53 +1020,55 @@ section gives the lookups.
   - Forces naming, which clarifies intent
 
 - [11. Imports, Types, Comments](./.claude/skills/conventions/codebase-conventions.md#11-imports-types-comments):
-  comments name no task, and neither do a module's docs; the rule binds on
-  touch, per file, and lives in
-  [DEV.md § No task references in module docs or code](./DEV.md#no-task-references-in-module-docs-or-code)
-  (human ruling 2026-10-01, on task-referencing comments: "we should revise
-  ruling prvenence then! these comments seem like bloat and drift-risks. ban on
-  touch"; human rulings 2026-10-03, on its scope: "code + modules I think." and
-  "all docs should imo list the way things are and why thats the right choice,
-  not the history or along-the-way hcoices." and "commit messages can store
-  that"; on the marker's form: "The rule alone (Recommended)"; on what a touch
-  cleans: "The whole file (Recommended)"; human rulings 2026-10-04, on which
-  directories' docs: "Every code directory's (Recommended)"; on what a touch is:
-  "Any content edit (Recommended)").
+  comments name no task, and neither do a module's docs
+  ([DEV.md § No task references in module docs or code](./DEV.md#no-task-references-in-module-docs-or-code)),
+  because such references are "bloat and drift-risks" and "all docs should imo
+  list the way things are and why thats the right choice, not the history or
+  along-the-way hcoices." — "commit messages can store that". How you work with
+  it: find the history of a line with `git log`
+  ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance) gives the lookups);
+  a small fix to a file that still carries task references comes with the whole
+  file's cleanup, listed in its body as one class line.
 
 - [Drafted rules — trial work only](./.claude/skills/conventions/codebase-conventions.md#drafted-rules--trial-work-only):
-  where a type lives (human rulings 2026-10-01: "yes, adopt the data v.s code
-  type rule", worded by the human's heuristic "to me the code/data heuristic for
+  where a type lives follows your heuristic — "to me the code/data heuristic for
   types is whtether they are statically defined anywhere using TS, not if
-  they're an object or a function"; "ok to types/ instead of flat"; "keep
-  contracts/"; "migrate on touch" — per file, as the task-reference ban's touch
-  is (the entry above), is the agent's reading); folders as signals (human
-  rulings 2026-10-01: "where attributes are signals about what's in a folder,
-  but not contracts. except maybe limiting imports to the index.ts file if it
-  exists becaus that's the only public0-facing signature with a guarantee of
-  stability?" and "yes, DEV.md's README ruling needs to change too. READMEs
-  become a signal not a contract"); the index door (human rulings 2026-10-01:
-  "Tests exempt" and "ok to the main function being in index.ts. the implication
-  is that the name of the directory describes it"); types before main (human
-  ruling 2026-10-01: "I lean toward types before functions"). Until the cutover
-  they bind only trial work, so that each lands correct on the day it lands
-  (human ruling 2026-10-02: "Correct on the day it lands (Recommended)"). The
-  agent's readings, not ruled: a plain shape bans only `Map`, `Set` and `Date`;
-  the shelf rule and the `ddd` dial's Phase 0 artifacts still bind trial work.
+  they're an object or a function" — so a type for code is derived from that
+  code and only run-time data gets a file of its own in a types folder. The
+  package's shelf of shared types, `src/lib/study-lenses/contracts/`, stays as
+  it is, and whether its `types.ts` files split is not ruled; an existing
+  `types.ts` outside it migrates on touch. Folders carry signals, not contracts
+  — "where attributes are signals about what's in a folder, but not contracts.
+  except maybe limiting imports to the index.ts file if it exists becaus that's
+  the only public0-facing signature with a guarantee of stability?" — and a
+  folder with an `index.*` keeps its main function there because "the name of
+  the directory describes it"; tests are exempt from that door. Types come
+  before main because a reader meets the shapes before the flow that moves them.
+  The rules bind only trial work so that no rule is false on the day it lands:
+  each replaces an in-force rule only where you have put work in the trial, and
+  the in-force rules bind everything else until the cutover. How you work with
+  it: they apply only to work you put in the trial. Not yet ruled: a plain shape
+  bans only `Map`, `Set` and `Date`; the shelf rule and the `ddd` dial's Phase 0
+  artifacts still bind trial work; migrating on touch means per file, when a
+  commit changes it.
 
 - [No Comments in Tests](./.claude/skills/conventions/testing.md#no-comments-in-tests):
-  the second and third exceptions were adopted by the ruling that resolved the
-  accumulating precedent two AR reviewers had routed to the human (human ruling
-  2026-09-09).
-- [One test file per test type — trial work only](./.claude/skills/conventions/testing.md#one-test-file-per-test-type--trial-work-only)
-  (human ruling 2026-10-01: "we can have separate test files for one function,
-  one per test type? a normal .tests.ts, then one for each type of testing which
-  can be dialed on or off - .mutations.test.ts, .fuzz.test.ts, ... this would
-  make it easy to detect which level was used to build something."); the file
-  names and which `tests` level owes each follow the dial rulings quoted under
-  [§ commit](#commit) above — Stryker needs no file, the dial being its opt-out,
-  and the fuzz harness is `.fuzz.ts`, not a vitest file. The agent's readings,
-  not ruled: one file per kind per exported function; a `.browser.test.ts` is an
-  environment split, not a kind.
+  test names and describe blocks are the documentation, so the exceptions are
+  the comments a test cannot replace — the `PINNED` marker the pin check counts,
+  a hazard-context header recording why a file exists when its rows cannot say
+  it, and a WHY comment carrying a constraint no assertion states. How you work
+  with it: a comment in a test that is none of the three is a review finding.
+- [One test file per test type — trial work only](./.claude/skills/conventions/testing.md#one-test-file-per-test-type--trial-work-only):
+  one file per kind of test because, in your words, "this would make it easy to
+  detect which level was used to build something". Once the fuzz step lands, the
+  files present — with the stubs' opt-outs — show it; until then `base` and
+  `full` write the same files, and the settings line is the record. Which
+  `tests` level owes which file follows the dials under [§ commit](#commit)
+  above: Stryker needs no file, the dial being its opt-out, and the fuzz harness
+  is `.fuzz.ts`, not a vitest file. How you work with it: read a commit's
+  `tests` value for the level a unit was built at. Not yet ruled: one file per
+  kind per exported function; a `.browser.test.ts` is an environment split, not
+  a kind.
 
 ### phase-0
 

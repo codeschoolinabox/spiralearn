@@ -66,8 +66,14 @@ the file `CLAUDE.md` routed you to).
   it, for every security review, and for every review node of trial work at
   `review: fresh`; the harness-probe (measures the live subagent harness at
   harness/model upgrades); and the tdd-worker (the orchestrated fan-out's worker
-  contract — the registry snapshots at session start, so a fresh registration is
-  spawnable after the next restart).
+  contract). An agent file created, renamed or edited mid-session reached spawns
+  only from a later turn: in this repo's probes (2026-10-05, Claude Code
+  2.1.289), spawns in the turn that made the change got "not found" or the old
+  text, even four minutes on, and an old name stayed listed; spawns after the
+  next turn began got the new one [relayed: S4c's probe spawns]. So spawn a new
+  agent once the harness lists it, probe an edited one — an edit is not listed —
+  from a later turn before relying on it, and restart the session where neither
+  works.
 - **`skills/`** — repo skills, loadable from this repo root.
 
 `settings.local.json` is personal, per-machine state (session-accumulated

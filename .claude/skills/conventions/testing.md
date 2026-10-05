@@ -63,10 +63,20 @@ function's file and kept in the nearest `tests/` folder:
   It is not a `*.test.ts`, so vitest never runs it; until `tests: full` includes
   the fuzz step
   ([the `commit` skill's `tests` row](../commit/SKILL.md#the-settings-line)), no
-  harness and no reason is owed.
+  harness and no reason is owed. Which of the rules below bind a harness is
+  settled when the fuzz step lands, on the first real harness.
 
 A `<name>.browser.test.ts` is an environment split, not a kind of test: it holds
 the tests that need a browser, beside the file of their kind.
+
+A property test file follows the rest of this file, read for fast-check: one
+claim per property and one property per `it`
+([§ One Assertion Per Test](#one-assertion-per-test)); the property's
+arbitraries built inside that `it` ([§ Test Data](#test-data)); and in its
+predicate only the claim, returned or asserted with `expect`, with a
+precondition in the arbitrary or in `fc.pre`, never in an `if`
+([§ Minimal Logic in Tests](#minimal-logic-in-tests)) — a predicate that neither
+returns nor asserts passes whatever it states.
 
 ## Testing Conventions
 

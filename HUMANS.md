@@ -1100,7 +1100,18 @@ they surface.
   is `.fuzz.ts`, not a vitest file. How you work with it: read a commit's
   `tests` value for the level a unit was built at. Not yet ruled: one file per
   kind per exported function; a `.browser.test.ts` is an environment split, not
-  a kind.
+  a kind; which of testing.md's other rules bind a fuzz harness waits for the
+  first real one. Also not yet ruled, each with its reason: a property test file
+  holds one claim per property and one property per `it`, so a failing name and
+  its shrunk counterexample point at one claim, as one assertion per test does
+  for an example; it builds its arbitraries inside that `it`, so each property
+  reads on its own — at the cost of an arbitrary copied into every property that
+  ranges over it, and a trial unit that shows one is the case to rule on; its
+  predicate holds only the claim, returned or asserted, with no `if`, because a
+  predicate that does neither passes whatever it states [measured: `node
+  --input-type=module -e "import fc from 'fast-check';
+  console.log(fc.check(fc.property(fc.integer(), (x) => { x + 1 === x;
+  })).failed)"` → `false`, fast-check 4.10.2].
 
 ### phase-0
 

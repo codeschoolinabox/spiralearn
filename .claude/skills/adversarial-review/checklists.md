@@ -34,6 +34,11 @@ sketch, the types or a stub.
   sketch, its data-flow diagram
   ([`phase-0` docs-sketch.md](../phase-0/docs-sketch.md)) and the types. On the
   lite path there is no sketch, and the types and stubs are the whole input.
+- The data flow the sketch draws, read against the trust boundaries and the
+  checklist of each threat model whose paths the unit touches
+  ([the skill's § Threat models](./SKILL.md#threat-models)): what crosses a
+  boundary, what is trusted, and where untrusted input meets a sink. On the lite
+  path, which has no sketch, the types and stubs carry the same question.
 - The types follow
   [`conventions` § Data types and code types](../conventions/codebase-conventions.md#data-types-and-code-types).
 - Each stub carries its JSDoc, its signature and its own types, and no body
@@ -141,4 +146,6 @@ The session's SHA list
   `git show -M <sha>` per commit.
 - Across the list: each commit's review lines are present, each ruling is
   recorded where [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)
-  puts it, and each replacement of an in-force rule is an opt-in for trial work.
+  puts it, and each replacement of an in-force rule is an opt-in for trial work;
+  each commit the per-commit security trigger fires on carries its pass's line
+  ([the skill's § A pass per commit and a coverage check before a push](./SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push--trial-work-only)).

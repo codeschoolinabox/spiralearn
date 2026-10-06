@@ -897,6 +897,57 @@ that section gives the lookups.
   the report names the sources it looked for. `/security-review` runs only when
   `origin/HEAD..HEAD` holds just the session's own commits, so it is skipped
   while other work is unpushed.
+- [A pass per commit and a coverage check before a push — trial work only](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push--trial-work-only),
+  with checklist 2's Phase 0 question: a flaw that enters with one commit and is
+  found only at the session's end can have been copied by then into the commits
+  after it, so its fix touches more files over more rounds than it would have on
+  the day it entered; a flaw in a design can cost more still, because the code
+  is built on it. So in trial work the Phase 0 review of the sketch, types and
+  stubs asks where untrusted input crosses a boundary and meets a sink
+  ([checklist 2](./.claude/skills/adversarial-review/checklists.md#2-docs-sketch-types-and-stubs));
+  a commit that touches a configuration path, adds or renames an agent or a
+  skill, changes a frontmatter key that grants or loads, adds a sink or an
+  untrusted source in code, in MDX or in a governance file, adds to a governance
+  file a shell command, an instruction to run commands or to delete, or a gate
+  bypass, or removes a line that forbids, gets a security pass of its own before
+  it lands — except a function a worker commits at `review: self`, which waits
+  for the coverage check until the one-shot cluster routes it; and before you
+  are told a branch is ready to push, every trial commit in it has been read by
+  a security review, or, at `security: off`, is listed for you. The session's
+  review stays, because a grep finds only what it names. A line the author reads
+  as a trigger fires the pass even when the grep is silent. How you work with
+  it: the level is yours, and each pass runs at it; in governance work most
+  commits fire the trigger, since most carry a command or an instruction, and in
+  code a minority do; a body whose change matches the trigger carries its pass's
+  line; before a push, ask for the coverage check — every trial SHA named by a
+  security review line, or reviewed — and decide about the SHAs outside the
+  trial it lists, and about review lines written before this rule, which name no
+  SHAs. Not yet ruled: the pass at the dial's level, by a fresh reviewer; the
+  sink, source, build, command, run, delete, gate and guard lists and the grep
+  that finds them; a removed guard word read from the word-diff, so a reflow
+  does not fire it; the configuration paths beyond the threat models' own
+  (`.mcp.json`, `tsconfig*.json`, the prettier, editorconfig, markdownlint,
+  ls-lint and gitignore files) and `.claude/**` narrowed to its configuration
+  paths; the frontmatter keys named; `src/plugins/**` counted as build-time
+  code; the code it imports, and a repo module an MDX file requires, left to the
+  session's review; `static/**` left to the session's review; plain "write"
+  outside the delete list; a renamed or added agent or skill as a trigger; a
+  line the author reads as a trigger firing the pass, and one the grep prints
+  firing it even when judged harmless; a path holding a quote mark stopping the
+  run; the pass reading the staged diff before the commit, and
+  `git diff --quiet` before the commit's `git add`; the orchestrator running the
+  trigger in a fan-out, and a worker at `review: self` waiting for the coverage
+  check; the session's review before every full review; a session's review
+  naming its SHAs one by one, a range only where the range holds no other work's
+  commits; lines from before this rule listed for you; a trial SHA as one whose
+  body carries the dials and no `ceremony`, or that its trial session's SHA list
+  names, kept in the session's plan or handoff; an uncovered SHA reviewed at the
+  level its own body records, or `trace` where it records none; the coverage
+  verdict and its reviews' lines in the ready-to-push message and the next
+  commit's body; until a pre-push check binds a pass's line to the content
+  committed, nothing beyond `git diff --quiet`; on the lite path, the types and
+  stubs carrying the Phase 0 question; the coverage check scoped to trial SHAs,
+  the rest listed for you.
 - [AR-4: Implementation Audit](./.claude/skills/adversarial-review/SKILL.md#ar-4-implementation-audit),
   why twin-doc conformance is checked and what it cannot reach: a correct change
   and a change that fits the module's model are different things, and tests

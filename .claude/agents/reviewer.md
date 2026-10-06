@@ -166,7 +166,10 @@ Run these two focus areas even when the prompt does not name them:
 
 ### Security review
 
-1. The session's SHA list — the changeset; `git show -M <sha>` per commit.
+1. The changeset: the session's SHA list (`git show -M <sha>` per commit), or,
+   for a trial commit's own pass, the staged diff of the paths your prompt names
+   (`git diff --staged --no-ext-diff --no-textconv -- <paths>`), read before the
+   commit exists.
 2. The level, `diff` or `trace`.
 3. The deterministic checks the dispatcher ran, each with its exit code and its
    result at the session's baseline. A check not pasted did not run; say which

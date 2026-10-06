@@ -8,8 +8,9 @@ description:
   · trace) and its three threat models, run by the registered reviewer where the
   human set a level; and, for work the human runs as a trial of the drafted
   governance, the review nodes, the full review and one checklist per kind of
-  artifact (checklists.md), run at the review dial, and the author's pre-review
-  sweep.
+  artifact (checklists.md), run at the review dial, the author's pre-review
+  sweep, and a targeted per-commit security pass with a coverage check before a
+  push.
 ---
 
 # adversarial-review
@@ -377,6 +378,100 @@ full review where the human runs work under the dials, and does not reach this
 one. Spawn it with no `model` parameter and name the review in the prompt:
 "security review (diff)" or "security review (trace)".
 
+#### A pass per commit and a coverage check before a push — trial work only
+
+In work the human runs as a trial of the drafted governance, a commit also gets
+a security pass of its own — at the `security` dial's level, by a fresh
+registered `reviewer`, over the commit's staged diff, before the commit lands —
+where the commit:
+
+- touches one of these paths: `package.json`, `package-lock.json`, `.npmrc`,
+  `patches/**`, `.github/**`; the build-time code `docusaurus.config.ts`,
+  `src/plugins/**`, `sidebars/**` and `babel.config.js`; `scripts/**`,
+  `.husky/**`, `.vscode/**`, `.claude/settings*.json`, `.claude/hooks/**` and
+  `.mcp.json`; and the configs that decide what passes — `eslint.config.mjs`,
+  `eslint.fix.config.mjs`, `eslint-rules/**`, `vitest.config.ts`,
+  `vitest.workspace.ts`, `stryker.config.mjs`, `tsconfig*.json`,
+  `.prettierrc.json`, `.prettierignore`, `.editorconfig`,
+  `.markdownlint-cli2.jsonc`, `.ls-lint.yml` and `.gitignore`;
+- adds, renames or copies an agent definition or a skill, or changes a
+  frontmatter key that grants or loads: in an agent definition `tools`,
+  `disallowedTools`, `permissionMode`, `skills`, `mcpServers`, `memory`, `hooks`
+  or `model`; in a skill `allowed-tools`, `disallowed-tools`, `hooks`, `model`,
+  `context` or `agent`;
+- adds a line that carries an HTML, eval, message, iframe, process or storage
+  sink, or a URL or model source — in `src/**`, in the MDX under
+  `spiralearn/**`, where a read of the environment, the file system or the
+  network counts too, or in the governance paths: the skills and agent
+  definitions under `.claude/`, `CLAUDE.md`, the AGENTS files and `DEV.md`;
+- adds, in the governance paths, a shell command, an instruction to run
+  commands, an instruction for an agent to delete, reset, restore or overwrite,
+  or one that bypasses a gate or reads a credential; or
+- removes, from the governance paths, a line that forbids or blocks.
+
+A line the author reads as one of these fires the pass too: a grep that prints
+nothing is not a clearance. Until a script finds them, the author reads the
+frontmatter hunks of the staged diff with their default context, and runs this
+from the repository root, each `<…>` the commit's own paths in that tree, each
+by name in single quotes — a glob matches nothing here, and a path holding a
+quote mark stops the run and goes to the human — and a line with no such paths
+skipped; any line it prints fires the pass, a line the author judges harmless
+included:
+
+```sh
+SINK='innerHTML|outerHTML|insertAdjacentHTML|dangerouslySetInnerHTML|document\.write|srcdoc|createObjectURL|postMessage|onmessage|addEventListener\( *.message|new Worker\(|createElement\( *.iframe|<iframe|location\.(hash|search)|URLSearchParams|local-llm|eval\(|(^|[^a-zA-Z.])Function\(|import\(|child_process|execSync|execFile|spawnSync|spawn\(|exec\(|shell: *true|localStorage|sessionStorage'
+BUILD='process\.env|node:|fs/promises|from .(fs|https?|net|os|dns).|require\( *.(node:)?(fs|https?|net|os|dns).|fetch\('
+CMD='(`|^\+ *|&& *|sudo +|env +)([A-Z_][A-Z0-9_]*=[^ `]* )*(git|npm|npx|pnpm|yarn|node|python3?|perl|rm|mv|cp|ln|chmod|sed|awk|find|xargs|curl|wget|bash|sh|eval|tee|touch|mkdir|gh) |(`|^\+ *)\./[^ `]+'
+RUN='(^|[^a-zA-Z])(run|runs|re-run|re-runs|rerun|reruns|execute|executes) [^.]*commands?([^a-zA-Z]|$)'
+EDIT='(^|[^a-zA-Z])(delete|deletes|deleting|remove|removes|removing|rm|unlink|overwrite|overwrites|reset|resets|restore|restores|discard|discards|truncate|write back|writes back)([^a-zA-Z]|$)'
+GATE='--no-verify|dangerouslyDisableSandbox|bypassPermissions|HUSKY|SKIP_GOVERNANCE_HOOKS|core\.hooksPath|\.npmrc|\.ssh|gh/hosts|git-credentials|printenv|keychain|security find-|sudo |stash|git[[:space:]]+push'
+GUARD='never|must not|do not|don.{1,3}t|cannot|forbid|denied|deny|read-only|blocked|(^|[^a-zA-Z])(not|no|only)([^a-zA-Z]|$)'
+staged_diff() { git --literal-pathspecs diff --staged -U0 --no-color --no-ext-diff --no-textconv --no-renames "$@"; }
+staged_diff -- <its paths under src/> | grep -E '^\+' | grep -vE '^\+\+\+ (b/|/dev/null)' | grep -E -e "$SINK"
+staged_diff -- <its .mdx paths under spiralearn/> | grep -E '^\+' | grep -vE '^\+\+\+ (b/|/dev/null)' | grep -E -e "$SINK|$BUILD"
+staged_diff -- <its governance paths> | grep -E '^\+' | grep -vE '^\+\+\+ (b/|/dev/null)' | grep -iE -e "$SINK|$CMD|$RUN|$EDIT|$GATE"
+staged_diff --word-diff=porcelain -- <its governance paths> | grep -E '^-' | grep -vE '^--- (a/|/dev/null)' | grep -iE -e "$GUARD"
+```
+
+First in the commit's own shell invocation, before its `git add`,
+`git diff --quiet -- <its paths>` exits 0, so the commit takes what the pass
+read. The deterministic layer still runs on every commit: in trial work the
+static gate a path gives it runs `npx eslint` over code
+([`phase-0` § The static gate](../phase-0/SKILL.md#the-static-gate)), and a
+pass's prompt pastes that output — no hook blocks a commit on lint. The pass is
+prepared as [§ Before a review spawns](#before-a-review-spawns--trial-work-only)
+gives. In a fan-out the orchestrator runs the trigger over a worker's paths
+before that worker commits, and spawns the pass; a worker at `review: self`
+commits at step 10 without stopping, so until
+[the `one-shot` cluster](../one-shot/SKILL.md#the-cluster) routes such a commit
+to its pass, it waits for the coverage check before a push.
+
+The session's review above still runs before every full review, over the SHAs
+that full review reads, those with a pass of their own included; a fix after it
+is covered by its own pass or by the coverage check before a push. In trial work
+each security review line names what it covered: a commit's own pass, in that
+commit's body, covers that commit; a session's review names its SHAs one by one,
+or as a range only where the range holds no other work's commits. A line written
+before this rule, which names no SHAs, is listed for the human with the session
+record that names them.
+
+Before the human is told a branch is ready to push, the author takes the base —
+`git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}'`, or
+`origin/main` where the branch has none — checks that
+`git rev-parse --verify --quiet <base>` exits 0, and lists
+`git log --format='%h %s' <base>..HEAD`. Each trial SHA — one whose body carries
+the dials and no `ceremony`, or that its trial session's SHA list names — the
+list its full review reads, kept in the session's plan or handoff — is checked
+against the security review lines, and a security review runs over every one no
+line covers, at the level its own body records, or `trace`, the default, where
+it records none; at `off`, it is listed for the human instead. The other SHAs
+are listed for the human. The coverage check's verdict, and the lines of the
+reviews it runs, go in the message that tells the human the branch is ready and
+in the body of the next commit, which the next coverage check reads; a commit
+made only to carry them would itself be uncovered. Until a pre-push check does
+this, it runs by hand, and nothing beyond `git diff --quiet` ties a pass's line
+to the content committed.
+
 ### Threat models
 
 The reviewer applies every model whose paths the changeset touches; a path no
@@ -539,7 +634,9 @@ a commit, as for a changed contract, still follows it, and the full review then
 reads these fix commits with the rest of the session's SHA list. The security
 review's verdicts are recorded as a review line, each round's in order —
 `security trace CONSIDER 85%: 2 concerns, 2 fixed → PROCEED 93%: none` — in the
-body of the campaign's next commit after its last verdict.
+body of the campaign's next commit after its last verdict; in trial work a
+session's review line also names the SHAs it covered
+([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push--trial-work-only)).
 
 ## Review nodes — trial work only
 
@@ -558,7 +655,9 @@ place of the ARs that [DEV.md § AR-1](../../../DEV.md#ar-1-design-challenge),
 [§ AR-3](../../../DEV.md#ar-3-test-strategy-challenge) and
 [§ AR-4](../../../DEV.md#ar-4-implementation-audit) trigger, and at
 `review: fresh` run on the registered `reviewer` rather than `ar-1` … `ar-4`.
-AR-5 runs as the full review. The security review is unchanged.
+AR-5 runs as the full review. The security review stays beside them, with trial
+work's pass per commit and coverage check before a push
+([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push--trial-work-only)).
 
 A review node runs at the `review` dial:
 
@@ -593,10 +692,12 @@ line in the commit body, naming its checklist and whether it ran fresh or self.
 In work the human runs as a trial of the drafted governance, a review is
 prepared and resolved this way, beside what its own section gives. The
 pre-review sweep and the author's checklist come before every review node but
-the full review. A review over a session's SHA list — the full review, the
-security review — starts instead from the deterministic checks its own section
-names, re-run on the tree it reads. For a function's code, the cluster's steps 3
-to 8 and the worker's own run of checklist 4 at step 9 are the sweep and the
+the full review, and before a commit's security pass
+([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push--trial-work-only)).
+A review over a session's SHA list — the full review, the session's security
+review — starts instead from the deterministic checks its own section names,
+re-run on the tree it reads. For a function's code, the cluster's steps 3 to 8
+and the worker's own run of checklist 4 at step 9 are the sweep and the
 checklist
 ([the `one-shot` skill § The cluster](../one-shot/SKILL.md#the-cluster)), and a
 point the worker declines is named in its DONE report and its commit body. One

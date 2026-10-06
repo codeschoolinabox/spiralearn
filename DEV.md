@@ -1613,8 +1613,9 @@ checkpoints and `npm run validate`, never by the hook.
 
 The conventions lint enforces, and in which trees, are mapped in
 [the `conventions` skill § What lint enforces, and where](./.claude/skills/conventions/SKILL.md#what-lint-enforces-and-where)
-— the one copy. [§ 11](#11-imports-types-comments)'s import example carries its
-`DOCS-FLAG` there.
+— the one copy.
+[§ 11](./.claude/skills/conventions/codebase-conventions.md#11-imports-types-comments)'s
+import example carries its `DOCS-FLAG` there.
 
 **`DOCS-FLAG` — what the marker means.** It records a **known documentation
 drift** that is genuinely outside the current change and **names its fix**. It

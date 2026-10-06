@@ -7,8 +7,10 @@ A prompt names one checklist; the reviewer reads it here whole, with the section
 it cites. Each checklist starts from what the node's deterministic checks
 printed — its `signal:` lines and its bundle — and spends its reading on what no
 check can see. Each cites the focus areas or the skill section it builds on
-rather than restating them, and adds only what trial work needs. Items marked
-for a `tests` level scale with that dial.
+rather than restating them, and adds only what trial work needs. Each review is
+prepared as
+[the skill's § Before a review spawns — trial work only](./SKILL.md#before-a-review-spawns--trial-work-only)
+gives. Items marked for a `tests` level scale with that dial.
 
 ## 1. README and twins
 

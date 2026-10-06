@@ -8,7 +8,8 @@ description:
   · trace) and its three threat models, run by the registered reviewer where the
   human set a level; and, for work the human runs as a trial of the drafted
   governance, the review nodes, the full review and one checklist per kind of
-  artifact (checklists.md), run at the review dial.
+  artifact (checklists.md), run at the review dial, and the author's pre-review
+  sweep.
 ---
 
 # adversarial-review
@@ -570,20 +571,120 @@ A review node runs at the `review` dial:
 - **`self`** — the author runs the same checklist in its own context and records
   the verdict the same way.
 
-It runs after the node's deterministic checks pass and before its commit, where
-it has one: no reviewer spawns while a check is red where it was green at the
-session's baseline, or while a `signal:` line is open — one whose failure did
-not occur at the baseline and still occurs on the current tree. Its inputs are
-the artifacts' paths, the parent SHA, the node's `signal:` lines and its
-evidence bundle, and whatever the checklist names. A `signal:` line names one
-machine-named failure — a rule id, a test name, a mutator — with its file and
-line, `signal: <check> <id> <file>:<line>`. Until a script prints them and
-writes the bundle to a path, the author writes one per new failure by hand, and
-the bundle — the commands the node ran with their summary lines, verbatim — is
-pasted in the prompt. Verdicts are resolved per
+It runs after the node's deterministic checks pass and, at every node but the
+full review, the author's pre-review sweep and checklist
+([§ Before a review spawns](#before-a-review-spawns--trial-work-only)), and
+before its commit, where it has one: no reviewer spawns while a check is red
+where it was green at the session's baseline, or while a `signal:` line is open
+— one whose failure did not occur at the baseline and still occurs on the
+current tree. Its inputs are the artifacts' paths, the parent SHA, the node's
+`signal:` lines and its evidence bundle, and whatever the checklist names. A
+`signal:` line names one machine-named failure — a rule id, a test name, a
+mutator — with its file and line, `signal: <check> <id> <file>:<line>`. Until a
+script prints them and writes the bundle to a path, the author writes one per
+new failure by hand, and the bundle — the commands the node ran with their
+summary lines, verbatim — is pasted in the prompt. Verdicts are resolved per
 [§ Resolution Rules](#resolution-rules) — fix rounds and residuals go back to
 the same instance, and a PAUSE goes to the human — and each run is one review
 line in the commit body, naming its checklist and whether it ran fresh or self.
+
+## Before a review spawns — trial work only
+
+In work the human runs as a trial of the drafted governance, a review is
+prepared and resolved this way, beside what its own section gives. The
+pre-review sweep and the author's checklist come before every review node but
+the full review. A review over a session's SHA list — the full review, the
+security review — starts instead from the deterministic checks its own section
+names, re-run on the tree it reads. For a function's code, the cluster's steps 3
+to 8 and the worker's own run of checklist 4 at step 9 are the sweep and the
+checklist
+([the `one-shot` skill § The cluster](../one-shot/SKILL.md#the-cluster)), and a
+point the worker declines is named in its DONE report and its commit body. One
+round per verdict applies to every review, and the prompt to every review but a
+handoff's and
+[the `fanout` skill § 4](../fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)'s
+context-free checks, which get only what their own sections hand them
+([the `handoff` skill § 3](../handoff/SKILL.md#3-validate-context-free-mandatory)).
+
+**The pre-review sweep.** With the change's paths staged where they are in the
+repository, and staged again after every fix —
+`git diff --stat -- <paths, each quoted>` prints nothing and
+`git diff --staged --name-only -- <paths, each quoted>` lists every one of them
+when a reviewer spawns or is resumed — the author runs each item that applies to
+what the change touches, and fixes what it finds:
+
+- the static gate its path gives it — for code,
+  [`phase-0` § The static gate](../phase-0/SKILL.md#the-static-gate); for a
+  document, `npx prettier --check` on each touched file (`--write`, then
+  `--check` again, where it fails) and
+  `npx markdownlint-cli2 --no-globs "<file>"`, or `npx eslint "<file>"` for an
+  `.mdx` file;
+- `npm run check:governance`, each new advisory read;
+- every agent definition and skill whose frontmatter the change touches, from
+  the repository root, where the `yaml` package is installed as a dependency of
+  a dependency and the relative path fails rather than load a copy from outside
+  the repository — a frontmatter that does not parse, or whose `name` or
+  `description` parses to something other than text, throws:
+  `node -e 'const fs=require("fs"),yaml=require("./node_modules/yaml");for(const f of process.argv.slice(1)){const m=fs.readFileSync(f,"utf8").match(/^---\n([\s\S]*?)\n---\n/);const o=m&&yaml.parse(m[1]);if(!o||typeof o.name!=="string"||typeof o.description!=="string")throw new Error(f+": name or description is not text");console.log("ok:",f)}' <each file, quoted>`;
+- the stale-pointer checker — a prototype outside the repository, at the path
+  the session's launch prompt gives, until it is promoted into
+  `check:governance` — run from the repository root with
+  `--root "$(git rev-parse --show-toplevel)"`, over the working tree against
+  `HEAD`: every new hit fixed, or named in the body as a false positive with its
+  reason;
+- every bare "§ X" citation on a changed line names a heading that exists in the
+  file it cites: the candidates, each after the file it sits in, are listed by
+  `git diff --staged -U0 -- <paths, each quoted> | grep -E '^\+' | grep -oE '^\+\+\+ b/.*|(^|[^[])§ [^],.;:()]+'`,
+  and each is checked against the cited file's headings;
+- each command the change publishes as the evidence for a claim — a count, a
+  check, a listing — extracted from the written file and run exactly as written
+  ([DEV.md § Sourced claims](../../../DEV.md#sourced-claims), its first rule for
+  a published command): a `grep` under that rule's `env -i`, a `node` or `npx`
+  command on the session's `PATH`; a published command that writes, deletes,
+  installs, fetches or changes git state is not run, and the body names it as
+  read, not run;
+- the commit body, as drafted before the spawn and again before the commit once
+  its review lines are in, against
+  [the `commit` skill § Messages and bodies](../commit/SKILL.md#messages-and-bodies):
+  what changed and why in at most three sentences; a line for each removal, with
+  its reason; none of the sections that section says are not written
+  (`grep -niE 'rulings relied on|foreign dirt|reviewed as' "<body>"` exits 1);
+  about 150–250 words below the subject (`tail -n +2 "<body>" | wc -w`), since
+  the hook only warns above 250;
+- in HUMANS.md, every rule of the author's own drafting sits after "Not yet
+  ruled:" — `git diff --staged -U0 -- HUMANS.md | grep -n 'Not yet'` lists the
+  lines the change adds or edits that carry one, and each new reading follows
+  one of them, or an unchanged marker, in its entry.
+
+**The author's checklist.** Then the author reads its change for what no check
+reaches:
+
+- every claim is no wider than the command behind it — an "every", an "all" or a
+  count covers only what the command measured;
+- the rule's key terms are searched for across the sibling skills, the agent
+  definitions and both AGENTS files
+  (`git grep -n -F -e "$term" -- .claude/skills .claude/agents 'AGENTS*.md'`,
+  the term held in a shell variable), and each hit is re-read for a sentence the
+  change contradicts or makes false;
+- every reading of its own is marked as one;
+- the loss lens — the removed runs of
+  `git diff --word-diff=porcelain --end-of-options <parent> -- "<file>"`
+  ([`lossless-editing` § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary),
+  mechanism 3) — runs on every fix diff, not only on the first edit.
+
+**One round per verdict.** Every point the author takes from a verdict is
+applied before the re-verify, so each verdict gets one fix round. An optional or
+MINOR point about wording is taken only where it corrects a fact or a rule; the
+rest are listed in the body as declined. A finding that names a source and a
+sink is never a point about wording. The re-verify itself stays: an edit after a
+verdict goes back to that reviewer ([§ Resolution Rules](#resolution-rules)).
+
+**The prompt.** Beyond [§ Agent Prompt Structure](#agent-prompt-structure) and
+its review's inputs, the prompt names the points to check "in particular" and
+the evidence the author measured, each with its command. The review's focus
+areas still apply whole, and the reviewer re-runs every command it relies on
+(the sourced-claims rule in
+[§ Adversarial Review Protocol](#adversarial-review-protocol)).
 
 ## The full review — trial work only
 
@@ -593,17 +694,20 @@ full review: at the end of a session, over the session's SHA list
 [DEV.md § AR-5](../../../DEV.md#ar-5-pre-merge-review)'s Trigger states, at a
 mid-session tier downgrade with work not yet reviewed — with
 [checklist 8](./checklists.md#8-the-full-review). It is handed what that
-section's Provide line names, the SHA list standing for the changeset. At
-`review: fresh` it is a fresh registered `reviewer` with no `model` parameter;
-where one reviewer cannot read the list whole, one fresh reviewer per range of
-SHAs, the session's verdict the worst of theirs, and each range's findings
-re-verified by the instance that raised them. At `review: self` the author runs
-it — the one place the dial reaches what AR-5 does for other work. Each of its
-fixes passes the gates [§ Fixes and record](#fixes-and-record)'s first sentence
-names, the session's deterministic checks run again over the tree it makes, and
-the instance that raised the finding re-verifies it, all before it lands; the
-full review does not run again over its own fix commits unless the human asks or
-a fix grows ([§ Resolution Rules](#resolution-rules)). Its verdicts are a review
-line, each round's in order —
+section's Provide line names, the SHA list standing for the changeset, and is
+prepared and resolved as
+[§ Before a review spawns](#before-a-review-spawns--trial-work-only) gives for a
+review over a SHA list. At `review: fresh` it is a fresh registered `reviewer`
+with no `model` parameter; where one reviewer cannot read the list whole, one
+fresh reviewer per range of SHAs, the session's verdict the worst of theirs, and
+each range's findings re-verified by the instance that raised them. At
+`review: self` the author runs it — the one place the dial reaches what AR-5
+does for other work. Each of its fixes passes the gates
+[§ Fixes and record](#fixes-and-record)'s first sentence names, the session's
+deterministic checks run again over the tree it makes, and the instance that
+raised the finding re-verifies it, all before it lands; the full review does not
+run again over its own fix commits unless the human asks or a fix grows
+([§ Resolution Rules](#resolution-rules)). Its verdicts are a review line, each
+round's in order —
 `full review CONSIDER 85%: 6 concerns, 6 fixed → PROCEED 92%: none` — in the
 body of the session's next commit after its last verdict.

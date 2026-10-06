@@ -930,6 +930,42 @@ that section gives the lookups.
   failure, absent at the baseline, still occurs; a node's review line naming its
   checklist and fresh or self; checklist 2 checking the readings the one-shot
   listed.
+- [Before a review spawns — trial work only](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns--trial-work-only):
+  in trial work, before a review of a change, the author runs the checks the
+  sweep lists and then reads the change against a short checklist; a review over
+  a session's SHA list starts from the session's checks, re-run. A machine
+  reaches only a few of the kinds of defect reviews find, and each one a
+  reviewer finds instead takes a share of its first round, so the sweep clears
+  them first; the checklist names kinds of finding that recur in reviews and
+  that no check reaches — a claim wider than its evidence, a sibling document
+  the change contradicts, a reading not marked as one, a loss inside a fix. A
+  verdict gets one fix round, and an optional or MINOR wording point is taken
+  only where it corrects a fact or a rule, because most defects found after a
+  first round were put there by a fix, and most rounds after a first PROCEED
+  re-verified optional or MINOR edits, some of which brought defects of their
+  own [relayed: the trial's reviewer reports, tallied in the body of the commit
+  that added this entry]. The re-verify itself stays, because a reviewer's own
+  suggested wording has introduced defects too. The prompt names what to check
+  in particular, with the evidence and its commands, so a reviewer's attention
+  starts where the risk is and it can re-run what it relies on; a handoff's
+  check gets none of it, because what that check tests is whether the handoff
+  alone is enough. How you work with it: a body lists the optional points it
+  declined — ask about one you would have taken; a review line with several
+  rounds after a PROCEED is the one to question; a stale-pointer hit called a
+  false positive carries its reason in the body. Not yet ruled: the sweep's
+  items beyond the five the ruling named — the static gate, `check:governance`,
+  the § check — and their order; the § check as a listing read by hand; "or a
+  rule" beside the ruled "factual" as the line between a point taken and one
+  declined; the sweep and the checklist before every review node but the full
+  review, and the session's checks re-run before a review over a SHA list; a
+  function's cluster steps standing in for them, and a point the worker declines
+  named in its DONE report; the checklist's four items as worded; the
+  frontmatter check's test that `name` and `description` are text; a published
+  command run only where it is the evidence for a claim, and one that writes
+  named rather than run; the change's paths staged, and checked staged, before a
+  reviewer spawns or is resumed; a handoff's and fanout § 4's checks getting no
+  "in particular" points; a finding that names a source and a sink never a point
+  about wording.
 
 ### reviewer
 

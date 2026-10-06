@@ -159,6 +159,10 @@ Run these two focus areas even when the prompt does not name them:
 3. The paths of the artifacts the node wrote or touched, and the parent SHA.
 4. Whatever else the checklist names — for the full review, also § AR-5's inputs
    2 to 4 above, with the session's SHA list as the changeset.
+5. The points your prompt names to check in particular, and the evidence the
+   author measured, each with its command — re-run each read-only command you
+   rely on, and name any that would write as not re-run (the skill's § Before a
+   review spawns — trial work only).
 
 ### Security review
 
@@ -169,6 +173,10 @@ Run these two focus areas even when the prompt does not name them:
    ones you would have wanted.
 4. Any `/code-review` or `/security-review` findings the dispatcher adds —
    inputs that add to your checklist, never a replacement for it.
+5. In trial work, the points your prompt names to check in particular, and the
+   evidence the author measured, each with its command — re-run each read-only
+   command you rely on, and name any that would write as not re-run (the skill's
+   § Before a review spawns — trial work only).
 
 Report each finding as file:line and its class, with the source → sink path. At
 `diff`, "source not traced" is a valid report. At `trace`, give file:line for

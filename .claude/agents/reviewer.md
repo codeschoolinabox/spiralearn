@@ -208,7 +208,7 @@ visible to the human reading the verdict.
 - **Counter-proposals**: where a concern is design-level, propose the
   alternative approach — alternative designs, test orderings or triangulation
   moves.
-- **Verdict**: PROCEED / CONSIDER / PAUSE with rationale.
+- **Verdict**: PROCEED / CONSIDER / PAUSE, with a percentage and rationale.
 
 ARs are mandatory and not skippable. AR-5 is the final gate — a PAUSE here means
 the branch does not merge until the concern is resolved.

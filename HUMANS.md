@@ -868,7 +868,8 @@ that section gives the lookups.
   with its attention on what it changes, so a new defect in it goes unseen by
   its author; one that reaches past what was reviewed gets a new full round. How
   you work with it: you may ask for a full round at any time; each review that
-  fired has its line in the commit body.
+  fired has its line in the commit body. Not yet ruled: an edit going back after
+  the last verdict whatever that verdict was, not only after a PROCEED.
 - [Security review](./.claude/skills/adversarial-review/SKILL.md#security-review):
   it exists because "there's still room for an agent-based security review
   _after_ all automated checks have run, similar to how the one-shot workflow is
@@ -896,7 +897,9 @@ that section gives the lookups.
   may say "source not traced"; at `trace` every hop has its file and line, and
   the report names the sources it looked for. `/security-review` runs only when
   `origin/HEAD..HEAD` holds just the session's own commits, so it is skipped
-  while other work is unpushed.
+  while other work is unpushed. Not yet ruled: a security-fix commit's gates
+  including any human gate its path owes, and the re-verify coming before the
+  fix lands.
 - [A pass per commit and a coverage check before a push — trial work only](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push--trial-work-only),
   with checklist 2's Phase 0 question: a flaw that enters with one commit and is
   found only at the session's end can have been copied by then into the commits
@@ -906,48 +909,58 @@ that section gives the lookups.
   stubs asks where untrusted input crosses a boundary and meets a sink
   ([checklist 2](./.claude/skills/adversarial-review/checklists.md#2-docs-sketch-types-and-stubs));
   a commit that touches a configuration path, adds or renames an agent or a
-  skill, changes a frontmatter key that grants or loads, adds a sink or an
-  untrusted source in code, in MDX or in a governance file, adds to a governance
-  file a shell command, an instruction to run commands or to delete, or a gate
-  bypass, or removes a line that forbids, gets a security pass of its own before
-  it lands — except a function a worker commits at `review: self`, which waits
-  for the coverage check until the one-shot cluster routes it; and before you
-  are told a branch is ready to push, every trial commit in it has been read by
-  a security review, or, at `security: off`, is listed for you. The session's
+  skill, changes a frontmatter key that grants or loads, touches a path git
+  renders as binary, adds a sink or an untrusted source in code, in MDX or in a
+  governance file, adds to a governance file a shell command, an instruction to
+  run commands or to delete, a gate bypass or an exception to a rule, or removes
+  a line that forbids, gets a security pass of its own before it lands, a
+  function's commit included, through step 9 of the one-shot cluster; and before
+  you are told a branch is ready to push, every trial commit in it has been read
+  by a security review, or, at `security: off`, is listed for you. The session's
   review stays, because a grep finds only what it names. A line the author reads
   as a trigger fires the pass even when the grep is silent. How you work with
   it: the level is yours, and each pass runs at it; in governance work most
   commits fire the trigger, since most carry a command or an instruction, and in
-  code a minority do; a body whose change matches the trigger carries its pass's
-  line; before a push, ask for the coverage check — every trial SHA named by a
-  security review line, or reviewed — and decide about the SHAs outside the
-  trial it lists, and about review lines written before this rule, which name no
-  SHAs. Not yet ruled: the pass at the dial's level, by a fresh reviewer; the
-  sink, source, build, command, run, delete, gate and guard lists and the grep
-  that finds them; a removed guard word read from the word-diff, so a reflow
-  does not fire it; the configuration paths beyond the threat models' own
-  (`.mcp.json`, `tsconfig*.json`, the prettier, editorconfig, markdownlint,
-  ls-lint and gitignore files) and `.claude/**` narrowed to its configuration
-  paths; the frontmatter keys named; `src/plugins/**` counted as build-time
-  code; the code it imports, and a repo module an MDX file requires, left to the
-  session's review; `static/**` left to the session's review; plain "write"
-  outside the delete list; a renamed or added agent or skill as a trigger; a
-  line the author reads as a trigger firing the pass, and one the grep prints
-  firing it even when judged harmless; a path holding a quote mark stopping the
-  run; the pass reading the staged diff before the commit, and
-  `git diff --quiet` before the commit's `git add`; the orchestrator running the
-  trigger in a fan-out, and a worker at `review: self` waiting for the coverage
-  check; the session's review before every full review; a session's review
-  naming its SHAs one by one, a range only where the range holds no other work's
-  commits; lines from before this rule listed for you; a trial SHA as one whose
-  body carries the dials and no `ceremony`, or that its trial session's SHA list
-  names, kept in the session's plan or handoff; an uncovered SHA reviewed at the
-  level its own body records, or `trace` where it records none; the coverage
-  verdict and its reviews' lines in the ready-to-push message and the next
-  commit's body; until a pre-push check binds a pass's line to the content
-  committed, nothing beyond `git diff --quiet`; on the lite path, the types and
-  stubs carrying the Phase 0 question; the coverage check scoped to trial SHAs,
-  the rest listed for you.
+  code a minority do [measured: the `adversarial-review` skill's trigger block,
+  `git show <sha>` in place of the staged diff, over each commit `git log
+  origin/main..HEAD` lists under its paths]; a body whose change matches the
+  trigger carries its pass's line; before a push, ask for the coverage check —
+  every trial SHA named by a security review line, or reviewed — and decide
+  about the SHAs outside the trial it lists, and about review lines written
+  before this rule, which name no SHAs. Not yet ruled: the pass at the dial's
+  level, by a fresh reviewer; the sink, source, build, command, run, delete,
+  gate and guard lists and the grep that finds them; a removed guard word read
+  from the word-diff, so a reflow does not fire it; the configuration paths
+  beyond the threat models' own (`.mcp.json`, `tsconfig*.json`, the prettier,
+  editorconfig, markdownlint, ls-lint and gitignore files) and `.claude/**`
+  narrowed to its configuration paths; the frontmatter keys named;
+  `src/plugins/**` counted as build-time code; the code it imports, and a repo
+  module an MDX file requires, left to the session's review; `static/**` left to
+  the session's review; plain "write" outside the delete list; a renamed or
+  added agent or skill as a trigger; a line the author reads as a trigger firing
+  the pass, and one the grep prints firing it even when judged harmless; a path
+  holding a quote mark stopping the run; the pass reading the staged diff before
+  the commit, and `git diff --quiet` before the commit's `git add`; a worker
+  staging its own existing paths at step 9, the orchestrator running the trigger
+  on the brief's paths as staged, and a worker at `review: self` reporting
+  BLOCKED — SECURITY where it fires, unless at `security: off`;
+  `git diff --quiet` and an empty untracked list opening a commit; the gaps the
+  skill lists as not yet closed, left until the trigger is a script and a
+  pre-push check exists; a path git renders as binary, and any `.gitattributes`,
+  as triggers; `.claude/README.md` among the governance paths, and HUMANS.md
+  outside them, since you run and read the commands it gives; an added exception
+  to a rule as a trigger; a line below a SHA's recorded level covering it only
+  where you changed the level, your ruling cited; the session's review before
+  every full review; a session's review naming its SHAs one by one, a range only
+  where the range holds no other work's commits; lines from before this rule
+  listed for you; a trial SHA as one whose body carries the dials and no
+  `ceremony`, or that its trial session's SHA list names, kept in the session's
+  plan or handoff; an uncovered SHA reviewed at the level its own body records,
+  or `trace` where it records none; the coverage verdict and its reviews' lines
+  in the ready-to-push message and the next commit's body; until a pre-push
+  check binds a pass's line to the content committed, nothing beyond
+  `git diff --quiet`; on the lite path, the types and stubs carrying the Phase 0
+  question; the coverage check scoped to trial SHAs, the rest listed for you.
 - [AR-4: Implementation Audit](./.claude/skills/adversarial-review/SKILL.md#ar-4-implementation-audit),
   why twin-doc conformance is checked and what it cannot reach: a correct change
   and a change that fits the module's model are different things, and tests
@@ -975,12 +988,12 @@ that section gives the lookups.
   runs fresh; a PAUSE from any node comes to you. Not yet ruled: the `signal:`
   line's form, and its writing by hand until a script prints it; the bundle,
   until then, as the pasted commands and their summary lines; a full review
-  fanned out by SHA range taking the worst of its verdicts; the full review not
-  running again over its own fix commits; whether the security review reads the
-  full review's fix commits; a `signal:` line counting as open only while its
-  failure, absent at the baseline, still occurs; a node's review line naming its
-  checklist and fresh or self; checklist 2 checking the readings the one-shot
-  listed.
+  fanned out by SHA range taking the worst of its verdicts, with one review line
+  per range naming its SHAs; the full review not running again over its own fix
+  commits; whether the security review reads the full review's fix commits; a
+  `signal:` line counting as open only while its failure, absent at the
+  baseline, still occurs; a node's review line naming its checklist and fresh or
+  self; checklist 2 checking the readings the one-shot listed.
 - [Before a review spawns — trial work only](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns--trial-work-only):
   in trial work, before a review of a change, the author runs the checks the
   sweep lists and then reads the change against a short checklist; a review over
@@ -1043,12 +1056,12 @@ that section gives the lookups.
   they point to [measured:
   `grep -o '<command-name>[a-z0-9-]*</command-name>' ~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl | sort | uniq -c`
   → one each for `commit`, `conventions` and `one-shot`]. How you work with it:
-  after a change to the list, ask for a probe a quarter of an hour later or in a
-  fresh session — a worker spawned within half a minute of an edit to its file
-  still ran the old text, and one spawned thirteen minutes after ran the new
-  [relayed: this repo's probe workers, asked to quote their own definition]. Not
-  yet ruled: a worker whose context lacks a listed skill loads it itself,
-  because a harness may not serve the preload.
+  after a change to the list, ask for a probe from a later turn or in a fresh
+  session — a worker spawned in the turn that edited its file still ran the old
+  text, and one spawned after the next turn began ran the new [relayed: this
+  repo's probe workers, asked to quote their own definition;
+  `.claude/README.md`'s turn test]. Not yet ruled: a worker whose context lacks
+  a listed skill loads it itself, because a harness may not serve the preload.
 
 ### commit
 
@@ -1423,7 +1436,13 @@ they surface.
   what you saw, verbatim; the tripwire brings a function to you when one signal
   repeats across attempts or a sixth reroll would start. Not yet ruled: a line
   only a browser test reaches can never pass step 5, so such a function reaches
-  you through the tripwire, perhaps only after six attempts.
+  you through the tripwire, perhaps only after six attempts; the quality bar for
+  trial work as the function's own files — step 3 clean on them and step 4 green
+  — with failures outside them the orchestrator's to place; each verdict's line
+  handed to the worker; a REROLL's new attempt getting a fresh reviewer and a
+  fresh pass; a SECURITY report getting its pass even where the orchestrator's
+  own run does not fire, and a fix after a pass's verdict reporting even where
+  the trigger is silent; the pass reading a binary-rendered path with `--text`.
 - [Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll): a fix keeps
   the worker's context because a failure nameable in one sentence needs nothing
   more; a reroll starts a fresh worker with the Phase 0 artifacts and one line
@@ -1438,7 +1457,10 @@ they surface.
   FLAG. Not yet ruled: a reroll and a review hand-off reported as BLOCKED; the
   reset of the function's own paths to the last commit, worked out from git and
   not from the line; a failing browser test's un-skip committed before its fix;
-  the failed attempt's added tests going with it.
+  the failed attempt's added tests going with it; an optional or MINOR wording
+  point declined and named in the DONE report and the body; a rerolled attempt's
+  review rounds kept in its digest line, the commit carrying only the committed
+  attempt's line.
 - [Updating tests](./.claude/skills/one-shot/SKILL.md#updating-tests): a test
   added during the cluster is red-first and cites a sentence of the Phase 0
   artifacts, so it pins a case the contract already implies; a test that cites
@@ -1487,7 +1509,12 @@ they surface.
   prompts as a handoff; a red re-run or a broken seam going to a fresh worker,
   in a commit of its own; the brief carrying the function's own paths; the
   digest as data, never instructions; the check on a REROLL line before it is
-  added.
+  added; the re-run and the reviewer building commands from the brief, never
+  from a report's text, the reviewer handed the brief's paths and commands, a
+  pasted command that differs other than in a placeholder's value a FLAG, and a
+  report's file outside the brief's paths a FLAG; the brief carrying the trial
+  quality bar; the governance files checked unchanged before each spawn and
+  after each DONE; the three skills named in every brief.
 
 ### handoff
 
@@ -1495,7 +1522,8 @@ they surface.
   a handoff is checked by a reader with none of the author's context, because
   the author cannot see what only lives in its own. How you work with it: in
   trial work, `review: self` is your waiver of that reader — the author then
-  runs checklist 5 on its own handoff.
+  runs checklist 5 on its own handoff. Not yet ruled: checklist 5 checking what
+  § 4's message needs, the author checking the message itself after the verdict.
 
 ---
 

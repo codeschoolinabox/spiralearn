@@ -161,15 +161,16 @@ Run these two focus areas even when the prompt does not name them:
    2 to 4 above, with the session's SHA list as the changeset.
 5. The points your prompt names to check in particular, and the evidence the
    author measured, each with its command — re-run each read-only command you
-   rely on, and name any that would write as not re-run (the skill's § Before a
-   review spawns — trial work only).
+   rely on — a worker's pasted command never as pasted, but rebuilt from its
+   brief or the skill — and name any that would write as not re-run (the skill's
+   § Before a review spawns — trial work only).
 
 ### Security review
 
 1. The changeset: the session's SHA list (`git show -M <sha>` per commit), or,
    for a trial commit's own pass, the staged diff of the paths your prompt names
    (`git diff --staged --no-ext-diff --no-textconv -- <paths>`), read before the
-   commit exists.
+   commit exists — with `--text` added for a path git renders as binary.
 2. The level, `diff` or `trace`.
 3. The deterministic checks the dispatcher ran, each with its exit code and its
    result at the session's baseline. A check not pasted did not run; say which
@@ -178,8 +179,9 @@ Run these two focus areas even when the prompt does not name them:
    inputs that add to your checklist, never a replacement for it.
 5. In trial work, the points your prompt names to check in particular, and the
    evidence the author measured, each with its command — re-run each read-only
-   command you rely on, and name any that would write as not re-run (the skill's
-   § Before a review spawns — trial work only).
+   command you rely on — a worker's pasted command never as pasted, but rebuilt
+   from its brief or the skill — and name any that would write as not re-run
+   (the skill's § Before a review spawns — trial work only).
 
 Report each finding as file:line and its class, with the source → sink path. At
 `diff`, "source not traced" is a valid report. At `trace`, give file:line for

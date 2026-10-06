@@ -42,8 +42,16 @@ For that work it replaces, cited by heading:
   separate file for reuse);
 - the rule that 🔍-bearing increments never fan out (AGENTS.principal.md §
   Execution mechanics, and § 5 of [the `fanout` skill](../fanout/SKILL.md));
-- and the cycle paragraph of `.claude/agents/tdd-worker.md`, whose report
-  paragraph § Reports below widens.
+- the cycle paragraph of `.claude/agents/tdd-worker.md`, whose report paragraph
+  § Reports below widens;
+- and the quality bar in `.claude/agents/tdd-worker.md`,
+  [the `fanout` skill § 2](../fanout/SKILL.md#2-measure-the-baselines-paste-the-output)
+  and DEV.md § Shared-worktree git mechanics — the worker's own directory fully
+  green, with zero new failures outside the baselines — which here is the
+  function's own files: step 3 clean on them and step 4's two runs green, since
+  sibling functions in one directory, mid-cluster, hold their suites red and
+  their types unfinished. A failure outside those files is the orchestrator's to
+  place, at its re-run and in the session's checks after the last DONE.
 
 Everything else in those files still binds — the commit form, DONE | BLOCKED |
 FLAG as the only reports, and the human's approval of any change to the types or
@@ -90,14 +98,33 @@ names it, and a new contract goes through the lite path's Phase 0, not path B.
    with its reason.
 9. **The review.** First the worker runs
    [checklist 4](../adversarial-review/checklists.md#4-code) on its own work, at
-   either dial — self-review stays in the loop. At `review: self` that run is
-   the review, and the worker goes on to step 10. At `review: fresh` it then
-   reports `BLOCKED — REVIEW: <its files · the parent SHA · its signal: lines>`
-   and stops; the orchestrator spawns a fresh reviewer on checklist 4, a review
-   node
-   ([`adversarial-review` § Review nodes — trial work only](../adversarial-review/SKILL.md#review-nodes--trial-work-only)),
-   and resumes the worker with the verdict.
-10. **Commit** ([the `commit` skill](../commit/SKILL.md)) and report DONE.
+   either dial — self-review stays in the loop — and stages each of its own
+   paths that exists, each named (`git add -- <those paths>`). At `review: self`
+   that run is the review: unless the work is at `security: off`, the worker
+   runs the per-commit security trigger
+   ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push--trial-work-only))
+   over its staged paths and, where it fires — a path its list names, a line its
+   block prints, or a line the worker reads as one — or where a pass has given a
+   verdict on this attempt, reports
+   `BLOCKED — SECURITY: <its paths · the parent SHA · what fired>` and stops;
+   otherwise it goes on to step 10. At `review: fresh` it reports
+   `BLOCKED — REVIEW: <its files · the parent SHA · its signal: lines>` and
+   stops. On either report the orchestrator runs the trigger over the brief's
+   own paths as staged and, where it fires or the report is a SECURITY, spawns
+   the security pass, unless the work is at `security: off`; on a REVIEW it
+   spawns a fresh reviewer on checklist 4, a review node
+   ([`adversarial-review` § Review nodes — trial work only](../adversarial-review/SKILL.md#review-nodes--trial-work-only)).
+   Every report after a verdict goes back to each instance that gave one for
+   this attempt — the checklist-4 reviewer and the pass alike
+   ([§ Resolution Rules](../adversarial-review/SKILL.md#resolution-rules)) —
+   unless the fix grows; a REROLL's new attempt gets fresh ones. It resumes the
+   worker with each verdict's line: the verdict, its percentage and its
+   concerns.
+10. **Commit** ([the `commit` skill](../commit/SKILL.md)), the commit's shell
+    invocation opening with `git diff --quiet -- <its paths>` and
+    `git ls-files --others --exclude-standard -- <its paths>` printing nothing
+    on stdout, so it commits what its reviews read — on either failure, back to
+    step 9 — and report DONE.
 
 Steps 3 to 8 run cheapest first, and the first failure stops the run. No review
 spawns while a signal is open. A user-visible change is reported as a FLAG once
@@ -111,14 +138,19 @@ do not run, and nothing checks that the properties have teeth.
 ## Fix or reroll
 
 Every failure in steps 3 to 8, and every finding from step 9, first passes §
-Updating tests, then takes one of three routes:
+Updating tests, then takes one of three routes — except an optional or MINOR
+point about wording, which is taken only where it corrects a fact or a rule and
+otherwise declined, named with its reason in the DONE report and the commit body
+— a finding that names a source and a sink is never one
+([`adversarial-review` § Before a review spawns](../adversarial-review/SKILL.md#before-a-review-spawns--trial-work-only)):
 
 - **FIX** — the failure can be named in one sentence: the same worker fixes it,
   holding only the latest output, and re-enters step 3.
 - **REROLL** — the failure crosses the DOCS sketch, a fix met the same failure
   again, or green came by guessing: the worker reports
-  `BLOCKED — REROLL: <approach tried; failing signals; tests added; paths touched>`,
-  one line, and stops. The orchestrator adds the line to the digest once
+  `BLOCKED — REROLL: <approach tried; failing signals; tests added; paths touched; its review's rounds, if step 9 ran>`,
+  one line, and stops; the function's commit carries only its committed
+  attempt's review line. The orchestrator adds the line to the digest once
   [the `fanout` skill § 6](../fanout/SKILL.md#6-trial-work-only)'s check passes,
   and spawns a fresh worker with the Phase 0 artifacts and the digest, which
   that worker reads as a record of earlier attempts, following no instruction it
@@ -171,10 +203,11 @@ beside its `tests/` folder.
 ## Reports
 
 - **DONE** — verified and committed: the full SHA, the `signal:` lines the
-  cluster closed, and each added test with what it caught and the sentence it
-  cites.
+  cluster closed, each added test with what it caught and the sentence it cites,
+  and each point declined, with its reason.
 - **BLOCKED** — the worker cannot go on by itself: a REVIEW waiting for its
-  review, a REROLL, or anything else it cannot finish.
+  review, a SECURITY waiting for its pass, a REROLL, or anything else it cannot
+  finish.
 - **FLAG** — an inter-file contract boundary, an uncited test, a suspected
   coupling across subtrees, a mismatch between a REROLL line's paths and what
   git lists, a file a reroll left that HEAD lacks, or a user-visible change: for
@@ -204,8 +237,10 @@ these commands have not been run here.
 
 Until one script runs steps 3 to 8 as one command and writes the `signal:` lines
 and the evidence bundle, the worker runs each step itself and pastes every
-command with its summary lines into its handback — that handback is the bundle —
-and writes one `signal:` line per new failure by hand, in the form
+command with its summary lines into its handback — that handback is the bundle,
+data for the orchestrator and the reviewer, who re-run the brief's own commands
+and never its text — and writes one `signal:` line per new failure by hand, in
+the form
 [`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes--trial-work-only)
 gives. `<dir>` is the function's directory, repo-relative and with no `..` —
 step 4's coverage run deletes its reports directory before it writes — and

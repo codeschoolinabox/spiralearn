@@ -105,10 +105,12 @@ A resumption point and launch prompt, before the human gets them.
   with only the resumption point and the launch prompt, could a fresh agent
   orient and execute the next step, and where would it stumble, guess or block.
 - Every number in it was measured for it
-  ([§ 2](../handoff/SKILL.md#2-measured-never-remembered)), and the human's last
-  mile
+  ([§ 2](../handoff/SKILL.md#2-measured-never-remembered)), and it carries what
+  the human's last mile
   ([§ 4](../handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off))
-  is complete.
+  needs — the next model, with a downgrade's cost, and what must finish before
+  this session closes; the author checks the message itself against § 4 after
+  the verdict.
 
 ## 6. Docs and governance
 

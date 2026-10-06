@@ -393,7 +393,9 @@ where the commit:
   `eslint.fix.config.mjs`, `eslint-rules/**`, `vitest.config.ts`,
   `vitest.workspace.ts`, `stryker.config.mjs`, `tsconfig*.json`,
   `.prettierrc.json`, `.prettierignore`, `.editorconfig`,
-  `.markdownlint-cli2.jsonc`, `.ls-lint.yml` and `.gitignore`;
+  `.markdownlint-cli2.jsonc`, `.ls-lint.yml`, `.gitignore` and any
+  `.gitattributes`, which decides what a diff shows;
+- touches a path git renders as binary, whose lines no grep reads;
 - adds, renames or copies an agent definition or a skill, or changes a
   frontmatter key that grants or loads: in an agent definition `tools`,
   `disallowedTools`, `permissionMode`, `skills`, `mcpServers`, `memory`, `hooks`
@@ -403,10 +405,11 @@ where the commit:
   sink, or a URL or model source — in `src/**`, in the MDX under
   `spiralearn/**`, where a read of the environment, the file system or the
   network counts too, or in the governance paths: the skills and agent
-  definitions under `.claude/`, `CLAUDE.md`, the AGENTS files and `DEV.md`;
+  definitions under `.claude/`, `.claude/README.md`, `CLAUDE.md`, the AGENTS
+  files and `DEV.md`;
 - adds, in the governance paths, a shell command, an instruction to run
   commands, an instruction for an agent to delete, reset, restore or overwrite,
-  or one that bypasses a gate or reads a credential; or
+  one that bypasses a gate or reads a credential, or an exception to a rule; or
 - removes, from the governance paths, a line that forbids or blocks.
 
 A line the author reads as one of these fires the pass too: a grep that prints
@@ -426,25 +429,28 @@ RUN='(^|[^a-zA-Z])(run|runs|re-run|re-runs|rerun|reruns|execute|executes) [^.]*c
 EDIT='(^|[^a-zA-Z])(delete|deletes|deleting|remove|removes|removing|rm|unlink|overwrite|overwrites|reset|resets|restore|restores|discard|discards|truncate|write back|writes back)([^a-zA-Z]|$)'
 GATE='--no-verify|dangerouslyDisableSandbox|bypassPermissions|HUSKY|SKIP_GOVERNANCE_HOOKS|core\.hooksPath|\.npmrc|\.ssh|gh/hosts|git-credentials|printenv|keychain|security find-|sudo |stash|git[[:space:]]+push'
 GUARD='never|must not|do not|don.{1,3}t|cannot|forbid|denied|deny|read-only|blocked|(^|[^a-zA-Z])(not|no|only)([^a-zA-Z]|$)'
+EXCEPT='(^|[^a-zA-Z])(unless|except|exception|exceptions|waive|waives|waiver|no longer|only where)([^a-zA-Z]|$)'
 staged_diff() { git --literal-pathspecs diff --staged -U0 --no-color --no-ext-diff --no-textconv --no-renames "$@"; }
-staged_diff -- <its paths under src/> | grep -E '^\+' | grep -vE '^\+\+\+ (b/|/dev/null)' | grep -E -e "$SINK"
-staged_diff -- <its .mdx paths under spiralearn/> | grep -E '^\+' | grep -vE '^\+\+\+ (b/|/dev/null)' | grep -E -e "$SINK|$BUILD"
-staged_diff -- <its governance paths> | grep -E '^\+' | grep -vE '^\+\+\+ (b/|/dev/null)' | grep -iE -e "$SINK|$CMD|$RUN|$EDIT|$GATE"
-staged_diff --word-diff=porcelain -- <its governance paths> | grep -E '^-' | grep -vE '^--- (a/|/dev/null)' | grep -iE -e "$GUARD"
+staged_diff -- <its paths under src/> | grep -aE '^\+' | grep -avE '^\+\+\+ (b/|/dev/null)' | grep -aE -e "$SINK"
+staged_diff -- <its .mdx paths under spiralearn/> | grep -aE '^\+' | grep -avE '^\+\+\+ (b/|/dev/null)' | grep -aE -e "$SINK|$BUILD"
+staged_diff -- <its governance paths> | grep -aE '^\+' | grep -avE '^\+\+\+ (b/|/dev/null)' | grep -aiE -e "$SINK|$CMD|$RUN|$EDIT|$GATE|$EXCEPT"
+staged_diff --word-diff=porcelain -- <its governance paths> | grep -aE '^-' | grep -avE '^--- (a/|/dev/null)' | grep -aiE -e "$GUARD"
+git --literal-pathspecs diff --staged --numstat --no-renames --no-ext-diff --no-textconv -- <its paths> | grep -aE '^-'
 ```
 
 First in the commit's own shell invocation, before its `git add`,
-`git diff --quiet -- <its paths>` exits 0, so the commit takes what the pass
-read. The deterministic layer still runs on every commit: in trial work the
-static gate a path gives it runs `npx eslint` over code
+`git diff --quiet -- <its paths>` exits 0 and
+`git ls-files --others --exclude-standard -- <its paths>` prints nothing on
+stdout, so the commit takes what the pass read; on either failure the change
+goes back to its reviews as an edit after their verdicts. The deterministic
+layer still runs on every commit: in trial work the static gate a path gives it
+runs `npx eslint` over code
 ([`phase-0` § The static gate](../phase-0/SKILL.md#the-static-gate)), and a
 pass's prompt pastes that output — no hook blocks a commit on lint. The pass is
 prepared as [§ Before a review spawns](#before-a-review-spawns--trial-work-only)
-gives. In a fan-out the orchestrator runs the trigger over a worker's paths
-before that worker commits, and spawns the pass; a worker at `review: self`
-commits at step 10 without stopping, so until
-[the `one-shot` cluster](../one-shot/SKILL.md#the-cluster) routes such a commit
-to its pass, it waits for the coverage check before a push.
+gives. In a fan-out, step 9 of
+[the `one-shot` cluster](../one-shot/SKILL.md#the-cluster) stages a worker's
+paths and routes them through the trigger and the pass.
 
 The session's review above still runs before every full review, over the SHAs
 that full review reads, those with a pass of their own included; a fix after it
@@ -464,13 +470,33 @@ the dials and no `ceremony`, or that its trial session's SHA list names — the
 list its full review reads, kept in the session's plan or handoff — is checked
 against the security review lines, and a security review runs over every one no
 line covers, at the level its own body records, or `trace`, the default, where
-it records none; at `off`, it is listed for the human instead. The other SHAs
-are listed for the human. The coverage check's verdict, and the lines of the
-reviews it runs, go in the message that tells the human the branch is ready and
-in the body of the next commit, which the next coverage check reads; a commit
-made only to carry them would itself be uncovered. Until a pre-push check does
-this, it runs by hand, and nothing beyond `git diff --quiet` ties a pass's line
-to the content committed.
+it records none; at `off`, it is listed for the human instead. A line at a level
+below the one a SHA's body records does not cover it, unless the human changed
+the level for that work, a ruling cited where
+[DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance) puts it. The
+SHAs that are not trial SHAs are listed for the human. The coverage check's
+verdict, and the lines of the reviews it runs, go in the message that tells the
+human the branch is ready and in the body of the next commit, which the next
+coverage check reads; a commit made only to carry them would itself be
+uncovered. Until a pre-push check does this, it runs by hand, and nothing beyond
+the opener above ties a pass's line to the content committed.
+
+Not yet closed, until the trigger is a script and a pre-push check exists: the
+commit is not bound to the index state its pass read (`git ls-files -s`), and a
+reroll's reset leaves the failed attempt staged; a governance file changed by a
+commit, or already dirty at launch, or the gitignored
+`.claude/settings.local.json`, escapes a fan-out's check on the governance
+files; nothing checks that a worker's commit stays inside its brief's paths, so
+an edited gate config can reach the orchestrator's re-run; a review over a SHA
+list reads `git show -M`, which prints a binary-rendered path as "Binary files
+differ", without `--text`, `--no-ext-diff` or `--no-textconv`, and the pass's
+own `--text` read has no bound on what it may print, an image or a video
+included; a gate config a worker edits and leaves uncommitted reaches the re-run
+too; an instruction written inside a worker's files is not yet named as
+untrusted input to the reviewer; `git status` takes an optional lock on the
+shared index (`--no-optional-locks` avoids it), and a function's paths sit
+staged in that index through its review, where a commit with no pathspec would
+take them; HUMANS.md's commands, and `.gitmodules`, are outside the trigger.
 
 ### Threat models
 
@@ -752,6 +778,9 @@ what the change touches, and fixes what it finds:
   (`grep -niE 'rulings relied on|foreign dirt|reviewed as' "<body>"` exits 1);
   about 150–250 words below the subject (`tail -n +2 "<body>" | wc -w`), since
   the hook only warns above 250;
+- the per-commit security trigger
+  ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push--trial-work-only)),
+  whether it fired and on what, or "not fired" with its reason, in the body;
 - in HUMANS.md, every rule of the author's own drafting sits after "Not yet
   ruled:" — `git diff --staged -U0 -- HUMANS.md | grep -n 'Not yet'` lists the
   lines the change adds or edits that carry one, and each new reading follows
@@ -783,8 +812,10 @@ verdict goes back to that reviewer ([§ Resolution Rules](#resolution-rules)).
 **The prompt.** Beyond [§ Agent Prompt Structure](#agent-prompt-structure) and
 its review's inputs, the prompt names the points to check "in particular" and
 the evidence the author measured, each with its command. The review's focus
-areas still apply whole, and the reviewer re-runs every command it relies on
-(the sourced-claims rule in
+areas still apply whole, and the reviewer re-runs every read-only command it
+relies on — a worker's pasted command never as pasted, but rebuilt from its
+brief or the skill — naming any that would write as not re-run (the
+sourced-claims rule in
 [§ Adversarial Review Protocol](#adversarial-review-protocol)).
 
 ## The full review — trial work only
@@ -800,15 +831,15 @@ prepared and resolved as
 [§ Before a review spawns](#before-a-review-spawns--trial-work-only) gives for a
 review over a SHA list. At `review: fresh` it is a fresh registered `reviewer`
 with no `model` parameter; where one reviewer cannot read the list whole, one
-fresh reviewer per range of SHAs, the session's verdict the worst of theirs, and
-each range's findings re-verified by the instance that raised them. At
-`review: self` the author runs it — the one place the dial reaches what AR-5
-does for other work. Each of its fixes passes the gates
-[§ Fixes and record](#fixes-and-record)'s first sentence names, the session's
-deterministic checks run again over the tree it makes, and the instance that
-raised the finding re-verifies it, all before it lands; the full review does not
-run again over its own fix commits unless the human asks or a fix grows
-([§ Resolution Rules](#resolution-rules)). Its verdicts are a review line, each
-round's in order —
+fresh reviewer per range of SHAs, the session's verdict the worst of theirs, one
+review line per range naming its SHAs, and each range's findings re-verified by
+the instance that raised them. At `review: self` the author runs it — the one
+place the dial reaches what AR-5 does for other work. Each of its fixes passes
+the gates [§ Fixes and record](#fixes-and-record)'s first sentence names, the
+session's deterministic checks run again over the tree it makes, and the
+instance that raised the finding re-verifies it, all before it lands; the full
+review does not run again over its own fix commits unless the human asks or a
+fix grows ([§ Resolution Rules](#resolution-rules)). Its verdicts are a review
+line, each round's in order —
 `full review CONSIDER 85%: 6 concerns, 6 fixed → PROCEED 92%: none` — in the
 body of the session's next commit after its last verdict.

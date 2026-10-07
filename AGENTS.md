@@ -538,9 +538,17 @@ rewrites branches, publishes to remotes, or destroys work.
   the human
 - Publishing: `git push` (any form, including `--force`, `--force-with-lease`,
   `--tags`, `--delete`)
-- Destroying work: `git checkout -- <file>` / `git restore <file>` (discards
-  unstaged changes), `git clean -f`, `git branch -D`, `git branch -d`,
-  `git tag -d`, `git fetch --prune` (deletes local remote-tracking refs)
+- Destroying work: `git checkout [<commit>] [--] <path>` / `git restore <file>`
+  (discards unstaged changes), `git clean -f`, `git branch -D`, `git branch -d`,
+  `git tag -d`, `git fetch --prune` (deletes local remote-tracking refs). One
+  exception: a reroll's new worker — a `tdd-worker` whose brief carries a
+  non-empty attempt digest — resets the function's own paths its brief names to
+  the last commit by writing each file's `git show HEAD:<path>` content back
+  with its edit tool, as
+  [the `one-shot` skill § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)
+  gives, never by a git command or a shell redirect; the attempt it discards is
+  uncommitted by design, and the cases of its added tests survive in the digest.
+  Every other restore stays forbidden, by any means.
 - Shared-index hazards, denied by the governance-guard: `git stash` (any form,
   `list` included), index sweeps (`git add -A`/`--all`/`-u`/`--update`, `.` or
   `:/`), and hook bypasses (`git commit --no-verify`/`-n`, setting `HUSKY` or

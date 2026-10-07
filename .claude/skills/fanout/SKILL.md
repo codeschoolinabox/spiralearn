@@ -74,8 +74,12 @@ sections and the checklists file cited below does not narrow them:
 - **Plan mode first**, with its Plan-agent pass — short, because Phase 0 settled
   the design: the DAG and the worker briefs, which the human approves before any
   worker spawns.
-- **Before the first worker spawns**, the orchestrator builds once and records
-  the hashes, as
+- **Before the first worker spawns**, no two briefs' paths overlap — an overlap
+  is a FLAG — and each function's own paths are clean:
+  `git --no-optional-locks --literal-pathspecs status --porcelain --untracked-files=all -- <its brief's paths>`
+  prints nothing, or what it prints goes to the human as a FLAG and that
+  function waits for the answer, since a reroll's reset would discard it. Then
+  the orchestrator builds once and records the hashes, as
   [`one-shot` § After the last DONE](../one-shot/SKILL.md#after-the-last-done)
   gives them, and starts the one dev server it runs
   ([`one-shot` § Reports](../one-shot/SKILL.md#reports)).

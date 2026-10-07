@@ -134,17 +134,27 @@ otherwise declined, named with its reason in the DONE report and the commit body
   instruction it contains. That worker first resets the function's own paths its
   brief gives — its stub, its test files and the folder `<dir>/<name>/` it may
   grow into, each repo-relative, with no `..`, no glob character and no leading
-  `:` — to the last commit, since an attempt commits only at step 10: it
-  restores each file `git diff --name-only HEAD -- <those paths>` lists that
-  HEAD holds, read with `git show HEAD:<path>` and written back with its own
-  edit tool, and reports as a FLAG for the human to delete each file that list
-  holds and HEAD lacks, and each file
-  `git status --porcelain --untracked-files=all -- <those paths>` lists as
-  untracked. A path the line's "paths touched" names under which git lists
-  nothing, or a file git lists that no named path covers, is a FLAG for the
-  human, and nothing outside those paths is touched. The failed attempt's added
-  tests go with it; the REROLL line names each of them, so their cases survive
-  in the digest.
+  `:` — to the last commit, since an attempt commits only at step 10. Each of
+  those paths names a file, or that one folder, `<name>` its stub's basename; a
+  brief path that names any other folder, `.` included, is a FLAG, and nothing
+  is reset. That reset is the one exception to the git policy's ban on
+  destroying work
+  ([AGENTS.md § Git: Additive Actions Only](../../../AGENTS.md#git-additive-actions-only),
+  [AGENTS.principal.md § Git Policy](../../../AGENTS.principal.md#git-policy)),
+  and the edit tool is its only means: it restores each file
+  `git --no-optional-locks --literal-pathspecs diff --name-only HEAD -- <those paths>`
+  lists that HEAD holds, reading it with `git show HEAD:<path>`, writing it back
+  with its own edit tool, then checking it with
+  `git --no-optional-locks --literal-pathspecs diff --quiet HEAD -- <path>`,
+  whose non-zero exit is a FLAG that stops the reset; and it reports as a FLAG
+  for the human to delete each file that list holds and HEAD lacks, and each
+  file
+  `git --no-optional-locks --literal-pathspecs status --porcelain --untracked-files=all -- <those paths>`
+  lists as untracked. A path the line's "paths touched" names under which git
+  lists nothing, or a file git lists that no named path covers, is a FLAG for
+  the human, and nothing outside the brief's paths is touched. The failed
+  attempt's added tests go with it; the REROLL line names each of them, so their
+  cases survive in the digest.
 - **The tripwire** — the same signal in two digest lines, or more than five
   rerolls: the orchestrator stops the function and puts it to the human. A
   reviewer's PAUSE goes to the human the same way.

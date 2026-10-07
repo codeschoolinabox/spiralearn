@@ -4,8 +4,8 @@
  * check (`error` when the pin count is above zero and the body carries no
  * pin-change line) and the word-ceiling check (`advisory` above 250 body
  * words). Each finding's message carries its fix; the settings-line fix shows
- * the form with the human's ceremony level left open, and the pin fix asks
- * for the human's sign-off, cited.
+ * the form with every dial at its default and the module's twin-doc value to
+ * fill in, and the pin fix asks for the human's sign-off, cited.
  *
  * @typedef {import('./types.mjs').CommitMessage} CommitMessage
  * @typedef {import('./types.mjs').Finding} Finding

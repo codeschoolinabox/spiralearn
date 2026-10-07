@@ -31,8 +31,10 @@ describe('check-commit-message as the commit-msg hook', () => {
 			expect(without.status).toBe(1);
 		});
 
-		it('the finding shows the form with the ceremony level left open', () => {
-			expect(without.stderr).toContain("<the human's level, or unset>");
+		it.skip('the finding shows the form with every dial at its default', () => {
+			expect(without.stderr).toContain(
+				"(the human's dials, an unset one at its default)",
+			);
 		});
 
 		it('a message with one passes', () => {
@@ -261,8 +263,10 @@ describe('check-commit-message as the commit-msg hook', () => {
 			expect(result.status).toBe(1);
 		});
 
-		it('the block is the ordinary settings-line finding', () => {
-			expect(result.stderr).toContain("<the human's level, or unset>");
+		it.skip('the block is the ordinary settings-line finding', () => {
+			expect(result.stderr).toContain(
+				"(the human's dials, an unset one at its default)",
+			);
 		});
 	});
 

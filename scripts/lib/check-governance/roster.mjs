@@ -1,10 +1,15 @@
 /**
- * The roster check: DEV.md's sub-model dispatch table against the reviewer
- * agent frontmatters (scripts/README.md § Scope of each check). Attribution
- * follows DEV.md's own rule — "if they ever diverge, the frontmatter wins" —
- * so parity findings attribute to DEV.md at the offending row's line;
- * name-vs-stem findings attribute to the agent file. Non-reviewer agent
- * files are a named skip (covered by claims and headings only).
+ * The roster check (scripts/README.md § Scope of each check): every agent
+ * definition directly under `.claude/agents/` opens with a closed `---`
+ * frontmatter, with no blank line and no unindented key that repeats, whose
+ * every unindented line is a plain `key:` line, one of them `name:`, and
+ * names itself by its file stem; the registered `reviewer` (`reviewer.md`)
+ * pins no model — its `model:` is absent or the one line `model: inherit`,
+ * with no indented line under it. A malformed frontmatter and a missing
+ * reviewer are whole-document findings; a name that differs from its stem and
+ * any other reviewer `model:` are findings at their lines.
+ * Every finding attributes to the agent file; DEV.md is not read. A file
+ * below `.claude/agents/` is a named skip.
  *
  * @typedef {import('./types.mjs').ParsedDocument} ParsedDocument
  * @typedef {import('./types.mjs').RosterRow} RosterRow

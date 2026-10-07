@@ -39,9 +39,11 @@
  *   never affects the exit code.
  *
  * @typedef {object} Finding
- * @property {string} path Corpus file the finding is in.
+ * @property {string} path Corpus file the finding is in, or
+ *   `.claude/agents/reviewer.md` when the roster reports it missing.
  * @property {number|null} line 1-based line number; null only for
- *   whole-document findings (unreadable file, roster parse failure).
+ *   whole-document findings (unreadable file, a malformed agent frontmatter, a
+ *   missing reviewer).
  * @property {'links'|'roster'|'claims'|'headings'} check Reporting check.
  * @property {Severity} severity
  * @property {string} message Human-readable description naming the offending

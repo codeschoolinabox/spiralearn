@@ -109,21 +109,29 @@ flowchart TD
 - Only inline `[text](target)` links are checked; reference-style,
   angle-bracket, and titled links are out of reach (none exist in the corpus
   today) — a stated restriction, not a silent one.
-- The roster check hard-fails on an unparseable roster: zero rows or a missing
-  heading is a `ROSTER PARSE FAILURE` (exit 1), never an empty map — an empty
-  map would silently pass everything. Its reviewer-only scope (`ar-*.md`) is a
-  named skip class inside the check. Row-level breakage never hides: a row whose
-  AR cell does not parse and a duplicate row are each their own error finding at
-  that row's line (a duplicate must never silently overwrite), and a reviewer
-  file with malformed frontmatter is a whole-document error. Attribution follows
-  DEV.md's own "frontmatter wins" rule: parity and missing-row findings
-  attribute to DEV.md at the row (or heading) line; name-vs-stem findings
-  attribute to the agent file. The join key is the file stem. Trigger/Provide
-  framing is checked per existing `### AR-N` section; section existence per row
-  is deliberately not asserted.
+- The roster check fails closed: a corpus with no `.claude/agents/reviewer.md`
+  is an error (exit 1), never a pass — without it the pin assertion would pass
+  vacuously, and a review spawned on the `reviewer` would run on an agent
+  nothing checks. It reads the agent definitions directly under
+  `.claude/agents/`; a file below them is a named skip class inside the check.
+  Every finding attributes to the agent file. A frontmatter is malformed — a
+  whole-document error — unless it is a closed `---` block opening the file,
+  with no blank line and no unindented key that repeats, whose every unindented
+  line is a plain `key:` line (a key of letters, digits, `-` or `_`, then a
+  colon and a space or the line's end), one of them `name:`: that closes the
+  shapes YAML reads as a key and a line reader would miss (a quoted key, a space
+  before the colon, an explicit `?` key, a merge key, a comment line) and the
+  ones a reader resolves its own way (a repeated key). A `name` that differs
+  from the file stem is an error at the name line; a reviewer `model:` that is
+  anything but the one line `model: inherit`, with no indented line under it, is
+  an error at the model line: an empty value, a value on the next line
+  (`inherit` included), `inherit` with a line under it and a quoted `"inherit"`
+  included. Model pins on other agents are not the check's business. Fenced
+  lines arrive blanked, so a frontmatter holding a code fence reads as one with
+  blank lines, and is malformed. DEV.md is not read.
 - Zero silent suppressions: every skip class (http links, root-relative
   Docusaurus routes, non-path link targets, content-tree advisory paths, claims
-  in `.claude/skills/**` documents, non-reviewer agent files in roster,
+  in `.claude/skills/**` documents, files below `.claude/agents/` in roster,
   placeholder/home-path/matching-glob tokens) is named in the check that skips
   it.
 - `RepoSnapshot.existingPaths` is deliberately a `Set`: the snapshot is
@@ -146,7 +154,7 @@ flowchart TD
   until staged — a stated restriction, not a silent one.
 - Severity is two-valued: `error` gates, `advisory` never does.
 - A finding's line is `null` only for whole-document findings (unreadable file,
-  roster parse failure).
+  a malformed agent frontmatter, a missing reviewer).
 - All phases are synchronous, single-process.
 - The checker reads no test results and no lint results — the workflow mandates
   red phases, so a gate on them would fire on correct work.
@@ -471,7 +479,7 @@ Every phase after the Gate fails closed, as in the staged-format checker.
 
 ### Out of scope
 
-- Whether the settings line's values are true — AR-5's settings-line check.
+- Whether the settings line's values are true — the reviewers'.
 - Whether a pin-change line's ruling was really given — the check reads that one
   is named, not that it exists; nothing mechanical verifies the sign-off.
 - The rest of the commit-body contract and the subject's style — the reviewers'.

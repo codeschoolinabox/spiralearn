@@ -25,8 +25,9 @@ down.
 ## Governance checker
 
 The checker guards against governance rot: prose that names npm scripts, tools,
-paths, anchors, or reviewers that no longer exist. It judges existence and
-consistency, never intent or style.
+paths or anchors that no longer exist, and an agent roster that misnames an
+agent or has lost its reviewer. It judges existence and consistency, never
+intent or style.
 
 ### Ubiquitous language
 
@@ -92,11 +93,16 @@ consistency, never intent or style.
   and non-path targets (a scheme other than `http(s)`, or a space in the
   target). Prose that is not an inline link is the extractor's negative space,
   not a skip class.
-- **roster** — `.claude/agents/ar-*.md` reviewer frontmatters against DEV.md's
-  sub-model dispatch table: name/stem equality, bidirectional set equality,
-  model parity, Trigger/Provide framing lines. Scoped to the reviewers on
-  purpose: other agent files (for example the harness-probe) are covered by the
-  claims and headings checks only.
+- **roster** — the agent definitions directly under `.claude/agents/`. Each
+  frontmatter is a closed `---` block opening the file, with no blank line and
+  no unindented key that repeats, whose every unindented line is a plain `key:`
+  line, one of them `name:`, and its `name` equals the file stem; the registered
+  `reviewer` (`.claude/agents/reviewer.md`) pins no model — its `model:` is
+  absent or the one line `model: inherit`, with no indented line under it — so a
+  review spawned with no `model` parameter runs at the spawning session's tier.
+  A breach of either is an error, and so is a missing
+  `.claude/agents/reviewer.md`: a roster with no reviewer must never pass.
+  DEV.md is not read.
 - **claims** — see the glossary entry. **Recognition contract** (the claims
   analog of the slug contract): extraction tokenizes inside multi-word code
   spans; then each token is classified —
@@ -416,8 +422,8 @@ Sketch: [DOCS.md § Commit-message checker](./DOCS.md#commit-message-checker).
 - Reads the message file, git's merge and revert state, and the base-tree and
   hook-index blobs of the changed test files.
 - Never rewrites the message file, though git allows a commit-msg hook to.
-- Reads shape, not truth: whether the settings line's values are right is AR-5's
-  settings-line check, and the rest of the body contract is the reviewers'.
+- Reads shape, not truth: whether the settings line's values are right, and the
+  rest of the body contract, are the committer's and the reviewers'.
 - Not covered: the Python suites' `# PINNED(` analog; pin markers outside test
   files; an assertion inverted under a marker that stays verbatim (reviewers
   hold all three); commits git makes without running the commit-msg hook
@@ -443,20 +449,20 @@ Sketch: [DOCS.md § Commit-message checker](./DOCS.md#commit-message-checker).
    is allowed, and so is its absence. Beyond that, separators, a value's content
    and parenthesised annotations are not judged.
 5. One recognized settings line passes the check. A body with none gets an
-   `error` finding that shows the form with the human's level left open:
-   `work: software · twin-doc: none · ceremony: <the human's level, or unset> · prospective`.
+   `error` finding that shows the form with every dial at its default and the
+   module's `twin-doc` value to fill in:
+   `work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: fresh · security: trace · prospective (the human's dials, an unset one at its default)`.
 6. Named non-matches: a line with no `twin-doc:`, or with no `prospective` or
    `retrospective`; a `work:` or `twin-doc:` followed only by separators
    (`work: · twin-doc: none · prospective`); a line cut off from its
    continuation by a blank line; a line in the subject. Named limits: an example
    line in the body — fenced or not — counts, since the check reads shape; and a
    squash merge's message quotes the squashed commits' messages, indented, so a
-   settings line among them is recognized.
-7. The rule that the line carries `ceremony` — `unset` when nobody answered,
-   never omitted ([DEV.md § ceremony](../DEV.md#ceremony)) — still binds, except
-   on work the human runs as a trial of the drafted governance
-   ([the `commit` skill § The settings line](../.claude/skills/commit/SKILL.md#the-settings-line));
-   AR-5's settings-line check holds it, not this one.
+   settings line among them is recognized; and an empty `twin-doc:` followed by
+   a dial is recognized, since the dial's text is read as its value.
+7. Which keys the line must carry is
+   [the `commit` skill § The settings line](../.claude/skills/commit/SKILL.md#the-settings-line)'s
+   rule, not this check's, which judges only the shape above.
 
 ### Pin check
 

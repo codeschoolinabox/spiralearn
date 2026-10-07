@@ -18,16 +18,26 @@ same index.
 - **Concurrent commits share one worktree — commit with a pathspec.** Stage and
   commit in ONE shell invocation, so a peer's `git add` cannot land between your
   add and your commit: `git add <explicit paths>` →
-  `git diff --staged --name-only` → `git commit -m "…" -- <your paths>`. **The
-  pathspec is the protection, not a clean index.** A peer staging into the same
-  index is normal and is not yours to fix: never unstage their files, and never
-  treat their presence as a reason to stop. Read the staged list to see what you
-  are about to commit and to catch your own over-staging — it is a check on your
-  pathspec, not a precondition on the whole index, because "the staged set is
-  exclusively mine" is not something a shared tree can offer. On an `index.lock`
-  collision, wait briefly and retry. **The pathspec protects other files, never
-  another agent's edits to yours** — a file a peer has modified or staged cannot
-  be committed by you without taking their work with it, so leave it and say so.
+  `git diff --staged --name-only` → `git commit -m "…" -- <your paths>`. First
+  in that invocation, before its `git add`, the opener runs — your paths staged
+  before it, as their reviews read them:
+  `git --no-optional-locks diff --quiet --no-ext-diff -- <your paths> && test -z "$(git ls-files --others --exclude-standard -- <your paths>)"`.
+  `git ls-files` prints an untracked file and still exits 0, so its output's
+  emptiness is what is tested. The opener proves the working tree equals the
+  index and no untracked file sits in your paths; that the index is what a
+  review read is not yet checked
+  ([`adversarial-review` § A pass per commit](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push--trial-work-only)
+  names the gap). On either failure the change goes back to its reviews as an
+  edit after their verdicts. **The pathspec is the protection, not a clean
+  index.** A peer staging into the same index is normal and is not yours to fix:
+  never unstage their files, and never treat their presence as a reason to stop.
+  Read the staged list to see what you are about to commit and to catch your own
+  over-staging — it is a check on your pathspec, not a precondition on the whole
+  index, because "the staged set is exclusively mine" is not something a shared
+  tree can offer. On an `index.lock` collision, wait briefly and retry. **The
+  pathspec protects other files, never another agent's edits to yours** — a file
+  a peer has modified or staged cannot be committed by you without taking their
+  work with it, so leave it and say so.
 - **Commit through the git hooks, even when a peer's files are staged.** The git
   hooks check only your commit's own blobs and message and write nothing, so a
   peer's staged work is safe. Run
@@ -42,13 +52,10 @@ same index.
   [AGENTS.md § Git: Additive Actions Only](../../../AGENTS.md#git-additive-actions-only),
   or [AGENTS.principal.md § Git Policy](../../../AGENTS.principal.md#git-policy)
   if that is the file `CLAUDE.md` routed you to.
-- **This rule has copies, and only one pair is kept in sync.**
-  `.claude/agents/tdd-worker.md`'s commit-form paragraph is the canonical
-  partner — a worker's brief cannot assume it read this skill, so keep the two
-  identical when either changes. Launch briefs under `.planning-handoffs/` and
-  `START-HERE-*.md` carry their own paraphrases and several still teach the
-  retired "staged diff must be exclusively yours" precondition; reconcile on
-  contact rather than trusting them
+- **This rule has copies, and none is kept in sync.** Launch briefs under
+  `.planning-handoffs/` and `START-HERE-*.md` carry their own paraphrases and
+  several still teach the retired "staged diff must be exclusively yours"
+  precondition; reconcile on contact rather than trusting them
   (`git grep -niE "exclusively (yours|mine)"`); several also still teach
   `git commit --no-verify` or `git stash`, both now denied
   (`git grep -niE "git commit.*--no-verify|git stash" -- .planning-handoffs/ 'START-HERE-*.md'`;

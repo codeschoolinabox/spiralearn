@@ -74,7 +74,9 @@ branches produce a parsed AST.
   still get inlined — they fail the readability test, not a use-count test.
 - **Separate file**: only when the logic is used in 2+ places — and extraction
   to a new domain-related file is an inter-file trigger under two-tier autonomy
-  (check in with the user).
+  (check in with the user). A function grown into a folder of its own is the
+  exception, which [the `one-shot` skill § Growth](../one-shot/SKILL.md#growth)
+  gives.
 
 ```typescript
 // ✅ — shouldExpand() and expandBoolean() are single-use but they name the concepts

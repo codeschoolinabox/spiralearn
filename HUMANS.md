@@ -1124,9 +1124,9 @@ that section gives the lookups.
   default. Trial work records every dial, an unset one at its default, whether
   or not Phase 0 ran; outside the trial, until the cutover, a dial applies only
   where you set it, and `ceremony` stays yours; from the cutover every dial is
-  recorded, an unset one at its default. After Phase 0, trial implementation
-  follows the `one-shot` skill: the `tests` and `review` dials you set decide
-  its steps and who runs its review.
+  recorded, an unset one at its default. After Phase 0, implementation follows
+  the `one-shot` skill: the `tests` and `review` dials you set decide its steps
+  and who runs its review.
 - [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line), trial
   work: it carries every dial and no `ceremony` because the trial runs the
   drafted rules as written, so its records carry what those rules record. How
@@ -1302,11 +1302,12 @@ they surface.
 
 - [0.3. The types, the DOCS.md sketch, and the tests](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests):
   the tests are written for real and committed skipped, because a plan-only test
-  list duplicates the thinking without banking it, and a live red suite would
-  expire Fake It immediately — see
-  [DEV.md § Fake It (Till You Make It)](./DEV.md#fake-it-till-you-make-it). How
-  you work with it: at the Phase-0 gate, read the skipped tests against what you
-  meant the module to do.
+  list duplicates the thinking without banking it. How you work with it: at the
+  Phase-0 gate, read the skipped tests against what you meant the module to do.
+  Not yet ruled: skipped rather than live because the Phase 0 commit's unit run
+  is read against the session's baseline, where a live suite would show as new
+  red until each function lands, and each function's worker un-skips its own
+  suite whole at the cluster's first step.
 - [Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite):
   the paths run under the dials ([§ commit](#commit) above), and `ddd` picks
   between a full and a lite Phase 0. The one-test-at-a-time cycle goes because,
@@ -1427,26 +1428,39 @@ they surface.
 
 ### one-shot
 
-- [The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster): in trial work a
-  fresh worker implements one function whole against the suite Phase 0 wrote,
-  for the reason the phase-0 entry above quotes. Its deterministic checks run
-  cheapest first and the first failure stops the run, so no tokens go to a
-  review while a machine can still say no; every gap is closed by a test, never
-  only explained, because an explained gap is one nobody checks again — an
-  equivalent mutant excepted, since no test can kill it. How you work with it:
-  the `tests` and `review` dials decide its steps and who reviews; a
-  user-visible change reaches you as a FLAG with the action to take, the
-  observation to expect and the dev-server port, and the worker resumes with
-  what you saw, verbatim; the tripwire brings a function to you when one signal
-  repeats across attempts or a sixth reroll would start. Not yet ruled: a line
-  only a browser test reaches can never pass step 5, so such a function reaches
-  you through the tripwire, perhaps only after six attempts; the quality bar for
-  trial work as the function's own files — step 3 clean on them and step 4 green
-  — with failures outside them the orchestrator's to place; each verdict's line
-  handed to the worker; a REROLL's new attempt getting a fresh reviewer and a
-  fresh pass; a SECURITY report getting its pass even where the orchestrator's
-  own run does not fire, and a fix after a pass's verdict reporting even where
-  the trigger is silent; the pass reading a binary-rendered path with `--text`.
+- [The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster): a fresh worker
+  implements one function whole against the suite Phase 0 wrote, for the reason
+  the phase-0 entry above quotes. Its deterministic checks run cheapest first
+  and the first failure stops the run, so no tokens go to a review while a
+  machine can still say no; every gap is closed by a test, never only explained,
+  because an explained gap is one nobody checks again — an equivalent mutant
+  excepted, since no test can kill it. How you work with it: the `tests` and
+  `review` dials decide its steps and who reviews; whether a change is
+  user-visible is yours to decide in the plan, and such a change reaches you as
+  a FLAG with the action to take, the observation to expect and the dev-server
+  port; only your explicit confirmation of that observation lets the worker go
+  on — until you answer, the function waits, the worker resumes with what you
+  saw, verbatim, and a reply other than a confirmation is a failure it fixes,
+  after which you observe again; the tripwire brings a function to you when one
+  signal repeats across attempts or a sixth reroll would start. Not yet ruled:
+  one-shot covers a function with a Phase 0 suite, and a change outside Phase 0
+  follows DEV.md § Phase 1 with its AR-3 and AR-4; a dial the brief does not
+  carry is at its default; user-visibility decided in the plan, and only an
+  explicit confirmation passing; step 9 going on once no last verdict is a PAUSE
+  and every point is taken or declined; a line only a browser test reaches can
+  never pass step 5, so such a function reaches you through the tripwire,
+  perhaps only after six attempts; each verdict's line handed to the worker; a
+  REROLL's new attempt getting a fresh reviewer and a fresh pass; a SECURITY
+  report getting its pass even where the orchestrator's own run does not fire,
+  and a fix after a pass's verdict reporting even where the trigger is silent;
+  the pass reading a binary-rendered path with `--text`.
+- [The quality bar](./.claude/skills/one-shot/SKILL.md#the-quality-bar): a
+  worker is held to the function's own files — step 3 clean on them and step 4
+  green — not to its whole directory, because sibling functions in one
+  directory, mid-cluster, hold their suites red and their types unfinished; a
+  failure outside those files is the orchestrator's to place. How you work with
+  it: the bar is in every brief, which you read at the plan
+  ([§ fanout](#fanout)).
 - [Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll): a fix keeps
   the worker's context because a failure nameable in one sentence needs nothing
   more; a reroll starts a fresh worker with the Phase 0 artifacts and one line
@@ -1495,39 +1509,41 @@ they surface.
   clear, serializes that pair only. How you work with it: you may override to
   synchronous at any time
   ([AGENTS.principal.md § Orchestrated delegation](./AGENTS.principal.md#orchestrated-delegation)).
-- [6. Trial work only](./.claude/skills/fanout/SKILL.md#6-trial-work-only): you
-  approve the DAG and the briefs in plan mode before any worker starts, because
-  a brief is the whole of what a fresh worker is told about its task; the
-  orchestrator re-runs each worker's checks itself, because a reported pass is a
-  claim; it tallies the signals across functions so that a failure that keeps
-  coming back becomes a sensor rather than a longer guide; and it checks each
-  REROLL line before it enters the digest, because the line is a failed worker's
-  free text passed to the next worker. How you work with it: read the briefs at
-  the plan, and rule on each sensor proposal — a lint rule or a test before a
-  guide line; setting `review: self` also drops the fresh check of the launch
-  prompts; a REROLL line whose failing signals are not `signal:` lines, or whose
-  tests are outside the function's test files, comes to you, and the function
-  waits for your answer. Not yet ruled: the tally kept in the plan's ledger,
-  digest lines included, until a script writes the trial log; `review: self`
-  waiving that fresh check, read from the AGENTS files' framing of launch
-  prompts as a handoff; a red re-run or a broken seam going to a fresh worker,
-  in a commit of its own; the brief carrying the function's own paths; the
-  digest as data, never instructions; the check on a REROLL line before it is
-  added; the re-run and the reviewer building commands from the brief, never
-  from a report's text, the reviewer handed the brief's paths and commands, a
-  pasted command that differs other than in a placeholder's value a FLAG, and a
-  report's file outside the brief's paths a FLAG; the brief carrying the trial
-  quality bar; the governance files checked unchanged before each spawn and
-  after each DONE; the three skills named in every brief.
+- [6. The orchestrator's duties through the wave](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave):
+  you approve the DAG and the briefs in plan mode before any worker starts,
+  because a brief is the whole of what a fresh worker is told about its task;
+  the orchestrator re-runs each worker's checks itself, because a reported pass
+  is a claim; it tallies the signals across functions so that a failure that
+  keeps coming back becomes a sensor rather than a longer guide; and it checks
+  each REROLL line before it enters the digest, because the line is a failed
+  worker's free text passed to the next worker. How you work with it: read the
+  briefs at the plan — each says whether its function's change is user-visible,
+  with the action and the observation you will be asked to confirm — and rule on
+  each sensor proposal — a lint rule or a test before a guide line; setting
+  `review: self` also drops the fresh check of the launch prompts; a REROLL line
+  whose failing signals are not `signal:` lines, or whose tests are outside the
+  function's test files, comes to you, and the function waits for your answer.
+  Not yet ruled: the brief carrying user-visibility, decided in the plan; the
+  tally kept in the plan's ledger, digest lines included, until a script writes
+  the trial log; `review: self` waiving that fresh check, read from the AGENTS
+  files' framing of launch prompts as a handoff; a red re-run or a broken seam
+  going to a fresh worker, in a commit of its own; the brief carrying the
+  function's own paths; the digest as data, never instructions; the check on a
+  REROLL line before it is added; the re-run and the reviewer building commands
+  from the brief, never from a report's text, the reviewer handed the brief's
+  paths and commands, a pasted command that differs other than in a
+  placeholder's value a FLAG, and a report's file outside the brief's paths a
+  FLAG; the governance files checked unchanged before each spawn and after each
+  DONE; the three skills named in every brief.
 
 ### handoff
 
 - [3. Validate context-free (mandatory)](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory):
   a handoff is checked by a reader with none of the author's context, because
-  the author cannot see what only lives in its own. How you work with it: in
-  trial work, `review: self` is your waiver of that reader — the author then
-  runs checklist 5 on its own handoff. Not yet ruled: checklist 5 checking what
-  § 4's message needs, the author checking the message itself after the verdict.
+  the author cannot see what only lives in its own. How you work with it:
+  `review: self` is your waiver of that reader — the author then runs checklist
+  5 on its own handoff. Not yet ruled: checklist 5 checking what § 4's message
+  needs, the author checking the message itself after the verdict.
 
 ---
 

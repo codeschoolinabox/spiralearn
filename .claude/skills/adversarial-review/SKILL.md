@@ -438,13 +438,13 @@ staged_diff --word-diff=porcelain -- <its governance paths> | grep -aE '^-' | gr
 git --literal-pathspecs diff --staged --numstat --no-renames --no-ext-diff --no-textconv -- <its paths> | grep -aE '^-'
 ```
 
-First in the commit's own shell invocation, before its `git add`,
-`git diff --quiet -- <its paths>` exits 0 and
-`git ls-files --others --exclude-standard -- <its paths>` prints nothing on
-stdout, so the commit takes what the pass read; on either failure the change
-goes back to its reviews as an edit after their verdicts. The deterministic
-layer still runs on every commit: in trial work the static gate a path gives it
-runs `npx eslint` over code
+First in the commit's own shell invocation, before its `git add`, the opener
+[the `commit` skill § Shared-worktree commit form](../commit/SKILL.md#shared-worktree-commit-form)
+publishes runs over its paths, so the commit takes what is staged, which the
+opener proves the working tree matches; on either failure the change goes back
+to its reviews as an edit after their verdicts. The deterministic layer still
+runs on every commit: in trial work the static gate a path gives it runs
+`npx eslint` over code
 ([`phase-0` § The static gate](../phase-0/SKILL.md#the-static-gate)), and a
 pass's prompt pastes that output — no hook blocks a commit on lint. The pass is
 prepared as [§ Before a review spawns](#before-a-review-spawns--trial-work-only)

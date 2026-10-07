@@ -15,7 +15,7 @@ implementation and its review).
 
 Top of the campaign plan in `~/.claude/plans/`. It carries findings, not just
 status: state at pause, the commit ledger (full SHAs + one-line summaries), user
-decisions that won't be obvious from the diff, AR-cycle status and carry-forward
+decisions that won't be obvious from the diff, review status and carry-forward
 notes, explicit deferrals, untracked scratch files. Never persist running diffs
 or tool transcripts — those are recoverable.
 
@@ -39,12 +39,12 @@ exactly where it would stumble, guess, or block. Apply its must-fix findings
 before the handoff is final. The author holds all the context the next agent
 lacks and is structurally blind to their own gaps — this step is the one that
 catches them, and it is the one most often skipped because writing the handoff
-feels like finishing. Only the human waives it. In work the human runs as a
-trial of the drafted governance, the check runs at the `review` dial as the
-handoff's review node
-([the `adversarial-review` skill's checklist 5](../adversarial-review/checklists.md#5-handoff)):
-at `fresh`, a context-free agent, as above; at `self` — the human's waiver that
-rule names — the author runs checklist 5 on its own handoff.
+feels like finishing. Only the human waives it. The check runs at the `review`
+dial as the handoff's review node
+([the `adversarial-review` skill's checklist 5](../adversarial-review/checklists.md#5-handoff)),
+whose file's trial scope does not narrow it: at `fresh`, a context-free agent,
+as above; at `self` — the human's waiver that rule names — the author runs
+checklist 5 on its own handoff.
 
 ## 4. Hand the swap to the human — an agent never hands itself off
 
@@ -58,7 +58,8 @@ the swap two keystrokes. That message MUST contain all three of:
    available tier, post-gate TDD runs on a cheaper one; write the model's actual
    name, never "a strong one" — and note which gates the human will hold in the
    next phase. **If it is a downgrade, name what it costs in the same breath**:
-   `ar-2` and `ar-5` carry no model pin, so they inherit the tier you just named
+   the registered `reviewer` carries no model pin, nor do `ar-2` and `ar-5`, so
+   every review they run inherits the tier you just named
    (`DEV.md § Sub-model dispatch`). A cheaper tier is yours to recommend; a
    silent one is not.
 2. **The validated launch prompt, printed verbatim in a fenced markdown block in

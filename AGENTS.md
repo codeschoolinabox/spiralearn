@@ -60,18 +60,21 @@ encouragement. They cannot be overridden by momentum.
 3. **Plan before implementing** — enter plan mode for anything beyond a trivial
    fix. Exception: user explicitly says "skip plan mode."
 4. **One increment at a time** — complete Red → Green → Refactor → Lint before
-   starting the next behavior. (On work the human runs as a trial of the drafted
-   governance, a function is implemented whole against its Phase 0 suite instead
-   —
-   [the `one-shot` skill](./.claude/skills/one-shot/SKILL.md#what-this-replaces-for-trial-work-only).)
+   starting the next behavior. (Superseded wherever a function has a Phase 0
+   suite: such a function is implemented whole against it instead —
+   [the `one-shot` skill](./.claude/skills/one-shot/SKILL.md#the-cluster); a
+   change outside Phase 0 still follows this invariant.)
 5. **Atomic commits with clear messages** — commit autonomously after each
    passing TDD cycle and after completing Phase 0 artifacts. Each commit
-   captures one behavior or milestone; never batch multiple increments. Message
-   format lives in the `commit` skill (`.claude/skills/commit/SKILL.md`). No
-   per-commit approval prompt — announce each commit as it lands (SHA + message)
-   so the human can audit and revert; new commits only, so every checkpoint is
-   droppable. Pushing remains human-gated; the Phase-0 human review gate fires,
-   for all work, as
+   captures one behavior or milestone; never batch multiple increments
+   (superseded wherever a function has a Phase 0 suite in its per-cycle cadence:
+   the function is committed once —
+   [the `one-shot` skill](./.claude/skills/one-shot/SKILL.md#the-cluster)).
+   Message format lives in the `commit` skill
+   (`.claude/skills/commit/SKILL.md`). No per-commit approval prompt — announce
+   each commit as it lands (SHA + message) so the human can audit and revert;
+   new commits only, so every checkpoint is droppable. Pushing remains
+   human-gated; the Phase-0 human review gate fires, for all work, as
    [the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)
    says: always on path A, on path B when a contract changed, a reading was
    listed or a twin answer came late, and never on the lite path. Under
@@ -308,6 +311,13 @@ details. Summary:
 
 ### Incremental TDD Workflow
 
+> **Superseded wherever a function has a Phase 0 suite** in its Phase 1 — the
+> per-increment cycle and its commit, AR-3 on each un-skip, Fake It and the
+> Refactor step: a fresh worker implements such a function whole against that
+> suite and commits it once, by
+> [the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster);
+> a change outside Phase 0 still follows the Phase 1 below.
+
 All development uses TDD with atomic increments. See
 [DEV.md § Incremental Development Workflow](./DEV.md#incremental-development-workflow)
 for the full process, and
@@ -358,6 +368,15 @@ to synchronous.
 
 #### Sandbox Checkpoints
 
+> **Superseded wherever a function has a Phase 0 suite** in its step inside the
+> cycle, by
+> [the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster):
+> whether a change is user-visible is decided in the plan the human approves, a
+> user-visible change is the worker's FLAG with the action to take and the
+> observation to expect, put to the human before step 9, until the human answers
+> the function waits, and a reply other than an explicit confirmation of the
+> expected observation is a failure like any other.
+
 For user-observable increments, a 🔍 Sandbox checkpoint fires between the Phase
 1 quality-checks step and the commit: the user exercises the feature at a
 running dev server. Cosmetic redirects roll into the next increment;
@@ -368,6 +387,14 @@ utility"). Full cycle diagram, redirect policy, and content-quality rules:
 [DEV.md § Sandbox Checkpoints](./DEV.md#sandbox-checkpoints--user-observable-features).
 
 #### Claude-Specific Workflow Notes
+
+> **Superseded wherever a function has a Phase 0 suite** in its "During TDD
+> cycles" bullets but the two-tier and lint-checkpoint ones — a function is
+> implemented by
+> [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster),
+> its self-review the worker's own run of checklist 4 at step 9 — and, in the
+> two-tier bullet, for growth only
+> ([§ Growth](./.claude/skills/one-shot/SKILL.md#growth)).
 
 **Plan constraints:**
 
@@ -770,6 +797,11 @@ immeasurable trust loss.
 
 #### LLM Anti-Patterns (Resist These Tendencies)
 
+> **Superseded for all work**, for growth only, in its 2+-call-sites rule for a
+> new file: a function grown into a folder of its own keeps single-use helpers
+> beside its entry
+> ([the `one-shot` skill § Growth](./.claude/skills/one-shot/SKILL.md#growth)).
+
 | Anti-Pattern                | Rule                                                                                                     | Example Fix                                                  |
 | --------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | **Over-engineering**        | New file needs 2+ call sites; in-file extraction is free; trivial wrappers that name nothing get inlined | `const x = getX(o)` → `const x = o.x`                        |
@@ -802,6 +834,12 @@ every change. The non-negotiable invariants at the top of this file ride above
 the checklist.
 
 ## Orchestrated delegation
+
+> **Superseded for all work** in the worker's cycle and in the FLAG definition
+> below: a worker runs
+> [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster),
+> and its FLAG covers every case
+> [§ Reports](./.claude/skills/one-shot/SKILL.md#reports) lists.
 
 Development defaults to **delegation fan-out** — not a single linear stream (and
 distinct from the broad _read_ fan-out of Explore subagents). It is the

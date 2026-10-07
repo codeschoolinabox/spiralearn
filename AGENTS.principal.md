@@ -87,17 +87,19 @@ encouragement. They cannot be overridden by momentum.
 3. **Plan before implementing** — enter plan mode for anything beyond a trivial
    fix. Exception: user explicitly says "skip plan mode."
 4. **One increment at a time** — complete Red → Green → Refactor → Lint before
-   starting the next behavior. (On work the human runs as a trial of the drafted
-   governance, a function is implemented whole against its Phase 0 suite instead
-   —
-   [the `one-shot` skill](./.claude/skills/one-shot/SKILL.md#what-this-replaces-for-trial-work-only).)
+   starting the next behavior. (Superseded wherever a function has a Phase 0
+   suite: such a function is implemented whole against it instead —
+   [the `one-shot` skill](./.claude/skills/one-shot/SKILL.md#the-cluster); a
+   change outside Phase 0 still follows this invariant.)
 5. **Atomic commits, announced** — commit autonomously after each passing TDD
    cycle and after completing Phase 0 artifacts; one behavior or milestone per
-   commit. No per-commit approval prompt — announce each commit as it lands
-   (SHA + message) so the human can audit and revert; new commits only, so every
-   checkpoint is droppable. Pushing remains human-gated
-   ([§ Git Policy](#git-policy)). The Phase-0 human review gate fires, for all
-   work, as
+   commit (superseded wherever a function has a Phase 0 suite in its per-cycle
+   cadence: the function is committed once —
+   [the `one-shot` skill](./.claude/skills/one-shot/SKILL.md#the-cluster)). No
+   per-commit approval prompt — announce each commit as it lands (SHA + message)
+   so the human can audit and revert; new commits only, so every checkpoint is
+   droppable. Pushing remains human-gated ([§ Git Policy](#git-policy)). The
+   Phase-0 human review gate fires, for all work, as
    [the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)
    says: always on path A, on path B when a contract changed, a reading was
    listed or a twin answer came late, and never on the lite path. Under
@@ -216,7 +218,9 @@ Full reference: [the `conventions` skill](./.claude/skills/conventions/SKILL.md)
 - **Helper extraction**: within a file, extract freely — no use-count limit —
   whenever it makes the file and its export read better; extraction to a **new
   file** requires 2+ call sites (and is an inter-file trigger — see two-tier
-  autonomy below)
+  autonomy below; superseded for all work for growth, which
+  [the `one-shot` skill § Growth](./.claude/skills/one-shot/SKILL.md#growth)
+  exempts)
 - No barrel files; `.js` extension always in imports; import under the export's
   canonical name by default — rename at the import site only when it genuinely
   clarifies the consumption context
@@ -340,6 +344,13 @@ Full details: [DEV.md § Linting Conventions](./DEV.md#linting-conventions).
 
 ## Incremental TDD Workflow
 
+> **Superseded wherever a function has a Phase 0 suite** in its Phase 1 — the
+> per-increment cycle and its commit, AR-3 on each un-skip, Fake It and the
+> Refactor step: a fresh worker implements such a function whole against that
+> suite and commits it once, by
+> [the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster);
+> a change outside Phase 0 still follows the Phase 1 below.
+
 All development uses TDD with atomic increments. Full process:
 [DEV.md § Incremental Development Workflow](./DEV.md#incremental-development-workflow);
 Phase 0 is in
@@ -385,6 +396,11 @@ diagram.
 
 ### Two-Tier Autonomy
 
+> **Superseded for all work** for growth only: a function grown into a folder of
+> its own, its helpers beside its entry, fires no new-domain-file trigger while
+> the entry keeps its DOCS signature
+> ([the `one-shot` skill § Growth](./.claude/skills/one-shot/SKILL.md#growth)).
+
 The refactor boundary is mechanical, not judgment:
 
 - **Intra-file** changes (internal phases of a single function, helper
@@ -404,6 +420,15 @@ rule: small and reversible → proceed and note; structural or irreversible →
 check in.
 
 ### Sandbox Checkpoints
+
+> **Superseded wherever a function has a Phase 0 suite** in its step inside the
+> cycle, by
+> [the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster):
+> whether a change is user-visible is decided in the plan the human approves, a
+> user-visible change is the worker's FLAG with the action to take and the
+> observation to expect, put to the human before step 9, until the human answers
+> the function waits, and a reply other than an explicit confirmation of the
+> expected observation is a failure like any other.
 
 When an increment adds a user-observable change (new UI element, new
 browser-visible behavior), a **🔍 sandbox checkpoint** fires between quality
@@ -523,6 +548,12 @@ reporting any task complete, all six answer YES:
 Show actual output from quality checks — don't just claim "tests pass."
 
 ### Self-Review Checklists
+
+> **Superseded wherever a function has a Phase 0 suite** in its step-12 cadence
+> — a function's self-review is the worker's own run of checklist 4 at step 9 of
+> [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)
+> — and, for growth only, in its 2+-call-sites rule for a new file
+> ([§ Growth](./.claude/skills/one-shot/SKILL.md#growth)).
 
 Run both at step 12 of every increment (and at any self-review point).
 
@@ -672,6 +703,12 @@ waves keep riding fresh worker subagents.
 
 ## Orchestrated delegation
 
+> **Superseded for all work** in the worker's cycle and in the FLAG definition
+> below: a worker runs
+> [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster),
+> and its FLAG covers every case
+> [§ Reports](./.claude/skills/one-shot/SKILL.md#reports) lists.
+
 Development defaults to **delegation fan-out** (distinct from the broad _read_
 fan-out that goes to Explore subagents): the
 [§ Context Discipline](#context-discipline) cold-start handoff rotated
@@ -766,7 +803,10 @@ session.
   dispatches the registered agent and resumes the worker with the verdict. The
   frontmatter model pins govern either way.
 - **🔍-bearing increments never fan out.** User-observable work runs in the
-  orchestrator, where checkpoint continuity lives.
+  orchestrator, where checkpoint continuity lives. (Superseded for all work: a
+  user-visible change fans out too, the worker's FLAG put to the human by the
+  orchestrator —
+  [the `fanout` skill § 5](./.claude/skills/fanout/SKILL.md#5-run-the-wave).)
 - **Continuity at every wave boundary, and proactively before context fills:**
   update the in-repo ledgers (strongest durability), the campaign memory, and
   the plan file's RESUMPTION POINT. Session interruptions are survivable exactly

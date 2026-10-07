@@ -1,13 +1,11 @@
 ---
 name: conventions
 description:
-  The code and test conventions — exports, types, functions and file anatomy,
-  naming, imports and comments, deep freeze and data shapes; how tests are
-  organised, named and written — and which of them lint enforces, and where. It
-  also carries drafted rules (data and code types, folder signals, types before
-  main, one test file per test type) that apply only to work the human runs as a
-  trial of the drafted governance. Load before writing or reviewing code or
-  tests.
+  The code and test conventions — exports, types and where each kind lives,
+  functions and file anatomy, folder signals and the index door, naming, imports
+  and comments, deep freeze and data shapes; how tests are organised (one file
+  per kind of test), named and written — and which of them lint enforces, and
+  where. Load before writing or reviewing code or tests.
 ---
 
 # conventions
@@ -64,11 +62,11 @@ summary is not the whole rule. The full rules, with examples, are in
 ·
 [13. Deep Freeze Return Values](./codebase-conventions.md#13-deep-freeze-return-values).
 The worked readability examples are in [readability.md](./readability.md), and
-the test conventions in [testing.md](./testing.md). The drafted rules for trial
-work are in
-[§ Drafted rules — trial work only](./codebase-conventions.md#drafted-rules--trial-work-only),
-and the test-file one in
-[testing.md § One test file per test type — trial work only](./testing.md#one-test-file-per-test-type--trial-work-only).
+the test conventions in [testing.md](./testing.md). What a folder's files
+signal, and the one contract a folder carries, are in
+[§ Folder signals and the index door](./codebase-conventions.md#folder-signals-and-the-index-door);
+one test file per kind of test is in
+[testing.md § One test file per test type](./testing.md#one-test-file-per-test-type).
 
 ## What lint enforces, and where
 
@@ -124,9 +122,9 @@ file you write, and read the scope before trusting a clean run.
   predicates, arrows assigned to variables, no mutable closures, object
   threading, error classes, deep freeze and plain-object data shapes, comments
   that say why, and comments that name no task.
-- No rule checks the drafted rules either: one type per `types/` file, plain
-  shapes there, the index door, or types before main — `local/newspaper-order`
-  neither flags a type alias nor uses one to place main.
+- No rule checks the type and folder rules either: one type per `types/` file,
+  plain shapes there, the index door, or types before main —
+  `local/newspaper-order` neither flags a type alias nor uses one to place main.
 - No lint rule checks [testing.md](./testing.md): the eslint block for test
   files only turns rules off and declares vitest's globals (`describe`, `it`,
   `test`, `expect`, `vi` and the hooks), so lint passes a test that never

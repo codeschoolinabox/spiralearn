@@ -70,7 +70,7 @@ encouragement. They cannot be overridden by momentum.
    written for real and committed skipped → **AR-2** → review, resolve, commit →
    **human gate**. Three artifact-named steps, not seven numbered ones — though
    at `twin-doc: none`, the near-universal case, step 0.2 produces no file and
-   its discharge is the recorded answer (human ruling 2026-08-13)
+   its discharge is the recorded answer — the human's rule
    ([the `phase-0` skill](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code)).
    The pull to skip this under time pressure is real for every agent generation.
    Do not skip it. **What binds unconditionally is the artifact order**, even
@@ -80,10 +80,10 @@ encouragement. They cannot be overridden by momentum.
    each `### AR-N` section's **Trigger** and **Skip:** lines carry that
    ([DEV.md § ceremony](./DEV.md#ceremony)). Reading a missing AR — or a step
    that produced no file — as license to reorder or drop an artifact inverts
-   this invariant. (On work the human runs as a trial of the drafted governance,
-   the chain and its gates follow the drafted paths instead, and the lite path
-   at `ddd: off` writes no README, DOCS or twins —
-   [the `phase-0` skill § Drafted paths — trial work only](./.claude/skills/phase-0/SKILL.md#drafted-paths--trial-work-only).)
+   this invariant. (Superseded for all work: the chain and its gates follow the
+   `phase-0` skill's paths instead, and the lite path at `ddd: off` writes no
+   README, DOCS or twins —
+   [the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite).)
 3. **Plan before implementing** — enter plan mode for anything beyond a trivial
    fix. Exception: user explicitly says "skip plan mode."
 4. **One increment at a time** — complete Red → Green → Refactor → Lint before
@@ -96,11 +96,11 @@ encouragement. They cannot be overridden by momentum.
    commit. No per-commit approval prompt — announce each commit as it lands
    (SHA + message) so the human can audit and revert; new commits only, so every
    checkpoint is droppable. Pushing remains human-gated
-   ([§ Git Policy](#git-policy)). The Phase-0 → Phase-1 human review gate is
-   unchanged (on trial work it fires as
-   [the `phase-0` skill § Drafted paths — trial work only](./.claude/skills/phase-0/SKILL.md#drafted-paths--trial-work-only)
+   ([§ Git Policy](#git-policy)). The Phase-0 human review gate fires, for all
+   work, as
+   [the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)
    says: always on path A, on path B when a contract changed, a reading was
-   listed or a twin answer came late, and never on the lite path). Under
+   listed or a twin answer came late, and never on the lite path. Under
    orchestrated fan-out ([§ Orchestrated delegation](#orchestrated-delegation))
    each worker's commits are still announced individually for audit (full SHA +
    message); the orchestrator only orders the ledger per-subtree — presentation,
@@ -136,8 +136,8 @@ encouragement. They cannot be overridden by momentum.
     human runs as a trial of the drafted governance, reviews run as review nodes
     on the registered `reviewer` —
     [the `adversarial-review` skill § Review nodes — trial work only](./.claude/skills/adversarial-review/SKILL.md#review-nodes--trial-work-only)
-    — and the human may set `review: self` —
-    [the `phase-0` skill § Drafted paths — trial work only](./.claude/skills/phase-0/SKILL.md#drafted-paths--trial-work-only)).
+    — and, for all work, the human may set `review: self` —
+    [the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)).
     Current-generation agents under-reach for subagents by default; this line is
     the counterweight.
 12. **Validate every handoff with a context-free agent** — before handing off at
@@ -150,9 +150,8 @@ encouragement. They cannot be overridden by momentum.
     blind to their own gaps — this is the same bias-correction the ARs apply to
     code. **This step is routinely skipped — writing the handoff feels like
     finishing, so the validation never runs. Do not skip it.** Only the human
-    waives it — setting `review: self` on work run as a trial of the drafted
-    governance is such a waiver
-    ([the `phase-0` skill § Drafted paths — trial work only](./.claude/skills/phase-0/SKILL.md#drafted-paths--trial-work-only)).
+    waives it — setting `review: self` is such a waiver, for all work
+    ([the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)).
     (Full protocol: [§ Cold-start handoffs](#cold-start-handoffs).)
 13. **Every repo-state claim in writing carries its source, except in commit
     bodies and chat** — a statement about what a file says, what a command
@@ -246,6 +245,11 @@ functions, blank lines as paragraph breaks.
 
 ### Documentation Convention
 
+> **Superseded for all work** in its `README.md` and `DOCS.md` mandates by
+> [`conventions` § Folder signals and the index door](./.claude/skills/conventions/codebase-conventions.md#folder-signals-and-the-index-door):
+> both are signals, not owed by what a folder is; a function's implementation,
+> not a Refactor step, is held against the sketch.
+
 Every source directory has a `README.md` (what + navigation) and a `DOCS.md`
 (architecture + why + Mermaid data flow). For new modules, DOCS.md is written
 during Phase 0 as an **architectural sketch** — the structural target the
@@ -275,6 +279,11 @@ floors, the word-diff account and the two-sided cold-reader test are in
 [the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary).
 
 ### Type System
+
+> **Superseded for all work** in its `types.ts` rule by
+> [`conventions` § 2. Type Location Convention](./.claude/skills/conventions/codebase-conventions.md#2-type-location-convention):
+> a type for code lives in that code's file, a type for run-time data in a
+> `types/` folder.
 
 Full TypeScript strict mode. Types live with the code they document (`types.ts`
 per module).
@@ -676,12 +685,12 @@ override to synchronous.
 
 - **The guard.** A type edge ⇒ serialize that pair. Everything else runs
   parallel by default — serializing work the DAG allows in parallel wastes the
-  human's wall-clock and saves no tokens (human ruling 2026-07-29). Sweep the
-  candidates for non-type couplings first (environment colocation,
-  frozen-singleton / registration order, semantic protocol — not an exhaustive
-  list): a cleared sweep launches parallel; a coupling that cannot be cleared
-  serializes that pair only, never the wave. A hidden dependency the types can't
-  see is a `types.ts` modeling gap to enrich, not paper over.
+  human's wall-clock and saves no tokens. Sweep the candidates for non-type
+  couplings first (environment colocation, frozen-singleton / registration
+  order, semantic protocol — not an exhaustive list): a cleared sweep launches
+  parallel; a coupling that cannot be cleared serializes that pair only, never
+  the wave. A hidden dependency the types can't see is a `types.ts` modeling gap
+  to enrich, not paper over.
 - **A worker** is a fresh subagent owning one complete triangulated unit (a
   function + its ZOMBIES cluster), running the full cycle (ZOMBIES → `ar-3` →
   implement → refactor → `ar-4`) and committing green — full ceremony, never
@@ -914,12 +923,12 @@ What you need before reading it:
   position, not a lapse — and the declaration is what makes it one.
 - **You state two of the four answers — the kind of work (derived from the path)
   and prospective/retrospective. You never state `ceremony`. You _ask_ for
-  `twin-doc`, and record `none` if no answer comes** (human ruling 2026-08-11).
+  `twin-doc`, and record `none` if no answer comes** — the human's rule.
   `ceremony` is the human's; `twin-doc` is a third category, asked of the human
   at Phase 0 step 0.2 — **the twin ask**, which is a different question from
   `ceremony`'s and resolves its silence the other way — and recorded by you.
   **Outside Phase 0 nothing is asked**: the commit carries the module's standing
-  value, and `none` where none was ever established (human ruling 2026-08-13).
+  value, and `none` where none was ever established — the human's rule.
 - Record the answers in the **commit body**. A plan file is not a record.
 
 ```text
@@ -946,10 +955,10 @@ practitioner's **stance**, defined by which twin they hold; no file path, no
 declared value, and no ceremony level asserts that anyone holds a twin.
 
 They are a spectrum, not a binary, and **neither is the default governance
-mode** (human ruling 2026-08-04). The default is stated in one place — the
-default cell in § Work routing and ceremony. Deliberate vibetoading is supported
-but explicit: the human declares it; it never arises from the agent skipping
-ceremony on its own assessment.
+mode**. The default is stated in one place — the default cell in § Work routing
+and ceremony. Deliberate vibetoading is supported but explicit: the human
+declares it; it never arises from the agent skipping ceremony on its own
+assessment.
 
 ---
 

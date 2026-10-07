@@ -49,22 +49,30 @@ safe either way.)
 
 ## 2. Type Location Convention
 
-Types live **with their module**, not in a centralized location.
+Types live **with the code they describe**, not in a centralized location. Which
+kind of type it is decides where it lives:
 
-| Location                | Purpose                               |
-| ----------------------- | ------------------------------------- |
-| `src/<module>/types.ts` | Types for that module                 |
-| `src/index.ts`          | Re-exports consumer-facing types flat |
-
-<strong>Rules:</strong>
-
-1. Each module has its own `types.ts` (if needed)
-2. Types stay with the code they document (transparency, portability)
-3. Internal code imports directly from module's `types.ts`
-4. `/src/index.ts` re-exports consumer-facing types (flat, no namespace)
-
-Work the human runs as a trial of the drafted governance places types by
-[§ Data types and code types](#data-types-and-code-types) instead.
+- **A type for something statically defined in TypeScript** — a function, a
+  constant, an exported object literal — lives in that code's file, unexported,
+  between the imports and main. A consumer derives it from the code rather than
+  importing it: `typeof value`, `Parameters<typeof fn>`,
+  `ReturnType<typeof fn>`.
+- **A type for dynamic data** — data the code consumes or creates at run time —
+  lives in a `types/` folder, one type per file, the file named after the type
+  in kebab-case. It is default-exported the way a constant file is:
+  `type Thing = …;`, then `export default Thing;` at the bottom — imported, for
+  example, as `import type Thing from './types/thing.js';`. A `types/` folder
+  inside a door folder is behind its door
+  ([§ Folder signals and the index door](#folder-signals-and-the-index-door)).
+- A `types/` file holds a plain shape — never a `Map`, `Set` or `Date`
+  ([§ 13. Deep Freeze Return Values](#13-deep-freeze-return-values)).
+- `src/lib/study-lenses/contracts/` stays the package's shelf of shared types.
+  Whether its `types.ts` files split into one-type files is not ruled yet: leave
+  them as they are.
+- An existing `types.ts` outside `src/lib/study-lenses/contracts/` migrates on
+  touch: a commit that changes it moves its types to where this rule puts them.
+- `export default Thing` of a type compiles only while `verbatimModuleSyntax`
+  stays off (TS1284 under it); the repository's `tsconfig.json` leaves it off.
 
 ## 2.5. When `any` is OK
 
@@ -234,19 +242,22 @@ function formatUserSummary(user) {
 
 ### File Anatomy: Newspaper Order
 
-Files read top-down like a newspaper: **imports → main → consts → hoisted
-helpers**. The main function is the first thing after imports — for function
+Files read top-down like a newspaper: **imports → types → main → consts →
+hoisted helpers**. A reader meets the shapes before the flow that moves them, so
+a file's own types
+([§ 2. Type Location Convention](#2-type-location-convention)) sit between the
+imports and main. The main function is the first thing after them — for function
 files it carries the inline `export default`, so the export marker and the main
 marker are the same line. Helpers are supporting details, defined below. This is
 safe because `function` declarations hoist (and arrows assigned to variables are
 banned, so there is nothing in the file that doesn't).
 
 Module-level constants live directly below `main`, above the helpers (imports →
-main → consts → helpers). This is safe because a `const` is read only inside a
-function body, which runs at call time, after the module has fully evaluated;
-`function` declarations hoist, so main and the helpers can read any const
-regardless of source position. Consts that reference each other must still be
-ordered among themselves.
+types → main → consts → helpers). This is safe because a `const` is read only
+inside a function body, which runs at call time, after the module has fully
+evaluated; `function` declarations hoist, so main and the helpers can read any
+const regardless of source position. Consts that reference each other must still
+be ordered among themselves.
 
 ```javascript
 // ✅ — main flow reads top-down, then consts, then helpers below
@@ -262,9 +273,6 @@ function buildPipeline(config) { ... }
 function executePipeline(pipeline, code) { ... }
 function formatOutput(result) { ... }
 ```
-
-Work the human runs as a trial of the drafted governance puts types between the
-imports and main: [§ Types before main](#types-before-main).
 
 ## 7. No `this` Keyword
 
@@ -361,7 +369,7 @@ import processConfig from './process-config.js';
 import validateInput from '../helpers/validate-input.js';
 
 // 3. Type imports (last)
-import type { Config } from './types.js';
+import type Config from './types/config.js';
 ```
 
 **DOCS-FLAG**: this example predates the `import/order` config, which orders
@@ -369,9 +377,8 @@ import type { Config } from './types.js';
 each group with a blank line between groups; in `src/**/*.ts(x)` the rule
 decides. The fix is to rewrite the example to the config's groups.
 
-**Types**: Prefer `type` over `interface`. Each module can have a `types.ts`
-file. Work the human runs as a trial of the drafted governance places types by
-[§ Data types and code types](#data-types-and-code-types) instead.
+**Types**: Prefer `type` over `interface`. Where each type lives:
+[§ 2. Type Location Convention](#2-type-location-convention).
 
 ```typescript
 // ✅ PREFERRED
@@ -537,48 +544,9 @@ union arm is built by spreading, a runtime test is the only guard. Measured
 against three region derivers, which had three different idioms and no rule
 distinguishing them (`orchestrate ux`, 2026-09-09).
 
-## Drafted rules — trial work only
+## Folder signals and the index door
 
-The rules in this section apply only to work the human runs as a trial of the
-drafted governance — its commit bodies carry the dials and no `ceremony`
-([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
-Each names the rule it replaces in that work; everywhere else, the replaced rule
-binds. They replace only the rules they name: the shelf rule
-([DEV.md § Module Boundaries](../../../DEV.md#module-boundaries)) and the
-artifacts Phase 0 writes at the `ddd` dial's setting still bind trial work,
-except that Phase 0's `types.ts` follows
-[§ Data types and code types](#data-types-and-code-types).
-
-### Data types and code types
-
-Replaces [§ 2. Type Location Convention](#2-type-location-convention) in trial
-work. Which kind of type it is decides where it lives:
-
-- **A type for something statically defined in TypeScript** — a function, a
-  constant, an exported object literal — lives in that code's file, unexported,
-  between the imports and main. A consumer derives it from the code rather than
-  importing it: `typeof value`, `Parameters<typeof fn>`,
-  `ReturnType<typeof fn>`.
-- **A type for dynamic data** — data the code consumes or creates at run time —
-  lives in a `types/` folder, one type per file, the file named after the type
-  in kebab-case. It is default-exported the way a constant file is:
-  `type Thing = …;`, then `export default Thing;` at the bottom — imported, for
-  example, as `import type Thing from './types/thing.js';`. A `types/` folder
-  inside a door folder is behind its door
-  ([§ Folder signals and the index door](#folder-signals-and-the-index-door)).
-- A `types/` file holds a plain shape — never a `Map`, `Set` or `Date`
-  ([§ 13. Deep Freeze Return Values](#13-deep-freeze-return-values)).
-- `src/lib/study-lenses/contracts/` stays the package's shelf of shared types.
-  Whether its `types.ts` files split into one-type files is not ruled yet: leave
-  them as they are.
-- An existing `types.ts` outside `src/lib/study-lenses/contracts/` migrates on
-  touch: a commit that changes it moves its types to where this rule puts them.
-- `export default Thing` of a type compiles only while `verbatimModuleSyntax`
-  stays off (TS1284 under it); the repository's `tsconfig.json` leaves it off.
-
-### Folder signals and the index door
-
-Replaces, in trial work, the `README.md` and `DOCS.md` mandates of
+Replaces the `README.md` and `DOCS.md` mandates of
 [DEV.md § Directory Documentation Convention](../../../DEV.md#directory-documentation-convention).
 
 - `README.md`, `DOCS.md`, `index.*`, `lib/` and `components/` are **signals**:
@@ -595,10 +563,3 @@ Replaces, in trial work, the `README.md` and `DOCS.md` mandates of
   `src/lib/study-lenses/evaluators-deprecated/`. An `index.*` that only
   re-exports is a barrel, and refused
   ([§ 1. Export Conventions](#1-export-conventions)).
-
-### Types before main
-
-Replaces, in trial work, the order in
-[§ File Anatomy: Newspaper Order](#file-anatomy-newspaper-order): imports →
-types → main → constants → helpers. A reader meets the shapes before the flow
-that moves them.

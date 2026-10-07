@@ -27,8 +27,9 @@ src/
 
 ## Unit Tests
 
-Each exported function has a dedicated test file in the nearest `tests/`
-subdirectory:
+Each exported function's example tests have a file of their own in the nearest
+`tests/` subdirectory, beside a file for each other kind of test it has
+([§ One test file per test type](#one-test-file-per-test-type)):
 
 ```typescript
 import { expect, test } from 'vitest';
@@ -41,15 +42,10 @@ test('parses valid JSON string', () => {
 });
 ```
 
-### One test file per test type — trial work only
+### One test file per test type
 
-Replaces the one test file per exported function above, in work the human runs
-as a trial of the drafted governance — its commit bodies carry the dials and no
-`ceremony`
-([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
-It replaces only that rule; the rest of this file binds trial work too. Each
-exported function's tests are split by kind, one file per kind, named after the
-function's file and kept in the nearest `tests/` folder:
+Each exported function's tests are split by kind, one file per kind, named after
+the function's file and kept in the nearest `tests/` folder:
 
 - `<name>.test.ts` — the example tests, at every `tests` level.
 - `<name>.property.test.ts` — the property tests, written with fast-check, at

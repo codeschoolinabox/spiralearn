@@ -69,7 +69,7 @@ makes from the other direction.
 
 **The curriculum row is defined, and no curriculum unit has yet been owed a
 twin** ([§ Unnamed values, and the default](#unnamed-values-and-the-default)
-measures it). Phase 0's artifacts are a module `README.md`, `types.ts`, a
+measures it). Phase 0's artifacts are a module `README.md`, its types, a
 `DOCS.md` sketch and a test suite, none of which a curriculum document has. How
 curriculum work reaches the twin ask is therefore an open seam; the values above
 are what it is offered when it does.
@@ -84,8 +84,7 @@ are what it is offered when it does.
 
 **Twin documents live beside the module's other DDD artifacts, and are named
 after the twin they hold**. A twin sits in the module directory next to
-`README.md`, `DOCS.md` and `types.ts` — not in a separate tree, not under a docs
-root.
+`README.md` and `DOCS.md` — not in a separate tree, not under a docs root.
 
 | `twin-doc`           | The artifact it names                                                                                                              |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -167,16 +166,17 @@ both; neither is nested in the other, and this row therefore follows the machine
 row's formula rather than the user row's.
 
 **Why it is not a `## Data model` section in `DOCS.md` — gate position.**
-`DOCS.md` is written at step 0.3, alongside `types.ts` and after AR-1, so a
-section there can only describe the types. A twin is written at 0.2 and
-challenged by AR-1 before the types lock, so it constrains them. Identity,
-residency and lifetime are decisions that belong before a contract locks, not
-after.
+`DOCS.md` is written at step 0.3, alongside the types, so a section there can
+only describe them. A twin is written at 0.2, before the types, and reviewed
+beside the README as the account the types must answer to
+([checklist 1](../adversarial-review/checklists.md#1-readme-and-twins)), so it
+constrains them. Identity, residency and lifetime are decisions that belong
+before a contract locks, not after.
 
 **Why it is not a section in the README either — volume and separability, not
 gate position.** The README also sits before the types, at 0.1, so gate position
 alone does not choose between them and it is not claimed to. Two other things
-do. A data model large enough to constrain a `types.ts` is large enough to
+do. A data model large enough to constrain the types is large enough to
 unbalance a README whose job is to explain the module in plain language — the
 same reason the machine twin is a document rather than a README section, and the
 machine twins now run from 116 to 840 lines. And a separate document is
@@ -195,7 +195,7 @@ The obvious awk range form is wrong here and returns 1, because its end pattern
 also matches its start line]. That section case is worth reading before
 deciding: `git grep -n 'Ownership boundary'` finds holder-ownership, a shared
 coordinate system and a between-calls lifetime rule, carried in a README and
-reaching AR-1 exactly as a twin would.
+reaching the review exactly as a twin would.
 
 **Where the machine twin ends and the data twin begins — the split matters more
 than any other boundary here, because the two documents sit side by side**. A
@@ -233,18 +233,18 @@ published sequence is "derived from the channels plus the source, never by
 scanning again", which is a prediction about the machine; that sequence's
 holders and lifetime are not, and they are what its data twin is for.
 
-**What the data twin owns, stated against the artifacts that overlap it.**
-`types.ts` carries one shape's structure; a `## Data flow` diagram carries the
-route, its nodes shapes and its edges transformations. For the module's own
-shapes, the data twin carries what neither can state: what makes two values
-**the same** value; which holder **owns** each shape, where the data-flow rules
-make holders deliberately invisible; each shape's **lifetime**, its creation and
-destruction conditions; which shapes are **ground truth** and which are
-recomputable cache; the invariants binding two separately-held values **at the
-same instant**; and **non-persistence stated positively** — this shape is never
-written down, it exists only between here and there. The last of those is why
-the row exists at all: a shape that is only generated or transformed looks
-identical to a persisted one in every other artifact.
+**What the data twin owns, stated against the artifacts that overlap it.** The
+types carry one shape's structure; a `## Data flow` diagram carries the route,
+its nodes shapes and its edges transformations. For the module's own shapes, the
+data twin carries what neither can state: what makes two values **the same**
+value; which holder **owns** each shape, where the data-flow rules make holders
+deliberately invisible; each shape's **lifetime**, its creation and destruction
+conditions; which shapes are **ground truth** and which are recomputable cache;
+the invariants binding two separately-held values **at the same instant**; and
+**non-persistence stated positively** — this shape is never written down, it
+exists only between here and there. The last of those is why the row exists at
+all: a shape that is only generated or transformed looks identical to a
+persisted one in every other artifact.
 
 **One boundary rule, because the two names are one word apart.** A
 `## Data flow` section is the route; the data twin is the water. The flow draws
@@ -253,12 +253,12 @@ fits in a node label or an edge label belongs in the flow**. What the twin adds
 about a node it cannot draw — who holds that shape, how long, what makes two of
 them the same, and whether it is ground or cache — belongs here.
 
-**Deliberately unrepresentable states are not this document's alone.**
-`types.ts` is the enforcement mechanism and stays authoritative for the illegal
-states a union can foreclose. The data twin names the ones the type system
-**cannot** reach — temporal ("this must never outlive that") and cross-holder
-("these two must never disagree") — and records which reachable-illegal states
-were left representable, and why.
+**Deliberately unrepresentable states are not this document's alone.** The types
+are the enforcement mechanism and stay authoritative for the illegal states a
+union can foreclose. The data twin names the ones the type system **cannot**
+reach — temporal ("this must never outlive that") and cross-holder ("these two
+must never disagree") — and records which reachable-illegal states were left
+representable, and why.
 
 **No format is pinned and no menu is named.** What the document owns is fixed
 above; which sections it uses is the module's own call, justified where that

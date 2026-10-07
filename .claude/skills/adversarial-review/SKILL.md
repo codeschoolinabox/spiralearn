@@ -671,7 +671,7 @@ governance — its commit bodies carry the dials and no `ceremony`
 ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
 There a review node is the review a piece of work gets, at one of these points:
 a Phase 0 on path A, path B or the lite path
-([the `phase-0` skill § Drafted paths — trial work only](../phase-0/SKILL.md#drafted-paths--trial-work-only));
+([the `phase-0` skill § Paths A, B and lite](../phase-0/SKILL.md#paths-a-b-and-lite));
 a function's implementation (step 9 of
 [the `one-shot` skill's cluster](../one-shot/SKILL.md#the-cluster)); a handoff;
 a commit of documentation, governance or prose; a move, split or rename; and

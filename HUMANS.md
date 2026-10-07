@@ -54,13 +54,14 @@ without sacrificing the rigor that makes the work hold up.
 Long sessions decay. Plan for it.
 
 **Default to one Phase 0 increment per session, then `/clear`.** Phase 0 (DDD:
-0.1 the README, with the ubiquitous-language glossary inside it → 0.2 the twin,
-asked for and produced only where one is owed → AR-1, on the README and any twin
-owed → 0.3 types.ts + the DOCS.md sketch + the ZOMBIES suite, written for real
-and committed skipped → AR-2 → review, resolve, commit → your gate) is heavy
-context — the suite at 0.3 makes it heavier than the step count suggests. Phase
-0 + Phase 1 in one session is where context decay starts to bite. After Phase 0
-commits land, the natural break point is now. The agent should remind you of
+the asks → 0.1 the README, with the ubiquitous-language glossary inside it → 0.2
+the twin, asked for and produced only where one is owed → 0.3 the types + the
+DOCS.md sketch + the ZOMBIES suite, written for real and committed skipped → the
+review, one per kind of artifact, at the `review` dial → resolve, commit → your
+gate, on path A always and on path B when its step 6 says) is heavy context —
+the suite at 0.3 makes it heavier than the step count suggests. Phase 0 +
+implementation in one session is where context decay starts to bite. After Phase
+0 commits land, the natural break point is now. The agent should remind you of
 this when Phase 0 finishes; you decide whether to push through.
 
 **Commit between increments, not at session end.** Each passing TDD cycle is one
@@ -97,7 +98,7 @@ quality cliff is small or absent.
 
 - Phase 0 design work — the DDD thinking, across all three steps: the README and
   the ubiquitous-language glossary inside it; the twin ask, and the twin itself
-  wherever one is owed; and types.ts with the architectural sketch in DOCS.md
+  wherever one is owed; and the types with the architectural sketch in DOCS.md
   **and the ZOMBIES suite** — 0.3 is three artifacts, and the suite is the one
   that makes it expensive
   ([the `phase-0` skill](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code))
@@ -318,9 +319,10 @@ considered choice:
   acknowledge it. Agent proceeds with the risk noted.
 - **"trivial fix mode"** — for typo fixes, lint cleanup, format-only changes, or
   other edits that touch a single file with no public-API surface. Phase 0 is
-  **not bypassed** — Phase 0 governs _new module establishment work_: the README
-  with the ubiquitous-language glossary inside it, the twin ask and the twin
-  wherever one is owed, and types.ts with the DOCS.md sketch and the test suite
+  **not bypassed** — Phase 0 governs _establishment work_, a new module or a
+  change that reshapes an existing one: the README with the ubiquitous-language
+  glossary inside it, the twin ask and the twin wherever one is owed, and the
+  types with the DOCS.md sketch and the test suite
   ([the `phase-0` skill](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code)).
   Trivial fixes aren't Phase 0 work in the first place. If the change touches a
   public type, an exported function signature, a peer-file contract, or a
@@ -490,7 +492,7 @@ agent claims things are done; you verify they actually are.
 
 **After a Phase 0 (new module):**
 
-- Read README.md, types.ts, and DOCS.md together. Can you predict what the
+- Read README.md, the types, and DOCS.md together. Can you predict what the
   implementation will do?
 - **Find the glossary inside the README.** The ubiquitous language is step 0.1's
   own content, not a separate deliverable — a README with no glossary is an
@@ -511,23 +513,22 @@ agent claims things are done; you verify they actually are.
   absent artifact here is not a skipped step. Last, check a settings line is
   present at all: an increment that ships without one ships without it forever,
   since amend is forbidden.
-- **Verify the ARs your ceremony level actually fires** (check for the spawned
-  agents in conversation history). AR-2 fires at every level, because 0.3 writes
-  `types.ts`; AR-1 fires at `full` and at `medium` — the default; at `light` it
-  does not, and a missing AR-1 there is correct, not a lapse. Check the level
-  before you check the agents, or you will flag a compliant agent for skipping a
-  review its level never asked for.
-- Whichever fired, verify **AR-1 was handed every twin the value names, as well
-  as the README** — it challenges them together, so at any `twin-doc` other than
-  `none` an AR-1 that saw only the README, or only some of the twins, reviewed a
+- **Verify the review ran** — at `review: fresh`, one fresh `reviewer` per kind
+  of artifact the one-shot wrote, checklists 1 to 3 (check for the spawned
+  agents in conversation history); at `review: self` the agent ran the same
+  checklists itself. The commit body's review lines say which
+  ([the `phase-0` skill § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)).
+- Verify **checklist 1's run was handed every twin the value names, as well as
+  the README** — it challenges them together, so at any `twin-doc` other than
+  `none` a run that saw only the README, or only some of the twins, reviewed a
   fraction of what it is for. Count the names in the value; a `+` list names
   more than one. At `twin-doc: none` there is no twin to hand over and the
   README **is** its complete input; do not flag that as a half-fed review.
 - **Ask to see the skipped test suite.** The full ZOMBIES suite is written for
-  real at 0.3 and committed in a skipped state; Phase 1 un-skips one at a time.
-  The tests should report as skipped, not as absent — a Phase 0 with no suite
-  has pushed the test-writing into Phase 1, where the AR-3 cadence assumes it is
-  already there.
+  real at 0.3 and committed in a skipped state; implementation un-skips each
+  function's suite whole. The tests should report as skipped, not as absent — a
+  Phase 0 with no suite has pushed the test-writing into implementation, where
+  the one-shot assumes it is already there.
 - Check that the commit message describes the artifacts
   (`docs: establish [module] domain model and architectural sketch`)
 - **Check the commit BODY, not just the subject, for the work-routing line** —
@@ -1157,7 +1158,6 @@ they surface.
   <strong>Rationale:</strong>
   - Transparency: Types are discoverable where they're used
   - Portability: Renaming/moving folders doesn't break unrelated code
-  - Consistency: Parallels `/src/index.ts` as entry point for code
 
 - [3. Object-Threading Pattern](./.claude/skills/conventions/codebase-conventions.md#3-object-threading-pattern),
   its reasons:
@@ -1188,7 +1188,10 @@ they surface.
   a small fix to a file that still carries task references comes with the whole
   file's cleanup, listed in its body as one class line.
 
-- [Drafted rules — trial work only](./.claude/skills/conventions/codebase-conventions.md#drafted-rules--trial-work-only):
+- [2. Type Location Convention](./.claude/skills/conventions/codebase-conventions.md#2-type-location-convention),
+  [File Anatomy: Newspaper Order](./.claude/skills/conventions/codebase-conventions.md#file-anatomy-newspaper-order)
+  and
+  [Folder signals and the index door](./.claude/skills/conventions/codebase-conventions.md#folder-signals-and-the-index-door):
   where a type lives follows your heuristic — "to me the code/data heuristic for
   types is whtether they are statically defined anywhere using TS, not if
   they're an object or a function" — so a type for code is derived from that
@@ -1202,13 +1205,11 @@ they surface.
   folder with an `index.*` keeps its main function there because "the name of
   the directory describes it"; tests are exempt from that door. Types come
   before main because a reader meets the shapes before the flow that moves them.
-  The rules bind only trial work so that no rule is false on the day it lands:
-  each replaces an in-force rule only where you have put work in the trial, and
-  the in-force rules bind everything else until the cutover. How you work with
-  it: they apply only to work you put in the trial. Not yet ruled: a plain shape
-  bans only `Map`, `Set` and `Date`; the shelf rule and the `ddd` dial's Phase 0
-  artifacts still bind trial work; migrating on touch means per file, when a
-  commit changes it.
+  The shelf rule still binds every shelf, and the `ddd` dial decides what Phase
+  0 writes. How you work with it: expect a commit that changes a `types.ts`
+  outside `src/lib/study-lenses/contracts/` to move its types where the rule
+  puts them, in the reading below. Not yet ruled: a plain shape bans only `Map`,
+  `Set` and `Date`; migrating on touch means per file, when a commit changes it.
 
 - [No Comments in Tests](./.claude/skills/conventions/testing.md#no-comments-in-tests):
   test names and describe blocks are the documentation, so the exceptions are
@@ -1216,7 +1217,7 @@ they surface.
   a hazard-context header recording why a file exists when its rows cannot say
   it, and a WHY comment carrying a constraint no assertion states. How you work
   with it: a comment in a test that is none of the three is a review finding.
-- [One test file per test type — trial work only](./.claude/skills/conventions/testing.md#one-test-file-per-test-type--trial-work-only):
+- [One test file per test type](./.claude/skills/conventions/testing.md#one-test-file-per-test-type):
   one file per kind of test because, in your words, "this would make it easy to
   detect which level was used to build something". Once the fuzz step lands, the
   files present — with the stubs' opt-outs — show it; until then `base` and
@@ -1299,17 +1300,17 @@ they surface.
   "no" ends it, "yes" brings a second question about which model, and silence
   records `none` unless a twin already exists.
 
-- [0.3. types.ts, the DOCS.md sketch, and the tests](./.claude/skills/phase-0/SKILL.md#03-typests-the-docsmd-sketch-and-the-tests):
+- [0.3. The types, the DOCS.md sketch, and the tests](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests):
   the tests are written for real and committed skipped, because a plan-only test
   list duplicates the thinking without banking it, and a live red suite would
   expire Fake It immediately — see
   [DEV.md § Fake It (Till You Make It)](./DEV.md#fake-it-till-you-make-it). How
   you work with it: at the Phase-0 gate, read the skipped tests against what you
   meant the module to do.
-- [Drafted paths — trial work only](./.claude/skills/phase-0/SKILL.md#drafted-paths--trial-work-only):
-  these paths are for trial work, which runs under the dials
-  ([§ commit](#commit) above). The one-test-at-a-time cycle goes because, in
-  your words, "I am sick of how slow and not necessarily better the
+- [Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite):
+  the paths run under the dials ([§ commit](#commit) above), and `ddd` picks
+  between a full and a lite Phase 0. The one-test-at-a-time cycle goes because,
+  in your words, "I am sick of how slow and not necessarily better the
   one-test-at-a-time thing was"; tests first stays — the suite is still written,
   skipped, before the code. The asks come before the one-shot so that, in your
   words, "the dev just needs to quickly say what they mean". The opt-out reasons
@@ -1573,9 +1574,9 @@ keep teaching the old shape. Re-read all six against the changed step:
 - the "After a Phase 0" checklist in
   [§ Verification rituals](#verification-rituals) — the one you actually run at
   the gate, and therefore the one where a stale recital costs the most;
-- **the AR-1-was-handed-the-twin check**, a few bullets below that checklist in
-  the same section — it states what AR-1's inputs are, so it goes stale whenever
-  step 0.2 changes what exists to hand over.
+- **the checklist-1-was-handed-the-twin check**, a few bullets below that
+  checklist in the same section — it states what checklist 1's inputs are, so it
+  goes stale whenever step 0.2 changes what exists to hand over.
 
 The source of truth is
 [the `phase-0` skill](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code);

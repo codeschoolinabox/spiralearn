@@ -133,7 +133,7 @@ put it there in the current conversation; a settings line in history neither
 puts work into the trial nor sets a dial for new work. The table defines each
 value, not its procedure: the lite Phase 0, paths A and B and the Phase 0
 opt-outs are in
-[the `phase-0` skill § Drafted paths — trial work only](../phase-0/SKILL.md#drafted-paths--trial-work-only);
+[the `phase-0` skill § Paths A, B and lite](../phase-0/SKILL.md#paths-a-b-and-lite);
 the per-commit review is a review node of
 [the `adversarial-review` skill](../adversarial-review/SKILL.md#review-nodes--trial-work-only);
 the property and Stryker steps outside Phase 0 are

@@ -2,7 +2,7 @@
 
 The format of the architectural sketch for `DOCS.md`, written prospectively in
 Phase 0
-([the skill's § 0.3](./SKILL.md#03-typests-the-docsmd-sketch-and-the-tests)).
+([the skill's § 0.3](./SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)).
 
 ## Architectural sketch format
 
@@ -86,8 +86,8 @@ format.
 ````markdown
 ## Architectural Sketch
 
-> Written Phase 0, before implementation. The Refactor step is held against this
-> document — not what the code does, but what shape it takes.
+> Written Phase 0, before implementation. Each function's implementation is held
+> against this document — not what the code does, but what shape it takes.
 
 ## Execution phases
 

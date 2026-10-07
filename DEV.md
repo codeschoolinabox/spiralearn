@@ -158,6 +158,12 @@ Each heading below forwards to its section there.
 
 ### Directory Documentation Convention
 
+> **Superseded for all work** in its `README.md` and `DOCS.md` mandates by the
+> `conventions` skill's
+> [folder signals](./.claude/skills/conventions/codebase-conventions.md#folder-signals-and-the-index-door);
+> what each file holds, below, still applies, and the sketch is held against
+> each function's implementation, not a Refactor step.
+
 Every module directory under `src/` has both a `README.md` and a `DOCS.md`; a
 container directory has a `README.md` alone (the rule below):
 
@@ -216,11 +222,6 @@ container directory has a `README.md` alone (the rule below):
   link to each other
 - Public functions have JSDoc/TSDoc in source; no generated-docs pipeline is
   currently wired
-
-Work the human runs as a trial of the drafted governance follows the
-`conventions` skill's
-[folder signals](./.claude/skills/conventions/codebase-conventions.md#folder-signals-and-the-index-door)
-instead of the `README.md` and `DOCS.md` mandates above.
 
 **Twin documents** — where each twin lives, what it is named and what each kind
 holds are in
@@ -930,6 +931,12 @@ npm run test:watch  # Run tests in watch mode
 
 ### 2. Making Changes
 
+> **Superseded for all work** in step 3, and in step 2's Phase 0: `README.md` is
+> a
+> [folder signal](./.claude/skills/conventions/codebase-conventions.md#folder-signals-and-the-index-door),
+> and Phase 0 follows
+> [the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite).
+
 All non-trivial changes follow
 [§ Incremental Development Workflow](#incremental-development-workflow) below.
 For quick reference:
@@ -958,6 +965,12 @@ test + lint, lint last) is the full aspirational gate — restore it as the
 per-commit gate once the lint debt clears.
 
 ### 3. Conventions Checklist
+
+> **Superseded for all work** in its `types.ts`, `README.md` and `DOCS.md`
+> items: types go where
+> [`conventions` § 2. Type Location Convention](./.claude/skills/conventions/codebase-conventions.md#2-type-location-convention)
+> puts them, and `README.md` and `DOCS.md` are
+> [folder signals](./.claude/skills/conventions/codebase-conventions.md#folder-signals-and-the-index-door).
 
 - [ ] Named function/const, then `export default` at bottom
 - [ ] Direct imports from source files (no barrels), always with `.js` extension
@@ -1462,6 +1475,12 @@ is not modeled here, and
 
 ### AR-1: Design Challenge
 
+> **Superseded for all work** in its Trigger: at Phase 0,
+> [checklist 1](./.claude/skills/adversarial-review/checklists.md#1-readme-and-twins)
+> runs at the review
+> [the `phase-0` skill § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)
+> gives.
+
 **Trigger:** During Phase 0, after the README (0.1) and step 0.2's ask, before
 `types.ts` locks the contract (0.3). It challenges the README **and** every twin
 the value names, together **wherever a twin is owed**; at `twin-doc: none` the
@@ -1485,6 +1504,14 @@ reports
 
 ### AR-2: Architectural Sketch Challenge
 
+> **Superseded at Phase 0** in its Trigger: at Phase 0 — a change to the types
+> included, which is a delta or lite Phase 0 —
+> [checklist 2](./.claude/skills/adversarial-review/checklists.md#2-docs-sketch-types-and-stubs)
+> runs at the review
+> [the `phase-0` skill § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)
+> gives. A `DOCS.md` sketch change outside Phase 0 still fires it at `full`, as
+> below.
+
 **Trigger:** Whenever a `types.ts` changes, at any ceremony level: in Phase 0,
 after the architectural sketch is written in DOCS.md inside 0.3, before the
 review-and-commit that closes Phase 0; outside Phase 0, before the commit that
@@ -1505,6 +1532,15 @@ in the prompt** — a reviewer left to invent its own input reviews something
 nobody chose (recorded 2026-08-13, the third docs-only campaign to hit this).
 
 ### AR-3: Test Strategy Challenge
+
+> **Superseded at Phase 0** in its Trigger: the suite is written whole at Phase
+> 0 and
+> [checklist 3](./.claude/skills/adversarial-review/checklists.md#3-skipped-test-files)
+> reads it at the review
+> [the `phase-0` skill § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)
+> gives. A test brought live outside Phase 0 — an un-skip or a new test — still
+> fires it as below, wherever [§ Phase 1](#phase-1-tdd-implementation) still
+> binds.
 
 **Trigger:** After the first failing test is written for an increment — which,
 under tests-committed-skipped, is each un-skip. **Skip:** Only when the human
@@ -1652,7 +1688,10 @@ The conventions no lint rule checks are listed in
 [the `conventions` skill § What lint enforces, and where](./.claude/skills/conventions/SKILL.md#what-lint-enforces-and-where);
 these particular rules require human code review — ESLint cannot check them. One
 more, not a code convention: `README.md` updated in every modified directory
-([Conventions Checklist](#3-conventions-checklist)).
+([Conventions Checklist](#3-conventions-checklist)) — superseded for all work: a
+`README.md` is a
+[folder signal](./.claude/skills/conventions/codebase-conventions.md#folder-signals-and-the-index-door),
+kept current where the folder has one.
 
 ### Teaching Moments for Linting Errors
 

@@ -3,13 +3,12 @@ name: phase-0
 description:
   How Phase 0 is done before any code in a module, contract or region being
   established or reshaped — the README with its glossary, the twin ask and the
-  twin documents it may owe, types.ts, the DOCS.md sketch with its data-flow
+  twin documents it may owe, the types, the DOCS.md sketch with its data-flow
   diagram and template, the test suite written first — triangulated, in ZOMBIES
-  order — and committed skipped, the reviews that fire, and the human gate. It
-  also carries the drafted paths A and B, the lite Phase 0 and the property and
-  fuzz opt-outs, which apply only to work the human runs as a trial of the
-  drafted governance. Load before establishing or reshaping a module, contract
-  or region, and in trial work before a change to existing code.
+  order — and committed skipped; the paths A and B and the lite Phase 0, the
+  asks before them, the property and fuzz opt-outs, the review and the human
+  gate. Load before establishing or reshaping a module, contract or region, and
+  before a change to existing code.
 ---
 
 # phase-0
@@ -19,8 +18,8 @@ description:
 > **⛔ Agents routinely skip this phase under time pressure or when a task feels
 > small. Do not skip it. The cost of a wrong domain model or ambiguous
 > vocabulary compounds across every file written after. Phase 0 is not overhead
-> — it is the work. Proceed to Phase 1 only after all three steps below are
-> complete.**
+> — it is the work. Implementation starts only after the steps below that the
+> path owes are complete.**
 
 Documentation-driven development ensures clarity BEFORE code exists. It is also
 where Domain-Driven Design (DDD) thinking lives: the domain model, the
@@ -28,41 +27,42 @@ ubiquitous language, and the bounded context should all be established in
 writing before a single type is defined.
 
 **What Phase 0 governs, stated so the do-not-skip rule above is not read wider
-than it is:** Phase 0 is **new-module establishment work** — the README with the
-ubiquitous-language glossary inside it, the twin wherever one is owed, and
-`types.ts` with the DOCS.md sketch and the test suite. A trivial fix, a
-single-file edit with no public-API surface, or a correction inside an existing
-contract is not Phase-0 work in the first place, so it is not an exception to
-the rule and needs no waiver. The rule bites where a module, a contract, or a
-region is being established or reshaped — and there it does not bend.
+than it is:** Phase 0 is **establishment work** — a new module, or a change that
+reshapes an existing one ([§ Paths A, B and lite](#paths-a-b-and-lite) gives the
+path for each): the README with the ubiquitous-language glossary inside it, the
+twin wherever one is owed, and the types with the DOCS.md sketch and the test
+suite. A trivial fix, a single-file edit with no public-API surface, or a
+correction inside an existing contract is not Phase-0 work in the first place,
+so it is not an exception to the rule and needs no waiver. The rule bites where
+a module, a contract, or a region is being established or reshaped — and there
+it does not bend.
 
 **The three steps are named for the artifact each produces** so a step number
 and a deliverable are the same thing **at 0.1 and 0.3**. **Step 0.2 is the
 exception, and at `twin-doc: none` — the near-universal case — it produces no
 file at all**; what discharges it there is the recorded answer to the twin ask
 below. The step is still _named_ for its artifact, because it produces the twin
-wherever one is owed. The AR gates sit between them:
+wherever one is owed. The review and the gate follow them:
 
 ```text
 0.1  README          — incl. the ubiquitous-language glossary
 0.2  the twin ask    — is a twin owed? the twin only where one is owed
-     → AR-1            challenges the README, and the twin where one is owed
-0.3  types.ts + DOCS.md sketch + tests
-     → AR-2            challenges the sketch against the types
-     → review, resolve, commit
-     → HUMAN GATE
+0.3  types + DOCS.md sketch + tests
+     → the review      one per kind of artifact written, at the review dial
+     → resolve, commit
+     → HUMAN GATE      on path A always; on path B when its step 6 says
 ```
 
-**The chain above draws the gates at `ceremony: full`.** Whether AR-1 fires is
-set by the declared level, and AR-2 fires at every level because 0.3 writes
-`types.ts` — each `### AR-N` section's **Trigger** and **Skip:** lines carry
-that ([§ ceremony](../../../DEV.md#ceremony)). What binds unconditionally is the
-**artifact order**: 0.1 → 0.2 → 0.3 → the human gate, at every level — **even
-where a step's deliverable is a recorded answer rather than a file**. The order
-is about sequence, not about what each step leaves in the tree: you ask before
-types lock. Reading a missing AR — or a step that produced no file — as license
-to reorder or drop an artifact inverts
-[non-negotiable invariant 2](../../../AGENTS.principal.md#non-negotiable-invariants).
+**The path sets the gates.** Which review runs and whether the human gate fires
+are the path's ([§ Paths A, B and lite](#paths-a-b-and-lite)); the lite path, at
+`ddd: off`, writes no README, DOCS or twins and has no human gate. What binds
+unconditionally is the **artifact order**: 0.1 → 0.2 → 0.3 → the gate, on every
+path, for the artifacts the path writes — **even where a step's deliverable is a
+recorded answer rather than a file**. The order is about sequence, not about
+what each step leaves in the tree: you ask before types lock. Reading a missing
+review — or a step that produced no file — as license to reorder or drop an
+artifact inverts the
+["Phase 0 before Phase 1" invariant](../../../AGENTS.principal.md#non-negotiable-invariants).
 
 ### 0.1. README.md — and the ubiquitous language inside it
 
@@ -138,13 +138,13 @@ _are any twin docs required?_
   keeps every value it has, less the retired quantifier `both`
   ([twins.md § The twin-doc value](./twins.md#the-twin-doc-value)).
 
-**This is an ask, not a gate.** It does not block, and it does not add a second
-human gate — Phase 0 still has exactly one, at the end. It fires **once per
-Phase-0 increment, not once per commit** — which is not the same as once per
-module, because Phase 0 also runs when a module, contract or region is
-**reshaped**, and because the re-ask below fires again across a session
-boundary. **Increments that are not Phase-0 work carry the module's standing
-value and ask nothing** — stated at
+**This is an ask, not a gate.** It does not block, and it does not add a human
+gate — Phase 0 has at most one, at the end: on path A always, on path B when its
+step 6 says, and on the lite path none. It fires **once per Phase-0 increment,
+not once per commit** — which is not the same as once per module, because Phase
+0 also runs when a module, contract or region is **reshaped**, and because the
+re-ask below fires again across a session boundary. **Increments that are not
+Phase-0 work carry the module's standing value and ask nothing** — stated at
 [§ Who decides](../../../DEV.md#who-decides-and-where-the-answers-are-recorded),
 because it is a rule about the record rather than about this step.
 
@@ -161,25 +161,27 @@ became a human-only axis, and this rule's own silence fallback denies it.**
 
 **Where the answer lands:** the commit body's settings line
 ([§ Who decides](../../../DEV.md#who-decides-and-where-the-answers-are-recorded))
-— the same place the other three settings values are recorded, and now the only
-place this one is.
+— the same place the other settings values are recorded, and now the only place
+this one is.
 
-**The answer is re-asked, not remembered.** The twin ask happens at 0.2; the
-settings line is written when the increment commits, one or two steps later. If
-a session ends in between, **ask again** — do not carry the answer in a plan
-file, which [§ Ruling provenance](../../../DEV.md#ruling-provenance) says is not
-a record at all.
+**The answer is re-asked, not remembered.** The twin ask happens among the asks
+before the Phase-0 one-shot; the settings line is written when the Phase 0
+commits, a few steps later. If a session ends in between, **ask again** — do not
+carry the answer in a plan file, which
+[§ Ruling provenance](../../../DEV.md#ruling-provenance) says is not a record at
+all.
 
-**The answer window closes at AR-1, not at the commit.** An answer that arrives
-before `ar-1` spawns is the answer. One that arrives later **re-opens 0.2**:
-produce the twin, and re-run AR-1 before 0.3 closes. The window has to close
-somewhere, and it closes here for two reasons — at any value other than `none`
-the step still owes a **document**, so a later answer would produce 0.2's
-artifact after 0.3 and invert the order
+**The answer window closes when the Phase-0 one-shot starts, not at the commit**
+([§ Asks before the Phase-0 one-shot](#asks-before-the-phase-0-one-shot)). An
+answer that arrives before the one-shot starts is the answer. One that arrives
+later is a change asked at the human gate, and on path B it makes that gate
+fire. The window has to close somewhere, and it closes here for two reasons — at
+any value other than `none` the step still owes a **document**, so a later
+answer would produce 0.2's artifact after 0.3 and invert the order
 [§ Phase 0](#phase-0-documentation-specification-before-any-code) calls
-unconditional; and AR-1's input set is fixed by this value, so an answer
-arriving after AR-1 has already run leaves the design gate reviewed against the
-wrong contract.
+unconditional; and the review's input set is fixed by this value, so an answer
+arriving after the review has run leaves the design reviewed against the wrong
+contract.
 
 **Where a twin already exists, the tree is the answer.** Silence resolves to
 `none` only where **no** twin document exists. If 0.2 has already produced one —
@@ -200,17 +202,19 @@ all. Artifact, not document: the naming table gives each value's form, and two
 of them are not a file beside the README — a user twin is a ux directory, and a
 data twin below the size threshold is a section inside the README. **A value is
 discharged by the artifact its own row permits**, and a reviewer demanding a
-document of all three reports a false defect on two. It is a defect, and **AR-1
-reports it — or AR-5's documentation-sync check, at a declared ceremony that did
-not fire AR-1**, because the step that owed that document did not produce it.
+document of all three reports a false defect on two. It is a defect, and **the
+Phase-0 review reports it
+([checklist 1](../adversarial-review/checklists.md#1-readme-and-twins)) — or the
+[full review](../adversarial-review/SKILL.md#the-full-review--trial-work-only)'s
+documentation-sync check, where no Phase-0 review read the module**, because the
+step that owed that document did not produce it.
 
 **Finding the twin is a lookup, not a search.** A twin document lives in the
-module directory beside `README.md`, `DOCS.md` and `types.ts`, under the name
-its own row gives it —
-[twins.md](./twins.md#where-twins-live-and-what-they-are-named) carries the
-naming table. (That row is what to read, not a rule of thumb about it: the
-machine row names the thing it models and the user row names the concern its
-menu serves, so no single formula covers both.) So "does a twin exist?" is
+module directory beside `README.md` and `DOCS.md`, under the name its own row
+gives it — [twins.md](./twins.md#where-twins-live-and-what-they-are-named)
+carries the naming table. (That row is what to read, not a rule of thumb about
+it: the machine row names the thing it models and the user row names the concern
+its menu serves, so no single formula covers both.) So "does a twin exist?" is
 answered by looking in one place. One row — `learner` and `teacher` — is still
 deliberately unnamed; the bound holds for every named row, which is `machine`,
 `data` and `user`. The enumeration here is a reading order; the canonical order
@@ -231,50 +235,55 @@ block. The four costs, and what they ask of the human, are in
 ruled them, and when, is in the commits behind this paragraph
 ([§ Ruling provenance](../../../DEV.md#ruling-provenance) gives the lookups).
 
-**→ AR-1 fires here.** It challenges the README, plus the twin wherever one is
-owed. At `twin-doc: none` the recorded answer discharges 0.2 and AR-1 challenges
-the README alone — and that is its **complete** input set at the default, not
-half of one. Spawn the registered `ar-1` reviewer. See
-[§ Adversarial Review Protocol](../../../DEV.md#adversarial-review-protocol).
+**The review reads the twin with the README.**
+[Checklist 1](../adversarial-review/checklists.md#1-readme-and-twins) challenges
+the README, plus the twin wherever one is owed. At `twin-doc: none` the recorded
+answer discharges 0.2 and checklist 1 challenges the README alone — and that is
+its **complete** input set at the default, not half of one
+([§ What the review checks at Phase 0](#what-the-review-checks-at-phase-0)).
 
-### 0.3. types.ts, the DOCS.md sketch, and the tests
+### 0.3. The types, the DOCS.md sketch, and the tests
 
 Three artifacts, one step, because they are one contract expressed three ways:
 
-- **types.ts** — the domain model expressed in TypeScript, using the 0.1
-  vocabulary and incorporating AR-1's feedback on the design it just challenged.
+- **The types** — the domain model expressed in TypeScript, using the 0.1
+  vocabulary and answering to the README and any twin, each placed by
+  [`conventions` § 2. Type Location Convention](../conventions/codebase-conventions.md#2-type-location-convention).
   Types are the contract; they lock what 0.1 described in prose. Translate the
   ubiquitous language directly into type names: `Config` in the glossary becomes
   `type Config` here — not `Options`, not `Settings`, not `Params`. Type errors
   after this step become the **TODO list for implementation**.
-- **The architectural sketch in DOCS.md** — the structural target the Refactor
-  step is later held against, including the Mermaid `## Data flow` diagram. The
-  sketch answers one question: **what shape must a correct implementation
-  take?** See [docs-sketch.md](./docs-sketch.md) for the format.
+- **The architectural sketch in DOCS.md** — the structural target each
+  function's implementation is later held against, including the Mermaid
+  `## Data flow` diagram. The sketch answers one question: **what shape must a
+  correct implementation take?** See [docs-sketch.md](./docs-sketch.md) for the
+  format.
 - **The tests — written for real, and committed skipped.** The full ZOMBIES
   suite ([§ Writing the test suite](#writing-the-test-suite)) is written now and
-  committed in a skipped state; Phase 1 un-skips **one at a time**, in ZOMBIES
-  order, and **AR-3 fires on each un-skip**.
+  committed in a skipped state; implementation un-skips a function's suite
+  **whole** and writes the function against it
+  ([the `one-shot` skill](../one-shot/SKILL.md#the-cluster)).
 
-**→ AR-2 fires here**, challenging the sketch against the types. The sketch is
-the **single most consequential document in the workflow** — it is what the
-entire Refactor step is held against. A first-pass agent writing it without
-challenge will routinely produce a sketch that is either too abstract (useless
-as a structural target) or too prescriptive (pseudocode in disguise). That is
-what this gate exists to catch.
+**The review challenges the sketch against the types**
+([checklist 2](../adversarial-review/checklists.md#2-docs-sketch-types-and-stubs)).
+The sketch is the **single most consequential document in the workflow** — it is
+what each function's implementation is held against. A first-pass agent writing
+it without challenge will routinely produce a sketch that is either too abstract
+(useless as a structural target) or too prescriptive (pseudocode in disguise).
+That is what this review exists to catch.
 
-**Then review, resolve, and commit.** Can you read `types.ts`, `README.md` and
+**Then review, resolve, and commit.** Can you read the types, `README.md` and
 `DOCS.md` together and fully predict what the implementation will do and what
 shape it will take? If not, the ambiguity will surface as a bug or a structural
-mess — resolve it now. Commit the Phase 0 artifacts (autonomous, announced) and
-present them to the human. **Phase 1 does not start until the human approves.**
+mess — resolve it now. Commit the Phase 0 artifacts (autonomous, announced) and,
+where the path has a human gate, present them to the human. **Where it has one,
+implementation does not start until the human approves.**
 
 ### Writing the test suite
 
 These two bind wherever a test is written: here, where 0.3 writes the whole
-suite, and in Phase 1, where a test is brought live
-([DEV.md § Phase 1: TDD Implementation](../../../DEV.md#phase-1-tdd-implementation),
-step 5).
+suite, and in implementation, where a test is added red-first
+([the `one-shot` skill § Updating tests](../one-shot/SKILL.md#updating-tests)).
 
 #### Triangulation
 
@@ -283,7 +292,7 @@ returning a hardcoded value — each test constrains the implementation from a
 different angle. Un-triangulated suites produce implementations with hardcoded
 special cases that survive code review because all tests pass.
 
-After writing the first test for any increment, ask: _could this be passed by
+After writing the first test for any function, ask: _could this be passed by
 `return someFixedValue`?_ If yes, write the second test to make that impossible
 before implementing.
 
@@ -306,33 +315,21 @@ Zero → One → Many is the minimum triangulation sequence. Writing One before 
 means you can still hardcode; writing Many before One means you're testing the
 general case before the degenerate case, missing the simpler failure modes.
 
-## Drafted paths — trial work only
+## Paths A, B and lite
 
-This section applies only to work the human runs as a trial of the drafted
-governance — its commit bodies carry the dials and no `ceremony`
-([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
-There it replaces
-[§ Phase 0](#phase-0-documentation-specification-before-any-code)'s chain and
-gates — AR-1 and AR-2 at Phase 0, the one human gate on every path, and the
-hand-off to a one-test-at-a-time Phase 1 — with the paths below, and with them,
-for that work only — cited by name, since the two AGENTS files number their
-invariants differently: the artifact order of the "Phase 0 before Phase 1"
-invariant, on the lite path, which writes no README; the "Atomic commits"
-invariant's unchanged Phase-0 → Phase-1 human review gate; AGENTS.principal.md's
-"Invoke the machinery by name" ban on self-review, and both files' "Validate
-every handoff with a context-free agent", where `review: self` is set; and the
-Trigger lines of [DEV.md § AR-1](../../../DEV.md#ar-1-design-challenge),
-[§ AR-2](../../../DEV.md#ar-2-architectural-sketch-challenge) and
-[§ AR-3](../../../DEV.md#ar-3-test-strategy-challenge). What each artifact is
-and how it is written — the README and its glossary, the twin ask, the DOCS
-sketch, triangulation and ZOMBIES — still comes from
-[§ Phase 0](#phase-0-documentation-specification-before-any-code) above, except
-that types follow the `conventions` skill's
-[§ Data types and code types](../conventions/codebase-conventions.md#data-types-and-code-types)
+The path a piece of work takes — set by the `ddd` dial and by whether the code
+is new — gives
+[§ Phase 0](#phase-0-documentation-specification-before-any-code)'s gates: the
+review, and the human gate where the path has one. What each artifact is and how
+it is written — the README and its glossary, the twin ask, the DOCS sketch,
+triangulation and ZOMBIES — comes from
+[§ Phase 0](#phase-0-documentation-specification-before-any-code) above; types
+follow the `conventions` skill's
+[§ 2. Type Location Convention](../conventions/codebase-conventions.md#2-type-location-convention)
 and test files its
-[§ One test file per test type](../conventions/testing.md#one-test-file-per-test-type--trial-work-only).
+[§ One test file per test type](../conventions/testing.md#one-test-file-per-test-type).
 A trivial fix, a single-file edit with no public-API surface, or a correction
-inside an existing contract stays outside Phase 0 here too.
+inside an existing contract stays outside Phase 0.
 
 ### Asks before the Phase-0 one-shot
 
@@ -342,7 +339,9 @@ recommended answer where the list below gives one, so the human only has to say
 what they mean:
 
 - the dials the human has not set for this work — `ddd`, `tests`, `review`,
-  `security` — each recommended at its default, never a leaner setting;
+  `security` — each recommended at its default
+  ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)
+  gives each), never a leaner setting;
 - the twin ask
   ([§ 0.2](#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)): on
   path A as § 0.2 puts it; on path B with the module's standing `twin-doc` value
@@ -415,9 +414,9 @@ Every check passes to the next one or fails into a choice:
 
 1. The asks, including the twin ask.
 2. The Phase-0 one-shot of only the artifacts the change touches, migrating each
-   touched file to the drafted rules. A touched function owes its test files:
-   tests the change adds or changes are committed skipped; tests already live
-   stay live.
+   touched file to the `conventions` skill's type, folder and file-order rules.
+   A touched function owes its test files: tests the change adds or changes are
+   committed skipped; tests already live stay live.
 3. The static gate; then, if anything runnable was touched — code, types or
    tests — the whole unit project run against the baseline.
 4. The review (below).
@@ -439,7 +438,7 @@ follows by [the `one-shot` skill](../one-shot/SKILL.md).
 ### Test files and opt-outs at Phase 0
 
 Each function's test files are written at Phase 0, for real
-([`conventions` § One test file per test type](../conventions/testing.md#one-test-file-per-test-type--trial-work-only)).
+([`conventions` § One test file per test type](../conventions/testing.md#one-test-file-per-test-type)).
 A function with no property worth stating — or, once `tests: full` includes the
 fuzz step (that section), no input worth fuzzing — says why in its stub's JSDoc
 instead, choosing a reason from the list or writing "other" and one sentence:
@@ -455,9 +454,10 @@ human gate follows, the human reads them too. Nothing checks them mechanically.
 ### What the review checks at Phase 0
 
 The review is a review node
-([the `adversarial-review` skill § Review nodes — trial work only](../adversarial-review/SKILL.md#review-nodes--trial-work-only)):
-at `review: fresh`, one fresh registered `reviewer` run for each kind of
-artifact the one-shot wrote or touched, one checklist named in each prompt —
+([the `adversarial-review` skill § Review nodes — trial work only](../adversarial-review/SKILL.md#review-nodes--trial-work-only)),
+run for all Phase 0 work — that section's trial scope does not narrow it: at
+`review: fresh`, one fresh registered `reviewer` run for each kind of artifact
+the one-shot wrote or touched, one checklist named in each prompt —
 [checklist 1](../adversarial-review/checklists.md#1-readme-and-twins) over the
 README and any twins, built on AR-1's focus areas;
 [checklist 2](../adversarial-review/checklists.md#2-docs-sketch-types-and-stubs)

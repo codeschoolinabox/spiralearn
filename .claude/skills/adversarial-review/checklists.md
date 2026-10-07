@@ -40,7 +40,7 @@ sketch, the types or a stub.
   boundary, what is trusted, and where untrusted input meets a sink. On the lite
   path, which has no sketch, the types and stubs carry the same question.
 - The types follow
-  [`conventions` § Data types and code types](../conventions/codebase-conventions.md#data-types-and-code-types).
+  [`conventions` § 2. Type Location Convention](../conventions/codebase-conventions.md#2-type-location-convention).
 - Each stub carries its JSDoc, its signature and its own types, and no body
   beyond a stub.
 - Every reading the one-shot listed about these files is named where the human
@@ -66,7 +66,7 @@ file.
   as a whole: triangulation across it, ZOMBIES order, and a test for each
   transition of the data-flow diagram.
 - One file per kind of test
-  ([`conventions` § One test file per test type](../conventions/testing.md#one-test-file-per-test-type--trial-work-only)),
+  ([`conventions` § One test file per test type](../conventions/testing.md#one-test-file-per-test-type)),
   or the stub's JSDoc opt-out, with a reason from the list or an "other"
   sentence that holds for the function.
 - At `tests: full`, the property tests have teeth: no tautology, no property

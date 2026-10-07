@@ -1,9 +1,6 @@
 # Scripts
 
-> Written Phase 0, before implementation: the checks below are the contract the
-> implementation is built to; the vitest include and the `typecheck:scripts`
-> gate land with the first check, and the npm entry lands with the checker's
-> entry point.
+> The checks below are the contract the implementation is built to.
 
 Repository tooling — standalone Node scripts that lint, verify, and measure this
 repo. Nothing here ships with the Docusaurus site build.
@@ -71,7 +68,8 @@ consistency, never intent or style.
 - **claim** — a backticked reference in governance prose that names something
   executable or on disk: `npm run <script>`, `npx <tool>`, a path-like token, a
   `git <verb>` in an AGENTS file. Claims must name things that exist. (Narrower
-  than the campaign's "measured vs remembered claims" — this is only the
+  than a repo-state claim in
+  [DEV.md § Sourced claims](../DEV.md#sourced-claims)'s sense — this is only the
   mechanically checkable subset.)
 - **extracted term** — what the shared term-extraction core pulls from a
   document: a heading, bold term, backticked token, or Mermaid node label, with
@@ -127,9 +125,9 @@ consistency, never intent or style.
      broken-reference nudge, not a permanent nag; the no-volatile-paths style
      rule lives in governance prose, not here). Stated reach limit: resolution
      never searches the repo — an elliptical bare `<filename>.ts` mention of a
-     file living elsewhere reads as a standing advisory; accepted trade-off,
-     flagged for the human audit. A bare extension with no basename (`.mdx`
-     alone, naming a file TYPE) is not a filename and is ignored;
+     file living elsewhere reads as a standing advisory, an accepted trade-off.
+     A bare extension with no basename (`.mdx` alone, naming a file TYPE) is not
+     a filename and is ignored;
   6. a `git <verb>` in an AGENTS file (any root `AGENTS*.md`) → the VERB (first
      word after `git`) must appear among the verbs of that file's own
      Allowed/Forbidden lists (error); matching is verb-level, so
@@ -178,11 +176,10 @@ the vitest `unit` project: `npm run test:unit scripts/`. Checks take parsed
 documents plus an entry-built snapshot — tests never touch the filesystem. The
 entry's one git-dependent judgement, which missing paths git ignores, is pinned
 in `scripts/tests/check-governance.test.ts` in a throwaway repository with no
-global excludes, as a fresh checkout or CI runner has (human ruling 2026-10-01,
-"Fix the checker (Recommended)"). The typedefs are load-bearing, not decorative:
-`npm run typecheck:scripts` (a `checkJs` pass over `scripts/**`) enforces them;
-it runs standalone and is deliberately not part of `npm run validate` or
-`lint-all.mjs`.
+global excludes, as a fresh checkout or CI runner has. The typedefs are
+load-bearing, not decorative: `npm run typecheck:scripts` (a `checkJs` pass over
+`scripts/**`) enforces them; it runs standalone and is deliberately not part of
+`npm run validate` or `lint-all.mjs`.
 
 ## Measured-facts oracle
 
@@ -243,9 +240,8 @@ shells out.
 The pre-commit checker. Git runs it before recording a commit, and it blocks a
 commit that would record a file prettier would reformat: it asks prettier about
 each blob the commit is about to record, names every one that is not already
-formatted, and formats nothing — writing nothing and stashing nothing (human
-ruling 2026-09-23, "Yes, in that order": a staged-blob prettier check, no
-writes, no stash). Fixing is the committer's own step. Sketch:
+formatted, and formats nothing — writing nothing and stashing nothing. Fixing is
+the committer's own step. Sketch:
 [DOCS.md § Staged-format checker](./DOCS.md#staged-format-checker).
 
 ### Ubiquitous language
@@ -259,8 +255,7 @@ The terms both git-hook checkers share are defined here, once;
   hook_ (the harness's, under `.claude/hooks/`).
 - **checker** and **check** — as in [§ Governance checker](#governance-checker):
   a checker is the whole tool; a check is one verification it runs. This checker
-  runs one, the **commit-blob check** (human ruling 2026-09-24, "Checker +
-  checks (Recommended)").
+  runs one, the **commit-blob check**.
 - **finding** and **severity** — as in § Governance checker: a finding is one
   thing a check reports, in the same shape (path, line, reporting check,
   severity, message) with each checker's own check names, declared in its own
@@ -288,7 +283,7 @@ The terms both git-hook checkers share are defined here, once;
   exactly what the commit will record.
 - **checked path** — a commit path that is a regular file (not a symlink, not a
   submodule), that prettier infers a parser for, and that is not
-  prettier-ignored (human ruling 2026-09-24, "Everything prettier parses").
+  prettier-ignored.
 - **prettier-ignored** — ignored under prettier's own resolution of the root
   `.gitignore` and `.prettierignore`.
 - **format outcome** — one per checked path: `formatted` (the answer
@@ -299,19 +294,17 @@ The terms both git-hook checkers share are defined here, once;
   ([DEV.md § Shared-worktree git mechanics](../DEV.md#shared-worktree-git-mechanics)).
 - **the bypass** — `SKIP_GOVERNANCE_HOOKS=1` in the committing environment,
   exactly `1`: both git-hook checkers pass at once and print one line saying
-  they were bypassed. It is the human's (human ruling 2026-09-23, "Yes, in that
-  order": `SKIP_GOVERNANCE_HOOKS=1` as the human's bypass); an agent never sets
-  it — blocked on something it cannot fix in its own files, it stops and
-  reports. It does not touch the tool hooks under `.claude/hooks/`. Distinct
-  from git's `--no-verify` and husky's `HUSKY=0`, which skip the git hooks
-  without running them, and from the determined bypass of
+  they were bypassed. It is the human's; an agent never sets it — blocked on
+  something it cannot fix in its own files, it stops and reports. It does not
+  touch the tool hooks under `.claude/hooks/`. Distinct from git's `--no-verify`
+  and husky's `HUSKY=0`, which skip the git hooks without running them, and from
+  the determined bypass of
   [the tool hooks' threat model](../.claude/hooks/README.md#threat-model).
 - **fails closed** — anything that stops a checker from finishing (a git error,
   prettier failing to load, an unreadable blob, an unreadable message file)
   blocks the commit with a message naming what failed. The opposite of the tool
   hooks' _fail-open_, on purpose: a checker that passed because it could not run
-  would pass the very commit it exists to stop (human ruling 2026-09-24, "Block,
-  with a clear message (Recommended)").
+  would pass the very commit it exists to stop.
 
 ### Boundary
 
@@ -320,11 +313,11 @@ The terms both git-hook checkers share are defined here, once;
 - Never writes the working tree, any index, a stash or a prettier cache, and
   never runs `git status` (which rewrites the index).
 - Judges every merge commit as well as every commit: it runs as the
-  pre-merge-commit hook too (human ruling 2026-09-24, "Judge every merge"), so
-  an automatic `git merge` and a conflicted merge finished with `git commit` are
-  both judged. A fast-forward records no commit and runs no hook. Under a merge
-  every path the other side changed is a commit path, so drift the other side
-  brought — through a `git pull` that merges, too — blocks the merge.
+  pre-merge-commit hook too, so an automatic `git merge` and a conflicted merge
+  finished with `git commit` are both judged. A fast-forward records no commit
+  and runs no hook. Under a merge every path the other side changed is a commit
+  path, so drift the other side brought — through a `git pull` that merges, too
+  — blocks the merge.
 - Judges each commit blob whole, not the lines that changed: a file carrying
   older drift — renamed, or touched by one line — blocks the first commit that
   records it.
@@ -370,10 +363,10 @@ strings in `lib/check-staged-format/tests/`, touching no filesystem and no
 process. What a hook index holds is provable only in a real git, so
 `scripts/tests/` holds integration tests that shell out to git in throwaway
 repositories under the OS temp directory, isolated from every global and system
-git configuration; they never touch this repository's index or working tree
-(human ruling 2026-09-24, "scripts/tests/ (Recommended)"). That departs on
-purpose from the governance checker's and the oracle's tests above. Run with
-`npm run test:unit scripts/`; `npm run typecheck:scripts` enforces the typedefs.
+git configuration; they never touch this repository's index or working tree.
+That departs on purpose from the governance checker's and the oracle's tests
+above. Run with `npm run test:unit scripts/`; `npm run typecheck:scripts`
+enforces the typedefs.
 
 ## Commit-message checker
 
@@ -382,9 +375,8 @@ commit or a merge, and it runs three checks: the **settings-line check** and the
 **pin check** report `error` findings, which block the commit; the
 **word-ceiling check** reports an `advisory` one, which never does. The terms of
 [§ Staged-format checker](#staged-format-checker) mean the same here, and its
-listing of changed paths and reading of blobs are the ones this checker uses
-(human ruling 2026-09-24, "Staged-format owns it (Recommended)"). Sketch:
-[DOCS.md § Commit-message checker](./DOCS.md#commit-message-checker).
+listing of changed paths and reading of blobs are the ones this checker uses.
+Sketch: [DOCS.md § Commit-message checker](./DOCS.md#commit-message-checker).
 
 ### Ubiquitous language
 
@@ -401,8 +393,7 @@ listing of changed paths and reading of blobs are the ones this checker uses
   [DEV.md § Who decides, and where the answers are recorded](../DEV.md#who-decides-and-where-the-answers-are-recorded),
   recognized by the contract below.
 - **body words** — the whitespace-separated tokens of the body, trailers
-  included. **Word ceiling** — 250 (human ruling 2026-09-23: "Hook warns above
-  250").
+  included. **Word ceiling** — 250.
 - **pin marker** — a line containing `// PINNED(` in a file whose name ends
   `.test.ts` or `.test.tsx`: the marker of a pinned expectation
   ([DEV.md § Pinned expectations](../DEV.md#pinned-expectations)). "Pin" never
@@ -411,15 +402,14 @@ listing of changed paths and reading of blobs are the ones this checker uses
   `.test.tsx`: the pin markers in its base-tree blob minus those in its
   hook-index blob, a side where the path does not exist counting zero; summed
   over the commit. Per file this is the removed marker lines minus the added
-  ones (human ruling 2026-09-24: "Count (approved text)"); a deleted test file
-  counts every marker it held.
+  ones; a deleted test file counts every marker it held.
 - **pin-change line** — a body line whose first non-blank text is `pin-change:`
   followed by at least one non-blank character: the ruling that allows the
   removal — the human's sign-off, cited, as
   [DEV.md § Pinned expectations](../DEV.md#pinned-expectations) requires for
   inverting a pinned expectation. One line covers the commit.
 - **exempt commit** — a merge or a revert, detected as below; the whole checker
-  passes it (human ruling 2026-09-24: "Exempt merge + revert").
+  passes it.
 
 ### Boundary
 
@@ -450,9 +440,8 @@ listing of changed paths and reading of blobs are the ones this checker uses
    `twin-doc:` followed by a value, then the word `prospective` or
    `retrospective`; a value holds at least one ASCII letter or digit, so a
    separator such as `·` alone is not a value. A `ceremony:` field between them
-   is allowed, and so is its absence (human ruling 2026-09-24: "Ceremony key
-   optional"). Beyond that, separators, a value's content and parenthesised
-   annotations are not judged.
+   is allowed, and so is its absence. Beyond that, separators, a value's content
+   and parenthesised annotations are not judged.
 5. One recognized settings line passes the check. A body with none gets an
    `error` finding that shows the form with the human's level left open:
    `work: software · twin-doc: none · ceremony: <the human's level, or unset> · prospective`.
@@ -466,9 +455,8 @@ listing of changed paths and reading of blobs are the ones this checker uses
 7. The rule that the line carries `ceremony` — `unset` when nobody answered,
    never omitted ([DEV.md § ceremony](../DEV.md#ceremony)) — still binds, except
    on work the human runs as a trial of the drafted governance
-   ([the `commit` skill § The settings line](../.claude/skills/commit/SKILL.md#the-settings-line);
-   human ruling 2026-10-02: "cermony: can you start trialing the rules we're
-   drafting?"); AR-5's settings-line check holds it, not this one.
+   ([the `commit` skill § The settings line](../.claude/skills/commit/SKILL.md#the-settings-line));
+   AR-5's settings-line check holds it, not this one.
 
 ### Pin check
 
@@ -488,11 +476,11 @@ listing of changed paths and reading of blobs are the ones this checker uses
 - **Revert** — git's revert state exists (`REVERT_HEAD`) and the body carries a
   line starting `This reverts commit` followed by the full name of the commit
   `REVERT_HEAD` points to — as git writes it when `git revert --no-commit` is
-  finished with `git commit` (human ruling 2026-09-24: "REVERT_HEAD + its commit
-  named"). The state alone is not enough: while a revert is pending git lets
-  another session's pathspec commit through, and that commit is judged like any,
-  and it clears the revert state, so the revert finished after it is judged too.
-  A revert written by hand is judged like any commit, whatever its message says.
+  finished with `git commit`. The state alone is not enough: while a revert is
+  pending git lets another session's pathspec commit through, and that commit is
+  judged like any, and it clears the revert state, so the revert finished after
+  it is judged too. A revert written by hand is judged like any commit, whatever
+  its message says.
 
 ### Exit
 
@@ -521,14 +509,11 @@ gains a pin of its own.
 ## CI dry run
 
 Runs `.github/workflows/ci.yml` on this machine the way GitHub runs it, so an
-agent knows before it asks the human to push whether CI will pass (human ruling
-2026-09-28, "ok" to "a small `npm run ci:act` entry … pinned image … if Docker
-isn't running, fail with a clear message rather than quietly falling back"). It
-drives [act](https://github.com/nektos/act), which runs the workflow's job in a
+agent knows before it asks the human to push whether CI will pass. It drives
+[act](https://github.com/nektos/act), which runs the workflow's job in a
 container built from a runner image, so it needs a running Docker daemon and
-`act` on `PATH`. It has two modes (human ruling 2026-09-29, "one that checks
-what would be pushed, and one that cheks thecurrent tree"). Sketch:
-[DOCS.md § CI dry run](./DOCS.md#ci-dry-run).
+`act` on `PATH`. It has two modes: one checks what would be pushed, the other
+the current tree. Sketch: [DOCS.md § CI dry run](./DOCS.md#ci-dry-run).
 
 ### Ubiquitous language
 
@@ -563,17 +548,15 @@ what would be pushed, and one that cheks thecurrent tree"). Sketch:
   itself). When one is named, the HEAD clone must be that commit or the run
   stops before act starts, with exit `3`, so a commit landing between the moment
   whatever runs the dry run reads HEAD and the clone is never checked in its
-  place (human ruling 2026-09-29, "R3: ci-act gets --head (Recommended)", for a
-  git pre-push hook that runs the dry run on the commit it pushes; a branch tip
-  that moved past the given commit is refused, not fetched around: human ruling
-  2026-09-29, "Refuse (as drafted)"). Push mode only.
+  place — so a git pre-push hook can run the dry run on the commit it pushes; a
+  branch tip that moved past the given commit is refused, not fetched around.
+  Push mode only.
 - **invocation** — what the command line asks for: the mode, and in push mode
   the given commit, if any. One the dry run cannot read — `--head` without a
   full object name after it, a second `--head`, `--head` with `--tree`, or any
   argument other than `--tree`, `--head` and the name after `--head` (so
   `--head=<sha>` and a bare object name are refused too) — stops the run with
-  exit `3` before the preflight, naming the argument and the accepted forms
-  (human ruling 2026-09-29, "Refuse it (Recommended)").
+  exit `3` before the preflight, naming the argument and the accepted forms.
 - **tree mode** — `npm run ci:act:tree`: the job runs on a copy of the working
   tree as it stands — tracked files with their uncommitted changes and untracked
   files, minus what act's ignore matcher excludes (the repository's `.gitignore`
@@ -628,16 +611,14 @@ what would be pushed, and one that cheks thecurrent tree"). Sketch:
   cannot pull the image or an action, or Docker fails mid-run — the log says
   which. An interrupt in any phase ends the run with `1`, whatever act's own
   status and whatever failed after it: act, if running, receives exactly one
-  SIGINT, and in push mode the HEAD clone is removed (human ruling 2026-09-29,
-  "Always exit 1").
+  SIGINT, and in push mode the HEAD clone is removed.
 - `2` — the preflight failed, or the HEAD clone could not be made or did not
   match the HEAD recorded before cloning, with no interrupt: the dry run could
   not run here. The message names what failed and its fix.
 - `3` — the invocation could not be read, or the HEAD clone is not the given
   commit, with no interrupt: the caller's mistake, or a branch that moved after
-  the caller read it, never a reason to run something else in its place (human
-  ruling 2026-09-29, "Own code 3, hook refuses (Recommended)"). The message
-  names what failed and its fix.
+  the caller read it, never a reason to run something else in its place. The
+  message names what failed and its fix.
 
 ### Running
 
@@ -679,13 +660,9 @@ The git hook that runs before a push. Git runs it after `git push` has talked to
 the remote and before it sends anything, to stop a push CI would fail. It
 refuses a push of anything other than HEAD, then runs
 [§ CI dry run](#ci-dry-run) on HEAD, or — when the dry run cannot run — ci.yml's
-blocking steps on the working tree (human ruling 2026-09-29: "is it possible to
-run ci:act as a pre-push hook? including it in general workflows is wasteful and
-slowing"; "can the pre-push hook check for docker and run ci:act if it's
-available, otherwise keep the full-suite npm script as blocking? --no-verify can
-be my human perogative, manually added ot he push command"; picks "ci.yml's
-blocking steps (Recommended)" and "Refuse with a message (Recommended)").
-Sketch: [DOCS.md § Pre-push hook](./DOCS.md#pre-push-hook).
+blocking steps on the working tree. The dry run sits here, at the push, rather
+than as a step of routine work, where it would be wasteful and slow. Sketch:
+[DOCS.md § Pre-push hook](./DOCS.md#pre-push-hook).
 
 ### Ubiquitous language
 
@@ -698,12 +675,10 @@ same worktree, whether or not it stages.
   the local object, the remote ref and the remote object, as `git help githooks`
   states. A deletion's local ref is `(delete)` and its local object all zeros; a
   local commit named by something git cannot expand (`HEAD~`, an object name)
-  arrives as it was typed. The hook reads stdin whole before anything runs
-  (human ruling 2026-09-29, "Confirm: read stdin").
+  arrives as it was typed. The hook reads stdin whole before anything runs.
 - **pushes HEAD** — said of a push line whose local object, peeled to a commit,
   is HEAD's commit. Judged by commit, never by name: `main`, `HEAD:main`,
-  `<sha>:main`, HEAD pushed to another branch, and a tag at HEAD all push HEAD
-  (human ruling 2026-09-29, "By commit (Recommended)").
+  `<sha>:main`, HEAD pushed to another branch, and a tag at HEAD all push HEAD.
 - **HEAD facts** — what the hook reads from the pushed repository for its
   judgement: HEAD's commit, and each push line's local object peeled to a
   commit, or to nothing when it names no commit or is not in the repository.
@@ -711,58 +686,50 @@ same worktree, whether or not it stages.
   refused, naming every refused line, or a push check of HEAD's commit.
 - **refusal** — the hook stops the push without sending it: before any push
   check, for push lines that do not push HEAD, naming every one with what failed
-  and its fix (the pick "Refuse with a message (Recommended)" above); or after
-  the dry run's exit `3`, printing the dry run's own message and fix. One
-  refusing line refuses the whole push (human ruling 2026-09-29, "Judge each;
-  one check (Recommended)"). Its fix depends on the line's kind:
+  and its fix; or after the dry run's exit `3`, printing the dry run's own
+  message and fix. One refusing line refuses the whole push. Its fix depends on
+  the line's kind:
   - **not HEAD** — the line's commit is not HEAD's. The fix is to push HEAD, or
     the human's `--no-verify`; never to check the other commit out, which in a
     shared worktree would move HEAD under every peer.
   - **not a commit** — the line's object peels to no commit (a tag of a tree,
     say). The fix is the human's `--no-verify`.
   - **deletion** — the line deletes a remote ref and pushes no commit; its fix
-    names `--no-verify` (human ruling 2026-09-29, "Refuse, fix names --no-verify
-    (Recommended)").
+    names `--no-verify`.
 - **nothing to push** — no push lines. git 2.39 runs the hook even when every
-  ref is up to date (a test pins it once Phase 1 enables it), and is believed to
-  leave out of stdin the refs it has already rejected (unmeasured), so a push
-  whose every ref git rejects would arrive empty too. The hook passes with one
-  line printed and runs no check (human ruling 2026-09-29, "Pass, one line
-  printed (Recommended)"); git then reports any rejection itself.
+  ref is up to date (a skipped test in `scripts/tests/pre-push.test.ts` pins it
+  once un-skipped), and is believed to leave out of stdin the refs it has
+  already rejected (unmeasured), so a push whose every ref git rejects would
+  arrive empty too. The hook passes with one line printed and runs no check; git
+  then reports any rejection itself.
 - **push check** — what a push that pushes HEAD gets: once per push, however
-  many lines it has and whatever the remote (human ruling 2026-09-29, "Every
-  remote (Recommended)"). It is the dry run, or the fallback.
+  many lines it has and whatever the remote. It is the dry run, or the fallback.
 - **the dry run** — § CI dry run in push mode, with HEAD's commit as its given
-  commit. It probes act and Docker itself; the hook probes neither (human ruling
-  2026-09-29, "D: ci-act probes; 2 → fallback"). Its exit `2` (it could not run
-  here) sends the hook to the fallback; its exit `3` (the clone is not the given
-  commit — HEAD moved after the hook read it — or its invocation was wrong) is a
-  refusal, never a fallback (human ruling 2026-09-29, "Own code 3, hook refuses
-  (Recommended)"). It keeps its own rule that nothing runs the workflow without
-  a container; the fallback lives only here.
+  commit. It probes act and Docker itself; the hook probes neither. Its exit `2`
+  (it could not run here) sends the hook to the fallback; its exit `3` (the
+  clone is not the given commit — HEAD moved after the hook read it — or its
+  invocation was wrong) is a refusal, never a fallback. It keeps its own rule
+  that nothing runs the workflow without a container; the fallback lives only
+  here.
 - **dry-run outcome** — what the dry run's end means to the hook: passed (exit
   `0`), not run (exit `2`), refused (exit `3`), or failed (exit `1`, any other
   status, or a death by signal — a signal never sends the hook to the fallback).
 - **excluded commands** — the `run:` commands the fallback leaves out, each
   compared whole: `npm ci`, which would rewrite the shared `node_modules`, and
   `npm install -g npm@11.20.0`, which would reinstall npm on the pusher's
-  machine at every push (a design choice within the human's rulings 2026-10-01,
-  "N-b: upgrade npm now" and "Floor 11.17, use 11.20.0 (Recommended)"). The
-  second must name ci.yml's npm upgrade step word for word, so ci.yml's step and
-  this entry change together; `scripts/tests/pre-push-steps.test.ts` pins that
-  every excluded command is one of ci.yml's steps.
+  machine at every push. The second must name ci.yml's npm upgrade step word for
+  word, so ci.yml's step and this entry change together;
+  `scripts/tests/pre-push-steps.test.ts` pins that every excluded command is one
+  of ci.yml's steps.
 - **fallback** — the dry run's job's `run:` steps less the excluded commands,
-  read from the working tree's ci.yml at each push (human ruling 2026-09-29,
-  "Read ci.yml at run time") and run on the working tree as it stands with
-  `CI=true` (human ruling 2026-09-29, "Working tree"; "Set CI=true
-  (Recommended)"), in ci.yml's order, stopping after the first blocking step
-  that fails, as a GitHub job does. Every fallback step ci.yml does not mark
-  `continue-on-error: true` blocks; a step it marks runs and never blocks. It
-  runs whenever the dry run exits `2` — a silent Docker daemon, a missing act, a
-  detached HEAD, or a HEAD clone that could not be made — and says so loudly
-  (human ruling 2026-09-29, "Loud (Recommended)"). **It is not a verdict on the
-  push:** it judges the tree, with every uncommitted and untracked file in it,
-  peers' included.
+  read from the working tree's ci.yml at each push and run on the working tree
+  as it stands with `CI=true`, in ci.yml's order, stopping after the first
+  blocking step that fails, as a GitHub job does. Every fallback step ci.yml
+  does not mark `continue-on-error: true` blocks; a step it marks runs and never
+  blocks. It runs whenever the dry run exits `2` — a silent Docker daemon, a
+  missing act, a detached HEAD, or a HEAD clone that could not be made — and
+  says so loudly. **It is not a verdict on the push:** it judges the tree, with
+  every uncommitted and untracked file in it, peers' included.
 - **fallback step** — one of the job's `run:` steps as the fallback runs it: a
   plain command, run without a shell, blocking unless ci.yml marks it
   `continue-on-error: true`. The hook reads the steps through an allow-list: a
@@ -770,48 +737,40 @@ same worktree, whether or not it stages.
   `@ % + = : , . / _ -` (nothing a shell would interpret), with no key under it
   but `continue-on-error: true`; a `- uses:` step, which the fallback skips, may
   carry only a `with:` block, and its `uses:` line may end in a comment
-  (`# v4.4.0` after a pinned commit; human ruling 2026-10-01, "Yes, on uses:
-  lines"); no step may carry a `name:`. Any other step form — a `run: |` block,
-  a named step, a quote, `&&`, `$`, a step's `if:` — makes the hook fail closed
-  rather than misrun or skip the step. It reads the workflow and the job around
-  the steps through a deny-list: the job and the workflow carry no `env:` or
-  `defaults:`, and the job no `if:`, `container:`, `services:` or `strategy:`;
-  every other key (all but `jobs:` and `steps:`), `name:`, `on:`, `runs-on:` and
-  `permissions:` among them, is read past with its keys unread (human rulings
-  2026-10-01, "a. a1"; for `permissions:` and comment lines, "b. ok, ok, what?,
-  ok"). A line the reader reads past — a comment line wherever it stands, or any
-  line inside a read-past key or a `with:` block — is read past whole, a
-  trailing comment included; a trailing comment on a line the reader interprets
-  (`jobs:`, the job, `steps:`, a `run:` line, or a key directly under a step)
-  fails closed, a `uses:` line excepted (design choices within these rulings: a
-  line read past never changes what runs, and a line the reader interprets is
-  read exactly, so no comment can pass for part of it).
+  (`# v4.4.0` after a pinned commit); no step may carry a `name:`. Any other
+  step form — a `run: |` block, a named step, a quote, `&&`, `$`, a step's `if:`
+  — makes the hook fail closed rather than misrun or skip the step. It reads the
+  workflow and the job around the steps through a deny-list: the job and the
+  workflow carry no `env:` or `defaults:`, and the job no `if:`, `container:`,
+  `services:` or `strategy:`; every other key (all but `jobs:` and `steps:`),
+  `name:`, `on:`, `runs-on:` and `permissions:` among them, is read past with
+  its keys unread. A line the reader reads past — a comment line wherever it
+  stands, or any line inside a read-past key or a `with:` block — is read past
+  whole, a trailing comment included; a trailing comment on a line the reader
+  interprets (`jobs:`, the job, `steps:`, a `run:` line, or a key directly under
+  a step) fails closed, a `uses:` line excepted (a line read past never changes
+  what runs, and a line the reader interprets is read exactly, so no comment can
+  pass for part of it).
 - **fallback outcome** — what the fallback's steps come to: it passes only when
   at least one blocking step ran and every blocking step ran and passed.
 - **interrupt** — SIGINT, SIGTERM or SIGHUP received by the hook itself, in any
   phase. The running child's process group is sent one SIGINT and waited for.
 - **time limit** — 20 minutes over the whole hook, the dry run and the fallback
-  together (human ruling 2026-09-29, "Wall-clock limit, blocks"; "20 min").
-  Reaching it ends the push check as an interrupt does.
-- **run lock** — a second push check never starts while one runs (human ruling
-  2026-09-29, "Single-run lock (Recommended)"). The lock is one file per user,
-  named with the user's id, in the OS temp directory, whatever the repository or
-  worktree, since two dry runs at once are unsupported; it is created
-  exclusively and holds the hook's process id and, once a child starts, the
-  child's process-group id. A second hook finds it and stops, naming both ids
-  and the lock's path; a lock is taken over only when neither the hook nor the
-  child's group still runs. (The per-user scope and the takeover rule are design
-  choices within the ruling.) An `npm run ci:act` started outside the hook does
-  not take the lock, so it can still overlap a push check.
+  together. Reaching it ends the push check as an interrupt does.
+- **run lock** — a second push check never starts while one runs. The lock is
+  one file per user, named with the user's id, in the OS temp directory,
+  whatever the repository or worktree, since two dry runs at once are
+  unsupported; it is created exclusively and holds the hook's process id and,
+  once a child starts, the child's process-group id. A second hook finds it and
+  stops, naming both ids and the lock's path; a lock is taken over only when
+  neither the hook nor the child's group still runs. An `npm run ci:act` started
+  outside the hook does not take the lock, so it can still overlap a push check.
 - **push bypasses** — `git push --no-verify` skips the hook without running it,
-  and it is the human's (the ruling above: "--no-verify can be my human
-  perogative"). `HUSKY=0` is a second, silent skip the human holds beside it:
-  husky's own runner exits 0 before the hook runs (human ruling 2026-09-29,
-  "Name it as a 2nd skip (Recommended)"). § Staged-format checker's bypass,
-  `SKIP_GOVERNANCE_HOOKS=1`, does not reach this hook (human ruling 2026-09-29,
-  "No, commit hooks only (Recommended)"). Neither push bypass is an agent's:
-  `--no-verify` is the human's by the ruling above, and setting `HUSKY` is
-  forbidden to agents by
+  and it is the human's. `HUSKY=0` is a second, silent skip the human holds
+  beside it: husky's own runner exits 0 before the hook runs. § Staged-format
+  checker's bypass, `SKIP_GOVERNANCE_HOOKS=1`, does not reach this hook. Neither
+  push bypass is an agent's: `--no-verify` is the human's, and setting `HUSKY`
+  is forbidden to agents by
   [AGENTS.principal.md § Git Policy](../AGENTS.principal.md#git-policy), which
   also leaves pushing itself to the human.
 
@@ -839,11 +798,10 @@ same worktree, whether or not it stages.
   `.docusaurus/` too) and caches under `node_modules/`.
 - The fallback runs on the host and on the first `node` on the pusher's `PATH`,
   not in the runner image. Its banner names that node's version beside
-  `package.json`'s `engines`, and the steps run either way (human ruling
-  2026-09-29, "Name both, run anyway"). It leaves ci.yml's npm upgrade out, so
-  its npm steps run on the pusher's own npm, whatever its version. A passing
-  fallback can hide a failure at HEAD behind an uncommitted file, and cannot see
-  a lockfile change.
+  `package.json`'s `engines`, and the steps run either way. It leaves ci.yml's
+  npm upgrade out, so its npm steps run on the pusher's own npm, whatever its
+  version. A passing fallback can hide a failure at HEAD behind an uncommitted
+  file, and cannot see a lockfile change.
 - The dry run checks ci.yml as committed at HEAD; the fallback reads the working
   tree's copy, so a peer's uncommitted edit to it changes which steps run. A dry
   run that fails for its own infrastructure — the image or an action cannot be
@@ -856,8 +814,8 @@ same worktree, whether or not it stages.
   remote, so an SSH connection idles for the length of the push check — 403 s
   and 652 s on two dry runs measured 2026-09-29, more when the runner image must
   first be pulled. Whether GitHub drops it in that time is unmeasured and
-  accepted (human ruling 2026-09-29, "Accept, measure live"): if it drops, the
-  push fails after the hook passed, and a re-push runs the push check again.
+  accepted: if it drops, the push fails after the hook passed, and a re-push
+  runs the push check again.
 - Its code is the working tree's: husky runs `.husky/pre-push` from the working
   tree, so a peer's uncommitted edit to it, to `scripts/pre-push.mjs` or to
   `lib/pre-push/` changes the push check for everyone, and a deleted
@@ -887,8 +845,7 @@ same worktree, whether or not it stages.
   expect (it catches every one). It fails closed; the message names what failed
   and its fix.
 - `3` — the push was refused: push lines that do not push HEAD, each printed
-  with its fix, or the dry run's exit `3`, its message and fix printed (human
-  ruling 2026-09-29, "Align: 2 couldn't run, 3 refused (Recommended)").
+  with its fix, or the dry run's exit `3`, its message and fix printed.
 
 Any exit other than `0` makes git abort the push without sending anything.
 
@@ -896,10 +853,10 @@ Any exit other than `0` makes git abort the push without sending anything.
 
 `.husky/pre-push` runs `node scripts/pre-push.mjs "$@"`: git passes the remote's
 name and URL as arguments and the push lines on stdin. By hand, with push lines
-in a file: `npm run hook:pre-push -- origin <url> < <file>` (human ruling
-2026-09-29, "`hook:pre-push`"). It needs node 20 or later — the first `node` on
-the pusher's `PATH`, so a git client that does not load the pusher's shell setup
-can reach an older one, and the hook then fails and blocks the push; husky runs
+in a file: `npm run hook:pre-push -- origin <url> < <file>`. It needs node 20 or
+later — the first `node` on the pusher's `PATH`, so a git client that does not
+load the pusher's shell setup can reach an older one, and the hook then fails
+and blocks the push; husky runs
 `${XDG_CONFIG_HOME:-$HOME/.config}/husky/init.sh` before every hook, which is
 where such a client's `PATH` can be set. With the dry run it takes minutes (see
 Boundary); the fallback's time is unmeasured.
@@ -911,17 +868,16 @@ from its exit, the fallback outcome from its steps, the banner, and the reading
 of ci.yml's steps) is tested with injected values in `lib/pre-push/tests/`.
 `scripts/tests/pre-push.test.ts` runs real git in throwaway repositories, as
 [§ Staged-format checker](#staged-format-checker) describes, and pushes only to
-local bare repositories under the OS temp directory, never to `origin` (human
-ruling 2026-09-29, "Yes, local bare only"): a recording hook captures what git
-hands a pre-push hook for each kind of push line, the up-to-date push included;
-the hook's own entry refuses each kind it must refuse — not HEAD, not a commit,
-a deletion — with exit `3`, leaving the bare repository's refs as they were; and
-it passes a push with nothing to push, fails closed on a malformed push line and
-outside a repository, and judges the repository it runs in whatever `GIT_DIR` it
-inherits. A push that reaches a push check never runs through the entry in a
-test. `scripts/tests/pre-push-steps.test.ts` reads this repository's ci.yml as
-the fallback does, so a step outside the allow-list fails the tests before it
-fails a push. Verified by hand, since they need a terminal, Docker or minutes:
-the terminal-on-stdin refusal, the same-repository guard, the run lock, the dry
-run and the fallback through the entry, the time limit, and interrupts during
-each.
+local bare repositories under the OS temp directory, never to `origin`: a
+recording hook captures what git hands a pre-push hook for each kind of push
+line, the up-to-date push included; the hook's own entry refuses each kind it
+must refuse — not HEAD, not a commit, a deletion — with exit `3`, leaving the
+bare repository's refs as they were; and it passes a push with nothing to push,
+fails closed on a malformed push line and outside a repository, and judges the
+repository it runs in whatever `GIT_DIR` it inherits. A push that reaches a push
+check never runs through the entry in a test.
+`scripts/tests/pre-push-steps.test.ts` reads this repository's ci.yml as the
+fallback does, so a step outside the allow-list fails the tests before it fails
+a push. Verified by hand, since they need a terminal, Docker or minutes: the
+terminal-on-stdin refusal, the same-repository guard, the run lock, the dry run
+and the fallback through the entry, the time limit, and interrupts during each.

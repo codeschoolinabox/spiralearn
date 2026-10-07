@@ -245,6 +245,28 @@ that is the signal it is rationalizing skipping ceremony and must instead
 surface the friction explicitly. ARs are mandatory; only the human's explicit
 invocation flips that.
 
+> **`ceremony` has retired, and the dials replace it.** Every commit's settings
+> line records `ddd`, `tests`, `review` and `security`, an unset one at its
+> default
+> ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)),
+> and no level skips an AR any more: each fires wherever its Trigger line does,
+> unless you skip it. Read every mention of `ceremony` in this section with
+> these equivalents, the twin ask's contrast with it included. The ceremony ask
+> is now the agent's ask, before the Phase-0 one-shot, for each dial you have
+> not set, recommending its default and never a leaner one
+> ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)),
+> and your silence takes the default for the work and the record alike, as at
+> the twin ask. The test below for a banned ask changes with it: the agent's
+> dial ask names a value, the default, so the banned ask is the one that names a
+> value leaner than the default — _"shall we run this one at `review: self`?"_
+> is drafting your phrase. The level phrase becomes a dial's — **"tests: base
+> this campaign, my call"**, **"review: self this increment, my call"** — and,
+> each default being its dial's heaviest setting, `full`'s nearest equivalent is
+> to set nothing; a lighter gate set is a leaner dial or a per-AR skip phrase,
+> each yours. A dial, like a level, is recorded only in the body of the commit
+> that carries the work. Not yet ruled: the dial phrases' form, with the level
+> phrase's two slots; whether reading out a dial's whole value set is a menu.
+
 **Two things the agent may ask you, and only these** (the second added
 2026-08-13) — read them as the "surface the friction explicitly" half of the
 rule above rather than an exception to it.
@@ -364,9 +386,8 @@ carry no dated ruling line
 ([DEV.md § No task references in module docs or code](./DEV.md#no-task-references-in-module-docs-or-code)),
 so where the level governs a module's ongoing practice a later reader reads it
 from the settings lines of that module's own commits,
-`git log --format=%B -- <module directory>` (a commit run as a trial of the
-drafted governance carries the dials instead). A level that reached no commit
-body is not set. This campaign learned that the expensive way — seven increments
+`git log --format=%B -- <module directory>`. A level that reached no commit body
+is not set. This campaign learned that the expensive way — seven increments
 shipped carrying a ceremony value no ruling recorded.
 
 **Override is not skip-with-no-record.** Every override should be visible: in
@@ -440,16 +461,16 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
   session launched below the repo root may not be covered — not yet measured)
   and the tool-hook registrations, and an `env` key that switches off the
   security-guidance plugin's model reviews (`ENABLE_CODE_SECURITY_REVIEW=0`);
-  the levelled security review takes their place — until the cutover, only where
-  you set a level other than `off` — so until then, work with no level gets no
-  model security review beyond AR-4's and AR-5's security bullets where those
-  fire. Nothing mechanical checks that a levelled review ran — ask for its
-  review line in the campaign's next commit. `settings.local.json` stays
-  personal and untracked. **Propagation caveat:** whether a settings/hook change
-  binds at session start or hot-reloads has varied across observations
-  (bind-at-start measured 2026-07-29 morning; hot-reload live-fired the same
-  day) — treat it as version-dependent: verify with a cheap probe after a change
-  lands, or restart at the next clean boundary (peers too).
+  the levelled security review takes their place, at the `security` dial's
+  level: `trace` where you set none, and at `off` no model security review
+  beyond AR-4's and AR-5's security bullets where those fire. Nothing mechanical
+  checks that a levelled review ran — ask for its review line in the campaign's
+  next commit. `settings.local.json` stays personal and untracked. **Propagation
+  caveat:** whether a settings/hook change binds at session start or hot-reloads
+  has varied across observations (bind-at-start measured 2026-07-29 morning;
+  hot-reload live-fired the same day) — treat it as version-dependent: verify
+  with a cheap probe after a change lands, or restart at the next clean boundary
+  (peers too).
 - **`.claude/hooks/`** — two occupants. The governance-guard (denies bad command
   shapes: pathspec commits, autofix, markdownlint form, write-flags,
   `git stash`, index sweeps, git-hook bypasses — so a stash check is yours to
@@ -532,9 +553,9 @@ agent claims things are done; you verify they actually are.
 - Check that the commit message describes the artifacts
   (`docs: establish [module] domain model and architectural sketch`)
 - **Check the commit BODY, not just the subject, for the work-routing line** —
-  `work: … · twin-doc: … · ceremony: … · prospective`
-  ([DEV.md § Work routing and ceremony](./DEV.md#work-routing-and-ceremony)).
-  The body is the only durable record of the level you set, and amend is
+  `work: … · twin-doc: … · ddd: … · tests: … · review: … · security: … · prospective`
+  ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)).
+  The body is the only durable record of the dials you set, and amend is
   forbidden, so a body that ships without it ships without it forever. This is
   the check that would have caught the seven increments counted above.
 
@@ -892,18 +913,17 @@ that section gives the lookups.
   re-verify checks that it answers the finding. How you work with it: a fix
   commit's body carries its own review line, and the security review's line is
   in the campaign's next commit after its final verdict; the level is yours, set
-  for the work — `off`, `diff` or `trace`. In trial work silence takes `trace`;
-  other work gets no security review until you set a level, and from the cutover
-  silence takes `trace` everywhere. The review runs once per session, after the
-  deterministic checks and before the full review, always by a fresh reviewer —
-  the `review` dial does not reach it — and its prompt pastes each deterministic
-  check with its exit code: a check not pasted did not run. At `diff` a finding
-  may say "source not traced"; at `trace` every hop has its file and line, and
-  the report names the sources it looked for. `/security-review` runs only when
-  `origin/HEAD..HEAD` holds just the session's own commits, so it is skipped
-  while other work is unpushed. Not yet ruled: a security-fix commit's gates
-  including any human gate its path owes, and the re-verify coming before the
-  fix lands.
+  for the work — `off`, `diff` or `trace` — and silence takes `trace`, since
+  every commit records every dial, an unset one at its default. The review runs
+  once per session, after the deterministic checks and before the full review,
+  always by a fresh reviewer — the `review` dial does not reach it — and its
+  prompt pastes each deterministic check with its exit code: a check not pasted
+  did not run. At `diff` a finding may say "source not traced"; at `trace` every
+  hop has its file and line, and the report names the sources it looked for.
+  `/security-review` runs only when `origin/HEAD..HEAD` holds just the session's
+  own commits, so it is skipped while other work is unpushed. Not yet ruled: a
+  security-fix commit's gates including any human gate its path owes, and the
+  re-verify coming before the fix lands.
 - [A pass per commit and a coverage check before a push — trial work only](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push--trial-work-only),
   with checklist 2's Phase 0 question: a flaw that enters with one commit and is
   found only at the session's end can have been copied by then into the commits
@@ -987,17 +1007,19 @@ that section gives the lookups.
   deterministic checks printed — the `signal:` lines and the evidence bundle —
   so a reviewer's tokens go to what no check can see, and a fresh reviewer gets
   those lines and the bundle's path rather than the author's summary of them.
-  How you work with it: the `review` dial is yours; at `self` the author runs
-  each checklist, the full review included, and only the security review still
-  runs fresh; a PAUSE from any node comes to you. Not yet ruled: the `signal:`
-  line's form, and its writing by hand until a script prints it; the bundle,
-  until then, as the pasted commands and their summary lines; a full review
-  fanned out by SHA range taking the worst of its verdicts, with one review line
-  per range naming its SHAs; the full review not running again over its own fix
-  commits; whether the security review reads the full review's fix commits; a
-  `signal:` line counting as open only while its failure, absent at the
-  baseline, still occurs; a node's review line naming its checklist and fresh or
-  self; checklist 2 checking the readings the one-shot listed.
+  How you work with it: work is trial work only where you put it there in the
+  current conversation — a settings line, which carries the dials on every
+  commit, puts no work into the trial; the `review` dial is yours; at `self` the
+  author runs each checklist, the full review included, and only the security
+  review still runs fresh; a PAUSE from any node comes to you. Not yet ruled:
+  the `signal:` line's form, and its writing by hand until a script prints it;
+  the bundle, until then, as the pasted commands and their summary lines; a full
+  review fanned out by SHA range taking the worst of its verdicts, with one
+  review line per range naming its SHAs; the full review not running again over
+  its own fix commits; whether the security review reads the full review's fix
+  commits; a `signal:` line counting as open only while its failure, absent at
+  the baseline, still occurs; a node's review line naming its checklist and
+  fresh or self; checklist 2 checking the readings the one-shot listed.
 - [Before a review spawns — trial work only](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns--trial-work-only):
   in trial work, before a review of a change, the author runs the checks the
   sweep lists and then reads the change against a short checklist; a review over
@@ -1116,23 +1138,20 @@ that section gives the lookups.
   finds nothing.
 - [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line), the
   defaults and their scope: `ddd: on`, `tests: full`, `review: fresh`,
-  `security: trace`, which wait on the trial's data. How you work with it: in
-  trial work the agent asks, before the Phase-0 one-shot, for each dial you have
-  not set
+  `security: trace`, which wait on the trial's data. How you work with it: the
+  agent asks, before the Phase-0 one-shot, for each dial you have not set
   ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)),
   recommending its default and never a leaner one, and silence takes the
-  default. Trial work records every dial, an unset one at its default, whether
-  or not Phase 0 ran; outside the trial, until the cutover, a dial applies only
-  where you set it, and `ceremony` stays yours; from the cutover every dial is
-  recorded, an unset one at its default. After Phase 0, implementation follows
-  the `one-shot` skill: the `tests` and `review` dials you set decide its steps
-  and who runs its review.
-- [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line), trial
-  work: it carries every dial and no `ceremony` because the trial runs the
-  drafted rules as written, so its records carry what those rules record. How
-  you work with it: work is trial work only where you put it there in the
-  current conversation; a settings line in history neither puts work into the
-  trial nor sets a dial for new work.
+  default. Every commit records every dial, an unset one at its default, whether
+  or not Phase 0 ran. After Phase 0, implementation follows the `one-shot`
+  skill: the `tests` and `review` dials you set decide its steps and who runs
+  its review. Not yet ruled: a dial you set at its default and one you left
+  unset looking the same in the record.
+- [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line),
+  history: a line carries every dial and no `ceremony` because the dials are the
+  rules for all work, so every record carries what those rules record; a
+  `ceremony` key in an older commit's line is a retired key, read as history.
+  How you work with it: a settings line in history sets no dial for new work.
 
 ### conventions
 
@@ -1258,25 +1277,13 @@ they surface.
   is the naming contract the README's own prose is written in.
 - [0.2. The twin — and the twin ask that settles whether one is owed](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed):
   the twin ask opens with "are any twin docs required?", and its silence
-  resolves to `none`; two asymmetries make that divergence from `ceremony`
-  correct, both checkable rather than asserted:
-  1. **Record-default versus work-default.**
-     [DEV.md § ceremony](./DEV.md#ceremony) separates them explicitly: silence
-     answers for the _work_ (it runs at `medium`) but not for the _record_, so
-     its record has no safe default and an honest greppable gap beats an
-     invented value. `twin-doc`'s work-default and record-default are the same
-     value, `none`, so recording it invents nothing.
-  2. **The silence window differs by an order of magnitude.** The ceremony ask
-     fires at the moment of recording, so its window is one turn. The twin ask
-     fires at 0.2 and the record is written a step or two later, possibly across
-     a session boundary. Two questions whose windows differ that much cannot
-     resolve silence identically.
-
-  Underneath both: `ceremony` is yours **alone**, so filling it after silence
-  would attribute to you a decision you never made. `twin-doc` has always been
-  agent-statable at its default, and the twin ask puts a question in front of it
-  **without transferring sole authority** — which is the only reason the agent
-  may record `none` when nobody answered.
+  resolves to `none`, as an unset dial resolves to its default, because
+  `twin-doc`'s work-default and record-default are the same value, `none`, so
+  recording it invents nothing. `twin-doc` has always been agent-statable at its
+  default, and the twin ask puts a question in front of it **without
+  transferring sole authority** — which is the only reason the agent may record
+  `none` when nobody answered; a dial's default is recorded on the dials' own
+  rule, its cost marked under › commit.
 
   The answer is re-asked, not remembered, because a plan file is not a record
   and a session can end between the ask and the commit. Finding the twin is a

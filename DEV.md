@@ -628,6 +628,12 @@ to the commit body. Curriculum content under `spiralearn/` is outside it too.
 
 ## Work routing and ceremony
 
+> **Superseded for all work** in its `ceremony` half: how heavily work is
+> reviewed is no longer a level — every commit records the human's dials, an
+> unset one at its default, where the default below has `ceremony: medium`
+> ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)),
+> and [§ ceremony](#ceremony) retires.
+
 Two questions govern every piece of work here: **what kind of work is this**,
 and **how heavily is it reviewed**. They are separate questions with separate
 answers, and neither implies the other.
@@ -698,6 +704,22 @@ whole reason they are two kinds:**
 [`phase-0` twins.md § The twin-doc value](./.claude/skills/phase-0/twins.md#the-twin-doc-value).
 
 ### ceremony
+
+> **Superseded for all work**: `ceremony` retires, and its levels with it. Every
+> commit records the human's dials instead
+> ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)),
+> the `review` dial naming who runs each review node; the AR sections'
+> level-keyed clauses retire too, so each AR fires wherever its Trigger does, as
+> at `full`, unless the human opts out. Still binding below, a dial in the
+> level's place: no agent-side lightening (no work is classified "mechanical" to
+> thin its reviews, an agent never sets or lowers a dial, and an agent never
+> proposes a per-review opt-out, AR-5's included); the three rules for a setting
+> and a per-review opt-out in play together; the known gaps, read for a leaner
+> dial; and, where no review node reads documentation-only work, the gate set
+> below that such work names, its `n/a` reviews named in the body, since no
+> settings-line key carries them now. History only: the level table, which reads
+> a `ceremony` key in an older commit's line, and the silence rule, with the
+> contrast it draws with the twin ask, which held only while `ceremony` did.
 
 `ceremony` names **which reviews fire**. It is a separate question from
 `twin-doc` and from the kind of work.
@@ -843,6 +865,13 @@ than assumed.
 > happened.
 
 ### Who decides, and where the answers are recorded
+
+> **Superseded for all work** in its `ceremony` answer: the human sets the dials
+> and the agent never sets or lowers one; at Phase 0 the agent asks for each
+> dial not set, recommending its default
+> ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)),
+> and an unset dial is recorded at its default
+> ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)).
 
 **Who:** four answers, three kinds of owner.
 
@@ -1520,15 +1549,15 @@ is not modeled here, and
 > [checklist 1](./.claude/skills/adversarial-review/checklists.md#1-readme-and-twins)
 > runs at the review
 > [the `phase-0` skill § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)
-> gives.
+> gives; and in its Skip, whose level-keyed disjunct is struck, retired with
+> [`ceremony`](#ceremony).
 
 **Trigger:** During Phase 0, after the README (0.1) and step 0.2's ask, before
 `types.ts` locks the contract (0.3). It challenges the README **and** every twin
 the value names, together **wherever a twin is owed**; at `twin-doc: none` the
 recorded answer discharges 0.2 and this reviewer challenges the README alone —
 which is its complete input set at that value, not half of one. **Skip:** Only
-when the human explicitly opts out, or when the declared ceremony level does not
-include this review.
+when the human explicitly opts out.
 
 Focus areas: in the
 [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#ar-1-design-challenge).
@@ -1550,8 +1579,9 @@ reports
 > [checklist 2](./.claude/skills/adversarial-review/checklists.md#2-docs-sketch-types-and-stubs)
 > runs at the review
 > [the `phase-0` skill § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)
-> gives. A `DOCS.md` sketch change outside Phase 0 still fires it at `full`, as
-> below.
+> gives. A `DOCS.md` sketch change outside Phase 0 still fires it, as below; and
+> **for all work** its level keys retire with [`ceremony`](#ceremony), so it
+> fires wherever it fires at `full`.
 
 **Trigger:** Whenever a `types.ts` changes, at any ceremony level: in Phase 0,
 after the architectural sketch is written in DOCS.md inside 0.3, before the
@@ -1582,12 +1612,12 @@ nobody chose (recorded 2026-08-13, the third docs-only campaign to hit this).
 > gives; a test added after Phase 0 is read at step 9's review node of
 > [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster).
 > A test brought live outside Phase 0 — a trivial fix's or a correction's —
-> still fires it as below.
+> still fires it as below, and **for all work** its Skip's level-keyed disjunct
+> is struck, retired with [`ceremony`](#ceremony).
 
 **Trigger:** After the first failing test is written for an increment — which,
 under tests-committed-skipped, is each un-skip. **Skip:** Only when the human
-explicitly opts out, or when the declared ceremony level does not include this
-review.
+explicitly opts out.
 
 Focus areas: in the
 [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#ar-3-test-strategy-challenge).
@@ -1601,11 +1631,11 @@ existing tests, the peer DOCS.md data flow diagram
 > function's implementation is reviewed at step 9's review node of
 > [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster),
 > on [checklist 4](./.claude/skills/adversarial-review/checklists.md#4-code); a
-> change outside Phase 0 still fires it as below.
+> change outside Phase 0 still fires it as below, and **for all work** its
+> Skip's level-keyed disjunct is struck, retired with [`ceremony`](#ceremony).
 
 **Trigger:** After self-review (step 12) for an increment. **Skip:** Only when
-the human explicitly opts out, or when the declared ceremony level does not
-include this review.
+the human explicitly opts out.
 
 Focus areas: in the
 [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#ar-4-implementation-audit).
@@ -1616,15 +1646,21 @@ used
 
 ### AR-5: Pre-Merge Review
 
+> **Superseded for all work** in its Skip's account of the level-keyed disjunct:
+> that disjunct is struck from AR-1's, AR-3's and AR-4's Skip lines, retired
+> with [`ceremony`](#ceremony), so no AR's Skip keys on a level, and this one's
+> stays the human's explicit opt-out alone.
+
 **Trigger:** After all increments complete, before the final commit and the push
 prompt, **or at the last commit before a handoff, whichever comes first**. **A
 mid-session tier downgrade with work not yet reviewed fires it the same way** —
 see [§ Sub-model dispatch](#sub-model-dispatch) for why, what you can and cannot
 detect, and what else a tier change moves. **Skip:** Only when the human
-explicitly opts out. The second disjunct AR-1, AR-3 and AR-4 carry — "when the
-declared ceremony level does not include this review" — **can never be true
-here**: [§ ceremony](#ceremony) states that **no value removes AR-5**. An agent
-reading only this section's Trigger and Skip lines, which is what
+explicitly opts out. The second disjunct AR-1, AR-3 and AR-4 carried before it
+was struck — "when the declared ceremony level does not include this review" —
+**could never be true here**: [§ ceremony](#ceremony) states that **no value
+removes AR-5**. An agent reading only this section's Trigger and Skip lines,
+which is what
 [AGENTS.principal.md § Adversarial Review Protocol](./AGENTS.principal.md#adversarial-review-protocol)
 tells it to do, must not find a ceremony-shaped escape hatch on the one review
 that has none.

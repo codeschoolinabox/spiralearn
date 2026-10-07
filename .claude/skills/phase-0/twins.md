@@ -78,7 +78,7 @@ are what it is offered when it does.
 > asserts that the author holds that twin.** The taught term for producing the
 > artifact of a practice without the stance behind it is
 > _ceremony-without-twin_, and it is a failure symptom. No `twin-doc` value is
-> evidence of twinning, and neither is any ceremony value.
+> evidence of twinning, and neither is any dial's setting.
 
 ## Where twins live and what they are named
 

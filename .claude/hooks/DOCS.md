@@ -158,8 +158,8 @@ flowchart TD
 ### Out of scope
 
 - **Intent judgment** — whether a red test is deliberate, whether an AR
-  happened, whether an increment is "mechanical": reviewers and ceremony own
-  those; no rule here infers intent.
+  happened, whether an increment is "mechanical": reviewers own those, and how
+  heavily work is reviewed is the human's call; no rule here infers intent.
 - **Child processes** — hooks see the command line, never what it spawns; the
   sanctioned autofix script passes by construction because its own command line
   carries no eslint invocation.

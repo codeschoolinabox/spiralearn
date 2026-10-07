@@ -37,21 +37,20 @@ the file `CLAUDE.md` routed you to).
   The `env` key sets `ENABLE_CODE_SECURITY_REVIEW=0`, which switches off the
   security-guidance plugin's model reviews (2.0.8: at every Stop and
   SubagentStop, per commit and per push) and keeps its non-model hooks, the
-  regex edit warnings among them (human ruling 2026-10-02: "With the security
-  commit"). It reached the plugin mid-session, without a restart [measured:
-  `grep -n "LLM review disabled" ~/.claude/security/log.txt` — the first
-  SubagentStop after the change, 2026-10-02, logs "Stop hook: LLM review
-  disabled or no API credentials" and no `review_set=`; earlier fires that
-  reached `review_set=` rule out missing credentials]. The levelled security
-  review in the
+  regex edit warnings among them — the human's setting. It reached the plugin
+  mid-session, without a restart [measured: `grep -n "LLM review disabled"
+  ~/.claude/security/log.txt` — the first SubagentStop after the change,
+  2026-10-02, logs "Stop hook: LLM review disabled or no API credentials" and no
+  `review_set=`; earlier fires that reached `review_set=` rule out missing
+  credentials]. The levelled security review in the
   [`adversarial-review` skill](./skills/adversarial-review/SKILL.md#security-review)
-  takes their place — until the governance cutover, only where the human sets a
-  level other than `off` — so until then work with no level set gets no model
-  security review beyond AR-4's and AR-5's security bullets where those fire.
-  Unlike the plugin's hooks, nothing mechanical checks that a levelled review
-  ran: no script or hook reads the `security` key, so a skipped review passes
-  every check until a checker pairs `security: diff|trace` with a review line.
-  The plugin itself is enabled in each user's own settings, not here.
+  takes their place, at the `security` dial's level: `trace` where the human set
+  none, and at `off` no model security review beyond AR-4's and AR-5's security
+  bullets where those fire. Unlike the plugin's hooks, nothing mechanical checks
+  that a levelled review ran: no script or hook reads the `security` key, so a
+  skipped review passes every check until a checker pairs `security: diff|trace`
+  with a review line. The plugin itself is enabled in each user's own settings,
+  not here.
 - **`hooks/`** — project tool hooks: the governance-guard (PreToolUse Bash,
   deny-capable), the governance-advisory (PostToolUse Edit|Write, context-only —
   relays the governance checker's findings for an edited corpus document, never

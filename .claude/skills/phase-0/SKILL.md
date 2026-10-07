@@ -112,15 +112,14 @@ options (UserOptions), which may be partial.
 **This is the twin ask's full statement, and it governs on conflict.** Other
 sections name single facts about it where their own argument needs one —
 [twins.md § The twin-doc value](./twins.md#the-twin-doc-value) for how the value
-is set, [§ ceremony](../../../DEV.md#ceremony) to contrast its silence rule,
+is set,
 [§ Who decides](../../../DEV.md#who-decides-and-where-the-answers-are-recorded)
 for its ownership category, and both `AGENTS` files plus `HUMANS.md` in one line
 each. Those are pointers carrying a fact, not second statements: **where one
 disagrees with this section, this section is right and the other is stale.**
 
-The step opens by putting one question to **the human** — **the twin ask**,
-named so it is never confused with [§ ceremony](../../../DEV.md#ceremony)'s:
-_are any twin docs required?_
+The step opens by putting one question to **the human** — **the twin ask**: _are
+any twin docs required?_
 
 - **On "no", that is the entire twin ask.** No delegate is named, nothing is
   written into the README, and the step is discharged by the recorded answer
@@ -148,16 +147,12 @@ Phase-0 work carry the module's standing value and ask nothing** — stated at
 [§ Who decides](../../../DEV.md#who-decides-and-where-the-answers-are-recorded),
 because it is a rule about the record rather than about this step.
 
-**Silence resolves to `none`, and the divergence from
-[§ ceremony](../../../DEV.md#ceremony) is deliberate**. If no answer has arrived
-by the time the increment commits, the settings line records `twin-doc: none`;
-no fifth value is invented. § ceremony resolves its own unanswered question the
-**other** way — `ceremony` ships marked unset rather than filled — and **the two
-must not be harmonized.** Two asymmetries make that difference correct; they are
+**Silence resolves to `none`**, as an unset dial records its default
+([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
+If no answer has arrived by the time the increment commits, the settings line
+records `twin-doc: none`; no fifth value is invented. Why that is right is
 argued in
-[HUMANS.md § Governance rationale › phase-0](../../../HUMANS.md#phase-0). **An
-editor who wants these two rules to agree must first establish that `twin-doc`
-became a human-only axis, and this rule's own silence fallback denies it.**
+[HUMANS.md § Governance rationale › phase-0](../../../HUMANS.md#phase-0).
 
 **Where the answer lands:** the commit body's settings line
 ([§ Who decides](../../../DEV.md#who-decides-and-where-the-answers-are-recorded))

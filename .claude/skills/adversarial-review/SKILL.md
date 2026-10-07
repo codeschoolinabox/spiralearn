@@ -5,12 +5,12 @@ description:
   registered ar-1…ar-5 reviewers read. Loading it runs no review — spawn the
   registered reviewer by name. Each AR's Trigger, Skip and Provide lines are in
   DEV.md's AR sections. It also carries the levelled security review (off · diff
-  · trace) and its three threat models, run by the registered reviewer where the
-  human set a level; and, for work the human runs as a trial of the drafted
-  governance, the review nodes, the full review and one checklist per kind of
-  artifact (checklists.md), run at the review dial, the author's pre-review
-  sweep, and a targeted per-commit security pass with a coverage check before a
-  push.
+  · trace) and its three threat models, run by the registered reviewer at the
+  `security` dial's level; and, for work the human runs as a trial of the
+  drafted governance, the review nodes, the full review and one checklist per
+  kind of artifact (checklists.md), run at the review dial, the author's
+  pre-review sweep, and a targeted per-commit security pass with a coverage
+  check before a push.
 ---
 
 # adversarial-review
@@ -22,12 +22,13 @@ The reviewer agent has READ-ONLY access and produces a structured report with
 concerns, counter-proposals, and a verdict (PROCEED / CONSIDER / PAUSE).
 
 Only the **human** can skip or lighten an adversarial review. The implementing
-agent must never skip its own review, and never lowers the ceremony level to
-avoid one — the level is set by the human, per increment or per campaign
-([§ Work routing and ceremony](../../../DEV.md#work-routing-and-ceremony)).
-Which ARs fire at each level is stated there; **no level removes AR-5**. Each
-AR's **Skip:** line, in DEV.md's AR sections, names the per-review opt-out,
-which is a separate mechanism from the level and is likewise the human's alone.
+agent must never skip its own review, and never lowers a dial to avoid one — the
+dials are set by the human, per piece of work
+([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
+Each AR fires where its **Trigger** line, in DEV.md's AR sections, says, as at
+`full`; **no dial removes AR-5**. Each AR's **Skip:** line names the per-review
+opt-out, which is a separate mechanism from the dials and is likewise the
+human's alone.
 
 > **Skip resistance rule**: If you find yourself reasoning about why _this
 > particular case_ doesn't need an AR, that reasoning is the signal it does. The
@@ -339,14 +340,13 @@ Trigger, Skip and Provide:
 
 ## Security review
 
-A security review runs where the human has set a `security` level for the work,
+A security review runs at the `security` level the human sets for the work,
 recorded as `security: <level>` on the commit settings line, after the `review`
-key and before the direction word (`prospective`). Until the governance cutover,
-work with no level set gets none, except work the human runs as a trial of the
-drafted governance, which records every dial and so an unset level at its
-default; from the cutover an unset level means the default, `trace`. It is not
-an AR: DEV.md's AR Trigger, Skip and Provide lines do not apply to it, and
-AR-4's and AR-5's security bullets stay in force beside it.
+key and before the direction word (`prospective`); every commit records every
+dial, so an unset level is the default, `trace`
+([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
+It is not an AR: DEV.md's AR Trigger, Skip and Provide lines do not apply to it,
+and AR-4's and AR-5's security bullets stay in force beside it.
 
 ### Levels
 
@@ -646,8 +646,8 @@ depends on them.
 
 Findings are fixed in commits that pass every gate the work gives such a commit
 on its way in — its deterministic checks; the reviews such a commit fires, which
-under `ceremony` are the ARs whose Trigger lines it meets at the work's level,
-or for documentation-only work the gate set its campaign names
+outside trial work are the ARs whose Trigger lines it meets, or for
+documentation-only work the gate set its campaign names
 ([DEV.md § ceremony](../../../DEV.md#ceremony)), and, in work the human runs as
 a trial of the drafted governance, the review node its path owes
 ([§ Review nodes](#review-nodes--trial-work-only)), its review run by whoever
@@ -667,10 +667,11 @@ session's review line also names the SHAs it covered
 ## Review nodes — trial work only
 
 This section applies only to work the human runs as a trial of the drafted
-governance — its commit bodies carry the dials and no `ceremony`
-([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
-There a review node is the review a piece of work gets, at one of these points:
-a Phase 0 on path A, path B or the lite path
+governance — work the human put there in the current conversation; a settings
+line, which carries the dials on every commit
+([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)),
+puts no work into the trial. There a review node is the review a piece of work
+gets, at one of these points: a Phase 0 on path A, path B or the lite path
 ([the `phase-0` skill § Paths A, B and lite](../phase-0/SKILL.md#paths-a-b-and-lite));
 a function's implementation (step 9 of
 [the `one-shot` skill's cluster](../one-shot/SKILL.md#the-cluster)); a handoff;

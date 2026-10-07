@@ -167,10 +167,9 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
    Every question the baseline answers, the rewrite answers at least as
    concretely, and the rewrite also answers the questions the change exists to
    answer. A question the baseline answers and the rewrite does not is a loss,
-   fixed before the first review the ceremony level fires
-   ([§ ceremony](../../../DEV.md#ceremony)); both reports go to that reviewer.
-   The list is written into the plan file before the first edit — a list written
-   after asks what the new text happens to answer.
+   fixed before the first review that reads the rewrite; both reports go to that
+   reviewer. The list is written into the plan file before the first edit — a
+   list written after asks what the new text happens to answer.
 7. **A number carries its command and lives where it is re-measured** — an
    inventory in the container README, a count beside its command — never inside
    a definition ([§ Sourced claims](../../../DEV.md#sourced-claims) carries the

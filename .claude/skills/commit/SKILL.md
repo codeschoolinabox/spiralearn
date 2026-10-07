@@ -2,9 +2,9 @@
 name: commit
 description:
   How to commit here — the pathspec commit form through the git hooks, the
-  message and body contract, and the settings line with every key it can carry.
-  The dials it lists are opt-ins until the governance cutover. Load before
-  writing a commit body or running git commit.
+  message and body contract, and the settings line with every key it can carry,
+  every dial on every commit. Load before writing a commit body or running git
+  commit.
 ---
 
 # commit
@@ -80,7 +80,7 @@ and why, in at most three sentences; the settings line
 ([§ The settings line](#the-settings-line)); one line per review that fired,
 giving each round's verdict, the reviewer's percentage and that round's
 concerns, in order —
-`ar-4 CONSIDER 85%: 4 concerns, 3 fixed, 1 declined: <reason> → PROCEED 92%: 2 minors, 2 fixed → PROCEED 95%: none`
+`checklist 4, fresh: CONSIDER 85%: 4 concerns, 3 fixed, 1 declined: <reason> → PROCEED 92%: 2 minors, 2 fixed → PROCEED 95%: none`
 — with a re-verify counted as a round, `none` for a round that raised nothing
 and the last verdict given on the text as last edited, so every fix has a later
 verdict that read it, a declined concern keeping its reason and the line naming
@@ -104,11 +104,10 @@ lands alone, with the amendment as the subject line.
 
 ## The settings line
 
-`ceremony` binds until the governance cutover, except on work the human runs as
-a trial of the drafted governance (this restructure's trial; why, in
-[HUMANS.md § Governance rationale › commit](../../../HUMANS.md#commit)); the
-dials (`ddd`, `tests`, `review`, `security`) are opt-ins the human sets per
-piece of work until then.
+Every commit's settings line carries every dial — `ddd`, `tests`, `review`,
+`security` — an unset one at its default. The dials are the human's, set per
+piece of work (why, in
+[HUMANS.md § Governance rationale › commit](../../../HUMANS.md#commit)).
 
 **Where:** the **commit body**. It is reachable through `git log --grep`,
 immutable once written, and bound to the exact changeset the answers govern. A
@@ -116,39 +115,34 @@ plan file under `~/.claude/plans/` is **not** a record — see
 [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance). The form:
 
 ```text
-work: software · twin-doc: none · ceremony: full (AR-3 n/a) · prospective
+work: software · twin-doc: none · ddd: on · tests: full · review: fresh · security: trace · prospective
 ```
 
 The keys a settings line can carry, in this order, separated by `·`:
 
-| Key         | Values (default first)                                                                      | Whose                                                                         | What it means                                                                                                                                                                                                                                                                 |
-| ----------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `work`      | `software` · `curriculum`                                                                   | the agent states it, derived from the path                                    | [DEV.md § Software work and curriculum work](../../../DEV.md#software-work-and-curriculum-work)                                                                                                                                                                               |
-| `twin-doc`  | `none` · `machine` · `user` · `data` · `learner` · `teacher`, or a `+` list                 | asked of the human at Phase 0 step 0.2; otherwise the module's standing value | [`phase-0` twins.md § The twin-doc value](../phase-0/twins.md#the-twin-doc-value)                                                                                                                                                                                             |
-| `ceremony`  | `medium` · `full` · `light`, with `(AR-n n/a)` notes; `unset` when the human did not answer | the human's alone                                                             | which ARs fire — [DEV.md § ceremony](../../../DEV.md#ceremony); until the governance cutover                                                                                                                                                                                  |
-| `ddd`       | `on` · `off`                                                                                | the human's                                                                   | `off` is the lite Phase 0: types, JSDoc'd stubs and skipped tests, with no README, DOCS or twins and no human gate                                                                                                                                                            |
-| `tests`     | `full` · `base`                                                                             | the human's                                                                   | `base` runs example and property tests (or a JSDoc opt-out) with coverage; `full` adds Stryker, and — once Jazzer.js and a long fast-check script are in `package.json` — long fast-check runs and a fuzz step (or a JSDoc opt-out); until then `full` is `base` plus Stryker |
-| `review`    | `fresh` · `self`                                                                            | the human's                                                                   | who runs each review node and the full review: a context-free registered `reviewer`, or the author                                                                                                                                                                            |
-| `security`  | `trace` · `diff` · `off`                                                                    | the human's                                                                   | [`adversarial-review` § Security review](../adversarial-review/SKILL.md#security-review)                                                                                                                                                                                      |
-| (direction) | `prospective` · `retrospective`, which is blocked                                           | the agent states it                                                           | [DEV.md § Prospective and retrospective documentation](../../../DEV.md#prospective-and-retrospective-documentation)                                                                                                                                                           |
+| Key         | Values (default first)                                                      | Whose                                                                         | What it means                                                                                                                                                                                                                                                                 |
+| ----------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `work`      | `software` · `curriculum`                                                   | the agent states it, derived from the path                                    | [DEV.md § Software work and curriculum work](../../../DEV.md#software-work-and-curriculum-work)                                                                                                                                                                               |
+| `twin-doc`  | `none` · `machine` · `user` · `data` · `learner` · `teacher`, or a `+` list | asked of the human at Phase 0 step 0.2; otherwise the module's standing value | [`phase-0` twins.md § The twin-doc value](../phase-0/twins.md#the-twin-doc-value)                                                                                                                                                                                             |
+| `ddd`       | `on` · `off`                                                                | the human's                                                                   | `off` is the lite Phase 0: types, JSDoc'd stubs and skipped tests, with no README, DOCS or twins and no human gate                                                                                                                                                            |
+| `tests`     | `full` · `base`                                                             | the human's                                                                   | `base` runs example and property tests (or a JSDoc opt-out) with coverage; `full` adds Stryker, and — once Jazzer.js and a long fast-check script are in `package.json` — long fast-check runs and a fuzz step (or a JSDoc opt-out); until then `full` is `base` plus Stryker |
+| `review`    | `fresh` · `self`                                                            | the human's                                                                   | who runs each review node and the full review: a context-free registered `reviewer`, or the author                                                                                                                                                                            |
+| `security`  | `trace` · `diff` · `off`                                                    | the human's                                                                   | [`adversarial-review` § Security review](../adversarial-review/SKILL.md#security-review)                                                                                                                                                                                      |
+| (direction) | `prospective` · `retrospective`, which is blocked                           | the agent states it                                                           | [DEV.md § Prospective and retrospective documentation](../../../DEV.md#prospective-and-retrospective-documentation)                                                                                                                                                           |
 
-Until the governance cutover a line carries `ceremony`, and a dial (`ddd`,
-`tests`, `review`, `security`) only where the human set it for the work; work
-the human runs as a trial of the drafted governance carries every dial, an unset
-one at its default, and no `ceremony`. Work is trial work only where the human
-put it there in the current conversation; a settings line in history neither
-puts work into the trial nor sets a dial for new work. The table defines each
-value, not its procedure: the lite Phase 0, paths A and B and the Phase 0
-opt-outs are in
+A settings line in history sets no dial for new work, and a `ceremony` key in an
+older commit's line is a retired key, read as history: it named which ARs fired
+at that commit, by [DEV.md § ceremony](../../../DEV.md#ceremony)'s table. The
+table defines each value, not its procedure: the lite Phase 0, paths A and B and
+the Phase 0 opt-outs are in
 [the `phase-0` skill § Paths A, B and lite](../phase-0/SKILL.md#paths-a-b-and-lite);
-the per-commit review is a review node of
+in trial work the per-commit review is a review node of
 [the `adversarial-review` skill](../adversarial-review/SKILL.md#review-nodes--trial-work-only);
 the property and Stryker steps outside Phase 0 are
-[the `one-shot` skill](../one-shot/SKILL.md)'s. From the cutover `ceremony`
-retires and every dial is recorded, an unset one at its default.
+[the `one-shot` skill](../one-shot/SKILL.md)'s.
 
 The commit-msg hook finds the line by `work:` … `twin-doc:` … the direction word
 (`scripts/lib/check-commit-message/find-settings-line.mjs`) and checks only that
 `work` and `twin-doc` carry a value; beyond those it parses only an optional
-`ceremony`, so a missing or misspelt dial — or an empty `twin-doc:` followed by
-a dial — passes it: check the line yourself.
+`ceremony`, the retired key older lines carry, so a missing or misspelt dial —
+or an empty `twin-doc:` followed by a dial — passes it: check the line yourself.

@@ -882,11 +882,16 @@ lightweight mode.
 > increment or per campaign.** Which ARs fire at each level, and the default,
 > are stated once in
 > [DEV.md § Work routing and ceremony](./DEV.md#work-routing-and-ceremony). **No
-> level removes AR-5.** If you find yourself reasoning about why this particular
-> case needs less review, that reasoning is the signal it needs more. Never
-> split a worker mid-triangulation: the clean commit boundary is the clean
-> delegation boundary (the same rule as cold-start's "never hand off between a
-> red test and its green"). Order the DAG bottom-up — leaf → engine → API, per
+> level removes AR-5.** (Superseded for all work in its level: `ceremony`
+> retires, and the dials are the human's, set per piece of work and never set or
+> lowered by you —
+> [the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line);
+> the ban on agent-side lightening still binds.) If you find yourself reasoning
+> about why this particular case needs less review, that reasoning is the signal
+> it needs more. Never split a worker mid-triangulation: the clean commit
+> boundary is the clean delegation boundary (the same rule as cold-start's
+> "never hand off between a red test and its green"). Order the DAG bottom-up —
+> leaf → engine → API, per
 > [§ Dependency-order coverage](./.claude/skills/conventions/testing.md#dependency-order-coverage)
 > — and parallelize only across subtrees already committed-and-covered that pass
 > the guard.
@@ -1012,9 +1017,11 @@ Project-specific reinforcements that always apply when working in this codebase:
   [DEV.md § Sourced claims](./DEV.md#sourced-claims).
 - **You may say anything whose worst case is more expense. You may never say
   anything whose worst case is fewer gates.** Naming a model is a resource call
-  and is yours to make; `ceremony` is not. Full rule — including what a
-  downgrade must name, and why "this increment is mechanical" is a banned route
-  rather than a banned conclusion:
+  and is yours to make; `ceremony` is not (superseded for all work: the dials
+  replace it, and none is yours to set —
+  [the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)).
+  Full rule — including what a downgrade must name, and why "this increment is
+  mechanical" is a banned route rather than a banned conclusion:
   [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
 
 Certainty quantification is mandatory in: AR verdict reporting, plan-mode
@@ -1128,6 +1135,18 @@ roster. The canonical roster table, the tier reasoning, and the inherit caveat
 live in [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
 
 ## Work routing and ceremony
+
+> **Superseded for all work** in its `ceremony`: it retires, and every commit
+> records the human's dials — `ddd`, `tests`, `review`, `security` — an unset
+> one at its default, in the form
+> [the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)
+> gives in place of the default and the example line below. You never set or
+> lower a dial; at Phase 0 you ask for each one not set, recommending its
+> default
+> ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)),
+> and the twin ask resolves its silence as a dial does, to its own default, its
+> bound where a twin exists included
+> ([the `phase-0` skill § 0.2](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)).
 
 Two questions govern every piece of work here — **what kind of work is this**,
 and **how heavily is it reviewed** — and they are answered in one place:

@@ -28,19 +28,20 @@ no floor tables and no counts. A drop may cite no value to a lean agent;
 "cleaner" alone is still not a reason. A removal a standing rule requires — the
 task references
 [DEV.md § No task references in module docs or code](../../../DEV.md#no-task-references-in-module-docs-or-code)
-takes out of a touched file, or the rulings and history
-[DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance) sends from an
-entry of
-[HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale) to
-git — is listed once per file, as a class: the rule and the file, and for
-rulings and history also the commits that put them there; the diff is the item
-list. The class covers only the removed runs that rule requires; any other
-removed run in that file is listed by itself. Merges and rewords are accounted
-in the plan's word-diff account and handed to the reviewer
-([§ Pivot, not summary](#pivot-not-summary), mechanism 3). Silent loss (content
-present at baseline, absent in the result, unlisted) is a defect of the same
-severity as a failing test. The corollary covers updates: an edit that removes
-content from a `README.md`, `DOCS.md`, or `types.ts` follows the same listing.
+takes out of a touched file, the inline ruling citations
+[DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance) sheds from a
+touched governance document, or the rulings and history it sends from an entry
+of [HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale)
+to git — is listed once per file, as a class: the rule requiring it and the
+file, and for an entry's rulings and history also the commits that put them
+there; the diff is the item list. The class covers only the removed runs that
+rule requires; any other removed run in that file is listed by itself. Merges
+and rewords are accounted in the plan's word-diff account and handed to the
+reviewer ([§ Pivot, not summary](#pivot-not-summary), mechanism 3). Silent loss
+(content present at baseline, absent in the result, unlisted) is a defect of the
+same severity as a failing test. The corollary covers updates: an edit that
+removes content from a `README.md`, `DOCS.md`, or `types.ts` follows the same
+listing.
 
 The list is built from the baseline diff by hand: diff the source at baseline
 against the destination set and account for every heading, term, constraint,
@@ -67,9 +68,8 @@ deletion is listed as dropped like any other removal.
 - It is temporary and bound to the task: it lives in the task's plan or handoff
   and is deleted when the task ends. Its open lines move to the backlog; its
   rules move into the documents they govern, and its rulings to their homes —
-  inline in a governance document other than a skill or an agent definition; the
-  commit body for a rule in a module's documentation or code, and for a rule in
-  a skill or an agent definition, whose reason goes to
+  the commit body, with the rule's reason in the document it governs or, for a
+  rule in a skill or an agent definition, in
   [HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale)
   ([§ Ruling provenance](../../../DEV.md#ruling-provenance)).
 - The task is done when every line has a disposition and the re-run lister finds
@@ -97,13 +97,13 @@ the voice, the aside — those stay, and where the pivot adds a fact the passage
 grows by that fact. One sentence three ways, after a directory rename (an
 illustration, not a quotation):
 
-- the baseline: "A container directory carries a `README.md` and no `DOCS.md`
-  (human ruling 2026-09-21: 'detailed enough to carry context for a cold-start
-  agent, not just stubby-stubs'); `lenses/lib/scheme-drawings/` is one."
+- the baseline: "A container directory carries a `README.md` and no `DOCS.md`,
+  its README detailed enough to carry context for a cold-start agent, not just
+  stubby-stubs; `lenses/lib/scheme-drawings/` is one."
 - a summary: "Container directories get a README, no DOCS."
-- the pivot: "A container directory carries a `README.md` and no `DOCS.md`
-  (human ruling 2026-09-21: 'detailed enough to carry context for a cold-start
-  agent, not just stubby-stubs'); `languages/scm/lenses/lib/drawings/` is one."
+- the pivot: "A container directory carries a `README.md` and no `DOCS.md`, its
+  README detailed enough to carry context for a cold-start agent, not just
+  stubby-stubs; `languages/scm/lenses/lib/drawings/` is one."
 
 Nine mechanisms follow. Each is a command or a step the author runs, except the
 fifth, which is a judgement, and it is the reviewer's to make blind.
@@ -122,12 +122,12 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
    `human ruling` citations. After the rewrite each count is at or above its
    baseline; a decrease is a line in the plan quoting the dropped words and the
    reason — except a removal a standing rule requires
-   ([§ Large-task discipline](#large-task-discipline) names the two): there the
+   ([§ Large-task discipline](#large-task-discipline) names them): there the
    removed runs leave the floors, one class line per file lists them, and what
    must survive is the reason each carried. A floor is not a goal — growth is a
-   path, an example or, in a governance document, a quoted ruling (in
+   path, an example or, in
    [HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale),
-   only the human's words that are the reason), never an adjective — and a floor
+   the human's words where they are the reason, never an adjective — and a floor
    held discharges nothing below it: an empty mechanical listing never
    discharges the list.
 3. **Account for every removed word-run.**
@@ -148,16 +148,18 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
    colon; no Overview or Summary heading the baseline lacked; no sentence
    restating its neighbour; no table cell shortened, no two lists merged, no
    section "tightened", no example generalised away, no quoted ruling or reason
-   paraphrased (a citation the task-reference rule removes goes whole, and its
-   reason stays in its own words); nothing dropped as "redundant" — two
-   documents read cold may say the same thing on purpose.
+   paraphrased (a citation the task-reference rule or
+   [§ Ruling provenance](../../../DEV.md#ruling-provenance) removes goes whole,
+   but for the sign it keeps, and its reason stays in its own words); nothing
+   dropped as "redundant" — two documents read cold may say the same thing on
+   purpose.
 5. **Keep the voice, and let the reviewer test it blind.** Present tense; a
-   concrete path, a present-tense reason or, in a governance document, the
-   human's quoted words — in
+   concrete path, a present-tense reason or, in
    [HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale),
-   only where they are the reason — in nearly every sentence; an aside where the
-   reason is not obvious. AR-5 is handed the result without the diff and asked
-   which sentences are new; each right guess is a seam, fixed.
+   the human's quoted words where they are the reason — in nearly every
+   sentence; an aside where the reason is not obvious. AR-5 is handed the result
+   without the diff and asked which sentences are new; each right guess is a
+   seam, fixed.
 6. **The cold-reader test, both sides.** For any rewrite whose word-diff removes
    a whole sentence: two context-free agents — one handed the baseline document,
    one the rewrite — answer the same list of reader questions, the questions a

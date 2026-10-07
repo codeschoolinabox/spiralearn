@@ -175,12 +175,11 @@ container directory has a `README.md` alone (the rule below):
 - A **container directory** — one that holds modules and no machinery of its
   own: `contracts/`, `lenses/`, `languages/`, `languages/<id>/`, the kind
   directories under a language (`lenses/`, `evaluators/`, `levels/`), the `lib/`
-  shelves — carries a `README.md` and **no `DOCS.md`** (human ruling 2026-09-21:
-  container directories get a README, no DOCS, "detailed enough to carry context
-  for a cold-start agent, not just stubby-stubs"). Its README is written for a
-  cold start: which decisions shaped the directory and why each is the right
-  choice; what its members are and why each is here; where a reader goes next. A
-  `DOCS.md` holds an architectural sketch and a data-flow diagram, and a
+  shelves — carries a `README.md` and **no `DOCS.md`**. Its README is written
+  for a cold start, detailed enough to carry context for a cold-start agent, not
+  just stubby-stubs: which decisions shaped the directory and why each is the
+  right choice; what its members are and why each is here; where a reader goes
+  next. A `DOCS.md` holds an architectural sketch and a data-flow diagram, and a
   container has no data flow to draw. The package README's glossary entry
   _container directory_ states the same rule (its list omits the kind
   directories under a language, which this rule names; U0 reconciles the entry);
@@ -201,8 +200,7 @@ container directory has a `README.md` alone (the rule below):
   such as `src/lib/study-lenses/lib/utils/` — whose entries are single-file
   leaves documents each leaf in its `README.md` and owes no `DOCS.md`; a leaf
   that grows into several files serving one contract becomes a module and owes
-  its own (human ruling 2026-09-23, adopting the two clauses the package sketch
-  stated first: "Adopt both into DEV.md").
+  its own.
 - `DOCS.md` captures the "why" — tradeoffs, alternatives considered,
   constraints, and the **data flow diagram**
   ([its rules](./.claude/skills/phase-0/docs-sketch.md#data-flow-diagram)) for
@@ -476,9 +474,9 @@ form. Measured on one phrase in this file, the three instruments returned 5, 7
 and 8; only the last is right.
 
 The four written surfaces where this is auditable are **plan files, AR reports,
-handoffs, and the repository's documents** (human rulings 2026-09-23 and
-2026-09-24). A commit body names the gates it ran without tags, and chat is not
-required to carry them — chat is not auditable and never will be.
+handoffs, and the repository's documents**. A commit body names the gates it ran
+without tags, and chat is not required to carry them — the human's exemptions;
+chat is not auditable and never will be.
 
 ### Ruling provenance
 
@@ -496,18 +494,39 @@ Three homes already exist; **add no new file**:
   diff.
 - **The commit body that applies the ruling**, for a rule in a module's
   documentation or code — its `README.md`, `DOCS.md`, a twin, `types.ts` or any
-  code comment. The document states the rule and why it is the right choice; the
-  commit body carries the human's words and the date
-  ([§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)).
-  A rule in a governance document (the list closes
+  code comment — and for a rule in a governance document (the list closes
   [§ No task references in module docs or code](#no-task-references-in-module-docs-or-code))
-  keeps a dated inline `(human ruling YYYY-MM-DD)` parenthetical **in the
-  document the ruling governs**, except a rule in a skill or an agent
-  definition, whose ruling is in the commit body that lands it and whose reason
-  is in HUMANS.md (the next home). A ruling whose end-state home does not exist
-  yet rides its campaign's own durable artifact — a spec, a ledger, a brief —
-  and its rule moves into that document when it is written; the campaign's
-  closing commit body enumerates what went where (human ruling 2026-08-06).
+  other than HUMANS.md, which keeps the human's words where they are the reason
+  (the third home) and whose own rulings are in the commit body too. The
+  document states the rule and — but for a skill or an agent definition, whose
+  reason is in HUMANS.md — why it is the right choice; the commit body carries
+  the human's words and the date
+  ([§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)).
+  **A governance document other than HUMANS.md carries no inline citation of a
+  human ruling** — `(human ruling YYYY-MM-DD)` in any of its forms: plural,
+  several dates, a date alone, the human's words or the ruling's history beside
+  it; the citation is all a parenthetical says about the ruling, and a pointer
+  or a record that is not a ruling stays. One that still holds one sheds it,
+  with every other in the file, in the next commit that changes the file's
+  content — the human's accepted risk: each reason stays, in the present tense
+  and in its own words where they stand alone; words that already say whose
+  decision a rule is ("the human's", "an agent never …") stay too, as
+  [§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)
+  keeps them. **A shed leaves "the human's" beside a rule that lightens, skips
+  or switches off a gate, a check or a review, exempts something from one, or
+  accepts a risk, where the citation was that rule's only sign in the file**, in
+  one form — undated, beside the rule: the human's setting, rule, choice,
+  exemption or accepted risk — and a rule of that kind written from now on
+  carries the same sign. The sign is written only with its ruling found — the
+  citation the shed removes, or the human's words in the body of the commit that
+  writes the rule; an older rule without one is not thereby an agent's, and is
+  never signed on an agent's reading. The commit body lists the removals once
+  per file, as a class — the rule requiring them and the file — as
+  [§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)
+  gives it for a module's docs. A ruling whose end-state home does not exist yet
+  rides its campaign's own durable artifact — a spec, a ledger, a brief — and
+  its rule moves into that document when it is written; the campaign's closing
+  commit body enumerates what went where.
 - For a rule that lives in a skill or an agent definition under `.claude/`, an
   entry in [HUMANS.md § Governance rationale](./HUMANS.md#governance-rationale),
   under the skill's or agent's name and beside a link to the rule: the skill or
@@ -522,24 +541,26 @@ Three homes already exist; **add no new file**:
   how the rule got here, the order its reviews were adopted in, "moved from"
   notes and the human's words that are not the reason stay in git; a
   present-tense claim an entry keeps that rests on repo state carries the
-  command that re-measures it ([§ Sourced claims](#sourced-claims)), not a count
-  (human rulings 2026-10-04: "it's bloaty already, no human will read it all,
-  and it risks going so stale" and "that file is meant for humans to learn why
-  this repository's workflows & conventions are the way they are (not the
-  history that got here!) and help them work agentially within this codebase.";
-  2026-10-02: "Widen to skills + agents (Recommended)"). An entry written before
+  command that re-measures it ([§ Sourced claims](#sourced-claims)), not a
+  count. HUMANS.md is meant for humans to learn why this repository's workflows
+  & conventions are the way they are (not the history that got here) and to help
+  them work agentially within this codebase; no human will read it all, and
+  anything beyond that is bloat that risks going stale. An entry written before
   this shape takes it when it is next edited.
 
-`git grep -n 'human ruling'` and `git grep -n 'PINNED('` are the two
-working-tree lookups: the first finds a ruling behind a rule in a governance
-document that keeps its rulings inline, and the second a settled assertion. A
-ruling behind a module's documentation or code, behind a pinned marker, or
-behind a rule in a skill or an agent definition, is found from the rule's own
-words in the file it governs:
+`git grep -n 'human ruling' -- DEV.md 'AGENTS*.md' CLAUDE.md CONTRIBUTING.md CODE-OF-CONDUCT.md .claude`
+and `git grep -n 'PINNED('` are the two working-tree lookups: the first lists
+the citations a governance document has not yet shed, beside the passages that
+only name the phrase — run without its paths it also lists the module docs and
+code a touch has not yet cleaned, HUMANS.md and plan artifacts — and the second
+a settled assertion. A ruling behind a module's documentation or code, behind a
+pinned marker, or behind a rule in any governance document, is found from the
+rule's own words in the file it governs:
 `git log --follow -G '<a few words of the rule, from one line, with no quote mark or regex metacharacter>' -p -- <file>`
 lists every commit that changed a line carrying them, across renames — the
-oldest wrote the rule, and each diff shows the line's earlier forms, dated
-citations included.
+oldest wrote the line — the rule itself, the move that brought it in, or the
+reword that brought those words in — and each diff shows the line's earlier
+forms, dated citations included.
 `git log -F --grep '<a fragment of the human's words, with no quote mark>'`
 finds a ruling by its wording in a commit body; a body wraps, so the fragment
 must sit on one body line. A ruling that
@@ -571,25 +592,20 @@ comments and test titles included (JSDoc, line and block comments, `#` comments,
 `describe` and `it` names), say the way things are and why that is the right
 choice. They name no task: no review or finding (`AR-5 BLOCKER 1`), no ruling,
 ruling id or ruling date (`(human ruling …)`, `R-8`), no campaign, increment,
-wave, ledger row, plan or handoff. That history lives in commit bodies (human
-rulings 2026-10-01: "these comments seem like bloat and drift-risks. ban on
-touch"; 2026-10-03: "code + modules I think.", "all docs should imo list the way
-things are and why thats the right choice, not the history or along-the-way
-hcoices." and "commit messages can store that"; 2026-10-04, on which
-directories: "Every code directory's (Recommended)").
+wave, ledger row, plan or handoff. That history lives in commit bodies: in a
+module's docs or code it is bloat and a drift risk.
 
-The rule binds **on touch, per file** (human ruling 2026-10-03: "The whole file
-(Recommended)"): a commit that changes such a file's content — a fix, a link or
-import re-point, a reflow — leaves the whole file with no task reference; a
-rename or move that leaves the content unchanged is not a touch (human ruling
-2026-10-04: "Any content edit (Recommended)"). Each reason a reference carried
-stays, in the present tense and in its own words where they stand alone; the
-who, the when and the task go. Whose decision a thing is — "the human's", "an
-agent never …" — is a standing rule, not history, and stays. A pinned marker is
-reworded to the rule alone, never removed
-([§ Pinned expectations](#pinned-expectations)). A file nobody touches keeps its
-references until someone does. The commit body lists the removals once per file,
-as a class — the rule and the file — and the diff is the item list
+The rule binds **on touch, per file**: a commit that changes such a file's
+content — a fix, a link or import re-point, a reflow — leaves the whole file
+with no task reference; a rename or move that leaves the content unchanged is
+not a touch. Each reason a reference carried stays, in the present tense and in
+its own words where they stand alone; the who, the when and the task go. Whose
+decision a thing is — "the human's", "an agent never …" — is a standing rule,
+not history, and stays. A pinned marker is reworded to the rule alone, never
+removed ([§ Pinned expectations](#pinned-expectations)). A file nobody touches
+keeps its references until someone does — the human's accepted risk. The commit
+body lists the removals once per file, as a class — the rule requiring them and
+the file — and the diff is the item list
 ([the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline));
 the `-G` lookup in [§ Ruling provenance](#ruling-provenance) finds the commits
 behind a line, and `git log --follow -p -S 'human ruling' -- <file>` lists every
@@ -600,10 +616,14 @@ files, `HUMANS.md`, `CONTRIBUTING.md`, `CODE-OF-CONDUCT.md`,
 `.claude/README.md`, and the skills and agent definitions under `.claude/`. They
 describe process as their end-state contract — as
 [§ What goes in docs vs. plans vs. handoffs](#what-goes-in-docs-vs-plans-vs-handoffs)
-says of the root ones — and when a rule's section moves into a skill, its reason
-moves to HUMANS.md and its ruling to the commit body
-([§ Ruling provenance](#ruling-provenance)). Curriculum content under
-`spiralearn/` is outside it too.
+says of the root ones. Their rulings follow
+[§ Ruling provenance](#ruling-provenance): who ruled and when are in the commit
+body — inline only in HUMANS.md, outside its
+[§ Governance rationale](./HUMANS.md#governance-rationale) entries — and the
+human's words stay quoted and attributed in a governance document only in
+HUMANS.md, where they are the reason; when a rule's section moves into a skill,
+its reason moves to HUMANS.md and its ruling, where the section still cites one,
+to the commit body. Curriculum content under `spiralearn/` is outside it too.
 
 ## Work routing and ceremony
 
@@ -653,24 +673,22 @@ and "curriculum work"; the record key is `work:`.
 whole reason they are two kinds:**
 
 - **Software work** owes the **machine** and the **user** — one F-twin and one
-  V-twin — and may additionally owe a written account of its **data** (human
-  ruling 2026-09-01). That third document adds no third _stance_: F and V remain
-  the pair, and `twin-doc` is a documentation axis that never asserts who holds
-  what (the blockquote closing
+  V-twin — and may additionally owe a written account of its **data**. That
+  third document adds no third _stance_: F and V remain the pair, and `twin-doc`
+  is a documentation axis that never asserts who holds what (the blockquote
+  closing
   [`phase-0` twins.md § The twin-doc value](./.claude/skills/phase-0/twins.md#the-twin-doc-value)).
   What it adds is a third thing that can be modelled — the water, as well as the
   plumbing and the person.
 - **Curriculum work** owes the **learner** and the **teacher** — two audiences
   of one artifact, and two genuinely different twinnings, not two readings of
-  one (human ruling 2026-08-04). A teacher running material in class needs
-  pacing, stuck-points and a misconception watch-list; a learner needs the
-  explanation and the exercises.
-- **Curriculum work's F-twin is real but second-order** (human ruling
-  2026-08-04). You do not twin the notional machine directly; you twin **the
-  learner's and the teacher's twinning of it** — what models they will form, and
-  which wrong ones produce right answers for a while. That is the curriculum's
-  own two-layer misconception mechanism, and it is why a misconception
-  watch-list is an NM artifact. So
+  one. A teacher running material in class needs pacing, stuck-points and a
+  misconception watch-list; a learner needs the explanation and the exercises.
+- **Curriculum work's F-twin is real but second-order**. You do not twin the
+  notional machine directly; you twin **the learner's and the teacher's twinning
+  of it** — what models they will form, and which wrong ones produce right
+  answers for a while. That is the curriculum's own two-layer misconception
+  mechanism, and it is why a misconception watch-list is an NM artifact. So
   `spiralearn/frogramming-and-vibetoading/ontology.md` § 4's both-hats
   requirement is satisfied by **nesting**, not by a third twin.
 
@@ -689,7 +707,7 @@ whole reason they are two kinds:**
 | **`medium`** _(default)_ | **AR-1 · AR-3 · AR-5** — the design gate, the test challenge, the drift read |
 | `light`                  | AR-5 only                                                                    |
 
-`medium`'s row is the human's (human ruling 2026-09-23: "1+3+5").
+`medium`'s row is the human's.
 
 **No value removes AR-5.** When its floor fires is stated once, in
 [§ AR-5: Pre-Merge Review](#ar-5-pre-merge-review)'s **Trigger** line — a second
@@ -700,16 +718,15 @@ trigger already missed it.
 a doc comment, a move or a deletion included — at every level; at `full`, a
 `DOCS.md` sketch change fires it too. Documentation-only work — a changeset
 touching no `types.ts` — never triggers it below `full`. AR-4 fires only at
-`full`** (human rulings 2026-09-23: "Fires when types.ts changes"; "Slim it,
-full-only"; 2026-09-24: "Full also on sketch change"; "types.ts wins").
+`full`** — each of these the human's setting.
 
 **Ceremony is the human's to set, per increment or per campaign — the agent
-never states it and never lowers it** (human ruling 2026-08-04). This is the
-same rule as "no agent-side lightening"; what changed is that the level is now
-explicit rather than assumed. An agent may state **two** of the other three
-answers — the kind of work and prospective/retrospective — because their
-defaults are safe by construction. **It may not state `ceremony`.** `twin-doc`
-it **asks** for and records, including the default when no answer comes
+never states it and never lowers it**. This is the same rule as "no agent-side
+lightening"; what changed is that the level is now explicit rather than assumed.
+An agent may state **two** of the other three answers — the kind of work and
+prospective/retrospective — because their defaults are safe by construction.
+**It may not state `ceremony`.** `twin-doc` it **asks** for and records,
+including the default when no answer comes
 ([the `phase-0` skill § 0.2](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)'s
 twin ask). When no answer comes to the ceremony question, the settings line
 ships `ceremony` unset rather than filled: unlike `twin-doc`, this axis has no
@@ -758,18 +775,17 @@ documentation-only campaign running `full` or `medium` must name its real gate
 set explicitly rather than assume one.
 
 **The gate set docs-only work has actually used, twice, and may adopt by citing
-it** (human ruling 2026-07-30, followed 2026-08-05; narrowed 2026-09-23, amended
-2026-09-24): **AR-1 on the content of each documentation commit-group, and AR-5
-over the campaign's own SHA list.** Those campaigns also ran AR-2 where a sketch
-or structural artifact was among the changed files; it now fires on
-documentation-only work only at `full`, when a `DOCS.md` sketch changes, since
-such work changes no `types.ts` (human rulings 2026-09-23 and 2026-09-24). AR-3
-and AR-4 are `n/a` and the settings line says so — a documentation change has no
-failing test to challenge and no implementation to audit, so declaring them
-fired would be ceremony-without-substance. A campaign whose changeset also
-touches source declares that increment under the ordinary set. This is a
-followed precedent, not yet a universal rule: name the set in the campaign's own
-record either way.
+it** — the human's exemption, though not yet a universal rule (below): **AR-1 on
+the content of each documentation commit-group, and AR-5 over the campaign's own
+SHA list.** Those campaigns also ran AR-2 where a sketch or structural artifact
+was among the changed files; it now fires on documentation-only work only at
+`full`, when a `DOCS.md` sketch changes, since such work changes no `types.ts` —
+the human's setting. AR-3 and AR-4 are `n/a` and the settings line says so — a
+documentation change has no failing test to challenge and no implementation to
+audit, so declaring them fired would be ceremony-without-substance. A campaign
+whose changeset also touches source declares that increment under the ordinary
+set. This is a followed precedent, not yet a universal rule: name the set in the
+campaign's own record either way.
 
 **Three known gaps in this section, recorded so they are not rediscovered as
 defects** (raised 2026-08-05, still open):
@@ -834,17 +850,17 @@ than assumed.
   should have none.
 - **The human sets `ceremony`**, and the agent never states it and never lowers
   it.
-- **`twin-doc` is `asked`** — a third category alongside stated and set (human
-  ruling 2026-08-11, the epistemology strip): **asked of the human, recorded by
-  the agent, and agent-statable only at its default.** Phase 0 step 0.2 puts the
-  question; the agent records what comes back, **including `none` when nothing
-  does**. The question, its branches, and what silence means are stated once, at
+- **`twin-doc` is `asked`** — a third category alongside stated and set: **asked
+  of the human, recorded by the agent, and agent-statable only at its default.**
+  Phase 0 step 0.2 puts the question; the agent records what comes back,
+  **including `none` when nothing does** — the human's rule. The question, its
+  branches, and what silence means are stated once, at
   [the `phase-0` skill § 0.2](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)'s
   twin ask.
 
-**Outside Phase 0 there is no twin ask** (human ruling 2026-08-13). The settings
-line is recorded on **every** commit, but the twin ask fires only where Phase 0
-does — and a trivial fix, a single-file edit with no public-API surface, or a
+**Outside Phase 0 there is no twin ask** — the human's rule. The settings line
+is recorded on **every** commit, but the twin ask fires only where Phase 0 does
+— and a trivial fix, a single-file edit with no public-API surface, or a
 correction inside an existing contract is not Phase-0 work in the first place.
 On those increments **the value is not re-decided: the commit carries the
 module's standing value from when it was established, and `none` where none was
@@ -892,9 +908,9 @@ the copies kept in step — is in
 - **A review's changeset is a SHA list, not `baseline..HEAD`.** Foreign commits
   land between a campaign's own commits faster than any range survives — one
   wave measured 38, 44, 46 and 49 foreign commits behind the same baseline
-  within a single day (human ruling 2026-08-05). So the dispatching agent hands
-  the reviewer **the campaign's own SHAs** and states that the range form is
-  overridden **in the prompt**; `.claude/agents/ar-5.md` and
+  within a single day. So the dispatching agent hands the reviewer **the
+  campaign's own SHAs** and states that the range form is overridden **in the
+  prompt** — the human's choice; `.claude/agents/ar-5.md` and
   [§ AR-5: Pre-Merge Review](#ar-5-pre-merge-review)'s _Provide to agent_ line
   both still describe the range, and neither is edited to suit one campaign. Per
   commit, `git show -M <sha>` carries the body, the rename similarity indices
@@ -1042,13 +1058,12 @@ elsewhere in this file "pin" means a _model pin_
 ([§ Sub-model dispatch](#sub-model-dispatch)); a pinned expectation is a
 different concept — a test-level ruling marker.
 
-**A marker cites what a reader can grep TODAY** (human ruling 2026-07-30). The
-reason inside the parentheses states the rule the assertion answers to, in
-enough words to stand alone; a pointer to a document, an increment id, or a
-review round is not a citation, because the reader in front of the assertion
-cannot resolve it. Name the rule alone — not its date, its review or the file
-(human ruling 2026-10-03: "The rule alone (Recommended)"): who settled it and
-when is in the commits that wrote the marker's line, a body or a diff —
+**A marker cites what a reader can grep TODAY**. The reason inside the
+parentheses states the rule the assertion answers to, in enough words to stand
+alone; a pointer to a document, an increment id, or a review round is not a
+citation, because the reader in front of the assertion cannot resolve it. Name
+the rule alone — not its date, its review or the file: who settled it and when
+is in the commits that wrote the marker's line, a body or a diff —
 `git log --follow -G '<a few words of the rule, from one line, with no quote mark or regex metacharacter>' -p -- <test file>`.
 A marker in the older form, `PINNED(AR-4 2026-07-29: …)`, is reworded to the
 rule alone when its file is touched
@@ -1057,14 +1072,13 @@ the pin check counts a reworded marker as one removed and one added, so a
 rewording that keeps the rule and the assertion below it unchanged owes no
 `pin-change:` line; one that changes either is an inversion and owes it.
 
-**The pin check guards removal; plant pins again** (human ruling 2026-09-28,
-"Pin check re-arms pins", which retires the 2026-08-06 no-new-pins rule for
-guard-down periods — its premise, an unregistered pinned-guard, went with the
-hook). A commit that removes a marker is blocked unless its body carries
-`pin-change:`; an assertion inverted under a marker kept verbatim passes the
-check, and reviewers hold it. What else it counts and misses — a moved or
-reworded marker, a removal offset by one added elsewhere, an amend, a commit
-whose hooks were skipped, and whether the cited sign-off exists — is stated in
+**The pin check guards removal; plant pins again**: no guard-down period bars a
+new marker, since the hook that had one is gone. A commit that removes a marker
+is blocked unless its body carries `pin-change:`; an assertion inverted under a
+marker kept verbatim passes the check, and reviewers hold it. What else it
+counts and misses — a moved or reworded marker, a removal offset by one added
+elsewhere, an amend, a commit whose hooks were skipped, and whether the cited
+sign-off exists — is stated in
 [scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker).
 The sign-off obligation is a rule about inverting a ruling, not a property of
 any hook, and binds whether or not anything mechanical is watching.
@@ -1471,15 +1485,14 @@ reports
 
 ### AR-2: Architectural Sketch Challenge
 
-**Trigger:** Whenever a `types.ts` changes, at any ceremony level (human ruling
-2026-09-23): in Phase 0, after the architectural sketch is written in DOCS.md
-inside 0.3, before the review-and-commit that closes Phase 0; outside Phase 0,
-before the commit that changes the `types.ts` — any change, a doc comment, a
-move or a deletion included; at `full`, also before a commit that changes a
-`DOCS.md` sketch (human rulings 2026-09-24). Documentation-only work — a
-changeset touching no `types.ts` — never triggers it below `full`. **Skip:**
-Only when the human explicitly opts out — no level removes the `types.ts`
-trigger.
+**Trigger:** Whenever a `types.ts` changes, at any ceremony level: in Phase 0,
+after the architectural sketch is written in DOCS.md inside 0.3, before the
+review-and-commit that closes Phase 0; outside Phase 0, before the commit that
+changes the `types.ts` — any change, a doc comment, a move or a deletion
+included; at `full`, also before a commit that changes a `DOCS.md` sketch.
+Documentation-only work — a changeset touching no `types.ts` — never triggers it
+below `full`. **Skip:** Only when the human explicitly opts out — no level
+removes the `types.ts` trigger.
 
 Focus areas: in the
 [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#ar-2-architectural-sketch-challenge).
@@ -1489,8 +1502,7 @@ Focus areas: in the
 beside it, a deleted `types.ts`, a sketch change in a module with no `types.ts`
 — or the commit spans several modules**, the dispatching agent **names the input
 in the prompt** — a reviewer left to invent its own input reviews something
-nobody chose (recorded 2026-08-13, the third docs-only campaign to hit this;
-re-pointed to the new trigger, human ruling 2026-09-24).
+nobody chose (recorded 2026-08-13, the third docs-only campaign to hit this).
 
 ### AR-3: Test Strategy Challenge
 
@@ -1627,9 +1639,8 @@ scope; anything you could fix now is not a `DOCS-FLAG`.
 _(This definition is the surviving content of a retired skill, which was the
 only document in the repository that defined a marker this file already used. It
 was carried here on the rule that **a retirement may not leave undefined a
-convention `DEV.md` already uses** (human ruling 2026-08-05) — the rule this
-paragraph exists to satisfy, and the one a later retirement should check itself
-against.)_
+convention `DEV.md` already uses** — the rule this paragraph exists to satisfy,
+and the one a later retirement should check itself against.)_
 
 ### TypeScript Strict Mode
 
@@ -1675,13 +1686,11 @@ anything unless a matching rule is added too.
 
 The package's regions are `contracts/`, `lenses/`, `languages/<id>/` (one per
 language — `js`, `scm`), `orchestrate/`, the generic shelf `lib/` (the layout
-ruling of 2026-09-20/21, which the package README's § The shape of the package
-and the container READMEs state) and the package's shared-component shelf
-`components/`, a region before its first member (human ruling 2026-09-23,
-"yup").
+the package README's § The shape of the package and the container READMEs state)
+and the package's shared-component shelf `components/`, a region before its
+first member.
 
-**The shelf rule is up-or-across** (human rulings 2026-09-23: "Any directory",
-"Never-down only", "up-or-across"; the package README's glossary states it —
+**The shelf rule is up-or-across** (the package README's glossary states it —
 **shelf**, **up-or-across**, **shared component**). A shelf is a `lib/` or a
 `components/`, the shared machinery of the directory that holds it; any
 directory but the axis `languages/` may hold one. An importer takes from its own
@@ -1718,26 +1727,23 @@ lints fixtures against the live zones.
    import each other, at any depth. What two languages both need is generic and
    lives in `lib/`, or is a contract and lives in `contracts/`.
 
-**The package's `components/` edges** are three more zones (human ruling
-2026-09-23, "ok", on the agent's reading of "linting boundaries should also be
-updated accordingly"): `contracts/` and `lib/` never import `components/` —
-`contracts/` imports only `contracts/`, and a `lib/` holds no React — and
-`components/` imports only `lib/` and `contracts/`, since a component the
-orchestrator and the lenses share knows no language and no lens. Until a member
-exists the zone test holds these three by their shape on the live object.
+**The package's `components/` edges** are three more zones: `contracts/` and
+`lib/` never import `components/` — `contracts/` imports only `contracts/`, and
+a `lib/` holds no React — and `components/` imports only `lib/` and
+`contracts/`, since a component the orchestrator and the lenses share knows no
+language and no lens. Until a member exists the zone test holds these three by
+their shape on the live object.
 
 **The third tier is stated and not yet encoded:** `contracts/**` imports only
-`contracts/**` — "all contracts should be language-agnostic" (human ruling
-2026-09-22). Three edges still run from `contracts/` into `languages/js/` — the
-lens and evaluator contracts' `Facts` import, the level contract's
-`distilling`/`screening` types (ledger rows 112–114) — and each contract's Phase
-0 (U3, U4, U5) retires its own. Encode the tier when the last of them is gone;
-encoding it earlier would only be a standing red gate. The `execution-handle/`
-and `environment-refusal/` leaves, now in `languages/js/evaluators/lib/`
-("execution-handle and environment-refusal should move down. rule confirmed",
-human ruling 2026-09-23), import the evaluator contract's types (type-only) from
-`contracts/` — a language-to-contract edge tier 1 already allows, so nothing is
-left there for U4 to settle.
+`contracts/**` — all contracts should be language-agnostic. Three edges still
+run from `contracts/` into `languages/js/` — the lens and evaluator contracts'
+`Facts` import, the level contract's `distilling`/`screening` types (ledger rows
+112–114) — and each contract's Phase 0 (U3, U4, U5) retires its own. Encode the
+tier when the last of them is gone; encoding it earlier would only be a standing
+red gate. The `execution-handle/` and `environment-refusal/` leaves, now in
+`languages/js/evaluators/lib/`, import the evaluator contract's types
+(type-only) from `contracts/` — a language-to-contract edge tier 1 already
+allows, so nothing is left there for U4 to settle.
 
 ### Updating boundaries
 

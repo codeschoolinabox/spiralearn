@@ -579,11 +579,13 @@ agent claims things are done; you verify they actually are.
 - **"You ruled X" with no citation is the other tell.** Rulings live in
   `PINNED(...)` beside the assertion they settle — the rule there, its sign-off
   in the commits that wrote that line — or in the commit body that applied a
-  rule — in a module's docs or code, or in a skill or an agent definition (whose
-  reason is under [§ Governance rationale](#governance-rationale)) — or in a
-  dated `(human ruling YYYY-MM-DD)` line in the other governance documents
-  ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). Two greps find the
-  working-tree ones, `git grep -n 'human ruling'` and `git grep -n 'PINNED('`;
+  rule — in a module's docs or code, or in a governance document (a skill's or
+  an agent definition's reason is under
+  [§ Governance rationale](#governance-rationale))
+  ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)); a governance
+  document other than this file sheds a dated `(human ruling YYYY-MM-DD)` line
+  the next time a commit changes it. Two greps find the working-tree ones,
+  `git grep -n 'human ruling'` and `git grep -n 'PINNED('`;
   `git log --follow -G '<a few words of the rule, from one line, with no quote mark or regex metacharacter>' -p -- <file>`
   finds the commits behind the rest;
   `git log -F --grep '<a fragment of your words, from one body line, with no quote mark>'`
@@ -830,14 +832,15 @@ that section gives the lookups.
   [Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary),
   mechanism 2: the task references
   [DEV.md § No task references in module docs or code](./DEV.md#no-task-references-in-module-docs-or-code)
-  removes from a touched module doc or code file, and the rulings and history
-  [DEV.md § Ruling provenance](./DEV.md#ruling-provenance) sends from an entry
-  here to git, are listed once per file as a class, and no floor holds for those
-  runs — a floor meant to catch accidental loss would otherwise block the
-  removal a rule asks for; what must survive is each reason. In a commit body,
-  expect one class line per file naming the rule (for rulings and history, also
-  the commits that put them there); the diff is the item list, so ask for it
-  when you want the items.
+  removes from a touched module doc or code file, the inline ruling citations
+  [DEV.md § Ruling provenance](./DEV.md#ruling-provenance) sheds from a touched
+  governance document, and the rulings and history it sends from an entry here
+  to git, are listed once per file as a class, and no floor holds for those runs
+  — a floor meant to catch accidental loss would otherwise block the removal a
+  rule asks for; what must survive is each reason. In a commit body, expect one
+  class line per file naming the rule that requires the removal (for an entry's
+  rulings and history, also the commits that put them there); the diff is the
+  item list, so ask for it when you want the items.
 
 ### adversarial-review
 

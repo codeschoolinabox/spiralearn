@@ -49,11 +49,6 @@
  * @property {string} message Human-readable description naming the offending
  *   token and what was expected.
  *
- * @typedef {object} RosterRow
- * @property {string} name Registered reviewer name (`ar-1`…`ar-5`).
- * @property {string|null} model Explicit model pin, or `null` = inherit (no
- *   `model:` line in the agent frontmatter).
- *
  * @typedef {object} Claim
  * @property {string} path
  * @property {number} line

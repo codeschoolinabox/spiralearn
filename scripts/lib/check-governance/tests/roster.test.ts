@@ -15,7 +15,7 @@ function byPath(findings: { path: string }[]) {
 
 describe('checkRoster', () => {
 	describe('zero', () => {
-		it.skip('reports a missing reviewer agent when the corpus holds no agent file', () => {
+		it('reports a missing reviewer agent when the corpus holds no agent file', () => {
 			expect(checkRoster([])).toEqual([
 				{
 					path: '.claude/agents/reviewer.md',
@@ -29,7 +29,7 @@ describe('checkRoster', () => {
 	});
 
 	describe('one', () => {
-		it.skip('accepts a reviewer whose frontmatter names it and pins no model', () => {
+		it('accepts a reviewer whose frontmatter names it and pins no model', () => {
 			const reviewer = agentDoc(
 				'reviewer',
 				'name: reviewer\ntools: Read, Bash',
@@ -37,7 +37,7 @@ describe('checkRoster', () => {
 			expect(checkRoster([reviewer])).toEqual([]);
 		});
 
-		it.skip('accepts a reviewer whose model is inherit', () => {
+		it('accepts a reviewer whose model is inherit', () => {
 			const reviewer = agentDoc(
 				'reviewer',
 				'name: reviewer\nmodel: inherit\ntools: Read, Bash',
@@ -47,7 +47,7 @@ describe('checkRoster', () => {
 	});
 
 	describe('many', () => {
-		it.skip('accepts the real agent set, folded description and skills list included', () => {
+		it('accepts the real agent set, folded description and skills list included', () => {
 			const docs = [
 				agentDoc(
 					'reviewer',
@@ -62,7 +62,7 @@ describe('checkRoster', () => {
 			expect(checkRoster(docs)).toEqual([]);
 		});
 
-		it.skip('accepts a model pin on an agent other than the reviewer, the reviewer listed last', () => {
+		it('accepts a model pin on an agent other than the reviewer, the reviewer listed last', () => {
 			const docs = [
 				agentDoc('tdd-worker', "name: tdd-worker\nmodel: sonnet\ntools: '*'"),
 				agentDoc('reviewer', 'name: reviewer\ntools: Read, Bash'),
@@ -70,7 +70,7 @@ describe('checkRoster', () => {
 			expect(checkRoster(docs)).toEqual([]);
 		});
 
-		it.skip('reports the reviewer missing when other agent files remain', () => {
+		it('reports the reviewer missing when other agent files remain', () => {
 			const docs = [
 				agentDoc('tdd-worker', "name: tdd-worker\ntools: '*'"),
 				agentDoc('harness-probe', 'name: harness-probe\ntools: Read, Bash'),
@@ -83,7 +83,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports the pin of a reviewer listed after another agent', () => {
+		it('reports the pin of a reviewer listed after another agent', () => {
 			const docs = [
 				agentDoc('tdd-worker', "name: tdd-worker\ntools: '*'"),
 				agentDoc('reviewer', 'name: reviewer\nmodel: haiku\ntools: Read, Bash'),
@@ -96,7 +96,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports every finding, one per offending file', () => {
+		it('reports every finding, one per offending file', () => {
 			const docs = [
 				agentDoc('reviewer', 'name: reviewer\nmodel: opus\ntools: Read, Bash'),
 				agentDoc('tdd-worker', "name: builder\ntools: '*'"),
@@ -113,7 +113,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports a missing reviewer beside another file’s finding', () => {
+		it('reports a missing reviewer beside another file’s finding', () => {
 			const docs = [agentDoc('tdd-worker', "name: builder\ntools: '*'")];
 			expect(byPath(checkRoster(docs))).toEqual([
 				expect.objectContaining({
@@ -129,7 +129,7 @@ describe('checkRoster', () => {
 	});
 
 	describe('boundaries', () => {
-		it.skip('reports a reviewer that pins a model, at its model line', () => {
+		it('reports a reviewer that pins a model, at its model line', () => {
 			const reviewer = agentDoc(
 				'reviewer',
 				'name: reviewer\nmodel: sonnet\ntools: Read, Bash',
@@ -145,7 +145,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports a reviewer pin below a folded description, at the line it sits on', () => {
+		it('reports a reviewer pin below a folded description, at the line it sits on', () => {
 			const reviewer = agentDoc(
 				'reviewer',
 				'name: reviewer\ndescription:\n  The merged reviewer —\n  runs its review.\nmodel: sonnet\ntools: Read, Bash',
@@ -155,7 +155,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports a reviewer whose model key is empty', () => {
+		it('reports a reviewer whose model key is empty', () => {
 			const reviewer = agentDoc(
 				'reviewer',
 				'name: reviewer\nmodel:\ntools: Read, Bash',
@@ -168,7 +168,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports a reviewer model written on the line after its key', () => {
+		it('reports a reviewer model written on the line after its key', () => {
 			const reviewer = agentDoc(
 				'reviewer',
 				'name: reviewer\nmodel:\n  sonnet\ntools: Read, Bash',
@@ -181,7 +181,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports inherit written on the line after the reviewer model key', () => {
+		it('reports inherit written on the line after the reviewer model key', () => {
 			const reviewer = agentDoc(
 				'reviewer',
 				'name: reviewer\nmodel:\n  inherit\ntools: Read, Bash',
@@ -194,7 +194,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports a frontmatter key with no space after its colon as malformed', () => {
+		it('reports a frontmatter key with no space after its colon as malformed', () => {
 			const reviewer = agentDoc('reviewer', 'name:reviewer\ntools: Read, Bash');
 			expect(checkRoster([reviewer])).toEqual([
 				expect.objectContaining({
@@ -204,7 +204,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports an indented line under a reviewer model of inherit as a pin', () => {
+		it('reports an indented line under a reviewer model of inherit as a pin', () => {
 			const reviewer = agentDoc(
 				'reviewer',
 				'name: reviewer\nmodel: inherit\n  opus\ntools: Read, Bash',
@@ -217,7 +217,31 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('accepts keys of mixed case, digits, hyphens and underscores', () => {
+		it('names the indented line under a reviewer model of inherit in its message', () => {
+			const reviewer = agentDoc(
+				'reviewer',
+				'name: reviewer\nmodel: inherit\n  opus\ntools: Read, Bash',
+			);
+			expect(checkRoster([reviewer])).toEqual([
+				expect.objectContaining({
+					message: expect.stringContaining('"inherit opus"'),
+				}),
+			]);
+		});
+
+		it('names every indented line under an empty reviewer model key in its message', () => {
+			const reviewer = agentDoc(
+				'reviewer',
+				'name: reviewer\nmodel:\n  sonnet\n  opus\ntools: Read, Bash',
+			);
+			expect(checkRoster([reviewer])).toEqual([
+				expect.objectContaining({
+					message: expect.stringContaining('"sonnet opus"'),
+				}),
+			]);
+		});
+
+		it('accepts keys of mixed case, digits, hyphens and underscores', () => {
 			const reviewer = agentDoc(
 				'reviewer',
 				'name: reviewer\npermissionMode: plan\nallowed-tools: Read\ndisallowed_tools2: Write',
@@ -225,7 +249,7 @@ describe('checkRoster', () => {
 			expect(checkRoster([reviewer])).toEqual([]);
 		});
 
-		it.skip('reports a quoted inherit as a reviewer pin', () => {
+		it('reports a quoted inherit as a reviewer pin', () => {
 			const reviewer = agentDoc(
 				'reviewer',
 				'name: reviewer\nmodel: "inherit"\ntools: Read, Bash',
@@ -238,7 +262,20 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports a frontmatter name differing from the file stem, at the agent file', () => {
+		it('reports a reviewer model of inherit written two spaces after its colon', () => {
+			const reviewer = agentDoc(
+				'reviewer',
+				'name: reviewer\nmodel:  inherit\ntools: Read, Bash',
+			);
+			expect(checkRoster([reviewer])).toEqual([
+				expect.objectContaining({
+					path: '.claude/agents/reviewer.md',
+					line: 3,
+				}),
+			]);
+		});
+
+		it('reports a frontmatter name differing from the file stem, at the agent file', () => {
 			const docs = [
 				agentDoc('reviewer', 'name: reviewer\ntools: Read, Bash'),
 				agentDoc('tdd-worker', "name: builder\ntools: '*'"),
@@ -254,7 +291,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports a reviewer file whose name is not reviewer', () => {
+		it('reports a reviewer file whose name is not reviewer', () => {
 			const reviewer = agentDoc('reviewer', 'name: ar-5\ntools: Read, Bash');
 			expect(checkRoster([reviewer])).toEqual([
 				expect.objectContaining({
@@ -265,7 +302,49 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('ignores a file below the agents directory', () => {
+		it('reports a reviewer name that differs from its stem only in case', () => {
+			const reviewer = agentDoc(
+				'reviewer',
+				'name: Reviewer\ntools: Read, Bash',
+			);
+			expect(checkRoster([reviewer])).toEqual([
+				expect.objectContaining({
+					path: '.claude/agents/reviewer.md',
+					line: 2,
+				}),
+			]);
+		});
+
+		it('reports both a reviewer’s wrong name and its pin', () => {
+			const reviewer = agentDoc(
+				'reviewer',
+				'name: ar-5\nmodel: opus\ntools: Read, Bash',
+			);
+			expect(checkRoster([reviewer])).toEqual([
+				expect.objectContaining({
+					path: '.claude/agents/reviewer.md',
+					line: 2,
+				}),
+				expect.objectContaining({
+					path: '.claude/agents/reviewer.md',
+					line: 3,
+				}),
+			]);
+		});
+
+		it('accepts a thematic break below the closing fence', () => {
+			const docs = [
+				agentDoc('reviewer', 'name: reviewer\ntools: Read, Bash'),
+				parseDocument({
+					path: '.claude/agents/harness-probe.md',
+					content:
+						'---\nname: harness-probe\ntools: Read\n---\n\n# harness-probe\n\n---\n\nMore text.\n',
+				}),
+			];
+			expect(checkRoster(docs)).toEqual([]);
+		});
+
+		it('ignores a file below the agents directory', () => {
 			const docs = [
 				agentDoc('reviewer', 'name: reviewer\ntools: Read, Bash'),
 				parseDocument({
@@ -276,7 +355,7 @@ describe('checkRoster', () => {
 			expect(checkRoster(docs)).toEqual([]);
 		});
 
-		it.skip('reports the reviewer missing when only a nested reviewer file exists', () => {
+		it('reports the reviewer missing when only a nested reviewer file exists', () => {
 			const nested = parseDocument({
 				path: '.claude/agents/old/reviewer.md',
 				content: '---\nname: reviewer\n---\n',
@@ -289,7 +368,33 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports the reviewer missing when only a near-miss stem exists', () => {
+		it('reports the reviewer missing when only an agents folder below another directory holds one', () => {
+			const elsewhere = parseDocument({
+				path: 'scripts/fixtures/.claude/agents/reviewer.md',
+				content: '---\nname: reviewer\n---\n',
+			});
+			expect(checkRoster([elsewhere])).toEqual([
+				expect.objectContaining({
+					path: '.claude/agents/reviewer.md',
+					line: null,
+				}),
+			]);
+		});
+
+		it('reports the reviewer missing when only a file in a folder named reviewer.md exists', () => {
+			const inFolder = parseDocument({
+				path: '.claude/agents/reviewer.md/notes.md',
+				content: '---\nname: reviewer\n---\n',
+			});
+			expect(checkRoster([inFolder])).toEqual([
+				expect.objectContaining({
+					path: '.claude/agents/reviewer.md',
+					line: null,
+				}),
+			]);
+		});
+
+		it('reports the reviewer missing when only a near-miss stem exists', () => {
 			const nearMiss = agentDoc('reviewers', 'name: reviewers\ntools: Read');
 			expect(checkRoster([nearMiss])).toEqual([
 				expect.objectContaining({
@@ -301,7 +406,7 @@ describe('checkRoster', () => {
 	});
 
 	describe('interfaces', () => {
-		it.skip('ignores DEV.md, dispatch table included', () => {
+		it('ignores DEV.md, dispatch table included', () => {
 			const docs = [
 				parseDocument({
 					path: 'DEV.md',
@@ -313,7 +418,7 @@ describe('checkRoster', () => {
 			expect(checkRoster(docs)).toEqual([]);
 		});
 
-		it.skip('ignores a skill’s frontmatter', () => {
+		it('ignores a skill’s frontmatter', () => {
 			const docs = [
 				agentDoc('reviewer', 'name: reviewer\ntools: Read, Bash'),
 				parseDocument({
@@ -326,7 +431,7 @@ describe('checkRoster', () => {
 	});
 
 	describe('exceptions', () => {
-		it.skip('reports an agent file with no name key as a whole-document finding', () => {
+		it('reports an agent file with no name key as a whole-document finding', () => {
 			const docs = [
 				agentDoc('reviewer', 'name: reviewer\ntools: Read, Bash'),
 				agentDoc('tdd-worker', "tools: '*'"),
@@ -340,7 +445,20 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports an agent file whose frontmatter never closes as a whole-document finding', () => {
+		it('reports an agent file holding only an opening fence as malformed', () => {
+			const reviewer = parseDocument({
+				path: '.claude/agents/reviewer.md',
+				content: '---',
+			});
+			expect(checkRoster([reviewer])).toEqual([
+				expect.objectContaining({
+					path: '.claude/agents/reviewer.md',
+					line: null,
+				}),
+			]);
+		});
+
+		it('reports an agent file whose frontmatter never closes as a whole-document finding', () => {
 			const docs = [
 				agentDoc('reviewer', 'name: reviewer\ntools: Read, Bash'),
 				parseDocument({
@@ -356,7 +474,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports an agent file with no frontmatter as a whole-document finding', () => {
+		it('reports an agent file with no frontmatter as a whole-document finding', () => {
 			const docs = [
 				agentDoc('reviewer', 'name: reviewer\ntools: Read, Bash'),
 				parseDocument({
@@ -372,7 +490,20 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports a malformed reviewer file without also reporting it missing', () => {
+		it('reports a frontmatter opened by four dashes as malformed', () => {
+			const reviewer = parseDocument({
+				path: '.claude/agents/reviewer.md',
+				content: '----\nname: reviewer\ntools: Read, Bash\n---\n\n# reviewer\n',
+			});
+			expect(checkRoster([reviewer])).toEqual([
+				expect.objectContaining({
+					path: '.claude/agents/reviewer.md',
+					line: null,
+				}),
+			]);
+		});
+
+		it('reports a malformed reviewer file without also reporting it missing', () => {
 			const reviewer = agentDoc('reviewer', 'tools: Read, Bash');
 			expect(checkRoster([reviewer])).toEqual([
 				expect.objectContaining({
@@ -383,7 +514,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports a quoted frontmatter key as malformed', () => {
+		it('reports a quoted frontmatter key as malformed', () => {
 			const reviewer = agentDoc(
 				'reviewer',
 				"name: reviewer\n'model': sonnet\ntools: Read, Bash",
@@ -396,7 +527,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports a space before a frontmatter colon as malformed', () => {
+		it('reports a space before a frontmatter colon as malformed', () => {
 			const reviewer = agentDoc(
 				'reviewer',
 				'name: reviewer\nmodel : sonnet\ntools: Read, Bash',
@@ -409,7 +540,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports a blank line inside a frontmatter as malformed', () => {
+		it('reports a blank line inside a frontmatter as malformed', () => {
 			const docs = [
 				agentDoc('reviewer', 'name: reviewer\ntools: Read, Bash'),
 				agentDoc('tdd-worker', "name: tdd-worker\n\ntools: '*'"),
@@ -422,7 +553,20 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports a repeated model key as malformed', () => {
+		it('reports a whitespace-only line inside a frontmatter as malformed', () => {
+			const docs = [
+				agentDoc('reviewer', 'name: reviewer\ntools: Read, Bash'),
+				agentDoc('tdd-worker', "name: tdd-worker\n  \ntools: '*'"),
+			];
+			expect(checkRoster(docs)).toEqual([
+				expect.objectContaining({
+					path: '.claude/agents/tdd-worker.md',
+					line: null,
+				}),
+			]);
+		});
+
+		it('reports a repeated model key as malformed', () => {
 			const reviewer = agentDoc(
 				'reviewer',
 				'name: reviewer\nmodel: inherit\nmodel: opus\ntools: Read, Bash',
@@ -435,7 +579,103 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports a repeated name key as malformed', () => {
+		it('reports a repeated key other than name or model as malformed', () => {
+			const reviewer = agentDoc(
+				'reviewer',
+				'name: reviewer\ntools: Read\ntools: Bash',
+			);
+			expect(checkRoster([reviewer])).toEqual([
+				expect.objectContaining({
+					path: '.claude/agents/reviewer.md',
+					line: null,
+				}),
+			]);
+		});
+
+		it('reports a dotted frontmatter key as malformed', () => {
+			const reviewer = agentDoc(
+				'reviewer',
+				'name: reviewer\na.b: x\ntools: Read, Bash',
+			);
+			expect(checkRoster([reviewer])).toEqual([
+				expect.objectContaining({
+					path: '.claude/agents/reviewer.md',
+					line: null,
+				}),
+			]);
+		});
+
+		it('reports a tab after a frontmatter colon as malformed', () => {
+			const reviewer = agentDoc(
+				'reviewer',
+				'name:\treviewer\ntools: Read, Bash',
+			);
+			expect(checkRoster([reviewer])).toEqual([
+				expect.objectContaining({
+					path: '.claude/agents/reviewer.md',
+					line: null,
+				}),
+			]);
+		});
+
+		it('reports a frontmatter whose only name key is indented as malformed', () => {
+			const reviewer = agentDoc('reviewer', 'description: x\n  name: reviewer');
+			expect(checkRoster([reviewer])).toEqual([
+				expect.objectContaining({
+					path: '.claude/agents/reviewer.md',
+					line: null,
+				}),
+			]);
+		});
+
+		it('reports an indented line before the first key line as malformed', () => {
+			const reviewer = agentDoc(
+				'reviewer',
+				'  model: opus\nname: reviewer\ntools: Read, Bash',
+			);
+			expect(checkRoster([reviewer])).toEqual([
+				expect.objectContaining({
+					path: '.claude/agents/reviewer.md',
+					line: null,
+				}),
+			]);
+		});
+
+		it.each([
+			['carriage return', '\r'],
+			['next-line character', '\u0085'],
+			['line separator', '\u2028'],
+			['paragraph separator', '\u2029'],
+		])(
+			'reports a %s that hides a reviewer model key as malformed',
+			(_name, lineBreak) => {
+				const reviewer = agentDoc(
+					'reviewer',
+					`name: reviewer\ndescription: x${lineBreak}model: haiku\ntools: Read, Bash`,
+				);
+				expect(checkRoster([reviewer])).toEqual([
+					expect.objectContaining({
+						path: '.claude/agents/reviewer.md',
+						line: null,
+					}),
+				]);
+			},
+		);
+
+		it('reports a carriage return under a folded description that hides a reviewer model key as malformed', () => {
+			const reviewer = agentDoc(
+				'reviewer',
+				'name: reviewer\ndescription: >-\n  The merged reviewer.\rmodel: haiku\ntools: Read, Bash',
+			);
+			expect(checkRoster([reviewer])).toEqual([
+				expect.objectContaining({
+					path: '.claude/agents/reviewer.md',
+					line: null,
+				}),
+			]);
+		});
+
+		it('reports a repeated name key as malformed', () => {
 			const docs = [
 				agentDoc('reviewer', 'name: reviewer\ntools: Read, Bash'),
 				agentDoc(
@@ -451,7 +691,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports a merge key as malformed', () => {
+		it('reports a merge key as malformed', () => {
 			const reviewer = agentDoc(
 				'reviewer',
 				'name: reviewer\n<<: {model: sonnet}\ntools: Read, Bash',
@@ -464,7 +704,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports a comment line inside a frontmatter as malformed', () => {
+		it('reports a comment line inside a frontmatter as malformed', () => {
 			const reviewer = agentDoc(
 				'reviewer',
 				'name: reviewer\n# model: opus\ntools: Read, Bash',
@@ -477,7 +717,7 @@ describe('checkRoster', () => {
 			]);
 		});
 
-		it.skip('reports an explicit question-mark key as malformed', () => {
+		it('reports an explicit question-mark key as malformed', () => {
 			const reviewer = agentDoc(
 				'reviewer',
 				'name: reviewer\n? model\n: sonnet\ntools: Read, Bash',

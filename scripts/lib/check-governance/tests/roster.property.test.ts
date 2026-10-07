@@ -29,7 +29,7 @@ function otherStems() {
 }
 
 describe('checkRoster — properties', () => {
-	it.skip('agent files that each name their own stem, beside a reviewer pinning no model anywhere among them, raise no finding', () => {
+	it('agent files that each name their own stem, beside a reviewer pinning no model anywhere among them, raise no finding', () => {
 		fc.assert(
 			fc.property(
 				otherStems().chain((stems) =>
@@ -48,7 +48,7 @@ describe('checkRoster — properties', () => {
 		);
 	});
 
-	it.skip('renaming any subset of agents away from their stems raises one finding on each renamed file', () => {
+	it('renaming any subset of agents away from their stems raises one finding on each renamed file', () => {
 		fc.assert(
 			fc.property(
 				otherStems()
@@ -76,7 +76,7 @@ describe('checkRoster — properties', () => {
 		);
 	});
 
-	it.skip('a reviewer model that is anything but inherit raises exactly one finding, at the model line', () => {
+	it('a reviewer model that is anything but inherit raises exactly one finding, at the model line', () => {
 		fc.assert(
 			fc.property(
 				fc
@@ -121,7 +121,7 @@ describe('checkRoster — properties', () => {
 		);
 	});
 
-	it.skip('a roster of well-named agents with no reviewer raises exactly the missing-reviewer finding', () => {
+	it('a roster of well-named agents with no reviewer raises exactly the missing-reviewer finding', () => {
 		fc.assert(
 			fc.property(otherStems(), (stems) => {
 				const docs = stems.map((stem) => agentDoc(stem, `name: ${stem}`));

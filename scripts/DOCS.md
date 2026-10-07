@@ -255,10 +255,9 @@ flowchart TD
   inject.
 - Pure functions (report assembly, tsc parsing, prettier-check parsing,
   porcelain condensing, cache merging, staleness, engine-range comparison) are
-  exported and vitest-tested with injected strings — a deliberate, blessed
-  narrowing of the plan's "injected runners": pure functions over strings need
-  no runner seam at all. No test shells out; the thin entry (`repo-facts.mjs`)
-  owns every process/fs/git touch.
+  exported and vitest-tested with injected strings rather than injected runners:
+  pure functions over strings need no runner seam at all. No test shells out;
+  the thin entry (`repo-facts.mjs`) owns every process/fs/git touch.
 - The header line is contract, verbatim, on its own line — downstream skills and
   briefs quote it; changing it breaks them.
 - A false zero is the worst failure: a tsc diagnostic without a file(line,col)
@@ -270,10 +269,11 @@ flowchart TD
   the label carries its own scope, the producing command; a bare "repo-wide"
   would claim an enumeration the command does not make. The markdownlint label's
   `(repo-wide)` predates this rule and is grandfathered.
-- "Slow" is an implementation constant measured at execution (the plan's
-  threshold guidance: ~10s); the cache lives at `.claude/cache/repo-facts.json`,
-  one keyed record per successful slow measurement, merged on write,
-  temp-then-rename, gitignored; a torn or unparsable cache read counts as stale.
+- "Slow" is an implementation constant, fixed at design time (Measure, above)
+  and never measured at run time; the cache lives at
+  `.claude/cache/repo-facts.json`, one keyed record per successful slow
+  measurement, merged on write, temp-then-rename, gitignored; a torn or
+  unparsable cache read counts as stale.
 - The check glob includes `**/*.json` and the oracle writes its cache to
   `.claude/cache/repo-facts.json` — the root `.gitignore`'s `.claude/cache/`
   line, honored by prettier's default ignore path, is what keeps the oracle out
@@ -376,8 +376,7 @@ commit with its cause (exit 1). The diagram draws the data path only.
 - Each blob is judged whole. `unparseable` is an `error`, never read as
   formatted.
 - The hook-index reading (the List and Read phases) is owned here, and the
-  commit-message checker uses it one way; nothing here reads from that module
-  (human ruling 2026-09-24, "Staged-format owns it (Recommended)").
+  commit-message checker uses it one way; nothing here reads from that module.
 - The hook-index reading's two git-touching functions are the only non-entry
   code that starts a process; they are exercised by the integration tests in
   `scripts/tests/`, not by the pure-layer tests. No test imports an entry — an
@@ -560,10 +559,9 @@ flowchart TD
   mode, or a clone that cannot be made ends the run with exit 2 and the reason;
   an invocation it cannot read, or a clone that is not the given commit, with
   exit 3 and the reason. The two codes stay apart so a caller can tell "the dry
-  run could not run here" from "the caller asked wrongly, or the branch moved"
-  (human ruling 2026-09-29, "Own code 3, hook refuses (Recommended)"). There is
-  no fallback that runs the workflow without a container. An interrupt overrides
-  this: a failure that follows an interrupt exits 1.
+  run could not run here" from "the caller asked wrongly, or the branch moved".
+  There is no fallback that runs the workflow without a container. An interrupt
+  overrides this: a failure that follows an interrupt exits 1.
 - The given commit is compared whole with the clone's HEAD, which git reads as a
   full object name, so `--head` takes a full object name, never an abbreviation.
   The branch decides what is cloned and the comparison whether it runs: a branch
@@ -712,10 +710,8 @@ Any exit but 0 makes git abort the push without sending anything.
   commit, is refused, never checked (fails closed). At most one push check per
   push, however many lines.
 - Exit codes keep the dry run's split: 2 means the hook could not run, 3 that
-  the push was refused (human ruling 2026-09-29, "Align: 2 couldn't run, 3
-  refused (Recommended)"). The dry run's own 2 sends the hook to the fallback;
-  its 3 is a refusal and nothing else runs (human ruling 2026-09-29, "Own code
-  3, hook refuses (Recommended)"). A death by signal is a failure, never a
+  the push was refused. The dry run's own 2 sends the hook to the fallback; its
+  3 is a refusal and nothing else runs. A death by signal is a failure, never a
   fallback.
 - Every git call and every child runs without the variables
   `git rev-parse --local-env-vars` lists as repository-local, reusing the dry
@@ -726,38 +722,34 @@ Any exit but 0 makes git abort the push without sending anything.
   hook's own location; Admit ties the two before any push check, so the dry run
   — which finds its repository from its own location — always checks the
   repository being pushed.
-- The fallback's steps are read from the working tree's workflow at each push
-  (human ruling 2026-09-29, "Read ci.yml at run time"), so there is one list;
-  the dry run instead runs the workflow as committed at HEAD. The reader reads
-  the dry run's job only: its steps through an allow-list, and the workflow and
-  the job around them through a deny-list. The allow-list: plain one-line
-  commands, run without a shell, `continue-on-error: true` as the only key under
-  a run step, `with:` as the only key under a skipped `uses:` step, whose
-  `uses:` line may end in a comment (human ruling 2026-10-01, "Yes, on uses:
-  lines"), and no `name:` on any step; any other step form fails closed rather
+- The fallback's steps are read from the working tree's workflow at each push,
+  so there is one list; the dry run instead runs the workflow as committed at
+  HEAD. The reader reads the dry run's job only: its steps through an
+  allow-list, and the workflow and the job around them through a deny-list. The
+  allow-list: plain one-line commands, run without a shell,
+  `continue-on-error: true` as the only key under a run step, `with:` as the
+  only key under a skipped `uses:` step, whose `uses:` line may end in a
+  comment, and no `name:` on any step; any other step form fails closed rather
   than being misrun or skipped. The deny-list: no `env:` or `defaults:` on the
   workflow or the job, and no `if:`, `container:`, `services:` or `strategy:` on
   the job, the keys that would change what an allow-listed command does on the
   host (a design choice; `runs-on:` is read past because the fallback runs on
   the host whatever it names); every other workflow or job key (all but `jobs:`
   and `steps:`), `name:`, `on:`, `runs-on:` and `permissions:` among them, is
-  read past with its keys unread (human rulings 2026-10-01, "a. a1"; for
-  `permissions:` and comment lines, "b. ok, ok, what?, ok"). A line the reader
-  reads past — a comment line wherever it stands, or any line inside a read-past
-  key or a `with:` block — is read past whole, a trailing comment included; a
-  trailing comment on a line the reader interprets (`jobs:`, the job, `steps:`,
-  a `run:` line, or a key directly under a step) fails closed, a `uses:` line
-  excepted (design choices within these rulings: a line read past never changes
-  what runs, and a line the reader interprets is read exactly, so no comment can
-  pass for part of it). The excluded commands are data, compared whole. An empty
-  or all-non-blocking step list blocks.
-- A second push check never starts while one runs (human ruling 2026-09-29,
-  "Single-run lock (Recommended)"). As design choices within the ruling: the
-  lock is one file per user, named with the user's id, in the OS temp directory,
-  created exclusively, holding the hook's process id and its child's
-  process-group id, and taken over only when neither still runs — so a killed
-  hook's orphaned child still holds it, except in the moment between the child's
-  start and its group being recorded.
+  read past with its keys unread. A line the reader reads past — a comment line
+  wherever it stands, or any line inside a read-past key or a `with:` block — is
+  read past whole, a trailing comment included; a trailing comment on a line the
+  reader interprets (`jobs:`, the job, `steps:`, a `run:` line, or a key
+  directly under a step) fails closed, a `uses:` line excepted (a line read past
+  never changes what runs, and a line the reader interprets is read exactly, so
+  no comment can pass for part of it). The excluded commands are data, compared
+  whole. An empty or all-non-blocking step list blocks.
+- A second push check never starts while one runs. The lock is one file per
+  user, named with the user's id, in the OS temp directory, created exclusively,
+  holding the hook's process id and its child's process-group id, and taken over
+  only when neither still runs — so a killed hook's orphaned child still holds
+  it, except in the moment between the child's start and its group being
+  recorded.
 - Every child runs detached, in its own process group, so the hook alone decides
   when a child is interrupted: one SIGINT per child, whatever reached the hook.
   The entry holds the interrupt, time-limit and lock state — the § 8 low-level
@@ -784,7 +776,6 @@ Any exit but 0 makes git abort the push without sending anything.
 - Which `node` runs the hook — the pusher's `PATH`, and husky's own start-up
   file (README § Pre-push hook › Running).
 - Editing ci.yml — the workflow is its own source of truth.
-- Keeping the SSH connection alive through the push check (human ruling
-  2026-09-29, "Accept, measure live").
+- Keeping the SSH connection alive through the push check.
 - Remembering an outcome between pushes: every push is checked afresh.
 - When the hook runs — husky's registration of `.husky/pre-push`.

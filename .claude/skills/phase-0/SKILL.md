@@ -184,9 +184,9 @@ arriving after the review has run leaves the design reviewed against the wrong
 contract.
 
 **Where a twin already exists, the tree is the answer.** Silence resolves to
-`none` only where **no** twin document exists. If 0.2 has already produced one —
-in an earlier session, or at an earlier establishment of the same module — the
-re-ask confirms it and silence leaves it standing. Without this bound, a session
+`none` only where **no** twin exists. If 0.2 has already produced one — in an
+earlier session, or at an earlier establishment of the same module — the re-ask
+confirms it and silence leaves it standing. Without this bound, a session
 boundary plus one non-answer would silently reverse a human's explicit "yes" and
 leave a twin in the tree contradicting `twin-doc: none` in the record. That is
 not the same-record cost accepted below, which is about a default nobody
@@ -196,7 +196,7 @@ objected to, not about an affirmative answer being overwritten.
 owe another — a notional-machine document present, a data-model document absent
 — and the sentence above, written when a module either had a twin or had none,
 gives that case no answer. It resolves this way: **silence leaves standing
-exactly the values whose documents are present**, and nothing further. A value
+exactly the values whose artifacts are present**, and nothing further. A value
 in the record whose **artifact** is **not** in the tree is not a silence case at
 all. Artifact, not document: the naming table gives each value's form, and two
 of them are not a file beside the README — a user twin is a ux directory, and a
@@ -207,7 +207,7 @@ Phase-0 review reports it
 ([checklist 1](../adversarial-review/checklists.md#1-readme-and-twins)) — or the
 [full review](../adversarial-review/SKILL.md#the-full-review--trial-work-only)'s
 documentation-sync check, where no Phase-0 review read the module**, because the
-step that owed that document did not produce it.
+step that owed that artifact did not produce it.
 
 **Finding the twin is a lookup, not a search.** A twin document lives in the
 module directory beside `README.md` and `DOCS.md`, under the name its own row

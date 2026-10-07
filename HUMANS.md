@@ -1281,10 +1281,10 @@ they surface.
   The answer is re-asked, not remembered, because a plan file is not a record
   and a session can end between the ask and the commit. Finding the twin is a
   lookup, not a search: a twin lives beside its module's README under the name
-  its row gives it, so "does a twin exist?" has one place to look. Not yet
-  ruled: the bound that keeps an existing twin standing resolves per value, not
-  per module — a module can hold one twin and owe another, and silence leaves
-  standing exactly the values whose artifacts are present.
+  its row gives it, so "does a twin exist?" has one place to look. The bound
+  that keeps an existing twin standing resolves per value, not per module — a
+  module can hold one twin and owe another, and silence leaves standing exactly
+  the values whose artifacts are present.
 
   **The four accepted costs.** At `twin-doc: none` a deliberate "no" and an
   unanswered ask look the same in the record, and so do an ask that was put and

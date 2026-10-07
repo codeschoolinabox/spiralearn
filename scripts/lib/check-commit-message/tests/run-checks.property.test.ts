@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import runChecks from '../run-checks.mjs';
 
 describe('runChecks — properties', () => {
-	it.skip('a body holding a settings line never fails the settings-line check', () => {
+	it('a body holding a settings line never fails the settings-line check', () => {
 		fc.assert(
 			fc.property(
 				fc
@@ -28,7 +28,7 @@ describe('runChecks — properties', () => {
 		);
 	});
 
-	it.skip('a body with no line starting work: always fails the settings-line check', () => {
+	it('a body with no line starting work: always fails the settings-line check', () => {
 		fc.assert(
 			fc.property(
 				fc.array(
@@ -42,7 +42,7 @@ describe('runChecks — properties', () => {
 		);
 	});
 
-	it.skip('a positive pin count with no pin-change line always fails the pin check', () => {
+	it('a positive pin count with no pin-change line always fails the pin check', () => {
 		fc.assert(
 			fc.property(
 				fc.integer({ min: 1, max: 50 }),
@@ -57,7 +57,7 @@ describe('runChecks — properties', () => {
 		);
 	});
 
-	it.skip('a pin count of zero or below never fails the pin check', () => {
+	it('a pin count of zero or below never fails the pin check', () => {
 		fc.assert(
 			fc.property(
 				fc.integer({ min: -50, max: 0 }),

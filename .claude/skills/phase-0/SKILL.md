@@ -421,8 +421,9 @@ Every check passes to the next one or fails into a choice:
    tests — the whole unit project run against the baseline.
 4. The review (below).
 5. Commit the delta.
-6. If a contract changed — the types, the DOCS data-flow diagram or a public
-   signature — or the one-shot listed a reading, or a twin answer came late, the
+6. If a contract changed — the types, the DOCS data-flow diagram, a public
+   signature, a glossary term or a line of a twin, either one's wording alone
+   included — or the one-shot listed a reading, or a twin answer came late, the
    human gate, as in path A's step 6; otherwise implementation follows, by
    [the `one-shot` skill](../one-shot/SKILL.md).
 

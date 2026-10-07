@@ -1329,8 +1329,11 @@ they surface.
   ambiguity found), knowing silence takes only a stated default; on path A's
   gate, read the artifacts, every opt-out reason and every reading the one-shot
   listed; on path B, the same, when its gate fires; the lite path, at
-  `ddd: off`, has no gate. Not yet ruled: a contract is the types, the DOCS
-  data-flow diagram or a public signature; an unanswered ambiguity proceeds on
+  `ddd: off`, has no gate. On path B, a change to the types, the DOCS data-flow
+  diagram, a public signature, a glossary term or a line of a twin is a changed
+  contract and fires the gate — for a term or a twin, a change of wording alone
+  included — because the glossary and a twin say what the code means, and the
+  gate costs you one read. Not yet ruled: an unanswered ambiguity proceeds on
   its recommended answer only where a human gate follows, and on path B counts
   as a contract change; a dial is recommended at its default; on path B, tests
   already live stay live; a trivial fix stays outside Phase 0.

@@ -14,14 +14,14 @@ section; § 6 adds the orchestrator's duties through the wave.
 
 ## 1. Decompose from the type-defined DAG
 
-Dispatch is mechanical: read the dependency DAG the human locked at the Phase-0
-→ Phase-1 gate. A type edge serializes that pair. Everything else runs PARALLEL
-BY DEFAULT — serializing work the DAG allows in parallel wastes the human's
+Dispatch is mechanical: read the dependency DAG the human approves with the
+briefs (§ 6). A type edge serializes that pair. Everything else runs PARALLEL BY
+DEFAULT — serializing work the DAG allows in parallel wastes the human's
 wall-clock and saves no tokens. Before launching, sweep the candidates for
 non-type couplings (environment colocation, frozen-singleton or registration
 order, semantic protocol): a cleared sweep launches parallel; a coupling you
 cannot clear serializes THAT PAIR only, never the wave; a hidden dependency the
-types cannot see is a `types.ts` modeling gap to surface, not a reason to go
+types cannot see is a modeling gap in the types to surface, not a reason to go
 serial.
 
 ## 2. Measure the baselines, paste the output

@@ -1625,17 +1625,14 @@ reports
 > included — on
 > [the skill's § Architectural sketch challenge](./.claude/skills/adversarial-review/SKILL.md#architectural-sketch-challenge)
 > ([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
-> **For all work** the `types.ts` below reads as the types wherever they live: a
-> `types.ts`, a file in a `types/` folder or a type in a code file.
+> **For all work** the types are a `types.ts`, a file in a `types/` folder or a
+> type in a code file, and the `types.ts` the Provide line names reads as them.
 
-**Trigger:** Whenever a `types.ts` changes, at any ceremony level: in Phase 0,
-after the architectural sketch is written in DOCS.md inside 0.3, before the
+**Trigger:** Whenever the types or a `DOCS.md` sketch change: in Phase 0, after
+the architectural sketch is written in DOCS.md inside 0.3, before the
 review-and-commit that closes Phase 0; outside Phase 0, before the commit that
-changes the `types.ts` — any change, a doc comment, a move or a deletion
-included; at `full`, also before a commit that changes a `DOCS.md` sketch.
-Documentation-only work — a changeset touching no `types.ts` — never triggers it
-below `full`. **Skip:** Only when the human explicitly opts out — no level
-removes the `types.ts` trigger.
+changes either — any change, a doc comment, a move or a deletion included.
+**Skip:** Only when the human explicitly opts out.
 
 Focus areas: in the
 [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#architectural-sketch-challenge).

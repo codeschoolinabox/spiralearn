@@ -828,7 +828,8 @@ that section gives the lookups.
   value for a lean agent getting a narrow job done with lots of automated
   guardrails like we're building" — so a drop may rest on the wording's having
   no value to a lean agent. "Cleaner" alone is still not a reason. How you work
-  with it: each drop in a body names its reason; challenge one that gives none.
+  with it: each drop in the plan's list names its reason; challenge one that
+  gives none.
 - [Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary):
   the failure it names recurs, and does not feel like a failure while it
   happens. The rule exists so that a rewrite makes its change "_without losing
@@ -957,39 +958,40 @@ that section gives the lookups.
   SHA it lists, and about review lines written before this rule, which name no
   SHAs. Not yet ruled: the pass at the dial's level, by a fresh reviewer; the
   sink, source, build and hint lists and the grep that finds them; a coverage or
-  mutation directive under `src/` as a trigger; the configuration paths beyond
-  the threat models' own (`.mcp.json`, `tsconfig*.json`, the prettier,
-  editorconfig, markdownlint, ls-lint and gitignore files) and `.claude/**`
-  narrowed to its configuration paths; the frontmatter keys named;
-  `src/plugins/**` counted as build-time code; the code it imports, and a repo
-  module an MDX file requires, left to the session's review; `static/**` left to
-  the session's review; a renamed or added agent or skill as a trigger; a line
-  the author reads as a trigger firing the pass, and one the grep prints firing
-  it even when judged harmless; a path holding a quote mark stopping the run;
-  the pass reading the staged diff before the commit, and `git diff --quiet`
-  before the commit's `git add`; a worker staging its own existing paths at step
-  9, the orchestrator running the trigger on the brief's paths as staged, and a
-  worker at `review: self` reporting BLOCKED — SECURITY where it fires, unless
-  at `security: off`; `git diff --quiet` and an empty untracked list opening a
-  commit; the gaps the skill lists as not yet closed, left until the trigger is
-  a script and a pre-push check exists; a path git renders as binary, and any
-  `.gitattributes`, as triggers; `.claude/README.md` and HUMANS.md among the
-  governance documents, though you run the commands HUMANS.md gives; checklist
-  6's security item as worded; a line below a SHA's recorded level covering it
-  only where you changed the level, your ruling cited; the session's review
-  before every full review; a session's review naming its SHAs one by one, a
-  range only where the range holds no other work's commits; lines from before
-  this rule listed for you; a SHA checked as one whose settings line carries no
-  `ceremony:` key, every commit since `ceremony` retired, or that a session run
-  under the dials names in its SHA list, kept in the session's plan or handoff;
-  an uncovered SHA reviewed at the level its own body records, or `trace` where
-  it records none; the coverage verdict and its reviews' lines in the
-  ready-to-push message and the next commit's body; until a pre-push check binds
-  a pass's line to the content committed, nothing beyond `git diff --quiet`; on
-  the lite path, the types and stubs carrying the Phase 0 question; the coverage
-  check reviewing every SHA whose settings line carries no `ceremony:` key, and
-  listing every other one for you; the design challenge's form of the Phase 0
-  question, over the README; the focus areas' security bullets still running at
+  mutation directive under `src/` as a trigger, judged as checklist 4's v8
+  ignore pair item; the configuration paths beyond the threat models' own
+  (`.mcp.json`, `tsconfig*.json`, the prettier, editorconfig, markdownlint,
+  ls-lint and gitignore files) and `.claude/**` narrowed to its configuration
+  paths; the frontmatter keys named; `src/plugins/**` counted as build-time
+  code; the code it imports, and a repo module an MDX file requires, left to the
+  session's review; `static/**` left to the session's review; a renamed or added
+  agent or skill as a trigger; a line the author reads as a trigger firing the
+  pass, and one the grep prints firing it even when judged harmless; a path
+  holding a quote mark stopping the run; the pass reading the staged diff before
+  the commit, and `git diff --quiet` before the commit's `git add`; a worker
+  staging its own existing paths at step 9, the orchestrator running the trigger
+  on the brief's paths as staged, and a worker at `review: self` reporting
+  BLOCKED — SECURITY where it fires, unless at `security: off`;
+  `git diff --quiet` and an empty untracked list opening a commit; the gaps the
+  skill lists as not yet closed, left until the trigger is a script and a
+  pre-push check exists; a path git renders as binary, and any `.gitattributes`,
+  as triggers; `.claude/README.md` and HUMANS.md among the governance documents,
+  though you run the commands HUMANS.md gives; checklist 6's security item as
+  worded; a line below a SHA's recorded level covering it only where you changed
+  the level, your ruling cited; the session's review before every full review; a
+  session's review naming its SHAs one by one, a range only where the range
+  holds no other work's commits; lines from before this rule listed for you; a
+  SHA checked as one whose settings line carries no `ceremony:` key, every
+  commit since `ceremony` retired, or that a session run under the dials names
+  in its SHA list, kept in the session's plan or handoff; an uncovered SHA
+  reviewed at the level its own body records, or `trace` where it records none;
+  the coverage verdict and its reviews' lines in the ready-to-push message and
+  the next commit's body; until a pre-push check binds a pass's line to the
+  content committed, nothing beyond `git diff --quiet`; on the lite path, the
+  types and stubs carrying the Phase 0 question; the coverage check reviewing
+  every SHA whose settings line carries no `ceremony:` key, and listing every
+  other one for you; the design challenge's form of the Phase 0 question, over
+  the README; the focus areas' security bullets still running at
   `security: off`, in the reviews that read them; no general-purpose fallback
   for a security review.
 - [Implementation audit](./.claude/skills/adversarial-review/SKILL.md#implementation-audit),
@@ -1106,14 +1108,16 @@ that section gives the lookups.
   the diff — what and why, the settings line, each review's final verdict, a
   ruling's label, date and a few of your words — because the diff and the code
   are the truth and review time spent on prose changes nothing an agent does;
-  drops, readings and rounds go in the plan file. No reviewer reads the body,
-  your rule; a hook is to check its ruling labels against the ruling table. A
-  verdict's percentage is the reviewer's confidence in that verdict, not a score
-  of the work, the certainty AR verdict reporting owes, so a PAUSE 90% means
-  very sure this should stop. How you work with it: read a body's settings line,
-  its review lines and its rulings; a commit that changes a rule its subject
-  does not name is the one to flag. Not yet ruled: merging without squashing, so
-  the bodies that hold rulings survive a merge.
+  drops, readings and rounds go in the plan file. No reviewer reviews the body's
+  prose, your rule; a hook is to check its ruling labels against the ruling
+  table. A verdict's percentage is the reviewer's confidence in that verdict,
+  not a score of the work, the certainty AR verdict reporting owes, so a PAUSE
+  90% means very sure this should stop. How you work with it: read a body's
+  settings line, its review lines and its rulings; a commit that changes a rule
+  its subject does not name is the one to flag. Not yet ruled: merging without
+  squashing, so the bodies that hold rulings survive a merge; the full review
+  and the coverage check still reading a body's settings, review and ruling
+  lines.
 - [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line), the
   dials: they are yours, three for the choices you named — "ddd or not (no DDD
   phase 0 just does the oneshotting, for true "gimme something to try quick"

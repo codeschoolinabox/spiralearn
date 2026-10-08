@@ -54,10 +54,10 @@ to set.
    branch or callback no unit test can reach, because it needs an API neither
    the unit project's node environment nor its jsdom one provides, which the
    function's browser test reaches. It carries a v8 ignore hint naming that test
-   and the API (§ What runs today); the review checks every hint, and that the
-   test asserts an outcome only the hinted code produces, so the browser run
-   after the last DONE, passing, confirms the code ran. The hint excepts lines
-   and branches, never their mutants (step 8).
+   and the API (§ What runs today) — the human's exemption; the review checks
+   every hint, and that the test asserts an outcome only the hinted code
+   produces, so the browser run after the last DONE, passing, confirms the code
+   ran. The hint excepts lines and branches, never their mutants (step 8).
 6. **At `tests: full`, long fast-check runs** with their seeds logged — once a
    long-run fast-check script is in `package.json`; until then this step does
    not run.
@@ -152,8 +152,8 @@ source and a sink is never one
   `:` — to the last commit, since an attempt commits only at step 10. Each of
   those paths names a file, or that one folder, `<name>` its stub's basename; a
   brief path that names any other folder, `.` included, is a FLAG, and nothing
-  is reset. That reset is the first of the two exceptions to the git policy's
-  ban on destroying work
+  is reset. That reset, the human's exception, is the first of the two
+  exceptions to the git policy's ban on destroying work
   ([AGENTS.md § Git: Additive Actions Only](../../../AGENTS.md#git-additive-actions-only),
   [AGENTS.principal.md § Git Policy](../../../AGENTS.principal.md#git-policy)),
   and the edit tool is its only means: it restores each file

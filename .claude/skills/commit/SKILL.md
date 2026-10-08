@@ -85,16 +85,17 @@ its label, its date and a few of the human's words
 ([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)). Drops and
 readings go in the plan file, which the reviews read; interim items, the gates
 run and the rounds go there or nowhere: the diff and the code are the truth, and
-the body points at them. No reviewer reads the body — the human's rule; each
-quoted ruling label is checked against the campaign's ruling table — by a hook
-once one does it, until then by the author. The commit-msg hook checks the
-settings line and warns above 250 body words; a commit that removes a pinned
-expectation carries `pin-change: <ruling>`. The body is the one durable record
-of the commit, and it is immutable once written since amend is forbidden. The
-"Rulings relied on", "Foreign dirt" and "reviewed as" sections earlier bodies
-copied from one another are not written; sourced-claim tags belong in the rest
-of what is written, not here
-([DEV.md § Sourced claims](../../../DEV.md#sourced-claims)).
+the body points at them. No reviewer reviews the body's prose — the human's rule
+— though the full review and the coverage check before a push still read its
+settings, review and ruling lines; each quoted ruling label is checked against
+the campaign's ruling table — by a hook once one does it, until then by the
+author. The commit-msg hook checks the settings line and warns above 250 body
+words; a commit that removes a pinned expectation carries
+`pin-change: <ruling>`. The body is the one durable record of the commit, and it
+is immutable once written since amend is forbidden. The "Rulings relied on",
+"Foreign dirt" and "reviewed as" sections earlier bodies copied from one another
+are not written; sourced-claim tags belong in the rest of what is written, not
+here ([DEV.md § Sourced claims](../../../DEV.md#sourced-claims)).
 
 **A rule amendment ships as its own commit**. When a change alters a standing
 rule — in DEV.md, in the governance files, or in a module's own contract — it
@@ -132,9 +133,9 @@ Merge this repository's branches without squashing: a squash would drop the
 commit bodies that hold its rulings. A settings line in history sets no dial for
 new work, and a `ceremony` key in an older commit's line is a retired key, read
 as history: it named which ARs fired at that commit, by
-[DEV.md § ceremony](../../../DEV.md#ceremony)'s table. The table defines each
-value, not its procedure: the lite Phase 0, paths A and B and the Phase 0
-opt-outs are in
+[DEV.md § ceremony](../../../DEV.md#ceremony)'s table. The key table above
+defines each value, not its procedure: the lite Phase 0, paths A and B and the
+Phase 0 opt-outs are in
 [the `phase-0` skill § Paths A, B and lite](../phase-0/SKILL.md#paths-a-b-and-lite);
 the per-commit review is a review node of
 [the `adversarial-review` skill](../adversarial-review/SKILL.md#review-nodes);

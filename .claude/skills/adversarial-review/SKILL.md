@@ -122,9 +122,9 @@ gives, not a score of the work.
   fix round; it gets a full AR-4. A full round is always a fresh instance.
 
 - **An edit to the rule text after a reviewer's verdict goes back to that
-  reviewer before the commit**; a commit body, which no reviewer reads, needs no
-  re-verify — the human's exemption. A discard-and-retry after an AR-4 PAUSE
-  stays a full AR-4. Any other edit that answers a finding is a fix round
+  reviewer before the commit**; a commit body, whose prose no reviewer reviews,
+  needs no re-verify — the human's exemption. A discard-and-retry after an AR-4
+  PAUSE stays a full AR-4. Any other edit that answers a finding is a fix round
   whenever it is made (the bullet above), and is re-verified before the commit
   that carries it. Any other change made after a reviewer's last verdict and
   before the commit that carries it — a reflow, a wording of the author's own,
@@ -137,10 +137,10 @@ gives, not a score of the work.
 - **Rounds are bounded in a review of documentation, governance or prose** — the
   human's rule. A point about the prose is taken only where it changes what an
   agent does or corrects a fact an agent or the human relies on, and any other
-  is declined in a word; after one fix round, a re-verify that raises only MINOR
-  points about the prose ends the review, and what it raised goes to the plan
-  file. A finding about code, a test, or a source and a sink is never a point
-  about the prose: it is taken, or goes to the human.
+  is declined in a word, in the plan file; after one fix round, a re-verify that
+  raises only MINOR points about the prose ends the review, and what it raised
+  goes to the plan file. A finding about code, a test, or a source and a sink is
+  never a point about the prose: it is taken, or goes to the human.
 - Never skip a PAUSE verdict — it exists to protect the codebase
 - **Cite the ruling you are resolving against.** A resolution that appeals to
   what the human, an AR, or a prior decision settled produces the record — see
@@ -288,8 +288,10 @@ suite, in AR-4's place, and by AR-4 outside Phase 0
 - Dead code: are there commented-out blocks, unreachable branches, or leftover
   TODO stubs to remove?
 - Would a junior developer understand this without explanation?
-- **Sandbox Checkpoints**: for user-observable features, confirm a 🔍 sandbox
-  checkpoint is present and reachable (see
+- **Sandbox Checkpoints**: for user-observable features, confirm the FLAG with
+  its action and observation
+  ([`one-shot` § Reports](../one-shot/SKILL.md#reports)) for a function with a
+  Phase 0 suite, or else a 🔍 sandbox checkpoint present and reachable (see
   [§ Sandbox Checkpoints — user-observable features](../../../DEV.md#sandbox-checkpoints--user-observable-features)).
 - **Security regressions**: where this increment touches untrusted input or a
   trust boundary (parsing untrusted input, shelling out, rendering user-supplied
@@ -345,9 +347,11 @@ review, which AR-5 runs as ([§ The full review](#the-full-review)).
   and the questions they were asked, the blind seam test, and one sentence
   picked at random read against its baseline neighbour
   ([`lossless-editing` § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary)).
-- Type contract integrity: is types.ts still the single source of truth? Flag
-  casts, `any`s, or parallel type definitions added during increments. No-op for
-  pure content/markdown increments.
+- Type contract integrity: are the types still the single source of truth, each
+  where
+  [`conventions` § 2](../conventions/codebase-conventions.md#2-type-location-convention)
+  puts it? Flag casts, `any`s, or parallel type definitions added during
+  increments. No-op for pure content/markdown increments.
 - Test coverage coherence: read together, do the tests form a coherent ZOMBIES
   story? Any integration-level gaps invisible in a single increment's test file?
   No-op for pure content/markdown increments.
@@ -434,7 +438,9 @@ commit lands — where the commit:
   `spiralearn/**`, where a read of the environment, the file system or the
   network counts too; or
 - adds, in `src/**`, a coverage or mutation directive (a v8, c8 or
-  `node:coverage` ignore, a Stryker disable).
+  `node:coverage` ignore, a Stryker disable), which the pass judges as
+  [checklist 4](./checklists.md#4-code)'s v8 ignore pair item whatever threat
+  model its path falls under — anything else it hides is a gate weakened.
 
 A commit that touches a governance document — the skills and agent definitions
 under `.claude/`, `.claude/README.md`, `CLAUDE.md`, the AGENTS files, `DEV.md`

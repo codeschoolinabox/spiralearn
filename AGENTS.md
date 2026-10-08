@@ -556,11 +556,13 @@ rewrites branches, publishes to remotes, or destroys work.
   another shell command, and never a hunk a subagent, a peer or an earlier
   session wrote, or one something it read names as its own. A hunk whose text it
   no longer finds and a file it created go to the human, a hunk it staged is
-  edited back the same way and its path staged again, and a worker that will
-  report REROLL leaves its attempt in place. This is the human's accepted risk
-  that a peer's hunks in the same file go with them, since in a shared tree its
-  own edits cannot be told from a peer's file by file. Every other restore stays
-  forbidden, by any means.
+  edited back the same way and its path staged again, and a `tdd-worker` reverts
+  its own edits only inside a FIX — trying a different approach is a REROLL, its
+  attempt left in place
+  ([the `one-shot` skill § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)).
+  This is the human's accepted risk that a peer's hunks in the same file go with
+  them, since in a shared tree its own edits cannot be told from a peer's file
+  by file. Every other restore stays forbidden, by any means.
 - Shared-index hazards, denied by the governance-guard: `git stash` (any form,
   `list` included), index sweeps (`git add -A`/`--all`/`-u`/`--update`, `.` or
   `:/`), and hook bypasses (`git commit --no-verify`/`-n`, setting `HUSKY` or
@@ -776,8 +778,10 @@ Never edit a file without reading it first in the current session. Before
 changing existing code, understand why it exists. When something breaks, revert
 your own uncommitted edits
 ([§ Git: Additive Actions Only](#git-additive-actions-only)) and try a different
-approach; any other restore of the last known working state goes to the human,
-but for the reroll's reset that section names.
+approach — a `tdd-worker` reverts only inside a FIX, and for it a different
+approach is a REROLL, its attempt left in place; any other restore of the last
+known working state goes to the human, but for the reroll's reset that section
+names.
 
 #### Always Works™ Reality Check
 

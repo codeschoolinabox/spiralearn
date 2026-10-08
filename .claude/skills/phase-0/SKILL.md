@@ -191,14 +191,18 @@ objected to, not about an affirmative answer being overwritten.
 owe another — a notional-machine document present, a data-model document absent
 — and the sentence above, written when a module either had a twin or had none,
 gives that case no answer. It resolves this way: **silence leaves standing
-exactly the values whose artifacts are present**, and nothing further. A value
-in the record whose **artifact** is **not** in the tree is not a silence case at
-all. Artifact, not document: the naming table gives each value's form, and two
-of them are not a file beside the README — a user twin is a ux directory, and a
-data twin below the size threshold is a section inside the README. **A value is
-discharged by the artifact its own row permits**, and a reviewer demanding a
-document of all three reports a false defect on two. It is a defect, and **the
-Phase-0 review reports it
+exactly the values whose artifacts are present** — a value the module's standing
+record does not carry included, where its artifact is the file or directory its
+naming row gives, since the tree, not the record, is the answer: the human's
+accepted risk, cost five below — and nothing further. Whether a data twin kept
+as a README section counts here is not yet ruled. A value in the record whose
+**artifact** is **not** in the tree is not a silence case at all. Artifact, not
+document: the naming table gives each value's form, and two of them are not a
+file beside the README — a user twin is a ux directory, and a data twin below
+the size threshold is a section inside the README. **A value is discharged by
+the artifact its own row permits**, and a reviewer demanding a document of all
+three reports a false defect on two. It is a defect, and **the Phase-0 review
+reports it
 ([checklist 1](../adversarial-review/checklists.md#1-readme-and-twins)) — or the
 [full review](../adversarial-review/SKILL.md#the-full-review)'s
 documentation-sync check, where no Phase-0 review read the module**, because the
@@ -215,7 +219,7 @@ deliberately unnamed; the bound holds for every named row, which is `machine`,
 `data` and `user`. The enumeration here is a reading order; the canonical order
 binds the recorded value, not prose.
 
-**The accepted cost, recorded so it is not rediscovered as a defect.** Four
+**The accepted cost, recorded so it is not rediscovered as a defect.** Five
 costs of this design were accepted by ruling, and none is re-opened by finding
 it again; re-opening takes a new ruling. At `twin-doc: none` a deliberate "no"
 and an unanswered ask look the same in the record; so do an ask that was put and
@@ -223,9 +227,11 @@ one never put, so the human who was or was not asked is the one observation
 channel that still discriminates, which is why
 [HUMANS.md § Verification rituals](../../../HUMANS.md#verification-rituals) asks
 them that first; the working tree carries no artifact for the step, so the
-commit body is its only record; and the `## Epistemology` block's **Falsified
-if** field, this repo's only falsification-condition mechanism, went with the
-block. The four costs, and what they ask of the human, are in
+commit body is its only record; the `## Epistemology` block's **Falsified if**
+field, this repo's only falsification-condition mechanism, went with the block;
+and where a twin's file or directory outlives a deliberate "no", silence at the
+next re-ask adopts its value again, since the record cannot tell that "no" from
+drift. The five costs, and what they ask of the human, are in
 [HUMANS.md § Governance rationale › phase-0](../../../HUMANS.md#phase-0); who
 ruled them, and when, is in the commits behind this paragraph
 ([§ Ruling provenance](../../../DEV.md#ruling-provenance) gives the lookups).

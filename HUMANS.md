@@ -1291,21 +1291,29 @@ they surface.
   its row gives it, so "does a twin exist?" has one place to look. The bound
   that keeps an existing twin standing resolves per value, not per module — a
   module can hold one twin and owe another, and silence leaves standing exactly
-  the values whose artifacts are present.
+  the values whose artifacts are present — a value the module's standing record
+  does not carry included, where its artifact is the file or directory its row
+  gives, because the tree, not a record that may have drifted, is the answer.
 
-  **The four accepted costs.** At `twin-doc: none` a deliberate "no" and an
+  **The five accepted costs.** At `twin-doc: none` a deliberate "no" and an
   unanswered ask look the same in the record, and so do an ask that was put and
   one never put; the working tree carries no artifact for the step, so the
   commit body is its only record — "the document states the rule, the body is
-  its timestamp" ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)); and
-  the removed `## Epistemology` README block's **Falsified if** field, this
-  repo's only falsification-condition mechanism, went with the block. How you
-  work with it: you are the one observation channel that tells a "no" from a
-  skipped ask, which is why [§ Verification rituals](#verification-rituals) asks
-  you first whether you were asked; finding one of these costs again re-opens
-  nothing — only a new ruling from you does. The ask itself is yours to answer:
-  "no" ends it, "yes" brings a second question about which model, and silence
-  records `none` unless a twin already exists.
+  its timestamp" ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)); the
+  removed `## Epistemology` README block's **Falsified if** field, this repo's
+  only falsification-condition mechanism, went with the block; and a twin's file
+  or directory that outlives your deliberate "no" makes silence at the next
+  re-ask adopt its value again, since the record cannot tell that "no" from
+  drift. How you work with it: you are the one observation channel that tells a
+  "no" from a skipped ask, which is why
+  [§ Verification rituals](#verification-rituals) asks you first whether you
+  were asked; finding one of these costs again re-opens nothing — only a new
+  ruling from you does. The ask itself is yours to answer: "no" ends it, "yes"
+  brings a second question about which model, and silence records `none` unless
+  a twin already exists — so a "no" over a twin's file or directory still in the
+  tree lasts only until the next silent re-ask: answer that re-ask, or take the
+  artifact out of the tree. Not yet ruled: whether a data twin kept as a README
+  section counts as present on silence.
 
 - [0.3. The types, the DOCS.md sketch, and the tests](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests):
   the tests are written for real and committed skipped, because a plan-only test

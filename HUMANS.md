@@ -632,6 +632,12 @@ link; `AGENTS.principal.md` carries its own cold-start-handoff heading; the
 - `.vscode/settings.json` keeps `source.fixAll.eslint` armed on every human save
   — the severity-blind autofix landmine (crater `0e05c5ac`). The
   governance-guard closes only the agent/Bash path.
+- (2026-10-07) An agent may revert its own uncommitted edits — the git policy's
+  second exception — so a peer's hunks in the same file can go with them: in a
+  shared tree its own edits cannot be told from a peer's file by file. Not yet
+  ruled: the bounds the agent's text sets on "its own" — this session's
+  edit-tool calls, text it still holds, hunk by hunk, never a subagent's, a
+  peer's or an earlier session's hunk.
 
 **After an orchestrated fan-out:**
 
@@ -870,11 +876,12 @@ that section gives the lookups.
   `[relayed:]`; a bare count in one is worth "which command?".
 - [Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules),
   why the default after an AR-4 PAUSE on an increment not yet committed is
-  discard-and-retry: nothing is lost by discarding since nothing is committed,
-  and patching a wrongly-shaped implementation into shape typically costs more
-  than a clean second attempt. The retry is a new implementation, not a fix, so
-  it gets a full AR-4 rather than a fix round. How you work with it: the agent
-  presents the PAUSE to you with the reviewer's concerns and proposes
+  discard-and-retry: nothing committed is lost by discarding, though in a shared
+  tree a peer's hunks in the same file can go with it (the git policy's second
+  exception), and patching a wrongly-shaped implementation into shape typically
+  costs more than a clean second attempt. The retry is a new implementation, not
+  a fix, so it gets a full AR-4 rather than a fix round. How you work with it:
+  the agent presents the PAUSE to you with the reviewer's concerns and proposes
   discard-and-retry; the call is yours, and you may choose to patch instead.
 - [Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules),
   fix rounds: a fix round goes back to the reviewer instance that raised the
@@ -1496,23 +1503,24 @@ they surface.
   because a worker that guessed its way to a wrong shape carries the guess into
   every fix; the reset is worked out from git over those files alone, because a
   REROLL line is a failed worker's free text and could name any file; and it is
-  the one exception to the git policy's ban on destroying work, because the
-  attempt it discards was never committed by design — the orchestrator checks
-  the paths are clean before the first attempt — and the cases of its added
-  tests survive in the digest. How you work with it: a reroll arrives as a
-  BLOCKED report with its digest line, so the attempts are readable in the
-  function's digest; a file a reroll left that HEAD lacks comes to you to
-  delete, and to unstage if it is staged, and any mismatch between a REROLL
-  line's paths and what git lists comes to you as a FLAG, after the reset. Not
-  yet ruled: a reroll and a review hand-off reported as BLOCKED; the reset's
-  files worked out from git, not from the line; the guards around it — the paths
-  clean before the first attempt, no two briefs' paths overlapping, each brief
-  path a file or the function's own folder, literal pathspecs, each written-back
-  file checked against HEAD, a `tdd-worker` with a non-empty digest its only
-  actor; a failing browser test's un-skip committed before its fix; an optional
-  or MINOR wording point declined and named in the DONE report and the body; a
-  rerolled attempt's review rounds kept in its digest line, the commit carrying
-  only the committed attempt's line.
+  the first of two exceptions to the git policy's ban on destroying work (the
+  second, an agent's revert of its own uncommitted edits, is among the standing
+  accepted risks above), because the attempt it discards was never committed by
+  design — the orchestrator checks the paths are clean before the first attempt
+  — and the cases of its added tests survive in the digest. How you work with
+  it: a reroll arrives as a BLOCKED report with its digest line, so the attempts
+  are readable in the function's digest; a file a reroll left that HEAD lacks
+  comes to you to delete, and to unstage if it is staged, and any mismatch
+  between a REROLL line's paths and what git lists comes to you as a FLAG, after
+  the reset. Not yet ruled: a reroll and a review hand-off reported as BLOCKED;
+  the reset's files worked out from git, not from the line; the guards around it
+  — the paths clean before the first attempt, no two briefs' paths overlapping,
+  each brief path a file or the function's own folder, literal pathspecs, each
+  written-back file checked against HEAD, a `tdd-worker` with a non-empty digest
+  its only actor; a failing browser test's un-skip committed before its fix; an
+  optional or MINOR wording point declined and named in the DONE report and the
+  body; a rerolled attempt's review rounds kept in its digest line, the commit
+  carrying only the committed attempt's line.
 - [Updating tests](./.claude/skills/one-shot/SKILL.md#updating-tests): a test
   added during the cluster is red-first and cites a sentence of the Phase 0
   artifacts, so it pins a case the contract already implies; a test that cites

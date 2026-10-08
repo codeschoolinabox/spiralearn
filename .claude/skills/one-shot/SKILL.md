@@ -149,8 +149,8 @@ commit body — a finding that names a source and a sink is never one
   `:` — to the last commit, since an attempt commits only at step 10. Each of
   those paths names a file, or that one folder, `<name>` its stub's basename; a
   brief path that names any other folder, `.` included, is a FLAG, and nothing
-  is reset. That reset is the one exception to the git policy's ban on
-  destroying work
+  is reset. That reset is the first of the two exceptions to the git policy's
+  ban on destroying work
   ([AGENTS.md § Git: Additive Actions Only](../../../AGENTS.md#git-additive-actions-only),
   [AGENTS.principal.md § Git Policy](../../../AGENTS.principal.md#git-policy)),
   and the edit tool is its only means: it restores each file

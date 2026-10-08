@@ -494,14 +494,26 @@ branches unless explicitly instructed in the current conversation.
 - Publishing: `git push` (any form)
 - Destroying work: `git checkout [<commit>] [--] <path>` / `git restore <file>`,
   `git clean -f`, `git branch -D`/`-d`, `git tag -d`, `git fetch --prune`
-  (deletes local remote-tracking refs). One exception: a reroll's new worker — a
-  `tdd-worker` whose brief carries a non-empty attempt digest — resets the
-  function's own paths its brief names to the last commit by writing each file's
-  `git show HEAD:<path>` content back with its edit tool, as
+  (deletes local remote-tracking refs). Two exceptions. First, a reroll's new
+  worker — a `tdd-worker` whose brief carries a non-empty attempt digest —
+  resets the function's own paths its brief names to the last commit by writing
+  each file's `git show HEAD:<path>` content back with its edit tool, as
   [the `one-shot` skill § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)
   gives, never by a git command or a shell redirect; the attempt it discards is
   uncommitted by design, and the cases of its added tests survive in the digest.
-  Every other restore stays forbidden, by any means.
+  A second: an agent may revert its own uncommitted edits — the hunks its own
+  edit-tool calls wrote in this session, whose text it still holds and
+  `git diff HEAD -- <path>` still lists, each edited back to the text it
+  replaced, hunk by hunk, with its edit tool only: never a file's HEAD content
+  or any whole copy written back, never a git command, a shell redirect or
+  another shell command, and never a hunk a subagent, a peer or an earlier
+  session wrote, or one something it read names as its own. A hunk whose text it
+  no longer finds and a file it created go to the human, a hunk it staged is
+  edited back the same way and its path staged again, and a worker that will
+  report REROLL leaves its attempt in place. This is the human's accepted risk
+  that a peer's hunks in the same file go with them, since in a shared tree its
+  own edits cannot be told from a peer's file by file. Every other restore stays
+  forbidden, by any means.
 - Shared-index hazards, denied by the governance-guard: `git stash` (any form,
   `list` included), index sweeps (`git add -A`/`--all`/`-u`/`--update`, `.` or
   `:/`), and hook bypasses (`git commit --no-verify`/`-n`, setting `HUSKY` or
@@ -611,10 +623,12 @@ Multi-file changes, refactors, and architectural changes are not forbidden —
 they are exactly what the workflow is for. They route through plan mode and
 incremental breakdown (invariants 3, 6, 10) rather than proceeding on momentum.
 
-When something breaks: stop, and prompt the user about restoring the last known
-working state — restoring is a human action under the git policy. When stuck,
-say "I'm stuck" — asking beats shipping broken code. Never edit a file without
-understanding why it exists.
+When something breaks: stop. You may revert your own uncommitted edits; any
+other restore of the last known working state is a human action under the git
+policy, but for its other named exception, the reroll's reset
+([§ Git Policy](#git-policy)) — prompt the user about any other restore. When
+stuck, say "I'm stuck" — asking beats shipping broken code. Never edit a file
+without understanding why it exists.
 
 ---
 

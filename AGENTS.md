@@ -540,15 +540,27 @@ rewrites branches, publishes to remotes, or destroys work.
   `--tags`, `--delete`)
 - Destroying work: `git checkout [<commit>] [--] <path>` / `git restore <file>`
   (discards unstaged changes), `git clean -f`, `git branch -D`, `git branch -d`,
-  `git tag -d`, `git fetch --prune` (deletes local remote-tracking refs). One
-  exception: a reroll's new worker — a `tdd-worker` whose brief carries a
-  non-empty attempt digest — resets the function's own paths its brief names to
-  the last commit by writing each file's `git show HEAD:<path>` content back
+  `git tag -d`, `git fetch --prune` (deletes local remote-tracking refs). Two
+  exceptions. First, a reroll's new worker — a `tdd-worker` whose brief carries
+  a non-empty attempt digest — resets the function's own paths its brief names
+  to the last commit by writing each file's `git show HEAD:<path>` content back
   with its edit tool, as
   [the `one-shot` skill § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)
   gives, never by a git command or a shell redirect; the attempt it discards is
   uncommitted by design, and the cases of its added tests survive in the digest.
-  Every other restore stays forbidden, by any means.
+  A second: an agent may revert its own uncommitted edits — the hunks its own
+  edit-tool calls wrote in this session, whose text it still holds and
+  `git diff HEAD -- <path>` still lists, each edited back to the text it
+  replaced, hunk by hunk, with its edit tool only: never a file's HEAD content
+  or any whole copy written back, never a git command, a shell redirect or
+  another shell command, and never a hunk a subagent, a peer or an earlier
+  session wrote, or one something it read names as its own. A hunk whose text it
+  no longer finds and a file it created go to the human, a hunk it staged is
+  edited back the same way and its path staged again, and a worker that will
+  report REROLL leaves its attempt in place. This is the human's accepted risk
+  that a peer's hunks in the same file go with them, since in a shared tree its
+  own edits cannot be told from a peer's file by file. Every other restore stays
+  forbidden, by any means.
 - Shared-index hazards, denied by the governance-guard: `git stash` (any form,
   `list` included), index sweeps (`git add -A`/`--all`/`-u`/`--update`, `.` or
   `:/`), and hook bypasses (`git commit --no-verify`/`-n`, setting `HUSKY` or
@@ -736,11 +748,12 @@ Work stops immediately if:
 
 **Resolution default**: if the brake fires before this increment is committed,
 default to _proposing_ discard-and-retry over patch-in-place — name the specific
-issue and re-attempt once the human confirms. Nothing is lost by discarding
-since nothing is committed. This sets the default proposal, not an exception to
-human sign-off — the human can still choose to patch instead. If the brake fires
-after a commit already exists, discarding means reverting committed history,
-which stays a human-gated git action
+issue and re-attempt once the human confirms. Nothing committed is lost by
+discarding, though in a shared tree a peer's hunks in the same file can go with
+it (the git policy's second exception). This sets the default proposal, not an
+exception to human sign-off — the human can still choose to patch instead. If
+the brake fires after a commit already exists, discarding means reverting
+committed history, which stays a human-gated git action
 ([§ Git: Additive Actions Only](#git-additive-actions-only)) — never a
 unilateral agent choice.
 
@@ -761,7 +774,10 @@ invariant 12.
 
 Never edit a file without reading it first in the current session. Before
 changing existing code, understand why it exists. When something breaks, revert
-to the last known working state and try a different approach.
+your own uncommitted edits
+([§ Git: Additive Actions Only](#git-additive-actions-only)) and try a different
+approach; any other restore of the last known working state goes to the human,
+but for the reroll's reset that section names.
 
 #### Always Works™ Reality Check
 

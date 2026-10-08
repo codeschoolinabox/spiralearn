@@ -127,7 +127,7 @@ and none of the Review node inputs below but item 1, the checklist.
 
 1. The commit's staged diff (`git diff --staged --no-ext-diff --no-textconv`),
    and its parent SHA.
-2. The draft commit body.
+2. The plan file's list of what the commit dropped, and its readings.
 3. Where the commit removes a whole sentence, the floors and their baseline
    commands, the word-diff account, both cold-reader reports and the questions
    they answered
@@ -137,7 +137,7 @@ and none of the Review node inputs below but item 1, the checklist.
 
 1. The commit's staged diff with rename detection
    (`git diff --staged -M --no-ext-diff --no-textconv`), and its parent SHA.
-2. The draft commit body with its transport account.
+2. The plan file's transport account and its list of what was dropped.
 
 ### Checklist 8: The full review
 
@@ -164,6 +164,7 @@ together?
    document the recorded value names**. At `twin-doc: none` there is none, and
    Phase 0 step 0.2 is discharged by the recorded answer on the commit body's
    settings line. **The README alone is not the spec.**
+5. The session plan's lists of what was dropped, for the loss lens.
 
 Also check **scope vs. spec**: did anything ship that none of the Phase 0 spec's
 documents specified? Flag it — even if it's "nice to have."

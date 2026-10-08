@@ -22,11 +22,10 @@ sentence compressed inside one.
 
 **Migration is transport, not authorship.** When moving, splitting, or
 restructuring documentation (or any authored artifact), content transports
-**verbatim by default**. Every omission is listed with its reason in the commit
-body — **what was dropped** — and that list is the whole of what the body owes:
-no floor tables and no counts. A drop may cite no value to a lean agent;
-"cleaner" alone is still not a reason. A removal a standing rule requires — the
-task references
+**verbatim by default**. Every omission is listed with its reason in the plan
+file — **what was dropped** — and that list is all the omission owes: no floor
+tables and no counts. A drop may cite no value to a lean agent; "cleaner" alone
+is still not a reason. A removal a standing rule requires — the task references
 [DEV.md § No task references in module docs or code](../../../DEV.md#no-task-references-in-module-docs-or-code)
 takes out of a touched file, the inline ruling citations
 [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance) sheds from a
@@ -134,8 +133,8 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
    `git diff --word-diff=porcelain <baseline> -- <file>`; each removed run is
    classified moved (to where), reworded (its line, quoting both runs and naming
    the fact that changed) or dropped (its line, with the reason). The counts and
-   the lines go in the plan and the review's inputs, and the commit body lists
-   only what was dropped; the account is
+   the lines go in the plan and the review's inputs, and the plan lists what was
+   dropped; the account is
    [the pre-merge review's](../adversarial-review/SKILL.md#pre-merge-review)
    loss lens, run by the author before the first review that reads the rewrite
    and again by the reviews that read those focus areas — checklist 6 where its
@@ -182,6 +181,5 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
    and no synonym enters;
    [the design challenge's](../adversarial-review/SKILL.md#design-challenge)
    synonyms-and-redefinitions bullet is pointed at the rewrite.
-9. **Announce what was dropped from each file as it is done** — in the commit
-   body always, and before the next file is touched where the human is in the
-   loop.
+9. **Announce what was dropped from each file as it is done** — in the plan file
+   always, and before the next file is touched where the human is in the loop.

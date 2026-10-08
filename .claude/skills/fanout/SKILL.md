@@ -136,6 +136,19 @@ orchestrator's duties are these:
   commit of its own, as
   [`one-shot` § After the last DONE](../one-shot/SKILL.md#after-the-last-done)
   fixes a failing browser test.
+- **The trigger, at either dial.** After each DONE, unless the work is at
+  `security: off` or a pass already gave this attempt a verdict at step 9, the
+  orchestrator runs the per-commit security trigger over the worker's commit and
+  spawns the pass where it fires, before the wave's next spawn — so
+  `review: self` never decides alone whether a commit gets its pass. The
+  reported SHA is a worker's text: it is used only once it matches
+  `^[0-9a-f]{40}$` and
+  `git rev-parse --verify --quiet --end-of-options "<sha>^{commit}"` prints it
+  back, and is otherwise a FLAG for the human. Each command of the trigger then
+  runs with `git show --no-color --no-ext-diff --no-textconv --no-renames <sha>`
+  in place of `git diff --staged`, keeping its own `-U0` and `--numstat`, and
+  the pass's line goes in the body of the campaign's next commit, naming the
+  SHA.
 - **Governance files stay as launched.** Before each spawn — a worker's, a
   reviewer's or a pass's — and after each DONE,
   `git status --porcelain -- .claude CLAUDE.md 'AGENTS*.md' DEV.md` prints what

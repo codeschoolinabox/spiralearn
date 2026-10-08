@@ -128,13 +128,16 @@ checks after the last DONE.
 Every failure in steps 3 to 8, and every finding from step 9, first passes §
 Updating tests, then takes one of three routes — except step 8's wait on a
 Stryker browser command for a v8 ignore pair, a FLAG (step 8), and an optional
-or MINOR point about wording, which is taken only where it corrects a fact or a
-rule and otherwise declined, named with its reason in the DONE report and the
-commit body — a finding that names a source and a sink is never one
-([`adversarial-review` § Before a review spawns](../adversarial-review/SKILL.md#before-a-review-spawns)):
+or MINOR point about wording, which is taken only where it changes what an agent
+does or corrects a fact an agent or the human relies on, and otherwise declined,
+named with its reason in the DONE report — a finding about code, a test, or a
+source and a sink is never one
+([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules)):
 
 - **FIX** — the failure can be named in one sentence: the same worker fixes it,
-  holding only the latest output, and re-enters step 3.
+  holding only the latest output, and re-enters step 3. A worker reverts its own
+  edits only inside a FIX; trying a different approach is a REROLL, its attempt
+  left in place.
 - **REROLL** — the failure crosses the DOCS sketch, a fix met the same failure
   again, or green came by guessing: the worker reports
   `BLOCKED — REROLL: <approach tried; failing signals; tests added; paths touched; its review's rounds, if step 9 ran>`,
@@ -186,7 +189,7 @@ it — never change one — before choosing FIX or REROLL:
   ([`phase-0` § Path B](../phase-0/SKILL.md#path-b--a-delta-phase-0)), or the
   lite one at `ddd: off`.
 - **Documented by its name**: the behaviour is in the test's name, with no
-  comment; what it caught is in the DONE report and the commit body.
+  comment; what it caught is in the DONE report.
 
 ## Growth
 

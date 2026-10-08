@@ -271,10 +271,10 @@ the twin documents in its [twins.md](./.claude/skills/phase-0/twins.md).
 
 **Migration is transport, not authorship.** Moving, splitting, or restructuring
 documentation transports content verbatim by default; every omission is listed
-with its reason in the commit body, and a large task keeps a **task inventory**
-of its scope — silent loss is a defect of the same severity as a failing test.
-Cite content by stable alias or concept plus a discovery command, never by
-volatile source-tree path. Full rule:
+with its reason in the plan file, and a large task keeps a **task inventory** of
+its scope — silent loss is a defect of the same severity as a failing test. Cite
+content by stable alias or concept plus a discovery command, never by volatile
+source-tree path. Full rule:
 [the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline).
 
 **A rewrite is a pivot, not a summary.** Editing a document that already exists
@@ -954,9 +954,8 @@ Quick reference:
   unless one is out of scope" rather than asking the human to pick. Deferred
   issues cost more than fixed ones: the context you hold now is worth more than
   the context you'd rebuild later. (Superseded for all work in its minor points:
-  a verdict gets one fix round, and an optional or MINOR wording point is taken
-  only where it corrects a fact or a rule —
-  [the `adversarial-review` skill § Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns).)
+  a verdict gets one fix round, and rounds are bounded —
+  [the `adversarial-review` skill § Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules).)
 
 ---
 

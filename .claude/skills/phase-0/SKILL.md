@@ -178,14 +178,16 @@ unconditional; and the review's input set is fixed by this value, so an answer
 arriving after the review has run leaves the design reviewed against the wrong
 contract.
 
-**Where a twin already exists, the tree is the answer.** Silence resolves to
-`none` only where **no** twin exists. If 0.2 has already produced one — in an
-earlier session, or at an earlier establishment of the same module — the re-ask
-confirms it and silence leaves it standing. Without this bound, a session
-boundary plus one non-answer would silently reverse a human's explicit "yes" and
-leave a twin in the tree contradicting `twin-doc: none` in the record. That is
-not the same-record cost accepted below, which is about a default nobody
-objected to, not about an affirmative answer being overwritten.
+**Where a twin already exists, the tree is the answer** — the tree at `HEAD`
+(`git cat-file -e HEAD:<path>`), since the working tree may carry a peer's
+edits. Silence resolves to `none` only where **no** twin exists. If 0.2 has
+already produced one — in an earlier session, or at an earlier establishment of
+the same module — the re-ask confirms it and silence leaves it standing. Without
+this bound, a session boundary plus one non-answer would silently reverse a
+human's explicit "yes" and leave a twin in the tree contradicting
+`twin-doc: none` in the record. That is not the same-record cost accepted below,
+which is about a default nobody objected to, not about an affirmative answer
+being overwritten.
 
 **The bound resolves per value, not per module.** A module can hold one twin and
 owe another — a notional-machine document present, a data-model document absent
@@ -356,7 +358,7 @@ default: a dial's own, and the twin ask's own
 including its bound where a twin already exists). The twin ask's window closes
 when the one-shot starts; a later answer is a change asked at the human gate,
 and on path B it makes that gate fire. An ambiguity left unanswered is not
-guessed away: the one-shot uses the recommended answer, the commit body lists it
+guessed away: the one-shot uses the recommended answer, the plan file lists it
 as the agent's reading, and the human gate asks it again. On path B such a
 reading counts as a contract change at step 6, so the gate fires; on the lite
 path, which has no human gate, the one-shot waits for the answer.
@@ -379,8 +381,8 @@ On your own files, in this order: `npx prettier --write` → `npx tsc --noEmit`
 `npm run lint:names` (never `npx ls-lint`, which fetches an unrelated package
 where the local one is missing) → `npx prettier --check`. On an existing
 document, run `npx prettier --check` before `--write`: `--write` reflows a
-document that has drifted, and the commit body lists such a reflow as
-format-only. Deterministic checks run before anything that spends tokens.
+document that has drifted, and the plan file lists such a reflow as format-only.
+Deterministic checks run before anything that spends tokens.
 
 ### Fix or reroll
 
@@ -422,10 +424,11 @@ Every check passes to the next one or fails into a choice:
    tests — the whole unit project run against the baseline.
 4. The review (below).
 5. Commit the delta.
-6. If a contract changed — the types, the DOCS data-flow diagram, a public
-   signature, a glossary term or a line of a twin, either one's wording alone
-   included — or the one-shot listed a reading, or a twin answer came late, the
-   human gate, as in path A's step 6; otherwise implementation follows, by
+6. If a contract changed — the types, the DOCS data-flow diagram, a structural
+   constraint or an out-of-scope line of the DOCS sketch, a public signature, a
+   glossary term or a line of a twin, the last two's wording alone included — or
+   the one-shot listed a reading, or a twin answer came late, the human gate, as
+   in path A's step 6; otherwise implementation follows, by
    [the `one-shot` skill](../one-shot/SKILL.md).
 
 ### The lite Phase 0

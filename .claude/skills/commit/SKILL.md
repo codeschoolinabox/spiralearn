@@ -75,27 +75,25 @@ own command (`.husky/commit-msg`). Its settings-line and word checks read only
 the message; its pin check reads the index, so it matches the hook only once
 your paths are staged, and a pin finding on a peer's staged file is theirs.
 
-**Commit bodies follow one contract**. In order: the subject line; what changed
-and why, in at most three sentences; the settings line
-([§ The settings line](#the-settings-line)); one line per review that fired,
-giving each round's verdict, the reviewer's percentage — the reviewer's
-confidence in the verdict — and that round's concerns, in order —
-`checklist 4, fresh: CONSIDER 85%: 4 concerns, 3 fixed, 1 declined: <reason> → PROCEED 92%: 2 minors, 2 fixed → PROCEED 95%: none`
-— with a re-verify counted as a round, `none` for a round that raised nothing
-and the last verdict given on the text as last edited, so every fix has a later
-verdict that read it, a declined concern keeping its reason and the line naming
-no model tier; the rulings recorded in the same turn, if any — the human's words
-and where each now lives (and in a campaign's closing commit, where each of its
-rulings went) ([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance));
-what was dropped, if anything — each removal and its reason
-([the `lossless-editing` skill](../lossless-editing/SKILL.md#large-task-discipline));
-and the gates run, named without tags. About 150–250 words. The commit-msg hook
-checks the settings line and warns above 250 body words; a commit that removes a
-pinned expectation carries `pin-change: <ruling>`. The body is the one durable
-record of the commit, and it is immutable once written since amend is forbidden.
-The "Rulings relied on", "Foreign dirt" and "reviewed as" sections earlier
-bodies copied from one another are not written; sourced-claim tags belong in the
-rest of what is written, not here
+**Commit bodies follow one contract, at most 250 words below the subject.** In
+order: the subject line; what changed and why, in at most three sentences; the
+settings line ([§ The settings line](#the-settings-line)); one line per review
+that fired, its final verdict only, with the reviewer's percentage — the
+reviewer's confidence in the verdict — and no model tier
+(`checklist 6, fresh: PROCEED 92%`); and a ruling the commit applies, if any —
+its label, its date and a few of the human's words
+([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)). Drops and
+readings go in the plan file, which the reviews read; interim items, the gates
+run and the rounds go there or nowhere: the diff and the code are the truth, and
+the body points at them. No reviewer reads the body — the human's rule; each
+quoted ruling label is checked against the campaign's ruling table — by a hook
+once one does it, until then by the author. The commit-msg hook checks the
+settings line and warns above 250 body words; a commit that removes a pinned
+expectation carries `pin-change: <ruling>`. The body is the one durable record
+of the commit, and it is immutable once written since amend is forbidden. The
+"Rulings relied on", "Foreign dirt" and "reviewed as" sections earlier bodies
+copied from one another are not written; sourced-claim tags belong in the rest
+of what is written, not here
 ([DEV.md § Sourced claims](../../../DEV.md#sourced-claims)).
 
 **A rule amendment ships as its own commit**. When a change alters a standing
@@ -130,11 +128,13 @@ The keys a settings line can carry, in this order, separated by `·`:
 | `security`  | `trace` · `diff` · `off`                                                    | the human's                                                                   | [`adversarial-review` § Security review](../adversarial-review/SKILL.md#security-review)                                                                                                                                                                                      |
 | (direction) | `prospective` · `retrospective`, which is blocked                           | the agent states it                                                           | [DEV.md § Prospective and retrospective documentation](../../../DEV.md#prospective-and-retrospective-documentation)                                                                                                                                                           |
 
-A settings line in history sets no dial for new work, and a `ceremony` key in an
-older commit's line is a retired key, read as history: it named which ARs fired
-at that commit, by [DEV.md § ceremony](../../../DEV.md#ceremony)'s table. The
-table defines each value, not its procedure: the lite Phase 0, paths A and B and
-the Phase 0 opt-outs are in
+Merge this repository's branches without squashing: a squash would drop the
+commit bodies that hold its rulings. A settings line in history sets no dial for
+new work, and a `ceremony` key in an older commit's line is a retired key, read
+as history: it named which ARs fired at that commit, by
+[DEV.md § ceremony](../../../DEV.md#ceremony)'s table. The table defines each
+value, not its procedure: the lite Phase 0, paths A and B and the Phase 0
+opt-outs are in
 [the `phase-0` skill § Paths A, B and lite](../phase-0/SKILL.md#paths-a-b-and-lite);
 the per-commit review is a review node of
 [the `adversarial-review` skill](../adversarial-review/SKILL.md#review-nodes);

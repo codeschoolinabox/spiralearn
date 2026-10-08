@@ -237,10 +237,10 @@ out of scope. See
 
 **Migration is transport, not authorship.** Moving, splitting, or restructuring
 documentation transports content verbatim by default; every omission is listed
-with its reason in the commit body, and a large task keeps a **task inventory**
-of its scope. Silent loss is a defect of the same severity as a failing test.
-Cite content by stable alias or concept plus a discovery command, never by
-volatile source-tree path. Full rule:
+with its reason in the plan file, and a large task keeps a **task inventory** of
+its scope. Silent loss is a defect of the same severity as a failing test. Cite
+content by stable alias or concept plus a discovery command, never by volatile
+source-tree path. Full rule:
 [the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline).
 
 See
@@ -1058,9 +1058,8 @@ something will work.
 ### Batch-fix review findings in the current session
 
 > **Superseded for all work** in its minor points: a verdict gets one fix round,
-> and an optional or MINOR point about wording is taken only where it corrects a
-> fact or a rule, the rest declined in the body
-> ([the `adversarial-review` skill § Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns)).
+> and rounds are bounded
+> ([the `adversarial-review` skill § Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)).
 
 When an adversarial review (AR-1 through AR-5) or any review surfaces multiple
 concerns — minor or otherwise — default to fixing **all** of them in the current

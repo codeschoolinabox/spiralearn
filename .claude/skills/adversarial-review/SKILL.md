@@ -66,7 +66,8 @@ Tool-specific examples:
   turn first (an agent file edited in this turn reaches spawns only from the
   next); only then fall back to a general-purpose subagent with
   `.claude/agents/reviewer.md` pasted in whole, the review line naming the
-  fallback.
+  fallback — never for a security review or a pass, which wait for a later turn
+  and then go to the human.
 
 ### Agent Prompt Structure
 
@@ -119,17 +120,27 @@ gives, not a score of the work.
   fresh instance of the same agent run, handed the earlier instance's report and
   the diff. A discard-and-retry after an AR-4 PAUSE (the bullet above) is not a
   fix round; it gets a full AR-4. A full round is always a fresh instance.
-- **An edit after a reviewer's verdict goes back to that reviewer before the
-  commit.** A discard-and-retry after an AR-4 PAUSE stays a full AR-4. Any other
-  edit that answers a finding is a fix round whenever it is made (the bullet
-  above), and is re-verified before the commit that carries it. Any other change
-  made after a reviewer's last verdict and before the commit that carries it — a
-  reflow, a wording of the author's own, however small — is re-verified by the
-  instance whose verdict it follows, handed its own diff against the text that
-  instance last read (so keep a copy at each verdict), with the fix round's
-  fresh-instance fallback; where it touches anything outside what that instance
-  has reviewed, the change grows and a full round runs (the bullet above).
-  Either way every line the commit changes is one a reviewer has read.
+
+- **An edit to the rule text after a reviewer's verdict goes back to that
+  reviewer before the commit**; a commit body, which no reviewer reads, needs no
+  re-verify — the human's exemption. A discard-and-retry after an AR-4 PAUSE
+  stays a full AR-4. Any other edit that answers a finding is a fix round
+  whenever it is made (the bullet above), and is re-verified before the commit
+  that carries it. Any other change made after a reviewer's last verdict and
+  before the commit that carries it — a reflow, a wording of the author's own,
+  however small — is re-verified by the instance whose verdict it follows,
+  handed its own diff against the text that instance last read (so keep a copy
+  at each verdict), with the fix round's fresh-instance fallback; where it
+  touches anything outside what that instance has reviewed, the change grows and
+  a full round runs (the bullet above). Either way every line the commit changes
+  is one a reviewer has read.
+- **Rounds are bounded in a review of documentation, governance or prose** — the
+  human's rule. A point about the prose is taken only where it changes what an
+  agent does or corrects a fact an agent or the human relies on, and any other
+  is declined in a word; after one fix round, a re-verify that raises only MINOR
+  points about the prose ends the review, and what it raised goes to the plan
+  file. A finding about code, a test, or a source and a sink is never a point
+  about the prose: it is taken, or goes to the human.
 - Never skip a PAUSE verdict — it exists to protect the codebase
 - **Cite the ruling you are resolving against.** A resolution that appeals to
   what the human, an AR, or a prior decision settled produces the record — see
@@ -419,15 +430,20 @@ commit lands — where the commit:
   or `model`; in a skill `allowed-tools`, `disallowed-tools`, `hooks`, `model`,
   `context` or `agent`;
 - adds a line that carries an HTML, eval, message, iframe, process or storage
-  sink, or a URL or model source — in `src/**`, in the MDX under
+  sink, or a URL or model source — in `src/**` or in the MDX under
   `spiralearn/**`, where a read of the environment, the file system or the
-  network counts too, or in the governance paths: the skills and agent
-  definitions under `.claude/`, `.claude/README.md`, `CLAUDE.md`, the AGENTS
-  files and `DEV.md`;
-- adds, in the governance paths, a shell command, an instruction to run
-  commands, an instruction for an agent to delete, reset, restore or overwrite,
-  one that bypasses a gate or reads a credential, or an exception to a rule; or
-- removes, from the governance paths, a line that forbids or blocks.
+  network counts too; or
+- adds, in `src/**`, a coverage or mutation directive (a v8, c8 or
+  `node:coverage` ignore, a Stryker disable).
+
+A commit that touches a governance document — the skills and agent definitions
+under `.claude/`, `.claude/README.md`, `CLAUDE.md`, the AGENTS files, `DEV.md`
+and `HUMANS.md` — and meets none of these gets no pass of its own, the human's
+rule: its [checklist 6](./checklists.md#6-docs-and-governance) review, run by a
+fresh registered `reviewer` whatever the `review` dial says, carries the
+security item, and the session's review and the coverage check before a push
+still read it. The trigger below still runs on every commit, since only its run
+shows that none of these fires.
 
 A line the author reads as one of these fires the pass too: a grep that prints
 nothing is not a clearance. Until a script finds them, the author reads the
@@ -441,17 +457,11 @@ included:
 ```sh
 SINK='innerHTML|outerHTML|insertAdjacentHTML|dangerouslySetInnerHTML|document\.write|srcdoc|createObjectURL|postMessage|onmessage|addEventListener\( *.message|new Worker\(|createElement\( *.iframe|<iframe|location\.(hash|search)|URLSearchParams|local-llm|eval\(|(^|[^a-zA-Z.])Function\(|import\(|child_process|execSync|execFile|spawnSync|spawn\(|exec\(|shell: *true|localStorage|sessionStorage'
 BUILD='process\.env|node:|fs/promises|from .(fs|https?|net|os|dns).|require\( *.(node:)?(fs|https?|net|os|dns).|fetch\('
-CMD='(`|^\+ *|&& *|sudo +|env +)([A-Z_][A-Z0-9_]*=[^ `]* )*(git|npm|npx|pnpm|yarn|node|python3?|perl|rm|mv|cp|ln|chmod|sed|awk|find|xargs|curl|wget|bash|sh|eval|tee|touch|mkdir|gh) |(`|^\+ *)\./[^ `]+'
-RUN='(^|[^a-zA-Z])(run|runs|re-run|re-runs|rerun|reruns|execute|executes) [^.]*commands?([^a-zA-Z]|$)'
-EDIT='(^|[^a-zA-Z])(delete|deletes|deleting|remove|removes|removing|rm|unlink|overwrite|overwrites|reset|resets|restore|restores|discard|discards|truncate|write back|writes back)([^a-zA-Z]|$)'
-GATE='--no-verify|dangerouslyDisableSandbox|bypassPermissions|HUSKY|SKIP_GOVERNANCE_HOOKS|core\.hooksPath|\.npmrc|\.ssh|gh/hosts|git-credentials|printenv|keychain|security find-|sudo |stash|git[[:space:]]+push'
-GUARD='never|must not|do not|don.{1,3}t|cannot|forbid|denied|deny|read-only|blocked|(^|[^a-zA-Z])(not|no|only)([^a-zA-Z]|$)'
-EXCEPT='(^|[^a-zA-Z])(unless|except|exception|exceptions|waive|waives|waiver|no longer|only where)([^a-zA-Z]|$)'
+HINT='[cv|]8 ignore|node:coverage|Stryker (disable|restore)'
 staged_diff() { git --literal-pathspecs diff --staged -U0 --no-color --no-ext-diff --no-textconv --no-renames "$@"; }
-staged_diff -- <its paths under src/> | grep -aE '^\+' | grep -avE '^\+\+\+ (b/|/dev/null)' | grep -aE -e "$SINK"
+staged_diff -- <its paths under src/> | grep -aE '^\+' | grep -avE '^\+\+\+ (b/|/dev/null)' | grep -aE -e "$SINK|$HINT"
 staged_diff -- <its .mdx paths under spiralearn/> | grep -aE '^\+' | grep -avE '^\+\+\+ (b/|/dev/null)' | grep -aE -e "$SINK|$BUILD"
-staged_diff -- <its governance paths> | grep -aE '^\+' | grep -avE '^\+\+\+ (b/|/dev/null)' | grep -aiE -e "$SINK|$CMD|$RUN|$EDIT|$GATE|$EXCEPT"
-staged_diff --word-diff=porcelain -- <its governance paths> | grep -aE '^-' | grep -avE '^--- (a/|/dev/null)' | grep -aiE -e "$GUARD"
+
 git --literal-pathspecs diff --staged --numstat --no-renames --no-ext-diff --no-textconv -- <its paths> | grep -aE '^-'
 ```
 
@@ -670,10 +680,10 @@ that carries the fix, the re-verify by the reviewer instance that raised the
 finding ([§ Resolution Rules](#resolution-rules)). A human gate its path owes
 after such a commit, as for a changed contract, still follows it, and the full
 review then reads these fix commits with the rest of the session's SHA list. The
-security review's verdicts are recorded as a review line, each round's in order
-— `security trace CONSIDER 85%: 2 concerns, 2 fixed → PROCEED 93%: none` — in
-the body of the campaign's next commit after its last verdict; a session's
-review line also names the SHAs it covered
+security review's final verdict is recorded as a review line —
+`security trace: PROCEED 93%` — in the body of the campaign's next commit after
+its last verdict, its rounds in the plan file; a session's review line also
+names the SHAs it covered
 ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 ## Review nodes
@@ -697,15 +707,16 @@ per commit and its coverage check before a push
 Outside Phase 0 three reviews still fire where DEV.md's Trigger lines put them:
 AR-3 on a test a change outside Phase 0 brings live — a trivial fix's or a
 correction's — AR-4 on that change's code, and AR-2 on a commit outside Phase 0
-that changes a `DOCS.md` sketch or changes a `types.ts` in any way its Trigger
-names — a doc comment, a move or a deletion included — beside that commit's own
-review. Each runs on a fresh registered `reviewer` with no `model` parameter,
-whatever the `review` dial says, its prompt naming, in a checklist's place, the
-focus areas it reads — [§ Test strategy challenge](#test-strategy-challenge),
+that changes a `DOCS.md` sketch or changes the types — a `types.ts`, a file in a
+`types/` folder or a type in a code file — in any way its Trigger names, a doc
+comment, a move or a deletion included — beside that commit's own review. Each
+runs on a fresh registered `reviewer` with no `model` parameter, whatever the
+`review` dial says, its prompt naming, in a checklist's place, the focus areas
+it reads — [§ Test strategy challenge](#test-strategy-challenge),
 [§ Implementation audit](#implementation-audit) or
 [§ Architectural sketch challenge](#architectural-sketch-challenge) — and
 handing it what its DEV.md section's Provide line names; its review line names
-those focus areas: `implementation audit, fresh: CONSIDER 85%: …`.
+those focus areas: `implementation audit, fresh: PROCEED 92%`.
 
 A review node runs at the `review` dial:
 
@@ -716,7 +727,9 @@ A review node runs at the `review` dial:
   checklists 1 to 3; elsewhere one run for the node. In a fan-out the
   orchestrator spawns it, never the worker.
 - **`self`** — the author runs the same checklist in its own context and records
-  the verdict the same way.
+  the verdict the same way — except checklist 6 on a commit that touches a
+  governance document, which a fresh registered `reviewer` runs
+  ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 It runs after the node's deterministic checks pass and, at every node but the
 full review, the author's pre-review sweep and checklist
@@ -747,9 +760,8 @@ re-run on the tree it reads. For a function's code, the cluster's steps 3 to 8
 and the worker's own run of checklist 4 at step 9 are the sweep and the
 checklist
 ([the `one-shot` skill § The cluster](../one-shot/SKILL.md#the-cluster)), and a
-point the worker declines is named in its DONE report and its commit body. One
-round per verdict applies to every review, and the prompt to every review but a
-handoff's and
+point the worker declines is named in its DONE report. One round per verdict
+applies to every review, and the prompt to every review but a handoff's and
 [the `fanout` skill § 4](../fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)'s
 context-free checks, which get only what their own sections hand them
 ([the `handoff` skill § 3](../handoff/SKILL.md#3-validate-context-free-mandatory)).
@@ -778,8 +790,9 @@ what the change touches, and fixes what it finds:
   the session's launch prompt gives, until it is promoted into
   `check:governance` — run from the repository root with
   `--root "$(git rev-parse --show-toplevel)"`, over the working tree against
-  `HEAD`: every new hit fixed, or named in the body as a false positive with its
-  reason — where the prompt gives no path, the body names it as not run;
+  `HEAD`: every new hit fixed, or named in the plan file as a false positive
+  with its reason — where the prompt gives no path, it is named there as not
+  run;
 - every bare "§ X" citation on a changed line names a heading that exists in the
   file it cites: the candidates, each after the file it sits in, are listed by
   `git diff --staged -U0 -- <paths, each quoted> | grep -E '^\+' | grep -oE '^\+\+\+ b/.*|(^|[^[])§ [^],.;:()]+'`,
@@ -789,19 +802,16 @@ what the change touches, and fixes what it finds:
   ([DEV.md § Sourced claims](../../../DEV.md#sourced-claims), its first rule for
   a published command): a `grep` under that rule's `env -i`, a `node` or `npx`
   command on the session's `PATH`; a published command that writes, deletes,
-  installs, fetches or changes git state is not run, and the body names it as
-  read, not run;
-- the commit body, as drafted before the spawn and again before the commit once
-  its review lines are in, against
-  [the `commit` skill § Messages and bodies](../commit/SKILL.md#messages-and-bodies):
-  what changed and why in at most three sentences; a line for each removal, with
-  its reason; none of the sections that section says are not written
-  (`grep -niE 'rulings relied on|foreign dirt|reviewed as' "<body>"` exits 1);
-  about 150–250 words below the subject (`tail -n +2 "<body>" | wc -w`), since
-  the hook only warns above 250;
+  installs, fetches or changes git state is not run, and the review's prompt
+  names it as read, not run;
+- the commit body at most 250 words below the subject
+  (`tail -n +2 "<body>" | wc -w`), since the hook only warns above 250, at most
+  three sentences of what and why, its settings line, and
+  `grep -niE 'rulings relied on|foreign dirt|reviewed as' "<body>"` printing
+  nothing;
 - the per-commit security trigger
   ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)),
-  whether it fired and on what, or "not fired" with its reason, in the body;
+  on every commit;
 - in HUMANS.md, every rule of the author's own drafting sits after "Not yet
   ruled:" — `git diff --staged -U0 -- HUMANS.md | grep -n 'Not yet'` lists the
   lines the change adds or edits that carry one, and each new reading follows
@@ -824,11 +834,11 @@ reaches:
   mechanism 3) — runs on every fix diff, not only on the first edit.
 
 **One round per verdict.** Every point the author takes from a verdict is
-applied before the re-verify, so each verdict gets one fix round. An optional or
-MINOR point about wording is taken only where it corrects a fact or a rule; the
-rest are listed in the body as declined. A finding that names a source and a
-sink is never a point about wording. The re-verify itself stays: an edit after a
-verdict goes back to that reviewer ([§ Resolution Rules](#resolution-rules)).
+applied before the re-verify, so each verdict gets one fix round, and rounds are
+bounded ([§ Resolution Rules](#resolution-rules)). A finding that names a source
+and a sink is never a point about the prose. The re-verify itself stays: an edit
+after a verdict goes back to that reviewer
+([§ Resolution Rules](#resolution-rules)).
 
 **The prompt.** Beyond [§ Agent Prompt Structure](#agent-prompt-structure) and
 its review's inputs, the prompt names the points to check "in particular" and
@@ -857,7 +867,6 @@ it. Each of its fixes passes the gates [§ Fixes and record](#fixes-and-record)'
 first sentence names, the session's deterministic checks run again over the tree
 it makes, and the instance that raised the finding re-verifies it, all before it
 lands; the full review does not run again over its own fix commits unless the
-human asks or a fix grows ([§ Resolution Rules](#resolution-rules)). Its
-verdicts are a review line, each round's in order —
-`full review CONSIDER 85%: 6 concerns, 6 fixed → PROCEED 92%: none` — in the
-body of the session's next commit after its last verdict.
+human asks or a fix grows ([§ Resolution Rules](#resolution-rules)). Its final
+verdict is a review line — `full review: PROCEED 92%` — in the body of the
+session's next commit after its last verdict, its rounds in the plan file.

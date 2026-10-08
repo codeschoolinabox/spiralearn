@@ -475,9 +475,9 @@ form. Measured on one phrase in this file, the three instruments returned 5, 7
 and 8; only the last is right.
 
 The four written surfaces where this is auditable are **plan files, AR reports,
-handoffs, and the repository's documents**. A commit body names the gates it ran
-without tags, and chat is not required to carry them — the human's exemptions;
-chat is not auditable and never will be.
+handoffs, and the repository's documents**. A commit body carries no tags, and
+chat is not required to carry them — the human's exemptions; chat is not
+auditable and never will be.
 
 ### Ruling provenance
 
@@ -493,7 +493,12 @@ Three homes already exist; **add no new file**:
   [§ Pinned expectations](#pinned-expectations). The marker states the rule; who
   settled it, and when, is in the commits that wrote that line — a body or a
   diff.
-- **The commit body that applies the ruling**, for a rule in a module's
+- > **Superseded for all work** in what a body carries: a ruling's label, its
+  > date and a few of the human's words, the body at most 250 words
+  > ([the `commit` skill § Messages and bodies](./.claude/skills/commit/SKILL.md#messages-and-bodies));
+  > the removal lists and a closing commit's enumeration go in the plan file.
+
+  **The commit body that applies the ruling**, for a rule in a module's
   documentation or code — its `README.md`, `DOCS.md`, a twin, `types.ts` or any
   code comment — and for a rule in a governance document (the list closes
   [§ No task references in module docs or code](#no-task-references-in-module-docs-or-code))
@@ -528,6 +533,7 @@ Three homes already exist; **add no new file**:
   rides its campaign's own durable artifact — a spec, a ledger, a brief — and
   its rule moves into that document when it is written; the campaign's closing
   commit body enumerates what went where.
+
 - For a rule that lives in a skill or an agent definition under `.claude/`, an
   entry in [HUMANS.md § Governance rationale](./HUMANS.md#governance-rationale),
   under the skill's or agent's name and beside a link to the rule: the skill or
@@ -604,8 +610,8 @@ its own words where they stand alone; the who, the when and the task go. Whose
 decision a thing is — "the human's", "an agent never …" — is a standing rule,
 not history, and stays. A pinned marker is reworded to the rule alone, never
 removed ([§ Pinned expectations](#pinned-expectations)). A file nobody touches
-keeps its references until someone does — the human's accepted risk. The commit
-body lists the removals once per file, as a class — the rule requiring them and
+keeps its references until someone does — the human's accepted risk. The plan
+file lists the removals once per file, as a class — the rule requiring them and
 the file — and the diff is the item list
 ([the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline));
 the `-G` lookup in [§ Ruling provenance](#ruling-provenance) finds the commits
@@ -1619,6 +1625,8 @@ reports
 > included — on
 > [the skill's § Architectural sketch challenge](./.claude/skills/adversarial-review/SKILL.md#architectural-sketch-challenge)
 > ([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
+> **For all work** the `types.ts` below reads as the types wherever they live: a
+> `types.ts`, a file in a `types/` folder or a type in a code file.
 
 **Trigger:** Whenever a `types.ts` changes, at any ceremony level: in Phase 0,
 after the architectural sketch is written in DOCS.md inside 0.3, before the
@@ -1719,14 +1727,15 @@ Focus areas: in the
 
 **Provide to agent:** the baseline SHA (recorded at plan approval via
 `git rev-parse HEAD`) and the modified file paths — the reviewer runs
-`git diff <baseline>..HEAD` itself — plus the original task description and the
-**Phase 0 spec paths** for modified modules: `README.md`, `types.ts`, `DOCS.md`,
-**and every twin document the value names** — at `twin-doc: none` there is none,
-and the commit body's settings line is what discharges 0.2. **Not `DOCS.md`
-alone** — the spec is those artifacts read together, so a reviewer handed one of
-them runs its scope-vs-spec check against a fraction of the spec. Pass paths,
-not pasted contents: the reviewer has Read and Bash — `git grep` covers search —
-and pulls its own inputs.
+`git diff <baseline>..HEAD` itself — plus the original task description, the
+session plan's lists of what was dropped, and the **Phase 0 spec paths** for
+modified modules: `README.md`, `types.ts`, `DOCS.md`, **and every twin document
+the value names** — at `twin-doc: none` there is none, and the commit body's
+settings line is what discharges 0.2. **Not `DOCS.md` alone** — the spec is
+those artifacts read together, so a reviewer handed one of them runs its
+scope-vs-spec check against a fraction of the spec. Pass paths, not pasted
+contents: the reviewer has Read and Bash — `git grep` covers search — and pulls
+its own inputs.
 
 ## Linting Conventions
 

@@ -663,12 +663,15 @@ no clone and no act container, and reach act once.
 ## Pre-push hook
 
 The git hook that runs before a push. Git runs it after `git push` has talked to
-the remote and before it sends anything, to stop a push CI would fail. It
-refuses a push of anything other than HEAD, then runs
-[§ CI dry run](#ci-dry-run) on HEAD, or — when the dry run cannot run — ci.yml's
-blocking steps on the working tree. The dry run sits here, at the push, rather
-than as a step of routine work, where it would be wasteful and slow. Sketch:
-[DOCS.md § Pre-push hook](./DOCS.md#pre-push-hook).
+the remote and before it sends anything, to stop a push CI would fail. It is a
+contract with no implementation yet: `scripts/pre-push.mjs` prints "pre-push:
+not implemented", `.husky/pre-push` is not in the tree
+(`git ls-files -- .husky/pre-push` prints nothing), and its tests are skipped,
+so no push is checked locally. Once implemented, it refuses a push of anything
+other than HEAD, then runs [§ CI dry run](#ci-dry-run) on HEAD, or — when the
+dry run cannot run — ci.yml's blocking steps on the working tree. The dry run
+sits here, at the push, rather than as a step of routine work, where it would be
+wasteful and slow. Sketch: [DOCS.md § Pre-push hook](./DOCS.md#pre-push-hook).
 
 ### Ubiquitous language
 

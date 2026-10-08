@@ -1444,7 +1444,16 @@ they surface.
   and the first failure stops the run, so no tokens go to a review while a
   machine can still say no; every gap is closed by a test, never only explained,
   because an explained gap is one nobody checks again — an equivalent mutant
-  excepted, since no test can kill it. How you work with it: the `tests` and
+  excepted, since no test can kill it, and a branch that needs an API the unit
+  run lacks, under a v8 ignore pair naming the function's browser test, since
+  the review checks that test asserts what only that branch produces, so the
+  browser run after the last DONE confirms it ran — at `review: self` that check
+  is the worker's own — with the guards the option you chose drafted, kept
+  marked below as it said: one start/stop pair per browser-only branch, inside
+  one function, naming the API and a browser test present at the parent that
+  asserts what only that branch produces, and the hint list in step 5's bundle;
+  at `tests: full`, Stryker also runs that browser test for the branch's
+  mutants, unmeasured until the trial run. How you work with it: the `tests` and
   `review` dials decide its steps and who reviews; whether a change is
   user-visible is yours to decide in the plan, and such a change reaches you as
   a FLAG with the action to take, the observation to expect and the dev-server
@@ -1457,13 +1466,14 @@ they surface.
   follows DEV.md § Phase 1 with its AR-3 and AR-4; a dial the brief does not
   carry is at its default; user-visibility decided in the plan, and only an
   explicit confirmation passing; step 9 going on once no last verdict is a PAUSE
-  and every point is taken or declined; a line only a browser test reaches can
-  never pass step 5, so such a function reaches you through the tripwire,
-  perhaps only after six attempts; each verdict's line handed to the worker; a
-  REROLL's new attempt getting a fresh reviewer and a fresh pass; a SECURITY
-  report getting its pass even where the orchestrator's own run does not fire,
-  and a fix after a pass's verdict reporting even where the trigger is silent;
-  the pass reading a binary-rendered path with `--text`.
+  and every point is taken or declined; those guards; a callback treated as a
+  branch; the browser test un-skipped for step 8's run only; until a command
+  runs Stryker on the browser project, which the trial run builds, such a
+  function's step 8 reported to you as a FLAG naming the pair; each verdict's
+  line handed to the worker; a REROLL's new attempt getting a fresh reviewer and
+  a fresh pass; a SECURITY report getting its pass even where the orchestrator's
+  own run does not fire, and a fix after a pass's verdict reporting even where
+  the trigger is silent; the pass reading a binary-rendered path with `--text`.
 - [The quality bar](./.claude/skills/one-shot/SKILL.md#the-quality-bar): a
   worker is held to the function's own files — step 3 clean on them and step 4
   green — not to its whole directory, because sibling functions in one

@@ -41,7 +41,8 @@ to set.
 
 1. **Un-skip** the function's test files — by hand until a codemod for it is in
    `package.json`. A `<name>.browser.test.ts` stays skipped: the orchestrator
-   un-skips and runs those once, after the last DONE (§ After the last DONE).
+   un-skips and runs those once, after the last DONE (§ After the last DONE) —
+   apart from step 8's run of a function with a v8 ignore pair.
 2. **One-shot the function**: its whole implementation, against its whole suite,
    from its stub and its Phase 0 artifacts. It may grow (§ Growth).
 3. **The static gate** on the function's files:
@@ -49,7 +50,14 @@ to set.
 4. **The example and property tests, twice, shuffled**, with coverage on the
    first run; both seeds are printed (§ What runs today).
 5. **The coverage gate**: every uncovered line and branch of the function's own
-   files is closed by a test (§ Updating tests), never only explained.
+   files is closed by a test (§ Updating tests), never only explained — except a
+   branch or callback no unit test can reach, because it needs an API neither
+   the unit project's node environment nor its jsdom one provides, which the
+   function's browser test reaches. It carries a v8 ignore hint naming that test
+   and the API (§ What runs today); the review checks every hint, and that the
+   test asserts an outcome only the hinted code produces, so the browser run
+   after the last DONE, passing, confirms the code ran. The hint excepts lines
+   and branches, never their mutants (step 8).
 6. **At `tests: full`, long fast-check runs** with their seeds logged — once a
    long-run fast-check script is in `package.json`; until then this step does
    not run.
@@ -58,7 +66,11 @@ to set.
    `package.json`; until then this step does not run.
 8. **At `tests: full`, Stryker on the function's own file**: every surviving or
    uncovered mutant is killed by a test, except a mutant shown equivalent, named
-   with its reason.
+   with its reason. Where the function has a v8 ignore pair (step 5), Stryker
+   also runs its browser test, un-skipped for that run only, so the pair's
+   mutants are killed there; until a command for that run exists, the worker
+   writes none, un-skips no browser test and edits no Stryker or vitest config:
+   it reports a FLAG naming the pair in place of rerolling (§ What runs today).
 9. **The review.** First the worker runs
    [checklist 4](../adversarial-review/checklists.md#4-code) on its own work, at
    either dial — self-review stays in the loop — and stages each of its own
@@ -96,10 +108,11 @@ spawns while a signal is open. A user-visible change is reported as a FLAG once
 steps 3 to 8 are green and before step 9 (§ Reports); until the human answers,
 the function waits, and a reply other than an explicit confirmation of the
 expected observation is a failure like any other. No step runs the browser
-project, which stays out of every fix-or-reroll loop, and no step runs the
-build, because parallel workers share `build/` and `.docusaurus/` and nothing
-yet computes which files a build reaches. At `tests: base` steps 6 to 8 do not
-run, and nothing checks that the properties have teeth.
+project but step 8's run of a function with a v8 ignore pair — it stays out of
+every other fix-or-reroll loop — and no step runs the build, because parallel
+workers share `build/` and `.docusaurus/` and nothing yet computes which files a
+build reaches. At `tests: base` steps 6 to 8 do not run, and nothing checks that
+the properties have teeth.
 
 ## The quality bar
 
@@ -113,10 +126,11 @@ checks after the last DONE.
 ## Fix or reroll
 
 Every failure in steps 3 to 8, and every finding from step 9, first passes §
-Updating tests, then takes one of three routes — except an optional or MINOR
-point about wording, which is taken only where it corrects a fact or a rule and
-otherwise declined, named with its reason in the DONE report and the commit body
-— a finding that names a source and a sink is never one
+Updating tests, then takes one of three routes — except step 8's wait on a
+Stryker browser command for a v8 ignore pair, a FLAG (step 8), and an optional
+or MINOR point about wording, which is taken only where it corrects a fact or a
+rule and otherwise declined, named with its reason in the DONE report and the
+commit body — a finding that names a source and a sink is never one
 ([`adversarial-review` § Before a review spawns](../adversarial-review/SKILL.md#before-a-review-spawns)):
 
 - **FIX** — the failure can be named in one sentence: the same worker fixes it,
@@ -200,13 +214,14 @@ own file beside its `tests/` folder.
   finish.
 - **FLAG** — an inter-file contract boundary, an uncited test, a suspected
   coupling across subtrees, a mismatch between a REROLL line's paths and what
-  git lists, a file a reroll left that HEAD lacks, or a user-visible change, the
-  brief's or one the worker finds: for that one, the action to take and the
-  observation to expect; the orchestrator adds the port of the one dev server it
-  runs, puts it to the human and resumes the worker with the observation,
-  verbatim. Until the human answers, the function waits; a reply other than an
-  explicit confirmation of the expected observation is a failure like any other,
-  and the change is observed again after its fix.
+  git lists, a file a reroll left that HEAD lacks, a v8 ignore pair whose step 8
+  waits on a Stryker browser command that does not exist yet, or a user-visible
+  change, the brief's or one the worker finds: for that one, the action to take
+  and the observation to expect; the orchestrator adds the port of the one dev
+  server it runs, puts it to the human and resumes the worker with the
+  observation, verbatim. Until the human answers, the function waits; a reply
+  other than an explicit confirmation of the expected observation is a failure
+  like any other, and the change is observed again after its fix.
 
 DONE | BLOCKED | FLAG are the only reports, and any change to the types or the
 DOCS sketch needs the human's approval.
@@ -254,11 +269,39 @@ step 4's coverage run deletes its reports directory before it writes — and
   which appears only when there are errors.
 - **Step 5** — the text report's `Uncovered Line #s` for the function's files,
   and in that `lcov.info` every `BRDA` line whose last field is `0` or `-`, an
-  untaken branch; `BRF` equal to `BRH` means every branch ran.
+  untaken branch; `BRF` equal to `BRH` means every branch ran or sits under a
+  hint, which counts it taken. A branch or callback no unit test can reach takes
+  a `start` hint on the line before the line it opens on and a `stop` hint after
+  its last line, both inside one function; a hint that starts inside it leaves
+  the branch untaken. The hint list — every coverage or mutation directive in
+  the function's files — goes in the bundle, and the review re-runs it; any hit
+  but such a pair is a gap only explained:
+
+  ```ts
+  /* v8 ignore start -- reached only by <dir>/tests/<name>.browser.test.ts: needs <API> */
+  <the branch or callback>
+  /* v8 ignore stop */
+  ```
+
+  ```sh
+  grep -nE '[cv|]8 ignore|node:coverage|Stryker (disable|restore)' -- <the function's files>
+  ```
+
+  The pair was measured around a branch in a probe outside the repo on vitest
+  and `@vitest/coverage-v8` 2.1.9, not yet on a function here; around a callback
+  it is read from the provider's source, which counts a function called when its
+  opening line is ignored, and not measured; until S5's `verify:unit` report
+  checks hint reasons, the review is the only check of them, and at
+  `review: self` the worker's own.
+
 - **Step 8** — `MUTATE_TESTS=<dir>/tests/<name>.test.ts npm run test:mutate`. It
   mutates `<dir>/<name>.*` and runs only that test file, so the property tests
   do not count toward the score until Stryker accepts property test files there;
-  given one, it stops with "has no source file … to mutate". It exits 0 with
+  given one, it stops with "has no source file … to mutate". For a function with
+  a v8 ignore pair, Stryker also runs `<dir>/tests/<name>.browser.test.ts` on
+  the browser project; no command for that exists yet and none has been run here
+  — the trial run measures it, and these steps follow what it finds; until then
+  the worker reports a FLAG naming the pair's file and line. It exits 0 with
   survivors, so read the `# survived` and `# no cov` columns and each
   `[Survived]` or `[NoCoverage]` mutant it prints.
 

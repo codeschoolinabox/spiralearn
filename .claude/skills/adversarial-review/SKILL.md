@@ -78,7 +78,7 @@ Every adversarial review prompt follows this structure:
 3. **Focus areas**: Specific to each review type (see below)
 4. **Constraints**: Read-only, must produce structured output
 5. **Output format**: Concerns list (numbered, with severity),
-   counter-proposals, verdict
+   counter-proposals, verdict with its percentage (§ Verdict Definitions)
 
 ### Verdict Definitions
 
@@ -87,6 +87,9 @@ Every adversarial review prompt follows this structure:
   progress. List specific concerns with suggested alternatives.
 - **PAUSE**: Significant issues found that should be resolved before continuing.
   List blocking concerns with rationale for why they block.
+
+Each verdict carries a percentage: the reviewer's confidence in the verdict it
+gives, not a score of the work.
 
 ### Resolution Rules
 

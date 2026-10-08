@@ -246,7 +246,8 @@ visible to the human reading the verdict.
 - **Counter-proposals**: where a concern is design-level, propose the
   alternative approach — alternative designs, test orderings or triangulation
   moves.
-- **Verdict**: PROCEED / CONSIDER / PAUSE, with a percentage and rationale.
+- **Verdict**: PROCEED / CONSIDER / PAUSE, with a percentage — your confidence
+  in the verdict — and rationale.
 
 Only the human waives a review. The full review is the last review over the
 session's SHA list — a PAUSE there means the branch does not merge until the

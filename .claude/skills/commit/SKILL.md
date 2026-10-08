@@ -78,8 +78,8 @@ your paths are staged, and a pin finding on a peer's staged file is theirs.
 **Commit bodies follow one contract**. In order: the subject line; what changed
 and why, in at most three sentences; the settings line
 ([§ The settings line](#the-settings-line)); one line per review that fired,
-giving each round's verdict, the reviewer's percentage and that round's
-concerns, in order —
+giving each round's verdict, the reviewer's percentage — the reviewer's
+confidence in the verdict — and that round's concerns, in order —
 `checklist 4, fresh: CONSIDER 85%: 4 concerns, 3 fixed, 1 declined: <reason> → PROCEED 92%: 2 minors, 2 fixed → PROCEED 95%: none`
 — with a re-verify counted as a round, `none` for a round that raised nothing
 and the last verdict given on the text as last edited, so every fix has a later

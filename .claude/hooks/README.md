@@ -1,7 +1,6 @@
 # .claude/hooks — project tool hooks
 
-> Written Phase 0, before implementation: the roster below is the contract the
-> implementation is built to, and the test command lands with the first rule.
+> The roster below is the contract the implementation is built to.
 
 Python tool hooks registered in [../settings.json](../settings.json), part of
 the tracked configuration inventoried in [../README.md](../README.md). One
@@ -63,10 +62,12 @@ reviews.
   a deliberate, scoped inversion of the house fail-fast default: guards fail
   open because the human's workflow outranks guard coverage; `src/` code keeps
   failing loud.
-- **pin** — elsewhere in this repo "pin" means a _model pin_ (DEV.md § Sub-model
-  dispatch). The test-expectation `PINNED` marker is a different concept,
-  defended at commit time by the commit-msg hook's pin check, not by a tool
-  hook.
+- **pin** — elsewhere in this repo "pin" means a _model pin_, the `model:` key
+  of an agent definition
+  ([the `reviewer`'s § Report](../agents/reviewer.md#report): "This review
+  carries no model pin"). The test-expectation `PINNED` marker is a different
+  concept, defended at commit time by the commit-msg hook's pin check, not by a
+  tool hook.
 
 **Collision criterion** (applies to every future glossary in this layer):
 governance-context collisions are renamed or disambiguated (`reason`, not the AR
@@ -157,8 +158,7 @@ outside this repo): payload on stdin; a deny printed as the
 on any exception. The test layout deliberately differs — suites live in `tests/`
 per this repo's test-organization convention. Precedence semantics live in
 [../README.md § How settings compose](../README.md#how-settings-compose);
-measured this campaign: repo-settings denies and user-global hook denies both
-fire (2026-07-29 probe ledger).
+measured 2026-07-29: repo-settings denies and user-global hook denies both fire.
 
 ## Threat model
 

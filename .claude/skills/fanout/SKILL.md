@@ -68,8 +68,7 @@ observation, verbatim.
 ## 6. The orchestrator's duties through the wave
 
 Each worker runs [the `one-shot` skill](../one-shot/SKILL.md)'s cluster, and the
-orchestrator's duties are these — the trial scope of the `adversarial-review`
-sections and the checklists file cited below does not narrow them:
+orchestrator's duties are these:
 
 - **Plan mode first**, with its Plan-agent pass — short, because Phase 0 settled
   the design: the DAG and the worker briefs, which the human approves before any
@@ -118,7 +117,7 @@ sections and the checklists file cited below does not narrow them:
   orchestrator also runs the per-commit security trigger over the brief's own
   paths as staged and, where it fires or the report is a SECURITY, spawns the
   pass, unless the work is at `security: off`
-  ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push--trial-work-only)).
+  ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
   Every report after a verdict goes back to each instance that gave one for this
   attempt — the reviewer and the pass alike
   ([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules))

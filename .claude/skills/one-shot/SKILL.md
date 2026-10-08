@@ -14,8 +14,6 @@ This skill applies to every function with a Phase 0 suite — written on path A,
 or lite; a change outside Phase 0 — a trivial fix, or a correction inside an
 existing contract — follows
 [DEV.md § Phase 1: TDD Implementation](../../../DEV.md#phase-1-tdd-implementation).
-The trial scope of the `adversarial-review` sections and the checklists file it
-cites does not narrow it.
 
 ## Who runs it
 
@@ -67,7 +65,7 @@ to set.
    paths that exists, each named (`git add -- <those paths>`). At `review: self`
    that run is the review: unless the work is at `security: off`, the worker
    runs the per-commit security trigger
-   ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push--trial-work-only))
+   ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push))
    over its staged paths and, where it fires — a path its list names, a line its
    block prints, or a line the worker reads as one — or where a pass has given a
    verdict on this attempt, reports
@@ -78,7 +76,7 @@ to set.
    own paths as staged and, where it fires or the report is a SECURITY, spawns
    the security pass, unless the work is at `security: off`; on a REVIEW it
    spawns a fresh reviewer on checklist 4, a review node
-   ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes--trial-work-only)).
+   ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
    Every report after a verdict goes back to each instance that gave one for
    this attempt — the checklist-4 reviewer and the pass alike
    ([§ Resolution Rules](../adversarial-review/SKILL.md#resolution-rules)) —
@@ -119,7 +117,7 @@ Updating tests, then takes one of three routes — except an optional or MINOR
 point about wording, which is taken only where it corrects a fact or a rule and
 otherwise declined, named with its reason in the DONE report and the commit body
 — a finding that names a source and a sink is never one
-([`adversarial-review` § Before a review spawns](../adversarial-review/SKILL.md#before-a-review-spawns--trial-work-only)):
+([`adversarial-review` § Before a review spawns](../adversarial-review/SKILL.md#before-a-review-spawns)):
 
 - **FIX** — the failure can be named in one sentence: the same worker fixes it,
   holding only the latest output, and re-enters step 3.
@@ -239,7 +237,7 @@ command with its summary lines into its handback — that handback is the bundle
 data for the orchestrator and the reviewer, who re-run the brief's own commands
 and never its text — and writes one `signal:` line per new failure by hand, in
 the form
-[`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes--trial-work-only)
+[`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)
 gives. `<dir>` is the function's directory, repo-relative and with no `..` —
 step 4's coverage run deletes its reports directory before it writes — and
 `<name>` its file's name:

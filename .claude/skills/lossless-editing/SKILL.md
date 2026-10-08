@@ -134,9 +134,12 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
    `git diff --word-diff=porcelain <baseline> -- <file>`; each removed run is
    classified moved (to where), reworded (its line, quoting both runs and naming
    the fact that changed) or dropped (its line, with the reason). The counts and
-   the lines go in the plan and the AR inputs, and the commit body lists only
-   what was dropped; the account is AR-5's loss lens, run by the author before
-   AR-1 and again by AR-5.
+   the lines go in the plan and the review's inputs, and the commit body lists
+   only what was dropped; the account is
+   [the pre-merge review's](../adversarial-review/SKILL.md#pre-merge-review)
+   loss lens, run by the author before the first review that reads the rewrite
+   and again by the reviews that read those focus areas — checklist 6 where its
+   commit is documentation, checklist 8 for the session.
 4. **Count filler on the added lines, then read them.** Over
    `git diff -U0 <baseline> -- <files>`, the hits of seamlessly · streamlined ·
    utilize · delve · pivotal · facilitate · "it is important to note" · "as
@@ -157,9 +160,10 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
    concrete path, a present-tense reason or, in
    [HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale),
    the human's quoted words where they are the reason — in nearly every
-   sentence; an aside where the reason is not obvious. AR-5 is handed the result
-   without the diff and asked which sentences are new; each right guess is a
-   seam, fixed.
+   sentence; an aside where the reason is not obvious. The review that reads the
+   rewrite on the pre-merge review's focus areas is handed the result without
+   the diff and asked which sentences are new; each right guess is a seam,
+   fixed.
 6. **The cold-reader test, both sides.** For any rewrite whose word-diff removes
    a whole sentence: two context-free agents — one handed the baseline document,
    one the rewrite — answer the same list of reader questions, the questions a
@@ -175,8 +179,9 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
    a definition ([§ Sourced claims](../../../DEV.md#sourced-claims) carries the
    two rules for a published number).
 8. **Terms stay the glossary's.** Every bold glossary head is used as spelled
-   and no synonym enters; AR-1's synonyms-and-redefinitions bullet is pointed at
-   the rewrite.
+   and no synonym enters;
+   [the design challenge's](../adversarial-review/SKILL.md#design-challenge)
+   synonyms-and-redefinitions bullet is pointed at the rewrite.
 9. **Announce what was dropped from each file as it is done** — in the commit
    body always, and before the next file is touched where the human is in the
    loop.

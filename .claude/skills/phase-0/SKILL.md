@@ -200,7 +200,7 @@ discharged by the artifact its own row permits**, and a reviewer demanding a
 document of all three reports a false defect on two. It is a defect, and **the
 Phase-0 review reports it
 ([checklist 1](../adversarial-review/checklists.md#1-readme-and-twins)) — or the
-[full review](../adversarial-review/SKILL.md#the-full-review--trial-work-only)'s
+[full review](../adversarial-review/SKILL.md#the-full-review)'s
 documentation-sync check, where no Phase-0 review read the module**, because the
 step that owed that artifact did not produce it.
 
@@ -450,18 +450,22 @@ human gate follows, the human reads them too. Nothing checks them mechanically.
 ### What the review checks at Phase 0
 
 The review is a review node
-([the `adversarial-review` skill § Review nodes — trial work only](../adversarial-review/SKILL.md#review-nodes--trial-work-only)),
-run for all Phase 0 work — that section's trial scope does not narrow it: at
-`review: fresh`, one fresh registered `reviewer` run for each kind of artifact
-the one-shot wrote or touched, one checklist named in each prompt —
+([the `adversarial-review` skill § Review nodes](../adversarial-review/SKILL.md#review-nodes)),
+run for all Phase 0 work: at `review: fresh`, one fresh registered `reviewer`
+run for each kind of artifact the one-shot wrote or touched, one checklist named
+in each prompt —
 [checklist 1](../adversarial-review/checklists.md#1-readme-and-twins) over the
-README and any twins, built on AR-1's focus areas;
+README and any twins, built on
+[the design challenge's focus areas](../adversarial-review/SKILL.md#design-challenge);
 [checklist 2](../adversarial-review/checklists.md#2-docs-sketch-types-and-stubs)
-over the DOCS sketch, the types and the stubs, built on AR-2's; and
-[checklist 3](../adversarial-review/checklists.md#3-skipped-test-files) over the
-skipped test files, built on AR-3's. On the lite path, with no README or DOCS,
-checklist 1 does not run and checklist 2 covers the types and stubs. The
-checklist 3 run — or, where none fires, the checklist 2 run — also checks:
+over the DOCS sketch, the types and the stubs, built on
+[the architectural sketch challenge's](../adversarial-review/SKILL.md#architectural-sketch-challenge);
+and [checklist 3](../adversarial-review/checklists.md#3-skipped-test-files) over
+the skipped test files, built on
+[the test strategy challenge's](../adversarial-review/SKILL.md#test-strategy-challenge).
+On the lite path, with no README or DOCS, checklist 1 does not run and checklist
+2 covers the types and stubs. The checklist 3 run — or, where none fires, the
+checklist 2 run — also checks:
 
 - every opt-out reason is one from the lists above, or an "other" sentence that
   holds for the function;

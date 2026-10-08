@@ -26,7 +26,7 @@ same index.
   emptiness is what is tested. The opener proves the working tree equals the
   index and no untracked file sits in your paths; that the index is what a
   review read is not yet checked
-  ([`adversarial-review` § A pass per commit](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push--trial-work-only)
+  ([`adversarial-review` § A pass per commit](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)
   names the gap). On either failure the change goes back to its reviews as an
   edit after their verdicts. **The pathspec is the protection, not a clean
   index.** A peer staging into the same index is normal and is not yours to fix:
@@ -136,8 +136,8 @@ at that commit, by [DEV.md § ceremony](../../../DEV.md#ceremony)'s table. The
 table defines each value, not its procedure: the lite Phase 0, paths A and B and
 the Phase 0 opt-outs are in
 [the `phase-0` skill § Paths A, B and lite](../phase-0/SKILL.md#paths-a-b-and-lite);
-in trial work the per-commit review is a review node of
-[the `adversarial-review` skill](../adversarial-review/SKILL.md#review-nodes--trial-work-only);
+the per-commit review is a review node of
+[the `adversarial-review` skill](../adversarial-review/SKILL.md#review-nodes);
 the property and Stryker steps outside Phase 0 are
 [the `one-shot` skill](../one-shot/SKILL.md)'s.
 

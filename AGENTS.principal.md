@@ -133,13 +133,13 @@ encouragement. They cannot be overridden by momentum.
     templated; the independent pass catches honesty, scope, and architecture
     gaps the implementing agent rationalizes away. Only the human can waive it.
 11. **Invoke the machinery by name** — adversarial reviews run via the
-    registered agents `ar-1` through `ar-5`; broad fan-out reads go to Explore
-    subagents. Do not substitute in-context self-review for either (on work the
-    human runs as a trial of the drafted governance, reviews run as review nodes
-    on the registered `reviewer` —
-    [the `adversarial-review` skill § Review nodes — trial work only](./.claude/skills/adversarial-review/SKILL.md#review-nodes--trial-work-only)
-    — and, for all work, the human may set `review: self` —
-    [the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)).
+    registered `reviewer` (superseding `ar-1` through `ar-5`, removed: reviews
+    run as review nodes and the full review —
+    [the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
+    broad fan-out reads go to Explore subagents. Do not substitute in-context
+    self-review for either — except where the human sets `review: self`, which
+    reaches the review nodes and the full review only
+    ([the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)).
     Current-generation agents under-reach for subagents by default; this line is
     the counterweight.
 12. **Validate every handoff with a context-free agent** — before handing off at
@@ -700,7 +700,8 @@ worker a fresh context — this rule governs the orchestrator's own lifetime.
 **A handoff carries its own operating instructions**, not just state: which
 model runs the next phase (design tracks the strongest available tier; post-gate
 TDD runs on a cheaper one — and a downgrade is named together with its cost,
-because `ar-2` and `ar-5` inherit it,
+because `ar-2` and `ar-5` inherit it (superseded for all work: every review an
+agent spawns runs on the registered `reviewer`, which inherits it),
 [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)), which phase it
 opens in, which gates the human will hold, and the specific things to watch for.
 A handoff replaces the orchestrator, never the workers — same-campaign execution
@@ -714,7 +715,11 @@ waves keep riding fresh worker subagents.
 > below: a worker runs
 > [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster),
 > and its FLAG covers every case
-> [§ Reports](./.claude/skills/one-shot/SKILL.md#reports) lists.
+> [§ Reports](./.claude/skills/one-shot/SKILL.md#reports) lists; and in the
+> `ar-3`/`ar-4` and AR-dispatch-fallback items of
+> [§ Execution mechanics](#execution-mechanics): a worker spawns no reviewer,
+> and the orchestrator spawns the registered `reviewer` at step 9 of that
+> cluster.
 
 Development defaults to **delegation fan-out** (distinct from the broad _read_
 fan-out that goes to Explore subagents): the
@@ -804,11 +809,17 @@ session.
 - **PAUSE bubbles, the pipeline continues.** A worker's AR PAUSE stops that
   worker; the orchestrator presents it to the human with the reviewer's proposed
   resolution and keeps every independent thread moving. CONSIDER is resolved by
-  the implementing agent with documented responses, per DEV.md.
+  the implementing agent with documented responses, per DEV.md. (Superseded for
+  all work: a worker spawns no reviewer; the orchestrator spawns step 9's
+  `reviewer` and its pass, and puts a PAUSE to the human —
+  [the `fanout` skill § 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave).)
 - **AR-dispatch fallback.** A worker that cannot spawn the registered reviewers
   pauses at the trigger and reports the reviewer's input paths; the orchestrator
   dispatches the registered agent and resumes the worker with the verdict. The
-  frontmatter model pins govern either way.
+  frontmatter model pins govern either way. (Superseded for all work: no worker
+  spawns a reviewer and the registered `reviewer` carries no model pin — the
+  orchestrator spawns it at step 9 of
+  [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster).)
 - **🔍-bearing increments never fan out.** User-observable work runs in the
   orchestrator, where checkpoint continuity lives. (Superseded for all work: a
   user-visible change fans out too, the worker's FLAG put to the human by the
@@ -868,6 +879,23 @@ session.
 
 ## Adversarial Review Protocol
 
+> **Superseded for all work** in its `ar-1`…`ar-5` dispatch and in the AR-N
+> Trigger and Provide lines it sends you to: each review runs at a node of
+> [the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
+> — on the registered `reviewer`, with no `model` parameter, or by you at
+> `review: self` — with the one checklist the node names and that checklist's
+> inputs
+> ([`.claude/agents/reviewer.md` § Per review](./.claude/agents/reviewer.md#per-review));
+> every session ends with the security review at the `security` dial's level and
+> then
+> [the full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
+> the last review over the session's SHA list; every commit runs the per-commit
+> security trigger, and a branch is called ready to push only after
+> [the coverage check](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push);
+> outside Phase 0, AR-2, AR-3 and AR-4 still fire where their DEV.md Trigger
+> lines say, on the `reviewer`, as that section gives. The `ar-N` agents are
+> removed.
+
 The full protocol — prompt structure, verdict definitions, resolution rules and
 focus areas for AR-1 through AR-5, and the levelled security review — lives in
 the
@@ -877,9 +905,8 @@ sub-model dispatch lives in
 security review, read its § When it runs, § Built-in review commands and § Fixes
 and record yourself
 ([the skill's § Security review](./.claude/skills/adversarial-review/SKILL.md#security-review));
-when you dispatch a review node in trial work, or run one yourself at
-`review: self`, read
-[its § Review nodes — trial work only](./.claude/skills/adversarial-review/SKILL.md#review-nodes--trial-work-only)
+when you dispatch a review node, or run one yourself at `review: self`, read
+[its § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
 and the checklist the node names, with the focus areas or the skill section it
 cites. For an AR dispatched to `ar-1`…`ar-5`, **you do not need to read each
 AR-N's focus-area bullet list yourself** — the registered `ar-1` through `ar-5`
@@ -897,7 +924,9 @@ Quick reference:
 - **Invoke the registered agents by name**: `ar-1` (design challenge, Phase 0
   after 0.2), `ar-2` (sketch challenge, inside 0.3), `ar-3` (test strategy,
   after the first failing test), `ar-4` (implementation audit, after
-  self-review), `ar-5` (pre-merge, after all increments).
+  self-review), `ar-5` (pre-merge, after all increments). (Superseded for all
+  work: invoke the registered `reviewer` by name, its prompt naming the review —
+  the note above.)
 - **Pass file paths and the baseline SHA, never pasted contents.** Record
   `git rev-parse HEAD` at plan approval; AR-5 reviews `baseline..HEAD` and runs
   `git diff` itself. Reviewers have Read and Bash — `git grep` covers search;
@@ -910,11 +939,20 @@ Quick reference:
   default to fixing all of them in the current commit — recommend "fix all
   unless one is out of scope" rather than asking the human to pick. Deferred
   issues cost more than fixed ones: the context you hold now is worth more than
-  the context you'd rebuild later.
+  the context you'd rebuild later. (Superseded for all work in its minor points:
+  a verdict gets one fix round, and an optional or MINOR wording point is taken
+  only where it corrects a fact or a rule —
+  [the `adversarial-review` skill § Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns).)
 
 ---
 
 ## Sub-Model Dispatch for Subagents
+
+> **Superseded for all work**: the `ar-N` agents and their pins are removed;
+> every review an agent spawns runs on the registered `reviewer`, which carries
+> no model pin, so it inherits the spawning session's model
+> ([`.claude/agents/reviewer.md` § Report](./.claude/agents/reviewer.md#report)).
+> Still never pass a `model` parameter.
 
 Model selection for AR reviewers follows one mechanism: an explicit `model`
 parameter overrides the agent definition's frontmatter, which overrides

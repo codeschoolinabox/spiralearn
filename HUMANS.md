@@ -102,18 +102,12 @@ quality cliff is small or absent.
   **and the ZOMBIES suite** — 0.3 is three artifacts, and the suite is the one
   that makes it expensive
   ([the `phase-0` skill](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code))
-- AR-1 (Design Challenge) — drift / cross-cutting (the one pinned judgment
-  review; AR-2 and AR-5 are deliberately NOT pinned — they inherit the session's
-  model so they track the authoring tier, see
-  [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch))
 - Plan authoring, especially in plan mode
 - Hard refactors where the structural target is unclear
 - Cross-cutting changes that touch multiple modules
 
 **Use Sonnet for:**
 
-- AR-3 (Test Strategy Challenge) — implementation correctness
-- AR-4 (Implementation Audit) — implementation correctness
 - Post-gate TDD increment work (the phase boundary, not a judgment about how
   clear the path looks — that judgment is the self-classification
   [DEV.md § ceremony](./DEV.md#ceremony) distrusts)
@@ -131,22 +125,24 @@ quality cliff is small or absent.
 
 **Sub-model dispatch when spawning subagents:**
 
-AR-1/AR-3/AR-4 pin their model via the registered `ar-N` agent definitions'
-frontmatter (opus/sonnet/sonnet); AR-2/AR-5 inherit the spawning session's
-model. Never pass a `model` parameter when spawning an AR — it would silently
-override the configured roster. The authoritative table lives in
+Every review an agent spawns runs on the registered `reviewer`, which carries no
+model pin, so it inherits the spawning session's model and tracks the authoring
+tier: the model you pick for a session is the tier its reviews run at
+([§ Governance rationale › reviewer](#reviewer)). Never pass a `model` parameter
+when spawning it — it would silently override that. The reasoning lives in
 [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch); if the agent doesn't
 follow it without prompting, point it there.
 
 You can also set per-agent default models in `.claude/agents/<name>.md`
-frontmatter (`model: sonnet`) for any reusable agent definition — the registered
-reviewers live in this repo's `.claude/agents/`, not the global
+frontmatter (`model: sonnet`) for any reusable agent definition — except the
+registered `reviewer`, whose `model:` the roster check fails unless it is
+`inherit`; it lives in this repo's `.claude/agents/`, not the global
 `~/.claude/agents/`.
 
 **Switching tier mid-session — let the agent reach a clean commit boundary
-first.** Otherwise expect an AR-5 at the switch, which is what
-[DEV.md § AR-5](./DEV.md#ar-5-pre-merge-review) now obliges: AR-2 and AR-5
-inherit your tier, so a downgrade with work still standing leaves that work
+first.** Otherwise expect a full review at the switch, which is what
+[DEV.md § AR-5](./DEV.md#ar-5-pre-merge-review) now obliges: every review
+inherits your tier, so a downgrade with work still standing leaves that work
 reviewed below the tier that wrote it. Two things the agent cannot do for you
 here. It **cannot detect the switch** — its environment block goes stale at
 exactly that event, so it learns your new tier only when you say so or when an
@@ -411,9 +407,9 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
   [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#security-review)
   adds its findings only when that scope is the session's own SHAs.
 - **Local AR-5 via Agent tool** — what the AR Protocol describes
-  ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)). AR-1/3/4 pin
-  opus/sonnet/sonnet via their agent definitions; AR-2/5 inherit. Never pass a
-  `model` parameter.
+  ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)). Every review an
+  agent spawns runs on the registered `reviewer`, which carries no model pin, so
+  it inherits the session's model. Never pass a `model` parameter.
 - **Script-driven fan-out ("ultracode")** — a deterministic script spawns and
   sequences the workers instead of the agent. **Blocked pending measurement**,
   and the agent's answer is no until then; ordinary fan-out is unaffected and
@@ -463,14 +459,14 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
   security-guidance plugin's model reviews (`ENABLE_CODE_SECURITY_REVIEW=0`);
   the levelled security review takes their place, at the `security` dial's
   level: `trace` where you set none, and at `off` no model security review
-  beyond AR-4's and AR-5's security bullets where those fire. Nothing mechanical
-  checks that a levelled review ran — ask for its review line in the campaign's
-  next commit. `settings.local.json` stays personal and untracked. **Propagation
-  caveat:** whether a settings/hook change binds at session start or hot-reloads
-  has varied across observations (bind-at-start measured 2026-07-29 morning;
-  hot-reload live-fired the same day) — treat it as version-dependent: verify
-  with a cheap probe after a change lands, or restart at the next clean boundary
-  (peers too).
+  beyond the focus areas' security bullets, in the reviews that read them, where
+  those fire. Nothing mechanical checks that a levelled review ran — ask for its
+  review line in the campaign's next commit. `settings.local.json` stays
+  personal and untracked. **Propagation caveat:** whether a settings/hook change
+  binds at session start or hot-reloads has varied across observations
+  (bind-at-start measured 2026-07-29 morning; hot-reload live-fired the same
+  day) — treat it as version-dependent: verify with a cheap probe after a change
+  lands, or restart at the next clean boundary (peers too).
 - **`.claude/hooks/`** — two occupants. The governance-guard (denies bad command
   shapes: pathspec commits, autofix, markdownlint form, write-flags,
   `git stash`, index sweeps, git-hook bypasses — so a stash check is yours to
@@ -680,14 +676,14 @@ system notices ([§ Model selection rules](#model-selection-rules) has what to
 tell it, and why).
 
 **What a SUBAGENT's indicator is and is not telling you.** A subagent showing
-the parent's model is usually **correct**: AR-2 and AR-5 inherit by design, and
-so does anything else with no `model:` line
+the parent's model is usually **correct**: the registered `reviewer` inherits by
+design, and so does anything else with no `model:` line
 ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)). The tell worth
-chasing is the opposite one — a **pinned** reviewer running off its pin (ar-1
-not on opus, ar-3 or ar-4 not on sonnet), which means the pin did not take and
-the roster is describing something that is not happening. Each reviewer now
-opens its report with the tier it ran as, so you can read that off the report
-instead of the statusline.
+chasing is the opposite one — a reviewer running on a model other than the
+session's, which means something pinned it: a `model` parameter, or a `model:`
+line the roster check should have failed. Each reviewer opens its report with
+the tier it ran as, so you can read that off the report instead of the
+statusline.
 
 **VSCode explorer suddenly empty + agent reporting EPERM in Documents.** That is
 a macOS TCC revocation, not data loss (metadata still stats; files are intact).
@@ -924,14 +920,16 @@ that section gives the lookups.
   own commits, so it is skipped while other work is unpushed. Not yet ruled: a
   security-fix commit's gates including any human gate its path owes, and the
   re-verify coming before the fix lands.
-- [A pass per commit and a coverage check before a push — trial work only](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push--trial-work-only),
-  with checklist 2's Phase 0 question: a flaw that enters with one commit and is
-  found only at the session's end can have been copied by then into the commits
-  after it, so its fix touches more files over more rounds than it would have on
-  the day it entered; a flaw in a design can cost more still, because the code
-  is built on it. So in trial work the Phase 0 review of the sketch, types and
-  stubs asks where untrusted input crosses a boundary and meets a sink
-  ([checklist 2](./.claude/skills/adversarial-review/checklists.md#2-docs-sketch-types-and-stubs));
+- [A pass per commit and a coverage check before a push](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push),
+  with the Phase 0 security question of the design and sketch challenges: a flaw
+  that enters with one commit and is found only at the session's end can have
+  been copied by then into the commits after it, so its fix touches more files
+  over more rounds than it would have on the day it entered; a flaw in a design
+  can cost more still, because the code is built on it. So the Phase 0 review of
+  the README, and of the sketch, types and stubs, asks where untrusted input
+  crosses a boundary and meets a sink
+  ([§ Design challenge](./.claude/skills/adversarial-review/SKILL.md#design-challenge),
+  [§ Architectural sketch challenge](./.claude/skills/adversarial-review/SKILL.md#architectural-sketch-challenge));
   a commit that touches a configuration path, adds or renames an agent or a
   skill, changes a frontmatter key that grants or loads, touches a path git
   renders as binary, adds a sink or an untrusted source in code, in MDX or in a
@@ -939,53 +937,58 @@ that section gives the lookups.
   run commands or to delete, a gate bypass or an exception to a rule, or removes
   a line that forbids, gets a security pass of its own before it lands, a
   function's commit included, through step 9 of the one-shot cluster; and before
-  you are told a branch is ready to push, every trial commit in it has been read
-  by a security review, or, at `security: off`, is listed for you. The session's
-  review stays, because a grep finds only what it names. A line the author reads
-  as a trigger fires the pass even when the grep is silent. How you work with
-  it: the level is yours, and each pass runs at it; in governance work most
-  commits fire the trigger, since most carry a command or an instruction, and in
-  code a minority do [measured: the `adversarial-review` skill's trigger block,
-  `git show <sha>` in place of the staged diff, over each commit `git log
-  origin/main..HEAD` lists under its paths]; a body whose change matches the
-  trigger carries its pass's line; before a push, ask for the coverage check —
-  every trial SHA named by a security review line, or reviewed — and decide
-  about the SHAs outside the trial it lists, and about review lines written
-  before this rule, which name no SHAs. Not yet ruled: the pass at the dial's
-  level, by a fresh reviewer; the sink, source, build, command, run, delete,
-  gate and guard lists and the grep that finds them; a removed guard word read
-  from the word-diff, so a reflow does not fire it; the configuration paths
-  beyond the threat models' own (`.mcp.json`, `tsconfig*.json`, the prettier,
-  editorconfig, markdownlint, ls-lint and gitignore files) and `.claude/**`
-  narrowed to its configuration paths; the frontmatter keys named;
-  `src/plugins/**` counted as build-time code; the code it imports, and a repo
-  module an MDX file requires, left to the session's review; `static/**` left to
-  the session's review; plain "write" outside the delete list; a renamed or
-  added agent or skill as a trigger; a line the author reads as a trigger firing
-  the pass, and one the grep prints firing it even when judged harmless; a path
-  holding a quote mark stopping the run; the pass reading the staged diff before
-  the commit, and `git diff --quiet` before the commit's `git add`; a worker
-  staging its own existing paths at step 9, the orchestrator running the trigger
-  on the brief's paths as staged, and a worker at `review: self` reporting
-  BLOCKED — SECURITY where it fires, unless at `security: off`;
-  `git diff --quiet` and an empty untracked list opening a commit; the gaps the
-  skill lists as not yet closed, left until the trigger is a script and a
-  pre-push check exists; a path git renders as binary, and any `.gitattributes`,
-  as triggers; `.claude/README.md` among the governance paths, and HUMANS.md
-  outside them, since you run and read the commands it gives; an added exception
-  to a rule as a trigger; a line below a SHA's recorded level covering it only
-  where you changed the level, your ruling cited; the session's review before
-  every full review; a session's review naming its SHAs one by one, a range only
-  where the range holds no other work's commits; lines from before this rule
-  listed for you; a trial SHA as one whose body carries the dials and no
-  `ceremony`, or that its trial session's SHA list names, kept in the session's
-  plan or handoff; an uncovered SHA reviewed at the level its own body records,
-  or `trace` where it records none; the coverage verdict and its reviews' lines
-  in the ready-to-push message and the next commit's body; until a pre-push
-  check binds a pass's line to the content committed, nothing beyond
-  `git diff --quiet`; on the lite path, the types and stubs carrying the Phase 0
-  question; the coverage check scoped to trial SHAs, the rest listed for you.
-- [AR-4: Implementation Audit](./.claude/skills/adversarial-review/SKILL.md#ar-4-implementation-audit),
+  you are told a branch is ready to push, every commit in it whose settings line
+  carries no `ceremony:` key has been read by a security review, or, at
+  `security: off`, is listed for you. The session's review stays, because a grep
+  finds only what it names. A line the author reads as a trigger fires the pass
+  even when the grep is silent. How you work with it: the level is yours, and
+  each pass runs at it; in governance work most commits fire the trigger, since
+  most carry a command or an instruction, and in code a minority do [measured:
+  the `adversarial-review` skill's trigger block, `git show <sha>` in place of
+  the staged diff, over each commit `git log origin/main..HEAD` lists under its
+  paths]; a body whose change matches the trigger carries its pass's line;
+  before a push, ask for the coverage check — every SHA whose settings line
+  carries no `ceremony:` key named by a security review line, or reviewed — and
+  decide about every other SHA it lists, and about review lines written before
+  this rule, which name no SHAs. Not yet ruled: the pass at the dial's level, by
+  a fresh reviewer; the sink, source, build, command, run, delete, gate and
+  guard lists and the grep that finds them; a removed guard word read from the
+  word-diff, so a reflow does not fire it; the configuration paths beyond the
+  threat models' own (`.mcp.json`, `tsconfig*.json`, the prettier, editorconfig,
+  markdownlint, ls-lint and gitignore files) and `.claude/**` narrowed to its
+  configuration paths; the frontmatter keys named; `src/plugins/**` counted as
+  build-time code; the code it imports, and a repo module an MDX file requires,
+  left to the session's review; `static/**` left to the session's review; plain
+  "write" outside the delete list; a renamed or added agent or skill as a
+  trigger; a line the author reads as a trigger firing the pass, and one the
+  grep prints firing it even when judged harmless; a path holding a quote mark
+  stopping the run; the pass reading the staged diff before the commit, and
+  `git diff --quiet` before the commit's `git add`; a worker staging its own
+  existing paths at step 9, the orchestrator running the trigger on the brief's
+  paths as staged, and a worker at `review: self` reporting BLOCKED — SECURITY
+  where it fires, unless at `security: off`; `git diff --quiet` and an empty
+  untracked list opening a commit; the gaps the skill lists as not yet closed,
+  left until the trigger is a script and a pre-push check exists; a path git
+  renders as binary, and any `.gitattributes`, as triggers; `.claude/README.md`
+  among the governance paths, and HUMANS.md outside them, since you run and read
+  the commands it gives; an added exception to a rule as a trigger; a line below
+  a SHA's recorded level covering it only where you changed the level, your
+  ruling cited; the session's review before every full review; a session's
+  review naming its SHAs one by one, a range only where the range holds no other
+  work's commits; lines from before this rule listed for you; a SHA checked as
+  one whose settings line carries no `ceremony:` key, every commit since
+  `ceremony` retired, or that a session run under the dials names in its SHA
+  list, kept in the session's plan or handoff; an uncovered SHA reviewed at the
+  level its own body records, or `trace` where it records none; the coverage
+  verdict and its reviews' lines in the ready-to-push message and the next
+  commit's body; until a pre-push check binds a pass's line to the content
+  committed, nothing beyond `git diff --quiet`; on the lite path, the types and
+  stubs carrying the Phase 0 question; the coverage check reviewing every SHA
+  whose settings line carries no `ceremony:` key, and listing every other one
+  for you; the design challenge's form of the Phase 0 question, over the README;
+  the focus areas' security bullets still running at `security: off`, in the
+  reviews that read them.
+- [Implementation audit](./.claude/skills/adversarial-review/SKILL.md#implementation-audit),
   why twin-doc conformance is checked and what it cannot reach: a correct change
   and a change that fits the module's model are different things, and tests
   cannot tell them apart: a desired modification can usually be realized several
@@ -997,65 +1000,65 @@ that section gives the lookups.
   [the `phase-0` skill's twins.md § The twin-doc value](./.claude/skills/phase-0/twins.md#the-twin-doc-value)
   names. How you work with it: a divergence between a change and its twin comes
   to you as a FLAG, and which of the two is wrong is your call.
-- [Review nodes — trial work only](./.claude/skills/adversarial-review/SKILL.md#review-nodes--trial-work-only),
-  [the full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review--trial-work-only)
-  and [the checklists](./.claude/skills/adversarial-review/checklists.md): in
-  trial work each review reads one kind of artifact against a checklist for that
-  kind — eight of them, from the README and twins to the full review — because a
-  review that reads every kind of artifact against one list spends its attention
-  evenly where the risks are not even. Each checklist starts from what the
+- [Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes),
+  [the full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)
+  and [the checklists](./.claude/skills/adversarial-review/checklists.md): each
+  review node reads one kind of artifact against a checklist for that kind —
+  eight of them, from the README and twins to the full review — because a review
+  that reads every kind of artifact against one list spends its attention evenly
+  where the risks are not even. Each checklist starts from what the
   deterministic checks printed — the `signal:` lines and the evidence bundle —
   so a reviewer's tokens go to what no check can see, and a fresh reviewer gets
   those lines and the bundle's path rather than the author's summary of them.
-  How you work with it: work is trial work only where you put it there in the
-  current conversation — a settings line, which carries the dials on every
-  commit, puts no work into the trial; the `review` dial is yours; at `self` the
-  author runs each checklist, the full review included, and only the security
-  review still runs fresh; a PAUSE from any node comes to you. Not yet ruled:
-  the `signal:` line's form, and its writing by hand until a script prints it;
-  the bundle, until then, as the pasted commands and their summary lines; a full
-  review fanned out by SHA range taking the worst of its verdicts, with one
-  review line per range naming its SHAs; the full review not running again over
-  its own fix commits; whether the security review reads the full review's fix
-  commits; a `signal:` line counting as open only while its failure, absent at
-  the baseline, still occurs; a node's review line naming its checklist and
-  fresh or self; checklist 2 checking the readings the one-shot listed.
-- [Before a review spawns — trial work only](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns--trial-work-only):
-  in trial work, before a review of a change, the author runs the checks the
-  sweep lists and then reads the change against a short checklist; a review over
-  a session's SHA list starts from the session's checks, re-run. A machine
-  reaches only a few of the kinds of defect reviews find, and each one a
-  reviewer finds instead takes a share of its first round, so the sweep clears
-  them first; the checklist names kinds of finding that recur in reviews and
-  that no check reaches — a claim wider than its evidence, a sibling document
-  the change contradicts, a reading not marked as one, a loss inside a fix. A
-  verdict gets one fix round, and an optional or MINOR wording point is taken
-  only where it corrects a fact or a rule, because most defects found after a
-  first round were put there by a fix, and most rounds after a first PROCEED
-  re-verified optional or MINOR edits, some of which brought defects of their
-  own [relayed: the trial's reviewer reports, tallied in the body of the commit
-  that added this entry]. The re-verify itself stays, because a reviewer's own
-  suggested wording has introduced defects too. The prompt names what to check
-  in particular, with the evidence and its commands, so a reviewer's attention
-  starts where the risk is and it can re-run what it relies on; a handoff's
-  check gets none of it, because what that check tests is whether the handoff
-  alone is enough. How you work with it: a body lists the optional points it
-  declined — ask about one you would have taken; a review line with several
-  rounds after a PROCEED is the one to question; a stale-pointer hit called a
-  false positive carries its reason in the body. Not yet ruled: the sweep's
-  items beyond the five the ruling named — the static gate, `check:governance`,
-  the § check — and their order; the § check as a listing read by hand; "or a
-  rule" beside the ruled "factual" as the line between a point taken and one
-  declined; the sweep and the checklist before every review node but the full
-  review, and the session's checks re-run before a review over a SHA list; a
-  function's cluster steps standing in for them, and a point the worker declines
-  named in its DONE report; the checklist's four items as worded; the
-  frontmatter check's test that `name` and `description` are text; a published
-  command run only where it is the evidence for a claim, and one that writes
-  named rather than run; the change's paths staged, and checked staged, before a
-  reviewer spawns or is resumed; a handoff's and fanout § 4's checks getting no
-  "in particular" points; a finding that names a source and a sink never a point
-  about wording.
+  How you work with it: the `review` dial is yours; at `self` the author runs
+  each checklist, the full review included, and only the security review still
+  runs fresh, and the reviews outside Phase 0 by the reading marked below; a
+  PAUSE from any node comes to you. Not yet ruled: the `signal:` line's form,
+  and its writing by hand until a script prints it; the bundle, until then, as
+  the pasted commands and their summary lines; a full review fanned out by SHA
+  range taking the worst of its verdicts, with one review line per range naming
+  its SHAs; the full review not running again over its own fix commits; whether
+  the security review reads the full review's fix commits; a `signal:` line
+  counting as open only while its failure, absent at the baseline, still occurs;
+  a node's review line naming its checklist and fresh or self; checklist 2
+  checking the readings the one-shot listed; AR-2, AR-3 and AR-4 outside Phase 0
+  running on a fresh `reviewer` with their focus areas, whatever the `review`
+  dial, each review line naming those focus areas.
+- [Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns):
+  before a review of a change, the author runs the checks the sweep lists and
+  then reads the change against a short checklist; a review over a session's SHA
+  list starts from the session's checks, re-run. A machine reaches only a few of
+  the kinds of defect reviews find, and each one a reviewer finds instead takes
+  a share of its first round, so the sweep clears them first; the checklist
+  names kinds of finding that recur in reviews and that no check reaches — a
+  claim wider than its evidence, a sibling document the change contradicts, a
+  reading not marked as one, a loss inside a fix. A verdict gets one fix round,
+  and an optional or MINOR wording point is taken only where it corrects a fact
+  or a rule, because most defects found after a first round were put there by a
+  fix, and most rounds after a first PROCEED re-verified optional or MINOR
+  edits, some of which brought defects of their own [relayed: the trial's
+  reviewer reports, tallied in the body of the commit that added this entry].
+  The re-verify itself stays, because a reviewer's own suggested wording has
+  introduced defects too. The prompt names what to check in particular, with the
+  evidence and its commands, so a reviewer's attention starts where the risk is
+  and it can re-run what it relies on; a handoff's check gets none of it,
+  because what that check tests is whether the handoff alone is enough. How you
+  work with it: a body lists the optional points it declined — ask about one you
+  would have taken; a review line with several rounds after a PROCEED is the one
+  to question; a stale-pointer hit called a false positive carries its reason in
+  the body. Not yet ruled: the sweep's items beyond the five the ruling named —
+  the static gate, `check:governance`, the § check — and their order; the §
+  check as a listing read by hand; "or a rule" beside the ruled "factual" as the
+  line between a point taken and one declined; the sweep and the checklist
+  before every review node but the full review, and the session's checks re-run
+  before a review over a SHA list; a function's cluster steps standing in for
+  them, and a point the worker declines named in its DONE report; the
+  checklist's four items as worded; the frontmatter check's test that `name` and
+  `description` are text; a published command run only where it is the evidence
+  for a claim, and one that writes named rather than run; the change's paths
+  staged, and checked staged, before a reviewer spawns or is resumed; a
+  handoff's and fanout § 4's checks getting no "in particular" points; a finding
+  that names a source and a sink never a point about wording.
 
 ### reviewer
 
@@ -1066,12 +1069,9 @@ that section gives the lookups.
   the authoring model's tier
   ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)), and inheriting
   the session's tier is how it does. How you work with it: the model you pick
-  for a session is the tier the `reviewer` runs at — every security review,
-  every review node and full review of trial work at `review: fresh`, and
-  elsewhere, until the cutover, an AR only where you name the `reviewer` for it,
-  AR-1, AR-3 and AR-4 otherwise running at their `ar-N` pins; from the cutover,
-  every review. Every report opens with a `Reviewed as:` line that shows the
-  tier.
+  for a session is the tier the `reviewer` runs at — every review it runs, which
+  is every review an agent spawns. Every report opens with a `Reviewed as:` line
+  that shows the tier.
 
 ### tdd-worker
 

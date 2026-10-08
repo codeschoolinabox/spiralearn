@@ -847,7 +847,10 @@ the checklist.
 > below: a worker runs
 > [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster),
 > and its FLAG covers every case
-> [§ Reports](./.claude/skills/one-shot/SKILL.md#reports) lists.
+> [§ Reports](./.claude/skills/one-shot/SKILL.md#reports) lists; and in the
+> script-driven block's `ar-3`/`ar-4` and AR-dispatch-fallback items: a worker
+> spawns no reviewer, and the orchestrator spawns the registered `reviewer` at
+> step 9 of that cluster.
 
 Development defaults to **delegation fan-out** — not a single linear stream (and
 distinct from the broad _read_ fan-out of Explore subagents). It is the
@@ -1038,6 +1041,11 @@ something will work.
 
 ### Batch-fix review findings in the current session
 
+> **Superseded for all work** in its minor points: a verdict gets one fix round,
+> and an optional or MINOR point about wording is taken only where it corrects a
+> fact or a rule, the rest declined in the body
+> ([the `adversarial-review` skill § Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns)).
+
 When an adversarial review (AR-1 through AR-5) or any review surfaces multiple
 concerns — minor or otherwise — default to fixing **all** of them in the current
 commit/task rather than deferring as follow-ups.
@@ -1095,6 +1103,23 @@ work resumable across a compaction boundary:
 
 ## Adversarial Review Protocol
 
+> **Superseded for all work** in its `ar-1`…`ar-5` dispatch and in the AR-N
+> Trigger and Provide lines it sends you to: each review runs at a node of
+> [the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
+> — on the registered `reviewer`, with no `model` parameter, or by you at
+> `review: self` — with the one checklist the node names and that checklist's
+> inputs
+> ([`.claude/agents/reviewer.md` § Per review](./.claude/agents/reviewer.md#per-review));
+> every session ends with the security review at the `security` dial's level and
+> then
+> [the full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
+> the last review over the session's SHA list; every commit runs the per-commit
+> security trigger, and a branch is called ready to push only after
+> [the coverage check](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push);
+> outside Phase 0, AR-2, AR-3 and AR-4 still fire where their DEV.md Trigger
+> lines say, on the `reviewer`, as that section gives. The `ar-N` agents are
+> removed.
+
 The full protocol — agent prompt structure, verdict definitions, resolution
 rules, the focus areas for AR-1 through AR-5, and the levelled security review —
 lives in the
@@ -1102,9 +1127,8 @@ lives in the
 When you dispatch a security review, read its § When it runs, § Built-in review
 commands and § Fixes and record yourself
 ([the skill's § Security review](./.claude/skills/adversarial-review/SKILL.md#security-review));
-when you dispatch a review node in trial work, or run one yourself at
-`review: self`, read
-[its § Review nodes — trial work only](./.claude/skills/adversarial-review/SKILL.md#review-nodes--trial-work-only)
+when you dispatch a review node, or run one yourself at `review: self`, read
+[its § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
 and the checklist the node names, with the focus areas or the skill section it
 cites. For an AR dispatched to `ar-1`…`ar-5`, **you do not need to read each
 AR-N's focus-area bullet list yourself** — the registered `ar-1` through `ar-5`
@@ -1136,6 +1160,12 @@ on its own. Skip-resistance rule: when you catch yourself reasoning about why
 this particular case doesn't need an AR, that reasoning is the signal it does.
 
 ### Sub-model dispatch for AR subagents
+
+> **Superseded for all work**: the `ar-N` agents and their pins are removed;
+> every review an agent spawns runs on the registered `reviewer`, which carries
+> no model pin, so it inherits the spawning session's model
+> ([`.claude/agents/reviewer.md` § Report](./.claude/agents/reviewer.md#report)).
+> Still never pass a `model` parameter.
 
 Model selection lives in the registered `ar-N` agents' frontmatter — do not pass
 a `model` parameter when spawning ARs; it would silently override the configured

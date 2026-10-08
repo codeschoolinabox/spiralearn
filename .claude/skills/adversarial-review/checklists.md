@@ -1,16 +1,14 @@
-# Review checklists — trial work only
+# Review checklists
 
-One checklist per kind of artifact a review node reads, for work the human runs
-as a trial of the drafted governance
-([the skill's § Review nodes — trial work only](./SKILL.md#review-nodes--trial-work-only)).
-A prompt names one checklist; the reviewer reads it here whole, with the section
-it cites. Each checklist starts from what the node's deterministic checks
-printed — its `signal:` lines and its bundle — and spends its reading on what no
-check can see. Each cites the focus areas or the skill section it builds on
-rather than restating them, and adds only what trial work needs. Each review is
-prepared as
-[the skill's § Before a review spawns — trial work only](./SKILL.md#before-a-review-spawns--trial-work-only)
-gives. Items marked for a `tests` level scale with that dial.
+One checklist per kind of artifact a review node reads
+([the skill's § Review nodes](./SKILL.md#review-nodes)). A prompt names one
+checklist; the reviewer reads it here whole, with the section it cites. Each
+checklist starts from what the node's deterministic checks printed — its
+`signal:` lines and its bundle — and spends its reading on what no check can
+see. Each cites the focus areas or the skill section it builds on rather than
+restating them, and adds only what its node needs. Each review is prepared as
+[the skill's § Before a review spawns](./SKILL.md#before-a-review-spawns) gives.
+Items marked for a `tests` level scale with that dial.
 
 ## 1. README and twins
 
@@ -18,9 +16,9 @@ At a Phase-0 or delta node, where the one-shot wrote or touched a `README.md` or
 a twin; the lite path writes neither.
 
 - Start from the static gate's output for these files.
-- [AR-1's focus areas](./SKILL.md#ar-1-design-challenge), over the README and
-  every twin the `twin-doc` value names — at `twin-doc: none` the README is the
-  complete input.
+- [The design challenge's focus areas](./SKILL.md#design-challenge), over the
+  README and every twin the `twin-doc` value names — at `twin-doc: none` the
+  README is the complete input.
 - Every reading the one-shot listed — an ambiguity it answered with the
   recommended answer — is named where the human gate will see it.
 
@@ -30,15 +28,10 @@ At a Phase-0, delta or lite node, where the one-shot wrote or touched the
 sketch, the types or a stub.
 
 - Start from `tsc` and `eslint` output for these files.
-- [AR-2's focus areas](./SKILL.md#ar-2-architectural-sketch-challenge), over the
-  sketch, its data-flow diagram
+- [The architectural sketch challenge's focus areas](./SKILL.md#architectural-sketch-challenge),
+  over the sketch, its data-flow diagram
   ([`phase-0` docs-sketch.md](../phase-0/docs-sketch.md)) and the types. On the
   lite path there is no sketch, and the types and stubs are the whole input.
-- The data flow the sketch draws, read against the trust boundaries and the
-  checklist of each threat model whose paths the unit touches
-  ([the skill's § Threat models](./SKILL.md#threat-models)): what crosses a
-  boundary, what is trusted, and where untrusted input meets a sink. On the lite
-  path, which has no sketch, the types and stubs carry the same question.
 - The types follow
   [`conventions` § 2. Type Location Convention](../conventions/codebase-conventions.md#2-type-location-convention).
 - Each stub carries its JSDoc, its signature and its own types, and no body
@@ -62,9 +55,9 @@ file.
   ([`conventions` testing.md](../conventions/testing.md#assertions-that-pass-without-asserting))
   — against the session's baseline: the new and changed tests are skipped, and
   nothing else went red.
-- [AR-3's focus areas](./SKILL.md#ar-3-test-strategy-challenge), over the suite
-  as a whole: triangulation across it, ZOMBIES order, and a test for each
-  transition of the data-flow diagram.
+- [The test strategy challenge's focus areas](./SKILL.md#test-strategy-challenge),
+  over the suite as a whole: triangulation across it, ZOMBIES order, and a test
+  for each transition of the data-flow diagram.
 - One file per kind of test
   ([`conventions` § One test file per test type](../conventions/testing.md#one-test-file-per-test-type)),
   or the stub's JSDoc opt-out, with a reason from the list or an "other"
@@ -81,10 +74,10 @@ green handback — step 9 of
 
 - Start from the `signal:` lines: every one is closed. A review handed an open
   signal stops there and reports it.
-- [AR-4's focus areas](./SKILL.md#ar-4-implementation-audit), over the
-  function's files against its DOCS sketch (at `ddd: off`, its stub's signature
-  and JSDoc), its types and its tests — Fake It residue included, since a
-  hardcoded value can pass a suite that was written whole.
+- [The implementation audit's focus areas](./SKILL.md#implementation-audit),
+  over the function's files against its DOCS sketch (at `ddd: off`, its stub's
+  signature and JSDoc), its types and its tests — its hardcoded-values bullet
+  included, since a hardcoded value can pass a suite that was written whole.
 - Every test added after Phase 0 is additive — no existing assertion changed —
   and red-first: shown failing before the fix, or catching a named wrong
   version, a surviving mutant, a shrunk counterexample or a fuzz crash. Each
@@ -118,9 +111,9 @@ A commit of documentation, governance or prose, reviewed one commit at a time.
 
 - Start from the static gate and `npm run check:governance`, with
   `npm run test:hooks` and `npm run typecheck:scripts` where they apply.
-- [AR-5's focus areas](./SKILL.md#ar-5-pre-merge-review) scoped to the commit,
-  its loss lens and its sourced-claims check first; where the commit rewrites
-  existing text, the whole account
+- [The pre-merge review's focus areas](./SKILL.md#pre-merge-review) scoped to
+  the commit, its loss lens and its sourced-claims check first; where the commit
+  rewrites existing text, the whole account
   [`lossless-editing` § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary)
   owes.
 - Each drop is in the body with its reason
@@ -140,14 +133,15 @@ A commit that moves, splits or renames.
 ## 8. The full review
 
 The session's SHA list
-([the skill's § The full review — trial work only](./SKILL.md#the-full-review--trial-work-only)).
+([the skill's § The full review](./SKILL.md#the-full-review)).
 
 - Start from the deterministic checks the session ran, each pasted with its exit
   code and its baseline result, and the security review's report.
-- [AR-5's focus areas](./SKILL.md#ar-5-pre-merge-review), over the SHA list:
-  `git show -M <sha>` per commit.
+- [The pre-merge review's focus areas](./SKILL.md#pre-merge-review), over the
+  SHA list: `git show -M <sha>` per commit.
 - Across the list: each commit's review lines are present, each ruling is
   recorded where [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)
-  puts it, and each replacement of an in-force rule is an opt-in for trial work;
-  each commit the per-commit security trigger fires on carries its pass's line
-  ([the skill's § A pass per commit and a coverage check before a push](./SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push--trial-work-only)).
+  puts it, and each in-force rule a commit replaces is removed, or carries a
+  note naming its replacement, in that commit; each commit the per-commit
+  security trigger fires on carries its pass's line
+  ([the skill's § A pass per commit and a coverage check before a push](./SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).

@@ -45,34 +45,30 @@ the file `CLAUDE.md` routed you to).
   credentials]. The levelled security review in the
   [`adversarial-review` skill](./skills/adversarial-review/SKILL.md#security-review)
   takes their place, at the `security` dial's level: `trace` where the human set
-  none, and at `off` no model security review beyond AR-4's and AR-5's security
-  bullets where those fire. Unlike the plugin's hooks, nothing mechanical checks
-  that a levelled review ran: no script or hook reads the `security` key, so a
-  skipped review passes every check until a checker pairs `security: diff|trace`
-  with a review line. The plugin itself is enabled in each user's own settings,
-  not here.
+  none, and at `off` no model security review beyond the focus areas' security
+  bullets, in the reviews that read them, where those fire. Unlike the plugin's
+  hooks, nothing mechanical checks that a levelled review ran: no script or hook
+  reads the `security` key, so a skipped review passes every check until a
+  checker pairs `security: diff|trace` with a review line. The plugin itself is
+  enabled in each user's own settings, not here.
 - **`hooks/`** — project tool hooks: the governance-guard (PreToolUse Bash,
   deny-capable), the governance-advisory (PostToolUse Edit|Write, context-only —
   relays the governance checker's findings for an edited corpus document, never
   blocks); roster, ubiquitous language, and protocol in
   [hooks/README.md](./hooks/README.md), architecture in
   [hooks/DOCS.md](./hooks/DOCS.md).
-- **`agents/`** — the registered adversarial reviewers (`ar-1`…`ar-5`), invoked
-  by name per the
-  [`adversarial-review` skill](./skills/adversarial-review/SKILL.md);
-  `reviewer`, the five merged into one, which takes over from them at the
-  governance cutover — until then spawned for an AR only when the human names
-  it, for every security review, and for every review node of trial work at
-  `review: fresh`; the harness-probe (measures the live subagent harness at
-  harness/model upgrades); and the tdd-worker (the orchestrated fan-out's worker
-  contract). An agent file created, renamed or edited mid-session reached spawns
-  only from a later turn: in this repo's probes (2026-10-05, Claude Code
-  2.1.289), spawns in the turn that made the change got "not found" or the old
-  text, even four minutes on, and an old name stayed listed; spawns after the
-  next turn began got the new one [relayed: S4c's probe spawns]. So spawn a new
-  agent once the harness lists it, probe an edited one — an edit is not listed —
-  from a later turn before relying on it, and restart the session where neither
-  works.
+- **`agents/`** — the registered adversarial `reviewer`, invoked by name, with
+  no `model` parameter, for every review an agent spawns, per the
+  [`adversarial-review` skill](./skills/adversarial-review/SKILL.md); the
+  harness-probe (measures the live subagent harness at harness/model upgrades);
+  and the tdd-worker (the orchestrated fan-out's worker contract). An agent file
+  created, renamed or edited mid-session reached spawns only from a later turn:
+  in this repo's probes (2026-10-05, Claude Code 2.1.289), spawns in the turn
+  that made the change got "not found" or the old text, even four minutes on,
+  and an old name stayed listed; spawns after the next turn began got the new
+  one [relayed: S4c's probe spawns]. So spawn a new agent once the harness lists
+  it, probe an edited one — an edit is not listed — from a later turn before
+  relying on it, and restart the session where neither works.
 - **`skills/`** — repo skills, loadable from this repo root.
 
 `settings.local.json` is personal, per-machine state (session-accumulated

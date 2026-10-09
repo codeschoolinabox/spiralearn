@@ -487,6 +487,147 @@ Every phase after the Gate fails closed, as in the staged-format checker.
 - Merges and reverts — exempt, as the README states.
 - When the checker runs — husky's registration of the commit-msg hook.
 
+## Security trigger
+
+Bounded context: what fires a commit's security pass, judged from what the
+commit changes — staged, or already made — against the lists, and which
+governance documents the commit touches. Ubiquitous language, the lists and the
+boundary live in [README.md § Security trigger](./README.md#security-trigger);
+typedefs live in `lib/security-trigger/types.mjs`, the single typedef home for
+this bounded context, which the commit-message checker and the governance
+checker import one way. It uses the staged-format checker's parse of git's raw
+listing, and the governance checker's escape step, one way.
+
+### Phases
+
+1. **Load** — the thin entry reads its arguments: the staged change by default,
+   one commit with one `--sha`, only the given paths after `--`; any other
+   argument is refused. The reading finds the repository's top level, then asks
+   git, read-only and through plumbing only, with the file-system monitor off,
+   for the change's raw listing, its patch and its numstat — the same diff run
+   three times, against the base tree, or against the commit's one parent (the
+   empty tree for a root commit) — and, by the object names the listing records,
+   for the frontmatter sides from the object store, whole. A commit is taken
+   only by its full object name, resolved to itself as a commit; a merge commit
+   is refused, and so is a given path that matches no record. Fails closed from
+   here on.
+2. **Parse** — pure: the patch's sections pair with the listing's records in
+   order, each section's header paths and `index` line checked against its
+   record, and each hunk is read by its header's counts into added lines with
+   their new-side line numbers. The result is the changed files, each with its
+   new mode and new object. Binary, deleted, mode-only, empty and submodule
+   files carry no added lines, and neither does a type change with a binary
+   side. The reading then marks binary every file the numstat counts binary, and
+   fails closed where the patch calls binary a file the numstat counts, or the
+   numstat calls binary a file with added lines.
+3. **Judge** — pure: the changed files and the frontmatter sides, held against
+   the lists with ASCII case folded, become the trigger result — the reasons and
+   the governance documents, each in listing order.
+4. **Report** — the entry prints one line per reason, one per governance
+   document and the verdict line, each through the escape step, and sets exit
+   status 0: the change was judged, whether the trigger fired or not.
+
+### Data flow
+
+```mermaid
+flowchart TD
+    A[arguments] -->|refused| X[could not finish, cause printed escaped, exit 1]
+    A -->|staged by default, or one commit; optional repo-relative paths| S[change source at the top level]
+    S -->|a name that is not one commit, or a merge commit| X
+    S -->|plumbing diff, read-only, monitor off, the same diff three times| R[raw listing, patch and numstat]
+    R -->|a given path matching no record| X
+    R -->|both sides of each changed agent definition and skill, by the listing's object names, from the object store, whole| F[frontmatter sides]
+    R -->|pair sections with records, check index lines, read hunks by their counts, mark numstat binaries, pure| C[changed files with new modes, new objects and added lines]
+    R -->|does not pair, or patch and numstat disagree| X
+    C -->|judge against the lists, ASCII case folded, pure| T[trigger result: reasons and governance documents]
+    F -->|parse as YAML, compare grant-or-load keys, pure| T
+    T -->|escape every line| L[report lines]
+    L -->|at least one reason| Y[trigger fired, exit 0]
+    L -->|no reason| Z[trigger not fired, exit 0]
+```
+
+Every phase after the arguments are read fails closed: one that cannot finish
+prints its cause and exits 1. The diagram draws the data path only.
+
+### Constraints
+
+- Writes nothing — no index, working-tree file, ref or stash — and never runs a
+  command that refreshes the index.
+- Reads git only: plumbing diffs and the object store, never the working tree
+  and never a porcelain diff. The patch is asked for with explicit prefixes,
+  whole object names, no external diff, no textconv and no color, so no diff
+  configuration reshapes it. Every git call runs with `core.fsmonitor` off, so
+  no configured monitor program runs, and at the repository's top level, so
+  paths are repo-relative wherever the trigger is run from.
+- Every git call is spawned by argument list, never through a shell, with empty
+  stdin; its output is read whole, never capped or truncated.
+- The patch pairs with its listing one to one — a type change's two sections
+  with its one record, and a stat-only record, which only the governance
+  checker's reading of the working tree produces, with none when the next
+  section names another path or none is left. A header path that disagrees with
+  its record, an `index` line that names other object names than its record's, a
+  section left over, any other record left without one, a hunk that ends before
+  its counts or runs past them, or text outside any section fails closed: a
+  patch it cannot pair never reads as a smaller change, and a file re-staged
+  between the git calls never pairs one content with another's record.
+- Binary is read from the patch and from the numstat, which alone catches a
+  mode-only change to a binary file. A type change with a binary side — either
+  section says so, or the numstat does — is binary with no added lines from
+  either section. Otherwise, where the patch calls binary a file the numstat
+  counts, or the numstat calls binary a file with added lines, it fails closed.
+- A hunk is read by its header's counts, never by a line's look: an added line
+  whose text opens with `++` and a space is an added line.
+- Paths come from the listing, verbatim. A given path list reaches git in its
+  literal-pathspec mode, so a path never matches as a glob, and each given path
+  must match a listed record, so a typo never reads as an empty change.
+- A commit is named only by its full lowercase object name (40 or 64 hex
+  characters), and only when git resolves it to itself as a commit; a merge
+  commit — one with a second parent — is refused, since git's tree diff prints
+  nothing for one, which would read as an empty change. Nothing runs a command
+  that can start gpg.
+- The empty tree is asked of git, never hardcoded: a SHA-256 repository names it
+  differently.
+- The judgement is pure and synchronous, and judges shape, never harm. Every
+  path comparison folds ASCII case. Reasons and governance documents keep
+  listing order; within a file the path, binary, symlink, submodule, added and
+  frontmatter reasons come first, then the line reasons in line order. A line's
+  text in a detail is cut to 200 characters.
+- Frontmatter is read from the fenced block, parsed with the pinned `yaml` at
+  `logLevel: 'error'` — never `'silent'`, which swallows errors such as a
+  duplicate key — and compared as parsed values. A side that holds `---` inside
+  its fenced block, does not parse, or holds a `<<` merge key fires one reason —
+  it is never read as unchanged.
+- The line patterns are the lists' regular expressions, ported as they are:
+  matched against the line's text without its marker, `.` matching any character
+  of the line.
+- Every printed line, the cause on stderr included, passes the escape step. It
+  never reports the trigger not fired for a change it could not read whole. The
+  entry sets its exit status and never ends the process early, so nothing it has
+  written is cut off.
+- The reading's git calls take a working directory and an environment, so the
+  in-process tests reach them; the entry passes neither, so it reads in the
+  process's own — inside a git hook, the hook index git names.
+- Depends one way on the staged-format checker's raw-listing parse and the
+  governance checker's escape step; no test imports the entry — an entry acts
+  when it is loaded. Node 20 APIs.
+
+### Out of scope
+
+- Whether a matched line is harmful — the security pass's.
+- A line the author reads as a reason though no pattern matches it — the
+  author's, by the pass's own rule.
+- Running the pass, or choosing its level — the `security` dial's and the
+  reviewer's.
+- Whether the commit body records the pass and the review a governance document
+  owes — the commit-message checker's.
+- Binding a commit to the index state its pass read, a fingerprint of the
+  governance files, and checking that a worker's commit stays inside its brief's
+  paths.
+- An amend's whole change: under `git commit --amend` the base is the commit
+  being replaced, so the staged change is only the amend's own delta; `--sha` on
+  the amended commit reads it whole.
+- HUMANS.md's commands, and `.gitmodules`.
+
 ## CI dry run
 
 Bounded context: whether `.github/workflows/ci.yml`'s job passes when act runs

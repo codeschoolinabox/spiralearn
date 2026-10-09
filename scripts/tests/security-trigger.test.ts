@@ -1,0 +1,381 @@
+import { rmSync, symlinkSync } from 'node:fs';
+import path from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+	createTempRepo,
+	removeTempRepo,
+	runEntry,
+	runGit,
+	writeWorktreeFile,
+	type RunResult,
+	type TempRepo,
+} from './temp-repo.js';
+
+describe('security-trigger', () => {
+	describe('nothing staged', () => {
+		let repo: TempRepo;
+		let run: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			run = trigger(repo);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('prints trigger: not fired, alone', () => {
+			expect(run.stdout).toBe('trigger: not fired\n');
+		});
+
+		it.skip('exits 0', () => {
+			expect(run.status).toBe(0);
+		});
+	});
+
+	describe('a staged governance document, trigger path and sink line', () => {
+		let repo: TempRepo;
+		let run: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			writeWorktreeFile(repo, 'CLAUDE.md', '# Claude\n');
+			writeWorktreeFile(repo, 'scripts/x.mjs', 'export {};\n');
+			writeWorktreeFile(repo, 'src/x.ts', 'el.innerHTML = s;\n');
+			runGit(repo, ['add', 'CLAUDE.md', 'scripts/x.mjs', 'src/x.ts']);
+			run = trigger(repo);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('prints the reasons in order, then the governance document, then the count', () => {
+			expect(run.stdout).toBe(
+				[
+					'fired: path scripts/x.mjs — scripts/**',
+					'fired: sink src/x.ts:1 — el.innerHTML = s;',
+					'governance document: CLAUDE.md — checklist 6, fresh, with its security item',
+					'trigger: fired (2)',
+					'',
+				].join('\n'),
+			);
+		});
+
+		it.skip('a reason with no line prints no line number', () => {
+			expect(run.stdout).not.toContain(':null');
+		});
+
+		it.skip('exits 0, since the change was judged', () => {
+			expect(run.status).toBe(0);
+		});
+	});
+
+	describe('a staged governance document alone', () => {
+		let repo: TempRepo;
+		let run: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			writeWorktreeFile(repo, 'HUMANS.md', '# Humans\n');
+			runGit(repo, ['add', 'HUMANS.md']);
+			run = trigger(repo);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('prints its governance document line', () => {
+			expect(run.stdout).toContain(
+				'governance document: HUMANS.md — checklist 6, fresh, with its security item\n',
+			);
+		});
+
+		it.skip('does not fire', () => {
+			expect(run.stdout).toMatch(/trigger: not fired\n$/);
+		});
+	});
+
+	describe('a staged symlink', () => {
+		let repo: TempRepo;
+		let run: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			symlinkSync('../base.txt', path.join(repo.worktree, 'link'));
+			runGit(repo, ['add', 'link']);
+			run = trigger(repo);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('prints its symlink reason with its target', () => {
+			expect(run.stdout).toContain(
+				'fired: symlink link — symlink to ../base.txt\n',
+			);
+		});
+	});
+
+	describe('a staged gitlink', () => {
+		let repo: TempRepo;
+		let run: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			runGit(repo, [
+				'update-index',
+				'--add',
+				'--cacheinfo',
+				`160000,${'a'.repeat(40)},vendor/lib`,
+			]);
+			run = trigger(repo);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('prints its submodule reason with the commit it records', () => {
+			expect(run.stdout).toContain(
+				`fired: submodule vendor/lib — submodule at ${'a'.repeat(40)}\n`,
+			);
+		});
+	});
+
+	describe('a staged trigger path in other case', () => {
+		let repo: TempRepo;
+		let run: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			writeWorktreeFile(repo, 'SCRIPTS/x.mjs', 'export {};\n');
+			runGit(repo, ['add', 'SCRIPTS/x.mjs']);
+			run = trigger(repo);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('fires, its case folded', () => {
+			expect(run.stdout).toContain('fired: path SCRIPTS/x.mjs — scripts/**\n');
+		});
+	});
+
+	describe('--sha <sha>', () => {
+		let repo: TempRepo;
+		let judged: RunResult;
+		let unflagged: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			writeWorktreeFile(repo, 'src/x.ts', 'el.innerHTML = s;\n');
+			runGit(repo, ['add', 'src/x.ts']);
+			runGit(repo, ['commit', '--quiet', '-m', 'add: x']);
+			const sha = runGit(repo, ['rev-parse', 'HEAD']).stdout.trim();
+			judged = trigger(repo, ['--sha', sha]);
+			unflagged = trigger(repo);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('judges that commit', () => {
+			expect(judged.stdout).toContain(
+				'fired: sink src/x.ts:1 — el.innerHTML = s;\n',
+			);
+		});
+
+		it.skip('without it, the committed line is not judged', () => {
+			expect(unflagged.stdout).toBe('trigger: not fired\n');
+		});
+	});
+
+	describe('a bad --sha', () => {
+		let repo: TempRepo;
+		let unresolved: RunResult;
+		let refName: RunResult;
+		let noValue: RunResult;
+		let twice: RunResult;
+		let withEscape: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			const sha = runGit(repo, ['rev-parse', 'HEAD']).stdout.trim();
+			unresolved = trigger(repo, ['--sha', 'f'.repeat(40)]);
+			refName = trigger(repo, ['--sha', 'HEAD']);
+			noValue = trigger(repo, ['--sha']);
+			twice = trigger(repo, ['--sha', sha, '--sha', sha]);
+			withEscape = trigger(repo, ['--sha', '\u001b[2J']);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('a sha that does not resolve exits 1', () => {
+			expect(unresolved.status).toBe(1);
+		});
+
+		it.skip('the cause names the checker', () => {
+			expect(unresolved.stderr).toContain('security-trigger');
+		});
+
+		it.skip('the cause names the sha', () => {
+			expect(unresolved.stderr).toContain('f'.repeat(40));
+		});
+
+		it.skip('it never reports the trigger not fired', () => {
+			expect(unresolved.stdout).not.toContain('trigger: not fired');
+		});
+
+		it.skip('a ref name exits 1', () => {
+			expect(refName.status).toBe(1);
+		});
+
+		it.skip('--sha with no value exits 1', () => {
+			expect(noValue.status).toBe(1);
+		});
+
+		it.skip('--sha given twice exits 1', () => {
+			expect(twice.status).toBe(1);
+		});
+
+		it.skip('a --sha holding a control character → its cause printed escaped, never raw', () => {
+			expect(withEscape.stderr).not.toContain('\u001b');
+		});
+
+		it.skip('a --sha holding a control character → the escape shown as \\u{1b}', () => {
+			expect(withEscape.stderr).toContain('\\u{1b}');
+		});
+	});
+
+	describe('-- <path>', () => {
+		let repo: TempRepo;
+		let run: RunResult;
+		let typo: RunResult;
+		let unstaged: RunResult;
+		let bare: RunResult;
+		let realAndTypo: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			writeWorktreeFile(repo, 'src/x.ts', 'el.innerHTML = s;\n');
+			writeWorktreeFile(repo, 'src/y.ts', 'eval(code);\n');
+			runGit(repo, ['add', 'src/x.ts', 'src/y.ts']);
+			writeWorktreeFile(repo, 'base.txt', 'edited, not staged\n');
+			run = trigger(repo, ['--', 'src/y.ts']);
+			typo = trigger(repo, ['--', 'src/yy.ts']);
+			unstaged = trigger(repo, ['--', 'base.txt']);
+			bare = trigger(repo, ['--']);
+			realAndTypo = trigger(repo, ['--', 'src/y.ts', 'src/yy.ts']);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('judges the named path', () => {
+			expect(run.stdout).toContain('fired: sink src/y.ts:1 — eval(code);\n');
+		});
+
+		it.skip('leaves every other path out', () => {
+			expect(run.stdout).not.toContain('src/x.ts');
+		});
+
+		it.skip('counts only the named path’s reasons', () => {
+			expect(run.stdout).toMatch(/trigger: fired \(1\)\n$/);
+		});
+
+		it.skip('a path that matches nothing staged exits 1', () => {
+			expect(typo.status).toBe(1);
+		});
+
+		it.skip('its cause names the path', () => {
+			expect(typo.stderr).toContain('src/yy.ts');
+		});
+
+		it.skip('a path edited but not staged exits 1', () => {
+			expect(unstaged.status).toBe(1);
+		});
+
+		it.skip('-- with no path after it exits 1', () => {
+			expect(bare.status).toBe(1);
+		});
+
+		it.skip('one real path beside a typo exits 1', () => {
+			expect(realAndTypo.status).toBe(1);
+		});
+
+		it.skip('one real path beside a typo never reports a judgement', () => {
+			expect(realAndTypo.stdout).not.toContain('trigger:');
+		});
+	});
+
+	describe('inside a git hook', () => {
+		let repo: TempRepo;
+		let run: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			const hookIndex = path.join(repo.root, 'hook-index');
+			runGit(repo, ['read-tree', 'HEAD'], { GIT_INDEX_FILE: hookIndex });
+			writeWorktreeFile(repo, 'src/x.ts', 'el.innerHTML = s;\n');
+			runGit(repo, ['add', 'src/x.ts'], { GIT_INDEX_FILE: hookIndex });
+			run = trigger(repo, [], { GIT_INDEX_FILE: hookIndex });
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('reads the index GIT_INDEX_FILE names', () => {
+			expect(run.stdout).toContain(
+				'fired: sink src/x.ts:1 — el.innerHTML = s;\n',
+			);
+		});
+	});
+
+	describe('a control character in an added line', () => {
+		let repo: TempRepo;
+		let run: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			writeWorktreeFile(repo, 'src/x.ts', 'el.innerHTML = "\u001b[2J";\n');
+			runGit(repo, ['add', 'src/x.ts']);
+			run = trigger(repo);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('is never printed raw', () => {
+			expect(run.stdout).not.toContain('\u001b');
+		});
+
+		it.skip('is printed escaped, as \\u{1b}', () => {
+			expect(run.stdout).toContain('\\u{1b}');
+		});
+	});
+
+	describe('where it cannot finish', () => {
+		let repo: TempRepo;
+		let outside: TempRepo;
+		let unknownArgument: RunResult;
+		let outsideRepo: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			unknownArgument = trigger(repo, ['--nope']);
+			outside = createTempRepo([]);
+			rmSync(path.join(outside.worktree, '.git'), { recursive: true });
+			outsideRepo = trigger(outside);
+		});
+		afterAll(() => {
+			removeTempRepo(repo);
+			removeTempRepo(outside);
+		});
+
+		it.skip('an unknown argument exits 1', () => {
+			expect(unknownArgument.status).toBe(1);
+		});
+
+		it.skip('outside any repository it exits 1', () => {
+			expect(outsideRepo.status).toBe(1);
+		});
+
+		it.skip('outside any repository the cause names the checker', () => {
+			expect(outsideRepo.stderr).toContain('security-trigger');
+		});
+	});
+});
+
+function repoWithBase(): TempRepo {
+	const repo = createTempRepo([]);
+	writeWorktreeFile(repo, 'base.txt', 'base\n');
+	runGit(repo, ['add', 'base.txt']);
+	runGit(repo, ['commit', '--quiet', '-m', 'add: base']);
+	return repo;
+}
+
+function trigger(
+	repo: TempRepo,
+	args: string[] = [],
+	extraEnv: Record<string, string> = {},
+): RunResult {
+	return runEntry(repo, 'security-trigger.mjs', args, extraEnv);
+}

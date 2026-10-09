@@ -14,6 +14,7 @@
 		"check:governance": "node scripts/check-governance.mjs",
 		"check:staged-format": "node scripts/check-staged-format.mjs",
 		"check:commit-message": "node scripts/check-commit-message.mjs",
+		"check:security-trigger": "node scripts/security-trigger.mjs",
 		"ci:act": "node scripts/ci-act.mjs",
 		"ci:act:tree": "node scripts/ci-act.mjs --tree",
 		"hook:pre-push": "node scripts/pre-push.mjs",
@@ -113,7 +114,8 @@
 		"typescript": "^5.9.3",
 		"typescript-eslint": "^8.57.1",
 		"unist-util-visit": "^5.1.0",
-		"vitest": "^2.1.9"
+		"vitest": "^2.1.9",
+		"yaml": "2.8.3"
 	},
 	"engines": {
 		"node": "^22.18.0 || >=24.11.0",

@@ -50,9 +50,13 @@ export type Recording = {
 
 /**
  * A fresh repository on branch `main`, no commit yet, with the named git hooks
- * installed as shims over the checkers' real entries.
+ * installed as shims over the checkers' real entries. Its objects are named
+ * with SHA-1 unless `objectFormat` asks for SHA-256.
  */
-export function createTempRepo(hookNames: HookName[]): TempRepo {
+export function createTempRepo(
+	hookNames: HookName[],
+	objectFormat: 'sha1' | 'sha256' = 'sha1',
+): TempRepo {
 	const root = mkdtempSync(path.join(tmpdir(), 'git-hook-checkers-'));
 	const repo = {
 		root,
@@ -62,7 +66,12 @@ export function createTempRepo(hookNames: HookName[]): TempRepo {
 	mkdirSync(repo.worktree);
 	mkdirSync(repo.hooks);
 	hookNames.forEach((hookName) => installHookShim(repo, hookName));
-	runGit(repo, ['init', '--quiet', '--initial-branch=main']);
+	runGit(repo, [
+		'init',
+		'--quiet',
+		'--initial-branch=main',
+		`--object-format=${objectFormat}`,
+	]);
 	runGit(repo, ['config', 'core.hooksPath', repo.hooks]);
 	runGit(repo, ['config', 'commit.gpgsign', 'false']);
 	runGit(repo, ['config', 'core.autocrlf', 'false']);
@@ -182,8 +191,10 @@ function run(
 // inherits GIT_DIR / GIT_INDEX_FILE / GIT_WORK_TREE, which would point the
 // throwaway git at this repository; the config and pathspec variables would
 // reshape its output. The two hook-control variables go so a case sets them
-// deliberately or not at all.
-function isolatedEnvironment(repo: TempRepo): NodeJS.ProcessEnv {
+// deliberately or not at all, and so do `CI` and `GOVERNANCE_RULINGS_TABLE`,
+// which the checkers read: a run under CI, or with the table set, would
+// otherwise change what every case judges.
+export function isolatedEnvironment(repo: TempRepo): NodeJS.ProcessEnv {
 	const inherited = Object.fromEntries(
 		Object.entries(process.env).filter(([name]) => isInheritable(name)),
 	);
@@ -206,7 +217,14 @@ function isolatedEnvironment(repo: TempRepo): NodeJS.ProcessEnv {
 }
 
 function isInheritable(name: string): boolean {
-	const dropped = ['HUSKY', 'SKIP_GOVERNANCE_HOOKS', 'EDITOR', 'VISUAL'];
+	const dropped = [
+		'HUSKY',
+		'SKIP_GOVERNANCE_HOOKS',
+		'EDITOR',
+		'VISUAL',
+		'CI',
+		'GOVERNANCE_RULINGS_TABLE',
+	];
 	return !name.startsWith('GIT_') && !dropped.includes(name);
 }
 

@@ -7,16 +7,17 @@ repo. Nothing here ships with the Docusaurus site build.
 
 ## Inventory
 
-| Script                      | What it does                                                                                                                 | npm entry                                                       |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `lint-all.mjs`              | Compound linter: eslint (code + `.mdx`), markdownlint-cli2, ls-lint                                                          | `npm run lint`                                                  |
-| `lint-fix-study-lenses.mjs` | The one sanctioned, scoped autofix (study-lenses tree only)                                                                  | `npm run lint:fix:study-lenses`                                 |
-| `check-governance.mjs`      | Governance checker: verifies the governance corpus keeps naming things that exist                                            | `npm run check:governance`                                      |
-| `repo-facts.mjs`            | Measured-facts oracle: prints the numbers governance keeps misquoting, live                                                  | `npm run repo:facts`                                            |
-| `check-staged-format.mjs`   | Staged-format checker: the pre-commit and pre-merge-commit prettier check                                                    | `npm run check:staged-format`                                   |
-| `check-commit-message.mjs`  | Commit-message checker: the commit-msg check of the settings line, pin removals, word ceiling                                | `npm run check:commit-message`                                  |
-| `ci-act.mjs`                | CI dry run: runs `.github/workflows/ci.yml` locally under act, on HEAD or on the working tree                                | `npm run ci:act`, `npm run ci:act:tree`                         |
-| `pre-push.mjs`              | Pre-push hook: refuses a push of anything but HEAD, then runs the CI dry run, or ci.yml's blocking steps on the working tree | `npm run hook:pre-push` (git runs it through `.husky/pre-push`) |
+| Script                      | What it does                                                                                                                                | npm entry                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `lint-all.mjs`              | Compound linter: eslint (code + `.mdx`), markdownlint-cli2, ls-lint                                                                         | `npm run lint`                                                  |
+| `lint-fix-study-lenses.mjs` | The one sanctioned, scoped autofix (study-lenses tree only)                                                                                 | `npm run lint:fix:study-lenses`                                 |
+| `check-governance.mjs`      | Governance checker: verifies the governance corpus keeps naming things that exist                                                           | `npm run check:governance`                                      |
+| `repo-facts.mjs`            | Measured-facts oracle: prints the numbers governance keeps misquoting, live                                                                 | `npm run repo:facts`                                            |
+| `check-staged-format.mjs`   | Staged-format checker: the pre-commit and pre-merge-commit prettier check                                                                   | `npm run check:staged-format`                                   |
+| `check-commit-message.mjs`  | Commit-message checker: the commit-msg check of the settings line, pin removals, word ceiling                                               | `npm run check:commit-message`                                  |
+| `security-trigger.mjs`      | Security trigger: names what fires a commit's security pass, and every governance document it touches, from the staged change or one commit | `npm run check:security-trigger`                                |
+| `ci-act.mjs`                | CI dry run: runs `.github/workflows/ci.yml` locally under act, on HEAD or on the working tree                                               | `npm run ci:act`, `npm run ci:act:tree`                         |
+| `pre-push.mjs`              | Pre-push hook: refuses a push of anything but HEAD, then runs the CI dry run, or ci.yml's blocking steps on the working tree                | `npm run hook:pre-push` (git runs it through `.husky/pre-push`) |
 
 **Standing rule:** new checks get their own npm script — never added to
 `lint-all.mjs`, and never a blocking CI step while repo-wide lint debt burns
@@ -511,6 +512,282 @@ revert state hold, in the integration tests of `scripts/tests/`, as
 [§ Staged-format checker](#staged-format-checker) describes. Test data never
 spells the pin marker in one piece — it is assembled from parts, so no test file
 gains a pin of its own.
+
+## Security trigger
+
+The per-commit security pass's trigger
+([the `adversarial-review` skill § A pass per commit and a coverage check before a push](../.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
+It reads what one commit changes — the staged change, or a commit already made —
+and names every reason that change fires the commit's security pass, and every
+governance document it touches, each of which owes checklist 6, run fresh, with
+its security item. It judges a change against [the lists](#the-lists), never
+whether a line is harmful: a reason is a reason to run the pass, not a finding.
+The commit-message checker runs the same reading and judgement inside the
+commit-msg hook ([§ Commit-message checker](#commit-message-checker)). Sketch:
+[DOCS.md § Security trigger](./DOCS.md#security-trigger).
+
+### Ubiquitous language
+
+The terms of [§ Staged-format checker](#staged-format-checker) — git hook, hook
+index, base tree, changed path, peer and fails closed — mean the same here, and
+its parse of git's raw listing is the one the trigger uses.
+
+- **change** — what one commit changes, read from one of two **change sources**:
+  the **staged change** — the index git names in `GIT_INDEX_FILE` (the hook
+  index, inside a git hook), or the repository's own, against the base tree — or
+  a **commit change**: one commit, named by its full object name, against its
+  one parent, or against the empty tree for a root commit. A merge commit has no
+  commit change; it is refused.
+- **raw listing**, **patch** and **numstat** — the same plumbing diff over a
+  change, run once for each: the NUL-delimited listing of its changed paths,
+  each with both sides' modes and object names; its unified patch, without
+  context lines, every object name in it whole; and each changed path's added
+  and removed line counts, or `-` and `-` for a file git counts as binary. The
+  patch's **sections** pair with the listing's **records**, in order, one each —
+  except a **type change** (a regular file, a symlink or a submodule becoming
+  another of the three), which git writes as two sections of its one path — and
+  each section's `index` line, where the section has one (a mode-only section
+  has none), must name its record's object names, on every side where neither
+  writes all zeros, so a file re-staged between the runs fails closed rather
+  than pairing one content's lines with another's record.
+- **stat-only record** — in a diff against the working tree, which only the
+  governance checker's reading runs, a record whose changed side is not yet
+  hashed (its object name all zeros under a mode) because the file's stat
+  changed; git may find its content unchanged and write no section for it. It
+  has none when the next section names another path, or no section is left, and
+  it is then a modified file with no lines.
+- **changed file** — a changed path as the patch shows it: added, modified (a
+  mode or type change included) or deleted; its **new mode** and **new object**,
+  the changed side's mode and object name (none for a deleted file; a
+  submodule's object is the commit it records); whether git renders it
+  **binary** — its patch says `Binary files … differ`, or its numstat counts it
+  binary, which alone catches a mode-only change to a binary file; and its added
+  lines.
+- **added line** — a line a change adds, with its line number on the new side. A
+  binary, deleted, mode-only, empty or submodule file has none, and neither has
+  a type change with a binary side: git counts the pair binary whole, so a
+  symlink's target beside a binary side is not read.
+- **trigger path** — a path one of [the lists](#the-lists)' path entries
+  matches.
+- **agent definition** — any `.md` file under `.claude/agents/`, at any depth (a
+  nested file loads). **Skill** — a `.claude/skills/<name>/SKILL.md`. Both are
+  recognized with ASCII case folded, as every path here is.
+- **fenced block** — the text between a file's first line, exactly `---`, and
+  the next line that is exactly `---`. The harness ends the **frontmatter**
+  earlier, at the first `---` anywhere, so a `---` inside the fenced block hides
+  every key after it from the harness. **Frontmatter sides** — both sides of a
+  changed agent definition or skill, whole, read from the object store by the
+  object names the raw listing records; a side the path lacks is none.
+  **Grant-or-load key** — a frontmatter key in [the lists](#the-lists) that
+  grants an agent or a skill tools or permissions, or loads something into it.
+- **reason** — one thing that fires the security pass: its kind, its path, its
+  line for a line reason, and its detail. The kinds are `path`, `binary`,
+  `symlink`, `submodule`, `agent-or-skill-added`, `frontmatter`, `sink`, `build`
+  and `coverage-directive`.
+- **fires** — said of the trigger, when the change has at least one reason: the
+  commit's security pass then runs at the `security` dial's level.
+- **governance document** — a changed path under `.claude/skills/`,
+  `.claude/agents/` or `.claude/commands/<any>`; `.claude/README.md`; any
+  `<dir>/CLAUDE.md` or `<dir>/CLAUDE.local.md`, at any depth, the root's
+  included; or a root `AGENTS*.md`, `DEV.md`, `HUMANS.md`, `CONTRIBUTING.md` or
+  `CODE-OF-CONDUCT.md`. It is named whether or not a reason fires: it owes
+  checklist 6, run fresh, with its security item — the human's rule — and a
+  commit that touches one and fires no reason gets no pass of its own.
+- **trigger result** — the reasons and the governance documents, each in listing
+  order.
+
+### The lists
+
+A commit fires the pass where it:
+
+- touches one of these paths: `package.json`, `package-lock.json`, `.npmrc`,
+  `patches/**`, `.github/**`; the build-time code `docusaurus.config.ts`,
+  `src/plugins/**`, `sidebars/**` and `babel.config.js`; `scripts/**`,
+  `.husky/**`, `.vscode/**`, `.claude/settings*.json`, `.claude/hooks/**`,
+  `.claude/commands/<any>` and `.mcp.json`; and the configs that decide what
+  passes — `eslint.config.mjs`, `eslint.fix.config.mjs`, `eslint-rules/**`,
+  `vitest.config.ts`, `vitest.workspace.ts`, `stryker.config.mjs`, `stryker/**`,
+  `tsconfig*.json`, `.prettierrc.json`, `.prettierignore`, `.editorconfig`,
+  `.markdownlint-cli2.jsonc`, `.ls-lint.yml`, `.gitignore` and any
+  `.gitattributes`, which decides what a diff shows — a `path` reason;
+- touches a path git renders as binary, whose lines no grep reads — a `binary`
+  reason;
+- adds or changes a symlink, whatever its target — a `symlink` reason;
+- adds or changes a submodule, whatever commit it records — a `submodule`
+  reason;
+- adds, renames or copies an agent definition or a skill — an
+  `agent-or-skill-added` reason — or changes a frontmatter key that grants or
+  loads: in an agent definition `tools`, `disallowedTools`, `permissionMode`,
+  `skills`, `mcpServers`, `memory`, `hooks` or `model`; in a skill
+  `allowed-tools`, `disallowed-tools`, `hooks`, `model`, `context` or `agent` —
+  a `frontmatter` reason;
+- adds a line that carries an HTML, eval, message, iframe, process or storage
+  sink, or a URL or model source — in `src/**` (a `sink` reason) or in the MDX
+  under `spiralearn/**` (a `build` reason), where a read of the environment, the
+  file system or the network counts too; or
+- adds, in `src/**`, a coverage or mutation directive (a v8, c8 or
+  `node:coverage` ignore, a Stryker disable) — a `coverage-directive` reason —
+  which the pass judges as
+  [checklist 4](../.claude/skills/adversarial-review/checklists.md#4-code)'s v8
+  ignore pair item whatever threat model its path falls under — anything else it
+  hides is a gate weakened.
+
+How each is recognized — every path compared with ASCII case folded, since a
+case-insensitive file system checks out `SCRIPTS/<name>.mjs` where
+`scripts/<name>.mjs` would be:
+
+**Paths.** Each entry, read as a glob, is matched against the changed file's
+whole repo-relative path, whatever the file's status: an entry with no `*` names
+exactly that path at the repository root; `*` stands for any run of characters
+within one path segment; `<dir>/**` stands for every path under `<dir>/`, and so
+does `<dir>/<any>` — the form an entry naming a folder that does not exist yet
+takes, so the governance checker reads it as a placeholder; `<dir>/` in a
+glossary entry stands for any folder, the root included; and `.gitignore`,
+`.prettierrc.json`, `.editorconfig`, `.markdownlint-cli2.jsonc` and "any
+`.gitattributes`" match at any depth, each as `**/<name>`. `package.json`,
+`package-lock.json` and `tsconfig*.json` match at the root only. A file gets one
+`path` reason, for the first entry it matches in the order above.
+
+**Binary.** A changed file whose patch says `Binary files … differ`, or whose
+numstat record is `-` and `-`, whatever its status. A type change is binary when
+either of its two sections says so, or its numstat does, and then carries no
+added lines from either section. Otherwise the two must agree: a `Binary files`
+line on a file the numstat counts, or added lines on a file the numstat calls
+binary, fails closed.
+
+**Symlink.** A changed file whose new mode is `120000`, added, modified or made
+from another kind.
+
+**Submodule.** A changed file whose new mode is `160000`, added, modified or
+made from another kind, whatever commit it records.
+
+**Agents and skills.** Git's listing never pairs renames, so a renamed or copied
+agent definition or skill is an added one. A modified one fires exactly one
+`frontmatter` reason, and no key is compared, at the first of these that holds
+for either side: its fenced block holds `---` anywhere on a line; it has no
+fenced block, or its block makes the pinned `yaml`'s
+`parse(block, { logLevel: 'error' })` throw — a duplicate key included — or
+parses to anything but a mapping; or its parsed frontmatter holds a `<<` merge
+key, at any depth, which parsers read differently. Otherwise it fires one
+`frontmatter` reason per grant-or-load key of its kind whose value differs, a
+key added or removed included, in the order above. Values are compared as
+parsed, so requoting one changes nothing. A `name` change needs no key:
+[§ Governance checker](#governance-checker)'s roster holds an agent definition's
+name to its file's stem, so renaming an agent is an add.
+
+**Lines.** The patterns, as `grep -aE` reads them:
+
+```sh
+SINK='innerHTML|outerHTML|insertAdjacentHTML|dangerouslySetInnerHTML|document\.write|srcdoc|createObjectURL|postMessage|onmessage|addEventListener\( *.message|new Worker\(|createElement\( *.iframe|<iframe|location\.(hash|search)|URLSearchParams|local-llm|eval\(|(^|[^a-zA-Z.])Function\(|import\(|child_process|execSync|execFile|spawnSync|spawn\(|exec\(|shell: *true|localStorage|sessionStorage'
+BUILD='process\.env|node:|fs/promises|from .(fs|https?|net|os|dns).|require\( *.(node:)?(fs|https?|net|os|dns).|fetch\('
+HINT='[cv|]8 ignore|node:coverage|Stryker (disable|restore)'
+```
+
+- `sink` — an added line of a file under `src/` that SINK matches;
+- `build` — an added line of an `.mdx` file under `spiralearn/`, at any depth,
+  that SINK or BUILD matches;
+- `coverage-directive` — an added line of a file under `src/` that HINT matches.
+
+Each pattern is matched as a regular expression with the `s` flag against the
+added line's text, its `+` marker removed: SINK's `^` matches at the text's
+start, where grep's matched after the marker, and `.` matches any character of
+the line, as grep's does. A line both SINK and HINT match gives both reasons.
+Lines are read by the patch's own hunk counts, so an added line whose text opens
+with `++` and a space is judged too.
+
+### Boundary
+
+- Reads git only, read-only, through plumbing: one change's raw listing, patch
+  and numstat, and the frontmatter sides from the object store, whole. It never
+  reads the working tree and never runs a porcelain diff, so no diff
+  configuration (`diff.external`, `diff.mnemonicPrefix`, `diff.noprefix`, color,
+  a textconv driver) reshapes what it reads; it never refreshes the index.
+- Every git call runs with the repository's file-system monitor off
+  (`-c core.fsmonitor=false`), so no configured monitor program runs, and at the
+  repository's top level, so given paths are repo-relative wherever it is run
+  from.
+- Writes nothing: no index, working-tree file, ref or stash.
+- The staged change is whatever the index holds: inside a git hook, the hook
+  index; run by hand, the repository's own index — every staged entry, a peer's
+  included — unless `-- <path>…` limits it.
+- Judges added lines only, and shape only: a removed line, a line's context, and
+  whether a matched line is harmful are not its judgement. A line the author
+  reads as one of these fires the pass too: a trigger that prints nothing is not
+  a clearance.
+- A governance document fires no reason by being one: it is listed, and its
+  checklist 6 review, run fresh whatever the `review` dial says, carries the
+  security item.
+- Not covered: binding a commit to the index state its pass read; a fingerprint
+  of the governance files; checking that a worker's commit stays inside its
+  brief's paths; HUMANS.md's commands, and `.gitmodules`; and an amend's whole
+  change — under `git commit --amend` the base is the commit being replaced, so
+  the staged change is only the amend's own delta, while `--sha` on the amended
+  commit reads it whole.
+
+### Output
+
+On stdout, and the cause on stderr, every line passes through the escape step of
+[§ Governance checker](#governance-checker), which prints each control, format,
+line- or paragraph-separator and default-ignorable character as `\u{<hex>}`:
+
+- `fired: <kind> <path>[:<line>] — <detail>` — one per reason, the colon and the
+  line number only for a reason with a line;
+- `governance document: <path> — checklist 6, fresh, with its security item` —
+  one per governance document;
+- then `trigger: fired (<n>)`, `<n>` the number of reasons, or
+  `trigger: not fired`.
+
+A reason's detail: `path` — the entry it matched, as a glob in the list's own
+case, never the file's own path (any file under the `.claude/commands/<any>`
+entry prints that entry with `**` in place of `<any>`, and a nested `.gitignore`
+prints `**/.gitignore`); `binary` — `rendered binary`; `symlink` —
+`symlink to <target>`, the target being its added line's text, or `symlink` when
+it has none (a type change git counts binary); `submodule` —
+`submodule at <object name>`, the commit it records; `agent-or-skill-added` —
+`agent definition added` or `skill added`; `frontmatter` — the key whose value
+differs, `--- between the frontmatter fences`, `frontmatter does not parse`, or
+`merge key in the frontmatter`; `sink` and `build` — the line's text;
+`coverage-directive` — the line's text and
+`— judged as checklist 4's v8 ignore pair item`, joined by a space. A line's
+text, a symlink's target included, is cut to its first 200 characters, then `…`,
+when it is longer.
+
+Reasons come in listing order; within a file, `path`, `binary`, `symlink`,
+`submodule`, `agent-or-skill-added` and `frontmatter`, then its added lines in
+line order, a line's `sink` before its `coverage-directive`. Governance
+documents come in listing order.
+
+### Exit
+
+- `0` — the change was judged, whether the trigger fired or not.
+- `1` — it could not finish (fails closed): an argument other than one
+  `--sha <sha>` and a `--` followed by at least one path; a sha that is not a
+  commit's full lowercase object name (40 or 64 hex characters), or a merge
+  commit's; a given path that matches no record of the change — a typo, or a
+  path with nothing staged; a git call that failed, outside a repository
+  included; or a patch that does not pair with its listing or its numstat. The
+  cause goes to stderr as `security-trigger: <cause>`, escaped; it never reports
+  `trigger: not fired` for a change it could not read whole.
+
+### Running
+
+`npm run check:security-trigger` (`node scripts/security-trigger.mjs`) judges
+the staged change; `npm run check:security-trigger -- --sha <sha>` judges one
+commit; `npm run check:security-trigger -- -- <path>…` limits either to those
+repo-relative paths, each matched literally, never as a glob. Node 20 or later,
+as above.
+
+### Tests
+
+The pure layer — pairing the patch with its listing, and the judgement — is
+tested with injected strings in `lib/security-trigger/tests/`, beside property
+tests written with fast-check. The reading is tested in-process against
+throwaway repositories made by `scripts/tests/temp-repo.ts`, its git calls given
+the repository's working directory and isolated environment, so mutation testing
+reaches it; `scripts/tests/security-trigger.test.ts` runs the entry as a child
+process in such repositories, as
+[§ Staged-format checker](#staged-format-checker) describes. Run with
+`npm run test:unit scripts/`; `npm run typecheck:scripts` enforces the typedefs.
 
 ## CI dry run
 

@@ -1,0 +1,443 @@
+import { describe, expect, it } from 'vitest';
+import checkRulingLabels from '../check-ruling-labels.mjs';
+
+describe('checkRulingLabels', () => {
+	describe('zero', () => {
+		it.skip('no table → exactly one finding', () => {
+			expect(check([], null)).toHaveLength(1);
+		});
+
+		it.skip('no table → the finding is an advisory', () => {
+			expect(check([], null)[0]?.severity).toBe('advisory');
+		});
+
+		it.skip('no table → the advisory names GOVERNANCE_RULINGS_TABLE', () => {
+			expect(check([], null)[0]?.message).toContain('GOVERNANCE_RULINGS_TABLE');
+		});
+
+		it.skip('no table → a misquoted label is not judged', () => {
+			expect(
+				severitiesOf(
+					check(
+						[
+							'Rulings applied: S4b-R11, "Wave bar: Confirm (Recommended)" (2026-10-06), the',
+							"ask being one-shot's bar at the function's own files: one-shot's HUMANS.md mark",
+							'drops, and fanout\'s "the brief carrying the trial quality bar" with it, a',
+							"reading — only the bar's content was new.",
+						],
+						null,
+					),
+				),
+			).toEqual(['advisory']);
+		});
+
+		it.skip('a body quoting no ruling → no findings', () => {
+			expect(check(['what and why'], table(R11))).toEqual([]);
+		});
+	});
+
+	describe('one', () => {
+		it.skip('an id and its label, exactly → no findings', () => {
+			expect(
+				check(
+					['Rulings: S4b-R46 "Rulings line checked, rest not (Recommended)".'],
+					table(R46),
+				),
+			).toEqual([]);
+		});
+
+		it.skip("0d41556a's rulings line — the item folded into the label → one error", () => {
+			expect(
+				severitiesOf(
+					check(
+						[
+							'Rulings applied: S4b-R11, "Wave bar: Confirm (Recommended)" (2026-10-06), the',
+							"ask being one-shot's bar at the function's own files: one-shot's HUMANS.md mark",
+							'drops, and fanout\'s "the brief carrying the trial quality bar" with it, a',
+							"reading — only the bar's content was new.",
+						],
+						table(R11),
+					),
+				),
+			).toEqual(['error']);
+		});
+
+		it.skip('a misquote error names the id', () => {
+			expect(
+				check(
+					[
+						'Rulings applied: S4b-R11, "Wave bar: Confirm (Recommended)" (2026-10-06), the',
+						"ask being one-shot's bar at the function's own files: one-shot's HUMANS.md mark",
+						'drops, and fanout\'s "the brief carrying the trial quality bar" with it, a',
+						"reading — only the bar's content was new.",
+					],
+					table(R11),
+				)[0]?.message,
+			).toContain('S4b-R11');
+		});
+
+		it.skip("a misquote error names the row's label, in double quotes", () => {
+			expect(
+				check(
+					[
+						'Rulings applied: S4b-R11, "Wave bar: Confirm (Recommended)" (2026-10-06), the',
+						"ask being one-shot's bar at the function's own files: one-shot's HUMANS.md mark",
+						'drops, and fanout\'s "the brief carrying the trial quality bar" with it, a',
+						"reading — only the bar's content was new.",
+					],
+					table(R11),
+				)[0]?.message,
+			).toContain('"Confirm (Recommended)"');
+		});
+
+		it.skip('a finding names the message file and the check, with no line', () => {
+			expect(
+				check(
+					[
+						'Rulings applied: S4b-R11, "Wave bar: Confirm (Recommended)" (2026-10-06), the',
+						"ask being one-shot's bar at the function's own files: one-shot's HUMANS.md mark",
+						'drops, and fanout\'s "the brief carrying the trial quality bar" with it, a',
+						"reading — only the bar's content was new.",
+					],
+					table(R11),
+				)[0],
+			).toMatchObject({
+				path: MESSAGE_FILE,
+				line: null,
+				check: 'ruling-label',
+			});
+		});
+	});
+
+	describe('many', () => {
+		it.skip("71761f8b's whole rulings line, every label matched, one wrapped → no findings", () => {
+			expect(
+				check(
+					[
+						'Rulings: S4b-R45 "One reviewer, both lenses (Recommended)", S4b-R46 "Rulings',
+						'line checked, rest not (Recommended)", S4b-R47 "Amend now, automate next, then',
+						'G1 (Recommended)", S4b-R43 "Yes, add them (Recommended)" (the human,',
+						'2026-10-07).',
+					],
+					table(R43, R45, R46, R47),
+				),
+			).toEqual([]);
+		});
+
+		it.skip("54a71e83's rulings paragraph → one error, for the human's words after S4b-R36", () => {
+			expect(
+				severitiesOf(
+					check(
+						[
+							'Rulings: S4b-R18, "AGENTS.md now, rest on touch (Recommended)" (2026-10-06),',
+							'with the reading the human confirmed: "rest on touch" covers every governance',
+							'document but HUMANS.md, whole file. It lives in DEV.md § Ruling provenance.',
+							'S4b-R36 (2026-10-07): "use your best judgement thinking about my goals for this',
+							'workstream".',
+						],
+						table(R18, R36),
+					),
+				),
+			).toEqual(['error']);
+		});
+
+		it.skip("54a71e83's error names S4b-R36", () => {
+			expect(
+				check(
+					[
+						'Rulings: S4b-R18, "AGENTS.md now, rest on touch (Recommended)" (2026-10-06),',
+						'with the reading the human confirmed: "rest on touch" covers every governance',
+						'document but HUMANS.md, whole file. It lives in DEV.md § Ruling provenance.',
+						'S4b-R36 (2026-10-07): "use your best judgement thinking about my goals for this',
+						'workstream".',
+					],
+					table(R18, R36),
+				)[0]?.message,
+			).toContain('S4b-R36');
+		});
+
+		it.skip('two misquotes → two errors', () => {
+			expect(
+				check(['S4b-R99 "x", S4b-R11 "Wave bar".'], table(R11, R46)),
+			).toHaveLength(2);
+		});
+
+		it.skip('findings follow body order', () => {
+			expect(
+				check(['S4b-R99 "x", S4b-R11 "Wave bar".'], table(R11, R46))[0]
+					?.message,
+			).toContain('S4b-R99');
+		});
+
+		it.skip('a cell with several labels — the second one matches', () => {
+			expect(
+				check(['S3-R17 "Three focused models (Recommended)"'], table(R17)),
+			).toEqual([]);
+		});
+
+		it.skip('a cell with several labels — a later one, with backticks, matches', () => {
+			expect(check(['S3-R17 "Registered `reviewer`"'], table(R17))).toEqual([]);
+		});
+
+		it.skip('a cell with several labels — text joining two of them matches none', () => {
+			expect(
+				severitiesOf(
+					check(
+						[
+							'S3-R17 "Three focused models (Recommended); Registered `reviewer`"',
+						],
+						table(R17),
+					),
+				),
+			).toEqual(['error']);
+		});
+
+		it.skip("the stated limit — text quoted from another row's item cell passes under that row's id", () => {
+			expect(check(['S3-R17 "AR-5 stays `ar-5`"'], table(R17))).toEqual([]);
+		});
+
+		it.skip("two rows sharing an id — the second row's label matches", () => {
+			expect(
+				check(['S4b-R11 "Hold (Recommended)"'], table(R11, DUPLICATE_R11)),
+			).toEqual([]);
+		});
+
+		it.skip("two rows sharing an id — the first row's label still matches", () => {
+			expect(
+				check(['S4b-R11 "Confirm (Recommended)"'], table(R11, DUPLICATE_R11)),
+			).toEqual([]);
+		});
+	});
+
+	describe('boundaries — body forms', () => {
+		it.skip('the comma form, matched → no findings', () => {
+			expect(
+				check(
+					[
+						'Rulings: S4b-R18, "AGENTS.md now, rest on touch (Recommended)" (2026-10-06),',
+					],
+					table(R18),
+				),
+			).toEqual([]);
+		});
+
+		it.skip('the comma form, misquoted → one error', () => {
+			expect(
+				severitiesOf(
+					check(['Rulings: S4b-R46, "Rulings line checked".'], table(R46)),
+				),
+			).toEqual(['error']);
+		});
+
+		it.skip('the date form, matched across three lines → no findings', () => {
+			expect(
+				check(
+					[
+						'Rulings: S4b-R36 (2026-10-07): "I will be awfk, use your best judgement thinking',
+						"about my goals for this workstream. you shouldn't stop to ask me questoins",
+						'unless it\'s breaking".',
+					],
+					table(R36),
+				),
+			).toEqual([]);
+		});
+
+		it.skip('a label holding a double space, matched by a body that wrapped it → no findings', () => {
+			expect(
+				check(
+					[
+						'Rulings: S4b-R40 "stryker on browser. we\'ll test this in the',
+						'trial run and adjust governance if necessary" (2026-10-07).',
+					],
+					table(R40),
+				),
+			).toEqual([]);
+		});
+
+		it.skip('an indented continuation line still matches', () => {
+			expect(
+				check(
+					['S4b-R46 "Rulings line checked,', '    rest not (Recommended)"'],
+					table(R46),
+				),
+			).toEqual([]);
+		});
+
+		it.skip('spaces inside the quote marks still match', () => {
+			expect(check(['S4b-R11 " Confirm (Recommended) "'], table(R11))).toEqual(
+				[],
+			);
+		});
+
+		it.skip('an id in parentheses before a colon is not judged', () => {
+			expect(
+				check(['Readings (S3-R18): "a reading of my own"'], table(R18_S3)),
+			).toEqual([]);
+		});
+
+		it.skip('an id followed by a colon with no date is not judged', () => {
+			expect(check(['S4b-R46: "Rulings line checked"'], table(R46))).toEqual(
+				[],
+			);
+		});
+
+		it.skip('a run in curly quotes is not judged', () => {
+			expect(check(['S4b-R46 “Rulings line checked”'], table(R46))).toEqual([]);
+		});
+
+		it.skip('a bare id in parentheses is not judged', () => {
+			expect(
+				check(['the indented line (S4b-R35) closes later'], table(R11)),
+			).toEqual([]);
+		});
+
+		it.skip('a range is not judged, even before a quote', () => {
+			expect(
+				check(
+					['S4b-R28–R31 "One fix round, all points (Recommended)"'],
+					table(R11),
+				),
+			).toEqual([]);
+		});
+
+		it.skip('a bare id in prose is not judged', () => {
+			expect(check(['a reading of S4b-R46, marked'], table(R11))).toEqual([]);
+		});
+
+		it.skip('a bare R1 before a quote is no id, so is not judged', () => {
+			expect(check(['R1 "Branch"'], table(R11, BARE_R1))).toEqual([]);
+		});
+	});
+
+	describe('boundaries — table forms', () => {
+		it.skip('a \\| in the item cell does not end it — the ruling cell still matches', () => {
+			expect(
+				check(['S1-R25 "Raise floor to 22.18 (Recommended)"'], table(R25)),
+			).toEqual([]);
+		});
+
+		it.skip('a label holding \\| is matched by a body holding |', () => {
+			expect(
+				check(
+					[
+						"S4a-R13 \"see study-lenses/languages/scm/lib/reading|skimming/. the previous trial concept was for macro expansions on reading, I'm proposing we shift to expandsions skimming. there's also a start on lenses for skimming that can be used as inspiration/startingpoints for this new lens. it's a bigger scope on the surface but I think the logic is lighter and the data structure simpler so the acutabl build can be simpelr than the previous trial?\"",
+					],
+					table(R13),
+				),
+			).toEqual([]);
+		});
+
+		it.skip('a label holding \\| is not matched by a body holding \\|', () => {
+			expect(
+				severitiesOf(
+					check(
+						[
+							"S4a-R13 \"see study-lenses/languages/scm/lib/reading\\|skimming/. the previous trial concept was for macro expansions on reading, I'm proposing we shift to expandsions skimming. there's also a start on lenses for skimming that can be used as inspiration/startingpoints for this new lens. it's a bigger scope on the surface but I think the logic is lighter and the data structure simpler so the acutabl build can be simpelr than the previous trial?\"",
+						],
+						table(R13),
+					),
+				),
+			).toEqual(['error']);
+		});
+
+		it.skip('a quote in the item cell is not a label', () => {
+			expect(
+				severitiesOf(check(['S3-R2 "every gap closed by a test"'], table(R2))),
+			).toEqual(['error']);
+		});
+
+		it.skip("the ruling cell's label beside an item-cell quote matches", () => {
+			expect(check(['S3-R2 "Confirm both"'], table(R2))).toEqual([]);
+		});
+
+		it.skip('a row with no quoted label matches no quote', () => {
+			expect(severitiesOf(check(['S4a-R8 "none named"'], table(R8)))).toEqual([
+				'error',
+			]);
+		});
+
+		it.skip('a row with no quoted label → the error says the row has none', () => {
+			expect(check(['S4a-R8 "none named"'], table(R8))[0]?.message).toContain(
+				'the row has no label',
+			);
+		});
+
+		it.skip('a row with no quoted label is still a ruling row', () => {
+			expect(check(['what and why'], table(R8))).toEqual([]);
+		});
+
+		it.skip('an id the table lacks → one error', () => {
+			expect(severitiesOf(check(['S4b-R99 "x"'], table(R11)))).toEqual([
+				'error',
+			]);
+		});
+
+		it.skip('an unknown-id error names the id', () => {
+			expect(check(['S4b-R99 "x"'], table(R11))[0]?.message).toContain(
+				'S4b-R99',
+			);
+		});
+	});
+
+	describe('exceptions', () => {
+		it.skip('a table text with only a bare R1 row throws', () => {
+			expect(() => check([], table(BARE_R1))).toThrow(/no ruling row/);
+		});
+
+		it.skip('an empty table text throws', () => {
+			expect(() => check([], '')).toThrow(/no ruling row/);
+		});
+	});
+});
+
+function check(body: string[], rulingTableText: string | null) {
+	return checkRulingLabels({
+		body,
+		rulingTableText,
+		messageFile: MESSAGE_FILE,
+	});
+}
+
+function severitiesOf(findings: { severity: string }[]): string[] {
+	return findings.map((finding) => finding.severity);
+}
+
+function table(...rows: string[]): string {
+	return ['| # | Item | Ruling |', '| --- | --- | --- |', ...rows, ''].join(
+		'\n',
+	);
+}
+
+const MESSAGE_FILE = '.git/COMMIT_EDITMSG';
+
+const R11 =
+	'| S4b-R11 | Wave bar | "Confirm (Recommended)" (answered 2026-10-05 local) |';
+const R46 =
+	'| S4b-R46 | Body review | "Rulings line checked, rest not (Recommended)" — no reviewer reads the body; a hook (with the automation) checks each quoted ruling label against the design table; bodies capped at 250 words |';
+const R45 =
+	'| S4b-R45 | Gov security | "One reviewer, both lenses (Recommended)" — a governance-doc commit gets one fresh reviewer running checklist 6 with a security item; the per-commit pass fires on trigger paths only; the session and pre-push security reviews still run |';
+const R47 =
+	'| S4b-R47 | Sequence | "Amend now, automate next, then G1 (Recommended)" — now: one process-amendment docs commit (bodies capped, round history out; bounded review rounds; the trigger on trigger paths; one reviewer per governance commit) with the surviving-file fixes folded in, the closing record and the handoff; next: the sweep automated (delta Phase 0 + fan-out); then G1 rewriting AGENTS.md from scratch with G0 folded in, and DEV.md straight to a stub — replace, not coexist — the amendment\'s content is the "Where I agree" list of the message the question followed, which the choice accepted: bodies capped at 250 words, with drops, readings and round history out of the body; rounds bounded, a point taken only where it changes what an agent does or corrects a fact an agent or the human relies on, and a re-verify raising only MINOR points after one fix round ending the review; replace, not coexist; the sweep automated |';
+const R43 =
+	'| S4b-R43 | Path-B gate, the sketch | "Yes, add them (Recommended)" — path B\'s step 6 also names a structural constraint and an out-of-scope line of the DOCS sketch among the contract changes that fire the human gate (the session security review\'s range-2 concern 1) |';
+const R36 =
+	"| S4b-R36 | Working while the human is away (S4b-1b, 2026-10-07, typed mid-turn) | \"I will be awfk, use your best judgement thinking about my goals for this workstream.  you shouldn't stop to ask me questoins unless it's breaking\" — judgement replaces asks; what only the human can do (the `git rm`s at P1 and G1, reading G1's draft, S4b-R6) waits for the human |";
+const R40 =
+	'| S4b-R40 | Step 8 | "stryker on browser.  we\'ll test this in the trial run and adjust governance if necessary" — at `tests: full`, a function with a browser-only branch (a v8 pair, S4b-R37) has Stryker run against its browser test too, reversing "Point Stryker at unit" for those files; unmeasured here, the trial run measures it and the governance follows |';
+const R18 =
+	'| S4b-R18 | S4a-R5 | "AGENTS.md now, rest on touch (Recommended)" |';
+const R17 =
+	'| S3-R17 | Level names; threat model shape; who runs the end full review | "Keep the names, \'full\' = trace" (default `security: trace`); "Three focused models (Recommended)"; "Registered `reviewer`" (supersedes S3-R1\'s "AR-5 stays `ar-5`" for S3) |';
+const R18_S3 =
+	"| S3-R18 | How much to ask (2026-10-03, mid-C5) | \"stop asking me about every edit, it's slowing us down because I'm not available.  go through it all with your best judgement and we can reassess after the trial and it's data\" — value passes, fix-round choices and reviewer PAUSEs are resolved by the agent's judgement and listed in each commit body; nothing is asked unless it is irreversible or outside S3's scope |";
+const R2 =
+	'| S3-R2 | S2-R21\'s carve-outs (equivalent mutants, 🔍 build diffs exempt from "every gap closed by a test") | "Confirm both" |';
+const R13 =
+	"| S4a-R13 | (2026-10-04, after 36d30358) The trial unit: expand skimmed trees | \"see study-lenses/languages/scm/lib/reading\\|skimming/. the previous trial concept was for macro expansions on reading, I'm proposing we shift to expandsions skimming. there's also a start on lenses for skimming that can be used as inspiration/startingpoints for this new lens. it's a bigger scope on the surface but I think the logic is lighter and the data structure simpler so the acutabl build can be simpelr than the previous trial?\" |";
+const R25 =
+	'| S1-R25 | Node floor (engine-strict also enforces dependencies\' engines; 15 Babel 8 packages need `^22.18.0 \\|\\| >=24.11.0`) | "Raise floor to 22.18 (Recommended)" | live — `engines.node` states the full range `^22.18.0 \\|\\| >=24.11.0` (AR-5 concern 3) |';
+const R8 =
+	"| S4a-R8 | Security level | none named (asked in plain chat) → `trace`, the dial's default |";
+const BARE_R1 = '| R1 | Branch | "Worktree" | live — see § Order |';
+const DUPLICATE_R11 =
+	'| S4b-R11 | Wave bar (asked again) | "Hold (Recommended)" |';

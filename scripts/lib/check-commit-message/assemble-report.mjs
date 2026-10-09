@@ -1,7 +1,14 @@
 /**
  * The Report phase (scripts/DOCS.md § Commit-message checker): findings
- * become text and an exit status. Any `error` sets exit 1; an `advisory` is
- * printed and never changes the exit.
+ * become text and an exit status. Each finding prints as one line,
+ * `<severity> [<check>] <path>: <message>`, in the order given, its message
+ * passed through the governance checker's escape step
+ * (`../check-governance/escape-text.mjs`), since a message can quote the
+ * commit message's own text; every other character prints as it is. Any
+ * `error` sets exit 1; an `advisory` is printed and never changes the exit.
+ * The findings are handed back as given. So the text holds exactly one line
+ * per finding, whatever a message holds: a line break a message quotes is
+ * escaped too.
  *
  * @typedef {import('./types.mjs').Finding} Finding
  * @typedef {import('./types.mjs').Report} Report

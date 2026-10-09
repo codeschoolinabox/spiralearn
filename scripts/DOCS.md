@@ -550,13 +550,14 @@ commit with its cause (exit 1). The diagram draws the data path only.
 ## Commit-message checker
 
 Bounded context: whether a commit message carries its settings line and stays
-under the word ceiling, and whether a commit that removes pin markers names the
-ruling that allows it. Ubiquitous language, the recognition contract and the
-boundary live in
+under the word ceiling, whether a commit that removes pin markers names the
+ruling that allows it, whether each ruling the body quotes carries its label
+verbatim, and whether a body carries the review and pass lines it owes.
+Ubiquitous language, the recognition contract and the boundary live in
 [README.md § Commit-message checker](./README.md#commit-message-checker);
 typedefs live in `lib/check-commit-message/types.mjs`, which imports the
 hook-index reading's types and the shared severity from the staged-format
-checker's.
+checker's, and the trigger result from the security trigger's.
 
 ### Phases
 
@@ -565,21 +566,43 @@ checker's.
 2. **Load** — the thin entry reads the message file, whether git's merge state
    exists, and which commit git's revert state names, if any.
 3. **Clean** — pure: the message file becomes the message — comment lines and
-   the scissors section dropped — split into subject and body.
+   the scissors section dropped — split into subject and body, the subject also
+   kept line by line.
 4. **Exempt** — pure: a merge, or a revert whose body names the commit the
-   revert state names, passes here, before any index is read.
-5. **List** — the staged-format checker's hook-index reading lists the changed
+   revert state names, passes here, before any index, the ruling table or the
+   staged change is read.
+5. **Read the ruling table** — the entry reads the file the ruling-table
+   variable names, whole, when the variable is set and not empty; unset or
+   empty, there is no table. A file it cannot read fails closed. It reads only a
+   regular file of at most 1 MiB: it opens the path read-only and non-blocking,
+   so a FIFO cannot hang the open, then takes the kind and size from the opened
+   file itself, so the path cannot change between the check and the read;
+   anything else fails closed, the cause naming the path. A relative path
+   resolves against the worktree root.
+6. **List** — the staged-format checker's hook-index reading lists the changed
    paths.
-6. **Select test files** — pure: keep the changed paths whose name ends
+7. **Select test files** — pure: keep the changed paths whose name ends
    `.test.ts` or `.test.tsx`, deleted ones included.
-7. **Read both sides** — the hook-index reading takes each selected path's
+8. **Read both sides** — the hook-index reading takes each selected path's
    base-tree and hook-index blobs, whole; a side the path does not have is read
    as nothing.
-8. **Count** — pure: pin markers per side, summed into the pin count.
-9. **Check** — pure: the settings-line check, the pin check and the word-ceiling
-   check turn the message and the pin count into findings.
-10. **Report** — pure: findings become text and an exit status; any `error`
-    blocks, an `advisory` is printed and never changes the exit.
+9. **Count** — pure: pin markers per side, summed into the pin count.
+10. **Trigger** — the security trigger's staged reading takes the staged change
+    against the base, reading the hook index in the process's own environment,
+    as List does — under a pathspec commit, git's temporary index — and its
+    judgement turns that into the trigger result: the reasons it fires on, and
+    the changed governance documents.
+11. **Check** — pure: the settings-line check, the pin check and the
+    word-ceiling check turn the message and the pin count into findings — no
+    settings line, more than one, or one carrying the retired key each an
+    `error`, and the subject's lines after its first counted as body words; the
+    ruling-label check turns the body and the ruling table into findings — one
+    advisory where there is no table, and a table with no ruling row fails
+    closed; the body-line checks turn the body, the settings line and the
+    trigger result into findings.
+12. **Report** — pure: findings become text and an exit status, each message
+    escaped; any `error` blocks, an `advisory` is printed and never changes the
+    exit.
 
 ### Data flow
 
@@ -592,15 +615,20 @@ flowchart TD
     N --> E{exempt?}
     S --> E
     E -->|merge, or revert naming its commit| P2[pass, exit 0]
+    E -->|no, read the ruling table when one is set: a regular file of at most 1 MiB, fails closed| R[ruling table, or none]
     E -->|no, list read-only plumbing| C[changed paths]
     C -->|keep test-file names, pure| T[changed test files]
     T -->|read both sides from the object store, whole| U[test-file blob pairs]
     U -->|count markers per side, pure| K[pin count]
+    E -->|no, the security trigger's staged reading of the hook index| D[staged change]
+    D -->|the security trigger's judgement, pure| G[trigger result: reasons and governance documents]
     E -->|no, the message| Q[message to judge]
-    Q -->|settings-line, pin and word-ceiling checks, pure| F[findings]
+    Q -->|settings-line, pin, word-ceiling, ruling-label and body-line checks, pure| F[findings]
     K -->|pin check| F
-    F -->|any error| X[blocked, findings printed, exit 1]
-    F -->|advisories or none| Y[pass, advisories printed, exit 0]
+    R -->|ruling-label check, one advisory without a table| F
+    G -->|review-line and pass-line checks| F
+    F -->|any error| X[blocked, findings printed escaped, exit 1]
+    F -->|advisories or none| Y[pass, advisories printed escaped, exit 0]
 ```
 
 Every phase after the Gate fails closed, as in the staged-format checker.
@@ -609,12 +637,34 @@ Every phase after the Gate fails closed, as in the staged-format checker.
 
 - The recognition contract in the README is implemented as written.
 - The exemption is decided before the hook index is read.
+- The ruling table and the staged change are read after the exemption too, so a
+  merge or a revert reads neither, and a ruling table that cannot be read never
+  blocks one.
 - The pin count comes from whole blobs, never from diff output, so no diff
   setting can reshape it; test files are chosen from the listing by name, never
   by a pathspec glob.
+- The trigger result is taken as the security trigger gives it: this checker
+  never judges a path or a line itself.
 - Two severities: an `advisory` never changes the exit status.
+- Every check but the ruling-label check's no-table notice reports `error`; no
+  table at all is that one advisory, never a block, while a table that cannot be
+  read, or holds no ruling row, fails closed rather than judging every quote
+  unknown.
+- A settings line carrying the retired `ceremony:` key is an `error`, and the
+  body-line checks judge it like any other: every commit with a settings line
+  owes a review line.
+- Every printed line passes through the governance checker's escape step — each
+  finding's message, and the cause printed when the checker could not finish;
+  the findings handed back stay as found.
+- The ruling table is read only as a regular file of at most 1 MiB, opened
+  read-only and non-blocking, its kind and size taken from the opened file; a
+  relative path resolves against the worktree root.
+- The trigger reads the hook index in the process's own environment, as the
+  listing does, so under a pathspec commit a peer's staged file never fires it.
 - Writes nothing, the message file included.
 - Depends on the staged-format checker's hook-index reading, one way.
+- Depends on the security trigger's staged reading and judgement, and on the
+  governance checker's escape step, one way each; neither depends back.
 - All phases are synchronous, single-process.
 - Stated restrictions: a `core.commentChar` other than `#`, git's cleanup modes
   (the checker drops every `#` line whatever the mode), CRLF line endings, and
@@ -626,6 +676,14 @@ Every phase after the Gate fails closed, as in the staged-format checker.
 - Whether a pin-change line's ruling was really given — the check reads that one
   is named, not that it exists; nothing mechanical verifies the sign-off.
 - The rest of the commit-body contract and the subject's style — the reviewers'.
+- Whether a review line's review ran, or its verdict and percentage are the
+  reviewer's — the check reads that the line is there.
+- Binding a pass line to the diff its pass read — the line is read, not the
+  pass.
+- Whether a quoted ruling is the one the commit applies, and a label holding a
+  double quote mark — the reviewers'.
+- What fires the trigger — the security trigger's lists
+  ([README.md § Security trigger](./README.md#security-trigger)).
 - Pin markers outside test files, and the Python suites' `# PINNED(` analog.
 - Merges and reverts — exempt, as the README states.
 - When the checker runs — husky's registration of the commit-msg hook.

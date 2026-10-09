@@ -68,6 +68,28 @@ describe('runChecks — properties', () => {
 			),
 		);
 	});
+
+	it.skip('a body above the word ceiling always carries one word-ceiling error', () => {
+		fc.assert(
+			fc.property(
+				fc
+					.tuple(
+						fc.array(fc.stringMatching(/^[a-z.,·:]{1,8}$/), {
+							minLength: 1,
+							maxLength: 20,
+						}),
+						fc.integer({ min: 1, max: 400 }),
+					)
+					.filter(([tokens, lineCount]) => tokens.length * lineCount > 250)
+					.map(([tokens, lineCount]) =>
+						Array.from({ length: lineCount }, () => tokens.join(' ')),
+					),
+				(body) => {
+					expect(severitiesOf(body, 'word-ceiling')).toEqual(['error']);
+				},
+			),
+		);
+	});
 });
 
 function checksOf(body: string[], pinCount: number): string[] {
@@ -76,4 +98,14 @@ function checksOf(body: string[], pinCount: number): string[] {
 		pinCount,
 		messageFile: '.git/COMMIT_EDITMSG',
 	}).map((finding) => finding.check);
+}
+
+function severitiesOf(body: string[], check: string): string[] {
+	return runChecks({
+		message: { subject: 'add: a thing', body },
+		pinCount: 0,
+		messageFile: '.git/COMMIT_EDITMSG',
+	})
+		.filter((finding) => finding.check === check)
+		.map((finding) => finding.severity);
 }

@@ -162,7 +162,84 @@ describe('findSettingsLine', () => {
 			).toBeNull();
 		});
 	});
+
+	describe('boundaries — dial keys and placeholders', () => {
+		it.skip('a full dials line with every key is recognized, as written', () => {
+			expect(findSettingsLine(['what and why', '', DIALS])).toBe(DIALS);
+		});
+
+		it.skip('a ceremony: line from the record is still recognized', () => {
+			expect(
+				findSettingsLine([
+					'work: software · twin-doc: machine · ceremony: medium (AR-3 n/a) · retrospective',
+				]),
+			).toBe(
+				'work: software · twin-doc: machine · ceremony: medium (AR-3 n/a) · retrospective',
+			);
+		});
+
+		it.skip('a dial key after a non-separator does not end the twin-doc value', () => {
+			expect(
+				findSettingsLine([
+					'work: software · twin-doc: (review: pending) · prospective',
+				]),
+			).toBe('work: software · twin-doc: (review: pending) · prospective');
+		});
+
+		it.skip('a key only ending in a dial word does not end the twin-doc value', () => {
+			expect(
+				findSettingsLine([
+					'work: software · twin-doc: pre-review: done · prospective',
+				]),
+			).toBe('work: software · twin-doc: pre-review: done · prospective');
+		});
+
+		it.skip('a value opening with <…> but not wrapped in it is a value', () => {
+			expect(
+				findSettingsLine(['work: software · twin-doc: <x> none · prospective']),
+			).toBe('work: software · twin-doc: <x> none · prospective');
+		});
+
+		it.skip('a value holding a <…> part but not wrapped in one is a value', () => {
+			expect(
+				findSettingsLine([
+					'work: software · twin-doc: none <see DEV.md> · prospective',
+				]),
+			).toBe('work: software · twin-doc: none <see DEV.md> · prospective');
+		});
+
+		it.skip.each([
+			[
+				'an empty twin-doc: followed by a dial',
+				'work: software · twin-doc: · ddd: on · tests: full · review: fresh · security: trace · prospective',
+			],
+			[
+				'an empty twin-doc: followed directly by a dial',
+				'work: software · twin-doc: ddd: on · prospective',
+			],
+			[
+				'an empty twin-doc: before a comma and security:',
+				'work: software · twin-doc: , security: trace · prospective',
+			],
+			[
+				'an empty twin-doc: before a semicolon and tests:',
+				'work: software · twin-doc: ; tests: full · prospective',
+			],
+			[
+				'the fix placeholder copied unfilled as the twin-doc value',
+				"work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: fresh · security: trace · prospective",
+			],
+			[
+				'a placeholder as the work value',
+				'work: <x> · twin-doc: none · prospective',
+			],
+		])('%s is not recognized', (_case, line) => {
+			expect(findSettingsLine([line])).toBeNull();
+		});
+	});
 });
 
 const CANONICAL =
 	'work: software · twin-doc: none · ceremony: medium · prospective';
+const DIALS =
+	'work: software · twin-doc: none · ddd: on · tests: full · review: fresh · security: trace · prospective';

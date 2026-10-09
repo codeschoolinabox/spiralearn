@@ -15,10 +15,7 @@ describe('runChecks', () => {
 
 		it('a differently-shaped settings line also passes', () => {
 			expect(
-				run(
-					['work: software - twin-doc: machine - ceremony: full - prospective'],
-					0,
-				),
+				run(['work: software - twin-doc: machine - ddd: on - prospective'], 0),
 			).toEqual([]);
 		});
 
@@ -56,6 +53,119 @@ describe('runChecks', () => {
 				'pin',
 				'word-ceiling',
 			]);
+		});
+
+		it.skip('all three findings at once are all errors', () => {
+			expect(run([words(251)], 1).map((finding) => finding.severity)).toEqual([
+				'error',
+				'error',
+				'error',
+			]);
+		});
+	});
+
+	describe('boundaries — the settings line', () => {
+		it.skip('a settings line carrying the ceremony: key is an error', () => {
+			expect(
+				run(
+					['work: software · twin-doc: none · ceremony: medium · prospective'],
+					0,
+				),
+			).toMatchObject([{ check: 'settings-line', severity: 'error' }]);
+		});
+
+		it.skip('the ceremony finding names the retired key and the dials', () => {
+			expect(
+				run(
+					['work: software · twin-doc: none · ceremony: medium · prospective'],
+					0,
+				)[0]?.message,
+			).toContain('the retired ceremony key — write the dials');
+		});
+
+		it.skip('a ceremony: key after a comma is the retired key', () => {
+			expect(
+				checksOf(
+					run(
+						['work: software, twin-doc: none, ceremony: full, prospective'],
+						0,
+					),
+				),
+			).toEqual(['settings-line']);
+		});
+
+		it.skip('a key only ending in ceremony is not the retired key', () => {
+			expect(
+				run(
+					['work: software · twin-doc: none · preceremony: x · prospective'],
+					0,
+				),
+			).toEqual([]);
+		});
+
+		it.skip('a ceremony: after the direction word is not on the line', () => {
+			expect(
+				run(
+					['work: software · twin-doc: none · prospective, ceremony: medium'],
+					0,
+				),
+			).toEqual([]);
+		});
+
+		it.skip('two recognized settings lines are an error', () => {
+			expect(checksOf(run([SETTINGS, '', OTHER_SETTINGS], 0))).toEqual([
+				'settings-line',
+			]);
+		});
+
+		it.skip('a fenced example line before the real one makes two', () => {
+			expect(
+				checksOf(
+					run(
+						[
+							'```text',
+							'work: software · twin-doc: none · security: off · prospective',
+							'```',
+							'',
+							SETTINGS,
+						],
+						0,
+					),
+				),
+			).toEqual(['settings-line']);
+		});
+
+		it.skip('a line that is not recognized does not make two', () => {
+			expect(run(['work: software · prospective', '', SETTINGS], 0)).toEqual(
+				[],
+			);
+		});
+
+		it.skip('a line that is not recognized, in the paragraph of one that is, does not make two', () => {
+			expect(
+				run(
+					[
+						'work: software · prospective',
+						'work: software · twin-doc: none · ddd: on · tests: full · review: fresh · security: trace · prospective',
+					],
+					0,
+				),
+			).toEqual([]);
+		});
+
+		it.skip('two lines, one carrying ceremony:, are two settings-line findings', () => {
+			expect(
+				checksOf(
+					run(
+						[
+							SETTINGS,
+							'',
+							'work: software · twin-doc: none · ceremony: medium · prospective',
+						],
+						0,
+					),
+				),
+			).toEqual(['settings-line', 'settings-line']);
 		});
 	});
 
@@ -106,9 +216,9 @@ describe('runChecks', () => {
 			expect(run([SETTINGS, '', words(240)], 0)).toEqual([]);
 		});
 
-		it('251 body words are an advisory', () => {
+		it.skip('251 body words are an error', () => {
 			expect(run([SETTINGS, '', words(241)], 0)).toMatchObject([
-				{ check: 'word-ceiling', severity: 'advisory' },
+				{ check: 'word-ceiling', severity: 'error' },
 			]);
 		});
 
@@ -122,7 +232,27 @@ describe('runChecks', () => {
 			expect(run([SETTINGS, '', `   ${words(240)}`], 0)).toEqual([]);
 		});
 
-		it('the word-ceiling advisory names the ceiling', () => {
+		it.skip("the subject paragraph's second line counts as body words", () => {
+			expect(
+				checksOf(runWithSubject(['add: a thing', words(241)], [SETTINGS])),
+			).toEqual(['word-ceiling']);
+		});
+
+		it.skip("the subject paragraph's lines after its first are all counted", () => {
+			expect(
+				checksOf(
+					runWithSubject(['add: a thing', words(120), words(121)], [SETTINGS]),
+				),
+			).toEqual(['word-ceiling']);
+		});
+
+		it.skip("the subject paragraph's first line is never counted", () => {
+			expect(
+				runWithSubject([`add: ${words(300)}`], [SETTINGS, '', words(240)]),
+			).toEqual([]);
+		});
+
+		it('the word-ceiling finding names the ceiling', () => {
 			expect(run([SETTINGS, '', words(241)], 0)[0]?.message).toContain('250');
 		});
 	});
@@ -132,6 +262,14 @@ function run(body: string[], pinCount: number) {
 	return runChecks({
 		message: { subject: 'add: a thing', body },
 		pinCount,
+		messageFile: MESSAGE_FILE,
+	});
+}
+
+function runWithSubject(subjectLines: string[], body: string[]) {
+	return runChecks({
+		message: { subject: subjectLines.join(' '), subjectLines, body },
+		pinCount: 0,
 		messageFile: MESSAGE_FILE,
 	});
 }
@@ -146,6 +284,7 @@ function words(count: number): string {
 
 // WHY 240 + 10: the settings line below is ten whitespace-separated tokens,
 // and body words count it like any other line.
-const SETTINGS =
-	'work: software · twin-doc: none · ceremony: medium · prospective';
+const SETTINGS = 'work: software · twin-doc: none · ddd: on · prospective';
+const OTHER_SETTINGS =
+	'work: software · twin-doc: none · ddd: on · tests: full · review: fresh · security: trace · prospective';
 const MESSAGE_FILE = '.git/COMMIT_EDITMSG';

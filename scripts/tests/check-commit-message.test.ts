@@ -1,4 +1,4 @@
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -54,23 +54,367 @@ describe('check-commit-message as the commit-msg hook', () => {
 		beforeAll(() => {
 			repo = repoWithBase();
 			writeWorktreeFile(repo, 'a.txt', 'a\n');
-			const longBody = `${SETTINGS}\n\n${'word '.repeat(300)}\n`;
+			// WHY 227: the settings and review lines are 24 body words, so the
+			// body is 251.
+			const longBody = `${SETTINGS}\n\n${'word '.repeat(227)}\n`;
 			result = commitWith(repo, ['a.txt'], `add: a\n\n${longBody}`);
 			writeWorktreeFile(repo, 'b.txt', 'b\n');
 			shortBody = commitWith(repo, ['b.txt'], `add: b\n\n${SETTINGS}\n`);
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it('commits', () => {
-			expect(result.status).toBe(0);
+		it.skip('a 251-word body is blocked', () => {
+			expect(result.status).toBe(1);
 		});
 
-		it('prints the word-ceiling advisory', () => {
-			expect(result.stdout + result.stderr).toContain('250');
+		it.skip('prints the word-ceiling error', () => {
+			expect(result.stderr).toContain('error [word-ceiling]');
 		});
 
-		it('a body at or under it prints no advisory', () => {
+		it('a body at or under it prints no word-ceiling finding', () => {
 			expect(shortBody.stdout + shortBody.stderr).not.toContain('word-ceiling');
+		});
+	});
+
+	describe('ruling labels', () => {
+		let repo: TempRepo;
+		let misquotedWithTable: RunResult;
+		let misquotedWithoutTable: RunResult;
+		let unreadableTable: RunResult;
+		let matchedWithTable: RunResult;
+		let noRulingRow: RunResult;
+		let directoryTable: RunResult;
+		let oversizedTable: RunResult;
+		let escapedCause: RunResult;
+		let oneMiBTable: RunResult;
+		let relativeTable: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			const table = path.join(repo.root, 'rulings.md');
+			writeFileSync(table, RULINGS_TABLE);
+			const missing = path.join(repo.root, 'no-such-table.md');
+			writeWorktreeFile(repo, 'a.txt', 'a\n');
+			// WHY each path is committed twice: the second commit has something to
+			// record only if the first was blocked, so a wrongly passed first
+			// commit also fails the second case.
+			misquotedWithTable = commitWith(repo, ['a.txt'], MISQUOTED, {
+				GOVERNANCE_RULINGS_TABLE: table,
+			});
+			misquotedWithoutTable = commitWith(repo, ['a.txt'], MISQUOTED);
+			writeWorktreeFile(repo, 'b.txt', 'b\n');
+			unreadableTable = commitWith(repo, ['b.txt'], MATCHED, {
+				GOVERNANCE_RULINGS_TABLE: missing,
+			});
+			matchedWithTable = commitWith(repo, ['b.txt'], MATCHED, {
+				GOVERNANCE_RULINGS_TABLE: table,
+			});
+			const bareTable = path.join(repo.root, 'bare.md');
+			writeFileSync(bareTable, '| R1 | Branch | "Worktree" | live |\n');
+			writeWorktreeFile(repo, 'c.txt', 'c\n');
+			noRulingRow = commitWith(repo, ['c.txt'], MATCHED, {
+				GOVERNANCE_RULINGS_TABLE: bareTable,
+			});
+			const directory = path.join(repo.root, 'table-directory');
+			mkdirSync(directory);
+			writeWorktreeFile(repo, 'd.txt', 'd\n');
+			directoryTable = commitWith(repo, ['d.txt'], MATCHED, {
+				GOVERNANCE_RULINGS_TABLE: directory,
+			});
+			const oversized = path.join(repo.root, 'oversized.md');
+			writeFileSync(oversized, `${RULINGS_TABLE}${'x'.repeat(1024 * 1024)}\n`);
+			writeWorktreeFile(repo, 'e.txt', 'e\n');
+			oversizedTable = commitWith(repo, ['e.txt'], MATCHED, {
+				GOVERNANCE_RULINGS_TABLE: oversized,
+			});
+			writeWorktreeFile(repo, 'f.txt', 'f\n');
+			escapedCause = commitWith(repo, ['f.txt'], MATCHED, {
+				GOVERNANCE_RULINGS_TABLE: path.join(repo.root, 'no\u001b[31m.md'),
+			});
+			const oneMiB = path.join(repo.root, 'one-mib.md');
+			writeFileSync(
+				oneMiB,
+				RULINGS_TABLE.padEnd(1024 * 1024 - 1, 'x').concat('\n'),
+			);
+			writeWorktreeFile(repo, 'g.txt', 'g\n');
+			oneMiBTable = commitWith(repo, ['g.txt'], MISQUOTED, {
+				GOVERNANCE_RULINGS_TABLE: oneMiB,
+			});
+			writeWorktreeFile(repo, 'rulings-relative.md', RULINGS_TABLE);
+			writeWorktreeFile(repo, 'h.txt', 'h\n');
+			relativeTable = commitWith(repo, ['h.txt'], MISQUOTED, {
+				GOVERNANCE_RULINGS_TABLE: 'rulings-relative.md',
+			});
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('a misquoted label is blocked with the table set', () => {
+			expect(misquotedWithTable.status).toBe(1);
+		});
+
+		it.skip('the block is the ruling-label error', () => {
+			expect(misquotedWithTable.stderr).toContain('error [ruling-label]');
+		});
+
+		it.skip('with the table variable empty the same message passes', () => {
+			expect(misquotedWithoutTable.status).toBe(0);
+		});
+
+		it.skip('with it empty the advisory says the labels were not checked', () => {
+			expect(misquotedWithoutTable.stderr).toContain('advisory [ruling-label]');
+		});
+
+		it.skip('a table path that cannot be read blocks', () => {
+			expect(unreadableTable.status).toBe(1);
+		});
+
+		it.skip('the unreadable table is a could-not-finish block', () => {
+			expect(unreadableTable.stderr).toContain('could not finish');
+		});
+
+		it.skip('a table holding no ruling row blocks', () => {
+			expect(noRulingRow.status).toBe(1);
+		});
+
+		it.skip('the table with no ruling row is a could-not-finish block', () => {
+			expect(noRulingRow.stderr).toContain('could not finish');
+		});
+
+		it.skip('a table that is a directory blocks', () => {
+			expect(directoryTable.status).toBe(1);
+		});
+
+		it.skip('a table over 1 MiB blocks', () => {
+			expect(oversizedTable.status).toBe(1);
+		});
+
+		it.skip('a table of exactly 1 MiB is read and judged', () => {
+			expect(oneMiBTable.stderr).toContain('error [ruling-label]');
+		});
+
+		it.skip('a relative table path resolves against the worktree root', () => {
+			expect(relativeTable.stderr).toContain('error [ruling-label]');
+		});
+
+		it.skip('a cause quoting an escape character blocks', () => {
+			expect(escapedCause.status).toBe(1);
+		});
+
+		it.skip('the cause prints the escape character escaped', () => {
+			expect(escapedCause.stderr).toContain('\\u{1b}');
+		});
+
+		it.skip('the cause prints no raw escape character', () => {
+			expect(escapedCause.stderr).not.toContain('\u001b');
+		});
+
+		it.skip('a label matching its row passes with the table set', () => {
+			expect(matchedWithTable.status).toBe(0);
+		});
+	});
+
+	describe('the body lines', () => {
+		let repo: TempRepo;
+		let noReviewLine: RunResult;
+		let withReviewLine: RunResult;
+		let triggerWithoutPass: RunResult;
+		let triggerWithPass: RunResult;
+		let governanceWithChecklist4: RunResult;
+		let governanceWithChecklist6: RunResult;
+		let unstagedTriggerPath: RunResult;
+		let peerStagedTriggerPath: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			writeWorktreeFile(repo, 'a.txt', 'a\n');
+			noReviewLine = commitWith(repo, ['a.txt'], `add: a\n\n${DIALS}\n`);
+			withReviewLine = commitWith(
+				repo,
+				['a.txt'],
+				`add: a\n\n${DIALS}\n\n${REVIEW_LINE}\n`,
+			);
+			writeWorktreeFile(repo, 'scripts/x.mjs', 'export default 1;\n');
+			triggerWithoutPass = commitWith(
+				repo,
+				['scripts/x.mjs'],
+				`add: x\n\n${DIALS}\n\n${REVIEW_LINE}\n`,
+			);
+			triggerWithPass = commitWith(
+				repo,
+				['scripts/x.mjs'],
+				`add: x\n\n${DIALS}\n\n${REVIEW_LINE}\nsecurity trace (staged): PROCEED 90%\n`,
+			);
+			writeWorktreeFile(repo, 'HUMANS.md', '# Humans\n');
+			governanceWithChecklist4 = commitWith(
+				repo,
+				['HUMANS.md'],
+				`docs: humans\n\n${DIALS}\n\n${REVIEW_LINE}\n`,
+			);
+			governanceWithChecklist6 = commitWith(
+				repo,
+				['HUMANS.md'],
+				`docs: humans\n\n${DIALS}\n\nchecklist 6, fresh: PROCEED 88%\n`,
+			);
+			writeWorktreeFile(repo, 'scripts/x.mjs', 'export default 2;\n');
+			unstagedTriggerPath = commitWithoutAdd(
+				repo,
+				['scripts/x.mjs'],
+				`fix: x\n\n${DIALS}\n\n${REVIEW_LINE}\n`,
+			);
+			writeWorktreeFile(repo, 'scripts/peer.mjs', 'export default 3;\n');
+			runGit(repo, ['add', 'scripts/peer.mjs']);
+			writeWorktreeFile(repo, 'c.txt', 'c\n');
+			peerStagedTriggerPath = commitWith(
+				repo,
+				['c.txt'],
+				`add: c\n\n${DIALS}\n\n${REVIEW_LINE}\n`,
+			);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('a body with no review line is blocked', () => {
+			expect(noReviewLine.status).toBe(1);
+		});
+
+		it.skip('the block is the review-line error', () => {
+			expect(noReviewLine.stderr).toContain('error [review-line]');
+		});
+
+		it.skip('a body with a review line passes', () => {
+			expect(withReviewLine.status).toBe(0);
+		});
+
+		it.skip('a staged trigger path with no trace pass line is blocked', () => {
+			expect(triggerWithoutPass.status).toBe(1);
+		});
+
+		it.skip('the block is the pass-line error', () => {
+			expect(triggerWithoutPass.stderr).toContain('error [pass-line]');
+		});
+
+		it.skip('a staged trigger path with a trace pass line passes', () => {
+			expect(triggerWithPass.status).toBe(0);
+		});
+
+		it.skip('a staged HUMANS.md with only a checklist 4 line is blocked', () => {
+			expect(governanceWithChecklist4.status).toBe(1);
+		});
+
+		it.skip('a staged HUMANS.md with a checklist 6, fresh line passes', () => {
+			expect(governanceWithChecklist6.status).toBe(0);
+		});
+
+		it.skip('a trigger path committed by pathspec without git add, no pass line, is blocked', () => {
+			expect(unstagedTriggerPath.status).toBe(1);
+		});
+
+		it.skip("a peer's staged trigger path does not fire on our pathspec commit", () => {
+			expect(peerStagedTriggerPath.status).toBe(0);
+		});
+	});
+
+	describe('settings-line and word-ceiling blocks', () => {
+		let repo: TempRepo;
+		let ceremonyLine: RunResult;
+		let twoLines: RunResult;
+		let longSubjectParagraph: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			writeWorktreeFile(repo, 'a.txt', 'a\n');
+			ceremonyLine = commitWith(
+				repo,
+				['a.txt'],
+				`add: a\n\nwork: software · twin-doc: none · ceremony: medium · prospective\n\n${REVIEW_LINE}\n`,
+			);
+			writeWorktreeFile(repo, 'b.txt', 'b\n');
+			twoLines = commitWith(
+				repo,
+				['b.txt'],
+				`add: b\n\n${SETTINGS}\n\n${DIALS}\n`,
+			);
+			writeWorktreeFile(repo, 'c.txt', 'c\n');
+			longSubjectParagraph = commitWith(
+				repo,
+				['c.txt'],
+				`add: c\n${'word '.repeat(300)}\n\n${SETTINGS}\n`,
+			);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('a settings line carrying ceremony: is blocked', () => {
+			expect(ceremonyLine.status).toBe(1);
+		});
+
+		it.skip('the ceremony block is a settings-line error', () => {
+			expect(ceremonyLine.stderr).toContain('error [settings-line]');
+		});
+
+		it.skip('two settings lines are blocked', () => {
+			expect(twoLines.status).toBe(1);
+		});
+
+		it.skip('the two-line block is a settings-line error', () => {
+			expect(twoLines.stderr).toContain('error [settings-line]');
+		});
+
+		it.skip('a 300-word subject paragraph with no blank line is blocked', () => {
+			expect(longSubjectParagraph.status).toBe(1);
+		});
+
+		it.skip('the long subject paragraph is a word-ceiling error', () => {
+			expect(longSubjectParagraph.stderr).toContain('error [word-ceiling]');
+		});
+	});
+
+	describe('exempt commits pass with an unreadable table', () => {
+		let repo: TempRepo;
+		let merged: RunResult;
+		let reverted: RunResult;
+		let ordinary: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			const missing = {
+				GOVERNANCE_RULINGS_TABLE: path.join(repo.root, 'nope'),
+			};
+			runGit(repo, ['checkout', '--quiet', '-b', 'side']);
+			writeWorktreeFile(repo, 'scripts/side.mjs', 'export default 1;\n');
+			commitWith(
+				repo,
+				['scripts/side.mjs'],
+				`add: side\n\n${SETTINGS}\nsecurity trace (staged): PROCEED 90%\n`,
+			);
+			runGit(repo, ['checkout', '--quiet', 'main']);
+			merged = runGit(
+				repo,
+				['merge', '--no-ff', '-m', 'Merge side', 'side'],
+				missing,
+			);
+			writeWorktreeFile(repo, 'r.txt', 'one\n');
+			commitWith(repo, ['r.txt'], `add: r\n\n${SETTINGS}\n`);
+			runGit(repo, ['revert', '--no-commit', 'HEAD']);
+			reverted = runGit(repo, ['commit', '--no-edit'], missing);
+			writeWorktreeFile(repo, 'o.txt', 'o\n');
+			ordinary = commitWith(
+				repo,
+				['o.txt'],
+				`add: o\n\n${SETTINGS}\n`,
+				missing,
+			);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('a merge bringing a trigger path passes with an unreadable table', () => {
+			expect(merged.status).toBe(0);
+		});
+
+		it.skip('a revert finished with git commit passes with an unreadable table', () => {
+			expect(reverted.status).toBe(0);
+		});
+
+		it.skip('an ordinary commit with the same unreadable table is blocked', () => {
+			expect(ordinary.status).toBe(1);
 		});
 	});
 
@@ -431,8 +775,35 @@ function commitWith(
 	);
 }
 
-const SETTINGS =
-	'work: software · twin-doc: none · ceremony: medium · prospective';
+function commitWithoutAdd(
+	repo: TempRepo,
+	paths: string[],
+	message: string,
+): RunResult {
+	writeWorktreeFile(repo, '.git/test-message', message);
+	return runGit(repo, [
+		'commit',
+		'--quiet',
+		'-F',
+		'.git/test-message',
+		'--',
+		...paths,
+	]);
+}
+
+const DIALS =
+	'work: software · twin-doc: none · ddd: on · tests: full · review: fresh · security: trace · prospective';
+const REVIEW_LINE = 'checklist 4, fresh: PROCEED 92%';
+const SETTINGS = `${DIALS}\n\n${REVIEW_LINE}`;
+
+const RULINGS_TABLE = [
+	'| # | Item | Ruling |',
+	'| --- | --- | --- |',
+	'| S4b-R11 | Wave bar | "Confirm (Recommended)" (answered 2026-10-05 local) |',
+	'',
+].join('\n');
+const MISQUOTED = `add: a\n\n${SETTINGS}\n\nRulings: S4b-R11 "Wave bar: Confirm (Recommended)" (2026-10-05).\n`;
+const MATCHED = `add: b\n\n${SETTINGS}\n\nRulings: S4b-R11 "Confirm (Recommended)" (2026-10-05).\n`;
 
 // WHY the marker is assembled: a test file whose source carried the marker
 // whole would itself hold a pin, and removing it later would trip the very

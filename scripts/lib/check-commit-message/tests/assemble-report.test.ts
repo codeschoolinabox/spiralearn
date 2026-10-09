@@ -88,10 +88,58 @@ describe('assembleReport', () => {
 			).toMatch(/removed[\s\S]*long/);
 		});
 	});
+
+	describe('interfaces — the escape step', () => {
+		it.skip('a message holding U+001B prints no raw U+001B', () => {
+			expect(
+				assembleReport([finding('ruling-label', 'error', 'a\u001b[31mb')]).text,
+			).not.toContain('\u001b');
+		});
+
+		it.skip('a message holding U+001B prints it as its \\u{…} escape', () => {
+			expect(
+				assembleReport([finding('ruling-label', 'error', 'a\u001b[31mb')]).text,
+			).toMatch(/a\\u\{1b\}\[31mb/);
+		});
+
+		it.skip('a message holding U+202E prints no raw U+202E', () => {
+			expect(
+				assembleReport([finding('review-line', 'error', 'x\u202ey')]).text,
+			).not.toContain('\u202e');
+		});
+
+		it.skip('a message holding U+202E prints it as its \\u{…} escape', () => {
+			expect(
+				assembleReport([finding('review-line', 'error', 'x\u202ey')]).text,
+			).toMatch(/x\\u\{202e\}y/);
+		});
+
+		it.skip('ordinary text, non-ASCII included, prints unchanged', () => {
+			expect(
+				assembleReport([
+					finding('pin', 'error', 'removed — add pin-change: · "x"'),
+				]).text,
+			).toBe(
+				'error [pin] .git/COMMIT_EDITMSG: removed — add pin-change: · "x"',
+			);
+		});
+
+		it.skip('the escape changes the text, never the findings handed back', () => {
+			expect(
+				assembleReport([finding('ruling-label', 'error', 'a\u001bb')]).findings,
+			).toStrictEqual([finding('ruling-label', 'error', 'a\u001bb')]);
+		});
+	});
 });
 
 function finding(
-	check: 'settings-line' | 'pin' | 'word-ceiling',
+	check:
+		| 'settings-line'
+		| 'pin'
+		| 'word-ceiling'
+		| 'ruling-label'
+		| 'review-line'
+		| 'pass-line',
 	severity: 'error' | 'advisory',
 	message: string,
 ) {

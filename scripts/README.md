@@ -14,7 +14,7 @@ repo. Nothing here ships with the Docusaurus site build.
 | `check-governance.mjs`      | Governance checker: verifies the governance corpus keeps naming things that exist                                                           | `npm run check:governance`                                      |
 | `repo-facts.mjs`            | Measured-facts oracle: prints the numbers governance keeps misquoting, live                                                                 | `npm run repo:facts`                                            |
 | `check-staged-format.mjs`   | Staged-format checker: the pre-commit and pre-merge-commit prettier check                                                                   | `npm run check:staged-format`                                   |
-| `check-commit-message.mjs`  | Commit-message checker: the commit-msg check of the settings line, pin removals, word ceiling                                               | `npm run check:commit-message`                                  |
+| `check-commit-message.mjs`  | Commit-message checker: the commit-msg check of the settings line, pin removals, the word ceiling, ruling labels, review and pass lines     | `npm run check:commit-message`                                  |
 | `security-trigger.mjs`      | Security trigger: names what fires a commit's security pass, and every governance document it touches, from the staged change or one commit | `npm run check:security-trigger`                                |
 | `ci-act.mjs`                | CI dry run: runs `.github/workflows/ci.yml` locally under act, on HEAD or on the working tree                                               | `npm run ci:act`, `npm run ci:act:tree`                         |
 | `pre-push.mjs`              | Pre-push hook: refuses a push of anything but HEAD, then runs the CI dry run, or ci.yml's blocking steps on the working tree                | `npm run hook:pre-push` (git runs it through `.husky/pre-push`) |
@@ -572,12 +572,17 @@ enforces the typedefs.
 ## Commit-message checker
 
 The commit-msg checker. Git runs it on the message file before recording a
-commit or a merge, and it runs three checks: the **settings-line check** and the
-**pin check** report `error` findings, which block the commit; the
-**word-ceiling check** reports an `advisory` one, which never does. The terms of
-[§ Staged-format checker](#staged-format-checker) mean the same here, and its
-listing of changed paths and reading of blobs are the ones this checker uses.
-Sketch: [DOCS.md § Commit-message checker](./DOCS.md#commit-message-checker).
+commit or a merge, and it runs six checks: the **settings-line check**, the
+**pin check**, the **word-ceiling check**, the **ruling-label check** and the
+two **body-line checks** — the **review-line check** and the **pass-line check**
+— report `error` findings, which block the commit; the ruling-label check
+reports one `advisory` instead where no ruling table is set, which never does.
+The terms of [§ Staged-format checker](#staged-format-checker) mean the same
+here, and its listing of changed paths and reading of blobs are the ones this
+checker uses; the terms of [§ Security trigger](#security-trigger) mean the same
+here too, and its reading and judgement of the staged change are the ones the
+body-line checks use. Sketch:
+[DOCS.md § Commit-message checker](./DOCS.md#commit-message-checker).
 
 ### Ubiquitous language
 
@@ -593,8 +598,15 @@ Sketch: [DOCS.md § Commit-message checker](./DOCS.md#commit-message-checker).
 - **settings line** — the answers of
   [DEV.md § Who decides, and where the answers are recorded](../DEV.md#who-decides-and-where-the-answers-are-recorded),
   recognized by the contract below.
-- **body words** — the whitespace-separated tokens of the body, trailers
-  included. **Word ceiling** — 250.
+- **separator** — `·`, `,`, `;` or whitespace. **Dial key** — `ceremony:`,
+  `ddd:`, `tests:`, `review:` or `security:` on the settings line, matched whole
+  after a separator, so `pre-review:` and `nosecurity:` are none. `ceremony:` is
+  the retired one. **Security level** — the value after the `security:` dial
+  key, leading whitespace skipped, up to the next separator or whitespace:
+  `off`, `diff` or `trace`; a line without the key reads `trace`, the default.
+- **body words** — the whitespace-separated tokens of the body and of every line
+  of the subject's paragraph after its first, trailers included, so a missing
+  blank line after the subject hides nothing. **Word ceiling** — 250.
 - **pin marker** — a line containing `// PINNED(` in a file whose name ends
   `.test.ts` or `.test.tsx`: the marker of a pinned expectation
   ([DEV.md § Pinned expectations](../DEV.md#pinned-expectations)). "Pin" never
@@ -609,23 +621,66 @@ Sketch: [DOCS.md § Commit-message checker](./DOCS.md#commit-message-checker).
   removal — the human's sign-off, cited, as
   [DEV.md § Pinned expectations](../DEV.md#pinned-expectations) requires for
   inverting a pinned expectation. One line covers the commit.
+- **ruling table** — the file `GOVERNANCE_RULINGS_TABLE` names: the campaign's
+  table of the human's rulings. With the variable unset, or set empty, there is
+  none.
+- **ruling id** — `S`, digits, an optional lower-case letter, `-R` and digits:
+  `S4b-R11`. A bare `R1` is no ruling id. **Ruling row** — a ruling table line
+  `| <id> | <item> | <ruling> |…` whose first cell is a ruling id; a `\|` does
+  not end a cell. **Ruling label** — each double-quoted run in a ruling row's
+  third cell, `\|` read as `|`: the human's answer, verbatim. A row may hold
+  several, or none; where two rows share an id, every row's labels are that
+  id's.
+- **ruling quote** — in the body, its lines joined with single spaces, exactly:
+  a ruling id as a whole word; then, optionally, either a `,` or a space, a
+  parenthesised date `(YYYY-MM-DD)` and a `:`; then whitespace; then a run
+  between two straight double quotes —
+  `S4b-R46 "Rulings line checked, rest not (Recommended)"`, `S4b-R46, "…"`,
+  `S4b-R36 (2026-10-07): "…"`.
+- **trigger result** — the security trigger's judgement of the staged change:
+  its reasons — the trigger **fires** when there is one — and every changed
+  governance document.
+- **review line** — a body line whose first non-blank text names a review —
+  `checklist` and a number from 1 to 8 followed by a non-digit,
+  `implementation audit`, `test strategy`, `architectural sketch` or
+  `design challenge` — and on which, after the name, the first whole word
+  `fresh` or `self` — its **run** — comes before a colon, a space, a verdict
+  (`PROCEED`, `CONSIDER` or `PAUSE`) and a percentage:
+  `checklist 6, fresh: PROCEED 88%`. Its review is the one its first text names.
+- **pass line** — a body line whose first non-blank text is
+  `security diff (staged)` or `security trace (staged)`, optionally followed by
+  `, fresh`, then a colon, a space, a verdict and a percentage, and naming no
+  SHA — no run of seven or more hexadecimal characters, either case, bounded by
+  non-alphanumerics (`/\b[0-9a-f]{7,}\b/i`), so `(71761f8b)` and `71761f8b's`
+  each name one: the line of the commit's own security pass. Its level is the
+  one it names; `trace` covers `diff`.
 - **exempt commit** — a merge or a revert, detected as below; the whole checker
   passes it.
 
 ### Boundary
 
-- Reads the message file, git's merge and revert state, and the base-tree and
-  hook-index blobs of the changed test files.
+- Reads the message file, git's merge and revert state, the base-tree and
+  hook-index blobs of the changed test files, the ruling table where one is set,
+  and the staged change, through the security trigger's reading.
 - Never rewrites the message file, though git allows a commit-msg hook to.
-- Reads shape, not truth: whether the settings line's values are right, and the
-  rest of the body contract, are the committer's and the reviewers'.
+- Reads shape, not truth: whether the settings line's values are right, whether
+  a review line's review ran and its verdict is the reviewer's, whether a quoted
+  ruling is the one the commit applies, and the rest of the body contract, are
+  the committer's and the reviewers'.
+- Prints every line it writes — each finding's message, and the cause when it
+  could not finish — through the escape step of
+  [§ Governance checker](#governance-checker), since a message can quote the
+  body and a cause can quote a path: an invisible, control or bidirectional
+  character prints as `\u{<hex>}`, in lower-case hex.
 - Not covered: the Python suites' `# PINNED(` analog; pin markers outside test
   files; an assertion inverted under a marker that stays verbatim (reviewers
   hold all three); commits git makes without running the commit-msg hook
   (`git revert` runs none; `git cherry-pick`, `git rebase` and `git am` are
   unmeasured); a commit whose git hooks were skipped.
 - An amend is judged against the commit it replaces: a pin removal that commit
-  already made counts zero, so its pin-change line can be dropped unseen.
+  already made counts zero, so its pin-change line can be dropped unseen. The
+  trigger reads the staged change against the same base, so a trigger path or a
+  governance document that commit already changed is not seen either.
 
 ### Recognition contract — the settings line
 
@@ -640,24 +695,39 @@ Sketch: [DOCS.md § Commit-message checker](./DOCS.md#commit-message-checker).
 4. **Shape** — within the extent, in this order: `work:` followed by a value,
    `twin-doc:` followed by a value, then the word `prospective` or
    `retrospective`; a value holds at least one ASCII letter or digit, so a
-   separator such as `·` alone is not a value. A `ceremony:` field between them
-   is allowed, and so is its absence. Beyond that, separators, a value's content
+   separator such as `·` alone is not a value, and a value wrapped in `<…>` —
+   the separators `·`, `,`, `;` and whitespace trimmed from its ends — is not
+   one either, so the fix's placeholder copied unfilled fails. The `twin-doc`
+   value ends at the first dial key, so an empty `twin-doc:` followed by a dial
+   carries no value; a key that only ends in a dial's word, such as
+   `pre-review:`, or one after a character that is no separator, as in
+   `twin-doc: (review: pending)`, ends nothing. Each dial key between them is
+   allowed, and so is its absence. Beyond that, separators, a value's content
    and parenthesised annotations are not judged.
-5. One recognized settings line passes the check. A body with none gets an
-   `error` finding that shows the form with every dial at its default and the
-   module's `twin-doc` value to fill in:
+5. Exactly one recognized settings line, carrying no `ceremony:` key, passes the
+   check. A body with none gets an `error` finding that shows the form with
+   every dial at its default and the module's `twin-doc` value to fill in:
    `work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: fresh · security: trace · prospective (the human's dials, an unset one at its default)`.
+   A body with more than one gets an `error` too, since an earlier one could
+   otherwise set the dials the other checks read; and so does a recognized line
+   carrying the retired `ceremony:` key within its extent: "the retired ceremony
+   key — write the dials".
 6. Named non-matches: a line with no `twin-doc:`, or with no `prospective` or
    `retrospective`; a `work:` or `twin-doc:` followed only by separators
-   (`work: · twin-doc: none · prospective`); a line cut off from its
-   continuation by a blank line; a line in the subject. Named limits: an example
-   line in the body — fenced or not — counts, since the check reads shape; and a
-   squash merge's message quotes the squashed commits' messages, indented, so a
-   settings line among them is recognized; and an empty `twin-doc:` followed by
-   a dial is recognized, since the dial's text is read as its value.
+   (`work: · twin-doc: none · prospective`); an empty `twin-doc:` followed by a
+   dial (`work: software · twin-doc: · ddd: on · prospective`); a value wrapped
+   in `<…>`; a line cut off from its continuation by a blank line; a line in the
+   subject. Named limits: an example line in the body — fenced or not — counts,
+   since the check reads shape; and a squash merge's message quotes the squashed
+   commits' messages, indented, so a settings line among them is recognized — so
+   a squash of two or more commits is blocked; and an empty `twin-doc:` followed
+   by a key that is not a dial is recognized, since that key's text is read as
+   its value. So an example line beside the real one makes two, an `error`.
 7. Which keys the line must carry is
    [the `commit` skill § The settings line](../.claude/skills/commit/SKILL.md#the-settings-line)'s
-   rule, not this check's, which judges only the shape above.
+   rule, not this check's, which judges only the shape above, the number of
+   lines and the retired key. The pass-line check reads the `security` value
+   ([§ Body-line checks](#body-line-checks)).
 
 ### Pin check
 
@@ -668,6 +738,78 @@ Sketch: [DOCS.md § Commit-message checker](./DOCS.md#commit-message-checker).
   commit — a stated limit of counting.
 - The count is taken over the hook index, so under a pathspec commit a peer's
   staged removal never counts against it.
+
+### Word-ceiling check
+
+- A body above the word ceiling is an `error` finding, its fix naming the
+  ceiling. A body at it passes. Body words take in the subject's paragraph after
+  its first line (above).
+
+### Ruling-label check
+
+- With no ruling table, one `advisory` finding says the labels were not checked
+  and names `GOVERNANCE_RULINGS_TABLE`; nothing else is judged. A ruling table
+  that cannot be read, or that holds no ruling row, blocks: the checker could
+  not finish, its cause naming the table's path. The table is read only where
+  the variable names a regular file of at most 1 MiB: it is opened read-only and
+  non-blocking (`O_RDONLY | O_NONBLOCK`), so a FIFO cannot hang the open, and
+  its kind and size are then taken from the opened file (`fstat`); a directory,
+  a device, a FIFO or a larger file blocks the same way. A relative path
+  resolves against the worktree root.
+- Each ruling quote in the body is judged against its row: a ruling id the table
+  has no row for is an `error`; a quoted run that, every run of whitespace read
+  as one space and both ends trimmed, equals none of the row's labels read the
+  same way is an `error` naming the labels. So a label wrapped across body
+  lines, holding a double space the body collapsed, or quoted with spaces inside
+  its quote marks, matches.
+- Named non-matches: a quote in the item cell is not a label; a row with no
+  label matches no quote, its `error` saying the row has no label; a label with
+  the item's text folded in (`S4b-R11 "Wave bar: Confirm (Recommended)"`) is not
+  the label; and a piece of the human's words quoted straight after an id
+  (`S4b-R36 (2026-10-07): "use your best judgement …"`) is an `error` — the
+  human's words go elsewhere in the body. Not judged: a ruling id with no quoted
+  run after it — in a list or a range (`(S4b-R35)`, `S4b-R28–R31`), or in prose
+  — and a bare `R<n>`; an id in parentheses (`Readings (S3-R18): "…"`); an id
+  followed by a colon with no date (`S4b-R46: "…"`); a run in curly quotes.
+- Stated limits: every double-quoted run of a row's third cell counts as its
+  label, so text quoted from another row's item cell — S3-R17's
+  ``(supersedes S3-R1's "AR-5 stays `ar-5`")`` — passes under that row's id; a
+  label holding `"` reads as two labels, so a body quoting it whole matches
+  neither; whether the quoted ruling is the one the commit applies is the
+  reviewers'.
+
+### Body-line checks
+
+- They judge every body with a settings line, one carrying `ceremony:` too —
+  that retired key is the settings-line check's `error` — and a body with no
+  settings line already fails the settings-line check.
+- **Review-line check** — a body with no review line is an `error`: every commit
+  owes one, since a commit no review node covers gets `checklist 6`, run
+  `fresh`. Where the trigger result lists a governance document, a body with no
+  review line whose review is `checklist 6`, run `fresh`, is an `error` naming
+  the documents: a governance document's review, which a fresh reviewer runs
+  whatever the `review` dial says
+  ([the `adversarial-review` skill § A pass per commit and a coverage check before a push](../.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
+- **Pass-line check** — a `security:` value other than `off`, `diff` or `trace`,
+  an empty one included, is an `error`, and no pass line is then required. Where
+  the trigger fired and the level is `diff` or `trace`, a body with no pass line
+  at that level or above is an `error`. At `off`, or where the trigger did not
+  fire, no pass line is owed. The `error` names each reason's kind and path,
+  points to `npm run check:security-trigger` for why the trigger fired, and
+  gives the line to add at that level: `security diff (staged): <verdict> <n>%`
+  or `security trace (staged): <verdict> <n>%`.
+- Named non-matches: `checklist 0 …` and `checklist 10 …`; prose that starts
+  with a review's name (`checklist 2's …`); a `full review, <SHAs>: …` line; a
+  verdict wrapped onto the next body line; a review line run `self` where
+  `checklist 6, fresh` is owed — `checklist 6, self (fresh unavailable): …`
+  included, its run being the first of the two words; a security line with no
+  `(staged)` (`security trace: PROCEED 93%`), with text other than `, fresh`
+  between `(staged)` and its colon, or naming a SHA, as a session's line or one
+  a later commit carries does. A run of six hexadecimal characters names no SHA.
+- Stated limits: the checks read that a line is present, never that its review
+  ran or that its verdict holds; one review line passes however many reviews
+  fired; a pass line is not bound to the diff its pass read; any run of seven or
+  more hexadecimal characters bounded by non-alphanumerics reads as a SHA.
 
 ### Exemptions
 
@@ -682,6 +824,8 @@ Sketch: [DOCS.md § Commit-message checker](./DOCS.md#commit-message-checker).
   judged like any, and it clears the revert state, so the revert finished after
   it is judged too. A revert written by hand is judged like any commit, whatever
   its message says.
+- An exempt commit passes before the hook index, the ruling table or the staged
+  change is read, so a ruling table that cannot be read never blocks one.
 
 ### Exit
 
@@ -695,17 +839,22 @@ Sketch: [DOCS.md § Commit-message checker](./DOCS.md#commit-message-checker).
 `.husky/commit-msg` runs `node scripts/check-commit-message.mjs "$1"` — git
 passes the message file as the hook's first argument. Node 20 or later, as
 above. Stated restrictions: a `core.commentChar` other than `#`, and CRLF line
-endings in the message file.
+endings in the message file. `GOVERNANCE_RULINGS_TABLE`, set and not empty,
+names the ruling table; empty, it reads as unset. Run by hand, the checker reads
+the repository's index where the hook reads the hook index, so its pin check and
+its trigger result match the hook's only once the commit's paths are staged and
+nothing else is — a reason on a peer's staged file is theirs.
 
 ### Tests
 
 The pure layer (cleaning, the exemption, recognition, the pin count, the checks,
 the report) is tested with injected strings in
-`lib/check-commit-message/tests/`; what the hook index and git's merge and
-revert state hold, in the integration tests of `scripts/tests/`, as
-[§ Staged-format checker](#staged-format-checker) describes. Test data never
-spells the pin marker in one piece — it is assembled from parts, so no test file
-gains a pin of its own.
+`lib/check-commit-message/tests/`; what the hook index, git's merge and revert
+state and the ruling table hold, in the integration tests of `scripts/tests/`,
+as [§ Staged-format checker](#staged-format-checker) describes, whose throwaway
+repositories drop an inherited `CI` and `GOVERNANCE_RULINGS_TABLE`, so a case
+sets the table only deliberately. Test data never spells the pin marker in one
+piece — it is assembled from parts, so no test file gains a pin of its own.
 
 ## Security trigger
 

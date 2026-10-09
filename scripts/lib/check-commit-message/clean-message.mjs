@@ -2,8 +2,12 @@
  * The Clean phase (scripts/DOCS.md § Commit-message checker): the message
  * file becomes the message. Every line starting with `#` is dropped, and so
  * are the scissors line and everything below it; the first non-blank
- * paragraph is the subject, and every line after it the body. Git's cleanup
- * mode is not visible here, so `#` lines are dropped whatever it is.
+ * paragraph is the subject, and every line after it the body. The subject is
+ * handed back twice: joined with single spaces, and as its paragraph's lines,
+ * as written (`subjectLines`), so the word-ceiling check can count the lines
+ * after the first — a message whose blank line after the subject is missing
+ * cannot hide sentences there. Git's cleanup mode is not visible here, so `#`
+ * lines are dropped whatever it is.
  *
  * @typedef {import('./types.mjs').CommitMessage} CommitMessage
  */

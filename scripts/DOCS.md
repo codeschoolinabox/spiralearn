@@ -8,14 +8,23 @@
 Bounded context: the governance corpus and its truthfulness. Ubiquitous language
 and corpus definition live in [README.md](./README.md); typedefs live in
 `lib/check-governance/types.mjs` (the single typedef home for this bounded
-context — checks reference them via JSDoc imports, never redeclare them).
+context — checks reference them via JSDoc imports, never redeclare them). The
+unified-diff reading the changed lines come through is the security trigger's,
+imported one way; the escape step is this context's, and the commit-message
+checker and the security trigger import it.
 
 ### Phases
 
 1. **Load** — the thin entry reads the working-tree corpus and the corpus at
    `HEAD` (the baseline for the headings comparison). A corpus path that cannot
    be read, a corpus glob that matches nothing, or a failed `HEAD` read is an
-   error (exit 1) — never a silent skip.
+   error (exit 1) — never a silent skip. It also reads the changed lines: git's
+   plumbing diff of the working tree against `HEAD` over the corpus paths, or
+   over the paths given after `--` — a raw listing and a zero-context patch of
+   the same command — through the security trigger's unified-diff reading, plus
+   every line of each untracked corpus document git lists. A failed diff read is
+   an error (exit 1); a document whose file was rewritten unchanged has no
+   changed line.
 2. **Parse** — one shared implementation reduces each document to a parsed
    document: fenced code blocks are BLANKED IN PLACE (line numbering is
    preserved end-to-end — every reported line refers to the file as it exists on
@@ -31,16 +40,31 @@ context — checks reference them via JSDoc imports, never redeclare them).
    referenced paths that exist, and the headings of referenced markdown targets.
    A referenced `.js`/`.jsx` path exists when its `.ts`/`.tsx` sibling does —
    the repo's NodeNext import convention writes `.js` specifiers for `.ts`
-   sources. Load and Resolve are the ONLY phases that touch the filesystem, git,
-   or `package.json`.
-4. **Check** — each check (links, roster, claims, headings) maps parsed
+   sources. It also makes the two listings, both pure, from the parsed documents
+   and the changed lines: the bare citations, each with its cited file, and the
+   published commands, each read by the runnable grammar as runnable or refused.
+   Load, Resolve and Run are the ONLY phases that touch the filesystem, git,
+   `package.json`, or a process.
+4. **Run** — only under `--run-published`, and only while `CI` is unset or
+   empty: each listed command the runnable grammar admits runs, stage by stage,
+   each stage by its argv and never through a shell, with an empty first stdin,
+   a pinned environment, a time limit per stage and a cap on its output; what it
+   gave is a command run, plain data for the published-commands check. Otherwise
+   nothing runs, and the check says how to run them.
+5. **Check** — each check (links, roster, claims, headings) maps parsed
    documents plus the snapshot to findings (the headings check consumes the
    baseline corpus instead of the snapshot — its second input is documents, not
-   facts). Checks are pure: same input, same findings; they never import
-   fs/git/process — all ground truth arrives as the snapshot's data or the
-   baseline corpus.
-5. **Report** — findings merge and print grouped by document, in corpus order
-   then line order; any error-severity finding sets exit 1, advisories never do.
+   facts). The frontmatter check reads the documents raw; the bare-citations
+   check reads the bare citations plus the cited files' headings; the
+   not-yet-ruled check reads parsed HUMANS.md plus its changed lines; the
+   published-commands check reads the listed commands plus their command runs,
+   or the fact that none ran. Checks are pure: same input, same findings; they
+   never import fs/git/process — all ground truth arrives as the snapshot's
+   data, the baseline corpus, the changed lines, the listings, or the command
+   runs.
+6. **Report** — findings merge and print grouped by document, in corpus order
+   then line order, every path and message escaped; any error-severity finding
+   sets exit 1, advisories never do.
 
 ### Data flow
 
@@ -48,16 +72,31 @@ context — checks reference them via JSDoc imports, never redeclare them).
 flowchart TD
     A[corpus paths] -->|read working tree| B[documents]
     A -->|read at HEAD| H[baseline documents]
+    A -->|diff working tree against HEAD, plus untracked documents whole| L[changed lines]
     B -->|shared parse: blank fences, extract| C[parsed documents]
     H -->|shared parse: keep heading terms| I[baseline terms]
     C -->|collect referenced targets| R[repo snapshot]
     R -->|ground truth consulted by checks| D
     C -->|links check| D[findings]
     C -->|roster check| D
+    B -->|frontmatter check, raw text| D
     C -->|claims check| D
     C -->|term presence diff vs baseline| D
     I -->|term presence diff vs baseline| D
-    D -->|merge, group by document| E[report]
+    C -->|find citations on changed lines| BC[bare citations, each with its cited file]
+    L -->|find citations on changed lines| BC
+    BC -->|bare-citations check| D
+    C -->|headings of the cited files| D
+    C -->|not-yet-ruled check: parsed HUMANS.md| D
+    L -->|not-yet-ruled check: its changed lines| D
+    C -->|list code-span commands on changed lines| PC[published commands, each runnable or refused]
+    L -->|list code-span commands on changed lines| PC
+    PC --> Q{run asked, CI unset or empty?}
+    Q -->|yes · runnable ones run by argv, pinned environment, time limit, output cap| CR[command runs]
+    Q -->|no · nothing runs| D
+    PC -->|published-commands check: the listing| D
+    CR -->|published-commands check: the runs| D
+    D -->|merge, group by document, escape| E[report]
     E -->|any error severity| F[exit 1]
     E -->|advisories only, or clean| G[exit 0]
 ```
@@ -87,10 +126,33 @@ flowchart TD
 
 ### Constraints
 
-- Checks are pure functions over parsed documents plus the snapshot — Load and
-  Resolve (the entry) own all ground-truth access (fs, git, `package.json`,
-  `node_modules/.bin`); the snapshot is plain data (no live resolvers), so
-  fixtures are literals and checks judge without looking anything up.
+- Checks are pure functions over parsed documents (raw documents, for the
+  frontmatter check) plus the snapshot, the changed lines, the listings or the
+  command runs — Load, Resolve and Run (the entry, and the one runner it calls)
+  own all ground-truth access (fs, git, `package.json`, `node_modules/.bin`,
+  processes); the snapshot, the changed lines, the listings and the command runs
+  are plain data (no live resolvers), so fixtures are literals and checks judge
+  without looking anything up.
+- The changed lines come from git's plumbing, never its porcelain, because a
+  porcelain diff's configuration — an external diff, a text filter, rename
+  detection, colour, other path prefixes — can reshape a patch: the raw listing
+  `git --literal-pathspecs diff-index --raw -z --no-renames HEAD -- <paths>` and
+  the patch
+  `git --literal-pathspecs diff-index -p -U0 --full-index --no-color --no-ext-diff --no-textconv --no-renames --src-prefix=a/ --dst-prefix=b/ --submodule=short HEAD -- <paths>`,
+  each section matched to its listing record in order — by its `index` line's
+  object names, which `--full-index` prints whole — plus
+  `git --literal-pathspecs ls-files --others --exclude-standard -- <paths>` for
+  the untracked corpus documents. Literal pathspecs, because a corpus path or a
+  given path is a path, never a pattern: a name holding `*` or a leading `:`
+  would otherwise widen the diff. A listing record with no patch section — a
+  file rewritten unchanged, which the non-cached plumbing lists by its stat
+  alone — has no changed line and is no failure.
+- The changed-line checks (bare-citations, not-yet-ruled, published-commands)
+  are blind on a clean checkout: CI has no changed line, so they never run
+  there. They guard the author's change before it is committed. Without
+  `-- <path>`, the changed lines are every uncommitted change in the working
+  tree — in a shared tree, a peer's too — so `--run-published` runs a peer's
+  published commands as well as the author's.
 - The claims recognition contract (which tokens are claims, how each class is
   classified, the named skip classes) lives in
   [README.md § Scope of each check](./README.md#scope-of-each-check) — the
@@ -112,28 +174,92 @@ flowchart TD
 - The roster check fails closed: a corpus with no `.claude/agents/reviewer.md`
   is an error (exit 1), never a pass — without it the pin assertion would pass
   vacuously, and a review spawned on the `reviewer` would run on an agent
-  nothing checks. It reads the agent definitions directly under
-  `.claude/agents/`; a file below them is a named skip class inside the check.
-  Every finding attributes to the agent file. A frontmatter is malformed — a
-  whole-document error — unless it is a closed `---` block opening the file,
-  with no blank line and no unindented key that repeats, whose every unindented
-  line is a plain `key:` line (a key of letters, digits, `-` or `_`, then a
-  colon and a space or the line's end), one of them `name:`: that closes the
-  shapes YAML reads as a key and a line reader would miss (a quoted key, a space
-  before the colon, an explicit `?` key, a merge key, a comment line) and the
-  ones a reader resolves its own way (a repeated key). A `name` that differs
-  from the file stem is an error at the name line; a reviewer `model:` that is
-  anything but the one line `model: inherit`, with no indented line under it, is
-  an error at the model line: an empty value, a value on the next line
-  (`inherit` included), `inherit` with a line under it and a quoted `"inherit"`
-  included. Model pins on other agents are not the check's business. Fenced
-  lines arrive blanked, so a frontmatter holding a code fence reads as one with
-  blank lines, and is malformed. DEV.md is not read.
+  nothing checks. It reads every `.md` file under `.claude/agents/`; a file in a
+  folder below them is an error, whole-document — the harness loads it as an
+  agent — and the roster reads its frontmatter no further. Every finding
+  attributes to the agent file. A frontmatter is malformed — a whole-document
+  error — unless it is a closed `---` block opening the file, with no blank
+  line, no indented first line, no line-break character but the newline (a
+  carriage return, U+0085, U+2028 and U+2029 each break a line for a YAML
+  reader), no unindented key that repeats and no indented line under `name:`,
+  whose every unindented line is a plain `key:` line (a key of letters, digits,
+  `-` or `_`, then a colon and a space or the line's end), one of them `name:`:
+  that closes the shapes YAML reads as a key and a line reader would miss (a
+  quoted key, a space before the colon, an explicit `?` key, a merge key, a
+  comment line, a key after another line-break character), the ones a reader
+  resolves its own way (a repeated key), and a name the harness would join to
+  the indented line under it. The malformed message names every one of those
+  causes. A value is the text after a `key:` and its space, with trailing spaces
+  and tabs trimmed — no other character, so a trailing no-break space stays —
+  and is never unquoted. A `name` and its file stem must each match
+  `^[a-z0-9][a-z0-9-]*$` and be equal — the harness looks a name up case-blind
+  and strips its quotes, so only that shape gives one agent one name — else one
+  error at the name line naming each cause; a reviewer `model:` that is anything
+  but the one line `model: inherit`, with no indented line under it, is an error
+  at the model line: an empty value, a value on the next line (`inherit`
+  included), `inherit` with a line under it and a quoted `"inherit"` included.
+  Model pins on other agents are not the check's business. Fenced lines arrive
+  blanked, so a frontmatter holding a code fence reads as one with blank lines,
+  and is malformed. DEV.md is not read.
+- The frontmatter check reads the raw text, not the fence-blanked lines: a code
+  fence inside a frontmatter is still frontmatter to the harness. It parses the
+  fenced block with the `yaml` package, pinned exact (2.8.3) in devDependencies,
+  as `parse(block, { logLevel: 'error' })` — never `logLevel: 'silent'`, which
+  swallows errors such as a duplicate key; at `'error'` it throws on every error
+  and writes no warning to stderr, where a warning would print the file's raw
+  text unescaped. Any throw — a syntax error, a repeated key, an alias count
+  past the package's default limit of 100 — is the one "does not parse" error,
+  its reason the first line of the thrown message. It judges a `---` on a line
+  before it parses, because the harness cuts there whatever YAML would read, and
+  a `<<` merge key at any depth, because YAML readers disagree on whether it
+  merges.
+- Bare citations are judged on changed lines only, so an untouched document
+  never gates on prose written before the check; a citation whose file the
+  sentence leaves undetermined, or that falls back on the citing file, is
+  advisory, never an error — a false error on a real line blocks correct work,
+  and the advisory still sends the author to look. The citing file named
+  explicitly is a reference like any other, and its missing heading an error.
+  Each heading is cut where a cited text would end before the two are compared,
+  so a cited text running on into its sentence ("Phase 1 with its AR-3") still
+  meets the heading it opens with ("Phase 1: TDD Implementation").
+- The runnable grammar is an allowlist of exact spellings, read-only commands
+  only: git expands an abbreviated long option and a bundle of short ones, and
+  `--open` or `-O` there reaches a shell through a pager, so no abbreviation is
+  admitted and a bundle holds only no-value letters. `git log` and `git show`
+  are outside it.
+- The runner judges command names only: before spawning anything it refuses —
+  throws — any stage whose command is not one of the grammar's names
+  (`git grep`, `git ls-files`, `grep`, `wc`, `sort`, `uniq`, `head`, `tail`).
+  Options and operands are the runnable grammar's alone — the runner would spawn
+  `git grep -Oecho x` — so the entry hands it only the stages the grammar
+  returned, never a command's text. It spawns each stage by its argv, never
+  through a shell, stage 1 on an empty stdin and each later stage on the stdout
+  before it; git as
+  `git --no-pager -c core.fsmonitor=false -c log.showSignature=false` with an
+  environment of only `PATH`, `HOME=/nonexistent`, `GIT_CONFIG_NOSYSTEM=1`,
+  `GIT_OPTIONAL_LOCKS=0` and `LC_ALL=C`; every other stage under
+  `/usr/bin/env -i LC_ALL=C PATH=/usr/bin:/bin`. A stage's stderr is discarded —
+  never inherited, never printed. A stage is killed after 10 s and its stdout
+  alone is cut at 1 MiB; a stage killed, cut, or ended by a signal of its own
+  ends the run, reports no exit code and drops the count. A later stage that
+  stops reading early (`head -n 1`) leaves an `EPIPE`, a normal result; only a
+  program that cannot be started throws. It runs only under `--run-published`
+  with `CI` unset or empty: the governance-advisory hook runs the default on
+  every corpus edit, and CI runs it with nobody in the loop.
+- Every line the checker prints passes through the one escape step — every
+  character of `[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]`
+  prints as `\u{<hex>}`, its code point in lowercase hexadecimal with no padding
+  (`\u{1b}`, `\u{202e}`) — so a file's text or name cannot move the terminal's
+  cursor, reorder what it shows, hide text or end a line. There are two print
+  sites: the report, for every finding's path and message, and the entry's own
+  lines — each `--migration` candidate loss and each fail-closed cause it prints
+  before it exits.
 - Zero silent suppressions: every skip class (http links, root-relative
   Docusaurus routes, non-path link targets, content-tree advisory paths, claims
-  in `.claude/skills/**` documents, files below `.claude/agents/` in roster,
-  placeholder/home-path/matching-glob tokens) is named in the check that skips
-  it.
+  in `.claude/skills/**` documents, placeholder/home-path/matching-glob tokens,
+  bare citations inside a link, a code span or double quotes and one-capital
+  cited texts, documents neither agent nor skill in frontmatter, one-word code
+  spans in the published-command listing) is named in the check that skips it.
 - `RepoSnapshot.existingPaths` is deliberately a `Set`: the snapshot is
   single-process, never serialized across a boundary, and never frozen by helper
   — "plain data" means no live resolvers, not JSON-primitives-only.
@@ -154,8 +280,14 @@ flowchart TD
   until staged — a stated restriction, not a silent one.
 - Severity is two-valued: `error` gates, `advisory` never does.
 - A finding's line is `null` only for whole-document findings (unreadable file,
-  a malformed agent frontmatter, a missing reviewer).
-- All phases are synchronous, single-process.
+  a malformed agent frontmatter, a file below `.claude/agents/`, a missing
+  reviewer, a frontmatter that is absent, does not parse, holds a `<<` merge
+  key, or whose `name` or `description` is not text).
+- The corpus walk follows no symbolic link to a directory (a directory entry
+  that is a link reads as no directory), so a corpus folder reached only through
+  one is out of reach — a stated restriction, not a silent one.
+- All phases are synchronous; only the Run phase starts processes, one stage at
+  a time, waiting for each.
 - The checker reads no test results and no lint results — the workflow mandates
   red phases, so a gate on them would fire on correct work.
 - No `tools:` assertions in the roster check — reviewer toolsets are harness
@@ -184,6 +316,17 @@ flowchart TD
 - When and whether the checker runs (advisory hook, CI, npm invocation) — the
   callers' business, registered at their own gates.
 - Fixing — the checker reports; it never edits.
+- Running a published `node`, `npx` or `npm` command, or any outside the
+  runnable grammar (`git log` and `git show` among them: their signature and
+  format options are not worth an allowlist) — listed, not run; the author runs
+  what is worth running by hand.
+- Whether a published command is the evidence for a claim, and whether a reading
+  in HUMANS.md is the author's own — the author's and the reviewers' reading;
+  the checker lists, it does not judge them.
+- A path operand that is a symbolic link leading out of the repository — the
+  runnable grammar reads text, not the tree.
+- Which file a citation means when its sentence leaves it undetermined — the
+  advisory sends the author to look.
 
 ## Measured-facts oracle
 

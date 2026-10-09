@@ -1,8 +1,13 @@
 /**
- * The Report phase (scripts/DOCS.md § Phases, step 5): findings grouped by
+ * The Report phase (scripts/DOCS.md § Phases, step 6): findings grouped by
  * document in corpus order, line order within a document with
  * whole-document (null-line) findings first; any error-severity finding
- * sets exit 1, advisories never do.
+ * sets exit 1, advisories never do. Every path and every message prints
+ * through `escapeText` (`./escape-text.mjs`), so a corpus file's text or
+ * name cannot move the terminal's cursor, reorder what it shows, hide text or
+ * end a line: the text holds no character of the escape set but the newlines
+ * that end its own lines. Ordinary text, `§`, `›` and other printable
+ * characters print as they are.
  *
  * @typedef {import('./types.mjs').Finding} Finding
  */

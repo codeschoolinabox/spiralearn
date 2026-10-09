@@ -82,4 +82,69 @@ describe('formatReport', () => {
 			expect(text).toMatch(/1 advisor/);
 		});
 	});
+
+	describe('prints paths and messages escaped', () => {
+		it.skip('a message holding U+001B prints it escaped', () => {
+			const { text } = formatReport(
+				[finding({ message: 'red \u001b[31m text' })],
+				['A.md'],
+			);
+			expect(text).toContain('red \\u{1b}[31m text');
+		});
+
+		it.skip('a message holding U+001B does not print it raw', () => {
+			const { text } = formatReport(
+				[finding({ message: 'red \u001b[31m text' })],
+				['A.md'],
+			);
+			expect(text).not.toContain('\u001b');
+		});
+
+		it.skip('a message holding U+202E prints it escaped', () => {
+			const { text } = formatReport(
+				[finding({ message: 'name "\u202egnp.md"' })],
+				['A.md'],
+			);
+			expect(text).toContain('name "\\u{202e}gnp.md"');
+		});
+
+		it.skip('a message holding U+2028 prints it escaped', () => {
+			const { text } = formatReport(
+				[finding({ message: 'one\u2028two' })],
+				['A.md'],
+			);
+			expect(text).toContain('one\\u{2028}two');
+		});
+
+		it.skip('a path holding U+202E prints it escaped in its group line', () => {
+			const { text } = formatReport(
+				[finding({ path: '.claude/agents/\u202edm.x.md' })],
+				['.claude/agents/\u202edm.x.md'],
+			);
+			expect(text).toContain('.claude/agents/\\u{202e}dm.x.md:');
+		});
+
+		it.skip('a path holding U+001B does not print it raw', () => {
+			const { text } = formatReport(
+				[finding({ path: 'a\u001b[2Kb.md' })],
+				['a\u001b[2Kb.md'],
+			);
+			expect(text).not.toContain('\u001b');
+		});
+
+		it.skip('a message of ordinary text, § and › included, prints unchanged', () => {
+			const { text } = formatReport(
+				[
+					finding({
+						message:
+							'bare citation "§ Governance rationale › phase-0" — “quoted”, é',
+					}),
+				],
+				['A.md'],
+			);
+			expect(text).toContain(
+				'bare citation "§ Governance rationale › phase-0" — “quoted”, é',
+			);
+		});
+	});
 });

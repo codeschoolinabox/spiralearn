@@ -26,9 +26,12 @@ down.
 ## Governance checker
 
 The checker guards against governance rot: prose that names npm scripts, tools,
-paths or anchors that no longer exist, and an agent roster that misnames an
-agent or has lost its reviewer. It judges existence and consistency, never
-intent or style.
+paths, anchors or headings that no longer exist, an agent roster that misnames
+an agent or has lost its reviewer, and an agent or skill frontmatter the harness
+would read otherwise than YAML does. It judges existence and consistency, never
+intent or style. On the lines a change adds or edits it also lists, judging
+nothing, the commands the prose publishes — running them only when asked — and
+HUMANS.md's "Not yet ruled" marks, for the author's own check.
 
 ### Ubiquitous language
 
@@ -50,14 +53,54 @@ intent or style.
   referenced targets, matching globs. The checks' only window onto the repo.
 - **baseline** — the corpus as it reads at `HEAD`; the headings check diffs the
   working corpus against it.
-- **check** — one verification over the corpus (links, roster, claims,
-  headings), implemented as pure functions. "Check" deliberately avoids
-  "module", which this repo's governance uses for source directories documented
-  by their own README/DOCS/types — this checker's live here at `scripts/`;
-  links/roster/claims/headings are its checks.
-- **finding** — one violation a check reports: path, line, reporting check,
-  severity, message. (Distinct from the AR protocol's "findings", which are
-  human-reviewer output.)
+- **changed line** — a line the change adds or edits: the security trigger's
+  **added line**, read from git's own diff of the working tree against `HEAD`
+  (not of the index), through its plumbing, over the corpus (or the paths given
+  after `--`) — plus every line of an untracked corpus document. The
+  bare-citations, not-yet-ruled and published-commands checks read only these;
+  every other check reads the whole corpus.
+- **check** — one verification over the corpus (links, roster, frontmatter,
+  claims, headings, bare-citations, not-yet-ruled, published-commands),
+  implemented as pure functions. "Check" deliberately avoids "module", which
+  this repo's governance uses for source directories documented by their own
+  README/DOCS/types — this checker's live here at `scripts/`; those eight are
+  its checks. The published-command runner is not a check: it is the one impure
+  step, the entry's **Run phase**.
+- **fenced block** — the lines between a first line that is exactly `---` and
+  the next line that is exactly `---`, opening an agent definition or a skill.
+  **frontmatter** is what the harness reads of it: the harness ends the
+  frontmatter earlier, at the first `---` it meets anywhere — so a `---` inside
+  a line of the fenced block cuts the frontmatter there, which is why the
+  frontmatter check reports it.
+- **bare citation** — a `§ <cited text>` written in prose, outside a link, a
+  code span and double quotes, that names a heading. Its **cited text** is the
+  text after the `§` and its space up to its terminator; its **cited file** is
+  the file its sentence names before it (a reference), the citing file when the
+  sentence names none (the fallback), or undetermined
+  ([§ Recognition rules — bare citations](#recognition-rules--bare-citations)).
+- **published command** — a code span of two or more words whose first word is a
+  command word
+  ([§ Recognition rules — published commands](#recognition-rules--published-commands)):
+  a shape, not a claim. Whether it is the evidence for a claim, in
+  [DEV.md § Sourced claims](../DEV.md#sourced-claims)'s sense, is the author's
+  reading; listing every command-shaped span over-includes, and what the grammar
+  refuses is listed as not run.
+- **stage** — one command of a published command's pipeline, the words between
+  two unquoted `|`; the runner spawns each stage by its argv.
+- **runnable grammar** — the read-only subset of published commands the runner
+  may execute, each stage by its argv, never through a shell; anything outside
+  it is **not run**, and says why.
+- **command run** — what running a published command's stages gave: each stage's
+  exit code, the line count and first lines of what the last stage printed, and
+  whether that output was cut. Not the Run phase, which makes the command runs.
+- **escape** — the one step every line the checker prints passes through: a
+  character that moves a terminal's cursor, reorders what it shows, hides text
+  or ends a line prints as `\u{<hex>}` instead — its code point in lowercase
+  hexadecimal, no padding.
+- **finding** — one violation a check reports, or one item a check that judges
+  nothing lists (a "Not yet ruled" mark, a published command): path, line,
+  reporting check, severity, message. (Distinct from the AR protocol's
+  "findings", which are human-reviewer output.)
 - **severity** — `error` (sets exit 1) or `advisory` (reported, never affects
   the exit code). A third vocabulary on purpose: AR reviews use
   BLOCKER/IMPORTANT/MINOR and linters use error/warning; `advisory` matches the
@@ -94,16 +137,36 @@ intent or style.
   and non-path targets (a scheme other than `http(s)`, or a space in the
   target). Prose that is not an inline link is the extractor's negative space,
   not a skip class.
-- **roster** — the agent definitions directly under `.claude/agents/`. Each
-  frontmatter is a closed `---` block opening the file, with no blank line and
-  no unindented key that repeats, whose every unindented line is a plain `key:`
-  line, one of them `name:`, and its `name` equals the file stem; the registered
-  `reviewer` (`.claude/agents/reviewer.md`) pins no model — its `model:` is
-  absent or the one line `model: inherit`, with no indented line under it — so a
-  review spawned with no `model` parameter runs at the spawning session's tier.
-  A breach of either is an error, and so is a missing
+- **roster** — every `.md` file under `.claude/agents/`, a file named only `.md`
+  included (its empty stem fails the shape below). A file in a folder below it
+  is an error: the harness loads it as an agent. Each agent definition directly
+  under it has a frontmatter that is a closed `---` block opening the file, with
+  no blank line, no indented first line, no line-break character but the newline
+  (a carriage return, U+0085, U+2028 and U+2029 each break a line for a YAML
+  reader), no unindented key that repeats and no indented line under `name:`,
+  whose every unindented line is a plain `key:` line, one of them `name:`; its
+  `name` and its file stem each match `^[a-z0-9][a-z0-9-]*$` and are equal — the
+  harness looks a name up case-blind, strips its quotes and joins an indented
+  line to it, so only that shape names one agent one way; a value is the text
+  after a `key:` and its space, with trailing spaces and tabs trimmed, and is
+  never unquoted; the registered `reviewer` (`.claude/agents/reviewer.md`) pins
+  no model — its `model:` is absent or the one line `model: inherit`, with no
+  indented line under it — so a review spawned with no `model` parameter runs at
+  the spawning session's tier. A breach of any is an error, and so is a missing
   `.claude/agents/reviewer.md`: a roster with no reviewer must never pass.
   DEV.md is not read.
+- **frontmatter** — every agent definition (any `.md` file under
+  `.claude/agents/`, at any depth) and every skill
+  (`.claude/skills/<name>/SKILL.md`), read raw: a skill with no fenced block, a
+  `---` on any line inside the fenced block (the harness ends the frontmatter
+  there and drops every key below, failing open — a `tools:` below would grant
+  every tool), a block the `yaml` package cannot parse — read with
+  `logLevel: 'error'`, never `'silent'`, so a repeated key and an alias count
+  past the package's default limit of 100 throw, the error's first line its
+  reason — a `<<` merge key at any depth (YAML readers disagree on whether it
+  merges), or a `name` or `description` that is not text is an error. Other
+  documents are not judged; an agent definition with no fenced block is the
+  roster's.
 - **claims** — see the glossary entry. **Recognition contract** (the claims
   analog of the slug contract): extraction tokenizes inside multi-word code
   spans; then each token is classified —
@@ -154,11 +217,136 @@ intent or style.
      at least one file (a glob matching nothing follows the path rules above).
 - **headings** — advisory only: headings present in a document at `HEAD` and
   missing from the entire working corpus.
+- **bare-citations** — on changed lines, each bare citation names a heading of
+  the file it cites
+  ([§ Recognition rules — bare citations](#recognition-rules--bare-citations)).
+  A cited corpus file — the citing file named explicitly included — with none
+  naming it is an error; a cited file the sentence leaves undetermined, the
+  citing file standing in as the fallback where the sentence names none, or a
+  file outside the corpus is advisory, for the author to check by hand.
+- **not-yet-ruled** — advisory only: each `Not yet ruled` mark (its three words
+  in that case, a line wrap between them allowed, a blank line not) on a changed
+  line of the root `HUMANS.md`, listed so the author checks by hand that every
+  reading of their own drafting sits after one. It judges nothing.
+- **published-commands** — advisory only: each published command on a changed
+  line, with what running it gave — its exit codes, its line count and first
+  line — or why it was not run. By default nothing runs, and one more advisory
+  says how to run them; the runner executes a command only under
+  `--run-published` with `CI` unset or empty.
+
+### Recognition rules — bare citations
+
+- **Candidates** — a `§` followed by a space on a changed line; one inside a
+  code span, inside a link (its text or its target), or inside double quotes
+  (straight or curly) is skipped, and so is a cited text of one capital letter
+  (`§ X`, an illustration) or none. A code fence's lines arrive blank and hold
+  none.
+- **The cited text** — the text after the `§` and its space, flattened across
+  line wraps within its paragraph, ending at the first `]`, `,`, `;`, `:`, `(`,
+  `)`, a `.` not between two digits (so `§ 0.2` keeps `0.2`), the next `§`, or
+  the paragraph's end. A `›` does not end it: `§ Governance rationale › phase-0`
+  keeps the sub-section, and matches by its first heading. A heading line stands
+  alone as a paragraph, and a list item or a table row opens a new one.
+- **The sentence** — from the paragraph's start, or from just after the last
+  `.`, `?` or `!` followed by whitespace, up to the `§`. Links in it are not
+  read.
+- **File references** in that sentence: a `*.md` token, bare or backticked, a
+  `'s` after it allowed, resolved from the citing file's folder, then from the
+  repository root; one of the words `README`, `DOCS`, `DEV`, `HUMANS`, `AGENTS`,
+  `CLAUDE` standing alone directly before the `§` (a `'s` allowed), read as that
+  name with `.md` and resolved the same way — anywhere else in the sentence it
+  is no reference, and after "the" and another word ("the package README's") it
+  names some other README, so the file is undetermined; a skill name in a code
+  span (`` `x` ``, or "the `x` skill") where `.claude/skills/<x>/SKILL.md` is in
+  the corpus.
+- **The cited file** — read back from the `§`, the nearest file reference,
+  unless a possessive (`…'s`, `…s'`, `its`) not part of a reference sits nearer,
+  which leaves the file undetermined: "the AGENTS files' § Orchestrated
+  delegation" names two files, so neither. With neither in the sentence, the
+  citing file itself, as the fallback.
+- **Names** — each heading of the cited file is first cut where a cited text
+  would end ("Phase 1: TDD Implementation" → "Phase 1", "0.2. The twin — …" →
+  "0.2"); a heading cut to nothing names nothing. Then, backticks and emphasis
+  stripped and whitespace collapsed in both, the heading names the cited text
+  when either starts with the other at a word boundary; case counts.
+
+### Recognition rules — published commands
+
+- **Candidates** — on changed lines, a code span of two or more words whose
+  first word is `git`, `grep`, `rg`, `npm`, `npx`, `node`, `wc`, `sort`, `head`,
+  `tail`, `uniq`, `find`, `ls`, `sed`, `awk`, `cat` or `env`. A span may wrap
+  across lines within its paragraph: it is read flattened, at the line of its
+  opening backtick, and counts when any of its lines changed. A code fence's
+  lines arrive blank and hold none.
+- **Words** — a command holding any control character, quoted or not (NUL, tab,
+  newline, ESC included), is not run. Then POSIX quoting, spaces separating
+  words; a stage ends at each `|` outside quotes. A command is not run on any
+  `;`, `&`, `>`, `<`, `(`, `)`, `$`, backtick, `*`, `?`, `[`, `{`, `}`, `~` or
+  `#` outside quotes, a `$` or backtick inside double quotes, an unclosed quote,
+  a leading `NAME=value` word, an empty stage, or more than 5 stages. The
+  leading words `env -i LC_ALL=C PATH=/usr/bin:/bin` are dropped: the runner
+  sets every stage's environment itself.
+- **Options** — each word opening with `-` before a `--`, read after its quotes
+  are removed (`'-O'` is an option), is an exact spelling from its command's
+  lists: no abbreviation, no `=value`, and short letters bundled only from the
+  no-value list, a value letter allowed last with its value the next word.
+- **Stage 1**:
+  - `git grep` — no global option between `git` and `grep`. No-value: `-n`
+    `--line-number` `-c` `--count` `-l` `--files-with-matches` `-L`
+    `--files-without-match` `-i` `--ignore-case` `-I` `-w` `--word-regexp` `-v`
+    `--invert-match` `-h` `-H` `-E` `--extended-regexp` `-F` `--fixed-strings`
+    `-G` `--basic-regexp` `-P` `--perl-regexp` `-o` `--only-matching` `-q`
+    `--quiet` `-z` `--null` `--cached` `--full-name` `--column` `--all-match`
+    `--heading` `--break`. Value: `-e` `-m` `--max-count` `-A` `--after-context`
+    `-B` `--before-context` `-C` `--context` `--max-depth`. Its operands are not
+    judged: git refuses a pathspec outside the repository.
+  - `git ls-files` — no global option between `git` and `ls-files`. No-value:
+    `-c` `--cached` `-d` `--deleted` `-o` `--others` `-i` `--ignored` `-s`
+    `--stage` `-u` `--unmerged` `-k` `--killed` `-t` `-v` `-z` `--directory`
+    `--no-empty-directory` `--exclude-standard` `--full-name` `--error-unmatch`
+    `--eol` `--deduplicate`. Value: `-x` `--exclude`. (Not `-m` or `--modified`:
+    they read the working tree through a clean filter, which runs a program.)
+  - `grep` — no-value: `-n` `--line-number` `-c` `--count` `-l`
+    `--files-with-matches` `-L` `--files-without-match` `-i` `--ignore-case`
+    `-w` `--word-regexp` `-x` `--line-regexp` `-v` `--invert-match` `-h`
+    `--no-filename` `-H` `--with-filename` `-E` `--extended-regexp` `-F`
+    `--fixed-strings` `-G` `--basic-regexp` `-o` `--only-matching` `-q`
+    `--quiet` `-s` `--no-messages` `-I`. Value: `-e` `--regexp` `-m`
+    `--max-count` `-A` `--after-context` `-B` `--before-context`. No `-f`, and
+    no `-r`, `-R` or `--recursive`: a recursive grep reads untracked and ignored
+    files. When an `-e` or `--regexp` appears anywhere before `--`, alone or
+    closing a bundle, every operand is a path; otherwise the first operand is
+    the pattern and every other operand is a path. A path opens with no `/`,
+    holds no `..`, and has no segment that is `.git` in any ASCII case.
+- **Later stages** read only their stdin: `wc` (`-l` `-w` `-c`), `sort` (`-n`
+  `-r` `-u`, `-k <digits>`, `-t <one character>`), `uniq` (`-c` `-d` `-u`),
+  `head` and `tail` (`-n <digits>`, `-<digits>`), each with no operand; and
+  `grep`, with stage 1's grep lists, whose only operand is its pattern.
+- Everything else — `git log`, `git show`, `node`, `npx`, `npm`, any other
+  command — is listed, not run. No option the grammar admits names a program, a
+  pager, a file to write, a file to read outside the repository, a config, an
+  external diff or a text filter.
+- Stated limit: a path operand that is a symbolic link leading out of the
+  repository is not caught — the grammar reads text, not the tree.
 
 ### Running
 
 - Full check: `npm run check:governance` — exit 1 on any error-severity finding;
   advisories print but never fail the run.
+- `node scripts/check-governance.mjs [--run-published] [-- <path>…]` — the paths
+  after `--` limit the changed lines to them (an untracked corpus document
+  counts only when given); every other check still reads the whole corpus.
+  Without them the changed lines are every uncommitted change in the working
+  tree — a peer's included, in a shared tree. `--run-published` runs the
+  published commands of the changed lines that the runnable grammar admits — a
+  peer's included, without `-- <path>` — and still none while `CI` holds
+  anything but the empty string. Without it nothing runs: the
+  governance-advisory hook runs the default on every corpus edit, so no line of
+  a document runs with nobody in the loop.
+- On a clean checkout — CI's — there are no changed lines, so the
+  bare-citations, not-yet-ruled and published-commands checks report nothing
+  there: they guard the author's change before it is committed, never the
+  committed corpus.
 - Migration loss-lister:
   `node scripts/check-governance.mjs --migration <src>@<ref> <dest...>` — reads
   the source at the git ref (split on the LAST `@`), the destinations from the
@@ -179,14 +367,20 @@ loss-lister does not discharge the list of what was dropped.**
 ### Tests
 
 Checker checks are tested in a `tests/` subdirectory beside the checks, run by
-the vitest `unit` project: `npm run test:unit scripts/`. Checks take parsed
-documents plus an entry-built snapshot — tests never touch the filesystem. The
-entry's one git-dependent judgement, which missing paths git ignores, is pinned
-in `scripts/tests/check-governance.test.ts` in a throwaway repository with no
-global excludes, as a fresh checkout or CI runner has. The typedefs are
-load-bearing, not decorative: `npm run typecheck:scripts` (a `checkJs` pass over
-`scripts/**`) enforces them; it runs standalone and is deliberately not part of
-`npm run validate` or `lint-all.mjs`.
+the vitest `unit` project: `npm run test:unit scripts/`. Checks take parsed or
+raw documents plus an entry-built snapshot, the changed lines, the listings, or
+the command runs — their tests never touch the filesystem. The runner's tests
+run in-process against a throwaway repository (`scripts/tests/temp-repo.ts`),
+with real git and real POSIX tools. The entry's git-dependent judgements — which
+missing paths git ignores, which lines changed (every line of an untracked
+corpus document included), whether published commands run, and that its own
+lines print escaped — are pinned in `scripts/tests/check-governance.test.ts` in
+throwaway repositories with no global excludes, as a fresh checkout or CI runner
+has; their environment drops any `CI` the test run inherited, and a case that
+needs `CI` sets it itself. The typedefs are load-bearing, not decorative:
+`npm run typecheck:scripts` (a `checkJs` pass over `scripts/**`) enforces them;
+it runs standalone and is deliberately not part of `npm run validate` or
+`lint-all.mjs`.
 
 ## Measured-facts oracle
 

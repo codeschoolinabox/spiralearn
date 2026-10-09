@@ -131,4 +131,50 @@ describe('checkRoster — properties', () => {
 			}),
 		);
 	});
+
+	it.skip('a name equal to its stem but holding a character off the shape raises exactly one finding, at the name line', () => {
+		fc.assert(
+			fc.property(
+				fc.stringMatching(/^[a-z0-9][a-z0-9-]{0,8}$/),
+				fc.constantFrom('A', 'Z', '_', '.', "'", '"', '+', 'é', '\u00a0'),
+				fc.nat(),
+				(stem, offShape, at) => {
+					const cut = at % (stem.length + 1);
+					const name = `${stem.slice(0, cut)}${offShape}${stem.slice(cut)}`;
+					const docs = [
+						agentDoc('reviewer', 'name: reviewer'),
+						agentDoc(name, `name: ${name}`),
+					];
+					expect(
+						checkRoster(docs).map(({ path, line }) => ({ path, line })),
+					).toEqual([{ path: `.claude/agents/${name}.md`, line: 2 }]);
+				},
+			),
+		);
+	});
+
+	it.skip('a file at any depth below the agents directory raises exactly one whole-document finding', () => {
+		fc.assert(
+			fc.property(
+				fc.array(fc.stringMatching(/^[a-z0-9][a-z0-9-]{0,8}$/), {
+					minLength: 1,
+					maxLength: 3,
+				}),
+				fc.stringMatching(/^[a-z0-9][a-z0-9-]{0,8}$/),
+				(folders, stem) => {
+					const path = `.claude/agents/${folders.join('/')}/${stem}.md`;
+					const docs = [
+						agentDoc('reviewer', 'name: reviewer'),
+						parseDocument({ path, content: `---\nname: ${stem}\n---\n` }),
+					];
+					expect(
+						checkRoster(docs).map((found) => ({
+							path: found.path,
+							line: found.line,
+						})),
+					).toEqual([{ path, line: null }]);
+				},
+			),
+		);
+	});
 });

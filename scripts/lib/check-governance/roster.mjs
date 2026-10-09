@@ -1,15 +1,37 @@
 /**
- * The roster check (scripts/README.md § Scope of each check): every agent
- * definition directly under `.claude/agents/` opens with a closed `---`
- * frontmatter, with no blank line and no unindented key that repeats, whose
- * every unindented line is a plain `key:` line, one of them `name:`, and
- * names itself by its file stem; the registered `reviewer` (`reviewer.md`)
- * pins no model — its `model:` is absent or the one line `model: inherit`,
- * with no indented line under it. A malformed frontmatter and a missing
- * reviewer are whole-document findings; a name that differs from its stem and
- * any other reviewer `model:` are findings at their lines.
- * Every finding attributes to the agent file; DEV.md is not read. A file
- * below `.claude/agents/` is a named skip.
+ * The roster check (scripts/README.md § Scope of each check): every `.md`
+ * file under `.claude/agents/` is read, at any depth — a file named only
+ * `.md` included, its stem empty and so off the shape below.
+ *
+ * - A file in a folder below `.claude/agents/` is an error, because the
+ *   harness loads it as an agent: one whole-document finding, its frontmatter
+ *   not otherwise judged here.
+ * - Every agent definition directly under `.claude/agents/` opens with a
+ *   closed `---` frontmatter, with no blank line, no indented first line, no
+ *   line-break character but the newline (a carriage return, U+0085, U+2028
+ *   or U+2029), no unindented key that repeats and no indented line under
+ *   `name:`, whose every unindented line is a plain `key:` line, one of them
+ *   `name:`. Anything else is malformed: one whole-document finding whose
+ *   message is, whole, `malformed frontmatter in <path> — expected a closed
+ *   --- block opening the file, with no blank line, no indented first line,
+ *   no line-break character but the newline (a carriage return, U+0085,
+ *   U+2028 or U+2029), no repeated key and no indented line under name:,
+ *   whose every unindented line is a plain key: line, one of them name:`.
+ * - A value is the text after `key: ` with trailing spaces and tabs trimmed —
+ *   no other character — and is never unquoted: `name: 'x'` keeps its quotes,
+ *   and `model: inherit` followed by U+00A0 is not `inherit`.
+ * - The name and the file stem each match `^[a-z0-9][a-z0-9-]*$` and are
+ *   equal: otherwise one finding at the name line, its message naming the
+ *   name, the stem and each cause — the name's shape, the stem's shape, the
+ *   two differing.
+ * - The registered `reviewer` (`reviewer.md`) pins no model — its `model:` is
+ *   absent or the one line `model: inherit`, with no indented line under it;
+ *   any other reviewer `model:` is a finding at its line.
+ * - A corpus with no `.claude/agents/reviewer.md` is a whole-document finding
+ *   on that path; a file below the directory named `reviewer.md` is not it.
+ *
+ * Every finding is an error and attributes to the agent file; DEV.md is not
+ * read.
  *
  * @typedef {import('./types.mjs').ParsedDocument} ParsedDocument
  * @typedef {import('./types.mjs').Finding} Finding

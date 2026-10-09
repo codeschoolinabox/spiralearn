@@ -28,8 +28,12 @@
  *   reason the first line of the thrown message; nothing more is judged in that
  *   document.
  * - A mapping at any depth of the parsed block holding the key `<<` is one
- *   error: YAML readers disagree on whether it merges, so the harness may read
- *   keys the checker does not see.
+ *   error, however many places reach it: YAML readers disagree on whether it
+ *   merges, so the harness may read keys the checker does not see. The walk
+ *   keeps a set of the objects it has visited and enters each once, because an
+ *   alias makes the parsed value share an object between places, or contain
+ *   itself (`a: &x` with `b: *x` under it) — a walk without the set would
+ *   report a shared `<<` twice, or never end.
  * - A parsed block whose `name` is not a string is one error, and one whose
  *   `description` is not a string is another — a number, a list, `null` (the
  *   key with nothing after it) or no such key, or a block that is not a

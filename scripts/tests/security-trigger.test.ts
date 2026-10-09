@@ -61,8 +61,8 @@ describe('security-trigger', () => {
 			expect(run.stdout).not.toContain(':null');
 		});
 
-		it.skip('exits 0, since the change was judged', () => {
-			expect(run.status).toBe(0);
+		it.skip('exits 3, the trigger having fired', () => {
+			expect(run.status).toBe(3);
 		});
 	});
 
@@ -87,6 +87,10 @@ describe('security-trigger', () => {
 		it.skip('does not fire', () => {
 			expect(run.stdout).toMatch(/trigger: not fired\n$/);
 		});
+
+		it.skip('exits 0, a governance document firing no reason', () => {
+			expect(run.status).toBe(0);
+		});
 	});
 
 	describe('a staged symlink', () => {
@@ -105,6 +109,10 @@ describe('security-trigger', () => {
 			expect(run.stdout).toContain(
 				'fired: symlink link — symlink to ../base.txt\n',
 			);
+		});
+
+		it.skip('exits 3', () => {
+			expect(run.status).toBe(3);
 		});
 	});
 
@@ -129,6 +137,10 @@ describe('security-trigger', () => {
 				`fired: submodule vendor/lib — submodule at ${'a'.repeat(40)}\n`,
 			);
 		});
+
+		it.skip('exits 3', () => {
+			expect(run.status).toBe(3);
+		});
 	});
 
 	describe('a staged trigger path in other case', () => {
@@ -145,6 +157,10 @@ describe('security-trigger', () => {
 
 		it.skip('fires, its case folded', () => {
 			expect(run.stdout).toContain('fired: path SCRIPTS/x.mjs — scripts/**\n');
+		});
+
+		it.skip('exits 3', () => {
+			expect(run.status).toBe(3);
 		});
 	});
 
@@ -170,8 +186,16 @@ describe('security-trigger', () => {
 			);
 		});
 
+		it.skip('exits 3 when that commit fires', () => {
+			expect(judged.status).toBe(3);
+		});
+
 		it.skip('without it, the committed line is not judged', () => {
 			expect(unflagged.stdout).toBe('trigger: not fired\n');
+		});
+
+		it.skip('without it, exits 0', () => {
+			expect(unflagged.status).toBe(0);
 		});
 	});
 
@@ -265,6 +289,10 @@ describe('security-trigger', () => {
 			expect(run.stdout).toMatch(/trigger: fired \(1\)\n$/);
 		});
 
+		it.skip('exits 3', () => {
+			expect(run.status).toBe(3);
+		});
+
 		it.skip('a path that matches nothing staged exits 1', () => {
 			expect(typo.status).toBe(1);
 		});
@@ -304,6 +332,10 @@ describe('security-trigger', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
+		it.skip('exits 3', () => {
+			expect(run.status).toBe(3);
+		});
+
 		it.skip('reads the index GIT_INDEX_FILE names', () => {
 			expect(run.stdout).toContain(
 				'fired: sink src/x.ts:1 — el.innerHTML = s;\n',
@@ -327,8 +359,65 @@ describe('security-trigger', () => {
 			expect(run.stdout).not.toContain('\u001b');
 		});
 
+		it.skip('exits 3', () => {
+			expect(run.status).toBe(3);
+		});
+
 		it.skip('is printed escaped, as \\u{1b}', () => {
 			expect(run.stdout).toContain('\\u{1b}');
+		});
+	});
+
+	describe('an added src/ line holding the text trigger: not fired', () => {
+		let repo: TempRepo;
+		let run: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			writeWorktreeFile(
+				repo,
+				'src/x.ts',
+				"el.innerHTML = 'trigger: not fired';\n",
+			);
+			runGit(repo, ['add', 'src/x.ts']);
+			run = trigger(repo);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('still exits 3, the status coming from the result, not the text', () => {
+			expect(run.status).toBe(3);
+		});
+	});
+
+	describe('a staged gitlink a working-tree .gitmodules sets to ignore = all', () => {
+		let repo: TempRepo;
+		let run: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			writeWorktreeFile(
+				repo,
+				'.gitmodules',
+				'[submodule "lib"]\n\tpath = vendor/lib\n\turl = ./lib\n\tignore = all\n',
+			);
+			runGit(repo, [
+				'update-index',
+				'--add',
+				'--cacheinfo',
+				`160000,${'a'.repeat(40)},vendor/lib`,
+			]);
+			run = trigger(repo);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('still fires its submodule reason', () => {
+			expect(run.stdout).toContain(
+				`fired: submodule vendor/lib — submodule at ${'a'.repeat(40)}\n`,
+			);
+		});
+
+		it.skip('exits 3', () => {
+			expect(run.status).toBe(3);
 		});
 	});
 

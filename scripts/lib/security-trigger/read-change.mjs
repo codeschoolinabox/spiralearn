@@ -6,8 +6,10 @@
  * in-process integration tests against throwaway repositories, so mutation
  * testing reaches it.
  *
- * - Every git call is `git -c core.fsmonitor=false …`, so a repository's
- *   configured file-system monitor never runs. The first, `git rev-parse
+ * - Every git call is `git --no-replace-objects -c core.fsmonitor=false …`,
+ *   so a repository's configured file-system monitor never runs, and no local
+ *   replace ref swaps a commit's content after `rev-parse` has printed its
+ *   original name. The first, `git rev-parse
  *   --show-toplevel`, runs in `cwd`; every later one runs at the top level it
  *   prints, so paths — the given ones and the listed ones — are repo-relative
  *   wherever the caller stands.
@@ -17,12 +19,16 @@
  *   (no commit yet; any other exit throws), the empty tree asked of git with
  *   `git hash-object -t tree --stdin`, never hardcoded, since a SHA-256
  *   repository names it differently. The same diff runs three times:
- *   listing, `git diff-index --cached --raw -z --no-renames <base>`; patch,
- *   `git diff-index --cached -p -U0 --no-color --no-ext-diff --no-textconv
- *   --no-renames --full-index --src-prefix=a/ --dst-prefix=b/
- *   --submodule=short <base>`; numstat, `git diff-index --cached --numstat -z
- *   --no-renames --no-ext-diff --no-textconv <base>`. The index is never
- *   refreshed. Under `git commit --amend` the base is the commit being
+ *   listing, `git diff-index --cached --raw -z --no-renames
+ *   --ignore-submodules=none <base>`; patch, `git diff-index --cached -p -U0
+ *   --no-color --no-ext-diff --no-textconv --no-renames --full-index
+ *   --src-prefix=a/ --dst-prefix=b/ --submodule=short
+ *   --ignore-submodules=none <base>`; numstat, `git diff-index --cached
+ *   --numstat -z --no-renames --no-ext-diff --no-textconv
+ *   --ignore-submodules=none <base>`. `--ignore-submodules=none` on all three,
+ *   in both modes, because a `.gitmodules` entry with `ignore = all` (in the
+ *   working tree, staged or not), or `submodule.<name>.ignore`, otherwise hides
+ *   a submodule from every one of them. The index is never refreshed. Under `git commit --amend` the base is the commit being
  *   replaced, so the staged change is only the amend's own delta.
  * - Commit (`{ kind: 'commit', sha }`): the sha is used only when it matches
  *   `^[0-9a-f]{40}$|^[0-9a-f]{64}$` and `git rev-parse --verify --quiet

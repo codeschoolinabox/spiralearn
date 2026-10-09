@@ -464,6 +464,40 @@ describe('checkBodyLines', () => {
 			).toEqual(['pass-line']);
 		});
 
+		it.skip('two security: keys, off then trace → one pass-line finding', () => {
+			expect(
+				checksOf(
+					check(
+						[REVIEW],
+						'work: software · twin-doc: none · security: off · security: trace · prospective',
+						NOT_FIRED,
+					),
+				),
+			).toEqual(['pass-line']);
+		});
+
+		it.skip('two security: keys, both trace → one pass-line finding', () => {
+			expect(
+				checksOf(
+					check(
+						[REVIEW],
+						'work: software · twin-doc: none · security: trace · security: trace · prospective',
+						NOT_FIRED,
+					),
+				),
+			).toEqual(['pass-line']);
+		});
+
+		it.skip('two security: keys, fired, no pass line → only the repeated-key finding', () => {
+			expect(
+				check(
+					[REVIEW],
+					'work: software · twin-doc: none · security: off · security: trace · prospective',
+					FIRED,
+				),
+			).toHaveLength(1);
+		});
+
 		it.skip('security:diff with no space reads diff', () => {
 			expect(
 				check(

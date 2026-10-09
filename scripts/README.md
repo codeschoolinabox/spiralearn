@@ -286,11 +286,18 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
   a leading `NAME=value` word, an empty stage, or more than 5 stages. The
   leading words `env -i LC_ALL=C PATH=/usr/bin:/bin` are dropped: the runner
   sets every stage's environment itself.
-- **Options** — each word opening with `-` before a `--`, read after its quotes
-  are removed (`'-O'` is an option), is an exact spelling from its command's
-  lists: no abbreviation, no `=value`, and short letters bundled only from the
-  no-value list, a value letter allowed last with its value the next word.
-- **Stage 1**:
+- **Each stage**, its words with their quotes removed (`'-O'` is an option), is
+  judged at its position — the first stage, or a later one.
+- **Options, read left to right** — from the word after the command (after the
+  subcommand, for git): a word a value option is waiting for is its value,
+  whatever it holds, `--` and a word opening with `-` included; else a `--` ends
+  the options, every word after it an operand; else a word opening with `-` is
+  an exact spelling from its command's lists — no abbreviation, no `=value`,
+  short letters bundled only from the no-value list, a value letter allowed last
+  with its value the next word. So in `git grep -e -- -Oecho` the `--` is `-e`'s
+  value and `-Oecho` is read as an option, and refused.
+- **Stage 1** is `git grep` or `git ls-files`, nothing else — not a plain
+  `grep`, which reads untracked and ignored files:
   - `git grep` — no global option between `git` and `grep`. No-value: `-n`
     `--line-number` `-c` `--count` `-l` `--files-with-matches` `-L`
     `--files-without-match` `-i` `--ignore-case` `-I` `-w` `--word-regexp` `-v`
@@ -299,35 +306,37 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
     `--quiet` `-z` `--null` `--cached` `--full-name` `--column` `--all-match`
     `--heading` `--break`. Value: `-e` `-m` `--max-count` `-A` `--after-context`
     `-B` `--before-context` `-C` `--context` `--max-depth`. Its operands are not
-    judged: git refuses a pathspec outside the repository.
+    judged: git refuses a pathspec outside the repository, and never reads
+    through a tracked symbolic link.
   - `git ls-files` — no global option between `git` and `ls-files`. No-value:
     `-c` `--cached` `-d` `--deleted` `-o` `--others` `-i` `--ignored` `-s`
     `--stage` `-u` `--unmerged` `-k` `--killed` `-t` `-v` `-z` `--directory`
     `--no-empty-directory` `--exclude-standard` `--full-name` `--error-unmatch`
     `--eol` `--deduplicate`. Value: `-x` `--exclude`. (Not `-m` or `--modified`:
     they read the working tree through a clean filter, which runs a program.)
-  - `grep` — no-value: `-n` `--line-number` `-c` `--count` `-l`
-    `--files-with-matches` `-L` `--files-without-match` `-i` `--ignore-case`
-    `-w` `--word-regexp` `-x` `--line-regexp` `-v` `--invert-match` `-h`
-    `--no-filename` `-H` `--with-filename` `-E` `--extended-regexp` `-F`
-    `--fixed-strings` `-G` `--basic-regexp` `-o` `--only-matching` `-q`
-    `--quiet` `-s` `--no-messages` `-I`. Value: `-e` `--regexp` `-m`
-    `--max-count` `-A` `--after-context` `-B` `--before-context`. No `-f`, and
-    no `-r`, `-R` or `--recursive`: a recursive grep reads untracked and ignored
-    files. When an `-e` or `--regexp` appears anywhere before `--`, alone or
-    closing a bundle, every operand is a path; otherwise the first operand is
-    the pattern and every other operand is a path. A path opens with no `/`,
-    holds no `..`, and has no segment that is `.git` in any ASCII case.
 - **Later stages** read only their stdin: `wc` (`-l` `-w` `-c`), `sort` (`-n`
   `-r` `-u`, `-k <digits>`, `-t <one character>`), `uniq` (`-c` `-d` `-u`),
   `head` and `tail` (`-n <digits>`, `-<digits>`), each with no operand; and
-  `grep`, with stage 1's grep lists, whose only operand is its pattern.
-- Everything else — `git log`, `git show`, `node`, `npx`, `npm`, any other
-  command — is listed, not run. No option the grammar admits names a program, a
-  pager, a file to write, a file to read outside the repository, a config, an
-  external diff or a text filter.
-- Stated limit: a path operand that is a symbolic link leading out of the
-  repository is not caught — the grammar reads text, not the tree.
+  `grep` — no-value: `-n` `--line-number` `-c` `--count` `-l`
+  `--files-with-matches` `-L` `--files-without-match` `-i` `--ignore-case` `-w`
+  `--word-regexp` `-x` `--line-regexp` `-v` `--invert-match` `-h`
+  `--no-filename` `-H` `--with-filename` `-E` `--extended-regexp` `-F`
+  `--fixed-strings` `-G` `--basic-regexp` `-o` `--only-matching` `-q` `--quiet`
+  `-s` `--no-messages` `-I`; value: `-e` `--regexp` `-m` `--max-count` `-A`
+  `--after-context` `-B` `--before-context` (no `-f`, `-r`, `-R` or
+  `--recursive`) — whose only operand is its pattern: exactly one operand when
+  no `-e` or `--regexp` was read as an option, none when one was.
+- Everything else — a plain `grep` first, `git log`, `git show`, `node`, `npx`,
+  `npm`, any other command — is listed, not run. No option the grammar admits
+  names a program, a pager, a file to write, a file to read outside the
+  repository, a config, an external diff or a text filter, and no stage reads a
+  file outside the repository but in one case, a stated limit: `git grep` reads
+  through a tracked directory that the working tree has replaced by a symbolic
+  link (measured, git 2.39.5). Only a working tree holds such a link — a commit
+  records the link itself, which git never reads through — and the runner runs
+  locally only, so it reaches only what the person running it can already read.
+- The runner judges every stage again by these rules before it spawns anything,
+  and refuses the whole command if one fails.
 
 ### Running
 
@@ -371,16 +380,18 @@ the vitest `unit` project: `npm run test:unit scripts/`. Checks take parsed or
 raw documents plus an entry-built snapshot, the changed lines, the listings, or
 the command runs — their tests never touch the filesystem. The runner's tests
 run in-process against a throwaway repository (`scripts/tests/temp-repo.ts`),
-with real git and real POSIX tools. The entry's git-dependent judgements — which
-missing paths git ignores, which lines changed (every line of an untracked
-corpus document included), whether published commands run, and that its own
-lines print escaped — are pinned in `scripts/tests/check-governance.test.ts` in
-throwaway repositories with no global excludes, as a fresh checkout or CI runner
-has; their environment drops any `CI` the test run inherited, and a case that
-needs `CI` sets it itself. The typedefs are load-bearing, not decorative:
-`npm run typecheck:scripts` (a `checkJs` pass over `scripts/**`) enforces them;
-it runs standalone and is deliberately not part of `npm run validate` or
-`lint-all.mjs`.
+with real git and real POSIX tools. Its time-limit cases rest on timing —
+`timeoutMs: 1` against a `git grep` that spawning git alone outlasts — since no
+stage-1 command the grammar admits can block. The entry's git-dependent
+judgements — which missing paths git ignores, which lines changed (every line of
+an untracked corpus document included), whether published commands run, and that
+its own lines print escaped — are pinned in
+`scripts/tests/check-governance.test.ts` in throwaway repositories with no
+global excludes, as a fresh checkout or CI runner has; their environment drops
+any `CI` the test run inherited, and a case that needs `CI` sets it itself. The
+typedefs are load-bearing, not decorative: `npm run typecheck:scripts` (a
+`checkJs` pass over `scripts/**`) enforces them; it runs standalone and is
+deliberately not part of `npm run validate` or `lint-all.mjs`.
 
 ## Measured-facts oracle
 
@@ -603,7 +614,9 @@ body-line checks use. Sketch:
   after a separator, so `pre-review:` and `nosecurity:` are none. `ceremony:` is
   the retired one. **Security level** — the value after the `security:` dial
   key, leading whitespace skipped, up to the next separator or whitespace:
-  `off`, `diff` or `trace`; a line without the key reads `trace`, the default.
+  `off`, `diff` or `trace`; a line without the key reads `trace`, the default,
+  and a line carrying it twice has none, whatever the two values: one key per
+  line.
 - **body words** — the whitespace-separated tokens of the body and of every line
   of the subject's paragraph after its first, trailers included, so a missing
   blank line after the subject hides nothing. **Word ceiling** — 250.
@@ -667,8 +680,8 @@ body-line checks use. Sketch:
   a review line's review ran and its verdict is the reviewer's, whether a quoted
   ruling is the one the commit applies, and the rest of the body contract, are
   the committer's and the reviewers'.
-- Prints every line it writes — each finding's message, and the cause when it
-  could not finish — through the escape step of
+- Prints every line it writes — each finding's path and message, and the cause
+  when it could not finish — through the escape step of
   [§ Governance checker](#governance-checker), since a message can quote the
   body and a cause can quote a path: an invisible, control or bidirectional
   character prints as `\u{<hex>}`, in lower-case hex.
@@ -676,7 +689,11 @@ body-line checks use. Sketch:
   files; an assertion inverted under a marker that stays verbatim (reviewers
   hold all three); commits git makes without running the commit-msg hook
   (`git revert` runs none; `git cherry-pick`, `git rebase` and `git am` are
-  unmeasured); a commit whose git hooks were skipped.
+  unmeasured); a commit whose git hooks were skipped. A merge — its conflict
+  resolution included — and a `git revert --no-commit` finished with
+  `git commit`, extra staged paths included, skip the trigger and the body-line
+  checks, since the exemption runs first; the backstop is the coverage check
+  before a push, which lists a SHA with no settings line for the human.
 - An amend is judged against the commit it replaces: a pin removal that commit
   already made counts zero, so its pin-change line can be dropped unseen. The
   trigger reads the staged change against the same base, so a trigger path or a
@@ -754,7 +771,9 @@ body-line checks use. Sketch:
   the variable names a regular file of at most 1 MiB: it is opened read-only and
   non-blocking (`O_RDONLY | O_NONBLOCK`), so a FIFO cannot hang the open, and
   its kind and size are then taken from the opened file (`fstat`); a directory,
-  a device, a FIFO or a larger file blocks the same way. A relative path
+  a device, a FIFO or a larger file blocks the same way. The read takes at most
+  the `fstat` size plus one byte, and fails closed if that extra byte arrives,
+  so a file grown after the check never slips past the cap. A relative path
   resolves against the worktree root.
 - Each ruling quote in the body is judged against its row: a ruling id the table
   has no row for is an `error`; a quoted run that, every run of whitespace read
@@ -791,9 +810,10 @@ body-line checks use. Sketch:
   whatever the `review` dial says
   ([the `adversarial-review` skill § A pass per commit and a coverage check before a push](../.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 - **Pass-line check** — a `security:` value other than `off`, `diff` or `trace`,
-  an empty one included, is an `error`, and no pass line is then required. Where
-  the trigger fired and the level is `diff` or `trace`, a body with no pass line
-  at that level or above is an `error`. At `off`, or where the trigger did not
+  an empty one included, is an `error`, and so is a second `security:` key on
+  the line, whatever the two values; no pass line is then required. Where the
+  trigger fired and the level is `diff` or `trace`, a body with no pass line at
+  that level or above is an `error`. At `off`, or where the trigger did not
   fire, no pass line is owed. The `error` names each reason's kind and path,
   points to `npm run check:security-trigger` for why the trigger fired, and
   gives the line to add at that level: `security diff (staged): <verdict> <n>%`
@@ -853,8 +873,11 @@ the report) is tested with injected strings in
 state and the ruling table hold, in the integration tests of `scripts/tests/`,
 as [§ Staged-format checker](#staged-format-checker) describes, whose throwaway
 repositories drop an inherited `CI` and `GOVERNANCE_RULINGS_TABLE`, so a case
-sets the table only deliberately. Test data never spells the pin marker in one
-piece — it is assembled from parts, so no test file gains a pin of its own.
+sets the table only deliberately — an empty value passed explicitly where a case
+reads it as unset. No case makes a FIFO the table: Node has no call that makes
+one and the test helpers spawn no `mkfifo`, so the FIFO rule rests on the open's
+flags. Test data never spells the pin marker in one piece — it is assembled from
+parts, so no test file gains a pin of its own.
 
 ## Security trigger
 
@@ -929,8 +952,10 @@ its parse of git's raw listing is the one the trigger uses.
   and `coverage-directive`.
 - **fires** — said of the trigger, when the change has at least one reason: the
   commit's security pass then runs at the `security` dial's level.
-- **governance document** — a changed path under `.claude/skills/`,
-  `.claude/agents/` or `.claude/commands/<any>`; `.claude/README.md`; any
+- **governance document** — any changed path inside a `.claude/` folder, the
+  root's or a nested one (`<dir>/.claude/<any>`), at any depth: its skills,
+  agent definitions and `.claude/commands/<any>`, its `README.md`, and every
+  other path there, those that are also trigger paths included; any
   `<dir>/CLAUDE.md` or `<dir>/CLAUDE.local.md`, at any depth, the root's
   included; or a root `AGENTS*.md`, `DEV.md`, `HUMANS.md`, `CONTRIBUTING.md` or
   `CODE-OF-CONDUCT.md`. It is named whether or not a reason fires: it owes
@@ -947,10 +972,11 @@ A commit fires the pass where it:
   `patches/**`, `.github/**`; the build-time code `docusaurus.config.ts`,
   `src/plugins/**`, `sidebars/**` and `babel.config.js`; `scripts/**`,
   `.husky/**`, `.vscode/**`, `.claude/settings*.json`, `.claude/hooks/**`,
-  `.claude/commands/<any>` and `.mcp.json`; and the configs that decide what
-  passes — `eslint.config.mjs`, `eslint.fix.config.mjs`, `eslint-rules/**`,
-  `vitest.config.ts`, `vitest.workspace.ts`, `stryker.config.mjs`, `stryker/**`,
-  `tsconfig*.json`, `.prettierrc.json`, `.prettierignore`, `.editorconfig`,
+  `.claude/commands/<any>`, `.claude/workflows/<any>` and `.mcp.json`; and the
+  configs that decide what passes — `eslint.config.mjs`,
+  `eslint.fix.config.mjs`, `eslint-rules/**`, `vitest.config.ts`,
+  `vitest.workspace.ts`, `stryker.config.mjs`, `stryker/**`, `tsconfig*.json`,
+  `.prettierrc.json`, `.prettierignore`, `.editorconfig`,
   `.markdownlint-cli2.jsonc`, `.ls-lint.yml`, `.gitignore` and any
   `.gitattributes`, which decides what a diff shows — a `path` reason;
 - touches a path git renders as binary, whose lines no grep reads — a `binary`
@@ -1046,9 +1072,13 @@ with `++` and a space is judged too.
   configuration (`diff.external`, `diff.mnemonicPrefix`, `diff.noprefix`, color,
   a textconv driver) reshapes what it reads; it never refreshes the index.
 - Every git call runs with the repository's file-system monitor off
-  (`-c core.fsmonitor=false`), so no configured monitor program runs, and at the
-  repository's top level, so given paths are repo-relative wherever it is run
-  from.
+  (`-c core.fsmonitor=false`), so no configured monitor program runs; with
+  replace refs ignored (`--no-replace-objects`), so no local replace ref swaps a
+  commit's content after its name is checked; and at the repository's top level,
+  so given paths are repo-relative wherever it is run from. Its three diff calls
+  carry `--ignore-submodules=none`, so a `.gitmodules` entry with `ignore = all`
+  — in the working tree, staged or not — or a `submodule.<name>.ignore` setting
+  never hides a submodule from it.
 - Writes nothing: no index, working-tree file, ref or stash.
 - The staged change is whatever the index holds: inside a git hook, the hook
   index; run by hand, the repository's own index — every staged entry, a peer's
@@ -1059,13 +1089,23 @@ with `++` and a space is judged too.
   a clearance.
 - A governance document fires no reason by being one: it is listed, and its
   checklist 6 review, run fresh whatever the `review` dial says, carries the
-  security item.
+  security item. A nested `.claude/` folder is one too, and only that: the
+  trigger paths and the agent and skill reasons match the root's `.claude/`
+  alone, so that review's security item is what reads it.
 - Not covered: binding a commit to the index state its pass read; a fingerprint
   of the governance files; checking that a worker's commit stays inside its
-  brief's paths; HUMANS.md's commands, and `.gitmodules`; and an amend's whole
-  change — under `git commit --amend` the base is the commit being replaced, so
-  the staged change is only the amend's own delta, while `--sha` on the amended
-  commit reads it whole.
+  brief's paths; HUMANS.md's commands, and `.gitmodules` (a change to it fires
+  nothing, though its `ignore` settings never hide a submodule); an amend's
+  whole change — under `git commit --amend` the base is the commit being
+  replaced, so the staged change is only the amend's own delta, while `--sha` on
+  the amended commit reads it whole; binary as git decides it under the
+  committer's attributes — an uncommitted `.gitattributes`,
+  `.git/info/attributes` or a `core.attributesFile` that sets `diff` shows a
+  binary file as text, the numstat and the patch agree, and `binary` does not
+  fire (`--attr-source`, which would pin the attributes, needs git 2.40); and
+  merges and reverts in the commit-msg hook, which skip the trigger by the
+  commit-message checker's exemption — the coverage check before a push is their
+  backstop.
 
 ### Output
 
@@ -1081,11 +1121,11 @@ line- or paragraph-separator and default-ignorable character as `\u{<hex>}`:
   `trigger: not fired`.
 
 A reason's detail: `path` — the entry it matched, as a glob in the list's own
-case, never the file's own path (any file under the `.claude/commands/<any>`
-entry prints that entry with `**` in place of `<any>`, and a nested `.gitignore`
-prints `**/.gitignore`); `binary` — `rendered binary`; `symlink` —
-`symlink to <target>`, the target being its added line's text, or `symlink` when
-it has none (a type change git counts binary); `submodule` —
+case, never the file's own path (any file under the `.claude/commands/<any>` or
+`.claude/workflows/<any>` entry prints that entry with `**` in place of `<any>`,
+and a nested `.gitignore` prints `**/.gitignore`); `binary` — `rendered binary`;
+`symlink` — `symlink to <target>`, the target being its added line's text, or
+`symlink` when it has none (a type change git counts binary); `submodule` —
 `submodule at <object name>`, the commit it records; `agent-or-skill-added` —
 `agent definition added` or `skill added`; `frontmatter` — the key whose value
 differs, `--- between the frontmatter fences`, `frontmatter does not parse`, or
@@ -1102,7 +1142,10 @@ documents come in listing order.
 
 ### Exit
 
-- `0` — the change was judged, whether the trigger fired or not.
+- `0` — the change was judged and the trigger did not fire.
+- `3` — the change was judged and the trigger fired. The status comes from the
+  trigger result, never from the printed text, so an added line holding
+  `trigger: not fired` still exits `3`.
 - `1` — it could not finish (fails closed): an argument other than one
   `--sha <sha>` and a `--` followed by at least one path; a sha that is not a
   commit's full lowercase object name (40 or 64 hex characters), or a merge
@@ -1118,7 +1161,9 @@ documents come in listing order.
 the staged change; `npm run check:security-trigger -- --sha <sha>` judges one
 commit; `npm run check:security-trigger -- -- <path>…` limits either to those
 repo-relative paths, each matched literally, never as a glob. Node 20 or later,
-as above.
+as above. npm reports a fired trigger's exit `3` as a failed command and a `&&`
+chain stops there: a fired trigger is a result, so read the status (§ Exit), not
+npm's verdict.
 
 ### Tests
 

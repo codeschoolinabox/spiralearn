@@ -363,6 +363,19 @@ describe('checkRoster', () => {
 			]);
 		});
 
+		it('reports the reviewer missing when only a nested reviewer file exists', () => {
+			const nested = parseDocument({
+				path: '.claude/agents/old/reviewer.md',
+				content: '---\nname: reviewer\n---\n',
+			});
+			expect(checkRoster([nested])).toContainEqual(
+				expect.objectContaining({
+					path: '.claude/agents/reviewer.md',
+					line: null,
+				}),
+			);
+		});
+
 		it.skip('reports a nested reviewer file and the reviewer still missing', () => {
 			const nested = parseDocument({
 				path: '.claude/agents/old/reviewer.md',
@@ -424,6 +437,19 @@ describe('checkRoster', () => {
 					line: null,
 				}),
 			]);
+		});
+
+		it('reports the reviewer missing when only a file in a folder named reviewer.md exists', () => {
+			const inFolder = parseDocument({
+				path: '.claude/agents/reviewer.md/notes.md',
+				content: '---\nname: reviewer\n---\n',
+			});
+			expect(checkRoster([inFolder])).toContainEqual(
+				expect.objectContaining({
+					path: '.claude/agents/reviewer.md',
+					line: null,
+				}),
+			);
 		});
 
 		it.skip('reports a file in a folder named reviewer.md and the reviewer still missing', () => {

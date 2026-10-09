@@ -483,5 +483,30 @@ describe('checkFrontmatter', () => {
 				expect.objectContaining({ message: expect.stringContaining('<<') }),
 			]);
 		});
+
+		it.skip('a map that contains itself through an alias raises no finding and ends', () => {
+			expect(
+				checkFrontmatter([
+					{
+						path: '.claude/agents/x.md',
+						content: '---\nname: x\ndescription: X.\na: &x\n  b: *x\n---\n',
+					},
+				]),
+			).toEqual([]);
+		});
+
+		it.skip('a << under an anchored map reached from two places is reported once', () => {
+			expect(
+				checkFrontmatter([
+					{
+						path: '.claude/agents/x.md',
+						content:
+							'---\nname: x\ndescription: X.\nbase: &b\n  <<: {model: haiku}\nother: *b\n---\n',
+					},
+				]),
+			).toEqual([
+				expect.objectContaining({ message: expect.stringContaining('<<') }),
+			]);
+		});
 	});
 });

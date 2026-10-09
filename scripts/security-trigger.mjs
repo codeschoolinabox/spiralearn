@@ -17,8 +17,10 @@
  *    per reason (`:<line>` only for a reason with a line), one `governance
  *    document: <path> — checklist 6, fresh, with its security item` line per
  *    governance document, then `trigger: fired (<n>)`, `<n>` the number of
- *    reasons, or `trigger: not fired`. Exit status 0: the change was judged,
- *    whether the trigger fired or not.
+ *    reasons, or `trigger: not fired`. Exit status 3 when the trigger fired,
+ *    0 when it did not — set from the trigger result, never read back from
+ *    the printed text, so an added line holding `trigger: not fired` still
+ *    exits 3.
  *
  * Every line it prints, on stdout or stderr, passes `escapeText`
  * (lib/check-governance/escape-text.mjs). It fails closed: anything that

@@ -74,6 +74,9 @@
  *   stands in; `'reference'` otherwise — a file reference chose `citedPath`,
  *   the citing file's own name included, or a possessive left it `null`.
  *
+ * @typedef {'first' | 'later'} StagePosition Where a stage sits in its
+ *   pipeline: the first stage, or one reading the stage before it.
+ *
  * @typedef {{ stages: string[][] } | { notRun: string }} ParsedCommand A
  *   published command read by the runnable grammar: its pipeline's stages,
  *   each an argv, or the reason it is not run.

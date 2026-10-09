@@ -124,6 +124,20 @@ describe('assembleReport', () => {
 			);
 		});
 
+		it.skip('a path holding U+001B prints it as its \\u{…} escape', () => {
+			expect(
+				assembleReport([
+					{
+						path: 'msg\u001b[31m',
+						line: null,
+						check: 'settings-line',
+						severity: 'error',
+						message: 'missing',
+					},
+				]).text,
+			).toBe('error [settings-line] msg\\u{1b}[31m: missing');
+		});
+
 		it.skip('the escape changes the text, never the findings handed back', () => {
 			expect(
 				assembleReport([finding('ruling-label', 'error', 'a\u001bb')]).findings,

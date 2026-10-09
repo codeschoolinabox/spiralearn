@@ -212,7 +212,8 @@ flowchart TD
   its reason the first line of the thrown message. It judges a `---` on a line
   before it parses, because the harness cuts there whatever YAML would read, and
   a `<<` merge key at any depth, because YAML readers disagree on whether it
-  merges.
+  merges — reported once, the walk entering each object once, because an alias
+  can make the parsed value share an object or contain itself.
 - Bare citations are judged on changed lines only, so an untouched document
   never gates on prose written before the check; a citation whose file the
   sentence leaves undetermined, or that falls back on the citing file, is
@@ -225,16 +226,21 @@ flowchart TD
 - The runnable grammar is an allowlist of exact spellings, read-only commands
   only: git expands an abbreviated long option and a bundle of short ones, and
   `--open` or `-O` there reaches a shell through a pager, so no abbreviation is
-  admitted and a bundle holds only no-value letters. `git log` and `git show`
-  are outside it.
-- The runner judges command names only: before spawning anything it refuses —
-  throws — any stage whose command is not one of the grammar's names
-  (`git grep`, `git ls-files`, `grep`, `wc`, `sort`, `uniq`, `head`, `tail`).
-  Options and operands are the runnable grammar's alone — the runner would spawn
-  `git grep -Oecho x` — so the entry hands it only the stages the grammar
-  returned, never a command's text. It spawns each stage by its argv, never
-  through a shell, stage 1 on an empty stdin and each later stage on the stdout
-  before it; git as
+  admitted and a bundle holds only no-value letters. Options are read left to
+  right, as git reads a value option: a value option takes the next word
+  whatever it holds, a `--` included, and only a `--` not taken as a value ends
+  the options — so `-e -- -Oecho` cannot smuggle `-Oecho` past the allowlist.
+  Stage 1 is git alone: a plain `grep` reads untracked and ignored files.
+  `git log` and `git show` are outside it. Its whole-command rules (quoting,
+  metacharacters, control characters, stages) and its per-stage rules (commands,
+  options, operands) are two separate steps, and the per-stage ones are shared
+  with the runner.
+- The runner judges every stage again by the grammar's per-stage rules —
+  commands, options read left to right, operands — before spawning anything, and
+  throws on a stage they refuse (`git grep -Oecho x`, a first-stage plain
+  `grep`), so it spawns nothing the grammar would not. It spawns each stage by
+  its argv, never through a shell, stage 1 on an empty stdin and each later
+  stage on the stdout before it; git as
   `git --no-pager -c core.fsmonitor=false -c log.showSignature=false` with an
   environment of only `PATH`, `HOME=/nonexistent`, `GIT_CONFIG_NOSYSTEM=1`,
   `GIT_OPTIONAL_LOCKS=0` and `LC_ALL=C`; every other stage under
@@ -242,10 +248,10 @@ flowchart TD
   never inherited, never printed. A stage is killed after 10 s and its stdout
   alone is cut at 1 MiB; a stage killed, cut, or ended by a signal of its own
   ends the run, reports no exit code and drops the count. A later stage that
-  stops reading early (`head -n 1`) leaves an `EPIPE`, a normal result; only a
-  program that cannot be started throws. It runs only under `--run-published`
-  with `CI` unset or empty: the governance-advisory hook runs the default on
-  every corpus edit, and CI runs it with nobody in the loop.
+  stops reading early (`head -n 1`) leaves an `EPIPE`, a normal result; beyond a
+  refused stage, only a program that cannot be started throws. It runs only
+  under `--run-published` with `CI` unset or empty: the governance-advisory hook
+  runs the default on every corpus edit, and CI runs it with nobody in the loop.
 - Every line the checker prints passes through the one escape step — every
   character of `[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]`
   prints as `\u{<hex>}`, its code point in lowercase hexadecimal with no padding
@@ -316,15 +322,13 @@ flowchart TD
 - When and whether the checker runs (advisory hook, CI, npm invocation) — the
   callers' business, registered at their own gates.
 - Fixing — the checker reports; it never edits.
-- Running a published `node`, `npx` or `npm` command, or any outside the
-  runnable grammar (`git log` and `git show` among them: their signature and
-  format options are not worth an allowlist) — listed, not run; the author runs
-  what is worth running by hand.
+- Running a published `node`, `npx` or `npm` command, a plain `grep`, or any
+  other outside the runnable grammar (`git log` and `git show` among them: their
+  signature and format options are not worth an allowlist) — listed, not run;
+  the author runs what is worth running by hand.
 - Whether a published command is the evidence for a claim, and whether a reading
   in HUMANS.md is the author's own — the author's and the reviewers' reading;
   the checker lists, it does not judge them.
-- A path operand that is a symbolic link leading out of the repository — the
-  runnable grammar reads text, not the tree.
 - Which file a citation means when its sentence leaves it undetermined — the
   advisory sends the author to look.
 
@@ -577,8 +581,9 @@ checker's, and the trigger result from the security trigger's.
    regular file of at most 1 MiB: it opens the path read-only and non-blocking,
    so a FIFO cannot hang the open, then takes the kind and size from the opened
    file itself, so the path cannot change between the check and the read;
-   anything else fails closed, the cause naming the path. A relative path
-   resolves against the worktree root.
+   anything else fails closed, the cause naming the path. The read takes at most
+   the size the opened file reported plus one byte, and fails closed if that
+   byte arrives. A relative path resolves against the worktree root.
 6. **List** — the staged-format checker's hook-index reading lists the changed
    paths.
 7. **Select test files** — pure: keep the changed paths whose name ends
@@ -657,8 +662,9 @@ Every phase after the Gate fails closed, as in the staged-format checker.
   finding's message, and the cause printed when the checker could not finish;
   the findings handed back stay as found.
 - The ruling table is read only as a regular file of at most 1 MiB, opened
-  read-only and non-blocking, its kind and size taken from the opened file; a
-  relative path resolves against the worktree root.
+  read-only and non-blocking, its kind and size taken from the opened file, and
+  never more than that size plus one byte read; a relative path resolves against
+  the worktree root.
 - The trigger reads the hook index in the process's own environment, as the
   listing does, so under a pathspec commit a peer's staged file never fires it.
 - Writes nothing, the message file included.
@@ -726,7 +732,8 @@ listing, and the governance checker's escape step, one way.
    the governance documents, each in listing order.
 4. **Report** — the entry prints one line per reason, one per governance
    document and the verdict line, each through the escape step, and sets exit
-   status 0: the change was judged, whether the trigger fired or not.
+   status 3 when the trigger fired, 0 when it did not — from the trigger result,
+   never from the printed text.
 
 ### Data flow
 
@@ -743,7 +750,7 @@ flowchart TD
     C -->|judge against the lists, ASCII case folded, pure| T[trigger result: reasons and governance documents]
     F -->|parse as YAML, compare grant-or-load keys, pure| T
     T -->|escape every line| L[report lines]
-    L -->|at least one reason| Y[trigger fired, exit 0]
+    L -->|at least one reason| Y[trigger fired, exit 3]
     L -->|no reason| Z[trigger not fired, exit 0]
 ```
 
@@ -758,8 +765,12 @@ prints its cause and exits 1. The diagram draws the data path only.
   and never a porcelain diff. The patch is asked for with explicit prefixes,
   whole object names, no external diff, no textconv and no color, so no diff
   configuration reshapes it. Every git call runs with `core.fsmonitor` off, so
-  no configured monitor program runs, and at the repository's top level, so
-  paths are repo-relative wherever the trigger is run from.
+  no configured monitor program runs; with replace refs ignored, so no local
+  replace ref swaps a commit's content after its name is checked; and at the
+  repository's top level, so paths are repo-relative wherever the trigger is run
+  from. The three diff calls never ignore a submodule, so a `.gitmodules` entry
+  with `ignore = all`, in the working tree or staged, or a
+  `submodule.<name>.ignore` setting, cannot hide one from the trigger.
 - Every git call is spawned by argument list, never through a shell, with empty
   stdin; its output is read whole, never capped or truncated.
 - The patch pairs with its listing one to one — a type change's two sections
@@ -797,14 +808,17 @@ prints its cause and exits 1. The diagram draws the data path only.
   `logLevel: 'error'` — never `'silent'`, which swallows errors such as a
   duplicate key — and compared as parsed values. A side that holds `---` inside
   its fenced block, does not parse, or holds a `<<` merge key fires one reason —
-  it is never read as unchanged.
+  it is never read as unchanged. The search for a `<<` key never follows a node
+  twice, so an alias inside its own anchor, which parses to a cyclic value, ends
+  the search instead of looping.
 - The line patterns are the lists' regular expressions, ported as they are:
   matched against the line's text without its marker, `.` matching any character
   of the line.
 - Every printed line, the cause on stderr included, passes the escape step. It
-  never reports the trigger not fired for a change it could not read whole. The
-  entry sets its exit status and never ends the process early, so nothing it has
-  written is cut off.
+  never reports the trigger not fired for a change it could not read whole.
+  Three exit statuses: 0 not fired, 3 fired, 1 could not finish. The entry sets
+  its exit status and never ends the process early, so nothing it has written is
+  cut off.
 - The reading's git calls take a working directory and an environment, so the
   in-process tests reach them; the entry passes neither, so it reads in the
   process's own — inside a git hook, the hook index git names.
@@ -828,6 +842,12 @@ prints its cause and exits 1. The diagram draws the data path only.
   being replaced, so the staged change is only the amend's own delta; `--sha` on
   the amended commit reads it whole.
 - HUMANS.md's commands, and `.gitmodules`.
+- Binary as git decides it under the committer's own attributes — an uncommitted
+  or local attributes file that sets `diff` shows a binary file as text to both
+  the numstat and the patch.
+- Merges and reverts in the commit-msg hook, which the commit-message checker's
+  exemption passes before the trigger runs; the coverage check before a push is
+  their backstop.
 
 ## CI dry run
 

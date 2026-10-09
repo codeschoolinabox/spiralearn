@@ -37,6 +37,7 @@ describe('judgeTrigger', () => {
 			['.claude/hooks/guard.py', '.claude/hooks/**'],
 			['.claude/commands/x.md', '.claude/commands/**'],
 			['.claude/commands/team/y.md', '.claude/commands/**'],
+			['.claude/workflows/x.mjs', '.claude/workflows/**'],
 			['.mcp.json', '.mcp.json'],
 			['eslint.config.mjs', 'eslint.config.mjs'],
 			['eslint.fix.config.mjs', 'eslint.fix.config.mjs'],
@@ -95,7 +96,11 @@ describe('judgeTrigger', () => {
 			'.claude/settings.yaml',
 			'.claude/hooksx/a.py',
 			'.claude/commandsx/a.md',
+			'.claude/workflowsx/a.mjs',
 			'docs/.mcp.json',
+			'docs/.claude/settings.json',
+			'docs/.claude/hooks/a.py',
+			'docs/.claude/commands/a.md',
 			'docs/eslint.config.mjs',
 			'eslint-rulesx/a.ts',
 			'docs/vitest.config.ts',
@@ -108,6 +113,20 @@ describe('judgeTrigger', () => {
 			'docs/.gitignore.bak',
 		])('%s → no reason', (path) => {
 			expect(judged(file(path)).reasons).toEqual([]);
+		});
+
+		it.skip('.claude/workflows/x.mjs → a path reason and a governance document', () => {
+			expect(judged(file('.claude/workflows/x.mjs'))).toEqual({
+				reasons: [
+					{
+						kind: 'path',
+						path: '.claude/workflows/x.mjs',
+						line: null,
+						detail: '.claude/workflows/**',
+					},
+				],
+				governanceDocuments: ['.claude/workflows/x.mjs'],
+			});
 		});
 
 		it.skip('a deleted file under a trigger path → a path reason', () => {
@@ -441,6 +460,8 @@ describe('judgeTrigger', () => {
 			'.claude/skills/x/notes.md',
 			'.claude/agents/x.txt',
 			'.claude/skills/a/b/SKILL.md',
+			'docs/.claude/agents/x.md',
+			'docs/.claude/skills/x/SKILL.md',
 		])('an added %s → no reason', (path) => {
 			expect(judged(file(path, 'added')).reasons).toEqual([]);
 		});
@@ -827,6 +848,40 @@ describe('judgeTrigger', () => {
 			]);
 		});
 
+		it.skip('an alias inside its own anchor → no reason, and the search for << ends', () => {
+			expect(
+				modifiedAgent(
+					frontmatter('name: x'),
+					frontmatter('name: x', 'a: &x', '  b: *x'),
+				).reasons,
+			).toEqual([]);
+		});
+
+		it.skip('a << under an anchored map reached through an alias too → exactly one reason', () => {
+			expect(
+				modifiedAgent(
+					frontmatter('name: x'),
+					frontmatter('name: x', 'a: &x', '  <<: { m: 1 }', 'b: *x'),
+				).reasons,
+			).toEqual([
+				{
+					kind: 'frontmatter',
+					path: '.claude/agents/x.md',
+					line: null,
+					detail: 'merge key in the frontmatter',
+				},
+			]);
+		});
+
+		it.skip('a grant-or-load key holding the same cyclic value on both sides → no reason, and the comparison ends', () => {
+			expect(
+				modifiedAgent(
+					frontmatter('name: x', 'hooks: &x', '  b: *x'),
+					frontmatter('name: x', 'description: two', 'hooks: &x', '  b: *x'),
+				).reasons,
+			).toEqual([]);
+		});
+
 		it.skip('an agent’s allowed-tools, a skill’s key, changed → no reason', () => {
 			expect(
 				modifiedAgent(
@@ -1207,6 +1262,16 @@ describe('judgeTrigger', () => {
 			'HUMANS.md',
 			'CONTRIBUTING.md',
 			'CODE-OF-CONDUCT.md',
+			'.claude/hooks/README.md',
+			'.claude/rules/x.md',
+			'.claude/rules/a/b.md',
+			'.claude/workflows/x.mjs',
+			'.claude/output-styles/x.md',
+			'.claude/routines/x.json',
+			'.claude/settings.json',
+			'.claude/hooks/guard.py',
+			'docs/.claude/rules/x.md',
+			'docs/.claude/x.md',
 		])('%s → a governance document', (path) => {
 			expect(judged(file(path)).governanceDocuments).toEqual([path]);
 		});
@@ -1217,9 +1282,10 @@ describe('judgeTrigger', () => {
 			'docs/HUMANS.md',
 			'docs/CONTRIBUTING.md',
 			'docs/CODE-OF-CONDUCT.md',
-			'.claude/hooks/README.md',
 			'docs/README.md',
 			'CLAUDE.md.bak',
+			'.claudex/x.md',
+			'docs/x.claude/y.md',
 		])('%s → not a governance document', (path) => {
 			expect(judged(file(path)).governanceDocuments).toEqual([]);
 		});

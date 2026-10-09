@@ -5,17 +5,20 @@
  * function in this checker that starts a process. The entry calls it only
  * under `--run-published` with `CI` unset or empty.
  *
- * - **Command names only** — before anything is spawned, every stage's
- *   command must be one of the grammar's names: `git grep`, `git ls-files`,
- *   `grep`, `wc`, `sort`, `uniq`, `head` or `tail`; any other stage throws,
- *   naming it, and nothing runs. Options and operands are `parseCommand`'s
- *   alone — this runner would spawn `git grep -Oecho x` — so the entry passes
- *   it only the stages `parseCommand` returned, never a command's text.
- * - **Stdin** — stage 1 reads an empty stdin, never the caller's; each later
- *   stage reads the previous stage's stdout. Every stage runs, whatever the
- *   one before exited with. A later stage that exits before reading all its
- *   input (`head -n 1`) leaves an `EPIPE` on its stdin: a normal result, its
- *   exit code reported as any other.
+ * - **The grammar, again** — before anything is spawned, every stage is
+ *   judged by `judgeStage` (`./judge-stage.mjs`, the import the
+ *   implementation adds), the first stage at `'first'` and every other at
+ *   `'later'`: the same per-stage rules `parseCommand` applied — commands,
+ *   options read left to right, operands. A stage it refuses throws, naming
+ *   the refusal, and nothing runs: `[['git', 'grep', '-Oecho', 'x']]` and a
+ *   first-stage plain `grep` throw.
+ * - **Stdin** — stage 1 gets an empty stdin, never the caller's (no stage-1
+ *   command the grammar admits reads it; the empty stdin keeps one that did
+ *   from waiting on the caller's); each later stage reads the previous
+ *   stage's stdout. Every stage runs, whatever the one before exited with.
+ *   A later stage that exits before reading all its input (`head -n 1`)
+ *   leaves an `EPIPE` on its stdin: a normal result, its exit code reported
+ *   as any other.
  * - **Stderr** — read and discarded: never inherited, never printed, never in
  *   the result, and not counted against the output cap.
  * - **Git** — a stage `git <sub> …` runs as `git --no-pager -c
@@ -39,7 +42,7 @@
  *   newline counts); `firstLines` holds its first 5 lines, each cut to 200
  *   characters (string length), without their newlines (empty for no output).
  *   The last stage is the last one that ran.
- * - **Throws** only for a stage outside the commands above, or for a spawn
+ * - **Throws** only for a stage `judgeStage` refuses, or for a spawn
  *   that fails because its program cannot be found or started (`ENOENT` and
  *   its kind: `git` not on `PATH`, no `/usr/bin/env`), naming the program.
  *

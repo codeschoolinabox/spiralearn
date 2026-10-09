@@ -19,6 +19,7 @@
  *   one per file, its detail the first entry it matches, in the list's order,
  *   as a glob in the list's own case, never the file's own path (`scripts/**`,
  *   `.claude/commands/**` for any file under `.claude/commands/`,
+ *   `.claude/workflows/**` for any file under `.claude/workflows/`,
  *   `.claude/settings*.json`, `package.json`, and `**\/<name>` for an entry
  *   matched at any depth).
  * - `binary` — a changed file git renders binary, whatever its status; detail
@@ -47,10 +48,17 @@
  *      mapping — detail `frontmatter does not parse`;
  *   3. either side's parsed frontmatter holds a `<<` key, at any depth —
  *      parsers disagree on whether it merges — detail
- *      `merge key in the frontmatter`.
+ *      `merge key in the frontmatter`. The walk never follows a node twice:
+ *      it keeps a set of the nodes it has visited (or walks the document
+ *      `parseDocument` builds with `visit`, which does not follow aliases), so
+ *      an alias inside its own anchor (`a: &x` holding `b: *x`, which parses to
+ *      a cyclic value) ends the walk instead of looping, and a `<<` reached
+ *      through several aliases still gives the one reason.
  *   Otherwise one reason per grant-or-load key of its kind whose parsed
  *   values differ (compared structurally; a key present on one side only
- *   differs), in the list's key order, detail the key. Any other key —
+ *   differs; the comparison, like the walk, ends on a cyclic value — two
+ *   values cyclic in the same shape are equal), in the list's key order,
+ *   detail the key. Any other key —
  *   `name`, `description` — never fires.
  * - `sink` — an added line of a file under `src/` that SINK matches; `line`
  *   its number, detail its text.
@@ -71,8 +79,12 @@
  * each line's `sink` before its `coverage-directive`.
  *
  * Governance documents: every changed path — added, modified or deleted —
- * that the lists name a governance document, in listing order, whether or
- * not a reason fires.
+ * that the lists name a governance document (every path inside a `.claude/`
+ * folder among them — the root's or a nested one, `docs/.claude/rules/x.md` —
+ * at any depth, a trigger path there included: `.claude/workflows/x.mjs` is a
+ * `path` reason and a governance document both), in listing order, whether or
+ * not a reason fires. A nested `.claude/` folder matches no trigger path and
+ * no agent or skill reason: those match the root's alone.
  *
  * Imports `yaml` (pinned in package.json).
  *

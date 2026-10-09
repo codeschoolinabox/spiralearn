@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
@@ -32,7 +31,7 @@ describe('runPublishedCommand', () => {
 		writeWorktreeFile(
 			repo,
 			'lines.txt',
-			['x'.padEnd(300, 'a'), 'x2', 'x3', 'x4', 'x5', 'x6', 'x7', ''].join('\n'),
+			['y'.padEnd(300, 'a'), 'y2', 'y3', 'y4', 'y5', 'y6', 'y7', ''].join('\n'),
 		);
 		writeWorktreeFile(repo, 'mid.txt', 'xxxxxxxxxxxxxxx\n'.repeat(15_000));
 		writeWorktreeFile(repo, 'exact.txt', 'xxxxxxxxxxxxxxx\n'.repeat(65_536));
@@ -41,8 +40,15 @@ describe('runPublishedCommand', () => {
 			'over.txt',
 			`${'xxxxxxxxxxxxxxx\n'.repeat(65_535)}xxxxxxxxxxxxxxxx\n`,
 		);
-		execFileSync('mkfifo', [path.join(repo.worktree, 'fifo')]);
-		runGit(repo, ['add', 'a.txt', 'b.txt', 'mid.txt']);
+		runGit(repo, [
+			'add',
+			'a.txt',
+			'b.txt',
+			'lines.txt',
+			'mid.txt',
+			'exact.txt',
+			'over.txt',
+		]);
 		runGit(repo, ['commit', '--quiet', '-m', 'add: the fixture']);
 	});
 	afterEach(() => {
@@ -125,7 +131,7 @@ describe('runPublishedCommand', () => {
 			expect(
 				runPublishedCommand(
 					[
-						['git', 'grep', '-h', 'x'],
+						['git', 'grep', '-h', 'x', '--', 'mid.txt'],
 						['head', '-n', '1'],
 					],
 					{ cwd: repo.worktree },
@@ -135,56 +141,45 @@ describe('runPublishedCommand', () => {
 
 		it.skip('a final line without a newline counts', () => {
 			expect(
-				runPublishedCommand(
-					[
-						['git', 'grep', '-h', 'x[12]'],
-						['head', '-c', '5'],
-					],
-					{ cwd: repo.worktree },
-				).lineCount,
-			).toBe(2);
+				runPublishedCommand([['git', 'ls-files', '-z']], { cwd: repo.worktree })
+					.lineCount,
+			).toBe(1);
 		});
 	});
 
 	describe('boundaries', () => {
-		it.skip('grep’s no-match exit 1 is reported as an exit code, not thrown', () => {
+		it.skip('git grep’s no-match exit 1 is reported as an exit code, not thrown', () => {
 			expect(
-				runPublishedCommand([['grep', 'zzz', 'a.txt']], { cwd: repo.worktree })
+				runPublishedCommand([['git', 'grep', 'zzz']], { cwd: repo.worktree })
 					.exitCodes,
 			).toEqual([1]);
 		});
 
 		it.skip('an empty output counts no line', () => {
 			expect(
-				runPublishedCommand([['grep', 'zzz', 'a.txt']], { cwd: repo.worktree })
+				runPublishedCommand([['git', 'grep', 'zzz']], { cwd: repo.worktree })
 					.lineCount,
 			).toBe(0);
 		});
 
 		it.skip('an empty output has no first line', () => {
 			expect(
-				runPublishedCommand([['grep', 'zzz', 'a.txt']], { cwd: repo.worktree })
+				runPublishedCommand([['git', 'grep', 'zzz']], { cwd: repo.worktree })
 					.firstLines,
 			).toEqual([]);
 		});
 
-		it.skip('stage 1 reads an empty stdin, so a bare grep returns at once with no match', () => {
-			expect(
-				runPublishedCommand([['grep', 'x']], { cwd: repo.worktree }).exitCodes,
-			).toEqual([1]);
-		});
-
 		it.skip('the first lines are capped at five, each cut to 200 characters', () => {
 			expect(
-				runPublishedCommand([['grep', 'x', 'lines.txt']], {
+				runPublishedCommand([['git', 'grep', '-h', 'y', '--', 'lines.txt']], {
 					cwd: repo.worktree,
 				}).firstLines,
-			).toEqual(['x'.padEnd(200, 'a'), 'x2', 'x3', 'x4', 'x5']);
+			).toEqual(['y'.padEnd(200, 'a'), 'y2', 'y3', 'y4', 'y5']);
 		});
 
 		it.skip('the line count covers every line, past the first five', () => {
 			expect(
-				runPublishedCommand([['grep', 'x', 'lines.txt']], {
+				runPublishedCommand([['git', 'grep', '-h', 'y', '--', 'lines.txt']], {
 					cwd: repo.worktree,
 				}).lineCount,
 			).toBe(7);
@@ -192,7 +187,7 @@ describe('runPublishedCommand', () => {
 
 		it.skip('an output of exactly 1 MiB is not truncated', () => {
 			expect(
-				runPublishedCommand([['grep', 'x', 'exact.txt']], {
+				runPublishedCommand([['git', 'grep', '-h', 'x', '--', 'exact.txt']], {
 					cwd: repo.worktree,
 				}).truncated,
 			).toBe(false);
@@ -200,7 +195,7 @@ describe('runPublishedCommand', () => {
 
 		it.skip('an output of exactly 1 MiB is counted', () => {
 			expect(
-				runPublishedCommand([['grep', 'x', 'exact.txt']], {
+				runPublishedCommand([['git', 'grep', '-h', 'x', '--', 'exact.txt']], {
 					cwd: repo.worktree,
 				}).lineCount,
 			).toBe(65_536);
@@ -208,15 +203,17 @@ describe('runPublishedCommand', () => {
 
 		it.skip('an output one byte past 1 MiB is truncated', () => {
 			expect(
-				runPublishedCommand([['grep', 'x', 'over.txt']], { cwd: repo.worktree })
-					.truncated,
+				runPublishedCommand([['git', 'grep', '-h', 'x', '--', 'over.txt']], {
+					cwd: repo.worktree,
+				}).truncated,
 			).toBe(true);
 		});
 
 		it.skip('an output past 1 MiB is not counted', () => {
 			expect(
-				runPublishedCommand([['grep', 'x', 'over.txt']], { cwd: repo.worktree })
-					.lineCount,
+				runPublishedCommand([['git', 'grep', '-h', 'x', '--', 'over.txt']], {
+					cwd: repo.worktree,
+				}).lineCount,
 			).toBeNull();
 		});
 
@@ -224,7 +221,7 @@ describe('runPublishedCommand', () => {
 			expect(
 				runPublishedCommand(
 					[
-						['grep', 'x', 'over.txt'],
+						['git', 'grep', '-h', 'x', '--', 'over.txt'],
 						['wc', '-l'],
 					],
 					{ cwd: repo.worktree },
@@ -232,29 +229,32 @@ describe('runPublishedCommand', () => {
 			).toEqual([null]);
 		});
 
+		// WHY timing: no stage-1 command the grammar admits can block (the plain
+		// grep a FIFO hung is refused), so these cases set `timeoutMs: 1` against a
+		// `git grep` that spawning git alone outlasts.
 		it.skip('a stage past its time limit is killed, its exit code null', () => {
 			expect(
-				runPublishedCommand([['grep', 'x', 'fifo']], {
+				runPublishedCommand([['git', 'grep', '-c', 'x']], {
 					cwd: repo.worktree,
-					timeoutMs: 200,
+					timeoutMs: 1,
 				}).exitCodes,
 			).toEqual([null]);
 		});
 
 		it.skip('a stage past its time limit leaves the output uncounted', () => {
 			expect(
-				runPublishedCommand([['grep', 'x', 'fifo']], {
+				runPublishedCommand([['git', 'grep', '-c', 'x']], {
 					cwd: repo.worktree,
-					timeoutMs: 200,
+					timeoutMs: 1,
 				}).lineCount,
 			).toBeNull();
 		});
 
 		it.skip('a stage past its time limit is not reported truncated', () => {
 			expect(
-				runPublishedCommand([['grep', 'x', 'fifo']], {
+				runPublishedCommand([['git', 'grep', '-c', 'x']], {
 					cwd: repo.worktree,
-					timeoutMs: 200,
+					timeoutMs: 1,
 				}).truncated,
 			).toBe(false);
 		});
@@ -263,10 +263,10 @@ describe('runPublishedCommand', () => {
 			expect(
 				runPublishedCommand(
 					[
-						['grep', 'x', 'fifo'],
+						['git', 'grep', '-c', 'x'],
 						['wc', '-l'],
 					],
-					{ cwd: repo.worktree, timeoutMs: 200 },
+					{ cwd: repo.worktree, timeoutMs: 1 },
 				).exitCodes,
 			).toEqual([null]);
 		});
@@ -322,6 +322,20 @@ describe('runPublishedCommand', () => {
 			expect(() =>
 				runPublishedCommand([['sh', '-c', 'true']], { cwd: repo.worktree }),
 			).toThrow();
+		});
+
+		it.skip('a git grep option the grammar refuses throws, though its command is allowed', () => {
+			expect(() =>
+				runPublishedCommand([['git', 'grep', '-Oecho', 'x']], {
+					cwd: repo.worktree,
+				}),
+			).toThrow();
+		});
+
+		it.skip('a plain grep at the first stage throws', () => {
+			expect(() =>
+				runPublishedCommand([['grep', 'x', 'a.txt']], { cwd: repo.worktree }),
+			).toThrow('a plain grep reads untracked and ignored files');
 		});
 
 		it.skip('a git subcommand outside the grammar throws', () => {

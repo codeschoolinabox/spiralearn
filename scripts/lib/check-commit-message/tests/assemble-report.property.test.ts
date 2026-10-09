@@ -44,4 +44,39 @@ describe('assembleReport — properties', () => {
 			),
 		);
 	});
+
+	it.skip('the text holds one printed line per finding, whatever a path holds', () => {
+		fc.assert(
+			fc.property(
+				fc.array(
+					fc.record({
+						path: fc.oneof(
+							fc.string({ unit: 'binary' }),
+							fc.string({
+								unit: fc.constantFrom(
+									'a',
+									'/',
+									'\n',
+									'\r',
+									'\u0085',
+									'\u2028',
+									'\u2029',
+								),
+							}),
+						),
+						line: fc.constant(null),
+						check: fc.constant('pin' as const),
+						severity: fc.constantFrom('error' as const, 'advisory' as const),
+						message: fc.constant('removed'),
+					}),
+					{ minLength: 1, maxLength: 5 },
+				),
+				(findings) => {
+					expect(
+						assembleReport(findings).text.split(/[\n\r\u0085\u2028\u2029]/),
+					).toHaveLength(findings.length);
+				},
+			),
+		);
+	});
 });

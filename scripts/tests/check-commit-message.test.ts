@@ -101,7 +101,9 @@ describe('check-commit-message as the commit-msg hook', () => {
 			misquotedWithTable = commitWith(repo, ['a.txt'], MISQUOTED, {
 				GOVERNANCE_RULINGS_TABLE: table,
 			});
-			misquotedWithoutTable = commitWith(repo, ['a.txt'], MISQUOTED);
+			misquotedWithoutTable = commitWith(repo, ['a.txt'], MISQUOTED, {
+				GOVERNANCE_RULINGS_TABLE: '',
+			});
 			writeWorktreeFile(repo, 'b.txt', 'b\n');
 			unreadableTable = commitWith(repo, ['b.txt'], MATCHED, {
 				GOVERNANCE_RULINGS_TABLE: missing,
@@ -282,6 +284,10 @@ describe('check-commit-message as the commit-msg hook', () => {
 
 		it.skip('a body with a review line passes', () => {
 			expect(withReviewLine.status).toBe(0);
+		});
+
+		it.skip('with the table variable unset, the ruling-label advisory is printed', () => {
+			expect(withReviewLine.stderr).toContain('advisory [ruling-label]');
 		});
 
 		it.skip('a staged trigger path with no trace pass line is blocked', () => {

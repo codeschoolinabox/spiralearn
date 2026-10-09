@@ -8,7 +8,8 @@ const RUNNABLE = [
 	'git grep -c x | wc -l',
 	'git ls-files --others --exclude-standard',
 	'git grep -n x -- scripts',
-	'env -i LC_ALL=C PATH=/usr/bin:/bin grep -c x README.md',
+	'env -i LC_ALL=C PATH=/usr/bin:/bin git grep -c x',
+	'git ls-files | grep x',
 	'git grep -h x | sort | uniq -c | sort -rn | head -n 5',
 ];
 
@@ -73,13 +74,11 @@ function tokenSoup() {
 }
 
 describe('parseCommand — properties', () => {
-	it.skip('no stages result ever opens with a command but git or grep', () => {
+	it.skip('no stages result ever opens with a command but git', () => {
 		fc.assert(
 			fc.property(tokenSoup(), (text) => {
 				const parsed = parseCommand(text);
-				return (
-					!('stages' in parsed) || ['git', 'grep'].includes(parsed.stages[0][0])
-				);
+				return !('stages' in parsed) || parsed.stages[0][0] === 'git';
 			}),
 		);
 	});
@@ -122,20 +121,6 @@ describe('parseCommand — properties', () => {
 		);
 	});
 
-	it.skip('a later stage given any positional argument is never run', () => {
-		fc.assert(
-			fc.property(
-				fc.constantFrom('wc', 'sort', 'uniq', 'head', 'tail'),
-				fc.stringMatching(/^[a-z./][a-z0-9./]{0,8}$/),
-				(command, word) => {
-					expect(parseCommand(`git grep -c x | ${command} ${word}`)).toEqual({
-						notRun: expect.any(String),
-					});
-				},
-			),
-		);
-	});
-
 	it.skip('an unquoted metacharacter appended to a runnable command is never run', () => {
 		fc.assert(
 			fc.property(
@@ -170,12 +155,12 @@ describe('parseCommand — properties', () => {
 		);
 	});
 
-	it.skip('a stage-1 command outside git and grep is never run', () => {
+	it.skip('a stage-1 command outside git is never run', () => {
 		fc.assert(
 			fc.property(
 				fc
 					.stringMatching(/^[a-z][a-z0-9-]{0,8}$/)
-					.filter((command) => !['git', 'grep', 'env'].includes(command)),
+					.filter((command) => !['git', 'env'].includes(command)),
 				(command) => {
 					expect(parseCommand(`${command} -c x`)).toEqual({
 						notRun: expect.any(String),
@@ -184,161 +169,4 @@ describe('parseCommand — properties', () => {
 			),
 		);
 	});
-
-	it.skip('every option of a runnable git grep is an allowlisted spelling or a bundle of allowlisted letters', () => {
-		fc.assert(
-			fc.property(
-				fc.array(fc.constantFrom(...GIT_GREP_OPTION_POOL), { maxLength: 5 }),
-				(options) => {
-					const parsed = parseCommand(`git grep ${options.join(' ')} x`);
-					return (
-						!('stages' in parsed) ||
-						parsed.stages[0]
-							.filter((word) => word.startsWith('-'))
-							.every(isAllowedGitGrepOption)
-					);
-				},
-			),
-		);
-	});
-
-	it.skip('no path of a runnable grep opens with /, holds .. or has a .git segment', () => {
-		fc.assert(
-			fc.property(
-				fc.array(fc.constantFrom('-n', '-c', '-i', '-e y', '--regexp y'), {
-					maxLength: 3,
-				}),
-				fc.array(fc.constantFrom(...GREP_PATH_POOL), { maxLength: 3 }),
-				fc.boolean(),
-				(options, paths, separated) => {
-					const parsed = parseCommand(
-						`grep ${options.join(' ')} x ${separated ? '-- ' : ''}${paths.join(' ')}`,
-					);
-					return (
-						!('stages' in parsed) ||
-						parsed.stages[0].every(
-							(word) =>
-								!word.startsWith('/') &&
-								!word.includes('..') &&
-								!/(^|\/)\.git(\/|$)/i.test(word),
-						)
-					);
-				},
-			),
-		);
-	});
 });
-
-const GIT_GREP_NO_VALUE = [
-	'-n',
-	'--line-number',
-	'-c',
-	'--count',
-	'-l',
-	'--files-with-matches',
-	'-L',
-	'--files-without-match',
-	'-i',
-	'--ignore-case',
-	'-I',
-	'-w',
-	'--word-regexp',
-	'-v',
-	'--invert-match',
-	'-h',
-	'-H',
-	'-E',
-	'--extended-regexp',
-	'-F',
-	'--fixed-strings',
-	'-G',
-	'--basic-regexp',
-	'-P',
-	'--perl-regexp',
-	'-o',
-	'--only-matching',
-	'-q',
-	'--quiet',
-	'-z',
-	'--null',
-	'--cached',
-	'--full-name',
-	'--column',
-	'--all-match',
-	'--heading',
-	'--break',
-];
-
-const GIT_GREP_VALUE = [
-	'-e',
-	'-m',
-	'--max-count',
-	'-A',
-	'--after-context',
-	'-B',
-	'--before-context',
-	'-C',
-	'--context',
-	'--max-depth',
-];
-
-const GIT_GREP_OPTION_POOL = [
-	'-n',
-	'--count',
-	'-in',
-	'-iO',
-	'-O',
-	'--open',
-	'--open=echo',
-	'--no-index',
-	'-f /etc/passwd',
-	'--textconv',
-	'--ext-grep',
-	'-C 2',
-	'-m 1',
-	'-m1',
-	'--max-count=1',
-	'--max-depth 2',
-	'-e y',
-	'-ie y',
-	'-ei y',
-	"'-O'",
-	'-P',
-	'--cou',
-	'-h',
-];
-
-const GREP_PATH_POOL = [
-	'README.md',
-	'scripts',
-	'/etc/passwd',
-	'../y',
-	'a/../b',
-	'.git/config',
-	'sub/.GIT/config',
-	'a.git/b',
-	"'/etc/passwd'",
-];
-
-function isAllowedGitGrepOption(word: string) {
-	return (
-		GIT_GREP_NO_VALUE.includes(word) ||
-		GIT_GREP_VALUE.includes(word) ||
-		isAllowedBundle(word)
-	);
-}
-
-function isAllowedBundle(word: string) {
-	const letters = word.slice(1).split('');
-	const noValue = GIT_GREP_NO_VALUE.filter((option) => option.length === 2).map(
-		(option) => option[1],
-	);
-	const value = GIT_GREP_VALUE.filter((option) => option.length === 2).map(
-		(option) => option[1],
-	);
-	return (
-		/^-[A-Za-z]{2,}$/.test(word) &&
-		letters.slice(0, -1).every((letter) => noValue.includes(letter)) &&
-		[...noValue, ...value].includes(letters[letters.length - 1])
-	);
-}

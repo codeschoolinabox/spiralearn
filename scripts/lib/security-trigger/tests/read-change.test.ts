@@ -564,6 +564,78 @@ describe('readChange', () => {
 		});
 	});
 
+	describe('a staged gitlink a working-tree .gitmodules sets to ignore = all', () => {
+		let repo: TempRepo;
+
+		beforeAll(() => {
+			repo = createTempRepo([]);
+			writeWorktreeFile(repo, 'a.txt', 'a\n');
+			runGit(repo, ['add', 'a.txt']);
+			runGit(repo, ['commit', '--quiet', '-m', 'base']);
+			writeWorktreeFile(
+				repo,
+				'.gitmodules',
+				'[submodule "lib"]\n\tpath = vendor/lib\n\turl = ./lib\n\tignore = all\n',
+			);
+			runGit(repo, [
+				'update-index',
+				'--add',
+				'--cacheinfo',
+				`160000,${'a'.repeat(40)},vendor/lib`,
+			]);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('the gitlink is still listed', () => {
+			expect(readChange({ kind: 'staged' }, inRepo(repo)).files).toEqual([
+				{
+					path: 'vendor/lib',
+					status: 'added',
+					newMode: '160000',
+					newObject: 'a'.repeat(40),
+					isBinary: false,
+					addedLines: [],
+				},
+			]);
+		});
+	});
+
+	describe('a commit a local replace ref swaps for another', () => {
+		let repo: TempRepo;
+		let replacedSha: string;
+
+		beforeAll(() => {
+			repo = createTempRepo([]);
+			writeWorktreeFile(repo, 'a.txt', 'a\n');
+			runGit(repo, ['add', 'a.txt']);
+			runGit(repo, ['commit', '--quiet', '-m', 'root']);
+			writeWorktreeFile(repo, 'a.txt', 'a\nb\n');
+			runGit(repo, ['add', 'a.txt']);
+			runGit(repo, ['commit', '--quiet', '-m', 'replaced']);
+			replacedSha = headSha(repo);
+			writeWorktreeFile(repo, 'c.txt', 'c\n');
+			runGit(repo, ['add', 'c.txt']);
+			runGit(repo, ['commit', '--quiet', '-m', 'stand-in']);
+			runGit(repo, ['replace', replacedSha, headSha(repo)]);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('the commit’s own content is read, never the replacement’s', () => {
+			expect(
+				readChange({ kind: 'commit', sha: replacedSha }, inRepo(repo)).files,
+			).toEqual([
+				{
+					path: 'a.txt',
+					status: 'modified',
+					newMode: '100644',
+					newObject: '422c2b7ab3b3c668038da977e4e93a5fc623169c',
+					isBinary: false,
+					addedLines: [{ line: 2, text: 'b' }],
+				},
+			]);
+		});
+	});
+
 	describe('staged, a file named like a glob', () => {
 		let repo: TempRepo;
 

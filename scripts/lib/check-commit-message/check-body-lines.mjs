@@ -13,7 +13,11 @@
  *   or `trace`. A line with no such key reads `trace`, the default, so
  *   `nosecurity: off` sets nothing. Any other value, an empty one included →
  *   one `pass-line` `error` naming the value and `off`, `diff` and `trace`,
- *   and no pass line is then required, the level being unknown.
+ *   and no pass line is then required, the level being unknown. A line
+ *   carrying the key more than once has no level either, whatever the values —
+ *   `off` then `trace`, or `trace` twice: one key per line — → one
+ *   `pass-line` `error` naming the repeated key, and no pass line is then
+ *   required.
  * - **Review line** — a body line, read as written, whose first non-blank
  *   text is a review's name — `checklist` and a digit from 1 to 8 followed
  *   by a non-digit, `implementation audit`, `test strategy`,
@@ -53,7 +57,8 @@
  *      review is `checklist 6` and whose run is `fresh` → `review-line`
  *      `error`, naming every governance document, its fix
  *      `checklist 6, fresh: <verdict> <n>%`;
- *   3. the security level's own `error`, above, when its value is unknown;
+ *   3. the security level's own `error`, above, when its value is unknown or
+ *      its key repeated;
  *   4. `triggerResult.reasons` non-empty, the level `diff` or `trace`, and no
  *      pass line at that level or above → `pass-line` `error`, naming each
  *      reason's kind and path, its fix `security <level> (staged): <verdict>

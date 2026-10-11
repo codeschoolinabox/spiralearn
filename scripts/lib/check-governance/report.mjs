@@ -1,5 +1,5 @@
 /**
- * The Report phase (scripts/DOCS.md § Phases, step 6): findings grouped by
+ * The Report phase (scripts/DOCS.md § Phases, step 5): findings grouped by
  * document in corpus order, line order within a document with
  * whole-document (null-line) findings first; any error-severity finding
  * sets exit 1, advisories never do. Every path and every message prints

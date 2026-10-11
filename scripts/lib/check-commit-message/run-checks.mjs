@@ -74,7 +74,7 @@ const WORD_CEILING = 250;
 const PIN_CHANGE_LINE = /^\s*pin-change:\s*\S/;
 
 const SETTINGS_LINE_FIX =
-	"no settings line in the body; add one: work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: fresh · security: trace · prospective (the human's dials, an unset one at its default)";
+	"no settings line in the body; add one: work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: fresh · security: off · prospective (the human's dials, an unset one at its default)";
 
 const PIN_FIX =
 	"the commit removes pin markers; add a body line `pin-change: <the human's sign-off, cited>`";

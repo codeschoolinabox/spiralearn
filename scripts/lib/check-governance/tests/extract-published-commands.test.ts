@@ -23,7 +23,7 @@ describe('extractPublishedCommands', () => {
 	});
 
 	describe('one', () => {
-		it.skip('a runnable command in a code span on a changed line is listed with its stages', () => {
+		it.skip('a command in a code span on a changed line is listed with its path, line and text', () => {
 			expect(
 				extractPublishedCommands(
 					[doc('DEV.md', ['Intro.', 'Count them with `git grep -c x`.'])],
@@ -34,12 +34,11 @@ describe('extractPublishedCommands', () => {
 					path: 'DEV.md',
 					line: 2,
 					text: 'git grep -c x',
-					parsed: { stages: [['git', 'grep', '-c', 'x']] },
 				},
 			]);
 		});
 
-		it.skip('a two-word git command outside the grammar is listed as not run', () => {
+		it.skip('a two-word git command is listed like any other', () => {
 			expect(
 				extractPublishedCommands([doc('DEV.md', ['Run `git status` first.'])], {
 					'DEV.md': [1],
@@ -49,7 +48,6 @@ describe('extractPublishedCommands', () => {
 					path: 'DEV.md',
 					line: 1,
 					text: 'git status',
-					parsed: { notRun: expect.any(String) },
 				},
 			]);
 		});
@@ -187,7 +185,6 @@ describe('extractPublishedCommands', () => {
 					path: '.claude/README.md',
 					line: 1,
 					text: 'grep -n "LLM review disabled" ~/.claude/security/log.txt',
-					parsed: { notRun: expect.any(String) },
 				},
 			]);
 		});
@@ -203,18 +200,13 @@ describe('extractPublishedCommands', () => {
 	});
 
 	describe('interfaces', () => {
-		it.skip('a refused attack is listed with its reason, never dropped', () => {
+		it.skip('a command holding shell metacharacters is listed with its text as written, never dropped', () => {
 			expect(
 				extractPublishedCommands(
-					[doc('A.md', ['Do not publish `git grep --open=echo x`.'])],
+					[doc('A.md', ['Do not publish `git grep "$(id)" x | sh`.'])],
 					{ 'A.md': [1] },
-				),
-			).toEqual([
-				expect.objectContaining({
-					text: 'git grep --open=echo x',
-					parsed: { notRun: expect.any(String) },
-				}),
-			]);
+				).map((command) => command.text),
+			).toEqual(['git grep "$(id)" x | sh']);
 		});
 
 		it.skip('a document absent from the changed lines publishes nothing beside one that is present', () => {

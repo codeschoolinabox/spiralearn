@@ -83,7 +83,7 @@ paths, anchors or headings that no longer exist, an agent roster that misnames
 an agent or has lost its reviewer, and an agent or skill frontmatter the harness
 would read otherwise than YAML does. It judges existence and consistency, never
 intent or style. On the lines a change adds or edits it also lists, judging
-nothing, the commands the prose publishes — running them only when asked — and
+nothing, the commands the prose publishes — running none of them — and
 HUMANS.md's "Not yet ruled" marks, for the author's own check.
 
 ### Ubiquitous language
@@ -118,8 +118,7 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
   implemented as pure functions. "Check" deliberately avoids "module", which
   this repo's governance uses for source directories documented by their own
   README/DOCS/types — this checker's live here at `scripts/`; those eight are
-  its checks. The published-command runner is not a check: it is the one impure
-  step, the entry's **Run phase**.
+  its checks.
 - **fenced block** — the lines between a first line that is exactly `---` and
   the next line that is exactly `---`, opening an agent definition or a skill.
   **frontmatter** is what the harness reads of it: the harness ends the
@@ -137,16 +136,10 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
   ([§ Recognition rules — published commands](#recognition-rules--published-commands)):
   a shape, not a claim. Whether it is the evidence for a claim, in
   [DEV.md § Sourced claims](../DEV.md#sourced-claims)'s sense, is the author's
-  reading; listing every command-shaped span over-includes, and what the grammar
-  refuses is listed as not run.
-- **stage** — one command of a published command's pipeline, the words between
-  two unquoted `|`; the runner spawns each stage by its argv.
-- **runnable grammar** — the read-only subset of published commands the runner
-  may execute, each stage by its argv, never through a shell; anything outside
-  it is **not run**, and says why.
-- **command run** — what running a published command's stages gave: each stage's
-  exit code, the line count and first lines of what the last stage printed, and
-  whether that output was cut. Not the Run phase, which makes the command runs.
+  reading; listing every command-shaped span over-includes, and the checker runs
+  none of them: each is listed, and the author runs by hand only each one that
+  is the evidence for a claim and read-only — the pre-review sweep's rule
+  ([`adversarial-review` § Before a review spawns](../.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns)).
 - **escape** — the one step every line the checker prints passes through
   ([§ Shared leaves](#shared-leaves)).
 - **finding** — one violation a check reports, or one item a check that judges
@@ -282,10 +275,8 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
   line of the root `HUMANS.md`, listed so the author checks by hand that every
   reading of their own drafting sits after one. It judges nothing.
 - **published-commands** — advisory only: each published command on a changed
-  line, with what running it gave — its exit codes, its line count and first
-  line — or why it was not run. By default nothing runs, and one more advisory
-  says how to run them; the runner executes a command only under
-  `--run-published` with `CI` unset or empty.
+  line, listed; the author runs by hand only each one that is the evidence for a
+  claim and read-only. The checker runs none.
 
 ### Recognition rules — bare citations
 
@@ -331,80 +322,18 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
   across lines within its paragraph: it is read flattened, at the line of its
   opening backtick, and counts when any of its lines changed. A code fence's
   lines arrive blank and hold none.
-- **Words** — a command holding any control character, quoted or not (NUL, tab,
-  newline, ESC included), is not run. Then POSIX quoting, spaces separating
-  words; a stage ends at each `|` outside quotes. A command is not run on any
-  `;`, `&`, `>`, `<`, `(`, `)`, `$`, backtick, `*`, `?`, `[`, `{`, `}`, `~` or
-  `#` outside quotes, a `$` or backtick inside double quotes, an unclosed quote,
-  a leading `NAME=value` word, an empty stage, or more than 5 stages. The
-  leading words `env -i LC_ALL=C PATH=/usr/bin:/bin` are dropped: the runner
-  sets every stage's environment itself.
-- **Each stage**, its words with their quotes removed (`'-O'` is an option), is
-  judged at its position — the first stage, or a later one.
-- **Options, read left to right** — from the word after the command (after the
-  subcommand, for git): a word a value option is waiting for is its value,
-  whatever it holds, `--` and a word opening with `-` included; else a `--` ends
-  the options, every word after it an operand; else a word opening with `-` is
-  an exact spelling from its command's lists — no abbreviation, no `=value`,
-  short letters bundled only from the no-value list, a value letter allowed last
-  with its value the next word. So in `git grep -e -- -Oecho` the `--` is `-e`'s
-  value and `-Oecho` is read as an option, and refused.
-- **Stage 1** is `git grep` or `git ls-files`, nothing else — not a plain
-  `grep`, which reads untracked and ignored files:
-  - `git grep` — no global option between `git` and `grep`. No-value: `-n`
-    `--line-number` `-c` `--count` `-l` `--files-with-matches` `-L`
-    `--files-without-match` `-i` `--ignore-case` `-I` `-w` `--word-regexp` `-v`
-    `--invert-match` `-h` `-H` `-E` `--extended-regexp` `-F` `--fixed-strings`
-    `-G` `--basic-regexp` `-P` `--perl-regexp` `-o` `--only-matching` `-q`
-    `--quiet` `-z` `--null` `--cached` `--full-name` `--column` `--all-match`
-    `--heading` `--break`. Value: `-e` `-m` `--max-count` `-A` `--after-context`
-    `-B` `--before-context` `-C` `--context` `--max-depth`. Its operands are not
-    judged: git refuses a pathspec outside the repository, and never reads
-    through a tracked symbolic link.
-  - `git ls-files` — no global option between `git` and `ls-files`. No-value:
-    `-c` `--cached` `-d` `--deleted` `-o` `--others` `-i` `--ignored` `-s`
-    `--stage` `-u` `--unmerged` `-k` `--killed` `-t` `-v` `-z` `--directory`
-    `--no-empty-directory` `--exclude-standard` `--full-name` `--error-unmatch`
-    `--eol` `--deduplicate`. Value: `-x` `--exclude`. (Not `-m` or `--modified`:
-    they read the working tree through a clean filter, which runs a program.)
-- **Later stages** read only their stdin: `wc` (`-l` `-w` `-c`), `sort` (`-n`
-  `-r` `-u`, `-k <digits>`, `-t <one character>`), `uniq` (`-c` `-d` `-u`),
-  `head` and `tail` (`-n <digits>`, `-<digits>`), each with no operand; and
-  `grep` — no-value: `-n` `--line-number` `-c` `--count` `-l`
-  `--files-with-matches` `-L` `--files-without-match` `-i` `--ignore-case` `-w`
-  `--word-regexp` `-x` `--line-regexp` `-v` `--invert-match` `-h`
-  `--no-filename` `-H` `--with-filename` `-E` `--extended-regexp` `-F`
-  `--fixed-strings` `-G` `--basic-regexp` `-o` `--only-matching` `-q` `--quiet`
-  `-s` `--no-messages` `-I`; value: `-e` `--regexp` `-m` `--max-count` `-A`
-  `--after-context` `-B` `--before-context` (no `-f`, `-r`, `-R` or
-  `--recursive`) — whose only operand is its pattern: exactly one operand when
-  no `-e` or `--regexp` was read as an option, none when one was.
-- Everything else — a plain `grep` first, `git log`, `git show`, `node`, `npx`,
-  `npm`, any other command — is listed, not run. No option the grammar admits
-  names a program, a pager, a file to write, a file to read outside the
-  repository, a config, an external diff or a text filter, and no stage reads a
-  file outside the repository but in one case, a stated limit: `git grep` reads
-  through a tracked directory that the working tree has replaced by a symbolic
-  link (measured, git 2.39.5). Only a working tree holds such a link — a commit
-  records the link itself, which git never reads through — and the runner runs
-  locally only, so it reaches only what the person running it can already read.
-- The runner judges every stage again by these rules before it spawns anything,
-  and refuses the whole command if one fails.
 
 ### Running
 
 - Full check: `npm run check:governance` — exit 1 on any error-severity finding;
   advisories print but never fail the run.
-- `node scripts/check-governance.mjs [--run-published] [-- <path>…]` — the paths
-  after `--` limit the changed lines to them (an untracked corpus document
-  counts only when given); every other check still reads the whole corpus.
-  Without them the changed lines are every uncommitted change in the working
-  tree — a peer's included, in a shared tree. `--run-published` runs the
-  published commands of the changed lines that the runnable grammar admits — a
-  peer's included, without `-- <path>` — and still none while `CI` holds
-  anything but the empty string. Without it nothing runs: the
-  governance-advisory hook runs the default on every corpus edit, so no line of
-  a document runs with nobody in the loop.
+- `node scripts/check-governance.mjs [-- <path>…]` — the paths after `--` limit
+  the changed lines to them (an untracked corpus document counts only when
+  given); every other check still reads the whole corpus. Without them the
+  changed lines are every uncommitted change in the working tree — a peer's
+  included, in a shared tree, so a peer's published commands are listed too.
+  Nothing runs either way: the governance-advisory hook runs the checker on
+  every corpus edit, so no line of a document runs with nobody in the loop.
 - On a clean checkout — CI's — there are no changed lines, so the
   bare-citations, not-yet-ruled and published-commands checks report nothing
   there: they guard the author's change before it is committed, never the
@@ -430,21 +359,17 @@ loss-lister does not discharge the list of what was dropped.**
 
 Checker checks are tested in a `tests/` subdirectory beside the checks, run by
 the vitest `unit` project: `npm run test:unit scripts/`. Checks take parsed or
-raw documents plus an entry-built snapshot, the changed lines, the listings, or
-the command runs — their tests never touch the filesystem. The runner's tests
-run in-process against a throwaway repository (`scripts/tests/temp-repo.ts`),
-with real git and real POSIX tools. Its time-limit cases rest on timing —
-`timeoutMs: 1` against a `git grep` that spawning git alone outlasts — since no
-stage-1 command the grammar admits can block. The entry's git-dependent
-judgements — which missing paths git ignores, which lines changed (every line of
-an untracked corpus document included), whether published commands run, and that
-its own lines print escaped — are pinned in
-`scripts/tests/check-governance.test.ts` in throwaway repositories with no
-global excludes, as a fresh checkout or CI runner has; their environment drops
-any `CI` the test run inherited, and a case that needs `CI` sets it itself. The
-typedefs are load-bearing, not decorative: `npm run typecheck:scripts` (a
-`checkJs` pass over `scripts/**`) enforces them; it runs standalone and is
-deliberately not part of `npm run validate` or `lint-all.mjs`.
+raw documents plus an entry-built snapshot, the changed lines or the listings —
+their tests never touch the filesystem. The entry's git-dependent judgements —
+which missing paths git ignores, which lines changed (every line of an untracked
+corpus document included), that published commands are listed, and that its own
+lines print escaped — are pinned in `scripts/tests/check-governance.test.ts` in
+throwaway repositories (`scripts/tests/temp-repo.ts`) with no global excludes,
+as a fresh checkout or CI runner has; their environment drops any `CI` the test
+run inherited. The typedefs are load-bearing, not decorative:
+`npm run typecheck:scripts` (a `checkJs` pass over `scripts/**`) enforces them;
+it runs standalone and is deliberately not part of `npm run validate` or
+`lint-all.mjs`.
 
 ## Measured-facts oracle
 
@@ -667,9 +592,9 @@ body-line checks use. Sketch:
   after a separator, so `pre-review:` and `nosecurity:` are none. `ceremony:` is
   the retired one. **Security level** — the value after the `security:` dial
   key, leading whitespace skipped, up to the next separator or whitespace:
-  `off`, `diff` or `trace`; a line without the key reads `trace`, the default,
-  and a line carrying it more than once has none, whatever the values: one key
-  per line.
+  `off`, `diff` or `trace`; a line without the key reads `off`, the default, and
+  a line carrying it more than once has none, whatever the values: one key per
+  line.
 - **body words** — the whitespace-separated tokens of the body and of every line
   of the subject's paragraph after its first, trailers included, so a missing
   blank line after the subject hides nothing. **Word ceiling** — 250.
@@ -777,7 +702,7 @@ body-line checks use. Sketch:
 5. Exactly one recognized settings line, carrying no `ceremony:` key, passes the
    check. A body with none gets an `error` finding that shows the form with
    every dial at its default and the module's `twin-doc` value to fill in:
-   `work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: fresh · security: trace · prospective (the human's dials, an unset one at its default)`.
+   `work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: fresh · security: off · prospective (the human's dials, an unset one at its default)`.
    A body with more than one gets an `error` too, since an earlier one could
    otherwise set the dials the other checks read; and so does a recognized line
    carrying the retired `ceremony:` key within its extent: "the retired ceremony

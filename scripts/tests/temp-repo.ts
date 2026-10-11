@@ -191,9 +191,9 @@ function run(
 // inherits GIT_DIR / GIT_INDEX_FILE / GIT_WORK_TREE, which would point the
 // throwaway git at this repository; the config and pathspec variables would
 // reshape its output. The two hook-control variables go so a case sets them
-// deliberately or not at all, and so do `CI` and `GOVERNANCE_RULINGS_TABLE`,
-// which the checkers read: a run under CI, or with the table set, would
-// otherwise change what every case judges.
+// deliberately or not at all, and so do `GOVERNANCE_RULINGS_TABLE`, which the
+// commit-message checker reads, and `CI`, dropped defensively: a run under CI,
+// or with the table set, must not change what any case judges.
 export function isolatedEnvironment(repo: TempRepo): NodeJS.ProcessEnv {
 	const inherited = Object.fromEntries(
 		Object.entries(process.env).filter(([name]) => isInheritable(name)),

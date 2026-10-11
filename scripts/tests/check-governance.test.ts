@@ -248,9 +248,9 @@ describe('check-governance on changed lines', () => {
 	});
 });
 
-// WHY CI is set by the cases that need it: the runner must never execute a
-// published command under CI, and an empty CI reads as unset; the temporary
-// repository's environment drops any CI the test run inherited.
+// WHY nothing here passes a flag: the checker lists each published command
+// for the author to run by hand and runs none of them, so no line of a
+// document runs with nobody in the loop.
 describe('check-governance with published commands on changed lines', () => {
 	let repo: TempRepo;
 	const override = String.fromCodePoint(0x202e);
@@ -261,74 +261,25 @@ describe('check-governance with published commands on changed lines', () => {
 		writeWorktreeFile(
 			repo,
 			'CLAUDE.md',
-			`# Probe\n\nNothing here.\nCount with \`git grep -c Verification\`.\nNever \`git grep --open=echo x\`.\nMissing: \`git ls-files --error-unmatch -- '${override}x'\`.\n`,
+			`# Probe\n\nNothing here.\nCount with \`git grep -c Verification\`.\nMissing: \`git ls-files --error-unmatch -- '${override}x'\`.\n`,
 		);
 	});
 	afterAll(() => removeTempRepo(repo));
 
-	it.skip('by default lists the commands, not run, and says how to run them', () => {
+	it.skip('lists each command for the author to run by hand', () => {
 		expect(runEntry(repo, 'check-governance.mjs').stdout).toContain(
-			'published commands listed, not run: pass --run-published, with CI unset',
+			'published command `git grep -c Verification` — listed, not run: run it by hand only if it is the evidence for a claim and read-only',
 		);
-	});
-
-	it.skip('by default runs no command', () => {
-		expect(runEntry(repo, 'check-governance.mjs').stdout).not.toContain(
-			'first line: CLAUDE.md:1',
-		);
-	});
-
-	it.skip('with --run-published and CI unset runs a runnable command', () => {
-		expect(
-			runEntry(repo, 'check-governance.mjs', ['--run-published']).stdout,
-		).toContain('first line: CLAUDE.md:1');
-	});
-
-	it.skip('with --run-published and CI empty, which reads as unset, runs a runnable command', () => {
-		expect(
-			runEntry(repo, 'check-governance.mjs', ['--run-published'], { CI: '' })
-				.stdout,
-		).toContain('first line: CLAUDE.md:1');
-	});
-
-	it.skip('with --run-published and CI set runs no command', () => {
-		expect(
-			runEntry(repo, 'check-governance.mjs', ['--run-published'], {
-				CI: 'true',
-			}).stdout,
-		).not.toContain('first line: CLAUDE.md:1');
-	});
-
-	it.skip('with --run-published and CI set still lists the commands as not run', () => {
-		expect(
-			runEntry(repo, 'check-governance.mjs', ['--run-published'], {
-				CI: 'true',
-			}).stdout,
-		).toContain('published commands listed, not run');
-	});
-
-	it.skip('with --run-published, a pager option in a published git grep is not run', () => {
-		expect(
-			runEntry(repo, 'check-governance.mjs', ['--run-published']).stdout,
-		).toContain('`git grep --open=echo x` — not run:');
 	});
 
 	it.skip('published commands are advisories, so a corpus otherwise clean exits 0', () => {
-		expect(
-			runEntry(repo, 'check-governance.mjs', ['--run-published']).status,
-		).toBe(0);
+		expect(runEntry(repo, 'check-governance.mjs').status).toBe(0);
 	});
 
-	it.skip('with --run-published, a command git complains about leaves nothing of it on the entry’s stderr', () => {
-		expect(
-			runEntry(repo, 'check-governance.mjs', ['--run-published']).stderr,
-		).not.toContain(override);
-	});
-
-	it.skip('with --run-published, the command that ran prints escaped', () => {
-		expect(
-			runEntry(repo, 'check-governance.mjs', ['--run-published']).stdout,
-		).toContain("git ls-files --error-unmatch -- '\\u{202e}x'");
+	it.skip('a listed command prints escaped', () => {
+		expect(runEntry(repo, 'check-governance.mjs').stdout).toContain(
+			"git ls-files --error-unmatch -- '\\u{202e}x'",
+		);
 	});
 });
 

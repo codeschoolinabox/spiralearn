@@ -76,27 +76,19 @@ the shared leaves' ([§ Shared leaves](#shared-leaves)), imported one way.
    the repo's NodeNext import convention writes `.js` specifiers for `.ts`
    sources. It also makes the two listings, both pure, from the parsed documents
    and the changed lines: the bare citations, each with its cited file, and the
-   published commands, each read by the runnable grammar as runnable or refused.
-   Load, Resolve and Run are the ONLY phases that touch the filesystem, git,
-   `package.json`, or a process.
-4. **Run** — only under `--run-published`, and only while `CI` is unset or
-   empty: each listed command the runnable grammar admits runs, stage by stage,
-   each stage by its argv and never through a shell, with an empty first stdin,
-   a pinned environment, a time limit per stage and a cap on its output; what it
-   gave is a command run, plain data for the published-commands check. Otherwise
-   nothing runs, and the check says how to run them.
-5. **Check** — each check (links, roster, claims, headings) maps parsed
+   published commands. Load and Resolve are the ONLY phases that touch the
+   filesystem, git, `package.json`, or a process.
+4. **Check** — each check (links, roster, claims, headings) maps parsed
    documents plus the snapshot to findings (the headings check consumes the
    baseline corpus instead of the snapshot — its second input is documents, not
    facts). The frontmatter check reads the documents raw; the bare-citations
    check reads the bare citations plus the cited files' headings; the
    not-yet-ruled check reads parsed HUMANS.md plus its changed lines; the
-   published-commands check reads the listed commands plus their command runs,
-   or the fact that none ran. Checks are pure: same input, same findings; they
-   never import fs/git/process — all ground truth arrives as the snapshot's
-   data, the baseline corpus, the changed lines, the listings, or the command
-   runs.
-6. **Report** — findings merge and print grouped by document, in corpus order
+   published-commands check reads the listed commands, and runs none. Checks are
+   pure: same input, same findings; they never import fs/git/process — all
+   ground truth arrives as the snapshot's data, the baseline corpus, the changed
+   lines, or the listings.
+5. **Report** — findings merge and print grouped by document, in corpus order
    then line order, every path and message escaped; any error-severity finding
    sets exit 1, advisories never do.
 
@@ -123,13 +115,9 @@ flowchart TD
     C -->|headings of the cited files| D
     C -->|not-yet-ruled check: parsed HUMANS.md| D
     L -->|not-yet-ruled check: its changed lines| D
-    C -->|list code-span commands on changed lines| PC[published commands, each runnable or refused]
+    C -->|list code-span commands on changed lines| PC[published commands]
     L -->|list code-span commands on changed lines| PC
-    PC --> Q{run asked, CI unset or empty?}
-    Q -->|yes · runnable ones run by argv, pinned environment, time limit, output cap| CR[command runs]
-    Q -->|no · nothing runs| D
-    PC -->|published-commands check: the listing| D
-    CR -->|published-commands check: the runs| D
+    PC -->|published-commands check: the listing, none run| D
     D -->|merge, group by document, escape| E[report]
     E -->|any error severity| F[exit 1]
     E -->|advisories only, or clean| G[exit 0]
@@ -161,12 +149,11 @@ flowchart TD
 ### Constraints
 
 - Checks are pure functions over parsed documents (raw documents, for the
-  frontmatter check) plus the snapshot, the changed lines, the listings or the
-  command runs — Load, Resolve and Run (the entry, and the one runner it calls)
-  own all ground-truth access (fs, git, `package.json`, `node_modules/.bin`,
-  processes); the snapshot, the changed lines, the listings and the command runs
-  are plain data (no live resolvers), so fixtures are literals and checks judge
-  without looking anything up.
+  frontmatter check) plus the snapshot, the changed lines or the listings — Load
+  and Resolve (the entry) own all ground-truth access (fs, git, `package.json`,
+  `node_modules/.bin`, processes); the snapshot, the changed lines and the
+  listings are plain data (no live resolvers), so fixtures are literals and
+  checks judge without looking anything up.
 - The changed lines come from git's plumbing, never its porcelain, because a
   porcelain diff's configuration — an external diff, a text filter, rename
   detection, colour, other path prefixes — can reshape a patch: the raw listing
@@ -210,8 +197,8 @@ flowchart TD
   are blind on a clean checkout: CI has no changed line, so they never run
   there. They guard the author's change before it is committed. Without
   `-- <path>`, the changed lines are every uncommitted change in the working
-  tree — in a shared tree, a peer's too — so `--run-published` runs a peer's
-  published commands as well as the author's.
+  tree — in a shared tree, a peer's too — so the published-commands check lists
+  a peer's published commands as well as the author's.
 - The claims recognition contract (which tokens are claims, how each class is
   classified, the named skip classes) lives in
   [README.md § Scope of each check](./README.md#scope-of-each-check) — the
@@ -283,41 +270,17 @@ flowchart TD
   Each heading is cut where a cited text would end before the two are compared,
   so a cited text running on into its sentence ("Phase 1 with its AR-3") still
   meets the heading it opens with ("Phase 1: TDD Implementation").
-- The runnable grammar is an allowlist of exact spellings, read-only commands
-  only: git expands an abbreviated long option and a bundle of short ones, and
-  `--open` or `-O` there reaches a shell through a pager, so no abbreviation is
-  admitted and a bundle holds only no-value letters. Options are read left to
-  right, as git reads a value option: a value option takes the next word
-  whatever it holds, a `--` included, and only a `--` not taken as a value ends
-  the options — so `-e -- -Oecho` cannot smuggle `-Oecho` past the allowlist.
-  Stage 1 is git alone: a plain `grep` reads untracked and ignored files.
-  `git log` and `git show` are outside it. Its whole-command rules (quoting,
-  metacharacters, control characters, stages) and its per-stage rules (commands,
-  options, operands) are two separate steps, and the per-stage ones are shared
-  with the runner.
-- The runner judges every stage again by the grammar's per-stage rules —
-  commands, options read left to right, operands — before spawning anything, and
-  throws on a stage they refuse (`git grep -Oecho x`, a first-stage plain
-  `grep`), so it spawns nothing the grammar would not. It spawns each stage by
-  its argv, never through a shell, stage 1 on an empty stdin and each later
-  stage on the stdout before it; git as
-  `git --no-pager -c core.fsmonitor=false -c log.showSignature=false` with an
-  environment of only `PATH`, `HOME=/nonexistent`, `GIT_CONFIG_NOSYSTEM=1`,
-  `GIT_OPTIONAL_LOCKS=0` and `LC_ALL=C`; every other stage under
-  `/usr/bin/env -i LC_ALL=C PATH=/usr/bin:/bin`. A stage's stderr is discarded —
-  never inherited, never printed. A stage is killed after 10 s and its stdout
-  alone is cut at 1 MiB; a stage killed, cut, or ended by a signal of its own
-  ends the run, reports no exit code and drops the count. A later stage that
-  stops reading early (`head -n 1`) leaves an `EPIPE`, a normal result; beyond a
-  refused stage, only a program that cannot be started throws. It runs only
-  under `--run-published` with `CI` unset or empty: the governance-advisory hook
-  runs the default on every corpus edit, and CI runs it with nobody in the loop.
 - Every line the checker prints passes through the one escape step
   ([§ Shared leaves](#shared-leaves)), so a file's text or name cannot move the
   terminal's cursor, reorder what it shows, hide text or end a line. There are
   two print sites: the report, for every finding's path and message, and the
   entry's own lines — each `--migration` candidate loss and each fail-closed
   cause it prints before it exits.
+- A published command's text is a document's text, a peer's included, and
+  untrusted: the checker carries it only as data, escaped where it prints, and
+  the governance-advisory hook relays its advisory into an agent's context, so
+  the advisory never asks its reader to run it unconditionally — only by hand,
+  and only a read-only command that is the evidence for a claim.
 - Zero silent suppressions: every skip class (http links, root-relative
   Docusaurus routes, non-path link targets, content-tree advisory paths, claims
   in `.claude/skills/**` documents, placeholder/home-path/matching-glob tokens,
@@ -350,8 +313,8 @@ flowchart TD
 - The corpus walk follows no symbolic link to a directory (a directory entry
   that is a link reads as no directory), so a corpus folder reached only through
   one is out of reach — a stated restriction, not a silent one.
-- All phases are synchronous; only the Run phase starts processes, one stage at
-  a time, waiting for each.
+- All phases are synchronous; each git call Load and Resolve make is waited for
+  before the next.
 - The checker reads no test results and no lint results — the workflow mandates
   red phases, so a gate on them would fire on correct work.
 - No `tools:` assertions in the roster check — reviewer toolsets are harness
@@ -380,10 +343,8 @@ flowchart TD
 - When and whether the checker runs (advisory hook, CI, npm invocation) — the
   callers' business, registered at their own gates.
 - Fixing — the checker reports; it never edits.
-- Running a published `node`, `npx` or `npm` command, a plain `grep`, or any
-  other outside the runnable grammar (`git log` and `git show` among them: their
-  signature and format options are not worth an allowlist) — listed, not run;
-  the author runs what is worth running by hand.
+- Running a published command, of any kind — listed, not run; the author runs by
+  hand only each one that is the evidence for a claim and read-only.
 - Whether a published command is the evidence for a claim, and whether a reading
   in HUMANS.md is the author's own — the author's and the reviewers' reading;
   the checker lists, it does not judge them.

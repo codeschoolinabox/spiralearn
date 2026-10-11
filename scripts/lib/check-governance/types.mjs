@@ -75,31 +75,12 @@
  *   stands in; `'reference'` otherwise — a file reference chose `citedPath`,
  *   the citing file's own name included, or a possessive left it `null`.
  *
- * @typedef {'first' | 'later'} StagePosition Where a stage sits in its
- *   pipeline: the first stage, or one reading the stage before it.
- *
- * @typedef {{ stages: string[][] } | { notRun: string }} ParsedCommand A
- *   published command read by the runnable grammar: its pipeline's stages,
- *   each an argv, or the reason it is not run.
- *
  * @typedef {object} PublishedCommand A command a changed line publishes in a
  *   code span, the span read across line wraps.
  * @property {string} path
  * @property {number} line 1-based line holding the span's opening backtick.
  * @property {string} text The code span's text, each line break inside it,
  *   with the whitespace around it, read as one space.
- * @property {ParsedCommand} parsed
- *
- * @typedef {object} CommandRun What running a published command's stages
- *   gave.
- * @property {(number | null)[]} exitCodes One per stage that ran, in order;
- *   `null` for a stage killed past its time, cut at its output cap, or ended
- *   by a signal.
- * @property {number | null} lineCount Lines the last stage printed; `null`
- *   when the output was cut or a stage was killed or ended by a signal.
- * @property {string[]} firstLines The first 5 lines the last stage printed,
- *   each cut to 200 characters.
- * @property {boolean} truncated A stage printed past 1 MiB and was cut there.
  *
  * @typedef {object} Claim
  * @property {string} path

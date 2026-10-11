@@ -227,7 +227,7 @@ describe('findSettingsLine', () => {
 			],
 			[
 				'the fix placeholder copied unfilled as the twin-doc value',
-				"work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: fresh · security: trace · prospective",
+				"work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: fresh · security: off · prospective",
 			],
 			[
 				'a placeholder as the work value',

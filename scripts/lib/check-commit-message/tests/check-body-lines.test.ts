@@ -309,10 +309,8 @@ describe('checkBodyLines', () => {
 			);
 		});
 
-		it.skip('with no security: key, the fix is a trace pass line', () => {
-			expect(check([REVIEW], NO_SECURITY, FIRED)[0]?.message).toContain(
-				'security trace (staged)',
-			);
+		it.skip('fired, no security: key, no pass line → no findings', () => {
+			expect(check([REVIEW], NO_SECURITY, FIRED)).toEqual([]);
 		});
 
 		it.skip("the finding names the first reason's path", () => {
@@ -341,16 +339,14 @@ describe('checkBodyLines', () => {
 			expect(check([REVIEW], OFF, FIRED)).toEqual([]);
 		});
 
-		it.skip('fired, no security: key, only a diff pass line → one pass-line finding', () => {
+		it.skip('fired, no security: key, only a diff pass line → no findings', () => {
 			expect(
-				checksOf(
-					check(
-						[REVIEW, 'security diff (staged): PROCEED 88%'],
-						NO_SECURITY,
-						FIRED,
-					),
+				check(
+					[REVIEW, 'security diff (staged): PROCEED 88%'],
+					NO_SECURITY,
+					FIRED,
 				),
-			).toEqual(['pass-line']);
+			).toEqual([]);
 		});
 
 		it.skip('fired, no security: key, a trace pass line → no findings', () => {
@@ -508,16 +504,14 @@ describe('checkBodyLines', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a key only ending in security: sets no level, so trace is owed', () => {
+		it.skip('a key only ending in security: sets no level, so nothing is owed', () => {
 			expect(
-				checksOf(
-					check(
-						[REVIEW],
-						'work: software · twin-doc: none · nosecurity: off · prospective',
-						FIRED,
-					),
+				check(
+					[REVIEW],
+					'work: software · twin-doc: none · nosecurity: trace · prospective',
+					FIRED,
 				),
-			).toEqual(['pass-line']);
+			).toEqual([]);
 		});
 	});
 });

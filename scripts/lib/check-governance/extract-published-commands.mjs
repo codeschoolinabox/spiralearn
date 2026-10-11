@@ -1,12 +1,13 @@
 /**
  * The published-command listing (scripts/README.md § Recognition rules —
- * published commands): each command a changed line publishes in a code span,
- * read by the runnable grammar. Pure, and part of the Resolve phase. A
- * published command is a shape, not a claim: a code span of two or more words
- * (split on whitespace) whose first word is `git`, `grep`, `rg`, `npm`, `npx`,
- * `node`, `wc`, `sort`, `head`, `tail`, `uniq`, `find`, `ls`, `sed`, `awk`,
- * `cat` or `env`. Listing more than is run is the safe direction: what the
- * grammar refuses is listed as not run.
+ * published commands): each command a changed line publishes in a code span.
+ * Pure, and part of the Resolve phase. A published command is a shape, not a
+ * claim: a code span of two or more words (split on whitespace) whose first
+ * word is `git`, `grep`, `rg`, `npm`, `npx`, `node`, `wc`, `sort`, `head`,
+ * `tail`, `uniq`, `find`, `ls`, `sed`, `awk`, `cat` or `env`. Listing more
+ * than a claim needs is the safe direction: the checker runs none of them, and
+ * the author runs by hand only each one that is the evidence for a claim and
+ * read-only.
  *
  * - **Spans across wraps** — code spans are read in each paragraph of the
  *   fence-blanked lines flattened across its line wraps (paragraphs as the
@@ -22,8 +23,6 @@
  *   candidates.
  * - A one-word span (`npm`) and a span opening with any other word are not
  *   candidates.
- * - `parsed` is `parseCommand`'s result for the span's text
- *   (`./parse-command.mjs`, the one import the implementation adds).
  *
  * Commands come in document order, then by the position of their opening
  * backtick.

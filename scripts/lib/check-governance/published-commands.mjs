@@ -1,37 +1,27 @@
 /**
  * The published-commands check (scripts/README.md § Scope of each check):
- * reports each published command a changed line holds, with what running it
- * gave or why it was not run. It judges nothing — every finding is an
- * `advisory` with the check `published-commands`, at the command's path and
- * line — and runs nothing: the runs arrive as data.
+ * reports each published command a changed line holds, for the author to run
+ * by hand only where it is the evidence for a claim and read-only. It judges
+ * nothing — every
+ * finding is an `advisory` with the check `published-commands`, at the
+ * command's path and line — and runs nothing.
  *
- * - `runs` given — one entry per command, in the same order, `null` exactly
- *   where the command was not run. A runnable command that ran:
- *   `published command \`<text>\` — exit <codes>; <lineCount> lines; first
- *   line: <first line>`, the exit codes joined by ` | `, a killed stage's code
- *   printed `killed`, an uncounted output printed `uncounted lines`, and no
- *   first line printed `(none)`. A command the grammar refused: `published
- *   command \`<text>\` — not run: <reason>`.
- * - `runs` null — the default run, which never executes a command: each
- *   command still gets its advisory, `… — listed, not run` for a runnable one
- *   and the not-run form for a refused one, and the first command's path and
- *   line carry one more: `published commands listed, not run: pass
- *   --run-published, with CI unset`.
+ * - Each command: one finding, its message `published command \`<text>\` —
+ *   listed, not run: run it by hand only if it is the evidence for a claim and
+ *   read-only`, the
+ *   text as the listing gives it (the report escapes it).
  * - No commands: no findings.
  *
- * Findings keep the commands' order, the extra one last. A `runs` of another
- * length than `commands` throws.
+ * Findings keep the commands' order.
  *
  * @typedef {import('./types.mjs').PublishedCommand} PublishedCommand
- * @typedef {import('./types.mjs').CommandRun} CommandRun
  * @typedef {import('./types.mjs').Finding} Finding
  */
 
 /**
  * @param {PublishedCommand[]} _commands
- * @param {(CommandRun | null)[] | null} _runs
  * @returns {Finding[]}
  */
-export default function checkPublishedCommands(_commands, _runs) {
+export default function checkPublishedCommands(_commands) {
 	throw new Error('checkPublishedCommands: not implemented');
 }

@@ -10,8 +10,8 @@
  * - **Security level** — the `security:` dial key, matched whole after a
  *   separator (`·`, `,`, `;` or whitespace); then, leading whitespace
  *   skipped, its value up to the next separator or whitespace: `off`, `diff`
- *   or `trace`. A line with no such key reads `trace`, the default, so
- *   `nosecurity: off` sets nothing. Any other value, an empty one included →
+ *   or `trace`. A line with no such key reads `off`, the default, so
+ *   `nosecurity: trace` sets nothing. Any other value, an empty one included →
  *   one `pass-line` `error` naming the value and `off`, `diff` and `trace`,
  *   and no pass line is then required, the level being unknown. A line
  *   carrying the key more than once has no level either, whatever the values —

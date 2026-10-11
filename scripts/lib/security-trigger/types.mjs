@@ -1,28 +1,13 @@
 /**
  * Single typedef home for the security trigger's bounded context (see
- * scripts/DOCS.md § Security trigger). The commit-message checker and the
- * governance checker import from here, one way — never redeclare.
+ * scripts/DOCS.md § Security trigger). The commit-message checker imports
+ * from here, one way — never redeclare. `AddedLine` and `DiffFile` live in
+ * the shared leaves' typedef home (lib/shared/types.mjs, scripts/DOCS.md
+ * § Shared leaves), imported one way and named here so every reference to
+ * this file still resolves.
  *
- * @typedef {object} AddedLine One line a change adds.
- * @property {number} line 1-based line number on the new side.
- * @property {string} text The line's text, without its `+` marker.
- *
- * @typedef {object} DiffFile One changed file, as the raw listing and the
- *   patch of the same git command give it.
- * @property {string} path Repo-relative path, from the raw listing, verbatim.
- * @property {'added' | 'modified' | 'deleted'} status
- * @property {string | null} newMode The changed side's mode, from the raw
- *   listing: `100644` or `100755` a regular file, `120000` a symlink,
- *   `160000` a submodule; `null` for a deleted file.
- * @property {string | null} newObject The changed side's object name, from
- *   the raw listing — for a submodule, the commit it records; `null` for a
- *   deleted file. All zeros for a working-tree side git has not hashed.
- * @property {boolean} isBinary Git renders the file binary — its patch says
- *   `Binary files … differ` (for a type change, in either of its two
- *   sections), or, as the trigger's reading also asks, its numstat record is
- *   `-` and `-` — so its patch carries no lines.
- * @property {AddedLine[]} addedLines Empty for a deleted, binary, mode-only,
- *   empty or submodule file.
+ * @typedef {import('../shared/types.mjs').AddedLine} AddedLine
+ * @typedef {import('../shared/types.mjs').DiffFile} DiffFile
  *
  * @typedef {object} FrontmatterSides Both sides of a changed agent definition
  *   or skill, whole.

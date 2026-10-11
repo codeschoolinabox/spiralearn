@@ -1,6 +1,6 @@
 /**
  * The one escape step every checker's printed text passes through
- * (scripts/README.md § Governance checker): file text, paths and git output
+ * (scripts/README.md § Shared leaves): file text, paths and git output
  * can carry characters that move a terminal's cursor, reorder what it shows,
  * hide text or end a line, so each such character is printed as `\u{<hex>}`
  * instead — its code point in lowercase hexadecimal, no padding, no `U+`

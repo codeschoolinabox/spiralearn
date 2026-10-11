@@ -50,16 +50,20 @@
  *      parsers disagree on whether it merges — detail
  *      `merge key in the frontmatter`. The walk never follows a node twice:
  *      it keeps a set of the nodes it has visited (or walks the document
- *      `parseDocument` builds with `visit`, which does not follow aliases), so
- *      an alias inside its own anchor (`a: &x` holding `b: *x`, which parses to
- *      a cyclic value) ends the walk instead of looping, and a `<<` reached
- *      through several aliases still gives the one reason.
+ *      `parseDocument` builds with `visit`, which does not follow aliases)
+ *      and skips a node it has already visited, going on with the rest, so
+ *      an alias inside its own anchor (`a: &x` holding `b: *x`, which parses
+ *      to a cyclic value) cannot loop, a `<<` beside the cyclic key is still
+ *      found, and a `<<` reached through several aliases still gives the one
+ *      reason.
  *   Otherwise one reason per grant-or-load key of its kind whose parsed
  *   values differ (compared structurally; a key present on one side only
- *   differs; the comparison, like the walk, ends on a cyclic value — two
- *   values cyclic in the same shape are equal), in the list's key order,
- *   detail the key. Any other key —
- *   `name`, `description` — never fires.
+ *   differs; a pair of nodes, one from each side, met again on the current
+ *   comparison path counts as equal — so two values cyclic in the same shape
+ *   are equal and the comparison ends — while a node reached again in
+ *   another pair, as through a shared alias, is compared again), in the
+ *   list's key order, detail the key. Any other key — `name`,
+ *   `description` — never fires.
  * - `sink` — an added line of a file under `src/` that SINK matches; `line`
  *   its number, detail its text.
  * - `build` — an added line of an `.mdx` file under `spiralearn/`, at any

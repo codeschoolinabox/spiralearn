@@ -508,5 +508,19 @@ describe('checkFrontmatter', () => {
 				expect.objectContaining({ message: expect.stringContaining('<<') }),
 			]);
 		});
+
+		it.skip('a << beside an alias inside its own anchor is still found, and reported once', () => {
+			expect(
+				checkFrontmatter([
+					{
+						path: '.claude/agents/x.md',
+						content:
+							'---\nname: x\ndescription: X.\na: &x\n  b: *x\n  <<: { m: 1 }\n---\n',
+					},
+				]),
+			).toEqual([
+				expect.objectContaining({ message: expect.stringContaining('<<') }),
+			]);
+		});
 	});
 });

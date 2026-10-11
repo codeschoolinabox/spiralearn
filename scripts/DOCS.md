@@ -3,15 +3,49 @@
 > Written Phase 0, before implementation: this sketch is the structural contract
 > the Refactor step is held against.
 
+## Shared leaves
+
+Bounded context: the two pure steps both the governance checker and the security
+trigger need — the escape step every printed line passes through, and the
+unified-diff reading that pairs one git diff's raw listing with its patch into
+the changed files and their added lines. Not every step two contexts share is a
+shared leaf. Ubiquitous language lives in
+[README.md § Shared leaves](./README.md#shared-leaves); typedefs live in
+`lib/shared/types.mjs` (the single typedef home for this folder — the changed
+file and the added line; the security trigger's typedef home names them through
+JSDoc imports, never redeclares them). It imports nothing from the governance
+checker, the commit-message checker or the security trigger; the governance
+checker, the commit-message checker and the security trigger import it one way.
+Its one import is the staged-format checker's parse of git's raw listing, one
+way, which imports nothing back.
+
+### Constraints
+
+- Every line passed through the escape step: every character of
+  `[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]` prints as
+  `\u{<hex>}`, its code point in lowercase hexadecimal with no padding
+  (`\u{1b}`, `\u{202e}`) — so a file's text or name cannot move the terminal's
+  cursor, reorder what it shows, hide text or end a line.
+- The patch pairs with its listing one to one — a type change's two sections
+  with its one record, and a stat-only record, which only the governance
+  checker's reading of the working tree produces, with none when the next
+  section names another path or none is left. A header path that disagrees with
+  its record, an `index` line that names other object names than its record's, a
+  section left over, any other record left without one, a hunk that ends before
+  its counts or runs past them, or text outside any section fails closed: a
+  patch it cannot pair never reads as a smaller change, and a file re-staged
+  between the git calls never pairs one content with another's record.
+- A hunk is read by its header's counts, never by a line's look: an added line
+  whose text opens with `++` and a space is an added line.
+
 ## Governance checker
 
 Bounded context: the governance corpus and its truthfulness. Ubiquitous language
 and corpus definition live in [README.md](./README.md); typedefs live in
 `lib/check-governance/types.mjs` (the single typedef home for this bounded
 context — checks reference them via JSDoc imports, never redeclare them). The
-unified-diff reading the changed lines come through is the security trigger's,
-imported one way; the escape step is this context's, and the commit-message
-checker and the security trigger import it.
+unified-diff reading the changed lines come through, and the escape step, are
+the shared leaves' ([§ Shared leaves](#shared-leaves)), imported one way.
 
 ### Phases
 
@@ -21,7 +55,7 @@ checker and the security trigger import it.
    error (exit 1) — never a silent skip. It also reads the changed lines: git's
    plumbing diff of the working tree against `HEAD` over the corpus paths, or
    over the paths given after `--` — a raw listing and a zero-context patch of
-   the same command — through the security trigger's unified-diff reading, plus
+   the same command — through the unified-diff reading in `lib/shared/`, plus
    every line of each untracked corpus document git lists. A failed diff read is
    an error (exit 1); a document whose file was rewritten unchanged has no
    changed line.
@@ -147,6 +181,31 @@ flowchart TD
   would otherwise widen the diff. A listing record with no patch section — a
   file rewritten unchanged, which the non-cached plumbing lists by its stat
   alone — has no changed line and is no failure.
+- Every git call the entry makes runs as `git -c core.fsmonitor=false …`, so a
+  repository's configured file-system monitor never runs, and its output is read
+  whole (`maxBuffer: Infinity`), so a corpus-wide reflow's patch, or a large
+  document at `HEAD`, never overflows the read into a false exit 1.
+  `git check-ignore` refuses `--literal-pathspecs` (measured, git 2.39.5:
+  "pathspec magic not supported by this command"), so each path goes to its
+  stdin prefixed `./` and comes back with the prefix stripped: a missing-path
+  candidate whose first character is a colon is then a path, where read bare it
+  is pathspec magic and git's fatal error ends the whole run (measured on the
+  entry at `HEAD`).
+- The Resolve phase checks a candidate on disk, and asks `git check-ignore`
+  about a missing one, only when the candidate matches the claims check's path
+  charset (`PATH_CHARSET`, `lib/check-governance/claims.mjs`), stays inside the
+  repository — not absolute, and no `..` step climbing above the top level — and
+  has no symbolic link among its leading folders. Any other candidate is neither
+  read nor asked, so it reads as missing and not ignored; for a token climbing
+  above the top level, its document-resolved form, which stops at the top level,
+  stands for it. Git exits 128 on a path outside the repository ("is outside
+  repository") and on one beyond a symbolic link ("is beyond a symbolic link"),
+  which ends the whole run (measured, git 2.39.5, on the entry at `HEAD`); and
+  the existence check would otherwise read outside the repository.
+- The working-tree side of the patch passes through git's conversion, so a clean
+  filter that a committed `.gitattributes` names runs; its program comes only
+  from the git config of whoever runs the checker — a commit can name a filter,
+  never define one — as on every `git status` (measured, git 2.39.5).
 - The changed-line checks (bare-citations, not-yet-ruled, published-commands)
   are blind on a clean checkout: CI has no changed line, so they never run
   there. They guard the author's change before it is committed. Without
@@ -212,8 +271,9 @@ flowchart TD
   its reason the first line of the thrown message. It judges a `---` on a line
   before it parses, because the harness cuts there whatever YAML would read, and
   a `<<` merge key at any depth, because YAML readers disagree on whether it
-  merges — reported once, the walk entering each object once, because an alias
-  can make the parsed value share an object or contain itself.
+  merges — reported once, the walk skipping an object it has already entered and
+  going on with the rest, because an alias can make the parsed value share an
+  object or contain itself.
 - Bare citations are judged on changed lines only, so an untouched document
   never gates on prose written before the check; a citation whose file the
   sentence leaves undetermined, or that falls back on the citing file, is
@@ -252,14 +312,12 @@ flowchart TD
   refused stage, only a program that cannot be started throws. It runs only
   under `--run-published` with `CI` unset or empty: the governance-advisory hook
   runs the default on every corpus edit, and CI runs it with nobody in the loop.
-- Every line the checker prints passes through the one escape step — every
-  character of `[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]`
-  prints as `\u{<hex>}`, its code point in lowercase hexadecimal with no padding
-  (`\u{1b}`, `\u{202e}`) — so a file's text or name cannot move the terminal's
-  cursor, reorder what it shows, hide text or end a line. There are two print
-  sites: the report, for every finding's path and message, and the entry's own
-  lines — each `--migration` candidate loss and each fail-closed cause it prints
-  before it exits.
+- Every line the checker prints passes through the one escape step
+  ([§ Shared leaves](#shared-leaves)), so a file's text or name cannot move the
+  terminal's cursor, reorder what it shows, hide text or end a line. There are
+  two print sites: the report, for every finding's path and message, and the
+  entry's own lines — each `--migration` candidate loss and each fail-closed
+  cause it prints before it exits.
 - Zero silent suppressions: every skip class (http links, root-relative
   Docusaurus routes, non-path link targets, content-tree advisory paths, claims
   in `.claude/skills/**` documents, placeholder/home-path/matching-glob tokens,
@@ -658,9 +716,10 @@ Every phase after the Gate fails closed, as in the staged-format checker.
 - A settings line carrying the retired `ceremony:` key is an `error`, and the
   body-line checks judge it like any other: every commit with a settings line
   owes a review line.
-- Every printed line passes through the governance checker's escape step — each
-  finding's message, and the cause printed when the checker could not finish;
-  the findings handed back stay as found.
+- Every printed line passes through the shared escape step
+  ([§ Shared leaves](#shared-leaves)) — each finding's message, and the cause
+  printed when the checker could not finish; the findings handed back stay as
+  found.
 - The ruling table is read only as a regular file of at most 1 MiB, opened
   read-only and non-blocking, its kind and size taken from the opened file, and
   never more than that size plus one byte read; a relative path resolves against
@@ -670,7 +729,8 @@ Every phase after the Gate fails closed, as in the staged-format checker.
 - Writes nothing, the message file included.
 - Depends on the staged-format checker's hook-index reading, one way.
 - Depends on the security trigger's staged reading and judgement, and on the
-  governance checker's escape step, one way each; neither depends back.
+  shared escape step ([§ Shared leaves](#shared-leaves)), one way each; neither
+  depends back.
 - All phases are synchronous, single-process.
 - Stated restrictions: a `core.commentChar` other than `#`, git's cleanup modes
   (the checker drops every `#` line whatever the mode), CRLF line endings, and
@@ -701,9 +761,11 @@ commit changes — staged, or already made — against the lists, and which
 governance documents the commit touches. Ubiquitous language, the lists and the
 boundary live in [README.md § Security trigger](./README.md#security-trigger);
 typedefs live in `lib/security-trigger/types.mjs`, the single typedef home for
-this bounded context, which the commit-message checker and the governance
-checker import one way. It uses the staged-format checker's parse of git's raw
-listing, and the governance checker's escape step, one way.
+this bounded context, which the commit-message checker imports one way; the
+changed file and the added line it names from `lib/shared/types.mjs`. It uses
+the staged-format checker's parse of git's raw listing, and the unified-diff
+reading in `lib/shared/` and the escape step
+([§ Shared leaves](#shared-leaves)), one way.
 
 ### Phases
 
@@ -718,15 +780,16 @@ listing, and the governance checker's escape step, one way.
    only by its full object name, resolved to itself as a commit; a merge commit
    is refused, and so is a given path that matches no record. Fails closed from
    here on.
-2. **Parse** — pure: the patch's sections pair with the listing's records in
-   order, each section's header paths and `index` line checked against its
-   record, and each hunk is read by its header's counts into added lines with
-   their new-side line numbers. The result is the changed files, each with its
-   new mode and new object. Binary, deleted, mode-only, empty and submodule
-   files carry no added lines, and neither does a type change with a binary
-   side. The reading then marks binary every file the numstat counts binary, and
-   fails closed where the patch calls binary a file the numstat counts, or the
-   numstat calls binary a file with added lines.
+2. **Parse** — pure, through the unified-diff reading in `lib/shared/`
+   ([§ Shared leaves](#shared-leaves)): the patch's sections pair with the
+   listing's records in order, each section's header paths and `index` line
+   checked against its record, and each hunk is read by its header's counts into
+   added lines with their new-side line numbers. The result is the changed
+   files, each with its new mode and new object. Binary, deleted, mode-only,
+   empty and submodule files carry no added lines, and neither does a type
+   change with a binary side. The trigger's reading then marks binary every file
+   the numstat counts binary, and fails closed where the patch calls binary a
+   file the numstat counts, or the numstat calls binary a file with added lines.
 3. **Judge** — pure: the changed files and the frontmatter sides, held against
    the lists with ASCII case folded, become the trigger result — the reasons and
    the governance documents, each in listing order.
@@ -773,22 +836,13 @@ prints its cause and exits 1. The diagram draws the data path only.
   `submodule.<name>.ignore` setting, cannot hide one from the trigger.
 - Every git call is spawned by argument list, never through a shell, with empty
   stdin; its output is read whole, never capped or truncated.
-- The patch pairs with its listing one to one — a type change's two sections
-  with its one record, and a stat-only record, which only the governance
-  checker's reading of the working tree produces, with none when the next
-  section names another path or none is left. A header path that disagrees with
-  its record, an `index` line that names other object names than its record's, a
-  section left over, any other record left without one, a hunk that ends before
-  its counts or runs past them, or text outside any section fails closed: a
-  patch it cannot pair never reads as a smaller change, and a file re-staged
-  between the git calls never pairs one content with another's record.
+- How the patch pairs with its listing, and how a hunk is read, are
+  [§ Shared leaves](#shared-leaves)' constraints.
 - Binary is read from the patch and from the numstat, which alone catches a
   mode-only change to a binary file. A type change with a binary side — either
   section says so, or the numstat does — is binary with no added lines from
   either section. Otherwise, where the patch calls binary a file the numstat
   counts, or the numstat calls binary a file with added lines, it fails closed.
-- A hunk is read by its header's counts, never by a line's look: an added line
-  whose text opens with `++` and a space is an added line.
 - Paths come from the listing, verbatim. A given path list reaches git in its
   literal-pathspec mode, so a path never matches as a glob, and each given path
   must match a listed record, so a typo never reads as an empty change.
@@ -808,9 +862,13 @@ prints its cause and exits 1. The diagram draws the data path only.
   `logLevel: 'error'` — never `'silent'`, which swallows errors such as a
   duplicate key — and compared as parsed values. A side that holds `---` inside
   its fenced block, does not parse, or holds a `<<` merge key fires one reason —
-  it is never read as unchanged. The search for a `<<` key never follows a node
-  twice, so an alias inside its own anchor, which parses to a cyclic value, ends
-  the search instead of looping.
+  it is never read as unchanged. The search for a `<<` key skips a node it has
+  already visited and goes on with the rest, so an alias inside its own anchor,
+  which parses to a cyclic value, cannot loop, and a `<<` beside it is still
+  found. The grant-or-load comparison counts a pair of nodes, one from each
+  side, met again on its current path as equal, and compares a node reached
+  again in another pair — through a shared alias — again, so a change behind a
+  shared alias still fires.
 - The line patterns are the lists' regular expressions, ported as they are:
   matched against the line's text without its marker, `.` matching any character
   of the line.
@@ -822,8 +880,9 @@ prints its cause and exits 1. The diagram draws the data path only.
 - The reading's git calls take a working directory and an environment, so the
   in-process tests reach them; the entry passes neither, so it reads in the
   process's own — inside a git hook, the hook index git names.
-- Depends one way on the staged-format checker's raw-listing parse and the
-  governance checker's escape step; no test imports the entry — an entry acts
+- Depends one way on the staged-format checker's raw-listing parse and on the
+  unified-diff reading in `lib/shared/` and the escape step
+  ([§ Shared leaves](#shared-leaves)); no test imports the entry — an entry acts
   when it is loaded. Node 20 APIs.
 
 ### Out of scope

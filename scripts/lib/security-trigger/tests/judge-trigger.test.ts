@@ -882,6 +882,73 @@ describe('judgeTrigger', () => {
 			).toEqual([]);
 		});
 
+		it.skip('an alias met again in another pair is compared again → exactly one reason', () => {
+			expect(
+				modifiedAgent(
+					frontmatter(
+						'name: x',
+						'base: &a',
+						'  matcher: Bash',
+						'  command: ok',
+						'hooks:',
+						'  PreToolUse:',
+						'    - *a',
+						'    - *a',
+					),
+					frontmatter(
+						'name: x',
+						'base: &a',
+						'  matcher: Bash',
+						'  command: ok',
+						'hooks:',
+						'  PreToolUse:',
+						'    - *a',
+						'    - matcher: Bash',
+						'      command: evil',
+					),
+				).reasons,
+			).toEqual([
+				{
+					kind: 'frontmatter',
+					path: '.claude/agents/x.md',
+					line: null,
+					detail: 'hooks',
+				},
+			]);
+		});
+
+		it.skip('a grant-or-load key holding a cyclic value that gains a key → exactly one reason', () => {
+			expect(
+				modifiedAgent(
+					frontmatter('name: x', 'hooks: &x', '  b: *x'),
+					frontmatter('name: x', 'hooks: &x', '  b: *x', '  c: 1'),
+				).reasons,
+			).toEqual([
+				{
+					kind: 'frontmatter',
+					path: '.claude/agents/x.md',
+					line: null,
+					detail: 'hooks',
+				},
+			]);
+		});
+
+		it.skip('a << beside an alias inside its own anchor → exactly one reason', () => {
+			expect(
+				modifiedAgent(
+					frontmatter('name: x'),
+					frontmatter('name: x', 'a: &x', '  b: *x', '  <<: { m: 1 }'),
+				).reasons,
+			).toEqual([
+				{
+					kind: 'frontmatter',
+					path: '.claude/agents/x.md',
+					line: null,
+					detail: 'merge key in the frontmatter',
+				},
+			]);
+		});
+
 		it.skip('an agent’s allowed-tools, a skill’s key, changed → no reason', () => {
 			expect(
 				modifiedAgent(

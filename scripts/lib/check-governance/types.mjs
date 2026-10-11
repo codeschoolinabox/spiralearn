@@ -55,8 +55,9 @@
  *   the path, escaped.
  *
  * @typedef {Record<string, number[]>} ChangedLines The lines a change adds or
- *   edits — the security trigger's added lines, of the working-tree diff
- *   against `HEAD` — by repo-relative corpus path: each path's 1-based line
+ *   edits — the shared unified-diff reading's added lines
+ *   (`../shared/parse-unified-diff.mjs`), of the working-tree diff against
+ *   `HEAD` — by repo-relative corpus path: each path's 1-based line
  *   numbers on the working-tree side, ascending. An untracked corpus document
  *   has every one of its lines; a path the change does not touch is absent.
  *

@@ -1,9 +1,10 @@
 /**
- * The trigger's Parse phase (scripts/DOCS.md § Security trigger): one git diff,
- * run once for its NUL-delimited raw listing and once for its patch, becomes
- * the changed files, in listing order, each with its added lines. Pure. The
- * listing is `parseChangedPaths`' input (`--raw -z --no-renames`); the patch
- * is the same diff's `-p -U0 --no-color --no-ext-diff --no-textconv
+ * The unified-diff reading (scripts/DOCS.md § Shared leaves) — the security
+ * trigger's Parse phase, and the governance checker's changed lines: one git
+ * diff, run once for its NUL-delimited raw listing and once for its patch,
+ * becomes the changed files, in listing order, each with its added lines. Pure.
+ * The listing is `parseChangedPaths`' input (`--raw -z --no-renames`); the
+ * patch is the same diff's `-p -U0 --no-color --no-ext-diff --no-textconv
  * --no-renames --full-index --src-prefix=a/ --dst-prefix=b/ --submodule=short`
  * output:
  *

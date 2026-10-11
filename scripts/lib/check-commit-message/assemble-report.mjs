@@ -2,8 +2,8 @@
  * The Report phase (scripts/DOCS.md § Commit-message checker): findings
  * become text and an exit status. Each finding prints as one line,
  * `<severity> [<check>] <path>: <message>`, in the order given, its path and
- * its message each passed through the governance checker's escape step
- * (`../check-governance/escape-text.mjs`), since a message can quote the
+ * its message each passed through the shared escape step
+ * (`../shared/escape-text.mjs`), since a message can quote the
  * commit message's own text and a path is whatever git passed the hook;
  * every other character prints as it is. Any
  * `error` sets exit 1; an `advisory` is printed and never changes the exit.

@@ -600,6 +600,47 @@ describe('readChange', () => {
 		});
 	});
 
+	describe('a committed gitlink a committed .gitmodules sets to ignore = all', () => {
+		let repo: TempRepo;
+		let linkSha: string;
+
+		beforeAll(() => {
+			repo = createTempRepo([]);
+			writeWorktreeFile(repo, 'a.txt', 'a\n');
+			writeWorktreeFile(
+				repo,
+				'.gitmodules',
+				'[submodule "lib"]\n\tpath = vendor/lib\n\turl = ./lib\n\tignore = all\n',
+			);
+			runGit(repo, ['add', 'a.txt', '.gitmodules']);
+			runGit(repo, ['commit', '--quiet', '-m', 'base']);
+			runGit(repo, [
+				'update-index',
+				'--add',
+				'--cacheinfo',
+				`160000,${'a'.repeat(40)},vendor/lib`,
+			]);
+			runGit(repo, ['commit', '--quiet', '-m', 'link']);
+			linkSha = headSha(repo);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it.skip('the commit’s change still lists the gitlink', () => {
+			expect(
+				readChange({ kind: 'commit', sha: linkSha }, inRepo(repo)).files,
+			).toEqual([
+				{
+					path: 'vendor/lib',
+					status: 'added',
+					newMode: '160000',
+					newObject: 'a'.repeat(40),
+					isBinary: false,
+					addedLines: [],
+				},
+			]);
+		});
+	});
+
 	describe('a commit a local replace ref swaps for another', () => {
 		let repo: TempRepo;
 		let replacedSha: string;

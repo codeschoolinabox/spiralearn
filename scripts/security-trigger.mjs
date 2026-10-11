@@ -23,7 +23,7 @@
  *    exits 3.
  *
  * Every line it prints, on stdout or stderr, passes `escapeText`
- * (lib/check-governance/escape-text.mjs). It fails closed: anything that
+ * (lib/shared/escape-text.mjs). It fails closed: anything that
  * stops it from finishing — a refused argument, a refused sha or path, a
  * merge commit, a failing git call, a patch that does not pair with its
  * listing or its numstat — prints `security-trigger: <cause>` on stderr and

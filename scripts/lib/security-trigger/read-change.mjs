@@ -28,8 +28,9 @@
  *   --ignore-submodules=none <base>`. `--ignore-submodules=none` on all three,
  *   in both modes, because a `.gitmodules` entry with `ignore = all` (in the
  *   working tree, staged or not), or `submodule.<name>.ignore`, otherwise hides
- *   a submodule from every one of them. The index is never refreshed. Under `git commit --amend` the base is the commit being
- *   replaced, so the staged change is only the amend's own delta.
+ *   a submodule from every one of them. The index is never refreshed. Under
+ *   `git commit --amend` the base is the commit being replaced, so the staged
+ *   change is only the amend's own delta.
  * - Commit (`{ kind: 'commit', sha }`): the sha is used only when it matches
  *   `^[0-9a-f]{40}$|^[0-9a-f]{64}$` and `git rev-parse --verify --quiet
  *   --end-of-options <sha>^{commit}` prints it back — so an abbreviated name,
@@ -46,18 +47,18 @@
  *   never a glob. Each given path must match a listed record — be its path,
  *   or a directory above it — or it throws, naming the path: a typo, or a
  *   path with nothing staged, never reads as a change with nothing in it.
- * - The listing and the patch become the files through `parseUnifiedDiff`.
- *   The numstat's records pair with the listing's, one each, by path, in
- *   order (a pairing that fails throws); a record of `-` and `-` marks its
- *   file `isBinary` — a mode-only change to a binary file has no `Binary
- *   files` line in the patch, so the patch alone would miss it. A type change
- *   that either of its sections or the numstat marks binary is binary with no
- *   added lines from either of its sections — `parseUnifiedDiff` keeps none
- *   when either section says `Binary files`, and none are kept here when the
- *   numstat alone says so — so the agreement check below never throws on one,
- *   whatever the numstat counts. Otherwise a file the patch
- *   calls binary whose numstat record has counts, or one numstat calls binary
- *   that carries added lines, throws.
+ * - The listing and the patch become the files through `parseUnifiedDiff`
+ *   (lib/shared/parse-unified-diff.mjs). The numstat's records pair with the
+ *   listing's, one each, by path, in order (a pairing that fails throws); a
+ *   record of `-` and `-` marks its file `isBinary` — a mode-only change to a
+ *   binary file has no `Binary files` line in the patch, so the patch alone
+ *   would miss it. A type change that either of its sections or the numstat
+ *   marks binary is binary with no added lines from either of its sections —
+ *   `parseUnifiedDiff` keeps none when either section says `Binary files`, and
+ *   none are kept here when the numstat alone says so — so the agreement check
+ *   below never throws on one, whatever the numstat counts. Otherwise a file
+ *   the patch calls binary whose numstat record has counts, or one numstat
+ *   calls binary that carries added lines, throws.
  * - A SHA-256 repository works the same: its object names are 64 characters,
  *   and its empty tree is the one git names for it.
  * - Frontmatter sides: one per changed agent definition (any `.md` under

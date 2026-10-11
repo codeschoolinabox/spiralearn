@@ -23,6 +23,59 @@ repo. Nothing here ships with the Docusaurus site build.
 `lint-all.mjs`, and never a blocking CI step while repo-wide lint debt burns
 down.
 
+## Shared leaves
+
+Two pure steps that more than one context runs, kept in `lib/shared/` so that
+neither the governance checker nor the security trigger imports the other: the
+escape step every printed line passes through (`lib/shared/escape-text.mjs`),
+and the unified-diff reading (`lib/shared/parse-unified-diff.mjs`), which turns
+one git diff's raw listing and patch into the changed files and their added
+lines. The governance checker, the commit-message checker and the security
+trigger import them, one way. The unified-diff reading uses the staged-format
+checker's parse of git's raw listing, which imports nothing back. Sketch:
+[DOCS.md § Shared leaves](./DOCS.md#shared-leaves).
+
+### Ubiquitous language
+
+- **escape** — the one step every line the governance checker, the
+  commit-message checker and the security trigger print passes through: a
+  character that moves a terminal's cursor, reorders what it shows, hides text
+  or ends a line prints as `\u{<hex>}` instead — its code point in lowercase
+  hexadecimal, no padding.
+- **raw listing** and **patch** — the same plumbing diff, run once for each: the
+  NUL-delimited listing of its changed paths, each with both sides' modes and
+  object names; and its unified patch, without context lines, every object name
+  in it whole. The patch's **sections** pair with the listing's **records**, in
+  order, one each — except a **type change** (a regular file, a symlink or a
+  submodule becoming another of the three), which git writes as two sections of
+  its one path — and each section's `index` line, where the section has one (a
+  mode-only section has none), must name its record's object names, on every
+  side where neither writes all zeros, so a file re-staged between the runs
+  fails closed rather than pairing one content's lines with another's record.
+- **stat-only record** — in a diff against the working tree, which only the
+  governance checker's reading runs, a record whose changed side is not yet
+  hashed (its object name all zeros under a mode) because the file's stat
+  changed; git may find its content unchanged and write no section for it. It
+  has none when the next section names another path, or no section is left, and
+  it is then a modified file with no lines.
+- **changed file** — a changed path as the patch shows it: added, modified (a
+  mode or type change included) or deleted; its **new mode** and **new object**,
+  the changed side's mode and object name (none for a deleted file; a
+  submodule's object is the commit it records); whether git renders it
+  **binary** — its patch says `Binary files … differ`, or, as the security
+  trigger's reading also asks, its numstat counts it binary, which alone catches
+  a mode-only change to a binary file; and its added lines.
+- **added line** — a line a change adds, with its line number on the new side. A
+  binary, deleted, mode-only, empty or submodule file has none, and neither has
+  a type change with a binary side: git counts the pair binary whole, so a
+  symlink's target beside a binary side is not read.
+
+### Tests
+
+Both leaves are tested with injected strings in `lib/shared/tests/`, beside
+property tests written with fast-check. Run with `npm run test:unit scripts/`;
+`npm run typecheck:scripts` enforces the typedefs.
+
 ## Governance checker
 
 The checker guards against governance rot: prose that names npm scripts, tools,
@@ -53,12 +106,13 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
   referenced targets, matching globs. The checks' only window onto the repo.
 - **baseline** — the corpus as it reads at `HEAD`; the headings check diffs the
   working corpus against it.
-- **changed line** — a line the change adds or edits: the security trigger's
-  **added line**, read from git's own diff of the working tree against `HEAD`
-  (not of the index), through its plumbing, over the corpus (or the paths given
-  after `--`) — plus every line of an untracked corpus document. The
-  bare-citations, not-yet-ruled and published-commands checks read only these;
-  every other check reads the whole corpus.
+- **changed line** — a line the change adds or edits: an **added line** of the
+  unified-diff reading ([§ Shared leaves](#shared-leaves)), read from git's own
+  diff of the working tree against `HEAD` (not of the index), through its
+  plumbing, over the corpus (or the paths given after `--`) — plus every line of
+  an untracked corpus document. The bare-citations, not-yet-ruled and
+  published-commands checks read only these; every other check reads the whole
+  corpus.
 - **check** — one verification over the corpus (links, roster, frontmatter,
   claims, headings, bare-citations, not-yet-ruled, published-commands),
   implemented as pure functions. "Check" deliberately avoids "module", which
@@ -93,10 +147,8 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
 - **command run** — what running a published command's stages gave: each stage's
   exit code, the line count and first lines of what the last stage printed, and
   whether that output was cut. Not the Run phase, which makes the command runs.
-- **escape** — the one step every line the checker prints passes through: a
-  character that moves a terminal's cursor, reorders what it shows, hides text
-  or ends a line prints as `\u{<hex>}` instead — its code point in lowercase
-  hexadecimal, no padding.
+- **escape** — the one step every line the checker prints passes through
+  ([§ Shared leaves](#shared-leaves)).
 - **finding** — one violation a check reports, or one item a check that judges
   nothing lists (a "Not yet ruled" mark, a published command): path, line,
   reporting check, severity, message. (Distinct from the AR protocol's
@@ -185,8 +237,9 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
      `./node_modules/<rest>` is a shell-invocation form and resolves from the
      repo root.
   4. a path-like token opening with an infrastructure prefix (`./` and `../`
-     resolved from the document's directory, `.claude/`, `scripts/`, `.github/`,
-     `eslint-rules/`) → must exist (error);
+     resolved from the document's directory, where a `..` step above the
+     repository's top level stops at the top level; `.claude/`, `scripts/`,
+     `.github/`, `eslint-rules/`) → must exist (error);
   5. a path-like token without a leading prefix, and any bare filename, resolves
      from its document's directory FIRST and from the repo root as the fallback;
      existing at either accepts. A missing one is an error when the doc-relative
@@ -615,8 +668,8 @@ body-line checks use. Sketch:
   the retired one. **Security level** — the value after the `security:` dial
   key, leading whitespace skipped, up to the next separator or whitespace:
   `off`, `diff` or `trace`; a line without the key reads `trace`, the default,
-  and a line carrying it twice has none, whatever the two values: one key per
-  line.
+  and a line carrying it more than once has none, whatever the values: one key
+  per line.
 - **body words** — the whitespace-separated tokens of the body and of every line
   of the subject's paragraph after its first, trailers included, so a missing
   blank line after the subject hides nothing. **Word ceiling** — 250.
@@ -682,9 +735,9 @@ body-line checks use. Sketch:
   the committer's and the reviewers'.
 - Prints every line it writes — each finding's path and message, and the cause
   when it could not finish — through the escape step of
-  [§ Governance checker](#governance-checker), since a message can quote the
-  body and a cause can quote a path: an invisible, control or bidirectional
-  character prints as `\u{<hex>}`, in lower-case hex.
+  [§ Shared leaves](#shared-leaves), since a message can quote the body and a
+  cause can quote a path: an invisible, control or bidirectional character
+  prints as `\u{<hex>}`, in lower-case hex.
 - Not covered: the Python suites' `# PINNED(` analog; pin markers outside test
   files; an assertion inverted under a marker that stays verbatim (reviewers
   hold all three); commits git makes without running the commit-msg hook
@@ -896,7 +949,11 @@ commit-msg hook ([§ Commit-message checker](#commit-message-checker)). Sketch:
 
 The terms of [§ Staged-format checker](#staged-format-checker) — git hook, hook
 index, base tree, changed path, peer and fails closed — mean the same here, and
-its parse of git's raw listing is the one the trigger uses.
+its parse of git's raw listing is the one the trigger uses. The terms of
+[§ Shared leaves](#shared-leaves) — raw listing and patch, section and record,
+type change, stat-only record, changed file, new mode and new object, binary and
+added line — mean the same here too, and its unified-diff reading is the one the
+trigger uses.
 
 - **change** — what one commit changes, read from one of two **change sources**:
   the **staged change** — the index git names in `GIT_INDEX_FILE` (the hook
@@ -905,34 +962,10 @@ its parse of git's raw listing is the one the trigger uses.
   one parent, or against the empty tree for a root commit. A merge commit has no
   commit change; it is refused.
 - **raw listing**, **patch** and **numstat** — the same plumbing diff over a
-  change, run once for each: the NUL-delimited listing of its changed paths,
-  each with both sides' modes and object names; its unified patch, without
-  context lines, every object name in it whole; and each changed path's added
-  and removed line counts, or `-` and `-` for a file git counts as binary. The
-  patch's **sections** pair with the listing's **records**, in order, one each —
-  except a **type change** (a regular file, a symlink or a submodule becoming
-  another of the three), which git writes as two sections of its one path — and
-  each section's `index` line, where the section has one (a mode-only section
-  has none), must name its record's object names, on every side where neither
-  writes all zeros, so a file re-staged between the runs fails closed rather
-  than pairing one content's lines with another's record.
-- **stat-only record** — in a diff against the working tree, which only the
-  governance checker's reading runs, a record whose changed side is not yet
-  hashed (its object name all zeros under a mode) because the file's stat
-  changed; git may find its content unchanged and write no section for it. It
-  has none when the next section names another path, or no section is left, and
-  it is then a modified file with no lines.
-- **changed file** — a changed path as the patch shows it: added, modified (a
-  mode or type change included) or deleted; its **new mode** and **new object**,
-  the changed side's mode and object name (none for a deleted file; a
-  submodule's object is the commit it records); whether git renders it
-  **binary** — its patch says `Binary files … differ`, or its numstat counts it
-  binary, which alone catches a mode-only change to a binary file; and its added
-  lines.
-- **added line** — a line a change adds, with its line number on the new side. A
-  binary, deleted, mode-only, empty or submodule file has none, and neither has
-  a type change with a binary side: git counts the pair binary whole, so a
-  symlink's target beside a binary side is not read.
+  change, run once for each: the raw listing and the patch of
+  [§ Shared leaves](#shared-leaves), whose sections pair with its records as
+  that section says; and each changed path's added and removed line counts, or
+  `-` and `-` for a file git counts as binary.
 - **trigger path** — a path one of [the lists](#the-lists)' path entries
   matches.
 - **agent definition** — any `.md` file under `.claude/agents/`, at any depth (a
@@ -1102,16 +1135,19 @@ with `++` and a space is judged too.
   committer's attributes — an uncommitted `.gitattributes`,
   `.git/info/attributes` or a `core.attributesFile` that sets `diff` shows a
   binary file as text, the numstat and the patch agree, and `binary` does not
-  fire (`--attr-source`, which would pin the attributes, needs git 2.40); and
-  merges and reverts in the commit-msg hook, which skip the trigger by the
-  commit-message checker's exemption — the coverage check before a push is their
-  backstop.
+  fire (`--attr-source`, which would pin the attributes, needs git 2.40); a
+  graft in `.git/info/grafts`, which is local to the repository and which
+  `--no-replace-objects` does not turn off — a graft naming a commit as its own
+  parent makes `--sha` read that commit as changing nothing (measured, git
+  2.39.5); and merges and reverts in the commit-msg hook, which skip the trigger
+  by the commit-message checker's exemption — the coverage check before a push
+  is their backstop.
 
 ### Output
 
 On stdout, and the cause on stderr, every line passes through the escape step of
-[§ Governance checker](#governance-checker), which prints each control, format,
-line- or paragraph-separator and default-ignorable character as `\u{<hex>}`:
+[§ Shared leaves](#shared-leaves), which prints each control, format, line- or
+paragraph-separator and default-ignorable character as `\u{<hex>}`:
 
 - `fired: <kind> <path>[:<line>] — <detail>` — one per reason, the colon and the
   line number only for a reason with a line;
@@ -1167,9 +1203,10 @@ npm's verdict.
 
 ### Tests
 
-The pure layer — pairing the patch with its listing, and the judgement — is
-tested with injected strings in `lib/security-trigger/tests/`, beside property
-tests written with fast-check. The reading is tested in-process against
+The pure layer — the judgement — is tested with injected strings in
+`lib/security-trigger/tests/`, beside property tests written with fast-check;
+pairing the patch with its listing is tested in `lib/shared/tests/`
+([§ Shared leaves](#shared-leaves)). The reading is tested in-process against
 throwaway repositories made by `scripts/tests/temp-repo.ts`, its git calls given
 the repository's working directory and isolated environment, so mutation testing
 reaches it; `scripts/tests/security-trigger.test.ts` runs the entry as a child

@@ -52,6 +52,88 @@ describe('check-governance in a fresh checkout', () => {
 	});
 });
 
+// WHY a colon: a backticked token opening with `:` reaches `git check-ignore`
+// as a missing-path candidate, and git reads a leading `:` as pathspec magic.
+// WHY a gitignored path beside it: git asks about every missing path in one
+// batch, so a run that swallowed git's fatal error instead of keeping the
+// token from it would read every ignored path in the batch as missing.
+describe('check-governance on a token opening with a colon', () => {
+	let repo: TempRepo;
+	let run: RunResult;
+
+	beforeAll(() => {
+		repo = createTempRepo([]);
+		commitCleanCorpus(
+			repo,
+			'# Probe\n\nThe reason prints `:<line>` beside it.\nThe oracle writes `.claude/cache/`.\n',
+		);
+		writeWorktreeFile(repo, '.gitignore', '.claude/cache/\n');
+		runGit(repo, ['add', '.gitignore']);
+		runGit(repo, ['commit', '--quiet', '-m', 'add: the ignore file']);
+		run = runEntry(repo, 'check-governance.mjs');
+	});
+	afterAll(() => removeTempRepo(repo));
+
+	it.skip('git check-ignore reads it as a path, never as pathspec magic', () => {
+		expect(run.stderr).not.toContain('pathspec magic');
+	});
+
+	it.skip('the run reaches its report and exits 0', () => {
+		expect(run.status).toBe(0);
+	});
+
+	it.skip('a gitignored path in the same document still reads as gitignored', () => {
+		expect(run.stdout).toContain('is gitignored');
+	});
+});
+
+// WHY a token climbing above the repository: `git check-ignore` refuses a
+// path outside the repository with a fatal error, and the existence check
+// would read outside it.
+describe('check-governance on a token climbing above the repository', () => {
+	let repo: TempRepo;
+	let run: RunResult;
+
+	beforeAll(() => {
+		repo = createTempRepo([]);
+		commitCleanCorpus(repo, '# Probe\n\nSee `../nope.md` beside it.\n');
+		run = runEntry(repo, 'check-governance.mjs');
+	});
+	afterAll(() => removeTempRepo(repo));
+
+	it.skip('git check-ignore is never asked about a path outside the repository', () => {
+		expect(run.stderr).not.toContain('outside repository');
+	});
+
+	it.skip('the token resolves to the top level, and its missing file is reported', () => {
+		expect(run.stdout).toContain('../nope.md — nope.md does not exist');
+	});
+});
+
+// WHY a symbolic link to a folder: `git check-ignore` refuses a path below
+// one with a fatal error, which would end the whole run.
+describe('check-governance on a path below a symbolic link', () => {
+	let repo: TempRepo;
+	let run: RunResult;
+
+	beforeAll(() => {
+		repo = createTempRepo([]);
+		commitCleanCorpus(repo, '# Probe\n\nSee `nm/x.js` beside it.\n');
+		writeWorktreeFile(repo, 'real/.keep', '');
+		symlinkSync('real', path.join(repo.worktree, 'nm'));
+		run = runEntry(repo, 'check-governance.mjs');
+	});
+	afterAll(() => removeTempRepo(repo));
+
+	it.skip('git check-ignore is never asked about a path beyond a symbolic link', () => {
+		expect(run.stderr).not.toContain('beyond a symbolic link');
+	});
+
+	it.skip('the run reaches its report and exits 0', () => {
+		expect(run.status).toBe(0);
+	});
+});
+
 function commitCleanCorpus(repo: TempRepo, claude: string) {
 	writeWorktreeFile(repo, 'CLAUDE.md', claude);
 	writeWorktreeFile(

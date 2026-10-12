@@ -3,13 +3,13 @@ import checkPublishedCommands from '../published-commands.mjs';
 
 describe('checkPublishedCommands', () => {
 	describe('zero', () => {
-		it.skip('no commands raise no finding', () => {
+		it('no commands raise no finding', () => {
 			expect(checkPublishedCommands([])).toEqual([]);
 		});
 	});
 
 	describe('one', () => {
-		it.skip('a command is one advisory at its path and line, its check published-commands, naming its text, to run by hand', () => {
+		it('a command is one advisory at its path and line, its check published-commands, naming its text, to run by hand', () => {
 			expect(
 				checkPublishedCommands([
 					{ path: 'DEV.md', line: 3, text: 'git grep -c x' },
@@ -28,7 +28,7 @@ describe('checkPublishedCommands', () => {
 	});
 
 	describe('many', () => {
-		it.skip('each command gets its advisory, in the commands’ order', () => {
+		it('each command gets its advisory, in the commands’ order', () => {
 			expect(
 				checkPublishedCommands([
 					{ path: 'HUMANS.md', line: 40, text: 'npm run lint' },
@@ -40,7 +40,7 @@ describe('checkPublishedCommands', () => {
 			]);
 		});
 
-		it.skip('each finding is at its own command’s path', () => {
+		it('each finding is at its own command’s path', () => {
 			expect(
 				checkPublishedCommands([
 					{ path: 'HUMANS.md', line: 1, text: 'git grep -c x' },
@@ -51,7 +51,7 @@ describe('checkPublishedCommands', () => {
 	});
 
 	describe('boundaries', () => {
-		it.skip('a text holding a backtick passes through as written', () => {
+		it('a text holding a backtick passes through as written', () => {
 			expect(
 				checkPublishedCommands([
 					{ path: 'A.md', line: 1, text: 'git grep -e `x`' },

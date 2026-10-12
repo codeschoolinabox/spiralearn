@@ -36,10 +36,93 @@
  */
 
 /**
- * @param {ParsedDocument} _parsedDocument Its fence-blanked `lines` and its
+ * @param {ParsedDocument} parsedDocument Its fence-blanked `lines` and its
  *   `headings`.
  * @returns {Paragraph[]}
  */
-export default function splitParagraphs(_parsedDocument) {
-	throw new Error('splitParagraphs: not implemented');
+export default function splitParagraphs(parsedDocument) {
+	const { lines, headings } = parsedDocument;
+	const headingLines = new Set(headings.map((heading) => heading.line));
+
+	/** @type {{ line: number, text: string }[][]} */
+	const runs = [];
+	for (const [index, line] of lines.entries()) {
+		if (isBlank(line)) continue;
+
+		const lineNumber = index + 1;
+		const numberedText = { line: lineNumber, text: trimSpacesAndTabs(line) };
+		if (startsParagraph(lines[index - 1], line, lineNumber, headingLines)) {
+			runs.push([numberedText]);
+		} else {
+			runs[runs.length - 1].push(numberedText);
+		}
+	}
+
+	return runs.map(toParagraph);
+}
+
+/**
+ * A non-blank line starts a paragraph when nothing it could continue sits
+ * right above it — the first line, a blank line or a heading — or when it is a
+ * heading or an opening line itself.
+ *
+ * @param {string | undefined} previousLine `undefined` above the first line.
+ * @param {string} line A non-blank line.
+ * @param {number} lineNumber The line's, 1-based.
+ * @param {Set<number>} headingLines
+ * @returns {boolean}
+ */
+function startsParagraph(previousLine, line, lineNumber, headingLines) {
+	return (
+		previousLine === undefined ||
+		isBlank(previousLine) ||
+		headingLines.has(lineNumber - 1) ||
+		headingLines.has(lineNumber) ||
+		isOpeningLine(line)
+	);
+}
+
+/**
+ * @param {{ line: number, text: string }[]} run
+ * @returns {Paragraph}
+ */
+function toParagraph(run) {
+	/** @type {Paragraph['starts']} */
+	const starts = [];
+	let offset = 0;
+	for (const { line, text } of run) {
+		starts.push({ line, offset });
+		// +1: the one space that joins this line's text to the next one's.
+		offset += text.length + 1;
+	}
+
+	return { text: run.map((entry) => entry.text).join(' '), starts };
+}
+
+/**
+ * @param {string} line
+ * @returns {boolean}
+ */
+function isBlank(line) {
+	return /^[ \t]*$/.test(line);
+}
+
+/**
+ * A list item's first line or a table row.
+ *
+ * @param {string} line
+ * @returns {boolean}
+ */
+function isOpeningLine(line) {
+	return /^[ \t]*(?:(?:[-*+]|\d+\.)(?:[ \t]|$)|\|)/.test(line);
+}
+
+/**
+ * Only spaces and tabs: a carriage return or a no-break space is text.
+ *
+ * @param {string} line
+ * @returns {string}
+ */
+function trimSpacesAndTabs(line) {
+	return line.replace(/^[ \t]+|[ \t]+$/g, '');
 }

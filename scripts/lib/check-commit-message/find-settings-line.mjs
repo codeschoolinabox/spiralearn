@@ -40,9 +40,20 @@ const START_KEY = 'work:';
 
 const DIRECTION_WORD = /\b(?:pro|retro)spective\b/;
 
-// The lazy work and twin-doc values stop at the first key that follows them,
-// so a `ceremony:` field is read as a field, never as the twin-doc value.
-const SHAPE = /^work:(.*?)twin-doc:(.*?)(?:ceremony:.*)?(?:pro|retro)spective$/;
+// The extent opens with the start key, so the first `twin-doc:` this finds
+// ends the work value; the greedy capture runs on to the direction word the
+// extent ends at, and is cut at its first dial key afterwards. Opening on a
+// literal keeps a failed search linear in the extent's length. The `s` flag
+// lets `.` cross a line terminator kept inside a body line, such as U+2028.
+const TWIN_DOC = /twin-doc:(.*)(?:pro|retro)spective/s;
+
+// The separator before the key is what makes it whole: `pre-review:` and
+// `(review:` hold no separator before the dial word, so they end nothing.
+const DIAL_KEY = /[·,;\s](?:ceremony|ddd|tests|review|security):/;
+
+// The separators trimmed from both ends, so `<…> ·` reads as wrapped; the
+// `s` flag as in TWIN_DOC.
+const WRAPPED = /^[·,;\s]*<.*>[·,;\s]*$/s;
 
 /**
  * @param {string} line
@@ -87,17 +98,29 @@ function readParagraph(body, startIndex) {
  *   order, before the direction word.
  */
 function hasShape(extent) {
-	const shape = SHAPE.exec(extent);
-	if (shape === null) return false;
+	const twinDoc = TWIN_DOC.exec(extent);
+	if (twinDoc === null) return false;
 
-	const [, workValue, twinDocValue] = shape;
-	return isValue(workValue) && isValue(twinDocValue);
+	const workValue = extent.slice(START_KEY.length, twinDoc.index);
+	const [, twinDocRest] = twinDoc;
+	return isValue(workValue) && isValue(cutAtDialKey(twinDocRest));
 }
 
 /**
  * @param {string} text
- * @returns {boolean} At least one ASCII letter or digit.
+ * @returns {string} The text before its first dial key; all of it when it
+ *   holds none.
+ */
+function cutAtDialKey(text) {
+	const dialKey = DIAL_KEY.exec(text);
+	return dialKey === null ? text : text.slice(0, dialKey.index);
+}
+
+/**
+ * @param {string} text
+ * @returns {boolean} At least one ASCII letter or digit, and not wrapped in
+ *   `<…>`.
  */
 function isValue(text) {
-	return /[A-Za-z0-9]/.test(text);
+	return /[A-Za-z0-9]/.test(text) && !WRAPPED.test(text);
 }

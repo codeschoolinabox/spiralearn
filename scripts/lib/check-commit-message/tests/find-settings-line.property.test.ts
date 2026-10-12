@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import findSettingsLine from '../find-settings-line.mjs';
 
 describe('findSettingsLine — properties', () => {
-	it.skip('an empty twin-doc: followed by any dial after any separator is never recognized', () => {
+	it('an empty twin-doc: followed by any dial after any separator is never recognized', () => {
 		fc.assert(
 			fc.property(
 				fc.constantFrom('ceremony', 'ddd', 'tests', 'review', 'security'),
@@ -20,7 +20,7 @@ describe('findSettingsLine — properties', () => {
 		);
 	});
 
-	it.skip('a twin-doc value wrapped in <…> is never recognized', () => {
+	it('a twin-doc value wrapped in <…> is never recognized', () => {
 		fc.assert(
 			fc.property(
 				fc
@@ -37,7 +37,7 @@ describe('findSettingsLine — properties', () => {
 		);
 	});
 
-	it.skip('a work value wrapped in <…> is never recognized', () => {
+	it('a work value wrapped in <…> is never recognized', () => {
 		fc.assert(
 			fc.property(
 				fc

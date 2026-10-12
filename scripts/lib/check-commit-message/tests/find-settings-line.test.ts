@@ -85,6 +85,21 @@ describe('findSettingsLine', () => {
 			);
 		});
 
+		it('an indented continuation line is joined with a single space', () => {
+			expect(
+				findSettingsLine([
+					'work: software · twin-doc: machine +',
+					'    user · prospective',
+				]),
+			).toBe('work: software · twin-doc: machine + user · prospective');
+		});
+
+		it('a twin-doc value holding a line separator is recognized, as written', () => {
+			expect(
+				findSettingsLine(['work: software · twin-doc: none · prospective']),
+			).toBe('work: software · twin-doc: none · prospective');
+		});
+
 		it('the extent ends at the first direction word', () => {
 			expect(
 				findSettingsLine([`${CANONICAL} and more`, 'ar-1 PROCEED 85%']),
@@ -161,14 +176,24 @@ describe('findSettingsLine', () => {
 				]),
 			).toBeNull();
 		});
+
+		it('a line cut off from its continuation by a whitespace-only line is not recognized', () => {
+			expect(
+				findSettingsLine([
+					'work: software · twin-doc: none ·',
+					'  \t',
+					'prospective',
+				]),
+			).toBeNull();
+		});
 	});
 
 	describe('boundaries — dial keys and placeholders', () => {
-		it.skip('a full dials line with every key is recognized, as written', () => {
+		it('a full dials line with every key is recognized, as written', () => {
 			expect(findSettingsLine(['what and why', '', DIALS])).toBe(DIALS);
 		});
 
-		it.skip('a ceremony: line from the record is still recognized', () => {
+		it('a ceremony: line from the record is still recognized', () => {
 			expect(
 				findSettingsLine([
 					'work: software · twin-doc: machine · ceremony: medium (AR-3 n/a) · retrospective',
@@ -178,7 +203,7 @@ describe('findSettingsLine', () => {
 			);
 		});
 
-		it.skip('a dial key after a non-separator does not end the twin-doc value', () => {
+		it('a dial key after a non-separator does not end the twin-doc value', () => {
 			expect(
 				findSettingsLine([
 					'work: software · twin-doc: (review: pending) · prospective',
@@ -186,7 +211,7 @@ describe('findSettingsLine', () => {
 			).toBe('work: software · twin-doc: (review: pending) · prospective');
 		});
 
-		it.skip('a key only ending in a dial word does not end the twin-doc value', () => {
+		it('a key only ending in a dial word does not end the twin-doc value', () => {
 			expect(
 				findSettingsLine([
 					'work: software · twin-doc: pre-review: done · prospective',
@@ -194,13 +219,13 @@ describe('findSettingsLine', () => {
 			).toBe('work: software · twin-doc: pre-review: done · prospective');
 		});
 
-		it.skip('a value opening with <…> but not wrapped in it is a value', () => {
+		it('a value opening with <…> but not wrapped in it is a value', () => {
 			expect(
 				findSettingsLine(['work: software · twin-doc: <x> none · prospective']),
 			).toBe('work: software · twin-doc: <x> none · prospective');
 		});
 
-		it.skip('a value holding a <…> part but not wrapped in one is a value', () => {
+		it('a value holding a <…> part but not wrapped in one is a value', () => {
 			expect(
 				findSettingsLine([
 					'work: software · twin-doc: none <see DEV.md> · prospective',
@@ -208,7 +233,7 @@ describe('findSettingsLine', () => {
 			).toBe('work: software · twin-doc: none <see DEV.md> · prospective');
 		});
 
-		it.skip.each([
+		it.each([
 			[
 				'an empty twin-doc: followed by a dial',
 				'work: software · twin-doc: · ddd: on · tests: full · review: fresh · security: trace · prospective',
@@ -232,6 +257,26 @@ describe('findSettingsLine', () => {
 			[
 				'a placeholder as the work value',
 				'work: <x> · twin-doc: none · prospective',
+			],
+			[
+				'a placeholder after a run of separators as the twin-doc value',
+				'work: software · twin-doc: · <x> · prospective',
+			],
+			[
+				'an empty twin-doc: followed by ddd: directly after a ·',
+				'work: software · twin-doc: ·ddd: on · prospective',
+			],
+			[
+				'an empty twin-doc: followed by security: directly after a comma',
+				'work: software · twin-doc: ,security: trace · prospective',
+			],
+			[
+				'an empty twin-doc: followed by tests: directly after a semicolon',
+				'work: software · twin-doc: ;tests: full · prospective',
+			],
+			[
+				'a <…> twin-doc value holding a line separator',
+				'work: software · twin-doc: <x y> · prospective',
 			],
 		])('%s is not recognized', (_case, line) => {
 			expect(findSettingsLine([line])).toBeNull();

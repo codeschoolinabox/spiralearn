@@ -15,6 +15,8 @@
  * @typedef {import('./types.mjs').Report} Report
  */
 
+import escapeText from '../shared/escape-text.mjs';
+
 /**
  * @param {Finding[]} findings
  * @returns {Report}
@@ -31,5 +33,5 @@ export default function assembleReport(findings) {
  * @returns {string}
  */
 function printFinding({ path, check, severity, message }) {
-	return `${severity} [${check}] ${path}: ${message}`;
+	return `${severity} [${check}] ${escapeText(path)}: ${escapeText(message)}`;
 }

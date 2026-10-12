@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import assembleReport from '../assemble-report.mjs';
 
 describe('assembleReport — properties', () => {
-	it.skip('the text holds one printed line per finding, whatever a message holds', () => {
+	it('the text holds one printed line per finding, whatever a message holds', () => {
 		fc.assert(
 			fc.property(
 				fc.array(
@@ -45,7 +45,7 @@ describe('assembleReport — properties', () => {
 		);
 	});
 
-	it.skip('the text holds one printed line per finding, whatever a path holds', () => {
+	it('the text holds one printed line per finding, whatever a path holds', () => {
 		fc.assert(
 			fc.property(
 				fc.array(

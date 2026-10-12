@@ -10,13 +10,14 @@
  * read-only.
  *
  * - **Spans across wraps** — code spans are read in each paragraph of the
- *   fence-blanked lines flattened across its line wraps (paragraphs as the
- *   bare-citation finder reads them: a run of non-blank lines, a heading line
- *   alone, a list item or a table row opening a new one), so a span may open
- *   on one line and close on the next; each line break inside it, with the
- *   whitespace around it, reads as one space in its `text`. Spans pair as
- *   CommonMark pairs them: a run of backticks closes at the next run of the
- *   same length; the double-backtick form's text is trimmed.
+ *   fence-blanked lines flattened across its line wraps (paragraphs as
+ *   `splitParagraphs` gives them, `./split-paragraphs.mjs`: a run of
+ *   non-blank lines, a heading line alone, a list item or a table row opening
+ *   a new one), so a span may open on one line and close on the next; each
+ *   line break inside it, with the whitespace around it, reads as one space in
+ *   its `text`. Spans pair as CommonMark pairs them: a run of backticks closes
+ *   at the next run of the same length; the double-backtick form's text is
+ *   trimmed.
  * - **Changed** — a span counts when any line it spans is one `changedLines`
  *   lists for its document; its `line` is the line holding its opening
  *   backtick. A code fence's lines arrive blank, so its commands are never

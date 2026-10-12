@@ -5,8 +5,9 @@
  * `checkBareCitations` does — and reads only the fence-blanked lines, so a
  * code fence's lines hold no citation.
  *
- * - **Paragraphs** — a run of non-blank lines; a heading line stands alone,
- *   and a list item's first line (`-`, `*`, `+`, or digits and `.`, after any
+ * - **Paragraphs** — as `splitParagraphs` (`./split-paragraphs.mjs`) gives
+ *   them: a run of non-blank lines; a heading line stands alone, and a list
+ *   item's first line (`-`, `*`, `+`, or digits and `.`, after any
  *   indentation) or a table row (a line opening with `|`, after any
  *   indentation) opens a new one. Within a paragraph each line break, with the
  *   whitespace around it, reads as one space.

@@ -131,6 +131,13 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
   the file its sentence names before it (a reference), the citing file when the
   sentence names none (the fallback), or undetermined
   ([§ Recognition rules — bare citations](#recognition-rules--bare-citations)).
+- **paragraph** — the unit bare citations and published commands are read in: a
+  run of non-blank fence-blanked lines, a heading line standing alone, and a
+  list item or a table row opening a new one; read flattened across its line
+  wraps (its exact rule: `lib/check-governance/split-paragraphs.mjs`).
+  (Far-context homonym note: the commit-message checker's "paragraph" — a run of
+  a message's lines that only a blank line ends — is that context's own, scoped
+  by section.)
 - **published command** — a code span of two or more words whose first word is a
   command word
   ([§ Recognition rules — published commands](#recognition-rules--published-commands)):
@@ -289,8 +296,7 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
   line wraps within its paragraph, ending at the first `]`, `,`, `;`, `:`, `(`,
   `)`, a `.` not between two digits (so `§ 0.2` keeps `0.2`), the next `§`, or
   the paragraph's end. A `›` does not end it: `§ Governance rationale › phase-0`
-  keeps the sub-section, and matches by its first heading. A heading line stands
-  alone as a paragraph, and a list item or a table row opens a new one.
+  keeps the sub-section, and matches by its first heading.
 - **The sentence** — from the paragraph's start, or from just after the last
   `.`, `?` or `!` followed by whitespace, up to the `§`. Links in it are not
   read.

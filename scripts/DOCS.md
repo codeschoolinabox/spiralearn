@@ -204,7 +204,8 @@ flowchart TD
   [README.md § Scope of each check](./README.md#scope-of-each-check) — the
   claims check implements it verbatim.
 - One parse, one term-extraction implementation — shared by every check and by
-  `--migration`; one place to fix false negatives.
+  `--migration` — and one paragraph split, shared by the two listings; one place
+  to fix false negatives.
 - Fence blanking preserves line numbering end-to-end; inline code spans never
   span lines.
 - **Slug contract** (links check): lowercase; drop every character outside
@@ -324,14 +325,17 @@ flowchart TD
 - Code conventions: `scripts/` follows the `conventions` skill's functional
   conventions (named function declarations, no `this`, no mutable closures) and
   the AGENTS files' validate-at-boundaries rule (§ Self-Review Checklists in
-  AGENTS.principal.md), with two stated exemptions — no deep-freeze helper
-  (`@utils` is not reachable from `scripts/`; outputs stay internal), and the
-  shared pure modules (the parse, the slugger, the term-extraction core) are
-  exported and tested directly rather than only through a consuming check (these
-  are tooling scripts, not product modules, so the
+  AGENTS.principal.md), with three stated exemptions — no deep-freeze helper
+  (`@utils` is not reachable from `scripts/`; outputs stay internal), the shared
+  pure modules (the parse, the slugger, the term-extraction core, the paragraph
+  split) are exported and tested directly rather than only through a consuming
+  check (these are tooling scripts, not product modules, so the
   test-through-the-public-export rule is deliberately relaxed at module grain —
   a check's internal helpers still stay unexported and are tested through the
-  check).
+  check), and each folder's typedefs live in its one `types.mjs` rather than in
+  a folder of one-type files
+  ([`conventions` § 2. Type Location Convention](../.claude/skills/conventions/codebase-conventions.md#2-type-location-convention)):
+  a JSDoc typedef in an `.mjs` file has no `export default` form.
 
 ### Out of scope
 

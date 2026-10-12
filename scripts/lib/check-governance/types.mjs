@@ -61,6 +61,13 @@
  *   numbers on the working-tree side, ascending. An untracked corpus document
  *   has every one of its lines; a path the change does not touch is absent.
  *
+ * @typedef {object} Paragraph One paragraph of a parsed document's
+ *   fence-blanked lines (`split-paragraphs.mjs` gives the rule).
+ * @property {string} text Its lines flattened across their wraps.
+ * @property {{ line: number, offset: number }[]} starts Each of its lines, in
+ *   order: the 1-based line number, and the offset in `text` where that
+ *   line's text begins.
+ *
  * @typedef {object} BareCitation One `§ <cited text>` on a changed line,
  *   outside code spans, links and double quotes.
  * @property {string} path The citing corpus file.

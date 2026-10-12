@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import checkRulingLabels from '../check-ruling-labels.mjs';
 
 describe('checkRulingLabels — properties', () => {
-	it.skip('a label quoted whole, however the body wraps it, never yields a finding', () => {
+	it('a label quoted whole, however the body wraps it, never yields a finding', () => {
 		fc.assert(
 			fc.property(
 				fc.array(fc.stringMatching(/^[A-Za-z(),.;:']{1,8}$/), {
@@ -26,7 +26,7 @@ describe('checkRulingLabels — properties', () => {
 		);
 	});
 
-	it.skip('a quoted id the table lacks always yields exactly one error', () => {
+	it('a quoted id the table lacks always yields exactly one error', () => {
 		fc.assert(
 			fc.property(
 				fc.integer({ min: 2, max: 999 }),
@@ -44,7 +44,7 @@ describe('checkRulingLabels — properties', () => {
 		);
 	});
 
-	it.skip('a label differing from the row in any word always yields exactly one error', () => {
+	it('a label differing from the row in any word always yields exactly one error', () => {
 		fc.assert(
 			fc.property(
 				fc.array(fc.stringMatching(/^[a-z]{1,8}$/), {

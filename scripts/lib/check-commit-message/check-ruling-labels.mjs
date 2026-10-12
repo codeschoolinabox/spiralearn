@@ -50,17 +50,147 @@
  *
  * @typedef {import('./types.mjs').CommitMessage} CommitMessage
  * @typedef {import('./types.mjs').Finding} Finding
+ * @typedef {import('./types.mjs').Severity} Severity
+ *
+ * @typedef {object} RulingRow
+ * @property {string} id
+ * @property {string[]} labels
  */
 
 /**
- * @param {object} _input
- * @param {CommitMessage['body']} _input.body
- * @param {string | null} _input.rulingTableText The ruling table's text,
+ * @param {object} input
+ * @param {CommitMessage['body']} input.body
+ * @param {string | null} input.rulingTableText The ruling table's text,
  *   whole; `null` when no table is set.
- * @param {string} _input.messageFile The path every finding names.
+ * @param {string} input.messageFile The path every finding names.
  * @returns {Finding[]} Each with the check `ruling-label`; empty when every
  *   ruling quote matches.
  */
-export default function checkRulingLabels(_input) {
-	throw new Error('checkRulingLabels: not implemented');
+export default function checkRulingLabels(input) {
+	const { body, rulingTableText, messageFile } = input;
+
+	if (rulingTableText === null) {
+		return [createFinding(messageFile, 'advisory', NO_TABLE_MESSAGE)];
+	}
+
+	const labelsById = readRulingTable(rulingTableText);
+	if (labelsById.size === 0) {
+		throw new Error('the ruling table holds no ruling row');
+	}
+
+	// Joined with single spaces, so a quote wrapped across body lines reads
+	// as one run.
+	const quotes = [...body.join(' ').matchAll(RULING_QUOTE)];
+
+	return quotes
+		.map(([, id, run]) => judgeQuote(id, run, labelsById.get(id)))
+		.filter((message) => message !== null)
+		.map((message) => createFinding(messageFile, 'error', message));
+}
+
+const NO_TABLE_MESSAGE =
+	'ruling labels not checked: GOVERNANCE_RULINGS_TABLE is unset';
+
+// Split on every `|` not preceded by a backslash: `\|` stays inside its cell.
+const UNESCAPED_PIPE = /(?<!\\)\|/;
+
+const RULING_ID = /^S\d+[a-z]?-R\d+$/;
+
+// A whole-word id; then, optionally, a `,` or ` (YYYY-MM-DD):`; then
+// whitespace and a run between straight double quotes.
+const RULING_QUOTE =
+	/\b(S\d+[a-z]?-R\d+)(?:,| \(\d{4}-\d{2}-\d{2}\):)?\s+"([^"]*)"/g;
+
+const QUOTED_RUN = /"([^"]*)"/g;
+
+/**
+ * @param {string} tableText
+ * @returns {Map<string, string[]>} Each ruling id's labels, every row sharing
+ *   the id contributing its own.
+ */
+function readRulingTable(tableText) {
+	/** @type {Map<string, string[]>} */
+	const labelsById = new Map();
+
+	for (const line of tableText.split('\n')) {
+		const row = readRulingRow(line);
+		if (row === null) continue;
+
+		const known = labelsById.get(row.id) ?? [];
+		labelsById.set(row.id, [...known, ...row.labels]);
+	}
+	return labelsById;
+}
+
+/**
+ * @param {string} line
+ * @returns {RulingRow | null} `null` when the line is no ruling row: it does
+ *   not open with `|`, or its first cell, trimmed, is no ruling id.
+ */
+function readRulingRow(line) {
+	const [lead, idCell, ...restCells] = line.split(UNESCAPED_PIPE);
+	if (lead !== '' || idCell === undefined) return null;
+
+	const id = idCell.trim();
+	if (!RULING_ID.test(id)) return null;
+
+	// The ruling cell is the one after the item cell; a row that stops before
+	// it slices to no cell, so has no label.
+	const labels = restCells.slice(1, 2).flatMap(readLabels);
+	return { id, labels };
+}
+
+/**
+ * @param {string} cell
+ * @returns {string[]} Every double-quoted run in the cell, `\|` read as `|`.
+ */
+function readLabels(cell) {
+	return [...cell.matchAll(QUOTED_RUN)].map(([, run]) =>
+		run.replaceAll('\\|', '|'),
+	);
+}
+
+/**
+ * @param {string} id
+ * @param {string} run The quoted run, without its quote marks.
+ * @param {string[] | undefined} labels `undefined` when the table has no
+ *   ruling row for the id.
+ * @returns {string | null} The error's message; `null` when the run is one of
+ *   the labels.
+ */
+function judgeQuote(id, run, labels) {
+	if (labels === undefined) {
+		return `${id} is not in the ruling table; quote an id the table holds, with its label`;
+	}
+
+	if (labels.length === 0) {
+		return `${id} is quoted, but the row has no label, so no quote after the id can match; put those words elsewhere in the body`;
+	}
+
+	const quoted = normalizeWhitespace(run);
+	if (labels.some((label) => normalizeWhitespace(label) === quoted)) {
+		return null;
+	}
+
+	const choices = labels.map((label) => `"${label}"`).join(', ');
+	return `${id}'s quote is none of its labels; quote one of exactly: ${choices}`;
+}
+
+/**
+ * @param {string} text
+ * @returns {string} Every run of whitespace read as one space, both ends
+ *   trimmed.
+ */
+function normalizeWhitespace(text) {
+	return text.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * @param {string} path
+ * @param {Severity} severity
+ * @param {string} message
+ * @returns {Finding}
+ */
+function createFinding(path, severity, message) {
+	return { path, line: null, check: 'ruling-label', severity, message };
 }

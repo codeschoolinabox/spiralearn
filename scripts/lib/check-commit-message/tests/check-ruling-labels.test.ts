@@ -3,19 +3,19 @@ import checkRulingLabels from '../check-ruling-labels.mjs';
 
 describe('checkRulingLabels', () => {
 	describe('zero', () => {
-		it.skip('no table → exactly one finding', () => {
+		it('no table → exactly one finding', () => {
 			expect(check([], null)).toHaveLength(1);
 		});
 
-		it.skip('no table → the finding is an advisory', () => {
+		it('no table → the finding is an advisory', () => {
 			expect(check([], null)[0]?.severity).toBe('advisory');
 		});
 
-		it.skip('no table → the advisory names GOVERNANCE_RULINGS_TABLE', () => {
+		it('no table → the advisory names GOVERNANCE_RULINGS_TABLE', () => {
 			expect(check([], null)[0]?.message).toContain('GOVERNANCE_RULINGS_TABLE');
 		});
 
-		it.skip('no table → a misquoted label is not judged', () => {
+		it('no table → a misquoted label is not judged', () => {
 			expect(
 				severitiesOf(
 					check(
@@ -31,13 +31,13 @@ describe('checkRulingLabels', () => {
 			).toEqual(['advisory']);
 		});
 
-		it.skip('a body quoting no ruling → no findings', () => {
+		it('a body quoting no ruling → no findings', () => {
 			expect(check(['what and why'], table(R11))).toEqual([]);
 		});
 	});
 
 	describe('one', () => {
-		it.skip('an id and its label, exactly → no findings', () => {
+		it('an id and its label, exactly → no findings', () => {
 			expect(
 				check(
 					['Rulings: S4b-R46 "Rulings line checked, rest not (Recommended)".'],
@@ -46,7 +46,7 @@ describe('checkRulingLabels', () => {
 			).toEqual([]);
 		});
 
-		it.skip("0d41556a's rulings line — the item folded into the label → one error", () => {
+		it("0d41556a's rulings line — the item folded into the label → one error", () => {
 			expect(
 				severitiesOf(
 					check(
@@ -62,7 +62,7 @@ describe('checkRulingLabels', () => {
 			).toEqual(['error']);
 		});
 
-		it.skip('a misquote error names the id', () => {
+		it('a misquote error names the id', () => {
 			expect(
 				check(
 					[
@@ -76,7 +76,7 @@ describe('checkRulingLabels', () => {
 			).toContain('S4b-R11');
 		});
 
-		it.skip("a misquote error names the row's label, in double quotes", () => {
+		it("a misquote error names the row's label, in double quotes", () => {
 			expect(
 				check(
 					[
@@ -90,7 +90,7 @@ describe('checkRulingLabels', () => {
 			).toContain('"Confirm (Recommended)"');
 		});
 
-		it.skip('a finding names the message file and the check, with no line', () => {
+		it('a finding names the message file and the check, with no line', () => {
 			expect(
 				check(
 					[
@@ -110,7 +110,7 @@ describe('checkRulingLabels', () => {
 	});
 
 	describe('many', () => {
-		it.skip("71761f8b's whole rulings line, every label matched, one wrapped → no findings", () => {
+		it("71761f8b's whole rulings line, every label matched, one wrapped → no findings", () => {
 			expect(
 				check(
 					[
@@ -124,7 +124,7 @@ describe('checkRulingLabels', () => {
 			).toEqual([]);
 		});
 
-		it.skip("54a71e83's rulings paragraph → one error, for the human's words after S4b-R36", () => {
+		it("54a71e83's rulings paragraph → one error, for the human's words after S4b-R36", () => {
 			expect(
 				severitiesOf(
 					check(
@@ -141,7 +141,7 @@ describe('checkRulingLabels', () => {
 			).toEqual(['error']);
 		});
 
-		it.skip("54a71e83's error names S4b-R36", () => {
+		it("54a71e83's error names S4b-R36", () => {
 			expect(
 				check(
 					[
@@ -156,30 +156,30 @@ describe('checkRulingLabels', () => {
 			).toContain('S4b-R36');
 		});
 
-		it.skip('two misquotes → two errors', () => {
+		it('two misquotes → two errors', () => {
 			expect(
 				check(['S4b-R99 "x", S4b-R11 "Wave bar".'], table(R11, R46)),
 			).toHaveLength(2);
 		});
 
-		it.skip('findings follow body order', () => {
+		it('findings follow body order', () => {
 			expect(
 				check(['S4b-R99 "x", S4b-R11 "Wave bar".'], table(R11, R46))[0]
 					?.message,
 			).toContain('S4b-R99');
 		});
 
-		it.skip('a cell with several labels — the second one matches', () => {
+		it('a cell with several labels — the second one matches', () => {
 			expect(
 				check(['S3-R17 "Three focused models (Recommended)"'], table(R17)),
 			).toEqual([]);
 		});
 
-		it.skip('a cell with several labels — a later one, with backticks, matches', () => {
+		it('a cell with several labels — a later one, with backticks, matches', () => {
 			expect(check(['S3-R17 "Registered `reviewer`"'], table(R17))).toEqual([]);
 		});
 
-		it.skip('a cell with several labels — text joining two of them matches none', () => {
+		it('a cell with several labels — text joining two of them matches none', () => {
 			expect(
 				severitiesOf(
 					check(
@@ -192,25 +192,31 @@ describe('checkRulingLabels', () => {
 			).toEqual(['error']);
 		});
 
-		it.skip("the stated limit — text quoted from another row's item cell passes under that row's id", () => {
+		it("the stated limit — text quoted from another row's item cell passes under that row's id", () => {
 			expect(check(['S3-R17 "AR-5 stays `ar-5`"'], table(R17))).toEqual([]);
 		});
 
-		it.skip("two rows sharing an id — the second row's label matches", () => {
+		it("two rows sharing an id — the second row's label matches", () => {
 			expect(
 				check(['S4b-R11 "Hold (Recommended)"'], table(R11, DUPLICATE_R11)),
 			).toEqual([]);
 		});
 
-		it.skip("two rows sharing an id — the first row's label still matches", () => {
+		it("two rows sharing an id — the first row's label still matches", () => {
 			expect(
 				check(['S4b-R11 "Confirm (Recommended)"'], table(R11, DUPLICATE_R11)),
 			).toEqual([]);
 		});
+
+		it("a misquote error keeps a row's several labels apart, each in its own quote marks", () => {
+			expect(
+				check(['S3-R17 "Three focused models"'], table(R17))[0]?.message,
+			).not.toContain('""');
+		});
 	});
 
 	describe('boundaries — body forms', () => {
-		it.skip('the comma form, matched → no findings', () => {
+		it('the comma form, matched → no findings', () => {
 			expect(
 				check(
 					[
@@ -221,7 +227,7 @@ describe('checkRulingLabels', () => {
 			).toEqual([]);
 		});
 
-		it.skip('the comma form, misquoted → one error', () => {
+		it('the comma form, misquoted → one error', () => {
 			expect(
 				severitiesOf(
 					check(['Rulings: S4b-R46, "Rulings line checked".'], table(R46)),
@@ -229,7 +235,7 @@ describe('checkRulingLabels', () => {
 			).toEqual(['error']);
 		});
 
-		it.skip('the date form, matched across three lines → no findings', () => {
+		it('the date form, matched across three lines → no findings', () => {
 			expect(
 				check(
 					[
@@ -242,7 +248,7 @@ describe('checkRulingLabels', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a label holding a double space, matched by a body that wrapped it → no findings', () => {
+		it('a label holding a double space, matched by a body that wrapped it → no findings', () => {
 			expect(
 				check(
 					[
@@ -254,7 +260,7 @@ describe('checkRulingLabels', () => {
 			).toEqual([]);
 		});
 
-		it.skip('an indented continuation line still matches', () => {
+		it('an indented continuation line still matches', () => {
 			expect(
 				check(
 					['S4b-R46 "Rulings line checked,', '    rest not (Recommended)"'],
@@ -263,35 +269,47 @@ describe('checkRulingLabels', () => {
 			).toEqual([]);
 		});
 
-		it.skip('spaces inside the quote marks still match', () => {
+		it('spaces inside the quote marks still match', () => {
 			expect(check(['S4b-R11 " Confirm (Recommended) "'], table(R11))).toEqual(
 				[],
 			);
 		});
 
-		it.skip('an id in parentheses before a colon is not judged', () => {
+		it('a run whose spaces fall elsewhere than in the label → one error', () => {
+			expect(
+				severitiesOf(check(['S4b-R11 "Confirm(Recommended)"'], table(R11))),
+			).toEqual(['error']);
+		});
+
+		it('an id ending a line, its quote on an indented next line, is judged', () => {
+			expect(
+				severitiesOf(check(['S4b-R11', '    "Wave bar"'], table(R11))),
+			).toEqual(['error']);
+		});
+
+		it('an id in parentheses before a colon is not judged', () => {
 			expect(
 				check(['Readings (S3-R18): "a reading of my own"'], table(R18_S3)),
 			).toEqual([]);
 		});
 
-		it.skip('an id followed by a colon with no date is not judged', () => {
+		it('an id followed by a colon with no date is not judged', () => {
 			expect(check(['S4b-R46: "Rulings line checked"'], table(R46))).toEqual(
 				[],
 			);
 		});
 
-		it.skip('a run in curly quotes is not judged', () => {
+		it('a run in curly quotes is not judged', () => {
 			expect(check(['S4b-R46 “Rulings line checked”'], table(R46))).toEqual([]);
 		});
 
-		it.skip('a bare id in parentheses is not judged', () => {
+		it('a bare id in parentheses is not judged', () => {
 			expect(
 				check(['the indented line (S4b-R35) closes later'], table(R11)),
 			).toEqual([]);
 		});
 
-		it.skip('a range is not judged, even before a quote', () => {
+		it('a range is not judged, even before a quote', () => {
 			expect(
 				check(
 					['S4b-R28–R31 "One fix round, all points (Recommended)"'],
@@ -300,23 +318,23 @@ describe('checkRulingLabels', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a bare id in prose is not judged', () => {
+		it('a bare id in prose is not judged', () => {
 			expect(check(['a reading of S4b-R46, marked'], table(R11))).toEqual([]);
 		});
 
-		it.skip('a bare R1 before a quote is no id, so is not judged', () => {
+		it('a bare R1 before a quote is no id, so is not judged', () => {
 			expect(check(['R1 "Branch"'], table(R11, BARE_R1))).toEqual([]);
 		});
 	});
 
 	describe('boundaries — table forms', () => {
-		it.skip('a \\| in the item cell does not end it — the ruling cell still matches', () => {
+		it('a \\| in the item cell does not end it — the ruling cell still matches', () => {
 			expect(
 				check(['S1-R25 "Raise floor to 22.18 (Recommended)"'], table(R25)),
 			).toEqual([]);
 		});
 
-		it.skip('a label holding \\| is matched by a body holding |', () => {
+		it('a label holding \\| is matched by a body holding |', () => {
 			expect(
 				check(
 					[
@@ -327,7 +345,7 @@ describe('checkRulingLabels', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a label holding \\| is not matched by a body holding \\|', () => {
+		it('a label holding \\| is not matched by a body holding \\|', () => {
 			expect(
 				severitiesOf(
 					check(
@@ -340,39 +358,59 @@ describe('checkRulingLabels', () => {
 			).toEqual(['error']);
 		});
 
-		it.skip('a quote in the item cell is not a label', () => {
+		it('a quote in the item cell is not a label', () => {
 			expect(
 				severitiesOf(check(['S3-R2 "every gap closed by a test"'], table(R2))),
 			).toEqual(['error']);
 		});
 
-		it.skip("the ruling cell's label beside an item-cell quote matches", () => {
+		it("the ruling cell's label beside an item-cell quote matches", () => {
 			expect(check(['S3-R2 "Confirm both"'], table(R2))).toEqual([]);
 		});
 
-		it.skip('a row with no quoted label matches no quote', () => {
+		it('a row with no quoted label matches no quote', () => {
 			expect(severitiesOf(check(['S4a-R8 "none named"'], table(R8)))).toEqual([
 				'error',
 			]);
 		});
 
-		it.skip('a row with no quoted label → the error says the row has none', () => {
+		it('a row with no quoted label → the error says the row has none', () => {
 			expect(check(['S4a-R8 "none named"'], table(R8))[0]?.message).toContain(
 				'the row has no label',
 			);
 		});
 
-		it.skip('a row with no quoted label is still a ruling row', () => {
+		it('a row with no quoted label is still a ruling row', () => {
 			expect(check(['what and why'], table(R8))).toEqual([]);
 		});
 
-		it.skip('an id the table lacks → one error', () => {
+		it('an id with a two-digit session is judged — misquoted → one error', () => {
+			expect(
+				severitiesOf(check(['S12-R1 "Hold"'], table(TWO_DIGIT_SESSION))),
+			).toEqual(['error']);
+		});
+
+		it('a line opening with text before an id cell is no ruling row', () => {
+			expect(() => check([], table(TEXT_BEFORE_ID_CELL))).toThrow(
+				/no ruling row/,
+			);
+		});
+
+		it('a first cell holding text before an id is no ruling row', () => {
+			expect(() => check([], table(TEXT_BEFORE_ID))).toThrow(/no ruling row/);
+		});
+
+		it('a first cell holding text after an id is no ruling row', () => {
+			expect(() => check([], table(TEXT_AFTER_ID))).toThrow(/no ruling row/);
+		});
+
+		it('an id the table lacks → one error', () => {
 			expect(severitiesOf(check(['S4b-R99 "x"'], table(R11)))).toEqual([
 				'error',
 			]);
 		});
 
-		it.skip('an unknown-id error names the id', () => {
+		it('an unknown-id error names the id', () => {
 			expect(check(['S4b-R99 "x"'], table(R11))[0]?.message).toContain(
 				'S4b-R99',
 			);
@@ -380,11 +418,11 @@ describe('checkRulingLabels', () => {
 	});
 
 	describe('exceptions', () => {
-		it.skip('a table text with only a bare R1 row throws', () => {
+		it('a table text with only a bare R1 row throws', () => {
 			expect(() => check([], table(BARE_R1))).toThrow(/no ruling row/);
 		});
 
-		it.skip('an empty table text throws', () => {
+		it('an empty table text throws', () => {
 			expect(() => check([], '')).toThrow(/no ruling row/);
 		});
 	});
@@ -441,3 +479,9 @@ const R8 =
 const BARE_R1 = '| R1 | Branch | "Worktree" | live — see § Order |';
 const DUPLICATE_R11 =
 	'| S4b-R11 | Wave bar (asked again) | "Hold (Recommended)" |';
+const TWO_DIGIT_SESSION = '| S12-R1 | Wave bar | "Confirm (Recommended)" |';
+const TEXT_BEFORE_ID_CELL =
+	'x | S4b-R11 | Wave bar | "Confirm (Recommended)" |';
+const TEXT_BEFORE_ID = '| see S4b-R11 | Wave bar | "Confirm (Recommended)" |';
+const TEXT_AFTER_ID =
+	'| S4b-R11 (asked again) | Wave bar | "Confirm (Recommended)" |';

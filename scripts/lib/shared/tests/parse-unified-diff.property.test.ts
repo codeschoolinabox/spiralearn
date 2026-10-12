@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import parseUnifiedDiff from '../parse-unified-diff.mjs';
 
 describe('parseUnifiedDiff — properties', () => {
-	it.skip('every listed path comes back once, in listing order', () => {
+	it('every listed path comes back once, in listing order', () => {
 		fc.assert(
 			fc.property(
 				fc.uniqueArray(
@@ -22,7 +22,7 @@ describe('parseUnifiedDiff — properties', () => {
 		);
 	});
 
-	it.skip('an added line’s text comes back whole, whatever it opens with', () => {
+	it('an added line’s text comes back whole, whatever it opens with', () => {
 		fc.assert(
 			fc.property(
 				fc.array(
@@ -52,7 +52,7 @@ describe('parseUnifiedDiff — properties', () => {
 		);
 	});
 
-	it.skip('a hunk at +c,d numbers its added lines c through c+d-1', () => {
+	it('a hunk at +c,d numbers its added lines c through c+d-1', () => {
 		fc.assert(
 			fc.property(
 				fc.integer({ min: 1, max: 100000 }),
@@ -68,7 +68,7 @@ describe('parseUnifiedDiff — properties', () => {
 		);
 	});
 
-	it.skip('a path git C-quotes in the headers comes back as the listing’s path', () => {
+	it('a path git C-quotes in the headers comes back as the listing’s path', () => {
 		fc.assert(
 			fc.property(
 				fc

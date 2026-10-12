@@ -6,11 +6,7 @@
  * code fence's lines hold no citation.
  *
  * - **Paragraphs** — as `splitParagraphs` (`./split-paragraphs.mjs`) gives
- *   them: a run of non-blank lines; a heading line stands alone, and a list
- *   item's first line (`-`, `*`, `+`, or digits and `.`, after any
- *   indentation) or a table row (a line opening with `|`, after any
- *   indentation) opens a new one. Within a paragraph each line break, with the
- *   whitespace around it, reads as one space.
+ *   them, each flattened across its line wraps; its JSDoc holds the rule.
  * - **Candidates** — a `§` followed by a space, on a line `changedLines`
  *   lists for its document. A `§` inside a code span, inside a link (its text
  *   or its target), or inside double quotes (straight `"…"` or curly `“…”`,

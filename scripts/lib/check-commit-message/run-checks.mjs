@@ -45,24 +45,39 @@ import findSettingsLine from './find-settings-line.mjs';
  */
 export default function runChecks(input) {
 	const { message, pinCount, messageFile } = input;
-	const { body } = message;
+	const { body, subjectLines = [] } = message;
 
 	/** @type {Finding[]} */
 	const findings = [];
 
-	if (findSettingsLine(body) === null) {
+	// 1. Settings-line check: none, more than one, the retired key.
+	const settingsLines = findSettingsLines(body);
+	if (settingsLines.length === 0) {
 		findings.push(
 			createFinding(messageFile, 'settings-line', 'error', SETTINGS_LINE_FIX),
 		);
 	}
+	if (settingsLines.length > 1) {
+		findings.push(
+			createFinding(messageFile, 'settings-line', 'error', MORE_THAN_ONE_FIX),
+		);
+	}
+	if (settingsLines.some(hasCeremonyKey)) {
+		findings.push(
+			createFinding(messageFile, 'settings-line', 'error', CEREMONY_FIX),
+		);
+	}
 
+	// 2. Pin check.
 	if (pinCount > 0 && !body.some(isPinChangeLine)) {
 		findings.push(createFinding(messageFile, 'pin', 'error', PIN_FIX));
 	}
 
-	if (countBodyWords(body) > WORD_CEILING) {
+	// 3. Word-ceiling check: the subject's first line is the only one skipped.
+	const wordedLines = [...subjectLines.slice(1), ...body];
+	if (countWords(wordedLines) > WORD_CEILING) {
 		findings.push(
-			createFinding(messageFile, 'word-ceiling', 'advisory', WORD_CEILING_FIX),
+			createFinding(messageFile, 'word-ceiling', 'error', WORD_CEILING_FIX),
 		);
 	}
 
@@ -71,15 +86,64 @@ export default function runChecks(input) {
 
 const WORD_CEILING = 250;
 
+const START_KEY = 'work:';
+
 const PIN_CHANGE_LINE = /^\s*pin-change:\s*\S/;
+
+// The separator before the key is what makes it whole, so `preceremony:` is
+// not the key; the extent ends at the direction word, so a `ceremony:` after
+// it is never seen.
+const CEREMONY_KEY = /[·,;\s]ceremony:/;
 
 const SETTINGS_LINE_FIX =
 	"no settings line in the body; add one: work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: fresh · security: off · prospective (the human's dials, an unset one at its default)";
+
+const MORE_THAN_ONE_FIX =
+	'more than one settings line in the body, a fenced or quoted example line included, and an earlier one could set the dials the other checks read; keep one';
+
+const CEREMONY_FIX = 'the retired ceremony key — write the dials';
 
 const PIN_FIX =
 	"the commit removes pin markers; add a body line `pin-change: <the human's sign-off, cited>`";
 
 const WORD_CEILING_FIX = `the body is above ${WORD_CEILING} words; trim it`;
+
+/**
+ * Each start line is handed to `findSettingsLine` with only the lines up to
+ * the next start line, so an unrecognized start line cannot reach past the
+ * next one and recognize it a second time.
+ *
+ * @param {string[]} body
+ * @returns {string[]} Every recognized settings line, flattened, in body
+ *   order.
+ */
+function findSettingsLines(body) {
+	const startIndexes = body.flatMap((line, index) =>
+		isStartLine(line) ? [index] : [],
+	);
+
+	return startIndexes
+		.map((start, position) =>
+			findSettingsLine(body.slice(start, startIndexes[position + 1])),
+		)
+		.filter((line) => line !== null);
+}
+
+/**
+ * @param {string} line
+ * @returns {boolean} The line's first non-blank text is `work:`.
+ */
+function isStartLine(line) {
+	return line.trimStart().startsWith(START_KEY);
+}
+
+/**
+ * @param {string} settingsLine A recognized line, cut at its direction word.
+ * @returns {boolean} The whole `ceremony:` key, after a separator.
+ */
+function hasCeremonyKey(settingsLine) {
+	return CEREMONY_KEY.test(settingsLine);
+}
 
 /**
  * @param {string} path
@@ -102,9 +166,9 @@ function isPinChangeLine(line) {
 }
 
 /**
- * @param {string[]} body
- * @returns {number} The whitespace-separated tokens of every body line.
+ * @param {string[]} lines
+ * @returns {number} The whitespace-separated tokens of every line.
  */
-function countBodyWords(body) {
-	return body.join(' ').split(/\s+/).filter(Boolean).length;
+function countWords(lines) {
+	return lines.join(' ').split(/\s+/).filter(Boolean).length;
 }

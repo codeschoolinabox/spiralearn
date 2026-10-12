@@ -1,5 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import findSettingsLine from '../find-settings-line.mjs';
 import runChecks from '../run-checks.mjs';
 
 describe('runChecks — properties', () => {
@@ -42,6 +43,42 @@ describe('runChecks — properties', () => {
 		);
 	});
 
+	it('with one start line per paragraph, the no-settings-line finding appears exactly when findSettingsLine finds none', () => {
+		fc.assert(
+			fc.property(
+				fc
+					.array(
+						fc.tuple(
+							fc.constantFrom('', ' ', '\t', '> ', '- '),
+							fc.oneof(
+								{
+									weight: 4,
+									arbitrary: fc.constantFrom(
+										'work: software · twin-doc: none · prospective',
+										'work: software · twin-doc: none ·',
+										'work: software ·',
+										'twin-doc: none · ddd: on · prospective',
+										'prospective',
+										'',
+									),
+								},
+								{ weight: 1, arbitrary: fc.string({ maxLength: 12 }) },
+							),
+						),
+						{ maxLength: 6 },
+					)
+					.map((pairs) => pairs.map(([indent, text]) => `${indent}${text}`))
+					.filter((body) => !hasTwoStartLinesInOneParagraph(body)),
+				(body) => {
+					expect(hasNoSettingsLineFinding(body)).toBe(
+						findSettingsLine(body) === null,
+					);
+				},
+			),
+			{ numRuns: 1000 },
+		);
+	});
+
 	it('a positive pin count with no pin-change line always fails the pin check', () => {
 		fc.assert(
 			fc.property(
@@ -69,7 +106,7 @@ describe('runChecks — properties', () => {
 		);
 	});
 
-	it.skip('a body above the word ceiling always carries one word-ceiling error', () => {
+	it('a body above the word ceiling always carries one word-ceiling error', () => {
 		fc.assert(
 			fc.property(
 				fc
@@ -98,6 +135,24 @@ function checksOf(body: string[], pinCount: number): string[] {
 		pinCount,
 		messageFile: '.git/COMMIT_EDITMSG',
 	}).map((finding) => finding.check);
+}
+
+function hasTwoStartLinesInOneParagraph(body: string[]): boolean {
+	let startLinesInParagraph = 0;
+	for (const line of body) {
+		if (line.trim() === '') startLinesInParagraph = 0;
+		else if (/^\s*work:/.test(line)) startLinesInParagraph += 1;
+		if (startLinesInParagraph > 1) return true;
+	}
+	return false;
+}
+
+function hasNoSettingsLineFinding(body: string[]): boolean {
+	return runChecks({
+		message: { subject: 'add: a thing', body },
+		pinCount: 0,
+		messageFile: '.git/COMMIT_EDITMSG',
+	}).some((finding) => finding.message.startsWith('no settings line'));
 }
 
 function severitiesOf(body: string[], check: string): string[] {

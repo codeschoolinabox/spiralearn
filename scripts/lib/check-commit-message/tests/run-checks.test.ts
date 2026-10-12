@@ -55,7 +55,7 @@ describe('runChecks', () => {
 			]);
 		});
 
-		it.skip('all three findings at once are all errors', () => {
+		it('all three findings at once are all errors', () => {
 			expect(run([words(251)], 1).map((finding) => finding.severity)).toEqual([
 				'error',
 				'error',
@@ -65,7 +65,7 @@ describe('runChecks', () => {
 	});
 
 	describe('boundaries — the settings line', () => {
-		it.skip('a settings line carrying the ceremony: key is an error', () => {
+		it('a settings line carrying the ceremony: key is an error', () => {
 			expect(
 				run(
 					['work: software · twin-doc: none · ceremony: medium · prospective'],
@@ -74,7 +74,7 @@ describe('runChecks', () => {
 			).toMatchObject([{ check: 'settings-line', severity: 'error' }]);
 		});
 
-		it.skip('the ceremony finding names the retired key and the dials', () => {
+		it('the ceremony finding names the retired key and the dials', () => {
 			expect(
 				run(
 					['work: software · twin-doc: none · ceremony: medium · prospective'],
@@ -83,7 +83,7 @@ describe('runChecks', () => {
 			).toContain('the retired ceremony key — write the dials');
 		});
 
-		it.skip('a ceremony: key after a comma is the retired key', () => {
+		it('a ceremony: key after a comma is the retired key', () => {
 			expect(
 				checksOf(
 					run(
@@ -94,7 +94,7 @@ describe('runChecks', () => {
 			).toEqual(['settings-line']);
 		});
 
-		it.skip('a key only ending in ceremony is not the retired key', () => {
+		it('a key only ending in ceremony is not the retired key', () => {
 			expect(
 				run(
 					['work: software · twin-doc: none · preceremony: x · prospective'],
@@ -103,7 +103,7 @@ describe('runChecks', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a ceremony: after the direction word is not on the line', () => {
+		it('a ceremony: after the direction word is not on the line', () => {
 			expect(
 				run(
 					['work: software · twin-doc: none · prospective, ceremony: medium'],
@@ -112,13 +112,13 @@ describe('runChecks', () => {
 			).toEqual([]);
 		});
 
-		it.skip('two recognized settings lines are an error', () => {
+		it('two recognized settings lines are an error', () => {
 			expect(checksOf(run([SETTINGS, '', OTHER_SETTINGS], 0))).toEqual([
 				'settings-line',
 			]);
 		});
 
-		it.skip('a fenced example line before the real one makes two', () => {
+		it('a fenced example line before the real one makes two', () => {
 			expect(
 				checksOf(
 					run(
@@ -135,13 +135,13 @@ describe('runChecks', () => {
 			).toEqual(['settings-line']);
 		});
 
-		it.skip('a line that is not recognized does not make two', () => {
+		it('a line that is not recognized does not make two', () => {
 			expect(run(['work: software · prospective', '', SETTINGS], 0)).toEqual(
 				[],
 			);
 		});
 
-		it.skip('a line that is not recognized, in the paragraph of one that is, does not make two', () => {
+		it('a line that is not recognized, in the paragraph of one that is, does not make two', () => {
 			expect(
 				run(
 					[
@@ -153,7 +153,39 @@ describe('runChecks', () => {
 			).toEqual([]);
 		});
 
-		it.skip('two lines, one carrying ceremony:, are two settings-line findings', () => {
+		it('the more-than-one finding is an error', () => {
+			expect(run([SETTINGS, '', OTHER_SETTINGS], 0)).toMatchObject([
+				{ check: 'settings-line', severity: 'error' },
+			]);
+		});
+
+		it('the more-than-one fix says to keep one', () => {
+			expect(run([SETTINGS, '', OTHER_SETTINGS], 0)[0]?.message).toContain(
+				'keep one',
+			);
+		});
+
+		it('an indented settings line passes', () => {
+			expect(run([`   ${SETTINGS}`], 0)).toEqual([]);
+		});
+
+		it('a settings line wrapped onto a second line of its paragraph passes', () => {
+			expect(
+				run(['work: software · twin-doc: none ·', 'ddd: on · prospective'], 0),
+			).toEqual([]);
+		});
+
+		it('an unrecognized start line does not reach past the next one to count it twice', () => {
+			expect(run(['work: software ·', SETTINGS], 0)).toEqual([]);
+		});
+
+		it('unrecognized start lines after a recognized one in its paragraph do not make two', () => {
+			expect(run([SETTINGS, 'work: draft', 'notes', 'work: draft'], 0)).toEqual(
+				[],
+			);
+		});
+
+		it('two lines, one carrying ceremony:, are two settings-line findings', () => {
 			expect(
 				checksOf(
 					run(
@@ -166,6 +198,31 @@ describe('runChecks', () => {
 					),
 				),
 			).toEqual(['settings-line', 'settings-line']);
+		});
+
+		it('two lines both carrying ceremony: give one ceremony finding', () => {
+			expect(
+				run(
+					[
+						'work: software · twin-doc: none · ceremony: medium · prospective',
+						'',
+						'work: software · twin-doc: none · ceremony: full · prospective',
+					],
+					0,
+				).filter((finding) => finding.message.includes('retired ceremony')),
+			).toHaveLength(1);
+		});
+
+		it('a ceremony: key on the wrapped second line of a settings line is the retired key', () => {
+			expect(
+				run(
+					[
+						'work: software · twin-doc: none · ddd: on ·',
+						'ceremony: medium · prospective',
+					],
+					0,
+				).map((finding) => finding.message),
+			).toEqual(['the retired ceremony key — write the dials']);
 		});
 	});
 
@@ -200,6 +257,12 @@ describe('runChecks', () => {
 			expect(checksOf(run([SETTINGS, 'pin-change:   '], 1))).toEqual(['pin']);
 		});
 
+		it('a pin-change line with two spaces after its colon passes', () => {
+			expect(run([SETTINGS, 'pin-change:  human 2026-09-24 "x"'], 1)).toEqual(
+				[],
+			);
+		});
+
 		it('pin-change: mid-line does not count', () => {
 			expect(checksOf(run([SETTINGS, 'see pin-change: human x'], 1))).toEqual([
 				'pin',
@@ -216,7 +279,7 @@ describe('runChecks', () => {
 			expect(run([SETTINGS, '', words(240)], 0)).toEqual([]);
 		});
 
-		it.skip('251 body words are an error', () => {
+		it('251 body words are an error', () => {
 			expect(run([SETTINGS, '', words(241)], 0)).toMatchObject([
 				{ check: 'word-ceiling', severity: 'error' },
 			]);
@@ -232,13 +295,17 @@ describe('runChecks', () => {
 			expect(run([SETTINGS, '', `   ${words(240)}`], 0)).toEqual([]);
 		});
 
-		it.skip("the subject paragraph's second line counts as body words", () => {
+		it("leading whitespace on the body's first line adds no body words", () => {
+			expect(run([`   ${words(240)}`, '', SETTINGS], 0)).toEqual([]);
+		});
+
+		it("the subject paragraph's second line counts as body words", () => {
 			expect(
 				checksOf(runWithSubject(['add: a thing', words(241)], [SETTINGS])),
 			).toEqual(['word-ceiling']);
 		});
 
-		it.skip("the subject paragraph's lines after its first are all counted", () => {
+		it("the subject paragraph's lines after its first are all counted", () => {
 			expect(
 				checksOf(
 					runWithSubject(['add: a thing', words(120), words(121)], [SETTINGS]),
@@ -246,7 +313,7 @@ describe('runChecks', () => {
 			).toEqual(['word-ceiling']);
 		});
 
-		it.skip("the subject paragraph's first line is never counted", () => {
+		it("the subject paragraph's first line is never counted", () => {
 			expect(
 				runWithSubject([`add: ${words(300)}`], [SETTINGS, '', words(240)]),
 			).toEqual([]);

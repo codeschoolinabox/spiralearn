@@ -44,7 +44,7 @@ the file `CLAUDE.md` routed you to).
   `review_set=`; earlier fires that reached `review_set=` rule out missing
   credentials]. The levelled security review in the
   [`adversarial-review` skill](./skills/adversarial-review/SKILL.md#security-review)
-  takes their place, at the `security` dial's level: `trace` where the human set
+  takes their place, at the `security` dial's level: `off` where the human set
   none, and at `off` no model security review beyond the focus areas' security
   bullets, in the reviews that read them, where those fire. Unlike the plugin's
   hooks, nothing mechanical checks that a levelled review ran: no script or hook

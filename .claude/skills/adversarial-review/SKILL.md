@@ -4,10 +4,10 @@ description:
   The adversarial review protocol — the review nodes, the full review and one
   checklist per kind of artifact (checklists.md), run at the review dial, with
   the five sets of focus areas the checklists build on and the author's
-  pre-review sweep — and the levelled security review (off · diff · trace) with
-  its three threat models, a targeted per-commit security pass and a coverage
-  check before a push, run at the security dial's level. Loading it runs no
-  review — spawn the registered reviewer by name.
+  pre-review sweep — and the levelled security review (off, the default · diff ·
+  trace) with its three threat models, a targeted per-commit security pass and a
+  coverage check before a push, run where the human sets the security dial.
+  Loading it runs no review — spawn the registered reviewer by name.
 ---
 
 # adversarial-review
@@ -15,8 +15,11 @@ description:
 ## Adversarial Review Protocol
 
 Adversarial reviews use a separate agent instance acting as devil's advocate.
-The reviewer agent has READ-ONLY access and produces a structured report with
-concerns, counter-proposals, and a verdict (PROCEED / CONSIDER / PAUSE).
+The reviewer agent has READ-ONLY access to the repository — it writes only in
+the sandbox its prompt names
+([§ Before a review spawns](#before-a-review-spawns)) — and produces a
+structured report with concerns, counter-proposals, and a verdict (PROCEED /
+CONSIDER / PAUSE).
 
 Only the **human** can skip or lighten an adversarial review. The implementing
 agent must never skip its own review, and never lowers a dial to avoid one — the
@@ -44,12 +47,14 @@ same sourcing standard as the agent it is reviewing:
 
 ### How to Run an Adversarial Review
 
-Spawn a separate agent instance with read-only access to the codebase. The
-implementing agent or human initiates the review by providing:
+Spawn a separate agent instance with read-only access to the codebase, and write
+access only to the sandbox its prompt names, if any. The implementing agent or
+human initiates the review by providing:
 
-1. The review — a review node and the one checklist it runs, the full review, a
-   review outside Phase 0 and the focus areas it reads, or the security review
-   and its level
+1. The review — a review node and the one checklist it runs, or the checklists
+   one reviewer runs together at a Phase-0, delta, lite or slice node, the full
+   review, a review outside Phase 0 and the focus areas it reads, or the
+   security review and its level
 2. The relevant files or diff to review
 3. Context about what was built/proposed and why
 
@@ -66,8 +71,8 @@ Tool-specific examples:
   turn first (an agent file edited in this turn reaches spawns only from the
   next); only then fall back to a general-purpose subagent with
   `.claude/agents/reviewer.md` pasted in whole, the review line naming the
-  fallback — never for a security review or a pass, which wait for a later turn
-  and then go to the human.
+  fallback — never for a security review, a pass or a review that reads a pass,
+  which wait for a later turn and then go to the human.
 
 ### Agent Prompt Structure
 
@@ -77,7 +82,8 @@ Every adversarial review prompt follows this structure:
    to find problems, challenge assumptions, and propose better alternatives."
 2. **Context**: What was built/proposed and why
 3. **Focus areas**: Specific to each review type (see below)
-4. **Constraints**: Read-only, must produce structured output
+4. **Constraints**: Read-only, writing only in the sandbox the prompt names, if
+   any; must produce structured output
 5. **Output format**: Concerns list (numbered, with severity),
    counter-proposals, verdict with its percentage (§ Verdict Definitions)
 
@@ -140,7 +146,21 @@ gives, not a score of the work.
   is declined in a word, in the plan file; after one fix round, a re-verify that
   raises only MINOR points about the prose ends the review, and what it raised
   goes to the plan file. A finding about code, a test, or a source and a sink is
-  never a point about the prose: it is taken, or goes to the human.
+  never a point about the prose: it is taken — its rounds bounded by the bullet
+  below — or goes to the human.
+- **Rounds are bounded in a review of code and tests too** — the human's rule,
+  on trial. After one fix round, a re-verify's MINOR point about code or a test
+  is not fixed in another round: at Phase 0 it goes into the brief of the worker
+  that implements the function, to be added red-first and cited in its cluster
+  ([the `one-shot` skill § Updating tests](../one-shot/SKILL.md#updating-tests));
+  at a function's own review, step 9 of
+  [the `one-shot` cluster](../one-shot/SKILL.md#the-cluster), it goes into the
+  worker's DONE report and the orchestrator's ledger, which the full review
+  reads. A MINOR security point with no realistic source becomes a one-line
+  stated limit in the artifact it concerns. Only an IMPORTANT or BLOCKER point
+  is fixed and re-verified again. The trial log records the rounds per commit
+  and every escaped defect — a routed point no worker added, a stated limit that
+  later mattered.
 - Never skip a PAUSE verdict — it exists to protect the codebase
 - **Cite the ruling you are resolving against.** A resolution that appeals to
   what the human, an AR, or a prior decision settled produces the record — see
@@ -222,9 +242,10 @@ in AR-2's place, and by AR-2 outside Phase 0 ([§ Review nodes](#review-nodes)).
 
 ### Test strategy challenge
 
-Read by [checklist 3](./checklists.md#3-skipped-test-files) wherever a function
-has a Phase 0 suite, in AR-3's place, and by AR-3 outside Phase 0
-([§ Review nodes](#review-nodes)).
+Read whole by AR-3 outside Phase 0 ([§ Review nodes](#review-nodes)). Wherever a
+function has a Phase 0 suite,
+[checklist 3](./checklists.md#3-skipped-test-files) takes AR-3's place and reads
+only its triangulation check, beside the checks it adds.
 
 <strong>Focus areas:</strong>
 
@@ -375,11 +396,14 @@ review, which AR-5 runs as ([§ The full review](#the-full-review)).
 A security review runs at the `security` level the human sets for the work,
 recorded as `security: <level>` on the commit settings line, after the `review`
 key and before the direction word (`prospective`); every commit records every
-dial, so an unset level is the default, `trace`
+dial, so an unset level is the default, `off`
 ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
-It is not a review node or an AR: no node, no Trigger, Skip or Provide line and
-no `review` setting reaches it, and the security bullets of the focus areas stay
-in force beside it, in the reviews that read them, at `security: off` too.
+At `off` no agent security review runs unless the human asks for one: the human
+sets `diff` or `trace` for a commit, a session or a deliverable, or asks for a
+review on demand. It is not a review node or an AR: no node, no Trigger, Skip or
+Provide line and no `review` setting reaches it, and the security bullets of the
+focus areas stay in force beside it, in the reviews that read them, at
+`security: off` too.
 
 ### Levels
 
@@ -394,16 +418,18 @@ the report names the sources it looked for.
 
 ### When it runs
 
-Once per session, over the session's SHA list, after the deterministic checks
-the session ran have passed — or fail only where they failed at the session's
-baseline — and before the full review over the same SHA list
-([§ The full review](#the-full-review)). No security reviewer spawns on a tree
-that is red anywhere it was green. Until one script runs every deterministic
-check, the dispatcher pastes into the prompt each command it ran with its exit
-code and its baseline result, and names any check it did not run; a check that
-is not pasted did not run, and nothing claims a scanner the repository does not
-have (Semgrep, zizmor) ran. Lint is not a gate here today: its `sonarjs` rules
-overlap some checklist items below, and the items stay.
+Where the human has set `diff` or `trace` for the session or a deliverable, or
+asks for a review: once per session, over the session's SHA list — or the
+deliverable's — after the deterministic checks the session ran have passed — or
+fail only where they failed at the session's baseline — and before the full
+review over the same SHA list ([§ The full review](#the-full-review)). No
+security reviewer spawns on a tree that is red anywhere it was green. Until one
+script runs every deterministic check, the dispatcher pastes into the prompt
+each command it ran with its exit code and its baseline result, and names any
+check it did not run; a check that is not pasted did not run, and nothing claims
+a scanner the repository does not have (Semgrep, zizmor) ran. Lint is not a gate
+here today: its `sonarjs` rules overlap some checklist items below, and the
+items stay.
 
 It is always run by a fresh registered `reviewer`, whatever the `review` dial
 says — that dial (`fresh` or `self`) names who runs each review node and the
@@ -413,9 +439,10 @@ name the review in the prompt: "security review (diff)" or "security review
 
 #### A pass per commit and a coverage check before a push
 
-A commit also gets a security pass of its own — at the `security` dial's level,
-by a fresh registered `reviewer`, over the commit's staged diff, before the
-commit lands — where the commit:
+At `diff` or `trace` — set by the human for the commit, its session or its
+deliverable — a commit also gets a security pass of its own, at that level, by a
+fresh registered `reviewer`, over the commit's staged diff, before the commit
+lands, where the commit:
 
 - touches one of these paths: `package.json`, `package-lock.json`, `.npmrc`,
   `patches/**`, `.github/**`; the build-time code `docusaurus.config.ts`,
@@ -442,22 +469,33 @@ commit lands — where the commit:
   [checklist 4](./checklists.md#4-code)'s v8 ignore pair item whatever threat
   model its path falls under — anything else it hides is a gate weakened.
 
+The pass is read by the commit's own review, the human's rule: the one fresh
+registered `reviewer` its review node spawns ([§ Review nodes](#review-nodes)) —
+a Phase-0 node's, checklist 6's, step 9's checklist 4, or, outside Phase 0,
+AR-4's — also reads the checklist of each threat model whose paths the commit
+touches, at the dial's level, fresh even at `review: self`, and the commit
+carries the pass's line, `security <level> (staged), fresh: <verdict> <n>%`,
+beside the node's own. Only a commit with no review node of its own gets a fresh
+reviewer for the pass alone. At `off`, the default, no pass runs and none is
+owed, and a firing trigger spawns nothing. Each list above gains an entry the
+first time such a file appears, not in advance; the entries already listed stay.
+
 A commit that touches a governance document — the skills and agent definitions
 under `.claude/`, `.claude/README.md`, `CLAUDE.md`, the AGENTS files, `DEV.md`
 and `HUMANS.md` — and meets none of these gets no pass of its own, the human's
 rule: its [checklist 6](./checklists.md#6-docs-and-governance) review, run by a
 fresh registered `reviewer` whatever the `review` dial says, carries the
-security item, and the session's review and the coverage check before a push
-still read it. The trigger below still runs on every commit, since only its run
-shows that none of these fires.
+security item, and, at `diff` or `trace`, the session's review and the coverage
+check before a push still read it. The trigger below still runs on every commit,
+at `off` too, since only its run shows that none of these fires.
 
-A line the author reads as one of these fires the pass too: a grep that prints
-nothing is not a clearance. Until a script finds them, the author reads the
-frontmatter hunks of the staged diff with their default context, and runs this
-from the repository root, each `<…>` the commit's own paths in that tree, each
-by name in single quotes — a glob matches nothing here, and a path holding a
-quote mark stops the run and goes to the human — and a line with no such paths
-skipped; any line it prints fires the pass, a line the author judges harmless
+A line the author reads as one of these fires the trigger too: a grep that
+prints nothing is not a clearance. Until a script finds them, the author reads
+the frontmatter hunks of the staged diff with their default context, and runs
+this from the repository root, each `<…>` the commit's own paths in that tree,
+each by name in single quotes — a glob matches nothing here, and a path holding
+a quote mark stops the run and goes to the human — and a line with no such paths
+skipped; any line it prints fires the trigger, a line the author judges harmless
 included:
 
 ```sh
@@ -481,16 +519,17 @@ code ([`phase-0` § The static gate](../phase-0/SKILL.md#the-static-gate)), and 
 pass's prompt pastes that output — no hook blocks a commit on lint. The pass is
 prepared as [§ Before a review spawns](#before-a-review-spawns) gives. In a
 fan-out, step 9 of [the `one-shot` cluster](../one-shot/SKILL.md#the-cluster)
-stages a worker's paths and routes them through the trigger and the pass.
+stages a worker's paths and routes them through the trigger and, at `diff` or
+`trace`, the pass.
 
-The session's review above still runs before every full review, over the SHAs
-that full review reads, those with a pass of their own included; a fix after it
-is covered by its own pass or by the coverage check before a push. Each security
-review line names what it covered: a commit's own pass, in that commit's body,
-covers that commit; a session's review names its SHAs one by one, or as a range
-only where the range holds no other work's commits. A line written before this
-rule, which names no SHAs, is listed for the human with the session record that
-names them.
+Where the human set a level for the session, the session's review above runs
+before its full review, over the SHAs that full review reads, those with a pass
+of their own included; a fix after it is covered by its own pass or by the
+coverage check before a push. Each security review line names what it covered: a
+commit's own pass, in that commit's body, covers that commit; a session's review
+names its SHAs one by one, or as a range only where the range holds no other
+work's commits. A line written before this rule, which names no SHAs, is listed
+for the human with the session record that names them.
 
 Before the human is told a branch is ready to push, the author takes the base —
 `git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}'`, or
@@ -501,17 +540,22 @@ Before the human is told a branch is ready to push, the author takes the base �
 under the dials names in its SHA list, the list its full review reads, kept in
 the session's plan or handoff, is checked against the security review lines, and
 a security review runs over every one no line covers, at the level its own body
-records, or `trace`, the default, where it records none; at `off`, it is listed
-for the human instead. A line at a level below the one a SHA's body records does
-not cover it, unless the human changed the level for that work, a ruling cited
-where [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance) puts it.
-Every other SHA — a `ceremony:` key on its settings line, or no settings line —
-is listed for the human. The coverage check's verdict, and the lines of the
-reviews it runs, go in the message that tells the human the branch is ready and
-in the body of the next commit, which the next coverage check reads; a commit
-made only to carry them would itself be uncovered. Until a pre-push check does
-this, it runs by hand, and nothing beyond the opener above ties a pass's line to
-the content committed.
+records, `diff` or `trace`. A SHA at `off`, the default, which a body recording
+no level is read as, is listed for the human instead where the per-commit
+trigger fires on it — run over the commit with `git show` in place of
+`git diff --staged`, as
+[the `fanout` skill § 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)
+gives — and passes unlisted where it does not. A line at a level below the one a
+SHA's body records does not cover it, unless the human changed the level for
+that work, a ruling cited where
+[DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance) puts it. Every
+other SHA — a `ceremony:` key on its settings line, or no settings line — is
+listed for the human. The coverage check's verdict, and the lines of the reviews
+it runs, go in the message that tells the human the branch is ready and in the
+body of the next commit, which the next coverage check reads; a commit made only
+to carry them would itself be uncovered. Until a pre-push check does this, it
+runs by hand, and nothing beyond the opener above ties a pass's line to the
+content committed.
 
 Not yet closed, until the trigger is a script and a pre-push check exists: the
 commit is not bound to the index state its pass read (`git ls-files -s`), and a
@@ -696,8 +740,9 @@ names the SHAs it covered
 
 A review node is the review a piece of work gets, at one of these points: a
 Phase 0 on path A, path B or the lite path
-([the `phase-0` skill § Paths A, B and lite](../phase-0/SKILL.md#paths-a-b-and-lite));
-a function's implementation (step 9 of
+([the `phase-0` skill § Paths A, B and lite](../phase-0/SKILL.md#paths-a-b-and-lite)),
+and each of its slices ([§ Slices](../phase-0/SKILL.md#slices)); a function's
+implementation (step 9 of
 [the `one-shot` skill's cluster](../one-shot/SKILL.md#the-cluster)); a handoff;
 a commit of documentation, governance or prose; a move, split or rename; and
 [§ The full review](#the-full-review) below. The nodes take the place of
@@ -706,8 +751,9 @@ a commit of documentation, governance or prose; a move, split or rename; and
 [§ AR-3](../../../DEV.md#ar-3-test-strategy-challenge) and
 [§ AR-4](../../../DEV.md#ar-4-implementation-audit) wherever a function has a
 Phase 0 suite, and at `review: fresh` run on the registered `reviewer`; AR-5
-runs as the full review. The security review stays beside them, with its pass
-per commit and its coverage check before a push
+runs as the full review. The security review stays beside them where the human
+sets a level, with its pass per commit, which the node's own reviewer reads, and
+the coverage check before a push
 ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 Outside Phase 0 three reviews still fire where DEV.md's Trigger lines put them:
@@ -729,12 +775,16 @@ A review node runs at the `review` dial:
 - **`fresh`** — a context-free registered `reviewer`, spawned with no `model`
   parameter, its prompt naming one checklist from
   [checklists.md](./checklists.md). Where a node wrote several kinds of artifact
-  — a Phase-0, delta or lite node — one fresh run per kind it wrote or touched,
-  checklists 1 to 3; elsewhere one run for the node. In a fan-out the
-  orchestrator spawns it, never the worker.
+  — a Phase-0, delta, lite or slice node — one fresh reviewer runs the
+  checklists of every kind it wrote or touched, of checklists 1 to 3, together,
+  the reader across the artifacts; a large context is split by function group,
+  one reviewer per group, never by checklist. Elsewhere one run for the node. In
+  a fan-out the orchestrator spawns it, never the worker.
 - **`self`** — the author runs the same checklist in its own context and records
   the verdict the same way — except checklist 6 on a commit that touches a
-  governance document, which a fresh registered `reviewer` runs
+  governance document, and the review of a node whose commit the per-commit
+  trigger fires on at `diff` or `trace`, which a fresh registered `reviewer`
+  runs
   ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 It runs after the node's deterministic checks pass and, at every node but the
@@ -744,15 +794,25 @@ where it has one: no reviewer spawns while a check is red where it was green at
 the session's baseline, or while a `signal:` line is open — one whose failure
 did not occur at the baseline and still occurs on the current tree. Its inputs
 are the artifacts' paths, the parent SHA, the node's `signal:` lines and its
-evidence bundle, and whatever the checklist names. A `signal:` line names one
-machine-named failure — a rule id, a test name, a mutator — with its file and
-line, `signal: <check> <id> <file>:<line>`. Until a script prints them and
-writes the bundle to a path, the author writes one per new failure by hand, and
-the bundle — the commands the node ran with their summary lines, verbatim — is
-pasted in the prompt. Verdicts are resolved per
-[§ Resolution Rules](#resolution-rules) — fix rounds and residuals go back to
-the same instance, and a PAUSE goes to the human — and each run is one review
-line in the commit body, naming its checklist and whether it ran fresh or self.
+evidence bundle, the spike's facts list where one ran
+([the `phase-0` skill § Spike](../phase-0/SKILL.md#spike)), and whatever the
+checklist names. A `signal:` line names one machine-named failure — a rule id, a
+test name, a mutator — with its file and line,
+`signal: <check> <id> <file>:<line>`. Until a script prints them and writes the
+bundle to a path, the author writes one per new failure by hand, and the bundle
+— the commands the node ran with their summary lines, verbatim — is pasted in
+the prompt. Verdicts are resolved per [§ Resolution Rules](#resolution-rules) —
+fix rounds and residuals go back to the same instance, and a PAUSE goes to the
+human — and each run is one review line in the commit body, naming its checklist
+and whether it ran fresh or self; a run of several checklists names them as a
+range, `checklist 1–3, fresh: PROCEED 90%`, and a run that read the commit's
+pass adds the pass's line.
+
+Where more than one reviewer reads one change — a large context split by
+function group, a full review split by range — the dispatcher merges duplicate
+points before the fix round, each point taken is re-verified by one of the
+reviewers that raised it, and after that round a further re-verify goes only to
+a reviewer with an open IMPORTANT-or-above point.
 
 ## Before a review spawns
 
@@ -808,7 +868,10 @@ what the change touches, and fixes what it finds:
   ([DEV.md § Sourced claims](../../../DEV.md#sourced-claims), its first rule for
   a published command): a `grep` under that rule's `env -i`, a `node` or `npx`
   command on the session's `PATH`; a published command that writes, deletes,
-  installs, fetches or changes git state is not run, and the review's prompt
+  installs, fetches or changes git state — or that writes nothing and is still
+  not read-only: an option that starts another program (`git grep -O` or
+  `--open-files-in-pager`, `--ext-diff`, `--textconv`), or a read of the working
+  tree through a configured clean filter — is not run, and the review's prompt
   names it as read, not run;
 - the commit body at most 250 words below the subject
   (`tail -n +2 "<body>" | wc -w`), since the hook only warns above 250, at most
@@ -846,33 +909,48 @@ and a sink is never a point about the prose. The re-verify itself stays: an edit
 after a verdict goes back to that reviewer
 ([§ Resolution Rules](#resolution-rules)).
 
+**The reviewer's sandbox.** A reviewer writes only under the root its prompt
+names, `<the session's scratchpad>/sandbox/<label>/`, the label the dispatcher's
+— `<review>-<n>` — and recorded with the reviewer's agent id in the plan file; a
+prompt that names no root gives it none, and it writes nothing. There it may
+`git init`, and runs git or node by absolute path or with `-C`. It never writes
+in the repository — its files, its index or its object store, which `git add`,
+`git write-tree`, `git stash` and a commit all write — but for vitest's cache
+under `node_modules/.vite`, which a vitest run writes, and never `coverage/` or
+Stryker's output; it never installs, and never `cd`s into the repository; a
+check that would write anywhere else is named as not re-run. Every measurement
+it reports is `[measured:]`, with its command, its output and its sandbox path.
+The session's end cascade lists the sandbox roots for the human.
+
 **The prompt.** Beyond [§ Agent Prompt Structure](#agent-prompt-structure) and
-its review's inputs, the prompt names the points to check "in particular" and
-the evidence the author measured, each with its command. The review's focus
-areas still apply whole, and the reviewer re-runs every read-only command it
-relies on — a worker's pasted command never as pasted, but rebuilt from its
-brief or the skill — naming any that would write as not re-run (the
-sourced-claims rule in
+its review's inputs, the prompt names the reviewer's sandbox root, or that it
+has none, the points to check "in particular" and the evidence the author
+measured, each with its command. The review's focus areas still apply whole, and
+the reviewer re-runs every read-only command it relies on — a worker's pasted
+command never as pasted, but rebuilt from its brief or the skill — naming any
+that would write as not re-run (the sourced-claims rule in
 [§ Adversarial Review Protocol](#adversarial-review-protocol)).
 
 ## The full review
 
 AR-5 runs as the full review: at the end of a session, over the session's SHA
-list (`git show -M <sha>` per commit), after the security review — and, as
-[DEV.md § AR-5](../../../DEV.md#ar-5-pre-merge-review)'s Trigger states, at a
-mid-session tier downgrade with work not yet reviewed — with
+list (`git show -M <sha>` per commit), after the security review where one runs
+— and, as [DEV.md § AR-5](../../../DEV.md#ar-5-pre-merge-review)'s Trigger
+states, at a mid-session tier downgrade with work not yet reviewed — with
 [checklist 8](./checklists.md#8-the-full-review). It is handed what that
-section's Provide line names, the SHA list standing for the changeset, and is
+section's Provide line names, the SHA list standing for the changeset, with the
+orchestrator's ledger of routed review points where a fan-out kept one, and is
 prepared and resolved as [§ Before a review spawns](#before-a-review-spawns)
-gives for a review over a SHA list. At `review: fresh` it is a fresh registered
-`reviewer` with no `model` parameter; where one reviewer cannot read the list
-whole, one fresh reviewer per range of SHAs, the session's verdict the worst of
-theirs, one review line per range naming its SHAs, and each range's findings
-re-verified by the instance that raised them. At `review: self` the author runs
-it. Each of its fixes passes the gates [§ Fixes and record](#fixes-and-record)'s
-first sentence names, the session's deterministic checks run again over the tree
-it makes, and the instance that raised the finding re-verifies it, all before it
-lands; the full review does not run again over its own fix commits unless the
-human asks or a fix grows ([§ Resolution Rules](#resolution-rules)). Its final
-verdict is a review line — `full review: PROCEED 92%` — in the body of the
-session's next commit after its last verdict, its rounds in the plan file.
+gives for a review over a SHA list. At `review: fresh` it is one fresh
+registered `reviewer` with no `model` parameter; only where the SHA list is too
+large for one reviewer to read whole, one fresh reviewer per range of SHAs, the
+session's verdict the worst of theirs, one review line per range naming its
+SHAs, and their points merged and re-verified as [§ Review nodes](#review-nodes)
+gives. At `review: self` the author runs it. Each of its fixes passes the gates
+[§ Fixes and record](#fixes-and-record)'s first sentence names, the session's
+deterministic checks run again over the tree it makes, and the instance that
+raised the finding re-verifies it, all before it lands; the full review does not
+run again over its own fix commits unless the human asks or a fix grows
+([§ Resolution Rules](#resolution-rules)). Its final verdict is a review line —
+`full review: PROCEED 92%` — in the body of the session's next commit after its
+last verdict, its rounds in the plan file.

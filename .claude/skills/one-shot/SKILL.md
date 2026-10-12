@@ -20,8 +20,11 @@ existing contract — follows
 The orchestrator never one-shots: it spawns one fresh `tdd-worker` per function,
 serially only along type edges and along any coupling
 [the `fanout` skill](../fanout/SKILL.md)'s sweep cannot clear, after the human
-approves the plan — its DAG and the worker briefs. Each brief carries the
-function's Phase 0 artifacts, its own paths, the dials, the measured baselines
+approves the plan — its DAG of slices and the template of the worker briefs
+([`phase-0` § Slices](../phase-0/SKILL.md#slices)). Each brief carries the
+function's Phase 0 artifacts, its own paths, the dials, the measured baselines,
+the review points routed to it from Phase 0
+([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules))
 and an attempt digest — empty at first, one line per earlier attempt;
 [the `fanout` skill § 3](../fanout/SKILL.md#3-every-brief-is-a-cold-start) and
 [§ 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave) give the
@@ -36,8 +39,8 @@ names it, and a new contract goes through the lite path's Phase 0, not path B.
 ## The cluster
 
 A dial the brief's settings line does not carry is at its default —
-`review: fresh`, `tests: full`, `security: trace`; a leaner one is the human's
-to set.
+`review: fresh`, `tests: full`, `security: off`; a leaner one is the human's to
+set.
 
 1. **Un-skip** the function's test files — by hand until a codemod for it is in
    `package.json`. A `<name>.browser.test.ts` stays skipped: the orchestrator
@@ -79,24 +82,28 @@ to set.
    runs the per-commit security trigger
    ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push))
    over its staged paths and, where it fires — a path its list names, a line its
-   block prints, or a line the worker reads as one — or where a pass has given a
-   verdict on this attempt, reports
+   block prints, or a line the worker reads as one — or where a review has read
+   the security item on this attempt, reports
    `BLOCKED — SECURITY: <its paths · the parent SHA · what fired>` and stops;
    otherwise it goes on to step 10. At `review: fresh` it reports
    `BLOCKED — REVIEW: <its files · the parent SHA · its signal: lines>` and
-   stops. On either report the orchestrator runs the trigger over the brief's
-   own paths as staged and, where it fires or the report is a SECURITY, spawns
-   the security pass, unless the work is at `security: off`; on a REVIEW it
-   spawns a fresh reviewer on checklist 4, a review node
-   ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
-   Every report after a verdict goes back to each instance that gave one for
-   this attempt — the checklist-4 reviewer and the pass alike
+   stops. On either report the orchestrator spawns one fresh reviewer on
+   checklist 4, a review node
+   ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes));
+   at `diff` or `trace` it first runs the trigger over the brief's own paths as
+   staged, and where it fires or the report is a SECURITY, that reviewer also
+   reads the security item at the dial's level and gives the pass's line beside
+   its own
+   ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
+   Every report after a verdict goes back to that instance
    ([§ Resolution Rules](../adversarial-review/SKILL.md#resolution-rules)) —
    unless the fix grows (that section says when it does); a REROLL's new attempt
-   gets fresh ones. It resumes the worker with each verdict's line: the verdict,
-   its percentage and its concerns; once no instance's last verdict is a PAUSE
-   and every point it raised is taken — a fix, re-verified by that instance — or
-   declined with its reason, the worker goes on to step 10.
+   gets a fresh one. It resumes the worker with each verdict's line: the
+   verdict, its percentage and its concerns; once its last verdict is no PAUSE
+   and every point it raised is taken — a fix, re-verified by that instance —
+   declined with its reason, or, after one fix round, a MINOR point about code
+   or a test routed to the DONE report (§ Reports), the worker goes on to
+   step 10.
 10. **Commit** ([the `commit` skill](../commit/SKILL.md)), the commit's shell
     invocation opening with the `commit` skill's opener
     ([§ Shared-worktree commit form](../commit/SKILL.md#shared-worktree-commit-form))
@@ -112,7 +119,7 @@ project but step 8's run of a function with a v8 ignore pair — it stays out of
 every other fix-or-reroll loop — and no step runs the build, because parallel
 workers share `build/` and `.docusaurus/` and nothing yet computes which files a
 build reaches. At `tests: base` steps 6 to 8 do not run, and nothing checks that
-the properties have teeth.
+the properties have teeth; at `tests: full` checklist 4 checks them at step 9.
 
 ## The quality bar
 
@@ -131,7 +138,9 @@ Stryker browser command for a v8 ignore pair, a FLAG (step 8), and an optional
 or MINOR point about wording, which is taken only where it changes what an agent
 does or corrects a fact an agent or the human relies on, and otherwise declined,
 named with its reason in the DONE report — a finding about code, a test, or a
-source and a sink is never one
+source and a sink is never one — and, after one fix round, a re-verify's MINOR
+point about code or a test, which goes to the DONE report and the orchestrator's
+ledger, read by the full review
 ([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules)):
 
 - **FIX** — the failure can be named in one sentence: the same worker fixes it,
@@ -191,6 +200,10 @@ it — never change one — before choosing FIX or REROLL:
 - **Documented by its name**: the behaviour is in the test's name, with no
   comment; what it caught is in the DONE report.
 
+A review point the brief routes to the function is added the same way, red first
+and cited; one the worker cannot add red first is named in the DONE report with
+why.
+
 ## Growth
 
 A function may grow into a folder of its own name, its entry in that folder's
@@ -211,7 +224,8 @@ own file beside its `tests/` folder.
 
 - **DONE** — verified and committed: the full SHA, the `signal:` lines the
   cluster closed, each added test with what it caught and the sentence it cites,
-  and each point declined, with its reason.
+  each point declined, with its reason, each routed point added or not, and each
+  MINOR point about code or a test left after one fix round.
 - **BLOCKED** — the worker cannot go on by itself: a REVIEW waiting for its
   review, a SECURITY waiting for its pass, a REROLL, or anything else it cannot
   finish.

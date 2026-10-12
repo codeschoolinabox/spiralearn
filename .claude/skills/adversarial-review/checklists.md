@@ -2,11 +2,17 @@
 
 One checklist per kind of artifact a review node reads
 ([the skill's § Review nodes](./SKILL.md#review-nodes)). A prompt names one
-checklist; the reviewer reads it here whole, with the section it cites. Each
-checklist starts from what the node's deterministic checks printed — its
-`signal:` lines and its bundle — and spends its reading on what no check can
-see. Each cites the focus areas or the skill section it builds on rather than
-restating them, and adds only what its node needs. Each review is prepared as
+checklist — or, at a Phase-0, delta, lite or slice node, the checklists of the
+kinds it wrote, of 1 to 3, which one reviewer runs together and records in one
+line, `checklist 1–3, fresh: …`; the reviewer reads each here whole, with the
+section it cites. Each checklist starts from what the node's deterministic
+checks printed — its `signal:` lines and its bundle — and spends its reading on
+what no check can see. Where a spike ran, or
+[`phase-0` § Spike](../phase-0/SKILL.md#spike) requires one, a claim about how
+an outside tool behaves is checked against its facts list; one that no fact
+measures is a spike question, not a review round. Each cites the focus areas or
+the skill section it builds on rather than restating them, and adds only what
+its node needs. Each review is prepared as
 [the skill's § Before a review spawns](./SKILL.md#before-a-review-spawns) gives.
 Items marked for a `tests` level scale with that dial.
 
@@ -25,46 +31,57 @@ a twin; the lite path writes neither.
 ## 2. DOCS sketch, types and stubs
 
 At a Phase-0, delta or lite node, where the one-shot wrote or touched the
-sketch, the types or a stub.
+sketch, the types or a stub, and at a slice, which writes its stubs' JSDoc. At a
+slice the sketch, the data flow and the types are read only as its stubs use
+them, and any README pointer it adds to a stub's rule is read here too; at a
+feature, whose stubs carry a one-line JSDoc and no tests yet, the opt-out and
+test-file bullet waits for the slice.
 
 - Start from `tsc` and `eslint` output for these files.
 - [The architectural sketch challenge's focus areas](./SKILL.md#architectural-sketch-challenge),
   over the sketch, its data-flow diagram
   ([`phase-0` docs-sketch.md](../phase-0/docs-sketch.md)) and the types. On the
   lite path there is no sketch, and the types and stubs are the whole input.
+- The sketch's trust boundaries and data flow, checked against the checklist of
+  each threat model whose paths the unit touches
+  ([the skill's § Threat models](./SKILL.md#threat-models)) — on the lite path,
+  the types' and stubs'.
 - The types follow
   [`conventions` § 2. Type Location Convention](../conventions/codebase-conventions.md#2-type-location-convention).
 - Each stub carries its JSDoc, its signature and its own types, and no body
   beyond a stub.
 - Every reading the one-shot listed about these files is named where the human
-  gate will see it — on the lite path, which has no gate, there is no reading to
-  find: the one-shot waits for the answer
+  gate will see it — on the lite path and at a slice, which have no gate, there
+  is no reading to find: the one-shot or the slice waits for the answer
   ([`phase-0` § Asks before the Phase-0 one-shot](../phase-0/SKILL.md#asks-before-the-phase-0-one-shot)).
-- Each opt-out in a stub's JSDoc gives a reason from the list in
+- One file per kind of test
+  ([`conventions` § One test file per test type](../conventions/testing.md#one-test-file-per-test-type)),
+  or the stub's JSDoc opt-out, and each opt-out gives a reason from the list in
   [`phase-0` § Test files and opt-outs at Phase 0](../phase-0/SKILL.md#test-files-and-opt-outs-at-phase-0),
-  or an "other" sentence that holds for the function — where no test file was
-  written, so checklist 3 does not run.
+  or an "other" sentence that holds for the function.
 
 ## 3. Skipped test files
 
 At a Phase-0, delta or lite node, where the one-shot wrote or touched a test
-file.
+file, and at a slice, which writes its functions' test files.
 
 - Start from the unit run's three summary lines — `Test Files`, `Tests` and
   `Errors`
   ([`conventions` testing.md](../conventions/testing.md#assertions-that-pass-without-asserting))
   — against the session's baseline: the new and changed tests are skipped, and
   nothing else went red.
-- [The test strategy challenge's focus areas](./SKILL.md#test-strategy-challenge),
-  over the suite as a whole: triangulation across it, ZOMBIES order, and a test
-  for each transition of the data-flow diagram.
-- One file per kind of test
-  ([`conventions` § One test file per test type](../conventions/testing.md#one-test-file-per-test-type)),
-  or the stub's JSDoc opt-out, with a reason from the list or an "other"
-  sentence that holds for the function.
-- At `tests: full`, the property tests have teeth: no tautology, no property
-  that uses the code under test as its own oracle, no generator too narrow to
-  reach the cases that matter. At `tests: base` nothing checks teeth.
+- Then only these four:
+  - no test contradicts its stub's JSDoc or the README;
+  - every input crossing a trust boundary has its attack rows — a denylist is
+    fully covered by its happy cases;
+  - every entry of a list, table or enum in the contract has a row — an entry
+    never typed gives Stryker nothing to mutate;
+  - each function's first tests triangulate — the
+    [test strategy challenge's](./SKILL.md#test-strategy-challenge)
+    triangulation check.
+- Near-misses, boundaries and further triangulation are left to the cluster: its
+  coverage gate and Stryker demand them red-first
+  ([`one-shot` § The cluster](../one-shot/SKILL.md#the-cluster)).
 
 ## 4. Code
 
@@ -95,8 +112,17 @@ green handback — step 9 of
   and asserting an outcome only the hinted code produces. Any other hit — a
   `next` count, an unpaired `start`, a `c8` or `node:coverage` directive, a
   Stryker disable comment — is a gap only explained.
+- At `tests: full`, the property tests have teeth: no tautology, no property
+  that uses the code under test as its own oracle, no generator too narrow to
+  reach the cases that matter. At `tests: base` nothing checks teeth.
 - A function grown into a folder keeps the DOCS signature at the folder's index
   file and changes no docs or diagram.
+- At `diff` or `trace`, where the per-commit trigger fires on the function's
+  commit, the security item: the checklist of each threat model whose paths the
+  function touches, read at the dial's level
+  ([the skill's § Security review](./SKILL.md#security-review)), and the pass's
+  line beside this checklist's. The implementation audit's security bullet is
+  read at `off` too.
 
 ## 5. Handoff
 
@@ -152,12 +178,14 @@ The session's SHA list
 ([the skill's § The full review](./SKILL.md#the-full-review)).
 
 - Start from the deterministic checks the session ran, each pasted with its exit
-  code and its baseline result, and the security review's report.
+  code and its baseline result, the security review's report where one ran, and
+  the orchestrator's ledger of routed review points where a fan-out kept one.
 - [The pre-merge review's focus areas](./SKILL.md#pre-merge-review), over the
   SHA list: `git show -M <sha>` per commit.
 - Across the list: each commit's review lines are present, each ruling is
   recorded where [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)
   puts it, and each in-force rule a commit replaces is removed, or carries a
   note naming its replacement, in that commit; each commit the per-commit
-  security trigger fires on carries its pass's line
+  security trigger fires on at `diff` or `trace` carries its pass's line — at
+  `off` none is owed
   ([the skill's § A pass per commit and a coverage check before a push](./SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).

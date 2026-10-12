@@ -80,17 +80,19 @@ order: the subject line; what changed and why, in at most three sentences; the
 settings line ([§ The settings line](#the-settings-line)); one line per review
 that fired, its final verdict only, with the reviewer's percentage — the
 reviewer's confidence in the verdict — and no model tier
-(`checklist 6, fresh: PROCEED 92%`); and a ruling the commit applies, if any —
-its label, its date and a few of the human's words
-([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)). Drops and
-readings go in the plan file, which the reviews read; interim items, the gates
-run and the rounds go there or nowhere: the diff and the code are the truth, and
-the body points at them. No reviewer reviews the body's prose — the human's rule
-— though the full review and the coverage check before a push still read its
-settings, review and ruling lines; each quoted ruling label is checked against
-the campaign's ruling table — by a hook once one does it, until then by the
-author. The commit-msg hook checks the settings line and warns above 250 body
-words; a commit that removes a pinned expectation carries
+(`checklist 6, fresh: PROCEED 92%`), a reviewer that ran several checklists
+together naming them as a range (`checklist <a>–<b>, fresh: PROCEED 90%`), and a
+security pass its own line (`security diff (staged), fresh: PROCEED 90%`); and a
+ruling the commit applies, if any — its label, its date and a few of the human's
+words ([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)). Drops
+and readings go in the plan file, which the reviews read; interim items, the
+gates run and the rounds go there or nowhere: the diff and the code are the
+truth, and the body points at them. No reviewer reviews the body's prose — the
+human's rule — though the full review and the coverage check before a push still
+read its settings, review and ruling lines; each quoted ruling label is checked
+against the campaign's ruling table — by a hook once one does it, until then by
+the author. The commit-msg hook checks the settings line and warns above 250
+body words; a commit that removes a pinned expectation carries
 `pin-change: <ruling>`. The body is the one durable record of the commit, and it
 is immutable once written since amend is forbidden. The "Rulings relied on",
 "Foreign dirt" and "reviewed as" sections earlier bodies copied from one another
@@ -114,7 +116,7 @@ plan file under `~/.claude/plans/` is **not** a record — see
 [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance). The form:
 
 ```text
-work: software · twin-doc: none · ddd: on · tests: full · review: fresh · security: trace · prospective
+work: software · twin-doc: none · ddd: on · tests: full · review: fresh · security: off · prospective
 ```
 
 The keys a settings line can carry, in this order, separated by `·`:
@@ -126,7 +128,7 @@ The keys a settings line can carry, in this order, separated by `·`:
 | `ddd`       | `on` · `off`                                                                | the human's                                                                   | `off` is the lite Phase 0: types, JSDoc'd stubs and skipped tests, with no README, DOCS or twins and no human gate                                                                                                                                                            |
 | `tests`     | `full` · `base`                                                             | the human's                                                                   | `base` runs example and property tests (or a JSDoc opt-out) with coverage; `full` adds Stryker, and — once Jazzer.js and a long fast-check script are in `package.json` — long fast-check runs and a fuzz step (or a JSDoc opt-out); until then `full` is `base` plus Stryker |
 | `review`    | `fresh` · `self`                                                            | the human's                                                                   | who runs each review node and the full review: a context-free registered `reviewer`, or the author                                                                                                                                                                            |
-| `security`  | `trace` · `diff` · `off`                                                    | the human's                                                                   | [`adversarial-review` § Security review](../adversarial-review/SKILL.md#security-review)                                                                                                                                                                                      |
+| `security`  | `off` · `diff` · `trace`                                                    | the human's                                                                   | [`adversarial-review` § Security review](../adversarial-review/SKILL.md#security-review)                                                                                                                                                                                      |
 | (direction) | `prospective` · `retrospective`, which is blocked                           | the agent states it                                                           | [DEV.md § Prospective and retrospective documentation](../../../DEV.md#prospective-and-retrospective-documentation)                                                                                                                                                           |
 
 Merge this repository's branches without squashing: a squash would drop the

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import checkBodyLines from '../check-body-lines.mjs';
 
 describe('checkBodyLines — properties', () => {
-	it.skip('a ceremony: settings line with no review line always carries a review-line finding', () => {
+	it('a ceremony: settings line with no review line always carries a review-line finding', () => {
 		fc.assert(
 			fc.property(
 				fc.array(
@@ -27,7 +27,7 @@ describe('checkBodyLines — properties', () => {
 		);
 	});
 
-	it.skip('a body with no line starting with a review name always carries a review-line finding', () => {
+	it('a body with no line starting with a review name always carries a review-line finding', () => {
 		fc.assert(
 			fc.property(
 				fc.array(
@@ -51,7 +51,7 @@ describe('checkBodyLines — properties', () => {
 		);
 	});
 
-	it.skip('a checklist 6, fresh line and a trace pass line, mixed into any prose, never yield a finding', () => {
+	it('a checklist 6, fresh line and a trace pass line, mixed into any prose, never yield a finding', () => {
 		fc.assert(
 			fc.property(
 				fc
@@ -107,7 +107,7 @@ describe('checkBodyLines — properties', () => {
 		);
 	});
 
-	it.skip('a staged pass line naming a SHA never satisfies a fired trigger', () => {
+	it('a staged pass line naming a SHA never satisfies a fired trigger', () => {
 		fc.assert(
 			fc.property(
 				fc.stringMatching(/^[0-9a-fA-F]{7,40}$/),
@@ -136,6 +136,54 @@ describe('checkBodyLines — properties', () => {
 					).toEqual(['pass-line']);
 				},
 			),
+		);
+	});
+
+	it('only checklist 6 run fresh covers a governance document, and only a pass line at the level or above covers a fired trigger', () => {
+		fc.assert(
+			fc.property(
+				fc.integer({ min: 1, max: 8 }),
+				fc.constantFrom('fresh' as const, 'self' as const),
+				fc.constantFrom('diff' as const, 'trace' as const),
+				fc.constantFrom('off' as const, 'diff' as const, 'trace' as const),
+				fc.boolean(),
+				fc.boolean(),
+				(checklist, run, passLevel, level, isFired, hasGovernance) => {
+					expect(
+						checkBodyLines({
+							body: [
+								`checklist ${checklist}, ${run}: PROCEED 88%`,
+								`security ${passLevel} (staged): PROCEED 90%`,
+							],
+							settingsLine: `work: software · twin-doc: none · ddd: on · security: ${level} · prospective`,
+							triggerResult: {
+								reasons: isFired
+									? [
+											{
+												kind: 'path',
+												path: 'scripts/x.mjs',
+												line: null,
+												detail: 'scripts/**',
+											},
+										]
+									: [],
+								governanceDocuments: hasGovernance ? ['HUMANS.md'] : [],
+							},
+							messageFile: '.git/COMMIT_EDITMSG',
+						}).map((finding) => finding.check),
+					).toEqual([
+						...(hasGovernance && !(checklist === 6 && run === 'fresh')
+							? ['review-line']
+							: []),
+						...(isFired &&
+						level !== 'off' &&
+						!(passLevel === 'trace' || passLevel === level)
+							? ['pass-line']
+							: []),
+					]);
+				},
+			),
+			{ numRuns: 1000 },
 		);
 	});
 });

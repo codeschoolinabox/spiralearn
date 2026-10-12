@@ -71,19 +71,224 @@
  * @typedef {import('./types.mjs').CommitMessage} CommitMessage
  * @typedef {import('./types.mjs').Finding} Finding
  * @typedef {import('./types.mjs').TriggerResult} TriggerResult
+ *
+ * @typedef {object} SecurityReading
+ * @property {'diff' | 'trace' | null} level The level that owes a pass line
+ *   when the trigger fires; `null` at `off`, and when the value is unknown or
+ *   the key repeated.
+ * @property {string | null} error The finding's message when the value is
+ *   unknown or the key repeated.
+ *
+ * @typedef {object} ReviewLine
+ * @property {string} review The review its name gives: `checklist 6`,
+ *   `implementation audit`, ….
+ * @property {'fresh' | 'self'} run
  */
 
 /**
- * @param {object} _input
- * @param {CommitMessage['body']} _input.body
- * @param {string | null} _input.settingsLine The recognized settings line,
+ * @param {object} input
+ * @param {CommitMessage['body']} input.body
+ * @param {string | null} input.settingsLine The recognized settings line,
  *   flattened; `null` when the body has none.
- * @param {TriggerResult} _input.triggerResult The security trigger's
+ * @param {TriggerResult} input.triggerResult The security trigger's
  *   judgement of the staged change.
- * @param {string} _input.messageFile The path every finding names.
+ * @param {string} input.messageFile The path every finding names.
  * @returns {Finding[]} Review-line findings, then pass-line ones; empty when
  *   the body carries every line it owes.
  */
-export default function checkBodyLines(_input) {
-	throw new Error('checkBodyLines: not implemented');
+export default function checkBodyLines(input) {
+	const { body, settingsLine, triggerResult, messageFile } = input;
+	if (settingsLine === null) return [];
+
+	const reviewLines = body.map(readReviewLine).filter(isReviewLine);
+	const security = readSecurityLevel(settingsLine);
+
+	/** @type {Finding[]} */
+	const findings = [];
+
+	// 1. Every commit owes a review line.
+	if (reviewLines.length === 0) {
+		findings.push(createFinding(messageFile, 'review-line', REVIEW_LINE_FIX));
+	}
+
+	// 2. A governance document owes checklist 6, run fresh.
+	const { governanceDocuments, reasons } = triggerResult;
+	if (governanceDocuments.length > 0 && !reviewLines.some(isChecklist6Fresh)) {
+		findings.push(
+			createFinding(
+				messageFile,
+				'review-line',
+				describeGovernanceFix(governanceDocuments),
+			),
+		);
+	}
+
+	// 3. A security value that sets no level is its own error.
+	if (security.error !== null) {
+		findings.push(createFinding(messageFile, 'pass-line', security.error));
+	}
+
+	// 4. A fired trigger at diff or trace owes a pass line at that level or above.
+	const level = security.level;
+	if (reasons.length > 0 && level !== null) {
+		const passLevels = body.map(readPassLevel);
+		if (!passLevels.some((passLevel) => covers(passLevel, level))) {
+			findings.push(
+				createFinding(
+					messageFile,
+					'pass-line',
+					describePassFix(reasons, level),
+				),
+			);
+		}
+	}
+
+	return findings;
+}
+
+// The key counts only after a separator, so `nosecurity:` is no key.
+const SECURITY_KEY = /(?<=[·,;\s])security:/g;
+
+// A value ends at the next separator or whitespace.
+const SECURITY_VALUE_END = /[·,;\s]/;
+
+const REVIEW_NAME =
+	/^\s*(checklist [1-8](?=\D)|implementation audit|test strategy|architectural sketch|design challenge)/;
+
+const RUN = /\b(fresh|self)\b/;
+
+const VERDICT = /: (?:PROCEED|CONSIDER|PAUSE) \d+%/;
+
+const PASS_LINE =
+	/^\s*security (diff|trace) \(staged\)(?:, fresh)?: (?:PROCEED|CONSIDER|PAUSE) \d+%/;
+
+const SHA = /\b[0-9a-f]{7,}\b/i;
+
+const REVIEW_LINE_FIX =
+	'no review line in the body; add one line per review that fired: <review>, fresh: <verdict> <n>% (a commit no review node covers owes checklist 6, fresh: <verdict> <n>%)';
+
+/**
+ * @param {string} path
+ * @param {'review-line' | 'pass-line'} check
+ * @param {string} message
+ * @returns {Finding}
+ */
+function createFinding(path, check, message) {
+	return { path, line: null, check, severity: 'error', message };
+}
+
+/**
+ * A line whose first non-blank text is a review's name, then — after the
+ * name — the first whole word `fresh` or `self`, then a verdict and a
+ * percentage after a colon.
+ *
+ * @param {string} line
+ * @returns {ReviewLine | null}
+ */
+function readReviewLine(line) {
+	const name = REVIEW_NAME.exec(line);
+	if (name === null) return null;
+
+	// No review's name holds the word `fresh` or `self`, so the line's first
+	// one is the first after the name.
+	const run = RUN.exec(line);
+	if (run === null) return null;
+
+	// The run's own word is no verdict, so the verdict found from its start
+	// is the one after it.
+	if (!VERDICT.test(line.slice(run.index))) return null;
+
+	return {
+		review: name[1],
+		run: /** @type {ReviewLine['run']} */ (run[1]),
+	};
+}
+
+/**
+ * @param {ReviewLine | null} reviewLine
+ * @returns {reviewLine is ReviewLine}
+ */
+function isReviewLine(reviewLine) {
+	return reviewLine !== null;
+}
+
+/**
+ * @param {ReviewLine} reviewLine
+ * @returns {boolean}
+ */
+function isChecklist6Fresh(reviewLine) {
+	return reviewLine.review === 'checklist 6' && reviewLine.run === 'fresh';
+}
+
+/**
+ * @param {string} settingsLine
+ * @returns {SecurityReading} No key reads `off`, the default.
+ */
+function readSecurityLevel(settingsLine) {
+	const keys = [...settingsLine.matchAll(SECURITY_KEY)];
+	if (keys.length === 0) return { level: null, error: null };
+
+	if (keys.length > 1) {
+		return {
+			level: null,
+			error:
+				'the settings line carries the security: key more than once; keep one (one key per line)',
+		};
+	}
+
+	const [key] = keys;
+	const afterKey = settingsLine.slice(key.index + key[0].length);
+	const [value] = afterKey.trimStart().split(SECURITY_VALUE_END);
+	if (value === 'diff' || value === 'trace')
+		return { level: value, error: null };
+	if (value === 'off') return { level: null, error: null };
+
+	return {
+		level: null,
+		error: `the settings line's security: value "${value}" is none of off, diff and trace; write one of them`,
+	};
+}
+
+/**
+ * A line whose first non-blank text is `security diff (staged)` or
+ * `security trace (staged)`, optionally `, fresh`, then a verdict and a
+ * percentage, naming no SHA anywhere.
+ *
+ * @param {string} line
+ * @returns {'diff' | 'trace' | null}
+ */
+function readPassLevel(line) {
+	const pass = PASS_LINE.exec(line);
+	if (pass === null || SHA.test(line)) return null;
+
+	return pass[1] === 'trace' ? 'trace' : 'diff';
+}
+
+/**
+ * @param {'diff' | 'trace' | null} passLevel
+ * @param {'diff' | 'trace'} level
+ * @returns {boolean} `trace` covers `diff`.
+ */
+function covers(passLevel, level) {
+	return passLevel === 'trace' || passLevel === level;
+}
+
+/**
+ * @param {string[]} governanceDocuments
+ * @returns {string}
+ */
+function describeGovernanceFix(governanceDocuments) {
+	return `the commit changes governance documents (${governanceDocuments.join(', ')}) and the body has no checklist 6 review line run fresh; add: checklist 6, fresh: <verdict> <n>%`;
+}
+
+/**
+ * @param {TriggerResult['reasons']} reasons
+ * @param {'diff' | 'trace'} level
+ * @returns {string}
+ */
+function describePassFix(reasons, level) {
+	const fired = reasons
+		.map((reason) => `${reason.kind} ${reason.path}`)
+		.join(', ');
+	return `the security trigger fired (${fired}) at security: ${level} and the body has no pass line at that level or above; add: security ${level} (staged): <verdict> <n>% (npm run check:security-trigger prints why the trigger fired)`;
 }

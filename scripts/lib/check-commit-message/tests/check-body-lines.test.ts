@@ -4,23 +4,23 @@ import type { TriggerResult } from '../../security-trigger/types.mjs';
 
 describe('checkBodyLines', () => {
 	describe('zero', () => {
-		it.skip('a null settings line → no findings, whatever the trigger says', () => {
+		it('a null settings line → no findings, whatever the trigger says', () => {
 			expect(check([], null, FIRED_AND_GOVERNANCE)).toEqual([]);
 		});
 
-		it.skip('a ceremony: settings line is judged like any → the review-line finding', () => {
+		it('a ceremony: settings line is judged like any → the review-line finding', () => {
 			expect(checksOf(check([], CEREMONY, NOT_FIRED))).toEqual(['review-line']);
 		});
 
-		it.skip('a body with no review line → one review-line finding', () => {
+		it('a body with no review line → one review-line finding', () => {
 			expect(checksOf(check([], TRACE, NOT_FIRED))).toEqual(['review-line']);
 		});
 
-		it.skip('the missing review line is an error', () => {
+		it('the missing review line is an error', () => {
 			expect(check([], TRACE, NOT_FIRED)[0]?.severity).toBe('error');
 		});
 
-		it.skip('the missing review line names checklist 6, fresh as the fallback review', () => {
+		it('the missing review line names checklist 6, fresh as the fallback review', () => {
 			expect(check([], TRACE, NOT_FIRED)[0]?.message).toContain(
 				'checklist 6, fresh',
 			);
@@ -28,17 +28,17 @@ describe('checkBodyLines', () => {
 	});
 
 	describe('one', () => {
-		it.skip('one review line, nothing fired → no findings', () => {
+		it('one review line, nothing fired → no findings', () => {
 			expect(check([REVIEW], TRACE, NOT_FIRED)).toEqual([]);
 		});
 
-		it.skip('a review line run self counts', () => {
+		it('a review line run self counts', () => {
 			expect(
 				check(['checklist 4, self: PROCEED 92%'], TRACE, NOT_FIRED),
 			).toEqual([]);
 		});
 
-		it.skip('a finding names the message file, with no line', () => {
+		it('a finding names the message file, with no line', () => {
 			expect(check([], TRACE, NOT_FIRED)[0]).toMatchObject({
 				path: MESSAGE_FILE,
 				line: null,
@@ -47,7 +47,7 @@ describe('checkBodyLines', () => {
 	});
 
 	describe('many', () => {
-		it.skip.each([
+		it.each([
 			['the plain form', 'checklist 6, fresh: PROCEED 88%'],
 			[
 				"0d41556a's multi-round first line",
@@ -94,21 +94,21 @@ describe('checkBodyLines', () => {
 			expect(check(['what and why', '', line], TRACE, NOT_FIRED)).toEqual([]);
 		});
 
-		it.skip('no review line and a governance document → two review-line findings', () => {
+		it('no review line and a governance document → two review-line findings', () => {
 			expect(checksOf(check([], TRACE, GOVERNANCE))).toEqual([
 				'review-line',
 				'review-line',
 			]);
 		});
 
-		it.skip('review-line findings come before pass-line ones', () => {
+		it('review-line findings come before pass-line ones', () => {
 			expect(checksOf(check([], TRACE, FIRED))).toEqual([
 				'review-line',
 				'pass-line',
 			]);
 		});
 
-		it.skip('every check failing → review-line, review-line, pass-line', () => {
+		it('every check failing → review-line, review-line, pass-line', () => {
 			expect(checksOf(check([], TRACE, FIRED_AND_GOVERNANCE))).toEqual([
 				'review-line',
 				'review-line',
@@ -116,7 +116,7 @@ describe('checkBodyLines', () => {
 			]);
 		});
 
-		it.skip('fired and a governance document, both lines present → no findings', () => {
+		it('fired and a governance document, both lines present → no findings', () => {
 			expect(
 				check(
 					[
@@ -131,7 +131,7 @@ describe('checkBodyLines', () => {
 	});
 
 	describe('boundaries — what is not a review line', () => {
-		it.skip.each([
+		it.each([
 			[
 				'prose starting with a checklist',
 				"checklist 2's Phase 0 security question into the design and sketch challenges;",
@@ -163,7 +163,7 @@ describe('checkBodyLines', () => {
 			]);
 		});
 
-		it.skip('a verdict wrapped onto the next body line is not read', () => {
+		it('a verdict wrapped onto the next body line is not read', () => {
 			expect(
 				checksOf(
 					check(
@@ -174,40 +174,52 @@ describe('checkBodyLines', () => {
 				),
 			).toEqual(['review-line']);
 		});
+
+		it('a verdict before the run is not read → the review-line finding', () => {
+			expect(
+				checksOf(check(['checklist 6: PROCEED 88% (fresh)'], TRACE, NOT_FIRED)),
+			).toEqual(['review-line']);
+		});
 	});
 
 	describe('boundaries — a governance document', () => {
-		it.skip('only a checklist 4, fresh line → one review-line finding', () => {
+		it('only a checklist 4, fresh line → one review-line finding', () => {
 			expect(checksOf(check([REVIEW], TRACE, GOVERNANCE))).toEqual([
 				'review-line',
 			]);
 		});
 
-		it.skip('the finding names the governance document', () => {
+		it('the finding names the governance document', () => {
 			expect(check([REVIEW], TRACE, GOVERNANCE)[0]?.message).toContain(
 				'HUMANS.md',
 			);
 		});
 
-		it.skip('with two documents, the finding names the first', () => {
+		it('with two documents, the finding names the first', () => {
 			expect(check([REVIEW], TRACE, TWO_GOVERNANCE)[0]?.message).toContain(
 				'HUMANS.md',
 			);
 		});
 
-		it.skip('with two documents, the finding names the second', () => {
+		it('with two documents, the finding names the second', () => {
 			expect(check([REVIEW], TRACE, TWO_GOVERNANCE)[0]?.message).toContain(
 				'.claude/skills/commit/SKILL.md',
 			);
 		});
 
-		it.skip('a checklist 6, fresh line → no findings', () => {
+		it('with two documents, the finding names each apart', () => {
+			expect(check([REVIEW], TRACE, TWO_GOVERNANCE)[0]?.message).toMatch(
+				/HUMANS\.md[·,;\s]+\.claude\/skills\/commit\/SKILL\.md/,
+			);
+		});
+
+		it('a checklist 6, fresh line → no findings', () => {
 			expect(
 				check(['checklist 6, fresh: PROCEED 88%'], TRACE, GOVERNANCE),
 			).toEqual([]);
 		});
 
-		it.skip('a checklist 6 line with a parenthesis before fresh → no findings', () => {
+		it('a checklist 6 line with a parenthesis before fresh → no findings', () => {
 			expect(
 				check(
 					[
@@ -219,7 +231,7 @@ describe('checkBodyLines', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a checklist 6, fresh line with its security item noted → no findings', () => {
+		it('a checklist 6, fresh line with its security item noted → no findings', () => {
 			expect(
 				check(
 					['checklist 6, fresh (with its security item): PROCEED 88%'],
@@ -229,13 +241,13 @@ describe('checkBodyLines', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a checklist 6, self line → one review-line finding', () => {
+		it('a checklist 6, self line → one review-line finding', () => {
 			expect(
 				checksOf(check(['checklist 6, self: PROCEED 88%'], TRACE, GOVERNANCE)),
 			).toEqual(['review-line']);
 		});
 
-		it.skip('a self run naming fresh later in the line → one review-line finding', () => {
+		it('a self run naming fresh later in the line → one review-line finding', () => {
 			expect(
 				checksOf(
 					check(
@@ -247,7 +259,7 @@ describe('checkBodyLines', () => {
 			).toEqual(['review-line']);
 		});
 
-		it.skip("a checklist 7 line carrying checklist 6's items → one review-line finding", () => {
+		it("a checklist 7 line carrying checklist 6's items → one review-line finding", () => {
 			expect(
 				checksOf(
 					check(
@@ -263,25 +275,25 @@ describe('checkBodyLines', () => {
 	});
 
 	describe('boundaries — the pass line', () => {
-		it.skip('fired, security: diff, a diff pass line → no findings', () => {
+		it('fired, security: diff, a diff pass line → no findings', () => {
 			expect(
 				check([REVIEW, 'security diff (staged): PROCEED 88%'], DIFF, FIRED),
 			).toEqual([]);
 		});
 
-		it.skip('fired, security: diff, a trace pass line → no findings', () => {
+		it('fired, security: diff, a trace pass line → no findings', () => {
 			expect(
 				check([REVIEW, 'security trace (staged): CONSIDER 80%'], DIFF, FIRED),
 			).toEqual([]);
 		});
 
-		it.skip('fired, security: trace, a trace pass line → no findings', () => {
+		it('fired, security: trace, a trace pass line → no findings', () => {
 			expect(
 				check([REVIEW, 'security trace (staged): PROCEED 90%'], TRACE, FIRED),
 			).toEqual([]);
 		});
 
-		it.skip('fired, security: trace, only a diff pass line → one pass-line finding', () => {
+		it('fired, security: trace, only a diff pass line → one pass-line finding', () => {
 			expect(
 				checksOf(
 					check([REVIEW, 'security diff (staged): PROCEED 88%'], TRACE, FIRED),
@@ -289,57 +301,67 @@ describe('checkBodyLines', () => {
 			).toEqual(['pass-line']);
 		});
 
-		it.skip('fired, security: trace, no pass line → one pass-line finding', () => {
+		it('fired, security: trace, no pass line → one pass-line finding', () => {
 			expect(checksOf(check([REVIEW], TRACE, FIRED))).toEqual(['pass-line']);
 		});
 
-		it.skip('the missing pass line is an error', () => {
+		it('the missing pass line is an error', () => {
 			expect(check([REVIEW], TRACE, FIRED)[0]?.severity).toBe('error');
 		});
 
-		it.skip('at security: diff, the fix is a diff pass line', () => {
+		it('at security: diff, the fix is a diff pass line', () => {
 			expect(check([REVIEW], DIFF, FIRED)[0]?.message).toContain(
 				'security diff (staged)',
 			);
 		});
 
-		it.skip('at security: trace, the fix is a trace pass line', () => {
+		it('at security: trace, the fix is a trace pass line', () => {
 			expect(check([REVIEW], TRACE, FIRED)[0]?.message).toContain(
 				'security trace (staged)',
 			);
 		});
 
-		it.skip('fired, no security: key, no pass line → no findings', () => {
+		it('fired, no security: key, no pass line → no findings', () => {
 			expect(check([REVIEW], NO_SECURITY, FIRED)).toEqual([]);
 		});
 
-		it.skip("the finding names the first reason's path", () => {
+		it("the finding names the first reason's path", () => {
 			expect(check([REVIEW], TRACE, TWO_REASONS)[0]?.message).toContain(
 				'scripts/x.mjs',
 			);
 		});
 
-		it.skip("the finding names the second reason's path", () => {
+		it("the finding names the second reason's path", () => {
 			expect(check([REVIEW], TRACE, TWO_REASONS)[0]?.message).toContain(
 				'src/a.ts',
 			);
 		});
 
-		it.skip("the finding names a reason's kind", () => {
+		it("the finding names a reason's kind", () => {
 			expect(check([REVIEW], TRACE, TWO_REASONS)[0]?.message).toContain('sink');
 		});
 
-		it.skip('the finding points to the trigger script', () => {
+		it('the finding names each reason apart', () => {
+			expect(check([REVIEW], TRACE, TWO_REASONS)[0]?.message).toMatch(
+				/scripts\/x\.mjs[·,;\s]+sink src\/a\.ts/,
+			);
+		});
+
+		it('the finding points to the trigger script', () => {
 			expect(check([REVIEW], TRACE, FIRED)[0]?.message).toContain(
 				'npm run check:security-trigger',
 			);
 		});
 
-		it.skip('fired, security: off, no pass line → no findings', () => {
+		it('fired, security: off, no pass line → no findings', () => {
 			expect(check([REVIEW], OFF, FIRED)).toEqual([]);
 		});
 
-		it.skip('fired, no security: key, only a diff pass line → no findings', () => {
+		it('fired, security: off, an empty body → only the review-line finding', () => {
+			expect(checksOf(check([], OFF, FIRED))).toEqual(['review-line']);
+		});
+
+		it('fired, no security: key, only a diff pass line → no findings', () => {
 			expect(
 				check(
 					[REVIEW, 'security diff (staged): PROCEED 88%'],
@@ -349,7 +371,7 @@ describe('checkBodyLines', () => {
 			).toEqual([]);
 		});
 
-		it.skip('fired, no security: key, a trace pass line → no findings', () => {
+		it('fired, no security: key, a trace pass line → no findings', () => {
 			expect(
 				check(
 					[REVIEW, 'security trace (staged): PROCEED 90%'],
@@ -359,7 +381,7 @@ describe('checkBodyLines', () => {
 			).toEqual([]);
 		});
 
-		it.skip.each([
+		it.each([
 			[
 				"0d41556a's multi-round line",
 				'security diff (staged): CONSIDER 85%: 2 MAJOR + 7 MINOR, all fixed but two',
@@ -381,7 +403,7 @@ describe('checkBodyLines', () => {
 			expect(check([REVIEW, line], DIFF, FIRED)).toEqual([]);
 		});
 
-		it.skip.each([
+		it.each([
 			[
 				'a session line naming SHAs',
 				'security diff, session, 329082ed 07394dde e5ba2391 8d5d8319 76823199 54a71e83: CONSIDER 85%',
@@ -419,36 +441,48 @@ describe('checkBodyLines', () => {
 				'pass-line',
 			]);
 		});
+
+		it('a staged line naming a seven-character SHA is not a pass line', () => {
+			expect(
+				checksOf(
+					check(
+						[REVIEW, 'security diff (staged): PROCEED 88% (71761f8)'],
+						DIFF,
+						FIRED,
+					),
+				),
+			).toEqual(['pass-line']);
+		});
 	});
 
 	describe('exceptions — the security level', () => {
-		it.skip('security: medium → one pass-line finding', () => {
+		it('security: medium → one pass-line finding', () => {
 			expect(checksOf(check([REVIEW], MEDIUM, NOT_FIRED))).toEqual([
 				'pass-line',
 			]);
 		});
 
-		it.skip('security: medium is an error', () => {
+		it('security: medium is an error', () => {
 			expect(check([REVIEW], MEDIUM, NOT_FIRED)[0]?.severity).toBe('error');
 		});
 
-		it.skip('the finding names medium', () => {
+		it('the finding names medium', () => {
 			expect(check([REVIEW], MEDIUM, NOT_FIRED)[0]?.message).toContain(
 				'medium',
 			);
 		});
 
-		it.skip('the finding names strict', () => {
+		it('the finding names strict', () => {
 			expect(check([REVIEW], STRICT, NOT_FIRED)[0]?.message).toContain(
 				'strict',
 			);
 		});
 
-		it.skip('security: medium, fired, no pass line → only the value finding', () => {
+		it('security: medium, fired, no pass line → only the value finding', () => {
 			expect(check([REVIEW], MEDIUM, FIRED)).toHaveLength(1);
 		});
 
-		it.skip('an empty security: value → one pass-line finding', () => {
+		it('an empty security: value → one pass-line finding', () => {
 			expect(
 				checksOf(
 					check(
@@ -460,7 +494,7 @@ describe('checkBodyLines', () => {
 			).toEqual(['pass-line']);
 		});
 
-		it.skip('two security: keys, off then trace → one pass-line finding', () => {
+		it('two security: keys, off then trace → one pass-line finding', () => {
 			expect(
 				checksOf(
 					check(
@@ -472,7 +506,7 @@ describe('checkBodyLines', () => {
 			).toEqual(['pass-line']);
 		});
 
-		it.skip('two security: keys, both trace → one pass-line finding', () => {
+		it('two security: keys, both trace → one pass-line finding', () => {
 			expect(
 				checksOf(
 					check(
@@ -484,7 +518,7 @@ describe('checkBodyLines', () => {
 			).toEqual(['pass-line']);
 		});
 
-		it.skip('two security: keys, fired, no pass line → only the repeated-key finding', () => {
+		it('two security: keys, fired, no pass line → only the repeated-key finding', () => {
 			expect(
 				check(
 					[REVIEW],
@@ -494,7 +528,29 @@ describe('checkBodyLines', () => {
 			).toHaveLength(1);
 		});
 
-		it.skip('security:diff with no space reads diff', () => {
+		it('the repeated-key finding names the key', () => {
+			expect(
+				check(
+					[REVIEW],
+					'work: software · twin-doc: none · security: off · security: trace · prospective',
+					NOT_FIRED,
+				)[0]?.message,
+			).toContain('security:');
+		});
+
+		it('three security: keys → one pass-line finding', () => {
+			expect(
+				checksOf(
+					check(
+						[REVIEW],
+						'work: software · twin-doc: none · security: off · security: diff · security: trace · prospective',
+						NOT_FIRED,
+					),
+				),
+			).toEqual(['pass-line']);
+		});
+
+		it('security:diff with no space reads diff', () => {
 			expect(
 				check(
 					[REVIEW, 'security diff (staged): PROCEED 88%'],
@@ -504,11 +560,31 @@ describe('checkBodyLines', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a key only ending in security: sets no level, so nothing is owed', () => {
+		it('a key only ending in security: sets no level, so nothing is owed', () => {
 			expect(
 				check(
 					[REVIEW],
 					'work: software · twin-doc: none · nosecurity: trace · prospective',
+					FIRED,
+				),
+			).toEqual([]);
+		});
+
+		it('a key after a hyphen, pre-security:, sets no level, so nothing is owed', () => {
+			expect(
+				check(
+					[REVIEW],
+					'work: software · twin-doc: none · pre-security: trace · prospective',
+					FIRED,
+				),
+			).toEqual([]);
+		});
+
+		it('nosecurity: beside a security: key is no second key, so a diff pass line suffices', () => {
+			expect(
+				check(
+					[REVIEW, 'security diff (staged): PROCEED 88%'],
+					'work: software · twin-doc: none · nosecurity: off · security: diff · prospective',
 					FIRED,
 				),
 			).toEqual([]);

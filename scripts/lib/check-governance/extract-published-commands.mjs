@@ -1,3 +1,5 @@
+import splitParagraphs from './split-paragraphs.mjs';
+
 /**
  * The published-command listing (scripts/README.md § Recognition rules —
  * published commands): each command a changed line publishes in a code span.
@@ -29,13 +31,133 @@
  * @typedef {import('./types.mjs').ParsedDocument} ParsedDocument
  * @typedef {import('./types.mjs').ChangedLines} ChangedLines
  * @typedef {import('./types.mjs').PublishedCommand} PublishedCommand
+ * @typedef {import('./types.mjs').Paragraph} Paragraph
+ *
+ * @typedef {object} CodeSpan
+ * @property {number} line The line holding its opening backtick.
+ * @property {number} lastLine The line holding its closing backtick.
+ * @property {string} text
  */
 
 /**
- * @param {ParsedDocument[]} _parsedDocs
- * @param {ChangedLines} _changedLines
+ * @param {ParsedDocument[]} parsedDocs
+ * @param {ChangedLines} changedLines
  * @returns {PublishedCommand[]}
  */
-export default function extractPublishedCommands(_parsedDocs, _changedLines) {
-	throw new Error('extractPublishedCommands: not implemented');
+export default function extractPublishedCommands(parsedDocs, changedLines) {
+	return parsedDocs.flatMap(function listDocumentCommands(parsedDoc) {
+		// A path the change does not touch is absent from `changedLines`.
+		const changed = changedLines[parsedDoc.path] ?? [];
+		return splitParagraphs(parsedDoc)
+			.flatMap(findCodeSpans)
+			.filter((span) => isCommand(span.text))
+			.filter((span) => isChanged(span, changed))
+			.map((span) => ({
+				path: parsedDoc.path,
+				line: span.line,
+				text: span.text,
+			}));
+	});
+}
+
+const COMMAND_WORDS = [
+	'git',
+	'grep',
+	'rg',
+	'npm',
+	'npx',
+	'node',
+	'wc',
+	'sort',
+	'head',
+	'tail',
+	'uniq',
+	'find',
+	'ls',
+	'sed',
+	'awk',
+	'cat',
+	'env',
+];
+
+/**
+ * A paragraph's code spans, left to right. A backtick run opens a span that
+ * closes at the next run of the same length; a run with no such closer is
+ * literal text, and the scan goes on from the run after it.
+ *
+ * @param {Paragraph} paragraph
+ * @returns {CodeSpan[]}
+ */
+function findCodeSpans({ text, starts }) {
+	const runs = [...text.matchAll(/`+/g)];
+
+	/** @type {CodeSpan[]} */
+	const spans = [];
+	let openingIndex = 0;
+	while (openingIndex < runs.length) {
+		const opening = runs[openingIndex];
+		const closingIndex = findClosingRun(runs, openingIndex);
+		if (closingIndex === -1) {
+			openingIndex += 1;
+			continue;
+		}
+
+		const closing = runs[closingIndex];
+		const content = text.slice(
+			opening.index + opening[0].length,
+			closing.index,
+		);
+		spans.push({
+			line: lineAt(starts, opening.index),
+			lastLine: lineAt(starts, closing.index),
+			text: opening[0] === '``' ? content.trim() : content,
+		});
+		openingIndex = closingIndex + 1;
+	}
+
+	return spans;
+}
+
+/**
+ * @param {RegExpExecArray[]} runs A paragraph's backtick runs, in order.
+ * @param {number} openingIndex
+ * @returns {number} The index of the next run as long as the opening one, or
+ *   `-1` when there is none.
+ */
+function findClosingRun(runs, openingIndex) {
+	const opening = runs[openingIndex][0];
+	return runs.findIndex(
+		(run, index) => index > openingIndex && run[0] === opening,
+	);
+}
+
+/**
+ * The line whose text holds the given offset of the paragraph's text: the
+ * last line starting at or before it.
+ *
+ * @param {Paragraph['starts']} starts
+ * @param {number} offset
+ * @returns {number}
+ */
+function lineAt(starts, offset) {
+	const linesStartedBefore = starts.filter((start) => start.offset <= offset);
+	return linesStartedBefore[linesStartedBefore.length - 1].line;
+}
+
+/**
+ * @param {string} text
+ * @returns {boolean}
+ */
+function isCommand(text) {
+	const words = text.trim().split(/\s+/);
+	return words.length >= 2 && COMMAND_WORDS.includes(words[0]);
+}
+
+/**
+ * @param {CodeSpan} span
+ * @param {number[]} changed
+ * @returns {boolean}
+ */
+function isChanged(span, changed) {
+	return changed.some((line) => line >= span.line && line <= span.lastLine);
 }

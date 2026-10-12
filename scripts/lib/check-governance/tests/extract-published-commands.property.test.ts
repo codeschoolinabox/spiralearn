@@ -59,7 +59,7 @@ function documentWithChangedLines() {
 }
 
 describe('extractPublishedCommands — properties', () => {
-	it.skip('paragraphs whose commands are counted beforehand, every line changed, list exactly that many', () => {
+	it('paragraphs whose commands are counted beforehand, every line changed, list exactly that many', () => {
 		fc.assert(
 			fc.property(
 				fc.array(fc.constantFrom(...PARAGRAPHS), { maxLength: 8 }),
@@ -82,7 +82,7 @@ describe('extractPublishedCommands — properties', () => {
 		);
 	});
 
-	it.skip('every listed command opens on a changed line of its document, its span on one line', () => {
+	it('every listed command opens on a changed line of its document, its span on one line', () => {
 		fc.assert(
 			fc.property(documentWithChangedLines(), ([lines, changed]) => {
 				const docs = [
@@ -97,7 +97,7 @@ describe('extractPublishedCommands — properties', () => {
 		);
 	});
 
-	it.skip('every listed command holds two or more words, the first one listed', () => {
+	it('every listed command holds two or more words, the first one listed', () => {
 		fc.assert(
 			fc.property(documentWithChangedLines(), ([lines, changed]) => {
 				const docs = [

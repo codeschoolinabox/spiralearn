@@ -8,11 +8,11 @@ function doc(path: string, lines: string[]) {
 
 describe('extractPublishedCommands', () => {
 	describe('zero', () => {
-		it.skip('an empty corpus publishes no command', () => {
+		it('an empty corpus publishes no command', () => {
 			expect(extractPublishedCommands([], {})).toEqual([]);
 		});
 
-		it.skip('a document with a command and no changed line publishes none', () => {
+		it('a document with a command and no changed line publishes none', () => {
 			expect(
 				extractPublishedCommands(
 					[doc('DEV.md', ['Count them with `git grep -c x`.'])],
@@ -23,7 +23,7 @@ describe('extractPublishedCommands', () => {
 	});
 
 	describe('one', () => {
-		it.skip('a command in a code span on a changed line is listed with its path, line and text', () => {
+		it('a command in a code span on a changed line is listed with its path, line and text', () => {
 			expect(
 				extractPublishedCommands(
 					[doc('DEV.md', ['Intro.', 'Count them with `git grep -c x`.'])],
@@ -38,7 +38,7 @@ describe('extractPublishedCommands', () => {
 			]);
 		});
 
-		it.skip('a two-word git command is listed like any other', () => {
+		it('a two-word git command is listed like any other', () => {
 			expect(
 				extractPublishedCommands([doc('DEV.md', ['Run `git status` first.'])], {
 					'DEV.md': [1],
@@ -54,7 +54,7 @@ describe('extractPublishedCommands', () => {
 	});
 
 	describe('many', () => {
-		it.skip('commands come in document order, then in their code spans’ order', () => {
+		it('commands come in document order, then in their code spans’ order', () => {
 			expect(
 				extractPublishedCommands(
 					[
@@ -66,7 +66,7 @@ describe('extractPublishedCommands', () => {
 			).toEqual(['npm run lint', 'wc -l', 'sort -rn', 'git ls-files']);
 		});
 
-		it.skip.each([
+		it.each([
 			'git',
 			'grep',
 			'rg',
@@ -94,7 +94,7 @@ describe('extractPublishedCommands', () => {
 	});
 
 	describe('boundaries', () => {
-		it.skip('a one-word span is not a candidate', () => {
+		it('a one-word span is not a candidate', () => {
 			expect(
 				extractPublishedCommands([doc('A.md', ['Use `npm` here.'])], {
 					'A.md': [1],
@@ -102,7 +102,7 @@ describe('extractPublishedCommands', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a span opening with another word is not a candidate', () => {
+		it('a span opening with another word is not a candidate', () => {
 			expect(
 				extractPublishedCommands([doc('A.md', ['The `import/order` rule.'])], {
 					'A.md': [1],
@@ -110,7 +110,7 @@ describe('extractPublishedCommands', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a span whose second word follows the first after a run of spaces is listed', () => {
+		it('a span whose second word follows the first after a run of spaces is listed', () => {
 			expect(
 				extractPublishedCommands([doc('A.md', ['Run `git   ls-files`.'])], {
 					'A.md': [1],
@@ -118,7 +118,7 @@ describe('extractPublishedCommands', () => {
 			).toEqual(['git   ls-files']);
 		});
 
-		it.skip('a command on an unchanged line is not a candidate', () => {
+		it('a command on an unchanged line is not a candidate', () => {
 			expect(
 				extractPublishedCommands(
 					[doc('A.md', ['Run `git grep -c x`.', 'A changed line.'])],
@@ -127,7 +127,7 @@ describe('extractPublishedCommands', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a fenced block’s command is not a candidate, its lines blanked', () => {
+		it('a fenced block’s command is not a candidate, its lines blanked', () => {
 			expect(
 				extractPublishedCommands(
 					[doc('A.md', ['```bash', 'git grep -c x', '```'])],
@@ -136,7 +136,7 @@ describe('extractPublishedCommands', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a double-backtick span is read by its trimmed text', () => {
+		it('a double-backtick span is read by its trimmed text', () => {
 			expect(
 				extractPublishedCommands(
 					[doc('A.md', ['Run `` git grep -e `x` ``.'])],
@@ -147,7 +147,7 @@ describe('extractPublishedCommands', () => {
 			).toEqual(['git grep -e `x`']);
 		});
 
-		it.skip('spans wrapped across lines are read flattened, each at its opening backtick’s line', () => {
+		it('spans wrapped across lines are read flattened, each at its opening backtick’s line', () => {
 			expect(
 				extractPublishedCommands(
 					[
@@ -169,7 +169,7 @@ describe('extractPublishedCommands', () => {
 			]);
 		});
 
-		it.skip('a wrapped span counts when only its second line changed', () => {
+		it('a wrapped span counts when only its second line changed', () => {
 			expect(
 				extractPublishedCommands(
 					[
@@ -189,7 +189,7 @@ describe('extractPublishedCommands', () => {
 			]);
 		});
 
-		it.skip('a span does not run on past its paragraph', () => {
+		it('a span does not run on past its paragraph', () => {
 			expect(
 				extractPublishedCommands(
 					[doc('A.md', ['Run `git grep -c x', '', 'and more` here.'])],
@@ -197,10 +197,52 @@ describe('extractPublishedCommands', () => {
 				),
 			).toEqual([]);
 		});
+
+		it('a command opening after the changed line of its paragraph is not a candidate', () => {
+			expect(
+				extractPublishedCommands(
+					[doc('A.md', ['A changed line, then', 'run `git grep -c x`.'])],
+					{ 'A.md': [1] },
+				),
+			).toEqual([]);
+		});
+
+		it('a single-backtick span keeps the whitespace inside its backticks in its text', () => {
+			expect(
+				extractPublishedCommands([doc('A.md', ['Run `git status `.'])], {
+					'A.md': [1],
+				}).map((command) => command.text),
+			).toEqual(['git status ']);
+		});
+
+		it('a two-word span opening with another word is not a candidate', () => {
+			expect(
+				extractPublishedCommands([doc('A.md', ['The `import order` rule.'])], {
+					'A.md': [1],
+				}),
+			).toEqual([]);
+		});
+
+		it('an unclosed backtick run is literal, and a later span is still listed', () => {
+			expect(
+				extractPublishedCommands(
+					[doc('A.md', ['A `` stray then `git log -1` here.'])],
+					{ 'A.md': [1] },
+				).map((command) => command.text),
+			).toEqual(['git log -1']);
+		});
+
+		it('a single-backtick span whose first word follows a space is listed', () => {
+			expect(
+				extractPublishedCommands([doc('A.md', ['Run ` git status`.'])], {
+					'A.md': [1],
+				}).map((command) => command.text),
+			).toEqual([' git status']);
+		});
 	});
 
 	describe('interfaces', () => {
-		it.skip('a command holding shell metacharacters is listed with its text as written, never dropped', () => {
+		it('a command holding shell metacharacters is listed with its text as written, never dropped', () => {
 			expect(
 				extractPublishedCommands(
 					[doc('A.md', ['Do not publish `git grep "$(id)" x | sh`.'])],
@@ -209,7 +251,7 @@ describe('extractPublishedCommands', () => {
 			).toEqual(['git grep "$(id)" x | sh']);
 		});
 
-		it.skip('a document absent from the changed lines publishes nothing beside one that is present', () => {
+		it('a document absent from the changed lines publishes nothing beside one that is present', () => {
 			expect(
 				extractPublishedCommands(
 					[doc('A.md', ['`git grep -c x`']), doc('B.md', ['`git grep -c y`'])],

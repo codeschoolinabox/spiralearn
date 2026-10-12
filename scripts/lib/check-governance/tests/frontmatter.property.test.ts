@@ -7,7 +7,8 @@ const YAML_WORDS = /^(null|true|false)$/i;
 function plainName() {
 	return fc
 		.stringMatching(/^[a-z][a-z0-9-]{0,8}$/)
-		.filter((name) => !YAML_WORDS.test(name));
+		.filter((name) => !YAML_WORDS.test(name))
+		.filter((name) => !name.includes('---'));
 }
 
 function plainDescription() {
@@ -21,7 +22,7 @@ function agentText(lines: string[]) {
 }
 
 describe('checkFrontmatter — properties', () => {
-	it.skip('an agent frontmatter of a plain name, a plain description and a tools line raises no finding', () => {
+	it('an agent frontmatter of a plain name, a plain description and a tools line raises no finding', () => {
 		fc.assert(
 			fc.property(plainName(), plainDescription(), (name, description) => {
 				expect(
@@ -40,7 +41,7 @@ describe('checkFrontmatter — properties', () => {
 		);
 	});
 
-	it.skip('a --- written anywhere inside any line of a frontmatter raises a finding at that line', () => {
+	it('a --- written anywhere inside any line of a frontmatter raises a finding at that line', () => {
 		fc.assert(
 			fc.property(
 				plainName(),

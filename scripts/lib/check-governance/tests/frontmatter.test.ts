@@ -3,13 +3,13 @@ import checkFrontmatter from '../frontmatter.mjs';
 
 describe('checkFrontmatter', () => {
 	describe('zero', () => {
-		it.skip('an empty corpus raises no finding', () => {
+		it('an empty corpus raises no finding', () => {
 			expect(checkFrontmatter([])).toEqual([]);
 		});
 	});
 
 	describe('one', () => {
-		it.skip('accepts an agent whose name and description are text', () => {
+		it('accepts an agent whose name and description are text', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -21,7 +21,7 @@ describe('checkFrontmatter', () => {
 			).toEqual([]);
 		});
 
-		it.skip('reports a skill with no frontmatter as a whole-document error', () => {
+		it('reports a skill with no frontmatter as a whole-document error', () => {
 			expect(
 				checkFrontmatter([
 					{ path: '.claude/skills/commit/SKILL.md', content: '# commit\n' },
@@ -39,7 +39,7 @@ describe('checkFrontmatter', () => {
 	});
 
 	describe('many', () => {
-		it.skip('accepts the skills’ real form, a folded description over indented lines', () => {
+		it('accepts the skills’ real form, a folded description over indented lines', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -51,7 +51,7 @@ describe('checkFrontmatter', () => {
 			).toEqual([]);
 		});
 
-		it.skip('accepts an agent whose frontmatter lists its skills', () => {
+		it('accepts an agent whose frontmatter lists its skills', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -63,7 +63,7 @@ describe('checkFrontmatter', () => {
 			).toEqual([]);
 		});
 
-		it.skip('reports each offending document, in corpus order', () => {
+		it('reports each offending document, in corpus order', () => {
 			expect(
 				checkFrontmatter([
 					{ path: '.claude/skills/b/SKILL.md', content: '# b\n' },
@@ -81,7 +81,7 @@ describe('checkFrontmatter', () => {
 	});
 
 	describe('boundaries', () => {
-		it.skip('reports a --- inside a description line, before tools:, at that line', () => {
+		it('reports a --- inside a description line, before tools:, at that line', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -101,7 +101,7 @@ describe('checkFrontmatter', () => {
 			]);
 		});
 
-		it.skip('reports a --- on an indented line of a folded description, at that line', () => {
+		it('reports a --- on an indented line of a folded description, at that line', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -113,7 +113,7 @@ describe('checkFrontmatter', () => {
 			).toEqual([expect.objectContaining({ line: 5 })]);
 		});
 
-		it.skip('accepts a --- in the body below the closing fence', () => {
+		it('accepts a --- in the body below the closing fence', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -125,7 +125,7 @@ describe('checkFrontmatter', () => {
 			).toEqual([]);
 		});
 
-		it.skip('reads the raw text, so a code fence inside the frontmatter is still frontmatter', () => {
+		it('reads the raw text, so a code fence inside the frontmatter is still frontmatter', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -137,7 +137,7 @@ describe('checkFrontmatter', () => {
 			).toEqual([expect.objectContaining({ line: 5 })]);
 		});
 
-		it.skip('reports a skill whose frontmatter never closes as a whole-document error', () => {
+		it('reports a skill whose frontmatter never closes as a whole-document error', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -153,7 +153,7 @@ describe('checkFrontmatter', () => {
 			]);
 		});
 
-		it.skip('reports a skill whose frontmatter opens below the first line as having none', () => {
+		it('reports a skill whose frontmatter opens below the first line as having none', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -169,7 +169,7 @@ describe('checkFrontmatter', () => {
 			]);
 		});
 
-		it.skip('judges an agent definition in a folder below the agents directory', () => {
+		it('judges an agent definition in a folder below the agents directory', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -182,7 +182,7 @@ describe('checkFrontmatter', () => {
 			]);
 		});
 
-		it.skip('leaves an agent definition with no frontmatter to the roster', () => {
+		it('leaves an agent definition with no frontmatter to the roster', () => {
 			expect(
 				checkFrontmatter([{ path: '.claude/agents/x.md', content: '# x\n' }]),
 			).toEqual([]);
@@ -194,7 +194,7 @@ describe('checkFrontmatter', () => {
 			vi.restoreAllMocks();
 		});
 
-		it.skip('a tag YAML cannot resolve writes no warning, so no raw file text reaches stderr', () => {
+		it('a tag YAML cannot resolve writes no warning, so no raw file text reaches stderr', () => {
 			const emitWarning = vi.spyOn(process, 'emitWarning');
 			checkFrontmatter([
 				{
@@ -205,7 +205,7 @@ describe('checkFrontmatter', () => {
 			expect(emitWarning).not.toHaveBeenCalled();
 		});
 
-		it.skip('a tag YAML cannot resolve is no finding when the name still parses to text', () => {
+		it('a tag YAML cannot resolve is no finding when the name still parses to text', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -216,7 +216,7 @@ describe('checkFrontmatter', () => {
 			).toEqual([]);
 		});
 
-		it.skip('does not judge a document beside a skill', () => {
+		it('does not judge a document beside a skill', () => {
 			expect(
 				checkFrontmatter([
 					{ path: '.claude/skills/phase-0/twins.md', content: '# Twins\n' },
@@ -224,7 +224,7 @@ describe('checkFrontmatter', () => {
 			).toEqual([]);
 		});
 
-		it.skip('does not judge a skill file nested deeper than one folder', () => {
+		it('does not judge a skill file nested deeper than one folder', () => {
 			expect(
 				checkFrontmatter([
 					{ path: '.claude/skills/a/b/SKILL.md', content: '# b\n' },
@@ -232,7 +232,7 @@ describe('checkFrontmatter', () => {
 			).toEqual([]);
 		});
 
-		it.skip('does not judge the .claude README', () => {
+		it('does not judge the .claude README', () => {
 			expect(
 				checkFrontmatter([
 					{ path: '.claude/README.md', content: '# Claude\n' },
@@ -240,17 +240,44 @@ describe('checkFrontmatter', () => {
 			).toEqual([]);
 		});
 
-		it.skip('does not judge a root document holding a frontmatter that does not parse', () => {
+		it('does not judge a root document holding a frontmatter that does not parse', () => {
 			expect(
 				checkFrontmatter([
 					{ path: 'DEV.md', content: '---\nname: [unclosed\n---\n' },
 				]),
 			).toEqual([]);
 		});
+
+		it('does not judge a file under the agents directory that is not markdown', () => {
+			expect(
+				checkFrontmatter([
+					{
+						path: '.claude/agents/notes.txt',
+						content: '---\nname: 3\ndescription: X.\n---\n',
+					},
+				]),
+			).toEqual([]);
+		});
+
+		it('does not judge a skills path below another folder', () => {
+			expect(
+				checkFrontmatter([
+					{ path: 'scripts/.claude/skills/x/SKILL.md', content: '# x\n' },
+				]),
+			).toEqual([]);
+		});
+
+		it('does not judge a file whose name only begins with SKILL.md', () => {
+			expect(
+				checkFrontmatter([
+					{ path: '.claude/skills/x/SKILL.mdx', content: '# x\n' },
+				]),
+			).toEqual([]);
+		});
 	});
 
 	describe('exceptions', () => {
-		it.skip('reports a block the YAML reader cannot parse as a whole-document error', () => {
+		it('reports a block the YAML reader cannot parse as a whole-document error', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -269,7 +296,7 @@ describe('checkFrontmatter', () => {
 			]);
 		});
 
-		it.skip('reports a repeated key, which the YAML reader refuses, as a block that does not parse', () => {
+		it('reports a repeated key, which the YAML reader refuses, as a block that does not parse', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -285,7 +312,7 @@ describe('checkFrontmatter', () => {
 			]);
 		});
 
-		it.skip('reports a name that parses to a number', () => {
+		it('reports a name that parses to a number', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -301,7 +328,7 @@ describe('checkFrontmatter', () => {
 			]);
 		});
 
-		it.skip('reports a description key with nothing after it, which parses to null', () => {
+		it('reports a description key with nothing after it, which parses to null', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -317,7 +344,7 @@ describe('checkFrontmatter', () => {
 			]);
 		});
 
-		it.skip('reports a missing description', () => {
+		it('reports a missing description', () => {
 			expect(
 				checkFrontmatter([
 					{ path: '.claude/agents/x.md', content: '---\nname: x\n---\n' },
@@ -329,7 +356,7 @@ describe('checkFrontmatter', () => {
 			]);
 		});
 
-		it.skip('reports a name that parses to a list', () => {
+		it('reports a name that parses to a list', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -342,7 +369,7 @@ describe('checkFrontmatter', () => {
 			]);
 		});
 
-		it.skip('reports both the name and the description of an empty frontmatter', () => {
+		it('reports both the name and the description of an empty frontmatter', () => {
 			expect(
 				checkFrontmatter([
 					{ path: '.claude/skills/x/SKILL.md', content: '---\n---\n' },
@@ -350,7 +377,7 @@ describe('checkFrontmatter', () => {
 			).toHaveLength(2);
 		});
 
-		it.skip('reports a block that parses to text rather than keys, name and description both', () => {
+		it('reports a block that parses to text rather than keys, name and description both', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -361,7 +388,7 @@ describe('checkFrontmatter', () => {
 			).toHaveLength(2);
 		});
 
-		it.skip('reports the --- line and the name of a frontmatter cut by it', () => {
+		it('reports the --- line and the name of a frontmatter cut by it', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -372,7 +399,7 @@ describe('checkFrontmatter', () => {
 			).toEqual([2, null]);
 		});
 
-		it.skip('reports two --- lines in line order', () => {
+		it('reports two --- lines in line order', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -384,7 +411,7 @@ describe('checkFrontmatter', () => {
 			).toEqual([3, 4]);
 		});
 
-		it.skip('reports a --- line and, after it, the block’s parse error', () => {
+		it('reports a --- line and, after it, the block’s parse error', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -395,7 +422,7 @@ describe('checkFrontmatter', () => {
 			).toEqual([2, null]);
 		});
 
-		it.skip('reports the name before the description when neither is text', () => {
+		it('reports the name before the description when neither is text', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -406,7 +433,7 @@ describe('checkFrontmatter', () => {
 			).toEqual([false, true]);
 		});
 
-		it.skip('names the parser’s reason, the first line of its message', () => {
+		it('names the parser’s reason, the first line of its message', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -421,7 +448,7 @@ describe('checkFrontmatter', () => {
 			]);
 		});
 
-		it.skip('reports a block whose aliases pass the default limit of 100 as one that does not parse', () => {
+		it('reports a block whose aliases pass the default limit of 100 as one that does not parse', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -451,7 +478,7 @@ describe('checkFrontmatter', () => {
 			]);
 		});
 
-		it.skip('reports a << merge key, which YAML readers merge or not, as a whole-document error', () => {
+		it('reports a << merge key, which YAML readers merge or not, as a whole-document error', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -470,7 +497,7 @@ describe('checkFrontmatter', () => {
 			]);
 		});
 
-		it.skip('reports a quoted << key nested under another key', () => {
+		it('reports a quoted << key nested under another key', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -484,7 +511,7 @@ describe('checkFrontmatter', () => {
 			]);
 		});
 
-		it.skip('a map that contains itself through an alias raises no finding and ends', () => {
+		it('a map that contains itself through an alias raises no finding and ends', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -495,7 +522,7 @@ describe('checkFrontmatter', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a << under an anchored map reached from two places is reported once', () => {
+		it('a << under an anchored map reached from two places is reported once', () => {
 			expect(
 				checkFrontmatter([
 					{
@@ -509,13 +536,55 @@ describe('checkFrontmatter', () => {
 			]);
 		});
 
-		it.skip('a << beside an alias inside its own anchor is still found, and reported once', () => {
+		it('a << beside an alias inside its own anchor is still found, and reported once', () => {
 			expect(
 				checkFrontmatter([
 					{
 						path: '.claude/agents/x.md',
 						content:
 							'---\nname: x\ndescription: X.\na: &x\n  b: *x\n  <<: { m: 1 }\n---\n',
+					},
+				]),
+			).toEqual([
+				expect.objectContaining({ message: expect.stringContaining('<<') }),
+			]);
+		});
+
+		it('reports a << key inside an ordered map, which parses to a Map', () => {
+			expect(
+				checkFrontmatter([
+					{
+						path: '.claude/agents/x.md',
+						content:
+							'---\nname: x\ndescription: X.\nhooks: !!omap\n  - "<<": {model: haiku}\n---\n',
+					},
+				]),
+			).toEqual([
+				expect.objectContaining({ message: expect.stringContaining('<<') }),
+			]);
+		});
+
+		it('reports a << key in a mapping that is a key of an ordered map', () => {
+			expect(
+				checkFrontmatter([
+					{
+						path: '.claude/agents/x.md',
+						content:
+							'---\nname: x\ndescription: X.\nhooks: !!omap\n  - ? {"<<": 1}\n    : v\n---\n',
+					},
+				]),
+			).toEqual([
+				expect.objectContaining({ message: expect.stringContaining('<<') }),
+			]);
+		});
+
+		it('reports a << key in a mapping inside a set, which parses to a Set', () => {
+			expect(
+				checkFrontmatter([
+					{
+						path: '.claude/agents/x.md',
+						content:
+							'---\nname: x\ndescription: X.\nhooks: !!set\n  ? {"<<": 1}\n---\n',
 					},
 				]),
 			).toEqual([

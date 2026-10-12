@@ -3,7 +3,7 @@ import cleanMessage from '../clean-message.mjs';
 
 describe('cleanMessage', () => {
 	describe('zero', () => {
-		it.skip('an empty file is an empty message', () => {
+		it('an empty file is an empty message', () => {
 			expect(cleanMessage('')).toStrictEqual({
 				subject: '',
 				subjectLines: [],
@@ -13,7 +13,7 @@ describe('cleanMessage', () => {
 	});
 
 	describe('one', () => {
-		it.skip('a subject alone has no body', () => {
+		it('a subject alone has no body', () => {
 			expect(cleanMessage('add: a thing\n')).toStrictEqual({
 				subject: 'add: a thing',
 				subjectLines: ['add: a thing'],
@@ -21,7 +21,7 @@ describe('cleanMessage', () => {
 			});
 		});
 
-		it.skip('a one-line subject is its one subject line', () => {
+		it('a one-line subject is its one subject line', () => {
 			expect(
 				cleanMessage('add: a thing\n\nwhy it changed\n').subjectLines,
 			).toEqual(['add: a thing']);
@@ -100,7 +100,7 @@ describe('cleanMessage', () => {
 			).toBe('first line second line');
 		});
 
-		it.skip('a file of blank lines alone is an empty message', () => {
+		it('a file of blank lines alone is an empty message', () => {
 			expect(cleanMessage('\n\n')).toStrictEqual({
 				subject: '',
 				subjectLines: [],
@@ -120,6 +120,24 @@ describe('cleanMessage', () => {
 			expect(cleanMessage('\n\nsubject\n').subject).toBe('subject');
 		});
 
+		it('a subject with no final newline is the whole message', () => {
+			expect(cleanMessage('add: a thing')).toStrictEqual({
+				subject: 'add: a thing',
+				subjectLines: ['add: a thing'],
+				body: [],
+			});
+		});
+
+		it('a body with no final newline keeps its last line', () => {
+			expect(cleanMessage('subject\n\nbody').body).toEqual(['body']);
+		});
+
+		it('a line of spaces after the subject ends its paragraph', () => {
+			expect(cleanMessage('subject\n   \nbody\n').subjectLines).toEqual([
+				'subject',
+			]);
+		});
+
 		it('one leading blank line is skipped before the subject', () => {
 			expect(cleanMessage('\nsubject\n').subject).toBe('subject');
 		});
@@ -134,7 +152,7 @@ describe('cleanMessage', () => {
 			expect(cleanMessage('a\nb\nc\n\nbody\n').subject).toBe('a b c');
 		});
 
-		it.skip("a three-line subject paragraph's lines are kept as written", () => {
+		it("a three-line subject paragraph's lines are kept as written", () => {
 			expect(cleanMessage('a\n  b\nc  \n\nbody\n').subjectLines).toEqual([
 				'a',
 				'  b',
@@ -142,24 +160,24 @@ describe('cleanMessage', () => {
 			]);
 		});
 
-		it.skip('a subject paragraph with no blank line after it keeps every line', () => {
+		it('a subject paragraph with no blank line after it keeps every line', () => {
 			expect(
 				cleanMessage('add: a thing\nwhy it changed\nand more\n').subjectLines,
 			).toEqual(['add: a thing', 'why it changed', 'and more']);
 		});
 
-		it.skip("a '#' line inside the subject paragraph is not a subject line", () => {
+		it("a '#' line inside the subject paragraph is not a subject line", () => {
 			expect(
 				cleanMessage('first line\n# comment\nsecond line\n\nbody\n')
 					.subjectLines,
 			).toEqual(['first line', 'second line']);
 		});
 
-		it.skip('leading blank lines are not subject lines', () => {
+		it('leading blank lines are not subject lines', () => {
 			expect(cleanMessage('\n\nsubject\n').subjectLines).toEqual(['subject']);
 		});
 
-		it.skip("git's editor template leaves an empty message", () => {
+		it("git's editor template leaves an empty message", () => {
 			expect(
 				cleanMessage(
 					'\n# Please enter the commit message for your changes.\n#\n',

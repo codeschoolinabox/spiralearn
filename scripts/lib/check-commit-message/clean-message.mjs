@@ -55,7 +55,7 @@ function isCommentLine(line) {
  */
 function splitSubjectAndBody(messageLines) {
 	const subjectStart = messageLines.findIndex((line) => !isBlankLine(line));
-	if (subjectStart === -1) return { subject: '', body: [] };
+	if (subjectStart === -1) return { subject: '', subjectLines: [], body: [] };
 
 	const afterSubjectStart = messageLines.slice(subjectStart);
 	const paragraphEnd = afterSubjectStart.findIndex(isBlankLine);
@@ -68,6 +68,7 @@ function splitSubjectAndBody(messageLines) {
 
 	return {
 		subject: subjectLines.join(' '),
+		subjectLines,
 		body: dropOuterBlankLines(bodyLines),
 	};
 }

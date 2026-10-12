@@ -14,9 +14,23 @@
  * character outside the basic plane included — prints as it is, judged code
  * point by code point.
  *
- * @param {string} _text
+ * @param {string} text
  * @returns {string}
  */
-export default function escapeText(_text) {
-	throw new Error('escapeText: not implemented');
+export default function escapeText(text) {
+	return text.replace(ESCAPED_CHARACTER, escapeCharacter);
+}
+
+// The `u` flag makes the class match whole code points, so a character outside
+// the basic plane is judged as one character and a lone surrogate as itself.
+const ESCAPED_CHARACTER =
+	/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/gu;
+
+/**
+ * @param {string} character One code point the class matched.
+ * @returns {string}
+ */
+function escapeCharacter(character) {
+	const codePoint = /** @type {number} */ (character.codePointAt(0));
+	return `\\u{${codePoint.toString(16)}}`;
 }

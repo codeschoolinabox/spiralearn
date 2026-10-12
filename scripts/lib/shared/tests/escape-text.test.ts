@@ -3,49 +3,49 @@ import escapeText from '../escape-text.mjs';
 
 describe('escapeText', () => {
 	describe('zero', () => {
-		it.skip('an empty text stays empty', () => {
+		it('an empty text stays empty', () => {
 			expect(escapeText('')).toBe('');
 		});
 	});
 
 	describe('one', () => {
-		it.skip('ordinary text prints as it is', () => {
+		it('ordinary text prints as it is', () => {
 			expect(escapeText('dead link')).toBe('dead link');
 		});
 
-		it.skip('an escape character prints as its code point', () => {
+		it('an escape character prints as its code point', () => {
 			expect(escapeText('\u001b')).toBe('\\u{1b}');
 		});
 	});
 
 	describe('many', () => {
-		it.skip('each listed character in a text prints escaped, the rest as it is', () => {
+		it('each listed character in a text prints escaped, the rest as it is', () => {
 			expect(escapeText('a\u001b[31mb\u202ec\u2028d')).toBe(
 				'a\\u{1b}[31mb\\u{202e}c\\u{2028}d',
 			);
 		});
 
-		it.skip('printable characters beyond ASCII print as they are', () => {
+		it('printable characters beyond ASCII print as they are', () => {
 			expect(escapeText('§ Governance rationale › phase-0 — “x” é 日本')).toBe(
 				'§ Governance rationale › phase-0 — “x” é 日本',
 			);
 		});
 
-		it.skip('a character outside the basic plane prints as it is', () => {
+		it('a character outside the basic plane prints as it is', () => {
 			expect(escapeText('a\u{1f600}b')).toBe('a\u{1f600}b');
 		});
 
-		it.skip('a tag character outside the basic plane prints as its five-digit code point', () => {
+		it('a tag character outside the basic plane prints as its five-digit code point', () => {
 			expect(escapeText('a\u{e0041}b')).toBe('a\\u{e0041}b');
 		});
 
-		it.skip('a variation selector after an emoji prints escaped, the emoji as it is', () => {
+		it('a variation selector after an emoji prints escaped, the emoji as it is', () => {
 			expect(escapeText('❤\ufe0f')).toBe('❤\\u{fe0f}');
 		});
 	});
 
 	describe('boundaries', () => {
-		it.skip.each([
+		it.each([
 			['NUL', '\u0000', '\\u{0}'],
 			['tab', '\t', '\\u{9}'],
 			['newline', '\n', '\\u{a}'],
@@ -81,7 +81,7 @@ describe('escapeText', () => {
 			expect(escapeText(character)).toBe(escaped);
 		});
 
-		it.skip.each([
+		it.each([
 			['a space', ' '],
 			['a tilde', '~'],
 			['a no-break space', '\u00a0'],
@@ -99,7 +99,7 @@ describe('escapeText', () => {
 	});
 
 	describe('interfaces', () => {
-		it.skip('a backslash prints as it is', () => {
+		it('a backslash prints as it is', () => {
 			expect(escapeText('a\\u{1b}')).toBe('a\\u{1b}');
 		});
 	});

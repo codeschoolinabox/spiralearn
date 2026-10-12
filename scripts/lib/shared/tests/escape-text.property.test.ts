@@ -32,13 +32,13 @@ function mixedText() {
 }
 
 describe('escapeText — properties', () => {
-	it.skip('the escaped text holds none of the listed characters', () => {
+	it('the escaped text holds none of the listed characters', () => {
 		fc.assert(
 			fc.property(mixedText(), (text) => !ESCAPED.test(escapeText(text))),
 		);
 	});
 
-	it.skip('a text holding none of the listed characters is returned unchanged', () => {
+	it('a text holding none of the listed characters is returned unchanged', () => {
 		fc.assert(
 			fc.property(
 				fc.string({ unit: 'grapheme' }).filter((text) => !ESCAPED.test(text)),
@@ -47,7 +47,7 @@ describe('escapeText — properties', () => {
 		);
 	});
 
-	it.skip('escaping an escaped text changes nothing', () => {
+	it('escaping an escaped text changes nothing', () => {
 		fc.assert(
 			fc.property(
 				mixedText(),
@@ -56,7 +56,7 @@ describe('escapeText — properties', () => {
 		);
 	});
 
-	it.skip('each listed character becomes a backslash, u, and its lower-case unpadded hex code point in braces', () => {
+	it('each listed character becomes a backslash, u, and its lower-case unpadded hex code point in braces', () => {
 		fc.assert(
 			fc.property(escapedCodePoints(), (codePoint) => {
 				expect(escapeText(String.fromCodePoint(codePoint))).toBe(

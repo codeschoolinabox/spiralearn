@@ -35,7 +35,7 @@ function humansWithChangedLines() {
 }
 
 describe('checkNotYetRuled — properties', () => {
-	it.skip('paragraphs whose marks are counted beforehand, every line changed, list exactly that many', () => {
+	it('paragraphs whose marks are counted beforehand, every line changed, list exactly that many', () => {
 		fc.assert(
 			fc.property(
 				fc.array(fc.constantFrom(...PARAGRAPHS), { maxLength: 8 }),
@@ -58,7 +58,7 @@ describe('checkNotYetRuled — properties', () => {
 		);
 	});
 
-	it.skip('every mark listed sits in HUMANS.md, on or one line above a changed line', () => {
+	it('every mark listed sits in HUMANS.md, on or one line above a changed line', () => {
 		fc.assert(
 			fc.property(humansWithChangedLines(), ([lines, changed]) => {
 				const docs = [
@@ -79,7 +79,7 @@ describe('checkNotYetRuled — properties', () => {
 		);
 	});
 
-	it.skip('every finding is an advisory, so the listing never fails a run', () => {
+	it('every finding is an advisory, so the listing never fails a run', () => {
 		fc.assert(
 			fc.property(humansWithChangedLines(), ([lines, changed]) => {
 				const docs = [

@@ -21,10 +21,57 @@
  */
 
 /**
- * @param {ParsedDocument[]} _parsedDocs
- * @param {ChangedLines} _changedLines
+ * @param {ParsedDocument[]} parsedDocs
+ * @param {ChangedLines} changedLines
  * @returns {Finding[]}
  */
-export default function checkNotYetRuled(_parsedDocs, _changedLines) {
-	throw new Error('checkNotYetRuled: not implemented');
+export default function checkNotYetRuled(parsedDocs, changedLines) {
+	// A path the change does not touch is absent, and `new Set(undefined)` is
+	// empty.
+	const changed = new Set(changedLines[HUMANS_PATH]);
+	return parsedDocs
+		.filter((doc) => doc.path === HUMANS_PATH)
+		.flatMap((doc) => findMarks(doc.lines))
+		.filter((mark) => mark.spannedLines.some((line) => changed.has(line)))
+		.map((mark) => listMark(mark.line));
+}
+
+const HUMANS_PATH = 'HUMANS.md';
+
+// Between two words: spaces and tabs, or a single line break with any spaces
+// and tabs around it — two line breaks would hold a blank line between them.
+const MARK =
+	/\bNot(?:[^\S\n]+|[^\S\n]*\n[^\S\n]*)yet(?:[^\S\n]+|[^\S\n]*\n[^\S\n]*)ruled\b/g;
+
+/**
+ * @param {string[]} lines A parsed document's fence-blanked lines.
+ * @returns {{ line: number, spannedLines: number[] }[]} Each mark, in text
+ *   order: the 1-based line holding its `Not`, and every line it spans.
+ */
+function findMarks(lines) {
+	const text = lines.join('\n');
+	return [...text.matchAll(MARK)].map(function locateMark(match) {
+		const line = text.slice(0, match.index).split('\n').length;
+		const lineBreaks = match[0].split('\n').length - 1;
+		const spannedLines = Array.from(
+			{ length: lineBreaks + 1 },
+			(_unused, step) => line + step,
+		);
+		return { line, spannedLines };
+	});
+}
+
+/**
+ * @param {number} line
+ * @returns {Finding}
+ */
+function listMark(line) {
+	return {
+		path: HUMANS_PATH,
+		line,
+		check: 'not-yet-ruled',
+		severity: 'advisory',
+		message:
+			'"Not yet ruled" mark on a changed line — check by hand that every reading of your own drafting sits after one',
+	};
 }

@@ -8,11 +8,11 @@ function humans(lines: string[]) {
 
 describe('checkNotYetRuled', () => {
 	describe('zero', () => {
-		it.skip('an empty corpus lists nothing', () => {
+		it('an empty corpus lists nothing', () => {
 			expect(checkNotYetRuled([], {})).toEqual([]);
 		});
 
-		it.skip('a HUMANS.md with marks and no changed line lists nothing', () => {
+		it('a HUMANS.md with marks and no changed line lists nothing', () => {
 			expect(
 				checkNotYetRuled(
 					[
@@ -27,7 +27,7 @@ describe('checkNotYetRuled', () => {
 	});
 
 	describe('one', () => {
-		it.skip('a mark on a changed line is one advisory at its line', () => {
+		it('a mark on a changed line is one advisory at its line', () => {
 			expect(
 				checkNotYetRuled(
 					[
@@ -51,7 +51,7 @@ describe('checkNotYetRuled', () => {
 	});
 
 	describe('many', () => {
-		it.skip('each mark on a changed line is listed, in line order', () => {
+		it('each mark on a changed line is listed, in line order', () => {
 			expect(
 				checkNotYetRuled(
 					[
@@ -66,7 +66,7 @@ describe('checkNotYetRuled', () => {
 			).toEqual([1, 3]);
 		});
 
-		it.skip('two marks on one changed line are two advisories', () => {
+		it('two marks on one changed line are two advisories', () => {
 			expect(
 				checkNotYetRuled(
 					[humans(['Not yet ruled: one. Not yet ruled: two.'])],
@@ -77,7 +77,7 @@ describe('checkNotYetRuled', () => {
 	});
 
 	describe('boundaries', () => {
-		it.skip('a mark wrapped across two lines is listed when its second line changed, at its first', () => {
+		it('a mark wrapped across two lines is listed when its second line changed, at its first', () => {
 			expect(
 				checkNotYetRuled(
 					[
@@ -91,7 +91,7 @@ describe('checkNotYetRuled', () => {
 			).toEqual([1]);
 		});
 
-		it.skip('a mark on an unchanged line is not listed', () => {
+		it('a mark on an unchanged line is not listed', () => {
 			expect(
 				checkNotYetRuled([humans(['Not yet ruled: one.', 'A changed line.'])], {
 					'HUMANS.md': [2],
@@ -99,7 +99,7 @@ describe('checkNotYetRuled', () => {
 			).toEqual([]);
 		});
 
-		it.skip('words split by a blank line are not a mark', () => {
+		it('words split by a blank line are not a mark', () => {
 			expect(
 				checkNotYetRuled(
 					[humans(['An entry ends. Not yet', '', 'ruled out.'])],
@@ -110,7 +110,7 @@ describe('checkNotYetRuled', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a lower-case not yet ruled is not a mark', () => {
+		it('a lower-case not yet ruled is not a mark', () => {
 			expect(
 				checkNotYetRuled(
 					[
@@ -123,7 +123,7 @@ describe('checkNotYetRuled', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a mark in a fenced block is not listed', () => {
+		it('a mark in a fenced block is not listed', () => {
 			expect(
 				checkNotYetRuled(
 					[humans(['```text', 'Not yet ruled: inside a fence.', '```'])],
@@ -131,10 +131,41 @@ describe('checkNotYetRuled', () => {
 				),
 			).toEqual([]);
 		});
+
+		it('words separated by runs of spaces and tabs are a mark', () => {
+			expect(
+				checkNotYetRuled([humans(['A reading. Not \t yet\t\truled: one.'])], {
+					'HUMANS.md': [1],
+				}),
+			).toHaveLength(1);
+		});
+
+		it('a mark wrapped after its Not, with spaces around the wrap, is listed at its first line', () => {
+			expect(
+				checkNotYetRuled(
+					[
+						humans([
+							'  tests it relies on; Not  ',
+							'    yet ruled: a reviewer’s git status.',
+						]),
+					],
+					{ 'HUMANS.md': [2] },
+				).map((found) => found.line),
+			).toEqual([1]);
+		});
+
+		it('a mark wrapped after its yet, with spaces before the wrap, is listed at its first line', () => {
+			expect(
+				checkNotYetRuled(
+					[humans(['  file by file. Not yet \t', 'ruled: the bounds.'])],
+					{ 'HUMANS.md': [2] },
+				).map((found) => found.line),
+			).toEqual([1]);
+		});
 	});
 
 	describe('interfaces', () => {
-		it.skip('a mark in another corpus file is not listed', () => {
+		it('a mark in another corpus file is not listed', () => {
 			expect(
 				checkNotYetRuled(
 					[
@@ -148,7 +179,7 @@ describe('checkNotYetRuled', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a HUMANS.md below the root is not the one read', () => {
+		it('a HUMANS.md below the root is not the one read', () => {
 			expect(
 				checkNotYetRuled(
 					[
@@ -159,6 +190,42 @@ describe('checkNotYetRuled', () => {
 					],
 					{ 'scripts/HUMANS.md': [1] },
 				),
+			).toEqual([]);
+		});
+
+		it('a mark in another corpus file is not listed when the root HUMANS.md changed that line', () => {
+			expect(
+				checkNotYetRuled(
+					[
+						parseDocument({
+							path: 'DEV.md',
+							content: 'Not yet ruled: a reading.\n',
+						}),
+					],
+					{ 'HUMANS.md': [1] },
+				),
+			).toEqual([]);
+		});
+
+		it('a HUMANS.md below the root is not read when the root HUMANS.md changed that line', () => {
+			expect(
+				checkNotYetRuled(
+					[
+						parseDocument({
+							path: 'scripts/HUMANS.md',
+							content: 'Not yet ruled: a reading.\n',
+						}),
+					],
+					{ 'HUMANS.md': [1] },
+				),
+			).toEqual([]);
+		});
+
+		it('a HUMANS.md mark is not listed when only another file changed that line', () => {
+			expect(
+				checkNotYetRuled([humans(['Not yet ruled: a reading.'])], {
+					'DEV.md': [1],
+				}),
 			).toEqual([]);
 		});
 	});

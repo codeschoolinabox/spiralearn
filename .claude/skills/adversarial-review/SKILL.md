@@ -5,8 +5,8 @@ description:
   checklist per kind of artifact (checklists.md), run at the review dial, with
   the five sets of focus areas the checklists build on and the author's
   pre-review sweep — and the levelled security review (off, the default · diff ·
-  trace) with its three threat models, a targeted per-commit security pass and a
-  coverage check before a push, run where the human sets the security dial.
+  trace) with its three threat models, a targeted per-commit security pass, run
+  where the human sets the security dial, and a coverage check before a push.
   Loading it runs no review — spawn the registered reviewer by name.
 ---
 
@@ -752,8 +752,8 @@ a commit of documentation, governance or prose; a move, split or rename; and
 [§ AR-4](../../../DEV.md#ar-4-implementation-audit) wherever a function has a
 Phase 0 suite, and at `review: fresh` run on the registered `reviewer`; AR-5
 runs as the full review. The security review stays beside them where the human
-sets a level, with its pass per commit, which the node's own reviewer reads, and
-the coverage check before a push
+sets a level, with its pass per commit, which the node's own reviewer reads. The
+coverage check before a push runs at every level
 ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 Outside Phase 0 three reviews still fire where DEV.md's Trigger lines put them:

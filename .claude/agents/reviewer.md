@@ -216,9 +216,11 @@ Run these two focus areas even when the prompt does not name them:
    rely on — a worker's pasted command never as pasted, but rebuilt from its
    brief or the skill — and name any that would write as not re-run (the skill's
    § Before a review spawns).
-6. Where a spike ran, its facts list (`.claude/skills/phase-0/SKILL.md` §
-   Spike): check each claim about an outside tool's behaviour against it, and
-   report one that no fact measures as a spike question, not a wording fix.
+6. Where a spike ran, or where § Spike of `.claude/skills/phase-0/SKILL.md`
+   requires one, its facts list: check each claim about an outside tool's
+   behaviour against it, and report one that no fact measures as a spike
+   question, not a wording fix; a required spike that never ran is itself a
+   finding.
 
 A review outside Phase 0 takes the inputs above of the checklist built on the
 same focus areas: checklist 2's for the architectural sketch challenge,

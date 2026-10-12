@@ -428,9 +428,10 @@ own, in the order of the DAG the human approves.
   template and the slice's commit.
 - **A slice has no human gate.** An ambiguity found in it waits for the human's
   answer; a pointer the README gains to a stub's rule is no contract change.
-- **What a slice teaches shapes the next.** A slice changes the README, the
-  DOCS, the types or a stub's signature only through a path-B delta, whose step
-  6 gate fires as that step says.
+- **What a slice teaches shapes the next.** Beyond a README pointer to a stub's
+  rule, which the slice adds itself, a slice changes the README, the DOCS, the
+  types or a stub's signature only through a path-B delta; one that changes the
+  README, the DOCS or the types reaches step 6's human gate, as that step says.
 
 ### Which path
 
@@ -509,9 +510,11 @@ Every check passes to the next one or fails into a choice:
 6. If a contract changed — the types, the DOCS data-flow diagram, a structural
    constraint or an out-of-scope line of the DOCS sketch, a public signature, a
    glossary term or a line of a twin, the last two's wording alone included — or
-   the one-shot listed a reading, or a twin answer came late, the human gate, as
-   in path A's step 6; otherwise its slices follow ([§ Slices](#slices)), and
-   implementation by [the `one-shot` skill](../one-shot/SKILL.md).
+   the one-shot listed a reading, or a twin answer came late, or the delta came
+   from a slice and changes the README, the DOCS or the types
+   ([§ Slices](#slices)), the human gate, as in path A's step 6; otherwise its
+   slices follow ([§ Slices](#slices)), and implementation by
+   [the `one-shot` skill](../one-shot/SKILL.md).
 
 ### The lite Phase 0
 
@@ -562,11 +565,12 @@ the skipped test files, its four checks. At a feature that is checklists 1 and
 split by function group, one reviewer per group, never by checklist. On the lite
 path, with no README or DOCS, checklist 1 does not run and checklists 2 and 3
 cover the types, the stubs and the tests. Checklist 2 checks every opt-out
-reason where the node wrote tests — a slice, a lite or a delta node; checklist 4
-checks, at `tests: full`, that the property tests have teeth, at the cluster. At
-`diff` or `trace`, where the per-commit trigger fires, the same reviewer also
-reads the commit's security pass
+reason where the node wrote tests — a slice or a lite node; checklist 4 checks,
+at `tests: full`, that the property tests have teeth, at the cluster. At `diff`
+or `trace`, where the per-commit trigger fires, the same reviewer also reads the
+commit's security pass
 ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
-At `review: self` the author runs the same checks. Either way the review comes
-after the deterministic checks and before the commit.
+At `review: self` the author runs the same checks — but where the trigger fires
+at `diff` or `trace`, a fresh registered `reviewer` runs them. Either way the
+review comes after the deterministic checks and before the commit.

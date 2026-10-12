@@ -1064,33 +1064,35 @@ that section gives the lookups.
   and the full review is one reviewer, split by range only for a large SHA list,
   your rule, because a reviewer per checklist multiplies the rounds and their
   tokens, and one reader across the README, the sketch and the tests sees the
-  seams between them. Checklist 3 at Phase 0 checks four things only — no test
-  contradicting its stub or the README, the attack rows for each input crossing
-  a trust boundary, a row for every entry of a list in the contract, and
-  triangulated first tests — and leaves near-misses and boundaries to the
-  cluster, whose coverage gate and Stryker demand them red-first; ZOMBIES order
-  and a test per data-flow transition are not checked, opt-out reasons move to
-  checklist 2 and property teeth to checklist 4. How you work with it: the
-  `review` dial is yours; at `self` the author runs each checklist, the full
-  review included, and only the security review, checklist 6 on a commit that
-  touches a governance document and, at `diff` or `trace`, a node's review that
-  reads the commit's pass still run fresh, and the reviews outside Phase 0 by
-  the reading marked below; a PAUSE from any node comes to you. Not yet ruled:
-  the `signal:` line's form, and its writing by hand until a script prints it;
-  the bundle, until then, as the pasted commands and their summary lines; a
-  split full review taking the worst of its verdicts, with one review line per
-  range naming its SHAs; where several reviewers read one change, each taken
-  point re-verified by one that raised it in the first round, and a further
-  re-verify only to one with an open IMPORTANT-or-above point; the full review
-  not running again over its own fix commits; whether the security review reads
-  the full review's fix commits; a `signal:` line counting as open only while
-  its failure, absent at the baseline, still occurs; a node's review line naming
-  its checklists and fresh or self, several as a range; one file per kind of
-  test moving with the opt-outs to checklist 2; checklist 2 checking the
-  readings the one-shot listed; AR-2, AR-3 and AR-4 outside Phase 0 running on a
-  fresh `reviewer` with their focus areas, whatever the `review` dial, each
-  review line naming those focus areas; AR-2 keyed on the types wherever they
-  live, a `types/` folder or a type in a code file included.
+  seams between them. Where several reviewers read one change, duplicate points
+  are merged, each point is re-verified by one reviewer that raised it, and a
+  further re-verify goes only to one with an open IMPORTANT-or-above point, your
+  rule. Checklist 3 at Phase 0 checks four things only — no test contradicting
+  its stub or the README, the attack rows for each input crossing a trust
+  boundary, a row for every entry of a list in the contract, and triangulated
+  first tests — and leaves near-misses and boundaries to the cluster, whose
+  coverage gate and Stryker demand them red-first; ZOMBIES order and a test per
+  data-flow transition are not checked, opt-out reasons move to checklist 2 and
+  property teeth to checklist 4. How you work with it: the `review` dial is
+  yours; at `self` the author runs each checklist, the full review included, and
+  only the security review, checklist 6 on a commit that touches a governance
+  document and, at `diff` or `trace`, a node's review that reads the commit's
+  pass still run fresh, and the reviews outside Phase 0 by the reading marked
+  below; a PAUSE from any node comes to you. Not yet ruled: the `signal:` line's
+  form, and its writing by hand until a script prints it; the bundle, until
+  then, as the pasted commands and their summary lines; a split full review
+  taking the worst of its verdicts, with one review line per range naming its
+  SHAs; where several reviewers read one change, the merge happening before the
+  first fix round and the further re-verify coming after it; the full review not
+  running again over its own fix commits; whether the security review reads the
+  full review's fix commits; a `signal:` line counting as open only while its
+  failure, absent at the baseline, still occurs; a node's review line naming its
+  checklists and fresh or self, several as a range; one file per kind of test
+  moving with the opt-outs to checklist 2; checklist 2 checking the readings the
+  one-shot listed; AR-2, AR-3 and AR-4 outside Phase 0 running on a fresh
+  `reviewer` with their focus areas, whatever the `review` dial, each review
+  line naming those focus areas; AR-2 keyed on the types wherever they live, a
+  `types/` folder or a type in a code file included.
 - [Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns):
   before a review of a change, the author runs the checks the sweep lists and
   then reads the change against a short checklist; a review over a session's SHA
@@ -1115,29 +1117,32 @@ that section gives the lookups.
   alone is enough. A reviewer writes only in a sandbox its prompt names, under
   the session's scratchpad, never in the repository, its index or its objects:
   reviewers called read-only had written files to `/tmp` and run
-  `git write-tree` in the shared repository. A published command that writes
-  nothing can still start another program — a pager, an external diff, a
-  textconv or clean filter — so the sweep names it as read, not run. How you
-  work with it: the plan file lists the points a review declined — ask about one
-  you would have taken; a stale-pointer hit called a false positive carries its
-  reason in the plan file; the end cascade lists the sandbox roots for you to
-  delete. Its one write in the repository is vitest's cache under
-  `node_modules/.vite`, your rule, since a reviewer re-runs the tests it relies
-  on; `coverage/` and Stryker's output stay out of bounds. Not yet ruled: a
-  reviewer's `git status` only with `--no-optional-locks`; the sweep's items
-  beyond the five the ruling named — the static gate, `check:governance`, the §
-  check — and their order; the § check as a listing read by hand; a finding
-  about code, a test, or a source and a sink always taken — its rounds bounded
-  as the Resolution Rules entry above gives — or sent to you; the sweep and the
-  checklist before every review node but the full review, and the session's
-  checks re-run before a review over a SHA list; a function's cluster steps
-  standing in for them, and a point the worker declines named in its DONE
-  report; the checklist's four items as worded; the frontmatter check's test
-  that `name` and `description` are text; a published command run only where it
-  is the evidence for a claim, and one that writes named rather than run; the
-  change's paths staged, and checked staged, before a reviewer spawns or is
-  resumed; a handoff's and fanout § 4's checks getting no "in particular"
-  points; a finding that names a source and a sink never a point about wording.
+  `git write-tree` in the shared repository [relayed: the S4b-2a-pivot session's
+  reviewers, per
+  ~/.claude/plans/pasted-content-id-1856-run-the-ethereal-ember.md]. A published
+  command that writes nothing can still start another program — a pager, an
+  external diff, a textconv or clean filter — so the sweep names it as read, not
+  run. How you work with it: the plan file lists the points a review declined —
+  ask about one you would have taken; a stale-pointer hit called a false
+  positive carries its reason in the plan file; the end cascade lists the
+  sandbox roots for you to delete. Its one write in the repository is vitest's
+  cache under `node_modules/.vite`, your rule, since a reviewer re-runs the
+  tests it relies on; `coverage/` and Stryker's output stay out of bounds. Not
+  yet ruled: a reviewer's `git status` only with `--no-optional-locks`; the
+  sweep's items beyond the five the ruling named — the static gate,
+  `check:governance`, the § check — and their order; the § check as a listing
+  read by hand; a finding about code, a test, or a source and a sink always
+  taken — its rounds bounded as the Resolution Rules entry above gives — or sent
+  to you; the sweep and the checklist before every review node but the full
+  review, and the session's checks re-run before a review over a SHA list; a
+  function's cluster steps standing in for them, and a point the worker declines
+  named in its DONE report; the checklist's four items as worded; the
+  frontmatter check's test that `name` and `description` are text; a published
+  command run only where it is the evidence for a claim, and one that writes
+  named rather than run; the change's paths staged, and checked staged, before a
+  reviewer spawns or is resumed; a handoff's and fanout § 4's checks getting no
+  "in particular" points; a finding that names a source and a sink never a point
+  about wording.
 
 ### reviewer
 
@@ -1431,22 +1436,22 @@ they surface.
   your words, "this is a 'yolo' mode for building fast and accepting the risks."
   Path B — a delta to existing code — has a human gate only when there is
   something new for you to approve: a changed contract, a reading the one-shot
-  listed, or a twin answer that came late; a delta with none of these brings
-  nothing new, and the trial's data may move that line. How you work with it:
-  answer the one batched ask (the dials you have not set, the twin ask, every
-  ambiguity found), knowing silence takes only a stated default; on path A's
-  gate, read the artifacts, the DAG of slices, the brief template and every
-  reading the one-shot listed; on path B, the same, when its gate fires; the
-  lite path, at `ddd: off`, has no gate, and neither has a slice. On path B, a
-  change to the types, the DOCS data-flow diagram, a structural constraint or an
-  out-of-scope line of the DOCS sketch, a public signature, a glossary term or a
-  line of a twin is a changed contract and fires the gate — for a term or a
-  twin, a change of wording alone included — because the glossary and a twin say
-  what the code means, and the gate costs you one read. Not yet ruled: an
-  unanswered ambiguity proceeds on its recommended answer only where a human
-  gate follows, and on path B counts as a contract change; a dial is recommended
-  at its default; on path B, tests already live stay live; a trivial fix stays
-  outside Phase 0.
+  listed, a twin answer that came late, or a slice's change to the README, the
+  DOCS or the types; a delta with none of these brings nothing new, and the
+  trial's data may move that line. How you work with it: answer the one batched
+  ask (the dials you have not set, the twin ask, every ambiguity found), knowing
+  silence takes only a stated default; on path A's gate, read the artifacts, the
+  DAG of slices, the brief template and every reading the one-shot listed; on
+  path B, the same, when its gate fires; the lite path, at `ddd: off`, has no
+  gate, and neither has a slice. On path B, a change to the types, the DOCS
+  data-flow diagram, a structural constraint or an out-of-scope line of the DOCS
+  sketch, a public signature, a glossary term or a line of a twin is a changed
+  contract and fires the gate — for a term or a twin, a change of wording alone
+  included — because the glossary and a twin say what the code means, and the
+  gate costs you one read. Not yet ruled: an unanswered ambiguity proceeds on
+  its recommended answer only where a human gate follows, and on path B counts
+  as a contract change; a dial is recommended at its default; on path B, tests
+  already live stay live; a trivial fix stays outside Phase 0.
 - [Spike](./.claude/skills/phase-0/SKILL.md#spike) and
   [spike.md](./.claude/skills/phase-0/spike.md): a contract that rests on an
   outside tool — git, a CLI, a parser, the harness, the DOM, the file system, a
@@ -1471,8 +1476,10 @@ they surface.
   slice does not stop for you, but an ambiguity it finds waits for your answer,
   and a change it needs to the README, the DOCS, the types or a signature comes
   back to you as a path-B delta. The orchestrator writes each slice at the
-  session's tier. Not yet ruled: a stub's one-line JSDoc and a body that throws;
-  path B writing a touched function's rules and tests as its slice after step 6.
+  session's tier. A stub carries a one-line JSDoc and a body that throws, and
+  path B works the same way for what a delta touches, your rule; a slice's
+  README, DOCS or types change reaches your gate, a README pointer excepted,
+  your rule too.
 - [Twin documents](./.claude/skills/phase-0/twins.md):
   - [The twin-doc value](./.claude/skills/phase-0/twins.md#the-twin-doc-value):
     the value is settled by asking, and may be a `+` list. `both` is retired

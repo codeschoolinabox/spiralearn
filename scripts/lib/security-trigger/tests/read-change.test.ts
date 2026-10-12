@@ -28,7 +28,7 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('a staged file is read as added, against the empty tree', () => {
+		it('a staged file is read as added, against the empty tree', () => {
 			expect(readChange({ kind: 'staged' }, inRepo(repo))).toEqual({
 				files: [
 					{
@@ -63,7 +63,7 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('a staged add is read as added', () => {
+		it('a staged add is read as added', () => {
 			expect(readChange({ kind: 'staged' }, inRepo(repo)).files).toContainEqual(
 				{
 					path: 'new.txt',
@@ -76,7 +76,7 @@ describe('readChange', () => {
 			);
 		});
 
-		it.skip('a staged modify is read as modified, with its added line', () => {
+		it('a staged modify is read as modified, with its added line', () => {
 			expect(readChange({ kind: 'staged' }, inRepo(repo)).files).toContainEqual(
 				{
 					path: 'keep.txt',
@@ -89,7 +89,7 @@ describe('readChange', () => {
 			);
 		});
 
-		it.skip('a staged delete is read as deleted, with no new mode and no lines', () => {
+		it('a staged delete is read as deleted, with no new mode and no lines', () => {
 			expect(readChange({ kind: 'staged' }, inRepo(repo)).files).toContainEqual(
 				{
 					path: 'gone.txt',
@@ -102,13 +102,13 @@ describe('readChange', () => {
 			);
 		});
 
-		it.skip('an unstaged edit is not read', () => {
+		it('an unstaged edit is not read', () => {
 			expect(
 				readChange({ kind: 'staged' }, inRepo(repo)).files,
 			).not.toContainEqual(expect.objectContaining({ path: 'edit.txt' }));
 		});
 
-		it.skip('the files keep listing order', () => {
+		it('the files keep listing order', () => {
 			expect(
 				readChange({ kind: 'staged' }, inRepo(repo)).files.map(
 					(file) => file.path,
@@ -116,7 +116,7 @@ describe('readChange', () => {
 			).toEqual(['gone.txt', 'keep.txt', 'new.txt']);
 		});
 
-		it.skip('paths limit it to those paths', () => {
+		it('paths limit it to those paths', () => {
 			expect(
 				readChange(
 					{ kind: 'staged' },
@@ -125,13 +125,13 @@ describe('readChange', () => {
 			).toEqual(['new.txt']);
 		});
 
-		it.skip('a path is matched literally, never as a glob, so a glob matches no record and throws', () => {
+		it('a path is matched literally, never as a glob, so a glob matches no record and throws', () => {
 			expect(() =>
 				readChange({ kind: 'staged' }, { ...inRepo(repo), paths: ['*.txt'] }),
 			).toThrow();
 		});
 
-		it.skip('a given path that matches no record throws', () => {
+		it('a given path that matches no record throws', () => {
 			expect(() =>
 				readChange(
 					{ kind: 'staged' },
@@ -140,7 +140,7 @@ describe('readChange', () => {
 			).toThrow();
 		});
 
-		it.skip('the refusal names the path', () => {
+		it('the refusal names the path', () => {
 			expect(() =>
 				readChange(
 					{ kind: 'staged' },
@@ -149,7 +149,7 @@ describe('readChange', () => {
 			).toThrow('nope.txt');
 		});
 
-		it.skip('one real path beside one that matches no record → throws, naming the second', () => {
+		it('one real path beside one that matches no record → throws, naming the second', () => {
 			expect(() =>
 				readChange(
 					{ kind: 'staged' },
@@ -158,7 +158,7 @@ describe('readChange', () => {
 			).toThrow('nope.txt');
 		});
 
-		it.skip('a given path edited but not staged throws', () => {
+		it('a given path edited but not staged throws', () => {
 			expect(() =>
 				readChange(
 					{ kind: 'staged' },
@@ -167,7 +167,7 @@ describe('readChange', () => {
 			).toThrow();
 		});
 
-		it.skip('outside any repository it throws', () => {
+		it('outside any repository it throws', () => {
 			expect(() =>
 				readChange(
 					{ kind: 'staged' },
@@ -176,11 +176,44 @@ describe('readChange', () => {
 			).toThrow();
 		});
 
-		it.skip('the error names the git subcommand that failed', () => {
+		it('the error names the git subcommand that failed', () => {
 			expect(() =>
 				readChange(
 					{ kind: 'staged' },
 					{ cwd: repo.hooks, env: isolatedEnvironment(repo) },
+				),
+			).toThrow('rev-parse');
+		});
+
+		it('a given path holding a NUL byte → throws, naming the subcommand', () => {
+			expect(() =>
+				readChange(
+					{ kind: 'staged' },
+					{ ...inRepo(repo), paths: ['new.txt\0'] },
+				),
+			).toThrow('diff-index');
+		});
+
+		it('a git that cannot spawn → throws an Error', () => {
+			expect(() =>
+				readChange(
+					{ kind: 'staged' },
+					{
+						cwd: repo.worktree,
+						env: { ...isolatedEnvironment(repo), PATH: repo.hooks },
+					},
+				),
+			).toThrow(Error);
+		});
+
+		it('a git that cannot spawn → throws, naming the subcommand', () => {
+			expect(() =>
+				readChange(
+					{ kind: 'staged' },
+					{
+						cwd: repo.worktree,
+						env: { ...isolatedEnvironment(repo), PATH: repo.hooks },
+					},
 				),
 			).toThrow('rev-parse');
 		});
@@ -200,7 +233,7 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('a run from a subdirectory lists repo-relative paths', () => {
+		it('a run from a subdirectory lists repo-relative paths', () => {
 			expect(
 				readChange(
 					{ kind: 'staged' },
@@ -212,7 +245,7 @@ describe('readChange', () => {
 			).toEqual(['d/x.txt', 'e/y.txt']);
 		});
 
-		it.skip('a given path is read from the top level, wherever the run stands', () => {
+		it('a given path is read from the top level, wherever the run stands', () => {
 			expect(
 				readChange(
 					{ kind: 'staged' },
@@ -225,7 +258,7 @@ describe('readChange', () => {
 			).toEqual(['e/y.txt']);
 		});
 
-		it.skip('a given directory matches the records below it', () => {
+		it('a given directory matches the records below it', () => {
 			expect(
 				readChange(
 					{ kind: 'staged' },
@@ -251,7 +284,7 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('GIT_INDEX_FILE in env → that index is read', () => {
+		it('GIT_INDEX_FILE in env → that index is read', () => {
 			expect(
 				readChange(
 					{ kind: 'staged' },
@@ -272,7 +305,7 @@ describe('readChange', () => {
 			]);
 		});
 
-		it.skip('no GIT_INDEX_FILE in env → the repository’s own index is read', () => {
+		it('no GIT_INDEX_FILE in env → the repository’s own index is read', () => {
 			expect(readChange({ kind: 'staged' }, inRepo(repo)).files).toEqual([]);
 		});
 	});
@@ -310,7 +343,7 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('a committed binary replaced by a symlink → binary, no lines, never failing the agreement check', () => {
+		it('a committed binary replaced by a symlink → binary, no lines, never failing the agreement check', () => {
 			expect(readChange({ kind: 'staged' }, inRepo(repo)).files).toContainEqual(
 				{
 					path: 'swap.bin',
@@ -323,7 +356,7 @@ describe('readChange', () => {
 			);
 		});
 
-		it.skip('a staged gitlink → mode 160000, the commit it records, no lines', () => {
+		it('a staged gitlink → mode 160000, the commit it records, no lines', () => {
 			expect(readChange({ kind: 'staged' }, inRepo(repo)).files).toContainEqual(
 				{
 					path: 'vendor/lib',
@@ -336,7 +369,7 @@ describe('readChange', () => {
 			);
 		});
 
-		it.skip('a mode-only change to a committed binary → binary, from the numstat', () => {
+		it('a mode-only change to a committed binary → binary, from the numstat', () => {
 			expect(readChange({ kind: 'staged' }, inRepo(repo)).files).toContainEqual(
 				{
 					path: 'old.bin',
@@ -349,7 +382,7 @@ describe('readChange', () => {
 			);
 		});
 
-		it.skip('a staged binary file → binary, no lines', () => {
+		it('a staged binary file → binary, no lines', () => {
 			expect(readChange({ kind: 'staged' }, inRepo(repo)).files).toContainEqual(
 				{
 					path: 'new.bin',
@@ -362,7 +395,7 @@ describe('readChange', () => {
 			);
 		});
 
-		it.skip('a staged symlink → mode 120000, its target its added line', () => {
+		it('a staged symlink → mode 120000, its target its added line', () => {
 			expect(readChange({ kind: 'staged' }, inRepo(repo)).files).toContainEqual(
 				{
 					path: 'link',
@@ -375,13 +408,201 @@ describe('readChange', () => {
 			);
 		});
 
-		it.skip('a staged file over 1 MiB → every added line read', () => {
+		it('a staged file over 1 MiB → every added line read', () => {
 			expect(
 				readChange(
 					{ kind: 'staged' },
 					{ ...inRepo(repo), paths: ['large.txt'] },
 				).files.map((file) => file.addedLines.length),
 			).toEqual([60000]);
+		});
+	});
+
+	describe('a staged type change from a text file to a symlink', () => {
+		let repo: TempRepo;
+
+		beforeAll(() => {
+			repo = createTempRepo([]);
+			writeWorktreeFile(repo, 't.txt', 't\n');
+			runGit(repo, ['add', 't.txt']);
+			runGit(repo, ['commit', '--quiet', '-m', 'base']);
+			rmSync(path.join(repo.worktree, 't.txt'));
+			symlinkSync('target', path.join(repo.worktree, 't.txt'));
+			runGit(repo, ['add', 't.txt']);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it('not binary → its target its added line', () => {
+			expect(readChange({ kind: 'staged' }, inRepo(repo)).files).toEqual([
+				{
+					path: 't.txt',
+					status: 'modified',
+					newMode: '120000',
+					newObject: '1de565933b05f74c75ff9a6520af5f9f8a5a2f1d',
+					isBinary: false,
+					addedLines: [{ line: 1, text: 'target' }],
+				},
+			]);
+		});
+	});
+
+	describe('staged, the index re-staged between the patch and the numstat', () => {
+		let repo: TempRepo;
+		let textIndex: string;
+		let binaryIndex: string;
+		let widerIndex: string;
+		let otherPathIndex: string;
+		let linkIndex: string;
+		let binaryLinkIndex: string;
+		let modifiedTextIndex: string;
+		let modifiedBinaryIndex: string;
+
+		beforeAll(() => {
+			repo = createTempRepo([]);
+			writeWorktreeFile(repo, 't.txt', 't\n');
+			runGit(repo, ['add', 't.txt']);
+			runGit(repo, ['commit', '--quiet', '-m', 'base']);
+			const text = writeObject(repo, 'text', 'p\n');
+			const binary = writeObject(repo, 'binary', 'p\0');
+			const target = writeObject(repo, 'target', 'target');
+			const binaryTarget = writeObject(repo, 'binary-target', 'tar\0get');
+			textIndex = stageInto(repo, 'text-index', [`100644,${text},p.dat`]);
+			binaryIndex = stageInto(repo, 'binary-index', [`100644,${binary},p.dat`]);
+			widerIndex = stageInto(repo, 'wider-index', [
+				`100644,${text},p.dat`,
+				`100644,${text},q.dat`,
+			]);
+			otherPathIndex = stageInto(repo, 'other-path-index', [
+				`100644,${text},q.dat`,
+			]);
+			linkIndex = stageInto(repo, 'link-index', [`120000,${target},t.txt`]);
+			binaryLinkIndex = stageInto(repo, 'binary-link-index', [
+				`120000,${binaryTarget},t.txt`,
+			]);
+			modifiedTextIndex = stageInto(repo, 'modified-text-index', [
+				`100644,${text},t.txt`,
+			]);
+			modifiedBinaryIndex = stageInto(repo, 'modified-binary-index', [
+				`100644,${binary},t.txt`,
+			]);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it('a numstat of other paths than the listing → throws', () => {
+			expect(() =>
+				readChange(
+					{ kind: 'staged' },
+					{
+						cwd: repo.worktree,
+						env: environmentReadingIndexes(repo, [
+							textIndex,
+							textIndex,
+							textIndex,
+							textIndex,
+							widerIndex,
+						]),
+					},
+				),
+			).toThrow('the numstat does not pair');
+		});
+
+		it('a numstat of as many records as the listing, one at another path → throws', () => {
+			expect(() =>
+				readChange(
+					{ kind: 'staged' },
+					{
+						cwd: repo.worktree,
+						env: environmentReadingIndexes(repo, [
+							textIndex,
+							textIndex,
+							textIndex,
+							textIndex,
+							otherPathIndex,
+						]),
+					},
+				),
+			).toThrow('the numstat does not pair');
+		});
+
+		it('a file the patch calls binary and the numstat counts → throws', () => {
+			expect(() =>
+				readChange(
+					{ kind: 'staged' },
+					{
+						cwd: repo.worktree,
+						env: environmentReadingIndexes(repo, [
+							binaryIndex,
+							binaryIndex,
+							binaryIndex,
+							binaryIndex,
+							textIndex,
+						]),
+					},
+				),
+			).toThrow('the numstat counts its lines');
+		});
+
+		it('a file the numstat calls binary and the patch adds lines to → throws', () => {
+			expect(() =>
+				readChange(
+					{ kind: 'staged' },
+					{
+						cwd: repo.worktree,
+						env: environmentReadingIndexes(repo, [
+							textIndex,
+							textIndex,
+							textIndex,
+							textIndex,
+							binaryIndex,
+						]),
+					},
+				),
+			).toThrow('the patch adds lines');
+		});
+
+		it('a modified file, not a type change, the numstat calls binary and the patch adds lines to → throws', () => {
+			expect(() =>
+				readChange(
+					{ kind: 'staged' },
+					{
+						cwd: repo.worktree,
+						env: environmentReadingIndexes(repo, [
+							modifiedTextIndex,
+							modifiedTextIndex,
+							modifiedTextIndex,
+							modifiedTextIndex,
+							modifiedBinaryIndex,
+						]),
+					},
+				),
+			).toThrow('the patch adds lines');
+		});
+
+		it('a type change only the numstat calls binary → binary, no lines', () => {
+			expect(
+				readChange(
+					{ kind: 'staged' },
+					{
+						cwd: repo.worktree,
+						env: environmentReadingIndexes(repo, [
+							linkIndex,
+							linkIndex,
+							linkIndex,
+							linkIndex,
+							binaryLinkIndex,
+						]),
+					},
+				).files,
+			).toEqual([
+				{
+					path: 't.txt',
+					status: 'modified',
+					newMode: '120000',
+					newObject: '1de565933b05f74c75ff9a6520af5f9f8a5a2f1d',
+					isBinary: true,
+					addedLines: [],
+				},
+			]);
 		});
 	});
 
@@ -416,7 +637,7 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('a modified agent definition gives both sides from the object store, not the working tree', () => {
+		it('a modified agent definition gives both sides from the object store, not the working tree', () => {
 			expect(
 				readChange({ kind: 'staged' }, inRepo(repo)).frontmatterSides,
 			).toContainEqual({
@@ -426,7 +647,7 @@ describe('readChange', () => {
 			});
 		});
 
-		it.skip('an added skill gives a null base side', () => {
+		it('an added skill gives a null base side', () => {
 			expect(
 				readChange({ kind: 'staged' }, inRepo(repo)).frontmatterSides,
 			).toContainEqual({
@@ -436,7 +657,7 @@ describe('readChange', () => {
 			});
 		});
 
-		it.skip('a deleted agent definition gives a null changed side', () => {
+		it('a deleted agent definition gives a null changed side', () => {
 			expect(
 				readChange({ kind: 'staged' }, inRepo(repo)).frontmatterSides,
 			).toContainEqual({
@@ -446,7 +667,7 @@ describe('readChange', () => {
 			});
 		});
 
-		it.skip('only agent definitions, at any depth, and skills give sides, in listing order', () => {
+		it('only agent definitions, at any depth, and skills give sides, in listing order', () => {
 			expect(
 				readChange({ kind: 'staged' }, inRepo(repo)).frontmatterSides.map(
 					(sides) => sides.path,
@@ -460,6 +681,132 @@ describe('readChange', () => {
 		});
 	});
 
+	describe('staged paths at the edge of the agent definition and skill paths', () => {
+		let repo: TempRepo;
+
+		beforeAll(() => {
+			repo = createTempRepo([]);
+			writeWorktreeFile(repo, '.claude/agents/.md', AGENT_NESTED);
+			writeWorktreeFile(repo, '.claude/skills/s/deep/SKILL.md', SKILL);
+			writeWorktreeFile(repo, '.claude/agents/notes.txt', 'notes\n');
+			writeWorktreeFile(repo, 'nested/.claude/skills/s/SKILL.md', SKILL);
+			writeWorktreeFile(repo, '.claude/skills/s/SKILL.md.orig', SKILL);
+			writeWorktreeFile(repo, '.claude/skills/longer/SKILL.md', SKILL);
+			runGit(repo, [
+				'add',
+				'.claude/agents/.md',
+				'.claude/skills/s/deep/SKILL.md',
+				'.claude/agents/notes.txt',
+				'nested/.claude/skills/s/SKILL.md',
+				'.claude/skills/s/SKILL.md.orig',
+				'.claude/skills/longer/SKILL.md',
+			]);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it('an agent definition named only .md gives its sides', () => {
+			expect(
+				readChange({ kind: 'staged' }, inRepo(repo)).frontmatterSides,
+			).toContainEqual({
+				path: '.claude/agents/.md',
+				baseText: null,
+				changeText: AGENT_NESTED,
+			});
+		});
+
+		it('a SKILL.md below a skill’s own folder gives no sides', () => {
+			expect(
+				readChange({ kind: 'staged' }, inRepo(repo)).frontmatterSides.map(
+					(sides) => sides.path,
+				),
+			).not.toContain('.claude/skills/s/deep/SKILL.md');
+		});
+
+		it('a file under .claude/agents/ that is not .md gives no sides', () => {
+			expect(
+				readChange({ kind: 'staged' }, inRepo(repo)).frontmatterSides.map(
+					(sides) => sides.path,
+				),
+			).not.toContain('.claude/agents/notes.txt');
+		});
+
+		it('a skill under a nested .claude/ folder gives no sides', () => {
+			expect(
+				readChange({ kind: 'staged' }, inRepo(repo)).frontmatterSides.map(
+					(sides) => sides.path,
+				),
+			).not.toContain('nested/.claude/skills/s/SKILL.md');
+		});
+
+		it('a SKILL.md with a further ending gives no sides', () => {
+			expect(
+				readChange({ kind: 'staged' }, inRepo(repo)).frontmatterSides.map(
+					(sides) => sides.path,
+				),
+			).not.toContain('.claude/skills/s/SKILL.md.orig');
+		});
+
+		it('a skill whose name is longer than one character gives its sides', () => {
+			expect(
+				readChange({ kind: 'staged' }, inRepo(repo)).frontmatterSides,
+			).toContainEqual({
+				path: '.claude/skills/longer/SKILL.md',
+				baseText: null,
+				changeText: SKILL,
+			});
+		});
+	});
+
+	describe('a staged agent definition whose blob a local replace ref swaps', () => {
+		let repo: TempRepo;
+
+		beforeAll(() => {
+			repo = createTempRepo([]);
+			writeWorktreeFile(repo, '.claude/agents/x.md', AGENT_NESTED);
+			runGit(repo, ['add', '.claude/agents/x.md']);
+			const original = runGit(repo, [
+				'rev-parse',
+				':.claude/agents/x.md',
+			]).stdout.trim();
+			const standIn = writeObject(repo, 'stand-in', AGENT_CHANGED);
+			runGit(repo, ['replace', original, standIn]);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it('its changed side is the blob’s own content, never the replacement’s', () => {
+			expect(
+				readChange({ kind: 'staged' }, inRepo(repo)).frontmatterSides,
+			).toEqual([
+				{
+					path: '.claude/agents/x.md',
+					baseText: null,
+					changeText: AGENT_NESTED,
+				},
+			]);
+		});
+	});
+
+	describe('a staged agent definition git cannot read from the object store', () => {
+		let repo: TempRepo;
+
+		beforeAll(() => {
+			repo = createTempRepo([]);
+			runGit(repo, [
+				'update-index',
+				'--add',
+				'--cacheinfo',
+				`160000,${'a'.repeat(40)},.claude/agents/x.md`,
+			]);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it('throws, naming cat-file and its stderr, trimmed', () => {
+			expect(() => readChange({ kind: 'staged' }, inRepo(repo))).toThrow(
+				/^readChange: git cat-file failed: \S.*\S$/s,
+			);
+		});
+	});
+
 	describe('a staged agent definition in other case', () => {
 		let repo: TempRepo;
 
@@ -470,7 +817,7 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('its frontmatter sides are read, its case folded', () => {
+		it('its frontmatter sides are read, its case folded', () => {
 			expect(
 				readChange({ kind: 'staged' }, inRepo(repo)).frontmatterSides,
 			).toEqual([
@@ -502,7 +849,7 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('mnemonic and no prefixes, an external diff, color and a textconv driver → the same change', () => {
+		it('mnemonic and no prefixes, an external diff, color and a textconv driver → the same change', () => {
 			expect(readChange({ kind: 'staged' }, inRepo(repo))).toEqual({
 				files: [
 					{
@@ -547,12 +894,12 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('the monitor program never runs', () => {
+		it('the monitor program never runs', () => {
 			readChange({ kind: 'staged' }, inRepo(repo));
 			expect(existsSync(marker)).toBe(false);
 		});
 
-		it.skip('control: a plain git diff-index --cached with a monitor configured does run it', () => {
+		it('control: a plain git diff-index --cached with a monitor configured does run it', () => {
 			runGit(repo, [
 				'-c',
 				`core.fsmonitor=${controlMonitor}`,
@@ -586,7 +933,7 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('the gitlink is still listed', () => {
+		it('the gitlink is still listed', () => {
 			expect(readChange({ kind: 'staged' }, inRepo(repo)).files).toEqual([
 				{
 					path: 'vendor/lib',
@@ -625,7 +972,7 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('the commit’s change still lists the gitlink', () => {
+		it('the commit’s change still lists the gitlink', () => {
 			expect(
 				readChange({ kind: 'commit', sha: linkSha }, inRepo(repo)).files,
 			).toEqual([
@@ -661,7 +1008,7 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('the commit’s own content is read, never the replacement’s', () => {
+		it('the commit’s own content is read, never the replacement’s', () => {
 			expect(
 				readChange({ kind: 'commit', sha: replacedSha }, inRepo(repo)).files,
 			).toEqual([
@@ -688,7 +1035,7 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('paths ["*.txt"] → only the file named *.txt, matched literally', () => {
+		it('paths ["*.txt"] → only the file named *.txt, matched literally', () => {
 			expect(
 				readChange({ kind: 'staged' }, { ...inRepo(repo), paths: ['*.txt'] })
 					.files,
@@ -715,7 +1062,7 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('a staged file is read against the empty tree git names for SHA-256', () => {
+		it('a staged file is read against the empty tree git names for SHA-256', () => {
 			expect(readChange({ kind: 'staged' }, inRepo(repo)).files).toEqual([
 				{
 					path: 'a.txt',
@@ -743,7 +1090,7 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('a commit is read by its 64-character sha', () => {
+		it('a commit is read by its 64-character sha', () => {
 			expect(readChange({ kind: 'commit', sha }, inRepo(repo)).files).toEqual([
 				{
 					path: 'a.txt',
@@ -798,7 +1145,7 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('a commit is read against its parent', () => {
+		it('a commit is read against its parent', () => {
 			expect(
 				readChange({ kind: 'commit', sha: secondSha }, inRepo(repo)),
 			).toEqual({
@@ -824,7 +1171,7 @@ describe('readChange', () => {
 			});
 		});
 
-		it.skip('a root commit is read against the empty tree', () => {
+		it('a root commit is read against the empty tree', () => {
 			expect(
 				readChange({ kind: 'commit', sha: rootSha }, inRepo(repo)),
 			).toEqual({
@@ -842,7 +1189,7 @@ describe('readChange', () => {
 			});
 		});
 
-		it.skip('paths limit a commit to those paths', () => {
+		it('paths limit a commit to those paths', () => {
 			expect(
 				readChange(
 					{ kind: 'commit', sha: secondSha },
@@ -851,13 +1198,13 @@ describe('readChange', () => {
 			).toEqual(['c.txt']);
 		});
 
-		it.skip('a merge commit throws', () => {
+		it('a merge commit throws', () => {
 			expect(() =>
 				readChange({ kind: 'commit', sha: mergeSha }, inRepo(repo)),
 			).toThrow();
 		});
 
-		it.skip('an abbreviated sha throws', () => {
+		it('an abbreviated sha throws', () => {
 			expect(() =>
 				readChange(
 					{ kind: 'commit', sha: secondSha.slice(0, 12) },
@@ -866,7 +1213,7 @@ describe('readChange', () => {
 			).toThrow();
 		});
 
-		it.skip('an upper-case sha throws', () => {
+		it('an upper-case sha throws', () => {
 			expect(() =>
 				readChange(
 					{ kind: 'commit', sha: secondSha.toUpperCase() },
@@ -875,37 +1222,61 @@ describe('readChange', () => {
 			).toThrow();
 		});
 
-		it.skip('a ref name throws', () => {
+		it('a ref name throws', () => {
 			expect(() =>
 				readChange({ kind: 'commit', sha: 'HEAD' }, inRepo(repo)),
 			).toThrow();
 		});
 
-		it.skip('a sha that does not resolve throws', () => {
+		it('a sha that does not resolve throws', () => {
 			expect(() =>
 				readChange({ kind: 'commit', sha: 'f'.repeat(40) }, inRepo(repo)),
 			).toThrow();
 		});
 
-		it.skip('the refusal names the sha', () => {
+		it('the refusal names the sha', () => {
 			expect(() =>
 				readChange({ kind: 'commit', sha: 'f'.repeat(40) }, inRepo(repo)),
 			).toThrow('f'.repeat(40));
 		});
 
-		it.skip('a blob’s object name throws', () => {
+		it('a sha of a NUL byte then 64 hex characters → throws the refusal', () => {
+			expect(() =>
+				readChange(
+					{ kind: 'commit', sha: `\0${'a'.repeat(64)}` },
+					inRepo(repo),
+				),
+			).toThrow('is not the full object name');
+		});
+
+		it('a sha of 64 hex characters then a NUL byte → throws the refusal', () => {
+			expect(() =>
+				readChange(
+					{ kind: 'commit', sha: `${'a'.repeat(64)}\0` },
+					inRepo(repo),
+				),
+			).toThrow('is not the full object name');
+		});
+
+		it('the refusal is an Error', () => {
+			expect(() =>
+				readChange({ kind: 'commit', sha: 'f'.repeat(40) }, inRepo(repo)),
+			).toThrow(Error);
+		});
+
+		it('a blob’s object name throws', () => {
 			expect(() =>
 				readChange({ kind: 'commit', sha: blobName }, inRepo(repo)),
 			).toThrow();
 		});
 
-		it.skip('a tree’s object name throws', () => {
+		it('a tree’s object name throws', () => {
 			expect(() =>
 				readChange({ kind: 'commit', sha: treeName }, inRepo(repo)),
 			).toThrow();
 		});
 
-		it.skip('an annotated tag’s object name throws', () => {
+		it('an annotated tag’s object name throws', () => {
 			expect(() =>
 				readChange({ kind: 'commit', sha: tagName }, inRepo(repo)),
 			).toThrow();
@@ -932,7 +1303,7 @@ describe('readChange', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('its sides are that commit’s parent and that commit', () => {
+		it('its sides are that commit’s parent and that commit', () => {
 			expect(
 				readChange({ kind: 'commit', sha: changingSha }, inRepo(repo))
 					.frontmatterSides,
@@ -953,6 +1324,44 @@ function inRepo(repo: TempRepo): { cwd: string; env: NodeJS.ProcessEnv } {
 
 function headSha(repo: TempRepo): string {
 	return runGit(repo, ['rev-parse', 'HEAD']).stdout.trim();
+}
+
+function writeObject(repo: TempRepo, name: string, content: string): string {
+	writeWorktreeFile(repo, name, content);
+	return runGit(repo, ['hash-object', '-w', name]).stdout.trim();
+}
+
+function stageInto(repo: TempRepo, name: string, entries: string[]): string {
+	const index = path.join(repo.root, name);
+	runGit(repo, ['read-tree', 'HEAD'], { GIT_INDEX_FILE: index });
+	runGit(
+		repo,
+		[
+			'update-index',
+			'--add',
+			...entries.flatMap((entry) => ['--cacheinfo', entry]),
+		],
+		{ GIT_INDEX_FILE: index },
+	);
+	return index;
+}
+
+// WHY a getter: each git call reads the environment once, when it spawns, so
+// the nth call reads the nth index — the last one repeating — as if a peer
+// re-staged between two calls. A staged change after a commit makes five
+// calls before any blob: the top level, HEAD, the listing, the patch, then the
+// numstat.
+function environmentReadingIndexes(
+	repo: TempRepo,
+	indexes: string[],
+): NodeJS.ProcessEnv {
+	const unread = [...indexes];
+	return {
+		...isolatedEnvironment(repo),
+		get GIT_INDEX_FILE() {
+			return unread.length > 1 ? unread.shift() : unread[0];
+		},
+	};
 }
 
 const AGENT_BASE = '---\nname: x\ntools: Read\n---\n\n# x\n';

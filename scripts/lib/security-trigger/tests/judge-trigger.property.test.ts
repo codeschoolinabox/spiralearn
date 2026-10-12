@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import judgeTrigger from '../judge-trigger.mjs';
 
 describe('judgeTrigger — properties', () => {
-	it.skip('a file anywhere under scripts/, whatever its status, fires one path reason for scripts/**', () => {
+	it('a file anywhere under scripts/, whatever its status, fires one path reason for scripts/**', () => {
 		fc.assert(
 			fc.property(
 				fc
@@ -34,7 +34,7 @@ describe('judgeTrigger — properties', () => {
 		);
 	});
 
-	it.skip('any ASCII case of a scripts/ path fires the same path reason', () => {
+	it('any ASCII case of a scripts/ path fires the same path reason', () => {
 		fc.assert(
 			fc.property(
 				fc
@@ -70,7 +70,7 @@ describe('judgeTrigger — properties', () => {
 		);
 	});
 
-	it.skip('an added src/ line holding innerHTML, whatever surrounds it, fires a sink reason at its line', () => {
+	it('an added src/ line holding innerHTML, whatever surrounds it, fires a sink reason at its line', () => {
 		fc.assert(
 			fc.property(
 				fc.stringMatching(/^[a-z0-9-]{1,12}$/),
@@ -104,7 +104,7 @@ describe('judgeTrigger — properties', () => {
 		);
 	});
 
-	it.skip('a text file under docs/ fires nothing, whatever its lines say', () => {
+	it('a text file under docs/ fires nothing, whatever its lines say', () => {
 		fc.assert(
 			fc.property(
 				fc.stringMatching(/^[a-z0-9-]{1,12}$/),
@@ -146,7 +146,7 @@ describe('judgeTrigger — properties', () => {
 		);
 	});
 
-	it.skip('changed files one to three levels under .claude/skills/ are the governance documents, in listing order', () => {
+	it('changed files one to three levels under .claude/skills/ are the governance documents, in listing order', () => {
 		fc.assert(
 			fc.property(
 				fc.uniqueArray(

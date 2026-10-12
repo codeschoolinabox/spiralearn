@@ -11,7 +11,7 @@ function headings(path: string, texts: string[]) {
 
 describe('checkBareCitations', () => {
 	describe('zero', () => {
-		it.skip('no citation raises no finding', () => {
+		it('no citation raises no finding', () => {
 			expect(
 				checkBareCitations([], [headings('HUMANS.md', ['Verification'])]),
 			).toEqual([]);
@@ -19,7 +19,7 @@ describe('checkBareCitations', () => {
 	});
 
 	describe('one', () => {
-		it.skip('a citation naming a heading of the cited corpus file raises no finding', () => {
+		it('a citation naming a heading of the cited corpus file raises no finding', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -36,7 +36,7 @@ describe('checkBareCitations', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a cited corpus file with no such heading is an error at the citation', () => {
+		it('a cited corpus file with no such heading is an error at the citation', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -63,7 +63,7 @@ describe('checkBareCitations', () => {
 	});
 
 	describe('many', () => {
-		it.skip('each citation is judged on its own, findings in the citations’ order', () => {
+		it('each citation is judged on its own, findings in the citations’ order', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -96,7 +96,7 @@ describe('checkBareCitations', () => {
 	});
 
 	describe('boundaries — the heading cut where a cited text would end', () => {
-		it.skip('a heading cut at its colon names a cited text that runs on past it', () => {
+		it('a heading cut at its colon names a cited text that runs on past it', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -113,7 +113,7 @@ describe('checkBareCitations', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a numbered heading cut at its full stop names a cited text opening with the number', () => {
+		it('a numbered heading cut at its full stop names a cited text opening with the number', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -134,7 +134,7 @@ describe('checkBareCitations', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a heading of one number and a full stop names the bare number', () => {
+		it('a heading of one number and a full stop names the bare number', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -155,7 +155,7 @@ describe('checkBareCitations', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a heading cut to nothing names no cited text', () => {
+		it('a heading cut to nothing names no cited text', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -171,10 +171,82 @@ describe('checkBareCitations', () => {
 				).map((found) => found.severity),
 			).toEqual(['error']);
 		});
+
+		it('a heading cut to nothing names no cited text, even one opening with punctuation', () => {
+			expect(
+				checkBareCitations(
+					[
+						{
+							path: 'CLAUDE.md',
+							line: 1,
+							citedText: '--migration mode',
+							citedPath: 'HUMANS.md',
+							citedBy: 'reference',
+						},
+					],
+					[headings('HUMANS.md', ['(legacy) flags'])],
+				).map((found) => found.severity),
+			).toEqual(['error']);
+		});
+
+		it('a heading cut before a space and a parenthesis is trimmed, naming a cited text that runs on', () => {
+			expect(
+				checkBareCitations(
+					[
+						{
+							path: 'CLAUDE.md',
+							line: 1,
+							citedText: 'Sourced claims for plans',
+							citedPath: 'DEV.md',
+							citedBy: 'reference',
+						},
+					],
+					[headings('DEV.md', ['Sourced claims (the tags)'])],
+				),
+			).toEqual([]);
+		});
+
+		it('a numbered heading cut at its full stop names a cited text running on past the number', () => {
+			expect(
+				checkBareCitations(
+					[
+						{
+							path: 'DEV.md',
+							line: 7,
+							citedText: '4 hands it over',
+							citedPath: '.claude/skills/handoff/SKILL.md',
+							citedBy: 'reference',
+						},
+					],
+					[
+						headings('.claude/skills/handoff/SKILL.md', [
+							'4. Hand the swap to the human',
+						]),
+					],
+				),
+			).toEqual([]);
+		});
+
+		it('a full stop with no digit before it cuts the heading even with a digit after it', () => {
+			expect(
+				checkBareCitations(
+					[
+						{
+							path: 'CLAUDE.md',
+							line: 1,
+							citedText: 'Node v and later',
+							citedPath: 'HUMANS.md',
+							citedBy: 'reference',
+						},
+					],
+					[headings('HUMANS.md', ['Node v.22 support'])],
+				),
+			).toEqual([]);
+		});
 	});
 
 	describe('boundaries — matching', () => {
-		it.skip('a cited text that starts with a heading at a word boundary is named by it, a › sub-section included', () => {
+		it('a cited text that starts with a heading at a word boundary is named by it, a › sub-section included', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -191,7 +263,7 @@ describe('checkBareCitations', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a cited text running on into the sentence is named by the heading it opens with', () => {
+		it('a cited text running on into the sentence is named by the heading it opens with', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -212,7 +284,7 @@ describe('checkBareCitations', () => {
 			).toEqual([]);
 		});
 
-		it.skip('a heading that starts with the cited text inside a word does not name it', () => {
+		it('a heading that starts with the cited text inside a word does not name it', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -229,7 +301,7 @@ describe('checkBareCitations', () => {
 			).toEqual(['error']);
 		});
 
-		it.skip('a cited text that starts with a heading inside a number is not named by it', () => {
+		it('a cited text that starts with a heading inside a number is not named by it', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -246,7 +318,7 @@ describe('checkBareCitations', () => {
 			).toEqual(['error']);
 		});
 
-		it.skip('backticks in the heading are stripped before matching', () => {
+		it('backticks in the heading are stripped before matching', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -263,7 +335,7 @@ describe('checkBareCitations', () => {
 			).toEqual([]);
 		});
 
-		it.skip('backticks in the cited text are stripped before matching', () => {
+		it('backticks in the cited text are stripped before matching', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -280,7 +352,7 @@ describe('checkBareCitations', () => {
 			).toEqual([]);
 		});
 
-		it.skip('emphasis in the heading is stripped before matching', () => {
+		it('emphasis in the heading is stripped before matching', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -297,7 +369,7 @@ describe('checkBareCitations', () => {
 			).toEqual([]);
 		});
 
-		it.skip('runs of whitespace match one space', () => {
+		it('runs of whitespace match one space', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -314,7 +386,7 @@ describe('checkBareCitations', () => {
 			).toEqual([]);
 		});
 
-		it.skip('case counts', () => {
+		it('case counts', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -331,7 +403,7 @@ describe('checkBareCitations', () => {
 			).toEqual(['error']);
 		});
 
-		it.skip('a cited corpus file with no heading at all is an error', () => {
+		it('a cited corpus file with no heading at all is an error', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -350,7 +422,7 @@ describe('checkBareCitations', () => {
 	});
 
 	describe('interfaces — who chose the cited file', () => {
-		it.skip('the citing file named explicitly, naming none of its headings, is an error', () => {
+		it('the citing file named explicitly, naming none of its headings, is an error', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -367,7 +439,7 @@ describe('checkBareCitations', () => {
 			).toEqual(['error']);
 		});
 
-		it.skip('the citing file as the fallback, naming none of its headings, is an advisory', () => {
+		it('the citing file as the fallback, naming none of its headings, is an advisory', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -392,7 +464,7 @@ describe('checkBareCitations', () => {
 			]);
 		});
 
-		it.skip('the citing file as the fallback, naming one of its headings, raises no finding', () => {
+		it('the citing file as the fallback, naming one of its headings, raises no finding', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -409,7 +481,7 @@ describe('checkBareCitations', () => {
 			).toEqual([]);
 		});
 
-		it.skip('an undetermined cited file is an advisory', () => {
+		it('an undetermined cited file is an advisory', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -434,7 +506,28 @@ describe('checkBareCitations', () => {
 			]);
 		});
 
-		it.skip('a cited file outside the corpus is an advisory naming it', () => {
+		it('the advisory for an undetermined cited file names no cited file', () => {
+			expect(
+				checkBareCitations(
+					[
+						{
+							path: 'CLAUDE.md',
+							line: 4,
+							citedText: 'Orchestrated delegation',
+							citedPath: null,
+							citedBy: 'reference',
+						},
+					],
+					[headings('AGENTS.md', ['Orchestrated delegation'])],
+				),
+			).toEqual([
+				expect.objectContaining({
+					message: expect.not.stringContaining('null'),
+				}),
+			]);
+		});
+
+		it('a cited file outside the corpus is an advisory naming it', () => {
 			expect(
 				checkBareCitations(
 					[
@@ -456,7 +549,7 @@ describe('checkBareCitations', () => {
 			]);
 		});
 
-		it.skip('the error message names the cited file', () => {
+		it('the error message names the cited file', () => {
 			expect(
 				checkBareCitations(
 					[

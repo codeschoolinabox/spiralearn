@@ -132,7 +132,7 @@ describe('checkRoster — properties', () => {
 		);
 	});
 
-	it.skip('a name equal to its stem but holding a character off the shape raises exactly one finding, at the name line', () => {
+	it('a name equal to its stem but holding a character off the shape raises exactly one finding, at the name line', () => {
 		fc.assert(
 			fc.property(
 				fc.stringMatching(/^[a-z0-9][a-z0-9-]{0,8}$/),
@@ -153,7 +153,7 @@ describe('checkRoster — properties', () => {
 		);
 	});
 
-	it.skip('a file at any depth below the agents directory raises exactly one whole-document finding', () => {
+	it('a file at any depth below the agents directory raises exactly one whole-document finding', () => {
 		fc.assert(
 			fc.property(
 				fc.array(fc.stringMatching(/^[a-z0-9][a-z0-9-]{0,8}$/), {

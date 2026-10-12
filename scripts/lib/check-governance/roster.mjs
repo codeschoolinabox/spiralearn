@@ -42,18 +42,22 @@
  * @returns {Finding[]}
  */
 export default function checkRoster(parsedDocs) {
-	const agents = parsedDocs.filter(isAgentDefinition);
-	const findings = agents.flatMap(checkAgent);
+	const agentFiles = parsedDocs.filter(isUnderAgentsDirectory);
+	const findings = agentFiles.flatMap(checkAgentFile);
 
-	const hasReviewer = agents.some((doc) => doc.path === REVIEWER_PATH);
+	const hasReviewer = agentFiles.some((doc) => doc.path === REVIEWER_PATH);
 	if (hasReviewer) return findings;
 	return [...findings, missingReviewer()];
 }
 
-// Only the files directly under `.claude/agents/` are read; a file in a folder
-// below it is the named skip.
-const AGENT_PATH = /^\.claude\/agents\/([^/]+)\.md$/;
+const AGENTS_DIRECTORY = '.claude/agents/';
+// An agent definition sits directly under the directory; the one group is its
+// file stem, empty for a file named only `.md`.
+const AGENT_PATH = /^\.claude\/agents\/([^/]*)\.md$/;
 const REVIEWER_PATH = '.claude/agents/reviewer.md';
+// WHY this narrow: the harness looks a name up case-blind and strips its
+// quotes, so only this shape gives one agent one name.
+const AGENT_NAME = /^[a-z0-9][a-z0-9-]*$/;
 const FENCE = '---';
 // WHY: a YAML reader can break a line at these characters, not only at `\n`,
 // so a key after one would be read there and missed by this line reader.
@@ -63,57 +67,85 @@ const YAML_LINE_BREAK = /[\r\u0085\u2028\u2029]/;
 // alike — a quoted key, a space before the colon, an explicit `?` key, a
 // merge key and a comment line are all refused by it.
 const KEY_LINE = /^([A-Za-z0-9_-]+):(?: |$)/;
+// A value drops trailing spaces and tabs and no other character, so a
+// trailing no-break space stays in it.
+const TRAILING_SPACES_AND_TABS = /[ \t]+$/;
 
 /**
  * @param {ParsedDocument} doc
  * @returns {boolean}
  */
-function isAgentDefinition(doc) {
-	return AGENT_PATH.test(doc.path);
+function isUnderAgentsDirectory(doc) {
+	return doc.path.startsWith(AGENTS_DIRECTORY) && doc.path.endsWith('.md');
 }
 
 /**
- * @param {ParsedDocument} doc An agent definition.
+ * @param {ParsedDocument} doc A `.md` file under `.claude/agents/`.
  * @returns {Finding[]}
  */
-function checkAgent(doc) {
+function checkAgentFile(doc) {
+	const direct = AGENT_PATH.exec(doc.path);
+	// The harness loads a file in a folder below the directory as an agent
+	// too, so it is an error whatever its frontmatter holds.
+	if (direct === null) return [nestedFile(doc.path)];
+
 	const frontmatter = readFrontmatter(doc.lines);
 	if (frontmatter === null) return [malformedFrontmatter(doc.path)];
 
-	// The path matched AGENT_PATH, so replacing it whole with its one group
-	// leaves the file stem.
-	const stem = doc.path.replace(AGENT_PATH, '$1');
-	const { name, model } = frontmatter;
-
-	/** @type {Finding[]} */
-	const findings = [];
-	if (name.value !== stem) {
-		findings.push(
-			finding(
-				doc.path,
-				name.line,
-				`frontmatter name "${name.value}" differs from the file stem "${stem}"`,
-			),
-		);
-	}
-	if (doc.path === REVIEWER_PATH && model !== null && !isInherit(model)) {
-		// YAML folds the indented lines under a key into its value, so
-		// `model: inherit` with `opus` under it pins "inherit opus".
-		const pinned = [model.value, ...model.linesUnder].join(' ').trim();
-		findings.push(
-			finding(
-				doc.path,
-				model.line,
-				`the reviewer pins model "${pinned}" — expected no model: line, or the one line model: inherit with no indented line under it`,
-			),
-		);
-	}
-	return findings;
+	const stem = direct[1];
+	return [
+		...checkName(doc.path, frontmatter.name, stem),
+		...checkReviewerModel(doc.path, frontmatter.model),
+	];
 }
 
 /**
- * A value is the exact text after `key: `, trailing whitespace trimmed and
- * never unquoted, so `name: 'reviewer'` does not name the stem `reviewer`.
+ * @param {string} path
+ * @param {{ value: string, line: number }} name
+ * @param {string} stem
+ * @returns {Finding[]} One finding naming each cause, or none.
+ */
+function checkName(path, name, stem) {
+	const causes = [];
+	if (!AGENT_NAME.test(name.value)) causes.push('the name is off the shape');
+	if (!AGENT_NAME.test(stem)) causes.push('the stem is off the shape');
+	if (name.value !== stem) causes.push('the two differ');
+	if (causes.length === 0) return [];
+
+	return [
+		finding(
+			path,
+			name.line,
+			`frontmatter name "${name.value}" and file stem "${stem}" must each match ${AGENT_NAME.source} and be equal — ${causes.join(', ')}`,
+		),
+	];
+}
+
+/**
+ * @param {string} path
+ * @param {{ value: string, line: number, linesUnder: string[] } | null} model
+ * @returns {Finding[]}
+ */
+function checkReviewerModel(path, model) {
+	if (path !== REVIEWER_PATH || model === null || isInherit(model)) return [];
+
+	// YAML folds the indented lines under a key into its value, so
+	// `model: inherit` with `opus` under it pins "inherit opus".
+	const pinned = [model.value, ...model.linesUnder]
+		.filter((part) => part !== '')
+		.join(' ');
+	return [
+		finding(
+			path,
+			model.line,
+			`the reviewer pins model "${pinned}" — expected no model: line, or the one line model: inherit with no indented line under it`,
+		),
+	];
+}
+
+/**
+ * A value is the exact text after `key: `, trailing spaces and tabs trimmed
+ * and never unquoted, so `name: 'reviewer'` does not name the stem `reviewer`.
  * An indented line continues the key line above it and is not read as a key.
  *
  * @param {string[]} lines Fence-blanked file lines, so a code fence inside the
@@ -139,7 +171,7 @@ function readFrontmatter(lines) {
 		if (match === null) return null;
 		keyLines.push({
 			key: match[1],
-			value: text.slice(match[0].length).trimEnd(),
+			value: text.slice(match[0].length).replace(TRAILING_SPACES_AND_TABS, ''),
 			line: i + 1,
 			linesUnder: readLinesUnder(lines, i + 1),
 		});
@@ -149,6 +181,8 @@ function readFrontmatter(lines) {
 	if (new Set(keys).size !== keys.length) return null;
 	const name = keyLines.find((keyLine) => keyLine.key === 'name');
 	if (name === undefined) return null;
+	// The harness joins an indented line under `name:` to the name.
+	if (name.linesUnder.length > 0) return null;
 	const model = keyLines.find((keyLine) => keyLine.key === 'model') ?? null;
 	return { name, model };
 }
@@ -190,11 +224,23 @@ function isInherit(model) {
  * @param {string} path
  * @returns {Finding}
  */
+function nestedFile(path) {
+	return finding(
+		path,
+		null,
+		`${path} sits in a folder below ${AGENTS_DIRECTORY}, and the harness loads it as an agent — expected every agent definition directly under ${AGENTS_DIRECTORY}`,
+	);
+}
+
+/**
+ * @param {string} path
+ * @returns {Finding}
+ */
 function malformedFrontmatter(path) {
 	return finding(
 		path,
 		null,
-		`malformed frontmatter in ${path} — expected a closed --- block opening the file, with no blank line and no repeated key, whose every unindented line is a plain key: line, one of them name:`,
+		`malformed frontmatter in ${path} — expected a closed --- block opening the file, with no blank line, no indented first line, no line-break character but the newline (a carriage return, U+0085, U+2028 or U+2029), no repeated key and no indented line under name:, whose every unindented line is a plain key: line, one of them name:`,
 	);
 }
 

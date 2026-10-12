@@ -50,7 +50,7 @@ function documentWithChangedLines() {
 }
 
 describe('findBareCitations — properties', () => {
-	it.skip('paragraphs whose citations are counted beforehand yield exactly that many', () => {
+	it('paragraphs whose citations are counted beforehand yield exactly that many', () => {
 		fc.assert(
 			fc.property(
 				fc.array(fc.constantFrom(...PARAGRAPHS), { maxLength: 8 }),
@@ -72,7 +72,7 @@ describe('findBareCitations — properties', () => {
 		);
 	});
 
-	it.skip('every citation found sits on a line the change lists for its document', () => {
+	it('every citation found sits on a line the change lists for its document', () => {
 		fc.assert(
 			fc.property(documentWithChangedLines(), ([lines, changed]) => {
 				const docs = [
@@ -87,7 +87,7 @@ describe('findBareCitations — properties', () => {
 		);
 	});
 
-	it.skip('no cited text is empty, untrimmed, or holds a terminator', () => {
+	it('no cited text is empty, untrimmed, or holds a terminator', () => {
 		fc.assert(
 			fc.property(corpusLines(), (lines) => {
 				const docs = [
@@ -106,7 +106,7 @@ describe('findBareCitations — properties', () => {
 		);
 	});
 
-	it.skip('a document the change does not touch yields no citation', () => {
+	it('a document the change does not touch yields no citation', () => {
 		fc.assert(
 			fc.property(corpusLines(), (lines) => {
 				const docs = [

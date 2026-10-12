@@ -47,7 +47,7 @@ function findings() {
 }
 
 describe('formatReport — properties', () => {
-	it.skip('the report holds no character of the escape set but the newlines between its lines', () => {
+	it('the report holds no character of the escape set but the newlines between its lines', () => {
 		fc.assert(
 			fc.property(findings(), (found) => {
 				const { text } = formatReport(
@@ -59,7 +59,7 @@ describe('formatReport — properties', () => {
 		);
 	});
 
-	it.skip('the exit code is 1 exactly when some finding is an error', () => {
+	it('the exit code is 1 exactly when some finding is an error', () => {
 		fc.assert(
 			fc.property(findings(), (found) => {
 				expect(

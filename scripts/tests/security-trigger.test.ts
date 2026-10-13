@@ -22,11 +22,11 @@ describe('security-trigger', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('prints trigger: not fired, alone', () => {
+		it('prints trigger: not fired, alone', () => {
 			expect(run.stdout).toBe('trigger: not fired\n');
 		});
 
-		it.skip('exits 0', () => {
+		it('exits 0', () => {
 			expect(run.status).toBe(0);
 		});
 	});
@@ -45,7 +45,7 @@ describe('security-trigger', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('prints the reasons in order, then the governance document, then the count', () => {
+		it('prints the reasons in order, then the governance document, then the count', () => {
 			expect(run.stdout).toBe(
 				[
 					'fired: path scripts/x.mjs — scripts/**',
@@ -57,11 +57,11 @@ describe('security-trigger', () => {
 			);
 		});
 
-		it.skip('a reason with no line prints no line number', () => {
+		it('a reason with no line prints no line number', () => {
 			expect(run.stdout).not.toContain(':null');
 		});
 
-		it.skip('exits 3, the trigger having fired', () => {
+		it('exits 3, the trigger having fired', () => {
 			expect(run.status).toBe(3);
 		});
 	});
@@ -78,17 +78,17 @@ describe('security-trigger', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('prints its governance document line', () => {
+		it('prints its governance document line', () => {
 			expect(run.stdout).toContain(
 				'governance document: HUMANS.md — checklist 6, fresh, with its security item\n',
 			);
 		});
 
-		it.skip('does not fire', () => {
+		it('does not fire', () => {
 			expect(run.stdout).toMatch(/trigger: not fired\n$/);
 		});
 
-		it.skip('exits 0, a governance document firing no reason', () => {
+		it('exits 0, a governance document firing no reason', () => {
 			expect(run.status).toBe(0);
 		});
 	});
@@ -105,13 +105,13 @@ describe('security-trigger', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('prints its symlink reason with its target', () => {
+		it('prints its symlink reason with its target', () => {
 			expect(run.stdout).toContain(
 				'fired: symlink link — symlink to ../base.txt\n',
 			);
 		});
 
-		it.skip('exits 3', () => {
+		it('exits 3', () => {
 			expect(run.status).toBe(3);
 		});
 	});
@@ -132,13 +132,13 @@ describe('security-trigger', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('prints its submodule reason with the commit it records', () => {
+		it('prints its submodule reason with the commit it records', () => {
 			expect(run.stdout).toContain(
 				`fired: submodule vendor/lib — submodule at ${'a'.repeat(40)}\n`,
 			);
 		});
 
-		it.skip('exits 3', () => {
+		it('exits 3', () => {
 			expect(run.status).toBe(3);
 		});
 	});
@@ -155,11 +155,11 @@ describe('security-trigger', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('fires, its case folded', () => {
+		it('fires, its case folded', () => {
 			expect(run.stdout).toContain('fired: path SCRIPTS/x.mjs — scripts/**\n');
 		});
 
-		it.skip('exits 3', () => {
+		it('exits 3', () => {
 			expect(run.status).toBe(3);
 		});
 	});
@@ -180,22 +180,46 @@ describe('security-trigger', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('judges that commit', () => {
+		it('judges that commit', () => {
 			expect(judged.stdout).toContain(
 				'fired: sink src/x.ts:1 — el.innerHTML = s;\n',
 			);
 		});
 
-		it.skip('exits 3 when that commit fires', () => {
+		it('exits 3 when that commit fires', () => {
 			expect(judged.status).toBe(3);
 		});
 
-		it.skip('without it, the committed line is not judged', () => {
+		it('without it, the committed line is not judged', () => {
 			expect(unflagged.stdout).toBe('trigger: not fired\n');
 		});
 
-		it.skip('without it, exits 0', () => {
+		it('without it, exits 0', () => {
 			expect(unflagged.status).toBe(0);
+		});
+	});
+
+	describe('--sha <sha> -- <path>', () => {
+		let repo: TempRepo;
+		let run: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			writeWorktreeFile(repo, 'src/x.ts', 'el.innerHTML = s;\n');
+			writeWorktreeFile(repo, 'src/y.ts', 'eval(code);\n');
+			runGit(repo, ['add', 'src/x.ts', 'src/y.ts']);
+			runGit(repo, ['commit', '--quiet', '-m', 'add: x and y']);
+			const sha = runGit(repo, ['rev-parse', 'HEAD']).stdout.trim();
+			run = trigger(repo, ['--sha', sha, '--', 'src/y.ts']);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it('leaves every other path of that commit out', () => {
+			expect(run.stdout).not.toContain('src/x.ts');
+		});
+
+		it('counts only the named path’s reasons', () => {
+			expect(run.stdout).toMatch(/trigger: fired \(1\)\n$/);
 		});
 	});
 
@@ -205,6 +229,7 @@ describe('security-trigger', () => {
 		let refName: RunResult;
 		let noValue: RunResult;
 		let twice: RunResult;
+		let optionAsValue: RunResult;
 		let withEscape: RunResult;
 
 		beforeAll(() => {
@@ -214,43 +239,50 @@ describe('security-trigger', () => {
 			refName = trigger(repo, ['--sha', 'HEAD']);
 			noValue = trigger(repo, ['--sha']);
 			twice = trigger(repo, ['--sha', sha, '--sha', sha]);
+			optionAsValue = trigger(repo, ['--sha', '--sha']);
 			withEscape = trigger(repo, ['--sha', '\u001b[2J']);
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('a sha that does not resolve exits 1', () => {
+		it('a sha that does not resolve exits 1', () => {
 			expect(unresolved.status).toBe(1);
 		});
 
-		it.skip('the cause names the checker', () => {
+		it('the cause names the checker', () => {
 			expect(unresolved.stderr).toContain('security-trigger');
 		});
 
-		it.skip('the cause names the sha', () => {
+		it('the cause names the sha', () => {
 			expect(unresolved.stderr).toContain('f'.repeat(40));
 		});
 
-		it.skip('it never reports the trigger not fired', () => {
+		it('it never reports the trigger not fired', () => {
 			expect(unresolved.stdout).not.toContain('trigger: not fired');
 		});
 
-		it.skip('a ref name exits 1', () => {
+		it('a ref name exits 1', () => {
 			expect(refName.status).toBe(1);
 		});
 
-		it.skip('--sha with no value exits 1', () => {
+		it('--sha with no value exits 1', () => {
 			expect(noValue.status).toBe(1);
 		});
 
-		it.skip('--sha given twice exits 1', () => {
+		it('--sha given twice exits 1', () => {
 			expect(twice.status).toBe(1);
 		});
 
-		it.skip('a --sha holding a control character → its cause printed escaped, never raw', () => {
+		it('--sha followed by an option is refused as an argument, never read as a sha', () => {
+			expect(optionAsValue.stderr).toContain(
+				'refused the arguments --sha --sha',
+			);
+		});
+
+		it('a --sha holding a control character → its cause printed escaped, never raw', () => {
 			expect(withEscape.stderr).not.toContain('\u001b');
 		});
 
-		it.skip('a --sha holding a control character → the escape shown as \\u{1b}', () => {
+		it('a --sha holding a control character → the escape shown as \\u{1b}', () => {
 			expect(withEscape.stderr).toContain('\\u{1b}');
 		});
 	});
@@ -277,43 +309,43 @@ describe('security-trigger', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('judges the named path', () => {
+		it('judges the named path', () => {
 			expect(run.stdout).toContain('fired: sink src/y.ts:1 — eval(code);\n');
 		});
 
-		it.skip('leaves every other path out', () => {
+		it('leaves every other path out', () => {
 			expect(run.stdout).not.toContain('src/x.ts');
 		});
 
-		it.skip('counts only the named path’s reasons', () => {
+		it('counts only the named path’s reasons', () => {
 			expect(run.stdout).toMatch(/trigger: fired \(1\)\n$/);
 		});
 
-		it.skip('exits 3', () => {
+		it('exits 3', () => {
 			expect(run.status).toBe(3);
 		});
 
-		it.skip('a path that matches nothing staged exits 1', () => {
+		it('a path that matches nothing staged exits 1', () => {
 			expect(typo.status).toBe(1);
 		});
 
-		it.skip('its cause names the path', () => {
+		it('its cause names the path', () => {
 			expect(typo.stderr).toContain('src/yy.ts');
 		});
 
-		it.skip('a path edited but not staged exits 1', () => {
+		it('a path edited but not staged exits 1', () => {
 			expect(unstaged.status).toBe(1);
 		});
 
-		it.skip('-- with no path after it exits 1', () => {
+		it('-- with no path after it exits 1', () => {
 			expect(bare.status).toBe(1);
 		});
 
-		it.skip('one real path beside a typo exits 1', () => {
+		it('one real path beside a typo exits 1', () => {
 			expect(realAndTypo.status).toBe(1);
 		});
 
-		it.skip('one real path beside a typo never reports a judgement', () => {
+		it('one real path beside a typo never reports a judgement', () => {
 			expect(realAndTypo.stdout).not.toContain('trigger:');
 		});
 	});
@@ -332,11 +364,11 @@ describe('security-trigger', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('exits 3', () => {
+		it('exits 3', () => {
 			expect(run.status).toBe(3);
 		});
 
-		it.skip('reads the index GIT_INDEX_FILE names', () => {
+		it('reads the index GIT_INDEX_FILE names', () => {
 			expect(run.stdout).toContain(
 				'fired: sink src/x.ts:1 — el.innerHTML = s;\n',
 			);
@@ -355,16 +387,62 @@ describe('security-trigger', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('is never printed raw', () => {
+		it('is never printed raw', () => {
 			expect(run.stdout).not.toContain('\u001b');
 		});
 
-		it.skip('exits 3', () => {
+		it('exits 3', () => {
 			expect(run.status).toBe(3);
 		});
 
-		it.skip('is printed escaped, as \\u{1b}', () => {
+		it('is printed escaped, as \\u{1b}', () => {
 			expect(run.stdout).toContain('\\u{1b}');
+		});
+	});
+
+	describe('a control character in a changed path', () => {
+		let repo: TempRepo;
+		let run: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			writeWorktreeFile(repo, 'scripts/\u001b[2Jx.mjs', 'export {};\n');
+			runGit(repo, ['add', 'scripts']);
+			run = trigger(repo);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it('is never printed raw', () => {
+			expect(run.stdout).not.toContain('\u001b');
+		});
+
+		it('is printed escaped, as \\u{1b}', () => {
+			expect(run.stdout).toContain(
+				'fired: path scripts/\\u{1b}[2Jx.mjs — scripts/**\n',
+			);
+		});
+	});
+
+	describe('a control character in a governance document path', () => {
+		let repo: TempRepo;
+		let run: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			writeWorktreeFile(repo, '.claude/\u001b[2Jx.md', '# x\n');
+			runGit(repo, ['add', '.claude']);
+			run = trigger(repo);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it('is never printed raw', () => {
+			expect(run.stdout).not.toContain('\u001b');
+		});
+
+		it('is printed escaped, as \\u{1b}', () => {
+			expect(run.stdout).toContain(
+				'governance document: .claude/\\u{1b}[2Jx.md — checklist 6, fresh, with its security item\n',
+			);
 		});
 	});
 
@@ -384,7 +462,7 @@ describe('security-trigger', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('still exits 3, the status coming from the result, not the text', () => {
+		it('still exits 3, the status coming from the result, not the text', () => {
 			expect(run.status).toBe(3);
 		});
 	});
@@ -410,13 +488,13 @@ describe('security-trigger', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('still fires its submodule reason', () => {
+		it('still fires its submodule reason', () => {
 			expect(run.stdout).toContain(
 				`fired: submodule vendor/lib — submodule at ${'a'.repeat(40)}\n`,
 			);
 		});
 
-		it.skip('exits 3', () => {
+		it('exits 3', () => {
 			expect(run.status).toBe(3);
 		});
 	});
@@ -439,15 +517,15 @@ describe('security-trigger', () => {
 			removeTempRepo(outside);
 		});
 
-		it.skip('an unknown argument exits 1', () => {
+		it('an unknown argument exits 1', () => {
 			expect(unknownArgument.status).toBe(1);
 		});
 
-		it.skip('outside any repository it exits 1', () => {
+		it('outside any repository it exits 1', () => {
 			expect(outsideRepo.status).toBe(1);
 		});
 
-		it.skip('outside any repository the cause names the checker', () => {
+		it('outside any repository the cause names the checker', () => {
 			expect(outsideRepo.stderr).toContain('security-trigger');
 		});
 	});

@@ -32,5 +32,101 @@
  * nothing it has written is cut off.
  */
 
-process.stderr.write('security-trigger: not implemented\n');
-process.exitCode = 2;
+import process from 'node:process';
+import judgeTrigger from './lib/security-trigger/judge-trigger.mjs';
+import readChange from './lib/security-trigger/read-change.mjs';
+import escapeText from './lib/shared/escape-text.mjs';
+
+/** @typedef {import('./lib/security-trigger/types.mjs').ChangeSource} ChangeSource */
+/** @typedef {import('./lib/security-trigger/types.mjs').TriggerReason} TriggerReason */
+/** @typedef {import('./lib/security-trigger/types.mjs').TriggerResult} TriggerResult */
+/** @typedef {{ source: ChangeSource, paths: string[] }} TriggerArguments */
+
+// WHY above the call: the entry runs as it loads, so a const declared below
+// the call would not be initialized yet when the trigger reads it.
+const NOT_FIRED = 0;
+const COULD_NOT_FINISH = 1;
+const FIRED = 3;
+const GOVERNANCE_DOCUMENT_OWES = 'checklist 6, fresh, with its security item';
+
+runTrigger();
+
+function runTrigger() {
+	// Fails closed from the first argument read: nothing is printed on stdout
+	// until the whole change has been read and judged.
+	try {
+		// 1. Load: the arguments, then the change they name.
+		const { source, paths } = parseArguments(process.argv.slice(2));
+		const change = readChange(source, { paths });
+
+		// 2. Judge: pure.
+		const result = judgeTrigger(change);
+
+		// 3. Report: every line escaped; the status from the result alone.
+		process.stdout.write(formatReport(result));
+		process.exitCode = result.reasons.length > 0 ? FIRED : NOT_FIRED;
+	} catch (error) {
+		const cause = error instanceof Error ? error.message : String(error);
+		process.stderr.write(`${escapeText(`security-trigger: ${cause}`)}\n`);
+		process.exitCode = COULD_NOT_FINISH;
+	}
+}
+
+/**
+ * Everything before a `--` is an option, everything after it a path. An
+ * option after `--sha` is `--sha` without a value, never a sha.
+ *
+ * @param {string[]} args The arguments after the script's own path.
+ * @returns {TriggerArguments}
+ * @throws {Error} On an argument other than one `--sha <sha>`, or a `--`
+ *   with no path after it.
+ */
+function parseArguments(args) {
+	const separator = args.indexOf('--');
+	const options = separator === -1 ? args : args.slice(0, separator);
+	const paths = separator === -1 ? [] : args.slice(separator + 1);
+
+	if (separator !== -1 && paths.length === 0) {
+		throw new Error('-- must be followed by at least one path');
+	}
+	if (options.length === 0) return { source: { kind: 'staged' }, paths };
+	if (
+		options.length === 2 &&
+		options[0] === '--sha' &&
+		!options[1].startsWith('--')
+	) {
+		return { source: { kind: 'commit', sha: options[1] }, paths };
+	}
+	throw new Error(
+		`refused the arguments ${options.join(' ')}: expected none, or --sha <sha> once`,
+	);
+}
+
+/**
+ * @param {TriggerResult} result
+ * @returns {string} Every line escaped, each ending in a newline.
+ */
+function formatReport({ reasons, governanceDocuments }) {
+	const verdict =
+		reasons.length > 0
+			? `trigger: fired (${reasons.length})`
+			: 'trigger: not fired';
+	const lines = [
+		...reasons.map(formatReason),
+		...governanceDocuments.map(
+			(document) =>
+				`governance document: ${document} — ${GOVERNANCE_DOCUMENT_OWES}`,
+		),
+		verdict,
+	];
+	return lines.map((line) => `${escapeText(line)}\n`).join('');
+}
+
+/**
+ * @param {TriggerReason} reason
+ * @returns {string}
+ */
+function formatReason({ kind, path, line, detail }) {
+	const place = line === null ? path : `${path}:${line}`;
+	return `fired: ${kind} ${place} — ${detail}`;
+}

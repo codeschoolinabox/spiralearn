@@ -13,7 +13,8 @@
  * `  <severity> [<check>] <where>: <message>` line per finding, `<where>`
  * being `line <n>` or `whole document`; after a blank line, the text ends
  * with `<n> error(s), <m> advisory/advisories`, singular at 1; findings on
- * the same line of one document keep the order given.
+ * the same line of one document keep the order given. With no findings at
+ * all, the text is `governance corpus clean` alone, exit 0.
  *
  * @typedef {import('./types.mjs').Finding} Finding
  */

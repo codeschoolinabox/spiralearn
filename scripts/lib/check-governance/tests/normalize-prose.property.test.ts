@@ -29,7 +29,7 @@ function proseArbitrary() {
 }
 
 describe('normalizeProse', () => {
-	it.skip('leaves no backtick and no asterisk', () => {
+	it('leaves no backtick and no asterisk', () => {
 		fc.assert(
 			fc.property(proseArbitrary(), (text) => {
 				expect(/[`*]/.test(normalizeProse(text))).toBe(false);
@@ -37,7 +37,7 @@ describe('normalizeProse', () => {
 		);
 	});
 
-	it.skip('leaves no whitespace but single spaces between words', () => {
+	it('leaves no whitespace but single spaces between words', () => {
 		fc.assert(
 			fc.property(proseArbitrary(), (text) => {
 				expect(/^\s|\s$|\s\s|[^\S ]/.test(normalizeProse(text))).toBe(false);
@@ -45,7 +45,7 @@ describe('normalizeProse', () => {
 		);
 	});
 
-	it.skip('reads in lower case', () => {
+	it('reads in lower case', () => {
 		fc.assert(
 			fc.property(proseArbitrary(), (text) => {
 				const normalized = normalizeProse(text);

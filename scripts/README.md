@@ -150,10 +150,10 @@ the author's own check; with `--packet` it lists the review packet as well.
 - **outlined document** — a parsed document read for its pointers: its sections,
   its blocks, each link resolved against the corpus, and each quoted span (its
   exact rule: `lib/check-governance/outline-documents.mjs`).
-- **section** — a heading and the lines under it, up to the next heading of the
-  same or a higher level; its **own text** stops at its first child heading.
-  (Not a patch's **sections** of [§ Shared leaves](#shared-leaves), which pair
-  with a raw listing's records.)
+- **section** — a heading and the lines under it, up to the next heading with as
+  many `#` as its own or fewer; its **own text** stops at its first child
+  heading. (Not a patch's **sections** of [§ Shared leaves](#shared-leaves),
+  which pair with a raw listing's records.)
 - **block** — a paragraph of a document's lines with each line-start `>` run
   blanked first, so a blockquote's lines read as prose; it holds its links, its
   quoted spans and the section it sits in. (Not the **fenced block** of an agent

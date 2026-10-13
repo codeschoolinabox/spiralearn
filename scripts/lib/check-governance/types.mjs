@@ -80,14 +80,14 @@
  * @property {string} text The heading's text, as the parse lists it.
  * @property {number} level Its count of `#`.
  * @property {number} line 1-based line of the heading.
- * @property {number} end The line of the next heading of the same or a
- *   higher level, or one past the last line: the section runs from `line`
- *   up to `end`, its child sections included.
+ * @property {number} end The line of the next heading with as many `#` as
+ *   its own or fewer, or one past the last line: the section runs from
+ *   `line` up to `end`, its child sections included.
  * @property {number} ownEnd The line of the next heading of any level, or
  *   one past the last line: the section's own text stops at its first child.
  * @property {string} slug Its GitHub slug (`slugger.mjs`), repeats counted.
- * @property {string} prose Its blocks up to `end`, as `normalize-prose.mjs`
- *   gives them, joined by one space.
+ * @property {string} prose The texts of its blocks up to `end`, joined by
+ *   one space, then normalized as `normalize-prose.mjs` gives it.
  * @property {string} ownProse The same, up to `ownEnd`.
  *
  * @typedef {object} Block One paragraph of an outlined document.

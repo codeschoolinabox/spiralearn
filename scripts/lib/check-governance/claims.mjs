@@ -12,6 +12,7 @@
  * @typedef {import('./types.mjs').Severity} Severity
  */
 
+import PATH_CHARSET from './path-charset.mjs';
 import resolveFrom from './resolve-from.mjs';
 import resolveUtilsAlias from './utils-alias.mjs';
 
@@ -26,7 +27,6 @@ const CONVENTION_NOUNS = new Set([
 ]);
 const AGENTS_FILE = /^AGENTS[^/]*\.md$/;
 const PLACEHOLDER = /<[^>]*>|\[[^\]]*\]/;
-const PATH_CHARSET = /^[\w@./-]+$/;
 const FILENAME_WITH_EXTENSION =
 	/^[\w@-][\w@.-]*\.(md|mdx|ts|tsx|js|jsx|mjs|cjs|py|json|jsonc|yml|yaml|txt|css|html|svg|sh)$/;
 

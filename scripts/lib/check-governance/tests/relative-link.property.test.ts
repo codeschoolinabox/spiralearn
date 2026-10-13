@@ -1,3 +1,4 @@
+import { posix } from 'node:path';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import relativeLink from '../relative-link.mjs';
@@ -13,8 +14,17 @@ function pathArbitrary() {
 		);
 }
 
+function twoLetterPathArbitrary() {
+	return fc
+		.tuple(
+			fc.array(fc.constantFrom('a', 'b'), { minLength: 0, maxLength: 4 }),
+			fc.constantFrom('x.md', 'y.md'),
+		)
+		.map(([folders, name]) => [...folders, name].join('/'));
+}
+
 describe('relativeLink', () => {
-	it.skip('resolves back, from the linking document, to the path it points at', () => {
+	it('resolves back, from the linking document, to the path it points at', () => {
 		fc.assert(
 			fc.property(pathArbitrary(), pathArbitrary(), (fromPath, toPath) => {
 				expect(
@@ -24,7 +34,22 @@ describe('relativeLink', () => {
 		);
 	});
 
-	it.skip('ends with the fragment when one is given', () => {
+	it('is the POSIX relative path from the linking folder, opening with ./ unless it climbs', () => {
+		fc.assert(
+			fc.property(
+				twoLetterPathArbitrary(),
+				twoLetterPathArbitrary(),
+				(fromPath, toPath) => {
+					const posixPath = posix.relative(posix.dirname(fromPath), toPath);
+					expect(relativeLink(fromPath, toPath, null)).toBe(
+						posixPath.startsWith('../') ? posixPath : `./${posixPath}`,
+					);
+				},
+			),
+		);
+	});
+
+	it('ends with the fragment when one is given', () => {
 		fc.assert(
 			fc.property(
 				pathArbitrary(),

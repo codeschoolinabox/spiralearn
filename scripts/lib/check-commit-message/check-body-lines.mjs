@@ -31,8 +31,10 @@
  *   `checklist 6, fresh: CONSIDER 80%: 5 IMPORTANT + 4 MINOR, all fixed → PROCEED 88%: none`.
  *   Its review is the one its name gives, so the checklist 7 line above is
  *   no checklist 6 line, and `checklist 6, self (fresh unavailable): …` is
- *   run `self`. Not review lines: `checklist 0 …` and `checklist 10 …`;
- *   prose that starts with a review's name (`checklist 2's …`); a
+ *   run `self`. A combined line such as `checklist 1–3, fresh: PROCEED 88%`
+ *   is checklist 1's: it is a review line, never a checklist 6 line. Not
+ *   review lines: `checklist 0 …` and `checklist 10 …`; prose that starts
+ *   with a review's name (`checklist 2's …`); a
  *   `full review, <SHAs>: …` line; a security line; a verdict wrapped onto
  *   the next body line.
  * - **Pass line** — a body line whose first non-blank text is

@@ -15,9 +15,12 @@ import splitParagraphs from './split-paragraphs.mjs';
  *   `splitParagraphs` (`./split-paragraphs.mjs`, whose JSDoc holds the rule)
  *   gives, flattened across its line wraps, so a span may open on one line and
  *   close on the next; each line break inside it reads, in its `text`, as the
- *   one space that joins the paragraph's lines. Spans pair as CommonMark
- *   pairs them: a run of backticks closes at the next run of the same length;
- *   the double-backtick form's text is trimmed.
+ *   one space that joins the paragraph's lines. A run of backticks closes at
+ *   the next run of the same length; the double-backtick form's text is
+ *   trimmed.
+ * - **Stated limit** — a backslash before a backtick escapes nothing here: a
+ *   `` \` `` reads as a backtick, so it can pair as a span's edge, and a span
+ *   after it can be missed.
  * - **Changed** — a span counts when any line it spans is one `changedLines`
  *   lists for its document; its `line` is the line holding its opening
  *   backtick. A code fence's lines arrive blank, so its commands are never

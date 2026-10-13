@@ -1,7 +1,7 @@
 # Scripts — architecture
 
-> Written Phase 0, before implementation: this sketch is the structural contract
-> the Refactor step is held against.
+> Written Phase 0, before implementation. Each function's implementation is held
+> against this document — not what the code does, but what shape it takes.
 
 ## Shared leaves
 
@@ -281,7 +281,12 @@ flowchart TD
   untrusted: the checker carries it only as data, escaped where it prints, and
   the governance-advisory hook relays its advisory into an agent's context, so
   the advisory never asks its reader to run it unconditionally — only by hand,
-  and only a read-only command that is the evidence for a claim.
+  and only a read-only command that is the evidence for a claim. Two stated
+  limits: the advisory's backtick quoting can be closed early by a backtick in
+  the text it quotes; and its "read-only" does not carry the sweep's full rule
+  for a command that is not run — a fetch that writes nothing, or an option that
+  starts another program, among what that rule excludes
+  ([`adversarial-review` § Before a review spawns](../.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns)).
 - Zero silent suppressions: every skip class (http links, root-relative
   Docusaurus routes, non-path link targets, content-tree advisory paths, claims
   in `.claude/skills/**` documents, placeholder/home-path/matching-glob tokens,
@@ -298,6 +303,10 @@ flowchart TD
   shorter fence inside a longer one is content); indented (4-space) code blocks
   and tilde fences are out of reach (none exist in the corpus today) — a stated
   restriction, not a silent one.
+- A backslash-escaped backtick reads as a backtick wherever the checker reads
+  code spans — the parse, the bare-citation finder and the published-command
+  listing — so a span after one can be missed; a stated restriction, not a
+  silent one.
 - Glob handling covers `*`, `**`, and `?` only; brace-alternation tokens
   (`*.{ts,tsx}` forms) fall outside the path charset and are ignored by the
   claims check — a stated restriction, not a silent one (one such token exists
@@ -628,9 +637,9 @@ checker's, and the trigger result from the security trigger's.
     advisory where there is no table, and a table with no ruling row fails
     closed; the body-line checks turn the body, the settings line and the
     trigger result into findings.
-12. **Report** — pure: findings become text and an exit status, each message
-    escaped; any `error` blocks, an `advisory` is printed and never changes the
-    exit.
+12. **Report** — pure: findings become text and an exit status, each path and
+    message escaped; any `error` blocks, an `advisory` is printed and never
+    changes the exit.
 
 ### Data flow
 
@@ -682,9 +691,9 @@ Every phase after the Gate fails closed, as in the staged-format checker.
   body-line checks judge it like any other: every commit with a settings line
   owes a review line.
 - Every printed line passes through the shared escape step
-  ([§ Shared leaves](#shared-leaves)) — each finding's message, and the cause
-  printed when the checker could not finish; the findings handed back stay as
-  found.
+  ([§ Shared leaves](#shared-leaves)) — each finding's path and message, and the
+  cause printed when the checker could not finish; the findings handed back stay
+  as found.
 - The ruling table is read only as a regular file of at most 1 MiB, opened
   read-only and non-blocking, its kind and size taken from the opened file, and
   never more than that size plus one byte read; a relative path resolves against
@@ -830,10 +839,10 @@ prints its cause and exits 1. The diagram draws the data path only.
   it is never read as unchanged. The search for a `<<` key skips a node it has
   already visited and goes on with the rest, so an alias inside its own anchor,
   which parses to a cyclic value, cannot loop, and a `<<` beside it is still
-  found. The grant-or-load comparison counts a pair of nodes, one from each
-  side, met again on its current path as equal, and compares a node reached
-  again in another pair — through a shared alias — again, so a change behind a
-  shared alias still fires.
+  found. The grant-or-load comparison is `node:util`'s `isDeepStrictEqual`, by
+  content: a YAML tag's Set, Map, Date or Buffer is compared by what it holds,
+  two values cyclic in the same shape are equal, and a change behind a shared
+  alias still fires.
 - The line patterns are the lists' regular expressions, ported as they are:
   matched against the line's text without its marker, `.` matching any character
   of the line.

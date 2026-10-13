@@ -1,23 +1,25 @@
 # Scripts
 
-> The checks below are the contract the implementation is built to.
+> The checks below are the contract the implementation is built to. A contract
+> not yet implemented prints "not implemented":
+> `git grep -l 'not implemented' -- 'scripts/*.mjs'` lists those files.
 
 Repository tooling — standalone Node scripts that lint, verify, and measure this
 repo. Nothing here ships with the Docusaurus site build.
 
 ## Inventory
 
-| Script                      | What it does                                                                                                                                | npm entry                                                       |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `lint-all.mjs`              | Compound linter: eslint (code + `.mdx`), markdownlint-cli2, ls-lint                                                                         | `npm run lint`                                                  |
-| `lint-fix-study-lenses.mjs` | The one sanctioned, scoped autofix (study-lenses tree only)                                                                                 | `npm run lint:fix:study-lenses`                                 |
-| `check-governance.mjs`      | Governance checker: verifies the governance corpus keeps naming things that exist                                                           | `npm run check:governance`                                      |
-| `repo-facts.mjs`            | Measured-facts oracle: prints the numbers governance keeps misquoting, live                                                                 | `npm run repo:facts`                                            |
-| `check-staged-format.mjs`   | Staged-format checker: the pre-commit and pre-merge-commit prettier check                                                                   | `npm run check:staged-format`                                   |
-| `check-commit-message.mjs`  | Commit-message checker: the commit-msg check of the settings line, pin removals, the word ceiling, ruling labels, review and pass lines     | `npm run check:commit-message`                                  |
-| `security-trigger.mjs`      | Security trigger: names what fires a commit's security pass, and every governance document it touches, from the staged change or one commit | `npm run check:security-trigger`                                |
-| `ci-act.mjs`                | CI dry run: runs `.github/workflows/ci.yml` locally under act, on HEAD or on the working tree                                               | `npm run ci:act`, `npm run ci:act:tree`                         |
-| `pre-push.mjs`              | Pre-push hook: refuses a push of anything but HEAD, then runs the CI dry run, or ci.yml's blocking steps on the working tree                | `npm run hook:pre-push` (git runs it through `.husky/pre-push`) |
+| Script                      | What it does                                                                                                                                | npm entry                                                                     |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `lint-all.mjs`              | Compound linter: eslint (code + `.mdx`), markdownlint-cli2, ls-lint                                                                         | `npm run lint`                                                                |
+| `lint-fix-study-lenses.mjs` | The one sanctioned, scoped autofix (study-lenses tree only)                                                                                 | `npm run lint:fix:study-lenses`                                               |
+| `check-governance.mjs`      | Governance checker: verifies the governance corpus keeps naming things that exist                                                           | `npm run check:governance`                                                    |
+| `repo-facts.mjs`            | Measured-facts oracle: prints the numbers governance keeps misquoting, live                                                                 | `npm run repo:facts`                                                          |
+| `check-staged-format.mjs`   | Staged-format checker: the pre-commit and pre-merge-commit prettier check                                                                   | `npm run check:staged-format`                                                 |
+| `check-commit-message.mjs`  | Commit-message checker: the commit-msg check of the settings line, pin removals, the word ceiling, ruling labels, review and pass lines     | `npm run check:commit-message`                                                |
+| `security-trigger.mjs`      | Security trigger: names what fires a commit's security pass, and every governance document it touches, from the staged change or one commit | `npm run check:security-trigger`                                              |
+| `ci-act.mjs`                | CI dry run: runs `.github/workflows/ci.yml` locally under act, on HEAD or on the working tree                                               | `npm run ci:act`, `npm run ci:act:tree`                                       |
+| `pre-push.mjs`              | Pre-push hook: refuses a push of anything but HEAD, then runs the CI dry run, or ci.yml's blocking steps on the working tree                | `npm run hook:pre-push` (`.husky/pre-push`, not yet in the tree, will run it) |
 
 **Standing rule:** new checks get their own npm script — never added to
 `lint-all.mjs`, and never a blocking CI step while repo-wide lint debt burns
@@ -446,9 +448,10 @@ The terms both git-hook checkers share are defined here, once;
 [§ Commit-message checker](#commit-message-checker) uses them as they stand.
 
 - **git hook** — a script git runs at a commit or push event, here through husky
-  (`.husky/pre-commit`, `.husky/pre-merge-commit`, `.husky/commit-msg`, and
-  `.husky/pre-push`, [§ Pre-push hook](#pre-push-hook)). Distinct from a _tool
-  hook_ (the harness's, under `.claude/hooks/`).
+  (`.husky/pre-commit`, `.husky/pre-merge-commit` and `.husky/commit-msg`;
+  `.husky/pre-push` once [§ Pre-push hook](#pre-push-hook) is implemented — it
+  is not in the tree yet). Distinct from a _tool hook_ (the harness's, under
+  `.claude/hooks/`).
 - **checker** and **check** — as in [§ Governance checker](#governance-checker):
   a checker is the whole tool; a check is one verification it runs. This checker
   runs one, the **commit-blob check**.
@@ -691,8 +694,9 @@ body-line checks use. Sketch:
    never starts one.
 3. **Extent** — the start line and the lines after it in the same paragraph,
    joined with single spaces (a wrapped line is one line —
-   [DEV.md § twin-doc](../DEV.md#twin-doc)'s flatten rule), up to and including
-   the first whole word `prospective` or `retrospective`.
+   [`phase-0` twins § The twin-doc value](../.claude/skills/phase-0/twins.md#the-twin-doc-value)'s
+   flatten rule), up to and including the first whole word `prospective` or
+   `retrospective`.
 4. **Shape** — within the extent, in this order: `work:` followed by a value,
    `twin-doc:` followed by a value, then the word `prospective` or
    `retrospective`; a value holds at least one ASCII letter or digit, so a
@@ -1021,12 +1025,12 @@ HINT='[cv|]8 ignore|node:coverage|Stryker (disable|restore)'
   that SINK or BUILD matches;
 - `coverage-directive` — an added line of a file under `src/` that HINT matches.
 
-Each pattern is matched as a regular expression with the `s` flag against the
-added line's text, its `+` marker removed: SINK's `^` matches at the text's
-start, where grep's matched after the marker, and `.` matches any character of
-the line, as grep's does. A line both SINK and HINT match gives both reasons.
-Lines are read by the patch's own hunk counts, so an added line whose text opens
-with `++` and a space is judged too.
+Each pattern is matched as a regular expression with the `s` and `u` flags
+against the added line's text, its `+` marker removed: SINK's `^` matches at the
+text's start, where grep's matched after the marker, and `.` matches any
+character of the line, as grep's does. A line both SINK and HINT match gives
+both reasons. Lines are read by the patch's own hunk counts, so an added line
+whose text opens with `++` and a space is judged too.
 
 ### Boundary
 

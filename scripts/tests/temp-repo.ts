@@ -7,8 +7,8 @@
  * `.prettierrc.json` pins prettier to its defaults. Nothing here touches
  * this repository's index or working tree. For the pre-push hook's tests a
  * repository can gain a local bare remote, pushed to only inside its temp root
- * (human ruling 2026-09-29, "Yes, local bare only"), and a recording hook that
- * keeps what git hands it and refuses every push, so nothing lands.
+ * so no test ever reaches a real remote, and a recording hook that keeps what
+ * git hands it and refuses every push, so nothing lands.
  */
 
 import { spawnSync } from 'node:child_process';

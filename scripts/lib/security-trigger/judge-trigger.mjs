@@ -57,12 +57,12 @@
  *      found, and a `<<` reached through several aliases still gives the one
  *      reason.
  *   Otherwise one reason per grant-or-load key of its kind whose parsed
- *   values differ (compared structurally; a key present on one side only
- *   differs; a pair of nodes, one from each side, met again on the current
- *   comparison path counts as equal — so two values cyclic in the same shape
- *   are equal and the comparison ends — while a node reached again in
- *   another pair, as through a shared alias, is compared again), in the
- *   list's key order, detail the key. Any other key — `name`,
+ *   values differ (compared by content with `node:util`'s
+ *   `isDeepStrictEqual`, so a YAML tag's Set, Map, Date or Buffer is
+ *   compared by what it holds; a key present on one side only differs; two
+ *   values cyclic in the same shape are equal, while a change reached
+ *   through a shared alias still differs), in the list's key order, detail
+ *   the key. Any other key — `name`,
  *   `description` — never fires.
  * - `sink` — an added line of a file under `src/` that SINK matches; `line`
  *   its number, detail its text.
@@ -73,8 +73,8 @@
  *   4's v8 ignore pair item`.
  * A line's text in a detail is cut to its first 200 characters (code points),
  * then `…`, when it is longer. A pattern is matched as a regular expression
- * with the `s` flag against the added line's whole text — its `+` marker
- * already gone, so SINK's `^` matches at the text's start where grep's
+ * with the `s` and `u` flags against the added line's whole text — its `+`
+ * marker already gone, so SINK's `^` matches at the text's start where grep's
  * matched after the marker, and `.` matches any character of the line, as
  * grep's does.
  *

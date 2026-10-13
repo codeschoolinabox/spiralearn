@@ -21,15 +21,18 @@
  *   git writes it as two sections of its path, the old kind's deletion then
  *   the new kind's addition, and both pair with its one record, the added
  *   lines taken from the second (none when the pair is binary, below). A
- *   record whose changed side is the working
- *   tree's, not yet hashed — its object name all zeros under a mode, as a
- *   diff of the working tree writes it for a file whose stat changed (only
- *   the governance checker's reading, which is not `--cached`, produces one)
- *   — may have no section: git found its content unchanged. It has none when
+ *   record with a base side whose changed side is the working tree's, not
+ *   yet hashed — its object name all zeros under a mode, as a diff of the
+ *   working tree writes it for a file whose stat changed (only the
+ *   governance checker's reading, which is not `--cached`, produces one) —
+ *   may have no section: git found its content unchanged. It has none when
  *   the next section's `diff --git` line names another path, or no section
  *   is left; it is then a `modified` file with no lines, and that next
- *   section pairs with the next record. A section left over, or any other
- *   record left with no section, throws.
+ *   section pairs with the next record. An added record always has a
+ *   section, so one with none throws: a path unstaged between the
+ *   governance checker's two git calls lists as added with no section, and
+ *   fails closed rather than reading as an added file with no lines. A
+ *   section left over, or any other record left with no section, throws.
  * - Each path a section's header names must be its record's path, or throws
  *   naming the record's path: the `diff --git` line is compared whole with
  *   `diff --git a/<path> b/<path>` (it cannot be split where a path holds a
@@ -184,7 +187,7 @@ function pairSections(records, sections) {
 /**
  * A stat-only record — a base side, and a changed side not yet hashed — has no
  * section when git found its content unchanged: the next section names another
- * path, or none is left. An added record always has one: a file committed
+ * path, or none is left. An added record always has one: a path unstaged
  * between the two git calls lists as added with no section, and must not read
  * as an added file with no lines.
  *

@@ -49,8 +49,8 @@
  * @property {0 | 1} exitCode `1` when any finding is an `error`.
  * @property {Finding[]} findings Settings-line, pin, word-ceiling,
  *   ruling-label, review-line, pass-line order.
- * @property {string} text The findings as printed, each message escaped;
- *   empty when there are none.
+ * @property {string} text The findings as printed, each path and message
+ *   escaped; empty when there are none.
  */
 
 export {};

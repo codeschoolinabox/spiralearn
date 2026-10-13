@@ -1,3 +1,11 @@
+import blankCodeSpans from './blank-code-spans.mjs';
+import countWords from './count-words.mjs';
+import lineAt from './line-at.mjs';
+import normalizeProse from './normalize-prose.mjs';
+import resolveFrom from './resolve-from.mjs';
+import slugify from './slugger.mjs';
+import splitParagraphs from './split-paragraphs.mjs';
+
 /**
  * Each parsed document read for its pointers — its sections, its blocks, each
  * link resolved against the documents given and each quoted span (the
@@ -71,12 +79,364 @@
  *
  * @typedef {import('./types.mjs').ParsedDocument} ParsedDocument
  * @typedef {import('./types.mjs').OutlinedDocument} OutlinedDocument
+ * @typedef {import('./types.mjs').Section} Section
+ * @typedef {import('./types.mjs').Block} Block
+ * @typedef {import('./types.mjs').BlockLink} BlockLink
+ * @typedef {import('./types.mjs').LinkResolution} LinkResolution
+ * @typedef {import('./types.mjs').QuotedSpan} QuotedSpan
+ * @typedef {import('./types.mjs').Paragraph} Paragraph
+ *
+ * @typedef {Omit<Section, 'prose' | 'ownProse'>} SectionBounds A section
+ *   before its prose is read from the blocks.
+ * @typedef {Omit<BlockLink, 'resolution'>} LinkSlice A link before it is
+ *   resolved.
+ * @typedef {Map<string, string[]>} SlugsByPath Each given document's section
+ *   slugs, in order, by its path.
  */
 
 /**
- * @param {ParsedDocument[]} _parsedDocs The whole corpus, parsed.
+ * @param {ParsedDocument[]} parsedDocs The whole corpus, parsed.
  * @returns {OutlinedDocument[]}
  */
-export default function outlineDocuments(_parsedDocs) {
-	throw new Error('outlineDocuments: not implemented');
+export default function outlineDocuments(parsedDocs) {
+	// 1. Every document's sections first: a link resolves against the slugs of
+	//    any document given, its own included.
+	const boundsByDocument = parsedDocs.map(boundSections);
+	/** @type {SlugsByPath} */
+	const slugsByPath = new Map(
+		parsedDocs.map((parsedDoc, index) => [
+			parsedDoc.path,
+			boundsByDocument[index].map((bounds) => bounds.slug),
+		]),
+	);
+
+	// 2. Then each document's blocks, and its sections' prose read from them.
+	return parsedDocs.map(function outlineDocument(parsedDoc, index) {
+		const blocks = outlineBlocks(
+			parsedDoc,
+			boundsByDocument[index],
+			slugsByPath,
+		);
+		const sections = boundsByDocument[index].map((bounds) =>
+			addSectionProse(bounds, blocks),
+		);
+		return { path: parsedDoc.path, sections, blocks };
+	});
+}
+
+const QUOTE_MARKERS = /^[ \t]*(?:>[ \t]?)+/;
+
+const LIST_ITEM = /^(?:[-*+]|\d+\.)(?:[ \t]|$)/;
+
+const LINK = /\[([^\]]*)\]\(([^)]*)\)/g;
+
+const QUOTED_SPAN = /"[^"]*"/g;
+
+const ELLIPSIS = /…|\.\.\./;
+
+const FRAGMENT_EDGE_MARKS = /^[ .,;:!?—–-]+|[ .,;:!?—–-]+$/g;
+
+const SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*:/;
+
+/**
+ * @param {ParsedDocument} parsedDoc
+ * @returns {SectionBounds[]} One per heading the parse lists, in order.
+ */
+function boundSections({ lines, headings }) {
+	const slugs = slugify(headings.map((heading) => heading.text));
+	const levels = headings.map((heading) =>
+		countOpeningHashes(lines[heading.line - 1]),
+	);
+	const pastLastLine = lines.length + 1;
+
+	return headings.map(function boundSection(heading, index) {
+		const laterHeadings = headings.slice(index + 1);
+		const closingIndex = levels
+			.slice(index + 1)
+			.findIndex((level) => level <= levels[index]);
+		const nextHeading = headings[index + 1];
+		return {
+			text: heading.text,
+			level: levels[index],
+			line: heading.line,
+			end:
+				closingIndex === -1 ? pastLastLine : laterHeadings[closingIndex].line,
+			ownEnd: nextHeading === undefined ? pastLastLine : nextHeading.line,
+			slug: slugs[index],
+		};
+	});
+}
+
+/**
+ * WHY the first non-`#` index: a heading line the parse lists opens with one
+ * to six `#` and then whitespace, so it is their count.
+ *
+ * @param {string} headingLine
+ * @returns {number}
+ */
+function countOpeningHashes(headingLine) {
+	return headingLine.search(/[^#]/);
+}
+
+/**
+ * @param {ParsedDocument} parsedDoc
+ * @param {SectionBounds[]} sections The document's own.
+ * @param {SlugsByPath} slugsByPath
+ * @returns {Block[]}
+ */
+function outlineBlocks(parsedDoc, sections, slugsByPath) {
+	const headingLines = new Set(
+		parsedDoc.headings.map((heading) => heading.line),
+	);
+	const quoteBlankedDoc = {
+		...parsedDoc,
+		lines: parsedDoc.lines.map(blankQuoteMarkers),
+	};
+
+	return splitParagraphs(quoteBlankedDoc).map(function outlineBlock(paragraph) {
+		const { text, starts } = paragraph;
+		const codeBlanked = blankCodeSpansByLine(paragraph);
+		const quotedSpans = findQuotedSpans(paragraph, codeBlanked);
+		const links = findLinks(paragraph, codeBlanked).map((link) =>
+			addResolution(link, parsedDoc.path, slugsByPath),
+		);
+		return {
+			kind: classifyBlock(paragraph, headingLines),
+			text,
+			starts,
+			codeBlanked,
+			prose: normalizeProse(text),
+			unquotedProse: normalizeProse(blankQuotedSpans(text, quotedSpans)),
+			sectionIndex: findSectionIndex(sections, starts[0].line),
+			links,
+			quotedSpans,
+		};
+	});
+}
+
+/**
+ * @param {string} line
+ * @returns {string} The line with its leading `>` run, and the spaces and
+ *   tabs before it, blanked one space per character.
+ */
+function blankQuoteMarkers(line) {
+	return line.replace(QUOTE_MARKERS, blankRun);
+}
+
+/**
+ * @param {string} run
+ * @returns {string} One space per character of the run.
+ */
+function blankRun(run) {
+	return ' '.repeat(run.length);
+}
+
+/**
+ * @param {Paragraph} paragraph
+ * @param {Set<number>} headingLines
+ * @returns {Block['kind']}
+ */
+function classifyBlock({ text, starts }, headingLines) {
+	if (headingLines.has(starts[0].line)) return 'heading';
+	if (text.startsWith('|')) return 'row';
+	if (LIST_ITEM.test(text)) return 'item';
+	return 'para';
+}
+
+/**
+ * Each line's segment of the text blanked on its own, so a code span never
+ * runs across a line break.
+ *
+ * @param {Paragraph} paragraph
+ * @returns {string} The text, its length kept.
+ */
+function blankCodeSpansByLine({ text, starts }) {
+	return starts
+		.map(function blankLineSegment(start, index) {
+			const nextStart = starts[index + 1];
+			// WHY `- 1`: a later line's text begins just after the one space that
+			// joins it to this one, and that space is kept by the join below.
+			const segmentEnd =
+				nextStart === undefined ? text.length : nextStart.offset - 1;
+			return blankCodeSpans(text.slice(start.offset, segmentEnd));
+		})
+		.join(' ');
+}
+
+/**
+ * @param {Paragraph} paragraph
+ * @param {string} codeBlanked The paragraph's text, code spans blanked.
+ * @returns {LinkSlice[]} Found in `codeBlanked`, sliced from `text`.
+ */
+function findLinks({ text, starts }, codeBlanked) {
+	return [...codeBlanked.matchAll(LINK)].map(function sliceLink(match) {
+		const start = match.index;
+		const textEnd = start + 1 + match[1].length;
+		const end = start + match[0].length;
+		return {
+			text: text.slice(start + 1, textEnd),
+			// WHY `+ 2` and `- 1`: the target sits between the `](` and the `)`.
+			target: text.slice(textEnd + 2, end - 1),
+			start,
+			end,
+			line: lineAt(starts, start),
+		};
+	});
+}
+
+/**
+ * @param {Paragraph} paragraph
+ * @param {string} codeBlanked The paragraph's text, code spans blanked.
+ * @returns {QuotedSpan[]} Found in `codeBlanked`, sliced from `text`.
+ */
+function findQuotedSpans({ text, starts }, codeBlanked) {
+	return [...codeBlanked.matchAll(QUOTED_SPAN)].map(
+		function sliceQuotedSpan(match) {
+			const start = match.index;
+			const end = start + match[0].length;
+			const spanText = text.slice(start + 1, end - 1);
+			return {
+				text: spanText,
+				start,
+				end,
+				line: lineAt(starts, start),
+				words: countWords(spanText),
+				fragments: splitFragments(spanText),
+			};
+		},
+	);
+}
+
+/**
+ * @param {string} spanText
+ * @returns {string[]} Its pieces between ellipses, normalized, their edge
+ *   punctuation and spaces removed, empty pieces dropped.
+ */
+function splitFragments(spanText) {
+	return spanText
+		.split(ELLIPSIS)
+		.map((piece) => normalizeProse(piece).replace(FRAGMENT_EDGE_MARKS, ''))
+		.filter((fragment) => fragment !== '');
+}
+
+/**
+ * @param {string} text
+ * @param {QuotedSpan[]} quotedSpans
+ * @returns {string} The text with each span, its marks included, blanked.
+ */
+function blankQuotedSpans(text, quotedSpans) {
+	return quotedSpans.reduce(blankQuotedSpan, text);
+}
+
+/**
+ * @param {string} text
+ * @param {QuotedSpan} span
+ * @returns {string}
+ */
+function blankQuotedSpan(text, span) {
+	const blank = blankRun(text.slice(span.start, span.end));
+	return `${text.slice(0, span.start)}${blank}${text.slice(span.end)}`;
+}
+
+/**
+ * WHY the count of sections opening at or before the line: they come in line
+ * order, so those are a prefix of them, and the last of that prefix runs past
+ * the line — only a later heading could end it.
+ *
+ * @param {SectionBounds[]} sections
+ * @param {number} firstLine The block's first line.
+ * @returns {number | null} The innermost section holding the line.
+ */
+function findSectionIndex(sections, firstLine) {
+	const openedCount = sections.filter(
+		(section) => section.line <= firstLine,
+	).length;
+	return openedCount === 0 ? null : openedCount - 1;
+}
+
+/**
+ * @param {SectionBounds} bounds
+ * @param {Block[]} blocks The document's.
+ * @returns {Section}
+ */
+function addSectionProse(bounds, blocks) {
+	return {
+		...bounds,
+		prose: joinProse(blocks, bounds.line, bounds.end),
+		ownProse: joinProse(blocks, bounds.line, bounds.ownEnd),
+	};
+}
+
+/**
+ * @param {Block[]} blocks
+ * @param {number} fromLine
+ * @param {number} beforeLine
+ * @returns {string} The texts of the blocks whose first line is at least
+ *   `fromLine` and before `beforeLine`, joined by one space, then normalized.
+ */
+function joinProse(blocks, fromLine, beforeLine) {
+	const texts = blocks
+		.filter(
+			(block) =>
+				block.starts[0].line >= fromLine && block.starts[0].line < beforeLine,
+		)
+		.map((block) => block.text);
+	return normalizeProse(texts.join(' '));
+}
+
+/**
+ * @param {LinkSlice} link
+ * @param {string} docPath The linking document's path.
+ * @param {SlugsByPath} slugsByPath
+ * @returns {BlockLink}
+ */
+function addResolution(link, docPath, slugsByPath) {
+	return {
+		...link,
+		resolution: resolveTarget(link.target, docPath, slugsByPath),
+	};
+}
+
+/**
+ * @param {string} target
+ * @param {string} docPath The linking document's path.
+ * @param {SlugsByPath} slugsByPath
+ * @returns {LinkResolution}
+ */
+function resolveTarget(target, docPath, slugsByPath) {
+	if (isExternal(target)) {
+		return {
+			status: 'external',
+			path: null,
+			fragment: null,
+			sectionIndex: null,
+		};
+	}
+
+	const hashIndex = target.indexOf('#');
+	const pathPart = hashIndex === -1 ? target : target.slice(0, hashIndex);
+	const fragment = hashIndex === -1 ? null : target.slice(hashIndex + 1);
+	const path = pathPart === '' ? docPath : resolveFrom(docPath, pathPart);
+
+	const slugs = slugsByPath.get(path);
+	if (slugs === undefined) {
+		return { status: 'out-of-corpus', path, fragment, sectionIndex: null };
+	}
+	if (fragment === null) {
+		return { status: 'file', path, fragment, sectionIndex: null };
+	}
+
+	const sectionIndex = slugs.indexOf(fragment);
+	if (sectionIndex === -1) {
+		return { status: 'dead-fragment', path, fragment, sectionIndex: null };
+	}
+	return { status: 'section', path, fragment, sectionIndex };
+}
+
+/**
+ * @param {string} target
+ * @returns {boolean}
+ */
+function isExternal(target) {
+	return SCHEME.test(target) || target.startsWith('/') || target.includes(' ');
 }

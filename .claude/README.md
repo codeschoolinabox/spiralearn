@@ -47,10 +47,13 @@ the file `CLAUDE.md` routed you to).
   takes their place, at the `security` dial's level: `off` where the human set
   none, and at `off` no model security review beyond the focus areas' security
   bullets, in the reviews that read them, where those fire. Unlike the plugin's
-  hooks, nothing mechanical checks that a levelled review ran: no script or hook
-  reads the `security` key, so a skipped review passes every check until a
-  checker pairs `security: diff|trace` with a review line. The plugin itself is
-  enabled in each user's own settings, not here.
+  hooks, nothing mechanical checks that a levelled review ran: the commit-msg
+  hook reads the `security` key and, at `diff` or `trace`, blocks a commit the
+  per-commit trigger fires on whose body has no pass line — but it reads only
+  that the line is there, never that its review ran, and nothing checks a
+  session's security review
+  ([scripts/README.md § Body-line checks](../scripts/README.md#body-line-checks)).
+  The plugin itself is enabled in each user's own settings, not here.
 - **`hooks/`** — project tool hooks: the governance-guard (PreToolUse Bash,
   deny-capable), the governance-advisory (PostToolUse Edit|Write, context-only —
   relays the governance checker's findings for an edited corpus document, never

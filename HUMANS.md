@@ -488,9 +488,13 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
   `npm run test:hooks` — the suites are the layer's only behavioral contract.
 - **`.husky/`** — the git hooks. Pre-commit and pre-merge-commit block a commit
   recording a file prettier would reformat or cannot parse; commit-msg blocks a
-  body without its settings line, and a commit that removes a
-  `// PINNED(<the rule>)` marker unless its body carries
-  `pin-change: <your sign-off, cited>`; merges and reverts pass both checks. The
+  body without its settings line or with a second one, a retired `ceremony:`
+  key, more than 250 body words, a quoted ruling label its table row does not
+  hold (where `GOVERNANCE_RULINGS_TABLE` names the table), a body with no review
+  line, or no `checklist 6, fresh` line where a governance document changes, a
+  missing pass line where the security trigger fires at `diff` or `trace`, and a
+  commit that removes a `// PINNED(<the rule>)` marker unless its body carries
+  `pin-change: <your sign-off, cited>`; merges and reverts pass every check. The
   agent writes that line, so each one is a claim of YOUR sign-off; list them
   with `git log -E --grep='^[[:space:]]*pin-change:'`. Tested by
   `npm run test:unit scripts/` (unit and temp-repo integration suites).
@@ -985,49 +989,48 @@ that section gives the lookups.
   settings line carries no `ceremony:` key has been read by a security review at
   the level its body records, or, at `off` — the level a body recording none is
   read as — is listed for you where the trigger fires on it. Where you set a
-  level for the session, the session's review stays, because a grep finds only
-  what it names. A line the author reads as a trigger fires it even when the
-  grep is silent. A list here — of paths, keys, sinks or sources — gains an
-  entry the first time such a file appears, not in advance, so a new entry
-  stands for a file that exists; the entries already listed stay. How you work
-  with it: the level is yours, and each pass runs at it; at `diff` or `trace` a
-  body whose change matches the trigger carries its pass's line; before a push,
-  ask for the coverage check — every SHA whose settings line carries no
-  `ceremony:` key named by a security review line, or reviewed, or listed, but
-  for one at `off` the trigger does not fire on, which passes unlisted — and
-  decide about every SHA it lists, and about review lines written before this
-  rule, which name no SHAs. A commit with no review node of its own gets a fresh
-  reviewer for its pass alone, your rule. Not yet ruled: the sink, source, build
-  and hint lists and the grep that finds them; a coverage or mutation directive
-  under `src/` as a trigger, judged as checklist 4's v8 ignore pair item; the
-  configuration paths beyond the threat models' own (`.mcp.json`,
-  `tsconfig*.json`, the prettier, editorconfig, markdownlint, ls-lint and
-  gitignore files) and `.claude/**` narrowed to its configuration paths; the
-  frontmatter keys named; `src/plugins/**` counted as build-time code; the code
-  it imports, and a repo module an MDX file requires, left to the session's
-  review; `static/**` left to the session's review — at `off`, to the security
-  review you ask for; a renamed or added agent or skill as a trigger; a line the
-  author reads as a trigger firing the pass, and one the grep prints firing it
-  even when judged harmless; a path holding a quote mark stopping the run; the
-  pass reading the staged diff before the commit, and `git diff --quiet` before
-  the commit's `git add`; a worker staging its own existing paths at step 9, the
-  orchestrator running the trigger on the brief's paths as staged, and a worker
-  at `review: self` reporting BLOCKED — SECURITY where it fires, unless at
-  `security: off`; `git diff --quiet` and an empty untracked list opening a
-  commit; the gaps the skill lists as not yet closed, left until the trigger is
-  a script and a pre-push check exists; a path git renders as binary, and any
-  `.gitattributes`, as triggers; `.claude/README.md` and HUMANS.md among the
-  governance documents, though you run the commands HUMANS.md gives; checklist
-  6's security item as worded; a line below a SHA's recorded level covering it
-  only where you changed the level, your ruling cited; the session's review,
-  where you set a level, before the full review; a session's review naming its
-  SHAs one by one, a range only where the range holds no other work's commits;
-  lines from before this rule listed for you; a SHA checked as one whose
-  settings line carries no `ceremony:` key, every commit since `ceremony`
-  retired, or that a session run under the dials names in its SHA list, kept in
-  the session's plan or handoff; an uncovered SHA reviewed at the level its own
-  body records; a committed SHA's trigger run with `git show` in place of
-  `git diff --staged`; the coverage verdict and its reviews' lines in the
+  level for the session, the session's review stays, because the trigger finds
+  only what its lists name. A line the author reads as a trigger fires it even
+  when the trigger is silent. A list here — of paths, keys, sinks or sources —
+  gains an entry the first time such a file appears, not in advance, so a new
+  entry stands for a file that exists; the entries already listed stay. How you
+  work with it: the level is yours, and each pass runs at it; at `diff` or
+  `trace` a body whose change matches the trigger carries its pass's line;
+  before a push, ask for the coverage check — every SHA whose settings line
+  carries no `ceremony:` key named by a security review line, or reviewed, or
+  listed, but for one at `off` the trigger does not fire on, which passes
+  unlisted — and decide about every SHA it lists, and about review lines written
+  before this rule, which name no SHAs. A commit with no review node of its own
+  gets a fresh reviewer for its pass alone, your rule. Not yet ruled: the sink,
+  source, build and hint lists and the script that finds them; a coverage or
+  mutation directive under `src/` as a trigger, judged as checklist 4's v8
+  ignore pair item; the configuration paths beyond the threat models' own
+  (`.mcp.json`, `tsconfig*.json`, the prettier, editorconfig, markdownlint,
+  ls-lint and gitignore files) and `.claude/**` narrowed to its configuration
+  paths; the frontmatter keys named; `src/plugins/**` counted as build-time
+  code; the code it imports, and a repo module an MDX file requires, left to the
+  session's review; `static/**` left to the session's review — at `off`, to the
+  security review you ask for; a renamed or added agent or skill as a trigger; a
+  line the author reads as a trigger firing the pass, and a reason the trigger
+  script prints firing it even when judged harmless; the pass reading the staged
+  diff before the commit, and `git diff --quiet` before the commit's `git add`;
+  a worker staging its own existing paths at step 9, the orchestrator running
+  the trigger on the brief's paths as staged, and a worker at `review: self`
+  reporting BLOCKED — SECURITY where it fires, unless at `security: off`;
+  `git diff --quiet` and an empty untracked list opening a commit; the gaps the
+  skill lists as not yet closed, left until a pre-push check exists; a path git
+  renders as binary, and any `.gitattributes`, as triggers; `.claude/README.md`
+  and HUMANS.md among the governance documents, though you run the commands
+  HUMANS.md gives; checklist 6's security item as worded; a line below a SHA's
+  recorded level covering it only where you changed the level, your ruling
+  cited; the session's review, where you set a level, before the full review; a
+  session's review naming its SHAs one by one, a range only where the range
+  holds no other work's commits; lines from before this rule listed for you; a
+  SHA checked as one whose settings line carries no `ceremony:` key, every
+  commit since `ceremony` retired, or that a session run under the dials names
+  in its SHA list, kept in the session's plan or handoff; an uncovered SHA
+  reviewed at the level its own body records; a committed SHA's trigger run with
+  `--sha <sha>`; the coverage verdict and its reviews' lines in the
   ready-to-push message and the next commit's body; until a pre-push check binds
   a pass's line to the content committed, nothing beyond `git diff --quiet`; on
   the lite path, the types and stubs carrying the Phase 0 question; the coverage
@@ -1130,19 +1133,19 @@ that section gives the lookups.
   tests it relies on; `coverage/` and Stryker's output stay out of bounds. Not
   yet ruled: a reviewer's `git status` only with `--no-optional-locks`; the
   sweep's items beyond the five the ruling named — the static gate,
-  `check:governance`, the § check — and their order; the § check as a listing
-  read by hand; a finding about code, a test, or a source and a sink always
-  taken — its rounds bounded as the Resolution Rules entry above gives — or sent
-  to you; the sweep and the checklist before every review node but the full
-  review, and the session's checks re-run before a review over a SHA list; a
-  function's cluster steps standing in for them, and a point the worker declines
-  named in its DONE report; the checklist's four items as worded; the
-  frontmatter check's test that `name` and `description` are text; a published
-  command run only where it is the evidence for a claim, and one that writes
-  named rather than run; the change's paths staged, and checked staged, before a
-  reviewer spawns or is resumed; a handoff's and fanout § 4's checks getting no
-  "in particular" points; a finding that names a source and a sink never a point
-  about wording.
+  `check:governance`, the § check — and their order; the § check, now judged by
+  the checker on changed lines; a finding about code, a test, or a source and a
+  sink always taken — its rounds bounded as the Resolution Rules entry above
+  gives — or sent to you; the sweep and the checklist before every review node
+  but the full review, and the session's checks re-run before a review over a
+  SHA list; a function's cluster steps standing in for them, and a point the
+  worker declines named in its DONE report; the checklist's four items as
+  worded; the frontmatter check's test that `name` and `description` are text; a
+  published command run only where it is the evidence for a claim, and one that
+  writes named rather than run; the change's paths staged, and checked staged,
+  before a reviewer spawns or is resumed; a handoff's and fanout § 4's checks
+  getting no "in particular" points; a finding that names a source and a sink
+  never a point about wording.
 
 ### reviewer
 
@@ -1569,8 +1572,9 @@ they surface.
     ([scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker))
     finds the line's shape, not whether its values are true. How you work with
     it: the hook checks only the line's shape — a `work:` and a `twin-doc:`
-    value and the direction word; whether the values are true is AR-5's
-    settings-line check, and yours.
+    value and the direction word, one such line, no `ceremony` key and a known
+    `security` value; whether the values are true is AR-5's settings-line check,
+    and yours.
 
 ### one-shot
 

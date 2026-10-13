@@ -69,11 +69,15 @@ artifact — not the mechanical change. Prefixes: `add:` (new behavior), `docs:`
 (documentation/types/README), `fix:` (correcting broken behavior), `refactor:`
 (structural change, no behavior change).
 
-Before committing, run `node scripts/check-commit-message.mjs <message file>` on
-the whole message file `-F` takes, subject first — it is the commit-msg hook's
-own command (`.husky/commit-msg`). Its settings-line and word checks read only
-the message; its pin check reads the index, so it matches the hook only once
-your paths are staged, and a pin finding on a peer's staged file is theirs.
+Before committing, run
+`GOVERNANCE_RULINGS_TABLE=<the campaign's ruling table> node scripts/check-commit-message.mjs <message file>`
+on the whole message file `-F` takes, subject first — it is the commit-msg
+hook's own command (`.husky/commit-msg`), and the same variable prefixes the
+`git commit`. Its settings-line, word and ruling-label checks read only the
+message; its pin check, its security trigger and so its review-line check's
+`checklist 6` clause and its pass-line check read the index, so it matches the
+hook only once your paths are staged, and a finding on a peer's staged file is
+theirs.
 
 **Commit bodies follow one contract, at most 250 words below the subject.** In
 order: the subject line; what changed and why, in at most three sentences; the
@@ -83,21 +87,30 @@ reviewer's confidence in the verdict — and no model tier
 (`checklist 6, fresh: PROCEED 92%`), a reviewer that ran several checklists
 together naming them as a range (`checklist <a>–<b>, fresh: PROCEED 90%`), and a
 security pass its own line (`security diff (staged), fresh: PROCEED 90%`); and a
-ruling the commit applies, if any — its label, its date and a few of the human's
-words ([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)). Drops
-and readings go in the plan file, which the reviews read; interim items, the
-gates run and the rounds go there or nowhere: the diff and the code are the
-truth, and the body points at them. No reviewer reviews the body's prose — the
-human's rule — though the full review and the coverage check before a push still
-read its settings, review and ruling lines; each quoted ruling label is checked
-against the campaign's ruling table — by a hook once one does it, until then by
-the author. The commit-msg hook checks the settings line and warns above 250
-body words; a commit that removes a pinned expectation carries
-`pin-change: <ruling>`. The body is the one durable record of the commit, and it
-is immutable once written since amend is forbidden. The "Rulings relied on",
-"Foreign dirt" and "reviewed as" sections earlier bodies copied from one another
-are not written; sourced-claim tags belong in the rest of what is written, not
-here ([DEV.md § Sourced claims](../../../DEV.md#sourced-claims)).
+ruling the commit applies, if any — its id and its label quoted as its table row
+gives it (`S4b-R73 "It gets checklist 6, fresh (Recommended)"`), its date and a
+few of the human's words, kept apart from that quote: a piece of them quoted
+straight after an id is an error
+([scripts/README.md § Ruling-label check](../../../scripts/README.md#ruling-label-check);
+[DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)). Drops and
+readings go in the plan file, which the reviews read; interim items, the gates
+run and the rounds go there or nowhere: the diff and the code are the truth, and
+the body points at them. No reviewer reviews the body's prose — the human's rule
+— though the full review and the coverage check before a push still read its
+settings, review and ruling lines. The commit-msg hook checks each quoted ruling
+label against the campaign's ruling table where `GOVERNANCE_RULINGS_TABLE` names
+it — without it, one advisory says the labels went unchecked — and blocks a
+missing or second settings line, a retired `ceremony` key, more than 250 body
+words, a missing review line — a commit that touches a governance document owes
+`checklist 6, fresh` whatever the `review` dial — and, where the security
+trigger fires at `diff` or `trace`, a missing pass line
+([scripts/README.md § Commit-message checker](../../../scripts/README.md#commit-message-checker));
+a commit that removes a pinned expectation carries `pin-change: <ruling>`. The
+body is the one durable record of the commit, and it is immutable once written
+since amend is forbidden. The "Rulings relied on", "Foreign dirt" and "reviewed
+as" sections earlier bodies copied from one another are not written;
+sourced-claim tags belong in the rest of what is written, not here
+([DEV.md § Sourced claims](../../../DEV.md#sourced-claims)).
 
 **A rule amendment ships as its own commit**. When a change alters a standing
 rule — in DEV.md, in the governance files, or in a module's own contract — it
@@ -127,7 +140,7 @@ The keys a settings line can carry, in this order, separated by `·`:
 | `twin-doc`  | `none` · `machine` · `user` · `data` · `learner` · `teacher`, or a `+` list | asked of the human at Phase 0 step 0.2; otherwise the module's standing value | [`phase-0` twins.md § The twin-doc value](../phase-0/twins.md#the-twin-doc-value)                                                                                                                                                                                             |
 | `ddd`       | `on` · `off`                                                                | the human's                                                                   | `off` is the lite Phase 0: types, JSDoc'd stubs and skipped tests, with no README, DOCS or twins and no human gate                                                                                                                                                            |
 | `tests`     | `full` · `base`                                                             | the human's                                                                   | `base` runs example and property tests (or a JSDoc opt-out) with coverage; `full` adds Stryker, and — once Jazzer.js and a long fast-check script are in `package.json` — long fast-check runs and a fuzz step (or a JSDoc opt-out); until then `full` is `base` plus Stryker |
-| `review`    | `fresh` · `self`                                                            | the human's                                                                   | who runs each review node and the full review: a context-free registered `reviewer`, or the author                                                                                                                                                                            |
+| `review`    | `fresh` · `self`                                                            | the human's                                                                   | who runs each review node and the full review: a context-free registered `reviewer`, or the author — checklist 6 on a commit that touches a governance document is always `fresh`                                                                                             |
 | `security`  | `off` · `diff` · `trace`                                                    | the human's                                                                   | [`adversarial-review` § Security review](../adversarial-review/SKILL.md#security-review)                                                                                                                                                                                      |
 | (direction) | `prospective` · `retrospective`, which is blocked                           | the agent states it                                                           | [DEV.md § Prospective and retrospective documentation](../../../DEV.md#prospective-and-retrospective-documentation)                                                                                                                                                           |
 
@@ -145,7 +158,10 @@ the property and Stryker steps outside Phase 0 are
 [the `one-shot` skill](../one-shot/SKILL.md)'s.
 
 The commit-msg hook finds the line by `work:` … `twin-doc:` … the direction word
-(`scripts/lib/check-commit-message/find-settings-line.mjs`) and checks only that
-`work` and `twin-doc` carry a value; beyond those it parses only an optional
-`ceremony`, the retired key older lines carry, so a missing or misspelt dial —
-or an empty `twin-doc:` followed by a dial — passes it: check the line yourself.
+(`scripts/lib/check-commit-message/find-settings-line.mjs`) and checks that
+`work` and `twin-doc` carry a value, that the body holds one such line, that it
+carries no `ceremony` key — the retired key older lines carry — and that a
+`security` key, where it has one, appears once and holds `off`, `diff` or
+`trace`; beyond those it parses no dial, so a missing `security` key, or a
+missing or misspelt `ddd`, `tests` or `review`, passes it: check the line
+yourself.

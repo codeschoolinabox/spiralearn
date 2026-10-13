@@ -489,25 +489,20 @@ security item, and, at `diff` or `trace`, the session's review and the coverage
 check before a push still read it. The trigger below still runs on every commit,
 at `off` too, since only its run shows that none of these fires.
 
-A line the author reads as one of these fires the trigger too: a grep that
-prints nothing is not a clearance. Until a script finds them, the author reads
-the frontmatter hunks of the staged diff with their default context, and runs
-this from the repository root, each `<…>` the commit's own paths in that tree,
-each by name in single quotes — a glob matches nothing here, and a path holding
-a quote mark stops the run and goes to the human — and a line with no such paths
-skipped; any line it prints fires the trigger, a line the author judges harmless
-included:
-
-```sh
-SINK='innerHTML|outerHTML|insertAdjacentHTML|dangerouslySetInnerHTML|document\.write|srcdoc|createObjectURL|postMessage|onmessage|addEventListener\( *.message|new Worker\(|createElement\( *.iframe|<iframe|location\.(hash|search)|URLSearchParams|local-llm|eval\(|(^|[^a-zA-Z.])Function\(|import\(|child_process|execSync|execFile|spawnSync|spawn\(|exec\(|shell: *true|localStorage|sessionStorage'
-BUILD='process\.env|node:|fs/promises|from .(fs|https?|net|os|dns).|require\( *.(node:)?(fs|https?|net|os|dns).|fetch\('
-HINT='[cv|]8 ignore|node:coverage|Stryker (disable|restore)'
-staged_diff() { git --literal-pathspecs diff --staged -U0 --no-color --no-ext-diff --no-textconv --no-renames "$@"; }
-staged_diff -- <its paths under src/> | grep -aE '^\+' | grep -avE '^\+\+\+ (b/|/dev/null)' | grep -aE -e "$SINK|$HINT"
-staged_diff -- <its .mdx paths under spiralearn/> | grep -aE '^\+' | grep -avE '^\+\+\+ (b/|/dev/null)' | grep -aE -e "$SINK|$BUILD"
-
-git --literal-pathspecs diff --staged --numstat --no-renames --no-ext-diff --no-textconv -- <its paths> | grep -aE '^-'
-```
+The trigger is a script, `npm run check:security-trigger`, whose lists are the
+canonical copy of these — with the entries later rulings added, the symlink and
+submodule reasons and the wider governance documents among them
+([scripts/README.md § Security trigger](../../../scripts/README.md#security-trigger)):
+it reads the staged change — inside a git hook, the hook index — or, with
+`--sha <sha>`, one commit against its parent, and with `-- <path>…` only those
+paths; it prints each reason and each governance document, and exits 3 when the
+trigger fires, 0 when it does not and 1 when it could not finish, which is never
+a clearance. The author runs it from the repository root over the commit's own
+paths that are staged,
+`npm run check:security-trigger -- -- <each staged path, quoted>` — a given path
+with nothing staged is refused, exit 1 —, and the commit-msg hook runs it again
+over the hook index. A line the author reads as one of these fires the trigger
+too: a run that prints no reason is not a clearance.
 
 First in the commit's own shell invocation, before its `git add`, the opener
 [the `commit` skill § Shared-worktree commit form](../commit/SKILL.md#shared-worktree-commit-form)
@@ -542,8 +537,8 @@ the session's plan or handoff, is checked against the security review lines, and
 a security review runs over every one no line covers, at the level its own body
 records, `diff` or `trace`. A SHA at `off`, the default, which a body recording
 no level is read as, is listed for the human instead where the per-commit
-trigger fires on it — run over the commit with `git show` in place of
-`git diff --staged`, as
+trigger fires on it — `npm run check:security-trigger -- --sha <its full sha>`
+(an abbreviated SHA is refused; `git rev-parse` gives the full one), as
 [the `fanout` skill § 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)
 gives — and passes unlisted where it does not. A line at a level below the one a
 SHA's body records does not cover it, unless the human changed the level for
@@ -557,18 +552,19 @@ to carry them would itself be uncovered. Until a pre-push check does this, it
 runs by hand, and nothing beyond the opener above ties a pass's line to the
 content committed.
 
-Not yet closed, until the trigger is a script and a pre-push check exists: the
-commit is not bound to the index state its pass read (`git ls-files -s`), and a
-reroll's reset leaves the failed attempt staged; a governance file changed by a
-commit, or already dirty at launch, or the gitignored
-`.claude/settings.local.json`, escapes a fan-out's check on the governance
-files; nothing checks that a worker's commit stays inside its brief's paths, so
-an edited gate config can reach the orchestrator's re-run; a review over a SHA
-list reads `git show -M`, which prints a binary-rendered path as "Binary files
-differ", without `--text`, `--no-ext-diff` or `--no-textconv`, and the pass's
-own `--text` read has no bound on what it may print, an image or a video
-included; a gate config a worker edits and leaves uncommitted reaches the re-run
-too; an instruction written inside a worker's files is not yet named as
+Not yet closed, until a pre-push check exists (the trigger script's own list,
+[scripts/README.md § Security trigger](../../../scripts/README.md#security-trigger),
+names what it does not cover): the commit is not bound to the index state its
+pass read (`git ls-files -s`), and a reroll's reset leaves the failed attempt
+staged; a governance file changed by a commit, or already dirty at launch, or
+the gitignored `.claude/settings.local.json`, escapes a fan-out's check on the
+governance files; nothing checks that a worker's commit stays inside its brief's
+paths, so an edited gate config can reach the orchestrator's re-run; a review
+over a SHA list reads `git show -M`, which prints a binary-rendered path as
+"Binary files differ", without `--text`, `--no-ext-diff` or `--no-textconv`, and
+the pass's own `--text` read has no bound on what it may print, an image or a
+video included; a gate config a worker edits and leaves uncommitted reaches the
+re-run too; an instruction written inside a worker's files is not yet named as
 untrusted input to the reviewer; `git status` takes an optional lock on the
 shared index (`--no-optional-locks` avoids it), and a function's paths sit
 staged in that index through its review, where a commit with no pathspec would
@@ -744,11 +740,13 @@ Phase 0 on path A, path B or the lite path
 and each of its slices ([§ Slices](../phase-0/SKILL.md#slices)); a function's
 implementation (step 9 of
 [the `one-shot` skill's cluster](../one-shot/SKILL.md#the-cluster)); a handoff;
-a commit of documentation, governance or prose; a move, split or rename; and
-[§ The full review](#the-full-review) below. The nodes take the place of
-[DEV.md § AR-1](../../../DEV.md#ar-1-design-challenge), of
-[§ AR-2](../../../DEV.md#ar-2-architectural-sketch-challenge) at Phase 0, and of
-[§ AR-3](../../../DEV.md#ar-3-test-strategy-challenge) and
+a commit of documentation, governance or prose; a move, split or rename; a
+commit no other node covers, a config-only one among them, whose review is
+[checklist 6](./checklists.md#6-docs-and-governance), fresh, so every commit
+carries a review line; and [§ The full review](#the-full-review) below. The
+nodes take the place of [DEV.md § AR-1](../../../DEV.md#ar-1-design-challenge),
+of [§ AR-2](../../../DEV.md#ar-2-architectural-sketch-challenge) at Phase 0, and
+of [§ AR-3](../../../DEV.md#ar-3-test-strategy-challenge) and
 [§ AR-4](../../../DEV.md#ar-4-implementation-audit) wherever a function has a
 Phase 0 suite, and at `review: fresh` run on the registered `reviewer`; AR-5
 runs as the full review. The security review stays beside them where the human
@@ -845,13 +843,15 @@ what the change touches, and fixes what it finds:
   `--check` again, where it fails) and
   `npx markdownlint-cli2 --no-globs "<file>"`, or `npx eslint "<file>"` for an
   `.mdx` file;
-- `npm run check:governance`, each new advisory read;
-- every agent definition and skill whose frontmatter the change touches, from
-  the repository root, where the `yaml` package is installed as a dependency of
-  a dependency and the relative path fails rather than load a copy from outside
-  the repository — a frontmatter that does not parse, or whose `name` or
-  `description` parses to something other than text, throws:
-  `node -e 'const fs=require("fs"),yaml=require("./node_modules/yaml");for(const f of process.argv.slice(1)){const m=fs.readFileSync(f,"utf8").match(/^---\n([\s\S]*?)\n---\n/);const o=m&&yaml.parse(m[1]);if(!o||typeof o.name!=="string"||typeof o.description!=="string")throw new Error(f+": name or description is not text");console.log("ok:",f)}' <each file, quoted>`;
+- `npm run check:governance -- -- <the change's paths, each quoted>` — the
+  `-- <paths>` keeps a peer's changed lines out of the author's sweep
+  ([scripts/README.md § Governance checker](../../../scripts/README.md#governance-checker)):
+  each error fixed and each new advisory read. It judges every agent
+  definition's and skill's frontmatter (one that does not parse, or whose `name`
+  or `description` is not text, is an error) and every bare "§ X" citation on a
+  changed line against the headings of the file it cites, and it lists each
+  command a changed line publishes and each "Not yet ruled" mark on a changed
+  line of HUMANS.md, for the items below;
 - the stale-pointer checker — a prototype outside the repository, at the path
   the session's launch prompt gives, until it is promoted into
   `check:governance` — run from the repository root with
@@ -859,12 +859,8 @@ what the change touches, and fixes what it finds:
   `HEAD`: every new hit fixed, or named in the plan file as a false positive
   with its reason — where the prompt gives no path, it is named there as not
   run;
-- every bare "§ X" citation on a changed line names a heading that exists in the
-  file it cites: the candidates, each after the file it sits in, are listed by
-  `git diff --staged -U0 -- <paths, each quoted> | grep -E '^\+' | grep -oE '^\+\+\+ b/.*|(^|[^[])§ [^],.;:()]+'`,
-  and each is checked against the cited file's headings;
 - each command the change publishes as the evidence for a claim — a count, a
-  check, a listing — extracted from the written file and run exactly as written
+  check, a listing — taken from the checker's listing and run exactly as written
   ([DEV.md § Sourced claims](../../../DEV.md#sourced-claims), its first rule for
   a published command): a `grep` under that rule's `env -i`, a `node` or `npx`
   command on the session's `PATH`; a published command that writes, deletes,
@@ -873,18 +869,24 @@ what the change touches, and fixes what it finds:
   `--open-files-in-pager`, `--ext-diff`, `--textconv`), or a read of the working
   tree through a configured clean filter — is not run, and the review's prompt
   names it as read, not run;
-- the commit body at most 250 words below the subject
-  (`tail -n +2 "<body>" | wc -w`), since the hook only warns above 250, at most
-  three sentences of what and why, its settings line, and
+- the commit body: at most three sentences of what and why, its settings line
+  carrying every dial, and
   `grep -niE 'rulings relied on|foreign dirt|reviewed as' "<body>"` printing
-  nothing;
-- the per-commit security trigger
+  nothing; then, once its review lines hold their verdicts and the paths are
+  staged,
+  `GOVERNANCE_RULINGS_TABLE=<the campaign's table> node scripts/check-commit-message.mjs "<body>"`,
+  the commit-msg hook's own check, which blocks a missing or second settings
+  line, more than 250 words, a quoted ruling label its table row does not hold,
+  a missing review line and, where the trigger fires at `diff` or `trace`, a
+  missing pass line
+  ([scripts/README.md § Commit-message checker](../../../scripts/README.md#commit-message-checker));
+- the per-commit security trigger,
+  `npm run check:security-trigger -- -- <the change's staged paths, each quoted>`
   ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)),
   on every commit;
 - in HUMANS.md, every rule of the author's own drafting sits after "Not yet
-  ruled:" — `git diff --staged -U0 -- HUMANS.md | grep -n 'Not yet'` lists the
-  lines the change adds or edits that carry one, and each new reading follows
-  one of them, or an unchanged marker, in its entry.
+  ruled:" — the checker lists the marks the change adds or edits, and each new
+  reading follows one of them, or an unchanged marker, in its entry.
 
 **The author's checklist.** Then the author reads its change for what no check
 reaches:
@@ -918,9 +920,11 @@ in the repository — its files, its index or its object store, which `git add`,
 `git write-tree`, `git stash` and a commit all write — but for vitest's cache
 under `node_modules/.vite`, which a vitest run writes, and never `coverage/` or
 Stryker's output; it never installs, and never `cd`s into the repository; a
-check that would write anywhere else is named as not re-run. Every measurement
-it reports is `[measured:]`, with its command, its output and its sandbox path.
-The session's end cascade lists the sandbox roots for the human.
+check that would write anywhere else is named as not re-run. A vitest run of the
+git-hook checkers' tests also writes temporary repositories under the OS temp
+directory, so a reviewer with no root names the unit run as not re-run. Every
+measurement it reports is `[measured:]`, with its command, its output and its
+sandbox path. The session's end cascade lists the sandbox roots for the human.
 
 **The prompt.** Beyond [§ Agent Prompt Structure](#agent-prompt-structure) and
 its review's inputs, the prompt names the reviewer's sandbox root, or that it

@@ -182,10 +182,14 @@ The session's SHA list
   the orchestrator's ledger of routed review points where a fan-out kept one.
 - [The pre-merge review's focus areas](./SKILL.md#pre-merge-review), over the
   SHA list: `git show -M <sha>` per commit.
-- Across the list: each commit's review lines are present, each ruling is
-  recorded where [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)
-  puts it, and each in-force rule a commit replaces is removed, or carries a
-  note naming its replacement, in that commit; each commit the per-commit
-  security trigger fires on at `diff` or `trace` carries its pass's line — at
-  `off` none is owed
+- Across the list: each ruling is recorded where
+  [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance) puts it, and
+  each in-force rule a commit replaces is removed, or carries a note naming its
+  replacement, in that commit. Review lines and pass lines are the commit-msg
+  hook's: it blocks a commit with no review line, and one the per-commit
+  security trigger fires on at `diff` or `trace` with no pass line — at `off`
+  none is owed
+  ([scripts/README.md § Body-line checks](../../../scripts/README.md#body-line-checks));
+  a commit made before the hook judged them (2d6ad512), or one the hook did not
+  run on — a bypass, a cherry-pick, an `am` — is still read for them here
   ([the skill's § A pass per commit and a coverage check before a push](./SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).

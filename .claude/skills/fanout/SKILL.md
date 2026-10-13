@@ -126,9 +126,10 @@ orchestrator's duties are these:
   never the report's text and never step 4's coverage run, which deletes its
   reports directory. On a `BLOCKED — SECURITY:` report at `review: self` it
   spawns that reviewer too. At `diff` or `trace` the orchestrator first runs the
-  per-commit security trigger over the brief's own paths as staged and, where it
-  fires or the report is a SECURITY, the same reviewer also reads the security
-  item and gives the pass's line
+  per-commit security trigger over the brief's own paths as staged,
+  `npm run check:security-trigger -- -- <each brief path that is staged, quoted>`,
+  and, where it fires or the report is a SECURITY, the same reviewer also reads
+  the security item and gives the pass's line
   ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
   Every report after a verdict goes back to that instance
   ([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules))
@@ -157,11 +158,10 @@ orchestrator's duties are these:
   reported SHA is a worker's text: it is used only once it matches
   `^[0-9a-f]{40}$` and
   `git rev-parse --verify --quiet --end-of-options "<sha>^{commit}"` prints it
-  back, and is otherwise a FLAG for the human. Each command of the trigger then
-  runs with `git show --no-color --no-ext-diff --no-textconv --no-renames <sha>`
-  in place of `git diff --staged`, keeping its own `-U0` and `--numstat`, and
-  the pass's line goes in the body of the campaign's next commit, naming the
-  SHA.
+  back, and is otherwise a FLAG for the human. The trigger then runs over that
+  one commit against its parent, `npm run check:security-trigger -- --sha <sha>`
+  (exit 3 fired, 0 not fired, 1 could not finish — never a clearance), and the
+  pass's line goes in the body of the campaign's next commit, naming the SHA.
 - **Governance files stay as launched.** Before each spawn — a worker's, a
   reviewer's or a pass's — and after each DONE,
   `git status --porcelain -- .claude CLAUDE.md 'AGENTS*.md' DEV.md` prints what

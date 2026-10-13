@@ -79,11 +79,12 @@ set.
    either dial — self-review stays in the loop — and stages each of its own
    paths that exists, each named (`git add -- <those paths>`). At `review: self`
    that run is the review: unless the work is at `security: off`, the worker
-   runs the per-commit security trigger
-   ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push))
-   over its staged paths and, where it fires — a path its list names, a line its
-   block prints, or a line the worker reads as one — or where a review has read
-   the security item on this attempt, reports
+   runs the per-commit security trigger over its staged paths,
+   `npm run check:security-trigger -- -- <each of its staged paths, quoted>`
+   ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)),
+   and, where it fires — a reason it prints (exit 3), a run that could not
+   finish (exit 1), or a line the worker reads as one — or where a review has
+   read the security item on this attempt, reports
    `BLOCKED — SECURITY: <its paths · the parent SHA · what fired>` and stops;
    otherwise it goes on to step 10. At `review: fresh` it reports
    `BLOCKED — REVIEW: <its files · the parent SHA · its signal: lines>` and
@@ -252,8 +253,9 @@ it stops its dev server, un-skips the functions' `<name>.browser.test.ts` files,
 runs `npm run test:browser` until it passes — a failing test goes to a fresh
 worker, its un-skip committed first so a reroll's reset to the last commit keeps
 it, and the run repeats after that worker's DONE — and commits the rest of the
-un-skip on its own, a commit the full review reads with the rest. Once the run
-passes, it builds again and compares the hashes: a changed file other than
+un-skip on its own, after its own review node, checklist 3, fresh — a commit the
+full review then reads with the rest. Once the run passes, it builds again and
+compares the hashes: a changed file other than
 `build/parsons-preview/index.html`, whose content changes on every build, goes
 to the human as a 🔍 checkpoint. A failing browser test, or a change the human
 did not expect, is fixed by a fresh worker for that function, through the

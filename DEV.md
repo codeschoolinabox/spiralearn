@@ -1783,9 +1783,12 @@ their shared bypass is the human's, never an agent's
   stashes nothing
   ([scripts/README.md § Staged-format checker](./scripts/README.md#staged-format-checker))
 - `node scripts/check-commit-message.mjs "$1"` — blocks a body with no settings
-  line, and a commit that removes pin markers from test files without a
-  `pin-change:` line; warns (never blocks) above 250 body words; merges and
-  reverts are exempt
+  line or a second one, a retired `ceremony:` key, more than 250 body words, a
+  quoted ruling label its row in the table `GOVERNANCE_RULINGS_TABLE` names does
+  not hold, a body with no review line (or no `checklist 6, fresh` line where a
+  governance document changes), no pass line where the security trigger fires at
+  `diff` or `trace`, and a commit that removes pin markers from test files
+  without a `pin-change:` line; merges and reverts are exempt
   ([scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker))
 
 Of what the commit changes, style is checked only as formatting at commit time —

@@ -3,13 +3,13 @@ import lineAt from '../line-at.mjs';
 
 describe('lineAt', () => {
 	describe('one', () => {
-		it.skip('an offset in a one-line paragraph is on its line', () => {
+		it('an offset in a one-line paragraph is on its line', () => {
 			expect(lineAt([{ line: 4, offset: 0 }], 3)).toBe(4);
 		});
 	});
 
 	describe('many', () => {
-		it.skip('an offset in the first line is on the first line', () => {
+		it('an offset in the first line is on the first line', () => {
 			expect(
 				lineAt(
 					[
@@ -22,7 +22,7 @@ describe('lineAt', () => {
 			).toBe(7);
 		});
 
-		it.skip('an offset in the middle line is on the middle line', () => {
+		it('an offset in the middle line is on the middle line', () => {
 			expect(
 				lineAt(
 					[
@@ -35,7 +35,7 @@ describe('lineAt', () => {
 			).toBe(8);
 		});
 
-		it.skip('an offset in the last line is on the last line', () => {
+		it('an offset in the last line is on the last line', () => {
 			expect(
 				lineAt(
 					[
@@ -50,7 +50,7 @@ describe('lineAt', () => {
 	});
 
 	describe('boundaries', () => {
-		it.skip('an offset at a line start is on that line', () => {
+		it('an offset at a line start is on that line', () => {
 			expect(
 				lineAt(
 					[
@@ -63,7 +63,7 @@ describe('lineAt', () => {
 			).toBe(8);
 		});
 
-		it.skip('the space joining two lines is on the earlier one', () => {
+		it('the space joining two lines is on the earlier one', () => {
 			expect(
 				lineAt(
 					[
@@ -76,7 +76,7 @@ describe('lineAt', () => {
 			).toBe(7);
 		});
 
-		it.skip('an offset below every start is on the first line', () => {
+		it('an offset below every start is on the first line', () => {
 			expect(
 				lineAt(
 					[
@@ -89,7 +89,7 @@ describe('lineAt', () => {
 			).toBe(7);
 		});
 
-		it.skip('an offset past the text is on the last line', () => {
+		it('an offset past the text is on the last line', () => {
 			expect(
 				lineAt(
 					[
@@ -104,8 +104,14 @@ describe('lineAt', () => {
 	});
 
 	describe('exceptions', () => {
-		it.skip('no start throws an Error', () => {
+		it('no start throws an Error', () => {
 			expect(() => lineAt([], 0)).toThrow(Error);
+		});
+
+		it('no start throws an Error by name, not a TypeError', () => {
+			expect(() => lineAt([], 0)).toThrow(
+				expect.objectContaining({ name: 'Error' }),
+			);
 		});
 	});
 });

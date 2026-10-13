@@ -8,11 +8,17 @@
  *   the text's end, as the last start's.
  * - **Throws** an `Error` when `starts` is empty (a paragraph has a line).
  *
- * @param {{ line: number, offset: number }[]} _starts A paragraph's starts,
+ * @param {{ line: number, offset: number }[]} starts A paragraph's starts,
  *   in order (`Paragraph.starts`).
- * @param {number} _offset
+ * @param {number} offset
  * @returns {number}
  */
-export default function lineAt(_starts, _offset) {
-	throw new Error('lineAt: not implemented');
+export default function lineAt(starts, offset) {
+	if (starts.length === 0) {
+		throw new Error('lineAt: starts is empty, but a paragraph has a line');
+	}
+
+	const startsAtOrBefore = starts.filter((start) => start.offset <= offset);
+	const lineStart = startsAtOrBefore.at(-1) ?? starts[0];
+	return lineStart.line;
 }

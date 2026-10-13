@@ -1,8 +1,10 @@
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
 	createTempRepo,
+	isolatedEnvironment,
 	removeTempRepo,
 	runEntry,
 	runGit,
@@ -63,11 +65,11 @@ describe('check-commit-message as the commit-msg hook', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('a 251-word body is blocked', () => {
+		it('a 251-word body is blocked', () => {
 			expect(result.status).toBe(1);
 		});
 
-		it.skip('prints the word-ceiling error', () => {
+		it('prints the word-ceiling error', () => {
 			expect(result.stderr).toContain('error [word-ceiling]');
 		});
 
@@ -88,6 +90,7 @@ describe('check-commit-message as the commit-msg hook', () => {
 		let escapedCause: RunResult;
 		let oneMiBTable: RunResult;
 		let relativeTable: RunResult;
+		let relativeFromSubdirectory: RunResult;
 
 		beforeAll(() => {
 			repo = repoWithBase();
@@ -147,70 +150,90 @@ describe('check-commit-message as the commit-msg hook', () => {
 			relativeTable = commitWith(repo, ['h.txt'], MISQUOTED, {
 				GOVERNANCE_RULINGS_TABLE: 'rulings-relative.md',
 			});
+			writeWorktreeFile(repo, '.git/relative-message', MISQUOTED);
+			writeWorktreeFile(repo, 'sub/keep.txt', '');
+			relativeFromSubdirectory = runEntryFrom(
+				repo,
+				'sub',
+				['../.git/relative-message'],
+				{ GOVERNANCE_RULINGS_TABLE: 'rulings-relative.md' },
+			);
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('a misquoted label is blocked with the table set', () => {
+		it('a misquoted label is blocked with the table set', () => {
 			expect(misquotedWithTable.status).toBe(1);
 		});
 
-		it.skip('the block is the ruling-label error', () => {
+		it('the block is the ruling-label error', () => {
 			expect(misquotedWithTable.stderr).toContain('error [ruling-label]');
 		});
 
-		it.skip('with the table variable empty the same message passes', () => {
+		it('with the table variable empty the same message passes', () => {
 			expect(misquotedWithoutTable.status).toBe(0);
 		});
 
-		it.skip('with it empty the advisory says the labels were not checked', () => {
+		it('with it empty the advisory says the labels were not checked', () => {
 			expect(misquotedWithoutTable.stderr).toContain('advisory [ruling-label]');
 		});
 
-		it.skip('a table path that cannot be read blocks', () => {
+		it('a table path that cannot be read blocks', () => {
 			expect(unreadableTable.status).toBe(1);
 		});
 
-		it.skip('the unreadable table is a could-not-finish block', () => {
+		it('the unreadable table is a could-not-finish block', () => {
 			expect(unreadableTable.stderr).toContain('could not finish');
 		});
 
-		it.skip('a table holding no ruling row blocks', () => {
+		it('a table holding no ruling row blocks', () => {
 			expect(noRulingRow.status).toBe(1);
 		});
 
-		it.skip('the table with no ruling row is a could-not-finish block', () => {
+		it('the table with no ruling row is a could-not-finish block', () => {
 			expect(noRulingRow.stderr).toContain('could not finish');
 		});
 
-		it.skip('a table that is a directory blocks', () => {
+		it("the table with no ruling row's cause names its path", () => {
+			expect(noRulingRow.stderr).toContain('bare.md');
+		});
+
+		it('a table that is a directory blocks', () => {
 			expect(directoryTable.status).toBe(1);
 		});
 
-		it.skip('a table over 1 MiB blocks', () => {
+		it("the directory table's cause names its path", () => {
+			expect(directoryTable.stderr).toContain('table-directory');
+		});
+
+		it('a table over 1 MiB blocks', () => {
 			expect(oversizedTable.status).toBe(1);
 		});
 
-		it.skip('a table of exactly 1 MiB is read and judged', () => {
+		it('a table of exactly 1 MiB is read and judged', () => {
 			expect(oneMiBTable.stderr).toContain('error [ruling-label]');
 		});
 
-		it.skip('a relative table path resolves against the worktree root', () => {
+		it('a relative table path resolves against the worktree root', () => {
 			expect(relativeTable.stderr).toContain('error [ruling-label]');
 		});
 
-		it.skip('a cause quoting an escape character blocks', () => {
+		it('run from a subdirectory, a relative table path still resolves against the worktree root', () => {
+			expect(relativeFromSubdirectory.stderr).toContain('error [ruling-label]');
+		});
+
+		it('a cause quoting an escape character blocks', () => {
 			expect(escapedCause.status).toBe(1);
 		});
 
-		it.skip('the cause prints the escape character escaped', () => {
+		it('the cause prints the escape character escaped', () => {
 			expect(escapedCause.stderr).toContain('\\u{1b}');
 		});
 
-		it.skip('the cause prints no raw escape character', () => {
+		it('the cause prints no raw escape character', () => {
 			expect(escapedCause.stderr).not.toContain('\u001b');
 		});
 
-		it.skip('a label matching its row passes with the table set', () => {
+		it('a label matching its row passes with the table set', () => {
 			expect(matchedWithTable.status).toBe(0);
 		});
 	});
@@ -274,47 +297,47 @@ describe('check-commit-message as the commit-msg hook', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('a body with no review line is blocked', () => {
+		it('a body with no review line is blocked', () => {
 			expect(noReviewLine.status).toBe(1);
 		});
 
-		it.skip('the block is the review-line error', () => {
+		it('the block is the review-line error', () => {
 			expect(noReviewLine.stderr).toContain('error [review-line]');
 		});
 
-		it.skip('a body with a review line passes', () => {
+		it('a body with a review line passes', () => {
 			expect(withReviewLine.status).toBe(0);
 		});
 
-		it.skip('with the table variable unset, the ruling-label advisory is printed', () => {
+		it('with the table variable unset, the ruling-label advisory is printed', () => {
 			expect(withReviewLine.stderr).toContain('advisory [ruling-label]');
 		});
 
-		it.skip('a staged trigger path with no trace pass line is blocked', () => {
+		it('a staged trigger path with no trace pass line is blocked', () => {
 			expect(triggerWithoutPass.status).toBe(1);
 		});
 
-		it.skip('the block is the pass-line error', () => {
+		it('the block is the pass-line error', () => {
 			expect(triggerWithoutPass.stderr).toContain('error [pass-line]');
 		});
 
-		it.skip('a staged trigger path with a trace pass line passes', () => {
+		it('a staged trigger path with a trace pass line passes', () => {
 			expect(triggerWithPass.status).toBe(0);
 		});
 
-		it.skip('a staged HUMANS.md with only a checklist 4 line is blocked', () => {
+		it('a staged HUMANS.md with only a checklist 4 line is blocked', () => {
 			expect(governanceWithChecklist4.status).toBe(1);
 		});
 
-		it.skip('a staged HUMANS.md with a checklist 6, fresh line passes', () => {
+		it('a staged HUMANS.md with a checklist 6, fresh line passes', () => {
 			expect(governanceWithChecklist6.status).toBe(0);
 		});
 
-		it.skip('a trigger path committed by pathspec without git add, no pass line, is blocked', () => {
+		it('a trigger path committed by pathspec without git add, no pass line, is blocked', () => {
 			expect(unstagedTriggerPath.status).toBe(1);
 		});
 
-		it.skip("a peer's staged trigger path does not fire on our pathspec commit", () => {
+		it("a peer's staged trigger path does not fire on our pathspec commit", () => {
 			expect(peerStagedTriggerPath.status).toBe(0);
 		});
 	});
@@ -348,27 +371,27 @@ describe('check-commit-message as the commit-msg hook', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('a settings line carrying ceremony: is blocked', () => {
+		it('a settings line carrying ceremony: is blocked', () => {
 			expect(ceremonyLine.status).toBe(1);
 		});
 
-		it.skip('the ceremony block is a settings-line error', () => {
+		it('the ceremony block is a settings-line error', () => {
 			expect(ceremonyLine.stderr).toContain('error [settings-line]');
 		});
 
-		it.skip('two settings lines are blocked', () => {
+		it('two settings lines are blocked', () => {
 			expect(twoLines.status).toBe(1);
 		});
 
-		it.skip('the two-line block is a settings-line error', () => {
+		it('the two-line block is a settings-line error', () => {
 			expect(twoLines.stderr).toContain('error [settings-line]');
 		});
 
-		it.skip('a 300-word subject paragraph with no blank line is blocked', () => {
+		it('a 300-word subject paragraph with no blank line is blocked', () => {
 			expect(longSubjectParagraph.status).toBe(1);
 		});
 
-		it.skip('the long subject paragraph is a word-ceiling error', () => {
+		it('the long subject paragraph is a word-ceiling error', () => {
 			expect(longSubjectParagraph.stderr).toContain('error [word-ceiling]');
 		});
 	});
@@ -411,15 +434,15 @@ describe('check-commit-message as the commit-msg hook', () => {
 		});
 		afterAll(() => removeTempRepo(repo));
 
-		it.skip('a merge bringing a trigger path passes with an unreadable table', () => {
+		it('a merge bringing a trigger path passes with an unreadable table', () => {
 			expect(merged.status).toBe(0);
 		});
 
-		it.skip('a revert finished with git commit passes with an unreadable table', () => {
+		it('a revert finished with git commit passes with an unreadable table', () => {
 			expect(reverted.status).toBe(0);
 		});
 
-		it.skip('an ordinary commit with the same unreadable table is blocked', () => {
+		it('an ordinary commit with the same unreadable table is blocked', () => {
 			expect(ordinary.status).toBe(1);
 		});
 	});
@@ -620,6 +643,30 @@ describe('check-commit-message as the commit-msg hook', () => {
 		});
 	});
 
+	describe('a finding whose path holds an escape character', () => {
+		let repo: TempRepo;
+		let result: RunResult;
+
+		beforeAll(() => {
+			repo = repoWithBase();
+			writeWorktreeFile(repo, ESCAPED_MESSAGE_FILE, 'add: a\n\nNo line.\n');
+			result = runEntry(repo, 'check-commit-message.mjs', [
+				ESCAPED_MESSAGE_FILE,
+			]);
+		});
+		afterAll(() => removeTempRepo(repo));
+
+		it('prints the path escaped in the settings-line error', () => {
+			expect(result.stderr).toContain(
+				'error [settings-line] .git/message\\u{1b}[31m:',
+			);
+		});
+
+		it('prints no raw escape character', () => {
+			expect(result.stderr).not.toContain('\u001b');
+		});
+	});
+
 	describe('the bypass', () => {
 		let repo: TempRepo;
 		let bare: TempRepo;
@@ -781,6 +828,24 @@ function commitWith(
 	);
 }
 
+function runEntryFrom(
+	repo: TempRepo,
+	directory: string,
+	args: string[],
+	extraEnv: Record<string, string>,
+): RunResult {
+	const result = spawnSync(process.execPath, [ENTRY, ...args], {
+		cwd: path.join(repo.worktree, directory),
+		env: { ...isolatedEnvironment(repo), ...extraEnv },
+		encoding: 'utf8',
+	});
+	return {
+		status: result.status,
+		stdout: result.stdout,
+		stderr: result.stderr,
+	};
+}
+
 function commitWithoutAdd(
 	repo: TempRepo,
 	paths: string[],
@@ -810,6 +875,10 @@ const RULINGS_TABLE = [
 ].join('\n');
 const MISQUOTED = `add: a\n\n${SETTINGS}\n\nRulings: S4b-R11 "Wave bar: Confirm (Recommended)" (2026-10-05).\n`;
 const MATCHED = `add: b\n\n${SETTINGS}\n\nRulings: S4b-R11 "Confirm (Recommended)" (2026-10-05).\n`;
+
+const ESCAPED_MESSAGE_FILE = '.git/message\u001b[31m';
+
+const ENTRY = path.resolve(__dirname, '..', 'check-commit-message.mjs');
 
 // WHY the marker is assembled: a test file whose source carried the marker
 // whole would itself hold a pin, and removing it later would trip the very

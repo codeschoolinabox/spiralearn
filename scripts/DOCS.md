@@ -50,15 +50,15 @@ the shared leaves' ([§ Shared leaves](#shared-leaves)), imported one way.
 ### Phases
 
 1. **Load** — the thin entry reads the working-tree corpus and the corpus at
-   `HEAD` (the baseline for the headings comparison). A corpus path that cannot
-   be read, a corpus glob that matches nothing, or a failed `HEAD` read is an
-   error (exit 1) — never a silent skip. It also reads the changed lines: git's
-   plumbing diff of the working tree against `HEAD` over the corpus paths, or
-   over the paths given after `--` — a raw listing and a zero-context patch of
-   the same command — through the unified-diff reading in `lib/shared/`, plus
-   every line of each untracked corpus document git lists. A failed diff read is
-   an error (exit 1); a document whose file was rewritten unchanged has no
-   changed line.
+   `HEAD` (the baseline for the headings comparison, quote-orphaned and the
+   review packet). A corpus path that cannot be read, a corpus glob that matches
+   nothing, or a failed `HEAD` read is an error (exit 1) — never a silent skip.
+   It also reads the changed lines: git's plumbing diff of the working tree
+   against `HEAD` over the corpus paths, or over the paths given after `--` — a
+   raw listing and a zero-context patch of the same command — through the
+   unified-diff reading in `lib/shared/`, plus every line of each untracked
+   corpus document git lists. A failed diff read is an error (exit 1); a
+   document whose file was rewritten unchanged has no changed line.
 2. **Parse** — one shared implementation reduces each document to a parsed
    document: fenced code blocks are BLANKED IN PLACE (line numbering is
    preserved end-to-end — every reported line refers to the file as it exists on
@@ -76,7 +76,9 @@ the shared leaves' ([§ Shared leaves](#shared-leaves)), imported one way.
    the repo's NodeNext import convention writes `.js` specifiers for `.ts`
    sources. It also makes the two listings, both pure, from the parsed documents
    and the changed lines: the bare citations, each with its cited file, and the
-   published commands. Load and Resolve are the ONLY phases that touch the
+   published commands. And it outlines the parsed documents and the baseline's,
+   both pure: their sections and blocks, each link resolved against its own
+   corpus, each quoted span. Load and Resolve are the ONLY phases that touch the
    filesystem, git, `package.json`, or a process.
 4. **Check** — each check (links, roster, claims, headings) maps parsed
    documents plus the snapshot to findings (the headings check consumes the
@@ -84,10 +86,14 @@ the shared leaves' ([§ Shared leaves](#shared-leaves)), imported one way.
    facts). The frontmatter check reads the documents raw; the bare-citations
    check reads the bare citations plus the cited files' headings; the
    not-yet-ruled check reads parsed HUMANS.md plus its changed lines; the
-   published-commands check reads the listed commands, and runs none. Checks are
-   pure: same input, same findings; they never import fs/git/process — all
-   ground truth arrives as the snapshot's data, the baseline corpus, the changed
-   lines, or the listings.
+   published-commands check reads the listed commands, and runs none. The
+   stale-pointer checks — quote-source, quote-orphaned, stub-target,
+   canonical-claim, positional, self-link — read the outlined documents,
+   quote-orphaned the baseline's beside them; only under `--packet`, the review
+   packet's two listings read both and judge nothing. Checks are pure: same
+   input, same findings; they never import fs/git/process — all ground truth
+   arrives as the snapshot's data, the baseline corpus, the changed lines, the
+   listings, or the outlined documents.
 5. **Report** — findings merge and print grouped by document, in corpus order
    then line order, every path and message escaped; any error-severity finding
    sets exit 1, advisories never do.
@@ -118,6 +124,13 @@ flowchart TD
     C -->|list code-span commands on changed lines| PC[published commands]
     L -->|list code-span commands on changed lines| PC
     PC -->|published-commands check: the listing, none run| D
+    C -->|outline: blocks, sections, links resolved, quoted spans| O[outlined documents]
+    H -->|shared parse, then outline| BO[baseline outlined]
+    O -->|quote-source, stub-target, canonical-claim, positional, self-link| D
+    O -->|quote-orphaned: a source lost since the baseline| D
+    BO -->|quote-orphaned: a source lost since the baseline| D
+    O -->|only under --packet: moved-positional, claim-inbound| D
+    BO -->|only under --packet: moved-positional, claim-inbound| D
     D -->|merge, group by document, escape| E[report]
     E -->|any error severity| F[exit 1]
     E -->|advisories only, or clean| G[exit 0]
@@ -149,11 +162,13 @@ flowchart TD
 ### Constraints
 
 - Checks are pure functions over parsed documents (raw documents, for the
-  frontmatter check) plus the snapshot, the changed lines or the listings — Load
-  and Resolve (the entry) own all ground-truth access (fs, git, `package.json`,
-  `node_modules/.bin`, processes); the snapshot, the changed lines and the
-  listings are plain data (no live resolvers), so fixtures are literals and
-  checks judge without looking anything up.
+  frontmatter check; outlined documents, for the stale-pointer checks) plus the
+  snapshot, the changed lines or the listings — Load and Resolve (the entry) own
+  all ground-truth access (fs, git, `package.json`, `node_modules/.bin`,
+  processes); the snapshot, the changed lines, the listings and the outlined
+  documents are plain data (no live resolvers — a link's resolution names a path
+  and a section index, never an object), so fixtures are literals and checks
+  judge without looking anything up.
 - The changed lines come from git's plumbing, never its porcelain, because a
   porcelain diff's configuration — an external diff, a text filter, rename
   detection, colour, other path prefixes — can reshape a patch: the raw listing
@@ -168,27 +183,42 @@ flowchart TD
   would otherwise widen the diff. A listing record with no patch section — a
   file rewritten unchanged, which the non-cached plumbing lists by its stat
   alone — has no changed line and is no failure.
-- Every git call the entry makes runs as `git -c core.fsmonitor=false …`, so a
-  repository's configured file-system monitor never runs, and its output is read
-  whole (`maxBuffer: Infinity`), so a corpus-wide reflow's patch, or a large
-  document at `HEAD`, never overflows the read into a false exit 1.
-  `git check-ignore` refuses `--literal-pathspecs` (measured, git 2.39.5:
-  "pathspec magic not supported by this command"), so each path goes to its
-  stdin prefixed `./` and comes back with the prefix stripped: a missing-path
-  candidate whose first character is a colon is then a path, where read bare it
-  is pathspec magic and git's fatal error ends the whole run (measured on the
-  entry at `HEAD`).
-- The Resolve phase checks a candidate on disk, and asks `git check-ignore`
-  about a missing one, only when the candidate matches the claims check's path
-  charset (`PATH_CHARSET`, `lib/check-governance/claims.mjs`), stays inside the
+- Every git call the entry makes runs as
+  `git --no-replace-objects -c core.fsmonitor=false …`, so a repository's
+  configured file-system monitor never runs, and no local replace ref swaps the
+  commit, tree or blob a read at `HEAD` sees — without it, `cat-file`, `ls-tree`
+  and the patch read a replacement while `rev-parse` still names the original
+  commit, and a replaced blob's patch pairs its original `index` line with the
+  replacement's lines, which the unified-diff reading's pairing cannot catch;
+  `ls-files` and `check-ignore` read no object and are unchanged by it
+  (measured, git 2.39.5). Its output is read whole (`maxBuffer: Infinity`), so a
+  corpus-wide reflow's patch, or a large document at `HEAD`, never overflows the
+  read into a false exit 1. `git check-ignore` refuses `--literal-pathspecs`
+  (measured, git 2.39.5: "pathspec magic not supported by this command"), so
+  each path goes to its stdin prefixed `./` and comes back with the prefix
+  stripped: a missing-path candidate whose first character is a colon is then a
+  path, where read bare it is pathspec magic and git's fatal error ends the
+  whole run (measured on the entry at `HEAD`).
+- The Resolve phase checks a candidate on disk only when it stays inside the
   repository — not absolute, and no `..` step climbing above the top level — and
-  has no symbolic link among its leading folders. Any other candidate is neither
-  read nor asked, so it reads as missing and not ignored; for a token climbing
-  above the top level, its document-resolved form, which stops at the top level,
+  has no symbolic link among its leading folders; it asks `git check-ignore`
+  about a missing one only when the candidate also matches the claims check's
+  path charset (`PATH_CHARSET`, `lib/check-governance/path-charset.mjs`, which
+  the claims check imports). A candidate outside those bounds is neither read
+  nor asked, so it reads as missing and not ignored; for a token climbing above
+  the top level, its document-resolved form, which stops at the top level,
   stands for it. Git exits 128 on a path outside the repository ("is outside
   repository") and on one beyond a symbolic link ("is beyond a symbolic link"),
   which ends the whole run (measured, git 2.39.5, on the entry at `HEAD`); and
-  the existence check would otherwise read outside the repository.
+  the existence check would otherwise read outside the repository. The charset
+  bounds only what git is asked — a NUL in a name splits `check-ignore`'s `-z`
+  record in two (measured, git 2.39.5), and only the claims check, which reads
+  the charset's tokens alone, reads what git answers. The file system reads a
+  name holding `+`, `%` or a leading `:` as written, so a link to an existing
+  `a+b.md` is not dead, and one holding a NUL reads as missing (measured, node
+  22.18.0 on macOS: `existsSync` false, the reads throwing). A name outside
+  ASCII was measured on APFS only, which opens a file by either Unicode
+  normalization — a stated restriction, not a silent one.
 - The working-tree side of the patch passes through git's conversion, so a clean
   filter that a committed `.gitattributes` names runs; its program comes only
   from the git config of whoever runs the checker — a commit can name a filter,
@@ -204,8 +234,26 @@ flowchart TD
   [README.md § Scope of each check](./README.md#scope-of-each-check) — the
   claims check implements it verbatim.
 - One parse, one term-extraction implementation — shared by every check and by
-  `--migration` — and one paragraph split, shared by the two listings; one place
-  to fix false negatives.
+  `--migration` — and one paragraph split, shared by the two listings and the
+  outline; one place to fix false negatives.
+- The stale-pointer checks judge the whole corpus, never the changed lines only:
+  a pointer goes stale when the text it points at moves or changes, not when its
+  own line does. So quote-source, an error, fails CI wherever a quote has lost
+  its cited section, and a peer's move in a shared tree can raise one in an
+  author's run. quote-orphaned reads a source lost between `HEAD` and the
+  working tree, so on a clean checkout it reports nothing; `-- <path>` limits
+  neither it nor the review packet, which read the whole working corpus against
+  `HEAD`, a peer's change included.
+- Where a quote's source, a stub's target or a home claim's place is looked for,
+  only the corpus is searched, never `src/` or another document outside it:
+  content trees hold, as they stand, phrases a governance quote has lost
+  ("Written prospectively in Phase 0." in a `src/` `DOCS.md`), so a wider search
+  would hide the loss.
+- The arguments: `--migration` as the first argument selects the loss-lister;
+  otherwise only `--packet`, once, and `-- <path>…` are read
+  (`lib/check-governance/checker-args.mjs`), and any other argument before `--`
+  fails closed — exit 1, its cause escaped — so a mistyped flag never runs the
+  checker without it.
 - Fence blanking preserves line numbering end-to-end; inline code spans never
   span lines.
 - **Slug contract** (links check): lowercase; drop every character outside
@@ -292,7 +340,14 @@ flowchart TD
   in `.claude/skills/**` documents, placeholder/home-path/matching-glob tokens,
   bare citations inside a link, a code span or double quotes and one-capital
   cited texts, documents neither agent nor skill in frontmatter, one-word code
-  spans in the published-command listing) is named in the check that skips it.
+  spans in the published-command listing; in the stale-pointer checks, a link
+  that leaves the corpus or names a dead fragment — the links check's — a quote
+  inside the section it cites, a stub link inside a contents section or a block
+  that says it forwards, a home claim whose link names a whole document rather
+  than a section, or whose phrase names no heading or more than one, a link in a
+  heading line or outside citation position in self-link; in the review packet,
+  a sentence under eight words and a claim from inside the section it claims
+  about) is named in the check that skips it.
 - `RepoSnapshot.existingPaths` is deliberately a `Set`: the snapshot is
   single-process, never serialized across a boundary, and never frozen by helper
   — "plain data" means no live resolvers, not JSON-primitives-only.
@@ -307,6 +362,16 @@ flowchart TD
   code spans — the parse, the bare-citation finder and the published-command
   listing — so a span after one can be missed; a stated restriction, not a
   silent one.
+- The stale-pointer checks' stated restrictions, not silent ones: only straight
+  double quotes are read as quotes; a block blanks a line-start `>` where a
+  paragraph keeps it; a link whose text wraps across lines is read by these
+  checks and not by the links check, which reads single-line links; a quote is
+  joined to a link only through connecting words, so one attributed in looser
+  prose is not judged; a "below" or "above" is judged only after a link to a
+  section of the same document or a named table row; a self-link written as a
+  noun in its sentence is not reported; and the governance-advisory hook relays
+  the edited document's findings, while a stale pointer is reported on the
+  document that points.
 - Glob handling covers `*`, `**`, and `?` only; brace-alternation tokens
   (`*.{ts,tsx}` forms) fall outside the path charset and are ignored by the
   claims check — a stated restriction, not a silent one (one such token exists
@@ -337,19 +402,20 @@ flowchart TD
   AGENTS.principal.md), with three stated exemptions — no deep-freeze helper
   (`@utils` is not reachable from `scripts/`; outputs stay internal), the shared
   pure modules (the parse, the slugger, the term-extraction core, the paragraph
-  split) are exported and tested directly rather than only through a consuming
-  check (these are tooling scripts, not product modules, so the
-  test-through-the-public-export rule is deliberately relaxed at module grain —
-  a check's internal helpers still stay unexported and are tested through the
-  check), and each folder's typedefs live in its one `types.mjs` rather than in
-  a folder of one-type files
+  split, the outline and its leaves) are exported and tested directly rather
+  than only through a consuming check (these are tooling scripts, not product
+  modules, so the test-through-the-public-export rule is deliberately relaxed at
+  module grain — a check's internal helpers still stay unexported and are tested
+  through the check), and each folder's typedefs live in its one `types.mjs`
+  rather than in a folder of one-type files
   ([`conventions` § 2. Type Location Convention](../.claude/skills/conventions/codebase-conventions.md#2-type-location-convention)):
   a JSDoc typedef in an `.mjs` file has no `export default` form.
 
 ### Out of scope
 
 - Intent judgment — whether governance prose is wise stays with reviewers and
-  humans; the checker only verifies that what prose names exists.
+  humans; the checker only verifies that what prose names exists, and that its
+  pointers still land on what they claim.
 - Style and formatting — the linters own them.
 - Measuring repo state (node version, tsc counts, lint counts) — that is the
   measured-facts oracle's job, a separate bounded context (next section).
@@ -363,6 +429,10 @@ flowchart TD
   the checker lists, it does not judge them.
 - Which file a citation means when its sentence leaves it undetermined — the
   advisory sends the author to look.
+- The stale pointers only a reader can judge — a pronoun or "the rest of the
+  sentence" with no antecedent, a link the change dropped, whether a home is
+  complete or the right one, a bare "→ DEV.md" — the author's and the
+  reviewers'; the review packet points at some and judges none.
 
 ## Measured-facts oracle
 

@@ -46,8 +46,9 @@
  *   file below `.claude/agents/`, a missing reviewer, a frontmatter that is
  *   absent, does not parse, holds a `<<` merge key, or whose `name` or
  *   `description` is not text).
- * @property {'links'|'roster'|'claims'|'headings'|'frontmatter'|'bare-citations'|'not-yet-ruled'|'published-commands'} check
- *   Reporting check.
+ * @property {'links'|'roster'|'claims'|'headings'|'frontmatter'|'bare-citations'|'not-yet-ruled'|'published-commands'|'quote-source'|'quote-orphaned'|'stub-target'|'canonical-claim'|'positional'|'self-link'|'moved-positional'|'claim-inbound'} check
+ *   Reporting check (`moved-positional` and `claim-inbound` are the review
+ *   packet's, listed only under `--packet`).
  * @property {Severity} severity
  * @property {string} message Human-readable description naming the offending
  *   token and what was expected — or, for an advisory that judges nothing,
@@ -67,6 +68,75 @@
  * @property {{ line: number, offset: number }[]} starts Each of its lines, in
  *   order: the 1-based line number, and the offset in `text` where that
  *   line's text begins.
+ *
+ * @typedef {object} OutlinedDocument A parsed document read for its
+ *   pointers (`outline-documents.mjs` gives the rule).
+ * @property {string} path Repo-relative path of the corpus file.
+ * @property {Section[]} sections One per heading, in order.
+ * @property {Block[]} blocks One per paragraph of its lines with each
+ *   line-start `>` run blanked, in order.
+ *
+ * @typedef {object} Section One heading and the lines under it.
+ * @property {string} text The heading's text, as the parse lists it.
+ * @property {number} level Its count of `#`.
+ * @property {number} line 1-based line of the heading.
+ * @property {number} end The line of the next heading of the same or a
+ *   higher level, or one past the last line: the section runs from `line`
+ *   up to `end`, its child sections included.
+ * @property {number} ownEnd The line of the next heading of any level, or
+ *   one past the last line: the section's own text stops at its first child.
+ * @property {string} slug Its GitHub slug (`slugger.mjs`), repeats counted.
+ * @property {string} prose Its blocks up to `end`, as `normalize-prose.mjs`
+ *   gives them, joined by one space.
+ * @property {string} ownProse The same, up to `ownEnd`.
+ *
+ * @typedef {object} Block One paragraph of an outlined document.
+ * @property {'heading'|'row'|'item'|'para'} kind A heading line, a table
+ *   row, a list item or any other paragraph.
+ * @property {string} text The paragraph's text (`Paragraph.text`).
+ * @property {{ line: number, offset: number }[]} starts As `Paragraph.starts`.
+ * @property {string} codeBlanked `text` with each line's code spans blanked
+ *   (`blank-code-spans.mjs`), the same length.
+ * @property {string} prose `text`, normalized as `normalize-prose.mjs` gives
+ *   it.
+ * @property {string} unquotedProse `text` with every quoted span blanked,
+ *   then normalized the same way.
+ * @property {number | null} sectionIndex The innermost section holding its
+ *   first line, as an index into `sections`; null above the first heading.
+ * @property {BlockLink[]} links Its inline links, code spans excluded.
+ * @property {QuotedSpan[]} quotedSpans Its straight double-quoted spans, of
+ *   any length, code spans excluded (a quote is one of four or more words).
+ *
+ * @typedef {object} BlockLink An inline `[text](target)` link in a block.
+ * @property {string} text The link text as written.
+ * @property {string} target
+ * @property {number} start Offset of its `[` in the block's `text`.
+ * @property {number} end Offset just past its `)`.
+ * @property {number} line 1-based line holding its `[`.
+ * @property {LinkResolution} resolution
+ *
+ * @typedef {object} LinkResolution Where a link lands in the corpus.
+ * @property {'external'|'out-of-corpus'|'dead-fragment'|'file'|'section'} status
+ * @property {string | null} path The repo-relative path it resolves to;
+ *   null when external.
+ * @property {string | null} fragment The target's fragment, without its
+ *   `#`; null when it has none or is external.
+ * @property {number | null} sectionIndex Index into that document's
+ *   `sections` when `status` is `'section'`; null otherwise.
+ *
+ * @typedef {object} QuotedSpan A straight double-quoted span in a block.
+ * @property {string} text The text between its quote marks.
+ * @property {number} start Offset of its opening `"` in the block's `text`.
+ * @property {number} end Offset just past its closing `"`.
+ * @property {number} line 1-based line holding its opening `"`.
+ * @property {number} words Its word count (`count-words.mjs`).
+ * @property {string[]} fragments Its pieces between ellipses, normalized,
+ *   their edge punctuation dropped — what a source must hold, in order.
+ *
+ * @typedef {object} CheckerArgs The checker's arguments, `--migration`
+ *   aside (`checker-args.mjs` gives the rule).
+ * @property {boolean} packet Whether `--packet` was given.
+ * @property {string[] | null} paths The paths after `--`; null when none.
  *
  * @typedef {object} BareCitation One `§ <cited text>` on a changed line,
  *   outside code spans, links and double quotes.

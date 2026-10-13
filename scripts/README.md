@@ -13,7 +13,7 @@ repo. Nothing here ships with the Docusaurus site build.
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | `lint-all.mjs`              | Compound linter: eslint (code + `.mdx`), markdownlint-cli2, ls-lint                                                                         | `npm run lint`                                                                |
 | `lint-fix-study-lenses.mjs` | The one sanctioned, scoped autofix (study-lenses tree only)                                                                                 | `npm run lint:fix:study-lenses`                                               |
-| `check-governance.mjs`      | Governance checker: verifies the governance corpus keeps naming things that exist                                                           | `npm run check:governance`                                                    |
+| `check-governance.mjs`      | Governance checker: verifies the governance corpus keeps naming things that exist, and that its pointers still land on what they claim      | `npm run check:governance`                                                    |
 | `repo-facts.mjs`            | Measured-facts oracle: prints the numbers governance keeps misquoting, live                                                                 | `npm run repo:facts`                                                          |
 | `check-staged-format.mjs`   | Staged-format checker: the pre-commit and pre-merge-commit prettier check                                                                   | `npm run check:staged-format`                                                 |
 | `check-commit-message.mjs`  | Commit-message checker: the commit-msg check of the settings line, pin removals, the word ceiling, ruling labels, review and pass lines     | `npm run check:commit-message`                                                |
@@ -84,9 +84,13 @@ The checker guards against governance rot: prose that names npm scripts, tools,
 paths, anchors or headings that no longer exist, an agent roster that misnames
 an agent or has lost its reviewer, and an agent or skill frontmatter the harness
 would read otherwise than YAML does. It judges existence and consistency, never
-intent or style. On the lines a change adds or edits it also lists, judging
-nothing, the commands the prose publishes — running none of them — and
-HUMANS.md's "Not yet ruled" marks, for the author's own check.
+intent or style. It also judges the pointers prose is left holding when the text
+they point at moves or changes: a quote its cited section no longer says, a link
+landing on a forwarding stub, a home claim whose place only forwards, a "below"
+or "above" on the wrong side, a link to the section it sits in. On the lines a
+change adds or edits it also lists, judging nothing, the commands the prose
+publishes — running none of them — and HUMANS.md's "Not yet ruled" marks, for
+the author's own check; with `--packet` it lists the review packet as well.
 
 ### Ubiquitous language
 
@@ -107,7 +111,8 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
   parsing found: npm script names, bin tool names, existing paths, headings of
   referenced targets, matching globs. The checks' only window onto the repo.
 - **baseline** — the corpus as it reads at `HEAD`; the headings check diffs the
-  working corpus against it.
+  working corpus against it, and quote-orphaned and the review packet read it
+  beside the working corpus.
 - **changed line** — a line the change adds or edits: an **added line** of the
   unified-diff reading ([§ Shared leaves](#shared-leaves)), read from git's own
   diff of the working tree against `HEAD` (not of the index), through its
@@ -116,11 +121,13 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
   published-commands checks read only these; every other check reads the whole
   corpus.
 - **check** — one verification over the corpus (links, roster, frontmatter,
-  claims, headings, bare-citations, not-yet-ruled, published-commands),
-  implemented as pure functions. "Check" deliberately avoids "module", which
-  this repo's governance uses for source directories documented by their own
-  README/DOCS/types — this checker's live here at `scripts/`; those eight are
-  its checks.
+  claims, headings, bare-citations, not-yet-ruled, published-commands,
+  quote-source, quote-orphaned, stub-target, canonical-claim, positional,
+  self-link — and, only under `--packet`, the review packet's moved-positional
+  and claim-inbound), implemented as pure functions. "Check" deliberately avoids
+  "module", which this repo's governance uses for source directories documented
+  by their own README/DOCS/types — this checker's live here at `scripts/`; those
+  are its checks.
 - **fenced block** — the lines between a first line that is exactly `---` and
   the next line that is exactly `---`, opening an agent definition or a skill.
   **frontmatter** is what the harness reads of it: the harness ends the
@@ -140,6 +147,38 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
   (Far-context homonym note: the commit-message checker's "paragraph" — a run of
   a message's lines that only a blank line ends — is that context's own, scoped
   by section.)
+- **outlined document** — a parsed document read for its pointers: its sections,
+  its blocks, each link resolved against the corpus, and each quoted span (its
+  exact rule: `lib/check-governance/outline-documents.mjs`).
+- **section** — a heading and the lines under it, up to the next heading of the
+  same or a higher level; its **own text** stops at its first child heading.
+  (Not a patch's **sections** of [§ Shared leaves](#shared-leaves), which pair
+  with a raw listing's records.)
+- **block** — a paragraph of a document's lines with each line-start `>` run
+  blanked first, so a blockquote's lines read as prose; it holds its links, its
+  quoted spans and the section it sits in. (Not the **fenced block** of an agent
+  or a skill.)
+- **quoted span** — the text between two straight double quotes in a block, of
+  any length, outside code spans; a **quote** is a quoted span of four or more
+  words.
+- **forwarding stub** — a section with no child section whose body is one link
+  and at most a few other words (`Moved to the [x skill](…).`); its exact rule:
+  `lib/check-governance/stub-link.mjs`.
+- **home claim** — a sentence naming one place as where something is stated, by
+  a phrase such as "argued in", "stated once in" or "lives in" before a link, or
+  "argued where the … is stated" naming a heading; the full list:
+  `lib/check-governance/canonical-claim.mjs`.
+- **connecting words** — the words that may join a quote to a link for
+  quote-source to read the link as the quote's source, such as `'s`, "says",
+  "in" or "per"; the full list: `lib/check-governance/quote-sources.mjs`.
+- **citation position** — where a link stands as a citation rather than as a
+  noun in its sentence: such as just after an opening parenthesis or after a
+  citing word like "see" or "per"; the full rule:
+  `lib/check-governance/self-link.mjs`.
+- **review packet** — under `--packet` only: items no check judges and a re-read
+  should confirm before review — a sentence the change moved that carries a
+  position word, and a claim about a section the change rewrote; it judges
+  nothing.
 - **published command** — a code span of two or more words whose first word is a
   command word
   ([§ Recognition rules — published commands](#recognition-rules--published-commands)):
@@ -152,9 +191,9 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
 - **escape** — the one step every line the checker prints passes through
   ([§ Shared leaves](#shared-leaves)).
 - **finding** — one violation a check reports, or one item a check that judges
-  nothing lists (a "Not yet ruled" mark, a published command): path, line,
-  reporting check, severity, message. (Distinct from the AR protocol's
-  "findings", which are human-reviewer output.)
+  nothing lists (a "Not yet ruled" mark, a published command, a review-packet
+  item): path, line, reporting check, severity, message. (Distinct from the AR
+  protocol's "findings", which are human-reviewer output.)
 - **severity** — `error` (sets exit 1) or `advisory` (reported, never affects
   the exit code). A third vocabulary on purpose: AR reviews use
   BLOCKER/IMPORTANT/MINOR and linters use error/warning; `advisory` matches the
@@ -169,7 +208,9 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
   `git <verb>` in an AGENTS file. Claims must name things that exist. (Narrower
   than a repo-state claim in
   [DEV.md § Sourced claims](../DEV.md#sourced-claims)'s sense — this is only the
-  mechanically checkable subset.)
+  mechanically checkable subset. Not a **home claim**, nor what a sentence
+  claims of a section in the review packet's claim-inbound: both read prose, not
+  backticked tokens.)
 - **extracted term** — what the shared term-extraction core pulls from a
   document: a heading, bold term, backticked token, or Mermaid node label, with
   its line.
@@ -286,6 +327,39 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
 - **published-commands** — advisory only: each published command on a changed
   line, listed; the author runs by hand only each one that is the evidence for a
   claim and read-only. The checker runs none.
+- **quote-source** — a quote joined to a link by connecting words only
+  (`[§ X](#x)'s "…"`, `as [§ X](#x) says: "…"`) must still stand in the section
+  the link cites, its child sections included — in the whole document when the
+  link has no fragment. One that does not is an error, its message naming where
+  the words stand now, if anywhere. A quote inside the section it cites is
+  skipped. Its exact rule: `lib/check-governance/quote-sources.mjs`.
+- **quote-orphaned** — advisory: a quote, cited or not, whose words stood
+  unquoted in the baseline and stand unquoted nowhere in the working corpus; one
+  finding per quote, quote-source's first. Same file.
+- **stub-target** — advisory: a link landing on a forwarding stub, its message
+  naming the stub's own target — a chain of stubs followed — written from the
+  linking document. A link in a "Contents" section, or in a block that says it
+  forwards, is skipped. Its exact rule: `lib/check-governance/stub-target.mjs`.
+- **canonical-claim** — advisory: a home claim whose place is a forwarding stub,
+  or whose own text makes the same claim of another place; its message names
+  that place. Its exact rule: `lib/check-governance/canonical-claim.mjs`.
+- **positional** — advisory: a link to a section of the same document, or "the
+  `x` row" (a table row whose first cell is `x`), followed closely by "below" or
+  "above", where the section or the row sits on the other side, or no such row
+  is left. A generic "the … below" is not judged. Its exact rule:
+  `lib/check-governance/positional.mjs`.
+- **self-link** — advisory: a link in citation position to the innermost section
+  it sits in — text that moved to the place it pointed at. A link naming its own
+  section as a noun in its sentence is not one. Its exact rule:
+  `lib/check-governance/self-link.mjs`.
+- **review packet** — advisory, only under `--packet`: **moved-positional**
+  lists each sentence the change moved to another section that carries a
+  position word — such as "above", "below" or "this section" — or a link into
+  its own document, with how many of its old neighbours on that side came along;
+  **claim-inbound** lists each sentence that claims something of a section whose
+  own text the change rewrote, with that section's opening words. They judge
+  nothing. Their exact rules: `lib/check-governance/moved-positional.mjs` and
+  `lib/check-governance/claim-inbound.mjs`.
 
 ### Recognition rules — bare citations
 
@@ -335,17 +409,24 @@ HUMANS.md's "Not yet ruled" marks, for the author's own check.
 
 - Full check: `npm run check:governance` — exit 1 on any error-severity finding;
   advisories print but never fail the run.
-- `node scripts/check-governance.mjs [-- <path>…]` — the paths after `--` limit
-  the changed lines to them (an untracked corpus document counts only when
-  given); every other check still reads the whole corpus. Without them the
-  changed lines are every uncommitted change in the working tree — a peer's
-  included, in a shared tree, so a peer's published commands are listed too.
-  Nothing runs either way: the governance-advisory hook runs the checker on
-  every corpus edit, so no line of a document runs with nobody in the loop.
+- `node scripts/check-governance.mjs [--packet] [-- <path>…]` — the paths after
+  `--` limit the changed lines to them (an untracked corpus document counts only
+  when given); every other check still reads the whole corpus, and
+  quote-orphaned and the review packet the whole working corpus against `HEAD`.
+  Without them the changed lines are every uncommitted change in the working
+  tree — a peer's included, in a shared tree, so a peer's published commands are
+  listed too. `--packet`, given once, adds the review packet's items to the
+  report; it is local only — CI and the governance-advisory hook never pass it.
+  Any other argument before `--` is refused: exit 1, its cause on stderr,
+  escaped. Nothing runs either way: the governance-advisory hook runs the
+  checker on every corpus edit, so no line of a document runs with nobody in the
+  loop.
 - On a clean checkout — CI's — there are no changed lines, so the
   bare-citations, not-yet-ruled and published-commands checks report nothing
   there: they guard the author's change before it is committed, never the
-  committed corpus.
+  committed corpus. The working corpus equals its baseline there too, so
+  quote-orphaned reports nothing either. The other stale-pointer checks judge
+  the whole corpus, so a quote-source error fails CI.
 - Migration loss-lister:
   `node scripts/check-governance.mjs --migration <src>@<ref> <dest...>` — reads
   the source at the git ref (split on the LAST `@`), the destinations from the
@@ -366,15 +447,19 @@ loss-lister does not discharge the list of what was dropped.**
 ### Tests
 
 Checker checks are tested in a `tests/` subdirectory beside the checks, run by
-the vitest `unit` project: `npm run test:unit scripts/`. Checks take parsed or
-raw documents plus an entry-built snapshot, the changed lines or the listings —
-their tests never touch the filesystem. The entry's git-dependent judgements —
-which missing paths git ignores, which lines changed (every line of an untracked
-corpus document included), that published commands are listed, and that its own
-lines print escaped — are pinned in `scripts/tests/check-governance.test.ts` in
-throwaway repositories (`scripts/tests/temp-repo.ts`) with no global excludes,
-as a fresh checkout or CI runner has; their environment drops any `CI` the test
-run inherited. The typedefs are load-bearing, not decorative:
+the vitest `unit` project: `npm run test:unit scripts/`. Checks take parsed, raw
+or outlined documents plus an entry-built snapshot, the changed lines or the
+listings — their tests never touch the filesystem. The entry's git-dependent
+judgements — which missing paths git ignores, which lines changed (every line of
+an untracked corpus document included), that published commands are listed, that
+its own lines print escaped, that quote-orphaned reads a source lost since
+`HEAD`, that `--packet` adds the packet and an unknown argument is refused, that
+a replace ref changes nothing the baseline or the changed lines read, and that a
+link to an existing file whose name holds a character outside the path charset
+(`a+b.md`) is not dead — are pinned in `scripts/tests/check-governance.test.ts`
+in throwaway repositories (`scripts/tests/temp-repo.ts`) with no global
+excludes, as a fresh checkout or CI runner has; their environment drops any `CI`
+the test run inherited. The typedefs are load-bearing, not decorative:
 `npm run typecheck:scripts` (a `checkJs` pass over `scripts/**`) enforces them;
 it runs standalone and is deliberately not part of `npm run validate` or
 `lint-all.mjs`.

@@ -9,6 +9,8 @@
  * @typedef {import('./types.mjs').ExtractedTerm} ExtractedTerm
  */
 
+import blankCodeSpans from './blank-code-spans.mjs';
+
 /**
  * @param {CorpusDocument} document
  * @returns {ParsedDocument}
@@ -100,16 +102,6 @@ function extractTokens(lines) {
 		}
 	});
 	return tokens;
-}
-
-/**
- * @param {string} line
- * @returns {string} The line with code spans blanked, length preserved.
- */
-function blankCodeSpans(line) {
-	return line
-		.replace(/``.+?``/g, (span) => ' '.repeat(span.length))
-		.replace(/`[^`]*`/g, (span) => ' '.repeat(span.length));
 }
 
 /**

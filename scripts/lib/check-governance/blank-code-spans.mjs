@@ -17,9 +17,22 @@
  * - **Stated limit** — a backslash before a backtick escapes nothing: it reads
  *   as a backtick (scripts/DOCS.md § Constraints).
  *
- * @param {string} _line One line, no line break in it.
+ * @param {string} line One line, no line break in it.
  * @returns {string}
  */
-export default function blankCodeSpans(_line) {
-	throw new Error('blankCodeSpans: not implemented');
+export default function blankCodeSpans(line) {
+	// WHY `.`: without the `s` flag it matches every character but a line
+	// terminator — with no newline in the line, a carriage return, U+2028 or
+	// U+2029 — so a double span never closes across one; the lazy `+?` closes
+	// it at the first two adjacent backticks after its first character.
+	const doublesBlanked = line.replace(/``.+?``/g, blankSpan);
+	return doublesBlanked.replace(/`[^`]*`/g, blankSpan);
+}
+
+/**
+ * @param {string} span
+ * @returns {string} One space per character of the span.
+ */
+function blankSpan(span) {
+	return ' '.repeat(span.length);
 }

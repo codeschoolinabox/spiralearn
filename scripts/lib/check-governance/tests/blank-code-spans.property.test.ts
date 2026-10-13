@@ -11,7 +11,7 @@ function lineArbitrary() {
 }
 
 describe('blankCodeSpans', () => {
-	it.skip('keeps the length of the line', () => {
+	it('keeps the length of the line', () => {
 		fc.assert(
 			fc.property(lineArbitrary(), (line) => {
 				expect(blankCodeSpans(line)).toHaveLength(line.length);
@@ -19,7 +19,7 @@ describe('blankCodeSpans', () => {
 		);
 	});
 
-	it.skip('changes a character only into a space', () => {
+	it('changes a character only into a space', () => {
 		fc.assert(
 			fc.property(lineArbitrary(), (line) => {
 				const blanked = blankCodeSpans(line);
@@ -33,7 +33,7 @@ describe('blankCodeSpans', () => {
 		);
 	});
 
-	it.skip('leaves at most one backtick', () => {
+	it('leaves at most one backtick', () => {
 		fc.assert(
 			fc.property(lineArbitrary(), (line) => {
 				expect(blankCodeSpans(line).split('`').length - 1).toBeLessThanOrEqual(
@@ -43,7 +43,7 @@ describe('blankCodeSpans', () => {
 		);
 	});
 
-	it.skip('changes nothing on a second pass', () => {
+	it('changes nothing on a second pass', () => {
 		fc.assert(
 			fc.property(lineArbitrary(), (line) => {
 				const once = blankCodeSpans(line);

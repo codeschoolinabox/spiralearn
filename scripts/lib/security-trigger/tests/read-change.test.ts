@@ -149,6 +149,34 @@ describe('readChange', () => {
 			).toThrow('nope.txt');
 		});
 
+		it('a given path holding an ESC that matches no record → the refusal names it raw', () => {
+			expect(() =>
+				readChange(
+					{ kind: 'staged' },
+					{ ...inRepo(repo), paths: ['\u001b[2J'] },
+				),
+			).toThrow(
+				expect.objectContaining({
+					name: 'Error',
+					message: expect.stringContaining('\u001b[2J'),
+				}),
+			);
+		});
+
+		it('a given path holding an ESC that matches no record → the refusal holds no \\u001b escape', () => {
+			expect(() =>
+				readChange(
+					{ kind: 'staged' },
+					{ ...inRepo(repo), paths: ['\u001b[2J'] },
+				),
+			).toThrow(
+				expect.objectContaining({
+					name: 'Error',
+					message: expect.not.stringContaining('\\u001b'),
+				}),
+			);
+		});
+
 		it('one real path beside one that matches no record → throws, naming the second', () => {
 			expect(() =>
 				readChange(
@@ -456,6 +484,8 @@ describe('readChange', () => {
 		let binaryLinkIndex: string;
 		let modifiedTextIndex: string;
 		let modifiedBinaryIndex: string;
+		let escTextIndex: string;
+		let escBinaryIndex: string;
 
 		beforeAll(() => {
 			repo = createTempRepo([]);
@@ -484,6 +514,12 @@ describe('readChange', () => {
 			]);
 			modifiedBinaryIndex = stageInto(repo, 'modified-binary-index', [
 				`100644,${binary},t.txt`,
+			]);
+			escTextIndex = stageInto(repo, 'esc-text-index', [
+				`100644,${text},p\u001b[2J.dat`,
+			]);
+			escBinaryIndex = stageInto(repo, 'esc-binary-index', [
+				`100644,${binary},p\u001b[2J.dat`,
 			]);
 		});
 		afterAll(() => removeTempRepo(repo));
@@ -558,6 +594,52 @@ describe('readChange', () => {
 					},
 				),
 			).toThrow('the patch adds lines');
+		});
+
+		it('a file holding an ESC the patch calls binary and the numstat counts → the refusal names it raw', () => {
+			expect(() =>
+				readChange(
+					{ kind: 'staged' },
+					{
+						cwd: repo.worktree,
+						env: environmentReadingIndexes(repo, [
+							escBinaryIndex,
+							escBinaryIndex,
+							escBinaryIndex,
+							escBinaryIndex,
+							escTextIndex,
+						]),
+					},
+				),
+			).toThrow(
+				expect.objectContaining({
+					name: 'Error',
+					message: expect.stringContaining('p\u001b[2J.dat'),
+				}),
+			);
+		});
+
+		it('a file holding an ESC the numstat calls binary and the patch adds lines to → the refusal names it raw', () => {
+			expect(() =>
+				readChange(
+					{ kind: 'staged' },
+					{
+						cwd: repo.worktree,
+						env: environmentReadingIndexes(repo, [
+							escTextIndex,
+							escTextIndex,
+							escTextIndex,
+							escTextIndex,
+							escBinaryIndex,
+						]),
+					},
+				),
+			).toThrow(
+				expect.objectContaining({
+					name: 'Error',
+					message: expect.stringContaining('p\u001b[2J.dat'),
+				}),
+			);
 		});
 
 		it('a modified file, not a type change, the numstat calls binary and the patch adds lines to → throws', () => {
@@ -1238,6 +1320,28 @@ describe('readChange', () => {
 			expect(() =>
 				readChange({ kind: 'commit', sha: 'f'.repeat(40) }, inRepo(repo)),
 			).toThrow('f'.repeat(40));
+		});
+
+		it('a sha holding an ESC → the refusal names it raw', () => {
+			expect(() =>
+				readChange({ kind: 'commit', sha: '\u001b[2J' }, inRepo(repo)),
+			).toThrow(
+				expect.objectContaining({
+					name: 'Error',
+					message: expect.stringContaining('\u001b[2J'),
+				}),
+			);
+		});
+
+		it('a sha holding an ESC → the refusal holds no \\u001b escape', () => {
+			expect(() =>
+				readChange({ kind: 'commit', sha: '\u001b[2J' }, inRepo(repo)),
+			).toThrow(
+				expect.objectContaining({
+					name: 'Error',
+					message: expect.not.stringContaining('\\u001b'),
+				}),
+			);
 		});
 
 		it('a sha of a NUL byte then 64 hex characters → throws the refusal', () => {

@@ -251,7 +251,7 @@ function diffCommit(sha, where) {
  */
 function refuseSha(sha) {
 	return new Error(
-		`readChange: ${JSON.stringify(sha)} is not the full object name of a commit with at most one parent`,
+		`readChange: "${sha}" is not the full object name of a commit with at most one parent`,
 	);
 }
 
@@ -290,7 +290,7 @@ function checkGivenPaths(paths, records) {
 	);
 	if (unmatched !== undefined) {
 		throw new Error(
-			`readChange: the path ${JSON.stringify(unmatched)} matches no record of the change`,
+			`readChange: the path "${unmatched}" matches no record of the change`,
 		);
 	}
 }
@@ -363,12 +363,12 @@ function markBinary(file, record, counts) {
 	}
 	if (file.isBinary && !counts.isBinary) {
 		throw new Error(
-			`readChange: the patch calls ${JSON.stringify(file.path)} binary, but the numstat counts its lines`,
+			`readChange: the patch calls "${file.path}" binary, but the numstat counts its lines`,
 		);
 	}
 	if (counts.isBinary && file.addedLines.length > 0) {
 		throw new Error(
-			`readChange: the numstat calls ${JSON.stringify(file.path)} binary, but the patch adds lines to it`,
+			`readChange: the numstat calls "${file.path}" binary, but the patch adds lines to it`,
 		);
 	}
 	return { ...file, isBinary };

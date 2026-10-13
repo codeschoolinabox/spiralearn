@@ -17,9 +17,35 @@
  */
 
 /**
- * @param {string[]} _args Everything after the script's path.
+ * @param {string[]} args Everything after the script's path.
  * @returns {CheckerArgs}
  */
-export default function parseCheckerArgs(_args) {
-	throw new Error('parseCheckerArgs: not implemented');
+export default function parseCheckerArgs(args) {
+	const dashes = args.indexOf('--');
+	const flags = dashes === -1 ? args : args.slice(0, dashes);
+	const given = dashes === -1 ? [] : args.slice(dashes + 1);
+
+	const refused = flags.find(isRefusedFlag);
+	if (refused !== undefined) {
+		throw new Error(
+			`check-governance: refused argument ${refused} — before --, only --packet is read, at most once`,
+		);
+	}
+
+	return {
+		packet: flags.includes('--packet'),
+		paths: given.length === 0 ? null : given,
+	};
+}
+
+/**
+ * Only `--packet`, as the first flag, is read: a flag after it, a second
+ * `--packet` included, is refused.
+ *
+ * @param {string} flag
+ * @param {number} index
+ * @returns {boolean}
+ */
+function isRefusedFlag(flag, index) {
+	return flag !== '--packet' || index > 0;
 }

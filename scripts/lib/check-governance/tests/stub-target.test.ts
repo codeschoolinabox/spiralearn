@@ -26,7 +26,7 @@ function f5Corpus() {
 	});
 }
 
-describe.skip('checkStubTargets', () => {
+describe('checkStubTargets', () => {
 	describe('zero', () => {
 		it('no documents raise no finding', () => {
 			expect(checkStubTargets([])).toEqual([]);
@@ -204,6 +204,54 @@ describe.skip('checkStubTargets', () => {
 			).toEqual([5]);
 		});
 
+		it('a link in a section whose heading only ends in contents is not skipped', () => {
+			expect(
+				checkStubTargets(
+					outline({
+						'A.md':
+							'# A\n\n## Box contents\n\n- [Gone](#gone)\n\n## Gone\n\nMoved to [x](./B.md#b).\n',
+						'B.md': '# B\n\nThe text of B stands here in full.\n',
+					}),
+				).map((finding) => finding.line),
+			).toEqual([5]);
+		});
+
+		it('a link above a Contents section is not skipped', () => {
+			expect(
+				checkStubTargets(
+					outline({
+						'A.md':
+							'# A\n\nRead [g](#gone) first.\n\n## Contents\n\n- One\n\n## Gone\n\nMoved to [x](./B.md#b).\n',
+						'B.md': '# B\n\nThe text of B stands here in full.\n',
+					}),
+				).map((finding) => finding.line),
+			).toEqual([3]);
+		});
+
+		it('a link below a Contents section is not skipped', () => {
+			expect(
+				checkStubTargets(
+					outline({
+						'A.md':
+							'# A\n\n## Contents\n\n- One\n\n## Usage\n\nRead [g](#gone) first.\n\n## Gone\n\nMoved to [x](./B.md#b).\n',
+						'B.md': '# B\n\nThe text of B stands here in full.\n',
+					}),
+				).map((finding) => finding.line),
+			).toEqual([9]);
+		});
+
+		it('a link in the heading that ends a Contents section is not skipped', () => {
+			expect(
+				checkStubTargets(
+					outline({
+						'A.md':
+							'# A\n\n## Contents\n\n- One\n\n## See [g](#gone)\n\n## Gone\n\nMoved to [x](./B.md#b).\n',
+						'B.md': '# B\n\nThe text of B stands here in full.\n',
+					}),
+				).map((finding) => finding.line),
+			).toEqual([7]);
+		});
+
 		it.each([['forward'], ['forwards'], ['Forwarded'], ['forwarding']])(
 			'a link in a block that says %s is skipped',
 			(word) => {
@@ -224,6 +272,18 @@ describe.skip('checkStubTargets', () => {
 					outline({
 						'A.md':
 							'# A\n\nA forwardslash [g](#gone).\n\n## Gone\n\nMoved to [x](./B.md#b).\n',
+						'B.md': '# B\n\nThe text of B stands here in full.\n',
+					}),
+				).map((finding) => finding.line),
+			).toEqual([3]);
+		});
+
+		it('forward directly after a non-ASCII letter is no skip', () => {
+			expect(
+				checkStubTargets(
+					outline({
+						'A.md':
+							'# A\n\nAn éforward [g](#gone).\n\n## Gone\n\nMoved to [x](./B.md#b).\n',
 						'B.md': '# B\n\nThe text of B stands here in full.\n',
 					}),
 				).map((finding) => finding.line),

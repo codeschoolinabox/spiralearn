@@ -22,7 +22,7 @@ function findingsFor(files: Record<string, string>) {
 	);
 }
 
-describe.skip('checkStubTargets', () => {
+describe('checkStubTargets', () => {
 	it('follows a chain of any length to the section that is no stub', () => {
 		fc.assert(
 			fc.property(fc.integer({ min: 1, max: 8 }), (length) => {

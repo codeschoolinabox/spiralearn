@@ -12,7 +12,7 @@ function stubLinkOf(content: string, sectionIndex = 0) {
 	return findStubLink(doc, doc.sections[sectionIndex]);
 }
 
-describe.skip('findStubLink', () => {
+describe('findStubLink', () => {
 	describe('zero', () => {
 		it('a section with an empty body is no stub', () => {
 			expect(stubLinkOf('# A\n\n# B\n')).toBeNull();
@@ -55,6 +55,12 @@ describe.skip('findStubLink', () => {
 		it('other words in two body blocks are counted together', () => {
 			expect(
 				stubLinkOf('# A\n\nMoved to the\n\nnew home: [x](#y)\n'),
+			).toBeNull();
+		});
+
+		it('five other words in a block before the link block make no stub', () => {
+			expect(
+				stubLinkOf('# A\n\nIt now lives in the\n\n[x](./x.md#y)\n'),
 			).toBeNull();
 		});
 

@@ -18,7 +18,7 @@ function wordsArbitrary(minLength: number, maxLength: number) {
 		.map((words) => words.join(' '));
 }
 
-describe.skip('findStubLink', () => {
+describe('findStubLink', () => {
 	it('finds the link of a body of one link and at most four other words', () => {
 		fc.assert(
 			fc.property(

@@ -1,3 +1,5 @@
+import countWords from './count-words.mjs';
+
 /**
  * The one link of a section that is a forwarding stub, or null when the
  * section is not one (the glossary's **forwarding stub**, scripts/README.md
@@ -19,14 +21,47 @@
  *
  * @typedef {import('./types.mjs').OutlinedDocument} OutlinedDocument
  * @typedef {import('./types.mjs').Section} Section
+ * @typedef {import('./types.mjs').Block} Block
  * @typedef {import('./types.mjs').BlockLink} BlockLink
  */
 
 /**
- * @param {OutlinedDocument} _doc
- * @param {Section} _section One of `_doc`'s sections.
+ * @param {OutlinedDocument} doc
+ * @param {Section} section One of `doc`'s sections.
  * @returns {BlockLink | null}
  */
-export default function findStubLink(_doc, _section) {
-	throw new Error('findStubLink: not implemented');
+export default function findStubLink(doc, section) {
+	if (section.end !== section.ownEnd) return null;
+
+	const body = doc.blocks.filter((block) => isInBody(block, section));
+	const links = body.flatMap((block) => block.links);
+	if (links.length !== 1) return null;
+
+	const [link] = links;
+	const otherText = body.map((block) => cutLink(block, link)).join(' ');
+	return countWords(otherText) > MAX_OTHER_WORDS ? null : link;
+}
+
+const MAX_OTHER_WORDS = 4;
+
+/**
+ * @param {Block} block
+ * @param {Section} section
+ * @returns {boolean} Whether the block's first line is after the heading's
+ *   line and before the section's end.
+ */
+function isInBody(block, section) {
+	const firstLine = block.starts[0].line;
+	return firstLine > section.line && firstLine < section.end;
+}
+
+/**
+ * @param {Block} block
+ * @param {BlockLink} link The body's one link.
+ * @returns {string} The block's text, the link's `start`…`end` cut out of it
+ *   when the block holds the link.
+ */
+function cutLink(block, link) {
+	if (!block.links.includes(link)) return block.text;
+	return `${block.text.slice(0, link.start)}${block.text.slice(link.end)}`;
 }

@@ -19,7 +19,7 @@ function inRules(sentence: string) {
 	return checkOne(`# A\n\n## Rules\n\n${sentence}\n`);
 }
 
-describe.skip('checkSelfLinks', () => {
+describe('checkSelfLinks', () => {
 	describe('zero', () => {
 		it('no documents raise no finding', () => {
 			expect(checkSelfLinks([])).toEqual([]);
@@ -107,6 +107,18 @@ describe.skip('checkSelfLinks', () => {
 			expect(inRules('A note ( [§ Rules](#rules) ) here.')).toEqual([]);
 		});
 
+		it('a citing word earlier in the sentence than the link is none', () => {
+			expect(
+				inRules('As written, the [§ Rules](#rules) section holds.'),
+			).toEqual([]);
+		});
+
+		it("'s later in the sentence than the link is no possessive", () => {
+			expect(inRules("The [§ Rules](#rules) text is the rule's home.")).toEqual(
+				[],
+			);
+		});
+
 		it('a child section citing its parent is not reported', () => {
 			expect(
 				checkOne(
@@ -156,6 +168,14 @@ describe.skip('checkSelfLinks', () => {
 				),
 			).toEqual([]);
 		});
+
+		it('a citing word after a non-ASCII letter is no citing word', () => {
+			expect(inRules('The ésee [§ Rules](#rules) holds.')).toEqual([]);
+		});
+
+		it("'s followed by a non-ASCII letter is no possessive", () => {
+			expect(inRules("[§ Rules](#rules)'sé holds.")).toEqual([]);
+		});
 	});
 
 	describe('interfaces', () => {
@@ -167,6 +187,16 @@ describe.skip('checkSelfLinks', () => {
 						'B.md': '# B\n\n## Rules\n\nText.\n',
 					}),
 				),
+			).toEqual([]);
+		});
+
+		it('a link naming its own document by path is reported', () => {
+			expect(inRules('See [§ Rules](./A.md#rules) for it.').length).toBe(1);
+		});
+
+		it('a link to its own document above the first heading is not reported', () => {
+			expect(
+				checkOne('See [this document](./A.md) first.\n\n# A\n\nText.\n'),
 			).toEqual([]);
 		});
 

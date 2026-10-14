@@ -15,7 +15,7 @@ function selfLinkCountAfter(word: string) {
 	).length;
 }
 
-describe.skip('checkSelfLinks', () => {
+describe('checkSelfLinks', () => {
 	it('never reports a self-link after a word that cites nothing', () => {
 		fc.assert(
 			fc.property(
@@ -45,6 +45,28 @@ describe.skip('checkSelfLinks', () => {
 						fc.boolean(),
 					)
 					.map(([word, upper]) => (upper ? word.toUpperCase() : word)),
+				(word) => {
+					expect(selfLinkCountAfter(word)).toBe(1);
+				},
+			),
+		);
+	});
+
+	it('always reports a self-link after a citing word, each letter in either case', () => {
+		fc.assert(
+			fc.property(
+				fc
+					.tuple(
+						fc.constantFrom('see', 'per', 'in', 'from', 'as', 'cf.', 'under'),
+						fc.array(fc.boolean(), { minLength: 5, maxLength: 5 }),
+					)
+					.map(([word, uppers]) =>
+						[...word]
+							.map((letter, index) =>
+								uppers[index] ? letter.toUpperCase() : letter,
+							)
+							.join(''),
+					),
 				(word) => {
 					expect(selfLinkCountAfter(word)).toBe(1);
 				},

@@ -27,12 +27,91 @@
  *
  * @typedef {import('./types.mjs').OutlinedDocument} OutlinedDocument
  * @typedef {import('./types.mjs').Finding} Finding
+ * @typedef {import('./types.mjs').Block} Block
+ * @typedef {import('./types.mjs').BlockLink} BlockLink
  */
 
 /**
- * @param {OutlinedDocument[]} _docs The working corpus, outlined.
+ * @param {OutlinedDocument[]} docs The working corpus, outlined.
  * @returns {Finding[]}
  */
-export default function checkSelfLinks(_docs) {
-	throw new Error('checkSelfLinks: not implemented');
+export default function checkSelfLinks(docs) {
+	return docs.flatMap(findDocumentSelfLinks);
+}
+
+const CITING_WORD_BEFORE =
+	/(?<![\p{L}\p{N}_])(?:see|per|in|from|as|cf\.|under)\s+$/iu;
+
+const POSSESSIVE_AFTER = /^['’]s(?![\p{L}\p{N}_])/u;
+
+/**
+ * @param {OutlinedDocument} doc
+ * @returns {Finding[]} Its self-links in citation position, in reading order.
+ */
+function findDocumentSelfLinks(doc) {
+	return doc.blocks
+		.filter((block) => block.kind !== 'heading')
+		.flatMap((block) => findBlockSelfLinks(block, doc));
+}
+
+/**
+ * @param {Block} block A block of `doc` that is not a heading block.
+ * @param {OutlinedDocument} doc
+ * @returns {Finding[]}
+ */
+function findBlockSelfLinks(block, doc) {
+	return block.links
+		.filter(
+			(link) =>
+				isLinkToOwnSection(link, block, doc.path) &&
+				isInCitationPosition(link, block.codeBlanked),
+		)
+		.map((link) => buildFinding(link, doc));
+}
+
+/**
+ * @param {BlockLink} link
+ * @param {Block} block The block holding the link.
+ * @param {string} docPath The path of the document holding the block.
+ * @returns {boolean} Whether the link lands on the innermost section holding
+ *   its block.
+ */
+function isLinkToOwnSection(link, block, docPath) {
+	return (
+		link.resolution.status === 'section' &&
+		link.resolution.path === docPath &&
+		link.resolution.sectionIndex === block.sectionIndex
+	);
+}
+
+/**
+ * @param {BlockLink} link
+ * @param {string} codeBlanked The block's text, code spans blanked.
+ * @returns {boolean}
+ */
+function isInCitationPosition(link, codeBlanked) {
+	const textBefore = codeBlanked.slice(0, link.start);
+	return (
+		textBefore.endsWith('(') ||
+		CITING_WORD_BEFORE.test(textBefore) ||
+		POSSESSIVE_AFTER.test(codeBlanked.slice(link.end))
+	);
+}
+
+/**
+ * @param {BlockLink} link A self-link of `doc`.
+ * @param {OutlinedDocument} doc
+ * @returns {Finding}
+ */
+function buildFinding(link, doc) {
+	// WHY the cast: a link resolving to `'section'` always carries its index.
+	const sectionIndex = /** @type {number} */ (link.resolution.sectionIndex);
+	const headingText = doc.sections[sectionIndex].text;
+	return {
+		path: doc.path,
+		line: link.line,
+		check: 'self-link',
+		severity: 'advisory',
+		message: `[${link.text}](${link.target}) points at § ${headingText}, the section it sits in — fix: if the text moved here, drop the pointer or aim it at the place it meant`,
+	};
 }

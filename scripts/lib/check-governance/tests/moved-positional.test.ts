@@ -70,7 +70,7 @@ function moveCase(moved: string, baselineText = moved) {
 	);
 }
 
-describe.skip('listMovedPositional', () => {
+describe('listMovedPositional', () => {
 	describe('zero', () => {
 		it('no documents list nothing', () => {
 			expect(listMovedPositional([], [])).toEqual([]);
@@ -78,6 +78,34 @@ describe.skip('listMovedPositional', () => {
 
 		it('a sentence that did not move is not listed', () => {
 			expect(list(FORM_BASELINE, FORM_BASELINE)).toEqual([]);
+		});
+
+		it('an added sentence holding a position word is not listed', () => {
+			expect(
+				list(
+					{
+						'A.md': '# A\n\n## Form\n\nOther words.\n',
+						'B.md': `# B\n\n## Notes\n\n${FORM}\n`,
+					},
+					{
+						'A.md': '# A\n\n## Form\n\nOther words.\n',
+						'B.md': '# B\n\n## Notes\n\nNothing yet.\n',
+					},
+				),
+			).toEqual([]);
+		});
+
+		it('a sentence still standing at one of its baseline homes is not listed', () => {
+			expect(
+				list(
+					{
+						'A.md': `# A\n\n## First\n\nOther words.\n\n## Second\n\n${FORM}\n`,
+					},
+					{
+						'A.md': `# A\n\n## First\n\n${FORM}\n\n## Second\n\n${FORM}\n`,
+					},
+				),
+			).toEqual([]);
 		});
 	});
 
@@ -235,6 +263,35 @@ describe.skip('listMovedPositional', () => {
 				).length,
 			).toBe(3);
 		});
+
+		it('items come in the order of the working documents, whatever the baseline order', () => {
+			expect(
+				list(
+					{
+						'A.md':
+							'# A\n\n## Lookup\n\nOther words.\n\n## Form\n\nOther words.\n',
+						'B.md': `# B\n\n## Notes\n\n${FORM}\n`,
+						'C.md': `# C\n\n## Keys\n\n${LOOKUP}\n`,
+					},
+					{
+						'A.md': `# A\n\n## Lookup\n\n${LOOKUP}\n\n## Form\n\n${FORM}\n`,
+						'B.md': '# B\n\n## Notes\n\nNothing yet.\n',
+						'C.md': '# C\n\n## Keys\n\nNothing yet.\n',
+					},
+				).map((item) => [item.path, item.line]),
+			).toEqual([
+				['B.md', 5],
+				['C.md', 5],
+			]);
+		});
+
+		it('a same-document link in another sentence of its block is not its own', () => {
+			expect(
+				moveCase(
+					'See [§ Notes](#notes) first. The rule names every field that the reader must fill in. See [§ Notes](#notes) again.',
+				),
+			).toEqual([]);
+		});
 	});
 
 	describe('boundaries', () => {
@@ -295,6 +352,121 @@ describe.skip('listMovedPositional', () => {
 					`Some new lead text here, long enough to be cut before. ${FORM} And more trailing words follow it here, long enough to be cut after.`,
 				)[0].message,
 			).toContain('. And more trailin…" moved from A.md#form');
+		});
+
+		it('an excerpt is anchored at the position word, so a word far into its sentence opens it with an ellipsis', () => {
+			expect(
+				moveCase(
+					'The rules that each careful author on this whole team must follow are set out above.',
+				)[0].message,
+			).toContain(
+				'"…author on this whole team must follow are set out above." moved',
+			);
+		});
+
+		it.each([
+			['a double space', '  '],
+			['a tab', '\t'],
+		])('the excerpt reads %s inside a line as one space', (_name, gap) => {
+			expect(
+				moveCase(
+					`The form${gap}above names every field that the reader must fill in.`,
+				)[0].message,
+			).toContain('"The form above names every field');
+		});
+
+		it('a neighbour of three words is not counted', () => {
+			expect(
+				list(
+					{
+						'A.md': '# A\n\n## Lookup\n\nOther words.\n',
+						'B.md': `# B\n\n## Keys\n\n${LOOKUP}\n`,
+					},
+					{
+						'A.md': `# A\n\n## Lookup\n\n${LOOKUP}\n\nThree words here.\n`,
+						'B.md': '# B\n\n## Keys\n\nNothing yet.\n',
+					},
+				)[0].message,
+			).toContain('; 0/0 of the blocks below it there came along — re-read');
+		});
+
+		it('a neighbour of four words is counted', () => {
+			expect(
+				list(
+					{
+						'A.md': '# A\n\n## Lookup\n\nOther words.\n',
+						'B.md': `# B\n\n## Keys\n\n${LOOKUP}\n`,
+					},
+					{
+						'A.md': `# A\n\n## Lookup\n\n${LOOKUP}\n\nFour words are here.\n`,
+						'B.md': '# B\n\n## Keys\n\nNothing yet.\n',
+					},
+				)[0].message,
+			).toContain('; 0/1 of the blocks below it there came along — NONE');
+		});
+
+		it('a block above the old section is no neighbour above', () => {
+			expect(
+				list(
+					{
+						'A.md':
+							'# A\n\n## Before\n\nThese words sit in another section.\n\n## Form\n\nOther words.\n',
+						'B.md': `# B\n\n## Notes\n\n${FORM}\n`,
+					},
+					{
+						'A.md': `# A\n\n## Before\n\nThese words sit in another section.\n\n## Form\n\n${FORM}\n`,
+						'B.md': '# B\n\n## Notes\n\nNothing yet.\n',
+					},
+				)[0].message,
+			).toContain('; 0/0 of the blocks above it there came along — re-read');
+		});
+
+		it('a sentence above every heading counts no neighbour below it either', () => {
+			expect(
+				list(
+					{
+						'A.md': `${NEIGHBOUR}\n\n# A\n\nOther.\n`,
+						'B.md': `# B\n\n## Keys\n\n${LOOKUP}\n`,
+					},
+					{
+						'A.md': `${LOOKUP}\n\n${NEIGHBOUR}\n\n# A\n\nOther.\n`,
+						'B.md': '# B\n\n## Keys\n\nNothing yet.\n',
+					},
+				)[0].message,
+			).toContain(
+				'moved from A.md#; 0/0 of the blocks below it there came along — re-read',
+			);
+		});
+
+		it('a piece of fewer than eight words in a longer block is no sentence', () => {
+			expect(
+				list(
+					{
+						'A.md': '# A\n\n## Old\n\nOther words.\n',
+						'B.md':
+							'# B\n\n## Notes\n\nSome new words open this block for us here. See below.\n',
+					},
+					{
+						'A.md':
+							'# A\n\n## Old\n\nOther old words opened that block for them there. See below.\n',
+						'B.md': '# B\n\n## Notes\n\nNothing yet.\n',
+					},
+				),
+			).toEqual([]);
+		});
+
+		it('a sentence ends at a mark followed by a run of whitespace', () => {
+			expect(
+				moveCase(`Some other lead words here.  ${FORM}`, FORM).length,
+			).toBe(1);
+		});
+
+		it('a same-document link opening the sentence is listed', () => {
+			expect(
+				moveCase(
+					'[§ Notes](#notes) holds the rule for every change we make here.',
+				).length,
+			).toBe(1);
 		});
 	});
 	describe('simple', () => {
@@ -375,6 +547,37 @@ describe.skip('listMovedPositional', () => {
 				)[0].message,
 			).toContain('"The `form` above names every field');
 		});
+
+		it('a heading holds no sentence', () => {
+			expect(
+				moveCase(
+					'## The form above names every field that the reader must fill in',
+				),
+			).toEqual([]);
+		});
+
+		it('a link into another document is no same-document link', () => {
+			expect(
+				moveCase(
+					'The rule in [§ Form](./A.md#form) holds for every change we make.',
+				),
+			).toEqual([]);
+		});
+
+		it('a neighbour that came along to the same side counts though its prose also stands on the other side', () => {
+			expect(
+				list(
+					{
+						'A.md': '# A\n\n## Form\n\nOther words.\n',
+						'B.md': `# B\n\n## Notes\n\n${NEIGHBOUR}\n\n${FORM}\n\n${NEIGHBOUR}\n`,
+					},
+					{
+						'A.md': `# A\n\n## Form\n\n${NEIGHBOUR}\n\n${FORM}\n`,
+						'B.md': '# B\n\n## Notes\n\nNothing yet.\n',
+					},
+				)[0].message,
+			).toContain('; 1/1 of the blocks above it there came along — re-read');
+		});
 	});
 	describe('every listed form', () => {
 		it.each([
@@ -402,6 +605,22 @@ describe.skip('listMovedPositional', () => {
 				).length,
 			).toBe(1);
 		});
+
+		it.each([
+			['this  file'],
+			['the  next section'],
+			['the previous  paragraph'],
+			['five  items'],
+		])(
+			'the position word %s, a space in it several, lists a moved sentence',
+			(phrase) => {
+				expect(
+					moveCase(
+						`The rule in ${phrase} binds every author who writes here now.`,
+					).length,
+				).toBe(1);
+			},
+		);
 
 		it.each([['!'], ['?'], [':']])(
 			'a sentence ends at %s followed by an upper-case letter',

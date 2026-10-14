@@ -24,7 +24,7 @@ function linkBefore(sideWords: string) {
 	);
 }
 
-describe.skip('checkPositional', () => {
+describe('checkPositional', () => {
 	describe('zero', () => {
 		it('no documents raise no finding', () => {
 			expect(checkPositional([])).toEqual([]);
@@ -32,6 +32,12 @@ describe.skip('checkPositional', () => {
 
 		it('a link with no side word after it is not judged', () => {
 			expect(linkBefore('now')).toEqual([]);
+		});
+
+		it('a named row with no side word after it is not judged', () => {
+			expect(checkOne('# Twins\n\nThe `data` row argues at length.\n')).toEqual(
+				[],
+			);
 		});
 	});
 
@@ -165,6 +171,17 @@ describe.skip('checkPositional', () => {
 				)[0].line,
 			).toBe(8);
 		});
+
+		it.each(['below', 'above'])(
+			'a row naming itself as %s is reported, its own line on neither side',
+			(side) => {
+				expect(
+					checkOne(
+						`# Twins\n\n| Value | Meaning |\n| --- | --- |\n| \`data\` | see the \`data\` row ${side} |\n`,
+					).length,
+				).toBe(1);
+			},
+		);
 	});
 
 	describe('reading the text', () => {
@@ -264,6 +281,55 @@ describe.skip('checkPositional', () => {
 			).toBe(1);
 		});
 
+		it.each([
+			[
+				'before a side word',
+				'# A\n\nSee [§ B](#b) éabove for the rule.\n\n## B\n\nThe rule.\n',
+			],
+			[
+				'after a side word',
+				'# A\n\nSee [§ B](#b) aboveé for the rule.\n\n## B\n\nThe rule.\n',
+			],
+			[
+				'before the',
+				`# Twins\n\n${TABLE}\nAn éthe \`data\` row argues below.\n`,
+			],
+			['after row', `# Twins\n\n${TABLE}\nThe \`data\` rowé argues below.\n`],
+		])(
+			'a non-ASCII letter directly %s leaves no whole word',
+			(_where, content) => {
+				expect(checkOne(content)).toEqual([]);
+			},
+		);
+
+		it.each([
+			[
+				'a digit before a side word',
+				'# A\n\nSee [§ B](#b) 2above for the rule.\n\n## B\n\nThe rule.\n',
+			],
+			[
+				'an _ after a side word',
+				'# A\n\nSee [§ B](#b) above_x for the rule.\n\n## B\n\nThe rule.\n',
+			],
+			[
+				'a digit before the',
+				`# Twins\n\n${TABLE}\nAn 2the \`data\` row argues below.\n`,
+			],
+		])('%s leaves no whole word', (_where, content) => {
+			expect(checkOne(content)).toEqual([]);
+		});
+
+		it('a named row in capitals is read', () => {
+			expect(
+				checkOne(`# Twins\n\n${TABLE}\nTHE \`data\` ROW argues below.\n`)
+					.length,
+			).toBe(1);
+		});
+
+		it('a code span before the side word counts no words', () => {
+			expect(linkBefore('`a b c d` above').length).toBe(1);
+		});
+
 		it.each([';', ':', '!', '?', '(', ')', '"'])(
 			'%s ends the clause',
 			(mark) => {
@@ -289,6 +355,20 @@ describe.skip('checkPositional', () => {
 				),
 			).toEqual([]);
 		});
+
+		it.each([
+			['the whole document', './A.md'],
+			['a fragment no heading has', '#nowhere'],
+		])(
+			'a link to its own document naming %s is not judged',
+			(_target, target) => {
+				expect(
+					checkOne(
+						`# A\n\nSee [the rule](${target}) below for it.\n\n## B\n\nThe rule.\n`,
+					),
+				).toEqual([]);
+			},
+		);
 
 		it('a named row whose the sits inside a code span is not judged', () => {
 			expect(
@@ -324,6 +404,32 @@ describe.skip('checkPositional', () => {
 				)[0].message,
 			).toContain(
 				'fix: the `data` row now lives in B.md § Twins — link ../B.md#twins instead of "below"',
+			);
+		});
+
+		it("the moved-row fix names the section of the home document's first such row", () => {
+			expect(
+				checkPositional(
+					outline({
+						'docs/A.md': '# A\n\nThe `data` row argues below.\n',
+						'B.md': `# B\n\n## One\n\n${TABLE}\n## Two\n\n| \`data\` | again |\n`,
+					}),
+				)[0].message,
+			).toContain(
+				'fix: the `data` row now lives in B.md § One — link ../B.md#one instead of "below"',
+			);
+		});
+
+		it('a named row that moved above the first heading of another document is placed at its top', () => {
+			expect(
+				checkPositional(
+					outline({
+						'docs/A.md': '# A\n\nThe `data` row argues below.\n',
+						'B.md': `${TABLE}\n# Later\n\nText.\n`,
+					}),
+				)[0].message,
+			).toContain(
+				'fix: the `data` row now lives in B.md § (top) — link ../B.md instead of "below"',
 			);
 		});
 	});

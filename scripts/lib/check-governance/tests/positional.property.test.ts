@@ -16,7 +16,7 @@ function documentWith(side: string, filler: string, linkFirst: boolean) {
 	return linkFirst ? `# A\n\n${link}${section}` : `# A\n\n${section}${link}`;
 }
 
-describe.skip('checkPositional', () => {
+describe('checkPositional', () => {
 	it('reports exactly one of below and above for a section link on either side', () => {
 		fc.assert(
 			fc.property(

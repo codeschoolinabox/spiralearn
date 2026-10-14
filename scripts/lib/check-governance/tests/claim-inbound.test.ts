@@ -22,7 +22,7 @@ function claimsAfterRewrite(claimLine: string) {
 	);
 }
 
-describe.skip('listClaimInbound', () => {
+describe('listClaimInbound', () => {
 	describe('zero', () => {
 		it('no documents list nothing', () => {
 			expect(listClaimInbound([], [])).toEqual([]);
@@ -111,6 +111,14 @@ describe.skip('listClaimInbound', () => {
 				).map((finding) => finding.line),
 			).toEqual([3, 7, 11]);
 		});
+
+		it('a link with stated once, in makes a claim', () => {
+			expect(
+				claimsAfterRewrite(
+					'The rule is stated once, in [A § Gate](./A.md#gate).',
+				).length,
+			).toBe(1);
+		});
 	});
 
 	describe('boundaries', () => {
@@ -145,6 +153,120 @@ describe.skip('listClaimInbound', () => {
 				[],
 			);
 		});
+
+		it('a quoted span ending five characters before the link makes a claim', () => {
+			expect(
+				claimsAfterRewrite('"the gate runs" wor [A § Gate](./A.md#gate) now.')
+					.length,
+			).toBe(1);
+		});
+
+		it.each([
+			['six', '"the gate runs" word [A § Gate](./A.md#gate) now.'],
+			['seven', '"the gate runs" words [A § Gate](./A.md#gate) now.'],
+		])(
+			'a quoted span ending %s characters before the link makes none',
+			(_distance, claimLine) => {
+				expect(claimsAfterRewrite(claimLine)).toEqual([]);
+			},
+		);
+
+		it.each([
+			['a digit', "[A § Gate](./A.md#gate)'s2 rule binds."],
+			['an underscore', "[A § Gate](./A.md#gate)'s_rule binds."],
+		])("'s followed by %s is no claim", (_label, claimLine) => {
+			expect(claimsAfterRewrite(claimLine)).toEqual([]);
+		});
+
+		it.each([
+			['says after it', '[A § Gate](./A.md#gate)says so.'],
+			['in before it', 'The rule is argued in[A § Gate](./A.md#gate).'],
+			['per before it', 'The rule holds per[A § Gate](./A.md#gate).'],
+		])(
+			'a claim word directly against the link makes a claim: %s',
+			(_label, claimLine) => {
+				expect(claimsAfterRewrite(claimLine).length).toBe(1);
+			},
+		);
+
+		it("the opening is the first 160 characters of the section's own text", () => {
+			expect(
+				listClaimInbound(
+					outline({
+						'A.md':
+							"# A\n\n## Gate\n\nThe gate runs only on a push, and it reads every changed document of the corpus against its baseline before the push goes out, so that a stale pointer never leaves the author's machine unread.\n",
+						'B.md': "# B\n\n[A § Gate](./A.md#gate)'s rule binds.\n",
+					}),
+					outline({
+						'A.md': GATE_BEFORE,
+						'B.md': "# B\n\n[A § Gate](./A.md#gate)'s rule binds.\n",
+					}),
+				)[0].message,
+			).toContain(
+				'it now opens: "## gate the gate runs only on a push, and it reads every changed document of the corpus against its baseline before the push goes out, so that a stale pointer n…"',
+			);
+		});
+
+		it("the excerpt opens with … at 50 characters before the link's start when more stand there", () => {
+			expect(
+				claimsAfterRewrite(
+					'Every author reads the gate rule once more before each push, per [A § Gate](./A.md#gate).',
+				)[0].message,
+			).toContain(
+				'"…ads the gate rule once more before each push, per [A § Gate](./A.md#gate)." claims',
+			);
+		});
+
+		it("the excerpt closes with … at 70 characters from the link's start when more stand there", () => {
+			expect(
+				claimsAfterRewrite(
+					"[A § Gate](./A.md#gate)'s rule binds every author of every change, before each push and after it.",
+				)[0].message,
+			).toContain(
+				'"[A § Gate](./A.md#gate)\'s rule binds every author of every change, bef…" claims',
+			);
+		});
+
+		it.each([
+			['has before it', 'The rule has [A § Gate](./A.md#gate) now.'],
+			['paper before it', 'It is in the paper [A § Gate](./A.md#gate) now.'],
+			['callsite after it', '[A § Gate](./A.md#gate) callsite holds.'],
+			['aboveboard after it', '[A § Gate](./A.md#gate) aboveboard, it is.'],
+		])('a claim word inside a longer word is none: %s', (_label, claimLine) => {
+			expect(claimsAfterRewrite(claimLine)).toEqual([]);
+		});
+
+		it.each([
+			['éargued in before it', 'It is éargued in [A § Gate](./A.md#gate) now.'],
+			["'sé after it", "[A § Gate](./A.md#gate)'sé holds."],
+		])(
+			'a claim word against a letter outside ASCII is none: %s',
+			(_label, claimLine) => {
+				expect(claimsAfterRewrite(claimLine)).toEqual([]);
+			},
+		);
+
+		it('a comma after argued, before in, makes no claim', () => {
+			expect(
+				claimsAfterRewrite('The rule is argued, in [A § Gate](./A.md#gate).'),
+			).toEqual([]);
+		});
+
+		it("'s after whitespace following the link is no claim", () => {
+			expect(
+				claimsAfterRewrite("[A § Gate](./A.md#gate) 's rule binds."),
+			).toEqual([]);
+		});
+
+		it("the excerpt has no closing … when the text ends exactly 70 characters from the link's start", () => {
+			expect(
+				claimsAfterRewrite(
+					"[A § Gate](./A.md#gate)'s rule binds every author of each change, now.",
+				)[0].message,
+			).toContain(
+				'"[A § Gate](./A.md#gate)\'s rule binds every author of each change, now." claims',
+			);
+		});
 	});
 
 	describe('interfaces', () => {
@@ -158,6 +280,14 @@ describe.skip('listClaimInbound', () => {
 					outline({ 'A.md': GATE_BEFORE }),
 				),
 			).toEqual([]);
+		});
+
+		it("a claim from another document's section at the target's index is listed", () => {
+			expect(
+				claimsAfterRewrite(
+					"## Use\n\n[A § Gate](./A.md#gate)'s rule binds every author.",
+				).length,
+			).toBe(1);
 		});
 
 		it('a claim about a section the change added is listed', () => {
@@ -202,6 +332,63 @@ describe.skip('listClaimInbound', () => {
 					}),
 				),
 			).toEqual([]);
+		});
+
+		it('a claim from a child section of the section it claims about is listed', () => {
+			expect(
+				listClaimInbound(
+					outline({
+						'A.md':
+							"# A\n\n## Gate\n\nThe gate runs only on a push.\n\n### Detail\n\n[§ Gate](#gate)'s rule binds.\n",
+					}),
+					outline({
+						'A.md':
+							"# A\n\n## Gate\n\nThe gate runs on every commit.\n\n### Detail\n\n[§ Gate](#gate)'s rule binds.\n",
+					}),
+				).length,
+			).toBe(1);
+		});
+
+		it("the opening is the section's own text, without its child sections", () => {
+			expect(
+				listClaimInbound(
+					outline({
+						'A.md':
+							'# A\n\n## Gate\n\nThe gate runs only on a push.\n\n### Detail\n\nDetail text.\n',
+						'B.md': "# B\n\n[A § Gate](./A.md#gate)'s rule binds.\n",
+					}),
+					outline({
+						'A.md':
+							'# A\n\n## Gate\n\nThe gate runs on every commit.\n\n### Detail\n\nDetail text.\n',
+						'B.md': "# B\n\n[A § Gate](./A.md#gate)'s rule binds.\n",
+					}),
+				)[0].message,
+			).toContain('it now opens: "## gate the gate runs only on a push.…"');
+		});
+
+		it("claims in two documents come in the documents' order", () => {
+			expect(
+				listClaimInbound(
+					outline({
+						'A.md': GATE_AFTER,
+						'C.md': "# C\n\n[A § Gate](./A.md#gate)'s rule binds.\n",
+						'B.md': "# B\n\n[A § Gate](./A.md#gate)'s rule binds.\n",
+					}),
+					outline({
+						'A.md': GATE_BEFORE,
+						'C.md': "# C\n\n[A § Gate](./A.md#gate)'s rule binds.\n",
+						'B.md': "# B\n\n[A § Gate](./A.md#gate)'s rule binds.\n",
+					}),
+				).map((finding) => finding.path),
+			).toEqual(['C.md', 'B.md']);
+		});
+
+		it('two claiming links in one block give two findings, in offset order', () => {
+			expect(
+				claimsAfterRewrite(
+					"Per [A § Gate](./A.md#gate), yes,\nand [A § Gate](./A.md#gate)'s rule binds.",
+				).map((finding) => finding.line),
+			).toEqual([3, 4]);
 		});
 	});
 	describe('simple', () => {
@@ -250,6 +437,13 @@ describe.skip('listClaimInbound', () => {
 			).toContain(
 				'"The `gate` rule: [A § Gate](./A.md#gate)\'s rule binds." claims',
 			);
+		});
+
+		it('the excerpt reads a double space or a tab inside a line as one space', () => {
+			expect(
+				claimsAfterRewrite('The  rule\tholds per [A § Gate](./A.md#gate).')[0]
+					.message,
+			).toContain('"The rule holds per [A § Gate](./A.md#gate)." claims');
 		});
 	});
 });

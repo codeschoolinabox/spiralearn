@@ -23,7 +23,7 @@ function documentArbitrary() {
 		.map((lines) => `${lines.join('\n\n')}\n`);
 }
 
-describe.skip('listClaimInbound', () => {
+describe('listClaimInbound', () => {
 	it('lists nothing when the working corpus equals its baseline', () => {
 		fc.assert(
 			fc.property(documentArbitrary(), documentArbitrary(), (first, second) => {

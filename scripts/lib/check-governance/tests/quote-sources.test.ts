@@ -36,7 +36,7 @@ function gateSection(quoteLine: string) {
 	};
 }
 
-describe.skip('checkQuoteSources', () => {
+describe('checkQuoteSources', () => {
 	describe('zero', () => {
 		it('no documents raise no finding', () => {
 			expect(checkQuoteSources([], [])).toEqual([]);
@@ -211,6 +211,40 @@ describe.skip('checkQuoteSources', () => {
 					gateSection('He said "see [§ X](#x) for the gate tonight" today.'),
 				),
 			).toEqual([]);
+		});
+
+		it.each([
+			[
+				'ending at its opening mark',
+				'[§ X](#x)"the gate stands closed tonight" rules.',
+			],
+			[
+				'starting at its closing mark',
+				'"the gate stands closed tonight"[§ X](#x) rules.',
+			],
+		])('a link %s is beside the quote', (_label, quoteLine) => {
+			expect(
+				check(gateSection(quoteLine)).map((finding) => finding.check),
+			).toEqual(['quote-source']);
+		});
+
+		it("words standing only in the next section's heading are not in the cited section", () => {
+			expect(
+				check({
+					'A.md':
+						'# A\n\n## X\n\nNothing.\n\n## The gate stands closed tonight\n\n[§ X](#x)\'s "the gate stands closed tonight" rules.\n',
+				}).map((finding) => finding.check),
+			).toEqual(['quote-source']);
+		});
+
+		it('a quote of exactly 90 characters is kept whole', () => {
+			const quote =
+				'the gate stands closed tonight and every other night of the week while the keepers slumber';
+			expect(
+				check({
+					'A.md': `# A\n\n## X\n\nNothing.\n\n## Y\n\n[§ X](#x)'s "${quote}" rules.\n`,
+				})[0].message,
+			).toContain(`quote "${quote}" no longer appears`);
 		});
 	});
 
@@ -435,6 +469,62 @@ describe.skip('checkQuoteSources', () => {
 				})[0].message,
 			).toContain('closest: "the gate stands open now."');
 		});
+
+		it('a nearer link joined by a word that connects nothing leaves the quote to the tight one', () => {
+			expect(
+				check(
+					gateSection(
+						'[§ X](#x) as the wording "the gate stands closed tonight" or [§ Y](#y).',
+					),
+				).map((finding) => finding.check),
+			).toEqual(['quote-source']);
+		});
+
+		it('a dash between two connecting words parts them', () => {
+			expect(
+				check(
+					gateSection(
+						'[§ X](#x) as—the wording—"the gate stands closed tonight" rules.',
+					),
+				).map((finding) => finding.check),
+			).toEqual(['quote-source']);
+		});
+
+		it('a trigram may span an ellipsis, the fragments joined by one space', () => {
+			expect(
+				check(
+					gateSection('[§ X](#x)\'s "the gate … stands closed tonight" rules.'),
+				)[0].message,
+			).toContain('closest: "## x the gate stands open now."');
+		});
+
+		it('a trigram matches word for word, not by its letters run together', () => {
+			expect(
+				check({
+					'A.md':
+						'# A\n\n## X\n\nNote the gates tands here.\n\n## Y\n\n[§ X](#x)\'s "the gate stands closed tonight" rules.\n',
+				})[0].message,
+			).toContain('fix: reword the quote, or restore its source');
+		});
+
+		it('two words in common at the ends are no trigram', () => {
+			expect(
+				check({
+					'A.md':
+						'# A\n\n## X\n\nThe door is closed tonight\n\n## Y\n\n[§ X](#x)\'s "the gate stands closed tonight" rules.\n',
+				})[0].message,
+			).toContain('fix: reword the quote, or restore its source');
+		});
+
+		it('a quote in a message is trimmed, each whitespace run one space', () => {
+			expect(
+				check(
+					gateSection(
+						'[§ X](#x)\'s "  the gate  stands closed tonight " rules.',
+					),
+				)[0].message,
+			).toContain('quote "the gate stands closed tonight" no longer appears');
+		});
 	});
 
 	describe('interfaces', () => {
@@ -574,6 +664,19 @@ describe.skip('checkQuoteSources', () => {
 						'B.md': '# B\n\n## Sketch\n\nThe format moved.\n',
 						'C.md':
 							'# C\n\nThe format is written prospectively in Phase 0 by the author.\n',
+						'A.md': BASELINE['A.md'],
+					},
+					BASELINE,
+				),
+			).toEqual([]);
+		});
+
+		it('a quote whose reworded source still says it raises no finding', () => {
+			expect(
+				check(
+					{
+						'B.md':
+							'# B\n\n## Sketch\n\nThe format is still written prospectively in Phase 0.\n',
 						'A.md': BASELINE['A.md'],
 					},
 					BASELINE,

@@ -25,7 +25,7 @@ function wordsArbitrary() {
 		.map((words) => words.join(' '));
 }
 
-describe.skip('checkQuoteSources', () => {
+describe('checkQuoteSources', () => {
 	it('raises nothing for a quote whose words stand in its cited section or a child of it', () => {
 		fc.assert(
 			fc.property(

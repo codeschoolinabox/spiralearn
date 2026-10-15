@@ -27,7 +27,7 @@ function claimPhraseArbitrary() {
 	);
 }
 
-describe.skip('checkCanonicalClaims', () => {
+describe('checkCanonicalClaims', () => {
 	it('reports no place whose own text links only after a word that is no phrase', () => {
 		fc.assert(
 			fc.property(

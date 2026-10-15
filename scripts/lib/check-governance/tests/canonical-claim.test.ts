@@ -27,7 +27,7 @@ function claimFindings(claim: string) {
 	);
 }
 
-describe.skip('checkCanonicalClaims', () => {
+describe('checkCanonicalClaims', () => {
 	describe('zero', () => {
 		it('no documents raise no finding', () => {
 			expect(checkCanonicalClaims([])).toEqual([]);
@@ -109,12 +109,71 @@ describe.skip('checkCanonicalClaims', () => {
 		});
 
 		it.each([
+			['argued in'],
+			['stated once in'],
+			['lives in'],
+			['canonical in'],
+			['source of truth is'],
+		])('the first form "%s" opens the subject', (phrase) => {
+			expect(
+				claimFindings(`The rule ${phrase} [A § Rule](./A.md#rule).`)[0].message,
+			).toContain(`${phrase} [A § Rule](./A.md#rule): `);
+		});
+
+		it.each([
+			['argued  in'],
+			['stated  once,  at'],
+			['lives  in'],
+			['canonical  in'],
+			['source  of  truth  is'],
+		])(
+			'the phrase "%s", two spaces between its words and before the link, makes a claim',
+			(phrase) => {
+				expect(
+					claimFindings(`The rule ${phrase}  [A § Rule](./A.md#rule).`).map(
+						(finding) => finding.line,
+					),
+				).toEqual([3]);
+			},
+		);
+
+		it.each([
+			['argued in'],
+			['stated once in'],
+			['lives in'],
+			['canonical in'],
+			['source of truth is'],
+		])(
+			'the phrase "%s" with words between it and the link makes no claim',
+			(phrase) => {
+				expect(
+					claimFindings(
+						`The rule ${phrase} full here, see [A § Rule](./A.md#rule).`,
+					),
+				).toEqual([]);
+			},
+		);
+
+		it.each([
 			['stated once, at', 'stated once in'],
 			['live in', 'lives in'],
 		])('the form "%s" is written as "%s" in the message', (form, first) => {
 			expect(
 				claimFindings(`The rule ${form} [A § Rule](./A.md#rule).`)[0].message,
 			).toContain(`${first} [A § Rule](./A.md#rule): `);
+		});
+
+		it('a place with two forwards with the same phrase is reported with the first', () => {
+			expect(
+				checkCanonicalClaims(
+					outline({
+						'A.md':
+							'# A\n\n## Rule\n\nThe rule text is argued in [first](./B.md#rule) and argued in [second](./B.md#rule) here.\n',
+						'B.md': HOME,
+						'C.md': '# C\n\nThe rule is argued in [A § Rule](./A.md#rule).\n',
+					}),
+				).map((finding) => finding.message),
+			).toEqual([expect.stringContaining('forwards it: "argued in [first]"')]);
 		});
 
 		it('a claim by heading and a claim by link in one block come by offset', () => {
@@ -187,9 +246,44 @@ describe.skip('checkCanonicalClaims', () => {
 			).toEqual([]);
 		});
 
+		it("a link in the heading of the place's child section is not in its own text", () => {
+			expect(
+				checkCanonicalClaims(
+					outline({
+						'A.md':
+							'# A\n\n## Rule\n\nThe rule text stands here.\n\n### Detail, argued in [B § Rule](./B.md#rule)\n\nThe detail stands here.\n',
+						'B.md': HOME,
+						'C.md': '# C\n\nThe rule is argued in [A § Rule](./A.md#rule).\n',
+					}),
+				),
+			).toEqual([]);
+		});
+
+		it('a subject of exactly ninety characters is not cut', () => {
+			expect(
+				checkCanonicalClaims(
+					outline({
+						'A.md':
+							'# The very long and winding gate rule of each commit made here today\n\nMoved to [x](./B.md#rule).\n',
+						'B.md': HOME,
+						'C.md':
+							'It is argued where the very long and winding gate rule of each commit made here today is set out.\n',
+					}),
+				)[0].message,
+			).toContain(
+				'argued where the very long and winding gate rule of each commit made here today is set out: the place',
+			);
+		});
+
 		it('a phrase inside a longer word makes no claim', () => {
 			expect(
 				claimFindings('The rule is reargued in [A § Rule](./A.md#rule).'),
+			).toEqual([]);
+		});
+
+		it('a phrase after a non-ASCII letter makes no claim', () => {
+			expect(
+				claimFindings('The rule is éargued in [A § Rule](./A.md#rule).'),
 			).toEqual([]);
 		});
 
@@ -270,6 +364,15 @@ describe.skip('checkCanonicalClaims', () => {
 			).toBe(1);
 		});
 
+		it('a letter directly before the noun phrase in the heading names no place', () => {
+			expect(
+				headingClaim(
+					'The regate rule',
+					'It is argued where the gate rule is set out.',
+				),
+			).toEqual([]);
+		});
+
 		it('the noun phrase must stand bounded in the heading', () => {
 			expect(
 				headingClaim(
@@ -319,11 +422,38 @@ describe.skip('checkCanonicalClaims', () => {
 			).toBe(1);
 		});
 
+		it("a noun phrase that is one code span ends at the first is or are, read as the span's word", () => {
+			expect(
+				headingClaim(
+					'The gate',
+					'It is argued where the `gate` is stated, and the rule is given.',
+				).length,
+			).toBe(1);
+		});
+
 		it('two spaces inside set out still end a claim by heading', () => {
 			expect(
 				headingClaim(
 					'The gate rule',
 					'It is argued where the gate rule is set  out.',
+				).length,
+			).toBe(1);
+		});
+
+		it('a whitespace run in a claim by heading reads as one space in its subject', () => {
+			expect(
+				headingClaim(
+					'The gate rule',
+					'It is argued where the gate rule is set  out.',
+				)[0].message,
+			).toContain('argued where the gate rule is set out: the place');
+		});
+
+		it('two spaces between the words of a claim by heading still make a claim', () => {
+			expect(
+				headingClaim(
+					'The gate rule',
+					'It is argued  where  the  gate rule  is  set out.',
 				).length,
 			).toBe(1);
 		});
@@ -366,6 +496,34 @@ describe.skip('checkCanonicalClaims', () => {
 					}),
 				),
 			).toEqual([]);
+		});
+
+		it('a place whose own text points the same phrase at itself by path raises no finding', () => {
+			expect(
+				checkCanonicalClaims(
+					outline({
+						'A.md':
+							'# A\n\n## Rule\n\nThe rule is argued in [§ Rule](./A.md#rule) here and now.\n',
+						'C.md': '# C\n\nThe rule is argued in [A § Rule](./A.md#rule).\n',
+					}),
+				),
+			).toEqual([]);
+		});
+
+		it('a place whose own text forwards to a sibling section of its own document is reported', () => {
+			expect(
+				checkCanonicalClaims(
+					outline({
+						'A.md':
+							'# A\n\n## Rule\n\nThe rule text is argued in [§ Other](#other) here and now.\n\n## Other\n\nThe other text stands here in full words.\n',
+						'C.md': '# C\n\nThe rule is argued in [A § Rule](./A.md#rule).\n',
+					}),
+				).map((finding) => finding.message),
+			).toEqual([
+				expect.stringContaining(
+					'forwards it: "argued in [§ Other]" — fix: point at ./A.md#other',
+				),
+			]);
 		});
 
 		it('two claims by heading in one block are both reported', () => {
@@ -422,6 +580,47 @@ describe.skip('checkCanonicalClaims', () => {
 			expect(claimFindings(`The rule is argued in [x](${target}).`)).toEqual(
 				[],
 			);
+		});
+
+		it("a place forwarding to an external link gives the fix as that link's target as written", () => {
+			expect(
+				checkCanonicalClaims(
+					outline({
+						'A.md':
+							'# A\n\n## Rule\n\nThe rule text is argued in [x](https://example.com/rule) here and now.\n',
+						'C.md': '# C\n\nThe rule is argued in [A § Rule](./A.md#rule).\n',
+					}),
+				).map((finding) => finding.message),
+			).toEqual([
+				expect.stringContaining(
+					'forwards it: "argued in [x]" — fix: point at https://example.com/rule',
+				),
+			]);
+		});
+
+		it("a stub whose link lands on another stub gives the fix as the first stub's link", () => {
+			expect(
+				checkCanonicalClaims(
+					outline({
+						'A.md': '# A\n\n## Rule\n\nMoved to [the rule](./D.md#rule).\n',
+						'D.md': '# D\n\n## Rule\n\nMoved to [the rule](./B.md#rule).\n',
+						'B.md': HOME,
+						'C.md': '# C\n\nThe rule is argued in [A § Rule](./A.md#rule).\n',
+					}),
+				).map((finding) => finding.message),
+			).toEqual([expect.stringContaining('fix: point at ./D.md#rule')]);
+		});
+
+		it("a stub whose link is external gives the fix as that link's target as written", () => {
+			expect(
+				checkCanonicalClaims(
+					outline({
+						'A.md':
+							'# A\n\n## Rule\n\nMoved to [the rule](https://example.com/rule).\n',
+						'C.md': '# C\n\nThe rule is argued in [A § Rule](./A.md#rule).\n',
+					}),
+				)[0].message,
+			).toContain('fix: point at https://example.com/rule');
 		});
 
 		it('a claim by heading whose phrase names no heading is skipped', () => {

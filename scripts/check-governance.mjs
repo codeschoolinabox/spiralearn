@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 /**
  * The governance checker's thin entry (scripts/DOCS.md § Governance checker):
- * `node scripts/check-governance.mjs [-- <path>…]`, or
+ * `node scripts/check-governance.mjs [--packet] [-- <path>…]`, or
  * `node scripts/check-governance.mjs --migration <src>@<ref> <dest...>`.
- * Load and Resolve own every filesystem, git and package.json touch; the
- * checks are pure.
+ * `--migration` as the first argument selects the loss-lister; otherwise only
+ * `--packet`, once, and the paths after `--` are read
+ * (`lib/check-governance/checker-args.mjs`), and any other argument before
+ * `--` fails closed before Load. Load and Resolve own every filesystem, git
+ * and package.json touch; the checks are pure.
  *
  * 1. Load — the working-tree corpus, the corpus at `HEAD` (resolved once to
  *    one commit, which every later `HEAD` read uses), and the changed lines:
@@ -12,23 +15,28 @@
  *    corpus paths, or the paths given after `--`, plus every line of each
  *    untracked corpus document git lists there.
  * 2. Parse — each document, and each baseline document, once.
- * 3. Resolve — the repo snapshot, the bare citations and the published
- *    commands. A candidate is read on disk, and asked of `git check-ignore`
- *    when missing, only when it matches `PATH_CHARSET`, stays inside the
- *    repository and has no symbolic link among its leading folders.
+ * 3. Resolve — the repo snapshot, the bare citations, the published commands,
+ *    and the outlines of the working corpus and of the baseline, each whole,
+ *    its links resolved against its own corpus. A candidate is read on disk
+ *    only when it stays inside the repository and has no symbolic link among
+ *    its leading folders, and asked of `git check-ignore` when missing only
+ *    when it also matches `PATH_CHARSET`.
  * 4. Check — links, roster, frontmatter, claims, headings, bare-citations,
- *    not-yet-ruled and published-commands; the published commands are
+ *    not-yet-ruled and published-commands; the stale-pointer checks
+ *    (quote-source, quote-orphaned, stub-target, canonical-claim, positional,
+ *    self-link) over the outlines; and, only under `--packet`, the review
+ *    packet's moved-positional and claim-inbound. The published commands are
  *    listed, never run.
  * 5. Report — exit 1 on any error-severity finding, 0 otherwise.
  *
- * Every git call runs as `git -c core.fsmonitor=false …`, its output read
- * whole. Every line the entry prints itself — each `--migration` line and
- * each fail-closed cause — passes the escape step, as the report's do. A
- * fail-closed cause (an unreadable corpus path, a corpus glob that matches
- * nothing, a failed `HEAD` or diff read, any other failure) prints on stderr
- * and exits 1; `--migration` exits 0 on every successful run. Each exit
- * status is set as `process.exitCode`, never by `process.exit()`, so nothing
- * printed is cut off before it drains.
+ * Every git call runs as `git --no-replace-objects -c core.fsmonitor=false …`,
+ * its output read whole. Every line the entry prints itself — each
+ * `--migration` line and each fail-closed cause — passes the escape step, as
+ * the report's do. A fail-closed cause (a refused argument, an unreadable
+ * corpus path, a corpus glob that matches nothing, a failed `HEAD` or diff
+ * read, any other failure) prints on stderr and exits 1; `--migration` exits
+ * 0 on every successful run. Each exit status is set as `process.exitCode`,
+ * never by `process.exit()`, so nothing printed is cut off before it drains.
  */
 
 import { execFileSync } from 'node:child_process';

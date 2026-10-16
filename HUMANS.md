@@ -1126,8 +1126,9 @@ that section gives the lookups.
   command that writes nothing can still start another program — a pager, an
   external diff, a textconv or clean filter — so the sweep names it as read, not
   run. How you work with it: the plan file lists the points a review declined —
-  ask about one you would have taken; a stale-pointer hit called a false
-  positive carries its reason in the plan file; the end cascade lists the
+  ask about one you would have taken; a stale-pointer advisory of the checker
+  called a false positive carries its reason in the plan file, and the review
+  packet's list reaches the reviewer as an input; the end cascade lists the
   sandbox roots for you to delete. Its one write in the repository is vitest's
   cache under `node_modules/.vite`, your rule, since a reviewer re-runs the
   tests it relies on; `coverage/` and Stryker's output stay out of bounds. Not

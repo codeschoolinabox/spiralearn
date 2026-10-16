@@ -843,22 +843,24 @@ what the change touches, and fixes what it finds:
   `--check` again, where it fails) and
   `npx markdownlint-cli2 --no-globs "<file>"`, or `npx eslint "<file>"` for an
   `.mdx` file;
-- `npm run check:governance -- -- <the change's paths, each quoted>` — the
-  `-- <paths>` keeps a peer's changed lines out of the author's sweep
+- `npm run check:governance -- --packet -- <the change's paths, each quoted>` —
+  the `-- <paths>` keeps a peer's changed lines out of the author's sweep
   ([scripts/README.md § Governance checker](../../../scripts/README.md#governance-checker)):
   each error fixed and each new advisory read. It judges every agent
   definition's and skill's frontmatter (one that does not parse, or whose `name`
   or `description` is not text, is an error) and every bare "§ X" citation on a
   changed line against the headings of the file it cites, and it lists each
   command a changed line publishes and each "Not yet ruled" mark on a changed
-  line of HUMANS.md, for the items below;
-- the stale-pointer checker — a prototype outside the repository, at the path
-  the session's launch prompt gives, until it is promoted into
-  `check:governance` — run from the repository root with
-  `--root "$(git rev-parse --show-toplevel)"`, over the working tree against
-  `HEAD`: every new hit fixed, or named in the plan file as a false positive
-  with its reason — where the prompt gives no path, it is named there as not
-  run;
+  line of HUMANS.md, for the items below. Its stale-pointer checks read the
+  whole working corpus, quote-orphaned against `HEAD` — a quote its cited
+  section no longer says, a link landing on a forwarding stub, a home that only
+  forwards, a "below" or "above" on the wrong side, a link to the section it
+  sits in: every new stale-pointer advisory fixed, or named in the plan file as
+  a false positive with its reason. `--packet` adds the review packet, read
+  against `HEAD` — each sentence the change moved that holds a position word or
+  a link into its own document, and each claim about a section the change
+  rewrote, a peer's change included: each item re-read, and the list handed to
+  the reviewer as an input;
 - each command the change publishes as the evidence for a claim — a count, a
   check, a listing — taken from the checker's listing and run exactly as written
   ([DEV.md § Sourced claims](../../../DEV.md#sourced-claims), its first rule for

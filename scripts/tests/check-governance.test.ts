@@ -622,7 +622,7 @@ describe('check-governance on a corpus document over 1 MiB at HEAD', () => {
 // its check ran on what the entry outlined, and no plant raises another's.
 // WHY a src/ document holding the quoted words: only the corpus is searched
 // for where a quote's words stand now.
-describe.skip('check-governance with every stale-pointer check wired', () => {
+describe('check-governance with every stale-pointer check wired', () => {
 	let repo: TempRepo;
 	let run: RunResult;
 
@@ -705,7 +705,7 @@ describe.skip('check-governance with every stale-pointer check wired', () => {
 
 // WHY a src/ document holding the lost words: only the corpus counts as
 // saying them now, so the quote stays orphaned.
-describe.skip('check-governance on a quote whose source the working tree removed', () => {
+describe('check-governance on a quote whose source the working tree removed', () => {
 	let repo: TempRepo;
 
 	beforeAll(() => {
@@ -755,7 +755,7 @@ describe.skip('check-governance on a quote whose source the working tree removed
 
 // WHY a sentence moved and a section rewritten in the working tree: the review
 // packet lists what a change does to the corpus at HEAD, and judges nothing.
-describe.skip('check-governance with --packet', () => {
+describe('check-governance with --packet', () => {
 	let repo: TempRepo;
 	let withPacket: RunResult;
 	let without: RunResult;
@@ -821,7 +821,7 @@ describe.skip('check-governance with --packet', () => {
 
 // WHY an escape character in a refused argument: the cause prints outside the
 // report, naming the argument as written.
-describe.skip('check-governance given an argument it does not read', () => {
+describe('check-governance given an argument it does not read', () => {
 	let repo: TempRepo;
 	let run: RunResult;
 	let escaped: RunResult;
@@ -859,7 +859,7 @@ describe.skip('check-governance given an argument it does not read', () => {
 // WHY a replace ref: without --no-replace-objects, a read at HEAD sees the
 // replacement while HEAD still names the original commit, and the patch pairs
 // the original blob's index line with the replacement's lines.
-describe.skip("check-governance with HEAD's blob of a document replaced", () => {
+describe("check-governance with HEAD's blob of a document replaced", () => {
 	let repo: TempRepo;
 	let run: RunResult;
 
@@ -905,7 +905,7 @@ describe.skip("check-governance with HEAD's blob of a document replaced", () => 
 // WHY HEAD replaced by its own parent: the parent's tree still holds a
 // document HEAD deleted and lacks a line HEAD added, so a read of the
 // replacement shows in the baseline and in the changed lines alike.
-describe.skip("check-governance with HEAD's commit replaced", () => {
+describe("check-governance with HEAD's commit replaced", () => {
 	let repo: TempRepo;
 	let run: RunResult;
 
@@ -947,7 +947,7 @@ describe.skip("check-governance with HEAD's commit replaced", () => {
 
 // WHY a name holding +: the file system reads it as written; only the
 // question put to git check-ignore keeps to the path charset.
-describe.skip('check-governance on a link to a file whose name holds +', () => {
+describe('check-governance on a link to a file whose name holds +', () => {
 	let repo: TempRepo;
 	let run: RunResult;
 
@@ -969,5 +969,79 @@ describe.skip('check-governance on a link to a file whose name holds +', () => {
 
 	it('a link to a missing c+d.md is still a links error', () => {
 		expect(run.stdout).toContain('error [links] line 4');
+	});
+});
+
+// WHY a NUL in a token: git check-ignore reads its stdin as NUL-separated
+// records, so the name would reach git as two paths, one of them `/../..` —
+// outside the repository, which ends the whole run.
+describe('check-governance on a token holding a NUL', () => {
+	let repo: TempRepo;
+	let run: RunResult;
+	const nul = String.fromCharCode(0);
+
+	beforeAll(() => {
+		repo = createTempRepo([]);
+		commitCleanCorpus(repo, `# Probe\n\nSee \`x/y${nul}/../..\` beside it.\n`);
+		run = runEntry(repo, 'check-governance.mjs');
+	});
+	afterAll(() => removeTempRepo(repo));
+
+	it('git check-ignore is never asked about it, so its record is never split', () => {
+		expect(run.stderr).not.toContain('outside repository');
+	});
+
+	it('the run reaches its report and exits 0', () => {
+		expect(run.status).toBe(0);
+	});
+});
+
+// WHY a folder holding no corpus at all: Load fails closed there, so only an
+// argument read before Load is the cause the run prints.
+describe('check-governance given a refused argument where Load would fail', () => {
+	let repo: TempRepo;
+	let run: RunResult;
+
+	beforeAll(() => {
+		repo = createTempRepo([]);
+		run = runEntry(repo, 'check-governance.mjs', ['--paket']);
+	});
+	afterAll(() => removeTempRepo(repo));
+
+	it('the cause names the refused argument, not the corpus', () => {
+		expect(run.stderr).toContain('refused argument --paket');
+	});
+});
+
+// WHY a source at HEAD and a destination beside it: a late --migration routed
+// to the loss-lister would then succeed, and print no cause at all.
+describe('check-governance given --packet and another argument before --', () => {
+	let repo: TempRepo;
+
+	beforeAll(() => {
+		repo = createTempRepo([]);
+		commitCleanCorpus(repo, '# Probe\n\nNothing here.\n');
+		writeWorktreeFile(repo, 'source.md', '# Kept\n');
+		runGit(repo, ['add', 'source.md']);
+		runGit(repo, ['commit', '--quiet', '-m', 'add: the source']);
+		writeWorktreeFile(repo, 'destination.md', '# Kept\n');
+	});
+	afterAll(() => removeTempRepo(repo));
+
+	it('a second --packet is refused', () => {
+		expect(
+			runEntry(repo, 'check-governance.mjs', ['--packet', '--packet']).stderr,
+		).toContain('refused argument --packet');
+	});
+
+	it('a --migration after the first argument is refused, not run', () => {
+		expect(
+			runEntry(repo, 'check-governance.mjs', [
+				'--packet',
+				'--migration',
+				'source.md@HEAD',
+				'destination.md',
+			]).stderr,
+		).toContain('refused argument --migration');
 	});
 });

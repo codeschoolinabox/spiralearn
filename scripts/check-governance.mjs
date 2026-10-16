@@ -48,6 +48,9 @@ import {
 	statSync,
 } from 'node:fs';
 import checkBareCitations from './lib/check-governance/bare-citations.mjs';
+import checkCanonicalClaims from './lib/check-governance/canonical-claim.mjs';
+import parseCheckerArgs from './lib/check-governance/checker-args.mjs';
+import listClaimInbound from './lib/check-governance/claim-inbound.mjs';
 import checkClaims from './lib/check-governance/claims.mjs';
 import isCorpusPath from './lib/check-governance/corpus.mjs';
 import extractPublishedCommands from './lib/check-governance/extract-published-commands.mjs';
@@ -57,14 +60,20 @@ import globMatch from './lib/check-governance/glob-match.mjs';
 import checkHeadings from './lib/check-governance/headings.mjs';
 import checkLinks from './lib/check-governance/links.mjs';
 import parseMigrationArgs from './lib/check-governance/migration-args.mjs';
+import listMovedPositional from './lib/check-governance/moved-positional.mjs';
 import checkNotYetRuled from './lib/check-governance/not-yet-ruled.mjs';
+import outlineDocuments from './lib/check-governance/outline-documents.mjs';
 import parseDocument from './lib/check-governance/parse.mjs';
 import PATH_CHARSET from './lib/check-governance/path-charset.mjs';
+import checkPositional from './lib/check-governance/positional.mjs';
 import presenceDiff from './lib/check-governance/presence-diff.mjs';
 import checkPublishedCommands from './lib/check-governance/published-commands.mjs';
+import checkQuoteSources from './lib/check-governance/quote-sources.mjs';
 import formatReport from './lib/check-governance/report.mjs';
 import resolveFrom from './lib/check-governance/resolve-from.mjs';
 import checkRoster from './lib/check-governance/roster.mjs';
+import checkSelfLinks from './lib/check-governance/self-link.mjs';
+import checkStubTargets from './lib/check-governance/stub-target.mjs';
 import resolveUtilsAlias from './lib/check-governance/utils-alias.mjs';
 import escapeText from './lib/shared/escape-text.mjs';
 import parseUnifiedDiff from './lib/shared/parse-unified-diff.mjs';
@@ -85,6 +94,11 @@ if (process.argv[2] === '--migration') {
  */
 function runChecker(args) {
 	try {
+		// WHY the arguments are read inside the try, before Load: a refused one
+		// fails closed through the catch, so no check runs without the flag the
+		// author meant.
+		const { packet, paths } = parseCheckerArgs(args);
+
 		// 1. Load
 		const corpusPaths = loadCorpusPaths();
 		const documents = corpusPaths.map(readDocument);
@@ -92,7 +106,7 @@ function runChecker(args) {
 		const baselineDocuments = loadBaselineDocuments(head);
 		const changedLines = loadChangedLines(
 			head,
-			pathsAfterDashes(args) ?? corpusPaths,
+			paths ?? corpusPaths,
 			documents,
 		);
 
@@ -104,6 +118,11 @@ function runChecker(args) {
 		const snapshot = buildSnapshot(parsed);
 		const citations = findBareCitations(parsed, changedLines);
 		const commands = extractPublishedCommands(parsed, changedLines);
+		// WHY each corpus outlined whole, whatever `-- <paths>` says: a link
+		// resolves against its own corpus, and a stale pointer goes stale when
+		// the text it points at moves, not when its own line does.
+		const outlined = outlineDocuments(parsed);
+		const baselineOutlined = outlineDocuments(baselineParsed);
 
 		// 4. Check
 		const findings = [
@@ -115,6 +134,17 @@ function runChecker(args) {
 			...checkBareCitations(citations, parsed),
 			...checkNotYetRuled(parsed, changedLines),
 			...checkPublishedCommands(commands),
+			...checkQuoteSources(outlined, baselineOutlined),
+			...checkStubTargets(outlined),
+			...checkCanonicalClaims(outlined),
+			...checkPositional(outlined),
+			...checkSelfLinks(outlined),
+			...(packet
+				? [
+						...listMovedPositional(outlined, baselineOutlined),
+						...listClaimInbound(outlined, baselineOutlined),
+					]
+				: []),
 		];
 
 		// 5. Report — every path and message already escaped by formatReport.
@@ -152,18 +182,6 @@ function runMigration(args) {
 	} catch (error) {
 		reportFailure(error);
 	}
-}
-
-/**
- * The paths given after `--`, or null when none are.
- *
- * @param {string[]} args
- * @returns {string[] | null}
- */
-function pathsAfterDashes(args) {
-	const dashes = args.indexOf('--');
-	const given = dashes === -1 ? [] : args.slice(dashes + 1);
-	return given.length === 0 ? null : given;
 }
 
 /**
@@ -353,8 +371,10 @@ function everyLineOf(content) {
  * documents reference. Over-collection is harmless (an existence probe on a
  * non-path is false); under-collection would read as a false "does not
  * exist". A `.js`/`.jsx` reference exists when its `.ts`/`.tsx` sibling
- * does (the NodeNext import convention). A candidate `isSafeToProbe` refuses
- * is neither read nor asked, so it reads as missing and not ignored.
+ * does (the NodeNext import convention). A candidate `isSafeToRead` refuses
+ * is neither read nor asked, so it reads as missing and not ignored; a
+ * missing one outside `PATH_CHARSET` is not asked, so it reads as not
+ * ignored.
  *
  * @param {ParsedDocument[]} parsedDocs
  * @returns {RepoSnapshot}
@@ -408,13 +428,13 @@ function buildSnapshot(parsedDocs) {
 		}
 	}
 
-	const probed = [...candidates].filter((candidate) =>
-		isSafeToProbe(withoutTrailingSlash(candidate)),
+	const readable = [...candidates].filter((candidate) =>
+		isSafeToRead(withoutTrailingSlash(candidate)),
 	);
 
 	/** @type {Set<string>} */
 	const existingPaths = new Set();
-	for (const candidate of probed) {
+	for (const candidate of readable) {
 		const clean = withoutTrailingSlash(candidate);
 		if (existsWithSibling(clean)) existingPaths.add(clean);
 	}
@@ -439,10 +459,17 @@ function buildSnapshot(parsedDocs) {
 	// WHY the trailing slash stays: a directory-only .gitignore pattern
 	// (`.claude/cache/`) matches a path that does not exist only when git is
 	// given that slash — which is every fresh checkout and CI runner.
+	// WHY the charset applies only here: it bounds what git is asked, since a
+	// NUL in a name would split check-ignore's `-z` record in two; the file
+	// system reads a name holding `+` or `%` as written.
 	const ignoredPaths = ignoredAmong(
-		probed.filter(
-			(candidate) => !existingPaths.has(withoutTrailingSlash(candidate)),
-		),
+		readable
+			.filter(
+				(candidate) => !existingPaths.has(withoutTrailingSlash(candidate)),
+			)
+			.filter((candidate) =>
+				PATH_CHARSET.test(withoutTrailingSlash(candidate)),
+			),
 	);
 
 	return {
@@ -464,19 +491,19 @@ function withoutTrailingSlash(path) {
 }
 
 /**
- * Whether a candidate may be read on disk and asked of `git check-ignore`:
- * git ends the whole run with a fatal error on a path outside the
- * repository or beyond a symbolic link, and reads characters outside the
- * path charset (a leading `:`) as pathspec magic; the existence check would
- * otherwise read outside the repository.
+ * Whether a candidate may be read on disk — and, when it is missing, asked of
+ * `git check-ignore`, if it also matches `PATH_CHARSET`: git ends the whole
+ * run with a fatal error on a path outside the repository or beyond a
+ * symbolic link, and the existence check would otherwise read outside the
+ * repository. The charset is not this bound: it bounds only what git is
+ * asked, and `buildSnapshot` applies it there.
  *
  * @param {string} clean A candidate without its trailing slash.
  * @returns {boolean}
  */
-function isSafeToProbe(clean) {
+function isSafeToRead(clean) {
 	return (
 		clean !== '' &&
-		PATH_CHARSET.test(clean) &&
 		staysInsideRepository(clean) &&
 		!hasLinkedLeadingFolder(clean)
 	);
@@ -596,18 +623,27 @@ function markdownHeadingsOf(path) {
  * @returns {string}
  */
 function git(args, input = '') {
-	// WHY core.fsmonitor=false: a repository's configured file-system monitor
+	// WHY --no-replace-objects, first because git reads it as a global option:
+	// no local replace ref swaps the commit, tree or blob a read at HEAD sees —
+	// without it, cat-file, ls-tree and the patch read a replacement while
+	// rev-parse still names the original commit, and a replaced blob's patch
+	// pairs its original index line with the replacement's lines. WHY
+	// core.fsmonitor=false: a repository's configured file-system monitor
 	// never runs. WHY maxBuffer Infinity: execFileSync caps output at 1 MiB by
 	// default, and a corpus-wide reflow's patch, or a large document at HEAD,
 	// would overflow into a false exit 1. WHY stdio pipe: git's stderr is
 	// captured into the thrown error's message, so it prints escaped, never
 	// raw.
-	return execFileSync('git', ['-c', 'core.fsmonitor=false', ...args], {
-		encoding: 'utf8',
-		input,
-		maxBuffer: Infinity,
-		stdio: 'pipe',
-	});
+	return execFileSync(
+		'git',
+		['--no-replace-objects', '-c', 'core.fsmonitor=false', ...args],
+		{
+			encoding: 'utf8',
+			input,
+			maxBuffer: Infinity,
+			stdio: 'pipe',
+		},
+	);
 }
 
 /**

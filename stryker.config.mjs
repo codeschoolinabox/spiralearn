@@ -32,8 +32,11 @@ const STRYKER_CONFIG = {
 	reporters: ['clear-text', 'progress'],
 	vitest: { configFile: 'stryker/vitest.config.ts' },
 	mutate: mutatedFiles(TEST_SCOPE),
-	// WHY: build output is copied into every sandbox and no test reads it.
-	ignorePatterns: ['/build', '/.docusaurus'],
+	// WHY: build output, coverage output and every other scope's incremental
+	// report would be copied into every sandbox, and no test reads them; Stryker
+	// reads and writes this scope's incremental file at the root, not in the
+	// sandbox.
+	ignorePatterns: ['/build', '/.docusaurus', '/coverage', '/reports'],
 };
 
 export default STRYKER_CONFIG;

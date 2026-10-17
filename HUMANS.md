@@ -1095,21 +1095,26 @@ that section gives the lookups.
   only the security review, checklist 6 on a commit that touches a governance
   document and, at `diff` or `trace`, a node's review that reads the commit's
   pass still run fresh, and the reviews outside Phase 0 by the reading marked
-  below; a PAUSE from any node comes to you. Not yet ruled: the `signal:` line's
-  form, and its writing by hand until a script prints it; the bundle, until
-  then, as the pasted commands and their summary lines; a split full review
-  taking the worst of its verdicts, with one review line per range naming its
-  SHAs; where several reviewers read one change, the merge happening before the
-  first fix round and the further re-verify coming after it; the full review not
-  running again over its own fix commits; whether the security review reads the
-  full review's fix commits; a `signal:` line counting as open only while its
-  failure, absent at the baseline, still occurs; a node's review line naming its
-  checklists and fresh or self, several as a range; one file per kind of test
-  moving with the opt-outs to checklist 2; checklist 2 checking the readings the
-  one-shot listed; AR-2, AR-3 and AR-4 outside Phase 0 running on a fresh
-  `reviewer` with their focus areas, whatever the `review` dial, each review
-  line naming those focus areas; AR-2 keyed on the types wherever they live, a
-  `types/` folder or a type in a code file included.
+  below; a PAUSE from any node comes to you. A mutant a fresh checklist-4
+  reviewer proves equivalent — by a differential run or a stated argument — no
+  longer comes to you: it is named with its proof in the worker's DONE and the
+  ledger, and only an unproven or contested one does, your rule, after
+  equivalence asks had been reaching you about mutants a reviewer had already
+  proven. Not yet ruled: the `signal:` line's form, and its writing by hand
+  until a script prints it; the bundle, until then, as the pasted commands and
+  their summary lines; a split full review taking the worst of its verdicts,
+  with one review line per range naming its SHAs; where several reviewers read
+  one change, the merge happening before the first fix round and the further
+  re-verify coming after it; the full review not running again over its own fix
+  commits; whether the security review reads the full review's fix commits; a
+  `signal:` line counting as open only while its failure, absent at the
+  baseline, still occurs; a node's review line naming its checklists and fresh
+  or self, several as a range; one file per kind of test moving with the
+  opt-outs to checklist 2; checklist 2 checking the readings the one-shot
+  listed; AR-2, AR-3 and AR-4 outside Phase 0 running on a fresh `reviewer` with
+  their focus areas, whatever the `review` dial, each review line naming those
+  focus areas; AR-2 keyed on the types wherever they live, a `types/` folder or
+  a type in a code file included.
 - [Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns):
   before a review of a change, the author runs the checks the sweep lists and
   then reads the change against a short checklist; a review over a session's SHA

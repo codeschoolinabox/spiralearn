@@ -102,9 +102,11 @@ green handback — step 9 of
   should have come as a FLAG. Its behaviour is in its name, with no comment.
 - Every gap is closed by a test, never only explained: every uncovered line and
   branch, and at `tests: full` every surviving or uncovered mutant. The
-  exceptions, the human's: a mutant shown equivalent, named with its reason;
-  and, for lines and branches only, never their mutants, a branch or callback
-  under a v8 ignore pair. Check every hit of the step-5 hint list: a
+  exceptions: a mutant a fresh reviewer proves equivalent — by a differential
+  run or a stated argument — named with its proof in the worker's DONE and the
+  ledger, and not put to the human; one unproven or contested goes to the human;
+  and, the human's, for lines and branches only, never their mutants, a branch
+  or callback under a v8 ignore pair. Check every hit of the step-5 hint list: a
   `start`/`stop` pair inside one function, enclosing exactly one branch or
   callback — `start` on the line before it opens, `stop` after its last line;
   the API it names being an API neither the unit project's node environment nor

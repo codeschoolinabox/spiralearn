@@ -615,7 +615,7 @@ describe('check-governance on a corpus document over 1 MiB at HEAD', () => {
 
 	it('the document is read whole and a clean corpus exits 0', () => {
 		expect(runEntry(repo, 'check-governance.mjs').status).toBe(0);
-	}, 20_000);
+	}, 10_000);
 });
 
 // WHY one plant per check, each in a document of its own: each finding shows
@@ -700,6 +700,18 @@ describe('check-governance with every stale-pointer check wired', () => {
 
 	it('the quote-source error exits 1', () => {
 		expect(run.status).toBe(1);
+	});
+
+	it('paths after -- do not limit the quote-source check', () => {
+		expect(
+			runEntry(repo, 'check-governance.mjs', ['--', 'CLAUDE.md']).stdout,
+		).toContain('error [quote-source] line 3');
+	});
+
+	it('paths after -- do not limit the stub-target check', () => {
+		expect(
+			runEntry(repo, 'check-governance.mjs', ['--', 'CLAUDE.md']).stdout,
+		).toContain('advisory [stub-target] line 11');
 	});
 });
 

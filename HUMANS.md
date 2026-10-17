@@ -847,6 +847,20 @@ that section gives the lookups.
   no value to a lean agent. "Cleaner" alone is still not a reason. How you work
   with it: each drop in the plan's list names its reason; challenge one that
   gives none.
+- [Large-task discipline](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline),
+  re-pointing inbound mentions: a move strands what pointed at the moved text —
+  a link that now lands on the stub left behind, a quote of words its source no
+  longer says, a home claim whose home only forwards — and reviewers had been
+  finding those one at a time, in review [relayed: the stale-pointer prototype's
+  report, `~/.claude/plans/stale-pointer-checker-report.md` § 8]. The checker
+  now reports the precise ones — a link, a quote beside a link, a home claim, a
+  "below" after a link — which were about 2 of the ~35 stale pointers reviewers
+  had flagged; the rest (a bare `§` citation, a "→ DEV.md", a generic "above", a
+  description gone false) need a reader [same source]. So a clean checker run
+  does not discharge this rule: whether the new home still says what each
+  mention claims of it stays the author's judgement, owed before review. How you
+  work with it: after a move, ask whether the old heading's mentions were found
+  and re-pointed.
 - [Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary):
   the failure it names recurs, and does not feel like a failure while it
   happens. The rule exists so that a rewrite makes its change "_without losing

@@ -76,6 +76,18 @@ deletion is listed as dropped like any other removal.
 - [§ Pivot, not summary](#pivot-not-summary) applies within each item that is
   rewritten.
 
+**After a move, re-point every inbound mention.** Moving or rewording text
+strands what pointed at it: a link to its old heading, which now lands on a
+forwarding stub; a `§` citation; a quoted phrase; a "below" or "above"; a claim
+that the text is "stated once in" or "argued in" its old home. Before the
+commit, find each one — `git grep` the moved heading's text and its `#slug`, and
+every phrase of four or more words the change rewords, across the corpus — and
+re-point it at the new home, never at the stub left behind; a quote whose source
+was reworded is re-quoted or reworded with it. `npm run check:governance`
+catches links that land on stubs, quotes their cited section no longer says, and
+homes that only forward; whether the new home still says what each mention
+claims of it is the author's judgement, and it is owed before review, not by it.
+
 Citation form — how to cite a path or a section — is in
 [§ Citation and claim conventions](../../../DEV.md#citation-and-claim-conventions).
 

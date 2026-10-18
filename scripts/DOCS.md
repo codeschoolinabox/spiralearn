@@ -1252,3 +1252,116 @@ Any exit but 0 makes git abort the push without sending anything.
 - Keeping the SSH connection alive through the push check.
 - Remembering an outcome between pushes: every push is checked afresh.
 - When the hook runs — husky's registration of `.husky/pre-push`.
+
+## Merge check
+
+Bounded context: whether a branch is ready to be merged into its base — judged
+from what git says of HEAD, the base and the worktree, and from ci.yml's
+blocking steps run on the worktree — never the merge itself. Ubiquitous language
+and boundary live in [README.md § Merge check](./README.md#merge-check);
+typedefs live in `lib/check-merge/types.mjs`, and the merge steps, data, in
+`lib/check-merge/merge-steps.mjs`. The merge steps are typed as the pre-push
+hook's fallback steps, and their outcomes are judged by the hook's
+`lib/pre-push/judge-fallback.mjs`; the hook's excluded commands, which the merge
+steps leave out, are its `lib/pre-push/hook-settings.mjs`. Every line printed
+passes through the escape step, `lib/shared/escape-text.mjs`
+([§ Shared leaves](#shared-leaves)), one way.
+
+### Phases
+
+The entry catches every error it did not expect and exits 2.
+
+1. **Read** — pure: the arguments become the base's name, or the invocation
+   refusal with its fix — anything but one argument that does not start with `-`
+   — exit 3, before git is asked anything.
+2. **Inspect** — the entry reads `git rev-parse --local-env-vars` and builds the
+   isolated git environment every later git call and merge step runs in, then
+   reads, at the worktree's top level: HEAD's branch as its full ref, or that it
+   is detached; HEAD's commit; the base's tip, as the exact ref
+   `refs/heads/<base>` and nothing else; whether the base is inside the branch
+   and whether the branch is merged, by two ancestry questions; and the
+   worktree's status, every untracked file listed, whose records become, pure,
+   the paths the worktree holds uncommitted. These are the merge facts. A git
+   call that fails fails closed, exit 2.
+3. **Judge** — pure: the merge facts become the merge judgement. Every refusal
+   that applies is printed with its fix, exit 3.
+4. **Run steps** — the banner, then each merge step in order, on the worktree,
+   with `CI=true`, its output streaming through, stopping after the first that
+   fails. Nothing runs through a shell.
+5. **Judge steps** — pure, by the pre-push hook's fallback judgement: the step
+   outcomes become the fallback outcome, its summary printed; `1` exits 1.
+6. **Re-inspect** — the merge facts are read again, as in Inspect.
+7. **Judge again** — pure: the new facts are judged against the expected tips —
+   the branch, HEAD's commit and the base's tip read before the steps; a branch
+   or a tip that moved, or a path left uncommitted, is refused, exit 3.
+8. **Report** — the verdict, ready, with the expected tips and the merge command
+   for the merging agent to run in the base's worktree, each name in it
+   single-quoted for a POSIX shell, exit 0.
+
+### Data flow
+
+```mermaid
+flowchart TD
+    A[arguments] -->|parse, pure| I{invocation result}
+    I -->|not one base name| X3[refused, exit 3]
+    I -->|base name; plumbing and status, isolated git env| F[merge facts: HEAD's branch and commit, the base's tip, inside and merged, uncommitted paths]
+    F -->|a git call failed| X2[could not run, exit 2]
+    F -->|judge, pure| J{merge judgement}
+    J -->|refusals| X3
+    J -->|ready| E[expected tips]
+    E -->|run the merge steps in order on the worktree, CI=true; stop at the first failure| O[step outcomes]
+    O -->|judge as the pre-push fallback's, pure| W{fallback outcome}
+    W -->|1| X1[a merge step failed, exit 1]
+    W -->|0: read the merge facts again| F2[merge facts, read again]
+    F2 -->|a git call failed| X2
+    F2 -->|judge against the expected tips, pure| K{merge judgement}
+    E -.->|branch, HEAD's commit and the base's tip| K
+    K -->|refusals: moved, or unclean| X3
+    K -->|ready| Y[ready: the expected tips and the quoted merge command printed, exit 0]
+```
+
+Every line printed passes through the escape step. The diagram draws the data
+path only.
+
+### Constraints
+
+- Read-only toward git: no merge, commit, stage, fetch, ref or index write, and
+  `git status` runs without its optional lock. Every git call runs with
+  `--no-replace-objects` and `-c core.fsmonitor=false`, at the worktree's top
+  level, and, with every merge step, without the variables
+  `git rev-parse --local-env-vars` lists, reusing the CI dry run's
+  `lib/ci-act/isolate-git-environment.mjs` one way, as the pre-push hook does.
+- The base is a local branch, looked up as the exact ref `refs/heads/<base>` and
+  nowhere else — never through revision syntax (`~`, `^`, `:`, `@{`), a glob or
+  a prefix match, which would judge another commit, or another branch, as the
+  base — so a remote-tracking ref, a tag or an object name of the same spelling
+  is never judged in its place. HEAD's branch is read as its full ref and
+  compared as one, so a tag sharing its name never shortens it.
+- The merge steps are data, run by argv without a shell, in their listed order;
+  their list holds ci.yml's run steps less the hook's excluded commands and the
+  one step ci.yml lets fail, and a test reads ci.yml and the excluded commands
+  so the three change together.
+- A branch name reaches only git's argv and the printed lines: escaped as every
+  line is, and, in the merge command, single-quoted for a POSIX shell, since git
+  accepts names that a shell would run.
+- The step outcomes' judgement is the pre-push hook's (`lib/pre-push/` is read
+  one way; nothing there reads from here): a step passes on exit status `0` with
+  no signal, a step after a failure is not run, and no step at all blocks.
+- The clean-tree refusal makes the steps' tree HEAD's tree plus ignored files;
+  the inside refusal makes HEAD's tree the merge's. The re-inspection holds both
+  across the minutes the steps take.
+- Exit codes keep the pre-push hook's split: 1 a step failed, 2 the check could
+  not run, 3 refused. Exit status is set, never forced, so output drains.
+- Synchronous; no signal handlers, run lock or time limit — a stated limit. Its
+  code, its merge steps' list and the scripts they run are the branch's own, and
+  its packages are the worktree's `node_modules/`, never an install of the
+  branch's lockfile — stated limits (README § Merge check › Boundary).
+
+### Out of scope
+
+- Merging, pushing, and removing the branch or its worktree afterwards — the
+  merging agent's, under the git policy and the human's hooks.
+- The base's worktree, where the merge runs, and anything a peer holds there.
+- ci.yml's non-blocking lint step, the browser test project, and deploy.
+- Installing dependencies or making the worktree's `node_modules/`.
+- Editing ci.yml — the workflow is its own source of truth.

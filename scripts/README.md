@@ -20,6 +20,7 @@ repo. Nothing here ships with the Docusaurus site build.
 | `security-trigger.mjs`      | Security trigger: names what fires a commit's security pass, and every governance document it touches, from the staged change or one commit | `npm run check:security-trigger`                                              |
 | `ci-act.mjs`                | CI dry run: runs `.github/workflows/ci.yml` locally under act, on HEAD or on the working tree                                               | `npm run ci:act`, `npm run ci:act:tree`                                       |
 | `pre-push.mjs`              | Pre-push hook: refuses a push of anything but HEAD, then runs the CI dry run, or ci.yml's blocking steps on the working tree                | `npm run hook:pre-push` (`.husky/pre-push`, not yet in the tree, will run it) |
+| `check-merge.mjs`           | Merge check: refuses a branch whose merge would commit a tree its steps did not judge, then runs ci.yml's blocking steps on its worktree    | `npm run check:merge -- <base>`                                               |
 
 **Standing rule:** new checks get their own npm script — never added to
 `lint-all.mjs`, and never a blocking CI step while repo-wide lint debt burns
@@ -1612,3 +1613,162 @@ fallback does, so a step outside the allow-list fails the tests before it fails
 a push. Verified by hand, since they need a terminal, Docker or minutes: the
 terminal-on-stdin refusal, the same-repository guard, the run lock, the dry run
 and the fallback through the entry, the time limit, and interrupts during each.
+
+## Merge check
+
+The check an agent runs on its own branch, in that branch's own worktree, right
+before the branch is merged into its base with `git merge --no-ff`. It refuses a
+branch whose merge would commit a tree other than the one its steps judge — one
+that lacks some of its base's commits, or whose worktree holds anything
+uncommitted — and then runs ci.yml's blocking steps on the worktree. Because the
+base is already inside the branch, the merge commit records the branch's own
+tree, so what the steps judged is exactly what the merge commits. It never
+merges. Merging stays the human's unless the human instructs an agent to merge
+([AGENTS.principal.md § Git Policy](../AGENTS.principal.md#git-policy)); the
+merge, and everything after it, are then the merging agent's. Sketch:
+[DOCS.md § Merge check](./DOCS.md#merge-check).
+
+### Ubiquitous language
+
+The terms of [§ Pre-push hook](#pre-push-hook) — fails closed and fallback
+outcome — mean the same here. The merge steps are typed as the hook's fallback
+steps — a command and whether it blocks — but they are a fixed list, never read
+from ci.yml at a run; the hook's judgement of fallback outcomes is the one this
+check uses.
+
+- **base** — the local branch the merging branch is to be merged into, named by
+  the check's one argument and looked up as the exact ref `refs/heads/<base>`:
+  revision syntax (`~`, `^`, `:`, `@{`), a glob or a prefix never resolves.
+  Never a remote-tracking ref, a tag or a commit name.
+- **merging branch** — the branch HEAD is on in the worktree the check runs in,
+  read as its full ref, so a tag of the same name never stands in for it.
+- **inside** — the base is inside the merging branch (the branch contains it, in
+  git's words) when the base's tip is an ancestor of HEAD's commit, or is HEAD's
+  commit: every commit of the base is already in the branch, so the merge takes
+  the branch's tree unchanged.
+- **merged** — HEAD's commit is the base's tip or one of its ancestors: the
+  branch adds nothing the base lacks.
+- **clean** — the worktree has no modified, staged or untracked path; an ignored
+  path (`node_modules/`, `build/`, a cache) does not count.
+- **merge facts** — what the check reads from git for its judgement: HEAD's
+  branch and commit, the base's tip, whether the base is inside the branch and
+  whether the branch is merged, and each path the worktree holds uncommitted.
+- **expected tips** — the merging branch, HEAD's commit and the base's tip as
+  read before the merge steps, which the re-inspection's merge facts must still
+  show.
+- **merge judgement** — what the merge facts come to: every refusal that
+  applies, or ready.
+- **refusal** — the check stops before or after the steps, naming what is wrong
+  and its fix. Its kinds:
+  - **invocation** — not exactly one argument, or an argument that starts with
+    `-`; refused as the arguments are read, before git is asked anything.
+  - **detached** — HEAD is on no branch.
+  - **head is base** — HEAD's branch is the base itself, refused as that alone.
+  - **base not a branch** — no local branch has exactly the base's name.
+  - **not inside** — the base has commits the branch lacks, and the branch has
+    commits the base lacks. The fix is to bring the base into the branch with a
+    merge of the base, through the hooks — a merge too, under the same policy —
+    and run the check again.
+  - **merged** — the branch adds nothing to the base: HEAD is on the base's tip
+    or behind it.
+  - **unclean** — each path the worktree holds uncommitted, named.
+  - **moved** — after the steps, HEAD's branch, HEAD's commit or the base's tip
+    is not the one the check read before them.
+- **merge steps** — `npm run typecheck`, `npm run format:check`,
+  `npm run test:unit`, `npm run check:governance` and `npm run build`: ci.yml's
+  `run:` steps in ci.yml's order, less the pre-push hook's excluded commands —
+  the npm upgrade and `npm ci`, which would reinstall npm on the machine and
+  rewrite the shared install — and less `npm run lint`, which ci.yml marks
+  `continue-on-error: true` and so never blocks CI. Each runs on the worktree
+  with `CI=true`; the first that fails stops the rest. A test pins the list
+  against ci.yml and the excluded commands.
+- **re-inspection** — after the steps, the check reads the merge facts again and
+  judges them against the expected tips: the steps take minutes, and a step or a
+  peer can move HEAD or the base, switch the branch, or leave a file behind, in
+  that time.
+- **ready** — no refusal before the steps or after them, and every merge step
+  passed.
+- **merge command** — what the ready verdict prints for the merging agent to run
+  in the base's worktree: `git merge --no-ff` and the merging branch's name,
+  single-quoted for a POSIX shell, so a name that holds `$(…)`, `;` or a quote
+  runs nothing.
+
+### Boundary
+
+- Reads git only, read-only, through plumbing — HEAD's branch and commit, the
+  base's tip, the two ancestry questions — and `git status` without its optional
+  lock. Every git call runs with the file-system monitor off and replace refs
+  ignored, and every git call and every merge step runs without the variables
+  `git rev-parse --local-env-vars` lists as repository-local, as the pre-push
+  hook's do.
+- Never merges, commits, stages, fetches, or writes a ref or the index. What it
+  writes is what the merge steps write: `build/` and `.docusaurus/`, the caches
+  under the worktree's `node_modules/`, a test bundle under `src/` that the unit
+  run rebuilds (gitignored), and the unit tests' temporary repositories under
+  the OS temp directory.
+- Judges the worktree it runs in and nothing else. The base's worktree, where
+  the merge runs, is not read: a peer's staged or uncommitted files there are
+  the merging agent's to see.
+- Its code is the branch's: run from the branch's worktree, the check itself,
+  its merge steps' list, the judgement it takes from the pre-push hook and the
+  scripts `package.json` names are all the branch's own, so a branch that
+  changes any of them changes its own check.
+- The merge steps run on the worktree's tree plus its ignored files, with the
+  packages its `node_modules/` holds — under a folder of links, the base
+  worktree's install — never an install of the branch's `package-lock.json`: a
+  branch that changes its dependencies is judged on the packages already
+  installed, so a step can fail for a package missing there, or pass where CI's
+  `npm ci` of the branch's lockfile would fail. A stale ignored file a step
+  reads (a generated bundle, a cache) can likewise pass a step CI's fresh
+  checkout would fail.
+- Not covered: the time between the check's exit and the merge — a base that
+  moves in between needs a new run, and the ready verdict prints the tips it
+  judged so the merging agent can compare them; lint; the browser test project;
+  `.github/workflows/deploy.yml`; GitHub's own run on a pull request's merge
+  commit. It installs no signal handlers and has no time limit: a terminal's
+  interrupt reaches the running step too, but a signal sent to the check alone
+  ends the check and leaves that step running to its own end.
+
+### Output
+
+On stdout, and the cause on stderr, every line passes through the escape step of
+[§ Shared leaves](#shared-leaves): a banner naming the merging branch and the
+base with their commits; each refusal with its fix; one line per merge step,
+from the fallback outcome's summary; then the verdict — ready, with the expected
+tips and the merge command, or not ready. The merge steps' own output streams
+through unchanged.
+
+### Exit
+
+- `0` — ready.
+- `1` — a merge step failed: it exited non-zero, was killed by a signal, or
+  named a script `package.json` lacks.
+- `2` — the check could not run: a git call failed, outside a repository
+  included, or an error it did not expect (it catches every one). It fails
+  closed; the cause names what failed.
+- `3` — refused, as the arguments are read, before the steps or at the
+  re-inspection, each refusal printed with its fix.
+
+### Running
+
+`npm run check:merge -- <base>` (`node scripts/check-merge.mjs <base>`), from
+the merging branch's own worktree, with its `node_modules/` in place. The merge
+steps took about two minutes on a fresh worktree of this repository (typecheck 5
+s, format:check 31 s, test:unit 43 s, check:governance 2 s, a cold build 37 s,
+measured 2026-10-17), so an agent whose shell caps a command's time runs it in
+the background. npm passes the check's exit status through: read it (§ Exit).
+
+### Tests
+
+The pure layer — the arguments, the worktree's status and the judgement of the
+merge facts — is tested with injected values in a `tests/` folder beside its
+functions in `lib/check-merge/`; the step outcomes' judgement is the pre-push
+hook's, tested in `lib/pre-push/tests/`. A process test file of its own in
+`scripts/tests/` runs the entry as a child process in throwaway repositories
+made by `scripts/tests/temp-repo.ts`, whose `package.json` gives each merge step
+a script that only prints a marker, so no real typecheck, test run or build
+starts; it merges only inside those repositories. A second test file there reads
+this repository's ci.yml and the pre-push hook's excluded commands against the
+merge steps' list, so a step added to or removed from ci.yml fails the tests
+before a merge goes unchecked. Run with `npm run test:unit scripts/`;
+`npm run typecheck:scripts` enforces the typedefs.

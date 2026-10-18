@@ -16,10 +16,8 @@ const TEST_SCOPE = readTestScope();
  * gitignored.
  *
  * Pinned at 9.6.1 because 10.x instruments with Babel 8 and fails on this
- * repository's Docusaurus Babel 7 config. The unit project, not the workspace
- * (human ruling 2026-09-30, "Point Stryker at unit"), narrowed to one tree
- * (human ruling 2026-09-30, "Narrow per module") or one test file (human
- * ruling 2026-09-30, "Yes, do it", to "can't stryker be run per file?").
+ * repository's Docusaurus Babel 7 config. It runs the unit project, not the
+ * workspace, narrowed to one tree or one test file.
  *
  * @type {import('@stryker-mutator/api/core').PartialStrykerOptions}
  */

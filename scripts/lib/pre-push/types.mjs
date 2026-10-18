@@ -1,6 +1,7 @@
 /**
- * Single typedef home for the pre-push hook's bounded context (see
- * scripts/DOCS.md § Pre-push hook and scripts/README.md § Pre-push hook).
+ * Single typedef home for two bounded contexts: the pre-push hook's (see
+ * scripts/DOCS.md § Pre-push hook and scripts/README.md § Pre-push hook) and
+ * the push coverage check's, whose typedefs follow the hook's settings below.
  *
  * @typedef {object} PushLine One line of the hook's stdin, as git wrote it.
  * @property {string} localRef `refs/heads/<name>`, `refs/tags/<name>`, what
@@ -89,6 +90,82 @@
  * @property {string} lockPrefix The start of the run lock's file name in the
  *   OS temp directory; the user's id completes it, so there is one lock per
  *   user wherever the temp directory is shared.
+ *
+ * @typedef {object} ParsedCommit A commit object's parents and raw message.
+ * @property {readonly string[]} parents Each parent's full object name; none
+ *   for a root commit, two or more for a merge.
+ * @property {string} rawMessage The text after the object's headers, before
+ *   the commit-message checker's cleaning.
+ *
+ * @typedef {'off' | 'diff' | 'trace'} SecurityLevel
+ *
+ * @typedef {{ kind: 'no-settings-line' } | { kind: 'several' } | { kind:
+ *   'retired' } | { kind: 'no-level' } | { kind: 'level', level: SecurityLevel
+ *   }} DialReading What a body's settings lines say of the commit's security
+ *   review: no settings line; more than one; a retired key; a `security:`
+ *   value with no level; or its level, `off` where the line has no `security:`
+ *   key.
+ *
+ * @typedef {'PROCEED' | 'CONSIDER' | 'PAUSE'} Verdict
+ *
+ * @typedef {object} SecurityLine One security review line of a body, with its
+ *   extent.
+ * @property {'pass' | 'names' | 'other'} kind A pass line; a review line
+ *   naming SHAs one by one; or any other form, which covers nothing.
+ * @property {'diff' | 'trace'} level
+ * @property {readonly string[]} names Each name it holds, lower-cased.
+ * @property {boolean} namesRange Whether it names a range of commits.
+ * @property {Verdict | null} lastVerdict The last verdict in its extent;
+ *   `null` when it holds none, and then it covers nothing.
+ * @property {string} text Its first line, as the body holds it.
+ *
+ * @typedef {{ result: import('../security-trigger/types.mjs').TriggerResult }
+ *   | { cause: string }} TriggerReading The trigger's judgement of a commit's
+ *   change, or the cause it could not finish.
+ *
+ * @typedef {object} CommitFacts What the check reads of one commit of the
+ *   range, as plain data for the judgement.
+ * @property {string} sha Its full object name.
+ * @property {string} subject
+ * @property {readonly string[]} parents
+ * @property {DialReading} dials
+ * @property {readonly SecurityLine[]} securityLines
+ * @property {TriggerReading | null} trigger `null` where the trigger was not
+ *   asked: a commit not at `off`, or a merge.
+ *
+ * @typedef {{ kind: 'merge' } | { kind: 'no-settings-line' } | { kind:
+ *   'several' } | { kind: 'retired' } | { kind: 'no-level' } | { kind: 'fired',
+ *   reasons: readonly import('../security-trigger/types.mjs').TriggerReason[]
+ *   } | { kind: 'trigger-failed', cause: string }} ListedWhy Why a commit is
+ *   listed for the human.
+ *
+ * @typedef {{ status: 'covered', by: 'pass' | 'names' } | { status: 'unlisted'
+ *   } | { status: 'listed', why: ListedWhy } | { status: 'owed', level: 'diff'
+ *   | 'trace' }} CoverageStatus A commit's status and why.
+ *
+ * @typedef {{ sha: string, subject: string } & CoverageStatus} CommitCoverage
+ *   One commit of the range and its status.
+ *
+ * @typedef {object} UncoveringLine A security review line that covers no
+ *   commit of the range, with the commit whose body holds it.
+ * @property {string} sha
+ * @property {string} text
+ *
+ * @typedef {object} CoverageResult What the range comes to.
+ * @property {readonly CommitCoverage[]} commits In the range's order, oldest
+ *   first.
+ * @property {Readonly<Record<'covered' | 'unlisted' | 'listed' | 'owed',
+ *   number>>} counts
+ * @property {readonly UncoveringLine[]} uncoveringLines
+ *
+ * @typedef {object} CoverageRange What the check judged the range between.
+ * @property {string} baseRef The base's full ref.
+ * @property {string} baseSha The base's commit.
+ * @property {string} headSha HEAD's commit.
+ *
+ * @typedef {0 | 1 | 3} CoverageExitCode The push coverage check's exit: `0`
+ *   no commit listed or owed; `1` it could not finish; `3` at least one commit
+ *   listed or owed.
  *
  * @typedef {0 | 1 | 2 | 3} ExitCode The hook's exit: `0` the push goes on (the
  *   push check passed, or there was nothing to push); `1` the push check

@@ -16,6 +16,7 @@
 		"check:commit-message": "node scripts/check-commit-message.mjs",
 		"check:security-trigger": "node scripts/security-trigger.mjs",
 		"check:merge": "node scripts/check-merge.mjs",
+		"check:push-coverage": "node scripts/pre-push-coverage.mjs",
 		"ci:act": "node scripts/ci-act.mjs",
 		"ci:act:tree": "node scripts/ci-act.mjs --tree",
 		"hook:pre-push": "node scripts/pre-push.mjs",

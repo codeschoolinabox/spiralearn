@@ -1626,7 +1626,7 @@ base is already inside the branch, the merge commit records the branch's own
 tree, so what the steps judged is exactly what the merge commits. It never
 merges. Merging stays the human's unless the human instructs an agent to merge
 ([AGENTS.principal.md § Git Policy](../AGENTS.principal.md#git-policy)); the
-merge, and everything after it, are then the merging agent's. Sketch:
+merge is then the merging agent's, and pushing stays the human's. Sketch:
 [DOCS.md § Merge check](./DOCS.md#merge-check).
 
 ### Ubiquitous language
@@ -1806,7 +1806,7 @@ and fires — mean the same here.
   `refs/remotes/origin/main` where the branch has none — never a short name,
   which a tag or a local branch of the same spelling could stand in for. It must
   name a commit: a configured upstream that names none ends the check, never a
-  fall back.
+  fall back. It is not the merge check's base, a local branch named by hand.
 - **range** — the commits from the base's commit to HEAD's commit, each read
   once to its object name: those a push of HEAD carries beyond the base, merge
   commits included.

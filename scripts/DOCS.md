@@ -1359,8 +1359,9 @@ path only.
 
 ### Out of scope
 
-- Merging, pushing, and removing the branch or its worktree afterwards — the
-  merging agent's, under the git policy and the human's hooks.
+- Merging — the merging agent's where the human instructs it; pushing — the
+  human's; removing the branch or its worktree afterwards — under the git policy
+  and the human's hooks.
 - The base's worktree, where the merge runs, and anything a peer holds there.
 - ci.yml's non-blocking lint step, the browser test project, and deploy.
 - Installing dependencies or making the worktree's `node_modules/`.

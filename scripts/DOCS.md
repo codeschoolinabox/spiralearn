@@ -760,6 +760,9 @@ Every phase after the Gate fails closed, as in the staged-format checker.
 - A settings line carrying the retired `ceremony:` key is an `error`, and the
   body-line checks judge it like any other: every commit with a settings line
   owes a review line.
+- A review is named by its checklist, or by `re-verify of` and its checklist; a
+  retired review line is an `error` naming the checklist that replaces it, and
+  never counts as a review line.
 - Every printed line passes through the shared escape step
   ([§ Shared leaves](#shared-leaves)) — each finding's path and message, and the
   cause printed when the checker could not finish; the findings handed back stay
@@ -788,6 +791,9 @@ Every phase after the Gate fails closed, as in the staged-format checker.
 - The rest of the commit-body contract and the subject's style — the reviewers'.
 - Whether a review line's review ran, or its verdict and percentage are the
   reviewer's — the check reads that the line is there.
+- Whether a commit carrying a re-verify line only answers a review's findings,
+  and whether its re-verifier raised them — the reviewers', the full review's
+  included; a security review's re-verify, which has no line form here.
 - Binding a pass line to the diff its pass read — the line is read, not the
   pass.
 - Whether a quoted ruling is the one the commit applies, and a label holding a

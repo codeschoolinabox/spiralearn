@@ -728,12 +728,23 @@ body-line checks use. Sketch:
   its reasons — the trigger **fires** when there is one — and every changed
   governance document.
 - **review line** — a body line whose first non-blank text names a review —
-  `checklist` and a number from 1 to 8 followed by a non-digit,
-  `implementation audit`, `test strategy`, `architectural sketch` or
-  `design challenge` — and on which, after the name, the first whole word
-  `fresh` or `self` — its **run** — comes before a colon, a space, a verdict
-  (`PROCEED`, `CONSIDER` or `PAUSE`) and a percentage:
-  `checklist 6, fresh: PROCEED 88%`. Its review is the one its first text names.
+  `checklist` and a number from 1 to 8 followed by a non-digit, or
+  `re-verify of` and such a checklist — and on which, after the name, the first
+  whole word `fresh` or `self` — its **run** — comes before a colon, a space, a
+  verdict (`PROCEED`, `CONSIDER` or `PAUSE`) and a percentage:
+  `checklist 6, fresh: PROCEED 88%`. Its review is the checklist its first text
+  names. Text between the run and the colon is not judged, so a model tier or
+  the checklists a review added stand there:
+  `checklist 6, fresh (sonnet): PROCEED 88%`,
+  `checklist 6, fresh (with checklists 3 and 4): PROCEED 90%`.
+- **re-verify line** — a review line whose first text is `re-verify of`:
+  `re-verify of checklist 6, fresh: PROCEED 90%`, the line of a commit that only
+  answers a review's findings, re-verified by the reviewer that raised them.
+- **retired review name** — `implementation audit`, `test strategy`,
+  `architectural sketch` or `design challenge`, the names of the reviews that
+  checklists 4, 3, 2 and 1 now run. A **retired review line** is a body line
+  that would be a review line if a retired review name stood in a checklist's
+  place: `implementation audit, fresh: PROCEED 92%`. It is never a review line.
 - **pass line** — a body line whose first non-blank text is
   `security diff (staged)` or `security trace (staged)`, optionally followed by
   `, fresh`, then a colon, a space, a verdict and a percentage, and naming no
@@ -881,9 +892,27 @@ body-line checks use. Sketch:
   owes one, since a commit no review node covers gets `checklist 6`, run
   `fresh`. Where the trigger result lists a governance document, a body with no
   review line whose review is `checklist 6`, run `fresh`, is an `error` naming
-  the documents: a governance document's review, which a fresh reviewer runs
-  whatever the `review` dial says
+  the documents and giving the line to add, `checklist 6, fresh: <verdict> <n>%`
+  — or, on a commit that only answers a checklist 6 or 8 review's findings,
+  `re-verify of checklist 6, fresh: <verdict> <n>%` or
+  `re-verify of checklist 8, fresh: <verdict> <n>%`: a governance document's
+  review, which a fresh reviewer runs whatever the `review` dial says
   ([the `adversarial-review` skill § A pass per commit and a coverage check before a push](../.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
+  A re-verify line run `fresh` whose review is `checklist 6` or `checklist 8`
+  satisfies that rule too: the reviewer that raised the findings a fix-only
+  commit answers re-verifies it, the human's lightening of the review such a
+  commit owes. A re-verify line of any other checklist, or run `self`, is a
+  review line that does not. Each retired review line — one prefixed
+  `re-verify of` included — is an `error` of this check too, naming the
+  checklist to write in its place — `design challenge` checklist 1,
+  `architectural sketch` checklist 2, `test strategy` checklist 3 and
+  `implementation audit` checklist 4 — with the line to add:
+  `checklist <its checklist>, <its run>: <verdict> <n>%`, with `re-verify of`
+  before it where the retired line had it. Since a retired line is no review
+  line, a body whose only review-shaped line is retired also gets the
+  missing-review-line `error`. The check reports the missing-review-line
+  `error`, then the governance-document `error`, then one `error` per retired
+  line in body order.
 - **Pass-line check** — a `security:` value other than `off`, `diff` or `trace`,
   an empty one included, is an `error`, and so is a second `security:` key on
   the line, whatever the two values; no pass line is then required. Where the
@@ -894,16 +923,25 @@ body-line checks use. Sketch:
   gives the line to add at that level: `security diff (staged): <verdict> <n>%`
   or `security trace (staged): <verdict> <n>%`.
 - Named non-matches: `checklist 0 …` and `checklist 10 …`; prose that starts
-  with a review's name (`checklist 2's …`); a `full review, <SHAs>: …` line; a
-  verdict wrapped onto the next body line; a review line run `self` where
-  `checklist 6, fresh` is owed — `checklist 6, self (fresh unavailable): …`
-  included, its run being the first of the two words; a security line with no
-  `(staged)` (`security trace: PROCEED 93%`), with text other than `, fresh`
-  between `(staged)` and its colon, or naming a SHA, as a session's line or one
-  a later commit carries does. A run of six hexadecimal characters names no SHA.
+  with a review's name (`checklist 2's …`) or with a retired review name
+  (`implementation audit's focus areas …`), neither a review line nor a retired
+  one; a `full review, <SHAs>: …` or `full review: …` line; a line starting
+  `re-verify of` that names no checklist
+  (`re-verify of the full review, fresh: …`) — the full review is `checklist 8`
+  — and a security review's re-verify (`re-verify of security trace, fresh: …`),
+  which has no form here; a verdict wrapped onto the next body line; a review
+  line run `self` where `checklist 6, fresh` is owed —
+  `checklist 6, self (fresh unavailable): …` included, its run being the first
+  of the two words; a security line with no `(staged)`
+  (`security trace: PROCEED 93%`), with text other than `, fresh` between
+  `(staged)` and its colon, or naming a SHA, as a session's line or one a later
+  commit carries does. A run of six hexadecimal characters names no SHA.
 - Stated limits: the checks read that a line is present, never that its review
   ran or that its verdict holds; one review line passes however many reviews
-  fired; a pass line is not bound to the diff its pass read; any run of seven or
+  fired; a re-verify line is read, never whether its commit only answers a
+  review's findings, nor whether the instance that re-verified it raised them;
+  the model tier or the added checklists between the run and the colon are not
+  read; a pass line is not bound to the diff its pass read; any run of seven or
   more hexadecimal characters bounded by non-alphanumerics reads as a SHA.
 
 ### Exemptions

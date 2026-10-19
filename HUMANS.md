@@ -147,15 +147,16 @@ registered `reviewer`, whose `model:` the roster check fails unless it is
 
 **Switching tier mid-session — let the agent reach a clean commit boundary
 first.** Otherwise expect a full review at the switch, which is what
-[DEV.md § AR-5](./DEV.md#ar-5-pre-merge-review) now obliges: every review
-inherits your tier, so a downgrade with work still standing leaves that work
-reviewed below the tier that wrote it. Two things the agent cannot do for you
-here. It **cannot detect the switch** — its environment block goes stale at
-exactly that event, so it learns your new tier only when you say so or when an
-unpinned subagent reports one it did not expect; tell it. And a downgrade can
-move the session **off `CLAUDE.md`'s qualifying list**, so a different
-governance file binds it than the one it read at session start — say so, and it
-re-runs the router. An upgrade needs neither: the next review is stronger.
+[the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)
+now obliges: every review inherits your tier, so a downgrade with work still
+standing leaves that work reviewed below the tier that wrote it. Two things the
+agent cannot do for you here. It **cannot detect the switch** — its environment
+block goes stale at exactly that event, so it learns your new tier only when you
+say so or when an unpinned subagent reports one it did not expect; tell it. And
+a downgrade can move the session **off `CLAUDE.md`'s qualifying list**, so a
+different governance file binds it than the one it read at session start — say
+so, and it re-runs the router. An upgrade needs neither: the next review is
+stronger.
 
 **Reasoning effort is a separate dial from the tier, and it is also yours.**
 Nothing in the roster models it — the dispatch mechanism is the `model:`
@@ -251,11 +252,11 @@ invocation flips that.
 > line records `ddd`, `tests`, `review` and `security`, an unset one at its
 > default
 > ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)),
-> and no level skips an AR any more: each fires wherever its Trigger line does,
-> unless you skip it. Read every mention of `ceremony` in this section with
-> these equivalents, the twin ask's contrast with it included. The ceremony ask
-> is now the agent's ask, before the Phase-0 one-shot, for each dial you have
-> not set, recommending its default and never a leaner one
+> and no level skips a review any more: each fires wherever its node or the full
+> review puts it, unless you skip it. Read every mention of `ceremony` in this
+> section with these equivalents, the twin ask's contrast with it included. The
+> ceremony ask is now the agent's ask, before the Phase-0 one-shot, for each
+> dial you have not set, recommending its default and never a leaner one
 > ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)),
 > and your silence takes the default for the work and the record alike, as at
 > the twin ask. The test below for a banned ask changes with it: the agent's
@@ -328,7 +329,9 @@ considered choice:
   from `~/.claude/CLAUDE.md`.
 - **"skip AR-3 this increment, my call"** (or AR-1/2/4/5) — override a specific
   AR. Agent notes the override in the commit/conversation. ARs default to
-  mandatory; this is the only legitimate way to skip.
+  mandatory; this is the only legitimate way to skip. Outside Phase 0 the AR-2,
+  AR-3 and AR-4 it named run as the checklists 2, 3 and 4 a commit's own review
+  adds, so naming the checklist and the commit reaches the same review there.
 - **"ceremony: full this campaign, my call"** — set the review level. Two slots,
   both closed: swap the value for `medium` or `light`, and `this campaign` for
   `this increment` to scope it to one — so **"ceremony: light this increment, my
@@ -907,14 +910,15 @@ that section gives the lookups.
   you work with it: a review report's claims carry `[measured:]`, `[read:]` or
   `[relayed:]`; a bare count in one is worth "which command?".
 - [Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules),
-  why the default after an AR-4 PAUSE on an increment not yet committed is
-  discard-and-retry: nothing committed is lost by discarding, though in a shared
-  tree a peer's hunks in the same file can go with it (the git policy's second
-  exception), and patching a wrongly-shaped implementation into shape typically
-  costs more than a clean second attempt. The retry is a new implementation, not
-  a fix, so it gets a full AR-4 rather than a fix round. How you work with it:
-  the agent presents the PAUSE to you with the reviewer's concerns and proposes
-  discard-and-retry; the call is yours, and you may choose to patch instead.
+  why the default after checklist 4's PAUSE on a change outside Phase 0 not yet
+  committed is discard-and-retry: nothing committed is lost by discarding,
+  though in a shared tree a peer's hunks in the same file can go with it (the
+  git policy's second exception), and patching a wrongly-shaped implementation
+  into shape typically costs more than a clean second attempt. The retry is a
+  new implementation, not a fix, so it gets a full round of its commit's review
+  rather than a fix round. How you work with it: the agent presents the PAUSE to
+  you with the reviewer's concerns and proposes discard-and-retry; the call is
+  yours, and you may choose to patch instead.
 - [Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules),
   fix rounds: a fix round goes back to the reviewer instance that raised the
   findings because that instance re-reads the fix with its own context, so it
@@ -1094,27 +1098,46 @@ that section gives the lookups.
   yours; at `self` the author runs each checklist, the full review included, and
   only the security review, checklist 6 on a commit that touches a governance
   document and, at `diff` or `trace`, a node's review that reads the commit's
-  pass still run fresh, and the reviews outside Phase 0 by the reading marked
-  below; a PAUSE from any node comes to you. A mutant a fresh checklist-4
-  reviewer proves equivalent — by a differential run or a stated argument — no
-  longer comes to you: it is named with its proof in the worker's DONE and the
-  ledger, and only an unproven or contested one does, your rule, after
-  equivalence asks had been reaching you about mutants a reviewer had already
-  proven. Not yet ruled: the `signal:` line's form, and its writing by hand
-  until a script prints it; the bundle, until then, as the pasted commands and
-  their summary lines; a split full review taking the worst of its verdicts,
-  with one review line per range naming its SHAs; where several reviewers read
-  one change, the merge happening before the first fix round and the further
-  re-verify coming after it; the full review not running again over its own fix
-  commits; whether the security review reads the full review's fix commits; a
-  `signal:` line counting as open only while its failure, absent at the
-  baseline, still occurs; a node's review line naming its checklists and fresh
-  or self, several as a range; one file per kind of test moving with the
-  opt-outs to checklist 2; checklist 2 checking the readings the one-shot
-  listed; AR-2, AR-3 and AR-4 outside Phase 0 running on a fresh `reviewer` with
-  their focus areas, whatever the `review` dial, each review line naming those
-  focus areas; AR-2 keyed on the types wherever they live, a `types/` folder or
-  a type in a code file included.
+  pass still run fresh; a PAUSE from any node comes to you. Outside Phase 0 a
+  commit's own review also runs checklist 2 where the commit changes a sketch or
+  the types, 3 where it brings a test live and 4 over its code, in the same
+  spawn, because one reader across the commit's kinds of artifact sees the seams
+  between them, where a separate spawn for each extra check costs a spawn per
+  check on a small fix — what it saves is for the trial to measure; a checklist
+  the node already runs is not run twice. They run at your `review` dial — your
+  rule, a lightening of the fresh reviewer they had whatever the dial — so at
+  `self` the author runs them, unless the node's own review runs fresh whatever
+  the dial. The test check now comes after the code is written, in the commit's
+  review, not before it: what it reads is the test that shipped. How you work
+  with it: at `self`, a commit outside Phase 0 that changes code or brings a
+  test live is reviewed by its author alone, so a commit you want an independent
+  eye on is one to set `fresh` for. A mutant a fresh checklist-4 reviewer proves
+  equivalent — by a differential run or a stated argument — no longer comes to
+  you: it is named with its proof in the worker's DONE and the ledger, and only
+  an unproven or contested one does, your rule, after equivalence asks had been
+  reaching you about mutants a reviewer had already proven. Not yet ruled: the
+  `signal:` line's form, and its writing by hand until a script prints it; the
+  bundle, until then, as the pasted commands and their summary lines; a split
+  full review taking the worst of its verdicts, with one review line per range
+  naming its SHAs; where several reviewers read one change, the merge happening
+  before the first fix round and the further re-verify coming after it; the full
+  review not running again over its own fix commits; whether the security review
+  reads the full review's fix commits; a `signal:` line counting as open only
+  while its failure, absent at the baseline, still occurs; a node's review line
+  naming its checklists and fresh or self, several as a range; one file per kind
+  of test moving with the opt-outs to checklist 2; checklist 2 checking the
+  readings the one-shot listed; checklist 2 outside Phase 0 keyed on the types
+  wherever they live, a `types/` folder or a type in a code file included; "a
+  checklist the node already runs is not run twice" as the fixed form of
+  dropping a check the node's review already covers; the review line naming the
+  node's checklist first and the added ones after, in parentheses; checklist 3
+  outside Phase 0 reading the test strategy challenge whole in place of its four
+  checks; checklist 4 outside Phase 0 reading its first, second, fifth and last
+  bullets only, and checklist 2 its first four; the dispatcher naming an absent
+  input for any added checklist, not only the sketch's; the PAUSE default for an
+  uncommitted change kept to checklist 4 outside Phase 0, not step 9; the
+  catch-all node's "checklist 6, fresh" naming the default dial, so that at
+  `self` its author runs it and the checklists it adds.
 - [Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns):
   before a review of a change, the author runs the checks the sweep lists and
   then reads the change against a short checklist; a review over a session's SHA
@@ -1623,18 +1646,19 @@ they surface.
   after which you observe again; the tripwire brings a function to you when one
   signal repeats across attempts or a sixth reroll would start. Not yet ruled:
   one-shot covers a function with a Phase 0 suite, and a change outside Phase 0
-  follows DEV.md § Phase 1 with its AR-3 and AR-4; a dial the brief does not
-  carry is at its default; user-visibility decided in the plan, and only an
-  explicit confirmation passing; step 9 going on once no last verdict is a PAUSE
-  and every point is taken or declined; those guards; a callback treated as a
-  branch; the browser test un-skipped for step 8's run only; until a command
-  runs Stryker on the browser project, which the trial run builds, such a
-  function's step 8 reported to you as a FLAG naming the pair; each verdict's
-  line handed to the worker; a REROLL's new attempt getting a fresh reviewer; a
-  SECURITY report getting its pass, read by step 9's one reviewer, even where
-  the orchestrator's own run does not fire, and a fix after a review that read
-  the security item reporting even where the trigger is silent; the pass reading
-  a binary-rendered path with `--text`.
+  follows DEV.md § Phase 1, its test and code read by checklists 3 and 4 in the
+  commit's own review; a dial the brief does not carry is at its default;
+  user-visibility decided in the plan, and only an explicit confirmation
+  passing; step 9 going on once no last verdict is a PAUSE and every point is
+  taken or declined; those guards; a callback treated as a branch; the browser
+  test un-skipped for step 8's run only; until a command runs Stryker on the
+  browser project, which the trial run builds, such a function's step 8 reported
+  to you as a FLAG naming the pair; each verdict's line handed to the worker; a
+  REROLL's new attempt getting a fresh reviewer; a SECURITY report getting its
+  pass, read by step 9's one reviewer, even where the orchestrator's own run
+  does not fire, and a fix after a review that read the security item reporting
+  even where the trigger is silent; the pass reading a binary-rendered path with
+  `--text`.
 - [The quality bar](./.claude/skills/one-shot/SKILL.md#the-quality-bar): a
   worker is held to the function's own files — step 3 clean on them and step 4
   green — not to its whole directory, because sibling functions in one

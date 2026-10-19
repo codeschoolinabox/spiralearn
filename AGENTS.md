@@ -83,15 +83,15 @@ encouragement. They cannot be overridden by momentum.
    message); the orchestrator only orders the ledger per-subtree — presentation,
    not aggregation — and the safe revert unit is the subtree.
 6. **Plans are execution checklists, not references** — every plan document must
-   explicitly list every required workflow step: Phase 0 DDD steps, AR trigger
-   points (AR-1 through AR-5), commit steps, and quality checks. "Follow
-   AGENTS.md" is not a plan step. Agents do not re-read AGENTS.md during
-   execution; if a step is not written in the plan, it will be skipped. Plans
-   must also include at least one **mermaid data-flow diagram** (or
-   sequence/state diagram, whichever fits) for any change touching multiple
-   modules or layers — ASCII art is not a substitute. The diagram should make
-   the before/after data path visually obvious so reviewers can verify the
-   architecture at a glance.
+   explicitly list every required workflow step: Phase 0 DDD steps, every review
+   node — with the checklists it adds outside Phase 0 — and the full review,
+   commit steps, and quality checks. "Follow AGENTS.md" is not a plan step.
+   Agents do not re-read AGENTS.md during execution; if a step is not written in
+   the plan, it will be skipped. Plans must also include at least one **mermaid
+   data-flow diagram** (or sequence/state diagram, whichever fits) for any
+   change touching multiple modules or layers — ASCII art is not a substitute.
+   The diagram should make the before/after data path visually obvious so
+   reviewers can verify the architecture at a glance.
 7. **Stop at the emergency brake** — if scope creeps, tests fail unexpectedly,
    or you catch yourself skipping workflow steps: stop and surface it.
 8. **No confident guessing** — when uncertain, say so and investigate rather
@@ -316,7 +316,14 @@ details. Summary:
 > Refactor step: a fresh worker implements such a function whole against that
 > suite and commits it once, by
 > [the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster);
-> a change outside Phase 0 still follows the Phase 1 below.
+> a change outside Phase 0 still follows the Phase 1 below. **Superseded for all
+> work** in its review steps: Phase 0's reviews are the review nodes of
+> [the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite);
+> outside Phase 0 the AR-3 and AR-4 below are checklists 3 and 4 in the commit's
+> own review, after the change is written, at its `review` dial
+> ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
+> and Phase 2's AR-5 is
+> [the full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review).
 
 All development uses TDD with atomic increments. See
 [DEV.md § Incremental Development Workflow](./DEV.md#incremental-development-workflow)
@@ -1135,9 +1142,9 @@ work resumable across a compaction boundary:
 > the last review over the session's SHA list; every commit runs the per-commit
 > security trigger, and a branch is called ready to push only after
 > [the coverage check](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push);
-> outside Phase 0, AR-2, AR-3 and AR-4 still fire where their DEV.md Trigger
-> lines say, on the `reviewer`, as that section gives. The `ar-N` agents are
-> removed.
+> outside Phase 0, a commit's own review adds checklists 2, 3 and 4 where that
+> section says, and nothing fires from DEV.md's AR sections any more. The `ar-N`
+> agents are removed.
 
 The full protocol — agent prompt structure, verdict definitions, resolution
 rules, the focus areas for AR-1 through AR-5, and the levelled security review —
@@ -1170,9 +1177,9 @@ verdicts:
 - **PAUSE**: present to human, wait for decision
 
 **Pass file paths and the baseline SHA, never pasted contents.** Record
-`git rev-parse HEAD` at plan approval; AR-5 reviews `baseline..HEAD` and runs
-`git diff` itself. Reviewers have Read and Bash — `git grep` covers search; let
-them pull their own inputs.
+`git rev-parse HEAD` at plan approval; the full review reads the session's SHA
+list, `git show -M <sha>` per commit, itself. Reviewers have Read and Bash —
+`git grep` covers search; let them pull their own inputs.
 
 ARs are mandatory. Only the human can skip; the implementing agent never skips
 on its own. Skip-resistance rule: when you catch yourself reasoning about why

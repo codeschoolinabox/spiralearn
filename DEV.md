@@ -42,9 +42,9 @@ otherwise.
   — the Phase 0-2 workflow skeleton; Phase 0 itself is in the `phase-0` skill,
   the message and body contract in the `commit` skill)
 - [Adversarial Review Protocol](#adversarial-review-protocol) — (core: sub-model
-  dispatch and each AR's Trigger, Skip and Provide lines, where their notes
-  leave them in force. The protocol's mechanics — how to run a review, verdicts,
-  resolution rules, the review nodes and their checklists — are in the
+  dispatch, and each AR's note saying where its review now runs, with the lines
+  the notes leave in force. The protocol's mechanics — how to run a review,
+  verdicts, resolution rules, the review nodes and their checklists — are in the
   `adversarial-review` skill and bind you; at `review: self` you run a node's
   checklist and the focus areas it cites yourself.)
 - [Linting Conventions](#linting-conventions) — (core for the command reference;
@@ -715,14 +715,16 @@ whole reason they are two kinds:**
 > commit records the human's dials instead
 > ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)),
 > the `review` dial naming who runs each review node; the AR sections'
-> level-keyed clauses retire too, so each AR fires wherever its Trigger does, as
-> at `full`, unless the human opts out. Still binding below, a dial in the
-> level's place: no agent-side lightening (no work is classified "mechanical" to
-> thin its reviews, an agent never sets or lowers a dial, and an agent never
-> proposes a per-review opt-out, AR-5's included); the three rules for a setting
-> and a per-review opt-out in play together; and the known gaps, read for a
-> leaner dial. History only: the gate set below that documentation-only work
-> named, which checklist 6 at each commit and the full review replace
+> level-keyed clauses retire too, so each review fires wherever its node or the
+> full review puts it
+> ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)),
+> unless the human opts out. Still binding below, a dial in the level's place:
+> no agent-side lightening (no work is classified "mechanical" to thin its
+> reviews, an agent never sets or lowers a dial, and an agent never proposes a
+> per-review opt-out, AR-5's included); the three rules for a setting and a
+> per-review opt-out in play together; and the known gaps, read for a leaner
+> dial. History only: the gate set below that documentation-only work named,
+> which checklist 6 at each commit and the full review replace
 > ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)),
 > the level table, which reads a `ceremony` key in an older commit's line, and
 > the silence rule, with the contrast it draws with the twin ask, which held
@@ -740,9 +742,9 @@ whole reason they are two kinds:**
 `medium`'s row is the human's.
 
 **No value removes AR-5.** When its floor fires is stated once, in
-[§ AR-5: Pre-Merge Review](#ar-5-pre-merge-review)'s **Trigger** line — a second
-copy here would be a second thing to keep in sync, and the first edit to that
-trigger already missed it.
+[the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
+which AR-5 runs as — a second copy here would be a second thing to keep in sync,
+and the first edit to that trigger already missed it.
 
 **AR-2 fires on the change: whenever a commit changes a `types.ts` — any change,
 a doc comment, a move or a deletion included — at every level; at `full`, a
@@ -1210,7 +1212,13 @@ In
 > inter-file trigger is the worker's FLAG
 > ([§ Reports](./.claude/skills/one-shot/SKILL.md#reports)), and growth fires no
 > new-domain-file trigger while its entry keeps the DOCS signature
-> ([§ Growth](./.claude/skills/one-shot/SKILL.md#growth)).
+> ([§ Growth](./.claude/skills/one-shot/SKILL.md#growth)). **Superseded for all
+> work** in steps 5, 5b and 12b: outside Phase 0, the test a change brings live
+> and the change's code are read by checklists 3 and 4 in the commit's own
+> review, at its `review` dial
+> ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes))
+> — after the change is written, not before implementing as 5b's challenge was —
+> and no step spawns a reviewer of its own.
 
 For each behavioral increment:
 
@@ -1325,7 +1333,10 @@ For each behavioral increment:
 > put to the human before step 9 of
 > [its cluster](./.claude/skills/one-shot/SKILL.md#the-cluster), and until the
 > human answers the function waits, and a reply other than an explicit
-> confirmation of the expected observation is a failure like any other.
+> confirmation of the expected observation is a failure like any other. **For
+> all work** the cycle's d and h are the checklists 3 and 4 the commit's own
+> review runs, after implementing ([§ Phase 1](#phase-1-tdd-implementation)'s
+> note).
 
 Tests verify behavioral correctness; only a human eye at a running dev server
 catches layout shift, flicker, focus behavior, keyboard feel, accessibility
@@ -1456,8 +1467,8 @@ the
 When you dispatch a security review, read its § When it runs, § Built-in review
 commands and § Fixes and record yourself
 ([the skill's § Security review](./.claude/skills/adversarial-review/SKILL.md#security-review)).
-[§ Sub-model dispatch](#sub-model-dispatch) and each AR's Trigger, Skip and
-Provide lines stay here.
+[§ Sub-model dispatch](#sub-model-dispatch) stays here, with each AR's section
+and its note saying where that review now runs.
 
 ### How to Run an Adversarial Review
 
@@ -1528,8 +1539,9 @@ downgrade with the session — pin explicitly if that matters.
 
 **The guarantee above is narrower than it reads.** Inside one session it is
 automatic — the spawning session _is_ the authoring session. Across a boundary
-it survives only because AR-5 also fires _"at the last commit before a handoff,
-whichever comes first"_ ([§ AR-5: Pre-Merge Review](#ar-5-pre-merge-review)),
+it survives only because the full review also runs _"at the last commit before a
+handoff, whichever comes first"_
+([the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)),
 and what that buys is **one at-tier AR-5 per stretch of work** — not an at-tier
 _terminal_ one: that review's baseline is the campaign's, recorded at plan
 approval, so after a downgrade the push gate reads the earlier increments below
@@ -1547,15 +1559,15 @@ speak to session boundaries; neither speaks to a tier change inside one. A Phase
 it, and nothing catches that.
 
 **A mid-session tier downgrade is the same discontinuity as a handoff**, so
-[§ AR-5](#ar-5-pre-merge-review) fires on it — while obliging none of a
-handoff's other artifacts. You cannot detect the switch yourself: the
-environment block goes stale at exactly this event, so you learn it when the
-human says so, or when an unpinned subagent reports a tier you did not expect.
-When you learn it, **re-run the repo-root `CLAUDE.md` router** — a tier change
-can move a session off the qualifying list, and then a different governance file
-binds it than the one it read at session start. An upgrade needs none of this:
-the next review is stronger, not weaker. The human's half — reaching a clean
-boundary before switching — is
+[the full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)
+runs on it — while obliging none of a handoff's other artifacts. You cannot
+detect the switch yourself: the environment block goes stale at exactly this
+event, so you learn it when the human says so, or when an unpinned subagent
+reports a tier you did not expect. When you learn it, **re-run the repo-root
+`CLAUDE.md` router** — a tier change can move a session off the qualifying list,
+and then a different governance file binds it than the one it read at session
+start. An upgrade needs none of this: the next review is stronger, not weaker.
+The human's half — reaching a clean boundary before switching — is
 [HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules).
 
 **A downgrade recommendation is permitted; a silent one is not.** Proposing a
@@ -1613,36 +1625,24 @@ reports
 
 ### AR-2: Architectural Sketch Challenge
 
-> **Superseded at Phase 0** in its Trigger: at Phase 0 — a change to the types
-> included, which is a delta or lite Phase 0 —
+> **Superseded for all work**: at Phase 0 — a change to the types included,
+> which is a delta or lite Phase 0 —
 > [checklist 2](./.claude/skills/adversarial-review/checklists.md#2-docs-sketch-types-and-stubs)
 > runs at the review
 > [the `phase-0` skill § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)
-> gives. A `DOCS.md` sketch change outside Phase 0 still fires it, as below; and
-> **for all work** its level keys retire with [`ceremony`](#ceremony), so it
-> fires wherever it fires at `full`. Outside Phase 0 it runs on the registered
-> `reviewer`, beside the commit's own review — a documentation commit's node
-> included — on
-> [the skill's § Architectural sketch challenge](./.claude/skills/adversarial-review/SKILL.md#architectural-sketch-challenge)
-> ([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
-> **For all work** the types are a `types.ts`, a file in a `types/` folder or a
-> type in a code file, and the `types.ts` the Provide line names reads as them.
-
-**Trigger:** Whenever the types or a `DOCS.md` sketch change: in Phase 0, after
-the architectural sketch is written in DOCS.md inside 0.3, before the
-review-and-commit that closes Phase 0; outside Phase 0, before the commit that
-changes either — any change, a doc comment, a move or a deletion included.
-**Skip:** Only when the human explicitly opts out.
+> gives. **For all work** outside Phase 0 too: a commit that changes a `DOCS.md`
+> sketch or the types — a `types.ts`, a file in a `types/` folder or a type in a
+> code file — in any way, a doc comment, a move or a deletion included, owes
+> [checklist 2](./.claude/skills/adversarial-review/checklists.md#2-docs-sketch-types-and-stubs)
+> in its own review, at its `review` dial
+> ([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)),
+> which carries this section's Trigger conditions and its rule for an absent
+> input; checklist 2's inputs are in
+> [`.claude/agents/reviewer.md`](./.claude/agents/reviewer.md#checklist-2-docs-sketch-types-and-stubs).
+> Nothing fires from this section any more.
 
 Focus areas: in the
 [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#architectural-sketch-challenge).
-
-**Provide to agent:** DOCS.md architectural sketch, README.md, types.ts.
-**Wherever one of the three inputs is absent — a `types.ts` with no sketch
-beside it, a deleted `types.ts`, a sketch change in a module with no `types.ts`
-— or the commit spans several modules**, the dispatching agent **names the input
-in the prompt** — a reviewer left to invent its own input reviews something
-nobody chose (recorded 2026-08-13, the third docs-only campaign to hit this).
 
 ### AR-3: Test Strategy Challenge
 
@@ -1653,44 +1653,37 @@ nobody chose (recorded 2026-08-13, the third docs-only campaign to hit this).
 > [the `phase-0` skill § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)
 > gives; a test added after Phase 0 is read at step 9's review node of
 > [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster).
-> A test brought live outside Phase 0 — a trivial fix's or a correction's —
-> still fires it as below, and **for all work** its Skip's level-keyed disjunct
-> is struck, retired with [`ceremony`](#ceremony). Where it fires, it runs on
-> the registered `reviewer`, on
+> **For all work** outside Phase 0 too: a test brought live outside Phase 0 — a
+> trivial fix's or a correction's — is read by
+> [checklist 3](./.claude/skills/adversarial-review/checklists.md#3-skipped-test-files)
+> in the commit's own review, with
 > [the skill's § Test strategy challenge](./.claude/skills/adversarial-review/SKILL.md#test-strategy-challenge)
-> ([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
-
-**Trigger:** After the first failing test is written for an increment — which,
-under tests-committed-skipped, is each un-skip. **Skip:** Only when the human
-explicitly opts out.
+> whole, at its `review` dial and after the change is written
+> ([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
+> its inputs — the test file, the stub or types being tested, related existing
+> tests, the peer DOCS.md data flow diagram — are in
+> [`.claude/agents/reviewer.md`](./.claude/agents/reviewer.md#checklist-3-skipped-test-files).
+> Nothing fires from this section any more.
 
 Focus areas: in the
 [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#test-strategy-challenge).
-
-**Provide to agent:** The test file, the stub/types being tested, related
-existing tests, the peer DOCS.md data flow diagram
 
 ### AR-4: Implementation Audit
 
 > **Superseded wherever a function has a Phase 0 suite** in its Trigger: such a
 > function's implementation is reviewed at step 9's review node of
 > [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster),
-> on [checklist 4](./.claude/skills/adversarial-review/checklists.md#4-code); a
-> change outside Phase 0 still fires it as below, and **for all work** its
-> Skip's level-keyed disjunct is struck, retired with [`ceremony`](#ceremony).
-> Where it fires, it runs on the registered `reviewer`, on
-> [the skill's § Implementation audit](./.claude/skills/adversarial-review/SKILL.md#implementation-audit)
-> ([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
-
-**Trigger:** After self-review (step 12) for an increment. **Skip:** Only when
-the human explicitly opts out.
+> on [checklist 4](./.claude/skills/adversarial-review/checklists.md#4-code).
+> **For all work** outside Phase 0 too: a change's code is read by checklist 4
+> in the commit's own review, at its `review` dial
+> ([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
+> its inputs — the implementation file, its test file, the types, the DOCS.md
+> sketch with its data flow diagram, any utilities used — are in
+> [`.claude/agents/reviewer.md`](./.claude/agents/reviewer.md#checklist-4-code).
+> Nothing fires from this section any more.
 
 Focus areas: in the
 [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#implementation-audit).
-
-**Provide to agent:** The implementation file, its test file, types, the DOCS.md
-architectural sketch (including the Mermaid data flow diagram), any utilities
-used
 
 ### AR-5: Pre-Merge Review
 
@@ -1701,23 +1694,17 @@ used
 > [the full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
 > on
 > [checklist 8](./.claude/skills/adversarial-review/checklists.md#8-the-full-review),
-> after the session's security review; its Trigger and Provide lines below are
-> the full review's, and its inputs are in
+> after the session's security review; its Trigger is stated in
+> [that section](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
+> its Skip and Provide lines below are the full review's, and its inputs are in
 > [`.claude/agents/reviewer.md`](./.claude/agents/reviewer.md#checklist-8-the-full-review).
 
-**Trigger:** After all increments complete, before the final commit and the push
-prompt, **or at the last commit before a handoff, whichever comes first**. **A
-mid-session tier downgrade with work not yet reviewed fires it the same way** —
-see [§ Sub-model dispatch](#sub-model-dispatch) for why, what you can and cannot
-detect, and what else a tier change moves. **Skip:** Only when the human
-explicitly opts out. The second disjunct AR-1, AR-3 and AR-4 carried before it
-was struck — "when the declared ceremony level does not include this review" —
-**could never be true here**: [§ ceremony](#ceremony) states that **no value
-removes AR-5**. An agent reading only this section's Trigger and Skip lines,
-which is what
-[AGENTS.principal.md § Adversarial Review Protocol](./AGENTS.principal.md#adversarial-review-protocol)
-tells it to do, must not find a ceremony-shaped escape hatch on the one review
-that has none.
+**Skip:** Only when the human explicitly opts out. The second disjunct AR-1,
+AR-3 and AR-4 carried before it was struck — "when the declared ceremony level
+does not include this review" — **could never be true here**:
+[§ ceremony](#ceremony) states that **no value removes AR-5**. An agent reading
+only this section's Skip line must not find a ceremony-shaped escape hatch on
+the one review that has none.
 
 Focus areas: in the
 [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#pre-merge-review).

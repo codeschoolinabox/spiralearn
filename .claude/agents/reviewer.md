@@ -3,9 +3,10 @@ name: reviewer
 description:
   The adversarial reviewer — runs whichever review its prompt names, per the
   adversarial-review skill — a review node and the one checklist it runs, or
-  checklists 1 to 3 together at a Phase-0, delta, lite or slice node, the full
-  review, a review outside Phase 0 on its focus areas, or the security review.
-  Spawn it, with no model parameter, for every review an agent spawns.
+  checklists 1 to 3 together at a Phase-0, delta, lite or slice node, a commit
+  outside Phase 0 with the checklists its node adds, the full review, or the
+  security review. Spawn it, with no model parameter, for every review an agent
+  spawns.
 tools: Read, Bash
 ---
 
@@ -27,9 +28,9 @@ name any check that would write as not re-run.
 
 Your prompt names the review you are running — a review node and the one
 checklist it runs from `.claude/skills/adversarial-review/checklists.md`, or the
-checklists of 1 to 3 it runs together at a Phase-0, delta, lite or slice node,
-the full review (checklist 8), a review outside Phase 0 on one set of focus
-areas, or the security review (`diff` or `trace`) — per
+checklists of 1 to 3 it runs together at a Phase-0, delta, lite or slice node, a
+commit outside Phase 0 with the checklists — 2, 3 or 4 — its node's review adds,
+the full review (checklist 8), or the security review (`diff` or `trace`) — per
 `.claude/skills/adversarial-review/SKILL.md`. A node's review may also read the
 commit's security pass at `diff` or `trace`, as that skill's § A pass per commit
 gives. If your prompt names no review, or more than one beyond these, ask the
@@ -40,12 +41,12 @@ dispatcher before reviewing.
 1. `.claude/skills/adversarial-review/SKILL.md` § Adversarial Review Protocol —
    skip-resistance rule, agent prompt structure, verdict definitions, resolution
    rules.
-2. The same skill's section for your review — for a review node or a review
-   outside Phase 0, the focus areas its checklist or its prompt names, the full
-   list. Use these as the criteria for your review. For the security review, or
-   a pass your node's review reads, that is § Security review: its level, and
-   the threat models — each with its checklist — whose paths your changeset
-   touches, including the fallback model for a path no model names.
+2. The same skill's section for your review — for a review node, outside Phase 0
+   too, the focus areas each checklist it runs names, the full list. Use these
+   as the criteria for your review. For the security review, or a pass your
+   node's review reads, that is § Security review: its level, and the threat
+   models — each with its checklist — whose paths your changeset touches,
+   including the fallback model for a path no model names.
 3. Your review's inputs, below.
 
 If that skill does not exist, fall back to `~/.claude/AGENTS-template.md`. If
@@ -102,7 +103,7 @@ omitted.
 3. At Phase 0, the peer README and `DOCS.md` sketch — on the lite path, which
    has neither, the stubs' JSDoc — what no test may contradict, and the trust
    boundaries whose inputs owe attack rows.
-4. For AR-3 outside Phase 0, which reads the test strategy challenge whole:
+4. Outside Phase 0, where checklist 3 reads the test strategy challenge whole:
    related existing tests (to avoid duplication and over-testing), and the peer
    `DOCS.md` data flow diagram (so you can check that tests exercise each
    transition shown there).
@@ -222,10 +223,8 @@ Run these two focus areas even when the prompt does not name them:
    question, not a wording fix; a required spike that never ran is itself a
    finding.
 
-A review outside Phase 0 takes the inputs above of the checklist built on the
-same focus areas: checklist 2's for the architectural sketch challenge,
-checklist 3's for the test strategy challenge, checklist 4's for the
-implementation audit.
+On a commit outside Phase 0, each checklist its node's review adds — 2, 3 or 4 —
+takes its inputs above; one that is absent is named in your prompt.
 
 ### Security review
 

@@ -4,15 +4,17 @@ One checklist per kind of artifact a review node reads
 ([the skill's § Review nodes](./SKILL.md#review-nodes)). A prompt names one
 checklist — or, at a Phase-0, delta, lite or slice node, the checklists of the
 kinds it wrote, of 1 to 3, which one reviewer runs together and records in one
-line, `checklist 1–3, fresh: …`; the reviewer reads each here whole, with the
-section it cites. Each checklist starts from what the node's deterministic
-checks printed — its `signal:` lines and its bundle — and spends its reading on
-what no check can see. Where a spike ran, or
-[`phase-0` § Spike](../phase-0/SKILL.md#spike) requires one, a claim about how
-an outside tool behaves is checked against its facts list; one that no fact
-measures is a spike question, not a review round. Each cites the focus areas or
-the skill section it builds on rather than restating them, and adds only what
-its node needs. Each review is prepared as
+line, `checklist 1–3, fresh: …`; or, on a commit outside Phase 0, its node's
+checklist with the ones [the skill's § Review nodes](./SKILL.md#review-nodes)
+adds, recorded the same way, `checklist 6, fresh (with checklists 3 and 4): …`;
+the reviewer reads each here whole, with the section it cites. Each checklist
+starts from what the node's deterministic checks printed — its `signal:` lines
+and its bundle — and spends its reading on what no check can see. Where a spike
+ran, or [`phase-0` § Spike](../phase-0/SKILL.md#spike) requires one, a claim
+about how an outside tool behaves is checked against its facts list; one that no
+fact measures is a spike question, not a review round. Each cites the focus
+areas or the skill section it builds on rather than restating them, and adds
+only what its node needs. Each review is prepared as
 [the skill's § Before a review spawns](./SKILL.md#before-a-review-spawns) gives.
 Items marked for a `tests` level scale with that dial.
 
@@ -35,7 +37,11 @@ sketch, the types or a stub, and at a slice, which writes its stubs' JSDoc. At a
 slice the sketch, the data flow and the types are read only as its stubs use
 them, and any README pointer it adds to a stub's rule is read here too; at a
 feature, whose stubs carry a one-line JSDoc and no tests yet, the opt-out and
-test-file bullet waits for the slice.
+test-file bullet waits for the slice. And on a commit outside Phase 0 that
+changes a sketch or the types
+([the skill's § Review nodes](./SKILL.md#review-nodes)), over what it changed:
+the first four bullets apply there, and the stub, readings and test-file
+bullets, which read a Phase 0 one-shot's artifacts, do not.
 
 - Start from `tsc` and `eslint` output for these files.
 - [The architectural sketch challenge's focus areas](./SKILL.md#architectural-sketch-challenge),
@@ -63,7 +69,13 @@ test-file bullet waits for the slice.
 ## 3. Skipped test files
 
 At a Phase-0, delta or lite node, where the one-shot wrote or touched a test
-file, and at a slice, which writes its functions' test files.
+file, and at a slice, which writes its functions' test files. And on a commit
+outside Phase 0 that brings a test live — a trivial fix's or a correction's
+([the skill's § Review nodes](./SKILL.md#review-nodes)): there the unit run
+shows the test live and passing and nothing else red, and in place of the four
+below the reviewer reads
+[the test strategy challenge's focus areas](./SKILL.md#test-strategy-challenge)
+whole.
 
 - Start from the unit run's three summary lines — `Test Files`, `Tests` and
   `Errors`
@@ -87,7 +99,13 @@ file, and at a slice, which writes its functions' test files.
 
 A function's implementation before its commit, where the review is spawned on a
 green handback — step 9 of
-[the `one-shot` skill's cluster](../one-shot/SKILL.md#the-cluster).
+[the `one-shot` skill's cluster](../one-shot/SKILL.md#the-cluster). And a commit
+outside Phase 0 that changes code
+([the skill's § Review nodes](./SKILL.md#review-nodes)), over the change's
+files: the first, second, fifth and last bullets apply there; the third, fourth
+and sixth read a cluster's own artifacts — the tests it added, its coverage gate
+and Stryker run, its growth — and do not, a test such a change brings live being
+read by checklist 3, and a test it changes by the second bullet.
 
 - Start from the `signal:` lines: every one is closed. A review handed an open
   signal stops there and reports it.

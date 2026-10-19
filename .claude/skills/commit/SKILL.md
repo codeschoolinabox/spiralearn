@@ -85,12 +85,15 @@ settings line ([§ The settings line](#the-settings-line)); one line per review
 that fired, its final verdict only, with the reviewer's percentage — the
 reviewer's confidence in the verdict — and no model tier
 (`checklist 6, fresh: PROCEED 92%`), a reviewer that ran several checklists
-together naming them as a range (`checklist <a>–<b>, fresh: PROCEED 90%`), and a
-security pass its own line (`security diff (staged), fresh: PROCEED 90%`); and a
-ruling the commit applies, if any — its id and its label quoted as its table row
-gives it (`S4b-R73 "It gets checklist 6, fresh (Recommended)"`), its date and a
-few of the human's words, kept apart from that quote: a piece of them quoted
-straight after an id is an error
+together naming them as a range (`checklist <a>–<b>, fresh: PROCEED 90%`), one
+on a commit outside Phase 0 naming its node's checklist first and the ones it
+added after (`checklist 6, fresh (with checklists 3 and 4): PROCEED 90%` —
+[`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)),
+and a security pass its own line (`security diff (staged), fresh: PROCEED 90%`);
+and a ruling the commit applies, if any — its id and its label quoted as its
+table row gives it (`S4b-R73 "It gets checklist 6, fresh (Recommended)"`), its
+date and a few of the human's words, kept apart from that quote: a piece of them
+quoted straight after an id is an error
 ([scripts/README.md § Ruling-label check](../../../scripts/README.md#ruling-label-check);
 [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)). Drops and
 readings go in the plan file, which the reviews read; interim items, the gates

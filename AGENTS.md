@@ -16,7 +16,10 @@ registered spawn (a `reviewer`, a `tdd-worker`) to read this file — except in 
 session that changed `CLAUDE.md` or `AGENTS.md` after it launched, whose spawns
 hold the launch-time text: there the brief or prompt names the working-tree
 `AGENTS.md` to read, or the work moves to a fresh session — the human's rule.
-The dispatcher decides it, from the `fanout` skill § 6's status check.
+The dispatcher decides it, from the `fanout` skill § 6's status check or its own
+commits — the session's SHA list, kept in its plan or handoff
+(`git log --no-walk --oneline <its SHAs> -- CLAUDE.md AGENTS.md`). A peer
+session's governance commit is not on that list; that gap stays open.
 [`DEV.md`](./DEV.md) is the canonical reference for pinned expectations and Fake
 It, sub-model dispatch and linting, read by section on demand. `HUMANS.md` is
 the human collaborator's manual; it contains no agent instructions.

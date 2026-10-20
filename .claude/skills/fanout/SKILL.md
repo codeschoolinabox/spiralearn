@@ -55,11 +55,14 @@ launched with), so neither a brief nor a prompt tells one to read it — except 
 a session that changed `CLAUDE.md` or `AGENTS.md` after it launched, whose
 spawns hold the launch-time text: there the brief or prompt names the
 working-tree `AGENTS.md` to read, or the work moves to a fresh session — the
-human's rule; [§ 6](#6-the-orchestrators-duties-through-the-wave)'s status check
-is how the orchestrator knows. Spawn workers as `subagent_type: tdd-worker`,
-with no `model` parameter — its definition pins Sonnet, and a parameter would
-override that — the registered contract covers the cluster, the commit form, and
-DONE/BLOCKED/FLAG reporting.
+human's rule; [§ 6](#6-the-orchestrators-duties-through-the-wave)'s status
+check, which sees uncommitted changes only, and the orchestrator's own commits —
+the session's SHA list
+(`git log --no-walk --oneline <its SHAs> -- CLAUDE.md AGENTS.md`) — are how it
+knows; a peer session's governance commit is not on that list. Spawn workers as
+`subagent_type: tdd-worker`, with no `model` parameter — its definition pins
+Sonnet, and a parameter would override that — the registered contract covers the
+cluster, the commit form, and DONE/BLOCKED/FLAG reporting.
 
 ## 4. Validate the decomposition context-free (mandatory)
 
@@ -191,8 +194,10 @@ orchestrator's duties are these:
   load a changed skill, agent definition or `DEV.md` section, while `CLAUDE.md`
   and the `AGENTS.md` it imports stay as the session launched them
   ([§ 3](#3-every-brief-is-a-cold-start)). It sees uncommitted changes only — a
-  committed change, a file already dirty at launch and a gitignored settings
-  file are not yet seen.
+  committed change (for `CLAUDE.md` and `AGENTS.md`,
+  [§ 3](#3-every-brief-is-a-cold-start)'s `git log` over the session's SHA list
+  sees the session's own), a file already dirty at launch and a gitignored
+  settings file are not yet seen.
 - **After the last DONE**, the browser-split tests and the second build, as that
   section gives them.
 - **The tally.** The orchestrator keeps every `signal:` line from every DONE,

@@ -1168,6 +1168,22 @@ that section gives the lookups.
   cycle, the commit's own review placed after the 🔍 checkpoint, so that the
   reviewer reads the code you saw — the order the `one-shot` skill's cluster
   gives a user-visible change, put to you before step 9.
+- [Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes), two
+  nodes on one commit: a move, split or rename of a governance document owes the
+  transport checklist and, being a governance-document commit, checklist 6
+  fresh; one fresh reviewer runs both and the line names checklist 6 with
+  checklist 7's items, because the commit-msg hook needs a `checklist 6, fresh`
+  line on such a commit and one reader across the move and the governance
+  reading sees the seams a second spawn would split. How you work with it: the
+  line tells you both checklists ran. Not yet ruled: the line form itself; such
+  a move too large for one reader split by file group, one reviewer per group,
+  each moved text's source and destination in one group, the first group's
+  reviewer also reading the cross-group rows of the transport account, the
+  cross-group links and the commit-wide items, each line naming its group and
+  the commit's verdict the worst of the groups' — today's splits cover a
+  Phase-0, delta, lite or slice node's large context, by function group, and the
+  full review, by range; a move of a document that is not governance, which owes
+  checklists 6 and 7 too, left as it stands.
 - [Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns):
   before a review of a change, the author runs the checks the sweep lists and
   then reads the change against a short checklist; a review over a session's SHA

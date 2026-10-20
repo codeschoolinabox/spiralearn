@@ -816,6 +816,21 @@ left to invent its own input reviews something nobody chose. The review line
 names the node's own checklist first and the added ones after it:
 `checklist 6, fresh (with checklists 3 and 4): PROCEED 90%`.
 
+A move, split or rename of a governance document owes two nodes —
+[checklist 7](./checklists.md#7-transport), and, as a commit that touches a
+governance document, checklist 6 fresh — and one fresh reviewer runs both: its
+line names checklist 6 with the other's items in the parenthetical,
+`checklist 6, fresh (with checklist 7's items): PROCEED 90%`. Such a move too
+large for one reader is split by file group, one fresh reviewer per group, never
+by checklist, each moved text's source and destination in one group. The first
+group's reviewer also reads each row of the transport account whose source and
+destination still fall in different groups, against both files; each link from
+one group into another's headings; and the commit-wide items — the lister's
+re-run, nothing elsewhere going false, the amendment alone in its commit. The
+dispatcher's prompt lists the groups, each line names its group,
+`checklist 6, fresh (with checklist 7's items; AGENTS.md group): PROCEED 90%`,
+and the commit's verdict is the worst of the groups'.
+
 A review node runs at the `review` dial:
 
 - **`fresh`** — a context-free registered `reviewer`, spawned with no `model`
@@ -836,7 +851,8 @@ A review node runs at the `review` dial:
   fresh reviewer runs the checklists of every kind it wrote or touched, of
   checklists 1 to 3, together, the reader across the artifacts; a large context
   is split by function group, one reviewer per group, never by checklist.
-  Elsewhere one run for the node. In a fan-out the orchestrator spawns it, never
+  Elsewhere one run for the node, but for the file-group split of a large move
+  of a governance document above. In a fan-out the orchestrator spawns it, never
   the worker.
 - **`self`** — the author runs the same checklist in its own context and records
   the verdict the same way — except checklist 6 on a commit that touches a
@@ -868,10 +884,11 @@ checklists after its node's own, as above, and a run that read the commit's pass
 adds the pass's line.
 
 Where more than one reviewer reads one change — a large context split by
-function group, a full review split by range — the dispatcher merges duplicate
-points before the fix round, each point taken is re-verified by one of the
-reviewers that raised it, and after that round a further re-verify goes only to
-a reviewer with an open IMPORTANT-or-above point.
+function group, a large move of a governance document split by file group, a
+full review split by range — the dispatcher merges duplicate points before the
+fix round, each point taken is re-verified by one of the reviewers that raised
+it, and after that round a further re-verify goes only to a reviewer with an
+open IMPORTANT-or-above point.
 
 ## Before a review spawns
 

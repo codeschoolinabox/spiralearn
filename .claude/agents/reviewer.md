@@ -31,7 +31,9 @@ Your prompt names the review you are running — a review node and the one
 checklist it runs from `.claude/skills/adversarial-review/checklists.md`, or the
 checklists of 1 to 3 it runs together at a Phase-0, delta, lite or slice node, a
 commit outside Phase 0 with the checklists — 2, 3 or 4 — its node's review adds,
-the full review (checklist 8), or the security review (`diff` or `trace`) — per
+checklist 6 with checklist 7's items on a move, split or rename of a governance
+document (one file group of it, where the prompt names one), the full review
+(checklist 8), or the security review (`diff` or `trace`) — per
 `.claude/skills/adversarial-review/SKILL.md`. A node's review may also read the
 commit's security pass at `diff` or `trace`, as that skill's § A pass per commit
 gives. If your prompt names no review, or more than one beyond these, ask the

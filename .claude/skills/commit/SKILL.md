@@ -91,8 +91,12 @@ a reviewer that ran several checklists together naming them as a range
 naming its node's checklist first and the ones it added after
 (`checklist 6, fresh (with checklists 3 and 4): PROCEED 90%` —
 [`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)),
-a commit that only answers a review's findings its re-verify's line
-(`re-verify of checklist 8, fresh: PROCEED 90%`, its run as the re-verify ran —
+a move, split or rename of a governance document its checklist 6 line with
+checklist 7's items, one line per file group where the review was split
+(`checklist 6, fresh (with checklist 7's items; AGENTS.md group): PROCEED 90%` —
+the same section), a commit that only answers a review's findings its
+re-verify's line (`re-verify of checklist 8, fresh: PROCEED 90%`, its run as the
+re-verify ran —
 [`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules)),
 and a security pass its own line (`security diff (staged), fresh: PROCEED 90%`);
 and a ruling the commit applies, if any — its id and its label quoted as its

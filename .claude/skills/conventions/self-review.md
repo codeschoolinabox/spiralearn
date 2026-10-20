@@ -1,12 +1,12 @@
 # Self-review
 
-> **Superseded wherever a function has a Phase 0 suite** in its step-12 cadence
-> — a function's self-review is the worker's own run of checklist 4 at step 9 of
-> [the `one-shot` skill's cluster](../one-shot/SKILL.md#the-cluster) — and, for
-> growth only, in its 2+-call-sites rule for a new file
-> ([§ Growth](../one-shot/SKILL.md#growth)).
-
-Run both at step 12 of every increment (and at any self-review point).
+Run both at step 12 of every change outside Phase 0 (and at any self-review
+point). A function with a Phase 0 suite has no step 12: its self-review is the
+worker's own run of checklist 4 at step 9 of
+[the `one-shot` skill's cluster](../one-shot/SKILL.md#the-cluster). Where such a
+function grows into a folder of its own, a helper beside its entry may have a
+single call site — growth is the one exception to the 2+-call-sites rule for a
+new file ([§ Growth](../one-shot/SKILL.md#growth)).
 
 **LLM anti-patterns** — resist these tendencies:
 

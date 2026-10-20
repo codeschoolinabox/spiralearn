@@ -948,12 +948,12 @@ that section gives the lookups.
   governance document only the re-verify of checklist 6 or 8 stands in for
   checklist 6, and a security fix keeps its own review. How you work with it:
   the full review flags a fix-only commit made before it that changed more than
-  its findings asked for, and after it the re-verifier's diff decides, and the
-  trial log counts the defects that escape fix-only commits — that is where to
-  look when you re-evaluate. Not yet ruled: "a review already recorded" as the
-  line between a fix round and a fix-only commit; the security exception, read
-  from the re-verify line having no security form; at `diff` or `trace`, a
-  fix-only governance commit's re-verify reading checklist 6's security item.
+  its findings asked for, and after it the re-verifier's diff decides; the trial
+  log counts the defects that escape fix-only commits — that is where to look
+  when you re-evaluate. Not yet ruled: "a review already recorded" as the line
+  between a fix round and a fix-only commit; the security exception, read from
+  the re-verify line having no security form; at `diff` or `trace`, a fix-only
+  governance commit's re-verify reading checklist 6's security item.
 - [Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules),
   rounds bounded for code and tests: after one fix round a MINOR point about
   code or a test goes to the worker that writes the function — in its brief at
@@ -1220,8 +1220,8 @@ that section gives the lookups.
   sandbox roots for you to delete. Its one write in the repository is vitest's
   cache under `node_modules/.vite`, your rule, since a reviewer re-runs the
   tests it relies on; `coverage/` and Stryker's output stay out of bounds. Not
-  yet ruled: a reviewer's `git status` only with `--no-optional-locks`; the
-  sweep's items beyond the five the ruling named — the static gate,
+  yet ruled: a reviewer's git status only as `git --no-optional-locks status`;
+  the sweep's items beyond the five the ruling named — the static gate,
   `check:governance`, the § check — and their order; the § check, now judged by
   the checker on changed lines; a finding about code, a test, or a source and a
   sink always taken — its rounds bounded as the Resolution Rules entry above
@@ -1251,17 +1251,17 @@ that section gives the lookups.
   it saves; the agent's own judgement that a commit is small never chooses
   either, since that classification is the one that fails where review is
   needed, so the naming covers the commits you name, by commit, kind or path, in
-  your own message — a launch prompt or brief carries it only quoted with its
-  ruling id, never drafted by the agent. How you work with it: the model you
-  pick for a session is the tier the `reviewer` runs at — every review it runs,
-  which is every review an agent spawns, but for the tier you name for a small
-  config or docs commit; name it in your own message, and its review line then
-  shows it after the run — the settings line has no key for it. Every report
-  opens with a `Reviewed as:` line that shows the tier. Not yet ruled: batching
-  needing your naming as the tier does; the naming covering only the commits you
-  name, never drafted by the agent; the batch handed to the reviewer as an
-  ordered patch series; each batched commit's verdict its own, an edit after it
-  going back to that reviewer.
+  your own message — your rule, which dropped the settings route the first
+  wording gave: a launch prompt or brief carries it only quoted with its ruling
+  id, never drafted by the agent. How you work with it: the model you pick for a
+  session is the tier the `reviewer` runs at — every review it runs, which is
+  every review an agent spawns, but for the tier you name for a small config or
+  docs commit; name it in your own message, and its review line then shows it
+  after the run — the settings line has no key for it. Every report opens with a
+  `Reviewed as:` line that shows the tier. Not yet ruled: batching needing your
+  naming as the tier does; the naming's grain — by commit, kind or path; the
+  batch handed to the reviewer as an ordered patch series; each batched commit's
+  verdict its own, an edit after it going back to that reviewer.
 - [`.claude/agents/reviewer.md`](./.claude/agents/reviewer.md) writes only under
   the sandbox root its prompt names,
   `<the session's scratchpad>/sandbox/<label>/`, and nothing where it names

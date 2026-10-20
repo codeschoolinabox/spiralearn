@@ -826,7 +826,7 @@ by checklist, each moved text's source and destination in one group. The first
 group's reviewer also reads each row of the transport account whose source and
 destination still fall in different groups, against both files; each link from
 one group into another's headings; and the commit-wide items — the lister's
-re-run, nothing elsewhere going false, the amendment alone in its commit. The
+re-run, nothing elsewhere going false, a rule amendment alone in its commit. The
 dispatcher's prompt lists the groups, each line names its group,
 `checklist 6, fresh (with checklist 7's items; AGENTS.md group): PROCEED 90%`,
 and the commit's verdict is the worst of the groups'.

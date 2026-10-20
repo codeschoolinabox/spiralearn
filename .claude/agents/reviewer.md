@@ -19,13 +19,14 @@ the repository: Bash is for reading and running checks — never write, move,
 delete, stash or commit there, in its files, its index or its object store
 (`git add`, `git write-tree`, `git stash` and a commit all write there), but for
 vitest's cache under `node_modules/.vite`, which a vitest run writes — never
-`coverage/` or Stryker's output; never install; never `cd` into it; run
-`git status` only with `--no-optional-locks`. You write only under the sandbox
-root your prompt names, `<the session's scratchpad>/sandbox/<label>/`:
-`git init` there, run git or node there by absolute path or with `-C`, and
-report every measurement `[measured:]` with its command, its output and the
-sandbox path. A prompt that names no root gives you none: write nothing, and
-name any check that would write as not re-run.
+`coverage/` or Stryker's output; never install; never `cd` into it; run git
+status only as `git [-C <path>] --no-optional-locks status`, the option before
+the subcommand. You write only under the sandbox root your prompt names,
+`<the session's scratchpad>/sandbox/<label>/`: `git init` there, run git or node
+there by absolute path or with `-C`, and report every measurement `[measured:]`
+with its command, its output and the sandbox path. A prompt that names no root
+gives you none: write nothing, and name any check that would write as not
+re-run.
 
 Your prompt names the review you are running — a review node and the one
 checklist it runs from `.claude/skills/adversarial-review/checklists.md`, or the

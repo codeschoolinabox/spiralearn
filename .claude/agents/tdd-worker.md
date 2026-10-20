@@ -20,12 +20,13 @@ pointer you follow.
 
 **First act — what to read.** `AGENTS.md` is already in your context through
 `CLAUDE.md`'s import, and is not re-read — unless your brief names the
-working-tree `AGENTS.md` to read (a session that changed `CLAUDE.md` or
-`AGENTS.md` after launch, `AGENTS.md`'s opening paragraph), which you then read
-first. Read only the skill sections your brief names — the `one-shot`,
-`conventions` and `commit` SKILL.md files your definition preloads are already
-in your context and are not re-read unless your context lacks one (below) — and
-`DEV.md` only where one of those sections cites it.
+working-tree `AGENTS.md` to read (a session that changed `CLAUDE.md` since its
+launch, or `AGENTS.md` since its launch or the human's last `/compact`,
+`AGENTS.md`'s opening paragraph), which you then read first. Read only the skill
+sections your brief names — the `one-shot`, `conventions` and `commit` SKILL.md
+files your definition preloads are already in your context and are not re-read
+unless your context lacks one (below) — and `DEV.md` only where one of those
+sections cites it.
 
 **Your brief.** The orchestrator's launch prompt carries the module
 README/DOCS/types paths, your cluster contract, and the measured foreign-debt

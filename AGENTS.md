@@ -8,21 +8,30 @@ points at the skill or the `DEV.md` section that carries the rest: the
 file through an `@` import, so it loads at a session's launch, and it reaches a
 session's `reviewer` and `tdd-worker` spawns too: measured 2026-10-20 from a
 fresh session, this file's text was in a `reviewer`'s and a `tdd-worker`'s
-context before any read. A spawn carries the `CLAUDE.md` its session launched
-with — the same day, spawns of a session started before `CLAUDE.md` changed
-still held the old text — so a governance change reaches spawns from a session
-started after it. A brief or a review prompt therefore does not tell a
-registered spawn (a `reviewer`, a `tdd-worker`) to read this file — except in a
-session that changed `CLAUDE.md` or `AGENTS.md` after it launched, whose spawns
-hold the launch-time text: there the brief or prompt names the working-tree
-`AGENTS.md` to read, or the work moves to a fresh session — the human's rule.
-The dispatcher decides it, from the `fanout` skill § 6's status check or its own
-commits — the session's SHA list, kept in its plan or handoff
-(`git log --no-walk --oneline <its SHAs> -- CLAUDE.md AGENTS.md`). A peer
-session's governance commit is not on that list; that gap stays open.
-[`DEV.md`](./DEV.md) is the canonical reference for pinned expectations and Fake
-It, sub-model dispatch and linting, read by section on demand. `HUMANS.md` is
-the human collaborator's manual; it contains no agent instructions.
+context before any read, and again with the `tdd-worker` on Sonnet. A spawn
+carries the `CLAUDE.md` and `AGENTS.md` text its session held at launch,
+refreshed by the human's `/compact` — measured the same day: spawns of a session
+that had changed `CLAUDE.md`, or only `AGENTS.md`, still held the old text, and
+after a `/compact` an `AGENTS.md`-only edit reached them (measured once; that a
+`/compact` carries a `CLAUDE.md` change too is a reading) — so a governance
+change reaches the spawns of a fresh session, and an `AGENTS.md` change also a
+session's spawns after its next `/compact`. A brief or a review prompt therefore
+does not tell a registered spawn (a `reviewer`, a `tdd-worker`) to read this
+file — except in a session that changed `CLAUDE.md` since it launched, or
+`AGENTS.md` since it launched or the human's last `/compact`, whose spawns hold
+the older text: there the brief or prompt names the working-tree `AGENTS.md` to
+read, the human runs `/compact` before the next spawn (an `AGENTS.md` change
+only, the session's plan updated first and its SHA list marked
+`/compact after <sha>`), or the work moves to a fresh session — the human's
+rule. The dispatcher decides it, from the `fanout` skill § 6's status check or
+its own commits — the session's SHA list, kept in its plan or handoff:
+`git log --no-walk --oneline <its SHAs> -- CLAUDE.md` over the whole list, and
+`git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md` (the
+whole list if there is no mark). A peer session's governance commit is not on
+that list; that gap stays open. [`DEV.md`](./DEV.md) is the canonical reference
+for pinned expectations and Fake It, sub-model dispatch and linting, read by
+section on demand. `HUMANS.md` is the human collaborator's manual; it contains
+no agent instructions.
 
 "Orchestrator" here is a _session role_: whichever session is currently fanning
 work out to worker subagents, which any agent can occupy for a small fan-out,

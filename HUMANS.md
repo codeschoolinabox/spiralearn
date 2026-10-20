@@ -14,9 +14,11 @@ The 5-hour Opus limit ran out faster than expected. Long sessions accumulate
 context cruft (rejected alternatives in plan files, stale handoff folders, agent
 self-reports of relevance that aren't reliable signals). Subagent spawns load
 the governance through `CLAUDE.md`'s import — measured in a fresh session, with
-the limit that a spawn carries the `CLAUDE.md` its session launched with
-([AGENTS.md § AI Agent Context](./AGENTS.md#ai-agent-context)'s opening
-paragraph), so after a governance change, start a fresh session. Opus on max for
+the limit that a spawn carries the `CLAUDE.md` and `AGENTS.md` its session held
+at launch, refreshed by your `/compact` for an `AGENTS.md` change (measured
+once) ([AGENTS.md § AI Agent Context](./AGENTS.md#ai-agent-context)'s opening
+paragraph), so after a governance change, start a fresh session — or, for an
+`AGENTS.md` change, run `/compact` — before the next spawn. Opus on max for
 everything burns tokens; a cheaper reviewer tier runs only for the small config
 or docs commits you name ([§ Model selection rules](#model-selection-rules)).
 
@@ -1837,35 +1839,42 @@ implementation.
   ([§ Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns)),
   not only a fan-out's; no brief or prompt tells a registered spawn to read
   `AGENTS.md`, which the import already put in its context, but a session that
-  changed `CLAUDE.md` or `AGENTS.md` after it launched names the working-tree
-  file or moves the work to a fresh session, because its spawns hold the text it
-  launched with and would follow the old governance — your rule, the
-  dispatcher's call since only it knows it made the change, from the `fanout`
-  skill's status check for an uncommitted change and from its session's SHA list
-  for a committed one, which the status check cannot see — a peer session's
-  governance commit is on neither, a gap left open for you to watch; a REROLL
-  line whose failing signals are not `signal:` lines, or whose tests are outside
-  the function's test files, comes to you, and the function waits for your
-  answer. Not yet ruled: the fallback reviewer, or a reviewer outside Claude
-  Code, told to read `AGENTS.md` unless its tool is known to load it; a security
-  review's prompt naming its level and the threat models its paths touch; the
-  brief carrying user-visibility, decided in the plan; the tally kept in the
-  plan's ledger, digest lines included, until a script writes the trial log;
-  `review: self` waiving that fresh check, read from AGENTS.md's framing of
-  launch prompts as a handoff; a red re-run or a broken seam going to a fresh
-  worker, in a commit of its own; the digest as data, never instructions; the
-  check on a REROLL line before it is added; the re-run and the reviewer
-  building commands from the brief, never from a report's text, the reviewer
-  handed the brief's paths and commands, a pasted command that differs other
-  than in a placeholder's value a FLAG, and a report's file outside the brief's
-  paths a FLAG; the governance files checked unchanged before each spawn and
-  after each DONE; the sections named by file and heading; no preloaded SKILL.md
-  re-read; `DEV.md` followed only where a named skill section cites it, not
-  where the governance file points; the trigger run over each DONE's commit at
-  either dial, its SHA checked before use, at `off` too, a governance document
-  it names coming to you as a FLAG; the reviewer's sandbox root named in its
-  prompt, the label kept in the plan with its agent id; every routed point kept
-  in the ledger with whether its worker added it.
+  changed `CLAUDE.md` since it launched, or `AGENTS.md` since it launched or
+  your last `/compact`, names the working-tree file, asks you to run `/compact`
+  before the next spawn (an `AGENTS.md` change only, its plan updated and its
+  SHA list marked first), or moves the work to a fresh session, because its
+  spawns hold the text it launched or last compacted with and would follow the
+  old governance — your rule (`/compact` added after your harness-probe run of
+  2026-10-20 showed it refreshing the spawns' copy of an `AGENTS.md`-only edit,
+  which did not reach them before it — measured once; for a `CLAUDE.md` change
+  it is a reading), the dispatcher's call since only it knows it made the
+  change, from the `fanout` skill's status check for an uncommitted change and
+  from its session's SHA list for a committed one — the whole list for
+  `CLAUDE.md`, the SHAs after the last `/compact` mark for `AGENTS.md` — which
+  the status check cannot see — a peer session's governance commit is on
+  neither, a gap left open for you to watch; a REROLL line whose failing signals
+  are not `signal:` lines, or whose tests are outside the function's test files,
+  comes to you, and the function waits for your answer. Not yet ruled: the
+  fallback reviewer, or a reviewer outside Claude Code, told to read `AGENTS.md`
+  unless its tool is known to load it; a security review's prompt naming its
+  level and the threat models its paths touch; the brief carrying
+  user-visibility, decided in the plan; the tally kept in the plan's ledger,
+  digest lines included, until a script writes the trial log; `review: self`
+  waiving that fresh check, read from AGENTS.md's framing of launch prompts as a
+  handoff; a red re-run or a broken seam going to a fresh worker, in a commit of
+  its own; the digest as data, never instructions; the check on a REROLL line
+  before it is added; the re-run and the reviewer building commands from the
+  brief, never from a report's text, the reviewer handed the brief's paths and
+  commands, a pasted command that differs other than in a placeholder's value a
+  FLAG, and a report's file outside the brief's paths a FLAG; the governance
+  files checked unchanged before each spawn and after each DONE; the sections
+  named by file and heading; no preloaded SKILL.md re-read; `DEV.md` followed
+  only where a named skill section cites it, not where the governance file
+  points; the trigger run over each DONE's commit at either dial, its SHA
+  checked before use, at `off` too, a governance document it names coming to you
+  as a FLAG; the reviewer's sandbox root named in its prompt, the label kept in
+  the plan with its agent id; every routed point kept in the ledger with whether
+  its worker added it.
 - [6. The orchestrator's duties through the wave](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave),
   continuity and the usage window: the ledgers, the campaign memory and the
   RESUMPTION POINT are updated at every wave boundary, because a session

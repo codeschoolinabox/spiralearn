@@ -50,16 +50,21 @@ named, `conventions` testing.md's included. A reviewer's prompt names the
 checklist and the focus-area section it reads, beyond its own definition's
 reading list, and no governance file to read. `AGENTS.md` is already in a
 `reviewer`'s and a `tdd-worker`'s context through `CLAUDE.md`'s import (measured
-2026-10-20 from a fresh session; a spawn carries the `CLAUDE.md` its session
-launched with), so neither a brief nor a prompt tells one to read it — except in
-a session that changed `CLAUDE.md` or `AGENTS.md` after it launched, whose
-spawns hold the launch-time text: there the brief or prompt names the
-working-tree `AGENTS.md` to read, or the work moves to a fresh session — the
-human's rule; [§ 6](#6-the-orchestrators-duties-through-the-wave)'s status
-check, which sees uncommitted changes only, and the orchestrator's own commits —
-the session's SHA list
-(`git log --no-walk --oneline <its SHAs> -- CLAUDE.md AGENTS.md`) — are how it
-knows; a peer session's governance commit is not on that list. Spawn workers as
+2026-10-20 from a fresh session; a spawn carries the text its session held at
+launch, refreshed by the human's `/compact` for an `AGENTS.md` change, measured
+once), so neither a brief nor a prompt tells one to read it — except in a
+session that changed `CLAUDE.md` since it launched, or `AGENTS.md` since it
+launched or the human's last `/compact`, whose spawns hold the older text: there
+the brief or prompt names the working-tree `AGENTS.md` to read, the human runs
+`/compact` before the next spawn (an `AGENTS.md` change only; the plan's
+RESUMPTION POINT updated first, and the SHA list marked `/compact after <sha>`),
+or the work moves to a fresh session — the human's rule;
+[§ 6](#6-the-orchestrators-duties-through-the-wave)'s status check, which sees
+uncommitted changes only, and the orchestrator's own commits — the session's SHA
+list, `git log --no-walk --oneline <its SHAs> -- CLAUDE.md` over the whole list
+and `git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md`
+(the whole list if there is no mark) — are how it knows; a peer session's
+governance commit is not on that list. Spawn workers as
 `subagent_type: tdd-worker`, with no `model` parameter — its definition pins
 Sonnet, and a parameter would override that — the registered contract covers the
 cluster, the commit form, and DONE/BLOCKED/FLAG reporting.
@@ -190,14 +195,16 @@ orchestrator's duties are these:
 - **Governance files stay as launched.** Before each spawn — a worker's, a
   reviewer's or a pass's — and after each DONE,
   `git status --porcelain -- .claude CLAUDE.md 'AGENTS*.md' DEV.md` prints what
-  it printed at launch; any change goes to the human, since a later worker would
-  load a changed skill, agent definition or `DEV.md` section, while `CLAUDE.md`
-  and the `AGENTS.md` it imports stay as the session launched them
-  ([§ 3](#3-every-brief-is-a-cold-start)). It sees uncommitted changes only — a
-  committed change (for `CLAUDE.md` and `AGENTS.md`,
-  [§ 3](#3-every-brief-is-a-cold-start)'s `git log` over the session's SHA list
-  sees the session's own), a file already dirty at launch and a gitignored
-  settings file are not yet seen.
+  it printed at launch — but for `AGENTS.md`'s line, which after the human's
+  `/compact` is compared with what it printed just after it; any change goes to
+  the human, since a later worker would load a changed skill, agent definition
+  or `DEV.md` section, while `CLAUDE.md` stays as the session launched it and
+  the `AGENTS.md` it imports as the session held it at launch or its last
+  `/compact` ([§ 3](#3-every-brief-is-a-cold-start)). It sees uncommitted
+  changes only — a committed change (for `CLAUDE.md` and `AGENTS.md`,
+  [§ 3](#3-every-brief-is-a-cold-start)'s two `git log` commands over the
+  session's SHA list see the session's own), a file already dirty at launch and
+  a gitignored settings file are not yet seen.
 - **After the last DONE**, the browser-split tests and the second build, as that
   section gives them.
 - **The tally.** The orchestrator keeps every `signal:` line from every DONE,

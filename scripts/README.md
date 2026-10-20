@@ -31,21 +31,24 @@ down.
 
 Two pure steps that more than one context runs, kept in `lib/shared/` so that
 neither the governance checker nor the security trigger imports the other: the
-escape step every printed line passes through (`lib/shared/escape-text.mjs`),
-and the unified-diff reading (`lib/shared/parse-unified-diff.mjs`), which turns
-one git diff's raw listing and patch into the changed files and their added
-lines. The governance checker, the commit-message checker and the security
-trigger import them, one way. The unified-diff reading uses the staged-format
-checker's parse of git's raw listing, which imports nothing back. Sketch:
+escape step every line those contexts print passes through
+(`lib/shared/escape-text.mjs`), and the unified-diff reading
+(`lib/shared/parse-unified-diff.mjs`), which turns one git diff's raw listing
+and patch into the changed files and their added lines. The governance checker
+and the security trigger import both; the commit-message checker, the merge
+check and the push coverage check import the escape step; all one way. The
+unified-diff reading uses the staged-format checker's parse of git's raw
+listing, which imports nothing back. Sketch:
 [DOCS.md § Shared leaves](./DOCS.md#shared-leaves).
 
 ### Ubiquitous language
 
-- **escape** — the one step every line the governance checker, the
-  commit-message checker and the security trigger print passes through: a
-  character that moves a terminal's cursor, reorders what it shows, hides text
-  or ends a line prints as `\u{<hex>}` instead — its code point in lowercase
-  hexadecimal, no padding.
+- **escape** — the one step every line of their own that the governance checker,
+  the commit-message checker, the security trigger, the merge check and the push
+  coverage check print passes through (a merge step's output, which streams
+  through the merge check, is not its own): a character that moves a terminal's
+  cursor, reorders what it shows, hides text or ends a line prints as
+  `\u{<hex>}` instead — its code point in lowercase hexadecimal, no padding.
 - **raw listing** and **patch** — the same plumbing diff, run once for each: the
   NUL-delimited listing of its changed paths, each with both sides' modes and
   object names; and its unified patch, without context lines, every object name

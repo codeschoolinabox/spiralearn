@@ -14,10 +14,11 @@ shared leaf. Ubiquitous language lives in
 `lib/shared/types.mjs` (the single typedef home for this folder — the changed
 file and the added line; the security trigger's typedef home names them through
 JSDoc imports, never redeclares them). It imports nothing from the governance
-checker, the commit-message checker or the security trigger; the governance
-checker, the commit-message checker and the security trigger import it one way.
-Its one import is the staged-format checker's parse of git's raw listing, one
-way, which imports nothing back.
+checker, the commit-message checker, the security trigger, the merge check or
+the push coverage check; the governance checker and the security trigger import
+both its steps, and the commit-message checker, the merge check and the push
+coverage check its escape step, all one way. Its one import is the staged-format
+checker's parse of git's raw listing, one way, which imports nothing back.
 
 ### Constraints
 

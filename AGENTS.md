@@ -706,10 +706,10 @@ practitioner's **stance**, defined by which twin they hold; no file path, no
 declared value, and no dial asserts that anyone holds a twin.
 
 They are a spectrum, not a binary, and **neither is the default governance
-mode**. The default is stated in one place — the default cell in DEV.md § Work
-routing and ceremony. Deliberate vibetoading is supported but explicit: the
-human declares it; it never arises from the agent skipping ceremony on its own
-assessment.
+mode**. The default is stated in one place — every key at its default in
+[the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line).
+Deliberate vibetoading is supported but explicit: the human declares it; it
+never arises from the agent skipping ceremony on its own assessment.
 
 ---
 

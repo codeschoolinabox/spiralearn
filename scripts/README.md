@@ -1865,7 +1865,8 @@ and fires — mean the same here.
   `security diff` or `security trace`, with the lines after it up to a blank
   line or the next line that opens a settings line, a security review line, a
   `full review` line or any line opening with a review's name, whatever follows
-  the name; its **last verdict** is the last verdict in all of them:
+  the name (the review names: `lib/pre-push/read-security-lines.mjs`); its
+  **last verdict** is the last verdict in all of them:
   - a **pass line** covers the commit whose body holds it, at its level;
   - a **review line naming SHAs** — `security <level>,` and then the commits it
     covers, each named one by one — covers, from another commit's body in the

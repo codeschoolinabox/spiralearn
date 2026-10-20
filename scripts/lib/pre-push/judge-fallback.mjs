@@ -28,9 +28,40 @@
  */
 
 /**
- * @param {readonly StepOutcome[]} _outcomes
+ * @param {readonly StepOutcome[]} outcomes
  * @returns {FallbackOutcome}
  */
-export default function judgeFallback(_outcomes) {
-	throw new Error('judgeFallback: not implemented');
+export default function judgeFallback(outcomes) {
+	const blocking = outcomes.filter(isBlockingStep);
+	const isClear = blocking.length > 0 && blocking.every(hasPassed);
+	return {
+		exitCode: isClear ? 0 : 1,
+		summary: outcomes.map(summarizeStep),
+	};
+}
+
+/** @param {StepOutcome} stepOutcome */
+function isBlockingStep(stepOutcome) {
+	return stepOutcome.step.blocking;
+}
+
+/** @param {StepOutcome} stepOutcome */
+function hasPassed({ outcome }) {
+	return outcome !== null && outcome.status === 0 && outcome.signal === null;
+}
+
+/** @param {StepOutcome} stepOutcome */
+function summarizeStep(stepOutcome) {
+	return `${stepOutcome.step.command.join(' ')}: ${describeResult(stepOutcome)}`;
+}
+
+/** @param {StepOutcome} stepOutcome */
+function describeResult(stepOutcome) {
+	if (stepOutcome.outcome === null) {
+		return 'not run';
+	}
+	if (hasPassed(stepOutcome)) {
+		return 'passed';
+	}
+	return stepOutcome.step.blocking ? 'failed' : 'failed (not blocking)';
 }

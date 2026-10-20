@@ -52,7 +52,7 @@ function nonBlockingArbitrary() {
 	);
 }
 
-describe.skip('judgeFallback', () => {
+describe('judgeFallback', () => {
 	it('blocking steps that all passed, with any non-blocking steps among them, exit 0', () => {
 		fc.assert(
 			fc.property(

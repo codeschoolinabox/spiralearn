@@ -1480,6 +1480,9 @@ The diagram draws the data path only.
 
 - Running the security reviews a commit is owed, and deciding what the human
   does with a listed one.
-- Pushing, fetching, and choosing the base beyond the rule's own.
+- Pushing — the human's ([AGENTS.md § Git Policy](../AGENTS.md#git-policy));
+  fetching, which refreshes a remote-tracking base — an agent's or the human's,
+  as that policy allows, before the check runs; and choosing a base other than
+  the rule's own — no one's, since the check takes no argument.
 - A session's SHA list kept outside the repository.
 - When it runs: an agent runs it by hand before a push; no git hook runs it.

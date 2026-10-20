@@ -906,9 +906,9 @@ session.
 > **Superseded for all work** in its `ar-1`…`ar-5` dispatch and in the AR-N
 > Trigger and Provide lines it sends you to: each review runs at a node of
 > [the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
-> — on the registered `reviewer`, with no `model` parameter, or by you at
-> `review: self` — with the one checklist the node names and that checklist's
-> inputs
+> — on the registered `reviewer`, with no `model` parameter but for a checklist
+> 6 tier the human names, or by you at `review: self` — with the one checklist
+> the node names and that checklist's inputs
 > ([`.claude/agents/reviewer.md` § Per review](./.claude/agents/reviewer.md#per-review));
 > every session ends with the security review at the `security` dial's level and
 > then
@@ -975,7 +975,9 @@ Quick reference:
 > every review an agent spawns runs on the registered `reviewer`, which carries
 > no model pin, so it inherits the spawning session's model
 > ([`.claude/agents/reviewer.md` § Report](./.claude/agents/reviewer.md#report)).
-> Still never pass a `model` parameter.
+> Still never pass a `model` parameter but for a cheaper tier the human names
+> for a small config or docs commit's checklist 6 review
+> ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
 
 Model selection for AR reviewers follows one mechanism: an explicit `model`
 parameter overrides the agent definition's frontmatter, which overrides
@@ -1013,9 +1015,9 @@ Project-specific requirements:
   uncertain. Full rule and the audit command:
   [DEV.md § Sourced claims](./DEV.md#sourced-claims).
 - **You may say anything whose worst case is more expense. You may never say
-  anything whose worst case is fewer gates.** Naming a model is a resource call
-  and is yours to make; `ceremony` is not (superseded for all work: the dials
-  replace it, and none is yours to set —
+  anything whose worst case is fewer gates.** Naming a session's model is a
+  resource call and is yours to make; `ceremony` is not (superseded for all
+  work: the dials replace it, and none is yours to set —
   [the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)).
   Full rule — including what a downgrade must name, and why "this increment is
   mechanical" is a banned route rather than a banned conclusion:

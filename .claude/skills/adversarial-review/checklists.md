@@ -162,7 +162,13 @@ A resumption point and launch prompt, before the human gets them.
 
 ## 6. Docs and governance
 
-A commit of documentation, governance or prose, reviewed one commit at a time.
+A commit of documentation, governance or prose, reviewed one commit at a time —
+or, where the human names batching for the commits it names
+([the skill's § Review nodes](./SKILL.md#review-nodes)), several small config or
+docs commits read by one fresh reviewer, each commit's diff with its own verdict
+and its own review line, each landing unchanged after its verdict; an edit after
+it goes back to that reviewer
+([the skill's § Resolution Rules](./SKILL.md#resolution-rules)).
 
 - Start from the static gate and `npm run check:governance`, with
   `npm run test:hooks` and `npm run typecheck:scripts` where they apply.

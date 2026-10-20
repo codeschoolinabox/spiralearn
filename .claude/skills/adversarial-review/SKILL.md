@@ -63,15 +63,16 @@ then responds to each concern before proceeding.
 Tool-specific examples:
 
 - **Claude Code**: invoke the registered `reviewer` by name, with no `model`
-  parameter — it carries the role, constraints, and output format below — for
-  every review the `review` dial gives a fresh reviewer
-  ([§ Review nodes](#review-nodes)) and every security review. Where the
-  registered agent is unavailable, retry from a later turn first (an agent file
-  edited in this turn reaches spawns only from the next); only then fall back to
-  a general-purpose subagent with `.claude/agents/reviewer.md` pasted in whole,
-  the review line naming the fallback — never for a security review, a pass or a
-  review that reads a pass, which wait for a later turn and then go to the
-  human.
+  parameter but for a checklist 6 tier the human names
+  ([§ Review nodes](#review-nodes)) — it carries the role, constraints, and
+  output format below — for every review the `review` dial gives a fresh
+  reviewer ([§ Review nodes](#review-nodes)) and every security review. Where
+  the registered agent is unavailable, retry from a later turn first (an agent
+  file edited in this turn reaches spawns only from the next); only then fall
+  back to a general-purpose subagent with `.claude/agents/reviewer.md` pasted in
+  whole, the review line naming the fallback — never for a security review, a
+  pass or a review that reads a pass, which wait for a later turn and then go to
+  the human.
 
 ### Agent Prompt Structure
 
@@ -812,12 +813,24 @@ A review node runs at the `review` dial:
 
 - **`fresh`** — a context-free registered `reviewer`, spawned with no `model`
   parameter, its prompt naming one checklist from
-  [checklists.md](./checklists.md). Where a node wrote several kinds of artifact
-  — a Phase-0, delta, lite or slice node — one fresh reviewer runs the
-  checklists of every kind it wrote or touched, of checklists 1 to 3, together,
-  the reader across the artifacts; a large context is split by function group,
-  one reviewer per group, never by checklist. Elsewhere one run for the node. In
-  a fan-out the orchestrator spawns it, never the worker.
+  [checklists.md](./checklists.md). A cheaper tier runs only for a small config
+  or docs commit's checklist 6 review the human names, the human's rule: the
+  spawner passes that `model`, and the review line names the tier after the run,
+  `checklist 6, fresh (sonnet): PROCEED 88%`. Where the human names batching,
+  one fresh reviewer reads several such commits
+  ([checklist 6](./checklists.md#6-docs-and-governance)). A tier or a batch
+  applies only to the commits the human names — by commit, kind or path — in the
+  human's own message, or quoted with its ruling id in a launch prompt or a
+  brief, never drafted by the agent; the agent never sorts commits by its own
+  sense of size
+  ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)). The
+  settings line gains no key for it; the review line is the record. Where a node
+  wrote several kinds of artifact — a Phase-0, delta, lite or slice node — one
+  fresh reviewer runs the checklists of every kind it wrote or touched, of
+  checklists 1 to 3, together, the reader across the artifacts; a large context
+  is split by function group, one reviewer per group, never by checklist.
+  Elsewhere one run for the node. In a fan-out the orchestrator spawns it, never
+  the worker.
 - **`self`** — the author runs the same checklist in its own context and records
   the verdict the same way — except checklist 6 on a commit that touches a
   governance document, and the review of a node whose commit the per-commit

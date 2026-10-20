@@ -5,8 +5,9 @@ description:
   adversarial-review skill — a review node and the one checklist it runs, or
   checklists 1 to 3 together at a Phase-0, delta, lite or slice node, a commit
   outside Phase 0 with the checklists its node adds, the full review, or the
-  security review. Spawn it, with no model parameter, for every review an agent
-  spawns.
+  security review. Spawn it for every review an agent spawns, with no model
+  parameter but for a checklist 6 tier the human names (per the
+  adversarial-review skill's review nodes).
 tools: Read, Bash
 ---
 
@@ -150,6 +151,10 @@ and none of the Review node inputs below but item 1, the checklist.
    commands, the word-diff account, both cold-reader reports and the questions
    they answered
    ([the `lossless-editing` skill § Pivot, not summary](../skills/lossless-editing/SKILL.md#pivot-not-summary)).
+4. A batch the human named: each commit's diff as a patch, in order, the first
+   over the parent SHA and each later one over the one before, in your sandbox;
+   the author's sweep runs on each commit as it is staged, and each lands
+   unchanged after your verdict on it.
 
 ### Checklist 7: Transport
 
@@ -259,8 +264,9 @@ Reviewed as: <exact model id from your environment context> | UNDETERMINED
 
 Take it from your environment context exactly as stated; if you cannot determine
 it, write `UNDETERMINED` — never guess. This review carries no model pin: it
-inherits the spawning session's tier, so this line is how a downgrade becomes
-visible to the human reading the verdict.
+inherits the spawning session's tier, or runs at the tier the human named and
+the spawner passed, so this line is how a downgrade becomes visible to the human
+reading the verdict.
 
 **Output format:** Structured report with:
 

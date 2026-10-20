@@ -61,7 +61,8 @@ the file `CLAUDE.md` routed you to).
   [hooks/README.md](./hooks/README.md), architecture in
   [hooks/DOCS.md](./hooks/DOCS.md).
 - **`agents/`** — the registered adversarial `reviewer`, invoked by name, with
-  no `model` parameter, for every review an agent spawns, per the
+  no `model` parameter but for a checklist 6 tier the human names, for every
+  review an agent spawns, per the
   [`adversarial-review` skill](./skills/adversarial-review/SKILL.md); the
   harness-probe (measures the live subagent harness at harness/model upgrades);
   and the tdd-worker (the orchestrated fan-out's worker contract). An agent file

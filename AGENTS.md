@@ -1132,9 +1132,9 @@ work resumable across a compaction boundary:
 > **Superseded for all work** in its `ar-1`…`ar-5` dispatch and in the AR-N
 > Trigger and Provide lines it sends you to: each review runs at a node of
 > [the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
-> — on the registered `reviewer`, with no `model` parameter, or by you at
-> `review: self` — with the one checklist the node names and that checklist's
-> inputs
+> — on the registered `reviewer`, with no `model` parameter but for a checklist
+> 6 tier the human names, or by you at `review: self` — with the one checklist
+> the node names and that checklist's inputs
 > ([`.claude/agents/reviewer.md` § Per review](./.claude/agents/reviewer.md#per-review));
 > every session ends with the security review at the `security` dial's level and
 > then
@@ -1191,7 +1191,9 @@ this particular case doesn't need an AR, that reasoning is the signal it does.
 > every review an agent spawns runs on the registered `reviewer`, which carries
 > no model pin, so it inherits the spawning session's model
 > ([`.claude/agents/reviewer.md` § Report](./.claude/agents/reviewer.md#report)).
-> Still never pass a `model` parameter.
+> Still never pass a `model` parameter but for a cheaper tier the human names
+> for a small config or docs commit's checklist 6 review
+> ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
 
 Model selection lives in the registered `ar-N` agents' frontmatter — do not pass
 a `model` parameter when spawning ARs; it would silently override the configured

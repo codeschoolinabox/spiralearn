@@ -1457,9 +1457,10 @@ Each passing TDD cycle = one atomic commit:
 > [the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes),
 > or as
 > [its full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
-> on the registered `reviewer` with no `model` parameter, the focus areas
-> renamed for what each challenges; the Trigger, Skip and Provide lines below
-> stay in force only where their notes say, and the `ar-N` agents are removed.
+> on the registered `reviewer` with no `model` parameter but for a checklist 6
+> tier the human names, the focus areas renamed for what each challenges; the
+> Trigger, Skip and Provide lines below stay in force only where their notes
+> say, and the `ar-N` agents are removed.
 
 The protocol, the AR-1…AR-5 focus areas and the levelled security review are in
 the
@@ -1496,20 +1497,25 @@ In the
 > agents are removed, and every review an agent spawns runs on the registered
 > `reviewer`, which carries no model pin
 > ([`.claude/agents/reviewer.md` § Report](./.claude/agents/reviewer.md#report)),
-> so every review inherits the spawning session's model. The roster table,
-> AR-1's pin and the caveat's "pin explicitly" describe agents that are gone,
-> and "proposes two cheaper judgment reviews" now proposes every review cheaper,
-> and the roster check fails a `model:` line in the reviewer other than
-> `inherit`
+> so every review inherits the spawning session's model but for a checklist 6
+> tier the human names. The roster table, AR-1's pin and the caveat's "pin
+> explicitly" describe agents that are gone, and "proposes two cheaper judgment
+> reviews" now proposes every review cheaper, and the roster check fails a
+> `model:` line in the reviewer other than `inherit`
 > ([scripts/README.md § Scope of each check](./scripts/README.md#scope-of-each-check)).
 > Read its `ceremony` as the dials: the session's model is yours to name and a
 > dial is not.
 
 Model selection for AR reviewers follows one mechanism: an explicit `model`
 parameter overrides the agent definition's frontmatter, which overrides
-inheriting the spawning session's model. **The pins live in the registered
-`ar-N` agent definitions' frontmatter — do not pass a `model` parameter when
-spawning ARs**; it would silently override the configured roster.
+inheriting the spawning session's model. **Do not pass a `model` parameter when
+spawning a review** — it would silently override the session's tier — but where
+the human names a cheaper tier for a small config or docs commit's checklist 6
+review, the spawner passes that `model` and the review line names it, for the
+commits the human names and no others
+([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
+the reasoning from "this commit is small" to that tier is the human's, never
+yours (below).
 
 Current roster (mirrors the frontmatter; if they ever diverge, the frontmatter
 wins):
@@ -1580,7 +1586,7 @@ consequence unprompted before it was a rule
 (`git grep -n "ar-2/ar-5 then inherit"`).
 
 **The line under all of it: you may state anything whose worst case is more
-expense, and never anything whose worst case is fewer gates.** That is why the
+expense, and never anything whose worst case is fewer gates.** That is why a
 session's model is yours to name and `ceremony` is not — a wrong tier costs
 money, a wrong level costs a gate that never fired. Naming a model is therefore
 a resource call, required at a handoff (`.claude/skills/handoff/SKILL.md`

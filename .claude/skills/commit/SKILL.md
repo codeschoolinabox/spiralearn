@@ -83,11 +83,13 @@ theirs.
 order: the subject line; what changed and why, in at most three sentences; the
 settings line ([§ The settings line](#the-settings-line)); one line per review
 that fired, its final verdict only, with the reviewer's percentage — the
-reviewer's confidence in the verdict — and no model tier
-(`checklist 6, fresh: PROCEED 92%`), a reviewer that ran several checklists
-together naming them as a range (`checklist <a>–<b>, fresh: PROCEED 90%`), one
-on a commit outside Phase 0 naming its node's checklist first and the ones it
-added after (`checklist 6, fresh (with checklists 3 and 4): PROCEED 90%` —
+reviewer's confidence in the verdict — and no model tier unless the human named
+one for that review, which then stands after the run
+(`checklist 6, fresh: PROCEED 92%`, `checklist 6, fresh (sonnet): PROCEED 88%`),
+a reviewer that ran several checklists together naming them as a range
+(`checklist <a>–<b>, fresh: PROCEED 90%`), one on a commit outside Phase 0
+naming its node's checklist first and the ones it added after
+(`checklist 6, fresh (with checklists 3 and 4): PROCEED 90%` —
 [`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)),
 a commit that only answers a review's findings its re-verify's line
 (`re-verify of checklist 8, fresh: PROCEED 90%`, its run as the re-verify ran —

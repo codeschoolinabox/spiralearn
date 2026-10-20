@@ -59,8 +59,10 @@ the swap two keystrokes. That message MUST contain all three of:
    next phase. **If it is a downgrade, name what it costs in the same breath**:
    the registered `reviewer`, which runs every review an agent spawns, carries
    no model pin, so every review inherits the tier you just named
-   (`DEV.md § Sub-model dispatch`). A cheaper tier is yours to recommend; a
-   silent one is not.
+   (`DEV.md § Sub-model dispatch`) — except a review's own cheaper tier, which
+   runs only where the human names one for a small config or docs commit's
+   checklist 6 review. A cheaper session tier is yours to recommend; a silent
+   one is not.
 2. **The validated launch prompt, printed verbatim in a fenced markdown block in
    the chat**, ready to copy-paste as the new session's first message. Print the
    POST-validation version — the one the context-free agent's must-fix findings

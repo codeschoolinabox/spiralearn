@@ -135,7 +135,10 @@ Every review an agent spawns runs on the registered `reviewer`, which carries no
 model pin, so it inherits the spawning session's model and tracks the authoring
 tier: the model you pick for a session is the tier its reviews run at
 ([§ Governance rationale › reviewer](#reviewer)). Never pass a `model` parameter
-when spawning it — it would silently override that. The reasoning lives in
+when spawning it — it would silently override that — but where you name a
+cheaper tier for a small config or docs commit's checklist 6 review, in the
+launch prompt or the settings, which the spawner then passes and the review line
+names. The reasoning lives in
 [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch); if the agent doesn't
 follow it without prompting, point it there.
 
@@ -420,7 +423,8 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
 - **Local AR-5 via Agent tool** — what the AR Protocol describes
   ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)). Every review an
   agent spawns runs on the registered `reviewer`, which carries no model pin, so
-  it inherits the session's model. Never pass a `model` parameter.
+  it inherits the session's model. Never pass a `model` parameter but for a
+  cheaper tier you name for a small config or docs commit's checklist 6 review.
 - **Script-driven fan-out ("ultracode")** — a deterministic script spawns and
   sequences the workers instead of the agent. **Blocked pending measurement**,
   and the agent's answer is no until then; ordinary fan-out is unaffected and
@@ -707,9 +711,9 @@ design, and so does anything else with no `model:` line
 ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)). The tell worth
 chasing is the opposite one — a reviewer running on a model other than the
 session's, which means something pinned it: a `model` parameter, or a `model:`
-line the roster check should have failed. Each reviewer opens its report with
-the tier it ran as, so you can read that off the report instead of the
-statusline.
+line the roster check should have failed — unless it is a checklist 6 tier you
+named, which its review line shows. Each reviewer opens its report with the tier
+it ran as, so you can read that off the report instead of the statusline.
 
 **VSCode explorer suddenly empty + agent reporting EPERM in Documents.** That is
 a macOS TCC revocation, not data loss (metadata still stats; files are intact).
@@ -1215,10 +1219,24 @@ that section gives the lookups.
   carries no model pin" — because a judgment-heavy review should run at least at
   the authoring model's tier
   ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)), and inheriting
-  the session's tier is how it does. How you work with it: the model you pick
-  for a session is the tier the `reviewer` runs at — every review it runs, which
-  is every review an agent spawns. Every report opens with a `Reviewed as:` line
-  that shows the tier.
+  the session's tier is how it does. A small config or docs commit's checklist 6
+  review may run on a cheaper tier you name, or several such commits share one
+  reviewer where you name batching — your rule — because their spawns are the
+  cost, and the trial measures what such a lighter setting misses against what
+  it saves; the agent's own judgement that a commit is small never chooses
+  either, since that classification is the one that fails where review is
+  needed, so the naming covers the commits you name, by commit, kind or path, in
+  your own message — a launch prompt or brief carries it only quoted with its
+  ruling id, never drafted by the agent. How you work with it: the model you
+  pick for a session is the tier the `reviewer` runs at — every review it runs,
+  which is every review an agent spawns, but for the tier you name for a small
+  config or docs commit; name it in your own message, and its review line then
+  shows it after the run — the settings line has no key for it. Every report
+  opens with a `Reviewed as:` line that shows the tier. Not yet ruled: batching
+  needing your naming as the tier does; the naming covering only the commits you
+  name, never drafted by the agent; the batch handed to the reviewer as an
+  ordered patch series; each batched commit's verdict its own, an edit after it
+  going back to that reviewer.
 - [`.claude/agents/reviewer.md`](./.claude/agents/reviewer.md) writes only under
   the sandbox root its prompt names,
   `<the session's scratchpad>/sandbox/<label>/`, and nothing where it names

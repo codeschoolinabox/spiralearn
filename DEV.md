@@ -53,7 +53,8 @@ otherwise.
 - [Module Boundaries](#module-boundaries) — (reference: consult when adding an
   architectural layer or import-boundary rule)
 - [Code Quality Anti-Patterns](#code-quality-anti-patterns) — (pointer only —
-  canonical copy lives in AGENTS.md/AGENTS.principal.md)
+  canonical copies live in AGENTS.md and the `conventions` skill's
+  self-review.md)
 - [VS Code Setup](#vs-code-setup) — (reference — one-time editor setup)
 
 ## Architecture Overview
@@ -1417,13 +1418,15 @@ After all increments are complete, before prompting the human to commit:
 
 Ending a work session is not three bookkeeping steps. The protocol — RESUMPTION
 POINT contents, the boundary to stop at, and the mandatory context-free
-validation pass — is
-[AGENTS.md § Cold-start handoffs](./AGENTS.md#cold-start-handoffs-prefer-over-riding-compaction),
-or
-[AGENTS.principal.md § Cold-start handoffs](./AGENTS.principal.md#cold-start-handoffs)
-if that is the file `CLAUDE.md` routed you to. **Naming the model the next
-session opens on is a separate obligation**, and lives in
-[AGENTS.principal.md § Handoff agency](./AGENTS.principal.md#handoff-agency--the-agent-owns-the-call);
+validation pass — is the `handoff` skill's
+[§ 1](./.claude/skills/handoff/SKILL.md#1-update-the-plan-files-resumption-point),
+[§ Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs)
+and [§ 3](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory),
+or, for an agent on AGENTS.md,
+[AGENTS.md § Cold-start handoffs](./AGENTS.md#cold-start-handoffs-prefer-over-riding-compaction).
+**Naming the model the next session opens on is a separate obligation**, and
+lives in
+[its § 4 item 1](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off);
 the `handoff` skill executes both. None of it is restated here — this heading
 exists so a reader who arrives at it is sent somewhere real rather than shown a
 shorter, older shape of the same thing.
@@ -1946,14 +1949,14 @@ When the region list changes:
 > step 9 of
 > [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster).
 
-The self-review anti-pattern table and pre-proposal checklist live in the agent
-governance files, where they fire at step 12 of every increment — one canonical
-copy per audience, not duplicated here:
+The self-review anti-pattern table and pre-proposal checklist live in AGENTS.md
+and the `conventions` skill's self-review.md, where they fire at step 12 of
+every increment — one canonical copy per audience, not duplicated here:
 
 - Agents on AGENTS.md:
   [AGENTS.md § LLM Anti-Patterns](./AGENTS.md#llm-anti-patterns-resist-these-tendencies)
 - Agents on AGENTS.principal.md:
-  [AGENTS.principal.md § Self-Review Checklists](./AGENTS.principal.md#self-review-checklists)
+  [the `conventions` skill's self-review.md](./.claude/skills/conventions/self-review.md)
 
 ## VS Code Setup
 

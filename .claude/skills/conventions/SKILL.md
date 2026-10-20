@@ -61,9 +61,11 @@ summary is not the whole rule. The full rules, with examples, are in
 · [12. Readability Patterns](./codebase-conventions.md#12-readability-patterns)
 ·
 [13. Deep Freeze Return Values](./codebase-conventions.md#13-deep-freeze-return-values).
-The worked readability examples are in [readability.md](./readability.md), and
-the test conventions in [testing.md](./testing.md). What a folder's files
-signal, and the one contract a folder carries, are in
+The worked readability examples are in [readability.md](./readability.md), the
+test conventions in [testing.md](./testing.md), and the LLM anti-patterns and
+the pre-proposal checklist a self-review runs in
+[self-review.md](./self-review.md). What a folder's files signal, and the one
+contract a folder carries, are in
 [§ Folder signals and the index door](./codebase-conventions.md#folder-signals-and-the-index-door);
 one test file per kind of test is in
 [testing.md § One test file per test type](./testing.md#one-test-file-per-test-type).

@@ -185,6 +185,13 @@ gives, not a score of the work.
   is fixed and re-verified again. The trial log records the rounds per commit
   and every escaped defect — a routed point no worker added, a stated limit that
   later mattered.
+- **Batch-fix review findings now.** When a review surfaces multiple concerns,
+  default to fixing all of them in the current commit — recommend "fix all
+  unless one is out of scope" rather than asking the human to pick. Deferred
+  issues cost more than fixed ones: the context you hold now is worth more than
+  the context you'd rebuild later. Each verdict still gets one fix round, and
+  rounds are bounded — except where the bullets above decline a point or end the
+  rounds.
 - Never skip a PAUSE verdict — it exists to protect the codebase
 - **Cite the ruling you are resolving against.** A resolution that appeals to
   what the human, an AR, or a prior decision settled produces the record — see

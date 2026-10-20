@@ -136,9 +136,9 @@ model pin, so it inherits the spawning session's model and tracks the authoring
 tier: the model you pick for a session is the tier its reviews run at
 ([§ Governance rationale › reviewer](#reviewer)). Never pass a `model` parameter
 when spawning it — it would silently override that — but where you name a
-cheaper tier for a small config or docs commit's checklist 6 review, in the
-launch prompt or the settings, which the spawner then passes and the review line
-names. The reasoning lives in
+cheaper tier for a small config or docs commit's checklist 6 review, in your own
+message (a launch prompt or brief carries it only quoted with its ruling id),
+which the spawner then passes and the review line names. The reasoning lives in
 [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch); if the agent doesn't
 follow it without prompting, point it there.
 
@@ -968,6 +968,13 @@ that section gives the lookups.
   added, a stated limit that later mattered — and is where to look when you
   re-evaluate. Not yet ruled: the stated limit living in the artifact it
   concerns.
+- [Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules),
+  batch-fix: the author fixes every concern of a verdict in the current commit
+  by default, because the context it holds now is worth more than the context a
+  later session would rebuild, and a deferred issue costs more than a fixed one.
+  How you work with it: the agent recommends "fix all unless one is out of
+  scope" rather than asking you to pick; a point it declines is in the plan
+  file.
 - [Security review](./.claude/skills/adversarial-review/SKILL.md#security-review):
   it exists because "there's still room for an agent-based security review
   _after_ all automated checks have run, similar to how the one-shot workflow is
@@ -1436,6 +1443,13 @@ they surface.
   --input-type=module -e "import fc from 'fast-check';
   console.log(fc.check(fc.property(fc.integer(), (x) => { x + 1 === x;
   })).failed)"` → `false`, fast-check 4.10.2].
+- [self-review.md](./.claude/skills/conventions/self-review.md): the LLM
+  anti-patterns and the pre-proposal checklist name the tendencies an agent's
+  code drifts toward — over-engineering, future-proofing, defensive re-checks,
+  confident repetition — so a self-review checks named failure modes rather than
+  a general sense of quality. How you work with it: a change outside a Phase 0
+  suite runs it at its self-review step; a function with a suite runs checklist
+  4 instead.
 
 ### phase-0
 
@@ -1799,6 +1813,14 @@ they surface.
   coming to you as a FLAG; the reviewer's sandbox root named in its prompt, the
   label kept in the plan with its agent id; every routed point kept in the
   ledger with whether its worker added it.
+- [6. The orchestrator's duties through the wave](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave),
+  continuity and the usage window: the ledgers, the campaign memory and the
+  RESUMPTION POINT are updated at every wave boundary, because a session
+  interruption is survivable exactly to the extent they are current; and late in
+  a usage window nothing heavy launches, because no meter is visible and sibling
+  sessions draw from the same window. How you work with it: tell the agent when
+  your usage window resets, if you know it; it can see only the burn its own
+  subagents report.
 
 ### handoff
 
@@ -1808,6 +1830,16 @@ they surface.
   `review: self` is your waiver of that reader — the author then runs checklist
   5 on its own handoff. Not yet ruled: checklist 5 checking what § 4's message
   needs, the author checking the message itself after the verdict.
+- [Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs)
+  and
+  [Handoff agency](./.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call):
+  a deliberate cold-start at a clean boundary beats riding repeated
+  summarizations, because you choose what survives and the next agent reads
+  ground truth instead of a lossy summary; and the agent watches for the
+  boundary and calls it, because a handoff you must remember to ask for is one
+  that comes late. How you work with it: expect the agent to propose a handoff
+  at a wave's close, after a contract-changing round, or at a gate; the swap
+  itself — `/clear` or a fresh session, and the model — stays yours.
 
 ---
 
@@ -1876,14 +1908,12 @@ under them still says the right thing. That part is yours, and the fifth and
 sixth entries are here because a strip in 2026-08 found them by reading rather
 than by grep.)
 
-**The tier-per-phase mapping is the same hazard, in four places, and it had no
+**The tier-per-phase mapping is the same hazard, in three places, and it had no
 list until now.** "Design tracks the strongest tier, post-gate TDD runs on a
 cheaper one" appears in:
 
 - [§ Model selection rules](#model-selection-rules) — the copy that **owns** it;
-  the other three must not disagree with this one;
-- [AGENTS.principal.md § Handoff agency](./AGENTS.principal.md#handoff-agency--the-agent-owns-the-call),
-  in the "operating instructions" clause;
+  the other two must not disagree with this one;
 - [.claude/skills/handoff/SKILL.md § 4. Hand the swap to the human](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off),
   item 1 — the one an agent actually executes from, and therefore where a stale
   copy does the most damage;
@@ -1893,7 +1923,7 @@ cheaper one" appears in:
   rests on "Phase 0 design work is assigned to the strongest tier". Change that
   and you do not stale a recital, you falsify an argument.
 
-When you change which tier suits which phase, change all four. The checker
+When you change which tier suits which phase, change all three. The checker
 catches a renamed file or heading behind these links; it cannot tell you whether
 the prose under them still agrees — that part is yours. The first time this list
 was written, three of the four already disagreed: two recitals said the cheaper

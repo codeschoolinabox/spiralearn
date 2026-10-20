@@ -2,7 +2,9 @@
 name: handoff
 description:
   Build a resumption point from measured state and validate it context-free
-  before any session handoff.
+  before any session handoff — and, while working, context discipline (persist
+  at checkpoints, never wrap up early) and when to hand off; read it at every
+  wave or increment-cluster close.
 ---
 
 # handoff
@@ -15,9 +17,13 @@ implementation and its review).
 
 Top of the campaign plan in `~/.claude/plans/`. It carries findings, not just
 status: state at pause, the commit ledger (full SHAs + one-line summaries), user
-decisions that won't be obvious from the diff, review status and carry-forward
-notes, explicit deferrals, untracked scratch files. Never persist running diffs
-or tool transcripts — those are recoverable.
+decisions that won't be obvious from the diff, prose drafts not yet in canonical
+files, review status and carry-forward notes, explicit deferrals, untracked
+scratch files, and **tagged evidence for every repo-state claim it asserts**
+([DEV.md § Sourced claims](../../../DEV.md#sourced-claims)) — a handoff is where
+a stale number travels furthest, because the next agent has no way to tell
+measurement from memory. Never persist running diffs, file contents or tool
+transcripts — those are recoverable.
 
 ## 2. Measured, never remembered
 
@@ -74,3 +80,81 @@ the swap two keystrokes. That message MUST contain all three of:
    agent, an uncommitted file, an unwritten ledger entry). If anything important
    still exists ONLY in this session's context, it is not yet a handoff — write
    it into the plan file first, then say so.
+
+## Context discipline
+
+The harness summarizes the conversation automatically when context fills and
+work continues across the boundary — do not wrap up early, and do not announce
+context estimates. Durability comes from artifacts, not the transcript.
+
+**Persist proactively at natural checkpoints.** The plan file's **RESUMPTION
+POINT** block (top of `~/.claude/plans/<plan>.md`) is the durable handoff.
+Update it after each meaningful checkpoint with what
+[§ 1](#1-update-the-plan-files-resumption-point) lists.
+
+## Cold-start handoffs
+
+**Prefer a deliberate cold-start to riding repeated summarizations.** At a clean
+increment-cluster or phase boundary, a fresh session reading the durable
+artifacts (the governance file, DEV.md, the module README/DOCS/types, the
+committed code, the plan's RESUMPTION POINT) beats a long, repeatedly compacted
+context — you choose what survives, and the next agent reads ground truth
+instead of a lossy summary. The discipline that makes this possible:
+
+- **Boundary, not frequency** — cold-start between increment clusters, not every
+  commit; re-orientation isn't free.
+- **Commit to a clean boundary first** — never hand off between a red test and
+  its green implementation, or between an implementation and its review.
+- **The RESUMPTION POINT carries findings, not just status** — audit
+  conclusions, cross-increment decisions with rationale, the current
+  code-vs-contract gap. Status lives in the plan, never in end-state docs.
+- **Validate the handoff with a context-free agent — mandatory at each
+  cluster/phase boundary before a cold-start**
+  ([§ 3](#3-validate-context-free-mandatory)).
+
+After a mid-task summarization: read the plan file's RESUMPTION POINT, re-read
+the relevant module docs, and verify understanding with the user before
+resuming.
+
+## Handoff agency — the agent owns the call
+
+A cold-start handoff is not something the human must remember to request: **the
+agent watches for the boundary and calls it.** You are always allowed to prepare
+a handoff and request a fresh session when your context has become unhelpfully
+cluttered. Prepare the handoff, validate it context-free
+([§ 3](#3-validate-context-free-mandatory)), then say plainly: "it's time to
+hand off — `/clear` (or a fresh session) and launch with this file." An agent
+cannot clear its own session; making the swap two keystrokes for the human is
+the agent's job
+([§ 4](#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)). The
+fan-out already gives every worker a fresh context — this rule governs the
+orchestrator's own lifetime.
+
+**Reassess at each of these moments** (one ledger line each):
+
+- a wave or increment-cluster closes;
+- a discussion/decision round changes a contract — each mid-flight
+  reconciliation adds a standing ruling the context must carry from then on;
+- a phase boundary coincides with a human gate — the human is already paying
+  attention there, so a handoff costs them nothing extra. Prefer these points.
+
+**The tests — hand off when any fires:**
+
+- **Design ahead → always fresh.** A Phase-0/DDD unit surfacing mid-execution
+  goes to a fresh session unconditionally: the author of the current shape is
+  structurally anchored to it, and design wants the widest, cleanest attention —
+  the same bias-correction the reviews apply to code.
+- **Two-to-three absorbed reconciliations → hand off at the next gate.** Held
+  rulings accumulate linearly; reliability does not.
+- **A learned lesson repeats as an error → hand off at the next clean
+  boundary.** Same-mistake-twice is the context-past-optimum tell (observed in
+  the field: a gate-ordering slip recurring hours after its lesson was adopted).
+- Session-limit interruptions and mounting summarization risk weigh the same
+  direction.
+
+**A handoff carries its own operating instructions**, not just state: which
+model runs the next phase, with a downgrade's cost
+([§ 4](#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off) item 1),
+which phase it opens in, which gates the human will hold, and the specific
+things to watch for. A handoff replaces the orchestrator, never the workers —
+same-campaign execution waves keep riding fresh worker subagents.

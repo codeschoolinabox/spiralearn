@@ -154,7 +154,8 @@ encouragement. They cannot be overridden by momentum.
     finishing, so the validation never runs. Do not skip it.** Only the human
     waives it — setting `review: self` is such a waiver, for all work
     ([the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)).
-    (Full protocol: [§ Cold-start handoffs](#cold-start-handoffs).)
+    (Full protocol:
+    [the `handoff` skill § 3](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory).)
 13. **Every repo-state claim in writing carries its source, except in commit
     bodies and chat** — a statement about what a file says, what a command
     outputs, what was ruled, or what a subagent found is never made bare. It
@@ -378,9 +379,10 @@ the Phase 0 commit.
 **Phase 1 — per increment**: JSDoc → stub → ONE failing test in ZOMBIES order →
 **AR-3** → implement (Fake It is legitimate for the first test; it expires when
 the second test is written) → lint checkpoint → refactor against the DOCS.md
-sketch → self-review ([§ Self-Review Checklists](#self-review-checklists)) →
-**AR-4** → quality checks → 🔍 sandbox checkpoint when user-observable → commit
-(autonomous, announced).
+sketch → self-review
+([the `conventions` skill's self-review.md](./.claude/skills/conventions/self-review.md))
+→ **AR-4** → quality checks → 🔍 sandbox checkpoint when user-observable →
+commit (autonomous, announced).
 
 **Phase 2**: full quality checks — per-file checkpoints on every changed file,
 scoped unit tests, `npx tsc --noEmit` at the measured baseline
@@ -577,38 +579,10 @@ Show actual output from quality checks — don't just claim "tests pass."
 
 ### Self-Review Checklists
 
-> **Superseded wherever a function has a Phase 0 suite** in its step-12 cadence
-> — a function's self-review is the worker's own run of checklist 4 at step 9 of
-> [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)
-> — and, for growth only, in its 2+-call-sites rule for a new file
-> ([§ Growth](./.claude/skills/one-shot/SKILL.md#growth)).
-
-Run both at step 12 of every increment (and at any self-review point).
-
-**LLM anti-patterns** — resist these tendencies:
-
-| Anti-Pattern                | Rule                                                         | Example fix                                                    |
-| --------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
-| **Over-engineering**        | Cross-file helper with one call site? Keep it in-file        | New `utils/get-x.ts` used once → within-file helper            |
-| **Trivial indirection**     | Wrapper that names nothing? Inline it                        | `const x = getX(o)` → `const x = o.x`                          |
-| **Class addiction**         | Linter blocks, but check first                               | `class X` → `function createX()`                               |
-| **Future-proofing**         | User didn't ask? Don't add it                                | `options = {}` with unused fields → direct impl                |
-| **Defensive coding**        | Validate at boundaries only                                  | Remove internal re-validation                                  |
-| **Verbose docs**            | Name + types explain? Skip JSDoc                             | Only document WHY or non-obvious contracts                     |
-| **Fake It without Make It** | Hardcoded values expire at the second test                   | Write the test that makes hardcoding impossible                |
-| **Status hedging in docs**  | Status / phase / hedging belongs in plan, handoff, or commit | `## Status — pre-impl...` → plan file or `.planning-handoffs/` |
-| **Confident repetition**    | A repo-state claim with no command behind it                 | "lint is clean" → `[measured: npx eslint <file>]`              |
-
-**Pre-proposal checklist** — before proposing code, YES to all:
-
-- [ ] **Simplest solution?** Not most "elegant" or "extensible"
-- [ ] **Only what was requested?** No future-proofing, no nice-to-haves
-- [ ] **Helpers placed by the extraction rule?** In-file freely for readability;
-      new file only at 2+ call sites
-- [ ] **Validate at boundaries only?** No re-validating internal calls
-- [ ] **Junior-maintainable?** Understandable without explanation
-- [ ] **Structural quality?** Implementation reflects the DOCS.md sketch — named
-      phases, separated concerns, no surviving Fake It values
+Moved to
+[the `conventions` skill's self-review.md](./.claude/skills/conventions/self-review.md):
+the LLM anti-patterns table and the pre-proposal checklist, with their run at
+step 12 of every increment.
 
 ---
 
@@ -644,92 +618,13 @@ edit a file without understanding why it exists.
 
 ## Context Discipline
 
-The harness summarizes the conversation automatically when context fills and
-work continues across the boundary — do not wrap up early, and do not announce
-context estimates. Durability comes from artifacts, not the transcript.
-
-**Persist proactively at natural checkpoints.** The plan file's **RESUMPTION
-POINT** block (top of `~/.claude/plans/<plan>.md`) is the durable handoff.
-Update it after each meaningful checkpoint with: state at pause, commit log with
-one-line summaries, user decisions that won't be obvious from the diff, prose
-drafts not yet in canonical files, AR-cycle status and carry-forward notes,
-explicit deferrals, untracked scratch files, and **tagged evidence for every
-repo-state claim it asserts**
-([DEV.md § Sourced claims](./DEV.md#sourced-claims)) — a handoff is where a
-stale number travels furthest, because the next agent has no way to tell
-measurement from memory. Do NOT persist running diffs, file contents, or tool
-transcripts — those are recoverable.
-
-### Cold-start handoffs
-
-**Prefer a deliberate cold-start to riding repeated summarizations.** At a clean
-increment-cluster or phase boundary, a fresh session reading the durable
-artifacts (this file, DEV.md, the module README/DOCS/types, the committed code,
-the plan's RESUMPTION POINT) beats a long, repeatedly compacted context — you
-choose what survives, and the next agent reads ground truth instead of a lossy
-summary. The discipline that makes this possible:
-
-- **Boundary, not frequency** — cold-start between increment clusters, not every
-  commit; re-orientation isn't free.
-- **Commit to a clean boundary first** — never hand off between a red test and
-  its green implementation, or between an implementation and its AR.
-- **The RESUMPTION POINT carries findings, not just status** — audit
-  conclusions, cross-increment decisions with rationale, the current
-  code-vs-contract gap. Status lives in the plan, never in end-state docs.
-- **Validate the handoff with a context-free agent — mandatory at each
-  cluster/phase boundary before a cold-start.** Spawn a fresh agent with no
-  session context, hand it the RESUMPTION POINT and launch prompt, and have it
-  report whether it could orient and execute the next increment. The author is
-  structurally blind to what only lives in their context; a context-free reader
-  catches it. Apply must-fix findings before handing off. Only the human waives
-  this.
-
-After a mid-task summarization: read the plan file's RESUMPTION POINT, re-read
-the relevant module docs, and verify understanding with the user before
-resuming.
-
-### Handoff agency — the agent owns the call
-
-A cold-start handoff is not something the human must remember to request: **the
-agent watches for the boundary and calls it.** You are always allowed to prepare
-a handoff and request a fresh session when your context has become unhelpfully
-cluttered. Prepare the handoff, validate it context-free (invariant 12), then
-say plainly: "it's time to hand off — `/clear` (or a fresh session) and launch
-with this file." An agent cannot clear its own session; making the swap two
-keystrokes for the human is the agent's job. The fan-out already gives every
-worker a fresh context — this rule governs the orchestrator's own lifetime.
-
-**Reassess at each of these moments** (one ledger line each):
-
-- a wave or increment-cluster closes;
-- a discussion/decision round changes a contract — each mid-flight
-  reconciliation adds a standing ruling the context must carry from then on;
-- a phase boundary coincides with a human gate — the human is already paying
-  attention there, so a handoff costs them nothing extra. Prefer these points.
-
-**The tests — hand off when any fires:**
-
-- **Design ahead → always fresh.** A Phase-0/DDD unit surfacing mid-execution
-  goes to a fresh session unconditionally: the author of the current shape is
-  structurally anchored to it, and design wants the widest, cleanest attention —
-  the same bias-correction the ARs apply to code.
-- **Two-to-three absorbed reconciliations → hand off at the next gate.** Held
-  rulings accumulate linearly; reliability does not.
-- **A learned lesson repeats as an error → hand off at the next clean
-  boundary.** Same-mistake-twice is the context-past-optimum tell (observed in
-  the field: a gate-ordering slip recurring hours after its lesson was adopted).
-- Session-limit interruptions and mounting summarization risk weigh the same
-  direction.
-
-**A handoff carries its own operating instructions**, not just state: which
-model runs the next phase (design tracks the strongest available tier; post-gate
-TDD runs on a cheaper one — and a downgrade is named together with its cost,
-because `ar-2` and `ar-5` inherit it (superseded for all work: every review an
-agent spawns runs on the registered `reviewer`, which inherits it),
-[DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)), which phase it
-opens in, which gates the human will hold, and the specific things to watch for.
-A handoff replaces the orchestrator, never the workers — same-campaign execution
-waves keep riding fresh worker subagents.
+Moved to [the `handoff` skill](./.claude/skills/handoff/SKILL.md) — read it at
+every wave or increment-cluster close: its
+[§ Context discipline](./.claude/skills/handoff/SKILL.md#context-discipline) —
+summarization, durability from artifacts, persisting proactively —
+[§ Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs)
+and
+[§ Handoff agency — the agent owns the call](./.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call).
 
 ---
 
@@ -746,15 +641,15 @@ waves keep riding fresh worker subagents.
 > cluster.
 
 Development defaults to **delegation fan-out** (distinct from the broad _read_
-fan-out that goes to Explore subagents): the
-[§ Context Discipline](#context-discipline) cold-start handoff rotated
-**temporal → spatial**. Instead of one agent handing off to a future agent
-across time, an **orchestrator** session hands off to fresh **worker** subagents
-across the dependency graph — automatic because the graph is **type-defined**.
-After Phase 0, absent explicit human prompting, a session fans out; dispatch is
-mechanical (read from the type-defined DAG the human locked at the Phase-0 →
-Phase-1 gate, not the agent's judgment about what is independent). The human may
-override to synchronous.
+fan-out that goes to Explore subagents):
+[the `handoff` skill's § Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs)
+rotated **temporal → spatial**. Instead of one agent handing off to a future
+agent across time, an **orchestrator** session hands off to fresh **worker**
+subagents across the dependency graph — automatic because the graph is
+**type-defined**. After Phase 0, absent explicit human prompting, a session fans
+out; dispatch is mechanical (read from the type-defined DAG the human locked at
+the Phase-0 → Phase-1 gate, not the agent's judgment about what is independent).
+The human may override to synchronous.
 
 - **The guard.** A type edge ⇒ serialize that pair. Everything else runs
   parallel by default — serializing work the DAG allows in parallel wastes the
@@ -849,21 +744,8 @@ session.
   user-visible change fans out too, the worker's FLAG put to the human by the
   orchestrator —
   [the `fanout` skill § 5](./.claude/skills/fanout/SKILL.md#5-run-the-wave).)
-- **Continuity at every wave boundary, and proactively before context fills:**
-  update the in-repo ledgers (strongest durability), the campaign memory, and
-  the plan file's RESUMPTION POINT. Session interruptions are survivable exactly
-  to the extent these artifacts are current.
-- **Usage-window awareness.** No live usage meter is visible, and sibling
-  sessions draw invisibly from the same window — limit management is
-  risk-shifting, never control. Track the burn you can see (completed subagents
-  report their token usage; note observed reset times), check the clock before
-  every heavy launch, and late in a window launch nothing heavy: let in-flight
-  agents drain, relay verdicts, and park at a clean committed boundary with
-  continuity written. Right-size anything that must launch anyway (diff-scoped
-  verifies, single increments, never whole clusters) so an interruption costs a
-  small resume. Interrupted subagents resume from their transcripts — the real
-  loss is post-resume re-verification, minimized by committing green work early
-  and often.
+- **Continuity at every wave boundary, and usage-window awareness** — moved to
+  [the `fanout` skill § 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave).
 - **Script-driven fan-out is blocked pending measurement.** A _script-driven_
   fan-out is one where a deterministic script spawns and sequences the workers
   instead of you — the harness's "ultracode" mode. It is not available, and your
@@ -959,13 +841,8 @@ Quick reference:
   on its own. **Skip-resistance rule**: when you catch yourself reasoning about
   why this particular case doesn't need an AR, that reasoning is the signal it
   does.
-- **Batch-fix review findings now.** When a review surfaces multiple concerns,
-  default to fixing all of them in the current commit — recommend "fix all
-  unless one is out of scope" rather than asking the human to pick. Deferred
-  issues cost more than fixed ones: the context you hold now is worth more than
-  the context you'd rebuild later. (Superseded for all work in its minor points:
-  a verdict gets one fix round, and rounds are bounded —
-  [the `adversarial-review` skill § Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules).)
+- **Batch-fix review findings now** — moved to
+  [the `adversarial-review` skill § Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules).
 
 ---
 

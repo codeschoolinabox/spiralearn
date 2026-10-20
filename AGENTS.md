@@ -1054,9 +1054,9 @@ Project-specific reinforcements that always apply when working in this codebase:
   uncertain. Full rule and the audit command:
   [DEV.md § Sourced claims](./DEV.md#sourced-claims).
 - **You may say anything whose worst case is more expense. You may never say
-  anything whose worst case is fewer gates.** Naming a model is a resource call
-  and is yours to make; `ceremony` is not (superseded for all work: the dials
-  replace it, and none is yours to set —
+  anything whose worst case is fewer gates.** Naming a session's model is a
+  resource call and is yours to make; `ceremony` is not (superseded for all
+  work: the dials replace it, and none is yours to set —
   [the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)).
   Full rule — including what a downgrade must name, and why "this increment is
   mechanical" is a banned route rather than a banned conclusion:

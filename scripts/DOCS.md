@@ -398,14 +398,15 @@ flowchart TD
   path is a loud error, never an empty-diff pass.
 - Code conventions: `scripts/` follows the `conventions` skill's functional
   conventions (named function declarations, no `this`, no mutable closures) and
-  the AGENTS files' validate-at-boundaries rule (§ Self-Review Checklists in
-  AGENTS.principal.md), with three stated exemptions — no deep-freeze helper
-  (`@utils` is not reachable from `scripts/`; outputs stay internal), the shared
-  pure modules (the parse, the slugger, the term-extraction core, the paragraph
-  split, the outline and its leaves) are exported and tested directly rather
-  than only through a consuming check (these are tooling scripts, not product
-  modules, so the test-through-the-public-export rule is deliberately relaxed at
-  module grain — a check's internal helpers still stay unexported and are tested
+  the validate-at-boundaries rule of
+  [the `conventions` skill's self-review.md](../.claude/skills/conventions/self-review.md),
+  with three stated exemptions — no deep-freeze helper (`@utils` is not
+  reachable from `scripts/`; outputs stay internal), the shared pure modules
+  (the parse, the slugger, the term-extraction core, the paragraph split, the
+  outline and its leaves) are exported and tested directly rather than only
+  through a consuming check (these are tooling scripts, not product modules, so
+  the test-through-the-public-export rule is deliberately relaxed at module
+  grain — a check's internal helpers still stay unexported and are tested
   through the check), and each folder's typedefs live in its one `types.mjs`
   rather than in a folder of one-type files
   ([`conventions` § 2. Type Location Convention](../.claude/skills/conventions/codebase-conventions.md#2-type-location-convention)):

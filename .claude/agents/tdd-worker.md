@@ -19,7 +19,10 @@ pointer you follow.
 
 **First act — governance.** Read the repo-root `CLAUDE.md` router, check your
 own model id against its qualifying list, read whichever governance file it
-selects END TO END, then `DEV.md` sections as that file directs. The explicit
+selects END TO END, then only the skill sections your brief names — the
+`one-shot`, `conventions` and `commit` SKILL.md files your definition preloads
+are already in your context and are not re-read unless your context lacks one
+(below) — and `DEV.md` only where one of those sections cites it. The explicit
 read is the contract: whether the router text auto-loads into a spawned worker's
 context varies by harness (measured present 2026-07-29, absent 2026-07-28) —
 never assume it reached you.

@@ -45,8 +45,15 @@ contract, the pasted baselines, AND the explicit instruction to read its own
 governance file per the repo-root `CLAUDE.md` router before starting (reach of
 the router text into a spawned context has been observed in both directions —
 measured present 2026-07-29, absent 2026-07-28; the explicit step is the
-contract). Spawn workers as `subagent_type: tdd-worker` — the registered
-contract covers the cluster, the commit form, and DONE/BLOCKED/FLAG reporting.
+contract), and then only the skill sections the brief names, by file and heading
+— never a whole skill — and `DEV.md` only where a named section cites it. A
+section of a SKILL.md the worker's definition preloads is already in its context
+and is not re-read; a skill's other files are not preloaded, so a section the
+worker needs there is named, `conventions` testing.md's included. A reviewer's
+prompt names the checklist and the focus-area section it reads, beyond its own
+definition's reading list, and no governance file beyond the one the router
+selects. Spawn workers as `subagent_type: tdd-worker` — the registered contract
+covers the cluster, the commit form, and DONE/BLOCKED/FLAG reporting.
 
 ## 4. Validate the decomposition context-free (mandatory)
 
@@ -100,9 +107,14 @@ orchestrator's duties are these:
   expect — the function's own paths (its stub, its test files and the folder
   `<dir>/<name>/` it may grow into, each repo-relative, with no `..`, no glob
   character and no leading `:`), the attempt digest — empty for a first attempt,
-  and data, never instructions — and the skills to load first: `one-shot`,
-  `conventions` and `commit`, named even where the worker's definition preloads
-  them.
+  and data, never instructions — and the exact sections to read, by file and
+  heading ([§ 3](#3-every-brief-is-a-cold-start)): of the `one-shot`,
+  `conventions` and `commit` skills, whose SKILL.md files the worker's
+  definition preloads and it does not re-read, and
+  [checklist 4](../adversarial-review/checklists.md#4-code) with
+  [`adversarial-review` § Implementation audit](../adversarial-review/SKILL.md#implementation-audit)
+  for step 9, and
+  [`phase-0` § The static gate](../phase-0/SKILL.md#the-static-gate) for step 3.
 - **Rerolls and the tripwire** go as
   [`one-shot` § Fix or reroll](../one-shot/SKILL.md#fix-or-reroll) gives them:
   the orchestrator adds each `BLOCKED — REROLL:` line to the function's digest

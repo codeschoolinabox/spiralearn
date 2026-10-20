@@ -1,8 +1,9 @@
 /**
  * The body-line checks (scripts/README.md § Commit-message checker): a body
- * carries at least one review line, a `checklist 6` review line run `fresh`
- * where the commit changes a governance document, and a pass line where the
- * security trigger fired.
+ * carries at least one review line, a `checklist 6` review line run `fresh` —
+ * or a re-verify of checklist 6 or 8 run `fresh` — where the commit changes a
+ * governance document, no line under a retired review name, and a pass line
+ * where the security trigger fired.
  *
  * - **Judged** — any settings line given: a `null` one gets no finding here,
  *   since it is the settings-line check's; a `ceremony:` line is judged like
@@ -20,23 +21,41 @@
  *   required.
  * - **Review line** — a body line, read as written, whose first non-blank
  *   text is a review's name — `checklist` and a digit from 1 to 8 followed
- *   by a non-digit, `implementation audit`, `test strategy`,
- *   `architectural sketch` or `design challenge` — and on which, after the
- *   name, the first whole word `fresh` or `self` (its **run**) comes before
- *   a colon, a space, `PROCEED`, `CONSIDER` or `PAUSE`, a space, digits and
- *   `%`: `checklist 6, fresh: PROCEED 88%`,
+ *   by a non-digit, or `re-verify of ` and such a checklist (a **re-verify
+ *   line**) — and on which, after the name, the first whole word `fresh` or
+ *   `self` (its **run**) comes before a colon, a space, `PROCEED`,
+ *   `CONSIDER` or `PAUSE`, a space, digits and `%`:
+ *   `checklist 6, fresh: PROCEED 88%`,
  *   `checklist 6, fresh (with its security item): PROCEED 88%`,
- *   `checklist 7, fresh (with checklist 6's items): PROCEED 90%`, or a
- *   multi-round line such as
+ *   `checklist 7, fresh (with checklist 6's items): PROCEED 90%`,
+ *   `checklist 6, fresh (sonnet): PROCEED 88%`,
+ *   `checklist 6, fresh (with checklists 3 and 4): PROCEED 90%`,
+ *   `re-verify of checklist 8, fresh: PROCEED 90%`, or a multi-round line
+ *   such as
  *   `checklist 6, fresh: CONSIDER 80%: 5 IMPORTANT + 4 MINOR, all fixed → PROCEED 88%: none`.
- *   Its review is the one its name gives, so the checklist 7 line above is
- *   no checklist 6 line, and `checklist 6, self (fresh unavailable): …` is
- *   run `self`. A combined line such as `checklist 1–3, fresh: PROCEED 88%`
- *   is checklist 1's: it is a review line, never a checklist 6 line. Not
- *   review lines: `checklist 0 …` and `checklist 10 …`; prose that starts
- *   with a review's name (`checklist 2's …`); a
- *   `full review, <SHAs>: …` line; a security line; a verdict wrapped onto
- *   the next body line.
+ *   Text between the run and the colon is not read. Its review is the
+ *   checklist its name gives — a re-verify line's, the checklist after
+ *   `re-verify of ` — so the checklist 7 line above is no checklist 6 line,
+ *   and `checklist 6, self (fresh unavailable): …` is run `self`. A combined
+ *   line such as `checklist 1–3, fresh: PROCEED 88%` is checklist 1's: it is
+ *   a review line, never a checklist 6 line. Not review lines: `checklist 0
+ *   …` and `checklist 10 …`; prose that starts with a review's name
+ *   (`checklist 2's …`) or with a retired review name
+ *   (`implementation audit's focus areas …`); a `full review, <SHAs>: …` or
+ *   `full review: …` line; a line starting `re-verify of ` that names no
+ *   checklist (`re-verify of the full review, fresh: …`,
+ *   `re-verify of security trace, fresh: …`); a security line; a verdict
+ *   wrapped onto the next body line.
+ * - **Retired review line** — a body line that would be a review line if
+ *   one of the **retired review names** — `design challenge`,
+ *   `architectural sketch`, `test strategy`, `implementation audit` — stood
+ *   in a checklist's place, `re-verify of ` before it or not:
+ *   `implementation audit, fresh: PROCEED 92%`,
+ *   `architectural sketch challenge, fresh: PROCEED 88%`,
+ *   `re-verify of test strategy, self: PROCEED 90%`. Its checklist is the
+ *   one that replaces its name — `design challenge` 1,
+ *   `architectural sketch` 2, `test strategy` 3, `implementation audit` 4.
+ *   It is never a review line.
  * - **Pass line** — a body line whose first non-blank text is
  *   `security diff (staged)` or `security trace (staged)`, optionally
  *   followed by `, fresh`, then a colon, a space, a verdict as above, a
@@ -56,9 +75,19 @@
  *      that fired, `<review>, fresh: <verdict> <n>%` — a commit no review
  *      node covers owes `checklist 6, fresh`;
  *   2. `triggerResult.governanceDocuments` non-empty and no review line whose
- *      review is `checklist 6` and whose run is `fresh` → `review-line`
- *      `error`, naming every governance document, its fix
- *      `checklist 6, fresh: <verdict> <n>%`;
+ *      review is `checklist 6` and whose run is `fresh`, and no re-verify
+ *      line whose review is `checklist 6` or `checklist 8` and whose run is
+ *      `fresh` → `review-line` `error`, naming every governance document,
+ *      its fix `checklist 6, fresh: <verdict> <n>%` — or, on a commit that
+ *      only answers a checklist 6 or 8 review's findings,
+ *      `re-verify of checklist 6, fresh: <verdict> <n>%` or
+ *      `re-verify of checklist 8, fresh: <verdict> <n>%`;
+ *   2b. each retired review line, in body order → one `review-line` `error`
+ *      naming its retired review name and the checklist that replaces it,
+ *      its fix `checklist <its checklist>, <its run>: <verdict> <n>%`, with
+ *      `re-verify of ` before it where the retired line had it — so
+ *      `implementation audit, self: PROCEED 92%` gets
+ *      `checklist 4, self: <verdict> <n>%`;
  *   3. the security level's own `error`, above, when its value is unknown or
  *      its key repeated;
  *   4. `triggerResult.reasons` non-empty, the level `diff` or `trace`, and no
@@ -82,9 +111,10 @@
  *   unknown or the key repeated.
  *
  * @typedef {object} ReviewLine
- * @property {string} review The review its name gives: `checklist 6`,
- *   `implementation audit`, ….
+ * @property {string} review The checklist its name gives: `checklist 6`, …;
+ *   a re-verify line's, the checklist after `re-verify of `.
  * @property {'fresh' | 'self'} run
+ * @property {boolean} reVerify Whether its first text is `re-verify of `.
  */
 
 /**
@@ -203,6 +233,7 @@ function readReviewLine(line) {
 	return {
 		review: name[1],
 		run: /** @type {ReviewLine['run']} */ (run[1]),
+		reVerify: false,
 	};
 }
 

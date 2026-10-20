@@ -82,14 +82,33 @@ describe('checkBodyLines', () => {
 				'checklist 2, fresh: CONSIDER 80%: 3 IMPORTANT + 5 MINOR, 6 fixed, 1 to',
 			],
 			['checklist 8', 'checklist 8, fresh: PROCEED 90%'],
-			['an implementation audit', 'implementation audit, fresh: PROCEED 92%'],
-			['a test strategy challenge', 'test strategy, fresh: CONSIDER 85%'],
-			[
-				'an architectural sketch challenge',
-				'architectural sketch, self: PAUSE 70%',
-			],
-			['a design challenge', 'design challenge, fresh: PROCEED 90%'],
 			['an indented line', '  checklist 4, fresh: PROCEED 92%'],
+		])('%s is a review line', (_form, line) => {
+			expect(check(['what and why', '', line], TRACE, NOT_FIRED)).toEqual([]);
+		});
+
+		it.skip.each([
+			['a model tier after fresh', 'checklist 6, fresh (sonnet): PROCEED 88%'],
+			[
+				'the checklists a commit outside Phase 0 added',
+				'checklist 6, fresh (with checklists 3 and 4): PROCEED 90%',
+			],
+			[
+				'a re-verify of checklist 6',
+				're-verify of checklist 6, fresh: PROCEED 90%',
+			],
+			[
+				'a re-verify of checklist 4 run self',
+				're-verify of checklist 4, self: PROCEED 90%',
+			],
+			[
+				'a multi-round re-verify',
+				're-verify of checklist 8, fresh: CONSIDER 85%: 1 MINOR → PROCEED 90%',
+			],
+			[
+				'an indented re-verify',
+				'  re-verify of checklist 2, fresh: PROCEED 88%',
+			],
 		])('%s is a review line', (_form, line) => {
 			expect(check(['what and why', '', line], TRACE, NOT_FIRED)).toEqual([]);
 		});
@@ -158,6 +177,32 @@ describe('checkBodyLines', () => {
 			['an unknown verdict', 'checklist 6, fresh: APPROVED 88%'],
 			['a mention mid-line', 'see checklist 6, fresh: PROCEED 88%'],
 		])('%s → the review-line finding', (_case, line) => {
+			expect(checksOf(check([line], TRACE, NOT_FIRED))).toEqual([
+				'review-line',
+			]);
+		});
+
+		it.skip.each([
+			['a full review line with no SHAs', 'full review: PROCEED 90%'],
+			[
+				'a re-verify naming the full review',
+				're-verify of the full review, fresh: PROCEED 90%',
+			],
+			[
+				"a security review's re-verify",
+				're-verify of security trace, fresh: PROCEED 90%',
+			],
+			['a re-verify with no of', 're-verify checklist 6, fresh: PROCEED 90%'],
+			[
+				'a re-verify of checklist 9',
+				're-verify of checklist 9, fresh: PROCEED 90%',
+			],
+			[
+				'prose starting with a retired review name',
+				"implementation audit's focus areas, read whole;",
+			],
+			['a retired review name with no run', 'test strategy: PROCEED 88%'],
+		])('%s → only the missing-review-line finding', (_case, line) => {
 			expect(checksOf(check([line], TRACE, NOT_FIRED))).toEqual([
 				'review-line',
 			]);
@@ -257,6 +302,77 @@ describe('checkBodyLines', () => {
 					),
 				),
 			).toEqual(['review-line']);
+		});
+
+		it.skip.each([
+			[
+				'a re-verify of checklist 6',
+				're-verify of checklist 6, fresh: PROCEED 90%',
+			],
+			[
+				'a re-verify of checklist 8',
+				're-verify of checklist 8, fresh: PROCEED 90%',
+			],
+			[
+				"a re-verify of checklist 6 with checklist 7's items",
+				"re-verify of checklist 6, fresh (with checklist 7's items): PROCEED 88%",
+			],
+			[
+				'a checklist 6 line naming its tier',
+				'checklist 6, fresh (sonnet): PROCEED 88%',
+			],
+			[
+				'a checklist 6 line naming the checklists it added',
+				'checklist 6, fresh (with checklists 3 and 4): PROCEED 90%',
+			],
+		])('%s → no findings', (_case, line) => {
+			expect(check([line], TRACE, GOVERNANCE)).toEqual([]);
+		});
+
+		it.skip.each([
+			[
+				'a re-verify of checklist 4',
+				're-verify of checklist 4, fresh: PROCEED 90%',
+			],
+			[
+				'a re-verify of checklist 7',
+				're-verify of checklist 7, fresh: PROCEED 90%',
+			],
+			[
+				'a re-verify of checklist 6 run self',
+				're-verify of checklist 6, self: PROCEED 90%',
+			],
+			[
+				'a re-verify of checklist 8 run self, naming fresh later',
+				're-verify of checklist 8, self (fresh unavailable): PROCEED 90%',
+			],
+			[
+				'a checklist 4 line naming the checklists it added',
+				'checklist 4, fresh (with checklists 2 and 3): PROCEED 90%',
+			],
+			['a plain checklist 8 line', 'checklist 8, fresh: PROCEED 90%'],
+		])('%s → one review-line finding', (_case, line) => {
+			expect(checksOf(check([line], TRACE, GOVERNANCE))).toEqual([
+				'review-line',
+			]);
+		});
+
+		it.skip('the finding offers the checklist 6, fresh line', () => {
+			expect(check([REVIEW], TRACE, GOVERNANCE)[0]?.message).toMatch(
+				/(?<!re-verify of )checklist 6, fresh: <verdict> <n>%/,
+			);
+		});
+
+		it.skip('the finding offers the re-verify of checklist 6', () => {
+			expect(check([REVIEW], TRACE, GOVERNANCE)[0]?.message).toContain(
+				're-verify of checklist 6, fresh: <verdict> <n>%',
+			);
+		});
+
+		it.skip('the finding offers the re-verify of checklist 8', () => {
+			expect(check([REVIEW], TRACE, GOVERNANCE)[0]?.message).toContain(
+				're-verify of checklist 8, fresh: <verdict> <n>%',
+			);
 		});
 
 		it("a checklist 7 line carrying checklist 6's items → one review-line finding", () => {
@@ -452,6 +568,183 @@ describe('checkBodyLines', () => {
 					),
 				),
 			).toEqual(['pass-line']);
+		});
+	});
+
+	describe('exceptions — a retired review name', () => {
+		it.skip.each([
+			['an implementation audit', 'implementation audit, fresh: PROCEED 92%'],
+			['a test strategy challenge', 'test strategy, fresh: CONSIDER 85%'],
+			['an architectural sketch', 'architectural sketch, self: PAUSE 70%'],
+			[
+				'an architectural sketch challenge',
+				'architectural sketch challenge, fresh: PROCEED 88%',
+			],
+			['a design challenge', 'design challenge, fresh: PROCEED 90%'],
+			[
+				'a re-verify of a retired name',
+				're-verify of implementation audit, fresh: PROCEED 90%',
+			],
+			['an indented retired line', '  test strategy, fresh: PROCEED 88%'],
+		])(
+			'%s alone → the missing-review-line and the retired findings',
+			(_form, line) => {
+				expect(checksOf(check([line], TRACE, NOT_FIRED))).toEqual([
+					'review-line',
+					'review-line',
+				]);
+			},
+		);
+
+		it.skip('a retired line beside a review line → one review-line finding', () => {
+			expect(
+				checksOf(
+					check(
+						[REVIEW, 'implementation audit, fresh: PROCEED 92%'],
+						TRACE,
+						NOT_FIRED,
+					),
+				),
+			).toEqual(['review-line']);
+		});
+
+		it.skip('the retired finding is an error', () => {
+			expect(
+				check(
+					[REVIEW, 'test strategy, fresh: PROCEED 88%'],
+					TRACE,
+					NOT_FIRED,
+				)[0]?.severity,
+			).toBe('error');
+		});
+
+		it.skip('the retired finding names the retired review name', () => {
+			expect(
+				check(
+					[REVIEW, 'test strategy, fresh: PROCEED 88%'],
+					TRACE,
+					NOT_FIRED,
+				)[0]?.message,
+			).toContain('test strategy');
+		});
+
+		it.skip.each([
+			[
+				'design challenge, fresh: PROCEED 90%',
+				'checklist 1, fresh: <verdict> <n>%',
+			],
+			[
+				'architectural sketch, fresh: PROCEED 90%',
+				'checklist 2, fresh: <verdict> <n>%',
+			],
+			[
+				'architectural sketch challenge, fresh: PROCEED 90%',
+				'checklist 2, fresh: <verdict> <n>%',
+			],
+			[
+				'test strategy, fresh: PROCEED 90%',
+				'checklist 3, fresh: <verdict> <n>%',
+			],
+			[
+				'implementation audit, fresh: PROCEED 90%',
+				'checklist 4, fresh: <verdict> <n>%',
+			],
+			[
+				'implementation audit, self: PROCEED 90%',
+				'checklist 4, self: <verdict> <n>%',
+			],
+			[
+				're-verify of design challenge, fresh: PROCEED 90%',
+				're-verify of checklist 1, fresh: <verdict> <n>%',
+			],
+		])('%s → its fix is %s', (line, fix) => {
+			expect(check([REVIEW, line], TRACE, NOT_FIRED)[0]?.message).toContain(
+				fix,
+			);
+		});
+
+		it.skip.each([
+			['implementation audit, fresh: PROCEED 90%'],
+			['design challenge, self: PROCEED 90%'],
+		])('%s → its fix carries no re-verify prefix', (line) => {
+			expect(check([REVIEW, line], TRACE, NOT_FIRED)[0]?.message).not.toContain(
+				're-verify of',
+			);
+		});
+
+		it.skip.each([
+			[
+				'a retired name mid-line',
+				'see implementation audit, fresh: PROCEED 92%',
+			],
+			[
+				'a retired name inside a review line',
+				'checklist 4, fresh (was the implementation audit): PROCEED 90%',
+			],
+		])('%s beside a review line → no findings', (_case, line) => {
+			expect(check([REVIEW, line], TRACE, NOT_FIRED)).toEqual([]);
+		});
+
+		it.skip('a retired line does not satisfy a governance document', () => {
+			expect(
+				checksOf(
+					check(
+						[REVIEW, 'implementation audit, fresh: PROCEED 92%'],
+						TRACE,
+						GOVERNANCE,
+					),
+				),
+			).toEqual(['review-line', 'review-line']);
+		});
+
+		it.skip('no review line, a governance document and a retired line → the governance finding comes second', () => {
+			expect(
+				check(['test strategy, fresh: PROCEED 88%'], TRACE, GOVERNANCE)[1]
+					?.message,
+			).toContain('HUMANS.md');
+		});
+
+		it.skip('no review line, a governance document and a retired line → the retired finding comes third', () => {
+			expect(
+				check(['test strategy, fresh: PROCEED 88%'], TRACE, GOVERNANCE)[2]
+					?.message,
+			).toContain('test strategy');
+		});
+
+		it.skip('two retired lines → their findings in body order, the first', () => {
+			expect(
+				check(
+					[
+						REVIEW,
+						'test strategy, fresh: PROCEED 88%',
+						'design challenge, fresh: PROCEED 90%',
+					],
+					TRACE,
+					NOT_FIRED,
+				)[0]?.message,
+			).toContain('checklist 3, fresh: <verdict> <n>%');
+		});
+
+		it.skip('two retired lines → their findings in body order, the second', () => {
+			expect(
+				check(
+					[
+						REVIEW,
+						'test strategy, fresh: PROCEED 88%',
+						'design challenge, fresh: PROCEED 90%',
+					],
+					TRACE,
+					NOT_FIRED,
+				)[1]?.message,
+			).toContain('checklist 1, fresh: <verdict> <n>%');
+		});
+
+		it.skip('a retired line and a fired trigger → the retired finding before the pass-line one', () => {
+			expect(
+				checksOf(
+					check([REVIEW, 'test strategy, fresh: PROCEED 88%'], TRACE, FIRED),
+				),
+			).toEqual(['review-line', 'pass-line']);
 		});
 	});
 

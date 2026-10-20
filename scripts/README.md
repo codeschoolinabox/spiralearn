@@ -901,16 +901,17 @@ body-line checks use. Sketch:
   A re-verify line run `fresh` whose review is `checklist 6` or `checklist 8`
   satisfies that rule too: the reviewer that raised the findings a fix-only
   commit answers re-verifies it, the human's lightening of the review such a
-  commit owes. A re-verify line of any other checklist, or run `self`, is a
-  review line that does not. Each retired review line — one prefixed
-  `re-verify of` included — is an `error` of this check too, naming the
-  checklist to write in its place — `design challenge` checklist 1,
-  `architectural sketch` checklist 2, `test strategy` checklist 3 and
-  `implementation audit` checklist 4 — with the line to add:
-  `checklist <its checklist>, <its run>: <verdict> <n>%`, with `re-verify of`
-  before it where the retired line had it. Since a retired line is no review
-  line, a body whose only review-shaped line is retired also gets the
-  missing-review-line `error`. The check reports the missing-review-line
+  commit owes
+  ([the `adversarial-review` skill § Resolution Rules](../.claude/skills/adversarial-review/SKILL.md#resolution-rules)).
+  A re-verify line of any other checklist, or run `self`, is a review line that
+  does not. Each retired review line — one prefixed `re-verify of` included — is
+  an `error` of this check too, naming the checklist to write in its place —
+  `design challenge` checklist 1, `architectural sketch` checklist 2,
+  `test strategy` checklist 3 and `implementation audit` checklist 4 — with the
+  line to add: `checklist <its checklist>, <its run>: <verdict> <n>%`, with
+  `re-verify of` before it where the retired line had it. Since a retired line
+  is no review line, a body whose only review-shaped line is retired also gets
+  the missing-review-line `error`. The check reports the missing-review-line
   `error`, then the governance-document `error`, then one `error` per retired
   line in body order.
 - **Pass-line check** — a `security:` value other than `off`, `diff` or `trace`,

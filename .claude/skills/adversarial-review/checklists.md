@@ -213,3 +213,7 @@ The session's SHA list
   a commit made before the hook judged them (2d6ad512), or one the hook did not
   run on — a bypass, a cherry-pick, an `am` — is still read for them here
   ([the skill's § A pass per commit and a coverage check before a push](./SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
+- A commit whose review line is a re-verify line is fix-only
+  ([the skill's § Resolution Rules](./SKILL.md#resolution-rules)): a change in
+  it that no finding asked for is a finding, and so is a re-verify of a review
+  that did not raise the findings it answers.

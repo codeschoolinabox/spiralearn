@@ -935,6 +935,23 @@ that section gives the lookups.
   fired has its line in the commit body. Not yet ruled: an edit going back after
   the last verdict whatever that verdict was, not only after a PROCEED.
 - [Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules),
+  fix-only commits: a commit that only answers a review's findings is
+  re-verified by the reviewer that raised them and gets no review node of its
+  own, because that reviewer holds the findings' context and checks that each is
+  answered, where a new node over the same few lines reviews them again at the
+  cost of a spawn — your rule, a lightening of the node such a commit had. Its
+  line names the re-verify, `re-verify of checklist 8, fresh: …` — `self` where
+  its author ran it — so it never claims a review that did not run; on a
+  governance document only the re-verify of checklist 6 or 8 stands in for
+  checklist 6, and a security fix keeps its own review. How you work with it:
+  the full review flags a fix-only commit made before it that changed more than
+  its findings asked for, and after it the re-verifier's diff decides, and the
+  trial log counts the defects that escape fix-only commits — that is where to
+  look when you re-evaluate. Not yet ruled: "a review already recorded" as the
+  line between a fix round and a fix-only commit; the security exception, read
+  from the re-verify line having no security form; at `diff` or `trace`, a
+  fix-only governance commit's re-verify reading checklist 6's security item.
+- [Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules),
   rounds bounded for code and tests: after one fix round a MINOR point about
   code or a test goes to the worker that writes the function — in its brief at
   Phase 0, in the DONE report and the ledger the full review reads at its own
@@ -1118,14 +1135,14 @@ that section gives the lookups.
   reaching you about mutants a reviewer had already proven. Not yet ruled: the
   `signal:` line's form, and its writing by hand until a script prints it; the
   bundle, until then, as the pasted commands and their summary lines; a split
-  full review taking the worst of its verdicts, with one review line per range
-  naming its SHAs; where several reviewers read one change, the merge happening
-  before the first fix round and the further re-verify coming after it; the full
-  review not running again over its own fix commits; whether the security review
-  reads the full review's fix commits; a `signal:` line counting as open only
-  while its failure, absent at the baseline, still occurs; a node's review line
-  naming its checklists and fresh or self, several as a range; one file per kind
-  of test moving with the opt-outs to checklist 2; checklist 2 checking the
+  full review taking the worst of its verdicts, with one line per range naming
+  its SHAs; where several reviewers read one change, the merge happening before
+  the first fix round and the further re-verify coming after it; the full review
+  not running again over its own fix commits; whether the security review reads
+  the full review's fix commits; a `signal:` line counting as open only while
+  its failure, absent at the baseline, still occurs; a node's review line naming
+  its checklists and fresh or self, several as a range; one file per kind of
+  test moving with the opt-outs to checklist 2; checklist 2 checking the
   readings the one-shot listed; checklist 2 outside Phase 0 keyed on the types
   wherever they live, a `types/` folder or a type in a code file included; "a
   checklist the node already runs is not run twice" as the fixed form of

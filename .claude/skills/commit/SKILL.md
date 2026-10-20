@@ -89,6 +89,9 @@ together naming them as a range (`checklist <a>–<b>, fresh: PROCEED 90%`), one
 on a commit outside Phase 0 naming its node's checklist first and the ones it
 added after (`checklist 6, fresh (with checklists 3 and 4): PROCEED 90%` —
 [`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)),
+a commit that only answers a review's findings its re-verify's line
+(`re-verify of checklist 8, fresh: PROCEED 90%`, its run as the re-verify ran —
+[`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules)),
 and a security pass its own line (`security diff (staged), fresh: PROCEED 90%`);
 and a ruling the commit applies, if any — its id and its label quoted as its
 table row gives it (`S4b-R73 "It gets checklist 6, fresh (Recommended)"`), its
@@ -105,8 +108,10 @@ label against the campaign's ruling table where `GOVERNANCE_RULINGS_TABLE` names
 it — without it, one advisory says the labels went unchecked — and blocks a
 missing or second settings line, a retired `ceremony` key, more than 250 body
 words, a missing review line — a commit that touches a governance document owes
-`checklist 6, fresh` whatever the `review` dial — and, where the security
-trigger fires at `diff` or `trace`, a missing pass line
+`checklist 6, fresh` whatever the `review` dial, or, where it only answers a
+checklist 6 or 8 review's findings, that review's re-verify run fresh — a line
+under a retired review name, and, where the security trigger fires at `diff` or
+`trace`, a missing pass line
 ([scripts/README.md § Commit-message checker](../../../scripts/README.md#commit-message-checker));
 a commit that removes a pinned expectation carries `pin-change: <ruling>`. The
 body is the one durable record of the commit, and it is immutable once written

@@ -141,6 +141,28 @@ gives, not a score of the work.
   touches anything outside what that instance has reviewed, the change grows and
   a full round runs (the bullet above). Either way every line the commit changes
   is one a reviewer has read.
+- **A fix-only commit is re-verified, not reviewed again** — the human's rule. A
+  commit whose every change answers findings of a review already recorded — the
+  full review's, or a review whose verdict an earlier commit carries — gets no
+  review node of its own and none of the checklists
+  [§ Review nodes](#review-nodes) adds outside Phase 0: the reviewer instance
+  that raised the findings re-verifies it, as a fix round above, before it
+  lands, and its review line is that re-verify's,
+  `re-verify of checklist <its checklist>, <its run>: <verdict> <n>%`, the
+  checklist the raising review ran and the run as the re-verify ran, `fresh` or
+  `self` — `re-verify of checklist 8, fresh: …` for the full review's at
+  `review: fresh`. On a commit that touches a governance document only a
+  re-verify of checklist 6 or 8, run fresh, stands in for `checklist 6, fresh`;
+  a fix answering another review's findings that touches one still owes
+  checklist 6, fresh. A fix that answers a security review's findings keeps its
+  own review, since a security review's re-verify has no line form; and at
+  `diff` or `trace` a fix-only commit that touches a governance document has its
+  re-verify also read checklist 6's security item over its diff, standing in for
+  the checklist 6 review that carries it. A commit that changes anything a
+  finding did not ask for is not fix-only, and its node runs; a fix-only commit
+  made before the session's full review is read by it with the rest of the SHA
+  list. The trial log counts the defects that escape fix-only commits.
+  `full review, <SHAs>: …` or `full review: …` alone is no review line.
 - **Rounds are bounded in a review of documentation, governance or prose** — the
   human's rule. A point about the prose is taken only where it changes what an
   agent does or corrects a fact an agent or the human relies on, and any other
@@ -732,10 +754,9 @@ reviewer instance that raised the finding
 ([§ Resolution Rules](#resolution-rules)). A human gate its path owes after such
 a commit, as for a changed contract, still follows it, and the full review then
 reads these fix commits with the rest of the session's SHA list. The security
-review's final verdict is recorded as a review line —
-`security trace: PROCEED 93%` — in the body of the campaign's next commit after
-its last verdict, its rounds in the plan file; a session's review line also
-names the SHAs it covered
+review's final verdict is recorded as a line — `security trace: PROCEED 93%` —
+in the body of the campaign's next commit after its last verdict, its rounds in
+the plan file; a session's review line also names the SHAs it covered
 ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 ## Review nodes
@@ -749,8 +770,10 @@ implementation (step 9 of
 a commit of documentation, governance or prose; a move, split or rename; a
 commit no other node covers, a config-only one among them, whose review is
 [checklist 6](./checklists.md#6-docs-and-governance), fresh, so every commit
-carries a review line; and [§ The full review](#the-full-review) below. The
-nodes take the place of [DEV.md § AR-1](../../../DEV.md#ar-1-design-challenge),
+carries a review line; and [§ The full review](#the-full-review) below. A
+fix-only commit gets none of them: its review is its re-verify
+([§ Resolution Rules](#resolution-rules)). The nodes take the place of
+[DEV.md § AR-1](../../../DEV.md#ar-1-design-challenge),
 [§ AR-2](../../../DEV.md#ar-2-architectural-sketch-challenge),
 [§ AR-3](../../../DEV.md#ar-3-test-strategy-challenge) and
 [§ AR-4](../../../DEV.md#ar-4-implementation-audit) — at Phase 0, at a
@@ -972,13 +995,16 @@ review points where a fan-out kept one, and is prepared and resolved as
 SHA list. At `review: fresh` it is one fresh registered `reviewer` with no
 `model` parameter; only where the SHA list is too large for one reviewer to read
 whole, one fresh reviewer per range of SHAs, the session's verdict the worst of
-theirs, one review line per range naming its SHAs, and their points merged and
+theirs, one line per range naming its SHAs, and their points merged and
 re-verified as [§ Review nodes](#review-nodes) gives. At `review: self` the
 author runs it. Each of its fixes passes the gates
-[§ Fixes and record](#fixes-and-record)'s first sentence names, the session's
-deterministic checks run again over the tree it makes, and the instance that
-raised the finding re-verifies it, all before it lands; the full review does not
-run again over its own fix commits unless the human asks or a fix grows
-([§ Resolution Rules](#resolution-rules)). Its final verdict is a review line —
-`full review: PROCEED 92%` — in the body of the session's next commit after its
-last verdict, its rounds in the plan file.
+[§ Fixes and record](#fixes-and-record)'s first sentence names — for a fix-only
+commit, the re-verify alone, its review line
+`re-verify of checklist 8, fresh: <verdict> <n>%` (`self` where the author ran
+it) — the session's deterministic checks run again over the tree it makes, and
+the instance that raised the finding re-verifies it, all before it lands; the
+full review does not run again over its own fix commits unless the human asks or
+a fix grows ([§ Resolution Rules](#resolution-rules)). Its final verdict is a
+line — `full review: PROCEED 92%` — in the body of the session's next commit
+after its last verdict, beside that commit's own review line, since the
+commit-msg hook reads no `full review` line as one; its rounds in the plan file.

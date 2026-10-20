@@ -1772,10 +1772,11 @@ their shared bypass is the human's, never an agent's
 - `node scripts/check-commit-message.mjs "$1"` — blocks a body with no settings
   line or a second one, a retired `ceremony:` key, more than 250 body words, a
   quoted ruling label its row in the table `GOVERNANCE_RULINGS_TABLE` names does
-  not hold, a body with no review line (or no `checklist 6, fresh` line where a
-  governance document changes), no pass line where the security trigger fires at
-  `diff` or `trace`, and a commit that removes pin markers from test files
-  without a `pin-change:` line; merges and reverts are exempt
+  not hold, a body with no review line (or no `checklist 6, fresh` line — or
+  re-verify of checklist 6 or 8 run fresh — where a governance document
+  changes), a line under a retired review name, no pass line where the security
+  trigger fires at `diff` or `trace`, and a commit that removes pin markers from
+  test files without a `pin-change:` line; merges and reverts are exempt
   ([scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker))
 
 Of what the commit changes, style is checked only as formatting at commit time —

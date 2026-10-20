@@ -1345,9 +1345,12 @@ At each checkpoint:
      current increment. Committing broken behavior to patch in the next
      increment pollutes git history.
 
-**When to skip the checkpoint**: pure utility functions, private types, data
-shape narrowing, and other increments with no user-visible surface. These don't
-benefit from a dev-server round-trip; step g's green tests are enough.
+**When to skip the checkpoint**: only the human skips
+([AGENTS.md § Emergency Brake and Redirects](./AGENTS.md#emergency-brake-and-redirects)),
+and the only legitimate skip is an increment with no user-visible surface — pure
+utility functions, private types, data shape narrowing — declared explicitly
+("no sandbox checkpoint: pure utility"). These don't benefit from a dev-server
+round-trip; step g's green tests are enough.
 
 **Checkpoint content quality**: the checkpoint description names a specific user
 action ("paste ugly JS, click Format") and a specific expected observation
@@ -1471,9 +1474,12 @@ In the
 > ([`.claude/agents/reviewer.md` § Report](./.claude/agents/reviewer.md#report)),
 > so every review inherits the spawning session's model but for a checklist 6
 > tier the human names. The roster table, AR-1's pin and the caveat's "pin
-> explicitly" describe agents that are gone, and "proposes two cheaper judgment
-> reviews" now proposes every review cheaper, and the roster check fails a
-> `model:` line in the reviewer other than `inherit`
+> explicitly" describe agents that are gone; the table does not list the
+> `tdd-worker`'s `model: sonnet` pin, which the paragraph below states; the
+> Reasoning paragraph's "Mechanical reviews … ride a cheaper tier" no longer
+> binds, since every review keeps the session's tier (above); and "proposes two
+> cheaper judgment reviews" now proposes every review cheaper, and the roster
+> check fails a `model:` line in the reviewer other than `inherit`
 > ([scripts/README.md § Scope of each check](./scripts/README.md#scope-of-each-check)).
 > Read its `ceremony` as the dials: the session's model is yours to name and a
 > dial is not.
@@ -1491,8 +1497,8 @@ yours (below). The worker is the other way round: the registered `tdd-worker`
 pins `model: sonnet` in its frontmatter, the human's rule. A one-shot is bounded
 by its Phase 0 suite, its coverage gate, at `tests: full` Stryker, and a
 checklist 4 review at the session's tier — at `review: self` too, where step 9
-still runs as at `fresh`, the human's interim rule until the S7 trial measures
-it — so a weaker worker shows up as rerolls and BLOCKED reports, a cost; what no
+still runs as at `fresh`, the human's interim rule until a trial measures it —
+so a weaker worker shows up as rerolls and BLOCKED reports, a cost; what no
 review at step 9 reads is a point the worker declines, which the full review
 reads from the ledger. A spawner passes no `model` to a worker either
 ([the `one-shot` skill § Who runs it](./.claude/skills/one-shot/SKILL.md#who-runs-it)).

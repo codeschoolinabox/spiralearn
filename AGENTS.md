@@ -702,10 +702,12 @@ Two house terms appear throughout this org's documentation:
 
 These are terms the **curriculum teaches**. They are **not** governance labels,
 and reaching for one as a routing label is the error this section exists to
-catch. What kind of work a unit is, and how heavily it is reviewed, are answered
-by [DEV.md § Work routing and ceremony](./DEV.md#work-routing-and-ceremony) —
-which deliberately uses neither word. Frogramming and Vibetoading name a
-practitioner's **stance**, defined by which twin they hold; no file path, no
+catch. What kind of work a unit is is answered by
+[DEV.md § Software work and curriculum work](./DEV.md#software-work-and-curriculum-work),
+and how heavily it is reviewed by the dials
+([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line))
+— neither of which uses either word as a label. Frogramming and Vibetoading name
+a practitioner's **stance**, defined by which twin they hold; no file path, no
 declared value, and no dial asserts that anyone holds a twin.
 
 They are a spectrum, not a binary, and **neither is the default governance

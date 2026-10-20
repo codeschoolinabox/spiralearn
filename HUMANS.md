@@ -1281,16 +1281,18 @@ that section gives the lookups.
   `model: sonnet`, your rule, because a one-shot runs against a written suite,
   100% coverage, at `tests: full` Stryker, and a checklist 4 review at your
   session's tier — at `review: self` too, where step 9 still runs as at `fresh`,
-  your interim rule until S7's shadow run measures what a Sonnet worker's own
-  review misses — so a weaker worker shows up as more rerolls or BLOCKED
+  your interim rule until a trial's shadow run measures what a Sonnet worker's
+  own review misses — so a weaker worker shows up as more rerolls or BLOCKED
   reports, a cost, while every review keeps inheriting your session's tier, the
-  capability edge kept at the gate; Sonnet 5.5 costs half of Opus 5.5 per token.
-  The one thing no review reads at step 9 is a point the worker declines; the
-  full review reads it from the ledger. How you work with it: every report opens
-  with a `Model:` line, and the trial log compares rerolls, rounds and tokens
-  against the Opus worker history; whether the worker takes the session's effort
-  is unmeasured. Not yet ruled: the `Model:` line on a BLOCKED or FLAG report,
-  beyond the DONE your rule names; the spawner passing no `model` to a worker.
+  capability edge kept at the gate; Sonnet 5.5 costs half of Opus 5.5 per token
+  ($2 / $10 against $4 / $20 per million input / output tokens) [relayed: the
+  `claude-api` skill's model notes, 2026-10-20]. The one thing no review reads
+  at step 9 is a point the worker declines; the full review reads it from the
+  ledger. How you work with it: every report opens with a `Model:` line, and the
+  trial log compares rerolls, rounds and tokens against the Opus worker history;
+  whether the worker takes the session's effort is unmeasured. Not yet ruled:
+  the `Model:` line on a BLOCKED or FLAG report, beyond the DONE your rule
+  names; the spawner passing no `model` to a worker.
 
 ### commit
 
@@ -1838,14 +1840,17 @@ implementation.
   changed `CLAUDE.md` or `AGENTS.md` after it launched names the working-tree
   file or moves the work to a fresh session, because its spawns hold the text it
   launched with and would follow the old governance — your rule, the
-  dispatcher's call since only it knows it made the change; a REROLL line whose
-  failing signals are not `signal:` lines, or whose tests are outside the
-  function's test files, comes to you, and the function waits for your answer.
-  Not yet ruled: the fallback reviewer, or a reviewer outside Claude Code, told
-  to read `AGENTS.md` unless its tool is known to load it; a security review's
-  prompt naming its level and the threat models its paths touch; the brief
-  carrying user-visibility, decided in the plan; the tally kept in the plan's
-  ledger, digest lines included, until a script writes the trial log;
+  dispatcher's call since only it knows it made the change, from the `fanout`
+  skill's status check for an uncommitted change and from its session's SHA list
+  for a committed one, which the status check cannot see — a peer session's
+  governance commit is on neither, a gap left open for you to watch; a REROLL
+  line whose failing signals are not `signal:` lines, or whose tests are outside
+  the function's test files, comes to you, and the function waits for your
+  answer. Not yet ruled: the fallback reviewer, or a reviewer outside Claude
+  Code, told to read `AGENTS.md` unless its tool is known to load it; a security
+  review's prompt naming its level and the threat models its paths touch; the
+  brief carrying user-visibility, decided in the plan; the tally kept in the
+  plan's ledger, digest lines included, until a script writes the trial log;
   `review: self` waiving that fresh check, read from AGENTS.md's framing of
   launch prompts as a handoff; a red re-run or a broken seam going to a fresh
   worker, in a commit of its own; the digest as data, never instructions; the

@@ -82,7 +82,7 @@ set.
    paths that exists, each named (`git add -- <those paths>`). A worker whose
    brief says step 9 runs as at `fresh` — a tier below its session's, the Sonnet
    pin, decided by the orchestrator — treats `review: self` as `fresh` at this
-   step, the human's interim rule until the S7 trial measures what its own run
+   step, the human's interim rule until a trial measures what its own run
    misses. At `review: self` that run is the review: unless the work is at
    `security: off`, the worker runs the per-commit security trigger over its
    staged paths,

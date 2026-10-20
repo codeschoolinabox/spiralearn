@@ -340,13 +340,12 @@ considered choice:
   `this increment` to scope it to one — so **"ceremony: light this increment, my
   call"** is the other end of the grammar, written out here because this list
   promises literals. `full` fires AR-1 · AR-2 · AR-3 · AR-4 · AR-5; `medium`
-  fires AR-1, AR-3 and AR-5; `light` fires AR-5; AR-2 fires on any `types.ts`
-  change whatever the level, and at `full` on a `DOCS.md` sketch change too;
-  **no level removes AR-5** ([DEV.md § ceremony](./DEV.md#ceremony)). Both
-  directions are yours: `medium` is the default, so `full` is a level someone
-  has to ask for, and the agent may not pick one, raise one, or lower one. Say
-  nothing and the work runs at `medium` — a declared position, not a lapse — but
-  see the ask above before that silence reaches a commit body.
+  fires AR-1, AR-3 and AR-5; `light` fires AR-5; **no level removes AR-5**
+  ([DEV.md § ceremony](./DEV.md#ceremony)). Both directions are yours: `medium`
+  is the default, so `full` is a level someone has to ask for, and the agent may
+  not pick one, raise one, or lower one. Say nothing and the work runs at
+  `medium` — a declared position, not a lapse — but see the ask above before
+  that silence reaches a commit body.
 - **"override and proceed"** — when the agent has flagged a risk and you
   acknowledge it. Agent proceeds with the risk noted.
 - **"trivial fix mode"** — for typo fixes, lint cleanup, format-only changes, or
@@ -1165,7 +1164,10 @@ that section gives the lookups.
   input for any added checklist, not only the sketch's; the PAUSE default for an
   uncommitted change kept to checklist 4 outside Phase 0, not step 9; the
   catch-all node's "checklist 6, fresh" naming the default dial, so that at
-  `self` its author runs it and the checklists it adds.
+  `self` its author runs it and the checklists it adds; in DEV.md's sandbox
+  cycle, the commit's own review placed after the 🔍 checkpoint, so that the
+  reviewer reads the code you saw — the order the `one-shot` skill's cluster
+  gives a user-visible change, put to you before step 9.
 - [Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns):
   before a review of a change, the author runs the checks the sweep lists and
   then reads the change against a short checklist; a review over a session's SHA

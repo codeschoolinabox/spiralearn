@@ -747,12 +747,6 @@ whole reason they are two kinds:**
 which AR-5 runs as — a second copy here would be a second thing to keep in sync,
 and the first edit to that trigger already missed it.
 
-**AR-2 fires on the change: whenever a commit changes a `types.ts` — any change,
-a doc comment, a move or a deletion included — at every level; at `full`, a
-`DOCS.md` sketch change fires it too. Documentation-only work — a changeset
-touching no `types.ts` — never triggers it below `full`. AR-4 fires only at
-`full`** — each of these the human's setting.
-
 **Ceremony is the human's to set, per increment or per campaign — the agent
 never states it and never lowers it**. This is the same rule as "no agent-side
 lightening"; what changed is that the level is now explicit rather than assumed.
@@ -1213,13 +1207,7 @@ In
 > inter-file trigger is the worker's FLAG
 > ([§ Reports](./.claude/skills/one-shot/SKILL.md#reports)), and growth fires no
 > new-domain-file trigger while its entry keeps the DOCS signature
-> ([§ Growth](./.claude/skills/one-shot/SKILL.md#growth)). **Superseded for all
-> work** in steps 5, 5b and 12b: outside Phase 0, the test a change brings live
-> and the change's code are read by checklists 3 and 4 in the commit's own
-> review, at its `review` dial
-> ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes))
-> — after the change is written, not before implementing as 5b's challenge was —
-> and no step spawns a reviewer of its own.
+> ([§ Growth](./.claude/skills/one-shot/SKILL.md#growth)).
 
 For each behavioral increment:
 
@@ -1231,15 +1219,10 @@ For each behavioral increment:
 5. **Unit test** — bring ONE failing test live, in ZOMBIES order. Where 0.3
    committed the suite skipped, this is an **un-skip**, one at a time; where
    there is no suite yet, write the test. Either way exactly one test goes red
-   per increment, and **AR-3 fires on it**. Start with the degenerate case
-   (Zero) if this is the first for this function. Then ask: _could this be
-   passed by returning a hardcoded value?_ If yes, note what the second test
-   will be — the one that makes hardcoding impossible — before moving on.
-
-   > **5b. Adversarial Test Challenge (AR-3)** — Spawn a separate reviewer agent
-   > to challenge the test strategy before implementing. See
-   > [`adversarial-review` § Test strategy challenge](./.claude/skills/adversarial-review/SKILL.md#test-strategy-challenge)
-   > for focus areas, including the triangulation check.
+   per increment. Start with the degenerate case (Zero) if this is the first for
+   this function. Then ask: _could this be passed by returning a hardcoded
+   value?_ If yes, note what the second test will be — the one that makes
+   hardcoding impossible — before moving on.
 
 6. **Lint checkpoint 2** — `npx eslint <test-file>`. Fix violations.
 7. **Implement** — minimal code to pass the test (Red → Green). **Fake It is
@@ -1311,12 +1294,6 @@ For each behavioral increment:
 11. **Update types** — finalize based on actual implementation
 12. **Self-review** — simplest solution? only what requested?
     junior-maintainable?
-
-    > **12b. Adversarial Implementation Audit (AR-4)** — Spawn a separate
-    > reviewer agent to audit the implementation. See
-    > [`adversarial-review` § Implementation audit](./.claude/skills/adversarial-review/SKILL.md#implementation-audit)
-    > for focus areas, including structural quality and hardcoded-value checks.
-
 13. **Quality checks** — scoped to the increment: `npx tsc --noEmit`
     (baseline-delta), the unit project for this module
     (`./node_modules/.bin/vitest run --project unit <paths>`), and the per-file
@@ -1324,7 +1301,14 @@ For each behavioral increment:
     red under incremental burndown; the per-file checkpoints are the gate.
 14. **Verify docs match implementation** — update README.md and DOCS.md if
     behavior or structure changed during TDD
-15. **Atomic commit** — one behavior per commit
+15. **Atomic commit** — one behavior per commit, after its own review. No
+    earlier step spawns a reviewer of its own: once steps 13 and 14 are done and
+    the author's pre-review sweep has run
+    ([the `adversarial-review` skill § Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns)),
+    the commit's own review runs its node's checklist — checklist 6 for a commit
+    no other node covers — with the checklists its change owes, at its `review`
+    dial
+    ([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
 
 #### Sandbox Checkpoints — user-observable features
 
@@ -1334,36 +1318,34 @@ For each behavioral increment:
 > put to the human before step 9 of
 > [its cluster](./.claude/skills/one-shot/SKILL.md#the-cluster), and until the
 > human answers the function waits, and a reply other than an explicit
-> confirmation of the expected observation is a failure like any other. **For
-> all work** the cycle's d and h are the checklists 3 and 4 the commit's own
-> review runs, after implementing ([§ Phase 1](#phase-1-tdd-implementation)'s
-> note).
+> confirmation of the expected observation is a failure like any other.
 
 Tests verify behavioral correctness; only a human eye at a running dev server
 catches layout shift, flicker, focus behavior, keyboard feel, accessibility
 regressions, and visual polish. **When a TDD increment adds a user-observable
 change** (a new UI element, a new button, a new behavior visible in the
 browser), a **🔍 Sandbox checkpoint** step is inserted into the cycle **between
-step i (quality checks green) and step j (the commit)**.
+step g (quality checks green) and step h (the commit's own review)**.
 
 The cycle becomes:
 
 ```text
-a. JSDoc        f. Lint
-b. Stub         g. Refactor
-c. Failing test h. AR-4
-d. AR-3         i. Quality checks
-e. Implement    🔍 Sandbox checkpoint   (when user-observable)
-                j. Commit (autonomous, announced)
+a. JSDoc        e. Lint
+b. Stub         f. Refactor
+c. Failing test g. Quality checks
+d. Implement    🔍 Sandbox checkpoint   (when user-observable)
+                h. The commit's own review (step 15)
+                i. Commit (autonomous, announced)
 ```
 
 At each checkpoint:
 
-1. Steps a–i have produced green tests, clean lint, passing types.
+1. Steps a–g have produced green tests, clean lint, passing types.
 2. Dev server is started if not already running (reuse hot reload — don't
    restart per increment).
 3. User navigates to a smoke-test page and exercises the feature.
-4. Agent reports observations **verbatim**; user confirms before step j fires.
+4. Agent reports observations **verbatim**; user confirms before steps h and i
+   fire.
 5. **Redirect policy**:
    - **Cosmetic redirect** (spacing, wording, affordance, visual polish) lands
      in the _next_ increment. Current commit still lands.
@@ -1374,7 +1356,7 @@ At each checkpoint:
 
 **When to skip the checkpoint**: pure utility functions, private types, data
 shape narrowing, and other increments with no user-visible surface. These don't
-benefit from a dev-server round-trip; step i's green tests are enough.
+benefit from a dev-server round-trip; step g's green tests are enough.
 
 **Checkpoint content quality**: the checkpoint description names a specific user
 action ("paste ugly JS, click Format") and a specific expected observation
@@ -1391,26 +1373,24 @@ green is the exact failure mode they exist to prevent.
 
 ### Phase 2: Pre-Merge Review
 
-> **Superseded for all work** in its step 2: AR-5 runs as
-> [the `adversarial-review` skill's full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
-> at the end of a session over its SHA list, after the session's security
-> review, on
-> [checklist 8](./.claude/skills/adversarial-review/checklists.md#8-the-full-review);
-> every commit runs the per-commit security trigger, and "ready to push" follows
-> [the coverage check](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push).
-
-After all increments are complete, before prompting the human to commit:
+After all increments are complete, before the session's final commit and the
+push prompt:
 
 1. **Run full quality checks** — `npx tsc --noEmit` clean at the measured
    baseline, the unit project green for every changed module
    (`./node_modules/.bin/vitest run --project unit <paths>`), and per-file lint
    checkpoints clean on every changed file. `npm run validate` remains the
    aspirational full gate while the repo-wide lint debt burns down.
-2. **Adversarial Pre-Merge Review (AR-5)** — Spawn a separate reviewer agent to
-   review the full changeset. See
-   [`adversarial-review` § Pre-merge review](./.claude/skills/adversarial-review/SKILL.md#pre-merge-review)
-   for focus areas. Provide the full diff, modified files list, and the original
-   task description.
+2. **The full review** — at the end of the session, after the session's security
+   review where one runs,
+   [checklist 8](./.claude/skills/adversarial-review/checklists.md#8-the-full-review)
+   runs over the session's SHA list, at the `review` dial
+   ([the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)),
+   on the focus areas of
+   [§ Pre-merge review](./.claude/skills/adversarial-review/SKILL.md#pre-merge-review).
+   Every commit has run the per-commit security trigger, and a branch is called
+   ready to push only after
+   [the coverage check](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push).
 3. **Address PAUSE/CONSIDER items** — resolve concerns per
    [`adversarial-review` § Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)
 

@@ -1728,9 +1728,11 @@ check uses.
 - **ready** — no refusal before the steps or after them, and every merge step
   passed.
 - **merge command** — what the ready verdict prints for the merging agent to run
-  in the base's worktree: `git merge --no-ff` and the merging branch's name,
-  single-quoted for a POSIX shell, so a name that holds `$(…)`, `;` or a quote
-  runs nothing.
+  in the base's worktree: `git merge --no-ff` and the merging branch's full ref,
+  `refs/heads/<name>`, so a tag of the same name never stands in for the branch
+  (given the short name, git merges the tag), single-quoted for a POSIX shell,
+  so a name that holds `$(…)`, `;` or a quote runs nothing. git's merge message
+  then names the full ref, not the short name.
 
 ### Boundary
 

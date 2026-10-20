@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import parseMergeArguments from '../parse-merge-arguments.mjs';
 
-describe.skip('parseMergeArguments', () => {
+describe('parseMergeArguments', () => {
 	describe('accepted', () => {
 		it('one branch name → the base, as given', () => {
 			expect(parseMergeArguments(['main'])).toEqual({

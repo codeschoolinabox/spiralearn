@@ -2,7 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import parseMergeArguments from '../parse-merge-arguments.mjs';
 
-describe.skip('parseMergeArguments', () => {
+describe('parseMergeArguments', () => {
 	it('accepts any one argument not starting with -, as given', () => {
 		fc.assert(
 			fc.property(fc.string(), (argument) => {

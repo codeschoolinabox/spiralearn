@@ -19,9 +19,33 @@
  */
 
 /**
- * @param {readonly string[]} _args The arguments after the script's path.
+ * @param {readonly string[]} args The arguments after the script's path.
  * @returns {MergeInvocationResult}
  */
-export default function parseMergeArguments(_args) {
-	throw new Error('parseMergeArguments: not implemented');
+export default function parseMergeArguments(args) {
+	if (args.length === 0) {
+		return refuse('no base given');
+	}
+	if (args.length > 1) {
+		return refuse(`${args.length} arguments given, one expected`);
+	}
+	const [base] = args;
+	if (base.startsWith('-')) {
+		return refuse(`the argument ${base} starts with -`);
+	}
+	return { ok: true, invocation: { base } };
+}
+
+const INVOCATION_FIX =
+	"give one argument, the base's branch name: `npm run check:merge -- <base>`";
+
+/**
+ * @param {string} failure
+ * @returns {MergeInvocationResult}
+ */
+function refuse(failure) {
+	return {
+		ok: false,
+		refusal: { kind: 'invocation', failure, fix: INVOCATION_FIX },
+	};
 }

@@ -82,15 +82,15 @@
  *      only answers a checklist 6 or 8 review's findings,
  *      `re-verify of checklist 6, fresh: <verdict> <n>%` or
  *      `re-verify of checklist 8, fresh: <verdict> <n>%`;
- *   2b. each retired review line, in body order → one `review-line` `error`
+ *   3. each retired review line, in body order → one `review-line` `error`
  *      naming its retired review name and the checklist that replaces it,
  *      its fix `checklist <its checklist>, <its run>: <verdict> <n>%`, with
  *      `re-verify of ` before it where the retired line had it — so
  *      `implementation audit, self: PROCEED 92%` gets
  *      `checklist 4, self: <verdict> <n>%`;
- *   3. the security level's own `error`, above, when its value is unknown or
+ *   4. the security level's own `error`, above, when its value is unknown or
  *      its key repeated;
- *   4. `triggerResult.reasons` non-empty, the level `diff` or `trace`, and no
+ *   5. `triggerResult.reasons` non-empty, the level `diff` or `trace`, and no
  *      pass line at that level or above → `pass-line` `error`, naming each
  *      reason's kind and path, its fix `security <level> (staged): <verdict>
  *      <n>%` with the level filled in, and pointing to
@@ -133,6 +133,7 @@ export default function checkBodyLines(input) {
 	if (settingsLine === null) return [];
 
 	const reviewLines = body.map(readReviewLine).filter(isReviewLine);
+	const retiredLines = body.map(readRetiredLine).filter(isRetiredLine);
 	const security = readSecurityLevel(settingsLine);
 
 	/** @type {Finding[]} */
@@ -143,9 +144,13 @@ export default function checkBodyLines(input) {
 		findings.push(createFinding(messageFile, 'review-line', REVIEW_LINE_FIX));
 	}
 
-	// 2. A governance document owes checklist 6, run fresh.
+	// 2. A governance document owes checklist 6 run fresh, or a re-verify of
+	// checklist 6 or 8 run fresh.
 	const { governanceDocuments, reasons } = triggerResult;
-	if (governanceDocuments.length > 0 && !reviewLines.some(isChecklist6Fresh)) {
+	if (
+		governanceDocuments.length > 0 &&
+		!reviewLines.some(coversGovernanceDocument)
+	) {
 		findings.push(
 			createFinding(
 				messageFile,
@@ -155,12 +160,24 @@ export default function checkBodyLines(input) {
 		);
 	}
 
-	// 3. A security value that sets no level is its own error.
+	// 3. Each retired review line, in body order, names the checklist that
+	// replaces it.
+	for (const retiredLine of retiredLines) {
+		findings.push(
+			createFinding(
+				messageFile,
+				'review-line',
+				describeRetiredFix(retiredLine),
+			),
+		);
+	}
+
+	// 4. A security value that sets no level is its own error.
 	if (security.error !== null) {
 		findings.push(createFinding(messageFile, 'pass-line', security.error));
 	}
 
-	// 4. A fired trigger at diff or trace owes a pass line at that level or above.
+	// 5. A fired trigger at diff or trace owes a pass line at that level or above.
 	const level = security.level;
 	if (reasons.length > 0 && level !== null) {
 		const passLevels = body.map(readPassLevel);
@@ -184,8 +201,20 @@ const SECURITY_KEY = /(?<=[·,;\s])security:/g;
 // A value ends at the next separator or whitespace.
 const SECURITY_VALUE_END = /[·,;\s]/;
 
-const REVIEW_NAME =
-	/^\s*(checklist [1-8](?=\D)|implementation audit|test strategy|architectural sketch|design challenge)/;
+const REVIEW_NAME = /^\s*(re-verify of )?(checklist [1-8])(?=\D)/;
+
+const RETIRED_NAME =
+	/^\s*(re-verify of )?(design challenge|architectural sketch|test strategy|implementation audit)/;
+
+/** @type {Record<string, string>} */
+const REPLACING_CHECKLIST = {
+	'design challenge': 'checklist 1',
+	'architectural sketch': 'checklist 2',
+	'test strategy': 'checklist 3',
+	'implementation audit': 'checklist 4',
+};
+
+const GOVERNANCE_REVERIFIES = ['checklist 6', 'checklist 8'];
 
 const RUN = /\b(fresh|self)\b/;
 
@@ -210,9 +239,9 @@ function createFinding(path, check, message) {
 }
 
 /**
- * A line whose first non-blank text is a review's name, then — after the
- * name — the first whole word `fresh` or `self`, then a verdict and a
- * percentage after a colon.
+ * A line whose first non-blank text is a review's name, `re-verify of `
+ * before it or not, then — after the name — the first whole word `fresh` or
+ * `self`, then a verdict and a percentage after a colon.
  *
  * @param {string} line
  * @returns {ReviewLine | null}
@@ -221,8 +250,45 @@ function readReviewLine(line) {
 	const name = REVIEW_NAME.exec(line);
 	if (name === null) return null;
 
-	// No review's name holds the word `fresh` or `self`, so the line's first
-	// one is the first after the name.
+	const run = readRun(line);
+	if (run === null) return null;
+
+	return { review: name[2], run, reVerify: name[1] !== undefined };
+}
+
+/**
+ * A line that would be a review line with a retired review name in a
+ * checklist's place.
+ *
+ * @typedef {ReviewLine & { retiredName: string }} RetiredLine Its review is
+ *   the checklist that replaces its retired name.
+ *
+ * @param {string} line
+ * @returns {RetiredLine | null}
+ */
+function readRetiredLine(line) {
+	const name = RETIRED_NAME.exec(line);
+	if (name === null) return null;
+
+	const run = readRun(line);
+	if (run === null) return null;
+
+	return {
+		review: REPLACING_CHECKLIST[name[2]],
+		run,
+		reVerify: name[1] !== undefined,
+		retiredName: name[2],
+	};
+}
+
+/**
+ * @param {string} line A line already known to start with a review's name.
+ * @returns {ReviewLine['run'] | null} The first whole word `fresh` or `self`,
+ *   when a verdict and a percentage follow it after a colon.
+ */
+function readRun(line) {
+	// No review's name, retired or not, holds the word `fresh` or `self`, so
+	// the line's first one is the first after the name.
 	const run = RUN.exec(line);
 	if (run === null) return null;
 
@@ -230,11 +296,7 @@ function readReviewLine(line) {
 	// is the one after it.
 	if (!VERDICT.test(line.slice(run.index))) return null;
 
-	return {
-		review: name[1],
-		run: /** @type {ReviewLine['run']} */ (run[1]),
-		reVerify: false,
-	};
+	return /** @type {ReviewLine['run']} */ (run[1]);
 }
 
 /**
@@ -246,11 +308,23 @@ function isReviewLine(reviewLine) {
 }
 
 /**
- * @param {ReviewLine} reviewLine
- * @returns {boolean}
+ * @param {RetiredLine | null} retiredLine
+ * @returns {retiredLine is RetiredLine}
  */
-function isChecklist6Fresh(reviewLine) {
-	return reviewLine.review === 'checklist 6' && reviewLine.run === 'fresh';
+function isRetiredLine(retiredLine) {
+	return retiredLine !== null;
+}
+
+/**
+ * @param {ReviewLine} reviewLine
+ * @returns {boolean} Checklist 6 run fresh, or a re-verify of checklist 6 or
+ *   8 run fresh.
+ */
+function coversGovernanceDocument(reviewLine) {
+	if (reviewLine.run !== 'fresh') return false;
+	if (reviewLine.reVerify)
+		return GOVERNANCE_REVERIFIES.includes(reviewLine.review);
+	return reviewLine.review === 'checklist 6';
 }
 
 /**
@@ -311,7 +385,17 @@ function covers(passLevel, level) {
  * @returns {string}
  */
 function describeGovernanceFix(governanceDocuments) {
-	return `the commit changes governance documents (${governanceDocuments.join(', ')}) and the body has no checklist 6 review line run fresh; add: checklist 6, fresh: <verdict> <n>%`;
+	return `the commit changes governance documents (${governanceDocuments.join(', ')}) and the body has no checklist 6 review line run fresh, nor a re-verify of checklist 6 or 8 run fresh; add: checklist 6, fresh: <verdict> <n>% (or, on a commit that only answers a checklist 6 or 8 review's findings, re-verify of checklist 6, fresh: <verdict> <n>% or re-verify of checklist 8, fresh: <verdict> <n>%)`;
+}
+
+/**
+ * @param {RetiredLine} retiredLine
+ * @returns {string}
+ */
+function describeRetiredFix(retiredLine) {
+	const { retiredName, review, run, reVerify } = retiredLine;
+	const prefix = reVerify ? 're-verify of ' : '';
+	return `the body names the retired review ${retiredName}, which ${review} now runs; write in its place: ${prefix}${review}, ${run}: <verdict> <n>%`;
 }
 
 /**

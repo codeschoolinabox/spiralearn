@@ -87,7 +87,7 @@ describe('checkBodyLines', () => {
 			expect(check(['what and why', '', line], TRACE, NOT_FIRED)).toEqual([]);
 		});
 
-		it.skip.each([
+		it.each([
 			['a model tier after fresh', 'checklist 6, fresh (sonnet): PROCEED 88%'],
 			[
 				'the checklists a commit outside Phase 0 added',
@@ -182,7 +182,7 @@ describe('checkBodyLines', () => {
 			]);
 		});
 
-		it.skip.each([
+		it.each([
 			['a full review line with no SHAs', 'full review: PROCEED 90%'],
 			[
 				'a re-verify naming the full review',
@@ -304,7 +304,7 @@ describe('checkBodyLines', () => {
 			).toEqual(['review-line']);
 		});
 
-		it.skip.each([
+		it.each([
 			[
 				'a re-verify of checklist 6',
 				're-verify of checklist 6, fresh: PROCEED 90%',
@@ -329,7 +329,7 @@ describe('checkBodyLines', () => {
 			expect(check([line], TRACE, GOVERNANCE)).toEqual([]);
 		});
 
-		it.skip.each([
+		it.each([
 			[
 				'a re-verify of checklist 4',
 				're-verify of checklist 4, fresh: PROCEED 90%',
@@ -357,19 +357,19 @@ describe('checkBodyLines', () => {
 			]);
 		});
 
-		it.skip('the finding offers the checklist 6, fresh line', () => {
+		it('the finding offers the checklist 6, fresh line', () => {
 			expect(check([REVIEW], TRACE, GOVERNANCE)[0]?.message).toMatch(
 				/(?<!re-verify of )checklist 6, fresh: <verdict> <n>%/,
 			);
 		});
 
-		it.skip('the finding offers the re-verify of checklist 6', () => {
+		it('the finding offers the re-verify of checklist 6', () => {
 			expect(check([REVIEW], TRACE, GOVERNANCE)[0]?.message).toContain(
 				're-verify of checklist 6, fresh: <verdict> <n>%',
 			);
 		});
 
-		it.skip('the finding offers the re-verify of checklist 8', () => {
+		it('the finding offers the re-verify of checklist 8', () => {
 			expect(check([REVIEW], TRACE, GOVERNANCE)[0]?.message).toContain(
 				're-verify of checklist 8, fresh: <verdict> <n>%',
 			);
@@ -572,7 +572,7 @@ describe('checkBodyLines', () => {
 	});
 
 	describe('exceptions — a retired review name', () => {
-		it.skip.each([
+		it.each([
 			['an implementation audit', 'implementation audit, fresh: PROCEED 92%'],
 			['a test strategy challenge', 'test strategy, fresh: CONSIDER 85%'],
 			['an architectural sketch', 'architectural sketch, self: PAUSE 70%'],
@@ -596,7 +596,7 @@ describe('checkBodyLines', () => {
 			},
 		);
 
-		it.skip('a retired line beside a review line → one review-line finding', () => {
+		it('a retired line beside a review line → one review-line finding', () => {
 			expect(
 				checksOf(
 					check(
@@ -608,7 +608,7 @@ describe('checkBodyLines', () => {
 			).toEqual(['review-line']);
 		});
 
-		it.skip('the retired finding is an error', () => {
+		it('the retired finding is an error', () => {
 			expect(
 				check(
 					[REVIEW, 'test strategy, fresh: PROCEED 88%'],
@@ -618,7 +618,7 @@ describe('checkBodyLines', () => {
 			).toBe('error');
 		});
 
-		it.skip('the retired finding names the retired review name', () => {
+		it('the retired finding names the retired review name', () => {
 			expect(
 				check(
 					[REVIEW, 'test strategy, fresh: PROCEED 88%'],
@@ -628,7 +628,7 @@ describe('checkBodyLines', () => {
 			).toContain('test strategy');
 		});
 
-		it.skip.each([
+		it.each([
 			[
 				'design challenge, fresh: PROCEED 90%',
 				'checklist 1, fresh: <verdict> <n>%',
@@ -663,7 +663,7 @@ describe('checkBodyLines', () => {
 			);
 		});
 
-		it.skip.each([
+		it.each([
 			['implementation audit, fresh: PROCEED 90%'],
 			['design challenge, self: PROCEED 90%'],
 		])('%s → its fix carries no re-verify prefix', (line) => {
@@ -672,7 +672,17 @@ describe('checkBodyLines', () => {
 			);
 		});
 
-		it.skip.each([
+		it('a retired line with no re-verify → its fix has nothing joined before checklist', () => {
+			expect(
+				check(
+					[REVIEW, 'implementation audit, fresh: PROCEED 90%'],
+					TRACE,
+					NOT_FIRED,
+				)[0]?.message,
+			).toMatch(/(?<=^|\s)checklist 4, fresh: <verdict> <n>%/);
+		});
+
+		it.each([
 			[
 				'a retired name mid-line',
 				'see implementation audit, fresh: PROCEED 92%',
@@ -685,7 +695,7 @@ describe('checkBodyLines', () => {
 			expect(check([REVIEW, line], TRACE, NOT_FIRED)).toEqual([]);
 		});
 
-		it.skip('a retired line does not satisfy a governance document', () => {
+		it('a retired line does not satisfy a governance document', () => {
 			expect(
 				checksOf(
 					check(
@@ -697,21 +707,21 @@ describe('checkBodyLines', () => {
 			).toEqual(['review-line', 'review-line']);
 		});
 
-		it.skip('no review line, a governance document and a retired line → the governance finding comes second', () => {
+		it('no review line, a governance document and a retired line → the governance finding comes second', () => {
 			expect(
 				check(['test strategy, fresh: PROCEED 88%'], TRACE, GOVERNANCE)[1]
 					?.message,
 			).toContain('HUMANS.md');
 		});
 
-		it.skip('no review line, a governance document and a retired line → the retired finding comes third', () => {
+		it('no review line, a governance document and a retired line → the retired finding comes third', () => {
 			expect(
 				check(['test strategy, fresh: PROCEED 88%'], TRACE, GOVERNANCE)[2]
 					?.message,
 			).toContain('test strategy');
 		});
 
-		it.skip('two retired lines → their findings in body order, the first', () => {
+		it('two retired lines → their findings in body order, the first', () => {
 			expect(
 				check(
 					[
@@ -725,7 +735,7 @@ describe('checkBodyLines', () => {
 			).toContain('checklist 3, fresh: <verdict> <n>%');
 		});
 
-		it.skip('two retired lines → their findings in body order, the second', () => {
+		it('two retired lines → their findings in body order, the second', () => {
 			expect(
 				check(
 					[
@@ -739,7 +749,7 @@ describe('checkBodyLines', () => {
 			).toContain('checklist 1, fresh: <verdict> <n>%');
 		});
 
-		it.skip('a retired line and a fired trigger → the retired finding before the pass-line one', () => {
+		it('a retired line and a fired trigger → the retired finding before the pass-line one', () => {
 			expect(
 				checksOf(
 					check([REVIEW, 'test strategy, fresh: PROCEED 88%'], TRACE, FIRED),

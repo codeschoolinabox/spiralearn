@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import checkBodyLines from '../check-body-lines.mjs';
 
 describe('checkBodyLines — properties', () => {
-	it.skip('a ceremony: settings line with no review line always carries a review-line finding', () => {
+	it('a ceremony: settings line with no review line always carries a review-line finding', () => {
 		fc.assert(
 			fc.property(
 				fc.array(
@@ -27,7 +27,7 @@ describe('checkBodyLines — properties', () => {
 		);
 	});
 
-	it.skip('a body with no line starting with a review name always carries a review-line finding', () => {
+	it('a body with no line starting with a review name always carries a review-line finding', () => {
 		fc.assert(
 			fc.property(
 				fc.array(
@@ -51,7 +51,7 @@ describe('checkBodyLines — properties', () => {
 		);
 	});
 
-	it.skip('a checklist 6, fresh line and a trace pass line, mixed into any prose with no line starting with a review name, never yield a finding', () => {
+	it('a checklist 6, fresh line and a trace pass line, mixed into any prose with no line starting with a review name, never yield a finding', () => {
 		fc.assert(
 			fc.property(
 				fc
@@ -142,7 +142,7 @@ describe('checkBodyLines — properties', () => {
 		);
 	});
 
-	it.skip('of the plain checklist lines, only checklist 6 run fresh covers a governance document, and only a pass line at the level or above covers a fired trigger', () => {
+	it('of the plain checklist lines, only checklist 6 run fresh covers a governance document, and only a pass line at the level or above covers a fired trigger', () => {
 		fc.assert(
 			fc.property(
 				fc.integer({ min: 1, max: 8 }),
@@ -192,7 +192,7 @@ describe('checkBodyLines — properties', () => {
 });
 
 describe('checkBodyLines — properties of the re-verify and retired lines', () => {
-	it.skip('a re-verify line covers a governance document only as a re-verify of checklist 6 or 8 run fresh', () => {
+	it('a re-verify line covers a governance document only as a re-verify of checklist 6 or 8 run fresh', () => {
 		fc.assert(
 			fc.property(
 				fc.integer({ min: 1, max: 8 }),
@@ -221,7 +221,7 @@ describe('checkBodyLines — properties of the re-verify and retired lines', () 
 		);
 	});
 
-	it.skip('a retired review line, mixed into any prose beside a review line, always yields exactly one finding', () => {
+	it('a retired review line, mixed into any prose beside a review line, always yields exactly one finding', () => {
 		fc.assert(
 			fc.property(
 				fc.array(

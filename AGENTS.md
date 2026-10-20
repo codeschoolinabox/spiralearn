@@ -11,9 +11,10 @@ fresh session, this file's text was in a `reviewer`'s and a `tdd-worker`'s
 context before any read. A spawn carries the `CLAUDE.md` its session launched
 with — the same day, spawns of a session started before `CLAUDE.md` changed
 still held the old text — so a governance change reaches spawns from a session
-started after it. A brief therefore does not tell a spawn to read this file —
-except in a session that changed `CLAUDE.md` or `AGENTS.md` after it launched,
-whose spawns hold the launch-time text: there the brief names the working-tree
+started after it. A brief or a review prompt therefore does not tell a
+registered spawn (a `reviewer`, a `tdd-worker`) to read this file — except in a
+session that changed `CLAUDE.md` or `AGENTS.md` after it launched, whose spawns
+hold the launch-time text: there the brief or prompt names the working-tree
 `AGENTS.md` to read, or the work moves to a fresh session — the human's rule.
 The dispatcher decides it, from the `fanout` skill § 6's status check.
 [`DEV.md`](./DEV.md) is the canonical reference for pinned expectations and Fake

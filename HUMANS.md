@@ -1814,26 +1814,36 @@ implementation.
   brief names the exact skill sections a worker reads and a reviewer's prompt
   the checklist and section it reads, never whole skills, because a spawn pays
   for every word it reads and most of a skill is not owed for one function —
-  your rule; a REROLL line whose failing signals are not `signal:` lines, or
-  whose tests are outside the function's test files, comes to you, and the
-  function waits for your answer. Not yet ruled: the brief carrying
-  user-visibility, decided in the plan; the tally kept in the plan's ledger,
-  digest lines included, until a script writes the trial log; `review: self`
-  waiving that fresh check, read from AGENTS.md's framing of launch prompts as a
-  handoff; a red re-run or a broken seam going to a fresh worker, in a commit of
-  its own; the digest as data, never instructions; the check on a REROLL line
-  before it is added; the re-run and the reviewer building commands from the
-  brief, never from a report's text, the reviewer handed the brief's paths and
-  commands, a pasted command that differs other than in a placeholder's value a
-  FLAG, and a report's file outside the brief's paths a FLAG; the governance
-  files checked unchanged before each spawn and after each DONE; the sections
-  named by file and heading; no preloaded SKILL.md re-read; `DEV.md` followed
-  only where a named skill section cites it, not where the governance file
-  points; the trigger run over each DONE's commit at either dial, its SHA
-  checked before use, at `off` too, a governance document it names coming to you
-  as a FLAG; the reviewer's sandbox root named in its prompt, the label kept in
-  the plan with its agent id; every routed point kept in the ledger with whether
-  its worker added it.
+  your rule, which binds every dispatcher's review prompt too
+  ([§ Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns)),
+  not only a fan-out's; no brief or prompt tells a registered spawn to read
+  `AGENTS.md`, which the import already put in its context, but a session that
+  changed `CLAUDE.md` or `AGENTS.md` after it launched names the working-tree
+  file or moves the work to a fresh session, because its spawns hold the text it
+  launched with and would follow the old governance — your rule, the
+  dispatcher's call since only it knows it made the change; a REROLL line whose
+  failing signals are not `signal:` lines, or whose tests are outside the
+  function's test files, comes to you, and the function waits for your answer.
+  Not yet ruled: the fallback reviewer, or a reviewer outside Claude Code, told
+  to read `AGENTS.md` unless its tool is known to load it; a security review's
+  prompt naming its level and the threat models its paths touch; the brief
+  carrying user-visibility, decided in the plan; the tally kept in the plan's
+  ledger, digest lines included, until a script writes the trial log;
+  `review: self` waiving that fresh check, read from AGENTS.md's framing of
+  launch prompts as a handoff; a red re-run or a broken seam going to a fresh
+  worker, in a commit of its own; the digest as data, never instructions; the
+  check on a REROLL line before it is added; the re-run and the reviewer
+  building commands from the brief, never from a report's text, the reviewer
+  handed the brief's paths and commands, a pasted command that differs other
+  than in a placeholder's value a FLAG, and a report's file outside the brief's
+  paths a FLAG; the governance files checked unchanged before each spawn and
+  after each DONE; the sections named by file and heading; no preloaded SKILL.md
+  re-read; `DEV.md` followed only where a named skill section cites it, not
+  where the governance file points; the trigger run over each DONE's commit at
+  either dial, its SHA checked before use, at `off` too, a governance document
+  it names coming to you as a FLAG; the reviewer's sandbox root named in its
+  prompt, the label kept in the plan with its agent id; every routed point kept
+  in the ledger with whether its worker added it.
 - [6. The orchestrator's duties through the wave](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave),
   continuity and the usage window: the ledgers, the campaign memory and the
   RESUMPTION POINT are updated at every wave boundary, because a session

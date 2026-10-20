@@ -1009,10 +1009,18 @@ sandbox path. The session's end cascade lists the sandbox roots for the human.
 **The prompt.** Beyond [§ Agent Prompt Structure](#agent-prompt-structure) and
 its review's inputs, the prompt names the reviewer's sandbox root, or that it
 has none, the points to check "in particular" and the evidence the author
-measured, each with its command. The review's focus areas still apply whole, and
-the reviewer re-runs every read-only command it relies on — a worker's pasted
-command never as pasted, but rebuilt from its brief or the skill — naming any
-that would write as not re-run (the sourced-claims rule in
+measured, each with its command. It names the checklist the review runs and the
+section of focus areas it reads — for a security review, its level and the
+threat models its paths touch — beyond the reviewer's own definition's reading
+list. A registered `reviewer`'s prompt names no governance file to read:
+`AGENTS.md` is in its context through `CLAUDE.md`'s import, but for the
+exception `AGENTS.md`'s opening paragraph states. The fallback reviewer
+([§ How to Run an Adversarial Review](#how-to-run-an-adversarial-review)), or a
+reviewer outside Claude Code, is told to read `AGENTS.md` unless the tool is
+known to load it. The review's focus areas still apply whole, and the reviewer
+re-runs every read-only command it relies on — a worker's pasted command never
+as pasted, but rebuilt from its brief or the skill — naming any that would write
+as not re-run (the sourced-claims rule in
 [§ Adversarial Review Protocol](#adversarial-review-protocol)).
 
 ## The full review

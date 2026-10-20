@@ -55,9 +55,8 @@ Repo-level tooling lives in `scripts/` (lint orchestration, the governance
 checker, and the measured-facts oracle — see `scripts/README.md`) and
 `eslint-rules/` (local ESLint rules with their tests). Internal conventions,
 module boundaries, and the development workflow live in [DEV.md](./DEV.md);
-agent governance lives in [AGENTS.md](./AGENTS.md) and
-[AGENTS.principal.md](./AGENTS.principal.md), routed by
-[CLAUDE.md](./CLAUDE.md).
+agent governance lives in [AGENTS.md](./AGENTS.md), which
+[CLAUDE.md](./CLAUDE.md) imports.
 
 ## Content Structure
 

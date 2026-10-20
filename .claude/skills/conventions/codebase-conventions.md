@@ -253,11 +253,11 @@ safe because `function` declarations hoist (and arrows assigned to variables are
 banned, so there is nothing in the file that doesn't).
 
 Module-level constants live directly below `main`, above the helpers (imports →
-types → main → consts → helpers). This is safe because a `const` is read only
-inside a function body, which runs at call time, after the module has fully
-evaluated; `function` declarations hoist, so main and the helpers can read any
-const regardless of source position. Consts that reference each other must still
-be ordered among themselves.
+types → main → consts → helpers), and nothing executes at module load. This is
+safe because a `const` is read only inside a function body, which runs at call
+time, after the module has fully evaluated; `function` declarations hoist, so
+main and the helpers can read any const regardless of source position. Consts
+that reference each other must still be ordered among themselves.
 
 ```javascript
 // ✅ — main flow reads top-down, then consts, then helpers below

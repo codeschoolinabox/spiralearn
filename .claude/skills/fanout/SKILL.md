@@ -8,7 +8,7 @@ description:
 
 # fanout
 
-Run the orchestrated delegation fan-out per the AGENTS files' § Orchestrated
+Run the orchestrated delegation fan-out per AGENTS.md's § Orchestrated
 delegation — this skill is the launch checklist, not a replacement for that
 section; § 6 adds the orchestrator's duties through the wave.
 
@@ -31,7 +31,7 @@ reason to go serial.
 
 Run `node scripts/repo-facts.mjs` and paste its OUTPUT verbatim into every
 worker brief. Whether injected facts reach a spawned worker is a harness
-behavior this repo does not currently measure (harness-probe covers router
+behavior this repo does not currently measure (harness-probe covers AGENTS.md
 reach, not SessionStart) — so the orchestrator ALWAYS pastes the script's OUTPUT
 verbatim, never a retyped number. The brief's quality bar is
 [`one-shot` § The quality bar](../one-shot/SKILL.md#the-quality-bar), with
@@ -41,19 +41,24 @@ whole-repo green explicitly NOT the gate.
 
 Each worker brief carries: the module README/DOCS/types paths (the types alone
 at `ddd: off`, whose lite Phase 0 writes no README or DOCS), the cluster
-contract, the pasted baselines, AND the explicit instruction to read its own
-governance file per the repo-root `CLAUDE.md` router before starting (reach of
-the router text into a spawned context has been observed in both directions —
-measured present 2026-07-29, absent 2026-07-28; the explicit step is the
-contract), and then only the skill sections the brief names, by file and heading
-— never a whole skill — and `DEV.md` only where a named section cites it. A
-section of a SKILL.md the worker's definition preloads is already in its context
-and is not re-read; a skill's other files are not preloaded, so a section the
-worker needs there is named, `conventions` testing.md's included. A reviewer's
-prompt names the checklist and the focus-area section it reads, beyond its own
-definition's reading list, and no governance file beyond the one the router
-selects. Spawn workers as `subagent_type: tdd-worker` — the registered contract
-covers the cluster, the commit form, and DONE/BLOCKED/FLAG reporting.
+contract, the pasted baselines, and the instruction to read only the skill
+sections the brief names, by file and heading — never a whole skill — and
+`DEV.md` only where a named section cites it. A section of a SKILL.md the
+worker's definition preloads is already in its context and is not re-read; a
+skill's other files are not preloaded, so a section the worker needs there is
+named, `conventions` testing.md's included. A reviewer's prompt names the
+checklist and the focus-area section it reads, beyond its own definition's
+reading list, and no governance file to read. `AGENTS.md` is already in a
+`reviewer`'s and a `tdd-worker`'s context through `CLAUDE.md`'s import (measured
+2026-10-20 from a fresh session; a spawn carries the `CLAUDE.md` its session
+launched with), so neither a brief nor a prompt tells one to read it — except in
+a session that changed `CLAUDE.md` or `AGENTS.md` after it launched, whose
+spawns hold the launch-time text: there the brief or prompt names the
+working-tree `AGENTS.md` to read, or the work moves to a fresh session — the
+human's rule; [§ 6](#6-the-orchestrators-duties-through-the-wave)'s status check
+is how the orchestrator knows. Spawn workers as `subagent_type: tdd-worker` —
+the registered contract covers the cluster, the commit form, and
+DONE/BLOCKED/FLAG reporting.
 
 ## 4. Validate the decomposition context-free (mandatory)
 
@@ -177,10 +182,12 @@ orchestrator's duties are these:
 - **Governance files stay as launched.** Before each spawn — a worker's, a
   reviewer's or a pass's — and after each DONE,
   `git status --porcelain -- .claude CLAUDE.md 'AGENTS*.md' DEV.md` prints what
-  it printed at launch; any change goes to the human, since every worker spawned
-  after it would load it. It sees uncommitted changes only — a committed change,
-  a file already dirty at launch and a gitignored settings file are not yet
-  seen.
+  it printed at launch; any change goes to the human, since a later worker would
+  load a changed skill, agent definition or `DEV.md` section, while `CLAUDE.md`
+  and the `AGENTS.md` it imports stay as the session launched them
+  ([§ 3](#3-every-brief-is-a-cold-start)). It sees uncommitted changes only — a
+  committed change, a file already dirty at launch and a gitignored settings
+  file are not yet seen.
 - **After the last DONE**, the browser-split tests and the second build, as that
   section gives them.
 - **The tally.** The orchestrator keeps every `signal:` line from every DONE,

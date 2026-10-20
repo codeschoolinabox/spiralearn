@@ -1,15 +1,13 @@
 # Developer Guide
 
 Internal architecture, conventions, and implementation details for contributors.
-This file had one companion reference file,
-[DEV-READABILITY-PATTERNS.md](./DEV-READABILITY-PATTERNS.md); its worked
-examples now live in the `conventions` skill
-([readability.md](./.claude/skills/conventions/readability.md)), and the
-companion keeps only forwarding headings. A section earns its own `DEV-*.md`
-companion only when it is ≥150 lines, dominated by worked before/after code
-examples (not a rules list), and already headline-summarized in every governance
-file that cites it (so no citation loses its target) — that file was the only
-example; don't split further without meeting that bar.
+This file had one companion reference file, DEV-READABILITY-PATTERNS.md, now
+removed; its worked examples live in the `conventions` skill
+([readability.md](./.claude/skills/conventions/readability.md)). A section earns
+its own `DEV-*.md` companion only when it is ≥150 lines, dominated by worked
+before/after code examples (not a rules list), and already headline-summarized
+in every governance file that cites it (so no citation loses its target) — that
+file was the only example; don't split further without meeting that bar.
 
 ## Table of Contents
 
@@ -53,8 +51,7 @@ otherwise.
 - [Module Boundaries](#module-boundaries) — (reference: consult when adding an
   architectural layer or import-boundary rule)
 - [Code Quality Anti-Patterns](#code-quality-anti-patterns) — (pointer only —
-  canonical copies live in AGENTS.md and the `conventions` skill's
-  self-review.md)
+  the canonical copy lives in the `conventions` skill's self-review.md)
 - [VS Code Setup](#vs-code-setup) — (reference — one-time editor setup)
 
 ## Architecture Overview
@@ -255,9 +252,9 @@ function createConfig(options: UserOptions = {}): ResolvedConfig { ... }
 
 **Scope.** This rule governs **package/module documentation** — `README.md`,
 `DOCS.md`, `types.ts` files inside source directories. **Governance docs**
-(`AGENTS.md`, `AGENTS.principal.md`, `CLAUDE.md`, `HUMANS.md`, this file,
-`CONTRIBUTING.md`, `CODE-OF-CONDUCT.md`) describe process AS their end-state
-contract — workflow rules, AR ceremony, plan discipline — and are out of scope.
+(`AGENTS.md`, `CLAUDE.md`, `HUMANS.md`, this file, `CONTRIBUTING.md`,
+`CODE-OF-CONDUCT.md`) describe process AS their end-state contract — workflow
+rules, AR ceremony, plan discipline — and are out of scope.
 
 Within scope, four kinds of documentation, with strict separation:
 
@@ -338,8 +335,8 @@ Moved to the
 ## Citation and claim conventions
 
 How this repository's docs point at things, and what a claim about repo state
-has to carry. These bind every agent and tool, whichever governance file routed
-it; both `AGENTS.md` and `AGENTS.principal.md` point in and neither restates.
+has to carry. These bind every agent and tool; `AGENTS.md` points in and does
+not restate them.
 
 ### Path citations
 
@@ -365,14 +362,13 @@ abbreviate only when the full name would wreck the sentence, as
 `[§7](#7-no-this-keyword)` does in
 [§ Linting Conventions](#linting-conventions). Qualifiers stay outside the link:
 
-| form          | write it as                                                                                                                                                                       |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| cross-file    | `[DEV.md § Testing Strategy](./DEV.md#testing-strategy)`                                                                                                                          |
-| same-document | `[§ Resolution Rules](#resolution-rules)`                                                                                                                                         |
-| positional    | `[§ Two-Tier Autonomy](#two-tier-autonomy) above`                                                                                                                                 |
-| possessive    | `[§ Orchestrated delegation](#orchestrated-delegation)'s worker briefs`                                                                                                           |
-| sub-anchor    | `[DEV.md § Incremental Development Workflow](./DEV.md#incremental-development-workflow), step 9`                                                                                  |
-| dual-target   | `[AGENTS.md § Git checkpoints](./AGENTS.md#git-checkpoints), or [AGENTS.principal.md § Git Policy](./AGENTS.principal.md#git-policy) if that is the file CLAUDE.md routed you to` |
+| form          | write it as                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------ |
+| cross-file    | `[DEV.md § Testing Strategy](./DEV.md#testing-strategy)`                                         |
+| same-document | `[§ Resolution Rules](#resolution-rules)`                                                        |
+| positional    | `[§ Two-Tier Autonomy](#two-tier-autonomy) above`                                                |
+| possessive    | `[§ Orchestrated delegation](#orchestrated-delegation)'s worker briefs`                          |
+| sub-anchor    | `[DEV.md § Incremental Development Workflow](./DEV.md#incremental-development-workflow), step 9` |
 
 For a nested target, cite the **deepest** heading that resolves, not the chain
 to it.
@@ -414,11 +410,11 @@ and chat.** A statement about what a file says, what a command outputs, what was
 ruled, or what a subagent found is never made bare. It carries one of three
 tags, and the tag carries its evidence:
 
-| tag                                      | carries                                                                   | example                                                                                       |
-| ---------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `[measured: <command>]`                  | the command run **this session**                                          | `[measured: npx markdownlint-cli2 --no-globs "DEV.md"]` 0 violations                          |
-| `[read: <file> § <heading> — "<words>"]` | the file re-opened this session, quoted where the wording is load-bearing | `[read: AGENTS.md § Non-Negotiable Invariants — "or sequence/state diagram, whichever fits"]` |
-| `[relayed: <who>]`                       | who said it — never restated as fact                                      | `[relayed: reviewer]` MD041 would not fire — unverified                                       |
+| tag                                      | carries                                                                   | example                                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `[measured: <command>]`                  | the command run **this session**                                          | `[measured: npx markdownlint-cli2 --no-globs "DEV.md"]` 0 violations          |
+| `[read: <file> § <heading> — "<words>"]` | the file re-opened this session, quoted where the wording is load-bearing | `[read: AGENTS.md § Non-Negotiable Invariants — "or sequence/state diagram"]` |
+| `[relayed: <who>]`                       | who said it — never restated as fact                                      | `[relayed: reviewer]` MD041 would not fire — unverified                       |
 
 **`read` means re-opened this session, and quoted rather than paraphrased**
 whenever the claim is about what a document says. A memory file, handoff, plan,
@@ -619,10 +615,10 @@ the `-G` lookup in [§ Ruling provenance](#ruling-provenance) finds the commits
 behind a line, and `git log --follow -p -S 'human ruling' -- <file>` lists every
 commit that added or removed a citation in the file.
 
-Governance documents are outside this rule: this file, `CLAUDE.md`, the AGENTS
-files, `HUMANS.md`, `CONTRIBUTING.md`, `CODE-OF-CONDUCT.md`,
-`.claude/README.md`, and the skills and agent definitions under `.claude/`. They
-describe process as their end-state contract — as
+Governance documents are outside this rule: this file, `CLAUDE.md`, `AGENTS.md`,
+`HUMANS.md`, `CONTRIBUTING.md`, `CODE-OF-CONDUCT.md`, `.claude/README.md`, and
+the skills and agent definitions under `.claude/`. They describe process as
+their end-state contract — as
 [§ What goes in docs vs. plans vs. handoffs](#what-goes-in-docs-vs-plans-vs-handoffs)
 says of the root ones. Their rulings follow
 [§ Ruling provenance](#ruling-provenance): who ruled and when are in the commit
@@ -925,11 +921,10 @@ nobody was ever asked to confirm.
 > — the function's own files, not the worker's directory — and the baselines
 > still go into every brief.
 
-Canonical for **every** agent and tool that commits here, whichever governance
-file routed it — this worktree is shared, and concurrent sessions stage into the
-same index. Both `AGENTS.md` and `AGENTS.principal.md` point in; neither
-restates. The commit form — the pathspec, committing through the git hooks, and
-the copies, none kept in step — is in
+Canonical for **every** agent and tool that commits here — this worktree is
+shared, and concurrent sessions stage into the same index. `AGENTS.md` points in
+and does not restate it. The commit form — the pathspec, committing through the
+git hooks, and the copies, none kept in step — is in
 [the `commit` skill](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form).
 
 - **A script-driven fan-out inherits this form only through the worker
@@ -937,9 +932,7 @@ the copies, none kept in step — is in
   because they are spawned as `tdd-worker`, not because a script is driving
   them; a fan-out whose agents are anything else is loose in this index. The
   rest of that rule is
-  [AGENTS.md § Orchestrated delegation](./AGENTS.md#orchestrated-delegation), or
-  [AGENTS.principal.md § Execution mechanics](./AGENTS.principal.md#execution-mechanics)
-  if that is the file `CLAUDE.md` routed you to.
+  [AGENTS.md § Execution mechanics](./AGENTS.md#execution-mechanics).
 - **Honest quality gates in a shared tree.** Capture the repo's foreign-debt
   baselines (typecheck error count and locations; failing test files) before
   starting, and — under fan-out — bake the numbers into every worker brief. The
@@ -986,9 +979,7 @@ For quick reference:
 
 1. Work directly on main — atomic commits per increment (agents never create
    branches unless explicitly instructed; see
-   [AGENTS.md § Git checkpoints](./AGENTS.md#git-checkpoints), or
-   [AGENTS.principal.md § Git Policy](./AGENTS.principal.md#git-policy) if that
-   is the file `CLAUDE.md` routed you to)
+   [AGENTS.md § Git Policy](./AGENTS.md#git-policy))
 2. Follow Phase 0 → Phase 1 (per increment) → Phase 2 (see below)
 3. Update `README.md` in affected directories
 4. Run quality checks before each commit — scoped to what you changed, because
@@ -1401,9 +1392,7 @@ POINT contents, the boundary to stop at, and the mandatory context-free
 validation pass — is the `handoff` skill's
 [§ 1](./.claude/skills/handoff/SKILL.md#1-update-the-plan-files-resumption-point),
 [§ Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs)
-and [§ 3](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory),
-or, for an agent on AGENTS.md,
-[AGENTS.md § Cold-start handoffs](./AGENTS.md#cold-start-handoffs-prefer-over-riding-compaction).
+and [§ 3](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory).
 **Naming the model the next session opens on is a separate obligation**, and
 lives in
 [its § 4 item 1](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off);
@@ -1552,11 +1541,10 @@ it, and nothing catches that.
 runs on it — while obliging none of a handoff's other artifacts. You cannot
 detect the switch yourself: the environment block goes stale at exactly this
 event, so you learn it when the human says so, or when an unpinned subagent
-reports a tier you did not expect. When you learn it, **re-run the repo-root
-`CLAUDE.md` router** — a tier change can move a session off the qualifying list,
-and then a different governance file binds it than the one it read at session
-start. An upgrade needs none of this: the next review is stronger, not weaker.
-The human's half — reaching a clean boundary before switching — is
+reports a tier you did not expect. The governance that binds you does not change
+with the tier: `AGENTS.md` binds every agent. An upgrade needs none of this: the
+next review is stronger, not weaker. The human's half — reaching a clean
+boundary before switching — is
 [HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules).
 
 **A downgrade recommendation is permitted; a silent one is not.** Proposing a
@@ -1929,14 +1917,10 @@ When the region list changes:
 > step 9 of
 > [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster).
 
-The self-review anti-pattern table and pre-proposal checklist live in AGENTS.md
-and the `conventions` skill's self-review.md, where they fire at step 12 of
-every increment — one canonical copy per audience, not duplicated here:
-
-- Agents on AGENTS.md:
-  [AGENTS.md § LLM Anti-Patterns](./AGENTS.md#llm-anti-patterns-resist-these-tendencies)
-- Agents on AGENTS.principal.md:
-  [the `conventions` skill's self-review.md](./.claude/skills/conventions/self-review.md)
+The self-review anti-pattern table and pre-proposal checklist live in
+[the `conventions` skill's self-review.md](./.claude/skills/conventions/self-review.md),
+where they fire at step 12 of every change outside Phase 0 — one canonical copy,
+not duplicated here.
 
 ## VS Code Setup
 

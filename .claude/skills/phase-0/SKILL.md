@@ -69,7 +69,7 @@ answer rather than a file**. The order is about sequence, not about what each
 step leaves in the tree: you ask before types lock. Reading a missing review —
 or a step that produced no file — as license to reorder or drop an artifact
 inverts the
-["Phase 0 before Phase 1" invariant](../../../AGENTS.principal.md#non-negotiable-invariants).
+["Phase 0 before Phase 1" invariant](../../../AGENTS.md#non-negotiable-invariants).
 
 ### 0.1. README.md — and the ubiquitous language inside it
 
@@ -121,9 +121,9 @@ sections name single facts about it where their own argument needs one —
 [twins.md § The twin-doc value](./twins.md#the-twin-doc-value) for how the value
 is set,
 [§ Who decides](../../../DEV.md#who-decides-and-where-the-answers-are-recorded)
-for its ownership category, and both `AGENTS` files plus `HUMANS.md` in one line
-each. Those are pointers carrying a fact, not second statements: **where one
-disagrees with this section, this section is right and the other is stale.**
+for its ownership category, and `AGENTS.md` plus `HUMANS.md` in one line each.
+Those are pointers carrying a fact, not second statements: **where one disagrees
+with this section, this section is right and the other is stale.**
 
 The step opens by putting one question to **the human** — **the twin ask**: _are
 any twin docs required?_

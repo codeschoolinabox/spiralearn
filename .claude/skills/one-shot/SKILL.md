@@ -164,9 +164,8 @@ ledger, read by the full review
   brief path that names any other folder, `.` included, is a FLAG, and nothing
   is reset. That reset, the human's exception, is the first of the two
   exceptions to the git policy's ban on destroying work
-  ([AGENTS.md § Git: Additive Actions Only](../../../AGENTS.md#git-additive-actions-only),
-  [AGENTS.principal.md § Git Policy](../../../AGENTS.principal.md#git-policy)),
-  and the edit tool is its only means: it restores each file
+  ([AGENTS.md § Git Policy](../../../AGENTS.md#git-policy)), and the edit tool
+  is its only means: it restores each file
   `git --no-optional-locks --literal-pathspecs diff --name-only HEAD -- <those paths>`
   lists that HEAD holds, reading it with `git show HEAD:<path>`, writing it back
   with its own edit tool, then checking it with

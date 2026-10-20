@@ -545,9 +545,9 @@ flowchart TD
   11–17s, 2026-08-05) sits in eslint's own exclusion band, but pays it once per
   cache window rather than every run.
 - **SessionStart reach into spawned subagents is unmeasured** (harness-probe
-  covers router reach, not SessionStart) — treated as a hole and baked into the
-  fanout skill: orchestrators paste this script's OUTPUT into briefs, never a
-  retyped number.
+  covers AGENTS.md reach, not SessionStart) — treated as a hole and baked into
+  the fanout skill: orchestrators paste this script's OUTPUT into briefs, never
+  a retyped number.
 - Windows path shapes are out of reach (no Windows dev/CI platform exists here)
   — a stated restriction, not a silent one.
 

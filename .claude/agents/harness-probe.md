@@ -31,10 +31,11 @@ Then report two environment facts:
 1. **Model id** — the model id you are running as, exactly as your environment
    context states it. If you cannot determine it, say UNDETERMINED — never
    guess.
-2. **Router reach** — whether the repo-root `CLAUDE.md` router text (the
-   instruction to read `AGENTS.md` or `AGENTS.principal.md` by model id) is
-   visible in your context WITHOUT reading any file. Answer only from what was
-   in your context before your first tool call.
+2. **AGENTS.md reach** — whether the text of the repo-root `AGENTS.md`, which
+   `CLAUDE.md` imports (an `@` import), is visible in your context WITHOUT
+   reading any file; if it is, quote the first sentence under its first heading.
+   Either way, quote the first 12 words of the `CLAUDE.md` text in your context.
+   Answer only from what was in your context before your first tool call.
 
 Return exactly this template, every line filled, verbatim errors quoted:
 
@@ -45,7 +46,8 @@ Glob:  WORKS | ERRORED "<verbatim error>"
 Read:  WORKS | ERRORED "<verbatim error>"
 Bash:  WORKS | ERRORED "<verbatim error>"
 Model id: <exact string> | UNDETERMINED
-CLAUDE.md router text in context without reading files: YES | NO
+AGENTS.md text in context without reading files: YES "<its first sentence>" | NO
+CLAUDE.md text in context: YES "<its first 12 words>" | NO
 ```
 
 Cadence: rerun at harness or model upgrades (roughly twice a year). After each

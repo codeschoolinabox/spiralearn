@@ -2,9 +2,7 @@
 
 This directory is governance surface: agents do not edit it without explicit
 human instruction in the current conversation — the same standing rule as branch
-creation ([AGENTS.md § Git checkpoints](../AGENTS.md#git-checkpoints), or
-[AGENTS.principal.md § Git Policy](../AGENTS.principal.md#git-policy) if that is
-the file `CLAUDE.md` routed you to).
+creation ([AGENTS.md § Git Policy](../AGENTS.md#git-policy)).
 
 ## What is tracked here
 
@@ -26,13 +24,13 @@ the file `CLAUDE.md` routed you to).
   `--update` and first-run snapshot writes; the unit project contains zero
   snapshot tests today — re-evaluate the entry if snapshot tests ever land. The
   ask list makes every file-tool edit (Edit, Write, NotebookEdit) to governance
-  surface — the list in the AGENTS files' "Governance surface (invariant)" —
-  prompt the human first — a foreground subagent's edit included (live-fired
-  2026-10-02 [relayed: the human]); `dontAsk` and headless runs deny it instead.
-  Where its paths anchor is unsettled — two readings of the docs disagree (the
-  project root, the launch directory) and a subdirectory launch is not yet
-  measured — so launch from the repo root. Writes through Bash or a script are
-  not covered (the momentum-not-malice threat model again).
+  surface — the list in AGENTS.md's "Governance surface (invariant)" — prompt
+  the human first — a foreground subagent's edit included (live-fired 2026-10-02
+  [relayed: the human]); `dontAsk` and headless runs deny it instead. Where its
+  paths anchor is unsettled — two readings of the docs disagree (the project
+  root, the launch directory) and a subdirectory launch is not yet measured — so
+  launch from the repo root. Writes through Bash or a script are not covered
+  (the momentum-not-malice threat model again).
   `scripts/tests/governance-surface-ask.test.ts` pins the list to that sentence.
   The `env` key sets `ENABLE_CODE_SECURITY_REVIEW=0`, which switches off the
   security-guidance plugin's model reviews (2.0.8: at every Stop and

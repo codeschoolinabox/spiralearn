@@ -369,7 +369,7 @@ describe('checkClaims', () => {
 		expect(checkClaims(parsed('AGENTS.md', content), snapshot())).toEqual([]);
 	});
 
-	it('enforces git verbs in AGENTS.principal.md too', () => {
+	it('enforces git verbs in every root AGENTS*.md, not only AGENTS.md', () => {
 		const content = [
 			'**Allowed** (read-only and additive):',
 			'',

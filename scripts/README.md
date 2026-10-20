@@ -389,9 +389,9 @@ the author's own check; with `--packet` it lists the review packet as well.
   the corpus.
 - **The cited file** — read back from the `§`, the nearest file reference,
   unless a possessive (`…'s`, `…s'`, `its`) not part of a reference sits nearer,
-  which leaves the file undetermined: "the AGENTS files' § Orchestrated
-  delegation" names two files, so neither. With neither in the sentence, the
-  citing file itself, as the fallback.
+  which leaves the file undetermined: "the two skills' § Reports" names two
+  files, so neither. With neither in the sentence, the citing file itself, as
+  the fallback.
 - **Names** — each heading of the cited file is first cut where a cited text
   would end ("Phase 1: TDD Implementation" → "Phase 1", "0.2. The twin — …" →
   "0.2"); a heading cut to nothing names nothing. Then, backticks and emphasis
@@ -515,7 +515,7 @@ Every emission opens with the load-bearing header, verbatim:
 `MEASURED AT <ts>, not asserted — supersedes any memory or handoff claim about these numbers.`
 Known hole: whether SessionStart injection reaches a spawned subagent is a
 harness behavior this repo does not currently measure (harness-probe covers
-router reach, not SessionStart) — so orchestrators paste this script's OUTPUT
+AGENTS.md reach, not SessionStart) — so orchestrators paste this script's OUTPUT
 into worker briefs, never a retyped number (the fanout skill encodes this).
 Tests live in `scripts/lib/repo-facts/tests/`; pure functions only — no test
 shells out.
@@ -1542,9 +1542,8 @@ same worktree, whether or not it stages.
   beside it: husky's own runner exits 0 before the hook runs. § Staged-format
   checker's bypass, `SKIP_GOVERNANCE_HOOKS=1`, does not reach this hook. Neither
   push bypass is an agent's: `--no-verify` is the human's, and setting `HUSKY`
-  is forbidden to agents by
-  [AGENTS.principal.md § Git Policy](../AGENTS.principal.md#git-policy), which
-  also leaves pushing itself to the human.
+  is forbidden to agents by [AGENTS.md § Git Policy](../AGENTS.md#git-policy),
+  which also leaves pushing itself to the human.
 
 ### Boundary
 
@@ -1664,8 +1663,8 @@ uncommitted — and then runs ci.yml's blocking steps on the worktree. Because t
 base is already inside the branch, the merge commit records the branch's own
 tree, so what the steps judged is exactly what the merge commits. It never
 merges. Merging stays the human's unless the human instructs an agent to merge
-([AGENTS.principal.md § Git Policy](../AGENTS.principal.md#git-policy)); the
-merge is then the merging agent's, and pushing stays the human's. Sketch:
+([AGENTS.md § Git Policy](../AGENTS.md#git-policy)); the merge is then the
+merging agent's, and pushing stays the human's. Sketch:
 [DOCS.md § Merge check](./DOCS.md#merge-check).
 
 ### Ubiquitous language

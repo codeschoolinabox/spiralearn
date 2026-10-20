@@ -1,30 +1,24 @@
 # HUMANS.md — Operating Manual for the Human in the Loop
 
 > **Audience: you, the human collaborator.** This file is your protocol; the
-> agent's is in `AGENTS.md` (agents and tools not on the principal-agent list)
-> and `AGENTS.principal.md` (principal agents — models with the capacity to
-> manage context over long sessions, reason strategically/architecturally, and
-> delegate effectively; see `CLAUDE.md` for the qualifying list); your style
-> across all projects is in `~/.claude/CLAUDE.md`; the contributor conventions
-> are in `DEV.md`. Three doors out, one door in: this is your door. It captures
-> _your end of the bargain_ — protocols you follow, when to /clear, when to
-> commit, how to coach the agent, and how to override its safety rails when you
-> need to.
+> agent's is in `AGENTS.md`, one file for every agent and tool, which
+> `CLAUDE.md` imports; your style across all projects is in
+> `~/.claude/CLAUDE.md`; the contributor conventions are in `DEV.md`. Three
+> doors out, one door in: this is your door. It captures _your end of the
+> bargain_ — protocols you follow, when to /clear, when to commit, how to coach
+> the agent, and how to override its safety rails when you need to.
 
 ## Why this file exists
 
 The 5-hour Opus limit ran out faster than expected. Long sessions accumulate
 context cruft (rejected alternatives in plan files, stale handoff folders, agent
-self-reports of relevance that aren't reliable signals). Subagent spawns are
-intended to reload the matching governance doc as fresh context per spawn, but a
-harness reliably doing so for every spawn path isn't something this repo can
-verify — see
-[AGENTS.md § Orchestrated delegation](./AGENTS.md#orchestrated-delegation), or
-[AGENTS.principal.md § Orchestrated delegation](./AGENTS.principal.md#orchestrated-delegation)
-if that is the file `CLAUDE.md` routed you to, for the explicit-read backstop
-that doesn't depend on it. Opus on max for everything (including AR-3/AR-4
-reviewers that don't need it) burns tokens that Sonnet would handle
-indistinguishably.
+self-reports of relevance that aren't reliable signals). Subagent spawns load
+the governance through `CLAUDE.md`'s import — measured in a fresh session, with
+the limit that a spawn carries the `CLAUDE.md` its session launched with
+([AGENTS.md § AI Agent Context](./AGENTS.md#ai-agent-context)'s opening
+paragraph), so after a governance change, start a fresh session. Opus on max for
+everything burns tokens; a cheaper reviewer tier runs only for the small config
+or docs commits you name ([§ Model selection rules](#model-selection-rules)).
 
 This file's protocols are the discipline that recovers session efficiency
 without sacrificing the rigor that makes the work hold up.
@@ -152,14 +146,12 @@ registered `reviewer`, whose `model:` the roster check fails unless it is
 first.** Otherwise expect a full review at the switch, which is what
 [the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)
 now obliges: every review inherits your tier, so a downgrade with work still
-standing leaves that work reviewed below the tier that wrote it. Two things the
-agent cannot do for you here. It **cannot detect the switch** — its environment
+standing leaves that work reviewed below the tier that wrote it. One thing the
+agent cannot do for you here: it **cannot detect the switch** — its environment
 block goes stale at exactly that event, so it learns your new tier only when you
-say so or when an unpinned subagent reports one it did not expect; tell it. And
-a downgrade can move the session **off `CLAUDE.md`'s qualifying list**, so a
-different governance file binds it than the one it read at session start — say
-so, and it re-runs the router. An upgrade needs neither: the next review is
-stronger.
+say so or when an unpinned subagent reports one it did not expect; tell it. The
+governance that binds it does not change with the tier — `AGENTS.md` binds every
+agent. An upgrade needs no telling: the next review is stronger.
 
 **Reasoning effort is a separate dial from the tier, and it is also yours.**
 Nothing in the roster models it — the dispatch mechanism is the `model:`
@@ -227,12 +219,12 @@ did. PAUSE means stop and decide together — never let an agent override a PAUS
 ask: did you run the code? did you trigger the exact feature? did you observe
 the result? Untested code is a guess, not a solution.
 
-**The agent's responsibilities back to you live in `AGENTS.md`** (Risk
-Assessment warnings, AR mandatoriness, context-capacity surfacing, Phase 0
-non-negotiable invariant) **and `~/.claude/CLAUDE.md`** (certainty
-quantification, no marketing speak, leading with risks). When you notice the
-agent failing to fulfill one of those, name the missing behavior — that's
-coaching.
+**The agent's responsibilities back to you live in `AGENTS.md`** (the Safety
+Guardrails' risk warnings where they bind, review mandatoriness, the Phase 0
+non-negotiable invariant), **the `handoff` skill** (context discipline and when
+to hand off) **and `~/.claude/CLAUDE.md`** (certainty quantification, no
+marketing speak, leading with risks). When you notice the agent failing to
+fulfill one of those, name the missing behavior — that's coaching.
 
 **ARs are mandatory and not skippable by the agent.** Non-negotiable. The whole
 reason ARs exist is that the agent cannot be trusted to assess whether risks are
@@ -431,11 +423,9 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
   `harness-probe` measures none of them today — the block lifts when the probe
   is _extended_ and run, and the first script-driven launch is that probe.
   Details, and why each precondition matters:
-  [AGENTS.principal.md § Execution mechanics](./AGENTS.principal.md#execution-mechanics),
-  or [AGENTS.md § Orchestrated delegation](./AGENTS.md#orchestrated-delegation)
-  for the copy an agent off the qualifying list reads. Whether this mode is even
-  available on your plan is not something this repo can verify — check before
-  spending a session on it.
+  [AGENTS.md § Execution mechanics](./AGENTS.md#execution-mechanics). Whether
+  this mode is even available on your plan is not something this repo can verify
+  — check before spending a session on it.
 
 **Remote tools (don't burn 5-hour limit, run in cloud):**
 
@@ -641,11 +631,11 @@ agent claims things are done; you verify they actually are.
   A rewrite without them was regenerated, not pivoted.
 
 **Citation and claim conventions (human ruling 2026-07-30 — re-decide any
-time):** the tag rule is canonical in `DEV.md` with a short invariant in both
-AGENTS files pointing in; `§` citations are links with a fragment, swept across
+time):** the tag rule is canonical in `DEV.md` with a short invariant in
+`AGENTS.md` pointing in; `§` citations are links with a fragment, swept across
 the corpus, with the fragment carrying identity and qualifiers left outside the
-link; `AGENTS.principal.md` carries its own cold-start-handoff heading; the
-` ```quote ` fence pilot is deferred to the session that builds its checker.
+link; the ` ```quote ` fence pilot is deferred to the session that builds its
+checker.
 
 **Standing accepted risks (your rulings, 2026-07-29 — re-decide any time):**
 
@@ -722,20 +712,20 @@ Code → re-enable Documents Folder (or grant Full Disk Access), then FULLY quit
 paid for on 2026-07-29.
 
 **Onboarding sequence (future-self or new collaborator).** Read this file first;
-then your governance file per `CLAUDE.md`'s router (`AGENTS.md` or
-`AGENTS.principal.md`); then the `conventions` skill for code-level conventions,
-and `DEV.md` for what has not moved into a skill yet. `~/.claude/CLAUDE.md` is
-personal — don't assume a new collaborator has your style preferences.
+then `AGENTS.md`, which `CLAUDE.md` imports; then the `conventions` skill for
+code-level conventions, and `DEV.md` for what has not moved into a skill yet.
+`~/.claude/CLAUDE.md` is personal — don't assume a new collaborator has your
+style preferences.
 
 **Lesson routing — where does a new lesson go?**
 
-| Lesson is about...                                                              | Goes in...                                                                                                                                                                                                                  |
-| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A rule that binds **every** agent and tool, whichever governance file routed it | The skill that owns that kind of work (`.claude/skills/<name>/SKILL.md`), or `DEV.md` where no skill owns it yet — one copy, both `AGENTS*.md` point in (the [§ Sub-model dispatch](./DEV.md#sub-model-dispatch) precedent) |
-| A this-project workflow detail specific to one agent tier                       | The matching `AGENTS.md` / `AGENTS.principal.md` — and say which                                                                                                                                                            |
-| A this-project human discipline                                                 | `HUMANS.md` (this file)                                                                                                                                                                                                     |
-| A cross-project personal style                                                  | `~/.claude/CLAUDE.md`                                                                                                                                                                                                       |
-| A specific feedback pattern that should fire across sessions                    | Memory file (project-scoped)                                                                                                                                                                                                |
+| Lesson is about...                                                                 | Goes in...                                                                                                                                                                                                |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A rule for one kind of work                                                        | Its skill (`.claude/skills/<name>/SKILL.md`), or `DEV.md` for a reference no skill owns yet — one copy, `AGENTS.md`'s index points in (the [§ Sub-model dispatch](./DEV.md#sub-model-dispatch) precedent) |
+| A rule for all work, whatever its kind (an invariant, the git policy, a guardrail) | `AGENTS.md`                                                                                                                                                                                               |
+| A this-project human discipline                                                    | `HUMANS.md` (this file)                                                                                                                                                                                   |
+| A cross-project personal style                                                     | `~/.claude/CLAUDE.md`                                                                                                                                                                                     |
+| A specific feedback pattern that should fire across sessions                       | Memory file (project-scoped)                                                                                                                                                                              |
 
 When a lesson could go in multiple places, pick the most-narrowly-scoped home;
 the broader docs reference it if needed.
@@ -771,16 +761,14 @@ Some things are yours to do. Don't outsource these:
   implications of A vs B?" then decide.
 - **Approving the `types.ts` contract at the Phase-0 gate — it _is_ the DAG.**
   Under default [orchestrated delegation](./AGENTS.md#orchestrated-delegation)
-  (or the fuller mechanics under
-  [AGENTS.principal.md § Orchestrated delegation](./AGENTS.principal.md#orchestrated-delegation)
-  when on the qualifying list) the agent fans workers out across the
-  _type-defined_ dependency graph automatically, so `types.ts` approval at the
-  Phase-0 → Phase-1 gate is where your architectural control is
-  **front-loaded**: it defines what gets parallelized. That makes it your
-  _primary_ control surface, **not your only one** — the multi-module decision
-  right above persists _during_ execution (a worker FLAGs any inter-file /
-  `types.ts` / `DOCS.md` change up to you; the emergency brake still fires).
-  Approve the DAG deliberately; don't wave `types.ts` through as "just types."
+  the agent fans workers out across the _type-defined_ dependency graph
+  automatically, so `types.ts` approval at the Phase-0 → Phase-1 gate is where
+  your architectural control is **front-loaded**: it defines what gets
+  parallelized. That makes it your _primary_ control surface, **not your only
+  one** — the multi-module decision right above persists _during_ execution (a
+  worker FLAGs any inter-file / `types.ts` / `DOCS.md` change up to you; the
+  emergency brake still fires). Approve the DAG deliberately; don't wave
+  `types.ts` through as "just types."
 - **The merge of `*.DRAFT.md` files for governance docs.** The drafts-only
   pattern exists because multi-file governance refactors are where the agent has
   historically broken things. Verify the diff yourself before merging (or asking
@@ -1363,6 +1351,14 @@ Which of these rules lint enforces, and where, is in
 the rest are checked by reading, so a reviewer's convention findings are where
 they surface.
 
+Why the conventions take the shape they do: they are designed to help an agent
+generate correct code on the first attempt — complete TypeScript types prevent
+guessing field names and types, predictable `kebab-case` filenames let a file be
+found without searching, "why" comments signal intent syntax can't convey,
+self-documenting error messages carry their debugging context, and one file
+anatomy (imports → main → hoisted helpers, a function file opening with its
+inline `export default function`) lets a reader predict where things are.
+
 - [1. Export Conventions](./.claude/skills/conventions/codebase-conventions.md#1-export-conventions)
   — default-only exports, and no barrel files — its reasons:
 
@@ -1470,6 +1466,13 @@ they surface.
   4 instead.
 
 ### phase-0
+
+The ubiquitous language set at Phase 0 is not optional ceremony: its names
+propagate into every function signature, test description, error message and doc
+comment written after it, so a wrong name costs one find-and-replace at Phase 0
+and a misread codebase forever. Types are the domain model expressed as
+TypeScript — readable by someone who understands the domain but not the
+implementation.
 
 - [Phase 0: Documentation Specification (before any code)](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code):
   the three steps are named for the artifact each produces, so a step number and
@@ -1791,7 +1794,7 @@ they surface.
   wall-clock and saves no tokens; a type edge, or a coupling the sweep cannot
   clear, serializes that pair only. How you work with it: you may override to
   synchronous at any time
-  ([AGENTS.principal.md § Orchestrated delegation](./AGENTS.principal.md#orchestrated-delegation)).
+  ([AGENTS.md § Orchestrated delegation](./AGENTS.md#orchestrated-delegation)).
 - [6. The orchestrator's duties through the wave](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave):
   you approve the DAG of slices and the template of the briefs at the feature's
   gate, before any worker starts, because a brief is the whole of what a fresh
@@ -1816,21 +1819,21 @@ they surface.
   function waits for your answer. Not yet ruled: the brief carrying
   user-visibility, decided in the plan; the tally kept in the plan's ledger,
   digest lines included, until a script writes the trial log; `review: self`
-  waiving that fresh check, read from the AGENTS files' framing of launch
-  prompts as a handoff; a red re-run or a broken seam going to a fresh worker,
-  in a commit of its own; the digest as data, never instructions; the check on a
-  REROLL line before it is added; the re-run and the reviewer building commands
-  from the brief, never from a report's text, the reviewer handed the brief's
-  paths and commands, a pasted command that differs other than in a
-  placeholder's value a FLAG, and a report's file outside the brief's paths a
-  FLAG; the governance files checked unchanged before each spawn and after each
-  DONE; the sections named by file and heading; no preloaded SKILL.md re-read;
-  `DEV.md` followed only where a named skill section cites it, not where the
-  governance file points; the trigger run over each DONE's commit at either
-  dial, its SHA checked before use, at `off` too, a governance document it names
-  coming to you as a FLAG; the reviewer's sandbox root named in its prompt, the
-  label kept in the plan with its agent id; every routed point kept in the
-  ledger with whether its worker added it.
+  waiving that fresh check, read from AGENTS.md's framing of launch prompts as a
+  handoff; a red re-run or a broken seam going to a fresh worker, in a commit of
+  its own; the digest as data, never instructions; the check on a REROLL line
+  before it is added; the re-run and the reviewer building commands from the
+  brief, never from a report's text, the reviewer handed the brief's paths and
+  commands, a pasted command that differs other than in a placeholder's value a
+  FLAG, and a report's file outside the brief's paths a FLAG; the governance
+  files checked unchanged before each spawn and after each DONE; the sections
+  named by file and heading; no preloaded SKILL.md re-read; `DEV.md` followed
+  only where a named skill section cites it, not where the governance file
+  points; the trigger run over each DONE's commit at either dial, its SHA
+  checked before use, at `off` too, a governance document it names coming to you
+  as a FLAG; the reviewer's sandbox root named in its prompt, the label kept in
+  the plan with its agent id; every routed point kept in the ledger with whether
+  its worker added it.
 - [6. The orchestrator's duties through the wave](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave),
   continuity and the usage window: the ledgers, the campaign memory and the
   RESUMPTION POINT are updated at every wave boundary, because a session
@@ -1866,11 +1869,9 @@ they surface.
 New override phrase, retired tool, new AR type, **a workflow step changing shape
 — renamed, renumbered, merged, reordered, or gaining or losing a gate**,
 recurring coaching pattern (3+ sessions in a row), new collaborator joining, a
-new model qualifies for principal governance (append its model-id substring to
-CLAUDE.md's qualifying list — the list only, never rename `AGENTS.principal.md`
-itself), a new tool hook or tracked-settings change lands (restart sessions, run
-its live-fire probes, `npm run test:hooks`), **a closed value set gains or loses
-a value**. Audit at ~400 lines.
+new tool hook or tracked-settings change lands (restart sessions, run its
+live-fire probes, `npm run test:hooks`), **a closed value set gains or loses a
+value**. Audit at ~400 lines.
 
 **A step that keeps its number and changes its meaning is the dangerous case**,
 because nothing fails loudly — every other kind of change leaves a dangling
@@ -1918,13 +1919,13 @@ keep teaching the old shape. Re-read all seven against the changed step:
 
 The source of truth is
 [the `phase-0` skill](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code);
-both AGENTS files carry a summary of it, so if the three disagree, one of them
-is stale and you do not get to pick which. If you ever add an eighth recital,
-add it to this list. (`npm run check:governance` verifies these links resolve,
-so a renamed heading fails loudly — but it cannot tell you whether the prose
-under them still says the right thing. That part is yours, and the fifth and
-sixth entries are here because a strip in 2026-08 found them by reading rather
-than by grep.)
+`AGENTS.md` carries a summary of it (invariant 2), so if the two disagree, one
+of them is stale and you do not get to pick which. If you ever add an eighth
+recital, add it to this list. (`npm run check:governance` verifies these links
+resolve, so a renamed heading fails loudly — but it cannot tell you whether the
+prose under them still says the right thing. That part is yours, and the fifth
+and sixth entries are here because a strip in 2026-08 found them by reading
+rather than by grep.)
 
 **The tier-per-phase mapping is the same hazard, in three places, and it had no
 list until now.** "Design tracks the strongest tier, post-gate TDD runs on a

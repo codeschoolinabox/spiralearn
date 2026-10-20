@@ -516,13 +516,13 @@ trigger spawns nothing. Each list above gains an entry the first time such a
 file appears, not in advance; the entries already listed stay.
 
 A commit that touches a governance document — the skills and agent definitions
-under `.claude/`, `.claude/README.md`, `CLAUDE.md`, the AGENTS files, `DEV.md`
-and `HUMANS.md` — and meets none of these gets no pass of its own, the human's
-rule: its [checklist 6](./checklists.md#6-docs-and-governance) review, run by a
-fresh registered `reviewer` whatever the `review` dial says, carries the
-security item, and, at `diff` or `trace`, the session's review and the coverage
-check before a push still read it. The trigger below still runs on every commit,
-at `off` too, since only its run shows that none of these fires.
+under `.claude/`, `.claude/README.md`, `CLAUDE.md`, `AGENTS*.md`, `DEV.md` and
+`HUMANS.md` — and meets none of these gets no pass of its own, the human's rule:
+its [checklist 6](./checklists.md#6-docs-and-governance) review, run by a fresh
+registered `reviewer` whatever the `review` dial says, carries the security
+item, and, at `diff` or `trace`, the session's review and the coverage check
+before a push still read it. The trigger below still runs on every commit, at
+`off` too, since only its run shows that none of these fires.
 
 The trigger is a script, `npm run check:security-trigger`, whose lists are the
 canonical copy of these — with the entries later rulings added, the symlink and
@@ -702,8 +702,8 @@ Checklist:
 Paths: `scripts/**`, `.claude/**`, `.husky/**`, `.vscode/**`, and the files that
 define the quality gates: `eslint.config.mjs`, `eslint.fix.config.mjs`,
 `eslint-rules/**`, `vitest.config.ts`, `vitest.workspace.ts`,
-`stryker.config.mjs`, `CLAUDE.md`, `AGENTS.md`, `AGENTS.principal.md`, `DEV.md`.
-A path no other model names falls here too.
+`stryker.config.mjs`, `CLAUDE.md`, `AGENTS*.md`, `DEV.md`. A path no other model
+names falls here too.
 
 - **What runs where.** Node scripts, git hooks and Claude Code hooks run on
   maintainers' machines with their privileges; agents run shell commands through
@@ -974,7 +974,7 @@ reaches:
 - every claim is no wider than the command behind it — an "every", an "all" or a
   count covers only what the command measured;
 - the rule's key terms are searched for across the sibling skills, the agent
-  definitions and both AGENTS files
+  definitions and `AGENTS.md`
   (`git grep -n -F -e "$term" -- .claude/skills .claude/agents 'AGENTS*.md'`,
   the term held in a shell variable), and each hit is re-read for a sentence the
   change contradicts or makes false;

@@ -17,15 +17,14 @@ function's one-shot cluster, run under the dials and committed green. This file
 restates only what your context cannot be assumed to carry; everything else is a
 pointer you follow.
 
-**First act — governance.** Read the repo-root `CLAUDE.md` router, check your
-own model id against its qualifying list, read whichever governance file it
-selects END TO END, then only the skill sections your brief names — the
-`one-shot`, `conventions` and `commit` SKILL.md files your definition preloads
-are already in your context and are not re-read unless your context lacks one
-(below) — and `DEV.md` only where one of those sections cites it. The explicit
-read is the contract: whether the router text auto-loads into a spawned worker's
-context varies by harness (measured present 2026-07-29, absent 2026-07-28) —
-never assume it reached you.
+**First act — what to read.** `AGENTS.md` is already in your context through
+`CLAUDE.md`'s import, and is not re-read — unless your brief names the
+working-tree `AGENTS.md` to read (a session that changed it after launch,
+`AGENTS.md`'s opening paragraph), which you then read first. Read only the skill
+sections your brief names — the `one-shot`, `conventions` and `commit` SKILL.md
+files your definition preloads are already in your context and are not re-read
+unless your context lacks one (below) — and `DEV.md` only where one of those
+sections cites it.
 
 **Your brief.** The orchestrator's launch prompt carries the module
 README/DOCS/types paths, your cluster contract, and the measured foreign-debt
@@ -54,11 +53,11 @@ SHA + message).
 committed (green-but-unverified is BLOCKED). BLOCKED = you cannot finish — say
 exactly why and what you need. FLAG = each case
 [the `one-shot` skill § Reports](../skills/one-shot/SKILL.md#reports) lists, an
-inter-file contract boundary (the two-tier autonomy rule in your governance
-file) and a suspected cross-subtree coupling among them (a change to the types
-or the DOCS sketch still needs the human's approval) — report it, never resolve
-it yourself.
+inter-file contract boundary (the two-tier autonomy rule, AGENTS.md § Two-Tier
+Autonomy) and a suspected cross-subtree coupling among them (a change to the
+types or the DOCS sketch still needs the human's approval) — report it, never
+resolve it yourself.
 
 **Migration hole, stated plainly:** this contract covers nothing until an
 orchestrator spawns you by name (`subagent_type: tdd-worker`). Orchestrators
-discover this agent via the AGENTS files' § Orchestrated delegation.
+discover this agent via AGENTS.md's § Orchestrated delegation.

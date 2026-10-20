@@ -11,9 +11,8 @@ description:
 
 ## Shared-worktree commit form
 
-Canonical for **every** agent and tool that commits here, whichever governance
-file routed it — this worktree is shared, and concurrent sessions stage into the
-same index.
+Canonical for **every** agent and tool that commits here — this worktree is
+shared, and concurrent sessions stage into the same index.
 
 - **Concurrent commits share one worktree — commit with a pathspec.** Stage and
   commit in ONE shell invocation, so a peer's `git add` cannot land between your
@@ -49,9 +48,7 @@ same index.
   setting `HUSKY` or `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`,
   `git stash` (any form) and index sweeps (`git add -A`/`-u`/`.`) are denied by
   the governance-guard — see
-  [AGENTS.md § Git: Additive Actions Only](../../../AGENTS.md#git-additive-actions-only),
-  or [AGENTS.principal.md § Git Policy](../../../AGENTS.principal.md#git-policy)
-  if that is the file `CLAUDE.md` routed you to.
+  [AGENTS.md § Git Policy](../../../AGENTS.md#git-policy).
 - **This rule has copies, and none is kept in sync.** Launch briefs under
   `.planning-handoffs/` and `START-HERE-*.md` carry their own paraphrases and
   several still teach the retired "staged diff must be exclusively yours"

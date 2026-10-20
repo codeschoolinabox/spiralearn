@@ -28,8 +28,10 @@ the review points routed to it from Phase 0
 and an attempt digest — empty at first, one line per earlier attempt;
 [the `fanout` skill § 3](../fanout/SKILL.md#3-every-brief-is-a-cold-start) and
 [§ 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave) give the
-full list. Each function ends in one commit; the orchestrator's own commits come
-after the last DONE (§ After the last DONE).
+full list. The worker runs on Sonnet, its definition's `model: sonnet` pin,
+while step 9's `reviewer` inherits the session's tier — the human's rule. Each
+function ends in one commit; the orchestrator's own commits come after the last
+DONE (§ After the last DONE).
 
 At `ddd: off` — the lite Phase 0 — the artifacts are the types, the stubs and
 the tests, and there is no README or DOCS sketch: the brief carries no paths for
@@ -77,9 +79,13 @@ set.
 9. **The review.** First the worker runs
    [checklist 4](../adversarial-review/checklists.md#4-code) on its own work, at
    either dial — self-review stays in the loop — and stages each of its own
-   paths that exists, each named (`git add -- <those paths>`). At `review: self`
-   that run is the review: unless the work is at `security: off`, the worker
-   runs the per-commit security trigger over its staged paths,
+   paths that exists, each named (`git add -- <those paths>`). A worker whose
+   brief says step 9 runs as at `fresh` — a tier below its session's, the Sonnet
+   pin, decided by the orchestrator — treats `review: self` as `fresh` at this
+   step, the human's interim rule until the S7 trial measures what its own run
+   misses. At `review: self` that run is the review: unless the work is at
+   `security: off`, the worker runs the per-commit security trigger over its
+   staged paths,
    `npm run check:security-trigger -- -- <each of its staged paths, quoted>`
    ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)),
    and, where it fires — a reason it prints (exit 3), a run that could not
@@ -222,6 +228,9 @@ own file beside its `tests/` folder.
 
 ## Reports
 
+Every report opens with a `Model:` line — the model id the worker ran as, or
+UNDETERMINED, never guessed; a REROLL's one line is the one after it.
+
 - **DONE** — verified and committed: the full SHA, the `signal:` lines the
   cluster closed, each added test with what it caught and the sentence it cites,
   each point declined, with its reason, each routed point added or not, and each
@@ -310,7 +319,8 @@ step 4's coverage run deletes its reports directory before it writes — and
   it is read from the provider's source, which counts a function called when its
   opening line is ignored, and not measured; until S5's `verify:unit` report
   checks hint reasons, the review is the only check of them, and at
-  `review: self` the worker's own.
+  `review: self` the worker's own — but for a worker below its session's tier,
+  whose step 9 runs as at `fresh`.
 
 - **Step 8** — `MUTATE_TESTS=<dir>/tests/<name>.test.ts npm run test:mutate`. It
   mutates `<dir>/<name>.*` and runs only that test file, so the property tests

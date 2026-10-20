@@ -59,15 +59,16 @@ the swap two keystrokes. That message MUST contain all three of:
 
 1. **Exactly what to do next, including the model.** Open a fresh session (or
    `/clear`), select the NAMED model — design phases track the strongest
-   available tier, post-gate TDD runs on a cheaper one; write the model's actual
-   name, never "a strong one" — and note which gates the human will hold in the
-   next phase. **If it is a downgrade, name what it costs in the same breath**:
-   the registered `reviewer`, which runs every review an agent spawns, carries
-   no model pin, so every review inherits the tier you just named
-   (`DEV.md § Sub-model dispatch`) — except a review's own cheaper tier, which
-   runs only where the human names one for a small config or docs commit's
-   checklist 6 review. A cheaper session tier is yours to recommend; a silent
-   one is not.
+   available tier; post-gate TDD's workers run on Sonnet by the `tdd-worker` pin
+   while the session stays at the tier its reviews are to run at, not a cheaper
+   one for the workers' sake; write the model's actual name, never "a strong
+   one" — and note which gates the human will hold in the next phase. **If it is
+   a downgrade, name what it costs in the same breath**: the registered
+   `reviewer`, which runs every review an agent spawns, carries no model pin, so
+   every review inherits the tier you just named (`DEV.md § Sub-model dispatch`)
+   — except a review's own cheaper tier, which runs only where the human names
+   one for a small config or docs commit's checklist 6 review. A cheaper session
+   tier is yours to recommend; a silent one is not.
 2. **The validated launch prompt, printed verbatim in a fenced markdown block in
    the chat**, ready to copy-paste as the new session's first message. Print the
    POST-validation version — the one the context-free agent's must-fix findings

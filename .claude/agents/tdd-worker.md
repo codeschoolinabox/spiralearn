@@ -4,6 +4,7 @@ description:
   Owns one function's one-shot cluster inside an orchestrated fan-out — pathspec
   commits, DONE/BLOCKED/FLAG reporting.
 tools: '*'
+model: sonnet
 skills:
   - one-shot
   - conventions

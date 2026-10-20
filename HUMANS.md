@@ -110,7 +110,10 @@ quality cliff is small or absent.
 
 - Post-gate TDD increment work (the phase boundary, not a judgment about how
   clear the path looks — that judgment is the self-classification
-  [DEV.md § ceremony](./DEV.md#ceremony) distrusts)
+  [DEV.md § ceremony](./DEV.md#ceremony) distrusts) — its workers, by the
+  registered `tdd-worker`'s pin, your rule; the session itself stays at the tier
+  its reviews are to run at — every review it spawns inherits it — not a cheaper
+  one for the workers' sake, which saves nothing on them
 - Lint / format cleanup
 - Single-file fixes
 - Routine doc edits inside an established structure
@@ -1274,6 +1277,20 @@ that section gives the lookups.
   repo's probe workers, asked to quote their own definition;
   `.claude/README.md`'s turn test]. Not yet ruled: a worker whose context lacks
   a listed skill loads it itself, because a harness may not serve the preload.
+- [`.claude/agents/tdd-worker.md`](./.claude/agents/tdd-worker.md) pins
+  `model: sonnet`, your rule, because a one-shot runs against a written suite,
+  100% coverage, at `tests: full` Stryker, and a checklist 4 review at your
+  session's tier — at `review: self` too, where step 9 still runs as at `fresh`,
+  your interim rule until S7's shadow run measures what a Sonnet worker's own
+  review misses — so a weaker worker shows up as more rerolls or BLOCKED
+  reports, a cost, while every review keeps inheriting your session's tier, the
+  capability edge kept at the gate; Sonnet 5.5 costs half of Opus 5.5 per token.
+  The one thing no review reads at step 9 is a point the worker declines; the
+  full review reads it from the ledger. How you work with it: every report opens
+  with a `Model:` line, and the trial log compares rerolls, rounds and tokens
+  against the Opus worker history; whether the worker takes the session's effort
+  is unmeasured. Not yet ruled: the `Model:` line on a BLOCKED or FLAG report,
+  beyond the DONE your rule names; the spawner passing no `model` to a worker.
 
 ### commit
 
@@ -1938,8 +1955,9 @@ and sixth entries are here because a strip in 2026-08 found them by reading
 rather than by grep.)
 
 **The tier-per-phase mapping is the same hazard, in three places, and it had no
-list until now.** "Design tracks the strongest tier, post-gate TDD runs on a
-cheaper one" appears in:
+list until now.** "Design tracks the strongest tier; post-gate TDD's workers run
+on Sonnet by the `tdd-worker` pin while the session stays at its reviews' tier"
+appears in:
 
 - [§ Model selection rules](#model-selection-rules) — the copy that **owns** it;
   the other two must not disagree with this one;

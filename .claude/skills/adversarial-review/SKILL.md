@@ -859,7 +859,10 @@ A review node runs at the `review` dial:
   governance document, and the review of a node whose commit the per-commit
   trigger fires on at `diff` or `trace`, which a fresh registered `reviewer`
   runs
-  ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
+  ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)),
+  and step 9 of a worker running on a tier below its session's, which runs as at
+  `fresh`
+  ([the `one-shot` skill § The cluster](../one-shot/SKILL.md#the-cluster)).
 
 It runs after the node's deterministic checks pass and, at every node but the
 full review, the author's pre-review sweep and checklist

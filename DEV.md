@@ -1487,7 +1487,15 @@ review, the spawner passes that `model` and the review line names it, for the
 commits the human names and no others
 ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
 the reasoning from "this commit is small" to that tier is the human's, never
-yours (below).
+yours (below). The worker is the other way round: the registered `tdd-worker`
+pins `model: sonnet` in its frontmatter, the human's rule. A one-shot is bounded
+by its Phase 0 suite, its coverage gate, at `tests: full` Stryker, and a
+checklist 4 review at the session's tier — at `review: self` too, where step 9
+still runs as at `fresh`, the human's interim rule until the S7 trial measures
+it — so a weaker worker shows up as rerolls and BLOCKED reports, a cost; what no
+review at step 9 reads is a point the worker declines, which the full review
+reads from the ledger. A spawner passes no `model` to a worker either
+([the `one-shot` skill § Who runs it](./.claude/skills/one-shot/SKILL.md#who-runs-it)).
 
 Current roster (mirrors the frontmatter; if they ever diverge, the frontmatter
 wins):

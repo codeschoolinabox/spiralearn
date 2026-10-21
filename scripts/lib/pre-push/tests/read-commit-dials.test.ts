@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import readCommitDials from '../read-commit-dials.mjs';
 
-describe.skip('readCommitDials', () => {
+describe('readCommitDials', () => {
 	describe('zero', () => {
 		it('an empty body → no-settings-line', () => {
 			expect(readCommitDials([])).toEqual({ kind: 'no-settings-line' });
@@ -93,6 +93,26 @@ describe.skip('readCommitDials', () => {
 					'work: software · twin-doc: none · security: diff · prospective',
 				]),
 			).toEqual({ kind: 'no-level' });
+		});
+
+		it("an unfinished work: line with a ceremony key, then a complete one in its paragraph → the counted line's reading, not retired (merge blocker (a))", () => {
+			expect(
+				readCommitDials([
+					'work: draft · twin-doc: none · ceremony: full',
+					'work: software · twin-doc: none · security: trace · prospective',
+				]),
+			).toEqual({ kind: 'level', level: 'trace' });
+		});
+
+		it('a complete settings line, then unfinished start lines either side of a prose line → one line, its level (a prose line starts no count)', () => {
+			expect(
+				readCommitDials([
+					line('trace'),
+					'work: draft',
+					'what changed and why.',
+					'work: draft again',
+				]),
+			).toEqual({ kind: 'level', level: 'trace' });
 		});
 	});
 

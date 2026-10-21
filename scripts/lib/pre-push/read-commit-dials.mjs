@@ -27,11 +27,67 @@
  * @typedef {import('./types.mjs').DialReading} DialReading
  */
 
+import findSettingsLine from '../check-commit-message/find-settings-line.mjs';
+
 /**
- * @param {readonly string[]} _body A cleaned message's body
+ * @param {readonly string[]} body A cleaned message's body
  *   (`cleanMessage(…).body`).
  * @returns {DialReading}
  */
-export default function readCommitDials(_body) {
-	throw new Error('readCommitDials: not implemented');
+export default function readCommitDials(body) {
+	const lines = [...body];
+	const settingsLines = findSettingsLines(lines);
+
+	if (settingsLines.length === 0) return { kind: 'no-settings-line' };
+	if (settingsLines.length > 1) return { kind: 'several' };
+	if (CEREMONY_KEY.test(settingsLines[0])) return { kind: 'retired' };
+
+	// A line was counted, so the whole body's first recognized line exists too.
+	return readLevel(/** @type {string} */ (findSettingsLine(lines)));
+}
+
+const START_KEY = 'work:';
+
+// The separator before the key is what makes it whole, so `preceremony:` and
+// `nosecurity:` are no keys; the lookbehind keeps the separator out of the
+// match, so the value is read from just after the colon.
+const CEREMONY_KEY = /[·,;\s]ceremony:/;
+const SECURITY_KEY = /(?<=[·,;\s])security:/g;
+
+// A value ends at the next separator or whitespace.
+const VALUE_END = /[·,;\s]/;
+
+/**
+ * @param {string[]} body
+ * @returns {string[]} Every recognized settings line, in body order: each
+ *   start line is handed to `findSettingsLine` with only the lines up to the
+ *   next start line.
+ */
+function findSettingsLines(body) {
+	const startIndexes = body.flatMap((line, index) =>
+		line.trimStart().startsWith(START_KEY) ? [index] : [],
+	);
+
+	return startIndexes
+		.map((start, position) =>
+			findSettingsLine(body.slice(start, startIndexes[position + 1])),
+		)
+		.filter((line) => line !== null);
+}
+
+/**
+ * @param {string} settingsLine The first recognized line of the whole body.
+ * @returns {DialReading}
+ */
+function readLevel(settingsLine) {
+	const keys = [...settingsLine.matchAll(SECURITY_KEY)];
+	if (keys.length === 0) return { kind: 'level', level: 'off' };
+	if (keys.length > 1) return { kind: 'no-level' };
+
+	const [key] = keys;
+	const afterKey = settingsLine.slice(key.index + key[0].length);
+	const [value] = afterKey.trimStart().split(VALUE_END);
+	if (value === 'off' || value === 'diff' || value === 'trace')
+		return { kind: 'level', level: value };
+	return { kind: 'no-level' };
 }

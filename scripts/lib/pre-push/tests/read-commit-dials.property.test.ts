@@ -27,7 +27,7 @@ const LINES = [
 	'> work: software · twin-doc: none · security: trace · prospective',
 ];
 
-describe.skip('readCommitDials', () => {
+describe('readCommitDials', () => {
 	it("reads any body of these lines as the commit-message hook's own checks read it", () => {
 		fc.assert(
 			fc.property(

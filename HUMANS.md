@@ -1056,28 +1056,28 @@ that section gives the lookups.
   the trigger on the brief's paths as staged, and a worker at `review: self`
   reporting BLOCKED — SECURITY where it fires, unless at `security: off`;
   `git diff --quiet` and an empty untracked list opening a commit; the gaps the
-  skill lists as not yet closed, left until a pre-push check exists; a path git
-  renders as binary, and any `.gitattributes`, as triggers; `.claude/README.md`
-  and HUMANS.md among the governance documents, though you run the commands
-  HUMANS.md gives; checklist 6's security item as worded; a line below a SHA's
-  recorded level covering it only where you changed the level, your ruling
-  cited; the session's review, where you set a level, before the full review; a
-  session's review naming its SHAs one by one, a range only where the range
-  holds no other work's commits; lines from before this rule listed for you; a
-  SHA checked as one whose settings line carries no `ceremony:` key, every
-  commit since `ceremony` retired, or that a session run under the dials names
-  in its SHA list, kept in the session's plan or handoff; an uncovered SHA
-  reviewed at the level its own body records; a committed SHA's trigger run with
-  `--sha <sha>`; the coverage verdict and its reviews' lines in the
-  ready-to-push message and the next commit's body; until a pre-push check binds
-  a pass's line to the content committed, nothing beyond `git diff --quiet`; on
-  the lite path, the types and stubs carrying the Phase 0 question; the coverage
-  check reviewing every SHA at `diff` or `trace` whose settings line carries no
-  `ceremony:` key, and listing every other one for you — at `off`, only those
-  the trigger fires on; the design challenge's form of the Phase 0 question,
-  over the README; the focus areas' security bullets still running at
-  `security: off`, in the reviews that read them; no general-purpose fallback
-  for a security review.
+  skill lists as not yet closed, which the push coverage check closes none of; a
+  path git renders as binary, and any `.gitattributes`, as triggers;
+  `.claude/README.md` and HUMANS.md among the governance documents, though you
+  run the commands HUMANS.md gives; checklist 6's security item as worded; a
+  line below a SHA's recorded level covering it only where you changed the
+  level, your ruling cited; the session's review, where you set a level, before
+  the full review; a session's review naming its SHAs one by one, a range only
+  where the range holds no other work's commits; lines from before this rule
+  listed for you; a SHA checked as one whose settings line carries no
+  `ceremony:` key, every commit since `ceremony` retired, or that a session run
+  under the dials names in its SHA list, kept in the session's plan or handoff;
+  an uncovered SHA reviewed at the level its own body records; a committed SHA's
+  trigger run with `--sha <sha>`; the coverage verdict and its reviews' lines in
+  the ready-to-push message and the next commit's body; until a pre-push check
+  binds a pass's line to the content committed, nothing beyond
+  `git diff --quiet`; on the lite path, the types and stubs carrying the Phase 0
+  question; the coverage check reviewing every SHA at `diff` or `trace` whose
+  settings line carries no `ceremony:` key, and listing every other one for you
+  — at `off`, only those the trigger fires on; the design challenge's form of
+  the Phase 0 question, over the README; the focus areas' security bullets still
+  running at `security: off`, in the reviews that read them; no general-purpose
+  fallback for a security review.
 - [Implementation audit](./.claude/skills/adversarial-review/SKILL.md#implementation-audit),
   why twin-doc conformance is checked and what it cannot reach: a correct change
   and a change that fits the module's model are different things, and tests

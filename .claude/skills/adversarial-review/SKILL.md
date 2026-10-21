@@ -583,11 +583,16 @@ other SHA — a `ceremony:` key on its settings line, or no settings line — is
 listed for the human. The coverage check's verdict, and the lines of the reviews
 it runs, go in the message that tells the human the branch is ready and in the
 body of the next commit, which the next coverage check reads; a commit made only
-to carry them would itself be uncovered. Until a pre-push check does this, it
-runs by hand, and nothing beyond the opener above ties a pass's line to the
+to carry them would itself be uncovered. `npm run check:push-coverage` runs this
+coverage check over the commit bodies
+([scripts/README.md § Push coverage check](../../../scripts/README.md#push-coverage-check)):
+the author runs it by hand — no git hook runs it — and checks itself what it
+does not read: a session's SHA list, a ruling that changed a level, a session
+line naming a range; nothing beyond the opener above ties a pass's line to the
 content committed.
 
-Not yet closed, until a pre-push check exists (the trigger script's own list,
+Not yet closed — the push coverage check closes none of these (the trigger
+script's own list,
 [scripts/README.md § Security trigger](../../../scripts/README.md#security-trigger),
 names what it does not cover): the commit is not bound to the index state its
 pass read (`git ls-files -s`), and a reroll's reset leaves the failed attempt

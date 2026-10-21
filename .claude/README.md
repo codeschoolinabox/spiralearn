@@ -53,11 +53,13 @@ creation ([AGENTS.md § Git Policy](../AGENTS.md#git-policy)).
   ([scripts/README.md § Body-line checks](../scripts/README.md#body-line-checks)).
   The plugin itself is enabled in each user's own settings, not here.
 - **`hooks/`** — project tool hooks: the governance-guard (PreToolUse Bash,
-  deny-capable), the governance-advisory (PostToolUse Edit|Write, context-only —
-  relays the governance checker's findings for an edited corpus document, never
-  blocks); roster, ubiquitous language, and protocol in
-  [hooks/README.md](./hooks/README.md), architecture in
-  [hooks/DOCS.md](./hooks/DOCS.md).
+  deny-capable — it also denies a command holding an invisible character), the
+  governance-advisory (PostToolUse Edit|Write, context-only — names the
+  invisible characters in any written file, and relays the governance checker's
+  findings for an edited corpus document, never blocks), and
+  `hooks/invisible_characters.py`, which both import; roster, ubiquitous
+  language, and protocol in [hooks/README.md](./hooks/README.md), architecture
+  in [hooks/DOCS.md](./hooks/DOCS.md).
 - **`agents/`** — the registered adversarial `reviewer`, invoked by name, with
   no `model` parameter but for a checklist 6 tier the human names, for every
   review an agent spawns, per the

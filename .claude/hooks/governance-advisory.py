@@ -22,6 +22,7 @@ import json
 import os
 import pathlib
 import shlex
+import stat
 import subprocess
 import sys
 
@@ -39,37 +40,63 @@ def main():
         file_path = tool_input.get("file_path")
         if not isinstance(file_path, str) or not file_path:
             return
-        project = pathlib.Path(
-            os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or "."
-        ).resolve()
-        try:
-            relative = pathlib.Path(file_path).resolve().relative_to(project)
-        except ValueError:
-            return
-        rel = relative.as_posix()
-        if not is_corpus_path(rel):
-            return
-        report = run_checker(project)
-        if report is None:
-            return
-        findings = findings_for(report, rel)
-        if not findings:
-            return
+    except Exception:
+        return
+    parts = []
+    # Each producer has its own fail-open boundary: one failing never
+    # silences the other (DOCS.md § Sketch amendment).
+    try:
+        written = written_path(file_path, payload.get("cwd"))
+        part = invisible_findings(written) if written is not None else None
+        if part:
+            parts.append(part)
+    except Exception:
+        pass
+    try:
+        part = governance_findings(payload, file_path)
+        if part:
+            parts.append(part)
+    except Exception:
+        pass
+    if parts:
         print(
             json.dumps(
                 {
                     "hookSpecificOutput": {
                         "hookEventName": "PostToolUse",
-                        "additionalContext": (
-                            "governance checker findings for "
-                            f"{rel} (advisory, non-blocking):\n{findings}"
-                        ),
+                        "additionalContext": "\n\n".join(parts),
                     }
                 }
             )
         )
-    except Exception:
-        pass
+
+
+def written_path(file_path, cwd):
+    if os.path.isabs(file_path):
+        return file_path
+    if not isinstance(cwd, str) or not cwd:
+        return None
+    return os.path.join(cwd, file_path)
+
+
+def governance_findings(payload, file_path):
+    project = pathlib.Path(
+        os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or "."
+    ).resolve()
+    try:
+        relative = pathlib.Path(file_path).resolve().relative_to(project)
+    except ValueError:
+        return None
+    rel = relative.as_posix()
+    if not is_corpus_path(rel):
+        return None
+    report = run_checker(project)
+    if report is None:
+        return None
+    findings = findings_for(report, rel)
+    if not findings:
+        return None
+    return f"governance checker findings for {rel} (advisory, non-blocking):\n{findings}"
 
 
 def invisible_findings(path):
@@ -100,7 +127,41 @@ def invisible_findings(path):
     `file_path` with no string `cwd` gives no part; the governance-findings
     part, if any, follows it after one empty line.
     """
-    raise NotImplementedError("invisible_findings: implemented after its slice")
+    import invisible_characters  # inside the producer's boundary, by design
+
+    try:
+        status = os.stat(path)
+        if not stat.S_ISREG(status.st_mode) or status.st_size > MAX_BYTES:
+            return None
+        with open(path, "rb") as handle:
+            data = handle.read(MAX_BYTES + 1)
+    except OSError:
+        return None
+    if len(data) > MAX_BYTES or b"\0" in data:
+        return None
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    positions = invisible_characters.find_invisible(text)
+    if not positions:
+        return None
+    lines = [
+        f"invisible characters in {path} (advisory, non-blocking) — a typed "
+        "backslash-u escape arrives as the raw character:"
+    ]
+    forms = {}
+    for line, column, code_point in positions:
+        if code_point not in forms:
+            forms[code_point] = invisible_characters.surviving_forms(code_point)
+    for line, column, code_point in positions[:MAX_POSITIONS]:
+        head = forms[code_point].split(" — ", 1)[0]
+        lines.append(f"  {line}:{column} {head}")
+    if len(positions) > MAX_POSITIONS:
+        lines.append(f"  and {len(positions) - MAX_POSITIONS} more")
+    lines.append("write each instead as:")
+    lines.extend(f"  {form}" for form in forms.values())
+    return "\n".join(lines)
 
 
 def is_corpus_path(rel):

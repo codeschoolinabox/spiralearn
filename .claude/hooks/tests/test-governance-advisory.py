@@ -242,7 +242,7 @@ for path, expected in zip(agreement_paths, authority):
 # --- invisible characters (relay 1) ----------------------------------------
 # Every hostile character is built with chr(): a typed backslash-u escape
 # would put the raw character into this file (README § Ubiquitous language,
-# decoded escape). Unwired until the implementation: see INVISIBLE_CASES.
+# decoded escape).
 
 RLO = chr(0x202E)
 ZWJ = chr(0x200D)
@@ -326,6 +326,13 @@ def case_names_position_and_forms():
         context[:120],
     )
     check("one: names the decoded escape", "backslash-u escape" in context)
+    check(
+        "one: the header is one line",
+        context.splitlines()[0].endswith("arrives as the raw character:")
+        if context
+        else False,
+        context[:200],
+    )
     check("one: position", "  2:3 U+202E RIGHT-TO-LEFT OVERRIDE" in context, context)
     check("one: forms", "write each instead as:" in context and "chr(0x202E)" in context)
     check("one: never the file's text", "SECRETWORD" not in context, context)
@@ -482,7 +489,9 @@ INVISIBLE_CASES = [
     case_both_parts_join,
     case_one_relay_failing_keeps_the_other,
 ]
-print(f"skipped: {len(INVISIBLE_CASES)} invisible-character cases (unwired until implemented)")
+print("INVISIBLE: relay 1 cases")
+for invisible_case in INVISIBLE_CASES:
+    invisible_case()
 
 def clean_up():
     for fixture in FIXTURE_FILES:

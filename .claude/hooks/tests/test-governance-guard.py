@@ -496,7 +496,7 @@ ALLOW += ALLOW_BYPASS
 # --- invisible-character rule ----------------------------------------------
 # Every hostile character is built with chr(): a typed backslash-u escape
 # would put the raw character into this file (README § Ubiquitous language,
-# decoded escape). Unwired until the implementation: see SKIPPED below.
+# decoded escape).
 
 RLO = chr(0x202E)
 LRM = chr(0x200E)
@@ -554,6 +554,7 @@ DENY_INVISIBLE = [
     (f"{ZWJ}echo", "U+200D ZERO WIDTH JOINER"),
     (f"echo a{ZWJ}b", "U+200D"),
     (f"echo {chr(0x1F9D1)}{ZWJ}x", "U+200D"),
+    (f"echo x{ZWJ}{chr(0x1F9D1)}", "U+200D"),
     # U+200D first or last beside an emoji: one neighbour missing, not exempt
     (f"{ZWJ}{chr(0x1F9D1)}", "U+200D"),
     (f"echo {chr(0x1F9D1)}{ZWJ}", "U+200D"),
@@ -652,7 +653,8 @@ def check_guard_without_module():
     return found
 
 
-SKIPPED = len(DENY_INVISIBLE) + len(ALLOW_INVISIBLE) + 2  # + the two checks
+DENY += DENY_INVISIBLE
+ALLOW += ALLOW_INVISIBLE
 
 # --- protocol: fail-open on malformed or degenerate payloads ----------------
 
@@ -730,6 +732,9 @@ for command in ALLOW:
     if decision is not None:
         failures.append(f"expected silence, got {decision!r}: {command!r}")
 
+failures.extend(check_exact_invisible())
+failures.extend(check_guard_without_module())
+
 for payload_text in MALFORMED:
     code, decision, _ = run(payload_text)
     if code != 0:
@@ -741,8 +746,6 @@ print(
     f"deny cases: {len(DENY)}  allow cases: {len(ALLOW)}  "
     f"malformed cases: {len(MALFORMED)}"
 )
-if SKIPPED:
-    print(f"skipped: {SKIPPED} (invisible-character, unwired until implemented)")
 if failures:
     print(f"FAILURES ({len(failures)}):")
     for failure in failures:

@@ -5,6 +5,12 @@ surviving form and position; governance-guard.py and governance-advisory.py
 import this module inside their fail-open boundaries.
 """
 
+import unicodedata
+
+ZERO_WIDTH_JOINER = 0x200D
+VARIATION_SELECTOR_16 = 0xFE0F
+EMOJI_CATEGORIES = {"So", "Sm", "Sk"}
+
 # S4b-R256: the bidi controls, the zero-width characters, the separators.
 INVISIBLE_CODE_POINTS = frozenset(
     {
@@ -44,7 +50,34 @@ def find_invisible(text):
     or last in `text`, or beside any other code point, is invisible. Pure;
     returns [] for a text holding none.
     """
-    raise NotImplementedError("find_invisible: implemented after its slice")
+    positions = []
+    line, column = 1, 0
+    for index, character in enumerate(text):
+        if character == "\n":
+            line, column = line + 1, 0
+            continue
+        column += 1
+        code_point = ord(character)
+        if code_point not in INVISIBLE_CODE_POINTS:
+            continue
+        if code_point == ZERO_WIDTH_JOINER and inside_emoji(text, index):
+            continue
+        positions.append((line, column, code_point))
+    return positions
+
+
+def inside_emoji(text, index):
+    """Whether the U+200D at `index` has an emoji-like neighbour each side."""
+    if index == 0 or index == len(text) - 1:
+        return False
+    return is_emoji_like(text[index - 1]) and is_emoji_like(text[index + 1])
+
+
+def is_emoji_like(character):
+    return (
+        ord(character) == VARIATION_SELECTOR_16
+        or unicodedata.category(character) in EMOJI_CATEGORIES
+    )
 
 
 def surviving_forms(code_point):
@@ -57,4 +90,14 @@ def surviving_forms(code_point):
     code point's UTF-8 encoding written as `\xhh` per byte, in lower-case
     hex. Pure.
     """
-    raise NotImplementedError("surviving_forms: implemented after its slice")
+    hexed = f"{code_point:04X}"
+    name = unicodedata.name(chr(code_point), "UNNAMED")
+    backslash = chr(0x5C)
+    escaped = "".join(
+        f"{backslash}x{byte:02x}" for byte in chr(code_point).encode("utf-8")
+    )
+    return (
+        f"U+{hexed} {name} — bash $'{escaped}', perl {backslash}x{{{hexed}}} "
+        f"(with -CS), JS/TS String.fromCodePoint(0x{hexed}), Python "
+        f"chr(0x{hexed}); in prose, U+{hexed}"
+    )

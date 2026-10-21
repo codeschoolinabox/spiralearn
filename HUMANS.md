@@ -479,14 +479,16 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
   (peers too).
 - **`.claude/hooks/`** — two occupants. The governance-guard (denies bad command
   shapes: pathspec commits, autofix, markdownlint form, write-flags,
-  `git stash`, index sweeps, git-hook bypasses — so a stash check is yours to
-  run; it binds only a session whose project directory is this repository's
-  root, not one rooted elsewhere, even with this repository as an additional
-  working directory, since a session rooted elsewhere does not load this
-  repository's project settings — measured 2026-09-29). The governance-advisory
-  (after an agent edits a governance doc, it relays the checker's findings into
-  that agent's context — invisible to you, never blocking). After ANY hook edit:
-  `npm run test:hooks` — the suites are the layer's only behavioral contract.
+  `git stash`, index sweeps, git-hook bypasses, invisible characters — so a
+  stash check is yours to run; it binds only a session whose project directory
+  is this repository's root, not one rooted elsewhere, even with this repository
+  as an additional working directory, since a session rooted elsewhere does not
+  load this repository's project settings — measured 2026-09-29). The
+  governance-advisory (after an agent edits a governance doc, it relays the
+  checker's findings into that agent's context, and after any Edit or Write it
+  names the invisible characters in the file — invisible to you, never
+  blocking). After ANY hook edit: `npm run test:hooks` — the suites are the
+  layer's only behavioral contract.
 - **`.husky/`** — the git hooks. Pre-commit and pre-merge-commit block a commit
   recording a file prettier would reformat or cannot parse; commit-msg blocks a
   body without its settings line or with a second one, a retired `ceremony:`

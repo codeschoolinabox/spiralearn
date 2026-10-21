@@ -592,7 +592,30 @@ def judge_invisible(command):
     scan's reasons alone for a command `str.strip()` empties, and main()
     leaves early only for a command that is not a string or is "".
     """
-    raise NotImplementedError("judge_invisible: implemented after its slice")
+    import invisible_characters  # inside the scan's boundary, by design
+
+    counts = {}
+    lines = {}
+    for line, _column, code_point in invisible_characters.find_invisible(command):
+        counts[code_point] = counts.get(code_point, 0) + 1
+        lines.setdefault(code_point, set()).add(line)
+    reasons = []
+    for code_point, count in counts.items():
+        head, forms = invisible_characters.surviving_forms(code_point).split(" — ", 1)
+        times = "1 time" if count == 1 else f"{count} times"
+        reasons.append(
+            f"[invisible-character] the command holds {head} {times}, on "
+            f"command {listed_lines(sorted(lines[code_point]))} — a typed "
+            "backslash-u escape arrives as the raw character. Write it "
+            f"instead as: {forms}."
+        )
+    return reasons
+
+
+def listed_lines(numbers):
+    shown = ", ".join(str(number) for number in numbers[:10])
+    more = f" and {len(numbers) - 10} more" if len(numbers) > 10 else ""
+    return f"{'line' if len(numbers) == 1 else 'lines'} {shown}{more}"
 
 
 COARSE_COMMIT = re.compile(
@@ -627,9 +650,15 @@ def decide(command):
     """Judge every segment with every rule; aggregate all reasons. On a
     whole-command lex failure, each raw piece is RE-LEXED individually so
     one malformed segment never demotes its well-formed neighbours to the
-    coarse fallback (segment-local judgment, DOCS.md)."""
+    coarse fallback (segment-local judgment, DOCS.md). The Scan runs first,
+    in its own boundary, on the command as typed."""
+    try:
+        reasons = judge_invisible(command)
+    except Exception:
+        reasons = []  # fail-open for the scan alone: the other rules still run
+    if not command.strip():
+        return reasons
     normalized = normalize(command)
-    reasons = []
     try:
         segments = lex_segments(normalized)
     except ValueError:
@@ -651,7 +680,7 @@ def main():
     try:
         payload = json.load(sys.stdin)
         command = payload.get("tool_input", {}).get("command", "")
-        if not isinstance(command, str) or not command.strip():
+        if not isinstance(command, str) or not command:
             sys.exit(0)
         reasons = decide(command)
         if reasons:

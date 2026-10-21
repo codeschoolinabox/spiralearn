@@ -45,13 +45,148 @@
  * @typedef {import('./types.mjs').MergeFacts} MergeFacts
  * @typedef {import('./types.mjs').ExpectedTips} ExpectedTips
  * @typedef {import('./types.mjs').MergeJudgement} MergeJudgement
+ * @typedef {import('./types.mjs').MergeRefusal} MergeRefusal
  */
 
 /**
- * @param {MergeFacts} _facts
- * @param {ExpectedTips} [_expected]
+ * @param {MergeFacts} facts
+ * @param {ExpectedTips} [expected]
  * @returns {MergeJudgement}
  */
-export default function judgeMergeState(_facts, _expected) {
-	throw new Error('judgeMergeState: not implemented');
+export default function judgeMergeState(facts, expected) {
+	const refusals =
+		expected === undefined
+			? refusalsBeforeTheSteps(facts)
+			: refusalsAtTheReinspection(facts, expected);
+
+	if (refusals.length > 0) {
+		return { kind: 'refused', refusals };
+	}
+	return { kind: 'ready', tips: expected ?? tipsOf(facts) };
+}
+
+const FIXES = {
+	detached:
+		"run the check from the merging branch's own worktree, with HEAD on that branch",
+	headIsBase:
+		"run the check from the merging branch's own worktree, naming the branch it merges into",
+	baseNotBranch:
+		'name a local branch exactly as `git branch --list` prints it, less its marker: no `~`, `^`, `:`, `@{`, glob, tag or remote-tracking name',
+	notInside:
+		'bring the base into the branch with a merge of the base, through the hooks — a merge too, under the same policy — then run the check again',
+	merged: "nothing to merge; commit the branch's work first if it has any",
+	unclean:
+		'commit each path through the hooks, or ask the human about any path to discard, then run the check again',
+	moved: 'run the check again: the merge must take the tips it judged',
+};
+
+/**
+ * @param {MergeFacts} facts
+ * @returns {MergeRefusal[]}
+ */
+function refusalsBeforeTheSteps(facts) {
+	if (facts.branchRef === `refs/heads/${facts.base}`) {
+		// Alone: nothing else about a HEAD that is the base is worth listing.
+		return [
+			{
+				kind: 'head-is-base',
+				failure: `HEAD is on the base, ${facts.base}, itself`,
+				fix: FIXES.headIsBase,
+			},
+		];
+	}
+
+	/** @type {MergeRefusal[]} */
+	const refusals = [];
+	if (facts.branchRef === null) {
+		refusals.push({
+			kind: 'detached',
+			failure: 'HEAD is on no branch',
+			fix: FIXES.detached,
+		});
+	}
+	if (facts.baseSha === null) {
+		refusals.push({
+			kind: 'base-not-branch',
+			failure: `no local branch is named ${facts.base}`,
+			fix: FIXES.baseNotBranch,
+		});
+	}
+	if (facts.isInside === false && facts.isMerged === false) {
+		refusals.push({
+			kind: 'not-inside',
+			failure: `the base, ${facts.base}, has commits the branch lacks`,
+			fix: FIXES.notInside,
+		});
+	}
+	if (facts.isMerged === true) {
+		refusals.push({
+			kind: 'merged',
+			failure: `the branch adds nothing to the base, ${facts.base}: HEAD is on its tip or behind`,
+			fix: FIXES.merged,
+		});
+	}
+	return [...refusals, ...uncleanRefusals(facts)];
+}
+
+/**
+ * @param {MergeFacts} facts
+ * @param {ExpectedTips} expected
+ * @returns {MergeRefusal[]}
+ */
+function refusalsAtTheReinspection(facts, expected) {
+	/** @type {[string, boolean][]} */
+	const tipComparisons = [
+		['branch', facts.branchRef !== expected.branchRef],
+		['HEAD', facts.headSha !== expected.headSha],
+		['base', facts.baseSha !== expected.baseSha],
+	];
+	const moved = tipComparisons
+		.filter(([, hasMoved]) => hasMoved)
+		.map(([name]) => name);
+
+	/** @type {MergeRefusal[]} */
+	const movedRefusals =
+		moved.length === 0
+			? []
+			: [
+					{
+						kind: 'moved',
+						failure: `moved during the merge steps: ${moved.join(', ')}`,
+						fix: FIXES.moved,
+					},
+				];
+	return [...movedRefusals, ...uncleanRefusals(facts)];
+}
+
+/**
+ * @param {MergeFacts} facts
+ * @returns {MergeRefusal[]}
+ */
+function uncleanRefusals(facts) {
+	if (facts.uncleanPaths.length === 0) {
+		return [];
+	}
+	return [
+		{
+			kind: 'unclean',
+			failure: `uncommitted: ${facts.uncleanPaths.join(', ')}`,
+			fix: FIXES.unclean,
+		},
+	];
+}
+
+/**
+ * Called only when no refusal applied, which makes the branch and the base's
+ * tip non-null; the type system cannot see that.
+ *
+ * @param {MergeFacts} facts
+ * @returns {ExpectedTips}
+ */
+function tipsOf(facts) {
+	return {
+		branchRef: /** @type {string} */ (facts.branchRef),
+		headSha: facts.headSha,
+		baseSha: /** @type {string} */ (facts.baseSha),
+	};
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import judgeMergeState from '../judge-merge-state.mjs';
 
-describe.skip('judgeMergeState', () => {
+describe('judgeMergeState', () => {
 	describe('before the steps', () => {
 		describe('ready', () => {
 			it('a branch with its base inside and a clean worktree → ready', () => {
@@ -82,6 +82,14 @@ describe.skip('judgeMergeState', () => {
 				expect(
 					kinds(judgeMergeState(facts({ uncleanPaths: ['a.txt'] }))),
 				).toEqual(['unclean']);
+			});
+		});
+
+		describe('the refused judgement', () => {
+			it('a refusal → the judgement is refused', () => {
+				expect(judgeMergeState(facts({ branchRef: null })).kind).toBe(
+					'refused',
+				);
 			});
 		});
 

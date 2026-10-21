@@ -44,7 +44,7 @@ function factsArbitrary() {
 		}));
 }
 
-describe.skip('judgeMergeState', () => {
+describe('judgeMergeState', () => {
 	it('lists its refusals in the fixed order, each once', () => {
 		fc.assert(
 			fc.property(factsArbitrary(), (facts) => {

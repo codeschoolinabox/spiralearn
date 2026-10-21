@@ -30,7 +30,7 @@ afterEach(() => {
 	repos.splice(0).forEach(removeTempRepo);
 });
 
-describe.skip('the push coverage check against throwaway repositories', () => {
+describe('the push coverage check against throwaway repositories', () => {
 	describe('zero', () => {
 		it(
 			'an empty range → exit 0, nothing to put to the human',
@@ -619,6 +619,154 @@ describe.skip('the push coverage check against throwaway repositories', () => {
 			TIMEOUT,
 		);
 	});
+
+	describe('statuses and causes pinned to the exact contract', () => {
+		it(
+			'a signed commit at off that changes no trigger path → exit 0',
+			() => {
+				const repo = trackedRepo();
+				writeSignedCommit(repo);
+				configureFakeGpg(repo);
+				expect(coverage(repo).status).toBe(0);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a commit at off touching scripts/ → exit 3, refs, index and config unchanged',
+			() => {
+				const repo = trackedRepo();
+				commit(repo, 'scripts/x.mjs', body('off'), 'add: x');
+				const before = repositoryState(repo);
+				expect(coverage(repo).status).toBe(3);
+				expect(repositoryState(repo)).toEqual(before);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'an upstream configured with no fetch refspec to map it → its cause names the branch’s merge value',
+			() => {
+				const repo = trackedRepo();
+				runGit(repo, ['config', 'branch.main.remote', 'origin']);
+				runGit(repo, ['config', 'branch.main.merge', 'refs/heads/gone']);
+				expect(coverage(repo)).toMatchObject({
+					status: 1,
+					stderr:
+						'push coverage: could not finish: the upstream branch.main.merge = refs/heads/gone maps to no ref\n',
+				});
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'an upstream that names no commit → its cause names the ref',
+			() => {
+				const repo = trackedRepo();
+				configureGoneUpstream(repo, 'refs/heads/gone');
+				expect(coverage(repo)).toMatchObject({
+					status: 1,
+					stderr:
+						'push coverage: could not finish: the base refs/remotes/origin/gone names no commit\n',
+				});
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a git call that fails outside a repository → its cause names the call and git’s first line',
+			() => {
+				const result = runOutsideRepository();
+				expect(result.status).toBe(1);
+				expect(result.stderr).toMatch(
+					/^push coverage: could not finish: git rev-parse --show-toplevel failed: fatal: not a git repository[^\n]*\n$/,
+				);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a commit object that cannot be parsed → exit 1, its cause on stderr',
+			() => {
+				const repo = trackedRepo();
+				const object = `tree ${revParse(repo, 'HEAD^{tree}')}\nparent ${revParse(repo, 'HEAD')}\nauthor test <t@example.invalid> 1767225600 +0000\ncommitter test <t@example.invalid> 1767225600 +0000\n`;
+				const objectFile = path.join(repo.root, 'headers-only-object');
+				writeFileSync(objectFile, object);
+				const sha = runGit(repo, [
+					'hash-object',
+					'-t',
+					'commit',
+					'-w',
+					'--literally',
+					objectFile,
+				]).stdout.trim();
+				runGit(repo, ['update-ref', 'refs/heads/main', sha]);
+				expect(coverage(repo)).toMatchObject({
+					status: 1,
+					stdout: '',
+					stderr: expect.stringMatching(
+						/^push coverage: could not finish: [^\n]+\n$/,
+					),
+				});
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a commit whose message holds only a comment → listed with an empty subject, exit 3',
+			() => {
+				const repo = trackedRepo();
+				const sha = runGit(repo, [
+					'commit-tree',
+					'HEAD^{tree}',
+					'-p',
+					'HEAD',
+					'-m',
+					'# a comment',
+				]).stdout.trim();
+				runGit(repo, ['update-ref', 'refs/heads/main', sha]);
+				expect(coverage(repo)).toMatchObject({
+					status: 3,
+					stdout: expect.stringContaining(`push coverage:   ${sha} \n`),
+				});
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'git cannot start → exit 1, its cause names the first call and why',
+			() => {
+				const repo = trackedRepo();
+				expect(coverage(repo, [], { PATH: '/nonexistent' })).toMatchObject({
+					status: 1,
+					stderr: expect.stringMatching(
+						/^push coverage: could not finish: git rev-parse --local-env-vars failed: [^\n]*ENOENT[^\n]*\n$/,
+					),
+				});
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a root commit at off touching scripts/ → listed, fired, exit 3',
+			() => {
+				const repo = trackedRepo();
+				commit(repo, 'scripts/x.mjs', body('off'), 'add: x');
+				const root = runGit(repo, [
+					'commit-tree',
+					'HEAD^{tree}',
+					'-m',
+					`add: root\n\n${body('off')}`,
+				]).stdout.trim();
+				runGit(repo, ['update-ref', 'refs/heads/main', root]);
+				expect(coverage(repo)).toMatchObject({
+					status: 3,
+					stdout: expect.stringContaining(`${root} add: root — fired:`),
+				});
+			},
+			TIMEOUT,
+		);
+	});
 });
 
 // A repository on main with one base commit and no origin/main.
@@ -705,4 +853,55 @@ function configureGoneUpstream(repo: TempRepo, merge: string): void {
 
 function revParse(repo: TempRepo, revision: string): string {
 	return runGit(repo, ['rev-parse', '--verify', revision]).stdout.trim();
+}
+
+// A commit carrying a gpgsig header whose tree is its parent's: no change.
+function writeSignedCommit(repo: TempRepo): void {
+	const object = `tree ${revParse(repo, 'HEAD^{tree}')}\nparent ${revParse(repo, 'HEAD')}\nauthor test <t@example.invalid> 1767225600 +0000\ncommitter test <t@example.invalid> 1767225600 +0000\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n abc\n -----END PGP SIGNATURE-----\n\ndocs: signed\n\n${body('off')}\n`;
+	const objectFile = path.join(repo.root, 'signed-object');
+	writeFileSync(objectFile, object);
+	const sha = runGit(repo, [
+		'hash-object',
+		'-t',
+		'commit',
+		'-w',
+		objectFile,
+	]).stdout.trim();
+	runGit(repo, ['update-ref', 'refs/heads/main', sha]);
+}
+
+// A signature check that a stray `git log` or `git show` would start.
+function configureFakeGpg(repo: TempRepo): void {
+	const gpg = path.join(repo.root, 'fake-gpg');
+	writeFileSync(gpg, '#!/bin/sh\nexit 1\n');
+	chmodSync(gpg, 0o755);
+	runGit(repo, ['config', 'log.showSignature', 'true']);
+	runGit(repo, ['config', 'gpg.program', gpg]);
+}
+
+// The one case the throwaway repositories cannot run from their worktree.
+function runOutsideRepository(): RunResult {
+	const outside = mkdtempSync(path.join(tmpdir(), 'push-coverage-outside-'));
+	const result = spawnSync(
+		process.execPath,
+		[path.resolve(__dirname, '..', 'pre-push-coverage.mjs')],
+		{
+			cwd: outside,
+			encoding: 'utf8',
+			env: {
+				...Object.fromEntries(
+					Object.entries(process.env).filter(
+						([name]) => !name.startsWith('GIT_'),
+					),
+				),
+				GIT_CEILING_DIRECTORIES: tmpdir(),
+			},
+		},
+	);
+	rmSync(outside, { recursive: true, force: true });
+	return {
+		status: result.status,
+		stdout: result.stdout,
+		stderr: result.stderr,
+	};
 }

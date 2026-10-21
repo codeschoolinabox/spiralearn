@@ -62,5 +62,309 @@
  * @remarks No property tests: I/O glue.
  */
 
-process.stderr.write('pre-push-coverage: not implemented\n');
-process.exitCode = 1;
+import { spawnSync } from 'node:child_process';
+import process from 'node:process';
+
+import cleanMessage from './lib/check-commit-message/clean-message.mjs';
+import isolateGitEnvironment from './lib/ci-act/isolate-git-environment.mjs';
+import judgeCoverage from './lib/pre-push/judge-coverage.mjs';
+import parseCommitObject from './lib/pre-push/parse-commit-object.mjs';
+import readCommitDials from './lib/pre-push/read-commit-dials.mjs';
+import readSecurityLines from './lib/pre-push/read-security-lines.mjs';
+import renderCoverageReport from './lib/pre-push/render-coverage-report.mjs';
+import judgeTrigger from './lib/security-trigger/judge-trigger.mjs';
+import readChange from './lib/security-trigger/read-change.mjs';
+import escapeText from './lib/shared/escape-text.mjs';
+
+/** @typedef {import('./lib/pre-push/types.mjs').CommitFacts} CommitFacts */
+/** @typedef {import('./lib/pre-push/types.mjs').CoverageRange} CoverageRange */
+/** @typedef {import('./lib/pre-push/types.mjs').DialReading} DialReading */
+/** @typedef {import('./lib/pre-push/types.mjs').TriggerReading} TriggerReading */
+/**
+ * @typedef {object} GitPlace Where a git call runs, and under what
+ *   environment.
+ * @property {string | undefined} cwd
+ * @property {NodeJS.ProcessEnv} env
+ *
+ * @typedef {object} Inspection What Inspect reads: the range's bounds, and
+ *   its commits' object names, oldest first.
+ * @property {CoverageRange} range
+ * @property {string[]} shas
+ */
+
+// WHY above the call: the entry runs as it loads, so a const declared below
+// the call would not be initialized yet when the check reads it.
+const CLEAN = 0;
+const COULD_NOT_FINISH = 1;
+const LISTED_OR_OWED = 3;
+const DEFAULT_BASE_REF = 'refs/remotes/origin/main';
+const BRANCH_REF_PREFIX = 'refs/heads/';
+
+// WHY both: no configured file-system monitor runs, and no local replace ref
+// swaps a commit's content after rev-parse has printed its original name.
+const GIT_PREFIX = Object.freeze([
+	'--no-replace-objects',
+	'-c',
+	'core.fsmonitor=false',
+]);
+
+runCheck();
+
+function runCheck() {
+	// Fails closed: nothing is printed on stdout until the whole range has been
+	// read and judged.
+	try {
+		// 1. Arguments
+		if (process.argv.length > 2) {
+			throw new Error('the check takes no argument');
+		}
+
+		// 2. Inspect
+		const place = findGitPlace();
+		const { range, shas } = inspectRange(place);
+
+		// 3. Read commits, and 4. Trigger
+		const commits = shas.map((sha) => readCommit(sha, place));
+
+		// 5. Judge: pure.
+		const result = judgeCoverage(commits);
+
+		// 6. Report: every line escaped; the status from the counts alone.
+		process.stdout.write(`${renderCoverageReport(result, range)}\n`);
+		process.exitCode =
+			result.counts.listed + result.counts.owed > 0 ? LISTED_OR_OWED : CLEAN;
+	} catch (error) {
+		const cause = firstLine(causeOf(error));
+		process.stderr.write(
+			`${escapeText(`push coverage: could not finish: ${cause}`)}\n`,
+		);
+		process.exitCode = COULD_NOT_FINISH;
+	}
+}
+
+/**
+ * @returns {GitPlace} The isolated environment and the repository's top
+ *   level, which every later git call and the trigger's reads run in.
+ */
+function findGitPlace() {
+	// Run bare, with the inherited environment: the names it lists are the
+	// ones to leave out of every later call's.
+	const listArguments = ['rev-parse', '--local-env-vars'];
+	const listing = requireStatus(
+		listArguments,
+		spawnGit(listArguments, { cwd: undefined, env: process.env }),
+		[0],
+	);
+	const names = listing.stdout.split(/\s+/).filter(isNotEmpty);
+	const env = isolateGitEnvironment(process.env, names);
+
+	const topLevel = readGit(['rev-parse', '--show-toplevel'], {
+		cwd: undefined,
+		env,
+	});
+	return { cwd: firstLine(topLevel.stdout), env };
+}
+
+/**
+ * @param {GitPlace} place
+ * @returns {Inspection}
+ */
+function inspectRange(place) {
+	const baseRef = readBaseRef(readBranchRef(place), place);
+	const baseSha = readBaseSha(baseRef, place);
+	const head = readGit(
+		['rev-parse', '--verify', '--end-of-options', 'HEAD^{commit}'],
+		place,
+	);
+	const headSha = firstLine(head.stdout);
+	const rangeList = readGit(
+		['rev-list', '--topo-order', '--reverse', `${baseSha}..${headSha}`],
+		place,
+	);
+	return {
+		range: { baseRef, baseSha, headSha },
+		shas: rangeList.stdout.split('\n').filter(isNotEmpty),
+	};
+}
+
+/**
+ * @param {GitPlace} place
+ * @returns {string} The branch HEAD is on, as its full ref.
+ */
+function readBranchRef(place) {
+	const branch = readGit(['symbolic-ref', '-q', 'HEAD'], place, [0, 1]);
+	if (branch.status === 1) {
+		throw new Error('HEAD is detached: no branch to push');
+	}
+	return firstLine(branch.stdout);
+}
+
+/**
+ * @param {string} branchRef
+ * @param {GitPlace} place
+ * @returns {string} The branch's upstream as a full ref, or the default base
+ *   where it has none configured.
+ */
+function readBaseRef(branchRef, place) {
+	const upstream = readGit(
+		['for-each-ref', '--format=%(upstream)', branchRef],
+		place,
+	);
+	const upstreamRef = firstLine(upstream.stdout);
+	if (upstreamRef !== '') {
+		return upstreamRef;
+	}
+
+	// An upstream configured but mapped to no ref ends the check: falling back
+	// would judge the branch against a base the human did not set.
+	const shortName = branchRef.startsWith(BRANCH_REF_PREFIX)
+		? branchRef.slice(BRANCH_REF_PREFIX.length)
+		: branchRef;
+	const merge = readGit(
+		['config', '--get', `branch.${shortName}.merge`],
+		place,
+		[0, 1],
+	);
+	if (merge.status === 1) {
+		return DEFAULT_BASE_REF;
+	}
+	throw new Error(
+		`the upstream branch.${shortName}.merge = ${firstLine(merge.stdout)} maps to no ref`,
+	);
+}
+
+/**
+ * @param {string} baseRef
+ * @param {GitPlace} place
+ * @returns {string} The base's commit.
+ */
+function readBaseSha(baseRef, place) {
+	const base = runGit(
+		[
+			'rev-parse',
+			'--verify',
+			'--quiet',
+			'--end-of-options',
+			`${baseRef}^{commit}`,
+		],
+		place,
+	);
+	if (base.status !== 0) {
+		throw new Error(`the base ${baseRef} names no commit`);
+	}
+	return firstLine(base.stdout);
+}
+
+/**
+ * @param {string} sha
+ * @param {GitPlace} place
+ * @returns {CommitFacts}
+ */
+function readCommit(sha, place) {
+	// `cat-file`, never `log` or `show`, which can start a signature check.
+	const object = readGit(['cat-file', 'commit', sha], place);
+	const { parents, rawMessage } = parseCommitObject(object.stdout);
+	const { subjectLines = [], body } = cleanMessage(rawMessage);
+	const dials = readCommitDials(body);
+	return {
+		sha,
+		subject: subjectLines[0] ?? '',
+		parents,
+		dials,
+		securityLines: readSecurityLines(body),
+		trigger: readTrigger(sha, parents, dials, place),
+	};
+}
+
+/**
+ * @param {string} sha
+ * @param {readonly string[]} parents
+ * @param {DialReading} dials
+ * @param {GitPlace} place
+ * @returns {TriggerReading | null} `null` for a commit the trigger is not asked
+ *   about: a merge, which it refuses, or one not at `off`.
+ */
+function readTrigger(sha, parents, dials, place) {
+	if (parents.length > 1 || dials.kind !== 'level' || dials.level !== 'off') {
+		return null;
+	}
+	try {
+		const change = readChange({ kind: 'commit', sha }, place);
+		return { result: judgeTrigger(change) };
+	} catch (error) {
+		return { cause: firstLine(causeOf(error)) };
+	}
+}
+
+/**
+ * @param {string[]} args The arguments after the two options every call opens
+ *   with.
+ * @param {GitPlace} place
+ * @returns {import('node:child_process').SpawnSyncReturns<string>}
+ */
+function runGit(args, place) {
+	return spawnGit([...GIT_PREFIX, ...args], place);
+}
+
+/**
+ * @param {string[]} gitArguments
+ * @param {GitPlace} place
+ * @returns {import('node:child_process').SpawnSyncReturns<string>}
+ */
+function spawnGit(gitArguments, place) {
+	return spawnSync('git', gitArguments, {
+		cwd: place.cwd,
+		env: place.env,
+		encoding: 'utf8',
+		maxBuffer: Infinity,
+	});
+}
+
+/**
+ * @param {string[]} args
+ * @param {GitPlace} place
+ * @param {number[]} [accepted] The exit statuses that are no failure.
+ * @returns {import('node:child_process').SpawnSyncReturns<string>}
+ * @throws {Error} When the call failed: a status not accepted, or a signal.
+ */
+function readGit(args, place, accepted = [0]) {
+	return requireStatus(args, runGit(args, place), accepted);
+}
+
+/**
+ * @param {string[]} args The call's arguments, named in the cause.
+ * @param {import('node:child_process').SpawnSyncReturns<string>} result
+ * @param {number[]} accepted
+ * @returns {import('node:child_process').SpawnSyncReturns<string>}
+ */
+function requireStatus(args, result, accepted) {
+	if (result.status !== null && accepted.includes(result.status)) {
+		return result;
+	}
+	const reason = result.error?.message ?? result.stderr;
+	throw new Error(`git ${args.join(' ')} failed: ${firstLine(reason)}`);
+}
+
+/**
+ * @param {string} text
+ * @returns {string}
+ */
+function firstLine(text) {
+	return text.split('\n')[0];
+}
+
+/**
+ * @param {string} text
+ * @returns {boolean}
+ */
+function isNotEmpty(text) {
+	return text !== '';
+}
+
+/**
+ * @param {unknown} error
+ * @returns {string}
+ */
+function causeOf(error) {
+	return error instanceof Error ? error.message : String(error);
+}

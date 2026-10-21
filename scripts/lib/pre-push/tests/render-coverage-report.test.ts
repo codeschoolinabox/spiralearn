@@ -328,7 +328,9 @@ describe('renderCoverageReport', () => {
 		it('a bidirectional control in a subject → escaped', () => {
 			expect(
 				lines(
-					result([{ sha: A, subject: 'a‮b', status: 'owed', level: 'diff' }]),
+					result([
+						{ sha: A, subject: 'a\u202eb', status: 'owed', level: 'diff' },
+					]),
 				)[3],
 			).toBe(`push coverage:   ${A} a\\u{202e}b — at diff`);
 		});

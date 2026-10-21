@@ -25,7 +25,7 @@ const CANDIDATES = [
 	'the security diff (staged): PROCEED 90%',
 ];
 
-describe.skip('readSecurityLines', () => {
+describe('readSecurityLines', () => {
 	it.each(
 		CANDIDATES.flatMap((candidate) => [
 			[candidate, 'diff'],

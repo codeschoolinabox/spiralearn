@@ -40,9 +40,115 @@
  */
 
 /**
- * @param {readonly string[]} _body A cleaned message's body.
+ * @param {readonly string[]} body A cleaned message's body.
  * @returns {SecurityLine[]}
  */
-export default function readSecurityLines(_body) {
-	throw new Error('readSecurityLines: not implemented');
+export default function readSecurityLines(body) {
+	return body.flatMap(function readStartAt(line, index) {
+		const start = START.exec(line);
+		if (start === null) return [];
+		const level = start[1] === 'diff' ? 'diff' : 'trace';
+		const extent = readExtent(body, index);
+		return [
+			{
+				kind: readKind(line),
+				level,
+				names: (extent.match(NAME) ?? []).map(lowerCase),
+				namesRange: RANGE.test(extent),
+				lastVerdict: readLastVerdict(extent),
+				text: line,
+			},
+		];
+	});
 }
+
+/**
+ * The start line and each line after it up to the first that ends the extent,
+ * each trimmed and joined with single spaces.
+ *
+ * @param {readonly string[]} body
+ * @param {number} startIndex
+ * @returns {string}
+ */
+function readExtent(body, startIndex) {
+	const after = body.slice(startIndex + 1);
+	const endIndex = after.findIndex(isExtentEnd);
+	const kept = endIndex === -1 ? after : after.slice(0, endIndex);
+	return [body[startIndex], ...kept].map(trimLine).join(' ');
+}
+
+/**
+ * @param {string} line
+ * @returns {boolean}
+ */
+function isExtentEnd(line) {
+	return (
+		line.trim() === '' ||
+		ENDS_AS_SHOWN.test(line.trimStart()) ||
+		ENDS_IN_ANY_CASE.test(line.trimStart())
+	);
+}
+
+/**
+ * @param {string} startLine
+ * @returns {SecurityLine['kind']}
+ */
+function readKind(startLine) {
+	if (PASS_LINE.test(startLine) && !SHA.test(startLine)) return 'pass';
+	return NAMES_LINE.test(startLine) ? 'names' : 'other';
+}
+
+/**
+ * @param {string} extent
+ * @returns {SecurityLine['lastVerdict']}
+ */
+function readLastVerdict(extent) {
+	const lastMatch = [...extent.matchAll(VERDICT)].at(-1);
+	if (lastMatch === undefined) return null;
+	if (lastMatch[1] === 'PROCEED') return 'PROCEED';
+	return lastMatch[1] === 'CONSIDER' ? 'CONSIDER' : 'PAUSE';
+}
+
+/**
+ * @param {string} line
+ * @returns {string}
+ */
+function trimLine(line) {
+	return line.trim();
+}
+
+/**
+ * @param {string} text
+ * @returns {string}
+ */
+function lowerCase(text) {
+	return text.toLowerCase();
+}
+
+const START = /^\s*security (diff|trace)(?![A-Za-z0-9])/;
+
+// Ends the extent in the case shown (the Extent bullet of this file's JSDoc).
+const ENDS_AS_SHOWN =
+	/^(?:work:|security (?:diff|trace)(?![A-Za-z0-9])|full review|checklist [1-8](?!\d)|re-verify of)/;
+
+// Ends the extent in any case: history writes `AR-5` and `ar-5`, and the
+// retired long names.
+const ENDS_IN_ANY_CASE =
+	/^(?:ar-\d|design challenge|architectural sketch|test strategy|implementation audit)/i;
+
+// The commit-message hook's pass line (check-body-lines.mjs), kept equal to it
+// by the property test.
+const PASS_LINE =
+	/^\s*security (?:diff|trace) \(staged\)(?:, fresh)?: (?:PROCEED|CONSIDER|PAUSE) \d+%/;
+
+const NAMES_LINE = /^\s*security (?:diff|trace),/;
+
+const SHA = /\b[0-9a-f]{7,}\b/i;
+
+const NAME = /\b[0-9a-f]{7,}\b/gi;
+
+// A name, optionally then `^` or `~` and digits, then the dots; or the dots,
+// then a name.
+const RANGE = /\b[0-9a-f]{7,}\b(?:[\^~]\d*)?\.\.|\.\.[0-9a-f]{7,}\b/i;
+
+const VERDICT = /\b(PROCEED|CONSIDER|PAUSE) \d+%/g;

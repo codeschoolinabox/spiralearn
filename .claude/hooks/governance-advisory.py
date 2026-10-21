@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Non-blocking governance advisory (PostToolUse, matcher Edit|Write).
 
+Two relays, joined into one additionalContext (README.md § Roster — the
+governance-advisory): the invisible characters in any written file, and the
+governance checker's findings for a corpus document.
+
 On an edit to a governance-corpus document, run the governance checker and
 relay ONLY the edited document's findings back to the agent as
 hookSpecificOutput.additionalContext. Emits only context and silence — never
@@ -64,6 +68,11 @@ def main():
         )
     except Exception:
         pass
+
+
+def invisible_findings(path):
+    """The invisible-character relay's part for the file at `path`, or None."""
+    raise NotImplementedError("invisible_findings: stated in its slice")
 
 
 def is_corpus_path(rel):

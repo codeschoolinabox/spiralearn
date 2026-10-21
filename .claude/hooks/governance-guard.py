@@ -3,8 +3,8 @@
 
 Denies the command shapes this repo's governance forbids but agents
 demonstrably still type. Protocol, ubiquitous language, rule roster, and
-threat model: README.md beside this file. Architecture: DOCS.md — six phases
-(Ingest, Normalize, Lex, Segment, Judge, Decide), declarative rules, every
+threat model: README.md beside this file. Architecture: DOCS.md — seven phases
+(Ingest, Scan, Normalize, Lex, Segment, Judge, Decide), declarative rules, every
 matching rule contributes its reason to one decision.
 
 Fail-open: any internal error ends in silence (exit 0, no output) — the
@@ -569,6 +569,11 @@ def judge_hook_bypass(tokens):
         "own files, stop and report. Run the same commit without the "
         "bypass. " + CORRECTED_FORM
     ]
+
+
+def judge_invisible(command):
+    """The invisible-character rule's reasons for the raw command."""
+    raise NotImplementedError("judge_invisible: stated in its slice")
 
 
 COARSE_COMMIT = re.compile(

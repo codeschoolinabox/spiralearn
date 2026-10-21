@@ -13,14 +13,24 @@
    extracted; anything unreadable or absent ends in silence. Input: raw stdin
    bytes. Output: a command string, or an early silent exit.
 
-2. **Normalize** (pure) — backslash-newline continuations are joined, then every
+2. **Scan** (pure) — the raw command, before any other phase, is scanned for
+   invisible characters by `invisible_characters.py`'s `find_invisible`, the one
+   owner of the set (README § Ubiquitous language): one reason per distinct code
+   point. The whitespace-only check moves from Ingest to just after the Scan,
+   because U+2028 and U+2029 are whitespace to Python's `str.strip()`: a command
+   that is only whitespace skips Normalize through Judge, and its decision is
+   the scan's reasons alone. The scan has its own fail-open boundary: a failure
+   to import the module or to scan gives no reasons and leaves every other rule
+   running. Input: command string. Output: the scan's reasons (possibly none).
+
+3. **Normalize** (pure) — backslash-newline continuations are joined, then every
    UNQUOTED newline becomes a `;` separator (a quote-state scan keeps newlines
    inside quoted strings intact), so the lexer sees one line and the quoted
    multi-line message stays one token. The continuation join is textual, quoted
    content included — an accepted lossiness. Input: command string. Output:
    normalized command.
 
-3. **Lex** (pure) — the whole normalized command lexes into tokens, shell
+4. **Lex** (pure) — the whole normalized command lexes into tokens, shell
    operators preserved as operator tokens; comment stripping is disabled (bash
    treats a mid-word `#` as literal, and so does this lex — no silent content
    loss). On lex failure the fallback is a raw-string split on the operator set,
@@ -30,23 +40,23 @@
    Input: normalized command. Output: a token stream, or re-lexed pieces plus
    marked unparseable pieces.
 
-4. **Segment** (pure) — the token stream splits at operator tokens into segments
+5. **Segment** (pure) — the token stream splits at operator tokens into segments
    (runs of tokens); unparseable raw pieces pass through as unparseable
    segments. A quoted multi-line string is one token and can never split — the
    false-deny class on commit messages that quote forbidden commands is
    structurally absent. Input: token stream or raw pieces. Output: ordered
    segments.
 
-5. **Judge** (pure, per segment) — input: a segment — tokens, or an unparseable
+6. **Judge** (pure, per segment) — input: a segment — tokens, or an unparseable
    raw piece. Rules run in registration order over the tokens; an unparseable
    segment is judged only by the coarse fallback, anchored to the segment start.
    **Every rule that matches contributes its reason**; nothing short-circuits.
    Output: the segment's reasons (possibly none).
 
-6. **Decide** (single output) — all reasons from all segments aggregate,
-   segments in command order and rules in registration order, into one decision:
-   a deny carrying every self-teaching reason and corrected command, or silence.
-   Exit 0 on every path.
+7. **Decide** (single output) — the scan's reasons first, then all reasons from
+   all segments, segments in command order and rules in registration order,
+   aggregate into one decision: a deny carrying every self-teaching reason and
+   corrected command, or silence. Exit 0 on every path.
 
 ### Data flow
 
@@ -54,7 +64,11 @@
 flowchart TD
     A[raw stdin payload] -->|ingest| B{command extracted?}
     B -->|no, or any error| I[silence, exit zero]
-    B -->|yes| C[normalized command]
+    B -->|yes| K[raw command]
+    K -->|scan for invisible characters| L[the scan's reasons]
+    L -->|first| H
+    K -->|whitespace only| H
+    K -->|otherwise| C[normalized command]
     C -->|whole-command lex| D{token stream or raw pieces}
     D -->|tokens| E[segments: runs of tokens]
     D -->|lex failure| F[unparseable segments]
@@ -67,21 +81,41 @@ flowchart TD
 
 ### Sketch amendment — the governance-advisory pipeline (PostToolUse)
 
-A second, simpler pipeline shares the fail-open boundary but nothing else: on a
-PostToolUse Edit/Write payload whose `file_path` is a governance-corpus
-document, the hook runs the governance checker (`npm run check:governance`'s
-entry) and relays ONLY the edited document's findings back to the agent as
-`hookSpecificOutput.additionalContext` — a non-blocking advisory channel, never
-a deny. Exit 0 on every path; a checker FAILURE, a non-corpus path, or a
-malformed payload all end in silence — and **"failure" means the checker
-produced no report** (spawn failure, timeout, empty or unparseable stdout); the
-checker's exit code is never consulted, because exit 1 WITH a report is its
-normal error-findings state and must be relayed. The corpus test is an in-script
-mirror of the checker's own classifier (kept deliberately tiny; the checker
-remains the authority; drift in either direction degrades to SILENCE for the
-drifted documents, never a false advisory — the suite pins mirror-vs-authority
-agreement over a fixed path list). Accepted limitation: findings an edit causes
-in a SIBLING document are attributed to that sibling and are not relayed — the
+A second, simpler pipeline shares the fail-open boundary but nothing else. It
+has two producers, each inside its own fail-open boundary so that an exception
+in one silences only itself; their parts join, invisible characters first, into
+one `hookSpecificOutput.additionalContext` — a non-blocking advisory channel,
+never a deny. Exit 0 on every path.
+
+**Invisible characters** (first, and cheap; positions by `find_invisible`, the
+module both hooks import inside their fail-open boundaries — an import failure
+is that producer's failure): for any Edit/Write payload's `file_path` — a
+relative one joined to the payload's `cwd`, inside the project or not — the file
+on disk after the write is read only if `os.stat` shows a regular file (never a
+FIFO or a device, whose read could block) of at most 1 MiB (read as at most 1
+MiB plus one byte), it decodes as strict UTF-8, and it holds no NUL byte;
+anything else is silence. Its text splits into lines at line feeds only —
+`str.splitlines()` also breaks at U+2028 and U+2029, both invisible characters,
+and would shift every later line — and each invisible character gives one
+position. The part names positions and code points, never the file's text (an
+echoed line would carry the character back to the agent), with a cap on the
+positions listed and the count beyond it, and the surviving forms. Reading the
+file rather than the payload covers an Edit's partial strings, at the accepted
+cost of reporting characters already in the file.
+
+**Governance findings**: on a PostToolUse Edit/Write payload whose `file_path`
+is a governance-corpus document, the hook runs the governance checker
+(`npm run check:governance`'s entry) and relays ONLY the edited document's
+findings. A checker FAILURE, a non-corpus path, or a malformed payload end this
+producer in silence — and **"failure" means the checker produced no report**
+(spawn failure, timeout, empty or unparseable stdout); the checker's exit code
+is never consulted, because exit 1 WITH a report is its normal error-findings
+state and must be relayed. The corpus test is an in-script mirror of the
+checker's own classifier (kept deliberately tiny; the checker remains the
+authority; drift in either direction degrades to SILENCE for the drifted
+documents, never a false advisory — the suite pins mirror-vs-authority agreement
+over a fixed path list). Accepted limitation: findings an edit causes in a
+SIBLING document are attributed to that sibling and are not relayed — the
 full-corpus view belongs to running the checker itself. Accepted cost: one full
 checker run per corpus edit, measured 0.6s (2026-07-29), bounded by a 30-second
 ceiling — a hung checker stalls the edit round-trip at most that long, then
@@ -90,14 +124,27 @@ tests never shell to the real corpus.
 
 ```mermaid
 flowchart TD
-    P[raw stdin payload] -->|ingest| Q{corpus file_path?}
-    Q -->|no, or any error| S[silence, exit zero]
+    P[raw stdin payload] -->|ingest| P2{file_path?}
+    P2 -->|no, or any error| S[silence, exit zero]
+    P2 -->|yes| V{regular file, at most 1 MiB, UTF-8, no NUL?}
+    V -->|yes| W{invisible characters?}
+    W -->|yes| X[positions part]
+    V -->|no| N1[no part]
+    W -->|no| N1
+    P2 -->|yes| Q{corpus file_path?}
+    Q -->|no| N2[no part]
     Q -->|yes, run the governance checker| R2{report produced?}
-    R2 -->|no| S
+    R2 -->|no| N2
     R2 -->|yes| R[checker report]
     R -->|filter to the edited document| T{findings for it?}
-    T -->|yes| U[additionalContext JSON on stdout]
-    T -->|no| S
+    T -->|yes| Y[findings part]
+    T -->|no| N2
+    X --> Z{any part?}
+    Y --> Z
+    N1 --> Z
+    N2 --> Z
+    Z -->|yes, parts joined| U[additionalContext JSON on stdout]
+    Z -->|no| S
 ```
 
 ### Structural constraints
@@ -116,19 +163,25 @@ flowchart TD
   mode — prefix for a flag FAMILY, exact-or-`=` where an unrelated real flag
   shares the prefix — and reason) sharing one judging implementation. Subcommand
   scoping is meaningful only for git rows; the suite statically asserts that
-  constraint. Five rules are bespoke logic by necessity, each a shape rows
-  cannot express: `commit-pathspec` (multi-condition), `markdownlint-globs`
+  constraint. Six rules are bespoke logic by necessity, each a shape rows cannot
+  express: `commit-pathspec` (multi-condition), `markdownlint-globs`
   (conditional on flag ABSENCE), `git-stash` (a subcommand with no flag),
-  `index-sweep` (short clusters, git's abbreviations, positional pathspecs) and
-  `hook-bypass` (variable assignments, commit clusters, config keys). Shared
-  helpers keep one reading of each git shape: `git_subcommand` (global options),
+  `index-sweep` (short clusters, git's abbreviations, positional pathspecs),
+  `hook-bypass` (variable assignments, commit clusters, config keys) and
+  `invisible-character` (characters, in no token shape at all). Shared helpers
+  keep one reading of each git shape: `git_subcommand` (global options),
   `commit_short_flags` (clusters up to the first value-taking short) and
   `SWEEP_PATHSPECS` (commit and add). Adding a flag-shaped rule is a data edit,
   not a new predicate.
 - **shlex before any matching**: no rule ever scans the raw command string — a
   commit message _about_ the pathspec rule legitimately contains `--`, and a
   naive scan would pass or deny on prose. The coarse fallback fires only on lex
-  failure and only anchored to the segment start.
+  failure and only anchored to the segment start. One exception, the scan phase:
+  `invisible-character` alone reads the raw command, and it matches single
+  characters, never words — an invisible character has no shell meaning to
+  misread, and it is wrong at any position, prose included; reading before the
+  lex is what lets it judge a command that cannot be lexed (a heredoc body
+  holding an apostrophe, say).
 - **Known, accepted limitation — heredoc bodies**: a heredoc arrives inside the
   command and its body is judged as command content; a body line shaped like a
   denied command can false-deny. Accepted: reasons are self-teaching, and file
@@ -176,7 +229,11 @@ flowchart TD
   never what the shell makes of it afterwards: an unquoted glob the shell would
   expand before the tool runs is judged as the glob that was typed.
   Pre-execution visibility is the hook contract; runtime expansion is the
-  shell's.
+  shell's. So an invisible character a command builds when it runs — a surviving
+  form, `$'\xe2\x80\xae'`, `chr(0x202E)` — passes, as it should.
+- **Text no tool hook sees** — SendMessage, Agent prompts and subagent
+  hand-backs carry decoded escapes too; no hook here reads them, nor a
+  NotebookEdit, which the `Edit|Write` matcher does not match.
 - **Non-commit destructive git shapes** (`push`, `reset`, `rebase`, …) — owned
   by the user-global destructive-git sibling, which is machine-local; this hook
   covers the commit shapes (including `--amend`), `git stash` and index sweeps

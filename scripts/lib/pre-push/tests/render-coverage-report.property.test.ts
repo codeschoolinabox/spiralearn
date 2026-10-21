@@ -28,6 +28,31 @@ function hostileText() {
 		.map((characters) => characters.join(''));
 }
 
+function longHostileText() {
+	return fc
+		.tuple(
+			fc.array(
+				fc.constantFrom(
+					'x',
+					'é',
+					'😀',
+					' ',
+					'\r',
+					'\u001b',
+					'\u202e',
+					'\u0007',
+					'\u2028',
+				),
+				{ minLength: 200, maxLength: 200 },
+			),
+			fc.constantFrom('\u001b', '\u202e', '\u0007', '\u2028', '\r'),
+			hostileText(),
+		)
+		.map(([firstTwoHundred, control, rest]) => {
+			return `${firstTwoHundred.join('')}${control}${rest}`;
+		});
+}
+
 function statusArbitrary() {
 	return fc.oneof(
 		fc.record({
@@ -112,7 +137,7 @@ function resultArbitrary() {
 		});
 }
 
-describe.skip('renderCoverageReport', () => {
+describe('renderCoverageReport', () => {
 	it("opens every line with the check's own words", () => {
 		fc.assert(
 			fc.property(resultArbitrary(), (result) => {
@@ -133,6 +158,71 @@ describe.skip('renderCoverageReport', () => {
 						renderCoverageReport(result, RANGE).replaceAll('\n', ''),
 					),
 				).toBe(false);
+			}),
+		);
+	});
+
+	it('a line that covers nothing past 200 code points is cut, then escaped → no raw control character, ending in …', () => {
+		fc.assert(
+			fc.property(longHostileText(), (text) => {
+				const report = renderCoverageReport(
+					{
+						commits: [],
+						counts: { covered: 0, unlisted: 0, listed: 0, owed: 0 },
+						uncoveringLines: [{ sha: 'a'.repeat(40), text }],
+					},
+					RANGE,
+				);
+				expect(
+					/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]*…$/u.test(report.split('\n')[3]),
+				).toBe(true);
+			}),
+		);
+	});
+
+	it('a subject past 200 code points is cut, then escaped → no raw control character, ending in …', () => {
+		fc.assert(
+			fc.property(longHostileText(), (subject) => {
+				const report = renderCoverageReport(
+					{
+						commits: [
+							{ sha: 'a'.repeat(40), subject, status: 'owed', level: 'diff' },
+						],
+						counts: { covered: 0, unlisted: 0, listed: 0, owed: 1 },
+						uncoveringLines: [],
+					},
+					RANGE,
+				);
+				expect(
+					/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]*… — at diff$/u.test(
+						report.split('\n')[3],
+					),
+				).toBe(true);
+			}),
+		);
+	});
+
+	it('a cause past 200 code points is cut, then escaped → no raw control character, ending in …', () => {
+		fc.assert(
+			fc.property(longHostileText(), (cause) => {
+				const report = renderCoverageReport(
+					{
+						commits: [
+							{
+								sha: 'a'.repeat(40),
+								subject: 's',
+								status: 'listed',
+								why: { kind: 'trigger-failed', cause },
+							},
+						],
+						counts: { covered: 0, unlisted: 0, listed: 1, owed: 0 },
+						uncoveringLines: [],
+					},
+					RANGE,
+				);
+				expect(
+					/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]*…$/u.test(report.split('\n')[3]),
+				).toBe(true);
 			}),
 		);
 	});

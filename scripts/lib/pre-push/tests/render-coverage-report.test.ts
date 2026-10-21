@@ -3,7 +3,7 @@ import renderCoverageReport from '../render-coverage-report.mjs';
 import type { CommitCoverage, UncoveringLine } from '../types.mjs';
 import type { TriggerReason } from '../../security-trigger/types.mjs';
 
-describe.skip('renderCoverageReport', () => {
+describe('renderCoverageReport', () => {
 	describe('zero', () => {
 		it('an empty range → header, counts and the zero result line', () => {
 			expect(renderCoverageReport(result([]), RANGE)).toBe(
@@ -96,6 +96,18 @@ describe.skip('renderCoverageReport', () => {
 				)[3],
 			).toBe(
 				`push coverage:   ${A} s — the trigger could not finish: fatal: bad object`,
+			);
+		});
+
+		it('a listed commit alone → the result line puts it to the human', () => {
+			expect(
+				lines(
+					result([
+						{ sha: A, subject: 's', status: 'listed', why: { kind: 'merge' } },
+					]),
+				).at(-1),
+			).toBe(
+				'push coverage: 1 listed, 0 owed — put them to the human before the push',
 			);
 		});
 

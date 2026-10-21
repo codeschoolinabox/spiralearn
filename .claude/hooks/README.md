@@ -82,7 +82,9 @@ reviews.
   `\x{202E}` (with `-CS` or a UTF-8 `binmode`); JavaScript and TypeScript
   `String.fromCodePoint(0x202E)` or `'\u{202E}'`; Python `chr(0x202E)`,
   `'\U0000202E'` or `'\N{RIGHT-TO-LEFT OVERRIDE}'`; in prose and commit
-  messages, its name, `U+202E`.
+  messages, its name, `U+202E`. The line both hooks print, one form per
+  language, is built once, by `invisible_characters.py`'s `surviving_forms`,
+  which states its exact form.
 - **position** — where an invisible character sits in a file or a command: line
   (counted at line feeds only) and column (in characters), with its code point.
 - **pin** — elsewhere in this repo "pin" means a _model pin_, the `model:` key

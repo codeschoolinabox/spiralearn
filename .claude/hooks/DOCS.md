@@ -198,6 +198,11 @@ flowchart TD
   mandates a failing test, a lint-red stub, and `any` placeholders; a guard
   firing on those fires on correct work. Quality-tool output reaches agents only
   through non-blocking advisory hooks.
+- **One owner of the invisible characters**: `invisible_characters.py` exports
+  `INVISIBLE_CODE_POINTS` (the set), `find_invisible` (positions, with the
+  U+200D exemption) and `surviving_forms` (the line both hooks print per code
+  point); neither hook carries its own copy, and each imports the module inside
+  its own fail-open boundary.
 - **Segment-local judgment**: no state across segments, no state across
   invocations, no stored baselines — nothing to rot.
 - **Self-teaching reasons**: every reason prints the corrected command; the

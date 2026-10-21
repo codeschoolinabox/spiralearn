@@ -1,4 +1,13 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import {
+	chmodSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	utimesSync,
+	writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -34,7 +43,7 @@ afterEach(() => {
 	repos.splice(0).forEach(removeTempRepo);
 });
 
-describe.skip('the merge check against throwaway repositories', () => {
+describe('the merge check against throwaway repositories', () => {
 	describe('ready', () => {
 		it(
 			'a branch with its base inside and a clean worktree → exit 0',
@@ -109,6 +118,52 @@ describe.skip('the merge check against throwaway repositories', () => {
 					banner >= 0,
 					banner < stdout.indexOf('check-merge: step '),
 				]).toEqual([true, true]);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'ready → the banner comes before the first step’s own output',
+			() => {
+				const repo = readyRepo();
+				const stdout = check(repo, ['main']).stdout;
+				const banner = stdout.indexOf('check-merge: refs/heads/feat at ');
+				expect([
+					banner >= 0,
+					banner < stdout.indexOf('markers/typecheck'),
+				]).toEqual([true, true]);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'ready → the index is byte for byte what it was, a file with a stale stat included',
+			() => {
+				const repo = readyRepo();
+				utimesSync(
+					path.join(repo.worktree, 'feature.md'),
+					new Date('2020-01-01'),
+					new Date('2020-01-01'),
+				);
+				const indexPath = path.join(repo.worktree, '.git', 'index');
+				const before = readFileSync(indexPath);
+				check(repo, ['main']);
+				expect(readFileSync(indexPath).equals(before)).toBe(true);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'run from a subfolder with a package.json of its own → the steps run the top level’s scripts, exit 0',
+			() => {
+				const repo = readyRepo();
+				commitFile(
+					repo,
+					'sub/package.json',
+					packageJson({ failing: 'typecheck' }),
+				);
+				const inSub = { ...repo, worktree: path.join(repo.worktree, 'sub') };
+				expect(check(inSub, ['main']).status).toBe(0);
 			},
 			TIMEOUT,
 		);
@@ -270,6 +325,69 @@ describe.skip('the merge check against throwaway repositories', () => {
 		);
 
 		it(
+			'a replace ref grafting the base into the branch is ignored → not-inside, exit 3',
+			() => {
+				const repo = readyRepo();
+				runGit(repo, ['checkout', '--quiet', 'main']);
+				commitFile(repo, 'main-only.md', 'm\n');
+				runGit(repo, ['checkout', '--quiet', 'feat']);
+				runGit(repo, [
+					'replace',
+					'--graft',
+					revParse(repo, 'feat'),
+					revParse(repo, 'main'),
+				]);
+				expect(check(repo, ['main'])).toMatchObject({
+					status: 3,
+					stdout: expect.stringContaining('check-merge: refused (not-inside)'),
+				});
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a core.fsmonitor hook in the repository’s configuration never runs',
+			() => {
+				const repo = readyRepo();
+				const hook = path.join(repo.root, 'fsmonitor-hook');
+				const ran = path.join(repo.root, 'fsmonitor-ran');
+				writeFileSync(hook, `#!/bin/sh\ntouch "${ran}"\nprintf 'token\\0'\n`);
+				chmodSync(hook, 0o755);
+				runGit(repo, ['config', 'core.fsmonitor', hook]);
+				const { status } = check(repo, ['main']);
+				expect([existsSync(ran), status]).toEqual([false, 0]);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a dirty submodule that the repository’s configuration says to ignore is still unclean → exit 3',
+			() => {
+				const repo = readyRepo();
+				const inner = createTempRepo([]);
+				repos.push(inner);
+				commitFile(inner, 'inner.md', 'i\n');
+				runGit(repo, [
+					'-c',
+					'protocol.file.allow=always',
+					'submodule',
+					'add',
+					'--quiet',
+					inner.worktree,
+					'sub',
+				]);
+				runGit(repo, ['commit', '--quiet', '-m', 'add the submodule']);
+				runGit(repo, ['config', 'submodule.sub.ignore', 'all']);
+				writeWorktreeFile(repo, 'sub/inner.md', 'dirty\n');
+				expect(check(repo, ['main'])).toMatchObject({
+					status: 3,
+					stdout: expect.stringContaining('uncommitted: sub'),
+				});
+			},
+			TIMEOUT,
+		);
+
+		it(
 			'the branch adds nothing to the base → merged, exit 3',
 			() => {
 				const repo = readyRepo();
@@ -384,6 +502,19 @@ describe.skip('the merge check against throwaway repositories', () => {
 		);
 
 		it(
+			'a step whose command cannot start → exit 1, its line says failed',
+			() => {
+				const repo = readyRepo();
+				const result = check(repo, ['main'], { PATH: pathWithGit(repo) });
+				expect([
+					result.status,
+					result.stdout.includes('check-merge: step npm run typecheck: failed'),
+				]).toEqual([1, true]);
+			},
+			TIMEOUT,
+		);
+
+		it(
 			'a failing step → no ready line',
 			() => {
 				const repo = readyRepo({ failing: 'typecheck' });
@@ -482,6 +613,7 @@ describe.skip('the merge check against throwaway repositories', () => {
 		);
 
 		it.each([
+			['an invocation refusal', {}, []],
 			['a refusal before the steps', {}, ['nope']],
 			['a failing step', { failing: 'typecheck' }, ['main']],
 		])(
@@ -490,6 +622,20 @@ describe.skip('the merge check against throwaway repositories', () => {
 				const repo = readyRepo(options);
 				expect(
 					check(repo, args).stdout.endsWith('check-merge: not ready\n'),
+				).toBe(true);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a refusal longer than a pipe’s buffer is written whole: the last line says not ready',
+			() => {
+				const repo = readyRepo();
+				Array.from({ length: 3000 }, (_, index) => index).forEach((index) =>
+					writeWorktreeFile(repo, `untracked-file-${index}.txt`, 'u\n'),
+				);
+				expect(
+					check(repo, ['main']).stdout.endsWith('check-merge: not ready\n'),
 				).toBe(true);
 			},
 			TIMEOUT,
@@ -657,6 +803,43 @@ describe.skip('the merge check against throwaway repositories', () => {
 			},
 			TIMEOUT,
 		);
+
+		it(
+			'a git call that fails → its cause on stderr names the call',
+			() => {
+				const repo = createTempRepo([]);
+				repos.push(repo);
+				expect(check(repo, ['main']).stderr).toMatch(
+					/^check-merge: could not run: git rev-parse --verify --end-of-options HEAD\^\{commit\} failed: fatal: /,
+				);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a git call that fails → its cause on stderr is cut to the first line of git’s message',
+			() => {
+				const repo = readyRepo();
+				const fake = pathWithGit(
+					repo,
+					`case " $* " in *" symbolic-ref "*) printf 'first line\\nsecond line\\n' >&2; exit 128;; esac\n`,
+				);
+				expect(check(repo, ['main'], { PATH: fake }).stderr).toBe(
+					'check-merge: could not run: git symbolic-ref -q HEAD failed: first line\n',
+				);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a git call that fails → nothing of the cause on stdout',
+			() => {
+				const repo = createTempRepo([]);
+				repos.push(repo);
+				expect(check(repo, ['main']).stdout).toBe('');
+			},
+			TIMEOUT,
+		);
 	});
 });
 
@@ -734,6 +917,22 @@ function check(
 	extraEnv: Record<string, string> = {},
 ): RunResult {
 	return runEntry(repo, 'check-merge.mjs', args, extraEnv);
+}
+
+// WHY a wrapper script: a directory holding only `git` leaves `npm` unfindable,
+// and a script that execs the real git by its absolute path works wherever git
+// lives, which a symlink to it may not. `beforeExec` is shell that may answer
+// a call itself.
+function pathWithGit(repo: TempRepo, beforeExec = ''): string {
+	const git = spawnSync('sh', ['-c', 'command -v git'], {
+		encoding: 'utf8',
+	}).stdout.trim();
+	const bin = path.join(repo.root, 'git-only');
+	mkdirSync(bin);
+	const wrapper = path.join(bin, 'git');
+	writeFileSync(wrapper, `#!/bin/sh\n${beforeExec}exec "${git}" "$@"\n`);
+	chmodSync(wrapper, 0o755);
+	return bin;
 }
 
 function revParse(repo: TempRepo, revision: string): string {

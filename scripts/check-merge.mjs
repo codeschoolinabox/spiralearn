@@ -78,5 +78,353 @@
  * @remarks No property tests: I/O glue.
  */
 
-process.stderr.write('check-merge: not implemented\n');
-process.exitCode = 2;
+import { spawnSync } from 'node:child_process';
+import process from 'node:process';
+import judgeMergeState from './lib/check-merge/judge-merge-state.mjs';
+import MERGE_STEPS from './lib/check-merge/merge-steps.mjs';
+import parseMergeArguments from './lib/check-merge/parse-merge-arguments.mjs';
+import parseStatusPaths from './lib/check-merge/parse-status-paths.mjs';
+import isolateGitEnvironment from './lib/ci-act/isolate-git-environment.mjs';
+import judgeFallback from './lib/pre-push/judge-fallback.mjs';
+import escapeText from './lib/shared/escape-text.mjs';
+
+/** @typedef {import('./lib/check-merge/types.mjs').MergeFacts} MergeFacts */
+/** @typedef {import('./lib/check-merge/types.mjs').MergeRefusal} MergeRefusal */
+/** @typedef {import('./lib/check-merge/types.mjs').ExpectedTips} ExpectedTips */
+/** @typedef {import('./lib/check-merge/types.mjs').ExitCode} ExitCode */
+/** @typedef {import('./lib/pre-push/types.mjs').StepOutcome} StepOutcome */
+/**
+ * @typedef {object} GitContext Where and under what environment every git call
+ *   and merge step runs.
+ * @property {string | undefined} cwd The worktree's top level; `undefined`
+ *   only for the call that finds it.
+ * @property {Record<string, string | undefined>} environment The inherited
+ *   environment less git's repository-local variables.
+ */
+
+// WHY above the call: an entry runs at load, and a const read by a function
+// it calls must already be initialised.
+const GIT_PREFIX = Object.freeze([
+	'--no-replace-objects',
+	'-c',
+	'core.fsmonitor=false',
+]);
+
+const STATUS_ARGUMENTS = Object.freeze([
+	'--no-optional-locks',
+	'status',
+	'--porcelain=v1',
+	'-z',
+	'--untracked-files=all',
+	'--ignore-submodules=none',
+	'--no-renames',
+]);
+
+// WHY large: `git status` lists every untracked file, and spawnSync's default
+// buffer would end a big listing as a failed call.
+const MAX_BUFFER = 256 * 1024 * 1024;
+
+main();
+
+function main() {
+	try {
+		process.exitCode = runCheck(process.argv.slice(2));
+	} catch (error) {
+		printCouldNotRun(error);
+		process.exitCode = 2;
+	}
+}
+
+/**
+ * @param {readonly string[]} args
+ * @returns {ExitCode}
+ */
+function runCheck(args) {
+	const invocation = parseMergeArguments(args);
+	if (!invocation.ok) {
+		return printNotReady(3, [invocation.refusal]);
+	}
+	const { base } = invocation.invocation;
+
+	const environment = isolateGitEnvironment(
+		process.env,
+		readLocalVariableNames(),
+	);
+	const topLevel = readTopLevel(environment);
+	/** @type {GitContext} */
+	const context = { cwd: topLevel, environment };
+
+	const judgement = judgeMergeState(readMergeFacts(base, context));
+	if (judgement.kind === 'refused') {
+		return printNotReady(3, judgement.refusals);
+	}
+	const { tips } = judgement;
+
+	printLine(
+		`${tips.branchRef} at ${tips.headSha} into refs/heads/${base} at ${tips.baseSha}`,
+	);
+	const fallback = judgeFallback(runMergeSteps(context));
+	fallback.summary.forEach(printStepSummary);
+	if (fallback.exitCode === 1) {
+		return printNotReady(1, []);
+	}
+
+	const rejudgement = judgeMergeState(readMergeFacts(base, context), tips);
+	if (rejudgement.kind === 'refused') {
+		return printNotReady(3, rejudgement.refusals);
+	}
+	printReady(tips, base);
+	return 0;
+}
+
+/**
+ * The names git treats as repository-local, read bare: no option before
+ * `rev-parse`, and the environment as inherited, since this is what builds the
+ * isolated one.
+ *
+ * @returns {string[]}
+ */
+function readLocalVariableNames() {
+	const args = ['rev-parse', '--local-env-vars'];
+	const result = spawnSync('git', args, {
+		encoding: 'utf8',
+		maxBuffer: MAX_BUFFER,
+	});
+	assertGitStatus(result, args, [0]);
+	return result.stdout.split(/\s+/).filter((name) => name !== '');
+}
+
+/**
+ * @param {Record<string, string | undefined>} environment
+ * @returns {string}
+ */
+function readTopLevel(environment) {
+	const { stdout } = runGit(['rev-parse', '--show-toplevel'], {
+		cwd: undefined,
+		environment,
+	});
+	return firstLine(stdout);
+}
+
+/**
+ * @param {string} base
+ * @param {GitContext} context
+ * @returns {MergeFacts}
+ */
+function readMergeFacts(base, context) {
+	const headSha = firstLine(
+		runGit(
+			['rev-parse', '--verify', '--end-of-options', 'HEAD^{commit}'],
+			context,
+		).stdout,
+	);
+	const baseSha = readBaseSha(base, context);
+	return {
+		base,
+		branchRef: readBranchRef(context),
+		headSha,
+		baseSha,
+		isInside: baseSha === null ? null : isAncestor(baseSha, headSha, context),
+		isMerged: baseSha === null ? null : isAncestor(headSha, baseSha, context),
+		uncleanPaths: parseStatusPaths(runGit(STATUS_ARGUMENTS, context).stdout),
+	};
+}
+
+/**
+ * @param {GitContext} context
+ * @returns {string | null} `null` when HEAD is detached.
+ */
+function readBranchRef(context) {
+	const { status, stdout } = runGit(
+		['symbolic-ref', '-q', 'HEAD'],
+		context,
+		[0, 1],
+	);
+	return status === 0 ? firstLine(stdout) : null;
+}
+
+// WHY a listing and a string comparison: `rev-parse` and `show-ref` read
+// revision syntax, globs and prefixes, which would judge another commit, or
+// another branch, as the base; a missing branch is no git failure here.
+/**
+ * @param {string} base
+ * @param {GitContext} context
+ * @returns {string | null}
+ */
+function readBaseSha(base, context) {
+	const { stdout } = runGit(
+		['for-each-ref', '--format=%(refname)%00%(objectname)', 'refs/heads/'],
+		context,
+	);
+	const records = stdout
+		.split('\n')
+		.filter((line) => line !== '')
+		.map((line) => line.split('\0'));
+	const record = records.find(([refName]) => refName === `refs/heads/${base}`);
+	return record === undefined ? null : record[1];
+}
+
+/**
+ * @param {string} ancestor
+ * @param {string} descendant
+ * @param {GitContext} context
+ * @returns {boolean}
+ */
+function isAncestor(ancestor, descendant, context) {
+	const { status } = runGit(
+		['merge-base', '--is-ancestor', ancestor, descendant],
+		context,
+		[0, 1],
+	);
+	return status === 0;
+}
+
+/**
+ * @param {readonly string[]} args The arguments after git's own fixed options.
+ * @param {GitContext} context
+ * @param {readonly number[]} [acceptedStatuses] The exit statuses that are
+ *   answers, not failures.
+ * @returns {{ status: number | null, stdout: string }}
+ */
+function runGit(args, context, acceptedStatuses = [0]) {
+	const result = spawnSync('git', [...GIT_PREFIX, ...args], {
+		cwd: context.cwd,
+		env: context.environment,
+		encoding: 'utf8',
+		maxBuffer: MAX_BUFFER,
+	});
+	assertGitStatus(result, args, acceptedStatuses);
+	return { status: result.status, stdout: result.stdout };
+}
+
+/**
+ * A git call that fails — a status that is no answer, or a signal — fails
+ * closed.
+ *
+ * @param {import('node:child_process').SpawnSyncReturns<string>} result
+ * @param {readonly string[]} args
+ * @param {readonly number[]} acceptedStatuses
+ */
+function assertGitStatus(result, args, acceptedStatuses) {
+	const isAnswer =
+		result.error === undefined &&
+		result.signal === null &&
+		result.status !== null &&
+		acceptedStatuses.includes(result.status);
+	if (!isAnswer) {
+		throw new Error(`git ${args.join(' ')} failed: ${describeFailure(result)}`);
+	}
+}
+
+/**
+ * @param {import('node:child_process').SpawnSyncReturns<string>} result
+ * @returns {string} The first line of git's stderr; where it wrote none, what
+ *   spawnSync knows.
+ */
+function describeFailure(result) {
+	const stderrLine = firstLine(result.stderr ?? '');
+	if (stderrLine !== '') {
+		return stderrLine;
+	}
+	return (
+		result.error?.message ??
+		(result.signal === null
+			? `exit status ${result.status}`
+			: `killed by ${result.signal}`)
+	);
+}
+
+/**
+ * @param {GitContext} context
+ * @returns {StepOutcome[]}
+ */
+function runMergeSteps(context) {
+	/** @type {StepOutcome[]} */
+	const outcomes = [];
+	let isStopped = false;
+	for (const step of MERGE_STEPS) {
+		if (isStopped) {
+			outcomes.push({ step, outcome: null });
+			continue;
+		}
+		const result = spawnSync(step.command[0], step.command.slice(1), {
+			cwd: context.cwd,
+			env: { ...context.environment, CI: 'true' },
+			stdio: 'inherit',
+		});
+		const outcome = { status: result.status, signal: result.signal };
+		outcomes.push({ step, outcome });
+		isStopped = step.blocking && !hasPassed(outcome);
+	}
+	return outcomes;
+}
+
+/** @param {{ status: number | null, signal: string | null }} outcome */
+function hasPassed(outcome) {
+	return outcome.status === 0 && outcome.signal === null;
+}
+
+/**
+ * @param {ExpectedTips} tips
+ * @param {string} base
+ */
+function printReady(tips, base) {
+	printLine(
+		`ready — ${tips.branchRef} at ${tips.headSha}, base refs/heads/${base} at ${tips.baseSha}`,
+	);
+	printLine(`merge with: git merge --no-ff ${quoteForShell(tips.branchRef)}`);
+}
+
+/**
+ * Quoted for a POSIX shell: wrapped in single quotes, each one inside written
+ * as `'\''`.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function quoteForShell(text) {
+	return `'${text.replaceAll("'", `'\\''`)}'`;
+}
+
+/**
+ * @param {1 | 3} exitCode
+ * @param {readonly MergeRefusal[]} refusals
+ * @returns {1 | 3}
+ */
+function printNotReady(exitCode, refusals) {
+	refusals.forEach(printRefusal);
+	printLine('not ready');
+	return exitCode;
+}
+
+/** @param {MergeRefusal} refusal */
+function printRefusal(refusal) {
+	printLine(`refused (${refusal.kind}): ${refusal.failure}`);
+	printLine(`  fix: ${refusal.fix}`);
+}
+
+/** @param {string} summaryLine */
+function printStepSummary(summaryLine) {
+	printLine(`step ${summaryLine}`);
+}
+
+/** @param {string} text */
+function printLine(text) {
+	process.stdout.write(`${escapeText(`check-merge: ${text}`)}\n`);
+}
+
+/** @param {unknown} error */
+function printCouldNotRun(error) {
+	const message = error instanceof Error ? error.message : String(error);
+	process.stderr.write(
+		`${escapeText(`check-merge: could not run: ${firstLine(message)}`)}\n`,
+	);
+}
+
+/**
+ * @param {string} text
+ * @returns {string}
+ */
+function firstLine(text) {
+	return text.split('\n')[0];
+}

@@ -28,6 +28,8 @@ import sys
 DENY = {"research-framing.md"}
 DEFAULT_CHECKER = "node scripts/check-governance.mjs"
 CHECKER_TIMEOUT_SECONDS = 30
+MAX_BYTES = 1_048_576  # the invisible-character relay reads files up to 1 MiB
+MAX_POSITIONS = 20  # positions listed before "and <k> more"
 
 
 def main():
@@ -71,8 +73,34 @@ def main():
 
 
 def invisible_findings(path):
-    """The invisible-character relay's part for the file at `path`, or None."""
-    raise NotImplementedError("invisible_findings: stated in its slice")
+    """The invisible-character relay's part for the file at `path`, or None.
+
+    None unless every gate passes: `os.stat(path)` (symlinks followed) is a
+    regular file of at most MAX_BYTES (1,048,576) bytes; a read of at most
+    MAX_BYTES + 1 bytes returns at most MAX_BYTES; the bytes hold no NUL; they
+    decode as strict UTF-8 (a leading byte-order mark is kept, so it is found
+    as U+FEFF); and `find_invisible` finds at least one position. Any OSError
+    gives None. The part, lines joined by line feeds:
+
+        invisible characters in <path> (advisory, non-blocking) — a typed
+        backslash-u escape arrives as the raw character:
+          <line>:<column> <U+XXXX NAME>      (one per position, the first
+                                              MAX_POSITIONS = 20)
+          and <k> more                       (only when more were found)
+        write each instead as:
+          <surviving_forms(code_point)>      (one per distinct code point,
+                                              in order of first occurrence)
+
+    The first line is one line; <U+XXXX NAME> is `surviving_forms` up to its
+    " — ". It never holds the file's text. Wired as main()'s first producer
+    inside its own try, which also holds the import of invisible_characters,
+    so a missing module or an exception gives no part and leaves the
+    governance-findings producer running: `path` is the payload's
+    `file_path`, joined to the payload's `cwd` when relative — a relative
+    `file_path` with no string `cwd` gives no part; the governance-findings
+    part, if any, follows it after one empty line.
+    """
+    raise NotImplementedError("invisible_findings: implemented after its slice")
 
 
 def is_corpus_path(rel):

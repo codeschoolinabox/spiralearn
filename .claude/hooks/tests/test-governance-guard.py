@@ -493,6 +493,167 @@ ALLOW_BYPASS = [
 DENY += DENY_BYPASS
 ALLOW += ALLOW_BYPASS
 
+# --- invisible-character rule ----------------------------------------------
+# Every hostile character is built with chr(): a typed backslash-u escape
+# would put the raw character into this file (README § Ubiquitous language,
+# decoded escape). Unwired until the implementation: see SKIPPED below.
+
+RLO = chr(0x202E)
+LRM = chr(0x200E)
+ZWSP = chr(0x200B)
+ZWJ = chr(0x200D)
+BOM = chr(0xFEFF)
+LSEP = chr(0x2028)
+BACKSLASH = chr(0x5C)
+INVISIBLE = [
+    0x061C, 0x200E, 0x200F, 0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066,
+    0x2067, 0x2068, 0x2069, 0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF, 0x2028,
+    0x2029,
+]  # fmt: skip
+TECHNOLOGIST = chr(0x1F9D1) + ZWJ + chr(0x1F4BB)  # So, ZWJ, So
+HEART_ON_FIRE = chr(0x2764) + chr(0xFE0F) + ZWJ + chr(0x1F525)  # FE0F, ZWJ
+BLACK_CAT = chr(0x1F408) + ZWJ + chr(0x2B1B)  # So, ZWJ, So
+HEAD_SHAKING = chr(0x1F642) + ZWJ + chr(0x2194) + chr(0xFE0F)  # So, ZWJ, Sm
+TONED = chr(0x1F469) + chr(0x1F3FB) + ZWJ + chr(0x1F4BB)  # Sk, ZWJ, So
+
+DENY_INVISIBLE = [
+    # a commit message holding one: named, counted, its line, the forms
+    (
+        f"git commit -m 'docs: note{RLO}' -- a.md",
+        (
+            "[invisible-character]",
+            "U+202E RIGHT-TO-LEFT OVERRIDE",
+            "1 time,",
+            "on command line 1 ",
+            "backslash-u escape",
+            f"bash $'{BACKSLASH}xe2{BACKSLASH}x80{BACKSLASH}xae'",
+            f"perl {BACKSLASH}x{{202E}} (with -CS)",
+            "String.fromCodePoint(0x202E)",
+            "chr(0x202E)",
+            "in prose, U+202E",
+        ),
+    ),
+    # a heredoc body with an apostrophe cannot be lexed; the scan still reads it
+    (f"cat > f.txt <<'EOF'\nit's {ZWSP}here\nEOF", ("U+200B", "line 2 ")),
+    # two lines, one code point: counted and listed
+    (f"echo a{RLO}\necho b\necho c{RLO}", ("2 times", "lines 1, 3 ")),
+    # twelve lines: the first ten, then how many more
+    (
+        "\n".join(f"echo {i}{RLO}" for i in range(1, 13)),
+        ("12 times", "lines 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 and 2 more"),
+    ),
+    # two code points: one reason each, both present
+    (f"echo {LRM}x{RLO}", ("U+200E LEFT-TO-RIGHT MARK", "U+202E")),
+    # aggregation with another rule: both reasons in one decision
+    (f"git commit -m 'x{RLO}'", ("[invisible-character]", "pathspec")),
+    # a command of separators only: whitespace to str.strip(), still judged
+    (LSEP + LSEP, ("U+2028 LINE SEPARATOR", "2 times")),
+    # a byte-order mark first
+    (f"{BOM}echo hi", "U+FEFF"),
+    # U+200D outside an emoji sequence: first, between letters, emoji + letter
+    (f"{ZWJ}echo", "U+200D ZERO WIDTH JOINER"),
+    (f"echo a{ZWJ}b", "U+200D"),
+    (f"echo {chr(0x1F9D1)}{ZWJ}x", "U+200D"),
+    # U+200D first or last beside an emoji: one neighbour missing, not exempt
+    (f"{ZWJ}{chr(0x1F9D1)}", "U+200D"),
+    (f"echo {chr(0x1F9D1)}{ZWJ}", "U+200D"),
+    # two on one line: counted twice, the line listed once
+    (f"echo {RLO}{RLO}", ("2 times", "on command line 1 ")),
+    # scanned as typed: a continuation line keeps its own number
+    (f"echo a {BACKSLASH}\n{RLO}b", "on command line 2 "),
+] + [
+    # every code point of S4b-R256 is caught on its own
+    (f"echo x{chr(code_point)}y", f"U+{code_point:04X}")
+    for code_point in INVISIBLE
+]
+
+ALLOW_INVISIBLE = [
+    # surviving forms: the shell or the language builds the character later
+    f"printf '%s' $'{BACKSLASH}xe2{BACKSLASH}x80{BACKSLASH}xae'",
+    "python3 -c 'print(chr(0x202E))'",
+    f"echo $'{BACKSLASH}u202e'",
+    "git commit -m 'docs: write U+202E by name' -- a.md",
+    # U+200D inside emoji ZWJ sequences (S4b-R260)
+    f"git commit -m 'docs: {TECHNOLOGIST} chapters' -- a.md",
+    f"echo {HEART_ON_FIRE}",
+    f"echo {BLACK_CAT}",
+    f"echo {HEAD_SHAKING}",
+    f"echo {TONED}",
+    # neighbours of the set are not in it
+    f"echo a{chr(0x200A)}b{chr(0x2010)}c{chr(0x202F)}d{chr(0x00A0)}e",
+]
+
+
+def forms_line(code_point, name, utf8):
+    """The exact surviving_forms line, built here so its bytes are typed as hex."""
+    hexed = f"{code_point:04X}"
+    escaped = "".join(f"{BACKSLASH}x{byte:02x}" for byte in utf8)
+    return (
+        f"U+{hexed} {name} — bash $'{escaped}', perl {BACKSLASH}x{{{hexed}}} "
+        f"(with -CS), JS/TS String.fromCodePoint(0x{hexed}), Python "
+        f"chr(0x{hexed}); in prose, U+{hexed}"
+    )
+
+
+ARABIC_MARK = forms_line(0x061C, "ARABIC LETTER MARK", bytes([0xD8, 0x9C]))
+NO_BREAK = forms_line(0xFEFF, "ZERO WIDTH NO-BREAK SPACE", bytes([0xEF, 0xBB, 0xBF]))
+
+
+def exact_reason(command):
+    """The deny reason for `command`, compared case-sensitively below."""
+    return run(payload_for(command))[2]
+
+
+def check_exact_invisible():
+    """Case-sensitive and order checks the lower-cased DENY loop cannot make."""
+    found = []
+    head, forms = ARABIC_MARK.split(" — ", 1)
+    reason = exact_reason(f"echo x{chr(0x061C)}y")
+    if f"holds {head} 1 time, on command line 1 —" not in reason:
+        found.append(f"exact head missing: {reason!r}")
+    if f"Write it instead as: {forms}." not in reason:
+        found.append(f"exact forms missing (U+061C): {reason!r}")
+    head, forms = NO_BREAK.split(" — ", 1)
+    if f"Write it instead as: {forms}." not in exact_reason(f"{BOM}echo"):
+        found.append("exact forms missing (U+FEFF)")
+    # first occurrence orders the reasons, not the code point
+    reason = exact_reason(f"echo {RLO}x{LRM}")
+    if not 0 <= reason.find("U+202E") < reason.find("U+200E"):
+        found.append(f"reasons not in order of first occurrence: {reason!r}")
+    # the scan's reasons lead the decision
+    if not exact_reason(f"git commit -m 'x{RLO}'").startswith("[invisible-character]"):
+        found.append("the scan's reason does not lead")
+    return found
+
+
+def check_guard_without_module():
+    """A copy of the guard with no invisible_characters beside it fails open
+    for the scan alone: exit 0, the other rules still deny."""
+    import shutil
+    import tempfile
+
+    found = []
+    alone = pathlib.Path(tempfile.mkdtemp(prefix="guard-alone-"))
+    try:
+        shutil.copy(HOOK, alone / "governance-guard.py")
+        proc = subprocess.run(
+            [sys.executable, str(alone / "governance-guard.py")],
+            input=payload_for(f"git commit -m 'x{RLO}'"),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            found.append(f"without the module: exit {proc.returncode}")
+        if "pathspec" not in proc.stdout or "invisible-character" in proc.stdout:
+            found.append(f"without the module: {proc.stdout!r}")
+    finally:
+        shutil.rmtree(alone, ignore_errors=True)
+    return found
+
+
+SKIPPED = len(DENY_INVISIBLE) + len(ALLOW_INVISIBLE) + 2  # + the two checks
+
 # --- protocol: fail-open on malformed or degenerate payloads ----------------
 
 MALFORMED = [
@@ -580,6 +741,8 @@ print(
     f"deny cases: {len(DENY)}  allow cases: {len(ALLOW)}  "
     f"malformed cases: {len(MALFORMED)}"
 )
+if SKIPPED:
+    print(f"skipped: {SKIPPED} (invisible-character, unwired until implemented)")
 if failures:
     print(f"FAILURES ({len(failures)}):")
     for failure in failures:

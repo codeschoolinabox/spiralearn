@@ -572,8 +572,27 @@ def judge_hook_bypass(tokens):
 
 
 def judge_invisible(command):
-    """The invisible-character rule's reasons for the raw command."""
-    raise NotImplementedError("judge_invisible: stated in its slice")
+    """The invisible-character rule's reasons for the raw `command`.
+
+    One reason per distinct invisible code point that `find_invisible` finds,
+    in order of first occurrence, reading:
+
+        [invisible-character] the command holds <U+XXXX NAME> <n> time(s), on
+        command line(s) <lines> — a typed backslash-u escape arrives as the
+        raw character. Write it instead as: <forms>.
+
+    <U+XXXX NAME> and <forms> are `surviving_forms(code_point)` split at its
+    " — "; <n> is the code point's count, written "1 time" or "<n> times";
+    <lines> are the distinct line numbers holding it, ascending, joined by
+    ", " — the first ten, then " and <k> more" — after "line " for one line
+    and "lines " for more. It scans the command as typed, before Normalize
+    joins any continuation. Wired as decide()'s first step inside its own
+    try, which also holds the import of invisible_characters, so a missing
+    module or an exception gives no reasons; decide() then returns the
+    scan's reasons alone for a command `str.strip()` empties, and main()
+    leaves early only for a command that is not a string or is "".
+    """
+    raise NotImplementedError("judge_invisible: implemented after its slice")
 
 
 COARSE_COMMIT = re.compile(

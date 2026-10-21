@@ -71,7 +71,7 @@ function commitsArbitrary() {
 		);
 }
 
-describe.skip('judgeCoverage', () => {
+describe('judgeCoverage', () => {
 	it('gives each commit one status, the counts summing to the commits', () => {
 		fc.assert(
 			fc.property(commitsArbitrary(), (commits) => {
@@ -142,6 +142,35 @@ describe.skip('judgeCoverage', () => {
 					securityLines: [],
 				}));
 				expect(judge(bare).counts.covered).toBe(0);
+			}),
+		);
+	});
+
+	it('lists no line that covers nothing once no body holds a security line', () => {
+		fc.assert(
+			fc.property(commitsArbitrary(), (commits) => {
+				const bare = commits.map((commit) => ({
+					...commit,
+					securityLines: [],
+				}));
+				expect(judge(bare).uncoveringLines).toEqual([]);
+			}),
+		);
+	});
+
+	it('never covers fewer commits once every line is of level trace', () => {
+		fc.assert(
+			fc.property(commitsArbitrary(), (commits) => {
+				const raised = commits.map((commit) => ({
+					...commit,
+					securityLines: commit.securityLines.map((line) => ({
+						...line,
+						level: 'trace',
+					})),
+				}));
+				expect(judge(raised).counts.covered).toBeGreaterThanOrEqual(
+					judge(commits).counts.covered,
+				);
 			}),
 		);
 	});

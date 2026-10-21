@@ -8,7 +8,7 @@ import type {
 } from '../types.mjs';
 import type { TriggerReason } from '../../security-trigger/types.mjs';
 
-describe.skip('judgeCoverage', () => {
+describe('judgeCoverage', () => {
 	describe('zero', () => {
 		it('no commits → no commits', () => {
 			expect(judgeCoverage([]).commits).toEqual([]);
@@ -255,6 +255,15 @@ describe.skip('judgeCoverage', () => {
 					},
 				]).commits[0],
 			).toMatchObject({ status: 'covered', by: 'names' });
+		});
+
+		it('a names line that covers one commit of the range → not a line that covers nothing, though it covers no other', () => {
+			expect(
+				judgeCoverage([
+					commit(A, { level: 'diff' }),
+					commit(B, { level: 'off', lines: [names('diff', [A.slice(0, 8)])] }),
+				]).uncoveringLines,
+			).toEqual([]);
 		});
 
 		it('a name matching no commit of the range covers nothing', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import parseCommitObject from '../parse-commit-object.mjs';
 
-describe.skip('parseCommitObject', () => {
+describe('parseCommitObject', () => {
 	describe('zero', () => {
 		it('a root commit → no parents', () => {
 			expect(
@@ -70,6 +70,10 @@ describe.skip('parseCommitObject', () => {
 
 		it('a message opening with an empty line → kept whole, its first line feed included', () => {
 			expect(parseCommitObject(`tree ${TREE}\n\n\nm`).rawMessage).toBe('\nm');
+		});
+
+		it('an empty first line → no headers, the message after its line feed', () => {
+			expect(parseCommitObject('\nsubject\n').rawMessage).toBe('subject\n');
 		});
 
 		it('a second empty line inside the message is kept', () => {

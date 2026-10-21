@@ -12,7 +12,7 @@ function messageArbitrary() {
 		.map((characters) => characters.join(''));
 }
 
-describe.skip('parseCommitObject', () => {
+describe('parseCommitObject', () => {
 	it('gives back every parent header, in order', () => {
 		fc.assert(
 			fc.property(

@@ -8,11 +8,38 @@ function pathArbitrary() {
 		.filter((path) => !path.includes('\0'));
 }
 
+function binaryPathArbitrary() {
+	return fc
+		.string({ unit: 'binary', minLength: 1, maxLength: 12 })
+		.filter((path) => !path.includes('\0'));
+}
+
+function mixedRecordArbitrary() {
+	return fc.oneof(
+		fc
+			.tuple(plainStatusArbitrary(), binaryPathArbitrary())
+			.map(([status, path]) => ({
+				text: `${status} ${path}\0`,
+				paths: [path],
+			})),
+		fc
+			.tuple(
+				fc.constantFrom('R ', ' R', 'RM', 'C ', ' C'),
+				binaryPathArbitrary(),
+				binaryPathArbitrary(),
+			)
+			.map(([status, path, source]) => ({
+				text: `${status} ${path}\0${source}\0`,
+				paths: [path, source],
+			})),
+	);
+}
+
 function plainStatusArbitrary() {
 	return fc.constantFrom(' M', 'M ', 'MM', 'A ', 'AM', ' D', 'D ', '??', 'UU');
 }
 
-describe.skip('parseStatusPaths', () => {
+describe('parseStatusPaths', () => {
 	it('gives back the path of every plain record, in order', () => {
 		fc.assert(
 			fc.property(
@@ -43,6 +70,20 @@ describe.skip('parseStatusPaths', () => {
 					]);
 				},
 			),
+		);
+	});
+
+	it('gives back every path of mixed plain and rename records, binary paths included, in order', () => {
+		fc.assert(
+			fc.property(
+				fc.array(mixedRecordArbitrary(), { maxLength: 8 }),
+				(records) => {
+					expect(
+						parseStatusPaths(records.map(({ text }) => text).join('')),
+					).toEqual(records.flatMap(({ paths }) => paths));
+				},
+			),
+			{ numRuns: 400 },
 		);
 	});
 

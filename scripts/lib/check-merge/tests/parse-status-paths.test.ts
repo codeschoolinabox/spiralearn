@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import parseStatusPaths from '../parse-status-paths.mjs';
 
-describe.skip('parseStatusPaths', () => {
+describe('parseStatusPaths', () => {
 	describe('zero', () => {
 		it('empty output → no paths', () => {
 			expect(parseStatusPaths('')).toEqual([]);
@@ -110,6 +110,22 @@ describe.skip('parseStatusPaths', () => {
 
 		it('a lone NUL → throws an Error', () => {
 			expect(() => parseStatusPaths('\0')).toThrow(Error);
+		});
+
+		it('output not ending in a NUL → the error names the missing NUL', () => {
+			expect(() => parseStatusPaths(' M mod.txt')).toThrow('NUL');
+		});
+
+		it('a record of only XY and a space → the error names the record', () => {
+			expect(() => parseStatusPaths(' M \0')).toThrow('" M "');
+		});
+
+		it('a record whose third character is not a space → the error names the record', () => {
+			expect(() => parseStatusPaths('MMmod.txt\0')).toThrow('"MMmod.txt"');
+		});
+
+		it('a rename record with no source field → the error names the record', () => {
+			expect(() => parseStatusPaths('R  new.txt\0')).toThrow('"R  new.txt"');
 		});
 	});
 });

@@ -1,0 +1,203 @@
+# expanding
+
+**Scheme expanded by hand, in skimming's shape.** It takes a skimmed program and
+rewrites every derived form — `let`, `cond`, `do` and the rest — into the kernel
+forms it stands for, the way R7RS writes them out (§ 7.3, § 5.3), keeping the
+result in the shape a skim draws as: strings and arrays, one array where a
+bracket would be. Beside the tree it publishes where every node came from in the
+input, and every form it passed through without expanding.
+
+`(let ((x 1)) (+ x 1))` skims to `[["let",[["x","1"]],["+","x","1"]]]` and
+expands to `[[["lambda",["x"],["+","x","1"]],"1"]]` —
+`((lambda (x) (+ x 1)) 1)`.
+
+This module does not evaluate anything, does not print, and does not read
+characters: its input is a skim and its output is a tree.
+
+## Where this sits
+
+A directory in [`languages/scm/lib/`](../README.md), Scheme's helpers. It
+consumes [`../skimming/`](../skimming/README.md)'s element shape — its types
+only; a caller skims and hands the result over, `expand(skim(source))`. It knows
+no language level: which derived forms may fire is a plain parameter.
+
+[`expand.ts`](./expand.ts) is the one entry point a consumer imports; there is
+no barrel file.
+
+## Ubiquitous language
+
+- **form** — one top-level sexp of a skim, as skimming defines it; **head** — a
+  branch's first item when it is a leaf. A branch whose first item is a branch,
+  or an empty branch, has no head. An empty branch, `()`, is an application of
+  nothing: never flagged.
+- **kernel form** — a form every expansion ends in, walked by its own shape and
+  never rewritten: an application, `quote` / `'`, `lambda`, `if`, `define` of a
+  variable, `set!`, `begin` ([`kernel-heads.ts`](./kernel-heads.ts)). An
+  **application** is any branch with no head, or whose head is on no list — the
+  kernel, the quasiquote heads, the rules' keywords, the unknown keywords.
+- **derived form** — a form a rule rewrites into other forms. The **macro set**
+  is every rule, by name ([`rule-names.ts`](./rule-names.ts)).
+- **rule** — one rewrite, named for its form: `let`, `named-let`, `let*`,
+  `letrec`, `letrec*`, `scan-out`, `define-procedure`, `cond`, `case`, `and`,
+  `or`, `when`, `unless`, `do`. Each follows R7RS literally — § 7.3's template
+  for its form, § 5.3.1 for `define-procedure`, § 5.3.2 for `scan-out`; the
+  exact template is in each rule's JSDoc.
+- **admitted forms** — the rules allowed to fire in one call, the `forms`
+  option; by default the whole macro set. A derived form that is not admitted
+  stays as written, and its parts are still walked by their **positions** —
+  expression, body, binder, datum — so its binders and clause data are never
+  read as code. A form a rule introduces that is not admitted stays as written
+  too (`case`'s `let` under `forms: ['case']`). `named-let` is its own name:
+  admitting `let` does not admit it. `scan-out` desugars each procedure
+  definition it scans itself, whether or not `define-procedure` is admitted, and
+  marks what it introduces `scan-out`.
+- **body** — the forms after a `lambda`'s formals, or after a binding form's
+  bindings: definitions first, then at least one expression. Every form that
+  carries a body checks this as part of its shape; a `(begin …)` holding
+  definitions inside a body is an expression, not spliced.
+- **unquote level** — inside a quasiquote's template, one at the start, one more
+  for each nested quasiquote, one less for each `unquote` or `unquote-splicing`;
+  an unquote's operand at level zero is code and is expanded
+  ([`quasiquote-heads.ts`](./quasiquote-heads.ts)).
+- **expansion** — the whole walk: every admitted derived form rewritten to a
+  fixed point before the walk descends into what it became.
+- **unknown form** — a form headed by a keyword this module does not expand
+  ([`unknown-keywords.ts`](./unknown-keywords.ts)); it passes through verbatim.
+- **malformed form** — a known form whose shape its rule does not match
+  (`(let x)`, a body with a definition after an expression), a `.` outside
+  quoted data anywhere but before the last item of a formals list, or an unquote
+  outside any quasiquote; it passes through verbatim.
+- **flag** — the record of one unknown or malformed form: where it is in the
+  output and in the input, its head (`null` where it has none), and its reason.
+  Flags sit beside the tree.
+- **copied node** — a node the source wrote and the expansion kept; **introduced
+  node** — a node a rule minted: a keyword, a fresh name, a bracket no source
+  wrote.
+- **origin** — where a node came from: a copied node's own input path, or an
+  introduced node's written form's input path and the rule that minted it.
+  **provenance** — every output node's origin, keyed by its output path. It is
+  not one-to-one: named `let`'s name and `do`'s variables are copied twice, so
+  two output nodes can share an origin.
+- **fresh name** — a binder a rule introduces (`or`'s temporary, `do`'s loop): a
+  stem plus the smallest suffix whose resulting name occurs neither as any input
+  leaf nor in the form being rewritten. No stem spells an introduced free name
+  (`not`, `memv`, `<undefined>`).
+- **refusal** — the answer to a skim with failures: no tree, the skim's failures
+  handed back.
+- **piece** — internal: one node of a tree being expanded, with its origin —
+  copied (a written subtree held whole), built (a branch assembled by the walk)
+  or minted (an introduced leaf).
+
+## What it takes and produces (the boundary)
+
+In: a [`SkimResult`](../skimming/types.ts) and, optionally,
+`{ forms: RuleName[] }`. Out: an [`ExpandResult`](./types/expand-result.ts):
+
+- **expanded** (`ok: true`) — `tree`, skim-shaped; `provenance`, total over the
+  tree, keyed by output path on a null prototype; `flags`, in output-path order.
+- **refused** (`ok: false`) — the skim's `failures`, unchanged, and no tree.
+
+Everything published is frozen and JSON. A span is never copied: a consumer
+reads `spans[origin.from]` from the skim it passed in.
+
+Two throws, both a fault in the calling program: an argument that is not a skim
+result of the element shape — an object whose `ok` is a boolean, whose
+`failures` is an array and whose `tree` holds only strings and arrays — and a
+`forms` entry outside the macro set. A `skimCons` result is refused this way
+whenever its tree holds a proper list, whose terminator is `null`; one holding
+only leaves and dotted pairs passes the guard and is read as element arrays — a
+stated limit, since the two shapes cannot be told apart there.
+
+The published tree shares no array with the input: the projection builds every
+branch it publishes, so a caller's unfrozen skim cannot reach into the result.
+
+## Owns vs. excludes
+
+**Owns**: the rewrites and their templates; recognising kernel, derived and
+unknown heads; the shape check that decides malformed; quasiquote's unquote
+levels (R7RS 4.2.8) — code at level zero is expanded, everything else stays as
+written; fresh names; provenance; refusal.
+
+**Excludes**: evaluating; printing or layout (a drawing's); reading characters;
+`syntax-rules` and every keyword on the unknown list; hygiene beyond fresh
+binders; stepping one rewrite at a time; repairing a broken skim.
+
+## Rules that hold everywhere
+
+- **Abbreviations stay as typed.** Skimming keeps `'`, `` ` ``, `,` and `,@` as
+  the head leaf of a two-item branch, and so does this module: it never rewrites
+  them into `quote`, `quasiquote` or `unquote`, and treats the long spellings
+  alike. Quoted data is never walked.
+- **A rule checks the whole shape before it rewrites** — its body or bodies
+  included — so a flag always lands on a form the source wrote, never on an
+  introduced one.
+- **The walk dispatches in one order**: a rule's keyword and shape first (a
+  procedure `define` is the rule's, a variable `define` the kernel's) —
+  rewritten if admitted, walked by its positions if not; then the quasiquote
+  heads; then the kernel; then the unknown keywords; anything else is an
+  application.
+- **Introduced quotes use the abbreviation** — `case`'s `'(datum …)` is
+  `["'", [...]]` — and what the rules introduce is R7RS's own spelling: the
+  leaves `<undefined>`, `#t`, `#f`, `not` and `memv`, and `do`'s `(if #f #f)`.
+
+## Stated limits
+
+- **Keywords are recognised by name in head position, never by scope.** A
+  program that rebinds `let`, or names a variable `cond`, is not detected.
+- **Introduced free references assume the standard bindings**: `not`, `memv`,
+  `<undefined>` — a program that rebinds `not` changes what `unless` means.
+- **`<undefined>` is a leaf R7RS's text names and no value**: evaluating it is
+  an unbound-variable error, not an unassigned-variable one.
+- **One deviation from § 7.3**: `letrec`'s body is wrapped in `(let () …)`, as §
+  7.3's own `letrec*` is, so a body holding internal definitions stays well
+  formed; with no bindings, `letrec` is `(let () body …)` alone, since the
+  template's inner `let` would have no body.
+- **The walk recurses.** Input nesting and output nesting — an _n_-clause `cond`
+  nests _n_ deep — are bounded by the call stack.
+
+## Testing posture
+
+Pure: one skim in, one frozen value out, nothing injected. Tests build their
+inputs with the real [`skim`](../skimming/skim.ts), never a mock, using its
+outputs verbatim. `toStrictEqual`, not `toEqual`. Example tests per rule cite
+the R7RS step they cover; the properties include capture-freedom and the
+identity of a program with nothing to expand.
+
+## What lives here
+
+```text
+expanding/
+  README.md              ← you are here — the contract and the vocabulary
+  DOCS.md                  the architectural sketch and the data flow
+  expand.ts                entry point: a skim → an expansion or a refusal
+  expand-sexp.ts           the walk: rewrite to a fixed point, then descend
+  walk-kernel.ts           kernel forms by their shape
+  walk-positions.ts        a derived form that is not admitted, by its positions
+  expand-body.ts           a body, with its internal definitions scanned out
+  expand-quasiquote.ts     a quasiquoted template, by unquote level
+  pick-rule.ts             which rule a form's head and shape select
+  rewrite-<form>.ts        one head-selected rule each, thirteen files
+  scan-out-defines.ts      the body rule
+  rewrite-table.ts         rule name → rewrite
+  quasiquote-heads.ts      the quasiquote and unquote heads
+  pick-fresh-names.ts      fresh names a rule binds
+  collect-leaves.ts        the names a fresh name avoids
+  items-of.ts              a branch piece's items
+  leaf-text-of.ts          a leaf piece's text
+  mint-leaf.ts             an introduced leaf
+  mint-branch.ts           an assembled branch
+  project-pieces.ts        pieces → the published tree, provenance and flags
+  rule-names.ts            the macro set
+  kernel-heads.ts          the kernel's heads
+  unknown-keywords.ts      the keywords left alone
+  types/                   the dynamic data, one type per file
+```
+
+There is no twin document. `twin-doc: none` is the recorded answer; the machine
+story is [§ Execution phases](./DOCS.md#execution-phases).
+
+## Navigation
+
+- Up: [`../README.md`](../README.md) — `languages/scm/lib/`, Scheme's helpers.
+- [`./DOCS.md`](./DOCS.md) — the architectural sketch.
+- [`../skimming/README.md`](../skimming/README.md) — the input's contract.

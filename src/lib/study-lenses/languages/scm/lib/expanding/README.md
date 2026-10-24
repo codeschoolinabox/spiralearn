@@ -50,11 +50,34 @@ no barrel file.
   too (`case`'s `let` under `forms: ['case']`). `named-let` is its own name:
   admitting `let` does not admit it. `scan-out` desugars each procedure
   definition it scans itself, whether or not `define-procedure` is admitted, and
-  marks what it introduces `scan-out`.
-- **body** — the forms after a `lambda`'s formals, or after a binding form's
-  bindings: definitions first, then at least one expression. Every form that
-  carries a body checks this as part of its shape; a `(begin …)` holding
-  definitions inside a body is an expression, not spliced.
+  marks what it introduces `scan-out`. When any definition in a body is
+  malformed ([`is-definition.ts`](./is-definition.ts)) or headed by an unknown
+  keyword, it scans out no definition; each form of the body is still walked,
+  and the walk flags that definition alone.
+- **body** — the forms after a `lambda`'s formals, a procedure `define`'s
+  target, or the bindings of `let`, named `let`, `let*`, `letrec` or `letrec*`:
+  definitions first, then at least one expression
+  ([`is-body.ts`](./is-body.ts)). Every form that carries a body checks this,
+  one level deep, as part of its shape; a definition's own shape is checked
+  where the walk meets it. A `(begin …)` holding definitions inside a body is an
+  expression, not spliced. `do`'s specs and commands are neither bindings nor a
+  body; its rule checks them itself.
+- **definition** — in a body, a branch headed `define`, or headed
+  `define-syntax`, `define-record-type` or `define-values` — keywords on the
+  unknown list, which count as definitions for the order check and are flagged
+  where the walk meets them. A `define` is well formed as R7RS § 5.3 writes it —
+  a leaf target other than `.` and exactly one expression other than the leaf
+  `.`, or a non-empty procedure target its formals check passes and a body —
+  decided in one place, [`is-definition.ts`](./is-definition.ts), for the body
+  rule, the procedure rule and the kernel walk alike.
+- **formals** — a `lambda`'s parameter list: one leaf other than `.`, or a
+  branch of leaves with no `.` but, at most, one next-to-last, after at least
+  one leaf ([`is-formals.ts`](./is-formals.ts)). A procedure `define` checks its
+  whole target, name included, the same way, so `(f . args)` is well formed.
+- **bindings** — the list of `(name init)` branches after `let`, named `let`'s
+  name, `let*`, `letrec` or `letrec*`; neither the name nor the init may be a
+  `.` leaf ([`is-bindings.ts`](./is-bindings.ts)). An empty list, `()`, is well
+  formed.
 - **unquote level** — inside a quasiquote's template, one at the start, one more
   for each nested quasiquote, one less for each `unquote` or `unquote-splicing`;
   an unquote's operand at level zero is code and is expanded
@@ -65,8 +88,8 @@ no barrel file.
   ([`unknown-keywords.ts`](./unknown-keywords.ts)); it passes through verbatim.
 - **malformed form** — a known form whose shape its rule does not match
   (`(let x)`, a body with a definition after an expression), a `.` outside
-  quoted data anywhere but before the last item of a formals list, or an unquote
-  outside any quasiquote; it passes through verbatim.
+  quoted data anywhere but next-to-last in a formals list, or an unquote outside
+  any quasiquote; it passes through verbatim.
 - **flag** — the record of one unknown or malformed form: where it is in the
   output and in the input, its head (`null` where it has none), and its reason.
   Flags sit beside the tree.
@@ -80,8 +103,10 @@ no barrel file.
   two output nodes can share an origin.
 - **fresh name** — a binder a rule introduces (`or`'s temporary, `do`'s loop): a
   stem plus the smallest suffix whose resulting name occurs neither as any input
-  leaf nor in the form being rewritten. No stem spells an introduced free name
-  (`not`, `memv`, `<undefined>`).
+  leaf nor in the form being rewritten — the empty suffix first, then `1`, `2`,
+  … (`x`, `x1`, …), the human's answer of 2026-10-24
+  ([`pick-fresh-names.ts`](./pick-fresh-names.ts)). No stem spells an introduced
+  free name (`not`, `memv`, `<undefined>`).
 - **refusal** — the answer to a skim with failures: no tree, the skim's failures
   handed back.
 - **piece** — internal: one node of a tree being expanded, with its origin —
@@ -129,8 +154,8 @@ binders; stepping one rewrite at a time; repairing a broken skim.
   them into `quote`, `quasiquote` or `unquote`, and treats the long spellings
   alike. Quoted data is never walked.
 - **A rule checks the whole shape before it rewrites** — its body or bodies
-  included — so a flag always lands on a form the source wrote, never on an
-  introduced one.
+  included, one level deep — so a flag always lands on a form the source wrote,
+  never on an introduced one.
 - **The walk dispatches in one order**: a rule's keyword and shape first (a
   procedure `define` is the rule's, a variable `define` the kernel's) —
   rewritten if admitted, walked by its positions if not; then the quasiquote
@@ -154,6 +179,13 @@ binders; stepping one rewrite at a time; repairing a broken skim.
   template's inner `let` would have no body.
 - **The walk recurses.** Input nesting and output nesting — an _n_-clause `cond`
   nests _n_ deep — are bounded by the call stack.
+- **A binder may be any leaf but `.`.** Leaves are never classified, so
+  `(let ((1 2)) 1)` passes its shape check.
+- **Duplicate binders are not checked**: `(lambda (x x) x)`,
+  `(let ((a 1) (a 2)) a)` and two internal definitions of one name — which
+  scan-out turns into two `letrec*` bindings of it — are not flagged.
+- **A definition outside a body is not checked for its place**: a `define` in an
+  expression position, `(+ (define x 1) 2)`, is walked as a definition.
 
 ## Testing posture
 
@@ -180,6 +212,10 @@ expanding/
   scan-out-defines.ts      the body rule
   rewrite-table.ts         rule name → rewrite
   quasiquote-heads.ts      the quasiquote and unquote heads
+  is-body.ts               whether some forms are a body
+  is-definition.ts         whether a define is well formed
+  is-formals.ts            whether a form is a formals list
+  is-bindings.ts           whether a form is a binding list
   pick-fresh-names.ts      fresh names a rule binds
   collect-leaves.ts        the names a fresh name avoids
   items-of.ts              a branch piece's items

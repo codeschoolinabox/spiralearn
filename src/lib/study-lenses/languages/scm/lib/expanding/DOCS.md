@@ -46,10 +46,12 @@ frozen, and passed down.
      formals, binders and quoted data left alone.
    - A derived form that is not admitted is walked by its positions, its shape
      still checked.
-   - A body — already checked by its owner's shape: definitions, then at least
-     one expression — is walked with its definitions scanned out into one
-     `letrec*`, when that rule is admitted; what the scan introduces carries the
-     path of the written form that owns the body.
+   - A body — already checked, one level deep, by its owner's shape:
+     definitions, then at least one expression — is walked with its definitions
+     scanned out into one `letrec*`, when that rule is admitted — unless a
+     definition is malformed or headed by an unknown keyword, when none is
+     scanned and the walk flags that definition alone; what the scan introduces
+     carries the path of the written form that owns the body.
    - A quasiquoted template is walked by unquote level, and only the code at
      level zero is expanded.
    - An unknown form passes through verbatim, flagged; every abbreviation keeps

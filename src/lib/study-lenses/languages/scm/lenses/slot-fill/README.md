@@ -78,13 +78,14 @@ parameter — the **series** below — and the lens adapts the seeded series to 
 
 In: a tree (`SexpSequence`), the controls, and a series. Out: a frozen puzzle;
 then, per move, a placement; on demand, whether the puzzle is solved and its
-blanked tree. Two of the rules are the human's and are stated here because the
-stubs' JSDoc does not carry them yet: **the count rule** — a fraction in
-`[0, 1]` lifts `fraction × candidates`, rounded half-up, at least one when the
-fraction is above zero and there is a candidate, never more than all; and **the
-decoy order** — the unlifted vocabulary first, then the confusables, the table's
-entries for lifted texts before any other. Every function's exact rule is
-written into its JSDoc with its tests:
+blanked tree. Two of the rules are the human's, and this README is their home;
+each stub's JSDoc refines its own rule and points here. **The count rule** — a
+fraction in `[0, 1]` lifts `fraction × candidates`, rounded half-up, at least
+one when the fraction is above zero and there is a candidate, never more than
+all. **The decoy order** — the unlifted vocabulary first; then the confusables
+table, consulted only for texts this program holds: the entries keyed by lifted
+texts first, then those keyed by unlifted texts, and no others. Every function's
+exact rule is written into its JSDoc with its tests:
 
 - [`collect-candidates.ts`](./collect-candidates.ts) — every leaf, with its
   path, in document order;
@@ -136,7 +137,8 @@ series. The third control is the lens's alone.
 
 - What the lexical seam cannot read never becomes a candidate: `skim` publishes
   no leaf for an unreadable token (`#\a`, `1.2.3`) or an unterminated string, so
-  neither can be lifted.
+  neither can be lifted [measured: `skim` over those sources, esbuild-bundled at
+  `73da5216` — no leaf in either tree].
 - A source leaf spelled exactly as the blank draws the same as an open slot. A
   drawing tells them apart by path, which the board always has.
 - A lifted abbreviation marker takes its sugar with it: once `'` is the blank,
@@ -192,4 +194,4 @@ slot-fill/
 - [`../../lib/skimming/README.md`](../../lib/skimming/README.md) — the shape
   this module reads.
 - [`../../lib/shapes/README.md`](../../lib/shapes/README.md) — the shared Scheme
-  helpers, and the four rules the bench paid for.
+  helpers, and shapes' four rules for drawings.

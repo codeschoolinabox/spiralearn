@@ -35,10 +35,9 @@ Building a puzzle:
    for one tree and series, a larger count only extends a smaller one.
 4. **Choose decoys** (sync, pure, total) — input: the candidates, the slots, the
    decoy count, and the decoys' part of the series. Output: decoy texts, none of
-   them a text any slot wants and no two alike — first from the unlifted
-   vocabulary, then from the confusables table, its entries for lifted texts
-   before any other; fewer than asked when the two run dry, none when no slot
-   was lifted.
+   them a text any slot wants and no two alike, in the decoy order (README §
+   What crosses the boundary); fewer than asked when the two sources run dry,
+   none when no slot was lifted.
 5. **Deal** (sync, pure, total) — input: the slots' texts, the decoy texts, and
    the dealing part of the series. Output: the bank — one chip per text,
    shuffled, each chip's id given after the shuffle by its place in the bank.
@@ -50,9 +49,10 @@ On the board, each call independent of the others:
 
 1. **Place** (sync, pure, total) — input: the puzzle, the progress, a chip id
    and a slot path, the last two arbitrary strings from the page. Output: a
-   placement — placed when the slot is open, the chip unused and their texts
-   equal; refused, and counted, when the texts differ; otherwise ignored with
-   its reason. Progress is never mutated; a new one is returned.
+   placement — ignored, with its reason, when the move names no slot, no chip, a
+   filled slot or a used chip; otherwise placed when their texts are equal, and
+   refused, and counted, when they differ. Progress is never mutated; a new one
+   is returned.
 2. **Judge** (sync, pure, total) — input: the puzzle and the progress. Output:
    solved or not.
 3. **Blank** (sync, pure, total) — input: the puzzle and the progress. Output:
@@ -119,8 +119,9 @@ overlap. The source text, the spans and the failures of the skim appear nowhere
   untouched subtree. **This departs from the conventions' deep-freeze rule in
   one place, by design:** the caller's tree, and the subtrees of it a blanked
   tree shares, come back exactly as frozen as they arrived — completely for a
-  skimmed tree, which `skim` freezes as it folds; not at all for a tree a caller
-  built and left mutable.
+  skimmed tree, which `skim` freezes as it folds [read:
+  `../../lib/skimming/skim.ts`, each branch passed to `Object.freeze` at close];
+  not at all for a tree a caller built and left mutable.
 - **Plain data, own entries only.** Records and arrays out, no `Map`, `Set` or
   class. Every lookup by a string from outside — a chip id, a slot path, a leaf
   text looked up in the confusables table — reads own entries only, and every
@@ -141,12 +142,15 @@ overlap. The source text, the spans and the failures of the skim appear nowhere
 - **The lens object and its component.** There is no `index.tsx` and no
   registration. The lens contract,
   [`contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts), takes
-  only the JavaScript embodiment, and no Scheme embodiment publishes the phases
-  a Scheme lens would read; pointing the contract at the generic embodiment is
-  an architectural change for the human, and the lens object waits for it.
+  only the JavaScript embodiment [read: its `Embodiment` import from
+  `languages/js/embodiments/js/types.js`], and no Scheme embodiment publishes
+  the phases a Scheme lens would read; pointing the contract at the generic
+  embodiment is an architectural change for the human, and the lens object waits
+  for it.
 - **Where lenses live.**
   [`contracts/lenses/README.md`](../../../../contracts/lenses/README.md) still
-  says every lens lives in its own directory beside it; machine lenses live
+  says every lens lives in its own directory beside it [read: its opening
+  paragraph, "every lens lives in its own directory here"]; machine lenses live
   under `languages/<id>/lenses/`. That sentence is the contract README's to
   correct, not this module's.
 - **Drawing, the shell, knobs, show source** — the lens and the drawings.

@@ -13,7 +13,8 @@ say whether the tenth placement is still worth making. The places where the
 author doubts the design are marked **⚠ doubt**.
 
 Each journey names the board the core would build. The trees are `skim`'s own
-output for the region's sample snippets.
+output for the region's sample snippets [measured: `skim` over
+`../../lib/shapes/samples.ts`, esbuild-bundled at `73da5216`].
 
 ## Journey 1 — first contact, recall
 
@@ -37,7 +38,8 @@ is the only number the core has to report.
 
 ## Journey 2 — two of the same
 
-The same program with every `x` lifted: `(* ▁ ▁)`, two chips reading `x`.
+The same program with the body's two `x`s lifted: `(* ▁ ▁)`, two chips reading
+`x`.
 
 The learner expects each `x` to have its own home and hesitates over which chip
 goes left. It does not matter: **matching is by text**, so either `x` fits
@@ -64,7 +66,7 @@ had a slot" then, and not before.
 
 **⚠ doubt.** A decoy borrowed from the program is also a text the learner has
 just seen placed somewhere else. Whether that teaches structure-reading or only
-frustrates is a question for the board's first eyeball session, not for a test.
+frustrates is a question for watching learners at the board, not for a test.
 
 ## Journey 4 — a program too small to lie
 

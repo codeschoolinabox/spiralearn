@@ -55,5 +55,9 @@ src/lib/study-lenses/languages/scm/sandbox/reader.bundle.js
 
 # per-machine Claude Code settings (session-accumulated permissions); ignored
 # here, not only by one person's global excludes, so a CI runner's governance
-# check does not report it missing (human ruling 2026-10-01, "Yes, add the line")
+# check does not report it missing
 .claude/settings.local.json
+
+# agents' own git worktrees, one per branch at .worktrees/<branch>, each removed
+# by the agent that made it once its branch merges
+/.worktrees/

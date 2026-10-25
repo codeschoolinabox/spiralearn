@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import mintLeaf from '../mint-leaf.js';
 
-describe.skip('mintLeaf', () => {
+describe('mintLeaf', () => {
 	describe('the piece', () => {
 		it('lambda from $.0 by let → a minted leaf with that text and origin', () => {
 			expect(mintLeaf('lambda', { from: '$.0', rule: 'let' })).toStrictEqual({

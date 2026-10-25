@@ -1,3 +1,5 @@
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
+
 import type MintedLeaf from './types/minted-leaf.js';
 import type Origin from './types/origin.js';
 
@@ -13,6 +15,10 @@ import type Origin from './types/origin.js';
  * No property tests: other: a constructor whose three fields each example pins;
  * a property would restate the assignment.
  */
-export default function mintLeaf(_text: string, _origin: Origin): MintedLeaf {
-	throw new Error('not implemented');
+export default function mintLeaf(text: string, origin: Origin): MintedLeaf {
+	return freezeInPlace({
+		kind: 'minted',
+		text,
+		origin: { from: origin.from, rule: origin.rule },
+	});
 }

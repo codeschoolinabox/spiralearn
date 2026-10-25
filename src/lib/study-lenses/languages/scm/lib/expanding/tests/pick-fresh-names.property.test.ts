@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import collectLeaves from '../collect-leaves.js';
 import pickFreshNames from '../pick-fresh-names.js';
 
-describe.skip('pickFreshNames — properties', () => {
+describe('pickFreshNames — properties', () => {
 	it('returns count names', () => {
 		fc.assert(
 			fc.property(

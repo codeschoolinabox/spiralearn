@@ -1,3 +1,4 @@
+import collectLeaves from './collect-leaves.js';
 import type AvoidNames from './types/avoid-names.js';
 import type Piece from './types/piece.js';
 
@@ -24,10 +25,29 @@ import type Piece from './types/piece.js';
  * leaf of `form`.
  */
 export default function pickFreshNames(
-	_stem: string,
-	_count: number,
-	_avoid: AvoidNames,
-	_form: Piece,
+	stem: string,
+	count: number,
+	avoid: AvoidNames,
+	form: Piece,
 ): readonly string[] {
-	throw new Error('not implemented');
+	const written = collectLeaves([form]);
+
+	return Object.freeze(takeFrom(0, count, []));
+
+	function takeFrom(
+		index: number,
+		missing: number,
+		taken: readonly string[],
+	): readonly string[] {
+		if (missing < 1) {
+			return taken;
+		}
+		const candidate = index === 0 ? stem : `${stem}${index}`;
+		const isFree =
+			!Object.hasOwn(avoid, candidate) && !Object.hasOwn(written, candidate);
+
+		return isFree
+			? takeFrom(index + 1, missing - 1, [...taken, candidate])
+			: takeFrom(index + 1, missing, taken);
+	}
 }

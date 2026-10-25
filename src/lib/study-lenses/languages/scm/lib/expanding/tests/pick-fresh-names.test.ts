@@ -4,7 +4,7 @@ import skim from '../../skimming/skim.js';
 import collectLeaves from '../collect-leaves.js';
 import pickFreshNames from '../pick-fresh-names.js';
 
-describe.skip('pickFreshNames', () => {
+describe('pickFreshNames', () => {
 	describe('how many', () => {
 		it('count 0 → no names', () => {
 			expect(

@@ -1,8 +1,16 @@
 import type { SexpSequence } from '../../lib/skimming/types.js';
 
+import collectCandidates from './collect-candidates.js';
+import makeDecoys from './make-decoys.js';
+import pickSlots from './pick-slots.js';
+import shuffle from './shuffle.js';
+import type Candidate from './types/candidate.js';
+import type Chip from './types/chip.js';
 import type Controls from './types/controls.js';
 import type Puzzle from './types/puzzle.js';
 import type RandomSeries from './types/random-series.js';
+
+type Primitive = string | number | bigint | boolean | symbol | null | undefined;
 
 /**
  * Build a puzzle from a skimmed tree, the two controls and a random series.
@@ -42,9 +50,101 @@ import type RandomSeries from './types/random-series.js';
  * shallowly, and the slots are frozen as `pickSlots` returns them.
  */
 export default function buildPuzzle(
-	_tree: SexpSequence,
-	_controls: Controls,
-	_series: RandomSeries,
+	tree: SexpSequence,
+	controls: Controls,
+	series: RandomSeries,
 ): Puzzle {
-	throw new Error('buildPuzzle: not implemented');
+	// Read once, so the values checked are the values used.
+	const { fraction, decoys: decoyCount } = controls;
+	checkControls(fraction, decoyCount);
+	const candidates = collectCandidates(tree);
+	const slots = pickSlots(candidates, fraction, partOfSeries(series, LIFTING));
+	const decoys = makeDecoys(
+		candidates,
+		slots,
+		decoyCount,
+		partOfSeries(series, DECOYS),
+	);
+	const bank = dealBank(slots, decoys, partOfSeries(series, DEALING));
+	return settle(tree, slots, bank, candidates.length);
+}
+
+// Each choice owns the draws at its offset among every three, so the parts
+// never overlap and no choice's count of draws moves another's.
+const LIFTING = 0;
+const DECOYS = 1;
+const DEALING = 2;
+const PARTS = 3;
+
+// The entry's boundary: the fraction is checked before the count, and nothing
+// is clamped or defaulted.
+function checkControls(fraction: unknown, decoys: unknown): void {
+	if (!isFraction(fraction)) {
+		throw new RangeError(
+			`buildPuzzle: fraction must be a finite number from 0 to 1, got ${describeValue(fraction)}`,
+		);
+	}
+	if (!isCount(decoys)) {
+		throw new RangeError(
+			`buildPuzzle: decoys must be a whole number, zero or more, got ${describeValue(decoys)}`,
+		);
+	}
+}
+
+function isFraction(value: unknown): boolean {
+	return typeof value === 'number' && Number.isFinite(value) && isUnit(value);
+}
+
+function isUnit(value: number): boolean {
+	return value >= 0 && value <= 1;
+}
+
+function isCount(value: unknown): boolean {
+	return typeof value === 'number' && Number.isInteger(value) && value >= 0;
+}
+
+// A value from outside may have no string form (a record without a prototype),
+// and the check must still end in a RangeError, never a TypeError. A string is
+// quoted, so '0.5' reads differently from the number 0.5.
+function describeValue(value: unknown): string {
+	if (typeof value === 'string') {
+		return JSON.stringify(value);
+	}
+	return isPrimitive(value)
+		? String(value)
+		: Object.prototype.toString.call(value);
+}
+
+function isPrimitive(value: unknown): value is Primitive {
+	return (
+		value === null || (typeof value !== 'object' && typeof value !== 'function')
+	);
+}
+
+function partOfSeries(series: RandomSeries, offset: number): RandomSeries {
+	return (index) => series(PARTS * index + offset);
+}
+
+// The ids are given after the shuffle, by place, so an id says where a chip
+// lies and never what it is.
+function dealBank(
+	slots: readonly Candidate[],
+	decoys: readonly string[],
+	series: RandomSeries,
+): readonly Chip[] {
+	const texts = slots.map((slot) => slot.text).concat(decoys);
+	const chips = shuffle(texts, series).map((text, place) =>
+		Object.freeze({ id: `chip-${place}`, text }),
+	);
+	return Object.freeze(chips);
+}
+
+// Shallow only: the tree is the caller's, held by reference and never walked.
+function settle(
+	tree: SexpSequence,
+	slots: readonly Candidate[],
+	bank: readonly Chip[],
+	candidateCount: number,
+): Puzzle {
+	return Object.freeze({ tree, slots, bank, candidateCount });
 }

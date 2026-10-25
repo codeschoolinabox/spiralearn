@@ -8,7 +8,7 @@ import buildPuzzle from '../build-puzzle.js';
 // the first candidates lifted, the vocabulary in order, the bank as dealt. A
 // series that is 0 on one part only (`index % 3`) shows which part each choice
 // reads.
-describe.skip('buildPuzzle', () => {
+describe('buildPuzzle', () => {
 	describe('controls out of range → RangeError, before any draw', () => {
 		it.each([
 			['NaN', Number.NaN],
@@ -43,6 +43,16 @@ describe.skip('buildPuzzle', () => {
 			).toThrow(/fraction.*\b2\b/);
 		});
 
+		it('a fraction that is the string 0.5 → the message shows it quoted', () => {
+			expect(() =>
+				buildPuzzle(
+					[['a']],
+					{ fraction: '0.5' as unknown as number, decoys: 0 },
+					() => 0.99,
+				),
+			).toThrow(/fraction.*"0\.5"/);
+		});
+
 		it('a bad decoy count → the message names the decoys and the value', () => {
 			expect(() =>
 				buildPuzzle([['a']], { fraction: 0.5, decoys: -3 }, () => 0.99),
@@ -53,6 +63,26 @@ describe.skip('buildPuzzle', () => {
 			expect(() =>
 				buildPuzzle([['a']], { fraction: 2, decoys: -3 }, () => 0.99),
 			).toThrow(/fraction/);
+		});
+
+		it('a fraction with no string form → still a RangeError, never a TypeError', () => {
+			expect(() =>
+				buildPuzzle(
+					[['a']],
+					{ fraction: Object.create(null) as number, decoys: 0 },
+					() => 0.99,
+				),
+			).toThrow(RangeError);
+		});
+
+		it('a decoy count with no string form → still a RangeError, never a TypeError', () => {
+			expect(() =>
+				buildPuzzle(
+					[['a']],
+					{ fraction: 0.5, decoys: Object.create(null) as number },
+					() => 0.99,
+				),
+			).toThrow(RangeError);
 		});
 
 		it('a bad control → no draw before the throw', () => {
@@ -389,6 +419,19 @@ describe.skip('buildPuzzle', () => {
 						.bank,
 				),
 			).toBe(true);
+		});
+
+		it('every chip of a bank of three is frozen', () => {
+			const { bank } = buildPuzzle(
+				[['a', 'b', 'c']],
+				{ fraction: 1, decoys: 0 },
+				() => 0.99,
+			);
+			expect(bank.map((chip) => Object.isFrozen(chip))).toEqual([
+				true,
+				true,
+				true,
+			]);
 		});
 
 		it('each chip is frozen', () => {

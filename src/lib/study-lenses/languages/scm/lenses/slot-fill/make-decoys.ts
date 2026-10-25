@@ -1,3 +1,5 @@
+import CONFUSABLES from './confusables.js';
+import shuffle from './shuffle.js';
 import type Candidate from './types/candidate.js';
 import type RandomSeries from './types/random-series.js';
 
@@ -33,10 +35,53 @@ import type RandomSeries from './types/random-series.js';
  * checked: a whole number, zero or more ([`buildPuzzle`](./build-puzzle.ts)).
  */
 export default function makeDecoys(
-	_candidates: readonly Candidate[],
-	_slots: readonly Candidate[],
-	_count: number,
-	_series: RandomSeries,
+	candidates: readonly Candidate[],
+	slots: readonly Candidate[],
+	count: number,
+	series: RandomSeries,
 ): readonly string[] {
-	throw new Error('makeDecoys: not implemented');
+	if (count === 0 || slots.length === 0) {
+		return Object.freeze([]);
+	}
+
+	const wanted = new Set(slots.map((slot) => slot.text));
+	const slotPaths = new Set(slots.map((slot) => slot.path));
+	const unlifted = candidates.filter(
+		(candidate) => !slotPaths.has(candidate.path),
+	);
+	const unliftedTexts = distinct(unlifted.map((candidate) => candidate.text));
+	const vocabulary = shuffle(
+		unliftedTexts.filter((text) => !wanted.has(text)),
+		series,
+	);
+
+	const decoys = vocabulary.slice(0, count);
+	const taken = new Set(decoys);
+	const consulted = distinct([
+		...slots.map((slot) => slot.text),
+		...unliftedTexts,
+	]);
+
+	for (const text of consulted) {
+		if (decoys.length >= count) {
+			break;
+		}
+		const entry = lookUpConfusable(text);
+		if (entry !== undefined && !wanted.has(entry) && !taken.has(entry)) {
+			decoys.push(entry);
+			taken.add(entry);
+		}
+	}
+
+	return Object.freeze(decoys);
+}
+
+// By first occurrence, so a list keeps the order its texts were met in.
+function distinct(texts: readonly string[]): string[] {
+	return Array.from(new Set(texts));
+}
+
+// Only the table's own entries: a leaf spelled `constructor` is a miss.
+function lookUpConfusable(text: string): string | undefined {
+	return Object.hasOwn(CONFUSABLES, text) ? CONFUSABLES[text] : undefined;
 }

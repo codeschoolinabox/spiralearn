@@ -6,7 +6,7 @@ import makeDecoys from '../make-decoys.js';
 // Each program is a flat list of leaves drawn from a pool of table keys,
 // repeats, markers and arbitrary strings; the slots are a subset picked by a
 // mask, as `pickSlots` would leave them, in document order.
-describe.skip('makeDecoys — properties', () => {
+describe('makeDecoys — properties', () => {
 	it('no decoy is a text a slot wants', () => {
 		fc.assert(
 			fc.property(

@@ -7,7 +7,7 @@ import makeDecoys from '../make-decoys.js';
 // to land. A constant series of 0.99 reorders nothing (every draw j = i for a
 // list under a hundred), so most orders here are the vocabulary's own; a
 // series of zeros moves the first item to the back.
-describe.skip('makeDecoys', () => {
+describe('makeDecoys', () => {
 	describe('no decoy', () => {
 		it('a count of 0 → none', () => {
 			expect(
@@ -244,6 +244,20 @@ describe.skip('makeDecoys', () => {
 					() => 0.99,
 				),
 			).toEqual(['display', 'cdr', 'print']);
+		});
+
+		it('(display car), car lifted, two asked → the count cuts inside the confusables: display and cdr', () => {
+			expect(
+				makeDecoys(
+					[
+						{ path: '$.0.0', text: 'display' },
+						{ path: '$.0.1', text: 'car' },
+					],
+					[{ path: '$.0.1', text: 'car' }],
+					2,
+					() => 0.99,
+				),
+			).toEqual(['display', 'cdr']);
 		});
 
 		it('(if car), both lifted → when then cdr: slot texts in the slots’ order', () => {

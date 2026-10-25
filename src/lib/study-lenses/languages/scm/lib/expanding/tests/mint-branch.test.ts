@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import mintBranch from '../mint-branch.js';
 
-describe.skip('mintBranch', () => {
+describe('mintBranch', () => {
 	describe('the piece', () => {
 		it('no items → an empty built branch', () => {
 			expect(mintBranch([], { from: '$.0', rule: 'let*' })).toStrictEqual({

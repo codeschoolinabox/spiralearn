@@ -16,8 +16,12 @@ import type Piece from './types/piece.js';
  * piece at its index by reference, and is not the given array.
  */
 export default function mintBranch(
-	_items: readonly Piece[],
-	_origin: Origin,
+	items: readonly Piece[],
+	origin: Origin,
 ): BuiltPiece {
-	throw new Error('not implemented');
+	return Object.freeze({
+		kind: 'built',
+		items: Object.freeze([...items]),
+		origin: Object.freeze({ from: origin.from, rule: origin.rule }),
+	} satisfies BuiltPiece);
 }

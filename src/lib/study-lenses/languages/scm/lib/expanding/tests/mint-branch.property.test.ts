@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import mintBranch from '../mint-branch.js';
 
-describe.skip('mintBranch — properties', () => {
+describe('mintBranch — properties', () => {
 	it('items has one entry per given piece', () => {
 		fc.assert(
 			fc.property(

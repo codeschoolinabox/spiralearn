@@ -4,7 +4,7 @@ import EMPTY_PROGRESS from '../empty-progress.js';
 import isSolved from '../is-solved.js';
 import type Puzzle from '../types/puzzle.js';
 
-describe.skip('isSolved', () => {
+describe('isSolved', () => {
 	describe('a puzzle with no slot is never solved', () => {
 		it('an empty tree, the empty progress → not solved', () => {
 			const puzzle: Puzzle = {
@@ -48,6 +48,32 @@ describe.skip('isSolved', () => {
 			expect(
 				isSolved(puzzle, { filled: { '$.1': 'chip-0' }, refused: 4 }),
 			).toBe(true);
+		});
+	});
+
+	describe('an entry for a path that is no slot', () => {
+		it('one slot at $.1, only $.9 filled → not solved', () => {
+			const puzzle: Puzzle = {
+				tree: ['1', '2', '3'],
+				slots: [{ path: '$.1', text: '2' }],
+				bank: [{ id: 'chip-0', text: '2' }],
+				candidateCount: 3,
+			};
+			expect(
+				isSolved(puzzle, { filled: { '$.9': 'chip-0' }, refused: 0 }),
+			).toBe(false);
+		});
+	});
+
+	describe('a slot path that names an inherited member', () => {
+		it('a slot at constructor, a plain empty filled record → not solved', () => {
+			const puzzle: Puzzle = {
+				tree: ['1'],
+				slots: [{ path: 'constructor', text: '1' }],
+				bank: [{ id: 'chip-0', text: '1' }],
+				candidateCount: 1,
+			};
+			expect(isSolved(puzzle, { filled: {}, refused: 0 })).toBe(false);
 		});
 	});
 

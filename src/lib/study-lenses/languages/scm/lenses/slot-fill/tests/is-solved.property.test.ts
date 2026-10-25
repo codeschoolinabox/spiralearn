@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import isSolved from '../is-solved.js';
 import type Puzzle from '../types/puzzle.js';
 
-describe.skip('isSolved — properties', () => {
+describe('isSolved — properties', () => {
 	it('solved exactly when there is a slot and every slot’s path is filled', () => {
 		fc.assert(
 			fc.property(

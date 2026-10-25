@@ -10,9 +10,9 @@ import type Puzzle from './types/puzzle.js';
  * a fraction of zero — is never solved, so the board never congratulates a
  * learner who did nothing.
  */
-export default function isSolved(
-	_puzzle: Puzzle,
-	_progress: Progress,
-): boolean {
-	throw new Error('isSolved: not implemented');
+export default function isSolved(puzzle: Puzzle, progress: Progress): boolean {
+	return (
+		puzzle.slots.length > 0 &&
+		puzzle.slots.every((slot) => Object.hasOwn(progress.filled, slot.path))
+	);
 }

@@ -34,10 +34,67 @@ import type Puzzle from './types/puzzle.js';
  * too, and the puzzle is never changed.
  */
 export default function placeChip(
-	_puzzle: Puzzle,
-	_progress: Progress,
-	_chipId: string,
-	_slotPath: SexpPath,
+	puzzle: Puzzle,
+	progress: Progress,
+	chipId: string,
+	slotPath: SexpPath,
 ): Placement {
-	throw new Error('placeChip: not implemented');
+	const slot = puzzle.slots.find((candidate) => candidate.path === slotPath);
+	if (slot === undefined) {
+		return ignore(progress, 'not-a-slot');
+	}
+	const chip = puzzle.bank.find((piece) => piece.id === chipId);
+	if (chip === undefined) {
+		return ignore(progress, 'not-a-chip');
+	}
+	if (Object.hasOwn(progress.filled, slotPath)) {
+		return ignore(progress, 'slot-filled');
+	}
+	if (Object.values(progress.filled).includes(chipId)) {
+		return ignore(progress, 'chip-used');
+	}
+	if (chip.text !== slot.text) {
+		return Object.freeze({
+			outcome: 'refused',
+			progress: Object.freeze({
+				filled: progress.filled,
+				refused: progress.refused + 1,
+			}),
+		});
+	}
+	return Object.freeze({
+		outcome: 'placed',
+		progress: Object.freeze({
+			filled: fillSlot(progress.filled, slotPath, chipId),
+			refused: progress.refused,
+		}),
+	});
+}
+
+function ignore(
+	progress: Progress,
+	reason: Extract<Placement, { outcome: 'ignored' }>['reason'],
+): Placement {
+	return Object.freeze({
+		outcome: 'ignored',
+		reason,
+		progress: Object.freeze({
+			filled: progress.filled,
+			refused: progress.refused,
+		}),
+	});
+}
+
+// No prototype, so a path like `__proto__` is an ordinary key; frozen shallowly
+// because its values are strings.
+function fillSlot(
+	filled: Progress['filled'],
+	slotPath: SexpPath,
+	chipId: string,
+): Progress['filled'] {
+	return Object.freeze(
+		Object.assign(Object.create(null) as Record<SexpPath, string>, filled, {
+			[slotPath]: chipId,
+		}),
+	);
 }

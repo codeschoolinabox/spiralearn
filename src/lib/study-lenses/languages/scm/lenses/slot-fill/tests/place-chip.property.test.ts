@@ -7,7 +7,7 @@ import type Puzzle from '../types/puzzle.js';
 // A board built by hand from arbitrary slot texts, with one chip per slot and
 // a few decoys; moves name any chip or slot of it, or a string from the page
 // that names neither.
-describe.skip('placeChip — properties', () => {
+describe('placeChip — properties', () => {
 	it('the refused count grows by one exactly when a move is refused', () => {
 		fc.assert(
 			fc.property(

@@ -10,7 +10,7 @@ import type Puzzle from '../types/puzzle.js';
 // test shares a fixture. The progress records here are plain objects, which
 // the core never makes (its own have no prototype): the inherited names reach
 // the function through the path and id rows instead.
-describe.skip('placeChip', () => {
+describe('placeChip', () => {
 	describe('placed or refused, by text', () => {
 		it.each([
 			['an x chip into the first x slot', 'placed', {}, 'chip-0', '$.0.1'],
@@ -423,6 +423,29 @@ describe.skip('placeChip', () => {
 				refused: 0,
 			};
 			expect(placeChip(puzzle, progress, chipId, '$.0.3')).toEqual({
+				outcome: 'ignored',
+				reason: 'chip-used',
+				progress,
+			});
+		});
+	});
+
+	describe('a used chip is ignored before any text is compared', () => {
+		it('a used x chip into the open y slot → ignored, chip-used, not refused', () => {
+			const puzzle: Puzzle = {
+				tree: [['f', 'x', 'y']],
+				slots: [
+					{ path: '$.0.1', text: 'x' },
+					{ path: '$.0.2', text: 'y' },
+				],
+				bank: [
+					{ id: 'chip-0', text: 'x' },
+					{ id: 'chip-1', text: 'y' },
+				],
+				candidateCount: 3,
+			};
+			const progress = { filled: { '$.0.1': 'chip-0' }, refused: 0 };
+			expect(placeChip(puzzle, progress, 'chip-0', '$.0.2')).toEqual({
 				outcome: 'ignored',
 				reason: 'chip-used',
 				progress,

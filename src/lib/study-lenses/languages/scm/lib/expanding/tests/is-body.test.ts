@@ -4,7 +4,7 @@ import skim from '../../skimming/skim.js';
 import isBody from '../is-body.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('isBody', () => {
+describe('isBody', () => {
 	describe('copied forms, from skimmed sources', () => {
 		it.each([
 			['x'],
@@ -121,6 +121,43 @@ describe.skip('isBody', () => {
 						],
 						origin: { from: '$.0', rule: 'let' },
 					},
+				]),
+			).toBe(true);
+		});
+
+		it('a copied branch whose first item is a branch is an expression', () => {
+			expect(
+				isBody([
+					{
+						kind: 'copied',
+						sexp: [['define'], 'x'],
+						from: '$.0.2',
+						flag: null,
+					},
+				]),
+			).toBe(true);
+		});
+
+		it('a built definition whose first item is a copied leaf define, alone → not a body', () => {
+			expect(
+				isBody([
+					{
+						kind: 'built',
+						items: [
+							{ kind: 'copied', sexp: 'define', from: '$.0.1.0', flag: null },
+							{ kind: 'copied', sexp: 'x', from: '$.0.1.1', flag: null },
+							{ kind: 'copied', sexp: '1', from: '$.0.1.2', flag: null },
+						],
+						origin: { from: '$.0.1', rule: null },
+					},
+				]),
+			).toBe(false);
+		});
+
+		it('an empty built branch is an expression', () => {
+			expect(
+				isBody([
+					{ kind: 'built', items: [], origin: { from: '$.0', rule: 'let' } },
 				]),
 			).toBe(true);
 		});

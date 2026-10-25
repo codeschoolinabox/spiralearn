@@ -25,6 +25,53 @@ import type Piece from './types/piece.js';
  * expressions passes; inserting a definition after any expression, or the leaf
  * `.` anywhere, fails.
  */
-export default function isBody(_body: readonly Piece[]): boolean {
-	throw new Error('not implemented');
+export default function isBody(body: readonly Piece[]): boolean {
+	if (body.some((piece) => isDotLeaf(piece))) {
+		return false;
+	}
+	const firstExpression = body.findIndex((piece) => !isDefinition(piece));
+	if (firstExpression === -1) {
+		return false;
+	}
+	return !body.slice(firstExpression).some((piece) => isDefinition(piece));
+}
+
+const DEFINITION_HEADS: ReadonlySet<string> = new Set([
+	'define',
+	'define-syntax',
+	'define-record-type',
+	'define-values',
+]);
+
+function isDotLeaf(piece: Piece): boolean {
+	return leafText(piece) === '.';
+}
+
+function isDefinition(piece: Piece): boolean {
+	const head = headText(piece);
+	return head !== null && DEFINITION_HEADS.has(head);
+}
+
+/** The text of a piece that is a leaf, or `null` for a branch. */
+function leafText(piece: Piece): string | null {
+	if (piece.kind === 'minted') {
+		return piece.text;
+	}
+	if (piece.kind === 'copied' && typeof piece.sexp === 'string') {
+		return piece.sexp;
+	}
+	return null;
+}
+
+/** The text of a branch's first item when that item is a leaf, else `null`. */
+function headText(piece: Piece): string | null {
+	if (piece.kind === 'built') {
+		const first = piece.items[0];
+		return first === undefined ? null : leafText(first);
+	}
+	if (piece.kind === 'copied' && typeof piece.sexp !== 'string') {
+		const first = piece.sexp[0];
+		return typeof first === 'string' ? first : null;
+	}
+	return null;
 }

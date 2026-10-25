@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import isBody from '../is-body.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('isBody — properties', () => {
+describe('isBody — properties', () => {
 	it('definitions followed by at least one expression are a body', () => {
 		fc.assert(
 			fc.property(

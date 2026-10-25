@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import skim from '../../skimming/skim.js';
 import collectLeaves from '../collect-leaves.js';
 
-describe.skip('collectLeaves — properties', () => {
+describe('collectLeaves — properties', () => {
 	it('every leaf of a skimmed form is an own key, and every own key is a leaf', () => {
 		fc.assert(
 			fc.property(

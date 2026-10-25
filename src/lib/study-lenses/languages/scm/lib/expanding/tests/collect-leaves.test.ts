@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import skim from '../../skimming/skim.js';
 import collectLeaves from '../collect-leaves.js';
 
-describe.skip('collectLeaves', () => {
+describe('collectLeaves', () => {
 	describe('which texts', () => {
 		it('no pieces → no names', () => {
 			expect(Object.keys(collectLeaves([]))).toStrictEqual([]);
@@ -150,6 +150,16 @@ describe.skip('collectLeaves', () => {
 	describe('the record', () => {
 		it('has a null prototype', () => {
 			expect(Object.getPrototypeOf(collectLeaves([]))).toBeNull();
+		});
+
+		it('has a null prototype when it holds names', () => {
+			expect(
+				Object.getPrototypeOf(
+					collectLeaves([
+						{ kind: 'copied', sexp: 'x', from: '$.0', flag: null },
+					]),
+				),
+			).toBeNull();
 		});
 
 		it('toString is not a name when no leaf wrote it', () => {

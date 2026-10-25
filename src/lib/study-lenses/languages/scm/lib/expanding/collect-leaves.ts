@@ -1,3 +1,6 @@
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
+import type { Sexp } from '../skimming/types.js';
+
 import type AvoidNames from './types/avoid-names.js';
 import type Piece from './types/piece.js';
 
@@ -18,6 +21,30 @@ import type Piece from './types/piece.js';
  * of the form is an own key of the result, and every own key is a leaf string
  * of the form.
  */
-export default function collectLeaves(_pieces: readonly Piece[]): AvoidNames {
-	throw new Error('not implemented');
+export default function collectLeaves(pieces: readonly Piece[]): AvoidNames {
+	const names = Object.fromEntries(
+		pieces
+			.flatMap((piece) => textsOfPiece(piece))
+			.map((text) => [text, true] as const),
+	);
+
+	return freezeInPlace(
+		Object.assign(Object.create(null) as Record<string, true>, names),
+	);
+}
+
+function textsOfPiece(piece: Piece): readonly string[] {
+	if (piece.kind === 'copied') {
+		return textsOfSexp(piece.sexp);
+	}
+	if (piece.kind === 'minted') {
+		return [piece.text];
+	}
+	return piece.items.flatMap((item) => textsOfPiece(item));
+}
+
+function textsOfSexp(sexp: Sexp): readonly string[] {
+	return typeof sexp === 'string'
+		? [sexp]
+		: sexp.flatMap((child) => textsOfSexp(child));
 }

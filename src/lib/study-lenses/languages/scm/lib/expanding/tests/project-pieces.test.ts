@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import skim from '../../skimming/skim.js';
 import projectPieces from '../project-pieces.js';
 
-describe.skip('projectPieces', () => {
+describe('projectPieces', () => {
 	describe('no pieces', () => {
 		it('tree → []', () => {
 			expect(projectPieces([]).tree).toStrictEqual([]);
@@ -405,6 +405,14 @@ describe.skip('projectPieces', () => {
 				projectPieces([{ kind: 'minted', text: '#t', origin }]).provenance[
 					'$.0'
 				],
+			).not.toBe(origin);
+		});
+
+		it("a built branch's provenance entry is not the piece's origin object", () => {
+			const origin = { from: '$.0', rule: 'when' as const };
+
+			expect(
+				projectPieces([{ kind: 'built', items: [], origin }]).provenance['$.0'],
 			).not.toBe(origin);
 		});
 

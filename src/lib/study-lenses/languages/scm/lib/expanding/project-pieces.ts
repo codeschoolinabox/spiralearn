@@ -1,7 +1,21 @@
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
+import type { Sexp, SexpPath } from '../skimming/types.js';
+
 import type ExpandedResult from './types/expanded-result.js';
+import type ExpansionFlag from './types/expansion-flag.js';
+import type Origin from './types/origin.js';
 import type Piece from './types/piece.js';
 
 type Projection = Omit<ExpandedResult, 'ok'>;
+
+type Entry = readonly [SexpPath, Origin];
+
+/** One piece, projected: its tree node, its provenance entries and its flags. */
+type Projected = {
+	readonly node: Sexp;
+	readonly entries: readonly Entry[];
+	readonly flags: readonly ExpansionFlag[];
+};
 
 /**
  * Turn expanded pieces into the published shape — a skim-shaped tree, the
@@ -40,6 +54,97 @@ type Projection = Omit<ExpandedResult, 'ok'>;
  * `{ from: <its key>, rule: null }`, and the flags are empty; and the tree
  * shares no array with the input at any depth.
  */
-export default function projectPieces(_pieces: readonly Piece[]): Projection {
-	throw new Error('not implemented');
+export default function projectPieces(pieces: readonly Piece[]): Projection {
+	const projected = pieces.map((piece, index) =>
+		projectPiece(piece, `$.${index}`),
+	);
+
+	return freezeInPlace({
+		tree: projected.map((one) => one.node),
+		provenance: Object.assign(
+			Object.create(null) as Record<SexpPath, Origin>,
+			Object.fromEntries(projected.flatMap((one) => one.entries)),
+		),
+		flags: projected.flatMap((one) => one.flags),
+	});
+}
+
+function projectPiece(piece: Piece, path: SexpPath): Projected {
+	if (piece.kind === 'copied') {
+		return projectCopied(piece.sexp, piece.from, path, piece.flag);
+	}
+
+	if (piece.kind === 'built') {
+		const children = piece.items.map((item, index) =>
+			projectPiece(item, `${path}.${index}`),
+		);
+
+		return {
+			node: children.map((child) => child.node),
+			entries: [
+				[path, toOrigin(piece.origin)],
+				...children.flatMap((child) => child.entries),
+			],
+			flags: children.flatMap((child) => child.flags),
+		};
+	}
+
+	return {
+		node: piece.text,
+		entries: [[path, toOrigin(piece.origin)]],
+		flags: [],
+	};
+}
+
+function projectCopied(
+	sexp: Sexp,
+	from: SexpPath,
+	path: SexpPath,
+	flag: ExpansionFlag['reason'] | null,
+): Projected {
+	const rebuilt = rebuildSexp(sexp, from, path);
+
+	return {
+		node: rebuilt.node,
+		entries: rebuilt.entries,
+		flags:
+			flag === null ? [] : [{ path, from, head: headOf(sexp), reason: flag }],
+	};
+}
+
+/** Every array of the copied tree is new; each node's origin follows its index steps. */
+function rebuildSexp(
+	sexp: Sexp,
+	from: SexpPath,
+	path: SexpPath,
+): Omit<Projected, 'flags'> {
+	if (typeof sexp === 'string') {
+		return { node: sexp, entries: [[path, toOrigin({ from, rule: null })]] };
+	}
+
+	const children = sexp.map((item, index) =>
+		rebuildSexp(item, `${from}.${index}`, `${path}.${index}`),
+	);
+
+	return {
+		node: children.map((child) => child.node),
+		entries: [
+			[path, toOrigin({ from, rule: null })],
+			...children.flatMap((child) => child.entries),
+		],
+	};
+}
+
+function headOf(sexp: Sexp): string | null {
+	if (typeof sexp === 'string') {
+		return null;
+	}
+
+	const first = sexp[0];
+
+	return typeof first === 'string' ? first : null;
+}
+
+function toOrigin(origin: Origin): Origin {
+	return { from: origin.from, rule: origin.rule };
 }

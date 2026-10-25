@@ -5,7 +5,7 @@ import skim from '../../skimming/skim.js';
 import projectPieces from '../project-pieces.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('projectPieces — properties', () => {
+describe('projectPieces — properties', () => {
 	it('copied forms at $.i: the tree deep-equals the skim tree', () => {
 		fc.assert(
 			fc.property(

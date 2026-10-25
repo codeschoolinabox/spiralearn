@@ -1,3 +1,4 @@
+import shuffle from './shuffle.js';
 import type Candidate from './types/candidate.js';
 import type RandomSeries from './types/random-series.js';
 
@@ -29,9 +30,43 @@ import type RandomSeries from './types/random-series.js';
  * ([`buildPuzzle`](./build-puzzle.ts)).
  */
 export default function pickSlots(
-	_candidates: readonly Candidate[],
-	_fraction: number,
-	_series: RandomSeries,
+	candidates: readonly Candidate[],
+	fraction: number,
+	series: RandomSeries,
 ): readonly Candidate[] {
-	throw new Error('pickSlots: not implemented');
+	const count = countSlots(fraction, candidates.length);
+
+	if (count === 0) {
+		return Object.freeze([]);
+	}
+
+	const lifted = new Set(
+		rankPositions(candidates.length, series).slice(0, count),
+	);
+
+	return Object.freeze(
+		candidates.filter((_candidate, position) => lifted.has(position)),
+	);
+}
+
+// The product is read to twelve significant digits first, so floating point's
+// 14.499999999999998 for 0.29 × 50 reads as the 14.5 it is written as.
+function countSlots(fraction: number, total: number): number {
+	if (fraction <= 0 || total === 0) {
+		return 0;
+	}
+
+	const product = Number((fraction * total).toPrecision(12));
+	const rounded = Math.floor(product + 0.5);
+	return Math.min(total, Math.max(1, rounded));
+}
+
+// The positions are reordered, never the records: a record given twice sits at
+// two positions and counts once at each.
+function rankPositions(total: number, series: RandomSeries): readonly number[] {
+	const positions = Array.from(
+		{ length: total },
+		(_unused, position) => position,
+	);
+	return shuffle(positions, series);
 }

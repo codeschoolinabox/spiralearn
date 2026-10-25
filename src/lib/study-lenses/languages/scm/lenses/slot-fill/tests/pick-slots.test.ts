@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import pickSlots from '../pick-slots.js';
 
-describe.skip('pickSlots', () => {
+describe('pickSlots', () => {
 	describe('how many', () => {
 		it('fraction 0 → no slot', () => {
 			expect(

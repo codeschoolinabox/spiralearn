@@ -6,7 +6,7 @@ import pickSlots from '../pick-slots.js';
 // Fractions are drawn as whole percents, the decimal fractions a control
 // offers, so the count can be checked in exact integer arithmetic:
 // round half-up of percent × n / 100 is ⌊(percent × n + 50) / 100⌋.
-describe.skip('pickSlots — properties', () => {
+describe('pickSlots — properties', () => {
 	it('a fraction of p% lifts ⌊(p × n + 50) / 100⌋ of n candidates, at least one when p > 0 and n > 0', () => {
 		fc.assert(
 			fc.property(

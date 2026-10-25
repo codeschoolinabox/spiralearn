@@ -1,6 +1,12 @@
-import type { SexpSequence } from '../../lib/skimming/types.js';
+import type { Sexp, SexpPath, SexpSequence } from '../../lib/skimming/types.js';
 
 import type Candidate from './types/candidate.js';
+
+// A member still to be walked, with the path it sits at.
+type Pending = {
+	readonly sexp: Sexp;
+	readonly path: SexpPath;
+};
 
 /**
  * Every leaf of a tree with its path, in document order — what a puzzle may
@@ -27,7 +33,29 @@ import type Candidate from './types/candidate.js';
  * changed nor frozen.
  */
 export default function collectCandidates(
-	_tree: SexpSequence,
+	tree: SexpSequence,
 ): readonly Candidate[] {
-	throw new Error('collectCandidates: not implemented');
+	const candidates: Candidate[] = [];
+	const pending: Pending[] = [];
+	pushMembers(pending, tree, '$');
+	for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+		if (typeof next.sexp === 'string') {
+			candidates.push(Object.freeze({ path: next.path, text: next.sexp }));
+		} else {
+			pushMembers(pending, next.sexp, next.path);
+		}
+	}
+	return Object.freeze(candidates);
+}
+
+// Pushed last to first, so the stack pops them first to last: that is what
+// keeps every leaf of a nested branch ahead of its next sibling.
+function pushMembers(
+	pending: Pending[],
+	members: readonly Sexp[],
+	path: SexpPath,
+): void {
+	for (let index = members.length - 1; index >= 0; index -= 1) {
+		pending.push({ sexp: members[index], path: `${path}.${index}` });
+	}
 }

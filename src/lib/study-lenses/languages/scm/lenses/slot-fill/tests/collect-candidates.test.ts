@@ -6,7 +6,7 @@ import collectCandidates from '../collect-candidates.js';
 // Where a row names a Scheme source, its tree is `skim`'s own output for it,
 // copied as it printed it; the other rows are trees nobody typed (empty
 // branches, a leaf spelled as the blank), which the core takes as well.
-describe.skip('collectCandidates', () => {
+describe('collectCandidates', () => {
 	describe('no leaf', () => {
 		it.each([
 			['an empty source', []],

@@ -9,7 +9,7 @@ import collectCandidates from '../collect-candidates.js';
 // `walkSexps` is the region's own walk, written separately and recursive: its
 // leaf visits, in its order, are what the candidates must be. `sexpAt` reads a
 // path back without walking.
-describe.skip('collectCandidates — properties', () => {
+describe('collectCandidates — properties', () => {
 	it('the candidates are the walk’s leaves, each with its path, in the walk’s order', () => {
 		const { sequence } = fc.letrec<{
 			sexp: Sexp;

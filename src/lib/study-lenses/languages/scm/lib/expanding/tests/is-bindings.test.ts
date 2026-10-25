@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import skim from '../../skimming/skim.js';
 import isBindings from '../is-bindings.js';
 
-describe.skip('isBindings', () => {
+describe('isBindings', () => {
 	describe('copied pieces, from skimmed (let <bindings> 1)', () => {
 		it.each([
 			['()'],
@@ -183,6 +183,67 @@ describe.skip('isBindings', () => {
 						},
 					],
 					origin: { from: '$.0', rule: 'do' },
+				}),
+			).toBe(false);
+		});
+
+		it('a built binding with a copied . init → malformed', () => {
+			expect(
+				isBindings({
+					kind: 'built',
+					items: [
+						{
+							kind: 'built',
+							items: [
+								{ kind: 'copied', sexp: 'x', from: '$.0.1.0.0', flag: null },
+								{ kind: 'copied', sexp: '.', from: '$.0.1.0.1', flag: null },
+							],
+							origin: { from: '$.0', rule: 'let*' },
+						},
+					],
+					origin: { from: '$.0', rule: 'let*' },
+				}),
+			).toBe(false);
+		});
+
+		it('a built binding with a copied . name → malformed', () => {
+			expect(
+				isBindings({
+					kind: 'built',
+					items: [
+						{
+							kind: 'built',
+							items: [
+								{ kind: 'copied', sexp: '.', from: '$.0.1.0.0', flag: null },
+								{ kind: 'copied', sexp: '1', from: '$.0.1.0.1', flag: null },
+							],
+							origin: { from: '$.0', rule: 'let*' },
+						},
+					],
+					origin: { from: '$.0', rule: 'let*' },
+				}),
+			).toBe(false);
+		});
+
+		it('a built binding whose name is a built branch → malformed', () => {
+			expect(
+				isBindings({
+					kind: 'built',
+					items: [
+						{
+							kind: 'built',
+							items: [
+								{
+									kind: 'built',
+									items: [],
+									origin: { from: '$.0', rule: 'let*' },
+								},
+								{ kind: 'copied', sexp: '1', from: '$.0.1.0.1', flag: null },
+							],
+							origin: { from: '$.0', rule: 'let*' },
+						},
+					],
+					origin: { from: '$.0', rule: 'let*' },
 				}),
 			).toBe(false);
 		});

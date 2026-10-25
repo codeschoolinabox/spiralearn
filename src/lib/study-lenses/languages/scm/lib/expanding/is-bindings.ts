@@ -1,4 +1,9 @@
+import type { Sexp } from '../skimming/types.js';
+
 import type Piece from './types/piece.js';
+
+/** A node read by kind: the pieces' and the skimmed tree's shapes alike. */
+type Node = Piece | Sexp;
 
 /**
  * Whether a piece is a well-formed binding list — a branch, possibly empty,
@@ -26,6 +31,39 @@ import type Piece from './types/piece.js';
  * same list with one pair given a third item, or one name replaced by a
  * branch, fails.
  */
-export default function isBindings(_bindings: Piece): boolean {
-	throw new Error('not implemented');
+export default function isBindings(bindings: Piece): boolean {
+	const items = branchItemsOf(bindings);
+	return items?.every((binding) => isBinding(binding)) ?? false;
+}
+
+function isBinding(binding: Node): boolean {
+	const pair = branchItemsOf(binding);
+	if (pair?.length !== 2) return false;
+	const [name, init] = pair as readonly [Node, Node];
+	return isNameLeaf(name) && !isDotLeaf(init);
+}
+
+function isNameLeaf(node: Node): boolean {
+	const text = leafTextOf(node);
+	return text !== null && text !== '.';
+}
+
+function isDotLeaf(node: Node): boolean {
+	return leafTextOf(node) === '.';
+}
+
+function leafTextOf(node: Node): string | null {
+	if (typeof node === 'string') return node;
+	if (Array.isArray(node)) return null;
+	const piece = node as Piece;
+	if (piece.kind === 'copied') return leafTextOf(piece.sexp);
+	return piece.kind === 'minted' ? piece.text : null;
+}
+
+function branchItemsOf(node: Node): readonly Node[] | undefined {
+	if (typeof node === 'string') return undefined;
+	if (Array.isArray(node)) return node as readonly Sexp[];
+	const piece = node as Piece;
+	if (piece.kind === 'copied') return branchItemsOf(piece.sexp);
+	return piece.kind === 'built' ? piece.items : undefined;
 }

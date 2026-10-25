@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import isBindings from '../is-bindings.js';
 
-describe.skip('isBindings — properties', () => {
+describe('isBindings — properties', () => {
 	it('any list of (leaf init) pairs with non-. names is well formed', () => {
 		fc.assert(
 			fc.property(

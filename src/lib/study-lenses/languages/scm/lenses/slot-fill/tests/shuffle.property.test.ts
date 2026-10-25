@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import shuffle from '../shuffle.js';
 
-describe.skip('shuffle — properties', () => {
+describe('shuffle — properties', () => {
 	it('the result holds each item given exactly once', () => {
 		fc.assert(
 			fc.property(

@@ -19,8 +19,34 @@ import type RandomSeries from './types/random-series.js';
  * its items are neither copied nor frozen: they stay the caller's.
  */
 export default function shuffle<Item>(
-	_items: readonly Item[],
-	_series: RandomSeries,
+	items: readonly Item[],
+	series: RandomSeries,
 ): readonly Item[] {
-	throw new Error('shuffle: not implemented');
+	const reordered = Array.from(items);
+
+	for (let place = reordered.length - 1; place >= 1; place -= 1) {
+		const draw = readDraw(series, reordered.length - 1 - place);
+		swapPlaces(reordered, place, pickPlace(draw, place));
+	}
+
+	return Object.freeze(reordered);
+}
+
+// A draw that breaks the series' contract is read as 0, so the result is still
+// a reordering of the same items.
+function readDraw(series: RandomSeries, index: number): number {
+	const draw = series(index);
+	return Number.isFinite(draw) && draw >= 0 && draw < 1 ? draw : 0;
+}
+
+// A draw below 1 times `place + 1` stays below `place + 1` in floating point
+// too, so the floor is a place still to be filled.
+function pickPlace(draw: number, place: number): number {
+	return Math.floor(draw * (place + 1));
+}
+
+function swapPlaces<Item>(list: Item[], first: number, second: number): void {
+	const held = list[first];
+	list[first] = list[second];
+	list[second] = held;
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import shuffle from '../shuffle.js';
 
-describe.skip('shuffle', () => {
+describe('shuffle', () => {
 	describe('zero and one item', () => {
 		it('an empty list → an empty list', () => {
 			expect(shuffle([], () => 0.5)).toEqual([]);

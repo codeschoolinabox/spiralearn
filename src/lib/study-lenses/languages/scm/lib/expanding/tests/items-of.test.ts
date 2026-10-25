@@ -4,7 +4,7 @@ import skim from '../../skimming/skim.js';
 import itemsOf from '../items-of.js';
 import type CopiedPiece from '../types/copied-piece.js';
 
-describe.skip('itemsOf', () => {
+describe('itemsOf', () => {
 	describe('leaves', () => {
 		it('a copied leaf → null', () => {
 			expect(

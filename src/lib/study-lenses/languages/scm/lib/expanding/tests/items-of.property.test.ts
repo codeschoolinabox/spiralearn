@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import itemsOf from '../items-of.js';
 import type CopiedPiece from '../types/copied-piece.js';
 
-describe.skip('itemsOf — properties', () => {
+describe('itemsOf — properties', () => {
 	it('a copied branch gives one item per element', () => {
 		fc.assert(
 			fc.property(

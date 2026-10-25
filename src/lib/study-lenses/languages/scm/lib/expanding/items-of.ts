@@ -1,3 +1,4 @@
+import type CopiedPiece from './types/copied-piece.js';
 import type Piece from './types/piece.js';
 
 /**
@@ -23,6 +24,22 @@ import type Piece from './types/piece.js';
  * item at index `i` holds the element at index `i` by reference, and its `from`
  * is the parent's `from` followed by `.i`.
  */
-export default function itemsOf(_piece: Piece): readonly Piece[] | null {
-	throw new Error('not implemented');
+export default function itemsOf(piece: Piece): readonly Piece[] | null {
+	if (piece.kind === 'built') {
+		return piece.items;
+	}
+	if (piece.kind === 'copied' && typeof piece.sexp !== 'string') {
+		const { from, sexp: children } = piece;
+		return Object.freeze(
+			children.map((sexp, index) =>
+				Object.freeze({
+					kind: 'copied',
+					sexp,
+					from: `${from}.${index}`,
+					flag: null,
+				} satisfies CopiedPiece),
+			),
+		);
+	}
+	return null;
 }

@@ -13,6 +13,12 @@ import type Piece from './types/piece.js';
  * No property tests: other: a projection with four cases, each pinned by an
  * example, and no input space beyond them.
  */
-export default function leafTextOf(_piece: Piece): string | null {
-	throw new Error('not implemented');
+export default function leafTextOf(piece: Piece): string | null {
+	if (piece.kind === 'minted') {
+		return piece.text;
+	}
+	if (piece.kind === 'copied' && typeof piece.sexp === 'string') {
+		return piece.sexp;
+	}
+	return null;
 }

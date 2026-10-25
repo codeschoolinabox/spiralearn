@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import skim from '../../skimming/skim.js';
 import leafTextOf from '../leaf-text-of.js';
 
-describe.skip('leafTextOf', () => {
+describe('leafTextOf', () => {
 	describe('branches', () => {
 		it('a copied () → null', () => {
 			expect(
@@ -45,15 +45,18 @@ describe.skip('leafTextOf', () => {
 			).toBe('x');
 		});
 
-		it('a minted leaf → its text', () => {
-			expect(
-				leafTextOf({
-					kind: 'minted',
-					text: 'lambda',
-					origin: { from: '$.0', rule: 'let' },
-				}),
-			).toBe('lambda');
-		});
+		it.each([['lambda'], ['<undefined>'], ['#f']])(
+			'a minted leaf %s → its text',
+			(text) => {
+				expect(
+					leafTextOf({
+						kind: 'minted',
+						text,
+						origin: { from: '$.0', rule: 'let' },
+					}),
+				).toBe(text);
+			},
+		);
 
 		it.each([
 			['1.5'],
@@ -62,6 +65,7 @@ describe.skip('leafTextOf', () => {
 			['λ'],
 			['toString'],
 			['#t'],
+			["'"],
 		])('a copied leaf %s → the same text, verbatim', (text) => {
 			expect(
 				leafTextOf({ kind: 'copied', sexp: text, from: '$.0', flag: null }),

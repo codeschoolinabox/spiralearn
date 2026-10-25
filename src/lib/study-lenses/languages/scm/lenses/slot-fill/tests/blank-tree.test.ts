@@ -7,7 +7,7 @@ import BLANK from '../blank.js';
 import EMPTY_PROGRESS from '../empty-progress.js';
 import type Puzzle from '../types/puzzle.js';
 
-describe.skip('blankTree', () => {
+describe('blankTree', () => {
 	describe('no open slot → the tree itself', () => {
 		it('nothing lifted', () => {
 			const puzzle: Puzzle = {

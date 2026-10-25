@@ -94,7 +94,7 @@ function boardOf(
 	};
 }
 
-describe.skip('blankTree — properties', () => {
+describe('blankTree — properties', () => {
 	it('every open slot reads as the blank', () => {
 		fc.assert(
 			fc.property(boards(), ({ puzzle, filledPaths, openPaths }) => {

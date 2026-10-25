@@ -26,6 +26,44 @@ import type Piece from './types/piece.js';
  * inserted next-to-last after at least one leaf; inserting a `.` at any other
  * index, or a branch item anywhere, fails.
  */
-export default function isFormals(_formals: Piece): boolean {
-	throw new Error('not implemented');
+export default function isFormals(formals: Piece): boolean {
+	if (formals.kind === 'minted') {
+		return formals.text !== DOT;
+	}
+	if (formals.kind === 'built') {
+		return isWellFormedBranch(formals.items.map((item) => leafText(item)));
+	}
+	if (typeof formals.sexp === 'string') {
+		return formals.sexp !== DOT;
+	}
+	return isWellFormedBranch(
+		formals.sexp.map((element) =>
+			typeof element === 'string' ? element : null,
+		),
+	);
+}
+
+const DOT = '.';
+
+/** A leaf piece's text, or `null` for a branch. */
+function leafText(piece: Piece): string | null {
+	if (piece.kind === 'minted') {
+		return piece.text;
+	}
+	if (piece.kind === 'copied' && typeof piece.sexp === 'string') {
+		return piece.sexp;
+	}
+	return null;
+}
+
+/** `texts` holds `null` where a branch's item is itself a branch. */
+function isWellFormedBranch(texts: readonly (string | null)[]): boolean {
+	if (texts.includes(null)) {
+		return false;
+	}
+	const dotCount = texts.filter((text) => text === DOT).length;
+	return (
+		dotCount === 0 ||
+		(dotCount === 1 && texts.length >= 3 && texts.at(-2) === DOT)
+	);
 }

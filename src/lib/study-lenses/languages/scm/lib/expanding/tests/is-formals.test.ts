@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import skim from '../../skimming/skim.js';
 import isFormals from '../is-formals.js';
 
-describe.skip('isFormals', () => {
+describe('isFormals', () => {
 	describe('copied pieces, from skimmed (lambda <formals> 1)', () => {
 		it.each([
 			['()'],

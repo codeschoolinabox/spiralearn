@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import isFormals from '../is-formals.js';
 
-describe.skip('isFormals — properties', () => {
+describe('isFormals — properties', () => {
 	it('any branch of non-. leaves is well formed', () => {
 		fc.assert(
 			fc.property(

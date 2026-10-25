@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import skim from '../../skimming/skim.js';
 import isDefinition from '../is-definition.js';
 
-describe.skip('isDefinition', () => {
+describe('isDefinition', () => {
 	describe('copied forms, from skimmed sources', () => {
 		it.each([
 			['(define x 1)'],

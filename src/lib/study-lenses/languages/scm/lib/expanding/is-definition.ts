@@ -1,3 +1,5 @@
+import isBody from './is-body.js';
+import isFormals from './is-formals.js';
 import type Piece from './types/piece.js';
 
 /**
@@ -31,6 +33,63 @@ import type Piece from './types/piece.js';
  * the text `.`; the rest is `isFormals`' and `isBody`'s, whose properties draw
  * the input space, and each of its own arms is pinned by examples.
  */
-export default function isDefinition(_form: Piece): boolean {
-	throw new Error('not implemented');
+export default function isDefinition(form: Piece): boolean {
+	const items = branchItems(form);
+	if (items === null || leafText(items[0]) !== 'define') {
+		return false;
+	}
+	const target = items[1];
+	if (target === undefined) {
+		return false;
+	}
+	const targetItems = branchItems(target);
+	if (targetItems === null) {
+		return isVariableDefinition(target, items);
+	}
+	return (
+		leafText(targetItems[0]) !== null &&
+		isFormals(target) &&
+		isBody(items.slice(2))
+	);
+}
+
+const DOT = '.';
+
+function isVariableDefinition(target: Piece, items: readonly Piece[]): boolean {
+	return (
+		items.length === 3 && leafText(target) !== DOT && leafText(items[2]) !== DOT
+	);
+}
+
+/** A leaf piece's text, or `null` for a branch or a missing piece. */
+function leafText(piece: Piece | undefined): string | null {
+	if (piece === undefined) {
+		return null;
+	}
+	if (piece.kind === 'minted') {
+		return piece.text;
+	}
+	if (piece.kind === 'copied' && typeof piece.sexp === 'string') {
+		return piece.sexp;
+	}
+	return null;
+}
+
+/** A branch piece's items as pieces, or `null` for a leaf. */
+function branchItems(piece: Piece): readonly Piece[] | null {
+	if (piece.kind === 'built') {
+		return piece.items;
+	}
+	if (piece.kind === 'copied' && typeof piece.sexp !== 'string') {
+		const { from, sexp: children } = piece;
+		return children.map(
+			(sexp, index): Piece => ({
+				kind: 'copied',
+				sexp,
+				from: `${from}.${index}`,
+				flag: null,
+			}),
+		);
+	}
+	return null;
 }

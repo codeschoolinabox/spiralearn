@@ -13,7 +13,7 @@ import type RuleName from './rule-name.js';
  * rewrites (`let*` to `let` to `lambda`) `from` stays the written form's path
  * and `rule` names the last rewrite.
  *
- * The span of either is the input's own `spans[from]`; this module copies no
+ * The span of either is the input's own `spans[from]`; an expansion copies no
  * span.
  */
 type Origin = {

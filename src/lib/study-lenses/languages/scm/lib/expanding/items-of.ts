@@ -17,8 +17,9 @@ import type Piece from './types/piece.js';
  * - **built**: its own `items` array, the same reference.
  * - **minted**: `null`.
  *
- * Every piece it makes, and every array it makes, is frozen. It never reads a
- * span, a head or the walk context, and imports no sibling.
+ * Every piece it makes, and every array it makes, is frozen; a copied piece it
+ * is handed, and its `sexp` at every depth, are never frozen or mutated. It
+ * never reads a span, a head or the walk context, and imports no sibling.
  *
  * Properties: for any copied branch, the result has one item per element, the
  * item at index `i` holds the element at index `i` by reference, and its `from`

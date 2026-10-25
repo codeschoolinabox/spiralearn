@@ -45,8 +45,10 @@ type Projected = {
  * object (a flag likewise); the provenance is a record with a null prototype
  * holding exactly one entry per output node, leaves included, frozen. Flags
  * come in output-path order — a parent before its children, siblings left to
- * right — each frozen, in a frozen array. The result is frozen. It reads
- * pieces by their kind directly and imports no sibling.
+ * right — each frozen, in a frozen array. The result is frozen; the array it
+ * is handed and everything it holds — pieces, origins, `items` and `sexp`
+ * arrays — are never frozen or mutated. It reads pieces by their kind
+ * directly and imports no sibling.
  *
  * Properties: for any skim with no failures whose forms are held as copied
  * pieces, each at `$.i` with no flag, the tree deep-equals the skim's tree, the

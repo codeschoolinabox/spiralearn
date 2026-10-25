@@ -15,7 +15,8 @@ import type Piece from './types/piece.js';
  * verbatim — `.`, `'`, `"\"s\""`, `λ` and a text that spells an
  * `Object.prototype` member such as `toString` alike — on a record with a null
  * prototype, frozen. No pieces, or pieces holding no leaf, give an empty
- * record. It reads pieces by their kind directly and imports no sibling.
+ * record. The array it is handed and everything it holds are never frozen or
+ * mutated. It reads pieces by their kind directly and imports no sibling.
  *
  * Properties: for any skimmed form held as a copied piece, every leaf string
  * of the form is an own key of the result, and every own key is a leaf string

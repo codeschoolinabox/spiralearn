@@ -106,7 +106,8 @@ expand it reports as a flag beside an expansion, never as a refusal.
   operands or bindings, or a step down from `do` and named `let` to `letrec` to
   `let` to `lambda`, or a non-leaf `case` key bound to a leaf.
 - **Frozen at the projection.** Pieces are frozen as they are minted; the
-  published tree, index and flags are frozen when projected.
+  published tree, index and flags are frozen when projected. A function freezes
+  only what it builds: nothing it is handed is frozen or mutated.
 
 ## Out of scope
 

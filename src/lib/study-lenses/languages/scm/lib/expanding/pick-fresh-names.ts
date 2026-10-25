@@ -16,7 +16,8 @@ import type Piece from './types/piece.js';
  * candidates taken, in candidate order, as a frozen array. `count` is a whole
  * number the rule computes; a `count` below one gives an empty array.
  * Choosing the stem, and keeping it off the introduced free names (`not`,
- * `memv`, `<undefined>`), is the caller's part. Imports `collectLeaves`.
+ * `memv`, `<undefined>`), is the caller's part. `avoid` and `form` are never
+ * frozen or mutated. Imports `collectLeaves`.
  *
  * Properties: for any stem, count, avoided names and form, the result has
  * `count` names, pairwise distinct, none an own key of `avoid` and none a leaf

@@ -107,8 +107,8 @@ no barrel file.
   … (`x`, `x1`, …), the human's answer of 2026-10-24
   ([`pick-fresh-names.ts`](./pick-fresh-names.ts)). No stem spells an introduced
   free name (`not`, `memv`, `<undefined>`).
-- **refusal** — the answer to a skim with failures: no tree, the skim's failures
-  handed back.
+- **refusal** — the answer to a skim with failures: no tree, a deep frozen copy
+  of the skim's failures handed back.
 - **piece** — internal: one node of a tree being expanded, with its origin —
   copied (a written subtree held whole), built (a branch assembled by the walk)
   or minted (an introduced leaf).
@@ -120,10 +120,15 @@ In: a [`SkimResult`](../skimming/types.ts) and, optionally,
 
 - **expanded** (`ok: true`) — `tree`, skim-shaped; `provenance`, total over the
   tree, keyed by output path on a null prototype; `flags`, in output-path order.
-- **refused** (`ok: false`) — the skim's `failures`, unchanged, and no tree.
+- **refused** (`ok: false`) — a deep frozen copy of the skim's `failures`: a new
+  array of new failure records, each with a new copy of its span, deep-equal to
+  the skim's and frozen at every depth, while the skim's own array, failures and
+  spans are left as they were; and no tree. The human chose the deep copy on
+  2026-10-25.
 
-Everything published is frozen and JSON. A span is never copied: a consumer
-reads `spans[origin.from]` from the skim it passed in.
+Everything published is frozen and JSON. An expansion copies no span: a consumer
+reads `spans[origin.from]` from the skim it passed in. A refusal's failures
+carry their spans, copied.
 
 Two throws, both a fault in the calling program: an argument that is not a skim
 result of the element shape — an object whose `ok` is a boolean, whose
@@ -164,6 +169,9 @@ binders; stepping one rewrite at a time; repairing a broken skim.
 - **Introduced quotes use the abbreviation** — `case`'s `'(datum …)` is
   `["'", [...]]` — and what the rules introduce is R7RS's own spelling: the
   leaves `<undefined>`, `#t`, `#f`, `not` and `memv`, and `do`'s `(if #f #f)`.
+- **Nothing handed in is frozen or mutated.** A function freezes only the values
+  it builds; anything it was handed — a skim, options, a piece, an array, an
+  origin — is placed or read as it is, never frozen and never mutated.
 
 ## Stated limits
 

@@ -1,4 +1,9 @@
+import itemsOf from './items-of.js';
+import leafTextOf from './leaf-text-of.js';
+import mintBranch from './mint-branch.js';
+import mintLeaf from './mint-leaf.js';
 import type AvoidNames from './types/avoid-names.js';
+import type Origin from './types/origin.js';
 import type Piece from './types/piece.js';
 
 /**
@@ -31,8 +36,35 @@ import type Piece from './types/piece.js';
  * n results in order, and its test is `(not test)`.
  */
 export default function rewriteUnless(
-	_form: Piece,
+	form: Piece,
 	_avoid: AvoidNames,
 ): Piece | null {
-	throw new Error('not implemented');
+	const items = itemsOf(form);
+	if (items === null || items.length < 3) {
+		return null;
+	}
+	const [keyword, test, ...results] = items;
+	if (leafTextOf(keyword) !== 'unless') {
+		return null;
+	}
+	if ([test, ...results].some((item) => isDot(item))) {
+		return null;
+	}
+
+	const origin: Origin = {
+		from: form.kind === 'copied' ? form.from : form.origin.from,
+		rule: 'unless',
+	};
+	return mintBranch(
+		[
+			mintLeaf('if', origin),
+			mintBranch([mintLeaf('not', origin), test], origin),
+			mintBranch([mintLeaf('begin', origin), ...results], origin),
+		],
+		origin,
+	);
+}
+
+function isDot(piece: Piece): boolean {
+	return leafTextOf(piece) === '.';
 }

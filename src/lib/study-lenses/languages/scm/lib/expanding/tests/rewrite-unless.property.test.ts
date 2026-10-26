@@ -6,7 +6,7 @@ import projectPieces from '../project-pieces.js';
 import rewriteUnless from '../rewrite-unless.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteUnless — properties', () => {
+describe('rewriteUnless — properties', () => {
 	it('a test and n ≥ 1 results → (if (not test) (begin results …))', () => {
 		fc.assert(
 			fc.property(

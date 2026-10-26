@@ -8,7 +8,7 @@ import rewriteAnd from '../rewrite-and.js';
 import type BuiltPiece from '../types/built-piece.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteAnd', () => {
+describe('rewriteAnd', () => {
 	describe('the template (R7RS § 7.3, and)', () => {
 		it.each([
 			['(and)', ['#t']],
@@ -62,22 +62,25 @@ describe.skip('rewriteAnd', () => {
 	});
 
 	describe('shape mismatches → null', () => {
-		it.each([['(and .)'], ['(and a . b)'], ['(or a b)'], ['((and) a)']])(
-			'%s → null',
-			(source) => {
-				expect(
-					rewriteAnd(
-						{
-							kind: 'copied',
-							sexp: skim(source).tree[0] ?? [],
-							from: '$.0',
-							flag: null,
-						},
-						collectLeaves([]),
-					),
-				).toBeNull();
-			},
-		);
+		it.each([
+			['(and .)'],
+			['(and a . b)'],
+			['(or a b)'],
+			['((and) a)'],
+			['()'],
+		])('%s → null', (source) => {
+			expect(
+				rewriteAnd(
+					{
+						kind: 'copied',
+						sexp: skim(source).tree[0] ?? [],
+						from: '$.0',
+						flag: null,
+					},
+					collectLeaves([]),
+				),
+			).toBeNull();
+		});
 
 		it('a leaf → null', () => {
 			expect(
@@ -90,7 +93,7 @@ describe.skip('rewriteAnd', () => {
 	});
 });
 
-describe.skip('rewriteAnd — built forms, freezing and the form handed in', () => {
+describe('rewriteAnd — built forms, freezing and the form handed in', () => {
 	it("a built form from $.4 → introduced nodes keep the written form's path", () => {
 		expect(
 			projectPieces([
@@ -172,9 +175,47 @@ describe.skip('rewriteAnd — built forms, freezing and the form handed in', () 
 
 		expect(Object.isFrozen(form)).toBe(false);
 	});
+
+	it('the arrays of the form handed in are not frozen', () => {
+		const operand = ['f', 'a'];
+		const sexp = ['and', operand, 'b'];
+
+		rewriteAnd(
+			{ kind: 'copied', sexp, from: '$.0', flag: null },
+			collectLeaves([]),
+		);
+
+		expect([Object.isFrozen(sexp), Object.isFrozen(operand)]).toStrictEqual([
+			false,
+			false,
+		]);
+	});
+
+	it('a built single operand is returned as it is', () => {
+		const operand: Piece = {
+			kind: 'copied',
+			sexp: 'a',
+			from: '$.9.1',
+			flag: null,
+		};
+
+		expect(
+			rewriteAnd(
+				{
+					kind: 'built',
+					items: [
+						{ kind: 'copied', sexp: 'and', from: '$.9.0', flag: null },
+						operand,
+					],
+					origin: { from: '$.4', rule: 'let' },
+				},
+				collectLeaves([]),
+			),
+		).toBe(operand);
+	});
 });
 
-describe.skip('rewriteAnd — operands are not read inside', () => {
+describe('rewriteAnd — operands are not read inside', () => {
 	it.each([['(and (f . x))', [['f', '.', 'x']]]])('%s → %o', (source, tree) => {
 		expect(
 			projectPieces([

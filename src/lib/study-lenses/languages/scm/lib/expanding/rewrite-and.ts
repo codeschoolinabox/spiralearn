@@ -1,4 +1,9 @@
+import itemsOf from './items-of.js';
+import leafTextOf from './leaf-text-of.js';
+import mintBranch from './mint-branch.js';
+import mintLeaf from './mint-leaf.js';
 import type AvoidNames from './types/avoid-names.js';
+import type Origin from './types/origin.js';
 import type Piece from './types/piece.js';
 
 /**
@@ -35,8 +40,39 @@ import type Piece from './types/piece.js';
  * `and` of the other n − 1 operands, in order.
  */
 export default function rewriteAnd(
-	_form: Piece,
+	form: Piece,
 	_avoid: AvoidNames,
 ): Piece | null {
-	throw new Error('not implemented');
+	const items = itemsOf(form);
+	if (items === null) {
+		return null;
+	}
+	const [head, ...operands] = items;
+	if (head === undefined || leafTextOf(head) !== 'and') {
+		return null;
+	}
+	if (operands.some((operand) => leafTextOf(operand) === '.')) {
+		return null;
+	}
+
+	const origin: Origin = {
+		from: form.kind === 'copied' ? form.from : form.origin.from,
+		rule: 'and',
+	};
+	const [test, ...rest] = operands;
+	if (test === undefined) {
+		return mintLeaf('#t', origin);
+	}
+	if (rest.length === 0) {
+		return test;
+	}
+	return mintBranch(
+		[
+			mintLeaf('if', origin),
+			test,
+			mintBranch([mintLeaf('and', origin), ...rest], origin),
+			mintLeaf('#f', origin),
+		],
+		origin,
+	);
 }

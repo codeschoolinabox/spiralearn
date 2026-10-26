@@ -6,7 +6,7 @@ import projectPieces from '../project-pieces.js';
 import rewriteAnd from '../rewrite-and.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteAnd — properties', () => {
+describe('rewriteAnd — properties', () => {
 	it('n ≥ 2 operands → (if first (and rest …) #f)', () => {
 		fc.assert(
 			fc.property(

@@ -8,7 +8,7 @@ import rewriteCond from '../rewrite-cond.js';
 import type BuiltPiece from '../types/built-piece.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteCond', () => {
+describe('rewriteCond', () => {
 	describe('the template (R7RS § 7.3, cond), one clause per rewrite', () => {
 		it.each([
 			['(cond (else 1))', [['begin', '1']]],
@@ -175,12 +175,14 @@ describe.skip('rewriteCond', () => {
 			['(cond ())'],
 			['(cond (else))'],
 			['(cond (else 1) (x 2))'],
+			['(cond (x 1) (else 2) (y 3))'],
 			['(cond (x =>))'],
 			['(cond (x => f g))'],
 			['(cond (else => f))'],
 			['(cond (x . 1))'],
 			['(cond (x 1) .)'],
 			['(case (x 1))'],
+			['cond'],
 		])('%s → null', (source) => {
 			expect(
 				rewriteCond(
@@ -197,7 +199,7 @@ describe.skip('rewriteCond', () => {
 	});
 });
 
-describe.skip('rewriteCond — built forms, freezing and the form handed in', () => {
+describe('rewriteCond — built forms, freezing and the form handed in', () => {
 	it("a built form from $.4 → introduced nodes keep the written form's path", () => {
 		expect(
 			projectPieces([
@@ -279,9 +281,24 @@ describe.skip('rewriteCond — built forms, freezing and the form handed in', ()
 
 		expect(Object.isFrozen(form)).toBe(false);
 	});
+
+	it("the form's own sexp and a clause in it are not frozen", () => {
+		const clause = ['y', '1'];
+		const sexp = ['cond', clause, ['else', '2']];
+
+		rewriteCond(
+			{ kind: 'copied', sexp, from: '$.0', flag: null },
+			collectLeaves([]),
+		);
+
+		expect([Object.isFrozen(sexp), Object.isFrozen(clause)]).toStrictEqual([
+			false,
+			false,
+		]);
+	});
 });
 
-describe.skip('rewriteCond — only the top of a clause is read', () => {
+describe('rewriteCond — only the top of a clause is read', () => {
 	it.each([
 		['(cond ((f . x) 1))', [['if', ['f', '.', 'x'], ['begin', '1']]]],
 		['(cond (=> x))', [['if', '=>', ['begin', 'x']]]],
@@ -303,7 +320,7 @@ describe.skip('rewriteCond — only the top of a clause is read', () => {
 	});
 });
 
-describe.skip('rewriteCond — the avoided names handed in', () => {
+describe('rewriteCond — the avoided names handed in', () => {
 	it('an ordinary avoid record is not frozen', () => {
 		const avoid: Record<string, true> = { temp: true };
 
@@ -337,7 +354,7 @@ describe.skip('rewriteCond — the avoided names handed in', () => {
 	});
 });
 
-describe.skip('rewriteCond — provenance of (cond (x => f))', () => {
+describe('rewriteCond — provenance of (cond (x => f))', () => {
 	it.each([
 		['$.0', { from: '$.0', rule: 'cond' }],
 		['$.0.0', { from: '$.0', rule: 'cond' }],
@@ -368,7 +385,7 @@ describe.skip('rewriteCond — provenance of (cond (x => f))', () => {
 	});
 });
 
-describe.skip('rewriteCond — provenance of (cond (else 1 2))', () => {
+describe('rewriteCond — provenance of (cond (else 1 2))', () => {
 	it.each([
 		['$.0', { from: '$.0', rule: 'cond' }],
 		['$.0.0', { from: '$.0', rule: 'cond' }],
@@ -391,8 +408,10 @@ describe.skip('rewriteCond — provenance of (cond (else 1 2))', () => {
 	});
 });
 
-describe.skip('rewriteCond — provenance of (cond (y) (else 3))', () => {
+describe('rewriteCond — provenance of (cond (y) (else 3))', () => {
 	it.each([
+		['$.0.1', { from: '$.0', rule: 'cond' }],
+		['$.0.1.0', { from: '$.0', rule: 'cond' }],
 		['$.0.1.0.1', { from: '$.0.1.0', rule: null }],
 		['$.0.2.1', { from: '$.0', rule: 'cond' }],
 		['$.0.2.2', { from: '$.0', rule: 'cond' }],

@@ -6,7 +6,7 @@ import projectPieces from '../project-pieces.js';
 import rewriteCond from '../rewrite-cond.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteCond — properties', () => {
+describe('rewriteCond — properties', () => {
 	it('n ≥ 2 test-and-result clauses → an if whose last item is a cond of the other n − 1', () => {
 		fc.assert(
 			fc.property(

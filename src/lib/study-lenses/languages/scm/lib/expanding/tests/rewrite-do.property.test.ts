@@ -6,7 +6,7 @@ import projectPieces from '../project-pieces.js';
 import rewriteDo from '../rewrite-do.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteDo — properties', () => {
+describe('rewriteDo — properties', () => {
 	it('n specs → the closing loop call passes the n inits in order', () => {
 		fc.assert(
 			fc.property(
@@ -42,6 +42,46 @@ describe.skip('rewriteDo — properties', () => {
 							)[2] as readonly unknown[]
 						).slice(1),
 					).toStrictEqual(specs.map((spec) => spec[1]));
+				},
+			),
+		);
+	});
+
+	it('inits that are escaped-string leaves or quote branches are placed whole, in order', () => {
+		fc.assert(
+			fc.property(
+				fc.array(
+					fc.oneof(
+						fc.stringMatching(/^"(?:[a-z ]|\\"|\\\\)*"$/),
+						fc.tuple(
+							fc.constant("'"),
+							fc.array(fc.stringMatching(/^[a-k]{1,2}$/), { maxLength: 3 }),
+						),
+					),
+					{ maxLength: 4 },
+				),
+				(inits) => {
+					expect(
+						(
+							(
+								projectPieces([
+									rewriteDo(
+										{
+											kind: 'copied',
+											sexp: [
+												'do',
+												inits.map((init, index) => [`v${index}`, init]),
+												['t'],
+											],
+											from: '$.0',
+											flag: null,
+										},
+										collectLeaves([]),
+									) as Piece,
+								]).tree[0] as readonly unknown[]
+							)[2] as readonly unknown[]
+						).slice(1),
+					).toStrictEqual(inits);
 				},
 			),
 		);

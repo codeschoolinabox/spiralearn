@@ -8,7 +8,7 @@ import rewriteDo from '../rewrite-do.js';
 import type BuiltPiece from '../types/built-piece.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteDo', () => {
+describe('rewriteDo', () => {
 	describe('the template (R7RS § 7.3, do)', () => {
 		it.each([
 			[
@@ -187,7 +187,7 @@ describe.skip('rewriteDo', () => {
 	});
 });
 
-describe.skip('rewriteDo — built forms, freezing and the form handed in', () => {
+describe('rewriteDo — built forms, freezing and the form handed in', () => {
 	it("a built form from $.4 → introduced nodes keep the written form's path", () => {
 		expect(
 			projectPieces([
@@ -271,7 +271,7 @@ describe.skip('rewriteDo — built forms, freezing and the form handed in', () =
 	});
 });
 
-describe.skip('rewriteDo — a branch where a variable stands', () => {
+describe('rewriteDo — a branch where a variable stands', () => {
 	it.each([['(do (((i) 0)) (t))']])('%s → null', (source) => {
 		expect(
 			rewriteDo(
@@ -287,7 +287,7 @@ describe.skip('rewriteDo — a branch where a variable stands', () => {
 	});
 });
 
-describe.skip('rewriteDo — commands are not read inside', () => {
+describe('rewriteDo — commands are not read inside', () => {
 	it.each([
 		[
 			'(do () (t) (f . x))',
@@ -330,7 +330,7 @@ describe.skip('rewriteDo — commands are not read inside', () => {
 	});
 });
 
-describe.skip('rewriteDo — the avoided names handed in', () => {
+describe('rewriteDo — the avoided names handed in', () => {
 	it('an ordinary avoid record is not frozen', () => {
 		const avoid: Record<string, true> = { loop: true };
 
@@ -364,7 +364,7 @@ describe.skip('rewriteDo — the avoided names handed in', () => {
 	});
 });
 
-describe.skip('rewriteDo — the loop name everywhere, every introduced node, and the dots', () => {
+describe('rewriteDo — the loop name everywhere, every introduced node, and the dots', () => {
 	it('(do ((loop 0 1)) (t)) → loop1 in the binding, the recursive call and the closing call', () => {
 		expect(
 			projectPieces([
@@ -460,6 +460,75 @@ describe.skip('rewriteDo — the loop name everywhere, every introduced node, an
 				collectLeaves([]),
 			),
 		).toBeNull();
+	});
+
+	it('a leaf is no branch of at least three items: the leaf do → null', () => {
+		expect(
+			rewriteDo(
+				{ kind: 'copied', sexp: 'do', from: '$.0', flag: null },
+				collectLeaves([]),
+			),
+		).toBeNull();
+	});
+
+	it.each([
+		[
+			'(do ((i 0 (f . x))) ((g . y)))',
+			[
+				[
+					'letrec',
+					[
+						[
+							'loop',
+							[
+								'lambda',
+								['i'],
+								[
+									'if',
+									['g', '.', 'y'],
+									['begin', ['if', '#f', '#f']],
+									['begin', ['loop', ['f', '.', 'x']]],
+								],
+							],
+						],
+					],
+					['loop', '0'],
+				],
+			],
+		],
+	])(
+		'a dot nested inside a step and in the test is not read: %s → a rewrite placing both whole',
+		(source, tree) => {
+			expect(
+				projectPieces([
+					rewriteDo(
+						{
+							kind: 'copied',
+							sexp: skim(source).tree[0] ?? [],
+							from: '$.0',
+							flag: null,
+						},
+						collectLeaves([]),
+					) as Piece,
+				]).tree,
+			).toStrictEqual(tree);
+		},
+	);
+
+	it('an unfrozen form handed in stays unfrozen at the top and nested: never frozen or mutated', () => {
+		const form: Piece = {
+			kind: 'copied',
+			sexp: ['do', [['i', '0']], ['t', ['e']], ['c']],
+			from: '$.0',
+			flag: null,
+		};
+
+		rewriteDo(form, collectLeaves([]));
+
+		expect([
+			Object.isFrozen(form.sexp),
+			Object.isFrozen((form.sexp as readonly unknown[])[2]),
+		]).toStrictEqual([false, false]);
 	});
 
 	it('a dot nested inside an init is not read: (do ((i (f . x))) (t)) → a rewrite', () => {

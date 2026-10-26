@@ -7,7 +7,7 @@ import projectPieces from '../project-pieces.js';
 import rewriteLetStar from '../rewrite-let-star.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteLetStar', () => {
+describe('rewriteLetStar', () => {
 	describe('the template (R7RS § 7.3, let*)', () => {
 		it.each([
 			['(let* () x)', [['let', [], 'x']]],
@@ -120,10 +120,19 @@ describe.skip('rewriteLetStar', () => {
 				),
 			).toBeNull();
 		});
+
+		it('the leaf let* is not "a branch of at least three items" → null', () => {
+			expect(
+				rewriteLetStar(
+					{ kind: 'copied', sexp: 'let*', from: '$.0', flag: null },
+					collectLeaves([]),
+				),
+			).toBeNull();
+		});
 	});
 });
 
-describe.skip('rewriteLetStar — origins from other paths', () => {
+describe('rewriteLetStar — origins from other paths', () => {
 	it('a form copied from $.4 → introduced nodes from $.4', () => {
 		expect(
 			projectPieces([
@@ -162,7 +171,7 @@ describe.skip('rewriteLetStar — origins from other paths', () => {
 	});
 });
 
-describe.skip('rewriteLetStar — the result is frozen; nothing handed in is frozen or mutated', () => {
+describe('rewriteLetStar — the result is frozen; nothing handed in is frozen or mutated', () => {
 	it('the result is frozen', () => {
 		expect(
 			Object.isFrozen(
@@ -204,6 +213,24 @@ describe.skip('rewriteLetStar — the result is frozen; nothing handed in is fro
 		rewriteLetStar(form, collectLeaves([]));
 
 		expect(form).toStrictEqual(before);
+	});
+
+	it('a hand-built form is never frozen, its sexp and nested arrays included', () => {
+		const bindings = [['x', '1']];
+		const form: Piece = {
+			kind: 'copied',
+			sexp: ['let*', bindings, 'x'],
+			from: '$.0',
+			flag: null,
+		};
+
+		rewriteLetStar(form, collectLeaves([]));
+
+		expect([
+			Object.isFrozen(form.sexp),
+			Object.isFrozen(bindings),
+			Object.isFrozen(bindings[0]),
+		]).toStrictEqual([false, false, false]);
 	});
 
 	it('an ordinary avoid record is not frozen', () => {

@@ -1,4 +1,11 @@
+import isBindings from './is-bindings.js';
+import isBody from './is-body.js';
+import itemsOf from './items-of.js';
+import leafTextOf from './leaf-text-of.js';
+import mintBranch from './mint-branch.js';
+import mintLeaf from './mint-leaf.js';
 import type AvoidNames from './types/avoid-names.js';
+import type Origin from './types/origin.js';
 import type Piece from './types/piece.js';
 
 /**
@@ -42,8 +49,41 @@ import type Piece from './types/piece.js';
  * one `let*` with n − 1 bindings.
  */
 export default function rewriteLetStar(
-	_form: Piece,
+	form: Piece,
 	_avoid: AvoidNames,
 ): Piece | null {
-	throw new Error('not implemented');
+	const items = itemsOf(form);
+	if (items === null || items.length < 3) return null;
+	const [keyword, bindings, ...body] = items as readonly [
+		Piece,
+		Piece,
+		...Piece[],
+	];
+	if (leafTextOf(keyword) !== 'let*') return null;
+	const bindingItems = isBindings(bindings) ? itemsOf(bindings) : null;
+	if (bindingItems === null || !isBody(body)) return null;
+
+	const origin: Origin = {
+		from: form.kind === 'copied' ? form.from : form.origin.from,
+		rule: 'let*',
+	};
+	const [first, ...rest] = bindingItems;
+
+	if (first === undefined) {
+		return mintBranch(
+			[mintLeaf('let', origin), mintBranch([], origin), ...body],
+			origin,
+		);
+	}
+	return mintBranch(
+		[
+			mintLeaf('let', origin),
+			mintBranch([first], origin),
+			mintBranch(
+				[mintLeaf('let*', origin), mintBranch(rest, origin), ...body],
+				origin,
+			),
+		],
+		origin,
+	);
 }

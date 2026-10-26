@@ -6,7 +6,7 @@ import projectPieces from '../project-pieces.js';
 import rewriteLetStar from '../rewrite-let-star.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteLetStar — properties', () => {
+describe('rewriteLetStar — properties', () => {
 	it('n ≥ 1 bindings → a let binding exactly the first', () => {
 		fc.assert(
 			fc.property(
@@ -76,7 +76,7 @@ describe.skip('rewriteLetStar — properties', () => {
 	});
 });
 
-describe.skip('rewriteLetStar — Scheme leaves pass through verbatim', () => {
+describe('rewriteLetStar — Scheme leaves pass through verbatim', () => {
 	it('an init drawn from quoted data, escaped strings and odd leaves comes out as written', () => {
 		fc.assert(
 			fc.property(

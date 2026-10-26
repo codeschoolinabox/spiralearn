@@ -173,7 +173,7 @@ describe('itemsOf', () => {
 	});
 });
 
-describe.skip('itemsOf — nothing handed in is frozen or mutated', () => {
+describe('itemsOf — nothing handed in is frozen or mutated', () => {
 	it('the copied piece handed in is not frozen', () => {
 		const piece: CopiedPiece = {
 			kind: 'copied',
@@ -212,7 +212,7 @@ describe.skip('itemsOf — nothing handed in is frozen or mutated', () => {
 	});
 });
 
-describe.skip('itemsOf — nothing handed in changes, at any depth', () => {
+describe('itemsOf — nothing handed in changes, at any depth', () => {
 	it('a copied piece handed in deep-equals what it was', () => {
 		const piece: CopiedPiece = {
 			kind: 'copied',
@@ -238,7 +238,7 @@ describe.skip('itemsOf — nothing handed in changes, at any depth', () => {
 	});
 });
 
-describe.skip('itemsOf — no piece of any kind handed in is frozen', () => {
+describe('itemsOf — no piece of any kind handed in is frozen', () => {
 	it('a built piece handed in is not frozen', () => {
 		const piece: BuiltPiece = {
 			kind: 'built',

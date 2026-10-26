@@ -4,6 +4,8 @@ import skim from '../../skimming/skim.js';
 import type { SexpPath } from '../../skimming/types.js';
 import collectLeaves from '../collect-leaves.js';
 import projectPieces from '../project-pieces.js';
+import type ExpandBodyCode from '../types/expand-body-code.js';
+import type ExpandCode from '../types/expand-code.js';
 import type Piece from '../types/piece.js';
 import type RuleName from '../types/rule-name.js';
 import type WalkContext from '../types/walk-context.js';
@@ -40,6 +42,23 @@ function markBody(body: readonly Piece[], from: SexpPath): readonly Piece[] {
 	}));
 }
 
+/* WHY: marks only when handed the very context the test passed in. */
+function markCodeIfContext(expected: WalkContext): ExpandCode {
+	return function markWith(piece: Piece, context: WalkContext): Piece {
+		return context === expected ? markCode(piece) : piece;
+	};
+}
+
+function markBodyIfContext(expected: WalkContext): ExpandBodyCode {
+	return function markWith(
+		body: readonly Piece[],
+		from: SexpPath,
+		context: WalkContext,
+	): readonly Piece[] {
+		return context === expected ? markBody(body, from) : body;
+	};
+}
+
 function sameCode(piece: Piece): Piece {
 	return piece;
 }
@@ -61,7 +80,7 @@ function contextOf(source: string): WalkContext {
 	return { avoid: collectLeaves([copiedForm(source)]), forms: {} };
 }
 
-describe.skip('walkPositions', () => {
+describe('walkPositions', () => {
 	describe('each rule, by its positions (R7RS § 7.3)', () => {
 		it.each<[RuleName, string, unknown]>([
 			[
@@ -403,6 +422,46 @@ describe.skip('walkPositions', () => {
 					(body) => [...body],
 				),
 			).not.toBe(form);
+		});
+
+		it.each<[RuleName, string, unknown]>([
+			['let', '(let ((x 1)) x)', [['let', [['x', ['CODE', '1']]], 'x']]],
+			[
+				'named-let',
+				'(let loop ((i 0)) i)',
+				[['let', 'loop', [['i', ['CODE', '0']]], 'i']],
+			],
+		])(
+			'%s: %s, a changed binding and the body handed back unchanged → a changed form',
+			(rule, source, tree) => {
+				expect(
+					projectPieces([
+						walkPositions(
+							copiedForm(source),
+							rule,
+							contextOf(source),
+							markCode,
+							sameBody,
+						),
+					]).tree,
+				).toStrictEqual(tree);
+			},
+		);
+
+		it('expandCode and expandBody are handed the context passed in', () => {
+			const context = contextOf('(let ((x 1)) x)');
+
+			expect(
+				projectPieces([
+					walkPositions(
+						copiedForm('(let ((x 1)) x)'),
+						'let',
+						context,
+						markCodeIfContext(context),
+						markBodyIfContext(context),
+					),
+				]).tree,
+			).toStrictEqual([['let', [['x', ['CODE', '1']]], ['BODY', '$.0', 'x']]]);
 		});
 
 		it('a changed written form keeps its own path, rule null', () => {

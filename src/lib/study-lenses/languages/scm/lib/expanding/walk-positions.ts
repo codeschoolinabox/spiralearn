@@ -1,8 +1,27 @@
+import itemsOf from './items-of.js';
+import leafTextOf from './leaf-text-of.js';
+import mintBranch from './mint-branch.js';
+import REWRITE_TABLE from './rewrite-table.js';
+import type CopiedPiece from './types/copied-piece.js';
 import type ExpandBodyCode from './types/expand-body-code.js';
 import type ExpandCode from './types/expand-code.js';
+import type Origin from './types/origin.js';
 import type Piece from './types/piece.js';
 import type RuleName from './types/rule-name.js';
 import type WalkContext from './types/walk-context.js';
+
+/** The walk and the body walk, with the context they are called under. */
+type Seam = {
+	readonly context: WalkContext;
+	readonly expandCode: ExpandCode;
+	readonly expandBody: ExpandBodyCode;
+};
+
+/** One rule's walk of a well-formed form by its positions. */
+type Walker = (form: Piece, seam: Seam) => Piece;
+
+/** A rule a head selects: every rule but `scan-out`. */
+type HeadRule = Exclude<RuleName, 'scan-out'>;
 
 /**
  * Walk a derived form that is not admitted by its positions — expanding its
@@ -75,11 +94,198 @@ import type WalkContext from './types/walk-context.js';
  * `let*`, `letrec` or `letrec*` form is ever handed to `expandCode`.
  */
 export default function walkPositions(
-	_form: Piece,
-	_rule: RuleName,
-	_context: WalkContext,
-	_expandCode: ExpandCode,
-	_expandBody: ExpandBodyCode,
+	form: Piece,
+	rule: RuleName,
+	context: WalkContext,
+	expandCode: ExpandCode,
+	expandBody: ExpandBodyCode,
 ): Piece {
-	throw new Error('not implemented');
+	// `scan-out` is never `rule`: no head selects it.
+	const headRule = rule as HeadRule;
+	if (REWRITE_TABLE[headRule](form, context.avoid) === null) {
+		return flagMalformed(form);
+	}
+	return WALKERS[headRule](form, { context, expandCode, expandBody });
+}
+
+/** Each rule's walk, by rule name. A null-prototype record, frozen. */
+const WALKERS: Readonly<Record<HeadRule, Walker>> = Object.freeze(
+	Object.assign(Object.create(null) as Record<HeadRule, Walker>, {
+		let: walkLet,
+		'let*': walkLet,
+		letrec: walkLet,
+		'letrec*': walkLet,
+		'named-let': walkNamedLet,
+		'define-procedure': walkDefineProcedure,
+		cond: walkCond,
+		case: walkCase,
+		and: walkOperands,
+		or: walkOperands,
+		when: walkOperands,
+		unless: walkOperands,
+		do: walkDo,
+	}),
+);
+
+// `(let bindings body …)`, and the same for `let*`, `letrec` and `letrec*`
+function walkLet(form: Piece, seam: Seam): Piece {
+	const items = branchItems(form);
+	return walkWithBody(
+		form,
+		items,
+		[items[0], walkBindingList(items[1], seam)],
+		seam,
+	);
+}
+
+// `(let name bindings body …)`
+function walkNamedLet(form: Piece, seam: Seam): Piece {
+	const items = branchItems(form);
+	return walkWithBody(
+		form,
+		items,
+		[items[0], items[1], walkBindingList(items[2], seam)],
+		seam,
+	);
+}
+
+// `(define target body …)`
+function walkDefineProcedure(form: Piece, seam: Seam): Piece {
+	const items = branchItems(form);
+	return walkWithBody(form, items, items.slice(0, 2), seam);
+}
+
+// `(cond clause …)`
+function walkCond(form: Piece, seam: Seam): Piece {
+	return mapBranch(form, (item, index) =>
+		index === 0 ? item : walkCondClause(item, seam),
+	);
+}
+
+// `else` is kept as a clause's first item, `=>` as the second of exactly three
+function walkCondClause(clause: Piece, seam: Seam): Piece {
+	return mapBranch(clause, (item, index, parts) =>
+		isElseLead(item, index) || isArrow(item, index, parts)
+			? item
+			: expand(item, seam),
+	);
+}
+
+// `(case key clause …)`
+function walkCase(form: Piece, seam: Seam): Piece {
+	return mapBranch(form, (item, index) =>
+		index === 0 ? item : walkCaseItem(item, index, seam),
+	);
+}
+
+function walkCaseItem(item: Piece, index: number, seam: Seam): Piece {
+	return index === 1 ? expand(item, seam) : walkCaseClause(item, seam);
+}
+
+// the lead, data or `else`, is kept whole; `=>` as the second of exactly three
+function walkCaseClause(clause: Piece, seam: Seam): Piece {
+	return mapBranch(clause, (item, index, parts) =>
+		index === 0 || isArrow(item, index, parts) ? item : expand(item, seam),
+	);
+}
+
+// `(and expression …)`, and the same for `or`, `when` and `unless`
+function walkOperands(form: Piece, seam: Seam): Piece {
+	return mapBranch(form, (item, index) =>
+		index === 0 ? item : expand(item, seam),
+	);
+}
+
+// `(do (spec …) (test expression …) command …)`
+function walkDo(form: Piece, seam: Seam): Piece {
+	return mapBranch(form, (item, index) => walkDoItem(item, index, seam));
+}
+
+function walkDoItem(item: Piece, index: number, seam: Seam): Piece {
+	if (index === 0) {
+		return item;
+	}
+	if (index === 1) {
+		return walkBindingList(item, seam);
+	}
+	return index === 2
+		? mapBranch(item, (part) => expand(part, seam))
+		: expand(item, seam);
+}
+
+// `((name init) …)`, and `do`'s `((variable init step) …)`: the name is kept
+function walkBindingList(bindings: Piece, seam: Seam): Piece {
+	return mapBranch(bindings, (binding) =>
+		mapBranch(binding, (part, index) =>
+			index === 0 ? part : expand(part, seam),
+		),
+	);
+}
+
+/** A form's kept lead, then its body handed to the body walk. */
+function walkWithBody(
+	form: Piece,
+	items: readonly Piece[],
+	lead: readonly Piece[],
+	seam: Seam,
+): Piece {
+	const body = items.slice(lead.length);
+	const origin = originOf(form);
+	const walkedBody = seam.expandBody(
+		body,
+		origin.from,
+		seam.context,
+		seam.expandCode,
+	);
+	const isUnchanged =
+		walkedBody === body && lead.every((part, index) => part === items[index]);
+	return isUnchanged ? form : mintBranch([...lead, ...walkedBody], origin);
+}
+
+/** A branch, with each item walked; the same piece when none changed. */
+function mapBranch(
+	piece: Piece,
+	walkItem: (item: Piece, index: number, items: readonly Piece[]) => Piece,
+): Piece {
+	const items = branchItems(piece);
+	const walked = items.map((item, index) => walkItem(item, index, items));
+	return walked.every((part, index) => part === items[index])
+		? piece
+		: mintBranch(walked, originOf(piece));
+}
+
+function expand(piece: Piece, seam: Seam): Piece {
+	return seam.expandCode(piece, seam.context);
+}
+
+/** Whether an item is a clause's first item and the leaf `else`. */
+function isElseLead(item: Piece, index: number): boolean {
+	return index === 0 && leafTextOf(item) === 'else';
+}
+
+/** Whether an item is the leaf `=>` as the second item of exactly three. */
+function isArrow(item: Piece, index: number, parts: readonly Piece[]): boolean {
+	return index === 1 && parts.length === 3 && leafTextOf(item) === '=>';
+}
+
+/** A branch's items; the rule's shape check has proved the piece a branch. */
+function branchItems(piece: Piece): readonly Piece[] {
+	return itemsOf(piece) as readonly Piece[];
+}
+
+function flagMalformed(form: Piece): Piece {
+	return form.kind === 'copied'
+		? Object.freeze({
+				kind: 'copied',
+				sexp: form.sexp,
+				from: form.from,
+				flag: 'malformed',
+			} satisfies CopiedPiece)
+		: form;
+}
+
+function originOf(piece: Piece): Origin {
+	return piece.kind === 'copied'
+		? { from: piece.from, rule: null }
+		: piece.origin;
 }

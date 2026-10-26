@@ -116,7 +116,7 @@ function ruleFormArbitrary(): fc.Arbitrary<readonly [RuleName, Sexp]> {
 	);
 }
 
-describe.skip('walkPositions — properties', () => {
+describe('walkPositions — properties', () => {
 	it('a well-formed form whose parts come back unchanged is the given piece', () => {
 		fc.assert(
 			fc.property(ruleFormArbitrary(), ([rule, sexp]) => {

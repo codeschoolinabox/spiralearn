@@ -1,3 +1,9 @@
+import isBindings from './is-bindings.js';
+import isBody from './is-body.js';
+import itemsOf from './items-of.js';
+import leafTextOf from './leaf-text-of.js';
+import mintBranch from './mint-branch.js';
+import mintLeaf from './mint-leaf.js';
 import type AvoidNames from './types/avoid-names.js';
 import type Piece from './types/piece.js';
 
@@ -38,8 +44,44 @@ import type Piece from './types/piece.js';
  * init drawn from Scheme leaves comes out as written.
  */
 export default function rewriteLet(
-	_form: Piece,
+	form: Piece,
 	_avoid: AvoidNames,
 ): Piece | null {
-	throw new Error('not implemented');
+	const items = itemsOf(form);
+	if (items === null || items.length < 3) {
+		return null;
+	}
+	const [keyword, bindings, ...body] = items as readonly [
+		Piece,
+		Piece,
+		...Piece[],
+	];
+	if (leafTextOf(keyword) !== 'let' || !isBindings(bindings) || !isBody(body)) {
+		return null;
+	}
+
+	const origin = { from: writtenPathOf(form), rule: 'let' } as const;
+	const pairs = pairsOf(bindings);
+	const formals = mintBranch(
+		pairs.map(([name]) => name),
+		origin,
+	);
+	const lambda = mintBranch(
+		[mintLeaf('lambda', origin), formals, ...body],
+		origin,
+	);
+	return mintBranch([lambda, ...pairs.map(([, init]) => init)], origin);
+}
+
+/** The path of the written form a piece stands for. */
+function writtenPathOf(form: Piece): string {
+	return form.kind === 'copied' ? form.from : form.origin.from;
+}
+
+/** Each binding's name and init; `isBindings` has proved the shapes. */
+function pairsOf(bindings: Piece): readonly (readonly [Piece, Piece])[] {
+	const bindingPieces = itemsOf(bindings) as readonly Piece[];
+	return bindingPieces.map(
+		(binding) => itemsOf(binding) as readonly [Piece, Piece],
+	);
 }

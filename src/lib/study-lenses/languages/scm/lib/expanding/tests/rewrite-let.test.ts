@@ -6,7 +6,7 @@ import projectPieces from '../project-pieces.js';
 import rewriteLet from '../rewrite-let.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteLet', () => {
+describe('rewriteLet', () => {
 	describe('the template (R7RS § 7.3, let)', () => {
 		it.each([
 			['(let () x)', [[['lambda', [], 'x']]]],
@@ -123,6 +123,7 @@ describe.skip('rewriteLet', () => {
 			['(let)'],
 			['(let ())'],
 			['(let x)'],
+			['(let loop ((x 1)) x)'],
 			['(let ((x 1)))'],
 			['(let ((x)) x)'],
 			['(let (x) x)'],
@@ -175,7 +176,7 @@ describe.skip('rewriteLet', () => {
 	});
 });
 
-describe.skip('rewriteLet — the result is frozen; nothing handed in is frozen or mutated', () => {
+describe('rewriteLet — the result is frozen; nothing handed in is frozen or mutated', () => {
 	it('the result is frozen', () => {
 		expect(
 			Object.isFrozen(
@@ -217,6 +218,19 @@ describe.skip('rewriteLet — the result is frozen; nothing handed in is frozen 
 		rewriteLet(form, collectLeaves([]));
 
 		expect(form).toStrictEqual(before);
+	});
+
+	it('a hand-built unfrozen sexp stays unfrozen at every depth', () => {
+		const init = ['f', '1'];
+		const binding = ['x', init];
+		const bindings = [binding];
+		const sexp = ['let', bindings, 'x'];
+
+		rewriteLet({ kind: 'copied', sexp, from: '$.0', flag: null }, {});
+
+		expect(
+			[sexp, bindings, binding, init].map((node) => Object.isFrozen(node)),
+		).toStrictEqual([false, false, false, false]);
 	});
 
 	it('an ordinary avoid record is not frozen', () => {

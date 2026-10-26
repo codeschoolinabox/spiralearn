@@ -183,7 +183,7 @@ describe('collectLeaves', () => {
 	});
 });
 
-describe.skip('collectLeaves — nothing handed in is frozen or mutated', () => {
+describe('collectLeaves — nothing handed in is frozen or mutated', () => {
 	it('the array handed in is not frozen', () => {
 		const pieces = [
 			{ kind: 'copied' as const, sexp: ['f', ['g']], from: '$.0', flag: null },
@@ -218,7 +218,7 @@ describe.skip('collectLeaves — nothing handed in is frozen or mutated', () => 
 	});
 });
 
-describe.skip('collectLeaves — nothing handed in changes, at any depth', () => {
+describe('collectLeaves — nothing handed in changes, at any depth', () => {
 	it('pieces of every kind handed in deep-equal what they were', () => {
 		const pieces: Piece[] = [
 			{ kind: 'copied', sexp: ['f', ['g']], from: '$.0', flag: 'malformed' },
@@ -265,7 +265,7 @@ describe.skip('collectLeaves — nothing handed in changes, at any depth', () =>
 	});
 });
 
-describe.skip('collectLeaves — no piece of any kind handed in is frozen', () => {
+describe('collectLeaves — no piece of any kind handed in is frozen', () => {
 	it('a built piece handed in is not frozen', () => {
 		const piece = {
 			kind: 'built' as const,

@@ -57,7 +57,7 @@ function copiedForm(source: string): Piece {
 	};
 }
 
-describe.skip('walkKernel', () => {
+describe('walkKernel', () => {
 	describe('quote: the datum is never walked (R7RS § 4.1.2)', () => {
 		it.each([['(quote (a (let ((x 1)) x)))'], ["'(let ((a 1)) a)"], ["'."]])(
 			'%s → the same piece',
@@ -206,6 +206,19 @@ describe.skip('walkKernel', () => {
 			},
 		);
 
+		it.each([['x'], ['()'], ['((lambda (x) x) 1)'], ['((f) x 1)']])(
+			'%s, a leaf, (), or a branch whose first item is not a kernel leaf → a copied one comes back flagged malformed, head null',
+			(source) => {
+				expect(
+					projectPieces([
+						walkKernel(copiedForm(source), CONTEXT, markCode, markBody),
+					]).flags,
+				).toStrictEqual([
+					{ path: '$.0', from: '$.0', head: null, reason: 'malformed' },
+				]);
+			},
+		);
+
 		it('(if a .) → nothing in it is handed to expandCode', () => {
 			expect(() =>
 				walkKernel(
@@ -218,6 +231,39 @@ describe.skip('walkKernel', () => {
 				),
 			).not.toThrow();
 		});
+	});
+
+	describe('the context passed in is the one handed on', () => {
+		function markCodeWithContext(piece: Piece, context: WalkContext): Piece {
+			return context === CONTEXT ? markCode(piece) : piece;
+		}
+
+		function markBodyWithContext(
+			body: readonly Piece[],
+			from: SexpPath,
+			context: WalkContext,
+		): readonly Piece[] {
+			return context === CONTEXT ? markBody(body, from) : body;
+		}
+
+		it.each([
+			['(if a b)', [['if', ['CODE', 'a'], ['CODE', 'b']]]],
+			['(lambda (x) x)', [['lambda', ['x'], ['BODY', '$.0', 'x']]]],
+		])(
+			'%s → handed to expandCode(item, context) and expandBody(body, F, context, expandCode) as given → %o',
+			(source, tree) => {
+				expect(
+					projectPieces([
+						walkKernel(
+							copiedForm(source),
+							CONTEXT,
+							markCodeWithContext,
+							markBodyWithContext,
+						),
+					]).tree,
+				).toStrictEqual(tree);
+			},
+		);
 	});
 
 	describe('a built form', () => {
@@ -281,6 +327,22 @@ describe.skip('walkKernel', () => {
 			expect(walkKernel(form, CONTEXT, sameCode, (body) => [...body])).not.toBe(
 				form,
 			);
+		});
+
+		it('one changed part among unchanged ones → a new form', () => {
+			const form = copiedForm('(begin a b)');
+
+			expect(
+				walkKernel(
+					form,
+					CONTEXT,
+					(piece) =>
+						piece.kind === 'copied' && piece.sexp === 'b'
+							? markCode(piece)
+							: piece,
+					sameBody,
+				),
+			).not.toBe(form);
 		});
 
 		it('a changed written form keeps its own path, rule null', () => {

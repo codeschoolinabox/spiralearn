@@ -61,7 +61,7 @@ function kernelFormArbitrary(): fc.Arbitrary<Sexp> {
 	);
 }
 
-describe.skip('walkKernel — properties', () => {
+describe('walkKernel — properties', () => {
 	it('a well-formed kernel form whose parts come back unchanged is the given piece', () => {
 		fc.assert(
 			fc.property(kernelFormArbitrary(), (sexp) => {

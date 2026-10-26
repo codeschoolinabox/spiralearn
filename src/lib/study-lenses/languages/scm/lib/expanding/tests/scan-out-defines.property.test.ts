@@ -5,7 +5,7 @@ import projectPieces from '../project-pieces.js';
 import scanOutDefines from '../scan-out-defines.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('scanOutDefines — properties', () => {
+describe('scanOutDefines — properties', () => {
 	it('k variable definitions and m expressions → one letrec* of k bindings and the m expressions', () => {
 		fc.assert(
 			fc.property(

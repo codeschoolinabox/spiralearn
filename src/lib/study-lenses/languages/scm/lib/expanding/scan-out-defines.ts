@@ -1,5 +1,11 @@
 import type { SexpPath } from '../skimming/types.js';
 
+import isDefinition from './is-definition.js';
+import itemsOf from './items-of.js';
+import leafTextOf from './leaf-text-of.js';
+import mintBranch from './mint-branch.js';
+import mintLeaf from './mint-leaf.js';
+import type Origin from './types/origin.js';
 import type Piece from './types/piece.js';
 
 /**
@@ -51,8 +57,67 @@ import type Piece from './types/piece.js';
  * result is the given array.
  */
 export default function scanOutDefines(
-	_body: readonly Piece[],
-	_from: SexpPath,
+	body: readonly Piece[],
+	from: SexpPath,
 ): readonly Piece[] {
-	throw new Error('not implemented');
+	const itemLists = body.map((form) => definitionItems(form));
+	const count = itemLists.findIndex((items) => items.length === 0);
+	// -1: every form is a definition, so there is no expression to scan toward.
+	if (count <= 0 || !body.slice(0, count).every((form) => isDefinition(form))) {
+		return body;
+	}
+	const origin: Origin = { from, rule: 'scan-out' };
+	const bindings = mintBranch(
+		itemLists.slice(0, count).map((items) => toBinding(items)),
+		origin,
+	);
+	const expressions = body.slice(count);
+	return Object.freeze([
+		mintBranch([mintLeaf('letrec*', origin), bindings, ...expressions], origin),
+	]);
+
+	function toBinding(items: readonly Piece[]): Piece {
+		const [, target, ...rest] = items;
+		const targetItems = itemsOf(target);
+		if (targetItems === null) {
+			return mintBranch([target, ...rest], origin);
+		}
+		const [name, ...formals] = targetItems;
+		return mintBranch([name, toLambda(formals, rest)], origin);
+	}
+
+	function toLambda(
+		formals: readonly Piece[],
+		procedureBody: readonly Piece[],
+	): Piece {
+		const isRestOnly = formals.length === 2 && leafTextOf(formals[0]) === '.';
+		return mintBranch(
+			[
+				mintLeaf('lambda', origin),
+				isRestOnly ? formals[1] : mintBranch(formals, origin),
+				...procedureBody,
+			],
+			origin,
+		);
+	}
+}
+
+const DEFINITION_HEADS: ReadonlySet<string | null> = new Set([
+	'define',
+	'define-syntax',
+	'define-record-type',
+	'define-values',
+]);
+
+/**
+ * A form's items when it is a branch headed by one of the four definition
+ * keywords, and an empty array otherwise — a leaf, `()`, or any other head.
+ */
+function definitionItems(form: Piece): readonly Piece[] {
+	const items = itemsOf(form);
+	if (items === null) {
+		return [];
+	}
+	const head = items.length === 0 ? null : leafTextOf(items[0]);
+	return DEFINITION_HEADS.has(head) ? items : [];
 }

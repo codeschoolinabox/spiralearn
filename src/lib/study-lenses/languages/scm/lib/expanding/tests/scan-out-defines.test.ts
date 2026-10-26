@@ -5,7 +5,7 @@ import projectPieces from '../project-pieces.js';
 import scanOutDefines from '../scan-out-defines.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('scanOutDefines', () => {
+describe('scanOutDefines', () => {
 	describe('the equivalence (R7RS § 5.3.2)', () => {
 		it.each([
 			['(define y 2) y', [['letrec*', [['y', '2']], 'y']]],
@@ -169,7 +169,7 @@ describe.skip('scanOutDefines', () => {
 	});
 });
 
-describe.skip('scanOutDefines — every definition is judged', () => {
+describe('scanOutDefines — every definition is judged', () => {
 	it.each([
 		['(define y 2) (define x) y'],
 		['(define x) (define y 2) y'],
@@ -189,7 +189,7 @@ describe.skip('scanOutDefines — every definition is judged', () => {
 	});
 });
 
-describe.skip('scanOutDefines — the body handed in', () => {
+describe('scanOutDefines — the body handed in', () => {
 	it('an unchanged body keeps its order and contents', () => {
 		const body: Piece[] = [
 			{ kind: 'copied', sexp: 'x', from: '$.0.2', flag: null },
@@ -226,4 +226,82 @@ describe.skip('scanOutDefines — the body handed in', () => {
 
 		expect(Object.isFrozen(body)).toBe(false);
 	});
+
+	it('a scanned body keeps its pieces and sexps unfrozen and unflagged', () => {
+		const definition = ['define', 'y', '2'];
+		const application = ['g', 'y'];
+		const body: Piece[] = [
+			{ kind: 'copied', sexp: definition, from: '$.0.2', flag: null },
+			{ kind: 'copied', sexp: application, from: '$.0.3', flag: null },
+		];
+
+		scanOutDefines(body, '$.0');
+
+		expect(
+			[...body, definition, application].map((value) => Object.isFrozen(value)),
+		).toStrictEqual([false, false, false, false]);
+		expect(
+			body.map((piece) => ('flag' in piece ? piece.flag : 'x')),
+		).toStrictEqual([null, null]);
+		expect(definition).toStrictEqual(['define', 'y', '2']);
+		expect(application).toStrictEqual(['g', 'y']);
+	});
+});
+
+describe('scanOutDefines — two formals are a list, not a rest', () => {
+	it('(define (g a b) a) (g 1 2) → lambda (a b)', () => {
+		expect(
+			projectPieces(
+				scanOutDefines(
+					skim('(define (g a b) a) (g 1 2)').tree.map(
+						(sexp, index): Piece => ({
+							kind: 'copied',
+							sexp,
+							from: `$.0.${index + 2}`,
+							flag: null,
+						}),
+					),
+					'$.0',
+				),
+			).tree,
+		).toStrictEqual([
+			['letrec*', [['g', ['lambda', ['a', 'b'], 'a']]], ['g', '1', '2']],
+		]);
+	});
+});
+
+describe('scanOutDefines — a form with no head is no definition', () => {
+	it.each([['() x'], ['() (define y 2) y']])(
+		'%s → the same array',
+		(source) => {
+			const body = skim(source).tree.map(
+				(sexp, index): Piece => ({
+					kind: 'copied',
+					sexp,
+					from: `$.0.${index + 2}`,
+					flag: null,
+				}),
+			);
+
+			expect(scanOutDefines(body, '$.0')).toBe(body);
+		},
+	);
+});
+
+describe('scanOutDefines — a body with no expression is no body', () => {
+	it.each([['(define y 2)'], ['(define y 2) (define (g z) z)']])(
+		'%s → the same array',
+		(source) => {
+			const body = skim(source).tree.map(
+				(sexp, index): Piece => ({
+					kind: 'copied',
+					sexp,
+					from: `$.0.${index + 2}`,
+					flag: null,
+				}),
+			);
+
+			expect(scanOutDefines(body, '$.0')).toBe(body);
+		},
+	);
 });

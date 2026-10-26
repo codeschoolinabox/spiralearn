@@ -203,7 +203,7 @@ describe('pickFreshNames', () => {
 
 // WHY an ordinary avoid record here: a null-prototype one would fail toStrictEqual
 // on its constructor, and the rule under test is about records the caller built.
-describe.skip('pickFreshNames — nothing handed in is frozen or mutated', () => {
+describe('pickFreshNames — nothing handed in is frozen or mutated', () => {
 	it('an ordinary avoid record is not frozen', () => {
 		const avoid: Record<string, true> = { x: true };
 
@@ -244,7 +244,7 @@ describe.skip('pickFreshNames — nothing handed in is frozen or mutated', () =>
 	});
 });
 
-describe.skip('pickFreshNames — nothing handed in changes, at any depth', () => {
+describe('pickFreshNames — nothing handed in changes, at any depth', () => {
 	it('avoid and the form deep-equal what they were', () => {
 		const avoid: Record<string, true> = { x: true };
 		const form = {
@@ -274,7 +274,7 @@ describe.skip('pickFreshNames — nothing handed in changes, at any depth', () =
 	});
 });
 
-describe.skip('pickFreshNames — a built form handed in is not frozen', () => {
+describe('pickFreshNames — a built form handed in is not frozen', () => {
 	it('a built form is not frozen', () => {
 		const form = {
 			kind: 'built' as const,

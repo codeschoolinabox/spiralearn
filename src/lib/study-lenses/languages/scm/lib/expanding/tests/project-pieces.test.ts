@@ -523,7 +523,7 @@ describe('projectPieces', () => {
 	});
 });
 
-describe.skip('projectPieces — nothing handed in is frozen or mutated', () => {
+describe('projectPieces — nothing handed in is frozen or mutated', () => {
 	it('the array handed in is not frozen', () => {
 		const pieces = [
 			{ kind: 'copied' as const, sexp: ['f', ['g']], from: '$.0', flag: null },
@@ -573,7 +573,7 @@ describe.skip('projectPieces — nothing handed in is frozen or mutated', () => 
 	});
 });
 
-describe.skip('projectPieces — nothing handed in changes, at any depth', () => {
+describe('projectPieces — nothing handed in changes, at any depth', () => {
 	it('pieces of every kind handed in deep-equal what they were', () => {
 		const pieces: Piece[] = [
 			{
@@ -618,7 +618,7 @@ describe.skip('projectPieces — nothing handed in changes, at any depth', () =>
 	});
 });
 
-describe.skip('projectPieces — no piece of any kind handed in is frozen', () => {
+describe('projectPieces — no piece of any kind handed in is frozen', () => {
 	it('a built piece handed in is not frozen', () => {
 		const piece = {
 			kind: 'built' as const,
@@ -641,5 +641,24 @@ describe.skip('projectPieces — no piece of any kind handed in is frozen', () =
 		projectPieces([piece]);
 
 		expect(Object.isFrozen(piece)).toBe(false);
+	});
+
+	it("a piece inside a built piece's items, and that piece's own sexp, are not frozen", () => {
+		const sexp = ['g'];
+		const item = {
+			kind: 'copied' as const,
+			sexp,
+			from: '$.0.0',
+			flag: null,
+		};
+
+		projectPieces([
+			{ kind: 'built', items: [item], origin: { from: '$.0', rule: 'let' } },
+		]);
+
+		expect([Object.isFrozen(item), Object.isFrozen(sexp)]).toStrictEqual([
+			false,
+			false,
+		]);
 	});
 });

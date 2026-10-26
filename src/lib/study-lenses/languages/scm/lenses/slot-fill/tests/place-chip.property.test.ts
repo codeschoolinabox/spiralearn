@@ -215,6 +215,58 @@ describe('placeChip — properties', () => {
 		);
 	});
 
+	it('a move with a chip that already fills another slot, into an open slot, is ignored with reason chip-used', () => {
+		fc.assert(
+			fc.property(
+				fc.array(
+					fc.oneof(
+						fc.constantFrom('x', 'x', "'", '.', 'car', 'constructor', 'é'),
+						fc.string({ unit: 'binary', maxLength: 4 }),
+					),
+					{
+						minLength: 2,
+						maxLength: 8,
+					},
+				),
+				fc.array(fc.constantFrom('x', 'car', '▁', 'toString'), {
+					maxLength: 3,
+				}),
+				fc.nat(),
+				fc.nat(),
+				fc.nat(),
+				(slotTexts, decoys, filledPick, openPick, chipPick) => {
+					const puzzle: Puzzle = {
+						tree: [...slotTexts],
+						slots: slotTexts.map((text, index) => ({
+							path: `$.${index}`,
+							text,
+						})),
+						bank: [...slotTexts, ...decoys].map((text, index) => ({
+							id: `chip-${index}`,
+							text,
+						})),
+						candidateCount: slotTexts.length,
+					};
+					const filledIndex = filledPick % slotTexts.length;
+					const openIndex =
+						(filledIndex + 1 + (openPick % (slotTexts.length - 1))) %
+						slotTexts.length;
+					const chipId = `chip-${chipPick % puzzle.bank.length}`;
+					const placement = placeChip(
+						puzzle,
+						{ filled: { [`$.${filledIndex}`]: chipId }, refused: 0 },
+						chipId,
+						`$.${openIndex}`,
+					);
+					expect(placement).toMatchObject({
+						outcome: 'ignored',
+						reason: 'chip-used',
+					});
+				},
+			),
+		);
+	});
+
 	it('the progress given is never the progress returned, and is never changed', () => {
 		fc.assert(
 			fc.property(

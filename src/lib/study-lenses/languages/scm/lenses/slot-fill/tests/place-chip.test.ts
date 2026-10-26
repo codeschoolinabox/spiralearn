@@ -11,6 +11,22 @@ import type Puzzle from '../types/puzzle.js';
 // the core never makes (its own have no prototype): the inherited names reach
 // the function through the path and id rows instead.
 describe('placeChip', () => {
+	describe('a board with no slot', () => {
+		it('any move → ignored, not-a-slot', () => {
+			const puzzle: Puzzle = {
+				tree: [],
+				slots: [],
+				bank: [],
+				candidateCount: 0,
+			};
+			expect(placeChip(puzzle, EMPTY_PROGRESS, 'chip-0', '$.0')).toEqual({
+				outcome: 'ignored',
+				reason: 'not-a-slot',
+				progress: { filled: {}, refused: 0 },
+			});
+		});
+	});
+
 	describe('placed or refused, by text', () => {
 		it.each([
 			['an x chip into the first x slot', 'placed', {}, 'chip-0', '$.0.1'],
@@ -351,22 +367,6 @@ describe('placeChip', () => {
 					placeChip(puzzle, { filled: {}, refused: 0 }, chipId, slotPath),
 				),
 			).toBe(true);
-		});
-	});
-
-	describe('a board with no slot', () => {
-		it('any move → ignored, not-a-slot', () => {
-			const puzzle: Puzzle = {
-				tree: [],
-				slots: [],
-				bank: [],
-				candidateCount: 0,
-			};
-			expect(placeChip(puzzle, EMPTY_PROGRESS, 'chip-0', '$.0')).toEqual({
-				outcome: 'ignored',
-				reason: 'not-a-slot',
-				progress: { filled: {}, refused: 0 },
-			});
 		});
 	});
 

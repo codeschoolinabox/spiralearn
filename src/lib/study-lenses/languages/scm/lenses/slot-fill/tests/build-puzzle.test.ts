@@ -53,6 +53,38 @@ describe('buildPuzzle', () => {
 			).toThrow(/fraction.*"0\.5"/);
 		});
 
+		it('a fraction of null → the message shows null', () => {
+			expect(() =>
+				buildPuzzle(
+					[['a']],
+					{ fraction: null as unknown as number, decoys: 0 },
+					() => 0.99,
+				),
+			).toThrow(/fraction must be .*, got null$/);
+		});
+
+		it('a fraction of 2 → the message shows 2', () => {
+			expect(() =>
+				buildPuzzle([['a']], { fraction: 2, decoys: 0 }, () => 0.99),
+			).toThrow(/fraction must be .*, got 2$/);
+		});
+
+		it('a fraction of 2 → the message does not quote it', () => {
+			expect(() =>
+				buildPuzzle([['a']], { fraction: 2, decoys: 0 }, () => 0.99),
+			).toThrow(/^(?!.*"2")/s);
+		});
+
+		it('a fraction that is a function → the message shows its kind, not its source', () => {
+			expect(() =>
+				buildPuzzle(
+					[['a']],
+					{ fraction: (() => 0.5) as unknown as number, decoys: 0 },
+					() => 0.99,
+				),
+			).toThrow(/fraction must be .*, got \[object Function\]$/);
+		});
+
 		it('a bad decoy count → the message names the decoys and the value', () => {
 			expect(() =>
 				buildPuzzle([['a']], { fraction: 0.5, decoys: -3 }, () => 0.99),

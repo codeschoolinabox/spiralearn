@@ -157,6 +157,16 @@ describe('blankTree', () => {
 		});
 	});
 
+	describe('the blank is one visible character', () => {
+		it('one character: the blank holds a single code point', () => {
+			expect(Array.from(BLANK)).toHaveLength(1);
+		});
+
+		it('visible: the blank is not empty once trimmed', () => {
+			expect(BLANK.trim()).not.toBe('');
+		});
+	});
+
 	describe('only what leads to an open slot is rebuilt', () => {
 		it('an untouched sibling branch is the tree’s own', () => {
 			const puzzle: Puzzle = {

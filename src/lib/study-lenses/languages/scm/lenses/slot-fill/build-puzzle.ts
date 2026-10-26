@@ -21,9 +21,14 @@ type Primitive = string | number | bigint | boolean | symbol | null | undefined;
  * the fraction is not a finite number in `[0, 1]` (`NaN`, `Infinity`, `-0.1`,
  * `1.1`, `'0.5'`), or the decoy count is not a whole number, zero or more
  * (`-1`, `2.5`, `NaN`, `Infinity`); any whole number is accepted, however
- * large (`Number.isInteger`). A series that answers outside `[0, 1)` is not a
- * control: it is read as `shuffle` reads it, and never throws.
- * The fraction is checked before the count. Nothing is clamped or defaulted.
+ * large (`Number.isInteger`). The fraction is checked before the count.
+ * Nothing is clamped or defaulted. The value is shown as `String(value)` for a
+ * number, a bigint, a boolean, a symbol, `null` or `undefined`, quoted for a
+ * string (`"0.5"`), and by its kind for anything else (`[object Object]`, `[object Function]`), so a
+ * value with no string form still ends in the `RangeError`.
+ *
+ * A series that answers outside `[0, 1)` is not a control: it is read as
+ * `shuffle` reads it, and never throws.
  *
  * Then, in order:
  *

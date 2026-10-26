@@ -2,7 +2,19 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import type { Sexp } from '../../../lib/skimming/types.js';
+import blankTree from '../blank-tree.js';
 import buildPuzzle from '../build-puzzle.js';
+import EMPTY_PROGRESS from '../empty-progress.js';
+import isSolved from '../is-solved.js';
+import placeChip from '../place-chip.js';
+import type Placement from '../types/placement.js';
+import type Progress from '../types/progress.js';
+import type Puzzle from '../types/puzzle.js';
+
+type Replay = {
+	readonly placements: readonly Placement[];
+	readonly progress: Progress;
+};
 
 // Trees nobody typed, drawn from a pool of table keys, repeats, markers and
 // arbitrary strings; the series is any pure function of its index.
@@ -51,6 +63,24 @@ function countTexts(texts: readonly string[]): Map<string, number> {
 		counts.set(text, (counts.get(text) ?? 0) + 1);
 	}
 	return counts;
+}
+
+// The whole board as a learner would play it: each slot in document order
+// gets an unused chip of its own text. A slot with no such chip is moved on
+// with an id the bank does not hold, so the gap shows as an ignored move.
+function replay(puzzle: Puzzle): Replay {
+	const placements: Placement[] = [];
+	let progress: Progress = EMPTY_PROGRESS;
+	for (const slot of puzzle.slots) {
+		const used = new Set(Object.values(progress.filled));
+		const chip = puzzle.bank.find(
+			(piece) => piece.text === slot.text && !used.has(piece.id),
+		);
+		const placement = placeChip(puzzle, progress, chip?.id ?? '', slot.path);
+		placements.push(placement);
+		({ progress } = placement);
+	}
+	return { placements, progress };
 }
 
 describe('buildPuzzle — properties', () => {
@@ -184,6 +214,57 @@ describe('buildPuzzle — properties', () => {
 					expect(bank.map((chip) => chip.id)).toEqual(
 						bank.map((_chip, index) => `chip-${index}`),
 					);
+				},
+			),
+		);
+	});
+
+	it('replaying every slot in document order with an unused chip of its own text places every one', () => {
+		fc.assert(
+			fc.property(
+				trees(),
+				fc.double({ min: 0, max: 1, noNaN: true }),
+				fc.nat({ max: 8 }),
+				fc.func(fc.double({ min: 0, max: 1, maxExcluded: true, noNaN: true })),
+				(tree, fraction, decoys, series) => {
+					const { placements } = replay(
+						buildPuzzle(tree, { fraction, decoys }, series),
+					);
+					expect(placements.map((placement) => placement.outcome)).toEqual(
+						placements.map(() => 'placed'),
+					);
+				},
+			),
+		);
+	});
+
+	it('the same replay ends solved exactly when the puzzle has a slot', () => {
+		fc.assert(
+			fc.property(
+				trees(),
+				fc.double({ min: 0, max: 1, noNaN: true }),
+				fc.nat({ max: 8 }),
+				fc.func(fc.double({ min: 0, max: 1, maxExcluded: true, noNaN: true })),
+				(tree, fraction, decoys, series) => {
+					const puzzle = buildPuzzle(tree, { fraction, decoys }, series);
+					expect(isSolved(puzzle, replay(puzzle).progress)).toBe(
+						puzzle.slots.length > 0,
+					);
+				},
+			),
+		);
+	});
+
+	it('the same replay leaves a blanked tree that is the puzzle’s own tree', () => {
+		fc.assert(
+			fc.property(
+				trees(),
+				fc.double({ min: 0, max: 1, noNaN: true }),
+				fc.nat({ max: 8 }),
+				fc.func(fc.double({ min: 0, max: 1, maxExcluded: true, noNaN: true })),
+				(tree, fraction, decoys, series) => {
+					const puzzle = buildPuzzle(tree, { fraction, decoys }, series);
+					expect(blankTree(puzzle, replay(puzzle).progress)).toBe(tree);
 				},
 			),
 		);

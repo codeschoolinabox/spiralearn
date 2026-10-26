@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import skim from '../../skimming/skim.js';
+import type { Sexp } from '../../skimming/types.js';
 import collectLeaves from '../collect-leaves.js';
 import itemsOf from '../items-of.js';
 import projectPieces from '../project-pieces.js';
@@ -8,7 +9,7 @@ import rewriteCase from '../rewrite-case.js';
 import type BuiltPiece from '../types/built-piece.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteCase', () => {
+describe('rewriteCase', () => {
 	describe('the template (R7RS § 7.3, case), one step per rewrite', () => {
 		it.each([
 			[
@@ -175,7 +176,7 @@ describe.skip('rewriteCase', () => {
 	});
 });
 
-describe.skip('rewriteCase — built forms, freezing and the form handed in', () => {
+describe('rewriteCase — built forms, freezing and the form handed in', () => {
 	it("a built form from $.4 → introduced nodes keep the written form's path", () => {
 		expect(
 			projectPieces([
@@ -245,6 +246,18 @@ describe.skip('rewriteCase — built forms, freezing and the form handed in', ()
 		expect(form).toStrictEqual(before);
 	});
 
+	it.each([
+		['the sexp', (sexp: Exclude<Sexp, string>) => sexp],
+		['a clause', (sexp: Exclude<Sexp, string>) => sexp[3]],
+		['a data list', (sexp: Exclude<Sexp, string>) => (sexp[2] as Sexp[])[0]],
+	])('%s of a form handed in, built by hand, is not frozen', (_name, pick) => {
+		const sexp: Sexp[] = ['case', 'k', [['1'], 'a'], ['else', 'b']];
+
+		rewriteCase({ kind: 'copied', sexp, from: '$.0', flag: null }, {});
+
+		expect(Object.isFrozen(pick(sexp))).toBe(false);
+	});
+
 	it('the form handed in is not frozen', () => {
 		const form: Piece = {
 			kind: 'copied',
@@ -259,7 +272,7 @@ describe.skip('rewriteCase — built forms, freezing and the form handed in', ()
 	});
 });
 
-describe.skip('rewriteCase — avoid and data', () => {
+describe('rewriteCase — avoid and data', () => {
 	it('atom-key in avoid → atom-key1', () => {
 		expect(
 			projectPieces([
@@ -285,7 +298,7 @@ describe.skip('rewriteCase — avoid and data', () => {
 	});
 });
 
-describe.skip('rewriteCase — a leaf where data stand', () => {
+describe('rewriteCase — a leaf where data stand', () => {
 	it.each([['(case k (1 a))']])('%s → null', (source) => {
 		expect(
 			rewriteCase(
@@ -301,7 +314,7 @@ describe.skip('rewriteCase — a leaf where data stand', () => {
 	});
 });
 
-describe.skip('rewriteCase — the avoided names handed in', () => {
+describe('rewriteCase — the avoided names handed in', () => {
 	it('an ordinary avoid record is not frozen', () => {
 		const avoid: Record<string, true> = { 'atom-key': true };
 
@@ -335,7 +348,7 @@ describe.skip('rewriteCase — the avoided names handed in', () => {
 	});
 });
 
-describe.skip('rewriteCase — provenance of (case k ((1) a) (else b))', () => {
+describe('rewriteCase — provenance of (case k ((1) a) (else b))', () => {
 	it.each([
 		['$.0.2', { from: '$.0', rule: 'case' }],
 		['$.0.2.0', { from: '$.0', rule: 'case' }],
@@ -357,7 +370,7 @@ describe.skip('rewriteCase — provenance of (case k ((1) a) (else b))', () => {
 	});
 });
 
-describe.skip('rewriteCase — provenance of (case k (else => f))', () => {
+describe('rewriteCase — provenance of (case k (else => f))', () => {
 	it.each([
 		['$.0', { from: '$.0', rule: 'case' }],
 		['$.0.0', { from: '$.0.2.2', rule: null }],
@@ -379,7 +392,7 @@ describe.skip('rewriteCase — provenance of (case k (else => f))', () => {
 	});
 });
 
-describe.skip('rewriteCase — provenance of (case k ((1) => f))', () => {
+describe('rewriteCase — provenance of (case k ((1) => f))', () => {
 	it.each([
 		['$.0.2', { from: '$.0', rule: 'case' }],
 		['$.0.2.0', { from: '$.0.2.2', rule: null }],
@@ -401,9 +414,11 @@ describe.skip('rewriteCase — provenance of (case k ((1) => f))', () => {
 	});
 });
 
-describe.skip('rewriteCase — provenance of (case (g) (else 1))', () => {
+describe('rewriteCase — provenance of (case (g) (else 1))', () => {
 	it.each([
 		['$.0', { from: '$.0', rule: 'case' }],
+		['$.0.1', { from: '$.0', rule: 'case' }],
+		['$.0.1.0', { from: '$.0', rule: 'case' }],
 		['$.0.1.0.0', { from: '$.0', rule: 'case' }],
 		['$.0.1.0.1', { from: '$.0.1', rule: null }],
 		['$.0.2', { from: '$.0', rule: 'case' }],
@@ -427,7 +442,7 @@ describe.skip('rewriteCase — provenance of (case (g) (else 1))', () => {
 	});
 });
 
-describe.skip('rewriteCase — a dotted data list is malformed, as in a Scheme', () => {
+describe('rewriteCase — a dotted data list is malformed, as in a Scheme', () => {
 	it.each([['(case k ((1 . 2) a))'], ['(case k ((1 2 . 3) a) (else b))']])(
 		'%s → null',
 		(source) => {
@@ -465,5 +480,42 @@ describe.skip('rewriteCase — a dotted data list is malformed, as in a Scheme',
 				) as Piece,
 			]).tree,
 		).toStrictEqual(tree);
+	});
+});
+
+describe('rewriteCase — a later clause is held to the same shape', () => {
+	it.each([
+		['(case k ((1) a) (2 b))'],
+		['(case k ((1) a) ((2 . 3) b))'],
+		['(case k ((1) a) ((2) => f g))'],
+		['(case k ((1) a) (else b) ((3) c))'],
+		['(case k ((1) a) (else b) (else c))'],
+	])('%s → null', (source) => {
+		expect(
+			rewriteCase(
+				{
+					kind: 'copied',
+					sexp: skim(source).tree[0] ?? [],
+					from: '$.0',
+					flag: null,
+				},
+				collectLeaves([]),
+			),
+		).toBeNull();
+	});
+});
+
+describe('rewriteCase — a leaf is no case form', () => {
+	it.each([
+		[
+			'a copied leaf',
+			{ kind: 'copied', sexp: 'case', from: '$.0', flag: null },
+		],
+		[
+			'a minted leaf',
+			{ kind: 'minted', text: 'case', origin: { from: '$.0', rule: 'let' } },
+		],
+	] satisfies [string, Piece][])('%s → null', (_name, leaf) => {
+		expect(rewriteCase(leaf, collectLeaves([]))).toBeNull();
 	});
 });

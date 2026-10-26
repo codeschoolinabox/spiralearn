@@ -6,7 +6,7 @@ import projectPieces from '../project-pieces.js';
 import rewriteCase from '../rewrite-case.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteCase — properties', () => {
+describe('rewriteCase — properties', () => {
 	it("a leaf key and n ≥ 2 data clauses → an if testing (memv key '(first data))", () => {
 		fc.assert(
 			fc.property(

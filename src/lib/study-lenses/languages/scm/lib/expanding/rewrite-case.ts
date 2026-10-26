@@ -1,5 +1,24 @@
+import itemsOf from './items-of.js';
+import leafTextOf from './leaf-text-of.js';
+import mintBranch from './mint-branch.js';
+import mintLeaf from './mint-leaf.js';
+import pickFreshNames from './pick-fresh-names.js';
 import type AvoidNames from './types/avoid-names.js';
+import type Origin from './types/origin.js';
 import type Piece from './types/piece.js';
+
+type Clause = {
+	readonly lead: Piece;
+	readonly receiver: Piece | null;
+	readonly results: readonly Piece[];
+};
+
+type CaseShape = {
+	readonly key: Piece;
+	readonly clauses: readonly Piece[];
+	readonly first: Clause;
+	readonly rest: readonly Piece[];
+};
 
 /**
  * Rewrite one `case` form by its R7RS § 7.3 template — nested ifs over (memv
@@ -61,8 +80,124 @@ import type Piece from './types/piece.js';
  * and whose last item is a `case` of n − 1 clauses on the same key.
  */
 export default function rewriteCase(
-	_form: Piece,
-	_avoid: AvoidNames,
+	form: Piece,
+	avoid: AvoidNames,
 ): Piece | null {
-	throw new Error('not implemented');
+	const items = itemsOf(form);
+	const shape = items === null ? null : readShape(items);
+	if (shape === null) {
+		return null;
+	}
+
+	const origin: Origin = {
+		from: form.kind === 'copied' ? form.from : form.origin.from,
+		rule: 'case',
+	};
+
+	return leafTextOf(shape.key) === null
+		? bindKey(form, shape, avoid, origin)
+		: rewriteFirstClause(shape, origin);
+}
+
+// `(case (k …) c …)` → `(let ((atom-key (k …))) (case atom-key c …))`
+function bindKey(
+	form: Piece,
+	{ key, clauses }: CaseShape,
+	avoid: AvoidNames,
+	origin: Origin,
+): Piece {
+	const [name] = pickFreshNames('atom-key', 1, avoid, form);
+
+	return mintBranch(
+		[
+			mintLeaf('let', origin),
+			mintBranch([mintBranch([mintLeaf(name, origin), key], origin)], origin),
+			mintBranch(
+				[mintLeaf('case', origin), mintLeaf(name, origin), ...clauses],
+				origin,
+			),
+		],
+		origin,
+	);
+}
+
+function rewriteFirstClause(
+	{ key, first, rest }: CaseShape,
+	origin: Origin,
+): Piece {
+	if (leafTextOf(first.lead) === 'else') {
+		return resultOf(first, key, origin);
+	}
+
+	const quotation = mintBranch([mintLeaf("'", origin), first.lead], origin);
+	const test = mintBranch([mintLeaf('memv', origin), key, quotation], origin);
+	const alternative =
+		rest.length === 0
+			? []
+			: [mintBranch([mintLeaf('case', origin), key, ...rest], origin)];
+
+	return mintBranch(
+		[
+			mintLeaf('if', origin),
+			test,
+			resultOf(first, key, origin),
+			...alternative,
+		],
+		origin,
+	);
+}
+
+// `(f key)` for a `=>` clause, `(begin r1 r2 …)` otherwise
+function resultOf(clause: Clause, key: Piece, origin: Origin): Piece {
+	return clause.receiver === null
+		? mintBranch([mintLeaf('begin', origin), ...clause.results], origin)
+		: mintBranch([clause.receiver, key], origin);
+}
+
+function readShape(items: readonly Piece[]): CaseShape | null {
+	if (items.length < 3) {
+		return null;
+	}
+	const [head, key, ...clauses] = items;
+	if (leafTextOf(head) !== 'case' || leafTextOf(key) === '.') {
+		return null;
+	}
+	const [firstClause, ...rest] = clauses;
+	const first = readClause(firstClause, rest.length === 0);
+	const isRestShaped = rest.every(
+		(clause, index) => readClause(clause, index === rest.length - 1) !== null,
+	);
+
+	return first !== null && isRestShaped ? { key, clauses, first, rest } : null;
+}
+
+function readClause(clause: Piece, isLast: boolean): Clause | null {
+	const parts = itemsOf(clause);
+	if (parts === null || parts.length < 2 || hasDot(parts)) {
+		return null;
+	}
+	const [lead, second, ...others] = parts;
+	if (!isLead(lead, isLast)) {
+		return null;
+	}
+	if (leafTextOf(second) !== '=>') {
+		return { lead, receiver: null, results: [second, ...others] };
+	}
+	const [receiver] = others;
+
+	return others.length === 1 ? { lead, receiver, results: [] } : null;
+}
+
+// `else` only in the last clause; otherwise a list of data with no `.`
+function isLead(lead: Piece, isLast: boolean): boolean {
+	if (leafTextOf(lead) === 'else') {
+		return isLast;
+	}
+	const data = itemsOf(lead);
+
+	return data !== null && !hasDot(data);
+}
+
+function hasDot(pieces: readonly Piece[]): boolean {
+	return pieces.some((piece) => leafTextOf(piece) === '.');
 }

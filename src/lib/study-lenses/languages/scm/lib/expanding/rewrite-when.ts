@@ -1,3 +1,9 @@
+import type { SexpPath } from '../skimming/types.js';
+
+import itemsOf from './items-of.js';
+import leafTextOf from './leaf-text-of.js';
+import mintBranch from './mint-branch.js';
+import mintLeaf from './mint-leaf.js';
 import type AvoidNames from './types/avoid-names.js';
 import type Piece from './types/piece.js';
 
@@ -30,8 +36,37 @@ import type Piece from './types/piece.js';
  * n results in order.
  */
 export default function rewriteWhen(
-	_form: Piece,
+	form: Piece,
 	_avoid: AvoidNames,
 ): Piece | null {
-	throw new Error('not implemented');
+	const items = itemsOf(form);
+	if (
+		items === null ||
+		items.length < 3 ||
+		items.some((item) => isDotLeaf(item))
+	) {
+		return null;
+	}
+	const [head, test, ...results] = items;
+	if (leafTextOf(head) !== 'when') {
+		return null;
+	}
+
+	const origin = { from: writtenPathOf(form), rule: 'when' } as const;
+	return mintBranch(
+		[
+			mintLeaf('if', origin),
+			test,
+			mintBranch([mintLeaf('begin', origin), ...results], origin),
+		],
+		origin,
+	);
+}
+
+function isDotLeaf(piece: Piece): boolean {
+	return leafTextOf(piece) === '.';
+}
+
+function writtenPathOf(form: Piece): SexpPath {
+	return form.kind === 'copied' ? form.from : form.origin.from;
 }

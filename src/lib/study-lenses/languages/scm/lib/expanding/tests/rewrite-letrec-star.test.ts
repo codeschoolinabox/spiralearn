@@ -7,7 +7,7 @@ import projectPieces from '../project-pieces.js';
 import rewriteLetrecStar from '../rewrite-letrec-star.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteLetrecStar', () => {
+describe('rewriteLetrecStar', () => {
 	describe('the template (R7RS § 7.3, letrec*)', () => {
 		it.each([
 			['(letrec* () x)', [['let', [], ['let', [], 'x']]]],
@@ -109,10 +109,19 @@ describe.skip('rewriteLetrecStar', () => {
 				),
 			).toBeNull();
 		});
+
+		it('a leaf, not a branch of at least three items → null', () => {
+			expect(
+				rewriteLetrecStar(
+					{ kind: 'copied', sexp: 'letrec*', from: '$.0', flag: null },
+					collectLeaves([]),
+				),
+			).toBeNull();
+		});
 	});
 });
 
-describe.skip('rewriteLetrecStar — origins from other paths', () => {
+describe('rewriteLetrecStar — origins from other paths', () => {
 	it('a form copied from $.4 → introduced nodes from $.4', () => {
 		expect(
 			projectPieces([
@@ -151,7 +160,7 @@ describe.skip('rewriteLetrecStar — origins from other paths', () => {
 	});
 });
 
-describe.skip('rewriteLetrecStar — the result is frozen; nothing handed in is frozen or mutated', () => {
+describe('rewriteLetrecStar — the result is frozen; nothing handed in is frozen or mutated', () => {
 	it('the result is frozen', () => {
 		expect(
 			Object.isFrozen(
@@ -193,6 +202,21 @@ describe.skip('rewriteLetrecStar — the result is frozen; nothing handed in is 
 		rewriteLetrecStar(form, collectLeaves([]));
 
 		expect(form).toStrictEqual(before);
+	});
+
+	it('a hand-built form is never frozen, at any depth', () => {
+		const sexp = ['letrec*', [['a', ['f', '1']]], ['g', 'a']];
+		const form: Piece = { kind: 'copied', sexp, from: '$.0', flag: null };
+
+		rewriteLetrecStar(form, collectLeaves([]));
+
+		expect([
+			Object.isFrozen(sexp),
+			Object.isFrozen(sexp[1]),
+			Object.isFrozen((sexp[1] as unknown[])[0]),
+			Object.isFrozen(((sexp[1] as unknown[])[0] as unknown[])[1]),
+			Object.isFrozen(sexp[2]),
+		]).toStrictEqual([false, false, false, false, false]);
 	});
 
 	it('an ordinary avoid record is not frozen', () => {

@@ -1,4 +1,11 @@
+import isBindings from './is-bindings.js';
+import isBody from './is-body.js';
+import itemsOf from './items-of.js';
+import leafTextOf from './leaf-text-of.js';
+import mintBranch from './mint-branch.js';
+import mintLeaf from './mint-leaf.js';
 import type AvoidNames from './types/avoid-names.js';
+import type Origin from './types/origin.js';
 import type Piece from './types/piece.js';
 
 /**
@@ -39,8 +46,43 @@ import type Piece from './types/piece.js';
  * and the inner `let`.
  */
 export default function rewriteLetrecStar(
-	_form: Piece,
+	form: Piece,
 	_avoid: AvoidNames,
 ): Piece | null {
-	throw new Error('not implemented');
+	const items = itemsOf(form);
+	if (items === null || items.length < 3) return null;
+	const [head, bindings, ...body] = items as readonly [
+		Piece,
+		Piece,
+		...Piece[],
+	];
+	if (leafTextOf(head) !== 'letrec*') return null;
+	if (!isBindings(bindings) || !isBody(body)) return null;
+	const bindingPairs = (itemsOf(bindings) as readonly Piece[]).map(
+		(binding) => itemsOf(binding) as readonly [Piece, Piece],
+	);
+
+	const origin: Origin = {
+		from: form.kind === 'copied' ? form.from : form.origin.from,
+		rule: 'letrec*',
+	};
+	const declarations = bindingPairs.map(([name]) =>
+		mintBranch([name, mintLeaf('<undefined>', origin)], origin),
+	);
+	const assignments = bindingPairs.map(([name, init]) =>
+		mintBranch([mintLeaf('set!', origin), name, init], origin),
+	);
+	const inner = mintBranch(
+		[mintLeaf('let', origin), mintBranch([], origin), ...body],
+		origin,
+	);
+	return mintBranch(
+		[
+			mintLeaf('let', origin),
+			mintBranch(declarations, origin),
+			...assignments,
+			inner,
+		],
+		origin,
+	);
 }

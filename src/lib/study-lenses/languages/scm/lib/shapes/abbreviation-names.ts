@@ -1,3 +1,5 @@
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
+
 /**
  * What each reader abbreviation is called when it is spelled out.
  *
@@ -10,12 +12,17 @@
  * That measurement is also what settled the depth question. A quoted form
  * genuinely IS a level, so a drawing stepping a level where no bracket is
  * visible was never a quirk to apologise for — it just had no name until now.
+ *
+ * A FROZEN NULL-PROTOTYPE RECORD, so a leaf spelled `constructor` or `toString`
+ * — legal Scheme symbols — is a miss rather than an inherited member.
  */
-const ABBREVIATION_NAMES: Readonly<Record<string, string>> = Object.freeze({
-	"'": 'quote',
-	'`': 'quasiquote',
-	',': 'unquote',
-	',@': 'unquote-splicing',
-});
+const ABBREVIATION_NAMES: Readonly<Record<string, string>> = freezeInPlace(
+	Object.assign(Object.create(null) as Record<string, string>, {
+		"'": 'quote',
+		'`': 'quasiquote',
+		',': 'unquote',
+		',@': 'unquote-splicing',
+	}),
+);
 
 export default ABBREVIATION_NAMES;

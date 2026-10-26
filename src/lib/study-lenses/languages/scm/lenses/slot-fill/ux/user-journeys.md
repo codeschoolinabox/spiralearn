@@ -93,8 +93,9 @@ the slot is filled. A learner who reads the brackets but not the quote will try
 a number there first. The dot of `(1 2 . 3)` is a leaf too, and can be lifted
 the same way.
 
-**⚠ doubt.** A blank where no bracket is drawn is a hard first board. The
-fraction is the learner's lever: a low one rarely picks the quote.
+**⚠ doubt.** A blank in place of the quote is a hard first board: the learner
+must see that the brackets after it are data before any chip fits. The fraction
+is the learner's lever: a low one rarely picks the quote.
 
 ## Journey 6 — a broken program
 

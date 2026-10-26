@@ -75,6 +75,8 @@ flowchart TD
     T -->|held by reference, never walked to freeze| P
     C -->|counted| P
     E[("empty progress")] --> G
+    E --> J
+    E --> B
     P -->|place one chip in one slot, pure<br/>match by text| G[("placement<br/>outcome + next progress")]
     G -.->|next move| G
     P -->|judge, pure| J[solved or not]
@@ -126,8 +128,8 @@ overlap. The source text, the spans and the failures of the skim appear nowhere
   class. Every lookup by a string from outside — a chip id, a slot path, a leaf
   text looked up in the confusables table — reads own entries only, and every
   record keyed by a leaf text or a path while the core works is built without a
-  prototype (or is a local set), so `constructor` or `__proto__` is an ordinary
-  key, never an inherited member.
+  prototype (or is a local `Map` or `Set`, never frozen and never returned), so
+  `constructor` or `__proto__` is an ordinary key, never an inherited member.
 - **Nothing tells a decoy apart.** No chip carries a decoy mark, and ids are
   given by bank position after the shuffle, so neither the data nor the order of
   ids says which chips have slots.

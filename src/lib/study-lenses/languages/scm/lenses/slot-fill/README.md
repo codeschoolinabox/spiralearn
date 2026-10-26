@@ -40,7 +40,7 @@ parameter — the **series** below — and the lens adapts the seeded series to 
 | **candidate**           | one leaf of the tree with its path: something a puzzle may lift. **Every** leaf is one — a string with its quotes, a number, a dot, an abbreviation's marker (`'`, `` ` ``, `,`, `,@`) |
 | **slot**                | a candidate the puzzle lifted out. Its **text** is what goes back                                                                                                                      |
 | **open slot**           | a slot no chip fills yet                                                                                                                                                               |
-| **unlifted vocabulary** | the distinct texts of the candidates the puzzle did not lift — the first source of decoys                                                                                              |
+| **unlifted vocabulary** | the distinct texts of the candidates the puzzle did not lift, less any text a slot wants — the first source of decoys                                                                  |
 | **blank**               | the one fixed leaf text every open slot shows in the blanked tree, the same for every slot whatever it hides                                                                           |
 | **blanked tree**        | the tree with every open slot's leaf replaced by the blank — the only tree a drawing is handed                                                                                         |
 | **chip**                | one piece in the bank: a text and a neutral id. ⚠ Not the boxes drawing's "lexeme chip", which is a drawn atom                                                                         |
@@ -76,16 +76,19 @@ parameter — the **series** below — and the lens adapts the seeded series to 
 
 ## What crosses the boundary
 
-In: a tree (`SexpSequence`), the controls, and a series. Out: a frozen puzzle;
-then, per move, a placement; on demand, whether the puzzle is solved and its
-blanked tree. Two of the rules are the human's, and this README is their home;
-each stub's JSDoc refines its own rule and points here. **The count rule** — a
-fraction in `[0, 1]` lifts `fraction × candidates`, rounded half-up, at least
-one when the fraction is above zero and there is a candidate, never more than
-all. **The decoy order** — the unlifted vocabulary first; then the confusables
-table, consulted only for texts this program holds: the entries keyed by lifted
-texts first, then those keyed by unlifted texts, and no others. Every function's
-exact rule is written into its JSDoc with its tests:
+In: a tree (`SexpSequence`), the controls, and a series. Out: a puzzle, frozen
+shallowly around the caller's tree as given
+([`DOCS.md` § Structural constraints](./DOCS.md#structural-constraints)), or a
+`RangeError` naming a control out of range; then, per move, a placement; on
+demand, whether the puzzle is solved and its blanked tree. Two of the rules are
+the human's, and this README is their home; each stub's JSDoc refines its own
+rule and points here. **The count rule** — a fraction in `[0, 1]` lifts
+`fraction × candidates`, rounded half-up, at least one when the fraction is
+above zero and there is a candidate, never more than all. **The decoy order** —
+the unlifted vocabulary first; then the confusables table, consulted only for
+texts this program holds: the entries keyed by lifted texts first, then those
+keyed by unlifted texts, and no others. Every function's exact rule is written
+into its JSDoc with its tests:
 
 - [`collect-candidates.ts`](./collect-candidates.ts) — every leaf, with its
   path, in document order;
@@ -147,6 +150,10 @@ series. The third control is the lens's alone.
   the slot is filled.
 - A small program may not afford the decoy count asked for. The bank then holds
   fewer decoys, and its length says how many were made.
+- Depth changes no answer, but the blanked tree's cost grows with the total
+  depth of the open slots' paths: with every slot open on a single chain it took
+  61 ms at 2,000 levels and 1.5 s at 10,000 [measured: `blankTree` over such a
+  chain at `4980e367`, esbuild-bundled, node v22.18.0].
 - A progress belongs to its puzzle. Chip ids are bank positions, so a progress
   carried over from another puzzle can name real ids and paths and still be
   wrong; passing one is the caller's breach, and the core does not detect it.
@@ -183,7 +190,9 @@ slot-fill/
   blank.ts                  the blank
   blank-tree.ts             the picture a drawing gets
   tests/                    one file per kind of test, per function, added
-                            with each function's rules
+                            with each function's rules; the whole board —
+                            build, place, solve, blank — is replayed in
+                            build-puzzle.property.test.ts
 ```
 
 ## Navigation

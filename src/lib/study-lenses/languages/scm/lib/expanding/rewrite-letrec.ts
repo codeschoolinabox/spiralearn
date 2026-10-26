@@ -1,4 +1,14 @@
+import type { SexpPath } from '../skimming/types.js';
+
+import isBindings from './is-bindings.js';
+import isBody from './is-body.js';
+import itemsOf from './items-of.js';
+import leafTextOf from './leaf-text-of.js';
+import mintBranch from './mint-branch.js';
+import mintLeaf from './mint-leaf.js';
+import pickFreshNames from './pick-fresh-names.js';
 import type AvoidNames from './types/avoid-names.js';
+import type Origin from './types/origin.js';
 import type Piece from './types/piece.js';
 
 /**
@@ -47,8 +57,86 @@ import type Piece from './types/piece.js';
  * temporary is a leaf of the input form or a name in `avoid`.
  */
 export default function rewriteLetrec(
-	_form: Piece,
-	_avoid: AvoidNames,
+	form: Piece,
+	avoid: AvoidNames,
 ): Piece | null {
-	throw new Error('not implemented');
+	const items = itemsOf(form);
+	if (items === null || items.length < 3) {
+		return null;
+	}
+	const [keyword, bindingList, ...body] = items as readonly [
+		Piece,
+		Piece,
+		...Piece[],
+	];
+	if (
+		leafTextOf(keyword) !== 'letrec' ||
+		!isBindings(bindingList) ||
+		!isBody(body)
+	) {
+		return null;
+	}
+
+	const origin: Origin = { from: writtenPathOf(form), rule: 'letrec' };
+	const bindings = itemsOf(bindingList) as readonly Piece[];
+
+	if (bindings.length === 0) {
+		return mintBranch(
+			[mintLeaf('let', origin), mintBranch([], origin), ...body],
+			origin,
+		);
+	}
+
+	const temps = pickFreshNames('temp', bindings.length, avoid, form);
+	const pairs = bindings.map((binding, index) => pairOf(binding, temps[index]));
+	const declarations = pairs.map(({ name }) =>
+		mintBranch([name, mintLeaf('<undefined>', origin)], origin),
+	);
+	const initializations = pairs.map(({ temporary, init }) =>
+		mintBranch([mintLeaf(temporary, origin), init], origin),
+	);
+	const assignments = pairs.map(({ name, temporary }) =>
+		mintBranch(
+			[mintLeaf('set!', origin), name, mintLeaf(temporary, origin)],
+			origin,
+		),
+	);
+
+	return mintBranch(
+		[
+			mintLeaf('let', origin),
+			mintBranch(declarations, origin),
+			mintBranch(
+				[
+					mintLeaf('let', origin),
+					mintBranch(initializations, origin),
+					...assignments,
+				],
+				origin,
+			),
+			mintBranch(
+				[mintLeaf('let', origin), mintBranch([], origin), ...body],
+				origin,
+			),
+		],
+		origin,
+	);
+}
+
+/** One `(var init)` binding, already checked by `isBindings`, with its temporary. */
+function pairOf(
+	binding: Piece,
+	temporary: string,
+): {
+	readonly name: Piece;
+	readonly init: Piece;
+	readonly temporary: string;
+} {
+	const [name, init] = itemsOf(binding) as readonly [Piece, Piece];
+	return { name, init, temporary };
+}
+
+/** The input path of the written form: a copied form's own, a built form's origin. */
+function writtenPathOf(form: Piece): SexpPath {
+	return form.kind === 'copied' ? form.from : form.origin.from;
 }

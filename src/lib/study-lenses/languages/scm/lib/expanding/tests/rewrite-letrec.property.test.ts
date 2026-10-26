@@ -6,7 +6,7 @@ import projectPieces from '../project-pieces.js';
 import rewriteLetrec from '../rewrite-letrec.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteLetrec — properties', () => {
+describe('rewriteLetrec — properties', () => {
 	it('n ≥ 1 bindings → a let of n <undefined> bindings and exactly two forms', () => {
 		fc.assert(
 			fc.property(
@@ -30,6 +30,32 @@ describe.skip('rewriteLetrec — properties', () => {
 							]).tree[0] as readonly unknown[]
 						).slice(0, 2),
 					).toStrictEqual(['let', names.map((name) => [name, '<undefined>'])]);
+				},
+			),
+		);
+	});
+
+	it('n ≥ 1 bindings → a let of exactly four items', () => {
+		fc.assert(
+			fc.property(
+				fc.uniqueArray(fc.stringMatching(/^[a-z]{1,3}$/), {
+					minLength: 1,
+					maxLength: 5,
+				}),
+				(names) => {
+					expect(
+						projectPieces([
+							rewriteLetrec(
+								{
+									kind: 'copied',
+									sexp: ['letrec', names.map((name) => [name, '1']), 'x'],
+									from: '$.0',
+									flag: null,
+								},
+								collectLeaves([]),
+							) as Piece,
+						]).tree[0],
+					).toHaveLength(4);
 				},
 			),
 		);
@@ -81,7 +107,7 @@ describe.skip('rewriteLetrec — properties', () => {
 	});
 });
 
-describe.skip('rewriteLetrec — Scheme leaves pass through verbatim', () => {
+describe('rewriteLetrec — Scheme leaves pass through verbatim', () => {
 	it('an init drawn from quoted data, escaped strings and odd leaves comes out as written', () => {
 		fc.assert(
 			fc.property(

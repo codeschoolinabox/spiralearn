@@ -8,7 +8,7 @@ import rewriteLetrec from '../rewrite-letrec.js';
 import type BuiltPiece from '../types/built-piece.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteLetrec', () => {
+describe('rewriteLetrec', () => {
 	describe('the template (R7RS § 7.3, letrec, with the one stated deviation)', () => {
 		it.each([
 			['(letrec () x)', [['let', [], 'x']]],
@@ -180,10 +180,19 @@ describe.skip('rewriteLetrec', () => {
 				),
 			).toBeNull();
 		});
+
+		it('a leaf, not a branch → null', () => {
+			expect(
+				rewriteLetrec(
+					{ kind: 'copied', sexp: 'letrec', from: '$.0', flag: null },
+					collectLeaves([]),
+				),
+			).toBeNull();
+		});
 	});
 });
 
-describe.skip('rewriteLetrec — origins from other paths', () => {
+describe('rewriteLetrec — origins from other paths', () => {
 	it('a form copied from $.4 → introduced nodes from $.4', () => {
 		expect(
 			projectPieces([
@@ -222,7 +231,7 @@ describe.skip('rewriteLetrec — origins from other paths', () => {
 	});
 });
 
-describe.skip('rewriteLetrec — each temporary minted once per place', () => {
+describe('rewriteLetrec — each temporary minted once per place', () => {
 	it("the binding's temporary leaf is not the set!'s temporary leaf", () => {
 		const result = rewriteLetrec(
 			{
@@ -240,7 +249,7 @@ describe.skip('rewriteLetrec — each temporary minted once per place', () => {
 	});
 });
 
-describe.skip('rewriteLetrec — the avoided names handed in', () => {
+describe('rewriteLetrec — the avoided names handed in', () => {
 	it('an ordinary avoid record is not frozen', () => {
 		const avoid: Record<string, true> = { temp: true };
 
@@ -274,7 +283,7 @@ describe.skip('rewriteLetrec — the avoided names handed in', () => {
 	});
 });
 
-describe.skip('rewriteLetrec — the result is frozen; the form handed in is left alone', () => {
+describe('rewriteLetrec — the result is frozen; the form handed in is left alone', () => {
 	it('the result is frozen', () => {
 		expect(
 			Object.isFrozen(
@@ -302,6 +311,21 @@ describe.skip('rewriteLetrec — the result is frozen; the form handed in is lef
 		rewriteLetrec(form, collectLeaves([]));
 
 		expect(Object.isFrozen(form)).toBe(false);
+	});
+
+	it('a hand-built unfrozen form: its sexp and a nested array stay unfrozen', () => {
+		const nested = ['a', '1'];
+		const sexp = ['letrec', [nested], 'a'];
+
+		rewriteLetrec(
+			{ kind: 'copied', sexp, from: '$.0', flag: null },
+			collectLeaves([]),
+		);
+
+		expect([Object.isFrozen(sexp), Object.isFrozen(nested)]).toStrictEqual([
+			false,
+			false,
+		]);
 	});
 
 	it('n bindings → a let of exactly four items', () => {

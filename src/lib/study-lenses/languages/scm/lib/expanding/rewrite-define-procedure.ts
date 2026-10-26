@@ -4,6 +4,42 @@ import type Piece from './types/piece.js';
 /**
  * Rewrite one procedure `define` by R7RS § 5.3.1's equivalence — (define name
  * (lambda formals body …)) — or `null` when its shape does not match.
+ *
+ * @remarks
+ * **Equivalence** (R7RS § 5.3.1, its second and third forms, literally):
+ * - `(define (name formal …) body …)` → `(define name (lambda (formal …) body …))`;
+ * - `(define (name formal … . rest) body …)` →
+ *   `(define name (lambda (formal … . rest) body …))`;
+ * - `(define (name . rest) body …)` → `(define name (lambda rest body …))` —
+ *   the formals become the leaf `rest` itself, never `(. rest)`.
+ *
+ * So `(define (f x) (* x 2))` gives `(define f (lambda (x) (* x 2)))` and
+ * `(define (f) 1)` gives `(define f (lambda () 1))`.
+ *
+ * **Shape** — anything else gives `null`: the form passes `isDefinition` and
+ * its second item is a branch (a leaf target is the kernel's variable
+ * `define`, not this rule's).
+ *
+ * **Pieces.** Items are read with `itemsOf` and `leafTextOf`. The `define`
+ * leaf, the name, each formal, the `.` and `rest` leaves, and each body form
+ * are placed exactly as `itemsOf` gave them. The rule introduces the outer
+ * branch, the `lambda` branch, the formals branch (in the first two forms; in
+ * the third the formals are the `rest` piece) and the `lambda` leaf, each made
+ * with `mintBranch` / `mintLeaf` and carrying
+ * `{ from: F, rule: 'define-procedure' }`, `F` the form's own `from` when
+ * copied and its `origin.from` when built. No fresh name is bound.
+ *
+ * **Termination**: the result is a variable `define`, a kernel form, which no
+ * rule selects.
+ *
+ * The form and `avoid` are never frozen or mutated; the result is frozen.
+ *
+ * Imports `itemsOf`, `leafTextOf`, `mintLeaf`, `mintBranch`, `isDefinition`.
+ * `avoid` is unused but kept for the table's one signature.
+ *
+ * Properties: for any well-formed procedure `define`, the result's second item
+ * is the target's first item, and its third is a `lambda` branch holding every
+ * body form in order.
  */
 export default function rewriteDefineProcedure(
 	_form: Piece,

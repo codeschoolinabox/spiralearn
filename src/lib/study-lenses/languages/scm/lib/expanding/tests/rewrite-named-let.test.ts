@@ -7,7 +7,7 @@ import projectPieces from '../project-pieces.js';
 import rewriteNamedLet from '../rewrite-named-let.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteNamedLet', () => {
+describe('rewriteNamedLet', () => {
 	describe('the template (R7RS § 7.3, named let)', () => {
 		it.each([
 			[
@@ -126,7 +126,7 @@ describe.skip('rewriteNamedLet', () => {
 	});
 });
 
-describe.skip('rewriteNamedLet — origins from other paths', () => {
+describe('rewriteNamedLet — origins from other paths', () => {
 	it('a form copied from $.4 → introduced nodes from $.4', () => {
 		expect(
 			projectPieces([
@@ -165,7 +165,31 @@ describe.skip('rewriteNamedLet — origins from other paths', () => {
 	});
 });
 
-describe.skip('rewriteNamedLet — the tag', () => {
+describe('rewriteNamedLet — a leaf is not a branch of four items', () => {
+	it('a copied leaf → null', () => {
+		expect(
+			rewriteNamedLet(
+				{ kind: 'copied', sexp: 'let', from: '$.0', flag: null },
+				collectLeaves([]),
+			),
+		).toBeNull();
+	});
+
+	it('a minted leaf → null', () => {
+		expect(
+			rewriteNamedLet(
+				{
+					kind: 'minted',
+					text: 'let',
+					origin: { from: '$.0', rule: null },
+				},
+				collectLeaves([]),
+			),
+		).toBeNull();
+	});
+});
+
+describe('rewriteNamedLet — the tag', () => {
 	it('a branch where the tag stands → null', () => {
 		expect(
 			rewriteNamedLet(
@@ -181,7 +205,7 @@ describe.skip('rewriteNamedLet — the tag', () => {
 	});
 });
 
-describe.skip('rewriteNamedLet — the result is frozen; nothing handed in is frozen or mutated', () => {
+describe('rewriteNamedLet — the result is frozen; nothing handed in is frozen or mutated', () => {
 	it('the result is frozen', () => {
 		expect(
 			Object.isFrozen(
@@ -223,6 +247,47 @@ describe.skip('rewriteNamedLet — the result is frozen; nothing handed in is fr
 		rewriteNamedLet(form, collectLeaves([]));
 
 		expect(form).toStrictEqual(before);
+	});
+
+	it('an unfrozen hand-built form and its nested array are left unfrozen', () => {
+		const sexp = ['let', 'f', [['a', ['g', '1']]], 'a'];
+		const form: Piece = { kind: 'copied', sexp, from: '$.0', flag: null };
+
+		rewriteNamedLet(form, collectLeaves([]));
+
+		expect([Object.isFrozen(sexp), Object.isFrozen(sexp[2])]).toStrictEqual([
+			false,
+			false,
+		]);
+	});
+
+	it('a built form whose head is a minted let → its template', () => {
+		const items = itemsOf({
+			kind: 'copied',
+			sexp: skim('(x f ((a 1)) a)').tree[0] ?? [],
+			from: '$.0',
+			flag: null,
+		}) as readonly Piece[];
+
+		expect(
+			projectPieces([
+				rewriteNamedLet(
+					{
+						kind: 'built',
+						items: [
+							{
+								kind: 'minted',
+								text: 'let',
+								origin: { from: '$.0', rule: 'do' },
+							},
+							...items.slice(1),
+						],
+						origin: { from: '$.0', rule: 'do' },
+					},
+					collectLeaves([]),
+				) as Piece,
+			]).tree,
+		).toStrictEqual([[['letrec', [['f', ['lambda', ['a'], 'a']]], 'f'], '1']]);
 	});
 
 	it('an ordinary avoid record is not frozen', () => {

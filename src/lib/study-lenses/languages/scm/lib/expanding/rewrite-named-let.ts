@@ -1,4 +1,13 @@
+import type { SexpPath } from '../skimming/types.js';
+
+import isBindings from './is-bindings.js';
+import isBody from './is-body.js';
+import itemsOf from './items-of.js';
+import leafTextOf from './leaf-text-of.js';
+import mintBranch from './mint-branch.js';
+import mintLeaf from './mint-leaf.js';
 import type AvoidNames from './types/avoid-names.js';
+import type Origin from './types/origin.js';
 import type Piece from './types/piece.js';
 
 /**
@@ -42,8 +51,55 @@ import type Piece from './types/piece.js';
  * branch of n + 1 items, and its first item's last item is the tag.
  */
 export default function rewriteNamedLet(
-	_form: Piece,
+	form: Piece,
 	_avoid: AvoidNames,
 ): Piece | null {
-	throw new Error('not implemented');
+	const items = itemsOf(form);
+	if (items === null || items.length < 4) return null;
+	const [head, tag, bindings, ...body] = items as readonly [
+		Piece,
+		Piece,
+		Piece,
+		...Piece[],
+	];
+	if (
+		leafTextOf(head) !== 'let' ||
+		!isTagLeaf(tag) ||
+		!isBindings(bindings) ||
+		!isBody(body)
+	) {
+		return null;
+	}
+
+	const origin: Origin = { from: writtenPathOf(form), rule: 'named-let' };
+	// `isBindings` passed: a branch of two-item branches.
+	const pairs = (itemsOf(bindings) as readonly Piece[]).map(
+		(binding) => itemsOf(binding) as readonly [Piece, Piece],
+	);
+	const names = pairs.map(([name]) => name);
+	const inits = pairs.map(([, init]) => init);
+	const procedure = mintBranch(
+		[mintLeaf('lambda', origin), mintBranch(names, origin), ...body],
+		origin,
+	);
+	const letrec = mintBranch(
+		[
+			mintLeaf('letrec', origin),
+			mintBranch([mintBranch([tag, procedure], origin)], origin),
+			tag,
+		],
+		origin,
+	);
+	return mintBranch([letrec, ...inits], origin);
+}
+
+/** Whether a piece is a leaf other than `.`: the name a named `let` loops under. */
+function isTagLeaf(piece: Piece): boolean {
+	const text = leafTextOf(piece);
+	return text !== null && text !== '.';
+}
+
+/** The input path of the written form: a copied piece's own, a built one's origin. */
+function writtenPathOf(form: Piece): SexpPath {
+	return form.kind === 'copied' ? form.from : form.origin.from;
 }

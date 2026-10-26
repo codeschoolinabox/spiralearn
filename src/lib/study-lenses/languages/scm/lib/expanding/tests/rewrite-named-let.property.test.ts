@@ -6,7 +6,7 @@ import projectPieces from '../project-pieces.js';
 import rewriteNamedLet from '../rewrite-named-let.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteNamedLet — properties', () => {
+describe('rewriteNamedLet — properties', () => {
 	it('n bindings → a branch of n + 1 items', () => {
 		fc.assert(
 			fc.property(
@@ -62,7 +62,7 @@ describe.skip('rewriteNamedLet — properties', () => {
 	});
 });
 
-describe.skip('rewriteNamedLet — Scheme leaves pass through verbatim', () => {
+describe('rewriteNamedLet — Scheme leaves pass through verbatim', () => {
 	it('an init drawn from quoted data, escaped strings and odd leaves comes out as written', () => {
 		fc.assert(
 			fc.property(

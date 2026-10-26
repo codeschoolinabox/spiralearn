@@ -119,7 +119,7 @@ describe('mintBranch', () => {
 	});
 });
 
-describe.skip('mintBranch — nothing handed in is frozen or mutated', () => {
+describe('mintBranch — nothing handed in is frozen or mutated', () => {
 	it('the items array handed in is not frozen', () => {
 		const items = [
 			{ kind: 'copied' as const, sexp: ['x'], from: '$.0.1', flag: null },
@@ -143,6 +143,60 @@ describe.skip('mintBranch — nothing handed in is frozen or mutated', () => {
 		expect(Object.isFrozen(item)).toBe(false);
 	});
 
+	it('a built item handed in is not frozen', () => {
+		const items = [
+			{
+				kind: 'built' as const,
+				items: [],
+				origin: { from: '$.0', rule: null },
+			},
+		];
+
+		mintBranch(items, { from: '$.0', rule: null });
+
+		expect(Object.isFrozen(items[0])).toBe(false);
+	});
+
+	it('a built item handed in keeps its own items array unfrozen', () => {
+		const built = {
+			kind: 'built' as const,
+			items: [
+				{ kind: 'copied' as const, sexp: 'x', from: '$.0.1', flag: null },
+			],
+			origin: { from: '$.0', rule: null },
+		};
+
+		mintBranch([built], { from: '$.0', rule: null });
+
+		expect(Object.isFrozen(built.items)).toBe(false);
+	});
+
+	it('a built item handed in keeps its own origin unfrozen', () => {
+		const built = {
+			kind: 'built' as const,
+			items: [
+				{ kind: 'copied' as const, sexp: 'x', from: '$.0.1', flag: null },
+			],
+			origin: { from: '$.0', rule: null },
+		};
+
+		mintBranch([built], { from: '$.0', rule: null });
+
+		expect(Object.isFrozen(built.origin)).toBe(false);
+	});
+
+	it('a minted item handed in keeps its own origin unfrozen', () => {
+		const minted = {
+			kind: 'minted' as const,
+			text: 'lambda',
+			origin: { from: '$.0', rule: 'let' as const },
+		};
+
+		mintBranch([minted], { from: '$.0', rule: null });
+
+		expect(Object.isFrozen(minted.origin)).toBe(false);
+	});
+
 	it('the origin handed in is not frozen', () => {
 		const origin = { from: '$.0', rule: null };
 
@@ -162,7 +216,7 @@ describe.skip('mintBranch — nothing handed in is frozen or mutated', () => {
 	});
 });
 
-describe.skip('mintBranch — nothing handed in changes, at any depth', () => {
+describe('mintBranch — nothing handed in changes, at any depth', () => {
 	it('the items array handed in keeps its order', () => {
 		const first = {
 			kind: 'copied' as const,
@@ -192,7 +246,7 @@ describe.skip('mintBranch — nothing handed in changes, at any depth', () => {
 	});
 });
 
-describe.skip('mintBranch — nothing an item holds is frozen', () => {
+describe('mintBranch — nothing an item holds is frozen', () => {
 	it("an item's nested sexp is not frozen", () => {
 		const sexp = ['f', ['g']];
 

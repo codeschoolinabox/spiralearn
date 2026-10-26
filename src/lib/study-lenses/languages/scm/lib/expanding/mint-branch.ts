@@ -10,8 +10,8 @@ import type Piece from './types/piece.js';
  * new frozen array holding the given pieces in order, each by reference — never
  * the caller's array. `origin` is a new frozen `{ from, rule }`, an ordinary
  * object, holding the given origin's two fields. The given pieces, array and
- * origin are never frozen or mutated. No items gives an empty branch, `()`.
- * It imports no sibling.
+ * origin are never frozen or mutated, at any depth. No items gives an empty
+ * branch, `()`. It imports no sibling.
  *
  * Properties: for any list of pieces, `items` has their length, holds each
  * piece at its index by reference, and is not the given array.

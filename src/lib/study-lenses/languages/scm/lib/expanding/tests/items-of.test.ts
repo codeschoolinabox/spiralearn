@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import skim from '../../skimming/skim.js';
 import itemsOf from '../items-of.js';
+import type BuiltPiece from '../types/built-piece.js';
 import type CopiedPiece from '../types/copied-piece.js';
 
 describe('itemsOf', () => {
@@ -169,5 +170,104 @@ describe('itemsOf', () => {
 				),
 			).toBe(true);
 		});
+	});
+});
+
+describe.skip('itemsOf — nothing handed in is frozen or mutated', () => {
+	it('the copied piece handed in is not frozen', () => {
+		const piece: CopiedPiece = {
+			kind: 'copied',
+			sexp: ['f', ['g', 'x']],
+			from: '$.0',
+			flag: null,
+		};
+
+		itemsOf(piece);
+
+		expect(Object.isFrozen(piece)).toBe(false);
+	});
+
+	it('its sexp is not frozen', () => {
+		const sexp = ['f', ['g', 'x']];
+
+		itemsOf({ kind: 'copied', sexp, from: '$.0', flag: null });
+
+		expect(Object.isFrozen(sexp)).toBe(false);
+	});
+
+	it('a nested branch of its sexp is not frozen', () => {
+		const inner = ['g', 'x'];
+
+		itemsOf({ kind: 'copied', sexp: ['f', inner], from: '$.0', flag: null });
+
+		expect(Object.isFrozen(inner)).toBe(false);
+	});
+
+	it('its sexp is not mutated', () => {
+		const sexp = ['f', ['g', 'x']];
+
+		itemsOf({ kind: 'copied', sexp, from: '$.0', flag: null });
+
+		expect(sexp).toStrictEqual(['f', ['g', 'x']]);
+	});
+});
+
+describe.skip('itemsOf — nothing handed in changes, at any depth', () => {
+	it('a copied piece handed in deep-equals what it was', () => {
+		const piece: CopiedPiece = {
+			kind: 'copied',
+			sexp: ['f', ['g', 'x']],
+			from: '$.0',
+			flag: null,
+		};
+		const before = structuredClone(piece);
+
+		itemsOf(piece);
+
+		expect(piece).toStrictEqual(before);
+	});
+
+	it("a built piece's items array is not frozen", () => {
+		const items = [
+			{ kind: 'copied' as const, sexp: 'x', from: '$.0.1', flag: null },
+		];
+
+		itemsOf({ kind: 'built', items, origin: { from: '$.0', rule: null } });
+
+		expect(Object.isFrozen(items)).toBe(false);
+	});
+});
+
+describe.skip('itemsOf — no piece of any kind handed in is frozen', () => {
+	it('a built piece handed in is not frozen', () => {
+		const piece: BuiltPiece = {
+			kind: 'built',
+			items: [],
+			origin: { from: '$.0', rule: 'let' },
+		};
+
+		itemsOf(piece);
+
+		expect(Object.isFrozen(piece)).toBe(false);
+	});
+
+	it("a built piece's origin is not frozen", () => {
+		const origin = { from: '$.0', rule: 'let' as const };
+
+		itemsOf({ kind: 'built', items: [], origin });
+
+		expect(Object.isFrozen(origin)).toBe(false);
+	});
+
+	it('a minted piece handed in is not frozen', () => {
+		const piece = {
+			kind: 'minted' as const,
+			text: 'if',
+			origin: { from: '$.0', rule: 'when' as const },
+		};
+
+		itemsOf(piece);
+
+		expect(Object.isFrozen(piece)).toBe(false);
 	});
 });

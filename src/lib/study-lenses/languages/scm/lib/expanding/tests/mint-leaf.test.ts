@@ -58,3 +58,21 @@ describe('mintLeaf', () => {
 		});
 	});
 });
+
+describe.skip('mintLeaf — nothing handed in is frozen or mutated', () => {
+	it('the origin handed in is not frozen', () => {
+		const origin = { from: '$.0', rule: 'when' as const };
+
+		mintLeaf('if', origin);
+
+		expect(Object.isFrozen(origin)).toBe(false);
+	});
+
+	it('the origin handed in is not mutated', () => {
+		const origin = { from: '$.0', rule: 'when' as const };
+
+		mintLeaf('if', origin);
+
+		expect(origin).toStrictEqual({ from: '$.0', rule: 'when' });
+	});
+});

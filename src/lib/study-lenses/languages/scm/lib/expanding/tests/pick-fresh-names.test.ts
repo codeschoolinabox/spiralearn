@@ -200,3 +200,109 @@ describe('pickFreshNames', () => {
 		});
 	});
 });
+
+// WHY an ordinary avoid record here: a null-prototype one would fail toStrictEqual
+// on its constructor, and the rule under test is about records the caller built.
+describe.skip('pickFreshNames — nothing handed in is frozen or mutated', () => {
+	it('an ordinary avoid record is not frozen', () => {
+		const avoid: Record<string, true> = { x: true };
+
+		pickFreshNames('x', 1, avoid, {
+			kind: 'copied',
+			sexp: 'a',
+			from: '$.0',
+			flag: null,
+		});
+
+		expect(Object.isFrozen(avoid)).toBe(false);
+	});
+
+	it('the form handed in is not frozen', () => {
+		const form = {
+			kind: 'copied' as const,
+			sexp: ['or', ['f', 'x']],
+			from: '$.0',
+			flag: null,
+		};
+
+		pickFreshNames('x', 1, {}, form);
+
+		expect(Object.isFrozen(form)).toBe(false);
+	});
+
+	it("the form's nested sexp branch is not frozen", () => {
+		const inner = ['f', 'x'];
+
+		pickFreshNames(
+			'x',
+			1,
+			{},
+			{ kind: 'copied', sexp: ['or', inner], from: '$.0', flag: null },
+		);
+
+		expect(Object.isFrozen(inner)).toBe(false);
+	});
+});
+
+describe.skip('pickFreshNames — nothing handed in changes, at any depth', () => {
+	it('avoid and the form deep-equal what they were', () => {
+		const avoid: Record<string, true> = { x: true };
+		const form = {
+			kind: 'copied' as const,
+			sexp: ['or', ['f', 'x']],
+			from: '$.0',
+			flag: null,
+		};
+		const before = structuredClone({ avoid, form });
+
+		pickFreshNames('x', 2, avoid, form);
+
+		expect({ avoid, form }).toStrictEqual(before);
+	});
+
+	it("the form's top sexp array is not frozen", () => {
+		const sexp = ['or', ['f', 'x']];
+
+		pickFreshNames(
+			'x',
+			1,
+			{},
+			{ kind: 'copied', sexp, from: '$.0', flag: null },
+		);
+
+		expect(Object.isFrozen(sexp)).toBe(false);
+	});
+});
+
+describe.skip('pickFreshNames — a built form handed in is not frozen', () => {
+	it('a built form is not frozen', () => {
+		const form = {
+			kind: 'built' as const,
+			items: [],
+			origin: { from: '$.0', rule: 'do' as const },
+		};
+
+		pickFreshNames('loop', 1, {}, form);
+
+		expect(Object.isFrozen(form)).toBe(false);
+	});
+
+	it("a built form's items array is not frozen", () => {
+		const items = [
+			{
+				kind: 'minted' as const,
+				text: 'loop',
+				origin: { from: '$.0', rule: 'do' as const },
+			},
+		];
+
+		pickFreshNames(
+			'loop',
+			1,
+			{},
+			{ kind: 'built', items, origin: { from: '$.0', rule: 'do' } },
+		);
+
+		expect(Object.isFrozen(items)).toBe(false);
+	});
+});

@@ -14,6 +14,8 @@ const SCAN: WalkContext = {
 	forms: Object.assign(Object.create(null), { 'scan-out': true }),
 };
 
+const NO_SCAN: WalkContext = { avoid: collectLeaves([]), forms: {} };
+
 /** An expression that is never a definition: a leaf or an application. */
 function expressionArbitrary(): fc.Arbitrary<Sexp> {
 	return fc.letrec<{ node: Sexp }>((tie) => ({
@@ -48,7 +50,11 @@ function copiedBody(forms: readonly Sexp[]): readonly Piece[] {
 	);
 }
 
-describe.skip('expandBody — properties', () => {
+function sameCode(piece: Piece): Piece {
+	return piece;
+}
+
+describe('expandBody — properties', () => {
 	it('a body with no leading definition: one expandCode result per form, in order', () => {
 		fc.assert(
 			fc.property(
@@ -58,6 +64,19 @@ describe.skip('expandBody — properties', () => {
 						projectPieces(expandBody(copiedBody(forms), '$.0', SCAN, markCode))
 							.tree,
 					).toStrictEqual(forms.map((form) => ['CODE', form]));
+				},
+			),
+		);
+	});
+
+	it('scan-out not admitted, every form handed back as it was: the given array', () => {
+		fc.assert(
+			fc.property(
+				fc.array(expressionArbitrary(), { minLength: 1, maxLength: 4 }),
+				(forms) => {
+					const body = copiedBody(forms);
+
+					expect(expandBody(body, '$.0', NO_SCAN, sameCode)).toBe(body);
 				},
 			),
 		);

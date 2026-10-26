@@ -1,5 +1,6 @@
 import type { SexpPath } from '../skimming/types.js';
 
+import scanOutDefines from './scan-out-defines.js';
 import type ExpandCode from './types/expand-code.js';
 import type Piece from './types/piece.js';
 import type WalkContext from './types/walk-context.js';
@@ -43,10 +44,17 @@ import type WalkContext from './types/walk-context.js';
  * `letrec*` form.
  */
 export default function expandBody(
-	_body: readonly Piece[],
-	_from: SexpPath,
-	_context: WalkContext,
-	_expandCode: ExpandCode,
+	body: readonly Piece[],
+	from: SexpPath,
+	context: WalkContext,
+	expandCode: ExpandCode,
 ): readonly Piece[] {
-	throw new Error('not implemented');
+	const forms = Object.hasOwn(context.forms, 'scan-out')
+		? scanOutDefines(body, from)
+		: body;
+	const expanded = forms.map((form) => expandCode(form, context));
+	const isUnchanged =
+		forms === body && expanded.every((piece, index) => piece === body[index]);
+
+	return isUnchanged ? body : Object.freeze(expanded);
 }

@@ -28,6 +28,16 @@ function sameCode(piece: Piece): Piece {
 	return piece;
 }
 
+function markUnlessLeafA(piece: Piece): Piece {
+	return piece.kind === 'copied' && piece.sexp === 'a'
+		? piece
+		: markCode(piece);
+}
+
+function markIfNoScanContext(piece: Piece, context: WalkContext): Piece {
+	return context === NO_SCAN ? markCode(piece) : piece;
+}
+
 /** The body of `(lambda () form …)` skimmed, each form copied at `$.0.<i>`. */
 function bodyOf(source: string): readonly Piece[] {
 	const lambda = skim(`(lambda () ${source})`).tree[0] ?? [];
@@ -48,7 +58,7 @@ const SCAN: WalkContext = {
 	forms: Object.assign(Object.create(null), { 'scan-out': true }),
 };
 
-describe.skip('expandBody', () => {
+describe('expandBody', () => {
 	describe('scan-out not admitted: each form handed to expandCode, in order', () => {
 		it.each([
 			[
@@ -70,6 +80,19 @@ describe.skip('expandBody', () => {
 				projectPieces(expandBody(bodyOf(source), '$.0', NO_SCAN, markCode))
 					.tree,
 			).toStrictEqual(tree);
+		});
+	});
+
+	describe('the context handed in is the context handed on', () => {
+		it('each form is handed to expandCode with the very context given', () => {
+			expect(
+				projectPieces(
+					expandBody(bodyOf('a b'), '$.0', NO_SCAN, markIfNoScanContext),
+				).tree,
+			).toStrictEqual([
+				['CODE', 'a'],
+				['CODE', 'b'],
+			]);
 		});
 	});
 
@@ -182,6 +205,19 @@ describe.skip('expandBody', () => {
 			expect(expandBody(body, '$.0', NO_SCAN, markCode)).not.toBe(body);
 		});
 
+		it('one form changed and another handed back as it was → a new array', () => {
+			const body = bodyOf('a b');
+
+			expect(expandBody(body, '$.0', NO_SCAN, markUnlessLeafA)).not.toBe(body);
+		});
+
+		it('a scanned body whose one form is handed back as the first piece it was given → a new array', () => {
+			const body = bodyOf('(define y 2) y');
+			const [first] = body;
+
+			expect(expandBody(body, '$.0', SCAN, () => first)).not.toBe(body);
+		});
+
 		it('a changed body → a frozen array', () => {
 			expect(
 				Object.isFrozen(expandBody(bodyOf('a b'), '$.0', NO_SCAN, markCode)),
@@ -215,6 +251,17 @@ describe.skip('expandBody', () => {
 				Object.isFrozen(sexp),
 				Object.isFrozen(sexp[2]),
 			]).toStrictEqual([false, false, false, false]);
+		});
+
+		it('a hand-built unfrozen body handed back as the given array stays unfrozen', () => {
+			const body: Piece[] = [
+				{ kind: 'copied', sexp: 'a', from: '$.0.2', flag: null },
+			];
+
+			expect([
+				expandBody(body, '$.0', NO_SCAN, sameCode) === body,
+				Object.isFrozen(body),
+			]).toStrictEqual([true, false]);
 		});
 
 		it('a hand-built unfrozen body is not mutated', () => {

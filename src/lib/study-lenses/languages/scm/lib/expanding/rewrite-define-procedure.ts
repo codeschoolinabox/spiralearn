@@ -1,4 +1,10 @@
+import isDefinition from './is-definition.js';
+import itemsOf from './items-of.js';
+import leafTextOf from './leaf-text-of.js';
+import mintBranch from './mint-branch.js';
+import mintLeaf from './mint-leaf.js';
 import type AvoidNames from './types/avoid-names.js';
+import type Origin from './types/origin.js';
 import type Piece from './types/piece.js';
 
 /**
@@ -42,8 +48,41 @@ import type Piece from './types/piece.js';
  * body form in order.
  */
 export default function rewriteDefineProcedure(
-	_form: Piece,
+	form: Piece,
 	_avoid: AvoidNames,
 ): Piece | null {
-	throw new Error('not implemented');
+	const items = itemsOf(form);
+	if (items === null || !isDefinition(form)) {
+		return null;
+	}
+	const [defineLeaf, target, ...body] = items;
+	const targetItems = itemsOf(target);
+	if (targetItems === null) {
+		return null;
+	}
+	const [name, ...formalItems] = targetItems;
+	const origin: Origin = {
+		from: writtenPathOf(form),
+		rule: 'define-procedure',
+	};
+	const lambda = mintBranch(
+		[mintLeaf('lambda', origin), formalsOf(formalItems, origin), ...body],
+		origin,
+	);
+	return mintBranch([defineLeaf, name, lambda], origin);
+}
+
+const DOT = '.';
+
+/** The input path of the written form, for a copied or a built piece. */
+function writtenPathOf(form: Piece): string {
+	return form.kind === 'copied' ? form.from : form.origin.from;
+}
+
+/** The lambda's formals: the `rest` piece itself for `(name . rest)`. */
+function formalsOf(formalItems: readonly Piece[], origin: Origin): Piece {
+	if (formalItems.length === 2 && leafTextOf(formalItems[0]) === DOT) {
+		return formalItems[1];
+	}
+	return mintBranch(formalItems, origin);
 }

@@ -7,7 +7,7 @@ import projectPieces from '../project-pieces.js';
 import rewriteDefineProcedure from '../rewrite-define-procedure.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteDefineProcedure', () => {
+describe('rewriteDefineProcedure', () => {
 	describe('the equivalence (R7RS § 5.3.1)', () => {
 		it.each([
 			['(define (f) 1)', [['define', 'f', ['lambda', [], '1']]]],
@@ -132,10 +132,26 @@ describe.skip('rewriteDefineProcedure', () => {
 				),
 			).toBeNull();
 		});
+
+		it.each([
+			[
+				'a copied leaf',
+				{ kind: 'copied', sexp: 'define', from: '$.0', flag: null },
+			],
+			[
+				'a minted leaf',
+				{ kind: 'minted', text: 'define', origin: { from: '$.0', rule: null } },
+			],
+		] satisfies [string, Piece][])(
+			'%s spelling define → null',
+			(_name, leaf) => {
+				expect(rewriteDefineProcedure(leaf, collectLeaves([]))).toBeNull();
+			},
+		);
 	});
 });
 
-describe.skip('rewriteDefineProcedure — origins from other paths', () => {
+describe('rewriteDefineProcedure — origins from other paths', () => {
 	it('a form copied from $.4 → introduced nodes from $.4', () => {
 		expect(
 			projectPieces([
@@ -174,7 +190,7 @@ describe.skip('rewriteDefineProcedure — origins from other paths', () => {
 	});
 });
 
-describe.skip('rewriteDefineProcedure — the result is frozen; nothing handed in is frozen or mutated', () => {
+describe('rewriteDefineProcedure — the result is frozen; nothing handed in is frozen or mutated', () => {
 	it('the result is frozen', () => {
 		expect(
 			Object.isFrozen(
@@ -202,6 +218,21 @@ describe.skip('rewriteDefineProcedure — the result is frozen; nothing handed i
 		rewriteDefineProcedure(form, collectLeaves([]));
 
 		expect(Object.isFrozen(form)).toBe(false);
+	});
+
+	it('an unfrozen form keeps its sexp and a nested array unfrozen', () => {
+		const target = ['f', 'x'];
+		const sexp = ['define', target, 'x'];
+
+		rewriteDefineProcedure(
+			{ kind: 'copied', sexp, from: '$.0', flag: null },
+			collectLeaves([]),
+		);
+
+		expect([Object.isFrozen(sexp), Object.isFrozen(target)]).toStrictEqual([
+			false,
+			false,
+		]);
 	});
 
 	it('the form handed in is left as it was', () => {

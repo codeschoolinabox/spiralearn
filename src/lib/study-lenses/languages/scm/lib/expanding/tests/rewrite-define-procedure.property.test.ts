@@ -6,7 +6,7 @@ import projectPieces from '../project-pieces.js';
 import rewriteDefineProcedure from '../rewrite-define-procedure.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteDefineProcedure — properties', () => {
+describe('rewriteDefineProcedure — properties', () => {
 	it("the result's second item is the procedure's name", () => {
 		fc.assert(
 			fc.property(
@@ -69,7 +69,7 @@ describe.skip('rewriteDefineProcedure — properties', () => {
 	});
 });
 
-describe.skip('rewriteDefineProcedure — Scheme leaves pass through verbatim', () => {
+describe('rewriteDefineProcedure — Scheme leaves pass through verbatim', () => {
 	it('an init drawn from quoted data, escaped strings and odd leaves comes out as written', () => {
 		fc.assert(
 			fc.property(
@@ -105,7 +105,7 @@ describe.skip('rewriteDefineProcedure — Scheme leaves pass through verbatim', 
 	});
 });
 
-describe.skip('rewriteDefineProcedure — dotted formals', () => {
+describe('rewriteDefineProcedure — dotted formals', () => {
 	it('(define (f a … . rest) x) → lambda formals (a … . rest)', () => {
 		fc.assert(
 			fc.property(

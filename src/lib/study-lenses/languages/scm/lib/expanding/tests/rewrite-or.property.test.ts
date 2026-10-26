@@ -6,7 +6,7 @@ import projectPieces from '../project-pieces.js';
 import rewriteOr from '../rewrite-or.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteOr — properties', () => {
+describe('rewriteOr — properties', () => {
 	it('n ≥ 2 operands → the inner or holds the other n − 1, in order', () => {
 		fc.assert(
 			fc.property(

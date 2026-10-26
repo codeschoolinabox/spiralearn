@@ -8,7 +8,7 @@ import rewriteOr from '../rewrite-or.js';
 import type BuiltPiece from '../types/built-piece.js';
 import type Piece from '../types/piece.js';
 
-describe.skip('rewriteOr', () => {
+describe('rewriteOr', () => {
 	describe('the template (R7RS § 7.3, or)', () => {
 		it.each([
 			['(or)', ['#f']],
@@ -74,6 +74,8 @@ describe.skip('rewriteOr', () => {
 	describe('provenance of (or a b) → (let ((x a)) (if x x (or b)))', () => {
 		it.each([
 			['$.0', { from: '$.0', rule: 'or' }],
+			['$.0.1', { from: '$.0', rule: 'or' }],
+			['$.0.1.0', { from: '$.0', rule: 'or' }],
 			['$.0.1.0.0', { from: '$.0', rule: 'or' }],
 			['$.0.1.0.1', { from: '$.0.1', rule: null }],
 			['$.0.2.1', { from: '$.0', rule: 'or' }],
@@ -98,26 +100,30 @@ describe.skip('rewriteOr', () => {
 	});
 
 	describe('shape mismatches → null', () => {
-		it.each([['(or .)'], ['(or a . b)'], ['(and a b)']])(
-			'%s → null',
-			(source) => {
-				expect(
-					rewriteOr(
-						{
-							kind: 'copied',
-							sexp: skim(source).tree[0] ?? [],
-							from: '$.0',
-							flag: null,
-						},
-						collectLeaves([]),
-					),
-				).toBeNull();
-			},
-		);
+		it.each([
+			['(or .)'],
+			['(or a . b)'],
+			['(and a b)'],
+			['or'],
+			['()'],
+			['((or) a)'],
+		])('%s → null', (source) => {
+			expect(
+				rewriteOr(
+					{
+						kind: 'copied',
+						sexp: skim(source).tree[0] ?? [],
+						from: '$.0',
+						flag: null,
+					},
+					collectLeaves([]),
+				),
+			).toBeNull();
+		});
 	});
 });
 
-describe.skip('rewriteOr — built forms, freezing and the form handed in', () => {
+describe('rewriteOr — built forms, freezing and the form handed in', () => {
 	it("a built form from $.4 → introduced nodes keep the written form's path", () => {
 		expect(
 			projectPieces([
@@ -187,6 +193,21 @@ describe.skip('rewriteOr — built forms, freezing and the form handed in', () =
 		expect(form).toStrictEqual(before);
 	});
 
+	it('an unfrozen hand-built form and its nested array are not frozen', () => {
+		const operand = ['f', 'y'];
+		const sexp = ['or', operand, 'b'];
+
+		rewriteOr(
+			{ kind: 'copied', sexp, from: '$.0', flag: null },
+			collectLeaves([]),
+		);
+
+		expect([Object.isFrozen(sexp), Object.isFrozen(operand)]).toStrictEqual([
+			false,
+			false,
+		]);
+	});
+
 	it('the form handed in is not frozen', () => {
 		const form: Piece = {
 			kind: 'copied',
@@ -201,7 +222,7 @@ describe.skip('rewriteOr — built forms, freezing and the form handed in', () =
 	});
 });
 
-describe.skip('rewriteOr — the avoided names handed in', () => {
+describe('rewriteOr — the avoided names handed in', () => {
 	it('an ordinary avoid record is not frozen', () => {
 		const avoid: Record<string, true> = { x: true };
 
@@ -235,7 +256,7 @@ describe.skip('rewriteOr — the avoided names handed in', () => {
 	});
 });
 
-describe.skip('rewriteOr — provenance of (or)', () => {
+describe('rewriteOr — provenance of (or)', () => {
 	it.each([['$.0', { from: '$.0', rule: 'or' }]])('%s → %o', (path, origin) => {
 		expect(
 			projectPieces([
@@ -253,7 +274,7 @@ describe.skip('rewriteOr — provenance of (or)', () => {
 	});
 });
 
-describe.skip('rewriteOr — provenance of (or a)', () => {
+describe('rewriteOr — provenance of (or a)', () => {
 	it.each([['$.0', { from: '$.0.1', rule: null }]])(
 		'%s → %o',
 		(path, origin) => {

@@ -1,4 +1,10 @@
+import itemsOf from './items-of.js';
+import leafTextOf from './leaf-text-of.js';
+import mintBranch from './mint-branch.js';
+import mintLeaf from './mint-leaf.js';
+import pickFreshNames from './pick-fresh-names.js';
 import type AvoidNames from './types/avoid-names.js';
+import type Origin from './types/origin.js';
 import type Piece from './types/piece.js';
 
 /**
@@ -39,8 +45,48 @@ import type Piece from './types/piece.js';
  * operands in order.
  */
 export default function rewriteOr(
-	_form: Piece,
-	_avoid: AvoidNames,
+	form: Piece,
+	avoid: AvoidNames,
 ): Piece | null {
-	throw new Error('not implemented');
+	const [head, ...operands] = itemsOf(form) ?? [];
+	if (
+		head === undefined ||
+		leafTextOf(head) !== 'or' ||
+		operands.some((operand) => leafTextOf(operand) === '.')
+	) {
+		return null;
+	}
+	const origin: Origin = {
+		from: form.kind === 'copied' ? form.from : form.origin.from,
+		rule: 'or',
+	};
+	const [first, ...rest] = operands;
+
+	if (first === undefined) {
+		return mintLeaf('#f', origin);
+	}
+	if (rest.length === 0) {
+		return first;
+	}
+	const [temporary] = pickFreshNames('x', 1, avoid, form);
+
+	return mintBranch(
+		[
+			mintLeaf('let', origin),
+			mintBranch(
+				[mintBranch([mintLeaf(temporary, origin), first], origin)],
+				origin,
+			),
+			mintBranch(
+				[
+					mintLeaf('if', origin),
+					mintLeaf(temporary, origin),
+					mintLeaf(temporary, origin),
+					mintBranch([mintLeaf('or', origin), ...rest], origin),
+				],
+				origin,
+			),
+		],
+		origin,
+	);
 }

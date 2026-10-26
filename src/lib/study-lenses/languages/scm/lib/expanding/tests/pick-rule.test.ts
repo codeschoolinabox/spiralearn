@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import skim from '../../skimming/skim.js';
 import pickRule from '../pick-rule.js';
 
-describe.skip('pickRule', () => {
+describe('pickRule', () => {
 	describe('no head → null', () => {
 		it.each([['x'], ['()'], ['((f) a)'], ['("let" x)']])(
 			'%s → null',
@@ -152,7 +152,7 @@ describe.skip('pickRule', () => {
 	});
 });
 
-describe.skip('pickRule — the match is case-sensitive', () => {
+describe('pickRule — the match is case-sensitive', () => {
 	it.each([['(COND (else 1))'], ['(And)'], ['(LET () x)'], ['(Do () (t))']])(
 		'%s → null',
 		(source) => {
@@ -168,7 +168,7 @@ describe.skip('pickRule — the match is case-sensitive', () => {
 	);
 });
 
-describe.skip('pickRule — every unknown keyword and quasiquote head is no rule', () => {
+describe('pickRule — every unknown keyword and quasiquote head is no rule', () => {
 	it.each([
 		['define-syntax'],
 		['let-syntax'],
@@ -205,7 +205,7 @@ describe.skip('pickRule — every unknown keyword and quasiquote head is no rule
 	});
 });
 
-describe.skip('pickRule — nothing handed in is frozen or mutated', () => {
+describe('pickRule — nothing handed in is frozen or mutated', () => {
 	it('the form handed in is not frozen', () => {
 		const form = {
 			kind: 'copied' as const,
@@ -217,5 +217,25 @@ describe.skip('pickRule — nothing handed in is frozen or mutated', () => {
 		pickRule(form);
 
 		expect(Object.isFrozen(form)).toBe(false);
+	});
+
+	it("the form's sexp array and its nested branch are not frozen", () => {
+		const bindings: string[] = [];
+		const sexp = ['let', bindings, 'x'];
+
+		pickRule({ kind: 'copied', sexp, from: '$.0', flag: null });
+
+		expect([Object.isFrozen(sexp), Object.isFrozen(bindings)]).toStrictEqual([
+			false,
+			false,
+		]);
+	});
+
+	it("the form's sexp is not mutated", () => {
+		const sexp = ['define', ['f'], '1'];
+
+		pickRule({ kind: 'copied', sexp, from: '$.0', flag: null });
+
+		expect(sexp).toStrictEqual(['define', ['f'], '1']);
 	});
 });

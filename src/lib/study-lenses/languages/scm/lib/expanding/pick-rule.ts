@@ -1,3 +1,5 @@
+import itemsOf from './items-of.js';
+import leafTextOf from './leaf-text-of.js';
 import type Piece from './types/piece.js';
 import type RuleName from './types/rule-name.js';
 
@@ -34,6 +36,43 @@ import type RuleName from './types/rule-name.js';
  * No property tests: lookup table — every head the table names has an
  * example row, and every other head gives `null`.
  */
-export default function pickRule(_form: Piece): RuleName | null {
-	throw new Error('not implemented');
+export default function pickRule(form: Piece): RuleName | null {
+	const items = itemsOf(form);
+	if (items === null) {
+		return null;
+	}
+	const [first, second] = items;
+	const head = first === undefined ? null : leafTextOf(first);
+	if (head === 'let') {
+		return isLeaf(second) ? 'named-let' : 'let';
+	}
+	if (head === 'define') {
+		return second !== undefined && !isLeaf(second) ? 'define-procedure' : null;
+	}
+	// A headless form stringifies to "null", a key no table row spells.
+	return RULE_BY_HEAD[String(head)] ?? null;
+}
+
+/**
+ * The rules a head alone selects. A null-prototype record, so a head spelling
+ * an `Object.prototype` member is a miss.
+ */
+const RULE_BY_HEAD: Readonly<Record<string, RuleName | undefined>> =
+	Object.freeze(
+		Object.assign(Object.create(null) as Record<string, RuleName>, {
+			'let*': 'let*',
+			letrec: 'letrec',
+			'letrec*': 'letrec*',
+			cond: 'cond',
+			case: 'case',
+			and: 'and',
+			or: 'or',
+			when: 'when',
+			unless: 'unless',
+			do: 'do',
+		} satisfies Partial<Record<RuleName, RuleName>>),
+	);
+
+function isLeaf(piece: Piece | undefined): boolean {
+	return piece !== undefined && leafTextOf(piece) !== null;
 }

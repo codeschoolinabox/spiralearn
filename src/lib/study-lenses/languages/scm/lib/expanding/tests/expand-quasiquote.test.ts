@@ -25,7 +25,7 @@ function markCode(piece: Piece): Piece {
 
 const CONTEXT: WalkContext = { avoid: collectLeaves([]), forms: {} };
 
-describe.skip('expandQuasiquote', () => {
+describe('expandQuasiquote', () => {
 	describe('level 0 code is handed to expandCode, nothing else', () => {
 		it.each([
 			['`(a b)', [['`', ['a', 'b']]]],
@@ -183,7 +183,7 @@ describe.skip('expandQuasiquote', () => {
 	});
 });
 
-describe.skip('expandQuasiquote — slice-check gaps', () => {
+describe('expandQuasiquote — slice-check gaps', () => {
 	it.each([
 		['`,x', [['`', [',', ['CODE', 'x']]]]],
 		[
@@ -404,7 +404,7 @@ describe.skip('expandQuasiquote — slice-check gaps', () => {
 	});
 });
 
-describe.skip('expandQuasiquote — identity, dotted unquote, and what it is handed (R7RS § 4.2.8)', () => {
+describe('expandQuasiquote — identity, dotted unquote, and what it is handed (R7RS § 4.2.8)', () => {
 	it('expandCode returning its piece unchanged → the same form', () => {
 		const form: Piece = {
 			kind: 'copied',
@@ -444,6 +444,63 @@ describe.skip('expandQuasiquote — identity, dotted unquote, and what it is han
 		expandQuasiquote(form, CONTEXT, markCode);
 
 		expect(Object.isFrozen(form)).toBe(false);
+	});
+
+	it('the form’s sexp array and its nested arrays are not frozen', () => {
+		const template = ['a', [',', 'b']];
+		const sexp = ['`', template];
+
+		expandQuasiquote(
+			{ kind: 'copied', sexp, from: '$.0', flag: null },
+			CONTEXT,
+			markCode,
+		);
+
+		expect([
+			Object.isFrozen(sexp),
+			Object.isFrozen(template),
+			Object.isFrozen(template[1]),
+		]).toStrictEqual([false, false, false]);
+	});
+
+	it('an unchanged form’s sexp array and its nested array are not frozen', () => {
+		const template = ['a', 'b'];
+		const sexp = ['`', template];
+
+		expandQuasiquote(
+			{ kind: 'copied', sexp, from: '$.0', flag: null },
+			CONTEXT,
+			markCode,
+		);
+
+		expect([Object.isFrozen(sexp), Object.isFrozen(template)]).toStrictEqual([
+			false,
+			false,
+		]);
+	});
+
+	it('a copied leaf is not a two-item form → flagged malformed, head null', () => {
+		expect(
+			projectPieces([
+				expandQuasiquote(
+					{ kind: 'copied', sexp: '`', from: '$.0', flag: null },
+					CONTEXT,
+					markCode,
+				),
+			]).flags,
+		).toStrictEqual([
+			{ path: '$.0', from: '$.0', head: null, reason: 'malformed' },
+		]);
+	});
+
+	it('a minted leaf is not a two-item form → the same piece', () => {
+		const form: Piece = {
+			kind: 'minted',
+			text: '`',
+			origin: { from: '$.0', rule: 'let' },
+		};
+
+		expect(expandQuasiquote(form, CONTEXT, markCode)).toBe(form);
 	});
 
 	it('the context handed in is not frozen', () => {

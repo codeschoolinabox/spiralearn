@@ -1,4 +1,10 @@
+import itemsOf from './items-of.js';
+import leafTextOf from './leaf-text-of.js';
+import mintBranch from './mint-branch.js';
+import QUASIQUOTE_HEADS from './quasiquote-heads.js';
+import type CopiedPiece from './types/copied-piece.js';
 import type ExpandCode from './types/expand-code.js';
+import type Origin from './types/origin.js';
 import type Piece from './types/piece.js';
 import type WalkContext from './types/walk-context.js';
 
@@ -53,9 +59,91 @@ import type WalkContext from './types/walk-context.js';
  * the number of `expandCode` calls equals the number of level-0 unquotes.
  */
 export default function expandQuasiquote(
-	_form: Piece,
-	_context: WalkContext,
-	_expandCode: ExpandCode,
+	form: Piece,
+	context: WalkContext,
+	expandCode: ExpandCode,
 ): Piece {
-	throw new Error('not implemented');
+	const items = itemsOf(form);
+	if (items?.length !== 2) {
+		return flagMalformed(form);
+	}
+
+	const [head, template] = items;
+	if (isSplicing(template)) {
+		return flagMalformed(form);
+	}
+
+	const walked = walkTemplate(template, 1);
+
+	return walked === template
+		? form
+		: mintBranch([head, walked], originOf(form));
+
+	function walkTemplate(piece: Piece, level: number): Piece {
+		const parts = itemsOf(piece);
+		if (parts === null) {
+			return piece;
+		}
+
+		const role = roleOf(parts);
+		const walkedParts =
+			role === null
+				? parts.map((part) => walkTemplate(part, level))
+				: [parts[0], walkOperand(parts[1], role, level)];
+
+		return walkedParts.every((part, index) => part === parts[index])
+			? piece
+			: mintBranch(walkedParts, originOf(piece));
+	}
+
+	function walkOperand(
+		operand: Piece,
+		role: 'quasiquote' | 'unquote',
+		level: number,
+	): Piece {
+		const next = role === 'quasiquote' ? level + 1 : level - 1;
+
+		return next === 0
+			? expandCode(operand, context)
+			: walkTemplate(operand, next);
+	}
+}
+
+/** A two-item branch whose head leaf has a quasiquote role gives that role. */
+function roleOf(parts: readonly Piece[]): 'quasiquote' | 'unquote' | null {
+	if (parts.length !== 2) {
+		return null;
+	}
+	const text = leafTextOf(parts[0]);
+
+	return text === null ? null : (QUASIQUOTE_HEADS[text] ?? null);
+}
+
+/** Splicing needs a list around it, so a template that is `,@x` is malformed. */
+function isSplicing(template: Piece): boolean {
+	const parts = itemsOf(template);
+	if (parts?.length !== 2) {
+		return false;
+	}
+
+	const text = leafTextOf(parts[0]);
+
+	return text === ',@' || text === 'unquote-splicing';
+}
+
+function flagMalformed(form: Piece): Piece {
+	return form.kind === 'copied'
+		? Object.freeze({
+				kind: 'copied',
+				sexp: form.sexp,
+				from: form.from,
+				flag: 'malformed',
+			} satisfies CopiedPiece)
+		: form;
+}
+
+function originOf(piece: Piece): Origin {
+	return piece.kind === 'copied'
+		? { from: piece.from, rule: null }
+		: piece.origin;
 }

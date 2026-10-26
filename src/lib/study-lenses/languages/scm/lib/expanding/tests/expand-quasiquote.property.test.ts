@@ -10,7 +10,7 @@ import type WalkContext from '../types/walk-context.js';
 
 const CONTEXT: WalkContext = { avoid: collectLeaves([]), forms: {} };
 
-describe.skip('expandQuasiquote — properties', () => {
+describe('expandQuasiquote — properties', () => {
 	it('a template holding no unquote-headed branch comes back as the given piece', () => {
 		fc.assert(
 			fc.property(

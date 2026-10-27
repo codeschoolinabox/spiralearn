@@ -8,8 +8,8 @@ standing in for it — asks whether it serves a snippet, which then builds that
 program's embodiment and recognises its own facts. It is the first module to
 implement the embodiment spine's generic contract [measured: `git grep -l
 EmbodimentModule -- src` lists only the spine's `types.ts` and its type test
-besides this module], and it is minimal: one stage, the skim, which no phase
-shows, and no phase after `source`.
+besides this module], and it is minimal: it derives one thing, the skim, which
+is not a phase, and publishes no phase after `source` yet.
 
 ## Where this sits
 
@@ -30,12 +30,13 @@ its guard.
 
 ## Ubiquitous language
 
-| term             | means                                                                                                                                                                                                                                                                                                                                  |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Scheme facts** | what this module knows about a program: its skim, and the module's mark                                                                                                                                                                                                                                                                |
-| **the skim**     | the skimmer's whole result for the snippet's source — the tree, its spans by path, and the failures; its failures are facts, not stage causes                                                                                                                                                                                          |
-| **the mark**     | the facts' `module` member, holding the module's own `id`, `scm`. A roster refuses a second module of the same id [read: `../../../../contracts/embodiments/README.md` § An embodiment module, the `id` row — "the roster refuses a collision loudly"], so no other module on it can carry this mark as its own id; the guard reads it |
-| **host**         | the page or component that mounts the study for a snippet. The orchestrator asks the modules, resolves the goal and mounts the lenses; until it routes a generic embodiment, a page standing in for it does those itself                                                                                                               |
+| term                     | means                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Scheme facts**         | what this module knows about a program: its skim, and the module's mark                                                                                                                                                                                                                                                                |
+| **the skim**             | the skimmer's whole result for the snippet's source — the tree, its spans by path, and the failures; its failures are facts, not stage causes                                                                                                                                                                                          |
+| **the mark**             | the facts' `module` member, holding the module's own `id`, `scm`. A roster refuses a second module of the same id [read: `../../../../contracts/embodiments/README.md` § An embodiment module, the `id` row — "the roster refuses a collision loudly"], so no other module on it can carry this mark as its own id; the guard reads it |
+| **host**                 | the page or component that mounts the study for a snippet. The orchestrator asks the modules, resolves the goal and mounts the lenses; until it routes a generic embodiment, a page standing in for it does those itself                                                                                                               |
+| **specification stages** | the stages a Scheme program passes through as the language's specification describes it — tokens, cons cells, macro expansion, evaluation; each is published as a phase once the module derives it                                                                                                                                     |
 
 ## What crosses the boundary
 
@@ -59,7 +60,7 @@ embodiment carries; recognising them.
 
 - **The reader** (`../../lib/reading/`) — datums, and a refusal of the whole
   source on any failure [read: `../../lib/reading/README.md`, its opening — "or
-  refuses"]. A phase that studies them is a later module's or this one's to add.
+  refuses"]. Its stage becomes this module's phase when the module derives it.
 - **The cons shape** (`skim-cons`) — not in the facts; a drawing that needs it
   waits for the module to publish it.
 - **Levels and evaluators** — not this module's.
@@ -70,12 +71,16 @@ embodiment carries; recognising them.
 
 ## Stated limits
 
-- **No phase after `source`, so no barring edge, ever.** The skim is a structure
-  a lens reads, not a station a learner stops at; a broken program still has a
-  skim. A phase that bars on a failure comes with the reader. ⚠ Other documents
-  describe the skim as a published phase — the language's README ("`skim` before
-  `read`") and the text lenses' README ("with `skim` and `read` published") —
-  and this module departs from them, for the reason in DOCS § Decisions.
+- **No phase after `source` yet, so no barring edge.** The language's phases are
+  the stages of its specification — the **specification stages**: the tokens,
+  the cons cells the reader builds, the macro expansion, the evaluation — each
+  published as a phase once the module derives it; this module derives none of
+  them yet. The skim is not a phase: it is an internal utility — a lenient
+  reading that helps a learner and a lens see the source and its cons structure
+  — and the input the expander reads today [read:
+  `../../lib/expanding/README.md` on the base branch — "its input is a skim and
+  its output is a tree"]. A broken program still has a skim. ⚠ The language's
+  README ("`skim` before `read`") still describes the skim as an early phase.
 - **No conformance suite exists to register against** —
   `contracts/embodiments/tests/conformance/` is not written [measured: `git
   ls-files src/lib/study-lenses/contracts/embodiments/tests/` lists only

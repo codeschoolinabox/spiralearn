@@ -60,15 +60,16 @@ picture is:
 
 **The operational test:** break the program. A text lens still works (parsons
 scrambles lines, writeme writes, an outline by indentation outlines); a machine
-lens has nothing to read and closes with the barring edge. A machine lens may
-declare any phase, `source` included — the `source` station itself is always
-present and never barred: one socratizer per language, only the active
-language's in the dropdown. Source lenses "are for things like parsons or
-writeme that treat the code as text, not parsed instructions of any sort (even
-if there's a little language-specific logic for things like formatting or
-stripping comments, but that can be a light abstraction layer within the lens)";
-"language-specific lenses can also be source-phase keyed! they just take an
-embodiment instead."
+lens has nothing to read and closes with the barring edge — except a lens over
+the skim, which is a machine lens by what it reads but sits at `source`, where a
+broken program still has a skim. A machine lens may declare any phase, `source`
+included — the `source` station itself is always present and never barred: one
+socratizer per language, only the active language's in the dropdown. Source
+lenses "are for things like parsons or writeme that treat the code as text, not
+parsed instructions of any sort (even if there's a little language-specific
+logic for things like formatting or stripping comments, but that can be a light
+abstraction layer within the lens)"; "language-specific lenses can also be
+source-phase keyed! they just take an embodiment instead."
 
 **Projection, not a second source:** Scheme's tree-of-instructions (skim) lens
 and its cons drawings are two pictures of one reading — the reader's first move
@@ -76,9 +77,9 @@ is nesting parentheses into combinations (SICP 1.1.1), datums come after — so
 the skim lens is a machine lens that is subtractive and re-interpretive on the
 `scm` canon, the same relation as a level's notional machine to its language's.
 
-**One truth:** the skimmer is language machinery the `scm` module publishes as
-an early phase (`skim` before `read`), never re-implemented inside a lens — two
-lenses must not disagree about one program.
+**One truth:** the skimmer is language machinery the `scm` module owns — an
+internal reading of the source and its cons structure, not a phase — never
+re-implemented inside a lens: two lenses must not disagree about one program.
 
 **The light-layer allowance for text lenses** is text operations only: strip
 lines by a per-language comment-marker table, normalise whitespace, split on
@@ -86,9 +87,10 @@ lines; the moment it nests, it has parsed and belongs behind the embodiment.
 
 Examples: parsons, writeme, an indentation outline — text; a parenthesis outline
 (skim tree), cons/box-and-pointer drawings, scanme, spellme, quiz, socratize —
-machine. The dropdown consequence: with `skim` and `read` published, a broken
-program closes both at the edge and the text lenses remain — the line is the
-panel's own behaviour.
+machine. The dropdown consequence: with the language's phases published — its
+specification's stages, tokens to evaluation — a broken program bars the phases
+after the stage that failed, the text lenses and the skim's lenses remain at
+`source` — the line is the panel's own behaviour.
 
 ## What the shelf still carries that the line says it should not
 

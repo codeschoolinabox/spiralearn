@@ -50,7 +50,7 @@ flowchart TD
   `../../lib/skimming/types.ts`, `SkimResult` — "Frozen to the bottom"], its
   spans a record without a prototype, and no `Map` or `Set` is reachable from
   the embodiment.
-- **No edge, ever.** With no published phase there is no phase to bar.
+- **No edge yet.** With no published phase there is no phase to bar.
 - **The guard reads one own member.** The mark is read as an own property of a
   non-null object and compared with the module's `id`, so plain data of any
   shape — JavaScript facts, `null`, a string, an object without a prototype — is
@@ -64,14 +64,12 @@ flowchart TD
 
 ## Decisions
 
-- **Zero phases rather than one.** A phase is a place a learner stops; the skim
-  is what a lens draws on at `source`, and it always yields a tree, so no
-  failure of it could bar a later phase. That departs from the language's README
-  and the text lenses' README, which describe `skim` as a published early phase
-  (README § Stated limits names them); a phase `skim` with an edge that is
-  always empty is the alternative, at the cost of one phase spec and its learner
-  copy. A phase that studies datums arrives with the reader, and the edge with
-  it.
+- **No phase until a specification stage is derived.** The language's phases are
+  its specification stages — tokens, cons, macro expansion, evaluation — and the
+  skim, an internal utility for seeing the source and its cons structure and the
+  expander's input today, is none of them. With no stage derived, there is no
+  phase to publish and no edge; each stage brings its phase, and its edge, when
+  the module derives it.
 - **The module's id as the mark, rather than the language or a shape test.** A
   second Scheme module would share the language; it cannot share the id on a
   roster. Testing the facts' shape instead would accept any value that happened
@@ -81,7 +79,8 @@ flowchart TD
 
 ## Out of scope
 
-- **The reader and its phases**, the cons shape, levels, evaluators.
+- **The specification stages, until the module derives each** — tokens, cons,
+  expansion, evaluation; the cons shape, levels, evaluators.
 - **A roster and the choice among modules** — the orchestrator's, or a host's
   standing in for it.
 - **A conformance suite** — the spine's, not yet written.

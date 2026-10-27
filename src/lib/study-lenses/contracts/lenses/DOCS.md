@@ -17,8 +17,8 @@ the predicate — and the orchestrator mounted it with the frozen embodiment and
 its resolved configuration. Nothing else ever crosses into a lens. A lens of the
 generic form comes alive the same way over the pair instead: its applicability
 ran over the snippet and the active embodiment where a module built one, and its
-host mounted it with the snippet, that embodiment or `undefined`, and its
-resolved configuration.
+host mounted it with that embodiment and the snippet resolved beside it — or
+with `undefined` and the snippet as listed — and its resolved configuration.
 
 ## Execution phases
 

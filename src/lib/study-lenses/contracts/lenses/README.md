@@ -33,8 +33,9 @@ other):
 
 - **main** — the React component. In the JavaScript form it receives exactly two
   things: the frozen embodiment and the lens's own resolved configuration; in
-  the generic form, three: the snippet, the embodiment or `undefined`, and the
-  configuration. Everything the lens shows derives from those inputs.
+  the generic form, three: the embodiment and the snippet resolved beside it —
+  or `undefined` and the snippet as listed — and the configuration. Everything
+  the lens shows derives from those inputs.
 - **config** (optional) — a pure factory: given the merged overrides the
   composition root resolved from the cascade, it returns the lens's complete
   configuration, defaults included. A lens without a factory gets the shared

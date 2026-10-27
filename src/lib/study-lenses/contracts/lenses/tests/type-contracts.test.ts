@@ -7,7 +7,11 @@
 import type { ComponentType } from 'react';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
-import type { Embodiment, Snippet } from '../../embodiments/types.js';
+import type {
+	Embodiment,
+	ResolvedSnippet,
+	Snippet,
+} from '../../embodiments/types.js';
 import type {
 	GenericLens,
 	GenericLensProperties,
@@ -138,13 +142,30 @@ describe('type-contracts', () => {
 			expect(wrong.embodiment).toBe(undefined);
 		});
 
-		it('the props are exactly the three, read-only', () => {
-			expectTypeOf<GenericLensProperties>().toEqualTypeOf<{
-				readonly snippet: Snippet;
-				readonly embodiment: Embodiment | undefined;
-				readonly config: LensConfig;
-			}>();
+		it('the props are two arms, each of the three keys, read-only', () => {
+			expectTypeOf<GenericLensProperties>().toEqualTypeOf<
+				| {
+						readonly snippet: ResolvedSnippet;
+						readonly embodiment: Embodiment;
+						readonly config: LensConfig;
+				  }
+				| {
+						readonly snippet: Snippet;
+						readonly embodiment: undefined;
+						readonly config: LensConfig;
+				  }
+			>();
 			expect(true).toBe(true);
+		});
+
+		it('beside an embodiment the snippet is resolved', () => {
+			// @ts-expect-error — beside an embodiment the goal key is always present
+			const wrong: GenericLensProperties = {
+				snippet: { source: '' },
+				embodiment: { barringEdge: null, facts: {} },
+				config: {},
+			};
+			expect(wrong.config).toEqual({});
 		});
 
 		it('facts stay opaque to a generic lens', () => {

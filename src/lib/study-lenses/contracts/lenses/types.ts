@@ -20,6 +20,7 @@ import type {
 	Applicability,
 	Embodiment as GenericEmbodiment,
 	PhaseName,
+	ResolvedSnippet,
 	Snippet,
 } from '../embodiments/types.js';
 
@@ -149,19 +150,25 @@ export type Lens = Gateable & {
  *
  * @remarks
  * The pair the embodiment spine routes to every consumer, plus the
- * configuration. All three keys are always present, and all three arrive
- * frozen: `embodiment` is `undefined` when no module opted in — a value, never
- * a missing key — so a host passes it explicitly. Its `facts` are opaque; a
- * lens opens them only through its own language module's guard, re-narrowing
- * wherever they cross a function boundary. `snippet` is the snippet as the
- * host settled it: resolved beside an embodiment, as listed when none was
- * built.
+ * configuration, in one of two arms. Beside an embodiment the snippet is the
+ * resolved one — its goal decided against the module that built it; with no
+ * embodiment, `embodiment` is `undefined` — a value, never a missing key — and
+ * the snippet is as the host listed it. All three keys are always present, and
+ * all three arrive frozen. The `facts` are opaque; a lens opens them only
+ * through its own language module's guard, re-narrowing wherever they cross a
+ * function boundary.
  */
-export type GenericLensProperties = {
-	readonly snippet: Snippet;
-	readonly embodiment: GenericEmbodiment | undefined;
-	readonly config: LensConfig;
-};
+export type GenericLensProperties =
+	| {
+			readonly snippet: ResolvedSnippet;
+			readonly embodiment: GenericEmbodiment;
+			readonly config: LensConfig;
+	  }
+	| {
+			readonly snippet: Snippet;
+			readonly embodiment: undefined;
+			readonly config: LensConfig;
+	  };
 
 /**
  * The generic form of the lens kind: a lens over the embodiment spine's

@@ -18,7 +18,7 @@ const trees = () => {
 const leavesOf = (sequence: SexpSequence): number =>
 	JSON.stringify(sequence).match(/"(?:[^"\\]|\\.)*"/g)?.length ?? 0;
 
-describe.skip('layOutBoard — properties', () => {
+describe('layOutBoard — properties', () => {
 	it('draws one leaf or slot item per leaf of the tree', () => {
 		fc.assert(
 			fc.property(trees(), (tree) => {

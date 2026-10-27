@@ -9,7 +9,7 @@ const chain = (depth: number): SexpSequence => {
 	return [tree];
 };
 
-describe.skip('layOutBoard', () => {
+describe('layOutBoard', () => {
 	describe('Zero', () => {
 		it('draws nothing for an empty tree', () => {
 			expect(layOutBoard([], [], [])).toEqual([]);

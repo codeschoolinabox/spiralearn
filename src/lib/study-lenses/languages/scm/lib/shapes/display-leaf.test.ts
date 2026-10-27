@@ -46,6 +46,15 @@ describe('displayLeaf', () => {
 		});
 	});
 
+	describe('exception — only the table’s own entries expand, never an inherited member', () => {
+		it.each(Object.getOwnPropertyNames(Object.prototype))(
+			'a leaf spelled %s is handed back unchanged',
+			(leaf) => {
+				expect(displayLeaf(leaf, true)).toBe(leaf);
+			},
+		);
+	});
+
 	describe('simple — the substitution is one lexeme, not a structural change', () => {
 		it('expanding never changes how many leaves there are', () => {
 			expect(displayLeaf("'", true).split(' ')).toHaveLength(1);

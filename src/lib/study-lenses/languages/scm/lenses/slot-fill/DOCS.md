@@ -2,9 +2,9 @@
 
 # slot-fill — Architecture & Decisions
 
-[README.md](./README.md) says what this core is and names its vocabulary; this
-document constrains its structure — the shape each function's implementation is
-held against, not what the code happens to do.
+[README.md](./README.md) says what this exercise is and names its vocabulary;
+this document constrains its structure — the shape each function's
+implementation is held against, not what the code happens to do.
 
 ## Architectural Sketch
 
@@ -135,31 +135,134 @@ overlap. The source text, the spans and the failures of the skim appear nowhere
   ids says which chips have slots.
 - **A blank leaks nothing.** One fixed leaf text for every open slot, whatever
   it hides or how long — shapes' rule that a blank's width is an answer.
-- **Imports.** Skimming's types, and the generic freeze utility for the
-  constants. Never React, never another region's `lib/` shelf (so never the
-  seeded random series), never the expander.
+- **Imports, in the core.** Skimming's types, and the generic freeze utility for
+  the constants. Never React, never another region's `lib/` shelf, never the
+  expander — and never a random source: the series is a parameter.
+
+## The lens
+
+The lens is the core's caller: a lens object of the lens contract's generic
+form, whose thin component holds the learner's working state and draws what the
+lens's four pure functions derive. Everything it shows derives from what it
+receives and that state.
+
+### Working state
+
+Local to one mount, disposable, never persisted:
+
+- **the controls** — fraction, decoy count, show source and seed, taken from the
+  settings once, when the lens mounts; the learner's controls change them;
+- **the progress** — the core's, starting from the empty progress;
+- **the pick** — a held chip, an aimed slot, or none;
+- **the last move** — the chip put down and its placement, or none.
+
+**One rule clears it:** whenever the puzzle changes — the fraction, the decoy
+count or the seed changed, by any control — the progress, the pick and the last
+move return to empty. "Start over" empties them and keeps the puzzle. Show
+source never changes the puzzle and clears nothing. A host that hands the lens a
+new snippet or embodiment mounts it afresh (the demo page keys the lens by the
+source), so no progress outlives the program it belongs to.
+
+### Execution phases
+
+1. **Gate** (sync, pure, total) — the snippet and the embodiment in; out,
+   whether an embodiment is present and the Scheme module's guard accepts its
+   facts. The host runs it; the component may assume it held.
+2. **Derive** (sync, pure, per render) — the settings, read from the
+   configuration once at mount, each field its default where the configuration
+   gives no usable value, and always values the core's control check admits; the
+   skim, read from the embodiment through the guard, a `TypeError` where the
+   gate did not hold (a host's breach); the puzzle, from the skim's tree, the
+   controls' fraction and decoy count, and the series drawn from the controls'
+   seed — built again only when one of those changes; the drawn program, laid
+   out from the blanked tree with each open slot known by its path; and the
+   words.
+3. **Render** (mechanical) — the regions below, drawn from what Derive produced;
+   nothing derived here that another region reads.
+4. **Interact** (local) — the two-pick move, the controls, "new puzzle" (the
+   seed plus one) and "start over", each updating the working state and
+   re-entering Derive.
+
+### The two-pick move
+
+A move is two picks. Picking a chip holds it; picking the held chip again
+releases it; picking another chip moves the hold. Picking an open slot with a
+chip held makes the move; with nothing held, it aims the slot; picking another
+open slot moves the aim, picking the aimed slot again releases it, and picking a
+chip with a slot aimed makes the move. After any move — placed, refused or
+ignored — the pick returns to none, and the move's outcome is the feedback. A
+filled slot and a placed chip are not offered: neither is a button. The held
+chip and the aimed slot show it, to sight and to assistive technology, as
+pressed.
+
+### The board
+
+Its regions, in this order, each always in its place: the **task** — one
+sentence; the **status** — slots filled of slots, placements refused; the
+**notes** — what the board cannot offer, when it cannot (a program the skimmer
+could not read whole, nothing to put back, fewer decoys than asked); the
+**stage** — the **source**, only while show source is on and otherwise not drawn
+at all, then the **drawn program**, then the **bank** of the chips not yet
+placed; the **feedback** — the last move's outcome, announced politely to
+assistive technology; and the **controls** — the fraction as a slider with how
+many pieces it hides of how many, the decoy count as a choice of none, two, four
+or eight (the configured count offered too when it is none of these), show
+source as a switch, "new puzzle" and "start over". Solved, the leftover chips
+are named as the ones that never had a place. The region names are the drawings'
+shell's, so that seating the board in that shell, once it has code, is a move
+rather than a rename.
+
+### Data flow
+
+```mermaid
+flowchart TD
+    P[("the pair + configuration<br/>snippet · embodiment · config")] -->|"read the settings once, at mount — pure, defaults per field"| W[("working state<br/>controls · progress · pick · last move")]
+    P -->|"read the skim through the module's guard — pure"| SK[("the skim<br/>tree · spans · failures")]
+    SK -->|"the tree"| PZ[("puzzle")]
+    W -->|"fraction · decoy count · the series from the seed"| PZ
+    PZ -->|"blanked with the progress, laid out — pure, iterative"| DP[("drawn program<br/>board items, open slots by path")]
+    W -->|"progress"| DP
+    PZ -->|"in words — pure"| CP[("the words<br/>task · status · notes · lifted · feedback · leftover")]
+    W -->|"progress · last move · decoys asked"| CP
+    SK -->|"read whole or not"| CP
+    PZ -->|"the chips not yet placed"| BK[("bank")]
+    W -->|"progress"| BK
+    P -->|"the source, while show source is on"| SRC[("source")]
+    DP & CP & BK & SRC -->|"render — mechanical"| V["the regions on screen"]
+    V -->|"a pick, a move, a control, new puzzle, start over"| W
+```
+
+### Structural constraints
+
+- **Only `index.tsx` imports React.** The lens's four pure functions import
+  none, like the exercise's eight; `index.tsx` also imports the stylesheet.
+- **Imports, in the lens.** The core; the Scheme module object, for its guard;
+  `seededRandom` and `freezeInPlace` from the package's `lib/utils/`; the
+  contracts' types, type-only; React. Never the orchestrator, never another
+  language, never a drawing or the shell until they have code.
+- **The hidden text never reaches the page.** The drawn program is laid out from
+  the blanked tree; an open slot's board item carries its path and no text, and
+  every open slot is the same markup — the blank's one character and one
+  accessible name — whatever it hides: a blank's width is an answer.
+- **Depth-safe.** Laying out the drawn program is iterative, like the core's
+  walks; the component maps a flat list of board items and never recurses over
+  the tree.
+- **Text, never markup.** Every leaf and chip is source a learner typed, and is
+  rendered as text.
+- **Learner copy.** Every word the board says is free of the package's machine
+  vocabulary.
+- **Scoped style.** The stylesheet styles only under the lens's own data
+  attribute.
 
 ## Out of scope
 
-- **The lens object and its component.** There is no `index.tsx` and no
-  registration. The lens contract,
-  [`contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts), takes
-  only the JavaScript embodiment [read: its `Embodiment` import from
-  `languages/js/embodiments/js/types.js`], and no Scheme embodiment publishes
-  the phases a Scheme lens would read; pointing the contract at the generic
-  embodiment is an architectural change for the human, and the lens object waits
-  for it.
-- **Where lenses live.**
-  [`contracts/lenses/README.md`](../../../../contracts/lenses/README.md) still
-  says every lens lives in its own directory beside it [read: its opening
-  paragraph, "every lens lives in its own directory here"]; machine lenses live
-  under `languages/<id>/lenses/`. That sentence is the contract README's to
-  correct, not this module's.
-- **Drawing, the shell, knobs, show source** — the lens and the drawings.
-- **The series.** Choosing a seed and adapting the seeded series to the
-  parameter is the caller's.
-- **Progress across puzzles**, persistence, hints and mastery. A new puzzle
-  starts from the empty progress.
+- **Registration on an orchestrator's roster.** The live orchestrator mounts the
+  lens contract's JavaScript form only; until one mounts the generic form, the
+  demo page `src/pages/slot-fill-preview.tsx` is the lens's host.
+- **The shared drawings and shell** ([`../lib/drawings/`](../lib/README.md)) —
+  the lens draws its own text board until they exist.
+- **Progress across puzzles**, persistence, hints and mastery — in the core and
+  in the lens. A new puzzle starts from the empty progress.
 - **Decoding or classifying a leaf.** A leaf is source text; no decoy is
   invented by mutating one.
 

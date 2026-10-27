@@ -14,16 +14,21 @@ root abstraction. Each lens's own directory zooms into that lens.
 applicability ran over the Facts — embody's gate for an attached lens, the
 orchestrator's mount-time gate for a panel-excluded one; the lens supplies only
 the predicate — and the orchestrator mounted it with the frozen embodiment and
-its resolved configuration. Nothing else ever crosses into a lens.
+its resolved configuration. Nothing else ever crosses into a lens. A lens of the
+generic form comes alive the same way over the pair instead: its applicability
+ran over the snippet and the active embodiment where a module built one, and its
+host mounted it with that embodiment and the snippet resolved beside it — or
+with `undefined` and the snippet as listed — and its resolved configuration.
 
 ## Execution phases
 
 1. **Derive** (sync, pure) — the lens core — pure functions of the facts and the
    configuration — derives the view-model the component will render, narrowing
    the tagged fact stages it reads. The lens's working state (an answer in
-   progress) merges into the derivation; it is local and disposable. Input:
-   embodiment + resolved config + local working state. Output: the derived
-   view-model.
+   progress) merges into the derivation; it is local and disposable. A
+   generic-form lens first opens the facts through its module's guard. Input:
+   embodiment (the generic form: the snippet and the embodiment) + resolved
+   config + local working state. Output: the derived view-model.
 
 2. **Render** (mechanical) — the component renders what the core derived; it
    stays a thin wrapper and derives nothing downstream consumers read. Input:
@@ -36,16 +41,16 @@ its resolved configuration. Nothing else ever crosses into a lens.
    the lens was driving. Input: the rendered view + learner intent. Output: a
    re-render — or nothing; the next embodiment starts fresh.
 
-4. **Propose** (sync, pure, on demand — independent of any mount) — when asked,
-   a lens's recommend derives next-step proposals from the embodiment alone.
-   Ranking and rendering them is not this region's act. Input: the embodiment.
-   Output: proposals.
+4. **Propose** (sync, pure, on demand — independent of any mount; the JavaScript
+   form only) — when asked, a lens's recommend derives next-step proposals from
+   the embodiment alone. Ranking and rendering them is not this region's act.
+   Input: the embodiment. Output: proposals.
 
 ## Data flow
 
 ```mermaid
 flowchart TD
-    INP["frozen embodiment + resolved config"]
+    INP["frozen embodiment + resolved config<br/>(generic form: the snippet + the embodiment or none)"]
     LOC["lens-local working state<br/>(disposable, mount-scoped)"]
     VM["derived view-model<br/>(pure core output, per render)"]
     VIEW["rendered lens view"]
@@ -57,13 +62,18 @@ flowchart TD
     VIEW -->|"learner intent, local only"| LOC
     VIEW -->|"drive an evaluator, async, refusal-as-data"| EVT
     EVT -->|"rendered per audience"| VIEW
-    INP -->|"propose from the embodiment alone, pure, on demand"| REC
+    INP -->|"propose from the embodiment alone, pure, on demand<br/>(JavaScript form only)"| REC
 ```
 
 ## Structural constraints
 
 - **Read-only views.** A lens never mutates the embodiment or its resolved
   configuration; both arrive frozen from upstream owners.
+- **Two forms, one kind.** The JavaScript form reads the JavaScript embodiment;
+  the generic form reads the pair the embodiment spine routes — the snippet and
+  the active embodiment where one was built — and opens the facts only through
+  its language module's guard. A lens is of one form; neither form's value
+  stands in for the other's.
 - **Totality at mount.** The gate is the kind's refusal channel; main assumes
   fit held. No defensive re-checking inside components.
 - **Core-first.** Every non-trivial derivation lives in the lens core — pure
@@ -85,20 +95,24 @@ flowchart TD
   without a DOM and stay fast; the React boundary is explicit; and the narrowing
   of tagged fact stages happens in one place — the core's signatures — instead
   of being scattered through JSX.
-- **Why totality instead of defensive checks.** Both mount paths guarantee fit
+- **Why totality instead of defensive checks.** Every mount path guarantees fit
   (embody's gate for attached lenses; the orchestrator's mount-time gate for
-  panel-excluded ones). A defensive re-check inside main would not protect the
-  learner — it would hide the consumer bug that put the lens there.
+  panel-excluded ones; the host's gate for a generic-form lens). A defensive
+  re-check inside main would not protect the learner — it would hide the
+  consumer bug that put the lens there.
 - **Why teardown is unmounting.** No dispose keeps disposable practice coherent:
   every settle is a fresh program, so lens state must not be worth saving.
   Anything a lens was driving is canceled by the unmount itself.
 
 ## Out of scope
 
-- **Attachment and fit computation** — embody runs the gates and attaches the
-  refs.
+- **Attachment and fit computation** — embody runs the JavaScript form's gates
+  and attaches the refs; a generic-form lens's host runs its gate.
 - **Mounting, focus requests, cascade resolution, the enforcement mask** — the
-  orchestrator's; this region only declares what a mounted lens receives.
+  orchestrator's; this region only declares what a mounted lens receives. The
+  live orchestrator mounts the JavaScript form only; mounting the generic form —
+  routing the pair, ranking across both forms — is an orchestrator's that mounts
+  both, and until one does a generic-form lens is mounted by its host.
 - **Ranking and rendering recommendations** — the orchestrator's, through the
   enforcement mask; a lens only proposes.
 - **The evaluator contract** — owned by the evaluators region; consuming lenses

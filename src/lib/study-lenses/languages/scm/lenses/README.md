@@ -1,14 +1,16 @@
 # languages/scm/lenses
 
-The Scheme language's machine lenses. One lens core is here so far,
-[`slot-fill/`](./slot-fill/README.md) — the slot-fill exercise's pure core, with
-no component and no registration yet. The rest of what this directory holds
-today is the shared drawing library those lenses will seat their pictures in,
-[`lib/drawings/`](./lib/README.md). The lenses themselves are written against
-the lens contract in
-[`../../../contracts/lenses/`](../../../contracts/lenses/README.md) once the
-Scheme embodiment module publishes the phases they read (the skim lens and the
-cons drawings are two pictures of one reading; the line is written out in
+The Scheme language's machine lenses. One lens is here so far,
+[`slot-fill/`](./slot-fill/README.md) — the slot-fill exercise: its pure core,
+and its lens with a text board, mounted by a demo page rather than an
+orchestrator's roster. The rest of what this directory holds today is the shared
+drawing library those lenses will seat their pictures in,
+[`lib/drawings/`](./lib/README.md). The lenses are written against the lens
+contract's generic form in
+[`../../../contracts/lenses/`](../../../contracts/lenses/README.md), over the
+Scheme embodiment module, [`../embodiments/scm/`](../embodiments/scm/README.md),
+whose facts they open through its guard (the skim lens and the cons drawings are
+two pictures of one reading; the line is written out in
 [`../../../lenses/README.md`](../../../lenses/README.md)). Components this
 language's lenses share belong in a `components/` directory beside
 [`lib/`](./lib/README.md), each with its core logic in plain TypeScript, tested
@@ -20,5 +22,6 @@ settle.
 ## Navigation
 
 - Parent: [`../README.md`](../README.md) — the Scheme language directory.
-- [`slot-fill/`](./slot-fill/README.md) — the slot-fill exercise's core.
+- [`slot-fill/`](./slot-fill/README.md) — the slot-fill exercise: its core and
+  its lens.
 - [`lib/`](./lib/README.md) — the shelf under this directory.

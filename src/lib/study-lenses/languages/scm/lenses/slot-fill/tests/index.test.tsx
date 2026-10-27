@@ -106,7 +106,7 @@ function thrownBy(call: () => unknown): unknown {
 	return undefined;
 }
 
-describe.skip('slotFillLens', () => {
+describe('slotFillLens', () => {
 	describe('the lens object', () => {
 		it('is named slot-fill', () => {
 			expect(slotFillLens.name).toBe('slot-fill');
@@ -1206,7 +1206,7 @@ describe.skip('slotFillLens', () => {
 			expect([
 				selectors.length > 0,
 				selectors.filter(
-					(selector) => !selector.startsWith('[data-lens="slot-fill"]'),
+					(selector) => !selector.startsWith("[data-lens='slot-fill']"),
 				),
 			]).toEqual([true, []]);
 		});

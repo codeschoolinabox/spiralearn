@@ -22,7 +22,7 @@ const facts = () =>
 		})),
 	);
 
-describe.skip('slotFillLens — properties', () => {
+describe('slotFillLens — properties', () => {
 	it('never opens a snippet without an embodiment', () => {
 		fc.assert(
 			fc.property(snippets(), (snippet) => {

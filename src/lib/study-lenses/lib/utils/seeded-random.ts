@@ -21,10 +21,10 @@
  * having produced the first four, which a stream cannot do — so an exercise can
  * recompute one slot rather than replaying a session.
  *
- * Nothing here knows any language: it lives flat in `lenses/lib/` rather than
- * under a language-specific subdirectory, because reproducible shuffling is
- * every lens's problem and a JavaScript lens should not import it from a Scheme
- * one.
+ * Nothing here knows any language or any lens: it lives on the package's own
+ * shelf, `lib/`, because reproducible shuffling is every lens's problem — a
+ * text lens's and a language's machine lens's alike — and every lens reaches
+ * that shelf by going up.
  *
  * Two lenses handed the same seed blank and shuffle identically, which is what
  * lets a learner re-roll a question deliberately rather than having it change

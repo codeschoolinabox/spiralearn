@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import seededRandom from './seeded-random.js';
+import seededRandom from '../seeded-random.js';
 
 const series = (seed: number, count: number) =>
 	Array.from({ length: count }, (_, index) => seededRandom(seed, index));

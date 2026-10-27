@@ -136,8 +136,8 @@ overlap. The source text, the spans and the failures of the skim appear nowhere
 - **A blank leaks nothing.** One fixed leaf text for every open slot, whatever
   it hides or how long — shapes' rule that a blank's width is an answer.
 - **Imports.** Skimming's types, and the generic freeze utility for the
-  constants. Never React, never another region's `lib/` shelf (so never the
-  seeded random series), never the expander.
+  constants. Never React, never another region's `lib/` shelf, never the
+  expander — and never a random source: the series is a parameter.
 
 ## Out of scope
 

@@ -14,7 +14,7 @@ lenses/
   README.md                this file — the text-lens shelf, and the line that puts a lens here
   parsons/                 reorder the program's lines — a text lens
   writeme/                 write the program from a prompt — a text lens
-  lib/                     the text lenses' helpers — plain TypeScript, no React (Track B's README; lens-agnostic)
+  lib/                     the text lenses' helpers — plain TypeScript, no React, lens-agnostic
   components/              ○ none yet — React the text lenses would share, core logic beside the view
   agent-lenses.concept.md  a concept note on agent-driven lenses (not a lens)
 ```
@@ -24,33 +24,30 @@ lenses/
 - [`writeme/`](./writeme/README.md) — the blank-page exercise: the learner
   writes the program; the lens supplies the editor, the keyword vocabulary and
   the snippet-free autocomplete.
-- [`lib/`](./lib/README.md) — the text lenses' helpers: `seeded-random`,
+- [`lib/`](./lib/README.md) — the text lenses' helpers:
   `snippet-free-autocomplete` and `js-keywords`, single-file leaves the shelf's
   own README documents
-  ([DEV.md § Directory Documentation Convention](../../../../DEV.md#directory-documentation-convention),
-  human ruling 2026-09-23). Today writeme imports the autocomplete, the
-  autocomplete reads the keyword table, and nothing but its own test imports
-  `seeded-random` (ledger row 177); they stay here because later text lenses may
-  want a seeded shuffle, an editor's completion without snippet templates or a
-  keyword table (the agent's choice on the human's delegation, 2026-09-23). The
-  shelf's README states Track B's two rules for it — a helper used by exactly
-  one lens lives in that lens's own `lib/`, and no React — the first stricter
-  than the package's **up-or-across**, which lets a member sit on any shelf its
-  importers reach, the second the package's rule for every `lib/` (ledger row
-  156). Nothing a machine lens imports sits here. Components more than one lens
+  ([DEV.md § Directory Documentation Convention](../../../../DEV.md#directory-documentation-convention)).
+  Today writeme imports the autocomplete and the autocomplete reads the keyword
+  table; they stay here because later text lenses may want an editor's
+  completion without snippet templates or a keyword table. The shelf's README
+  states two rules for it — a helper used by exactly one lens lives in that
+  lens's own `lib/`, and no React — the first stricter than the package's
+  **up-or-across**, which lets a member sit on any shelf its importers reach,
+  the second the package's rule for every `lib/`. Nothing a machine lens imports
+  sits here: reproducible shuffling, which a machine lens needs too, is
+  `seeded-random` on the package's shelf,
+  [`../lib/utils/`](../lib/utils/README.md). Components more than one lens
   shares — stateful ones as well, their core logic in plain TypeScript tested
   apart from the view — live in a `components/` shelf every importer reaches:
   `lenses/components/` if two text lenses ever share one, a language's
   `lenses/components/` for its own, the package's `components/` when the
-  orchestrator or a second language shares it (human ruling 2026-09-23; none
-  exists yet).
+  orchestrator or a second language shares it (none exists yet).
 - `agent-lenses.concept.md` — a concept note, kept where it was written.
 
 ## The line: text lens, machine lens
 
-The human ruled the line on 2026-09-21 ("all clear!"); its home is the lens
-contract's README (U3's Phase 0 writes it there; it is not there yet), and it is
-carried here early, verbatim, because this shelf is defined by it.
+The line is written out here, verbatim, because this shelf is defined by it.
 
 The line is what a lens **reads**, never why it reads it or how simplified its
 picture is:
@@ -64,14 +61,14 @@ picture is:
 **The operational test:** break the program. A text lens still works (parsons
 scrambles lines, writeme writes, an outline by indentation outlines); a machine
 lens has nothing to read and closes with the barring edge. A machine lens may
-declare any phase, `source` included (human ruling 2026-09-21; the `source`
-station itself — always present, never barred — is the ruling of 2026-09-19):
-one socratizer per language, only the active language's in the dropdown. In the
-human's words: "source lenses are for things like parsons or writeme that treat
-the code as text, not parsed instructions of any sort (even if there's a little
-language-specific logic for things like formatting or stripping comments, but
-that can be a light abstraction layer within the lens)"; "language-specific
-lenses can also be source-phase keyed! they just take an embodiment instead."
+declare any phase, `source` included — the `source` station itself is always
+present and never barred: one socratizer per language, only the active
+language's in the dropdown. Source lenses "are for things like parsons or
+writeme that treat the code as text, not parsed instructions of any sort (even
+if there's a little language-specific logic for things like formatting or
+stripping comments, but that can be a light abstraction layer within the lens)";
+"language-specific lenses can also be source-phase keyed! they just take an
+embodiment instead."
 
 **Projection, not a second source:** Scheme's tree-of-instructions (skim) lens
 and its cons drawings are two pictures of one reading — the reader's first move
@@ -95,18 +92,17 @@ panel's own behaviour.
 
 ## What the shelf still carries that the line says it should not
 
-Measured at the authored follow-up (2026-09-22): `writeme/core.ts` imports the
-`Embodiment` and `Facts` types from the JavaScript module (the lens contract's
-`applicability` signature carries the embodiment, and U3's Phase 0 rewires the
-text lenses to the snippet alone — wave 1's rewire, ledgered under the campaign
-plan); both lenses' tests build a JavaScript embodiment to render against; and
-`lib/js-keywords.ts`, a JavaScript keyword table, sits on this shelf. The
-operational test above still holds for both lenses — a broken program does not
-close them — so their kind is not in question; the residue is. Where a text
-lens's per-language _data_ lives when Scheme arrives (a keyword table, the
+`writeme/core.ts` imports the `Embodiment` and `Facts` types from the JavaScript
+module [read: `writeme/core.ts`, its imports] (the lens contract's
+`applicability` signature carries the embodiment, until the text lenses take the
+snippet alone); both lenses' tests build a JavaScript embodiment to render
+against; and `lib/js-keywords.ts`, a JavaScript keyword table, sits on this
+shelf. The operational test above still holds for both lenses — a broken program
+does not close them — so their kind is not in question; the residue is. Where a
+text lens's per-language _data_ lives when Scheme arrives (a keyword table, the
 comment-marker table the light-layer allowance names) — here as `lib/<lang>-…`,
-under `languages/<id>/`, or behind a registry — is open, and is U3's to decide
-before the lens contract's `types.ts` locks (raised by the follow-up's ar-1).
+under `languages/<id>/`, or behind a registry — is open, and is decided before
+the lens contract's `types.ts` locks.
 
 ## Why this shelf is thin
 
@@ -117,11 +113,8 @@ because they read that embodiment; the Scheme drawings under
 [`../languages/scm/lenses/lib/drawings/`](../languages/scm/README.md) because
 Scheme's lenses share them; the contract under
 [`../contracts/lenses/`](../contracts/lenses/README.md) beside the other three
-kinds (each move is ledgered under § The layout transport, commits 5 to 7, in
-`.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md`). What
-stays is what reads text. `lib/`'s README is Track B's document, written for the
-shared helpers when the Scheme members sat here; it still names them, and its
-owners rewrite it when they resume (ledger row 121).
+kinds. What stays is what reads text. `lib/`'s README was written for the shared
+helpers when the Scheme members sat here, and it still names them.
 
 ## Navigation
 

@@ -26,10 +26,10 @@ machine lenses. It consumes:
 It imports nothing else. It walks the tree itself, iteratively (see
 [`DOCS.md` § Structural constraints](./DOCS.md#structural-constraints)), so it
 does not borrow the recursive walk in
-[`../../lib/shapes/`](../../lib/shapes/README.md). And it does not import
-`src/lib/study-lenses/lenses/lib/seeded-random.ts`: the shelf rule bars a
-language region from another region's `lib/` shelf, so randomness arrives as a
-parameter — the **series** below — and the lens adapts the seeded series to it.
+[`../../lib/shapes/`](../../lib/shapes/README.md). And randomness arrives as a
+parameter — the **series** below — so no part of the core keeps a counter or
+draws a number of its own; the lens adapts the package's seeded series,
+`src/lib/study-lenses/lib/utils/seeded-random.ts`, to it.
 
 ## Ubiquitous language
 

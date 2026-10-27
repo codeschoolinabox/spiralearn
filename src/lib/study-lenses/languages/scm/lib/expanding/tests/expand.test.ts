@@ -74,6 +74,14 @@ describe('expand', () => {
 				'null deep in the tree, with a failure',
 				{ ok: false, failures: [skim('(a').failures[0]], tree: [['a', null]] },
 			],
+			[
+				'a hole at the top of the tree (a hole is no string or array)',
+				{ ok: true, failures: [], tree: withHole() },
+			],
+			[
+				'a hole deep in the tree',
+				{ ok: true, failures: [], tree: [withHole()] },
+			],
 		])('%s → TypeError', (_label, skimmed) => {
 			expect(() => expand(skimmed as SkimResult)).toThrow(TypeError);
 		});
@@ -167,7 +175,7 @@ describe('expand', () => {
 		});
 	});
 
-	describe('2. the refusal is a deep frozen copy (the human, 2026-10-25)', () => {
+	describe('2. the refusal is a deep frozen copy (README § What it takes and produces)', () => {
 		/** A hand-built, unfrozen skim with one failure, and its refusal. */
 		function refuseHandBuilt() {
 			const span = {
@@ -360,7 +368,7 @@ describe('expand', () => {
 				],
 			],
 		])('%s: %s → %o', (_rule, source, tree) => {
-			expect(expand(skim(source))).toMatchObject({ ok: true, tree });
+			expect(expand(skim(source))).toMatchObject({ ok: true, tree, flags: [] });
 		});
 	});
 

@@ -22,15 +22,15 @@ import type WalkContext from './types/walk-context.js';
  * 1. **Guard** — it throws a `TypeError` when `skimmed` is not a skim result
  *    of the element shape: anything but a non-null object whose `ok` is a
  *    boolean, whose `failures` is an array, and whose `tree` is an array
- *    holding, at every depth, only strings and arrays. So a `skimCons` result
- *    whose tree holds a proper list, whose terminator is `null`, throws. Then
- *    it throws a `TypeError` when `options.forms` is present — anything but
- *    `undefined`, `null` included — and is not an array (`Array.isArray`), or
- *    holds an entry that is not a name of `RULE_NAMES`. The whole guard runs
- *    first, for every skim, a skim with failures included. `spans` and `ok`'s
- *    agreement with `failures` are not read. `options` is an object or
- *    omitted; `null` is left to the types (reading its `forms` throws a
- *    `TypeError`).
+ *    holding, at every depth, only strings and arrays — a hole is neither. So
+ *    a `skimCons` result whose tree holds a proper list, whose terminator is
+ *    `null`, throws. Then it throws a `TypeError` when `options.forms` is
+ *    present — anything but `undefined`, `null` included — and is not an array
+ *    (`Array.isArray`), or holds an entry that is not a name of `RULE_NAMES`, a
+ *    hole counting as such an entry. The whole guard runs first, for every
+ *    skim, a skim with failures included. `spans` and `ok`'s agreement with
+ *    `failures` are not read. `options` is an object or omitted; `null` is
+ *    left to the types (reading its `forms` throws a `TypeError`).
  * 2. **Refuse** — a skim whose `failures` holds any entry gives
  *    `{ ok: false, failures }`, frozen, `failures` a deep frozen copy of the
  *    skim's (`cloneAndFreeze`): a new array of new failure records, each with a
@@ -112,11 +112,11 @@ function isSkimResult(value: unknown): value is SkimResult {
 	);
 }
 
-/** An array holding, at every depth, only strings and arrays. */
+/** An array holding, at every depth, only strings and arrays — a hole is neither. */
 function isElementTree(tree: unknown): tree is readonly Sexp[] {
 	return (
 		Array.isArray(tree) &&
-		(tree as readonly unknown[]).every(
+		[...(tree as readonly unknown[])].every(
 			(node) => typeof node === 'string' || isElementTree(node),
 		)
 	);

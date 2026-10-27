@@ -8,7 +8,7 @@ import type Placement from '../types/placement.js';
 const filledWith = (entries: Record<string, string>) =>
 	Object.assign(Object.create(null) as Record<string, string>, entries);
 
-describe.skip('describeBoard', () => {
+describe('describeBoard', () => {
 	describe('the task', () => {
 		it('asks for the pieces back in one sentence', () => {
 			expect(
@@ -272,6 +272,8 @@ describe.skip('describeBoard', () => {
 			[2, 6, '2 of 6 pieces hidden'],
 			[1, 1, '1 of 1 piece hidden'],
 			[0, 3, '0 of 3 pieces hidden'],
+			[1, 3, '1 of 3 pieces hidden'],
+			[0, 0, '0 of 0 pieces hidden'],
 		])('%i of %i → %s', (slotCount, candidateCount, words) => {
 			expect(
 				describeBoard(

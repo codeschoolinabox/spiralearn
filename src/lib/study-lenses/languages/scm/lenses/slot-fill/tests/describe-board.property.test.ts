@@ -80,7 +80,7 @@ const wordsOf = (copy: ReturnType<typeof describeBoard>) => [
 	...copy.notes,
 ];
 
-describe.skip('describeBoard — properties', () => {
+describe('describeBoard — properties', () => {
 	it('never uses the package’s machine vocabulary', () => {
 		fc.assert(
 			fc.property(boards(), ({ puzzle, progress, last, context }) => {

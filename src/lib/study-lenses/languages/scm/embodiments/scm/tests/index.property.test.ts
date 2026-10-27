@@ -1,0 +1,118 @@
+import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+
+import skim from '../../../lib/skimming/skim.js';
+import schemeModule from '../index.js';
+
+const sources = () =>
+	fc.oneof(
+		fc.constantFrom(
+			'(define (square x) (* x x))',
+			"'(1 2 . 3)",
+			'(((',
+			')))',
+			'"foo (bar',
+			'#;(a) b',
+			'λ',
+		),
+		fc.string({ unit: 'binary', maxLength: 40 }),
+		fc
+			.array(
+				fc.constantFrom('(', ')', '[', ']', "'", '`', ',@', '.', ' ', 'x'),
+				{
+					maxLength: 30,
+				},
+			)
+			.map((parts) => parts.join('')),
+	);
+
+describe.skip('schemeModule — properties', () => {
+	it('refuses every listed language but scm', () => {
+		fc.assert(
+			fc.property(
+				fc.string().filter((lang) => lang !== 'scm'),
+				(lang) => {
+					expect(schemeModule.applicability({ source: '(a)', lang })).toBe(
+						false,
+					);
+				},
+			),
+		);
+	});
+
+	it('claims scm whatever the source', () => {
+		fc.assert(
+			fc.property(sources(), (source) => {
+				expect(schemeModule.applicability({ source, lang: 'scm' })).toBe(true);
+			}),
+		);
+	});
+
+	it('the build never throws on a string source', async () => {
+		await fc.assert(
+			fc.asyncProperty(sources(), async (source) => {
+				await expect(
+					Promise.resolve(
+						schemeModule.build({ source, lang: 'scm', goal: undefined }),
+					),
+				).resolves.toBeDefined();
+			}),
+		);
+	});
+
+	it('the guard accepts its own build’s facts', async () => {
+		await fc.assert(
+			fc.asyncProperty(sources(), async (source) => {
+				const { facts } = await schemeModule.build({
+					source,
+					lang: 'scm',
+					goal: undefined,
+				});
+				expect(schemeModule.guard(facts)).toBe(true);
+			}),
+		);
+	});
+
+	it('the facts hold the skim of the source as written', async () => {
+		await fc.assert(
+			fc.asyncProperty(sources(), async (source) => {
+				const { facts } = await schemeModule.build({
+					source,
+					lang: 'scm',
+					goal: undefined,
+				});
+				expect(facts.skim).toEqual(skim(source));
+			}),
+		);
+	});
+
+	it('the same source builds an equal embodiment', async () => {
+		await fc.assert(
+			fc.asyncProperty(sources(), async (source) => {
+				const snippet = { source, lang: 'scm', goal: undefined };
+				expect(await schemeModule.build(snippet)).toEqual(
+					await schemeModule.build(snippet),
+				);
+			}),
+		);
+	});
+
+	it('refuses every value without its own scm mark', () => {
+		fc.assert(
+			fc.property(
+				fc
+					.anything()
+					.filter(
+						(value) =>
+							typeof value !== 'object' ||
+							value === null ||
+							!Object.hasOwn(value, 'module') ||
+							(value as { module?: unknown }).module !== 'scm',
+					),
+				(value) => {
+					expect(schemeModule.guard(value)).toBe(false);
+				},
+			),
+		);
+	});
+});

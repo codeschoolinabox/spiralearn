@@ -74,9 +74,8 @@ embodiment carries; recognising them.
   a lens reads, not a station a learner stops at; a broken program still has a
   skim. A phase that bars on a failure comes with the reader. ⚠ Other documents
   describe the skim as a published phase — the language's README ("`skim` before
-  `read`"), the text lenses' README ("with `skim` and `read` published"), the
-  Scheme lenses' README — and this module departs from them, for the reason in
-  DOCS § Decisions.
+  `read`") and the text lenses' README ("with `skim` and `read` published") —
+  and this module departs from them, for the reason in DOCS § Decisions.
 - **No conformance suite exists to register against** —
   `contracts/embodiments/tests/conformance/` is not written [measured: `git
   ls-files src/lib/study-lenses/contracts/embodiments/tests/` lists only

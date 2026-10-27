@@ -2,7 +2,7 @@
 
 # user journeys — slot-fill
 
-The user twin for this core: the learner in front of the board, written from
+The user twin for this exercise: the learner in front of the board, written from
 where they sit. It is not a specification — the README and the JSDoc are that.
 It exists so the thing most likely to be wrong here can be wrong on paper first.
 
@@ -61,8 +61,8 @@ program cannot lend enough does the core reach for the confusables table —
 from another Lisp may meet `defun` where `define` was.
 
 No chip says it is a decoy, and no id gives it away. When the board is solved,
-the decoys are simply the chips left in the bank — the lens can say "these never
-had a slot" then, and not before.
+the decoys are simply the chips left in the bank — the lens says then that these
+never had a place, and not before.
 
 **⚠ doubt.** A decoy borrowed from the program is also a text the learner has
 just seen placed somewhere else. Whether that teaches structure-reading or only
@@ -75,11 +75,12 @@ frustrates is a question for watching learners at the board, not for a test.
 A tenth of three rounds to nothing, but any fraction above zero lifts at least
 one leaf, so one slot opens. The unlifted vocabulary lends two texts, and the
 table has nothing for digits, so the bank holds one real chip and two decoys,
-not eight. The bank's length is the only report of the shortfall; the lens is
-the one to say it in words.
+not eight. The bank's length is the only report of the shortfall the core gives;
+the lens says it in words.
 
 **⚠ doubt.** One slot and two decoys is a guess between three chips. The core
-will build it; whether the lens should offer it is the lens's call.
+builds it and the lens offers it; whether a board this small is worth offering
+is for watching learners.
 
 ## Journey 5 — the quote is a leaf
 
@@ -103,7 +104,8 @@ is the learner's lever: a low one rarely picks the quote.
 
 `skim` still hands back the tree it could build, so the board is the same six
 leaves; the core ignores the failure. A broken source is still worth putting
-back together, and saying that it is broken is the lens's job.
+back together, and the lens says, above the board, that the program is not
+finished.
 
 Some sources leave nothing to lift: `(((`, `)))`, `"foo (bar`. The tree has no
 leaves, the puzzle has no slots, and a puzzle with no slots is never solved —
@@ -120,14 +122,28 @@ from the one they know rather than reshuffling under them. Changing the decoy
 count never moves a slot either, so a learner can make the bank lie more without
 losing their place in the program.
 
-**⚠ doubt.** Whether the new board keeps the old placements is not the core's to
-decide — progress belongs to a puzzle, and a new puzzle starts empty.
+**⚠ doubt.** The new board does not keep the old placements: progress belongs to
+a puzzle, so the lens starts every new puzzle empty. Whether re-placing chips
+the learner already placed is review or chore is for watching learners.
 
 ## Journey 8 — transcription
 
 The same board with the source shown. Nothing about the puzzle changes: the
 slots, the bank and the rules are identical. The learner is copying rather than
 remembering, and the core does not know the difference.
+
+## Journey 9 — starting again
+
+A learner half-way through `square` turns on show source to check a spelling:
+the source appears above the program, and nothing else moves — the placed pieces
+stay placed. They press "start over": the same blanks open again, the bank
+refills, the refused count is back to zero. They press "new puzzle": other
+leaves are lifted from the same program, at the same fraction and decoy count.
+Moving the fraction slider does the same — a new board, empty.
+
+**⚠ doubt.** "New puzzle" at a fraction of one lifts every leaf whatever the
+seed, so the only change is the bank's order; whether a learner reads that as a
+new puzzle is for watching.
 
 ## What this document asks of the design review
 

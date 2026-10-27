@@ -34,9 +34,8 @@ import type Piece from './types/piece.js';
  * items. `(cond)`, `(cond x)`, `(cond (else))`, `(cond (else 1) (x 2))`, `(cond
  * (x =>))`, `(cond (x => f g))` and `(cond (else => f))` give `null`. The shape
  * follows R7RS's grammar (§ 4.2.1, § 7.1.3), not a literal match of § 7.3's
- * syntax-rules patterns — the human's reading of 2026-10-25 — so a Scheme would
- * reject what gives `null`; a test that is the leaf `=>`, as in `(cond (=>
- * x))`, is a test like any other.
+ * syntax-rules patterns, so a Scheme would reject what gives `null`; a test
+ * that is the leaf `=>`, as in `(cond (=> x))`, is a test like any other.
  *
  * **Pieces.** Items are read with `itemsOf` and `leafTextOf`. Each test,
  * receiver, result and later clause is placed exactly as `itemsOf` gave it; a

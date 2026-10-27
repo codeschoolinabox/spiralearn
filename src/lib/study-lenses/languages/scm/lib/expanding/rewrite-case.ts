@@ -50,13 +50,12 @@ type CaseShape = {
  * every clause a branch of at least two items holding no `.` leaf among them,
  * whose first item is the leaf `else` (allowed only in the last clause) or a
  * branch of data (possibly empty) holding no `.` leaf — a dotted data list,
- * `((1 . 2) a)`, is a syntax error in a Scheme, so `null` (the human's answer
- * of 2026-10-25); a clause whose second item is the leaf `=>`
- * has exactly three items. `(case)`, `(case k)`, `(case k x)`, `(case k (1))`,
- * `(case k (else 1) ((2) 3))` and `(case k ((1) => f g))` give `null`. A
- * key is any piece but the leaf `.`: a leaf key `else` or `=>` is a key like
- * any other. The shape follows R7RS's grammar (§ 4.2.1, § 7.1.3), the
- * human's reading of 2026-10-25.
+ * `((1 . 2) a)`, is a syntax error in a Scheme, so `null`; a clause whose
+ * second item is the leaf `=>` has exactly three items. `(case)`, `(case k)`,
+ * `(case k x)`, `(case k (1))`, `(case k (else 1) ((2) 3))` and
+ * `(case k ((1) => f g))` give `null`. A key is any piece but the leaf `.`: a
+ * leaf key `else` or `=>` is a key like any other. The shape follows R7RS's grammar (§ 4.2.1, § 7.1.3), not a
+ * literal match of § 7.3's syntax-rules patterns.
  *
  * **Pieces.** Items are read with `itemsOf` and `leafTextOf`. The key, each
  * data list, each datum, receiver, result and later clause is placed exactly as

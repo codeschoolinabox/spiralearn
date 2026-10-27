@@ -29,7 +29,9 @@ import type Piece from './types/piece.js';
  * - the body's first form is not a definition (there is nothing to scan);
  * - any definition in the body is headed by `define-syntax`,
  *   `define-record-type` or `define-values`;
- * - any `define` in the body fails `isDefinition`.
+ * - any `define` in the body fails `isDefinition`;
+ * - the body holds no expression — outside `isBody`'s contract, and no
+ *   `letrec*` can be built without one.
  * The definitions are the body's leading branches headed `define`,
  * `define-syntax`, `define-record-type` or `define-values` (the body is
  * already checked by `isBody`, so none follows an expression).

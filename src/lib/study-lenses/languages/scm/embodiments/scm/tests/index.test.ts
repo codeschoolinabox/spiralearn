@@ -7,7 +7,7 @@ import schemeModule from '../index.js';
 const resolved = (source: string) =>
 	({ source, lang: 'scm', goal: undefined }) as const;
 
-describe.skip('schemeModule', () => {
+describe('schemeModule', () => {
 	describe('the module object', () => {
 		it('is identified as scm', () => {
 			expect(schemeModule.id).toBe('scm');
@@ -272,6 +272,13 @@ describe.skip('schemeModule', () => {
 			['a near-miss mark', { module: 'scmx' }],
 			['a padded mark', { module: ' scm' }],
 			['a boxed mark', { module: new Object('scm') as unknown }],
+			[
+				'an accessor mark',
+				Object.defineProperty({}, 'module', {
+					get: () => 'scm',
+					enumerable: true,
+				}),
+			],
 		])('refuses %s', (_label, value) => {
 			expect(schemeModule.guard(value)).toBe(false);
 		});

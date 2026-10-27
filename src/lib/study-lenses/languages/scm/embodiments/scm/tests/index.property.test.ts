@@ -26,7 +26,7 @@ const sources = () =>
 			.map((parts) => parts.join('')),
 	);
 
-describe.skip('schemeModule — properties', () => {
+describe('schemeModule — properties', () => {
 	it('refuses every listed language but scm', () => {
 		fc.assert(
 			fc.property(
@@ -94,6 +94,17 @@ describe.skip('schemeModule — properties', () => {
 					await schemeModule.build(snippet),
 				);
 			}),
+		);
+	});
+
+	it('accepts a value with an own module key exactly when it is strictly scm', () => {
+		fc.assert(
+			fc.property(
+				fc.record({ module: fc.oneof(fc.constant('scm'), fc.anything()) }),
+				(value) => {
+					expect(schemeModule.guard(value)).toBe(value.module === 'scm');
+				},
+			),
 		);
 	});
 

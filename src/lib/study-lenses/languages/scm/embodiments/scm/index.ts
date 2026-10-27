@@ -4,6 +4,7 @@ import type {
 	ResolvedSnippet,
 	Snippet,
 } from '../../../../contracts/embodiments/types.js';
+import skim from '../../lib/skimming/skim.js';
 
 import type SchemeFacts from './types/scheme-facts.js';
 
@@ -34,8 +35,8 @@ const schemeModule: EmbodimentModule<SchemeFacts> = Object.freeze({
  * false. It reads `lang` and nothing else: never the source, never the goal,
  * never a parse.
  */
-function isSchemeSnippet(_snippet: Snippet): boolean {
-	throw new Error('isSchemeSnippet: not implemented');
+function isSchemeSnippet(snippet: Snippet): boolean {
+	return snippet.lang === 'scm';
 }
 
 /**
@@ -57,9 +58,13 @@ function isSchemeSnippet(_snippet: Snippet): boolean {
  * skimmer's `TypeError` for it is not caught.
  */
 function buildSchemeEmbodiment(
-	_snippet: ResolvedSnippet,
+	snippet: ResolvedSnippet,
 ): Embodiment<SchemeFacts> {
-	throw new Error('buildSchemeEmbodiment: not implemented');
+	const facts: SchemeFacts = Object.freeze({
+		module: 'scm',
+		skim: skim(snippet.source),
+	});
+	return Object.freeze({ barringEdge: null, facts });
 }
 
 /**
@@ -74,8 +79,12 @@ function buildSchemeEmbodiment(
  * carries it is taken to be this module's facts. Total over plain data — it
  * reads one own member and nothing else.
  */
-function isSchemeFacts(_facts: unknown): _facts is SchemeFacts {
-	throw new Error('isSchemeFacts: not implemented');
+function isSchemeFacts(facts: unknown): facts is SchemeFacts {
+	if (typeof facts !== 'object' || facts === null) {
+		return false;
+	}
+	const mark: unknown = Object.getOwnPropertyDescriptor(facts, 'module')?.value;
+	return mark === 'scm';
 }
 
 export default schemeModule;

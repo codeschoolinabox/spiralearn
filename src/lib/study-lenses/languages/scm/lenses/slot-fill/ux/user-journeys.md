@@ -119,8 +119,9 @@ two thirds.
 The lens builds a new puzzle with the same series, and **the two slots they just
 closed are still slots** — raising the fraction only adds slots. The board grows
 from the one they know rather than reshuffling under them. Changing the decoy
-count never moves a slot either, so a learner can make the bank lie more without
-losing their place in the program.
+count never moves a slot either. Either change still starts the board empty
+(DOCS § The lens › Working state): the learner keeps the same blanks, not their
+placements.
 
 **⚠ doubt.** The new board does not keep the old placements: progress belongs to
 a puzzle, so the lens starts every new puzzle empty. Whether re-placing chips
@@ -154,9 +155,10 @@ new puzzle is for watching.
 - Does any journey need a rule the README excludes — scoring, hints, carrying
   progress across puzzles?
 - The ⚠ doubts are pacing questions. None of them is a reason to change the core
-  before a board exists to watch.
+  before learners are watched at the board.
 
 ## Navigation
 
-- [`../README.md`](../README.md) — the core's contract and vocabulary.
+- [`../README.md`](../README.md) — the core's and the lens's contract and
+  vocabulary.
 - [`../DOCS.md`](../DOCS.md) — its architectural sketch.

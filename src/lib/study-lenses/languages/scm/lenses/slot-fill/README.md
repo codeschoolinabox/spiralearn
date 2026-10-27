@@ -43,7 +43,7 @@ The lens consumes, beside the core:
 - the Scheme embodiment module,
   [`../../embodiments/scm/`](../../embodiments/scm/README.md) — its guard, read
   from the module object, the one way the lens opens the facts;
-- `seededRandom` from the package's shelf;
+- `seededRandom` and `freezeInPlace` from the package's shelf;
 - React, in `index.tsx` only.
 
 No orchestrator mounts it yet: the live one mounts the contract's JavaScript
@@ -132,6 +132,12 @@ into its JSDoc with its tests:
 - [`place-chip.ts`](./place-chip.ts) and [`is-solved.ts`](./is-solved.ts) — the
   board's rules, starting from [`empty-progress.ts`](./empty-progress.ts);
 - [`blank-tree.ts`](./blank-tree.ts) and [`blank.ts`](./blank.ts) — the picture.
+
+The lens's own: [`read-settings.ts`](./read-settings.ts) — the settings;
+[`read-skim.ts`](./read-skim.ts) — the skim, through the Scheme module's guard;
+[`lay-out-board.ts`](./lay-out-board.ts) — the drawn program's items;
+[`describe-board.ts`](./describe-board.ts) — every word the board says; and
+[`index.tsx`](./index.tsx) — the lens object, its gate and its board.
 
 The types are in [`types/`](./types/), one per file.
 
@@ -235,9 +241,9 @@ slot-fill/
   place-chip.ts             one move
   is-solved.ts              the end
   blank.ts                  the blank
-    blank-tree.ts             the picture a drawing gets
+  blank-tree.ts             the picture a drawing gets
   index.tsx                 the lens object and its board — the thin component
-  slot-fill.css             the board's look, scoped to the lens (written with the component)
+  slot-fill.css             the board's look, scoped to the lens
   read-settings.ts          the settings, and the configuration's defaults
   read-skim.ts              the skim, through the Scheme module's guard
   lay-out-board.ts          the blanked tree as the drawn program's items

@@ -102,7 +102,8 @@ describe('Zone 2c — reaches the zones allow', () => {
 });
 
 // No package-level components/ has a member yet, so no import can target
-// one; its zones are held by shape until the first member exists.
+// one; its zones are held by shape until the first member exists (the human's
+// call).
 describe("Zone 2c — the package's components/", () => {
 	it('is a region', () => {
 		expect(STUDY_LENSES_REGIONS).toContain('components');

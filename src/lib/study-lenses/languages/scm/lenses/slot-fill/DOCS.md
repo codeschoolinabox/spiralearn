@@ -237,9 +237,9 @@ flowchart TD
 - **Only `index.tsx` imports React.** The lens's four pure functions import
   none, like the exercise's eight; `index.tsx` also imports the stylesheet.
 - **Imports, in the lens.** The core; the Scheme module object, for its guard;
-  `seededRandom` from the package's `lib/utils/`; the contracts' types,
-  type-only; React. Never the orchestrator, never another language, never a
-  drawing or the shell until they have code.
+  `seededRandom` and `freezeInPlace` from the package's `lib/utils/`; the
+  contracts' types, type-only; React. Never the orchestrator, never another
+  language, never a drawing or the shell until they have code.
 - **The hidden text never reaches the page.** The drawn program is laid out from
   the blanked tree; an open slot's board item carries its path and no text, and
   every open slot is the same markup — the blank's one character and one

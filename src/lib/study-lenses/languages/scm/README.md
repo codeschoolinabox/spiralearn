@@ -14,10 +14,11 @@ contracts they will satisfy are in
 ```text
 scm/
   README.md              this file
-  lib/                   the Scheme shelf: reading, skimming, shapes, and the lexical sub-tier
+  lib/                   the Scheme shelf: reading, skimming, expanding, shapes, and the lexical sub-tier
     README.md            the shelf's own document — a place for Scheme's helpers
     reading/             the reader — a source string into the datums it contains, or typed failures
     skimming/            a projection of the same stage — a flat n-ary array, or cons cells
+    expanding/           a skim expanded by hand — derived forms into kernel forms, in skimming's shape
     shapes/              the shared Scheme shapes the drawings and lenses read
     lib/lexing/          the lexical seam reading and skimming share (the shelf's sub-tier)
     lib/README.md        the sub-tier's own document (Track B's)
@@ -34,6 +35,8 @@ scm/
   each datum back to its text, and [`skimming/`](./lib/skimming/README.md), a
   projection of the same stage that drains the same string into a flat n-ary
   array for a tree view or into cons cells for a box-and-pointer one;
+  [`expanding/`](./lib/expanding/README.md) rewrites a skim's derived forms into
+  the kernel forms they stand for, in the skim's own shape;
   [`shapes/`](./lib/shapes/README.md) holds the shared shapes; beneath them
   [`lib/lexing/`](./lib/lib/lexing/README.md) holds the lexical seam they share
   — the shelf's sub-tier, kept as an inner `lib/` by the human's ruling ("I want

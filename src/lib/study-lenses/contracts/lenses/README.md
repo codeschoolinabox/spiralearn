@@ -3,8 +3,10 @@
 The component kind of study utility. A lens renders one pedagogical view of the
 embodiment — an exercise, an annotation surface, a visualization, a way to run
 the program and interrogate what happened. This region owns the lens kind's
-contract and the lenses themselves: every lens lives in its own directory here
-and satisfies the same contract.
+contract. The lenses themselves live with what they read — a text lens under
+[`../../lenses/`](../../lenses/README.md), a machine lens under its language's
+[`../../languages/<id>/lenses/`](../../languages/README.md) — and every one
+satisfies this contract.
 
 The package [README](../../README.md) owns what lens, fit, and phase mean; this
 document owns the kind contract's mechanics.
@@ -15,8 +17,8 @@ document owns the kind contract's mechanics.
 lenses/
   README.md       this file — the kind's mechanics + navigation
   DOCS.md         the region's architectural sketch
-  types.ts        the lens-kind contract
-  <name>/         one directory per lens — annotate/, blanks/, quiz/, …
+  types.ts        the lens-kind contract, in its two forms
+  tests/          the generic form's type-level claims
 ```
 
 The editor is not a lens — it belongs to the orchestrator, which owns the one
@@ -24,13 +26,15 @@ edit intake the program's source changes through.
 
 ## The kind contract
 
-Every lens extends the structural contract embody gates on — a name, an
-applicability over the Facts, optionally declared phase(s) — with the component
-kind's fields:
+Every lens has a name, an applicability, optionally declared phase(s), and the
+component kind's fields; in the JavaScript form the first three are the
+structural contract embody gates on, over the Facts (§ Two forms gives the
+other):
 
-- **main** — the React component. It receives exactly two things: the frozen
-  embodiment and the lens's own resolved configuration. Everything the lens
-  shows derives from those two inputs.
+- **main** — the React component. In the JavaScript form it receives exactly two
+  things: the frozen embodiment and the lens's own resolved configuration; in
+  the generic form, three: the snippet, the embodiment or `undefined`, and the
+  configuration. Everything the lens shows derives from those inputs.
 - **config** (optional) — a pure factory: given the merged overrides the
   composition root resolved from the cascade, it returns the lens's complete
   configuration, defaults included. A lens without a factory gets the shared
@@ -54,15 +58,62 @@ type Lens = Gateable & {
 };
 ```
 
+### Two forms
+
+The kind has two forms, one per kind of embodiment a lens reads.
+
+- **The JavaScript form**, `Lens` above — its gate reads the JavaScript
+  embodiment's Facts, its main receives that embodiment. The live orchestrator
+  mounts this form, and only this form.
+- **The generic form**, `GenericLens` — a lens over the embodiment spine's
+  generic embodiment ([`../embodiments/`](../embodiments/README.md)): its gate
+  is the spine's consumer applicability, over the snippet and the active
+  embodiment where a module built one, and its main receives the pair with its
+  configuration. The generic embodiment is minimal — a barring edge and opaque
+  facts — and each language extends it through its own facts, which a lens opens
+  only through that language module's guard. A phase name is the active
+  module's, or `source`.
+
+```ts
+type GenericLens = {
+	name: string;
+	label: string;
+	applicability: Applicability; // (snippet, embodiment?) => boolean
+	phase?: PhaseName | ReadonlyArray<PhaseName>;
+	main: ComponentType<GenericLensProperties>; // { snippet, embodiment, config }
+	config?: (overrides?: Partial<LensConfig>) => LensConfig;
+};
+```
+
+The generic form carries no `recommend`: a recommendation names a lens of the
+JavaScript form, and ranking proposals across both forms belongs to an
+orchestrator that mounts both. Until one does, a generic-form lens is mounted by
+its **host** — a page that settles a snippet, asks the language's module, builds
+the embodiment and hands the lens the pair. The host takes on the intake's
+duties for the lenses it mounts: it resolves the snippet's goal beside an
+embodiment, runs the lens's applicability over the pair and mounts the lens only
+where it held — reading a throwing gate as no — mounts it only where its
+declared phase is open, and hands it frozen props.
+
+### The line: text lens, machine lens
+
+What a lens **reads** decides where it lives and what it takes. A **text lens**
+reads characters — lines, words, whitespace — and takes the snippet alone; it
+still works when the program is broken. A **machine lens** reads a structure the
+language defines — a nesting, a token stream, a tree, scopes — however shallow,
+and takes the embodiment. The operational test and its examples are in
+[`../../lenses/README.md` § The line](../../lenses/README.md#the-line-text-lens-machine-lens).
+
 ## Anatomy of a lens
 
-Each lens directory exports a single `Lens` object — the object is the lens's
-identity: the composition root imports it by reference and keys it by `name`.
-Inside, every lens is a two-layer module:
+Each lens directory exports a single lens object, of one form — the object is
+the lens's identity: the composition root imports it by reference and keys it by
+`name`. Inside, every lens is a two-layer module:
 
 1. **The pure core** — display derivation, validation, scoring: pure functions
-   of the facts and the configuration, narrowing the tagged fact stages they
-   read. Testable without a DOM.
+   of the facts and the configuration, narrowing what they read — the tagged
+   fact stages in the JavaScript form, the facts behind the module's guard in
+   the generic form. Testable without a DOM.
 2. **The thin component** — the `main` wrapper: it calls the core, renders what
    the core derived, and holds the lens's local working state. Tested with a
    DOM.
@@ -70,10 +121,10 @@ Inside, every lens is a two-layer module:
 A lens directory's shape:
 
 ```text
-lenses/<name>/
+<name>/          under lenses/ or languages/<id>/lenses/
   README.md      what this lens is, for whom
   DOCS.md        why this lens — decisions + its own data flow
-  index.tsx      the Lens object (default export)
+  index.tsx      the lens object (default export), of either form
   core.ts        the pure core
   types.ts       per-lens types — its config shape, its internal state
   tests/         core tests (no DOM) · component tests (DOM)
@@ -83,7 +134,9 @@ lenses/<name>/
 orchestrator — the embodiment arrives via props, and embody is a type-only
 import. Among the package's regions, language levels and evaluators are the only
 sanctioned runtime imports, and both stay lens-internal; shared leaf libraries
-and external dependencies are ordinary imports.
+and external dependencies are ordinary imports. A generic-form lens adds one:
+its language module's guard, read from the module object that module's directory
+exports — a language-bound consumer opens the opaque facts only through it.
 
 ## Totality — the gate is the refusal
 
@@ -105,26 +158,26 @@ the lens mounts only by explicit request.
 
 Neither main nor applicability receives a phase discriminator: a multi-phase
 lens attaches to every declared accessible phase uniformly and derives what to
-show from the facts alone. Whether any lens needs a column-aware seam is a
-question owned by the orchestrator's mounting contract and that lens's own
+show from what it receives alone. Whether any lens needs a column-aware seam is
+a question owned by the orchestrator's mounting contract and that lens's own
 design — not by the kind contract here.
 
 ## Rules every lens obeys
 
 - **Read-only views.** A lens never mutates the embodiment or its configuration
-  — both arrive frozen. A lens's working state (an answer in progress) is local
-  and disposable: nothing persists across mount cycles.
+  — both arrive frozen, and in the generic form the snippet too. A lens's
+  working state (an answer in progress) is local and disposable: nothing
+  persists across mount cycles.
 - **Gates are cheap and pure.** Applicability is synchronous and budgeted to the
   Facts it reads — no derived-model construction inside a gate. Heavy derivation
   belongs in the lens core, at render, from the facts and the configuration.
 
-  **One exception stands, it is narrow, and it is to the budget alone** (human
-  ruling 2026-09-10): a gate may **exceed its Facts budget and walk the whole
-  program** where **admission to a language level is itself a whole-program
-  property**, so that no cheaper predicate answers the same question. ⚠ **The
-  ban on derived-model construction is untouched and absolute** — the excepted
-  case consults a level and keeps nothing, and no lens may cite this exception
-  to build a model in a gate.
+  **One exception stands, it is narrow, and it is to the budget alone:** a gate
+  may **exceed its Facts budget and walk the whole program** where **admission
+  to a language level is itself a whole-program property**, so that no cheaper
+  predicate answers the same question. ⚠ **The ban on derived-model construction
+  is untouched and absolute** — the excepted case consults a level and keeps
+  nothing, and no lens may cite this exception to build a model in a gate.
 
   Two conditions bound it, and both are conditions rather than reassurances. The
   first is the whole-program-property test above — a gate wanting a walk for its
@@ -178,7 +231,7 @@ claim each input element before the machine confirms it;
 what became of each one, in place, as the learner steps forward and back. Both
 explain a tokenization that stopped early, and the boundary between them is the
 **trigger** — scanme on passive arrival, spellme only if and after a learner
-mispredicts (human ruling 2026-09-05).
+mispredicts.
 
 ## Glossary — region terms
 
@@ -186,10 +239,19 @@ The package glossary owns the shared meanings; these entries add the mechanics
 this region owns.
 
 - **lens core** — the pure functions behind a lens's component, taking the facts
-  and the configuration and narrowing the tagged fact stages they read; the
-  component is a thin wrapper around them.
+  and the configuration and narrowing what they read; the component is a thin
+  wrapper around them.
 - **LensConfig** — the flat, serializable configuration record a lens receives:
   primitives and primitive arrays only.
+- **JavaScript form / generic form** — the kind's two forms: `Lens`, over the
+  JavaScript embodiment, which the live orchestrator mounts; `GenericLens`, over
+  the embodiment spine's embodiment — the generic one, a barring edge and opaque
+  facts, which each language extends with its own facts — mounted by its host
+  until an orchestrator mounts both.
+- **host** — the page or component that mounts the study for a snippet. Until an
+  orchestrator mounts the generic form, the host stands in for it for a
+  generic-form lens: it settles the snippet, asks the modules, builds the
+  embodiment, runs the lens's gate and hands the lens the pair.
 - **resolved config** — what a mounted lens actually gets: the cascade's merged
   overrides passed through the lens's own factory, or through the shared merge
   when it declares none. One word, two roles: the envelope's `config` is the
@@ -207,5 +269,8 @@ this region owns.
   package glossary.
 - [`DOCS.md`](./DOCS.md) — this region's architectural sketch.
 - [`types.ts`](./types.ts) — the lens-kind contract: `Lens`, `LensProperties`,
-  `LensConfig`, `Recommendation`.
+  `LensConfig`, `Recommendation`, and the generic form's `GenericLens` and
+  `GenericLensProperties`.
+- `tests/type-contracts.test.ts` — the generic form's type-level claims,
+  live-green.
 - Each lens's own directory documents that lens.

@@ -141,20 +141,12 @@ overlap. The source text, the spans and the failures of the skim appear nowhere
 
 ## Out of scope
 
-- **The lens object and its component.** There is no `index.tsx` and no
-  registration. The lens contract,
-  [`contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts), takes
-  only the JavaScript embodiment [read: its `Embodiment` import from
-  `languages/js/embodiments/js/types.js`], and no Scheme embodiment publishes
-  the phases a Scheme lens would read; pointing the contract at the generic
-  embodiment is an architectural change for the human, and the lens object waits
-  for it.
-- **Where lenses live.**
-  [`contracts/lenses/README.md`](../../../../contracts/lenses/README.md) still
-  says every lens lives in its own directory beside it [read: its opening
-  paragraph, "every lens lives in its own directory here"]; machine lenses live
-  under `languages/<id>/lenses/`. That sentence is the contract README's to
-  correct, not this module's.
+- **The lens object and its component.** There is no `index.tsx` yet. The lens
+  contract's generic form
+  ([`contracts/lenses/types.ts`](../../../../contracts/lenses/types.ts)) admits
+  a Scheme lens, over the Scheme embodiment module
+  ([`../../embodiments/scm/`](../../embodiments/scm/README.md)); the lens object
+  and its board are this module's next layer.
 - **Drawing, the shell, knobs, show source** — the lens and the drawings.
 - **The series.** Choosing a seed and adapting the seeded series to the
   parameter is the caller's.

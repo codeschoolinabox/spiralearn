@@ -1,7 +1,10 @@
 /**
- * The lens kind's contract: what every lens under `lenses/<name>/` exports.
- * A lens is the component kind of study utility — `Gateable` (embody's
- * structural view) extended with the fields only a component needs.
+ * The lens kind's contract: what every lens exports — a text lens from
+ * `lenses/<name>/`, a machine lens from `languages/<id>/lenses/<name>/`. A
+ * lens is the component kind of study utility, in two forms: `Lens`, over the
+ * JavaScript embodiment — `Gateable` (its structural view) extended with the
+ * fields only a component needs — and `GenericLens`, over the embodiment
+ * spine's generic embodiment, which each language extends with its own facts.
  *
  * Region docs: ./README.md (kind mechanics) · ./DOCS.md (architecture).
  * The package glossary (../README.md) owns the shared vocabulary.
@@ -13,6 +16,12 @@ import type {
 	Embodiment,
 	Gateable,
 } from '../../languages/js/embodiments/js/types.js';
+import type {
+	Applicability,
+	Embodiment as GenericEmbodiment,
+	PhaseName,
+	Snippet,
+} from '../embodiments/types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Configuration
@@ -128,4 +137,76 @@ export type Lens = Gateable & {
 	readonly recommend?: (
 		embodiment: Embodiment,
 	) => ReadonlyArray<Recommendation>;
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The generic form
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * What a generic-form lens's main component receives: the snippet, the active
+ * embodiment where a module built one, and the resolved configuration.
+ *
+ * @remarks
+ * The pair the embodiment spine routes to every consumer, plus the
+ * configuration. All three keys are always present, and all three arrive
+ * frozen: `embodiment` is `undefined` when no module opted in — a value, never
+ * a missing key — so a host passes it explicitly. Its `facts` are opaque; a
+ * lens opens them only through its own language module's guard, re-narrowing
+ * wherever they cross a function boundary. `snippet` is the snippet as the
+ * host settled it: resolved beside an embodiment, as listed when none was
+ * built.
+ */
+export type GenericLensProperties = {
+	readonly snippet: Snippet;
+	readonly embodiment: GenericEmbodiment | undefined;
+	readonly config: LensConfig;
+};
+
+/**
+ * The generic form of the lens kind: a lens over the embodiment spine's
+ * generic embodiment, which each language extends with its own facts behind
+ * its module's guard.
+ *
+ * @remarks
+ * The same component kind as {@link Lens} — a name, a learner label, a gate,
+ * an optional phase declaration, a main component and an optional
+ * configuration factory, with the same totality: `main` may assume this
+ * lens's applicability held over the pair it receives. Two fields differ in
+ * what they read. The gate is the spine's consumer applicability, over the
+ * snippet and the active embodiment where one was built, so a language-bound
+ * lens answers `false` to every other module's embodiment. A phase name is
+ * the active module's, or `source`, the orchestrator's own station, which a
+ * machine lens may declare too.
+ *
+ * No `recommend`: a {@link Recommendation} names a lens of the JavaScript
+ * form, and ranking proposals across both forms belongs to an orchestrator
+ * that mounts both. The live orchestrator mounts the JavaScript form only; a
+ * generic-form lens is mounted by its host.
+ */
+export type GenericLens = {
+	/** The lens's identity within the kind, as {@link Lens}'s `name`. */
+	readonly name: string;
+	/**
+	 * What a learner reads where this lens is offered. The same rule as
+	 * {@link Lens}'s `label`: no contract vocabulary, authored by the lens.
+	 */
+	readonly label: string;
+	/**
+	 * Whether this lens serves the snippet and the active embodiment — cheap,
+	 * pure and synchronous, opening the facts only through the module's guard.
+	 */
+	readonly applicability: Applicability;
+	/**
+	 * Declared phase(s): the active module's phase names, or `source`. Absent =
+	 * panel-excluded: the lens mounts only by explicit request.
+	 */
+	readonly phase?: PhaseName | ReadonlyArray<PhaseName>;
+	/** The React component — a thin wrapper over the lens's pure core. */
+	readonly main: ComponentType<GenericLensProperties>;
+	/**
+	 * Pure factory, as {@link Lens}'s `config`: the cascade's merged overrides
+	 * in, the complete configuration out, defaults inside.
+	 */
+	readonly config?: (overrides?: Partial<LensConfig>) => LensConfig;
 };

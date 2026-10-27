@@ -199,6 +199,32 @@ describe('pickFreshNames', () => {
 			).toBe(true);
 		});
 	});
+
+	describe('breadth: no third throw on a flat input (DOCS: exactly two throws)', () => {
+		it('10,000 names with nothing avoided → 10,000 names', () => {
+			expect(
+				pickFreshNames('x', 10_000, collectLeaves([]), {
+					kind: 'copied',
+					sexp: 'a',
+					from: '$.0',
+					flag: null,
+				}),
+			).toHaveLength(10_000);
+		});
+
+		it('x, x1 … x9999 all written → x10000', () => {
+			expect(
+				pickFreshNames('x', 1, collectLeaves([]), {
+					kind: 'copied',
+					sexp: Array.from({ length: 10_000 }, (_, index) =>
+						index === 0 ? 'x' : `x${index}`,
+					),
+					from: '$.0',
+					flag: null,
+				}),
+			).toStrictEqual(['x10000']);
+		});
+	});
 });
 
 // WHY an ordinary avoid record here: a null-prototype one would fail toStrictEqual

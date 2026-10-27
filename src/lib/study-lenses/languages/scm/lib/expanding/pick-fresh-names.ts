@@ -32,23 +32,21 @@ export default function pickFreshNames(
 	form: Piece,
 ): readonly string[] {
 	const written = collectLeaves([form]);
+	const wanted = Math.max(count, 0);
+	// Each blocked candidate is a distinct key of `avoid` or `written`, so the
+	// first `wanted` free ones sit within this many — a flat search, no recursion.
+	const searched =
+		wanted + Object.keys(avoid).length + Object.keys(written).length;
 
-	return Object.freeze(takeFrom(0, count, []));
-
-	function takeFrom(
-		index: number,
-		missing: number,
-		taken: readonly string[],
-	): readonly string[] {
-		if (missing < 1) {
-			return taken;
-		}
-		const candidate = index === 0 ? stem : `${stem}${index}`;
-		const isFree =
-			!Object.hasOwn(avoid, candidate) && !Object.hasOwn(written, candidate);
-
-		return isFree
-			? takeFrom(index + 1, missing - 1, [...taken, candidate])
-			: takeFrom(index + 1, missing, taken);
-	}
+	return Object.freeze(
+		Array.from({ length: searched }, (_, index) =>
+			index === 0 ? stem : `${stem}${index}`,
+		)
+			.filter(
+				(candidate) =>
+					!Object.hasOwn(avoid, candidate) &&
+					!Object.hasOwn(written, candidate),
+			)
+			.slice(0, wanted),
+	);
 }

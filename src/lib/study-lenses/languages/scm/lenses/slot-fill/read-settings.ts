@@ -1,4 +1,5 @@
 import type { LensConfig } from '../../../../contracts/lenses/types.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 
 import type Settings from './types/settings.js';
 
@@ -24,7 +25,57 @@ import type Settings from './types/settings.js';
  * four keys, frozen.
  */
 export default function readSettings(
-	_overrides?: Partial<LensConfig>,
+	overrides: Partial<LensConfig> = {},
 ): Settings {
-	throw new Error('readSettings: not implemented');
+	return freezeInPlace({
+		fraction: readOwn(overrides, 'fraction', isFraction, DEFAULTS.fraction),
+		decoys: readOwn(overrides, 'decoys', isDecoyCount, DEFAULTS.decoys),
+		showSource: readOwn(
+			overrides,
+			'showSource',
+			isBoolean,
+			DEFAULTS.showSource,
+		),
+		seed: readOwn(overrides, 'seed', isSeed, DEFAULTS.seed),
+	} satisfies Settings);
+}
+
+const DEFAULTS: Settings = freezeInPlace({
+	fraction: 0.5,
+	decoys: 0,
+	showSource: false,
+	seed: 1,
+} satisfies Settings);
+
+// An own key only: an inherited one is not something the host gave.
+function readOwn<Value>(
+	overrides: Partial<LensConfig>,
+	key: keyof Settings,
+	isUsable: (value: unknown) => value is Value,
+	fallback: Value,
+): Value {
+	if (!Object.hasOwn(overrides, key)) return fallback;
+	const given: unknown = overrides[key];
+	return isUsable(given) ? given : fallback;
+}
+
+function isFraction(value: unknown): value is number {
+	return (
+		typeof value === 'number' &&
+		Number.isFinite(value) &&
+		value >= 0 &&
+		value <= 1
+	);
+}
+
+function isDecoyCount(value: unknown): value is number {
+	return typeof value === 'number' && Number.isInteger(value) && value >= 0;
+}
+
+function isSeed(value: unknown): value is number {
+	return typeof value === 'number' && Number.isSafeInteger(value);
+}
+
+function isBoolean(value: unknown): value is boolean {
+	return typeof value === 'boolean';
 }

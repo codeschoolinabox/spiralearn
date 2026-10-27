@@ -30,7 +30,7 @@ const overrides = () =>
 		)
 		.map((record) => record as Partial<LensConfig>);
 
-describe.skip('readSettings — properties', () => {
+describe('readSettings — properties', () => {
 	it('every fraction it gives is a finite number from 0 to 1', () => {
 		fc.assert(
 			fc.property(overrides(), (given) => {

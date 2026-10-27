@@ -8,7 +8,7 @@ const DEFAULTS = { fraction: 0.5, decoys: 0, showSource: false, seed: 1 };
 const read = (overrides: Record<string, unknown>) =>
 	readSettings(overrides as Partial<LensConfig>);
 
-describe.skip('readSettings', () => {
+describe('readSettings', () => {
 	describe('Zero — nothing given', () => {
 		it('gives every default with no overrides', () => {
 			expect(readSettings()).toEqual(DEFAULTS);
@@ -110,6 +110,10 @@ describe.skip('readSettings', () => {
 				seed: 9,
 			};
 			expect(readSettings(overrides)).not.toBe(overrides);
+		});
+
+		it('is a new object each time even with nothing given', () => {
+			expect(readSettings()).not.toBe(readSettings());
 		});
 
 		it('leaves the overrides unchanged and unfrozen', () => {

@@ -1,7 +1,15 @@
-import type { SkimResult } from '../skimming/types.js';
+import cloneAndFreeze from '../../../../lib/utils/clone-and-freeze.js';
+import type { Sexp, SkimResult } from '../skimming/types.js';
 
+import collectLeaves from './collect-leaves.js';
+import expandSexp from './expand-sexp.js';
+import projectPieces from './project-pieces.js';
+import RULE_NAMES from './rule-names.js';
+import type CopiedPiece from './types/copied-piece.js';
 import type ExpandOptions from './types/expand-options.js';
 import type ExpandResult from './types/expand-result.js';
+import type RuleName from './types/rule-name.js';
+import type WalkContext from './types/walk-context.js';
 
 /**
  * Expand a skimmed Scheme program by hand, as R7RS writes the derived forms —
@@ -64,8 +72,82 @@ import type ExpandResult from './types/expand-result.js';
  *   macro set.
  */
 export default function expand(
-	_skimmed: SkimResult,
-	_options: ExpandOptions = {},
+	skimmed: SkimResult,
+	options: ExpandOptions = {},
 ): ExpandResult {
-	throw new Error('not implemented');
+	if (!isSkimResult(skimmed)) {
+		throw new TypeError('expand: the argument is not a skim result');
+	}
+	const { forms } = options;
+	if (forms !== undefined && !isRuleNames(forms)) {
+		throw new TypeError('expand: forms is not an array of rule names');
+	}
+
+	if (skimmed.failures.length > 0) {
+		return Object.freeze({
+			ok: false,
+			failures: cloneAndFreeze(skimmed.failures),
+		});
+	}
+
+	const pieces = skimmed.tree.map((sexp, index) => toCopiedPiece(sexp, index));
+	const context: WalkContext = Object.freeze({
+		avoid: collectLeaves(pieces),
+		forms: admittedForms(forms ?? RULE_NAMES),
+	});
+	const walked = pieces.map((piece) => expandSexp(piece, context));
+
+	return Object.freeze({ ok: true, ...projectPieces(walked) });
+}
+
+/** An object with a boolean `ok`, an array `failures` and a tree of strings and arrays. */
+function isSkimResult(value: unknown): value is SkimResult {
+	if (typeof value !== 'object' || value === null) {
+		return false;
+	}
+	const { ok, failures, tree } = value as Record<string, unknown>;
+
+	return (
+		typeof ok === 'boolean' && Array.isArray(failures) && isElementTree(tree)
+	);
+}
+
+/** An array holding, at every depth, only strings and arrays. */
+function isElementTree(tree: unknown): tree is readonly Sexp[] {
+	return (
+		Array.isArray(tree) &&
+		(tree as readonly unknown[]).every(
+			(node) => typeof node === 'string' || isElementTree(node),
+		)
+	);
+}
+
+/** An array whose every entry, a hole included, names a rule of the macro set. */
+function isRuleNames(forms: unknown): forms is readonly RuleName[] {
+	return (
+		Array.isArray(forms) &&
+		[...(forms as readonly unknown[])].every((name) =>
+			(RULE_NAMES as readonly unknown[]).includes(name),
+		)
+	);
+}
+
+/** The form at index `index` of the tree, held whole at its input path. */
+function toCopiedPiece(sexp: Sexp, index: number): CopiedPiece {
+	return Object.freeze({
+		kind: 'copied',
+		sexp,
+		from: `$.${index}`,
+		flag: null,
+	});
+}
+
+/** A frozen null-prototype record holding `true` under each admitted name. */
+function admittedForms(names: readonly RuleName[]): WalkContext['forms'] {
+	return Object.freeze(
+		Object.assign(
+			Object.create(null) as Record<string, true>,
+			Object.fromEntries(names.map((name) => [name, true as const])),
+		),
+	);
 }

@@ -7,7 +7,15 @@ import expand from '../expand.js';
 import type ExpandOptions from '../types/expand-options.js';
 import type RuleName from '../types/rule-name.js';
 
-describe.skip('expand', () => {
+/** An array of length 2 whose first slot is a hole and whose second is `and`. */
+function withHole(): string[] {
+	const forms: string[] = [];
+	forms[1] = 'and';
+
+	return forms;
+}
+
+describe('expand', () => {
 	describe('zero: an empty program', () => {
 		it('an empty program → an empty tree, no flags', () => {
 			expect(expand(skim(''))).toMatchObject({ ok: true, tree: [], flags: [] });
@@ -36,6 +44,10 @@ describe.skip('expand', () => {
 			[
 				'an object deep in the tree',
 				{ ok: true, failures: [], tree: [['a', {}]] },
+			],
+			[
+				'a function carrying ok, failures and tree',
+				Object.assign(() => 0, { ok: true, failures: [], tree: [] }),
 			],
 			['a skimCons tree holding a proper list', skimCons('(a b)')],
 			[
@@ -74,6 +86,7 @@ describe.skip('expand', () => {
 			['forms not an array', 'let'],
 			['forms a Set', new Set(['and'])],
 			['forms null (present, not undefined)', null],
+			['forms with a hole before a good name', withHole()],
 		])('forms: %s → TypeError', (_label, forms) => {
 			expect(() =>
 				expand(skim('(let ((x 1)) x)'), {
@@ -87,6 +100,12 @@ describe.skip('expand', () => {
 				expand(skim('(a'), {
 					forms: ['lett'] as unknown as readonly RuleName[],
 				}),
+			).toThrow(TypeError);
+		});
+
+		it('a skim with failures and a hole in forms → TypeError (a hole is not a name)', () => {
+			expect(() =>
+				expand(skim('(a'), { forms: withHole() as readonly RuleName[] }),
 			).toThrow(TypeError);
 		});
 

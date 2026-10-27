@@ -118,7 +118,7 @@ function anyProgramArbitrary(): fc.Arbitrary<readonly Sexp[]> {
 	return fc.array(node, { maxLength: 3 });
 }
 
-describe.skip('expand — properties', () => {
+describe('expand — properties', () => {
 	it('a program with nothing to expand comes back deep-equal, each node its own origin, no flags', () => {
 		fc.assert(
 			fc.property(plainProgramArbitrary(), (program) => {

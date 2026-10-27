@@ -1,4 +1,5 @@
 import type { Embodiment } from '../../../../contracts/embodiments/types.js';
+import schemeModule from '../../embodiments/scm/index.js';
 import type { SkimResult } from '../../lib/skimming/types.js';
 
 /**
@@ -14,7 +15,13 @@ import type { SkimResult } from '../../lib/skimming/types.js';
  * state. The guard is read from the Scheme module object.
  */
 export default function readSkim(
-	_embodiment: Embodiment | undefined,
+	embodiment: Embodiment | undefined,
 ): SkimResult {
-	throw new Error('readSkim: not implemented');
+	const facts: unknown = embodiment?.facts;
+	if (!schemeModule.guard(facts)) {
+		throw new TypeError(
+			'slot-fill readSkim: no embodiment, or facts that are not the Scheme module’s; call behind applicability',
+		);
+	}
+	return facts.skim;
 }

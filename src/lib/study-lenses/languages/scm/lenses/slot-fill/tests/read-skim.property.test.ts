@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import skim from '../../../lib/skimming/skim.js';
 import readSkim from '../read-skim.js';
 
-describe.skip('readSkim — properties', () => {
+describe('readSkim — properties', () => {
 	it('returns the very skim a Scheme embodiment holds, whatever the source', () => {
 		fc.assert(
 			fc.property(fc.string({ unit: 'binary', maxLength: 40 }), (source) => {

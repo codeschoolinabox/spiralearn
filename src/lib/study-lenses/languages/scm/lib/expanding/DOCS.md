@@ -23,9 +23,10 @@ frozen, and passed down.
    result and the options. A call whose argument is not a skim result of the
    element shape — `ok` a boolean, `failures` an array, a tree of strings and
    arrays only, which a `skimCons` tree holding any proper list is not — or
-   whose admitted forms name a rule outside the macro set, throws. A skim with
-   any failure is refused: the result carries its failures and no tree. Output:
-   an ok skim and the admitted rules.
+   whose admitted forms are present but not an array, or name a rule outside the
+   macro set, throws; the whole guard runs before the refusal. A skim with any
+   failure is refused: the result carries a deep frozen copy of its failures and
+   no tree. Output: an ok skim and the admitted rules.
 
 2. **Prepare** (sync, pure) — input: the ok skim. Every leaf the input wrote is
    gathered once, as the names a fresh name must avoid; each form is held as a
@@ -70,7 +71,7 @@ frozen, and passed down.
 ```mermaid
 flowchart TD
     S[("skim result<br/>tree + spans + failures")] --> G{"any skim failure?"}
-    G -->|"yes · refuse, pure"| R[("refusal<br/>the skim's failures, no tree")]
+    G -->|"yes · refuse, pure"| R[("refusal<br/>a deep frozen copy of the skim's failures, no tree")]
     G -->|"no · hold each form whole at its input path, pure"| P[("input forms as copied pieces")]
     G -.->|"no · every input leaf, once — the names a fresh name avoids"| C[("walk context<br/>avoided names + admitted rules, frozen")]
     P -->|"walk top-down, pure, recursive —<br/>admitted derived forms rewritten to a fixed point before descending;<br/>kernel forms by shape, other derived forms by position;<br/>quoted data untouched, quasiquote by level;<br/>unknown or malformed forms passed verbatim and flagged"| E[("expanded pieces<br/>copied subtrees by reference,<br/>introduced nodes naming their rule and written form")]
@@ -84,9 +85,10 @@ expand it reports as a flag beside an expansion, never as a refusal.
 
 ## Structural constraints
 
-- **Pure, with exactly two throws, both at the entry**: a call that is not a
-  skim result, and an admitted form outside the macro set. Every fact about the
-  program is a returned value.
+- **Pure, with exactly two deliberate throws, both at the entry** (the call
+  stack's own limit aside, README § Stated limits): a call that is not a skim
+  result, and an admitted-forms option that is not an array of names in the
+  macro set. Every fact about the program is a returned value.
 - **Reads no characters.** A leaf is compared as a whole string with the lists
   and the templates' keywords; nothing slices or classifies it.
 - **The output keeps skimming's shape.** Strings and arrays only, abbreviations
@@ -99,9 +101,9 @@ expand it reports as a flag beside an expansion, never as a refusal.
   that recurse into code as parameters; no file imports either back. No lint
   rule enforces this — the review checks the imports.
 - **Fresh names are local.** A rewrite's fresh names avoid the input's leaves
-  and the leaves of the form it rewrites, which holds every name introduced
-  above it, so no introduced binder captures a reference the source wrote or an
-  earlier rewrite introduced.
+  and the leaves of the form it rewrites, which holds every introduced reference
+  it encloses, so no introduced binder captures a reference the source wrote or
+  an earlier rewrite introduced.
 - **Each rewrite terminates by a measure its JSDoc states** — fewer clauses,
   operands or bindings, or a step down from `do` and named `let` to `letrec` to
   `let` to `lambda`, or a non-leaf `case` key bound to a leaf.

@@ -99,14 +99,15 @@ no barrel file.
 - **origin** — where a node came from: a copied node's own input path, or an
   introduced node's written form's input path and the rule that minted it.
   **provenance** — every output node's origin, keyed by its output path. It is
-  not one-to-one: named `let`'s name and `do`'s variables are copied twice, so
-  two output nodes can share an origin.
+  not one-to-one: every node one rewrite introduces shares that rewrite's
+  origin, and a copied node can be placed more than once — named `let`'s name, a
+  `do` variable, a `letrec` or `letrec*` variable, a leaf `case` key — so
+  several output nodes can share an origin.
 - **fresh name** — a binder a rule introduces (`or`'s temporary, `do`'s loop): a
   stem plus the smallest suffix whose resulting name occurs neither as any input
   leaf nor in the form being rewritten — the empty suffix first, then `1`, `2`,
-  … (`x`, `x1`, …), the human's answer of 2026-10-24
-  ([`pick-fresh-names.ts`](./pick-fresh-names.ts)). No stem spells an introduced
-  free name (`not`, `memv`, `<undefined>`).
+  … (`x`, `x1`, …) ([`pick-fresh-names.ts`](./pick-fresh-names.ts)). No stem
+  spells an introduced free name (`not`, `memv`, `<undefined>`).
 - **refusal** — the answer to a skim with failures: no tree, a deep frozen copy
   of the skim's failures handed back.
 - **piece** — internal: one node of a tree being expanded, with its origin —
@@ -123,20 +124,22 @@ In: a [`SkimResult`](../skimming/types.ts) and, optionally,
 - **refused** (`ok: false`) — a deep frozen copy of the skim's `failures`: a new
   array of new failure records, each with a new copy of its span, deep-equal to
   the skim's and frozen at every depth, while the skim's own array, failures and
-  spans are left as they were; and no tree. The human chose the deep copy on
-  2026-10-25.
+  spans are left as they were; and no tree.
 
 Everything published is frozen and JSON. An expansion copies no span: a consumer
 reads `spans[origin.from]` from the skim it passed in. A refusal's failures
 carry their spans, copied.
 
-Two throws, both a fault in the calling program: an argument that is not a skim
-result of the element shape — an object whose `ok` is a boolean, whose
-`failures` is an array and whose `tree` holds only strings and arrays — and a
-`forms` entry outside the macro set. A `skimCons` result is refused this way
-whenever its tree holds a proper list, whose terminator is `null`; one holding
-only leaves and dotted pairs passes the guard and is read as element arrays — a
-stated limit, since the two shapes cannot be told apart there.
+Two deliberate throws, both a `TypeError` for a fault in the calling program,
+both checked before any refusal: an argument that is not a skim result of the
+element shape — an object whose `ok` is a boolean, whose `failures` is an array
+and whose `tree` holds only strings and arrays, a hole (a missing array entry)
+being neither — and a `forms` option that is present but not an array, or holds
+an entry outside the macro set (a hole counting as one). A `skimCons` result is
+refused this way whenever its tree holds a proper list, whose terminator is
+`null`; one holding only leaves and dotted pairs passes the guard and is read as
+element arrays — a stated limit, since the two shapes cannot be told apart
+there.
 
 The published tree shares no array with the input: the projection builds every
 branch it publishes, so a caller's unfrozen skim cannot reach into the result.
@@ -146,7 +149,8 @@ branch it publishes, so a caller's unfrozen skim cannot reach into the result.
 **Owns**: the rewrites and their templates; recognising kernel, derived and
 unknown heads; the shape check that decides malformed; quasiquote's unquote
 levels (R7RS 4.2.8) — code at level zero is expanded, everything else stays as
-written; fresh names; provenance; refusal.
+written, but for the dotted unquote ([§ Stated limits](#stated-limits)); fresh
+names; provenance; refusal.
 
 **Excludes**: evaluating; printing or layout (a drawing's); reading characters;
 `syntax-rules` and every keyword on the unknown list; hygiene beyond fresh
@@ -186,7 +190,13 @@ binders; stepping one rewrite at a time; repairing a broken skim.
   formed; with no bindings, `letrec` is `(let () body …)` alone, since the
   template's inner `let` would have no body.
 - **The walk recurses.** Input nesting and output nesting — an _n_-clause `cond`
-  nests _n_ deep — are bounded by the call stack.
+  nests _n_ deep — are bounded by the call stack, and so is the guard: a tree
+  that contains itself, which no skim builds, overflows the stack rather than
+  throwing the guard's `TypeError`.
+- **The dotted unquote stays template.** Inside a quasiquote, an `unquote` or
+  `,` leaf in the middle of a list — `(a unquote x)`, which skimming keeps apart
+  from `(a . ,x)` — is a leaf like any other, so its neighbour is not expanded
+  as code; R7RS § 4.2.8 reads it as `(a . ,x)`.
 - **A binder may be any leaf but `.`.** Leaves are never classified, so
   `(let ((1 2)) 1)` passes its shape check.
 - **Duplicate binders are not checked**: `(lambda (x x) x)`,

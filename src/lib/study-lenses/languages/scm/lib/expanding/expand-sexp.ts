@@ -1,5 +1,21 @@
+import expandBody from './expand-body.js';
+import expandQuasiquote from './expand-quasiquote.js';
+import itemsOf from './items-of.js';
+import KERNEL_HEADS from './kernel-heads.js';
+import leafTextOf from './leaf-text-of.js';
+import mintBranch from './mint-branch.js';
+import pickRule from './pick-rule.js';
+import QUASIQUOTE_HEADS from './quasiquote-heads.js';
+import REWRITE_TABLE from './rewrite-table.js';
+import type CopiedPiece from './types/copied-piece.js';
+import type FlagReason from './types/flag-reason.js';
+import type Origin from './types/origin.js';
 import type Piece from './types/piece.js';
+import type RuleName from './types/rule-name.js';
 import type WalkContext from './types/walk-context.js';
+import UNKNOWN_KEYWORDS from './unknown-keywords.js';
+import walkKernel from './walk-kernel.js';
+import walkPositions from './walk-positions.js';
 
 /**
  * Expand one sexp to completion: rewrite an admitted derived form to a fixed
@@ -58,9 +74,92 @@ import type WalkContext from './types/walk-context.js';
  * result of any well-formed derived form holds no rule keyword in head
  * position outside quoted data.
  */
-export default function expandSexp(
-	_piece: Piece,
-	_context: WalkContext,
+export default function expandSexp(piece: Piece, context: WalkContext): Piece {
+	const items = itemsOf(piece);
+	if (items === null) {
+		return leafTextOf(piece) === DOT ? flagged(piece, 'malformed') : piece;
+	}
+	const rule = pickRule(piece);
+	if (rule !== null) {
+		return expandByRule(piece, rule, context);
+	}
+	const head = headKeyOf(items);
+	const quasiquoteRole = QUASIQUOTE_HEADS[head];
+	if (quasiquoteRole === 'quasiquote') {
+		return expandQuasiquote(piece, context, expandSexp);
+	}
+	if (quasiquoteRole === 'unquote') {
+		return flagged(piece, 'malformed');
+	}
+	if (KERNEL_HEADS[head] === true) {
+		return walkKernel(piece, context, expandSexp, expandBody);
+	}
+	if (UNKNOWN_KEYWORDS[head] === true) {
+		return flagged(piece, 'unknown-keyword');
+	}
+	return expandApplication(piece, items, context);
+}
+
+const DOT = '.';
+
+/** A rule's form: rewritten to a fixed point when admitted, else by position. */
+function expandByRule(
+	piece: Piece,
+	rule: RuleName,
+	context: WalkContext,
 ): Piece {
-	throw new Error('not implemented');
+	if (!Object.hasOwn(context.forms, rule)) {
+		return walkPositions(piece, rule, context, expandSexp, expandBody);
+	}
+	// pickRule never names scan-out, which no head selects
+	const rewritten = REWRITE_TABLE[rule as Exclude<RuleName, 'scan-out'>](
+		piece,
+		context.avoid,
+	);
+	return rewritten === null
+		? flagged(piece, 'malformed')
+		: expandSexp(rewritten, context);
+}
+
+/** Every item expanded, the head included; the same piece when none changed. */
+function expandApplication(
+	piece: Piece,
+	items: readonly Piece[],
+	context: WalkContext,
+): Piece {
+	if (items.some((item) => leafTextOf(item) === DOT)) {
+		return flagged(piece, 'malformed');
+	}
+	const expanded = items.map((item) => expandSexp(item, context));
+	return expanded.every((item, index) => item === items[index])
+		? piece
+		: mintBranch(expanded, writtenOrigin(piece));
+}
+
+/**
+ * The key a branch's head looks up by: the text of its first item when that is
+ * a leaf. A headless branch stringifies to "null", a key no table spells.
+ */
+function headKeyOf(items: readonly Piece[]): string {
+	const [first] = items;
+	return String(first === undefined ? null : leafTextOf(first));
+}
+
+/** The origin of the written form the piece stands for. */
+function writtenOrigin(piece: Piece): Origin {
+	return piece.kind === 'copied'
+		? { from: piece.from, rule: null }
+		: piece.origin;
+}
+
+/** A copied piece comes back flagged; any other piece comes back as it is. */
+function flagged(piece: Piece, reason: FlagReason): Piece {
+	return piece.kind === 'copied'
+		? Object.freeze({
+				kind: 'copied',
+				sexp: piece.sexp,
+				from: piece.from,
+				flag: reason,
+			} satisfies CopiedPiece)
+		: piece;
 }

@@ -44,7 +44,7 @@ function expandFlags(source: string, forms?: readonly RuleName[]): unknown {
 	]).flags;
 }
 
-describe.skip('expandSexp', () => {
+describe('expandSexp', () => {
 	describe('1. a leaf', () => {
 		it.each([['x'], ['#t'], ['"a b"'], ['toString']])(
 			'%s → the same piece',
@@ -383,7 +383,7 @@ describe.skip('expandSexp', () => {
 			expect(expandTree(source)).toStrictEqual(tree);
 		});
 
-		it.each([['()'], ['(f a b)'], ['(toString a)'], ['((g) a)']])(
+		it.each([['()'], ['(f a b)'], ['(toString a)'], ['((g) a)'], ['(null a)']])(
 			'%s, nothing to expand → the same piece',
 			(source) => {
 				const form = copiedForm(source);
@@ -466,6 +466,48 @@ describe.skip('expandSexp', () => {
 				]).provenance['$.0'],
 			).toStrictEqual({ from: '$.0', rule: 'let' });
 		});
+	});
+
+	describe('the context reaches every hand-off (JSDoc: expandSexp is the walk itself, handed to the walks as their expandCode)', () => {
+		const orOfAB = [['lambda', ['x1'], ['if', 'x1', 'x1', 'b']], 'a'];
+
+		it.each([
+			[
+				'walkKernel',
+				'(lambda (x) (or a b))',
+				undefined,
+				[['lambda', ['x'], orOfAB]],
+			],
+			[
+				'expandQuasiquote',
+				'`(x ,(or a b))',
+				undefined,
+				[['`', ['x', [',', orOfAB]]]],
+			],
+			[
+				'walkPositions',
+				'(let ((x (or a b))) x)',
+				['or'] as const,
+				[
+					[
+						'let',
+						[['x', ['let', [['x1', 'a']], ['if', 'x1', 'x1', 'b']]]],
+						'x',
+					],
+				],
+			],
+			[
+				'the recursion on a rewritten form',
+				'(let ((x 1)) (or a b))',
+				undefined,
+				[[['lambda', ['x'], orOfAB], '1']],
+			],
+		])(
+			'%s → the fresh name avoids x, a leaf outside the rewritten or',
+			(_handOff, source, forms, tree) => {
+				expect(expandTree(source, forms)).toStrictEqual(tree);
+			},
+		);
 	});
 
 	describe('nothing handed in is frozen or mutated', () => {

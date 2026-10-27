@@ -160,7 +160,6 @@ const RULE_KEYWORDS = new Set([
 	'when',
 	'unless',
 	'do',
-	'do',
 ]);
 
 /** The keyword heads of a tree's branches, quoted data skipped. */
@@ -174,7 +173,7 @@ function keywordHeads(node: Sexp): readonly string[] {
 	return [...own, ...node.flatMap((child) => keywordHeads(child))];
 }
 
-describe.skip('expandSexp — properties', () => {
+describe('expandSexp — properties', () => {
 	it('a program of applications, kernel forms and leaves comes back as the given piece', () => {
 		fc.assert(
 			fc.property(kernelProgramArbitrary(), fc.boolean(), (sexp, admitted) => {

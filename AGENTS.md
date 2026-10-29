@@ -631,9 +631,9 @@ Quick reference:
 - **Pass the `review` dial's model** — `opus` unless the human sets another — as
   the `model` parameter of every review spawn: the registered `reviewer` carries
   no model pin, so without it a review would inherit the spawning session's
-  model. Validators and any checker a brief adds before a review get no `model`
-  parameter and inherit the session's. The reasoning lives in
-  [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
+  model. The `fanout` skill § 4 launch check and any checker a brief adds before
+  a review get no `model` parameter and inherit the session's. The reasoning
+  lives in [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
 - Reviews are mandatory. Only the human can skip; the implementing agent never
   skips on its own. **Skip-resistance rule**: when you catch yourself reasoning
   about why this particular case doesn't need a review, that reasoning is the

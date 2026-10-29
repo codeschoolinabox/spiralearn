@@ -1483,8 +1483,9 @@ In the
 > and any checker a brief adds before a review — so the paragraphs below on a
 > downgrade ("The guarantee above …", "AR-2 has no equivalent trigger", "two
 > cheaper judgment reviews") now speak of those spawns and of the session's own
-> work, not of its reviews. The roster check fails a `model:` line in the
-> reviewer other than `inherit`
+> work, not of its reviews; the full review a downgrade fires still guards that
+> work, written below the tier its plan assumed. The roster check fails a
+> `model:` line in the reviewer other than `inherit`
 > ([scripts/README.md § Scope of each check](./scripts/README.md#scope-of-each-check)).
 > Read its `ceremony` as the dials: the session's model is yours to name and a
 > dial is not.

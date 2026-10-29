@@ -1121,40 +1121,40 @@ that section gives the lookups.
   property teeth to checklist 4. How you work with it: the `review` dial is
   yours, and names the model every review runs on; every review runs on a fresh
   reviewer, since paired reviews in the trial found the fresh reviewer catching
-  29 IMPORTANT findings the author's own run missed, and the author's run none
-  the reviewer missed — its own finds MINOR or below; a PAUSE from any node
-  comes to you. Outside Phase 0 a commit's own review also runs checklist 2
-  where the commit changes a sketch or the types, 3 where it brings a test live
-  and 4 over its code, in the same spawn, because one reader across the commit's
-  kinds of artifact sees the seams between them, where a separate spawn for each
-  extra check costs a spawn per check on a small fix — what it saves is for the
-  trial to measure; a checklist the node already runs is not run twice. They run
-  in the node's own fresh review, on your `review` dial's model. The test check
-  now comes after the code is written, in the commit's review, not before it:
-  what it reads is the test that shipped. A mutant a fresh checklist-4 reviewer
-  proves equivalent — by a differential run or a stated argument — no longer
-  comes to you: it is named with its proof in the worker's DONE and the ledger,
-  and only an unproven or contested one does, your rule, after equivalence asks
-  had been reaching you about mutants a reviewer had already proven. Not yet
-  ruled: the `signal:` line's form, and its writing by hand until a script
-  prints it; the bundle, until then, as the pasted commands and their summary
-  lines; a split full review taking the worst of its verdicts, with one line per
-  range naming its SHAs; where several reviewers read one change, the merge
-  happening before the first fix round and the further re-verify coming after
-  it; the full review not running again over its own fix commits; whether the
-  security review reads the full review's fix commits; a `signal:` line counting
-  as open only while its failure, absent at the baseline, still occurs; a node's
-  review line naming its checklists and fresh, several as a range; one file per
-  kind of test moving with the opt-outs to checklist 2; checklist 2 checking the
-  readings the one-shot listed; checklist 2 outside Phase 0 keyed on the types
-  wherever they live, a `types/` folder or a type in a code file included; "a
-  checklist the node already runs is not run twice" as the fixed form of
-  dropping a check the node's review already covers; the review line naming the
-  node's checklist first and the added ones after, in parentheses; checklist 3
-  outside Phase 0 reading the test strategy challenge whole in place of its four
-  checks; checklist 4 outside Phase 0 reading its first, second, fifth and last
-  bullets only, and checklist 2 its first four; the dispatcher naming an absent
-  input for any added checklist, not only the sketch's; the PAUSE default for an
+  IMPORTANT findings the author's own run missed, and none the other way [read:
+  the design file's row S4b-R281]; a PAUSE from any node comes to you. Outside
+  Phase 0 a commit's own review also runs checklist 2 where the commit changes a
+  sketch or the types, 3 where it brings a test live and 4 over its code, in the
+  same spawn, because one reader across the commit's kinds of artifact sees the
+  seams between them, where a separate spawn for each extra check costs a spawn
+  per check on a small fix — what it saves is for the trial to measure; a
+  checklist the node already runs is not run twice. They run in the node's own
+  fresh review, on your `review` dial's model. The test check now comes after
+  the code is written, in the commit's review, not before it: what it reads is
+  the test that shipped. A mutant a fresh checklist-4 reviewer proves equivalent
+  — by a differential run or a stated argument — no longer comes to you: it is
+  named with its proof in the worker's DONE and the ledger, and only an unproven
+  or contested one does, your rule, after equivalence asks had been reaching you
+  about mutants a reviewer had already proven. Not yet ruled: the `signal:`
+  line's form, and its writing by hand until a script prints it; the bundle,
+  until then, as the pasted commands and their summary lines; a split full
+  review taking the worst of its verdicts, with one line per range naming its
+  SHAs; where several reviewers read one change, the merge happening before the
+  first fix round and the further re-verify coming after it; the full review not
+  running again over its own fix commits; whether the security review reads the
+  full review's fix commits; a `signal:` line counting as open only while its
+  failure, absent at the baseline, still occurs; a node's review line naming its
+  checklists and fresh, several as a range; one file per kind of test moving
+  with the opt-outs to checklist 2; checklist 2 checking the readings the
+  one-shot listed; checklist 2 outside Phase 0 keyed on the types wherever they
+  live, a `types/` folder or a type in a code file included; "a checklist the
+  node already runs is not run twice" as the fixed form of dropping a check the
+  node's review already covers; the review line naming the node's checklist
+  first and the added ones after, in parentheses; checklist 3 outside Phase 0
+  reading the test strategy challenge whole in place of its four checks;
+  checklist 4 outside Phase 0 reading its first, second, fifth and last bullets
+  only, and checklist 2 its first four; the dispatcher naming an absent input
+  for any added checklist, not only the sketch's; the PAUSE default for an
   uncommitted change kept to checklist 4 outside Phase 0, not step 9; in
   DEV.md's sandbox cycle, the commit's own review placed after the 🔍
   checkpoint, so that the reviewer reads the code you saw — the order the
@@ -1237,10 +1237,10 @@ that section gives the lookups.
   pin", because a judgment-heavy review should run at least at the authoring
   model's tier ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)), and
   the dial makes that tier yours to set rather than a side effect of the
-  session's model. A small config or docs commit's review may run on a cheaper
-  model you set on the dial for it, or several such commits share one reviewer
-  where you name batching — your rule — because their spawns are the cost; the
-  agent's own judgement that a commit is small never chooses either, since that
+  session's model. Any work's reviews may run on a cheaper model you set on the
+  dial for it, or several small config or docs commits share one reviewer where
+  you name batching — your rule — because their spawns are the cost; the agent's
+  own judgement that a commit is small never chooses either, since that
   classification is the one that fails where review is needed, so a dial or a
   batch covers the commits you name, by commit, kind or path, in your own
   message: a launch prompt or brief carries it only quoted with its ruling id,
@@ -1724,13 +1724,13 @@ implementation.
   present at the parent that asserts what only that branch produces, and the
   hint list in step 5's bundle; at `tests: full`, Stryker also runs that browser
   test for the branch's mutants, unmeasured until the trial run. How you work
-  with it: the `tests` and `review` dials decide its steps and who reviews;
-  whether a change is user-visible is yours to decide in the plan, and such a
-  change reaches you as a FLAG with the action to take, the observation to
-  expect and the dev-server port; only your explicit confirmation of that
-  observation lets the worker go on — until you answer, the function waits, the
-  worker resumes with what you saw, verbatim, and a reply other than a
-  confirmation is a failure it fixes, after which you observe again; the
+  with it: the `tests` and `review` dials decide its steps and the model its
+  reviews run on; whether a change is user-visible is yours to decide in the
+  plan, and such a change reaches you as a FLAG with the action to take, the
+  observation to expect and the dev-server port; only your explicit confirmation
+  of that observation lets the worker go on — until you answer, the function
+  waits, the worker resumes with what you saw, verbatim, and a reply other than
+  a confirmation is a failure it fixes, after which you observe again; the
   tripwire brings a function to you when one signal repeats across attempts or a
   sixth reroll would start. Not yet ruled: one-shot covers a function with a
   Phase 0 suite, and a change outside Phase 0 follows DEV.md § Phase 1, its test
@@ -1742,10 +1742,7 @@ implementation.
   only; until a command runs Stryker on the browser project, which the trial run
   builds, such a function's step 8 reported to you as a FLAG naming the pair;
   each verdict's line handed to the worker; a REROLL's new attempt getting a
-  fresh reviewer; a SECURITY report getting its pass, read by step 9's one
-  reviewer, even where the orchestrator's own run does not fire, and a fix after
-  a review that read the security item reporting even where the trigger is
-  silent; the pass reading a binary-rendered path with `--text`.
+  fresh reviewer; the pass reading a binary-rendered path with `--text`.
 - [The quality bar](./.claude/skills/one-shot/SKILL.md#the-quality-bar): a
   worker is held to the function's own files — step 3 clean on them and step 4
   green — not to its whole directory, because sibling functions in one

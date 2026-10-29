@@ -431,8 +431,8 @@ dial, so an unset level is the default, `off`
 At `off` no agent security review runs unless the human asks for one: the human
 sets `diff` or `trace` for a commit, a session or a deliverable, or asks for a
 review on demand. It is not a review node or an AR: no node, no Trigger, Skip or
-Provide line and no `review` setting reaches it, and the security bullets of the
-focus areas stay in force beside it, in the reviews that read them, at
+Provide line, the `review` dial setting only its model, and the security bullets
+of the focus areas stay in force beside it, in the reviews that read them, at
 `security: off` too.
 
 ### Levels

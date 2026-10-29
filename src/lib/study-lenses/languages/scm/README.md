@@ -2,11 +2,10 @@
 
 # scm
 
-Scheme: the package's second language, the Track B campaign's, named by the id
-ruled on 2026-09-16 (`scm`, not `scheme` or `sicp`). Today it holds the
-language's reading machinery, its shapes and drawings, and a sandbox; its
-embodiment module, its levels and its machine lenses are still to come, and the
-contracts they will satisfy are in
+Scheme: the package's second language, named by its id, `scm` — never `scheme`
+or `sicp`. Today it holds the language's reading machinery, its shapes and
+drawings, a sandbox, its embodiment module and one machine lens; its levels are
+still to come. The contracts its members satisfy are in
 [`../../contracts/`](../../contracts/README.md).
 
 ## What lives here
@@ -21,12 +20,13 @@ scm/
     expanding/           a skim expanded by hand — derived forms into kernel forms, in skimming's shape
     shapes/              the shared Scheme shapes the drawings and lenses read
     lib/lexing/          the lexical seam reading and skimming share (the shelf's sub-tier)
-    lib/README.md        the sub-tier's own document (Track B's)
+    lib/README.md        the sub-tier's own document
   sandbox/               a live bench over reading, rebuilt by its dev server
-  lenses/                the language's machine lenses — none yet; the shared drawings sit beneath
+  lenses/                the language's machine lenses — slot-fill so far; the shared drawings sit beneath
+  lenses/slot-fill/      the slot-fill exercise — hide a skim's leaves, keep the brackets, put them back
   lenses/lib/drawings/   the shared Scheme drawings and their shell — eight drawings, one shell
-  embodiments/scm/       ○ Track A wave 3's hollow proof slice — one phase after source, no reader, nothing imported from the shelf (TRACK-B-LAUNCH.md B6: "Do not build it early"); Track B fills its real derivations at wave 8
-  levels/                ○ Track B's — six nested levels, six evaluators (TRACK-B-LAUNCH.md § 19.1)
+  embodiments/scm/       the Scheme embodiment module — a program's skim behind the module's mark; no phase after source yet
+  levels/                ○ six nested levels, six evaluators — none written yet
 ```
 
 - [`lib/`](./lib/README.md) — the shelf: a place for Scheme's helpers. Its
@@ -39,11 +39,17 @@ scm/
   the kernel forms they stand for, in the skim's own shape;
   [`shapes/`](./lib/shapes/README.md) holds the shared shapes; beneath them
   [`lib/lexing/`](./lib/lib/lexing/README.md) holds the lexical seam they share
-  — the shelf's sub-tier, kept as an inner `lib/` by the human's ruling ("I want
-  to keep languages' top-level tidy. let's go with an inner lib/", 2026-09-21),
-  so the doubled name is the ruling's.
+  — the shelf's sub-tier, kept as an inner `lib/` so the language's top level
+  stays tidy; the doubled name is deliberate.
 - [`sandbox/`](./sandbox/README.md) — a live bench over reading, bundled by its
   own dev server.
+- [`embodiments/scm/`](./embodiments/scm/README.md) — the Scheme embodiment
+  module: it opts in for a snippet that lists Scheme, builds the program's skim
+  as its facts behind the module's own mark, and publishes no phase after
+  `source` yet.
+- [`lenses/slot-fill/`](./lenses/slot-fill/README.md) — the slot-fill exercise,
+  the language's first machine lens: it lifts a seeded fraction of a skim's
+  leaves into a shuffled bank and judges each chip a learner puts back.
 - [`lenses/lib/drawings/`](./lenses/lib/drawings/README.md) — the shared React
   that keeps nine lenses from each painting their own picture: the shell and the
   eight drawings (arcs, boxes, icicle, pairs, rainbow, skyline, stack-scrub,
@@ -51,44 +57,39 @@ scm/
 
 ## The line, applied to Scheme
 
-The skim lens and the cons drawings are two pictures of one reading (human
-ruling 2026-09-21): the reader's first move is nesting parentheses into
-combinations (SICP 1.1.1), datums come after, so the skim lens is a **machine
-lens** — subtractive and re-interpretive on the `scm` canon — and the skimmer is
-language machinery the `scm` module publishes as an early phase (`skim` before
-`read`), never re-implemented inside a lens. The text/machine line is written
-out in [`../../lenses/README.md`](../../lenses/README.md).
+The skim lens and the cons drawings are two pictures of one reading: the
+reader's first move is nesting parentheses into combinations (SICP 1.1.1),
+datums come after, so the skim lens is a **machine lens** — subtractive and
+re-interpretive on the `scm` canon. The skim is language machinery — the skimmer
+on the language's shelf, its result carried in the embodiment module's facts, an
+internal reading of the source and not a phase — never re-implemented inside a
+lens: two lenses must not disagree about one program. The text/machine line is
+defined in the lens contract,
+[`../../contracts/lenses/`](../../contracts/lenses/README.md), and its
+operational test is in [`../../lenses/README.md`](../../lenses/README.md).
 
 ## Notional machines under this directory
 
-The `scm` canon — `languages/scm/notional-machine.md` — is unwritten; Track B's
-Phase 0 authors it, and every lens on it above is a lens on a canon to come. One
-notional machine exists here today, the reader's
+The `scm` canon — `languages/scm/notional-machine.md` — is unwritten, and every
+lens on it above is a lens on a canon to come. One notional machine exists here
+today, the reader's
 ([`lib/reading/notional-machine.md`](./lib/reading/notional-machine.md)), which
 by the inheritance rule in [`../README.md`](../README.md) is a module specifying
 its own — re-interpretive on the canon once the canon is written. The Scheme
-embodiment module, when it exists, will carry the language's execution model or
-inherit it.
+embodiment module carries no execution model yet; it will carry the language's
+or inherit it.
 
 To run what is here:
-`npx vitest run --project unit src/lib/study-lenses/languages/scm` — 22 test
-files, 911 tests at the authored follow-up (2026-09-22; re-measure, Track B
-moves fast).
+`npx vitest run --project unit src/lib/study-lenses/languages/scm`.
 
-## What its owners still hold
+## Documents that still speak from former paths
 
-The shelf, the shapes and the drawings moved here path-only under the human's
-word ("the agents building scheming/ can adjust to a path change", 2026-09-21;
-ledgered under § The layout transport, commit 7, in
-`.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md`). The
-shelf's own documents still speak from their former places — `lib/scheming/` for
-the shelf, `lenses/lib/scheme/` for the shapes, `lenses/lib/scheme-drawings/`
-for the drawings: a title `# lib/scheming/lib`, tree drawings, a ruling quoted
-with the shapes' former path — and so do Track B's dated handoffs under
-`.planning-handoffs/scheme-lens-migration/`; those are the peer sessions' to
-rewrite, with the move map they hold (ledger rows 120–122). Nothing here is
-authored by Track A beyond this file and the two container READMEs under
-`lenses/`.
+The shelf, the shapes and the drawings moved here path-only, and some of their
+own documents and code comments still name their former places — `lib/scheming/`
+for the shelf, `lenses/lib/scheme/` for the shapes,
+`lenses/lib/scheme-drawings/` for the drawings: titles, tree drawings, prose, a
+quoted rule and code comments. They are listed by
+`git grep -n -E "lib/scheming|lenses/lib/scheme/|scheme-drawings" -- src/lib/study-lenses/languages/scm`.
 
 ## Navigation
 
@@ -96,5 +97,3 @@ authored by Track A beyond this file and the two container READMEs under
 - Package: [`../../README.md`](../../README.md).
 - Contracts: [`../../contracts/`](../../contracts/README.md).
 - Sibling language: [`../js/`](../js/README.md).
-- Track B's brief:
-  `.planning-handoffs/language-agnostic-study-lenses/TRACK-B-LAUNCH.md`.

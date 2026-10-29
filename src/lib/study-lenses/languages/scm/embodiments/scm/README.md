@@ -78,9 +78,8 @@ embodiment carries; recognising them.
   them yet. The skim is not a phase: it is an internal utility — a lenient
   reading that helps a learner and a lens see the source and its cons structure
   — and the input the expander reads today [read:
-  `../../lib/expanding/README.md` on the base branch — "its input is a skim and
-  its output is a tree"]. A broken program still has a skim. ⚠ The language's
-  README ("`skim` before `read`") still describes the skim as an early phase.
+  `../../lib/expanding/README.md` — "its input is a skim and its output is a
+  tree"]. A broken program still has a skim.
 - **No conformance suite exists to register against** —
   `contracts/embodiments/tests/conformance/` is not written [measured: `git
   ls-files src/lib/study-lenses/contracts/embodiments/tests/` lists only
@@ -100,11 +99,11 @@ embodiment carries; recognising them.
   overflows the skimmer's stack on node's default stack — the ceiling is the
   engine's stack, and a browser's differs [measured: `skim` bundled with
   esbuild, node v22.18.0 — `'#;'.repeat(120000) + '(a)'` throws `RangeError`,
-  `'#;'.repeat(100000) + '(a)'` returns; between 105,000 and 110,000 relayed
-  from a review's probe]; about 200,000 quotes (`'`) before a form exhaust the
-  heap instead, which ends the page rather than throwing [relayed: a review's
-  probe, node v22.18.0]. The build lets either happen, since with no phase there
-  is no edge for the failure to ride on. Lifting the ceiling is the skimmer's.
+  `'#;'.repeat(100000) + '(a)'` returns]; about 200,000 quotes (`'`) before a
+  form exhaust the heap instead, which ends the page rather than throwing
+  [relayed: a probe on node v22.18.0, not re-measured here]. The build lets
+  either happen, since with no phase there is no edge for the failure to ride
+  on. Lifting the ceiling is the skimmer's.
 
 ## What lives here
 
@@ -114,7 +113,7 @@ scm/
   DOCS.md                   the architectural sketch and the data flow
   index.ts                  the module object — applicability, build and guard, in-file
   types/scheme-facts.ts     the facts it publishes
-  tests/                    the module's tests, through its object (written in its slice)
+  tests/                    the module's tests, through its object
 ```
 
 ## Navigation

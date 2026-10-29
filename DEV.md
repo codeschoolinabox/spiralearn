@@ -489,9 +489,12 @@ Three homes already exist; **add no new file**:
   [§ Pinned expectations](#pinned-expectations). The marker states the rule; who
   settled it, and when, is in the commits that wrote that line — a body or a
   diff.
-- > **Superseded for all work** in what a body carries: a ruling's label, its
-  > date and a few of the human's words, the body at most 250 words
+- > **Superseded for all work** in what a body carries: a ruling's id and its
+  > label, `<id> "<label>"` — the label is the human's answer verbatim, checked
+  > by the commit-msg hook where `GOVERNANCE_RULINGS_TABLE` names the table, and
+  > the ruling's date is the commit's — the body at most 250 words
   > ([the `commit` skill § Messages and bodies](./.claude/skills/commit/SKILL.md#messages-and-bodies));
+  > the human's other words stay in the campaign's ruling table as context, and
   > the removal lists and a closing commit's enumeration go in the plan file.
 
   **The commit body that applies the ruling**, for a rule in a module's
@@ -502,7 +505,7 @@ Three homes already exist; **add no new file**:
   (the third home) and whose own rulings are in the commit body too. The
   document states the rule and — but for a skill or an agent definition, whose
   reason is in HUMANS.md — why it is the right choice; the commit body carries
-  the human's words and the date
+  the ruling's id and label
   ([§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)).
   **A governance document other than HUMANS.md carries no inline citation of a
   human ruling** — `(human ruling YYYY-MM-DD)` in any of its forms: plural,
@@ -520,21 +523,21 @@ Three homes already exist; **add no new file**:
   one form — undated, beside the rule: the human's setting, rule, choice,
   exemption or accepted risk — and a rule of that kind written from now on
   carries the same sign. The sign is written only with its ruling found — the
-  citation the shed removes, or the human's words in the body of the commit that
-  writes the rule; an older rule without one is not thereby an agent's, and is
-  never signed on an agent's reading. The commit body lists the removals once
-  per file, as a class — the rule requiring them and the file — as
+  citation the shed removes, or the ruling's id and label in the body of the
+  commit that writes the rule; an older rule without one is not thereby an
+  agent's, and is never signed on an agent's reading. The plan file lists the
+  removals once per file, as a class — the rule requiring them and the file — as
   [§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)
   gives it for a module's docs. A ruling whose end-state home does not exist yet
   rides its campaign's own durable artifact — a spec, a ledger, a brief — and
-  its rule moves into that document when it is written; the campaign's closing
-  commit body enumerates what went where.
+  its rule moves into that document when it is written; the campaign's plan file
+  records what went where.
 
 - For a rule that lives in a skill or an agent definition under `.claude/`, an
   entry in [HUMANS.md § Governance rationale](./HUMANS.md#governance-rationale),
   under the skill's or agent's name and beside a link to the rule: the skill or
   agent carries the rule, HUMANS.md its reason, and the commit body that lands
-  the rule carries who ruled, when and their words — the split
+  the rule carries the ruling's id and label — the split
   [§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)
   gives a module's docs. Each entry says, per rule: why the rule is right, in
   the present tense; the human's quoted words only where they are the reason;
@@ -564,9 +567,9 @@ lists every commit that changed a line carrying them, across renames — the
 oldest wrote the line — the rule itself, the move that brought it in, or the
 reword that brought those words in — and each diff shows the line's earlier
 forms, dated citations included.
-`git log -F --grep '<a fragment of the human's words, with no quote mark>'`
-finds a ruling by its wording in a commit body; a body wraps, so the fragment
-must sit on one body line. A ruling that
+`git log -F --grep '<a ruling's id, or a fragment of its label, with no quote mark>'`
+finds the commit that applied a ruling; a body wraps, so a label's fragment must
+sit on one body line. A ruling that
 [HUMANS.md § Governance rationale](./HUMANS.md#governance-rationale) cited
 before its entry took the shape above — the human's words, or only a date — is
 in the diffs of the commits that changed the entry:
@@ -620,8 +623,8 @@ the skills and agent definitions under `.claude/`. They describe process as
 their end-state contract — as
 [§ What goes in docs vs. plans vs. handoffs](#what-goes-in-docs-vs-plans-vs-handoffs)
 says of the root ones. Their rulings follow
-[§ Ruling provenance](#ruling-provenance): who ruled and when are in the commit
-body — inline only in HUMANS.md, outside its
+[§ Ruling provenance](#ruling-provenance): the ruling's id and label are in the
+commit body — inline only in HUMANS.md, outside its
 [§ Governance rationale](./HUMANS.md#governance-rationale) entries — and the
 human's words stay quoted and attributed in a governance document only in
 HUMANS.md, where they are the reason; when a rule's section moves into a skill,
@@ -1495,7 +1498,7 @@ parameter overrides the agent definition's frontmatter, which overrides
 inheriting the spawning session's model. **Pass the `review` dial's model as the
 `model` parameter when spawning a review** — the human's dial, set per piece of
 work; the reasoning from "this commit is small" to a cheaper one is the human's,
-never yours (below), and the review line names a model other than `opus`
+never yours (below), and the settings line records it
 ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
 A context-free validator, or a checker a brief adds before a review, gets no
 `model` parameter and inherits the session's. The worker is the other way round:

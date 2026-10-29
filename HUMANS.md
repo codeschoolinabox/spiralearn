@@ -134,11 +134,11 @@ quality cliff is small or absent.
 Every review an agent spawns runs on the registered `reviewer`, which carries no
 model pin, spawned with your `review` dial's model — `opus` unless you set
 another for the work, in your own message (a launch prompt or brief carries it
-only quoted with its ruling id) — which the spawner passes and the review line
-names when it is not `opus` ([§ Governance rationale › reviewer](#reviewer)). A
-context-free validator, or a checker a brief adds before a review, gets no
-`model` parameter and inherits the session's model, so the model you pick for a
-session is the tier those run at. The reasoning lives in
+only quoted with its ruling id) — which the spawner passes and the settings line
+records ([§ Governance rationale › reviewer](#reviewer)). A context-free
+validator, or a checker a brief adds before a review, gets no `model` parameter
+and inherits the session's model, so the model you pick for a session is the
+tier those run at. The reasoning lives in
 [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch); if the agent doesn't
 follow it without prompting, point it there.
 
@@ -494,16 +494,14 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
   blocking). After ANY hook edit: `npm run test:hooks` — the suites are the
   layer's only behavioral contract.
 - **`.husky/`** — the git hooks. Pre-commit and pre-merge-commit block a commit
-  recording a file prettier would reformat or cannot parse; commit-msg blocks a
-  body without its settings line or with a second one, a retired `ceremony:`
-  key, more than 250 body words, a quoted ruling label its table row does not
-  hold (where `GOVERNANCE_RULINGS_TABLE` names the table), a body with no review
-  line, or no `checklist 6, fresh` line where a governance document changes, a
-  missing pass line where the security trigger fires at `diff` or `trace`, and a
-  commit that removes a `// PINNED(<the rule>)` marker unless its body carries
-  `pin-change: <your sign-off, cited>`; merges and reverts pass every check. The
-  agent writes that line, so each one is a claim of YOUR sign-off; list them
-  with `git log -E --grep='^[[:space:]]*pin-change:'`. Tested by
+  recording a file prettier would reformat or cannot parse; commit-msg blocks
+  what
+  [the `commit` skill § Messages and bodies](./.claude/skills/commit/SKILL.md#messages-and-bodies)
+  lists — among them a commit that removes a `// PINNED(<the rule>)` marker
+  unless its body carries `pin-change: <your sign-off, cited>`; merges and
+  reverts pass every check. The agent writes that line, so each one is a claim
+  of YOUR sign-off; list them with
+  `git log -E --grep='^[[:space:]]*pin-change:'`. Tested by
   `npm run test:unit scripts/` (unit and temp-repo integration suites).
 - **`/btw` (`Cmd+;`)** — side-question overlay that does NOT enter the
   conversation context; use it for questions that don't need to steer the
@@ -630,8 +628,8 @@ agent claims things are done; you verify they actually are.
   `git grep -n 'human ruling'` and `git grep -n 'PINNED('`;
   `git log --follow -G '<a few words of the rule, from one line, with no quote mark or regex metacharacter>' -p -- <file>`
   finds the commits behind the rest;
-  `git log -F --grep '<a fragment of your words, from one body line, with no quote mark>'`
-  finds a commit body by your words; and
+  `git log -F --grep '<a ruling's id, or a fragment of its label from one body line, with no quote mark>'`
+  finds the commit that applied a ruling; and
   `git log -G '<a few words of an entry, from one line, with no quote mark or regex metacharacter>' -p -- HUMANS.md`
   shows what [§ Governance rationale](#governance-rationale) once cited for it.
   An agent has invented one before. Ask where it is written.
@@ -821,9 +819,9 @@ for humans to learn why this repository's workflows & conventions are the way
 they are (not the history that got here!) and help them work agentially within
 this codebase." Each rule binds from the skill or agent definition it links to;
 nothing here is an agent instruction, and "not yet ruled:" marks the agent's own
-readings. Who ruled a rule, when and in what words is in git, not here — in the
-commit that landed the rule, or, for a rule moved into a skill from DEV.md, in
-DEV.md's history, or in an earlier revision of this file. This section is the
+readings. Which ruling a rule rests on is in git, not here — its id and label in
+the commit that landed the rule, or, for a rule moved into a skill from DEV.md,
+in DEV.md's history, or in an earlier revision of this file. This section is the
 third home [DEV.md § Ruling provenance](./DEV.md#ruling-provenance) names, and
 that section gives the lookups.
 
@@ -1122,39 +1120,40 @@ that section gives the lookups.
   yours, and names the model every review runs on; every review runs on a fresh
   reviewer, since paired reviews in the trial found the fresh reviewer catching
   IMPORTANT findings the author's own run missed, and none the other way [read:
-  the design file's row S4b-R281]; a PAUSE from any node comes to you. Outside
-  Phase 0 a commit's own review also runs checklist 2 where the commit changes a
-  sketch or the types, 3 where it brings a test live and 4 over its code, in the
-  same spawn, because one reader across the commit's kinds of artifact sees the
-  seams between them, where a separate spawn for each extra check costs a spawn
-  per check on a small fix — what it saves is for the trial to measure; a
-  checklist the node already runs is not run twice. They run in the node's own
-  fresh review, on your `review` dial's model. The test check now comes after
-  the code is written, in the commit's review, not before it: what it reads is
-  the test that shipped. A mutant a fresh checklist-4 reviewer proves equivalent
-  — by a differential run or a stated argument — no longer comes to you: it is
-  named with its proof in the worker's DONE and the ledger, and only an unproven
-  or contested one does, your rule, after equivalence asks had been reaching you
-  about mutants a reviewer had already proven. Not yet ruled: the `signal:`
-  line's form, and its writing by hand until a script prints it; the bundle,
-  until then, as the pasted commands and their summary lines; a split full
-  review taking the worst of its verdicts, with one line per range naming its
-  SHAs; where several reviewers read one change, the merge happening before the
-  first fix round and the further re-verify coming after it; the full review not
-  running again over its own fix commits; whether the security review reads the
-  full review's fix commits; a `signal:` line counting as open only while its
-  failure, absent at the baseline, still occurs; a node's review line naming its
-  checklists and fresh, several as a range; one file per kind of test moving
-  with the opt-outs to checklist 2; checklist 2 checking the readings the
-  one-shot listed; checklist 2 outside Phase 0 keyed on the types wherever they
-  live, a `types/` folder or a type in a code file included; "a checklist the
-  node already runs is not run twice" as the fixed form of dropping a check the
-  node's review already covers; the review line naming the node's checklist
-  first and the added ones after, in parentheses; checklist 3 outside Phase 0
-  reading the test strategy challenge whole in place of its four checks;
-  checklist 4 outside Phase 0 reading its first, second, fifth and last bullets
-  only, and checklist 2 its first four; the dispatcher naming an absent input
-  for any added checklist, not only the sketch's; the PAUSE default for an
+  ~/.claude/plans/governance-restructure-design.md § S4b rulings — "self found 0
+  IMPORTANT the fresh shadow missed"]; a PAUSE from any node comes to you.
+  Outside Phase 0 a commit's own review also runs checklist 2 where the commit
+  changes a sketch or the types, 3 where it brings a test live and 4 over its
+  code, in the same spawn, because one reader across the commit's kinds of
+  artifact sees the seams between them, where a separate spawn for each extra
+  check costs a spawn per check on a small fix — what it saves is for the trial
+  to measure; a checklist the node already runs is not run twice. They run in
+  the node's own fresh review, on your `review` dial's model. The test check now
+  comes after the code is written, in the commit's review, not before it: what
+  it reads is the test that shipped. A mutant a fresh checklist-4 reviewer
+  proves equivalent — by a differential run or a stated argument — no longer
+  comes to you: it is named with its proof in the worker's DONE and the ledger,
+  and only an unproven or contested one does, your rule, after equivalence asks
+  had been reaching you about mutants a reviewer had already proven. Not yet
+  ruled: the `signal:` line's form, and its writing by hand until a script
+  prints it; the bundle, until then, as the pasted commands and their summary
+  lines; a split full review taking the worst of its verdicts, with one line per
+  range naming its SHAs; where several reviewers read one change, the merge
+  happening before the first fix round and the further re-verify coming after
+  it; the full review not running again over its own fix commits; whether the
+  security review reads the full review's fix commits; a `signal:` line counting
+  as open only while its failure, absent at the baseline, still occurs; a node's
+  review line naming its checklists and fresh, several as a range; one file per
+  kind of test moving with the opt-outs to checklist 2; checklist 2 checking the
+  readings the one-shot listed; checklist 2 outside Phase 0 keyed on the types
+  wherever they live, a `types/` folder or a type in a code file included; "a
+  checklist the node already runs is not run twice" as the fixed form of
+  dropping a check the node's review already covers; the review line naming the
+  node's checklist first and the added ones after, in parentheses; checklist 3
+  outside Phase 0 reading the test strategy challenge whole in place of its four
+  checks; checklist 4 outside Phase 0 reading its first, second, fifth and last
+  bullets only, and checklist 2 its first four; the dispatcher naming an absent
+  input for any added checklist, not only the sketch's; the PAUSE default for an
   uncommitted change kept to checklist 4 outside Phase 0, not step 9; in
   DEV.md's sandbox cycle, the commit's own review placed after the 🔍
   checkpoint, so that the reviewer reads the code you saw — the order the
@@ -1245,13 +1244,12 @@ that section gives the lookups.
   batch covers the commits you name, by commit, kind or path, in your own
   message: a launch prompt or brief carries it only quoted with its ruling id,
   never drafted by the agent. How you work with it: the `review` dial is the
-  model every review an agent spawns runs on; the settings line records it, and
-  a review line names it after the run when it is not `opus`. Every report opens
-  with a `Reviewed as:` line that shows the model. Not yet ruled: batching
-  needing your naming as the dial does; the naming's grain — by commit, kind or
-  path; the batch handed to the reviewer as an ordered patch series; each
-  batched commit's verdict its own, an edit after it going back to that
-  reviewer.
+  model every review an agent spawns runs on; the settings line records it.
+  Every report opens with a `Reviewed as:` line that shows the model. Not yet
+  ruled: batching needing your naming as the dial does; the naming's grain — by
+  commit, kind or path; the batch handed to the reviewer as an ordered patch
+  series; each batched commit's verdict its own, an edit after it going back to
+  that reviewer.
 - [`.claude/agents/reviewer.md`](./.claude/agents/reviewer.md) writes only under
   the sandbox root its prompt names,
   `<the session's scratchpad>/sandbox/<label>/`, and nothing where it names
@@ -1299,19 +1297,22 @@ that section gives the lookups.
   because an amendment buried inside a batch is invisible to
   `git log --oneline`, which is where a later reader looks for when a rule
   changed and why. The body is capped at 250 words and holds only what points at
-  the diff — what and why, the settings line, each review's final verdict, a
-  ruling's label, date and a few of your words — because the diff and the code
-  are the truth and review time spent on prose changes nothing an agent does;
-  drops, readings and rounds go in the plan file. No reviewer reviews the body's
-  prose, your rule; a hook is to check its ruling labels against the ruling
-  table. A verdict's percentage is the reviewer's confidence in that verdict,
-  not a score of the work, the certainty AR verdict reporting owes, so a PAUSE
-  90% means very sure this should stop. How you work with it: read a body's
-  settings line, its review lines and its rulings; a commit that changes a rule
-  its subject does not name is the one to flag. Not yet ruled: merging without
-  squashing, so the bodies that hold rulings survive a merge; the full review
-  and the coverage check still reading a body's settings, review and ruling
-  lines.
+  the diff — one or two sentences of what and why, the settings line, each
+  review's final verdict, a ruling's id and label — because the diff and the
+  code are the truth and review time spent on a message changes nothing an agent
+  does; drops, readings and rounds go in the plan file. No agent review judges a
+  commit message's form, your rule: the commit-msg hook alone does, checking the
+  settings line, the word cap, the review and pass lines and each ruling label
+  against the ruling table, and the full review reads bodies only as evidence —
+  verdicts and rulings. A verdict's percentage is the reviewer's confidence in
+  that verdict, not a score of the work, the certainty AR verdict reporting
+  owes, so a PAUSE 90% means very sure this should stop. How you work with it:
+  read a body's settings line, its review lines and its rulings; a commit that
+  changes a rule its subject does not name is the one to flag. Not yet ruled:
+  merging without squashing, so the bodies that hold rulings survive a merge;
+  the full review reading a body's settings line where a review or pass line
+  being owed depends on a dial, and reading review and pass lines on commits the
+  hook did not judge.
 - [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line), the
   dials: they are yours, three for the choices you named — "ddd or not (no DDD
   phase 0 just does the oneshotting, for true "gimme something to try quick"

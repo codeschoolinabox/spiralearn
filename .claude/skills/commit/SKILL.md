@@ -76,52 +76,42 @@ message; its pin check, its security trigger and so its review-line check's
 hook only once your paths are staged, and a finding on a peer's staged file is
 theirs.
 
-**Commit bodies follow one contract, at most 250 words below the subject.** In
-order: the subject line; what changed and why, in at most three sentences; the
-settings line ([§ The settings line](#the-settings-line)); one line per review
-that fired, its final verdict only, with the reviewer's percentage — the
-reviewer's confidence in the verdict — and no model unless the `review` dial
-names one other than `opus`, which then stands after the run
-(`checklist 6, fresh: PROCEED 92%`, `checklist 6, fresh (sonnet): PROCEED 88%`),
-a reviewer that ran several checklists together naming them as a range
-(`checklist <a>–<b>, fresh: PROCEED 90%`), one on a commit outside Phase 0
-naming its node's checklist first and the ones it added after
-(`checklist 6, fresh (with checklists 3 and 4): PROCEED 90%` —
-[`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)),
-a move, split or rename of a governance document its checklist 6 line with
-checklist 7's items, one line per file group where the review was split
-(`checklist 6, fresh (with checklist 7's items; AGENTS.md group): PROCEED 90%` —
-the same section), a commit that only answers a review's findings its
-re-verify's line (`re-verify of checklist 8, fresh: PROCEED 90%` —
-[`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules)),
-and a security pass its own line (`security diff (staged), fresh: PROCEED 90%`,
-which names no model: the node's own line beside it does); and a ruling the
-commit applies, if any — its id and its label quoted as its table row gives it
-(`S4b-R73 "It gets checklist 6, fresh (Recommended)"`), its date and a few of
-the human's words, kept apart from that quote: a piece of them quoted straight
-after an id is an error
+**Commit bodies follow one contract, at most 250 words below the subject:** one
+or two sentences of what changed and why; the settings line
+([§ The settings line](#the-settings-line)); one line per review that ran, its
+final verdict with the reviewer's percentage — the reviewer's confidence in the
+verdict — (`checklist 6, fresh: PROCEED 92%`; a commit that only answers a
+review's findings carries its re-verify's line,
+`re-verify of checklist 8, fresh: PROCEED 90%`; the other forms are
+[`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)'s);
+a security pass's own line where the trigger fires at `diff` or `trace`
+(`security diff (staged), fresh: PROCEED 90%`); `pin-change: <ruling>` where the
+commit removes a pinned expectation; and each ruling the commit applies as its
+id and its label quoted as its table row gives it,
+`S4b-R73 "It gets checklist 6, fresh (Recommended)"`
 ([scripts/README.md § Ruling-label check](../../../scripts/README.md#ruling-label-check);
-[DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)). Drops and
-readings go in the plan file, which the reviews read; interim items, the gates
-run and the rounds go there or nowhere: the diff and the code are the truth, and
-the body points at them. No reviewer reviews the body's prose — the human's rule
-— though the full review and the coverage check before a push still read its
-settings, review and ruling lines. The commit-msg hook checks each quoted ruling
-label against the campaign's ruling table where `GOVERNANCE_RULINGS_TABLE` names
-it — without it, one advisory says the labels went unchecked — and blocks a
-missing or second settings line, a retired `ceremony` key, more than 250 body
-words, a missing review line — a commit that touches a governance document owes
+[DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)). The settings
+line's `review` value records the `review` dial's model, the one every review is
+spawned with. Drops and readings go in the plan file, which the reviews read;
+interim items, the gates run and the rounds go there or nowhere: the diff and
+the code are the truth, and the body points at them. The body is immutable once
+written, since amend is forbidden; sourced-claim tags belong in the rest of what
+is written, not here
+([DEV.md § Sourced claims](../../../DEV.md#sourced-claims)).
+
+**No agent review judges a commit message's form, subject or body — the human's
+rule; the commit-msg hook alone does.** The full review reads bodies as evidence
+— verdicts and rulings — and the coverage check before a push reads their
+settings and security lines. The hook checks each quoted ruling label against
+the campaign's ruling table where `GOVERNANCE_RULINGS_TABLE` names it — without
+it, one advisory says the labels went unchecked — and blocks a missing or second
+settings line, a retired `ceremony` key, more than 250 body words, a missing
+review line — a commit that touches a governance document owes
 `checklist 6, fresh`, or, where it only answers a checklist 6 or 8 review's
 findings, that review's re-verify run fresh — a line under a retired review
-name, and, where the security trigger fires at `diff` or `trace`, a missing pass
-line
-([scripts/README.md § Commit-message checker](../../../scripts/README.md#commit-message-checker));
-a commit that removes a pinned expectation carries `pin-change: <ruling>`. The
-body is the one durable record of the commit, and it is immutable once written
-since amend is forbidden. The "Rulings relied on", "Foreign dirt" and "reviewed
-as" sections earlier bodies copied from one another are not written;
-sourced-claim tags belong in the rest of what is written, not here
-([DEV.md § Sourced claims](../../../DEV.md#sourced-claims)).
+name, a removed pinned expectation with no `pin-change:` line, and, where the
+security trigger fires at `diff` or `trace`, a missing pass line
+([scripts/README.md § Commit-message checker](../../../scripts/README.md#commit-message-checker)).
 
 **A rule amendment ships as its own commit**. When a change alters a standing
 rule — in DEV.md, in the governance files, or in a module's own contract — it

@@ -345,8 +345,8 @@ Commits are autonomous and announced; pushing is prompted:
   itself stays with the human.
 
 **Commit messages and bodies** follow the contract in the `commit` skill
-(`.claude/skills/commit/SKILL.md`): the subject prefixes, the body's parts in
-order, the settings line, and the pathspec commit form.
+(`.claude/skills/commit/SKILL.md`): the subject prefixes, the body contract, the
+settings line, and the pathspec commit form.
 
 ---
 

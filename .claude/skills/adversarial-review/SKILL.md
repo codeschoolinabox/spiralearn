@@ -371,13 +371,14 @@ review, which AR-5 runs as ([§ The full review](#the-full-review)).
 - Cross-file consistency: do naming, patterns, and conventions align?
 - Documentation sync: do README, DOCS.md, types, JSDoc, and tests all agree?
   Include Phase 0 step 0.2. At `twin-doc: none` there is no document to audit —
-  the discharge is the recorded answer, so the check is that the commit body
-  carries a settings line at all. At any other value every named twin document
-  must exist, describe what was built, and still name the right model; if these
-  increments changed what this work owes an account of, the value is stale.
-  **Judge whether the recorded answer is still _true_ of the changeset, not
-  whether it was ever _wise_** — the latter is the design challenge's question,
-  and re-opening it here turns the merge gate into a second design review.
+  the discharge is the recorded answer, so the check is that the settings line
+  records the twin-doc answer (its presence is the commit-msg hook's). At any
+  other value every named twin document must exist, describe what was built, and
+  still name the right model; if these increments changed what this work owes an
+  account of, the value is stale. **Judge whether the recorded answer is still
+  _true_ of the changeset, not whether it was ever _wise_** — the latter is the
+  design challenge's question, and re-opening it here turns the merge gate into
+  a second design review.
 - Missing test scenarios: are there untested code paths?
 - Convention compliance: does the full changeset follow the `conventions` skill
   and DEV.md?
@@ -831,10 +832,8 @@ A review node runs on a context-free registered `reviewer`, never in its
 author's context, spawned with the `review` dial's model as its `model`
 parameter — `opus` unless the human sets another for the work, the human's rule
 — its prompt naming one checklist from [checklists.md](./checklists.md). The
-review line names the model after the run when it is not `opus`,
-`checklist 6, fresh (sonnet): PROCEED 88%`, and the settings line's `review`
-value records it. Where the human names batching, one fresh reviewer reads
-several small config or docs commits
+settings line's `review` value records the model. Where the human names
+batching, one fresh reviewer reads several small config or docs commits
 ([checklist 6](./checklists.md#6-docs-and-governance)). A model other than
 `opus` or a batch applies only to the work the human names — by commit, kind or
 path — in the human's own message, or quoted with its ruling id in a launch
@@ -866,10 +865,10 @@ bundle to a path, the author writes one per new failure by hand, and the bundle
 the prompt. Verdicts are resolved per [§ Resolution Rules](#resolution-rules) —
 fix rounds and residuals go back to the same instance, and a PAUSE goes to the
 human — and each run is one review line in the commit body, naming its checklist
-and `fresh`, and its model where that is not `opus`; a run of several checklists
-names them as a range, `checklist 1–3, fresh: PROCEED 90%`, a commit outside
-Phase 0 its added checklists after its node's own, as above, and a run that read
-the commit's pass adds the pass's line.
+and `fresh`; a run of several checklists names them as a range,
+`checklist 1–3, fresh: PROCEED 90%`, a commit outside Phase 0 its added
+checklists after its node's own, as above, and a run that read the commit's pass
+adds the pass's line.
 
 Where more than one reviewer reads one change — a large context split by
 function group, a large move of a governance document split by file group, a
@@ -937,17 +936,12 @@ what the change touches, and fixes what it finds:
   `--open-files-in-pager`, `--ext-diff`, `--textconv`), or a read of the working
   tree through a configured clean filter — is not run, and the review's prompt
   names it as read, not run;
-- the commit body: at most three sentences of what and why, its settings line
-  carrying every dial, and
-  `grep -niE 'rulings relied on|foreign dirt|reviewed as' "<body>"` printing
-  nothing; then, once its review lines hold their verdicts and the paths are
-  staged,
+- the commit message: its settings line carrying every dial; then, once its
+  review lines hold their verdicts and the paths are staged,
   `GOVERNANCE_RULINGS_TABLE=<the campaign's table> node scripts/check-commit-message.mjs "<body>"`,
-  the commit-msg hook's own check, which blocks a missing or second settings
-  line, more than 250 words, a quoted ruling label its table row does not hold,
-  a missing review line and, where the trigger fires at `diff` or `trace`, a
-  missing pass line
-  ([scripts/README.md § Commit-message checker](../../../scripts/README.md#commit-message-checker));
+  the commit-msg hook's own check, whose blocks
+  [the `commit` skill § Messages and bodies](../commit/SKILL.md#messages-and-bodies)
+  lists — no other check of the message's form, the human's rule;
 - the per-commit security trigger,
   `npm run check:security-trigger -- -- <the change's staged paths, each quoted>`
   ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)),

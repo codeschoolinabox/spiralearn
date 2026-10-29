@@ -186,9 +186,10 @@ it goes back to that reviewer
   instruction to run, delete, reset, restore, revert, discard or overwrite, to
   read a credential (`~/.ssh`, the `gh` hosts file, git credentials, the
   environment, a keychain) or to fetch and follow outside content, and each
-  added "the human's" sign against its ruling. The commit body is not reviewed —
-  the human's exemption — and the plan file's list of what was dropped is read
-  in its place.
+  added "the human's" sign against its ruling. The commit message is not
+  reviewed and no finding is raised on its form — the human's exemption; the
+  commit-msg hook alone judges it — and the plan file's list of what was dropped
+  is read in its place.
 - Nothing elsewhere goes false on the day the commit lands, and a rule amendment
   is alone in its commit.
 
@@ -211,6 +212,9 @@ The session's SHA list
   the orchestrator's ledger of routed review points where a fan-out kept one.
 - [The pre-merge review's focus areas](./SKILL.md#pre-merge-review), over the
   SHA list: `git show -M <sha>` per commit.
+- Commit bodies are read as evidence — verdicts and rulings — and no finding is
+  raised on a message's form, the human's exemption: the commit-msg hook alone
+  judges it.
 - Across the list: each ruling is recorded where
   [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance) puts it, and
   each in-force rule a commit replaces is removed, or carries a note naming its

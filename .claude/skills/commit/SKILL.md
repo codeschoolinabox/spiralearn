@@ -80,8 +80,8 @@ theirs.
 order: the subject line; what changed and why, in at most three sentences; the
 settings line ([§ The settings line](#the-settings-line)); one line per review
 that fired, its final verdict only, with the reviewer's percentage — the
-reviewer's confidence in the verdict — and no model tier unless the human named
-one for that review, which then stands after the run
+reviewer's confidence in the verdict — and no model unless the `review` dial
+names one other than `opus`, which then stands after the run
 (`checklist 6, fresh: PROCEED 92%`, `checklist 6, fresh (sonnet): PROCEED 88%`),
 a reviewer that ran several checklists together naming them as a range
 (`checklist <a>–<b>, fresh: PROCEED 90%`), one on a commit outside Phase 0
@@ -92,14 +92,14 @@ a move, split or rename of a governance document its checklist 6 line with
 checklist 7's items, one line per file group where the review was split
 (`checklist 6, fresh (with checklist 7's items; AGENTS.md group): PROCEED 90%` —
 the same section), a commit that only answers a review's findings its
-re-verify's line (`re-verify of checklist 8, fresh: PROCEED 90%`, its run as the
-re-verify ran —
+re-verify's line (`re-verify of checklist 8, fresh: PROCEED 90%` —
 [`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules)),
-and a security pass its own line (`security diff (staged), fresh: PROCEED 90%`);
-and a ruling the commit applies, if any — its id and its label quoted as its
-table row gives it (`S4b-R73 "It gets checklist 6, fresh (Recommended)"`), its
-date and a few of the human's words, kept apart from that quote: a piece of them
-quoted straight after an id is an error
+and a security pass its own line (`security diff (staged), fresh: PROCEED 90%`,
+which names no model: the node's own line beside it does); and a ruling the
+commit applies, if any — its id and its label quoted as its table row gives it
+(`S4b-R73 "It gets checklist 6, fresh (Recommended)"`), its date and a few of
+the human's words, kept apart from that quote: a piece of them quoted straight
+after an id is an error
 ([scripts/README.md § Ruling-label check](../../../scripts/README.md#ruling-label-check);
 [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)). Drops and
 readings go in the plan file, which the reviews read; interim items, the gates
@@ -111,10 +111,10 @@ label against the campaign's ruling table where `GOVERNANCE_RULINGS_TABLE` names
 it — without it, one advisory says the labels went unchecked — and blocks a
 missing or second settings line, a retired `ceremony` key, more than 250 body
 words, a missing review line — a commit that touches a governance document owes
-`checklist 6, fresh` whatever the `review` dial, or, where it only answers a
-checklist 6 or 8 review's findings, that review's re-verify run fresh — a line
-under a retired review name, and, where the security trigger fires at `diff` or
-`trace`, a missing pass line
+`checklist 6, fresh`, or, where it only answers a checklist 6 or 8 review's
+findings, that review's re-verify run fresh — a line under a retired review
+name, and, where the security trigger fires at `diff` or `trace`, a missing pass
+line
 ([scripts/README.md § Commit-message checker](../../../scripts/README.md#commit-message-checker));
 a commit that removes a pinned expectation carries `pin-change: <ruling>`. The
 body is the one durable record of the commit, and it is immutable once written
@@ -140,20 +140,20 @@ plan file under `~/.claude/plans/` is **not** a record — see
 [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance). The form:
 
 ```text
-work: software · twin-doc: none · ddd: on · tests: full · review: fresh · security: off · prospective
+work: software · twin-doc: none · ddd: on · tests: full · review: opus · security: off · prospective
 ```
 
 The keys a settings line can carry, in this order, separated by `·`:
 
-| Key         | Values (default first)                                                      | Whose                                                                         | What it means                                                                                                                                                                                                                                                                 |
-| ----------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `work`      | `software` · `curriculum`                                                   | the agent states it, derived from the path                                    | [DEV.md § Software work and curriculum work](../../../DEV.md#software-work-and-curriculum-work)                                                                                                                                                                               |
-| `twin-doc`  | `none` · `machine` · `user` · `data` · `learner` · `teacher`, or a `+` list | asked of the human at Phase 0 step 0.2; otherwise the module's standing value | [`phase-0` twins.md § The twin-doc value](../phase-0/twins.md#the-twin-doc-value)                                                                                                                                                                                             |
-| `ddd`       | `on` · `off`                                                                | the human's                                                                   | `off` is the lite Phase 0: types, JSDoc'd stubs and skipped tests, with no README, DOCS or twins and no human gate                                                                                                                                                            |
-| `tests`     | `full` · `base`                                                             | the human's                                                                   | `base` runs example and property tests (or a JSDoc opt-out) with coverage; `full` adds Stryker, and — once Jazzer.js and a long fast-check script are in `package.json` — long fast-check runs and a fuzz step (or a JSDoc opt-out); until then `full` is `base` plus Stryker |
-| `review`    | `fresh` · `self`                                                            | the human's                                                                   | who runs each review node and the full review: a context-free registered `reviewer`, or the author — checklist 6 on a commit that touches a governance document is always `fresh`                                                                                             |
-| `security`  | `off` · `diff` · `trace`                                                    | the human's                                                                   | [`adversarial-review` § Security review](../adversarial-review/SKILL.md#security-review)                                                                                                                                                                                      |
-| (direction) | `prospective` · `retrospective`, which is blocked                           | the agent states it                                                           | [DEV.md § Prospective and retrospective documentation](../../../DEV.md#prospective-and-retrospective-documentation)                                                                                                                                                           |
+| Key         | Values (default first)                                                      | Whose                                                                         | What it means                                                                                                                                                                                                                                                                                                                                                      |
+| ----------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `work`      | `software` · `curriculum`                                                   | the agent states it, derived from the path                                    | [DEV.md § Software work and curriculum work](../../../DEV.md#software-work-and-curriculum-work)                                                                                                                                                                                                                                                                    |
+| `twin-doc`  | `none` · `machine` · `user` · `data` · `learner` · `teacher`, or a `+` list | asked of the human at Phase 0 step 0.2; otherwise the module's standing value | [`phase-0` twins.md § The twin-doc value](../phase-0/twins.md#the-twin-doc-value)                                                                                                                                                                                                                                                                                  |
+| `ddd`       | `on` · `off`                                                                | the human's                                                                   | `off` is the lite Phase 0: types, JSDoc'd stubs and skipped tests, with no README, DOCS or twins and no human gate                                                                                                                                                                                                                                                 |
+| `tests`     | `full` · `base`                                                             | the human's                                                                   | `base` runs example and property tests (or a JSDoc opt-out) with coverage; `full` adds Stryker, and — once Jazzer.js and a long fast-check script are in `package.json` — long fast-check runs and a fuzz step (or a JSDoc opt-out); until then `full` is `base` plus Stryker                                                                                      |
+| `review`    | `opus` · `sonnet` · `fable` · `haiku`                                       | the human's                                                                   | the model every review runs on — each review node, the full review and the security review run on a fresh registered `reviewer`, spawned with this model ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)); an older line's `fresh` or `self` named who ran its reviews, a fresh reviewer or the author, and is read as history |
+| `security`  | `off` · `diff` · `trace`                                                    | the human's                                                                   | [`adversarial-review` § Security review](../adversarial-review/SKILL.md#security-review)                                                                                                                                                                                                                                                                           |
+| (direction) | `prospective` · `retrospective`, which is blocked                           | the agent states it                                                           | [DEV.md § Prospective and retrospective documentation](../../../DEV.md#prospective-and-retrospective-documentation)                                                                                                                                                                                                                                                |
 
 Merge this repository's branches without squashing: a squash would drop the
 commit bodies that hold its rulings. A settings line in history sets no dial for

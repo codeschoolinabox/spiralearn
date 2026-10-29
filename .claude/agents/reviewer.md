@@ -5,9 +5,9 @@ description:
   adversarial-review skill — a review node and the one checklist it runs, or
   checklists 1 to 3 together at a Phase-0, delta, lite or slice node, a commit
   outside Phase 0 with the checklists its node adds, the full review, or the
-  security review. Spawn it for every review an agent spawns, with no model
-  parameter but for a checklist 6 tier the human names (per the
-  adversarial-review skill's review nodes).
+  security review. Spawn it for every review an agent spawns, with the review
+  dial's model as its model parameter (per the adversarial-review skill's review
+  nodes).
 tools: Read, Bash
 ---
 
@@ -267,9 +267,9 @@ Reviewed as: <exact model id from your environment context> | UNDETERMINED
 
 Take it from your environment context exactly as stated; if you cannot determine
 it, write `UNDETERMINED` — never guess. This review carries no model pin: it
-inherits the spawning session's tier, or runs at the tier the human named and
-the spawner passed, so this line is how a downgrade becomes visible to the human
-reading the verdict.
+runs on the model its spawner passed, the `review` dial's — or, where none was
+passed, the spawning session's — so this line is how a model other than the
+dial's becomes visible to the human reading the verdict.
 
 **Output format:** Structured report with:
 

@@ -45,10 +45,9 @@ block. Apply its must-fix findings before the handoff is final. The author holds
 all the context the next agent lacks and is structurally blind to their own gaps
 — this step is the one that catches them, and it is the one most often skipped
 because writing the handoff feels like finishing. Only the human waives it. The
-check runs at the `review` dial as the handoff's review node
+check is the handoff's review node
 ([the `adversarial-review` skill's checklist 5](../adversarial-review/checklists.md#5-handoff)):
-at `fresh`, a context-free agent, as above; at `self` — the human's waiver that
-rule names — the author runs checklist 5 on its own handoff.
+a context-free agent, as above, on the `review` dial's model.
 
 ## 4. Hand the swap to the human — an agent never hands itself off
 
@@ -60,15 +59,19 @@ the swap two keystrokes. That message MUST contain all three of:
 1. **Exactly what to do next, including the model.** Open a fresh session (or
    `/clear`), select the NAMED model — design phases track the strongest
    available tier; post-gate TDD's workers run on Sonnet by the `tdd-worker` pin
-   while the session stays at the tier its reviews are to run at, not a cheaper
-   one for the workers' sake; write the model's actual name, never "a strong
-   one" — and note which gates the human will hold in the next phase. **If it is
-   a downgrade, name what it costs in the same breath**: the registered
-   `reviewer`, which runs every review an agent spawns, carries no model pin, so
-   every review inherits the tier you just named (`DEV.md § Sub-model dispatch`)
-   — except a review's own cheaper tier, which runs only where the human names
-   one for a small config or docs commit's checklist 6 review. A cheaper session
-   tier is yours to recommend; a silent one is not.
+   and its reviews on the `review` dial's model, while the session stays at the
+   tier its own validators are to run at, not a cheaper one for the workers'
+   sake; write the model's actual name, never "a strong one" — and note which
+   gates the human will hold in the next phase. **If it is a downgrade, name
+   what it costs in the same breath**: every review — this handoff's own check
+   ([§ 3](#3-validate-context-free-mandatory)) included — keeps the `review`
+   dial's model, but the
+   [`fanout` skill § 4](../fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)'s
+   context-free check and any checker a brief adds before a review carry no
+   `model` parameter, so they inherit the tier you just named
+   (`DEV.md § Sub-model dispatch`). Naming a session above `opus` — Fable — name
+   too that its reviews stay on `opus` unless the human sets `review: fable`. A
+   cheaper session tier is yours to recommend; a silent one is not.
 2. **The validated launch prompt, printed verbatim in a fenced markdown block in
    the chat**, ready to copy-paste as the new session's first message. Print the
    POST-validation version — the one the context-free agent's must-fix findings

@@ -550,9 +550,9 @@ checklist 2. Nothing checks them mechanically.
 
 The review is a review node
 ([the `adversarial-review` skill § Review nodes](../adversarial-review/SKILL.md#review-nodes)),
-run for all Phase 0 work: at `review: fresh`, one fresh registered `reviewer`
-runs together the checklists of the kinds of artifact the one-shot or the slice
-wrote or touched, one prompt naming them —
+run for all Phase 0 work: one fresh registered `reviewer`, on the `review`
+dial's model, runs together the checklists of the kinds of artifact the one-shot
+or the slice wrote or touched, one prompt naming them —
 [checklist 1](../adversarial-review/checklists.md#1-readme-and-twins) over the
 README and any twins, built on
 [the design challenge's focus areas](../adversarial-review/SKILL.md#design-challenge);
@@ -571,6 +571,4 @@ or `trace`, where the per-commit trigger fires, the same reviewer also reads the
 commit's security pass
 ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
-At `review: self` the author runs the same checks — but where the trigger fires
-at `diff` or `trace`, a fresh registered `reviewer` runs them. Either way the
-review comes after the deterministic checks and before the commit.
+The review comes after the deterministic checks and before the commit.

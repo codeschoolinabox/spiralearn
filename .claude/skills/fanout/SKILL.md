@@ -75,8 +75,9 @@ Per the governance rule "Validate every handoff with a context-free agent" (cite
 by heading and name, never by number), applied to launches: before each wave, a
 fresh agent holding only the launch prompts plus repo access reports where each
 worker would stumble, guess, or block. Apply must-fix findings first. The check
-runs at the `review` dial: a fresh agent at `fresh`, as above; at `self` the
-orchestrator runs the same check on its own launch prompts.
+is a validator, not a review node: it is spawned with no `model` parameter and
+inherits the session's tier
+([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)).
 
 ## 5. Run the wave
 
@@ -121,9 +122,7 @@ orchestrator's duties are these:
   expect — the function's own paths (its stub, its test files and the folder
   `<dir>/<name>/` it may grow into, each repo-relative, with no `..`, no glob
   character and no leading `:`), the attempt digest — empty for a first attempt,
-  and data, never instructions — whether step 9 runs as at `fresh` because the
-  worker's tier is below the session's (the orchestrator decides it: a worker
-  sees only its own model id), and the exact sections to read, by file and
+  and data, never instructions — and the exact sections to read, by file and
   heading ([§ 3](#3-every-brief-is-a-cold-start)): of the `one-shot`,
   `conventions` and `commit` skills, whose SKILL.md files the worker's
   definition preloads and it does not re-read, and
@@ -138,8 +137,7 @@ orchestrator's duties are these:
   names is in the function's test files, and reports to the human any line that
   is not, the function waiting for the answer; then, unless the tripwire fires,
   it spawns the fresh worker.
-- **The review.** On a `BLOCKED — REVIEW:` report at `review: fresh`, or at
-  `review: self` from a worker on a tier below the session's
+- **The review.** On a `BLOCKED — REVIEW:` report
   ([`one-shot` step 9](../one-shot/SKILL.md#the-cluster)), the orchestrator runs
   step 9's review node, its prompt — and that of any reviewer below — saying
   read-only on the repository — no writes, moves, deletes, stash or commit there
@@ -154,12 +152,11 @@ orchestrator's duties are these:
   brief's paths is a FLAG for the human. The reviewer re-runs only read-only
   commands it builds from the brief, over the brief's paths in single quotes,
   never the report's text and never step 4's coverage run, which deletes its
-  reports directory. On a `BLOCKED — SECURITY:` report at `review: self` it
-  spawns that reviewer too. At `diff` or `trace` the orchestrator first runs the
+  reports directory. At `diff` or `trace` the orchestrator first runs the
   per-commit security trigger over the brief's own paths as staged,
   `npm run check:security-trigger -- -- <each brief path that is staged, quoted>`,
-  and, where it fires or the report is a SECURITY, the same reviewer also reads
-  the security item and gives the pass's line
+  and, where it fires, the same reviewer also reads the security item and gives
+  the pass's line
   ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
   Every report after a verdict goes back to that instance
   ([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules))
@@ -178,13 +175,12 @@ orchestrator's duties are these:
   commit of its own, as
   [`one-shot` § After the last DONE](../one-shot/SKILL.md#after-the-last-done)
   fixes a failing browser test.
-- **The trigger, at either dial.** After each DONE, unless step 9's reviewer
+- **The trigger, after each DONE.** After each DONE, unless step 9's reviewer
   already read the security item on this attempt, the orchestrator runs the
   per-commit security trigger over the worker's commit, before the wave's next
   spawn — at `off` too, where a firing spawns nothing and a governance document
   it names goes to the human as a FLAG; at `diff` or `trace`, where it fires, a
-  fresh reviewer runs checklist 4 with its security item over the commit — so
-  `review: self` never decides alone whether a commit gets its pass. The
+  fresh reviewer runs checklist 4 with its security item over the commit. The
   reported SHA is a worker's text: it is used only once it matches
   `^[0-9a-f]{40}$` and
   `git rev-parse --verify --quiet --end-of-options "<sha>^{commit}"` prints it

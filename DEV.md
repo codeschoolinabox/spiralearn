@@ -43,8 +43,7 @@ otherwise.
   dispatch, and each AR's note saying where its review now runs, with the lines
   the notes leave in force. The protocol's mechanics — how to run a review,
   verdicts, resolution rules, the review nodes and their checklists — are in the
-  `adversarial-review` skill and bind you; at `review: self` you run a node's
-  checklist and the focus areas it cites yourself.)
+  `adversarial-review` skill and bind you.)
 - [Linting Conventions](#linting-conventions) — (core for the command reference;
   Enforced/Manual Review Conventions point to the `conventions` skill's lint
   map; Teaching Moments and the `DOCS-FLAG` definition stay here)
@@ -711,7 +710,7 @@ whole reason they are two kinds:**
 > **Superseded for all work**: `ceremony` retires, and its levels with it. Every
 > commit records the human's dials instead
 > ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)),
-> the `review` dial naming who runs each review node; the AR sections'
+> the `review` dial naming the model each review runs on; the AR sections'
 > level-keyed clauses retire too, so each review fires wherever its node or the
 > full review puts it
 > ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)),
@@ -1432,10 +1431,10 @@ Each passing TDD cycle = one atomic commit:
 > [the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes),
 > or as
 > [its full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
-> on the registered `reviewer` with no `model` parameter but for a checklist 6
-> tier the human names, the focus areas renamed for what each challenges; the
-> Trigger, Skip and Provide lines below stay in force only where their notes
-> say, and the `ar-N` agents are removed.
+> on the registered `reviewer`, spawned with the `review` dial's model, the
+> focus areas renamed for what each challenges; the Trigger, Skip and Provide
+> lines below stay in force only where their notes say, and the `ar-N` agents
+> are removed.
 
 The protocol, the AR-1…AR-5 focus areas and the levelled security review are in
 the
@@ -1468,36 +1467,40 @@ In the
 
 ### Sub-model dispatch
 
-> **Superseded for all work** in its roster and its `ceremony`: the `ar-N`
-> agents are removed, and every review an agent spawns runs on the registered
-> `reviewer`, which carries no model pin
+> **Superseded for all work** in its roster, its `ceremony` and its inheritance:
+> the `ar-N` agents are removed, and every review an agent spawns runs on the
+> registered `reviewer`, which carries no model pin
 > ([`.claude/agents/reviewer.md` § Report](./.claude/agents/reviewer.md#report)),
-> so every review inherits the spawning session's model but for a checklist 6
-> tier the human names. The roster table, AR-1's pin and the caveat's "pin
-> explicitly" describe agents that are gone; the table does not list the
-> `tdd-worker`'s `model: sonnet` pin, which the paragraph below states; the
-> Reasoning paragraph's "Mechanical reviews … ride a cheaper tier" no longer
-> binds, since every review keeps the session's tier (above); and "proposes two
-> cheaper judgment reviews" now proposes every review cheaper, and the roster
-> check fails a `model:` line in the reviewer other than `inherit`
+> spawned with the `review` dial's model — `opus` unless the human sets another
+> ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line))
+> — so a review's model no longer follows the session's. The roster table,
+> AR-1's pin and the caveat's "pin explicitly" describe agents that are gone;
+> the table does not list the `tdd-worker`'s `model: sonnet` pin, which the
+> paragraph below states; the Reasoning paragraph's "Mechanical reviews … ride a
+> cheaper tier" no longer binds. What still inherits the session's model is
+> every spawn given no `model` parameter — the context-free validators
+> ([the `fanout` skill § 4](./.claude/skills/fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory))
+> and any checker a brief adds before a review — so the paragraphs below on a
+> downgrade ("The guarantee above …", "AR-2 has no equivalent trigger", "two
+> cheaper judgment reviews") now speak of those spawns and of the session's own
+> work, not of its reviews. The roster check fails a `model:` line in the
+> reviewer other than `inherit`
 > ([scripts/README.md § Scope of each check](./scripts/README.md#scope-of-each-check)).
 > Read its `ceremony` as the dials: the session's model is yours to name and a
 > dial is not.
 
 Model selection for AR reviewers follows one mechanism: an explicit `model`
 parameter overrides the agent definition's frontmatter, which overrides
-inheriting the spawning session's model. **Do not pass a `model` parameter when
-spawning a review** — it would silently override the session's tier — but where
-the human names a cheaper tier for a small config or docs commit's checklist 6
-review, the spawner passes that `model` and the review line names it, for the
-commits the human names and no others
-([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
-the reasoning from "this commit is small" to that tier is the human's, never
-yours (below). The worker is the other way round: the registered `tdd-worker`
-pins `model: sonnet` in its frontmatter, the human's rule. A one-shot is bounded
-by its Phase 0 suite, its coverage gate, at `tests: full` Stryker, and a
-checklist 4 review at the session's tier — at `review: self` too, where step 9
-still runs as at `fresh`, the human's interim rule until a trial measures it —
+inheriting the spawning session's model. **Pass the `review` dial's model as the
+`model` parameter when spawning a review** — the human's dial, set per piece of
+work; the reasoning from "this commit is small" to a cheaper one is the human's,
+never yours (below), and the review line names a model other than `opus`
+([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
+A context-free validator, or a checker a brief adds before a review, gets no
+`model` parameter and inherits the session's. The worker is the other way round:
+the registered `tdd-worker` pins `model: sonnet` in its frontmatter, the human's
+rule. A one-shot is bounded by its Phase 0 suite, its coverage gate, at
+`tests: full` Stryker, and a checklist 4 review on the `review` dial's model —
 so a weaker worker shows up as rerolls and BLOCKED reports, a cost; what no
 review at step 9 reads is a point the worker declines, which the full review
 reads from the ledger. A spawner passes no `model` to a worker either
@@ -1556,9 +1559,10 @@ runs on it — while obliging none of a handoff's other artifacts. You cannot
 detect the switch yourself: the environment block goes stale at exactly this
 event, so you learn it when the human says so, or when an unpinned subagent
 reports a tier you did not expect. The governance that binds you does not change
-with the tier: `AGENTS.md` binds every agent. An upgrade needs none of this: the
-next review is stronger, not weaker. The human's half — reaching a clean
-boundary before switching — is
+with the tier: `AGENTS.md` binds every agent. Reviews keep the `review` dial's
+model across the switch; what moves is the session's own work and its
+validators, so an upgrade needs none of this. The human's half — reaching a
+clean boundary before switching — is
 [HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules).
 
 **A downgrade recommendation is permitted; a silent one is not.** Proposing a

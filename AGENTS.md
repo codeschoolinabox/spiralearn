@@ -129,11 +129,8 @@ encouragement. They cannot be overridden by momentum.
     `reviewer`, at the review nodes and the full review
     ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
     broad fan-out reads go to Explore subagents. Do not substitute in-context
-    self-review for either — except where the human sets `review: self`, which
-    reaches the review nodes and the full review only
-    ([the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)).
-    Current-generation agents under-reach for subagents by default; this line is
-    the counterweight.
+    self-review for either. Current-generation agents under-reach for subagents
+    by default; this line is the counterweight.
 12. **Validate every handoff with a context-free agent** — before handing off at
     any increment-cluster or phase boundary (and before any deliberate
     cold-start), spawn a fresh subagent with NO session context, give it the
@@ -144,9 +141,7 @@ encouragement. They cannot be overridden by momentum.
     blind to their own gaps — this is the same bias-correction the reviews apply
     to code. **This step is routinely skipped — writing the handoff feels like
     finishing, so the validation never runs. Do not skip it.** Only the human
-    waives it — setting `review: self` is such a waiver, for all work
-    ([the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)).
-    (Full protocol:
+    waives it. (Full protocol:
     [the `handoff` skill § 3](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory).)
 13. **Every repo-state claim in writing carries its source, except in commit
     bodies and chat** — a statement about what a file says, what a command
@@ -603,8 +598,8 @@ reviewers read the working copy, not the baseline.
 
 Each review runs at a node of
 [the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
-— on the registered `reviewer`, or by you at `review: self` — with the checklist
-the node names and that checklist's inputs
+— on the registered `reviewer`, on the `review` dial's model — with the
+checklist the node names and that checklist's inputs
 ([`.claude/agents/reviewer.md` § Per review](./.claude/agents/reviewer.md#per-review));
 every session ends with the security review at the `security` dial's level and
 then
@@ -619,7 +614,7 @@ and
 [§ Fixes and record](./.claude/skills/adversarial-review/SKILL.md#fixes-and-record)
 yourself
 ([the skill's § Security review](./.claude/skills/adversarial-review/SKILL.md#security-review));
-when you dispatch a review node, or run one yourself at `review: self`, read
+when you dispatch a review node, read
 [its § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
 and the checklist the node names, with the focus areas or the skill section it
 cites.
@@ -633,10 +628,11 @@ Quick reference:
   `git rev-parse HEAD` at plan approval; the full review reads the session's SHA
   list, `git show -M <sha>` per commit, itself. Reviewers have Read and Bash —
   `git grep` covers search; let them pull their own inputs.
-- **Never pass a `model` parameter** to a review but for a cheaper tier the
-  human names for a small config or docs commit's checklist 6 review: the
-  registered `reviewer` carries no model pin, so it inherits the spawning
-  session's model. The reasoning lives in
+- **Pass the `review` dial's model** — `opus` unless the human sets another — as
+  the `model` parameter of every review spawn: the registered `reviewer` carries
+  no model pin, so without it a review would inherit the spawning session's
+  model. Validators and any checker a brief adds before a review get no `model`
+  parameter and inherit the session's. The reasoning lives in
   [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
 - Reviews are mandatory. Only the human can skip; the implementing agent never
   skips on its own. **Skip-resistance rule**: when you catch yourself reasoning

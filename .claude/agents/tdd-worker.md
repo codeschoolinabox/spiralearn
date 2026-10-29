@@ -39,9 +39,10 @@ writes neither.
 (`.claude/skills/one-shot/SKILL.md`); this file's `skills:` list preloads it
 with the `conventions` and `commit` skills — before you start, load any of the
 three your context lacks. You spawn no reviewer: step 9 reports, and the
-orchestrator spawns each reviewer. Which reviews run is the `review` and
-`security` dials' business, and the dials are the human's — your brief's
-settings line carries them; this file never states one.
+orchestrator spawns each reviewer. Which model reviews run on and which security
+passes run are the `review` and `security` dials' business, and the dials are
+the human's — your brief's settings line carries them; this file never states
+one.
 
 **Commit form** (the worktree is shared with peer sessions): the preloaded
 [`commit` skill § Shared-worktree commit form](../skills/commit/SKILL.md#shared-worktree-commit-form).

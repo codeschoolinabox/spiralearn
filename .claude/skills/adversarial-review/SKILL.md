@@ -62,17 +62,15 @@ then responds to each concern before proceeding.
 
 Tool-specific examples:
 
-- **Claude Code**: invoke the registered `reviewer` by name, with no `model`
-  parameter but for a checklist 6 tier the human names
-  ([§ Review nodes](#review-nodes)) — it carries the role, constraints, and
-  output format below — for every review the `review` dial gives a fresh
-  reviewer ([§ Review nodes](#review-nodes)) and every security review. Where
-  the registered agent is unavailable, retry from a later turn first (an agent
-  file edited in this turn reaches spawns only from the next); only then fall
-  back to a general-purpose subagent with `.claude/agents/reviewer.md` pasted in
-  whole, the review line naming the fallback — never for a security review, a
-  pass or a review that reads a pass, which wait for a later turn and then go to
-  the human.
+- **Claude Code**: invoke the registered `reviewer` by name, with the `review`
+  dial's model as its `model` parameter ([§ Review nodes](#review-nodes)) — it
+  carries the role, constraints, and output format below — for every review
+  node, the full review and every security review. Where the registered agent is
+  unavailable, retry from a later turn first (an agent file edited in this turn
+  reaches spawns only from the next); only then fall back to a general-purpose
+  subagent with `.claude/agents/reviewer.md` pasted in whole, the review line
+  naming the fallback — never for a security review, a pass or a review that
+  reads a pass, which wait for a later turn and then go to the human.
 
 ### Agent Prompt Structure
 
@@ -149,21 +147,20 @@ gives, not a score of the work.
   [§ Review nodes](#review-nodes) adds outside Phase 0: the reviewer instance
   that raised the findings re-verifies it, as a fix round above, before it
   lands, and its review line is that re-verify's,
-  `re-verify of checklist <its checklist>, <its run>: <verdict> <n>%`, the
-  checklist the raising review ran and the run as the re-verify ran, `fresh` or
-  `self` — `re-verify of checklist 8, fresh: …` for the full review's at
-  `review: fresh`. On a commit that touches a governance document only a
-  re-verify of checklist 6 or 8, run fresh, stands in for `checklist 6, fresh`;
-  a fix answering another review's findings that touches one still owes
-  checklist 6, fresh. A fix that answers a security review's findings keeps its
-  own review, since a security review's re-verify has no line form; and at
-  `diff` or `trace` a fix-only commit that touches a governance document has its
-  re-verify also read checklist 6's security item over its diff, standing in for
-  the checklist 6 review that carries it. A commit that changes anything a
-  finding did not ask for is not fix-only, and its node runs; a fix-only commit
-  made before the session's full review is read by it with the rest of the SHA
-  list. The trial log counts the defects that escape fix-only commits.
-  `full review, <SHAs>: …` or `full review: …` alone is no review line.
+  `re-verify of checklist <its checklist>, fresh: <verdict> <n>%`, the checklist
+  the raising review ran — `re-verify of checklist 8, fresh: …` for the full
+  review's. On a commit that touches a governance document only a re-verify of
+  checklist 6 or 8, run fresh, stands in for `checklist 6, fresh`; a fix
+  answering another review's findings that touches one still owes checklist 6,
+  fresh. A fix that answers a security review's findings keeps its own review,
+  since a security review's re-verify has no line form; and at `diff` or `trace`
+  a fix-only commit that touches a governance document has its re-verify also
+  read checklist 6's security item over its diff, standing in for the checklist
+  6 review that carries it. A commit that changes anything a finding did not ask
+  for is not fix-only, and its node runs; a fix-only commit made before the
+  session's full review is read by it with the rest of the SHA list. The trial
+  log counts the defects that escape fix-only commits. `full review, <SHAs>: …`
+  or `full review: …` alone is no review line.
 - **Rounds are bounded in a review of documentation, governance or prose** — the
   human's rule. A point about the prose is taken only where it changes what an
   agent does or corrects a fact an agent or the human relies on, and any other
@@ -464,11 +461,9 @@ a scanner the repository does not have (Semgrep, zizmor) ran. Lint is not a gate
 here today: its `sonarjs` rules overlap some checklist items below, and the
 items stay.
 
-It is always run by a fresh registered `reviewer`, whatever the `review` dial
-says — that dial (`fresh` or `self`) names who runs each review node and the
-full review, and does not reach this one. Spawn it with no `model` parameter and
-name the review in the prompt: "security review (diff)" or "security review
-(trace)".
+It is run by a fresh registered `reviewer`, spawned with the `review` dial's
+model as every review is ([§ Review nodes](#review-nodes)); name the review in
+the prompt: "security review (diff)" or "security review (trace)".
 
 #### A pass per commit and a coverage check before a push
 
@@ -507,8 +502,7 @@ registered `reviewer` its review node spawns ([§ Review nodes](#review-nodes)) 
 a Phase-0 node's, checklist 6's — with the checklists
 [§ Review nodes](#review-nodes) adds to it outside Phase 0 — or step 9's
 checklist 4 — also reads the checklist of each threat model whose paths the
-commit touches, at the dial's level, fresh even at `review: self`, and the
-commit carries the pass's line,
+commit touches, at the dial's level, and the commit carries the pass's line,
 `security <level> (staged), fresh: <verdict> <n>%`, beside the node's own. Only
 a commit with no review node of its own gets a fresh reviewer for the pass
 alone. At `off`, the default, no pass runs and none is owed, and a firing
@@ -519,10 +513,10 @@ A commit that touches a governance document — the skills and agent definitions
 under `.claude/`, `.claude/README.md`, `CLAUDE.md`, `AGENTS*.md`, `DEV.md` and
 `HUMANS.md` — and meets none of these gets no pass of its own, the human's rule:
 its [checklist 6](./checklists.md#6-docs-and-governance) review, run by a fresh
-registered `reviewer` whatever the `review` dial says, carries the security
-item, and, at `diff` or `trace`, the session's review and the coverage check
-before a push still read it. The trigger below still runs on every commit, at
-`off` too, since only its run shows that none of these fires.
+registered `reviewer`, carries the security item, and, at `diff` or `trace`, the
+session's review and the coverage check before a push still read it. The trigger
+below still runs on every commit, at `off` too, since only its run shows that
+none of these fires.
 
 The trigger is a script, `npm run check:security-trigger`, whose lists are the
 canonical copy of these — with the entries later rulings added, the symlink and
@@ -759,7 +753,7 @@ depends on them.
 Findings are fixed in commits that pass every gate the work gives such a commit
 on its way in — its deterministic checks; the reviews such a commit fires: the
 review node its path owes ([§ Review nodes](#review-nodes)), with the checklists
-that section adds outside Phase 0, its review run by whoever the `review` dial
+that section adds outside Phase 0, its review run on the model the `review` dial
 names
 ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line))
 — and then, before the commit that carries the fix, the re-verify by the
@@ -791,10 +785,10 @@ fix-only commit gets none of them: its review is its re-verify
 [§ AR-3](../../../DEV.md#ar-3-test-strategy-challenge) and
 [§ AR-4](../../../DEV.md#ar-4-implementation-audit) — at Phase 0, at a
 function's implementation and, outside Phase 0, as the paragraph below gives —
-and at `review: fresh` run on the registered `reviewer`; AR-5 runs as the full
-review. The security review stays beside them where the human sets a level, with
-its pass per commit, which the node's own reviewer reads. The coverage check
-before a push runs at every level
+and run on the registered `reviewer`; AR-5 runs as the full review. The security
+review stays beside them where the human sets a level, with its pass per commit,
+which the node's own reviewer reads. The coverage check before a push runs at
+every level
 ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 Outside Phase 0 a commit's own review also runs, in the same spawn, the
@@ -808,11 +802,8 @@ change is written, with [§ Test strategy challenge](#test-strategy-challenge)
 whole; and [checklist 4](./checklists.md#4-code) over its code — not its test
 files, which are checklist 3's, nor a stub's JSDoc, which is checklist 2's. A
 checklist the node already runs is not run again: a slice's review already runs
-2 and 3, step 9's runs 4. They run with the node's own review and at its
-`review` dial, the human's: at `self` the author runs them, and where the node's
-review is fresh whatever the dial — checklist 6 on a commit that touches a
-governance document, or a review the per-commit trigger fires on at `diff` or
-`trace` — the same fresh reviewer runs them. Each gets its inputs in
+2 and 3, step 9's runs 4. They run with the node's own review: the same fresh
+reviewer runs them. Each gets its inputs in
 [`.claude/agents/reviewer.md` § Per review](../../agents/reviewer.md#per-review);
 wherever one is absent — a `types.ts` with no sketch beside it, a deleted
 `types.ts`, a sketch change in a module with no `types.ts` — or the commit spans
@@ -836,38 +827,27 @@ dispatcher's prompt lists the groups, each line names its group,
 `checklist 6, fresh (with checklist 7's items; AGENTS.md group): PROCEED 90%`,
 and the commit's verdict is the worst of the groups'.
 
-A review node runs at the `review` dial:
-
-- **`fresh`** — a context-free registered `reviewer`, spawned with no `model`
-  parameter, its prompt naming one checklist from
-  [checklists.md](./checklists.md). A cheaper tier runs only for a small config
-  or docs commit's checklist 6 review the human names, the human's rule: the
-  spawner passes that `model`, and the review line names the tier after the run,
-  `checklist 6, fresh (sonnet): PROCEED 88%`. Where the human names batching,
-  one fresh reviewer reads several such commits
-  ([checklist 6](./checklists.md#6-docs-and-governance)). A tier or a batch
-  applies only to the commits the human names — by commit, kind or path — in the
-  human's own message, or quoted with its ruling id in a launch prompt or a
-  brief, never drafted by the agent; the agent never sorts commits by its own
-  sense of size
-  ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)). The
-  settings line gains no key for it; the review line is the record. Where a node
-  wrote several kinds of artifact — a Phase-0, delta, lite or slice node — one
-  fresh reviewer runs the checklists of every kind it wrote or touched, of
-  checklists 1 to 3, together, the reader across the artifacts; a large context
-  is split by function group, one reviewer per group, never by checklist.
-  Elsewhere one run for the node, but for the file-group split of a large move
-  of a governance document above. In a fan-out the orchestrator spawns it, never
-  the worker.
-- **`self`** — the author runs the same checklist in its own context and records
-  the verdict the same way — except checklist 6 on a commit that touches a
-  governance document, and the review of a node whose commit the per-commit
-  trigger fires on at `diff` or `trace`, which a fresh registered `reviewer`
-  runs
-  ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)),
-  and step 9 of a worker running on a tier below its session's, which runs as at
-  `fresh`
-  ([the `one-shot` skill § The cluster](../one-shot/SKILL.md#the-cluster)).
+A review node runs on a context-free registered `reviewer`, never in its
+author's context, spawned with the `review` dial's model as its `model`
+parameter — `opus` unless the human sets another for the work, the human's rule
+— its prompt naming one checklist from [checklists.md](./checklists.md). The
+review line names the model after the run when it is not `opus`,
+`checklist 6, fresh (sonnet): PROCEED 88%`, and the settings line's `review`
+value records it. Where the human names batching, one fresh reviewer reads
+several small config or docs commits
+([checklist 6](./checklists.md#6-docs-and-governance)). A model other than
+`opus` or a batch applies only to the work the human names — by commit, kind or
+path — in the human's own message, or quoted with its ruling id in a launch
+prompt or a brief, never drafted by the agent; the agent never sorts commits by
+its own sense of size
+([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)). Where a
+node wrote several kinds of artifact — a Phase-0, delta, lite or slice node —
+one fresh reviewer runs the checklists of every kind it wrote or touched, of
+checklists 1 to 3, together, the reader across the artifacts; a large context is
+split by function group, one reviewer per group, never by checklist. Elsewhere
+one run for the node, but for the file-group split of a large move of a
+governance document above. In a fan-out the orchestrator spawns it, never the
+worker.
 
 It runs after the node's deterministic checks pass and, at every node but the
 full review, the author's pre-review sweep and checklist
@@ -886,10 +866,10 @@ bundle to a path, the author writes one per new failure by hand, and the bundle
 the prompt. Verdicts are resolved per [§ Resolution Rules](#resolution-rules) —
 fix rounds and residuals go back to the same instance, and a PAUSE goes to the
 human — and each run is one review line in the commit body, naming its checklist
-and whether it ran fresh or self; a run of several checklists names them as a
-range, `checklist 1–3, fresh: PROCEED 90%`, a commit outside Phase 0 its added
-checklists after its node's own, as above, and a run that read the commit's pass
-adds the pass's line.
+and `fresh`, and its model where that is not `opus`; a run of several checklists
+names them as a range, `checklist 1–3, fresh: PROCEED 90%`, a commit outside
+Phase 0 its added checklists after its node's own, as above, and a run that read
+the commit's pass adds the pass's line.
 
 Where more than one reviewer reads one change — a large context split by
 function group, a large move of a governance document split by file group, a
@@ -1045,19 +1025,18 @@ what you can and cannot detect, and what else a tier change moves). It runs with
 SHA list standing for the changeset, with the orchestrator's ledger of routed
 review points where a fan-out kept one, and is prepared and resolved as
 [§ Before a review spawns](#before-a-review-spawns) gives for a review over a
-SHA list. At `review: fresh` it is one fresh registered `reviewer` with no
-`model` parameter; only where the SHA list is too large for one reviewer to read
-whole, one fresh reviewer per range of SHAs, the session's verdict the worst of
-theirs, one line per range naming its SHAs, and their points merged and
-re-verified as [§ Review nodes](#review-nodes) gives. At `review: self` the
-author runs it. Each of its fixes passes the gates
+SHA list. It is one fresh registered `reviewer`, on the `review` dial's model;
+only where the SHA list is too large for one reviewer to read whole, one fresh
+reviewer per range of SHAs, the session's verdict the worst of theirs, one line
+per range naming its SHAs, and their points merged and re-verified as
+[§ Review nodes](#review-nodes) gives. Each of its fixes passes the gates
 [§ Fixes and record](#fixes-and-record)'s first sentence names — for a fix-only
 commit, the re-verify alone, its review line
-`re-verify of checklist 8, fresh: <verdict> <n>%` (`self` where the author ran
-it) — the session's deterministic checks run again over the tree it makes, and
-the instance that raised the finding re-verifies it, all before it lands; the
-full review does not run again over its own fix commits unless the human asks or
-a fix grows ([§ Resolution Rules](#resolution-rules)). Its final verdict is a
-line — `full review: PROCEED 92%` — in the body of the session's next commit
-after its last verdict, beside that commit's own review line, since the
-commit-msg hook reads no `full review` line as one; its rounds in the plan file.
+`re-verify of checklist 8, fresh: <verdict> <n>%` — the session's deterministic
+checks run again over the tree it makes, and the instance that raised the
+finding re-verifies it, all before it lands; the full review does not run again
+over its own fix commits unless the human asks or a fix grows
+([§ Resolution Rules](#resolution-rules)). Its final verdict is a line —
+`full review: PROCEED 92%` — in the body of the session's next commit after its
+last verdict, beside that commit's own review line, since the commit-msg hook
+reads no `full review` line as one; its rounds in the plan file.

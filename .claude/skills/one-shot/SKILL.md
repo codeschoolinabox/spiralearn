@@ -29,9 +29,9 @@ and an attempt digest — empty at first, one line per earlier attempt;
 [the `fanout` skill § 3](../fanout/SKILL.md#3-every-brief-is-a-cold-start) and
 [§ 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave) give the
 full list. The worker runs on Sonnet, its definition's `model: sonnet` pin,
-while step 9's `reviewer` inherits the session's tier — the human's rule. Each
-function ends in one commit; the orchestrator's own commits come after the last
-DONE (§ After the last DONE).
+while step 9's `reviewer` runs on the `review` dial's model — the human's rule.
+Each function ends in one commit; the orchestrator's own commits come after the
+last DONE ([§ After the last DONE](#after-the-last-done)).
 
 At `ddd: off` — the lite Phase 0 — the artifacts are the types, the stubs and
 the tests, and there is no README or DOCS sketch: the brief carries no paths for
@@ -41,8 +41,8 @@ names it, and a new contract goes through the lite path's Phase 0, not path B.
 ## The cluster
 
 A dial the brief's settings line does not carry is at its default —
-`review: fresh`, `tests: full`, `security: off`; a leaner one is the human's to
-set.
+`review: opus`, `tests: full`, `security: off`; any other value is the human's
+to set.
 
 1. **Un-skip** the function's test files — by hand until a codemod for it is in
    `package.json`. A `<name>.browser.test.ts` stays skipped: the orchestrator
@@ -77,30 +77,19 @@ set.
    writes none, un-skips no browser test and edits no Stryker or vitest config:
    it reports a FLAG naming the pair in place of rerolling (§ What runs today).
 9. **The review.** First the worker runs
-   [checklist 4](../adversarial-review/checklists.md#4-code) on its own work, at
-   either dial — self-review stays in the loop — and stages each of its own
-   paths that exists, each named (`git add -- <those paths>`). A worker whose
-   brief says step 9 runs as at `fresh` — a tier below its session's, the Sonnet
-   pin, decided by the orchestrator — treats `review: self` as `fresh` at this
-   step, the human's interim rule until a trial measures what its own run
-   misses. At `review: self` that run is the review: unless the work is at
-   `security: off`, the worker runs the per-commit security trigger over its
-   staged paths,
-   `npm run check:security-trigger -- -- <each of its staged paths, quoted>`
-   ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)),
-   and, where it fires — a reason it prints (exit 3), a run that could not
-   finish (exit 1), or a line the worker reads as one — or where a review has
-   read the security item on this attempt, reports
-   `BLOCKED — SECURITY: <its paths · the parent SHA · what fired>` and stops;
-   otherwise it goes on to step 10. At `review: fresh` it reports
+   [checklist 4](../adversarial-review/checklists.md#4-code) on its own work —
+   self-review stays in the loop, though it is never the review — and stages
+   each of its own paths that exists, each named (`git add -- <those paths>`).
+   Then it reports
    `BLOCKED — REVIEW: <its files · the parent SHA · its signal: lines>` and
-   stops. On either report the orchestrator spawns one fresh reviewer on
-   checklist 4, a review node
+   stops. The orchestrator spawns one fresh reviewer on checklist 4, a review
+   node, on the `review` dial's model
    ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes));
    at `diff` or `trace` it first runs the trigger over the brief's own paths as
-   staged, and where it fires or the report is a SECURITY, that reviewer also
-   reads the security item at the dial's level and gives the pass's line beside
-   its own
+   staged,
+   `npm run check:security-trigger -- -- <each brief path that is staged, quoted>`,
+   and where it fires, that reviewer also reads the security item at the dial's
+   level and gives the pass's line beside its own
    ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
    Every report after a verdict goes back to that instance
    ([§ Resolution Rules](../adversarial-review/SKILL.md#resolution-rules)) —
@@ -236,8 +225,7 @@ UNDETERMINED, never guessed; a REROLL's one line is the one after it.
   each point declined, with its reason, each routed point added or not, and each
   MINOR point about code or a test left after one fix round.
 - **BLOCKED** — the worker cannot go on by itself: a REVIEW waiting for its
-  review, a SECURITY waiting for its pass, a REROLL, or anything else it cannot
-  finish.
+  review, a REROLL, or anything else it cannot finish.
 - **FLAG** — an inter-file contract boundary, an uncited test, a suspected
   coupling across subtrees, a mismatch between a REROLL line's paths and what
   git lists, a file a reroll left that HEAD lacks, a v8 ignore pair whose step 8
@@ -318,9 +306,7 @@ step 4's coverage run deletes its reports directory before it writes — and
   and `@vitest/coverage-v8` 2.1.9, not yet on a function here; around a callback
   it is read from the provider's source, which counts a function called when its
   opening line is ignored, and not measured; until S5's `verify:unit` report
-  checks hint reasons, the review is the only check of them, and at
-  `review: self` the worker's own — but for a worker below its session's tier,
-  whose step 9 runs as at `fresh`.
+  checks hint reasons, the review is the only check of them.
 
 - **Step 8** — `MUTATE_TESTS=<dir>/tests/<name>.test.ts npm run test:mutate`. It
   mutates `<dir>/<name>.*` and runs only that test file, so the property tests

@@ -59,18 +59,18 @@ the swap two keystrokes. That message MUST contain all three of:
 1. **Exactly what to do next, including the model.** Open a fresh session (or
    `/clear`), select the NAMED model — design phases track the strongest
    available tier; post-gate TDD's workers run on Sonnet by the `tdd-worker` pin
-   and its reviews on the `review` dial's model, while the session stays at the
-   tier its own validators are to run at, not a cheaper one for the workers'
-   sake; write the model's actual name, never "a strong one" — and note which
-   gates the human will hold in the next phase. **If it is a downgrade, name
-   what it costs in the same breath**: every review — this handoff's own check
-   ([§ 3](#3-validate-context-free-mandatory)) included — keeps the `review`
-   dial's model, but the
+   and its reviews on the `review` dial's model — by default the session's —
+   while the session stays at the tier its own validators and reviews are to run
+   at, not a cheaper one for the workers' sake; write the model's actual name,
+   never "a strong one" — and note which gates the human will hold in the next
+   phase. **If it is a downgrade, name what it costs in the same breath**: at
+   the `review` dial's default every review in the next session — its own
+   handoff check ([§ 3](#3-validate-context-free-mandatory)) included — runs on
+   the session's model, so the tier you just named is its reviews' tier too
+   unless the human sets the dial, and the
    [`fanout` skill § 4](../fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)'s
    context-free check and any checker a brief adds before a review carry no
-   `model` parameter, so they inherit the tier you just named
-   (`DEV.md § Sub-model dispatch`). Naming a session above `opus` — Fable — name
-   too that its reviews stay on `opus` unless the human sets `review: fable`. A
+   `model` parameter and inherit it as well (`DEV.md § Sub-model dispatch`). A
    cheaper session tier is yours to recommend; a silent one is not.
 2. **The validated launch prompt, printed verbatim in a fenced markdown block in
    the chat**, ready to copy-paste as the new session's first message. Print the

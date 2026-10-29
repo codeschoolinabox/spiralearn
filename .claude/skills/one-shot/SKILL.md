@@ -41,8 +41,9 @@ names it, and a new contract goes through the lite path's Phase 0, not path B.
 ## The cluster
 
 A dial the brief's settings line does not carry is at its default —
-`review: opus`, `tests: full`, `security: off`; any other value is the human's
-to set.
+`tests: full`, `security: off`; `review` the brief always carries, since a
+worker cannot know the orchestrator's model, and a brief without it is BLOCKED;
+any other value is the human's to set.
 
 1. **Un-skip** the function's test files — by hand until a codemod for it is in
    `package.json`. A `<name>.browser.test.ts` stays skipped: the orchestrator

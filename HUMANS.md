@@ -19,8 +19,9 @@ at launch, refreshed by your `/compact` for an `AGENTS.md` change (measured
 once) ([AGENTS.md § AI Agent Context](./AGENTS.md#ai-agent-context)'s opening
 paragraph), so after a governance change, start a fresh session — or, for an
 `AGENTS.md` change, run `/compact` — before the next spawn. Opus on max for
-everything burns tokens; a cheaper reviewer model runs only where you set the
-`review` dial to one ([§ Model selection rules](#model-selection-rules)).
+everything burns tokens; reviews run on the session's model unless you set the
+`review` dial, so a cheaper session means cheaper reviews
+([§ Model selection rules](#model-selection-rules)).
 
 This file's protocols are the discipline that recovers session efficiency
 without sacrificing the rigor that makes the work hold up.
@@ -114,9 +115,10 @@ quality cliff is small or absent.
   clear the path looks — that judgment is the self-classification
   [DEV.md § ceremony](./DEV.md#ceremony) distrusts) — its workers, by the
   registered `tdd-worker`'s pin, your rule, and its reviews on your `review`
-  dial's model; the session itself stays at the tier its own validators are to
-  run at — every validator it spawns inherits it — not a cheaper one for the
-  workers' sake, which saves nothing on them
+  dial's model; the session itself stays at the tier its own validators and, at
+  the dial's default, its reviews are to run at — every validator it spawns
+  inherits it — not a cheaper one for the workers' sake, which saves nothing on
+  them
 - Lint / format cleanup
 - Single-file fixes
 - Routine doc edits inside an established structure
@@ -132,15 +134,18 @@ quality cliff is small or absent.
 **Sub-model dispatch when spawning subagents:**
 
 Every review an agent spawns runs on the registered `reviewer`, which carries no
-model pin, spawned with your `review` dial's model — `opus` unless you set
-another for the work, in your own message (a launch prompt or brief carries it
-only quoted with its ruling id) — which the spawner passes and the settings line
-records ([§ Governance rationale › reviewer](#reviewer)). A context-free
-validator, or a checker a brief adds before a review, gets no `model` parameter
-and inherits the session's model, so the model you pick for a session is the
-tier those run at. The reasoning lives in
-[DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch); if the agent doesn't
-follow it without prompting, point it there.
+model pin, spawned with your `review` dial's model — by default the session's
+own, as its alias, unless you set another for the work, in your own message (a
+launch prompt or brief carries it only quoted with its ruling id) — which the
+spawner passes and the settings line records
+([§ Governance rationale › reviewer](#reviewer)). The `fanout` skill's launch
+check, or a checker a brief adds before a review, gets no `model` parameter and
+inherits the session's model, while the handoff's context-free check runs as a
+review node on the dial's model; so the model you pick for a session is the tier
+all of them run at unless you set the dial. After a mid-session switch the alias
+is the one the agent's stale environment still names until you tell it. The
+reasoning lives in [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch);
+if the agent doesn't follow it without prompting, point it there.
 
 You can also set per-agent default models in `.claude/agents/<name>.md`
 frontmatter (`model: sonnet`) for any reusable agent definition — except the
@@ -151,16 +156,18 @@ registered `reviewer`, whose `model:` the roster check fails unless it is
 **Switching tier mid-session — let the agent reach a clean commit boundary
 first.** Otherwise expect a full review at the switch, which is what
 [the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)
-now obliges: reviews keep your `review` dial's model, but the session's own work
-and its validators follow your tier, so a downgrade with work still standing
-leaves that work written below the tier its plan assumed. A session on a model
-above `opus` — Fable — has its reviews on `opus` unless you set `review: fable`.
-One thing the agent cannot do for you here: it **cannot detect the switch** —
-its environment block goes stale at exactly that event, so it learns your new
-tier only when you say so or when an unpinned subagent reports one it did not
-expect; tell it. The governance that binds it does not change with the tier —
-`AGENTS.md` binds every agent. An upgrade needs no telling: the next validator
-is stronger, and the reviews keep the dial's model either way.
+now obliges: a `review` value you set keeps its model, but at the dial's default
+the reviews follow your tier with the session's own work and its validators, so
+a downgrade with work still standing leaves that work, and its reviews, below
+the tier its plan assumed. One thing the agent cannot do for you here: it
+**cannot detect the switch** — its environment block goes stale at exactly that
+event, so it learns your new tier only when you say so or when an unpinned
+subagent reports one it did not expect; tell it. The governance that binds it
+does not change with the tier — `AGENTS.md` binds every agent. An upgrade needs
+no full review: the next validator is stronger, and a `review` value you set
+keeps its model; at the default, tell the agent so its reviews move up too. At
+the default, too, the full review a downgrade fires runs at the new tier, below
+the work it reads: let the agent run it before you switch, or set the dial.
 
 **Reasoning effort is a separate dial from the tier, and it is also yours.**
 Nothing in the roster models it — the dispatch mechanism is the `model:`
@@ -270,12 +277,12 @@ invocation flips that.
 > this campaign, my call"**, **"review: sonnet this increment, my call"** — and,
 > each default but `security`'s and `review`'s being its dial's heaviest setting
 > (`security` defaults to `off`, its lightest, your rule; `review`'s values are
-> models, `opus` your default), `full`'s nearest equivalent is to set nothing
-> but `security: trace`; a lighter gate set is a leaner dial or a per-AR skip
-> phrase, each yours. A dial, like a level, is recorded only in the body of the
-> commit that carries the work. Not yet ruled: the dial phrases' form, with the
-> level phrase's two slots; whether reading out a dial's whole value set is a
-> menu.
+> models, the session's own your default), `full`'s nearest equivalent is to set
+> nothing but `security: trace`; a lighter gate set is a leaner dial or a per-AR
+> skip phrase, each yours. A dial, like a level, is recorded only in the body of
+> the commit that carries the work. Not yet ruled: the dial phrases' form, with
+> the level phrase's two slots; whether reading out a dial's whole value set is
+> a menu.
 
 **Two things the agent may ask you, and only these** (the second added
 2026-08-13) — read them as the "surface the friction explicitly" half of the
@@ -707,8 +714,8 @@ tell it, and why).
 checker showing the parent's model is **correct**: anything with no `model:`
 line and no `model` parameter inherits by design
 ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)). A reviewer should
-show your `review` dial's model, which is the parent's only when the two agree;
-the tell worth chasing is a reviewer on any other model, which means the spawner
+show your `review` dial's model — the parent's, unless you set the dial; the
+tell worth chasing is a reviewer on any other model, which means the spawner
 passed the wrong one or none, or a `model:` line the roster check should have
 failed. Each reviewer opens its report with the model it ran as, so you can read
 that off the report instead of the statusline.
@@ -1231,12 +1238,13 @@ that section gives the lookups.
 
 - [`.claude/agents/reviewer.md`](./.claude/agents/reviewer.md) carries no
   `model:` line [measured: `grep -c '^model:' .claude/agents/reviewer.md`], so
-  it runs on the model its spawner passes — your `review` dial's, `opus` unless
-  you set another — and its report section says "This review carries no model
-  pin", because a judgment-heavy review should run at least at the authoring
-  model's tier ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)), and
-  the dial makes that tier yours to set rather than a side effect of the
-  session's model. Any work's reviews may run on a cheaper model you set on the
+  it runs on the model its spawner passes — your `review` dial's, the session's
+  own unless you set another — and its report section says "This review carries
+  no model pin", because a judgment-heavy review should run at least at the
+  authoring model's tier
+  ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)), and the dial's
+  default gives a review the authoring session's tier, which you pick, or the
+  model you set. Any work's reviews may run on a cheaper model you set on the
   dial for it, or several small config or docs commits share one reviewer where
   you name batching — your rule — because their spawns are the cost; the agent's
   own judgement that a commit is small never chooses either, since that
@@ -1320,10 +1328,14 @@ that section gives the lookups.
   fuzz+stryker or not (and any other types of augmented testing) - 0-context
   reviewers or not. self-review stays in the one-shotting workflow" — which are
   the `ddd`, `tests` and `review` keys, and `security` a fourth, the level of
-  the security review above. `review` names the model every review runs on —
-  `opus` (the default), `sonnet`, `fable` or `haiku` — each review a
-  context-free reviewer; self-review stays inside the one-shotting workflow,
-  never in place of a review. How you work with it: set them per piece of work.
+  the security review above. `review` names the model every review runs on — by
+  default the session's, or `opus`, `sonnet`, `fable` or `haiku` — each review a
+  context-free reviewer, following the session by default so a session above
+  `opus` does not review below its tier while the agent knows its tier, and a
+  cheaper session lowers its reviews, your accepted risk, the settings line
+  still naming the model by its alias; self-review stays inside the one-shotting
+  workflow, never in place of a review. How you work with it: set them per piece
+  of work.
 - [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line),
   `ddd: off`: the lite path still writes the tests and the shared data types,
   because on a path with no README, no DOCS and no human gate, the tests and the
@@ -1347,9 +1359,10 @@ that section gives the lookups.
   finds nothing.
 - [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line), the
   defaults and their scope: `ddd: on`, `tests: full`, which wait on the trial's
-  data, `review: opus`, and `security: off`, your rule — security reviews run
-  when you ask for them (› adversarial-review above). How you work with it: the
-  agent asks, before the Phase-0 one-shot, for each dial you have not set
+  data, `review` the session's model, and `security: off`, your rule — security
+  reviews run when you ask for them (› adversarial-review above). How you work
+  with it: the agent asks, before the Phase-0 one-shot, for each dial you have
+  not set
   ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)),
   recommending its default and never a leaner one, and silence takes the
   default. Every commit records every dial, an unset one at its default, whether
@@ -1882,9 +1895,8 @@ implementation.
 - [3. Validate context-free (mandatory)](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory):
   a handoff is checked by a reader with none of the author's context, because
   the author cannot see what only lives in its own. How you work with it: only
-  you waive that reader. Not yet ruled: that reader running as a review node on
-  your `review` dial's model, not as a validator on the session's — the agent's
-  reading of S4b-R283; checklist 5 checking what the `handoff` skill § 4's
+  you waive that reader, which runs as a review node on your `review` dial's
+  model. Not yet ruled: checklist 5 checking what the `handoff` skill § 4's
   message needs, the author checking the message itself after the verdict.
 - [Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs)
   and
@@ -1965,7 +1977,8 @@ rather than by grep.)
 **The tier-per-phase mapping is the same hazard, in three places, and it had no
 list until now.** "Design tracks the strongest tier; post-gate TDD's workers run
 on Sonnet by the `tdd-worker` pin and its reviews on the `review` dial's model,
-while the session stays at its validators' tier" appears in:
+while the session stays at its validators' tier" (and, at the dial's default,
+its reviews') appears in:
 
 - [§ Model selection rules](#model-selection-rules) — the copy that **owns** it;
   the other two must not disagree with this one;

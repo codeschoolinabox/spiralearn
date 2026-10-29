@@ -830,15 +830,16 @@ and the commit's verdict is the worst of the groups'.
 
 A review node runs on a context-free registered `reviewer`, never in its
 author's context, spawned with the `review` dial's model as its `model`
-parameter — `opus` unless the human sets another for the work, the human's rule
-— its prompt naming one checklist from [checklists.md](./checklists.md). The
-settings line's `review` value records the model. Where the human names
-batching, one fresh reviewer reads several small config or docs commits
-([checklist 6](./checklists.md#6-docs-and-governance)). A model other than
-`opus` or a batch applies only to the work the human names — by commit, kind or
-path — in the human's own message, or quoted with its ruling id in a launch
-prompt or a brief, never drafted by the agent; the agent never sorts commits by
-its own sense of size
+parameter — the model of the session the human launched, its current model as
+the agent last knows it, passed as its alias, unless the human sets another for
+the work, the human's rule — its prompt naming one checklist from
+[checklists.md](./checklists.md). The settings line's `review` value records the
+model. Where the human names batching, one fresh reviewer reads several small
+config or docs commits ([checklist 6](./checklists.md#6-docs-and-governance)). A
+model other than the session's or a batch applies only to the work the human
+names — by commit, kind or path — in the human's own message, or quoted with its
+ruling id in a launch prompt or a brief, never drafted by the agent; the agent
+never sorts commits by its own sense of size
 ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)). Where a
 node wrote several kinds of artifact — a Phase-0, delta, lite or slice node —
 one fresh reviewer runs the checklists of every kind it wrote or touched, of

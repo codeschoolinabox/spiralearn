@@ -1277,17 +1277,9 @@ For each behavioral increment:
    **Two-tier autonomy** — the refactor boundary is mechanical, not judgment:
    - **Intra-file data flow** (internal phases of a single function): refactor
      freely. Ephemeral Mermaid reasoning is fine, not committed.
-   - **Inter-file data flow** (captured in peer `DOCS.md`): flag to user before
-     proceeding if ANY trigger fires:
-     - A file is added to or removed from the flow
-     - A file's inputs or outputs change shape
-     - A phase annotation changes (throws / pure / async)
-
-   `DOCS.md` is an architectural contract; updates require user approval.
-   Extracting an intra-file helper to a new domain-related file IS a trigger
-   (changes the set of files in the flow). Extracting to a domain-agnostic
-   utility file (freeze, merge, clone — utilities are invisible in every data
-   flow diagram) is NOT a trigger.
+   - **Inter-file data flow**: flag to the user before proceeding if any trigger
+     of [AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy) fires —
+     its triggers, its extraction rule and the DOCS contract live there.
 
 10. **Lint checkpoint 4** — final `npx eslint` on modified files (plus
     `npx markdownlint-cli2` for any modified `.md`). Should be clean.
@@ -1520,7 +1512,7 @@ check is a review node, on the dial's model
 ([the `handoff` skill § 3](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory)).
 The worker is the other way round: the registered `tdd-worker` pins
 `model: sonnet` in its frontmatter, the human's rule. A one-shot is bounded by
-its Phase 0 suite, its coverage gate, at `tests: full` Stryker, and a checklist
+its Phase 0 suite, its coverage gate, at `tests: full`, Stryker, and a checklist
 4 review on the `review` dial's model — so a weaker worker shows up as rerolls
 and BLOCKED reports, a cost; what no review at step 9 reads is a point the
 worker declines, which the full review reads from the ledger. A spawner passes

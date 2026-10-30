@@ -39,36 +39,36 @@ whole-repo green explicitly NOT the gate.
 
 ## 3. Every brief is a cold start
 
-Each worker brief carries: the module README/DOCS/types paths (the types alone
-at `ddd: off`, whose lite Phase 0 writes no README or DOCS; no DOCS path where
-the README says none is owed), the cluster contract, the pasted baselines, and
-the instruction to read only the skill sections the brief names, by file and
-heading — never a whole skill — and `DEV.md` only where a named section cites
-it. A section of a SKILL.md the worker's definition preloads is already in its
-context and is not re-read; a skill's other files are not preloaded, so a
-section the worker needs there is named, `conventions` testing.md's included. A
-reviewer's prompt names the checklist and the focus-area section it reads,
-beyond its own definition's reading list, and no governance file to read.
-`AGENTS.md` is already in a `reviewer`'s and a `tdd-worker`'s context through
-`CLAUDE.md`'s import (measured 2026-10-20 from a fresh session; a spawn carries
-the text its session held at launch, refreshed by the human's `/compact` for an
-`AGENTS.md` change, measured once), so neither a brief nor a prompt tells one to
-read it — except in a session that changed `CLAUDE.md` since it launched, or
-`AGENTS.md` since it launched or the human's last `/compact`, whose spawns hold
-the older text: there the brief or prompt names the working-tree `AGENTS.md` to
-read, the human runs `/compact` before the next spawn (an `AGENTS.md` change
-only; the plan's RESUMPTION POINT updated first, and the SHA list marked
-`/compact after <sha>`), or the work moves to a fresh session — the human's
-rule; [§ 6](#6-the-orchestrators-duties-through-the-wave)'s status check, which
-sees uncommitted changes only, and the orchestrator's own commits — the
-session's SHA list, `git log --no-walk --oneline <its SHAs> -- CLAUDE.md` over
-the whole list and
-`git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md` (the
-whole list if there is no mark) — are how it knows; a peer session's governance
-commit is not on that list. Spawn workers as `subagent_type: tdd-worker`, with
-no `model` parameter — its definition pins Sonnet, and a parameter would
-override that — the registered contract covers the cluster, the commit form, and
-DONE/BLOCKED/FLAG reporting.
+Each worker brief carries: the module README/DOCS/types paths (at `ddd: off`,
+the types and only the README and DOCS the module already has — its lite Phase 0
+writes neither; no DOCS path where none is owed), the cluster contract, the
+pasted baselines, and the instruction to read only the skill sections the brief
+names, by file and heading — never a whole skill — and `DEV.md` only where a
+named section cites it. A section of a SKILL.md the worker's definition preloads
+is already in its context and is not re-read; a skill's other files are not
+preloaded, so a section the worker needs there is named, `conventions`
+testing.md's included. A reviewer's prompt names the checklist and the
+focus-area section it reads, beyond its own definition's reading list, and no
+governance file to read. `AGENTS.md` is already in a `reviewer`'s and a
+`tdd-worker`'s context through `CLAUDE.md`'s import (measured 2026-10-20 from a
+fresh session; a spawn carries the text its session held at launch, refreshed by
+the human's `/compact` for an `AGENTS.md` change, measured once), so neither a
+brief nor a prompt tells one to read it — except in a session that changed
+`CLAUDE.md` since it launched, or `AGENTS.md` since it launched or the human's
+last `/compact`, whose spawns hold the older text: there the brief or prompt
+names the working-tree `AGENTS.md` to read, the human runs `/compact` before the
+next spawn (an `AGENTS.md` change only; the plan's RESUMPTION POINT updated
+first, and the SHA list marked `/compact after <sha>`), or the work moves to a
+fresh session — the human's rule;
+[§ 6](#6-the-orchestrators-duties-through-the-wave)'s status check, which sees
+uncommitted changes only, and the orchestrator's own commits — the session's SHA
+list, `git log --no-walk --oneline <its SHAs> -- CLAUDE.md` over the whole list
+and `git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md`
+(the whole list if there is no mark) — are how it knows; a peer session's
+governance commit is not on that list. Spawn workers as
+`subagent_type: tdd-worker`, with no `model` parameter — its definition pins
+Sonnet, and a parameter would override that — the registered contract covers the
+cluster, the commit form, and DONE/BLOCKED/FLAG reporting.
 
 ## 4. Validate the decomposition context-free (mandatory)
 
@@ -169,14 +169,13 @@ orchestrator's duties are these:
   a value the brief's paths leave open, such as a seed, is a FLAG for the human
   — step 3's prettier with `--check`, not `--write`, and step 8's wherever it is
   owed ([`one-shot` § The cluster](../one-shot/SKILL.md#the-cluster), step 8 —
-  the stub read at its Phase 0 commit, never the report), a step 8 owed and
-  missing from the report being a FLAG, with `-- --force`, so Stryker retests
-  every mutant rather than reading the worker's incremental file — and judges
-  them against
-  [`one-shot` § The quality bar](../one-shot/SKILL.md#the-quality-bar); and it
-  reads the committed contract at each DAG join. A red re-run or a broken seam
-  goes to a fresh worker for that function, through the cluster's gates, in a
-  commit of its own, as
+  the stub read at its Phase 0 commit, never the report), with `-- --force`, so
+  Stryker retests every mutant rather than reading the worker's incremental
+  file, a step 8 owed and missing from the report being a FLAG — and judges them
+  against [`one-shot` § The quality bar](../one-shot/SKILL.md#the-quality-bar);
+  and it reads the committed contract at each DAG join. A red re-run or a broken
+  seam goes to a fresh worker for that function, through the cluster's gates, in
+  a commit of its own, as
   [`one-shot` § After the last DONE](../one-shot/SKILL.md#after-the-last-done)
   fixes a failing browser test.
 - **The trigger, after each DONE.** After each DONE, unless step 9's reviewer

@@ -261,8 +261,8 @@ areas below.
 - **Security**: the data flow the sketch draws, read against the trust
   boundaries and the checklist of each threat model whose paths the unit touches
   ([§ Threat models](#threat-models)): what crosses a boundary, what is trusted,
-  and where untrusted input meets a sink. On the lite path and where no DOCS is
-  owed, with no sketch, the types and stubs carry the same question.
+  and where untrusted input meets a sink. Where no DOCS is owed, with no sketch,
+  the types and stubs carry the same question.
 - **Presentation-component exception**: if the DOCS is a presentation-component
   module under
   [`phase-0` docs-sketch.md § Data flow diagram](../phase-0/docs-sketch.md#data-flow-diagram)'s

@@ -298,9 +298,9 @@ at `ddd: on` where the README says so — the stubs' signatures and JSDoc stand 
 for the sketch wherever governance names the sketch or its diagram**. A DOCS a
 module already has counts as owed and stays its contract.
 
-Not yet ruled by the human: where no DOCS is owed, a call the trigger counts —
-into another of the module's files or a nested module — added after the gate is
-a FLAG, since it changes what is owed.
+Where no DOCS is owed, a call the trigger counts — into another of the module's
+files or a nested module — added after the gate is a FLAG, since it changes what
+is owed.
 
 **The review challenges the sketch against the types**
 ([checklist 2](../adversarial-review/checklists.md#2-docs-sketch-types-and-stubs)).
@@ -603,13 +603,14 @@ the skipped test files, its four checks and, where a stub opts out of Stryker,
 its boundaries and near-misses. At a feature that is checklists 1 and 2, at a
 slice 2 and 3, and at a delta the ones it touched. A large context is split by
 function group, one reviewer per group, never by checklist. On the lite path,
-with no README or DOCS, checklist 1 does not run and checklists 2 and 3 cover
-the types, the stubs and the tests; where no DOCS is owed, checklist 2 reads the
-types and the stubs, and the README's no-DOCS line against § 0.3's trigger.
-Checklist 2 checks every opt-out reason where the node wrote tests — a slice or
-a lite node; checklist 4 checks, at `tests: full`, that the property tests have
-teeth, at the cluster. At `diff` or `trace`, where the per-commit trigger fires,
-the same reviewer also reads the commit's security pass
+which writes no README or DOCS, checklist 1 does not run and checklists 2 and 3
+cover the types, the stubs and the tests; where no DOCS is owed, checklist 2
+reads the types and the stubs, and, at `ddd: on`, the README's no-DOCS line
+against § 0.3's trigger. Checklist 2 checks every opt-out reason where the node
+wrote tests — a slice or a lite node; checklist 4 checks, at `tests: full`, that
+the property tests have teeth, at the cluster. At `diff` or `trace`, where the
+per-commit trigger fires, the same reviewer also reads the commit's security
+pass
 ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 The review comes after the deterministic checks and before the commit.

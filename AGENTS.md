@@ -516,9 +516,9 @@ The human may override to synchronous.
   and committing green — full ceremony, never split mid-cluster. Parallelize
   only committed-and-covered subtrees that pass the guard, bottom-up
   ([§ Dependency-order coverage](./.claude/skills/conventions/testing.md#dependency-order-coverage)).
-  Each worker is a mini cold-start — its brief names the module README, DOCS
-  where one is owed, and types, its cluster contract and the exact skill
-  sections it reads
+  Each worker is a mini cold-start — its brief names the module README where it
+  has one, DOCS where one is owed, and types, its cluster contract and the exact
+  skill sections it reads
   ([the `fanout` skill § 3](./.claude/skills/fanout/SKILL.md#3-every-brief-is-a-cold-start))
   — this file is already in its context through the import, and is not re-read,
   but for the exception in this file's opening paragraph. Validate the
@@ -536,10 +536,10 @@ already on the DAG; coverage a node test can't reach → move the test). BLOCKED
 can't finish; the orchestrator pivots. FLAG = every case
 [the `one-shot` skill § Reports](./.claude/skills/one-shot/SKILL.md#reports)
 lists, among them an inter-file contract boundary (the
-[two-tier rule](#two-tier-autonomy), delegated; `types.ts`/DOCS changes still
-need human approval) and a suspected cross-subtree coupling the orchestrator
-then checks at the seam. Gates are unchanged; the win is a permanently lean,
-coherent orchestrator — not throughput.
+[two-tier rule](#two-tier-autonomy), delegated; `types.ts`/DOCS changes, and
+whether a DOCS is owed, still need human approval) and a suspected cross-subtree
+coupling the orchestrator then checks at the seam. Gates are unchanged; the win
+is a permanently lean, coherent orchestrator — not throughput.
 
 **Registered instruments** (discoverable by name; each contract lives in its own
 file): the `tdd-worker` subagent (`.claude/agents/tdd-worker.md`) is the worker

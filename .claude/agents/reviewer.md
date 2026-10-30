@@ -93,10 +93,10 @@ doing too much or too little?
    § 0.3).
 2. The peer README.md.
 3. The peer types.
-4. The stubs: each function's JSDoc, signature and own types. On the lite path,
-   which has no sketch or README, the types and stubs are the whole input, and
-   where the README says no DOCS is owed they stand in for the sketch; any other
-   input that is absent is named in your prompt.
+4. The stubs: each function's JSDoc, signature and own types. Where no DOCS is
+   owed (`phase-0` § 0.3) — the lite path writes no sketch or README — the types
+   and stubs stand in for the sketch, and are the whole input where the module
+   has no README either; any other input that is absent is named in your prompt.
 
 Also check: the Mermaid data flow diagram passes the
 data-state-not-files-or-types test; domain-agnostic utilities are correctly
@@ -107,9 +107,9 @@ omitted.
 1. The test files being reviewed.
 2. The stub / types the tests are testing.
 3. At Phase 0, the peer README and `DOCS.md` sketch — where no DOCS is owed, the
-   README and the stubs' JSDoc; on the lite path, which has neither, the stubs'
-   JSDoc — what no test may contradict, and the trust boundaries whose inputs
-   owe attack rows.
+   README and the stubs' JSDoc, or the stubs' JSDoc alone where the module has
+   no README (the lite path writes neither) — what no test may contradict, and
+   the trust boundaries whose inputs owe attack rows.
 4. Outside Phase 0, where checklist 3 reads the test strategy challenge whole:
    related existing tests (to avoid duplication and over-testing), and the peer
    `DOCS.md` data flow diagram where one exists (so you can check that tests
@@ -130,8 +130,8 @@ hardcoding impossible.
 5. Any utilities used by the implementation (check the `@utils/` import alias —
    tsconfig maps it to the shared utilities package).
 
-At `ddd: off`, and where the README says no DOCS is owed, the stub's signature
-and JSDoc stand in for the sketch.
+Where no DOCS is owed (`phase-0` § 0.3), the stub's signature and JSDoc stand in
+for the sketch.
 
 Also check:
 

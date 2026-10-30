@@ -709,10 +709,12 @@ you and you can't tell who's right: ask for the agent's reasoning chain in
 writing, then verify a specific claim with a single command (test run, grep,
 file read). The agent claims confidence; you confirm reality.
 
-**Statusline thresholds.** Hand off past 500k context (half the 1M window, a
-bound for that window only — § Session sizing rules), at the next clean
-boundary. If you see a 5-hour timer under 30 minutes, finish your current commit
-and stop — starting a new increment under that timer means rushing into
+**Statusline thresholds.** Hand off past 500k context (half the 1M window [read:
+~/.claude/plans/s7-trial/readout.md § Context, compactions and the
+orchestrator's slips (item 6) — "Every long session ran its context to the 1M
+window"], a bound for that window only — § Session sizing rules), at the next
+clean boundary. If you see a 5-hour timer under 30 minutes, finish your current
+commit and stop — starting a new increment under that timer means rushing into
 compaction.
 
 **Watch your OWN model indicator; it is your only detector for a tier change.**
@@ -1094,14 +1096,13 @@ that section gives the lookups.
   body records; a committed SHA's trigger run with `--sha <sha>`; the coverage
   verdict and its reviews' lines in the ready-to-push message and the next
   commit's body; until a pre-push check binds a pass's line to the content
-  committed, nothing beyond `git diff --quiet`; on the lite path and where no
-  DOCS is owed, the types and stubs carrying the Phase 0 question; the coverage
-  check reviewing every SHA at `diff` or `trace` whose settings line carries no
-  `ceremony:` key, and listing every other one for you — at `off`, only those
-  the trigger fires on; the design challenge's form of the Phase 0 question,
-  over the README; the focus areas' security bullets still running at
-  `security: off`, in the reviews that read them; no general-purpose fallback
-  for a security review.
+  committed, nothing beyond `git diff --quiet`; where no DOCS is owed, the types
+  and stubs carrying the Phase 0 question; the coverage check reviewing every
+  SHA at `diff` or `trace` whose settings line carries no `ceremony:` key, and
+  listing every other one for you — at `off`, only those the trigger fires on;
+  the design challenge's form of the Phase 0 question, over the README; the
+  focus areas' security bullets still running at `security: off`, in the reviews
+  that read them; no general-purpose fallback for a security review.
 - [Implementation audit](./.claude/skills/adversarial-review/SKILL.md#implementation-audit),
   why twin-doc conformance is checked and what it cannot reach: a correct change
   and a change that fits the module's model are different things, and tests
@@ -1303,7 +1304,7 @@ that section gives the lookups.
   a listed skill loads it itself, because a harness may not serve the preload.
 - [`.claude/agents/tdd-worker.md`](./.claude/agents/tdd-worker.md) pins
   `model: sonnet`, your rule, because a one-shot runs against a written suite,
-  100% coverage, at `tests: full` Stryker, and a checklist 4 review on your
+  100% coverage, at `tests: full`, Stryker, and a checklist 4 review on your
   `review` dial's model — so a weaker worker shows up as more rerolls or BLOCKED
   reports, a cost, while every review keeps the dial's model, the capability
   edge kept at the gate; Sonnet 5.5 costs half of Opus 5.5 per token ($2 / $10
@@ -1357,11 +1358,11 @@ that section gives the lookups.
   of work.
 - [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line),
   `ddd: off`: the lite path still writes the tests and the shared data types,
-  because on a path with no README, no DOCS and no human gate, the tests and the
-  stubs' JSDoc are the only statement of what the code must do, and the shared
-  types are what other code builds against. How you work with it: at `ddd: off`
-  no gate stops for you, so what you read, if anything, is the stubs, their
-  JSDoc and the tests.
+  because on a path that writes no README or DOCS and has no human gate, the
+  tests and the stubs' JSDoc are the only statement of what the code must do
+  where the module has neither, and the shared types are what other code builds
+  against. How you work with it: at `ddd: off` no gate stops for you, so what
+  you read, if anything, is the stubs, their JSDoc and the tests.
 - [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line), the
   `tests` levels, one opt-out model, your rule: at `tests: full`, the default,
   property tests and Stryker both run, because a few properties catch wrong
@@ -1609,10 +1610,11 @@ implementation.
   one concept per file [read: DEV.md § Directory Structure — "One concept per
   file"], no DOCS will mostly mean single-function modules and shelves. How you
   work with it: at path A's gate, check the DOCS, or the README's line, against
-  the DAG's callees; a path-B delta on a module with neither writes whichever
-  the trigger gives, and a new DOCS reaches your gate; a module's existing DOCS
-  stays its contract. Not yet ruled: where no DOCS is owed, a call the trigger
-  counts, added after your gate, reaches you as a FLAG.
+  the DAG's callees; a path-B delta on a module with neither, or whose no-DOCS
+  line the delta makes false, writes whichever the trigger gives, and a new DOCS
+  reaches your gate; a module's existing DOCS stays its contract; and where no
+  DOCS is owed, a call the trigger counts, added after your gate, reaches you as
+  a FLAG.
 - [Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite):
   the paths run under the dials ([§ commit](#commit) above), and `ddd` picks
   between a full and a lite Phase 0 — at `ddd: on`, the entry above picks
@@ -1794,19 +1796,20 @@ implementation.
   a confirmation is a failure it fixes, after which you observe again; the
   tripwire brings a function to you when one signal repeats across attempts or a
   sixth reroll would start. Not yet ruled: a Stryker run that exits before
-  mutating while step 4 is green being a FLAG, routed to a path-B slice that
-  writes the opt-out or fixes what stops Stryker; one-shot covers a function
-  with a Phase 0 suite, and a change outside Phase 0 follows DEV.md § Phase 1,
-  its test and code read by checklists 3 and 4 in the commit's own review; a
-  dial the brief does not carry is at its default, but `review`, which a brief
-  always carries, a brief without it BLOCKED; user-visibility decided in the
-  plan, and only an explicit confirmation passing; step 9 going on once no last
-  verdict is a PAUSE and every point is taken or declined; those guards; a
-  callback treated as a branch; the browser test un-skipped for step 8's run
-  only; until a command runs Stryker on the browser project, which the trial run
-  builds, such a function's step 8 reported to you as a FLAG naming the pair;
-  each verdict's line handed to the worker; a REROLL's new attempt getting a
-  fresh reviewer; the pass reading a binary-rendered path with `--text`.
+  mutating while step 4 is green being a FLAG, routed to a path-B delta whose
+  slice — or, at `ddd: off`, a lite Phase 0 — writes the opt-out or fixes what
+  stops Stryker; one-shot covers a function with a Phase 0 suite, and a change
+  outside Phase 0 follows DEV.md § Phase 1, its test and code read by checklists
+  3 and 4 in the commit's own review; a dial the brief does not carry is at its
+  default, but `review`, which a brief always carries, a brief without it
+  BLOCKED; user-visibility decided in the plan, and only an explicit
+  confirmation passing; step 9 going on once no last verdict is a PAUSE and
+  every point is taken or declined; those guards; a callback treated as a
+  branch; the browser test un-skipped for step 8's run only; until a command
+  runs Stryker on the browser project, which the trial run builds, such a
+  function's step 8 reported to you as a FLAG naming the pair; each verdict's
+  line handed to the worker; a REROLL's new attempt getting a fresh reviewer;
+  the pass reading a binary-rendered path with `--text`.
 - [The quality bar](./.claude/skills/one-shot/SKILL.md#the-quality-bar): a
   worker is held to the function's own files — step 3 clean on them and step 4
   green — not to its whole directory, because sibling functions in one

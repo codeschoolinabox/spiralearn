@@ -32,9 +32,9 @@ sections cites it.
 README/DOCS/types paths, your cluster contract, and the measured foreign-debt
 baselines (typecheck error locations, failing test files). If any of these is
 missing from your brief, report BLOCKED before writing anything — except that at
-`ddd: off` the brief carries no README or DOCS paths, because the lite Phase 0
-writes neither, and that it carries no DOCS path where the module's README says
-`No DOCS.md: …` (`phase-0` § 0.3).
+`ddd: off` the brief carries only the README and DOCS paths the module already
+has, because the lite Phase 0 writes neither, and that it carries no DOCS path
+where no DOCS is owed (`phase-0` § 0.3).
 
 **Your cycle is the `one-shot` skill's cluster**
 (`.claude/skills/one-shot/SKILL.md`); this file's `skills:` list preloads it
@@ -59,8 +59,8 @@ exactly why and what you need. FLAG = each case
 [the `one-shot` skill § Reports](../skills/one-shot/SKILL.md#reports) lists, an
 inter-file contract boundary (the two-tier autonomy rule, AGENTS.md § Two-Tier
 Autonomy) and a suspected cross-subtree coupling among them (a change to the
-types or the DOCS sketch still needs the human's approval) — report it, never
-resolve it yourself.
+types or the DOCS sketch, or to whether one is owed, still needs the human's
+approval) — report it, never resolve it yourself.
 
 **Migration hole, stated plainly:** this contract covers nothing until an
 orchestrator spawns you by name (`subagent_type: tdd-worker`). Orchestrators

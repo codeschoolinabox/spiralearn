@@ -49,14 +49,15 @@ bullets, which read a Phase 0 one-shot's artifacts, do not.
 - Start from `tsc` and `eslint` output for these files.
 - [The architectural sketch challenge's focus areas](./SKILL.md#architectural-sketch-challenge),
   over the sketch, its data-flow diagram
-  ([`phase-0` docs-sketch.md](../phase-0/docs-sketch.md)) and the types. On the
-  lite path, and where no DOCS is owed
+  ([`phase-0` docs-sketch.md](../phase-0/docs-sketch.md)) and the types. Where
+  no DOCS is owed
   ([`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
-  there is no sketch, and the types and stubs are the whole input.
+  there is no sketch: the types and stubs stand in for it, and, with the README
+  where the module has one, are the input.
 - The sketch's trust boundaries and data flow, checked against the checklist of
   each threat model whose paths the unit touches
-  ([the skill's § Threat models](./SKILL.md#threat-models)) — on the lite path
-  and where no DOCS is owed, the types' and stubs'.
+  ([the skill's § Threat models](./SKILL.md#threat-models)) — where no DOCS is
+  owed, the types' and stubs'.
 - At a feature or a delta at `ddd: on`, whether a DOCS is owed:
   [`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)'s
   trigger read off the DAG of slices' in-module callees and the stubs — at a
@@ -127,9 +128,9 @@ bullet.
 - Start from the `signal:` lines: every one is closed. A review handed an open
   signal stops there and reports it.
 - [The implementation audit's focus areas](./SKILL.md#implementation-audit),
-  over the function's files against its DOCS sketch (at `ddd: off` or where no
-  DOCS is owed, its stub's signature and JSDoc), its types and its tests — its
-  hardcoded-values bullet included, since a hardcoded value can pass a suite
+  over the function's files against its DOCS sketch (where no DOCS is owed,
+  `phase-0` § 0.3, its stub's signature and JSDoc), its types and its tests —
+  its hardcoded-values bullet included, since a hardcoded value can pass a suite
   that was written whole.
 - Every test added after Phase 0 is additive — no existing assertion changed —
   and red-first: shown failing before the fix, or catching a named wrong

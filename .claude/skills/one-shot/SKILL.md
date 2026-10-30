@@ -34,10 +34,11 @@ Each function ends in one commit; the orchestrator's own commits come after the
 last DONE ([§ After the last DONE](#after-the-last-done)).
 
 At `ddd: off` — the lite Phase 0 — the artifacts are the types, the stubs and
-the tests, and there is no README or DOCS sketch: the brief carries no paths for
-them, the stub's signature and JSDoc stand in for the sketch wherever this skill
-names it, and a new contract goes through the lite path's Phase 0, not path B.
-At `ddd: on` where the module's README says no DOCS is owed
+the tests, and it writes no README or DOCS sketch: the brief carries only those
+the module already has, and, where the module has no DOCS, the stub's signature
+and JSDoc stand in for the sketch wherever this skill names it; and a new
+contract goes through the lite path's Phase 0, not path B. At `ddd: on` where
+the module's README says no DOCS is owed
 ([`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
 the brief carries no DOCS path, the stub's signature and JSDoc stand in for the
 sketch the same way, and a call the function would add into another of the

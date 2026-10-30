@@ -36,9 +36,10 @@ last DONE ([§ After the last DONE](#after-the-last-done)).
 At `ddd: off` — the lite Phase 0 — the artifacts are the types, the stubs and
 the tests, and it writes no README or DOCS sketch: the brief carries only those
 the module already has, and, where the module has no DOCS, the stub's signature
-and JSDoc stand in for the sketch wherever this skill names it; and a new
-contract goes through the lite path's Phase 0, not path B. At `ddd: on` where
-the module's README says no DOCS is owed
+and JSDoc stand in for the sketch wherever this skill names it, and a call the
+function would add into another of the module's files or a nested module is a
+FLAG; and a new contract goes through the lite path's Phase 0, not path B. At
+`ddd: on` where the module's README says no DOCS is owed
 ([`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
 the brief carries no DOCS path, the stub's signature and JSDoc stand in for the
 sketch the same way, and a call the function would add into another of the
@@ -251,8 +252,8 @@ UNDETERMINED, never guessed; a REROLL's one line is the one after it.
   git lists, a file a reroll left that HEAD lacks, a v8 ignore pair whose step 8
   waits on a Stryker browser command that does not exist yet, a function Stryker
   cannot run on whose stub does not opt out (step 8), a call into another of the
-  module's files or a nested module where the README says no DOCS is owed, or a
-  user-visible change, the brief's or one the worker finds: for that one, the
+  module's files or a nested module where no DOCS is owed (`phase-0` § 0.3), or
+  a user-visible change, the brief's or one the worker finds: for that one, the
   action to take and the observation to expect; the orchestrator adds the port
   of the one dev server it runs, puts it to the human and resumes the worker
   with the observation, verbatim. Until the human answers, the function waits; a

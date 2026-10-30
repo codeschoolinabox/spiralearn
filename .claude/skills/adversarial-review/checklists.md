@@ -50,11 +50,18 @@ bullets, which read a Phase 0 one-shot's artifacts, do not.
 - [The architectural sketch challenge's focus areas](./SKILL.md#architectural-sketch-challenge),
   over the sketch, its data-flow diagram
   ([`phase-0` docs-sketch.md](../phase-0/docs-sketch.md)) and the types. On the
-  lite path there is no sketch, and the types and stubs are the whole input.
+  lite path, and where no DOCS is owed
+  ([`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
+  there is no sketch, and the types and stubs are the whole input.
 - The sketch's trust boundaries and data flow, checked against the checklist of
   each threat model whose paths the unit touches
-  ([the skill's § Threat models](./SKILL.md#threat-models)) — on the lite path,
-  the types' and stubs'.
+  ([the skill's § Threat models](./SKILL.md#threat-models)) — on the lite path
+  and where no DOCS is owed, the types' and stubs'.
+- At a feature or a delta at `ddd: on`, whether a DOCS is owed:
+  [`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)'s
+  trigger read off the DAG of slices' in-module callees and the stubs — at a
+  delta, the imports too — a sketch where it is met, the README's no-DOCS line
+  where it is not.
 - The types follow
   [`conventions` § 2. Type Location Convention](../conventions/codebase-conventions.md#2-type-location-convention).
 - Each stub carries its JSDoc, its signature and its own types, and no body
@@ -120,9 +127,10 @@ bullet.
 - Start from the `signal:` lines: every one is closed. A review handed an open
   signal stops there and reports it.
 - [The implementation audit's focus areas](./SKILL.md#implementation-audit),
-  over the function's files against its DOCS sketch (at `ddd: off`, its stub's
-  signature and JSDoc), its types and its tests — its hardcoded-values bullet
-  included, since a hardcoded value can pass a suite that was written whole.
+  over the function's files against its DOCS sketch (at `ddd: off` or where no
+  DOCS is owed, its stub's signature and JSDoc), its types and its tests — its
+  hardcoded-values bullet included, since a hardcoded value can pass a suite
+  that was written whole.
 - Every test added after Phase 0 is additive — no existing assertion changed —
   and red-first: shown failing before the fix, or catching a named wrong
   version, a surviving mutant, a shrunk counterexample or a fuzz crash. Each
@@ -149,8 +157,9 @@ bullet.
 - The stub's `@remarks No …` opt-outs are those of the stub at its Phase 0
   commit — its slice or the lite one-shot — wherever the stub now lives: a
   worker never writes one.
-- A function grown into a folder keeps the DOCS signature at the folder's index
-  file and changes no docs or diagram.
+- A function grown into a folder keeps the signature its DOCS sketch — or, where
+  none is owed, its stub — gives, at the folder's index file, and changes no
+  docs or diagram.
 - At `diff` or `trace`, where the per-commit trigger fires on the function's
   commit, the security item: the checklist of each threat model whose paths the
   function touches, read at the dial's level

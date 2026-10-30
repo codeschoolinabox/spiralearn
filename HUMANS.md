@@ -53,16 +53,16 @@ Long sessions decay. Plan for it.
 **Default to one Phase 0 increment per session, then `/clear`.** Phase 0 (DDD:
 the asks → the spike, where one is required → 0.1 the README, with the
 ubiquitous-language glossary inside it → 0.2 the twin, asked for and produced
-only where one is owed → 0.3 the types + the DOCS.md sketch + each function's
-stub → the review, one reviewer for the kinds written, at the `review` dial →
-resolve, commit → your gate, on path A always and on path B when its step 6 says
-→ then, slice by slice, each stub's rules and its ZOMBIES suite, written for
-real and committed skipped, before that slice's workers) is heavy context — the
-suites make it heavier than the step count suggests. Phase 0 + implementation in
-one session is where context decay starts to bite. After the feature's gate, the
-natural break point is now: the slices and their workers run in the next
-session. The agent should remind you of this when Phase 0 finishes; you decide
-whether to push through.
+only where one is owed → 0.3 the types + the DOCS.md sketch where one is owed +
+each function's stub → the review, one reviewer for the kinds written, at the
+`review` dial → resolve, commit → your gate, on path A always and on path B when
+its step 6 says → then, slice by slice, each stub's rules and its ZOMBIES suite,
+written for real and committed skipped, before that slice's workers) is heavy
+context — the suites make it heavier than the step count suggests. Phase 0 +
+implementation in one session is where context decay starts to bite. After the
+feature's gate, the natural break point is now: the slices and their workers run
+in the next session. The agent should remind you of this when Phase 0 finishes;
+you decide whether to push through.
 
 **Commit between increments, not at session end.** Each passing TDD cycle is one
 atomic commit. If you finish three increments before committing, you have three
@@ -105,8 +105,8 @@ quality cliff is small or absent.
 - Phase 0 design work — the DDD thinking, across all three steps: the README and
   the ubiquitous-language glossary inside it; the twin ask, and the twin itself
   wherever one is owed; and the types with the architectural sketch in DOCS.md
-  **and the ZOMBIES suite** — 0.3 is three artifacts, and the suite is the one
-  that makes it expensive
+  where one is owed **and the ZOMBIES suite** — 0.3 is three artifacts, two
+  where no DOCS is owed, and the suite is the one that makes it expensive
   ([the `phase-0` skill](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code))
   — a slice's spike, rules and suite included: they are design work that comes
   after your gate, and the orchestrator writes them at the session's tier
@@ -370,7 +370,7 @@ considered choice:
   **not bypassed** — Phase 0 governs _establishment work_, a new module or a
   change that reshapes an existing one: the README with the ubiquitous-language
   glossary inside it, the twin ask and the twin wherever one is owed, and the
-  types with the DOCS.md sketch and the test suite
+  types with the DOCS.md sketch where one is owed and the test suite
   ([the `phase-0` skill](./.claude/skills/phase-0/SKILL.md#phase-0-documentation-specification-before-any-code)).
   Trivial fixes aren't Phase 0 work in the first place. If the change touches a
   public type, an exported function signature, a peer-file contract, or a
@@ -542,8 +542,9 @@ agent claims things are done; you verify they actually are.
 
 **After a Phase 0 (new module):**
 
-- Read README.md, the types, and DOCS.md together. Can you predict what the
-  implementation will do?
+- Read README.md, the types, and DOCS.md together — or, where the README says no
+  DOCS is owed, check that no function in one of the module's files calls one in
+  another. Can you predict what the implementation will do?
 - **Find the glossary inside the README.** The ubiquitous language is step 0.1's
   own content, not a separate deliverable — a README with no glossary is an
   incomplete 0.1, not a complete step with another one still to come.
@@ -606,10 +607,10 @@ agent claims things are done; you verify they actually are.
   change, or only structure?
 - `npm run test` (full suite, not just affected); zero failures, no skips that
   weren't skipped before
-- Open the relevant `DOCS.md` sketch; for each module touched, name the named
-  phases the sketch lists, then grep the source for those names. If a phase from
-  the sketch is missing in the source, the refactor drifted and you have
-  follow-up work.
+- Open the relevant `DOCS.md` sketch, where one is owed; for each module
+  touched, name the named phases the sketch lists, then grep the source for
+  those names. If a phase from the sketch is missing in the source, the refactor
+  drifted and you have follow-up work.
 
 **After a sandbox checkpoint:**
 
@@ -1031,8 +1032,8 @@ that section gives the lookups.
   been copied by then into the commits after it, so its fix touches more files
   over more rounds than it would have on the day it entered; a flaw in a design
   can cost more still, because the code is built on it. So the Phase 0 review of
-  the README, and of the sketch, types and stubs, asks where untrusted input
-  crosses a boundary and meets a sink
+  the README, and of the sketch where one is owed, types and stubs, asks where
+  untrusted input crosses a boundary and meets a sink
   ([§ Design challenge](./.claude/skills/adversarial-review/SKILL.md#design-challenge),
   [§ Architectural sketch challenge](./.claude/skills/adversarial-review/SKILL.md#architectural-sketch-challenge));
   a commit that touches a configuration path, adds or renames an agent or a
@@ -1045,8 +1046,8 @@ that section gives the lookups.
   reads both lenses where two did; at `off` no pass runs, though the trigger
   still runs on every commit, since only its run shows that none of its cases
   fires; a commit that touches a governance document and meets none of these
-  gets checklist 6 in its place, by a fresh reviewer whatever the `review` dial
-  says, with its security item — your rule again; and before you are told a
+  gets checklist 6 in its place, by a fresh reviewer on the `review` dial's
+  model, with its security item — your rule again; and before you are told a
   branch is ready to push, every commit in it whose settings line carries no
   `ceremony:` key has been read by a security review at the level its body
   records, or, at `off` — the level a body recording none is read as — is listed
@@ -1093,13 +1094,14 @@ that section gives the lookups.
   body records; a committed SHA's trigger run with `--sha <sha>`; the coverage
   verdict and its reviews' lines in the ready-to-push message and the next
   commit's body; until a pre-push check binds a pass's line to the content
-  committed, nothing beyond `git diff --quiet`; on the lite path, the types and
-  stubs carrying the Phase 0 question; the coverage check reviewing every SHA at
-  `diff` or `trace` whose settings line carries no `ceremony:` key, and listing
-  every other one for you — at `off`, only those the trigger fires on; the
-  design challenge's form of the Phase 0 question, over the README; the focus
-  areas' security bullets still running at `security: off`, in the reviews that
-  read them; no general-purpose fallback for a security review.
+  committed, nothing beyond `git diff --quiet`; on the lite path and where no
+  DOCS is owed, the types and stubs carrying the Phase 0 question; the coverage
+  check reviewing every SHA at `diff` or `trace` whose settings line carries no
+  `ceremony:` key, and listing every other one for you — at `off`, only those
+  the trigger fires on; the design challenge's form of the Phase 0 question,
+  over the README; the focus areas' security bullets still running at
+  `security: off`, in the reviews that read them; no general-purpose fallback
+  for a security review.
 - [Implementation audit](./.claude/skills/adversarial-review/SKILL.md#implementation-audit),
   why twin-doc conformance is checked and what it cannot reach: a correct change
   and a change that fits the module's model are different things, and tests
@@ -1593,10 +1595,29 @@ implementation.
   commit's unit run is read against the session's baseline, where a live suite
   would show as new red until each function lands, and each function's worker
   un-skips its own suite whole at the cluster's first step.
+- [Where a DOCS is owed](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests):
+  at `ddd: on` a DOCS.md is owed only where data crosses the module's files — a
+  function in one of its files calling, or rendering, one in another — your
+  rule, because the S9 cold-reader probe's readers did as well without the
+  README and DOCS as with them [read:
+  ~/.claude/plans/governance-restructure-design.md § S4b rulings — "A 7.5 vs 8
+  of 8, B 8 vs 8"], while a data-flow diagram has something to draw only where
+  data has a flow. The trigger is mechanical — read off the DAG of slices'
+  callees, checked by checklist 2 — so no agent rates its own module's risk, and
+  the README's one line, `No DOCS.md: no data crosses this module's files.`,
+  lets a worker tell a DOCS not owed from one missing. Since this codebase keeps
+  one concept per file [read: DEV.md § Directory Structure — "One concept per
+  file"], no DOCS will mostly mean single-function modules and shelves. How you
+  work with it: at path A's gate, check the DOCS, or the README's line, against
+  the DAG's callees; a path-B delta on a module with neither writes whichever
+  the trigger gives, and a new DOCS reaches your gate; a module's existing DOCS
+  stays its contract. Not yet ruled: where no DOCS is owed, a call the trigger
+  counts, added after your gate, reaches you as a FLAG.
 - [Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite):
   the paths run under the dials ([§ commit](#commit) above), and `ddd` picks
-  between a full and a lite Phase 0. The one-test-at-a-time cycle goes because,
-  in your words, "I am sick of how slow and not necessarily better the
+  between a full and a lite Phase 0 — at `ddd: on`, the entry above picks
+  whether a DOCS is written. The one-test-at-a-time cycle goes because, in your
+  words, "I am sick of how slow and not necessarily better the
   one-test-at-a-time thing was"; tests first stays — the suite is still written,
   skipped, before the code. The asks come before the one-shot so that, in your
   words, "the dev just needs to quickly say what they mean". The opt-out reasons
@@ -1617,14 +1638,14 @@ implementation.
   slices, the brief template and every reading the one-shot listed; on path B,
   the same, when its gate fires; the lite path, at `ddd: off`, has no gate, and
   neither has a slice. On path B, a change to the types, the DOCS data-flow
-  diagram, a structural constraint or an out-of-scope line of the DOCS sketch, a
-  public signature, a glossary term or a line of a twin is a changed contract
-  and fires the gate — for a term or a twin, a change of wording alone included
-  — because the glossary and a twin say what the code means, and the gate costs
-  you one read. Not yet ruled: an unanswered ambiguity proceeds on its
-  recommended answer only where a human gate follows, and on path B counts as a
-  contract change; a dial is recommended at its default; on path B, tests
-  already live stay live; a trivial fix stays outside Phase 0.
+  diagram — a first DOCS included — a structural constraint or an out-of-scope
+  line of the DOCS sketch, a public signature, a glossary term or a line of a
+  twin is a changed contract and fires the gate — for a term or a twin, a change
+  of wording alone included — because the glossary and a twin say what the code
+  means, and the gate costs you one read. Not yet ruled: an unanswered ambiguity
+  proceeds on its recommended answer only where a human gate follows, and on
+  path B counts as a contract change; a dial is recommended at its default; on
+  path B, tests already live stay live; a trivial fix stays outside Phase 0.
 - [Spike](./.claude/skills/phase-0/SKILL.md#spike) and
   [spike.md](./.claude/skills/phase-0/spike.md): a contract that rests on an
   outside tool — git, a CLI, a parser, the harness, the DOM, the file system, a
@@ -1636,23 +1657,23 @@ implementation.
   choosing between options, ask the spike what each option exposes before you
   choose. Not yet ruled: a spike installs nothing the repository lacks without
   asking you; its raw outputs used as the tests' inline data.
-- [Slices](./.claude/skills/phase-0/SKILL.md#slices): the README, DOCS, types
-  and stubs are written once per feature and the rest of each function — its
-  exact rules and its tests — in a slice of its own after your gate, because, in
-  your words, "I can see an argument for still one-shotting the MDs together,
-  then doing the JSDocs more gradually", and stubs belong with the types since,
-  in your words, "after writing types and function names, they're basically for
-  free". An exact rule lives once, in its stub's JSDoc, with the README linking
-  to it, so a fix lands once. What running code teaches shapes the next slice.
-  How you work with it: at the feature's gate you approve the README, DOCS,
-  types and stubs, the DAG of slices and one template for the worker briefs; a
-  slice does not stop for you, but an ambiguity it finds waits for your answer,
-  and a change it needs to the README, the DOCS, the types or a signature comes
-  back to you as a path-B delta. The orchestrator writes each slice at the
-  session's tier. A stub carries a one-line JSDoc and a body that throws, and
-  path B works the same way for what a delta touches, your rule; a slice's
-  README, DOCS or types change reaches your gate, a README pointer excepted,
-  your rule too.
+- [Slices](./.claude/skills/phase-0/SKILL.md#slices): the README, any DOCS,
+  types and stubs are written once per feature and the rest of each function —
+  its exact rules and its tests — in a slice of its own after your gate,
+  because, in your words, "I can see an argument for still one-shotting the MDs
+  together, then doing the JSDocs more gradually", and stubs belong with the
+  types since, in your words, "after writing types and function names, they're
+  basically for free". An exact rule lives once, in its stub's JSDoc, with the
+  README linking to it, so a fix lands once. What running code teaches shapes
+  the next slice. How you work with it: at the feature's gate you approve the
+  README, any DOCS, types and stubs, the DAG of slices and one template for the
+  worker briefs; a slice does not stop for you, but an ambiguity it finds waits
+  for your answer, and a change it needs to the README, the DOCS, the types or a
+  signature comes back to you as a path-B delta. The orchestrator writes each
+  slice at the session's tier. A stub carries a one-line JSDoc and a body that
+  throws, and path B works the same way for what a delta touches, your rule; a
+  slice's README, DOCS or types change reaches your gate, a README pointer
+  excepted, your rule too.
 - [Twin documents](./.claude/skills/phase-0/twins.md):
   - [The twin-doc value](./.claude/skills/phase-0/twins.md#the-twin-doc-value):
     the value is settled by asking, and may be a `+` list. `both` is retired
@@ -1679,8 +1700,9 @@ implementation.
     also **bounded**: it admitted only things that could be cast as audiences,
     so the criterion for admitting a value replaces that bound. Not yet ruled:
     the criterion itself. Phase 0's artifacts are a module `README.md`,
-    `types.ts`, a `DOCS.md` sketch and a test suite, none of which a curriculum
-    document has, so how curriculum work reaches the twin ask is an open seam.
+    `types.ts`, a `DOCS.md` sketch where one is owed and a test suite, none of
+    which a curriculum document has, so how curriculum work reaches the twin ask
+    is an open seam.
 
     **Why this claim carries no corpus size.** The curriculum seam above is
     stated without a count of curriculum records, deliberately. A settings line
@@ -1831,9 +1853,10 @@ implementation.
 - [Growth](./.claude/skills/one-shot/SKILL.md#growth): a function may grow into
   a folder of its own with helpers beside its entry, because helpers inside the
   folder change no contract while the entry keeps the signature the DOCS sketch
-  gives it. Not yet ruled: re-pointing a test's import is the only edit growth
-  makes to a test file; where Stryker runs, a function stays one file until it
-  can mutate a folder's files from one test file.
+  — or, where none is owed, its stub — gives it. Not yet ruled: re-pointing a
+  test's import is the only edit growth makes to a test file; where Stryker
+  runs, a function stays one file until it can mutate a folder's files from one
+  test file.
 - [What runs today](./.claude/skills/one-shot/SKILL.md#what-runs-today): until
   one script runs steps 3 to 8, the worker runs each and pastes its output, so
   the review reads the evidence rather than the worker's summary of it. Not yet

@@ -223,13 +223,17 @@ The refactor boundary is mechanical, not judgment:
   extraction within the file): autonomous.
 - **Inter-file** changes require a user check-in if ANY trigger fires: a file is
   added to or removed from the data flow; a file's input/output shape changes; a
-  phase annotation changes (throws / pure / async). Extracting a helper to a new
-  domain-related file IS a trigger; extracting to a domain-agnostic utility
-  (freeze, merge, clone — invisible in data-flow diagrams) is NOT. A function
-  grown into a folder of its own, its helpers beside its entry, fires no
-  new-domain-file trigger while the entry keeps its DOCS signature
+  phase annotation changes (throws / pure / async); in a module that owes no
+  DOCS, a call from one of its files into another or into a nested module
+  ([the `phase-0` skill § 0.3](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)).
+  Extracting a helper to a new domain-related file IS a trigger; extracting to a
+  domain-agnostic utility (freeze, merge, clone — invisible in data-flow
+  diagrams) is NOT. A function grown into a folder of its own, its helpers
+  beside its entry, fires no new-domain-file trigger while the entry keeps the
+  signature its DOCS — or, where none is owed, its stub — gives
   ([the `one-shot` skill § Growth](./.claude/skills/one-shot/SKILL.md#growth)).
-- `DOCS.md` is an architectural contract; updating it requires user approval.
+- A `DOCS.md`, where one is owed, is an architectural contract; updating it, or
+  whether one is owed, requires user approval.
 
 The same shape applies to **conversational decision points**: pick reasonable
 defaults on naming, formatting, and mechanical choices — note them rather than
@@ -512,17 +516,19 @@ The human may override to synchronous.
   and committing green — full ceremony, never split mid-cluster. Parallelize
   only committed-and-covered subtrees that pass the guard, bottom-up
   ([§ Dependency-order coverage](./.claude/skills/conventions/testing.md#dependency-order-coverage)).
-  Each worker is a mini cold-start — its brief names the module
-  README/DOCS/types, its cluster contract and the exact skill sections it reads
+  Each worker is a mini cold-start — its brief names the module README, DOCS
+  where one is owed, and types, its cluster contract and the exact skill
+  sections it reads
   ([the `fanout` skill § 3](./.claude/skills/fanout/SKILL.md#3-every-brief-is-a-cold-start))
   — this file is already in its context through the import, and is not re-read,
   but for the exception in this file's opening paragraph. Validate the
   **decomposition** before each fan-out wave
   ([the `fanout` skill § 4](./.claude/skills/fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)).
 - **The orchestrator** holds the spine — `types.ts`, the DOCS `## Data flow`
-  diagram, the plan/gate ledger — and reads committed contracts at DAG joins to
-  catch seam-slop (Always Works™ at the seam can't be delegated). Lean ≠ blind:
-  it writes no per-worker churn and serializes its own spine edits.
+  diagram where one is owed, the plan/gate ledger — and reads committed
+  contracts at DAG joins to catch seam-slop (Always Works™ at the seam can't be
+  delegated). Lean ≠ blind: it writes no per-worker churn and serializes its own
+  spine edits.
 
 **Workers report DONE | BLOCKED | FLAG — no fourth channel.** DONE = verified
 and committed (no "green but unverified" — that is BLOCKED, or out of scope and
@@ -629,11 +635,13 @@ Quick reference:
   list, `git show -M <sha>` per commit, itself. Reviewers have Read and Bash —
   `git grep` covers search; let them pull their own inputs.
 - **Pass the `review` dial's model** — by default the session's own, as its
-  alias, unless the human sets another, the human's rule — as the `model`
-  parameter of every review spawn: the registered `reviewer` carries no model
-  pin, so without it a review would inherit the spawning session's model. The
-  `fanout` skill § 4 launch check and any checker a brief adds before a review
-  get no `model` parameter and inherit the session's. The reasoning lives in
+  alias (the full review a downgrade fires excepted,
+  [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)), unless the human
+  sets another, the human's rule — as the `model` parameter of every review
+  spawn: the registered `reviewer` carries no model pin, so without it a review
+  would inherit the spawning session's model. The `fanout` skill § 4 launch
+  check and any checker a brief adds before a review get no `model` parameter
+  and inherit the session's. The reasoning lives in
   [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
 - Reviews are mandatory. Only the human can skip; the implementing agent never
   skips on its own. **Skip-resistance rule**: when you catch yourself reasoning

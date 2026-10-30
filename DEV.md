@@ -1199,7 +1199,8 @@ In
 > still follows this section. Step 9's two-tier autonomy still binds: an
 > inter-file trigger is the worker's FLAG
 > ([§ Reports](./.claude/skills/one-shot/SKILL.md#reports)), and growth fires no
-> new-domain-file trigger while its entry keeps the DOCS signature
+> new-domain-file trigger while its entry keeps the signature its DOCS — or,
+> where none is owed, its stub — gives
 > ([§ Growth](./.claude/skills/one-shot/SKILL.md#growth)).
 
 For each behavioral increment:
@@ -1241,7 +1242,9 @@ For each behavioral increment:
    Tests passing means _behavioral correctness_ is achieved — the function does
    what it's specified to do. That is necessary but not sufficient. The Refactor
    step addresses _structural quality_: does the implementation reflect the
-   architectural sketch in DOCS.md?
+   architectural sketch in DOCS.md — or, where none is owed
+   ([the `phase-0` skill § 0.3](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
+   the stub's signature and JSDoc, which stand in for it below?
 
    Check against the DOCS.md sketch:
    - Do the execution phases match? Is each phase distinct and named?
@@ -1262,7 +1265,10 @@ For each behavioral increment:
    that needs it? Is any transformation redundant?
 
    **Inter-file contract check** — verify the file's inputs and outputs match
-   what the peer `DOCS.md`'s Mermaid data flow diagram shows.
+   what the peer `DOCS.md`'s Mermaid data flow diagram shows; where no DOCS is
+   owed, a change that makes one of the module's files call into another, or
+   into a nested module, meets the `phase-0` skill's § 0.3 trigger and goes
+   through a path-B delta, which writes the DOCS.
    - Contract preserved → intra-file refactor is autonomous; commit.
    - Contract changed → **flag to user before proceeding**; discuss together;
      update DOCS.md only with approval.
@@ -1292,8 +1298,8 @@ For each behavioral increment:
     (`./node_modules/.bin/vitest run --project unit <paths>`), and the per-file
     lint checkpoints from steps 4/6/8/10. Repo-wide `npm run lint` is a known
     red under incremental burndown; the per-file checkpoints are the gate.
-14. **Verify docs match implementation** — update README.md and DOCS.md if
-    behavior or structure changed during TDD
+14. **Verify docs match implementation** — update README.md, and DOCS.md where
+    one is owed, if behavior or structure changed during TDD
 15. **Atomic commit** — one behavior per commit, after its own review. No
     earlier step spawns a reviewer of its own: once steps 13 and 14 are done and
     the author's pre-review sweep has run
@@ -1730,13 +1736,14 @@ Focus areas: in the
 `git rev-parse HEAD`) and the modified file paths — the reviewer runs
 `git diff <baseline>..HEAD` itself — plus the original task description, the
 session plan's lists of what was dropped, and the **Phase 0 spec paths** for
-modified modules: `README.md`, `types.ts`, `DOCS.md`, **and every twin document
-the value names** — at `twin-doc: none` there is none, and the commit body's
-settings line is what discharges 0.2. **Not `DOCS.md` alone** — the spec is
-those artifacts read together, so a reviewer handed one of them runs its
-scope-vs-spec check against a fraction of the spec. Pass paths, not pasted
-contents: the reviewer has Read and Bash — `git grep` covers search — and pulls
-its own inputs.
+modified modules: `README.md`, `types.ts`, `DOCS.md` where one is owed
+([the `phase-0` skill § 0.3](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
+**and every twin document the value names** — at `twin-doc: none` there is none,
+and the commit body's settings line is what discharges 0.2. **Not `DOCS.md`
+alone** — the spec is those artifacts read together, so a reviewer handed one of
+them runs its scope-vs-spec check against a fraction of the spec. Pass paths,
+not pasted contents: the reviewer has Read and Bash — `git grep` covers search —
+and pulls its own inputs.
 
 ## Linting Conventions
 

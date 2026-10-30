@@ -33,7 +33,8 @@ README/DOCS/types paths, your cluster contract, and the measured foreign-debt
 baselines (typecheck error locations, failing test files). If any of these is
 missing from your brief, report BLOCKED before writing anything — except that at
 `ddd: off` the brief carries no README or DOCS paths, because the lite Phase 0
-writes neither.
+writes neither, and that it carries no DOCS path where the module's README says
+`No DOCS.md: …` (`phase-0` § 0.3).
 
 **Your cycle is the `one-shot` skill's cluster**
 (`.claude/skills/one-shot/SKILL.md`); this file's `skills:` list preloads it

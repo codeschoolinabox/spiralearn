@@ -1,8 +1,9 @@
 # The DOCS.md architectural sketch
 
 The format of the architectural sketch for `DOCS.md`, written prospectively in
-Phase 0
-([the skill's § 0.3](./SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)).
+Phase 0 where
+[the skill's § 0.3](./SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)
+owes one — where the module's data crosses its files.
 
 ## Architectural sketch format
 

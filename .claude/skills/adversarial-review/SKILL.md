@@ -229,6 +229,11 @@ Read by [checklist 2](./checklists.md#2-docs-sketch-types-and-stubs) at Phase 0,
 in AR-2's place, and on a commit outside Phase 0 that changes a sketch or the
 types ([§ Review nodes](#review-nodes)).
 
+Where no DOCS is owed
+([`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
+the stubs' signatures and JSDoc stand in for the sketch and its diagram in the
+areas below.
+
 <strong>Focus areas:</strong>
 
 - Is the sketch at the right level of abstraction — does it constrain structure
@@ -256,8 +261,8 @@ types ([§ Review nodes](#review-nodes)).
 - **Security**: the data flow the sketch draws, read against the trust
   boundaries and the checklist of each threat model whose paths the unit touches
   ([§ Threat models](#threat-models)): what crosses a boundary, what is trusted,
-  and where untrusted input meets a sink. On the lite path, which has no sketch,
-  the types and stubs carry the same question.
+  and where untrusted input meets a sink. On the lite path and where no DOCS is
+  owed, with no sketch, the types and stubs carry the same question.
 - **Presentation-component exception**: if the DOCS is a presentation-component
   module under
   [`phase-0` docs-sketch.md § Data flow diagram](../phase-0/docs-sketch.md#data-flow-diagram)'s
@@ -276,6 +281,11 @@ outside Phase 0 that brings a test live ([§ Review nodes](#review-nodes)).
 Wherever a function has a Phase 0 suite,
 [checklist 3](./checklists.md#3-skipped-test-files) takes AR-3's place and reads
 only its triangulation check, beside the checks it adds.
+
+Where no DOCS is owed
+([`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
+the stubs' signatures and JSDoc stand in for the sketch and its diagram in the
+areas below.
 
 <strong>Focus areas:</strong>
 
@@ -303,6 +313,11 @@ only its triangulation check, beside the checks it adds.
 Read by [checklist 4](./checklists.md#4-code) wherever a function has a Phase 0
 suite, in AR-4's place, and on a commit outside Phase 0 that changes code
 ([§ Review nodes](#review-nodes)).
+
+Where no DOCS is owed
+([`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
+the stubs' signatures and JSDoc stand in for the sketch and its diagram in the
+areas below.
 
 <strong>Focus areas:</strong>
 
@@ -366,10 +381,16 @@ Read by [checklist 6](./checklists.md#6-docs-and-governance), scoped to one
 commit, and by [checklist 8](./checklists.md#8-the-full-review), the full
 review, which AR-5 runs as ([§ The full review](#the-full-review)).
 
+Where no DOCS is owed
+([`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
+the stubs' signatures and JSDoc stand in for the sketch and its diagram in the
+areas below.
+
 <strong>Focus areas:</strong>
 
 - Cross-file consistency: do naming, patterns, and conventions align?
-- Documentation sync: do README, DOCS.md, types, JSDoc, and tests all agree?
+- Documentation sync: do README, DOCS.md where one is owed, types, JSDoc, and
+  tests all agree — and where none is, is the README's no-DOCS line still true?
   Include Phase 0 step 0.2. At `twin-doc: none` there is no document to audit —
   the discharge is the recorded answer, so the check is that the settings line
   records the twin-doc answer (its presence is the commit-msg hook's). At any
@@ -806,12 +827,12 @@ checklist the node already runs is not run again: a slice's review already runs
 2 and 3, step 9's runs 4. They run with the node's own review: the same fresh
 reviewer runs them. Each gets its inputs in
 [`.claude/agents/reviewer.md` § Per review](../../agents/reviewer.md#per-review);
-wherever one is absent — a `types.ts` with no sketch beside it, a deleted
-`types.ts`, a sketch change in a module with no `types.ts` — or the commit spans
-several modules, the dispatching agent names the input in the prompt: a reviewer
-left to invent its own input reviews something nobody chose. The review line
-names the node's own checklist first and the added ones after it:
-`checklist 6, fresh (with checklists 3 and 4): PROCEED 90%`.
+wherever one is absent — a `types.ts` with no sketch beside it in a module that
+owes one, a deleted `types.ts`, a sketch change in a module with no `types.ts` —
+or the commit spans several modules, the dispatching agent names the input in
+the prompt: a reviewer left to invent its own input reviews something nobody
+chose. The review line names the node's own checklist first and the added ones
+after it: `checklist 6, fresh (with checklists 3 and 4): PROCEED 90%`.
 
 A move, split or rename of a governance document owes two nodes —
 [checklist 7](./checklists.md#7-transport), and, as a commit that touches a

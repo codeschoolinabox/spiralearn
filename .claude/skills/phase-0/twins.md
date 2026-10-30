@@ -70,9 +70,9 @@ makes from the other direction.
 **The curriculum row is defined, and no curriculum unit has yet been owed a
 twin** ([§ Unnamed values, and the default](#unnamed-values-and-the-default)
 measures it). Phase 0's artifacts are a module `README.md`, its types, a
-`DOCS.md` sketch and a test suite, none of which a curriculum document has. How
-curriculum work reaches the twin ask is therefore an open seam; the values above
-are what it is offered when it does.
+`DOCS.md` sketch where one is owed and a test suite, none of which a curriculum
+document has. How curriculum work reaches the twin ask is therefore an open
+seam; the values above are what it is offered when it does.
 
 > **Declaring a `twin-doc` names which model is owed a document. It never
 > asserts that the author holds that twin.** The taught term for producing the
@@ -84,7 +84,8 @@ are what it is offered when it does.
 
 **Twin documents live beside the module's other DDD artifacts, and are named
 after the twin they hold**. A twin sits in the module directory next to
-`README.md` and `DOCS.md` — not in a separate tree, not under a docs root.
+`README.md` — and `DOCS.md` where one is owed — not in a separate tree, not
+under a docs root.
 
 | `twin-doc`           | The artifact it names                                                                                                              |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -249,9 +250,10 @@ persisted one in every other artifact.
 **One boundary rule, because the two names are one word apart.** A
 `## Data flow` section is the route; the data twin is the water. The flow draws
 each shape as a node and each transformation as an edge, and **a statement that
-fits in a node label or an edge label belongs in the flow**. What the twin adds
-about a node it cannot draw — who holds that shape, how long, what makes two of
-them the same, and whether it is ground or cache — belongs here.
+fits in a node label or an edge label belongs in the flow** — where no DOCS is
+owed, in the JSDoc of the stub that makes the shape. What the twin adds about a
+node it cannot draw — who holds that shape, how long, what makes two of them the
+same, and whether it is ground or cache — belongs here.
 
 **Deliberately unrepresentable states are not this document's alone.** The types
 are the enforcement mechanism and stay authoritative for the illegal states a

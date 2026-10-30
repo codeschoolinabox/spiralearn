@@ -551,8 +551,10 @@ Replaces the `README.md` and `DOCS.md` mandates of
 
 - `README.md`, `DOCS.md`, `index.*`, `lib/` and `components/` are **signals**:
   each tells a reader what a folder is likely to hold. None is owed by what the
-  folder is — the `ddd` dial decides what Phase 0 writes. The shelf rule still
-  binds every shelf in `src/lib/study-lenses/`
+  folder is — the `ddd` dial, and at `ddd: on`
+  [`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)'s
+  trigger for the DOCS, decide what Phase 0 writes. The shelf rule still binds
+  every shelf in `src/lib/study-lenses/`
   ([DEV.md § Module Boundaries](../../../DEV.md#module-boundaries)).
 - **Beyond the shelf rule, only `index.*` carries a contract — the index door.**
   A folder with an `index.*` keeps its main function there, and the folder's

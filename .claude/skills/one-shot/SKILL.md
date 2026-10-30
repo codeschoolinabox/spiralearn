@@ -37,6 +37,11 @@ At `ddd: off` — the lite Phase 0 — the artifacts are the types, the stubs an
 the tests, and there is no README or DOCS sketch: the brief carries no paths for
 them, the stub's signature and JSDoc stand in for the sketch wherever this skill
 names it, and a new contract goes through the lite path's Phase 0, not path B.
+At `ddd: on` where the module's README says no DOCS is owed
+([`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
+the brief carries no DOCS path, the stub's signature and JSDoc stand in for the
+sketch the same way, and a call the function would add into another of the
+module's files or a nested module is a FLAG.
 
 ## The cluster
 
@@ -79,13 +84,13 @@ any other value is the human's to set.
    mutant is killed by a test, except a mutant shown equivalent, named with its
    reason. A worker never writes that opt-out; where Stryker exits non-zero
    before mutating while step 4 is green, the worker reports a FLAG, which the
-   orchestrator routes to a path-B delta whose slice either writes the opt-out
-   or fixes what stops Stryker. Where the function has a v8 ignore pair (step
-   5), Stryker also runs its browser test, un-skipped for that run only, so the
-   pair's mutants are killed there; until a command for that run exists, the
-   worker writes none, un-skips no browser test and edits no Stryker or vitest
-   config: it reports a FLAG naming the pair in place of rerolling (§ What runs
-   today).
+   orchestrator routes to a path-B delta whose slice — or, at `ddd: off`, a lite
+   Phase 0 — either writes the opt-out or fixes what stops Stryker. Where the
+   function has a v8 ignore pair (step 5), Stryker also runs its browser test,
+   un-skipped for that run only, so the pair's mutants are killed there; until a
+   command for that run exists, the worker writes none, un-skips no browser test
+   and edits no Stryker or vitest config: it reports a FLAG naming the pair in
+   place of rerolling (§ What runs today).
 9. **The review.** First the worker runs
    [checklist 4](../adversarial-review/checklists.md#4-code) on its own work —
    self-review stays in the loop, though it is never the review — and stages
@@ -218,8 +223,9 @@ A function may grow into a folder of its own name, its entry in that folder's
 index file and its helpers beside it
 ([`conventions` § Folder signals and the index door](../conventions/codebase-conventions.md#folder-signals-and-the-index-door)),
 with no change to any doc or diagram, as long as the entry keeps the signature
-the DOCS sketch gives it. Growth is the one exception to the rule that a helper
-moves to a file of its own only at two or more call sites
+the DOCS sketch — or, where none is owed, its stub — gives it. Growth is the one
+exception to the rule that a helper moves to a file of its own only at two or
+more call sites
 ([`conventions` readability.md § Within-file helpers for readability; separate file for reuse](../conventions/readability.md#within-file-helpers-for-readability-separate-file-for-reuse)):
 a helper beside the entry may have one, and putting it there is not the
 new-domain-file trigger of two-tier autonomy. Its tests stay where Phase 0 put
@@ -243,16 +249,17 @@ UNDETERMINED, never guessed; a REROLL's one line is the one after it.
   coupling across subtrees, a mismatch between a REROLL line's paths and what
   git lists, a file a reroll left that HEAD lacks, a v8 ignore pair whose step 8
   waits on a Stryker browser command that does not exist yet, a function Stryker
-  cannot run on whose stub does not opt out (step 8), or a user-visible change,
-  the brief's or one the worker finds: for that one, the action to take and the
-  observation to expect; the orchestrator adds the port of the one dev server it
-  runs, puts it to the human and resumes the worker with the observation,
-  verbatim. Until the human answers, the function waits; a reply other than an
-  explicit confirmation of the expected observation is a failure like any other,
-  and the change is observed again after its fix.
+  cannot run on whose stub does not opt out (step 8), a call into another of the
+  module's files or a nested module where no DOCS is owed, or a user-visible
+  change, the brief's or one the worker finds: for that one, the action to take
+  and the observation to expect; the orchestrator adds the port of the one dev
+  server it runs, puts it to the human and resumes the worker with the
+  observation, verbatim. Until the human answers, the function waits; a reply
+  other than an explicit confirmation of the expected observation is a failure
+  like any other, and the change is observed again after its fix.
 
 DONE | BLOCKED | FLAG are the only reports, and any change to the types or the
-DOCS sketch needs the human's approval.
+DOCS sketch, or to whether one is owed, needs the human's approval.
 
 ## After the last DONE
 

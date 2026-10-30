@@ -89,12 +89,14 @@ doing too much or too little?
 
 ### Checklist 2: DOCS sketch, types and stubs
 
-1. The DOCS.md architectural sketch being reviewed.
+1. The DOCS.md architectural sketch being reviewed, where one is owed (`phase-0`
+   § 0.3).
 2. The peer README.md.
 3. The peer types.
 4. The stubs: each function's JSDoc, signature and own types. On the lite path,
-   which has no sketch or README, the types and stubs are the whole input; any
-   other input that is absent is named in your prompt.
+   which has no sketch or README, the types and stubs are the whole input, and
+   where the README says no DOCS is owed they stand in for the sketch; any other
+   input that is absent is named in your prompt.
 
 Also check: the Mermaid data flow diagram passes the
 data-state-not-files-or-types test; domain-agnostic utilities are correctly
@@ -104,13 +106,14 @@ omitted.
 
 1. The test files being reviewed.
 2. The stub / types the tests are testing.
-3. At Phase 0, the peer README and `DOCS.md` sketch — on the lite path, which
-   has neither, the stubs' JSDoc — what no test may contradict, and the trust
-   boundaries whose inputs owe attack rows.
+3. At Phase 0, the peer README and `DOCS.md` sketch — where no DOCS is owed, the
+   README and the stubs' JSDoc; on the lite path, which has neither, the stubs'
+   JSDoc — what no test may contradict, and the trust boundaries whose inputs
+   owe attack rows.
 4. Outside Phase 0, where checklist 3 reads the test strategy challenge whole:
    related existing tests (to avoid duplication and over-testing), and the peer
-   `DOCS.md` data flow diagram (so you can check that tests exercise each
-   transition shown there).
+   `DOCS.md` data flow diagram where one exists (so you can check that tests
+   exercise each transition shown there).
 
 **The triangulation check is your primary tool.** Ask: can this first test be
 passed by returning a hardcoded value? If yes, name the second test that makes
@@ -127,7 +130,8 @@ hardcoding impossible.
 5. Any utilities used by the implementation (check the `@utils/` import alias —
    tsconfig maps it to the shared utilities package).
 
-At `ddd: off` the stub's signature and JSDoc stand in for the sketch.
+At `ddd: off`, and where the README says no DOCS is owed, the stub's signature
+and JSDoc stand in for the sketch.
 
 Also check:
 
@@ -186,10 +190,10 @@ together?
 3. The original task description (used for the scope-vs-spec check).
 4. The Phase 0 spec for every modified module, read together rather than as
    separate documents: its `README.md` (including the ubiquitous-language
-   glossary), its types, its `DOCS.md` architectural sketch, and **every twin
-   document the recorded value names**. At `twin-doc: none` there is none, and
-   Phase 0 step 0.2 is discharged by the recorded answer on the commit body's
-   settings line. **The README alone is not the spec.**
+   glossary), its types, its `DOCS.md` architectural sketch where one is owed,
+   and **every twin document the recorded value names**. At `twin-doc: none`
+   there is none, and Phase 0 step 0.2 is discharged by the recorded answer on
+   the commit body's settings line. **The README alone is not the spec.**
 5. The session plan's lists of what was dropped, for the loss lens.
 6. The orchestrator's ledger of routed review points, where a fan-out kept one.
 

@@ -3,14 +3,14 @@ name: phase-0
 description:
   How Phase 0 is done before any code in a module, contract or region being
   established or reshaped — the README with its glossary, the twin ask and the
-  twin documents it may owe, the types, the DOCS.md sketch with its data-flow
-  diagram and template, the test suite written first — triangulated, in ZOMBIES
-  order — and committed skipped; the paths A and B and the lite Phase 0, the
-  asks before them, the spike before a contract that rests on an outside tool,
-  the vertical slices that write each function's rules and tests after the gate,
-  the property, Stryker and fuzz opt-outs, the review and the human gate. Load
-  before establishing or reshaping a module, contract or region, and before a
-  change to existing code.
+  twin documents it may owe, the types, the DOCS.md sketch — owed where data
+  crosses the module's files — with its data-flow diagram and template, the test
+  suite written first — triangulated, in ZOMBIES order — and committed skipped;
+  the paths A and B and the lite Phase 0, the asks before them, the spike before
+  a contract that rests on an outside tool, the vertical slices that write each
+  function's rules and tests after the gate, the property, Stryker and fuzz
+  opt-outs, the review and the human gate. Load before establishing or reshaping
+  a module, contract or region, and before a change to existing code.
 ---
 
 # phase-0
@@ -32,16 +32,16 @@ writing before a single type is defined.
 than it is:** Phase 0 is **establishment work** — a new module, or a change that
 reshapes an existing one ([§ Paths A, B and lite](#paths-a-b-and-lite) gives the
 path for each): the README with the ubiquitous-language glossary inside it, the
-twin wherever one is owed, and the types with the DOCS.md sketch and the test
-suite. A trivial fix, a single-file edit with no public-API surface, or a
-correction inside an existing contract is not Phase-0 work in the first place,
-so it is not an exception to the rule and needs no waiver. The rule bites where
-a module, a contract, or a region is being established or reshaped — and there
-it does not bend.
+twin wherever one is owed, and the types with the DOCS.md sketch where one is
+owed and the test suite. A trivial fix, a single-file edit with no public-API
+surface, or a correction inside an existing contract is not Phase-0 work in the
+first place, so it is not an exception to the rule and needs no waiver. The rule
+bites where a module, a contract, or a region is being established or reshaped —
+and there it does not bend.
 
 **The three steps are named for the artifact each produces** so a step number
 and a deliverable are the same thing **at 0.1 and 0.3** — 0.3 delivered in two
-parts on paths A and B, its types, sketch and stubs before the gate and each
+parts on paths A and B, its types, any sketch and stubs before the gate and each
 function's rules and tests in its slice after it ([§ Slices](#slices)). **Step
 0.2 is the exception, and at `twin-doc: none` — the near-universal case — it
 produces no file at all**; what discharges it there is the recorded answer to
@@ -51,7 +51,8 @@ produces the twin wherever one is owed. The review and the gate follow them:
 ```text
 0.1  README          — incl. the ubiquitous-language glossary
 0.2  the twin ask    — is a twin owed? the twin only where one is owed
-0.3  types + DOCS.md sketch + stubs; tests (with each stub's rules) per slice
+0.3  types + DOCS.md sketch where owed + stubs;
+     tests (with each stub's rules) per slice
      → the review      one reviewer, the checklists of the kinds written, at
                        the review dial
      → resolve, commit
@@ -145,7 +146,7 @@ any twin docs required?_
   ([twins.md § The twin-doc value](./twins.md#the-twin-doc-value)).
 
 **This is an ask, not a gate.** It does not block, and it does not add a human
-gate — Phase 0 has at most one, after its types, sketch and stubs: on path A
+gate — Phase 0 has at most one, after its types, any sketch and stubs: on path A
 always, on path B when its step 6 says, and on the lite path and at a slice
 none. It fires **once per Phase-0 increment, not once per commit** — which is
 not the same as once per module, because Phase 0 also runs when a module,
@@ -219,11 +220,12 @@ documentation-sync check, where no Phase-0 review read the module**, because the
 step that owed that artifact did not produce it.
 
 **Finding the twin is a lookup, not a search.** A twin document lives in the
-module directory beside `README.md` and `DOCS.md`, under the name its own row
-gives it — [twins.md](./twins.md#where-twins-live-and-what-they-are-named)
-carries the naming table. (That row is what to read, not a rule of thumb about
-it: the machine row names the thing it models and the user row names the concern
-its menu serves, so no single formula covers both.) So "does a twin exist?" is
+module directory beside `README.md` — and `DOCS.md` where one is owed — under
+the name its own row gives it —
+[twins.md](./twins.md#where-twins-live-and-what-they-are-named) carries the
+naming table. (That row is what to read, not a rule of thumb about it: the
+machine row names the thing it models and the user row names the concern its
+menu serves, so no single formula covers both.) So "does a twin exist?" is
 answered by looking in one place. One row — `learner` and `teacher` — is still
 deliberately unnamed; the bound holds for every named row, which is `machine`,
 `data` and `user`. The enumeration here is a reading order; the canonical order
@@ -255,10 +257,11 @@ its **complete** input set at the default, not half of one
 
 ### 0.3. The types, the DOCS.md sketch, and the tests
 
-Three artifacts, one step, because they are one contract expressed three ways —
-on paths A and B written in two parts: the types, the sketch and each function's
-stub before the gate, and each function's rules and tests in its slice after it
-([§ Slices](#slices)); on the lite path, at once:
+Three artifacts — two where no DOCS is owed — one step, because they are one
+contract expressed three ways — on paths A and B written in two parts: the
+types, the sketch and each function's stub before the gate, and each function's
+rules and tests in its slice after it ([§ Slices](#slices)); on the lite path,
+at once:
 
 - **The types** — the domain model expressed in TypeScript, using the 0.1
   vocabulary and answering to the README and any twin, each placed by
@@ -267,11 +270,11 @@ stub before the gate, and each function's rules and tests in its slice after it
   ubiquitous language directly into type names: `Config` in the glossary becomes
   `type Config` here — not `Options`, not `Settings`, not `Params`. Type errors
   after this step become the **TODO list for implementation**.
-- **The architectural sketch in DOCS.md** — the structural target each
-  function's implementation is later held against, including the Mermaid
-  `## Data flow` diagram. The sketch answers one question: **what shape must a
-  correct implementation take?** See [docs-sketch.md](./docs-sketch.md) for the
-  format.
+- **The architectural sketch in DOCS.md, where one is owed** (below) — the
+  structural target each function's implementation is later held against,
+  including the Mermaid `## Data flow` diagram. The sketch answers one question:
+  **what shape must a correct implementation take?** See
+  [docs-sketch.md](./docs-sketch.md) for the format.
 - **The tests — written for real, and committed skipped.** The full ZOMBIES
   suite ([§ Writing the test suite](#writing-the-test-suite)) is written with
   each function's slice — on the lite path, now — and committed in a skipped
@@ -279,19 +282,39 @@ stub before the gate, and each function's rules and tests in its slice after it
   function against it
   ([the `one-shot` skill](../one-shot/SKILL.md#the-cluster)).
 
+**Where a DOCS is owed — the human's rule.** At `ddd: on` a DOCS.md is owed
+where data crosses the module's files: a function in one of its source files
+calls — a component: renders — a function in another of them or in a nested
+module. Not counted: tests, type files and `types/`, an index that only
+re-exports, domain-agnostic utilities, an imported constant or type; a grown
+function's folder ([the `one-shot` skill § Growth](../one-shot/SKILL.md#growth))
+is one file. It is read at path A step 2 off the DAG of slices, which lists each
+function's in-module callees, and at path B step 2 off that DAG and the imports;
+checklist 2 checks the reading. Where none is owed, the README's scope says so
+in one line — `No DOCS.md: no data crosses this module's files.` — and that line
+is how a worker, a reviewer or a dispatcher tells a DOCS not owed from one
+missing. **Where no DOCS is owed — at `ddd: off`, and at `ddd: on` where the
+README says so — the stubs' signatures and JSDoc stand in for the sketch
+wherever governance names the sketch or its diagram**. A DOCS a module already
+has counts as owed and stays its contract.
+
+Not yet ruled by the human: where no DOCS is owed, a call the trigger counts —
+into another of the module's files or a nested module — added after the gate is
+a FLAG, since it changes what is owed.
+
 **The review challenges the sketch against the types**
 ([checklist 2](../adversarial-review/checklists.md#2-docs-sketch-types-and-stubs)).
-The sketch is the **single most consequential document in the workflow** — it is
-what each function's implementation is held against. A first-pass agent writing
-it without challenge will routinely produce a sketch that is either too abstract
-(useless as a structural target) or too prescriptive (pseudocode in disguise).
-That is what this review exists to catch.
+Where one is owed, the sketch is the **single most consequential document in the
+workflow** — it is what each function's implementation is held against. A
+first-pass agent writing it without challenge will routinely produce a sketch
+that is either too abstract (useless as a structural target) or too prescriptive
+(pseudocode in disguise). That is what this review exists to catch.
 
-**Then review, resolve, and commit.** Can you read the types, `README.md` and
-`DOCS.md` together and fully predict what the implementation will do and what
-shape it will take — its shape at the gate, and its exact rules once each
-slice's JSDoc states them? If not, the ambiguity will surface as a bug or a
-structural mess — resolve it now. Commit the Phase 0 artifacts (autonomous,
+**Then review, resolve, and commit.** Can you read the types, `README.md` and,
+where one is owed, `DOCS.md` together and fully predict what the implementation
+will do and what shape it will take — its shape at the gate, and its exact rules
+once each slice's JSDoc states them? If not, the ambiguity will surface as a bug
+or a structural mess — resolve it now. Commit the Phase 0 artifacts (autonomous,
 announced) and, where the path has a human gate, present them to the human.
 **Where it has one, implementation does not start until the human approves.**
 
@@ -409,10 +432,11 @@ each function — or a group of functions in dependency order — as a slice of 
 own, in the order of the DAG the human approves.
 
 - **The feature, once** — path A's step 2, or what a path-B delta touches: the
-  README with its glossary, every twin owed, the DOCS sketch, the types, and
-  each function's stub — its signature, its own types, a one-line JSDoc and a
-  body that throws. The README and DOCS hold the purpose and the glossary, the
-  data flow, the boundaries and constraints, what the user sees (commands,
+  README with its glossary, every twin owed, the DOCS sketch where
+  [§ 0.3](#03-the-types-the-docsmd-sketch-and-the-tests) owes one, the types,
+  and each function's stub — its signature, its own types, a one-line JSDoc and
+  a body that throws. The README and any DOCS hold the purpose and the glossary,
+  the data flow, the boundaries and constraints, what the user sees (commands,
   outputs, exit codes), the lists the human rules on, and the stated limits. An
   exact rule — a grammar, a format, a list of cases — is written once, in the
   JSDoc of the stub that implements it, and the README links to that stub rather
@@ -472,9 +496,11 @@ Every check passes to the next one or fails into a choice:
 1. The asks, including the twin ask; then the spike, where [§ Spike](#spike)
    requires one.
 2. The Phase-0 one-shot of the feature ([§ Slices](#slices)): the README with
-   its glossary, every twin owed, the DOCS sketch, the types and each function's
-   stub (its signature, its own types, a one-line JSDoc and a body that throws),
-   and the DAG of slices with the template of the worker briefs.
+   its glossary, every twin owed, the DOCS sketch or the README's no-DOCS line —
+   [§ 0.3](#03-the-types-the-docsmd-sketch-and-the-tests)'s trigger read here —
+   the types and each function's stub (its signature, its own types, a one-line
+   JSDoc and a body that throws), and the DAG of slices, listing each function's
+   in-module callees, with the template of the worker briefs.
 3. The static gate, then the whole unit project run against the session's
    baseline.
 4. The review (below).
@@ -500,20 +526,24 @@ Every check passes to the next one or fails into a choice:
 2. The Phase-0 one-shot of only the artifacts the change touches, as
    [§ Slices](#slices) gives the feature — of a touched stub, its signature —
    migrating each touched file to the `conventions` skill's type, folder and
-   file-order rules. A touched function owes its rules and its test files,
-   written in its slice after step 6: tests the change adds or changes are
-   committed skipped; tests already live stay live.
+   file-order rules. A `ddd: on` module with neither a DOCS nor the README's
+   no-DOCS line, or whose no-DOCS line the delta makes false, gets whichever
+   [§ 0.3](#03-the-types-the-docsmd-sketch-and-the-tests)'s trigger gives, read
+   off the delta's DAG and the imports; an existing DOCS stays. A touched
+   function owes its rules and its test files, written in its slice after step
+   6: tests the change adds or changes are committed skipped; tests already live
+   stay live.
 3. The static gate; then, if anything runnable was touched — code, types or
    tests — the whole unit project run against the baseline.
 4. The review (below).
 5. Commit the delta.
-6. If a contract changed — the types, the DOCS data-flow diagram, a structural
-   constraint or an out-of-scope line of the DOCS sketch, a public signature, a
-   glossary term or a line of a twin, the last two's wording alone included — or
-   the one-shot listed a reading, or a twin answer came late, or the delta came
-   from a slice and changes the README, the DOCS or the types
-   ([§ Slices](#slices)), the human gate, as in path A's step 6; otherwise its
-   slices follow ([§ Slices](#slices)), and implementation by
+6. If a contract changed — the types, the DOCS data-flow diagram (a first DOCS
+   included), a structural constraint or an out-of-scope line of the DOCS
+   sketch, a public signature, a glossary term or a line of a twin, the last
+   two's wording alone included — or the one-shot listed a reading, or a twin
+   answer came late, or the delta came from a slice and changes the README, the
+   DOCS or the types ([§ Slices](#slices)), the human gate, as in path A's step
+   6; otherwise its slices follow ([§ Slices](#slices)), and implementation by
    [the `one-shot` skill](../one-shot/SKILL.md).
 
 ### The lite Phase 0
@@ -566,7 +596,7 @@ or the slice wrote or touched, one prompt naming them —
 README and any twins, built on
 [the design challenge's focus areas](../adversarial-review/SKILL.md#design-challenge);
 [checklist 2](../adversarial-review/checklists.md#2-docs-sketch-types-and-stubs)
-over the DOCS sketch, the types and the stubs, built on
+over the DOCS sketch where one is owed, the types and the stubs, built on
 [the architectural sketch challenge's](../adversarial-review/SKILL.md#architectural-sketch-challenge);
 and [checklist 3](../adversarial-review/checklists.md#3-skipped-test-files) over
 the skipped test files, its four checks and, where a stub opts out of Stryker,
@@ -574,11 +604,12 @@ its boundaries and near-misses. At a feature that is checklists 1 and 2, at a
 slice 2 and 3, and at a delta the ones it touched. A large context is split by
 function group, one reviewer per group, never by checklist. On the lite path,
 with no README or DOCS, checklist 1 does not run and checklists 2 and 3 cover
-the types, the stubs and the tests. Checklist 2 checks every opt-out reason
-where the node wrote tests — a slice or a lite node; checklist 4 checks, at
-`tests: full`, that the property tests have teeth, at the cluster. At `diff` or
-`trace`, where the per-commit trigger fires, the same reviewer also reads the
-commit's security pass
+the types, the stubs and the tests; where no DOCS is owed, checklist 2 reads the
+types and the stubs, and the README's no-DOCS line against § 0.3's trigger.
+Checklist 2 checks every opt-out reason where the node wrote tests — a slice or
+a lite node; checklist 4 checks, at `tests: full`, that the property tests have
+teeth, at the cluster. At `diff` or `trace`, where the per-commit trigger fires,
+the same reviewer also reads the commit's security pass
 ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 The review comes after the deterministic checks and before the commit.

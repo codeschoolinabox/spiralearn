@@ -30,5 +30,6 @@ new file ([§ Growth](../one-shot/SKILL.md#growth)).
       new file only at 2+ call sites
 - [ ] **Validate at boundaries only?** No re-validating internal calls
 - [ ] **Junior-maintainable?** Understandable without explanation
-- [ ] **Structural quality?** Implementation reflects the DOCS.md sketch — named
-      phases, separated concerns, no surviving Fake It values
+- [ ] **Structural quality?** Implementation reflects the DOCS.md sketch (or,
+      where none is owed, the stub's signature and JSDoc) — named phases,
+      separated concerns, no surviving Fake It values

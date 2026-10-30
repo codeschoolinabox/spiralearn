@@ -72,9 +72,12 @@ commit messages and skipped doc updates.
 **`/clear` after milestone, not on the wall.** The 5-hour limit sneaks up. By
 the time you notice you're at 80% context, you're already paying compaction tax
 (Anthropic team's own data: ~90% code quality drop, per `~/.claude/CLAUDE.md`
-Anthropic-tips section). Stop at ~75% context, not 80% — the last 20% is
-compaction-tax territory. Better cadence: after every committed milestone (Phase
-0 done, increment shipped, AR-5 closed), check in with yourself — does this
+Anthropic-tips section). Hand off past 500k context (half the 1M window these
+sessions run on), at the next clean boundary — well before the window fills and
+the compaction tax starts; the agent asks you for a `/context` reading at each
+reassessment moment — a wave's close, a contract-changing round, a gate — until
+a hook reports it. Better cadence: after every committed milestone (Phase 0
+done, increment shipped, AR-5 closed), check in with yourself — does this
 session need to continue, or is now the natural break?
 
 **Don't trust the agent's self-report on context state.** When you ask "how much
@@ -700,9 +703,10 @@ you and you can't tell who's right: ask for the agent's reasoning chain in
 writing, then verify a specific claim with a single command (test run, grep,
 file read). The agent claims confidence; you confirm reality.
 
-**Statusline thresholds.** Stop at ~75% context, not 80%. If you see a 5-hour
-timer under 30 minutes, finish your current commit and stop — starting a new
-increment under that timer means rushing into compaction.
+**Statusline thresholds.** Hand off past 500k context (half the 1M window), at
+the next clean boundary. If you see a 5-hour timer under 30 minutes, finish your
+current commit and stop — starting a new increment under that timer means
+rushing into compaction.
 
 **Watch your OWN model indicator; it is your only detector for a tier change.**
 The agent cannot see one — its environment block goes stale at exactly that
@@ -1906,8 +1910,16 @@ implementation.
   ground truth instead of a lossy summary; and the agent watches for the
   boundary and calls it, because a handoff you must remember to ask for is one
   that comes late. How you work with it: expect the agent to propose a handoff
-  at a wave's close, after a contract-changing round, or at a gate; the swap
-  itself — `/clear` or a fresh session, and the model — stays yours.
+  at a wave's close, after a contract-changing round, or at a gate, and past
+  500k context at its next clean boundary — orchestrators slipped more per turn
+  as their context grew, well before the window filled (16 self-reported slips;
+  late turns were also closing work) [read:
+  ~/.claude/plans/governance-restructure-design.md § S4b rulings — "orchestrator
+  slips per 1,000 turns 3.5 below 500k, 7.8 at 500–800k, 23.9 above 800k, n = 16
+  self-reported"]; its context size is not in its own context, so it asks you
+  for a `/context` reading at each reassessment moment until a hook reports it,
+  and your reading is the trigger. The swap itself — `/clear` or a fresh
+  session, and the model — stays yours.
 
 ---
 

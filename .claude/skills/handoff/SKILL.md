@@ -87,8 +87,9 @@ the swap two keystrokes. That message MUST contain all three of:
 ## Context discipline
 
 The harness summarizes the conversation automatically when context fills and
-work continues across the boundary — do not wrap up early, and do not announce
-context estimates. Durability comes from artifacts, not the transcript.
+work continues across the boundary — do not wrap up early for context's sake
+before 500k context (the test below), and do not announce context estimates of
+your own. Durability comes from artifacts, not the transcript.
 
 **Persist proactively at natural checkpoints.** The plan file's **RESUMPTION
 POINT** block (top of `~/.claude/plans/<plan>.md`) is the durable handoff.
@@ -152,6 +153,12 @@ orchestrator's own lifetime.
 - **A learned lesson repeats as an error → hand off at the next clean
   boundary.** Same-mistake-twice is the context-past-optimum tell (observed in
   the field: a gate-ordering slip recurring hours after its lesson was adopted).
+- **Past 500k context → hand off at the next clean boundary.** A long session
+  hands off before it reaches compaction, the human's rule (observed in the
+  field: orchestrators' slips per turn rose with context well before the window
+  filled). Your context size is not in your own context: until a hook reports
+  it, ask the human for a `/context` reading at each reassessment moment above,
+  and treat the reading as the trigger.
 - Session-limit interruptions and mounting summarization risk weigh the same
   direction.
 

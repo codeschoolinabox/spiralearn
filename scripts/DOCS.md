@@ -755,10 +755,9 @@ Every phase after the Gate fails closed, as in the staged-format checker.
 - The trigger result is taken as the security trigger gives it: this checker
   never judges a path or a line itself.
 - Two severities: an `advisory` never changes the exit status.
-- Every check but the ruling-label check's no-table notice reports `error`; no
-  table at all is that one advisory, never a block, while a table that cannot be
-  read, or holds no ruling row, fails closed rather than judging every quote
-  unknown.
+- Every check but the ruling-label check's no-table notice reports `error`; a
+  table that cannot be read, or holds no ruling row, fails closed rather than
+  judging every quote unknown.
 - A settings line carrying the retired `ceremony:` key is an `error`, and the
   body-line checks judge it like any other: every commit with a settings line
   owes a review line.
@@ -790,7 +789,6 @@ Every phase after the Gate fails closed, as in the staged-format checker.
 - Whether the settings line's values are true — the reviewers'.
 - Whether a pin-change line's ruling was really given — the check reads that one
   is named, not that it exists; nothing mechanical verifies the sign-off.
-- The rest of the commit-body contract and the subject's style — the reviewers'.
 - Whether a review line's review ran, or its verdict and percentage are the
   reviewer's — the check reads that the line is there.
 - Whether a commit carrying a re-verify line only answers a review's findings,
@@ -798,8 +796,7 @@ Every phase after the Gate fails closed, as in the staged-format checker.
   included; a security review's re-verify, which has no line form here.
 - Binding a pass line to the diff its pass read — the line is read, not the
   pass.
-- Whether a quoted ruling is the one the commit applies, and a label holding a
-  double quote mark — the reviewers'.
+- Whether a quoted ruling is the one the commit applies — the reviewers'.
 - What fires the trigger — the security trigger's lists
   ([README.md § Security trigger](./README.md#security-trigger)).
 - Pin markers outside test files, and the Python suites' `# PINNED(` analog.

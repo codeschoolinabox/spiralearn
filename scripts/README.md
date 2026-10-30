@@ -663,13 +663,13 @@ The commit-msg checker. Git runs it on the message file before recording a
 commit or a merge, and it runs six checks: the **settings-line check**, the
 **pin check**, the **word-ceiling check**, the **ruling-label check** and the
 two **body-line checks** — the **review-line check** and the **pass-line check**
-— report `error` findings, which block the commit; the ruling-label check
-reports one `advisory` instead where no ruling table is set, which never does.
-The terms of [§ Staged-format checker](#staged-format-checker) mean the same
-here, and its listing of changed paths and reading of blobs are the ones this
-checker uses; the terms of [§ Security trigger](#security-trigger) mean the same
-here too, and its reading and judgement of the staged change are the ones the
-body-line checks use. Sketch:
+— report `error` findings, which block the commit; where no ruling table is set,
+the ruling-label check also reports one `advisory`, which never does. The terms
+of [§ Staged-format checker](#staged-format-checker) mean the same here, and its
+listing of changed paths and reading of blobs are the ones this checker uses;
+the terms of [§ Security trigger](#security-trigger) mean the same here too, and
+its reading and judgement of the staged change are the ones the body-line checks
+use. Sketch:
 [DOCS.md § Commit-message checker](./DOCS.md#commit-message-checker).
 
 ### Ubiquitous language
@@ -726,28 +726,40 @@ body-line checks use. Sketch:
   parenthesised date `(YYYY-MM-DD)` and a `:`; then whitespace; then a run
   between two straight double quotes —
   `S4b-R46 "Rulings line checked, rest not (Recommended)"`, `S4b-R46, "…"`,
-  `S4b-R36 (2026-10-07): "…"`.
+  `S4b-R36 (2026-10-07): "…"`. A **dated quote** is one carrying the date: a
+  refused form, still recognized so that it is always refused, never passed as
+  prose. Only that form is: a date with no colon after it, or one after a comma,
+  makes no ruling quote.
 - **trigger result** — the security trigger's judgement of the staged change:
   its reasons — the trigger **fires** when there is one — and every changed
   governance document.
 - **review line** — a body line whose first non-blank text names a review —
   `checklist` and a number from 1 to 8 followed by a non-digit, or
   `re-verify of` and such a checklist — and on which, after the name, the first
-  whole word `fresh` or `self` — its **run** — comes before a colon, a space, a
-  verdict (`PROCEED`, `CONSIDER` or `PAUSE`) and a percentage:
+  whole word `fresh` or `self` is `fresh` — its **run** — and comes before a
+  colon, a space, a verdict (`PROCEED`, `CONSIDER` or `PAUSE`) and a percentage:
   `checklist 6, fresh: PROCEED 88%`. Its review is the checklist its first text
-  names. Text between the run and the colon is not judged, so a model tier or
-  the checklists a review added stand there:
-  `checklist 6, fresh (sonnet): PROCEED 88%`,
+  names. Text between the run and the colon is not judged, so the checklists a
+  review added stand there:
   `checklist 6, fresh (with checklists 3 and 4): PROCEED 90%`.
+- **self line** — a body line that names a review as a review line does and on
+  which, after the name, the first whole word `fresh` or `self` is `self` and
+  comes before a colon, a space, a verdict and a percentage:
+  `checklist 6, self: PROCEED 88%`,
+  `re-verify of checklist 6, self: PROCEED 90%`. The word `self` is retired
+  there, so a self line is never a review line. A word joined to `self` by a
+  hyphen, such as `self-contained`, before the run, makes the line a self line
+  too: a whole word ends at the hyphen.
 - **re-verify line** — a review line whose first text is `re-verify of`:
   `re-verify of checklist 6, fresh: PROCEED 90%`, the line of a commit that only
   answers a review's findings, re-verified by the reviewer that raised them.
 - **retired review name** — `implementation audit`, `test strategy`,
   `architectural sketch` or `design challenge`, the names of the reviews that
   checklists 4, 3, 2 and 1 now run. A **retired review line** is a body line
-  that would be a review line if a retired review name stood in a checklist's
-  place: `implementation audit, fresh: PROCEED 92%`. It is never a review line.
+  that would be a review line or a self line if a retired review name stood in a
+  checklist's place: `implementation audit, fresh: PROCEED 92%`,
+  `implementation audit, self: PROCEED 92%`. It is never a review line, nor a
+  self line.
 - **pass line** — a body line whose first non-blank text is
   `security diff (staged)` or `security trace (staged)`, optionally followed by
   `, fresh`, then a colon, a space, a verdict and a percentage, and naming no
@@ -765,9 +777,10 @@ body-line checks use. Sketch:
   and the staged change, through the security trigger's reading.
 - Never rewrites the message file, though git allows a commit-msg hook to.
 - Reads shape, not truth: whether the settings line's values are right, whether
-  a review line's review ran and its verdict is the reviewer's, whether a quoted
-  ruling is the one the commit applies, and the rest of the body contract, are
-  the committer's and the reviewers'.
+  a review line's review ran and its verdict is the reviewer's, and whether a
+  quoted ruling is the one the commit applies, are the committer's and the
+  reviewers'; the rest of the body contract and the subject's style are the
+  committer's alone, since no agent review judges a message's form.
 - Prints every line it writes — each finding's path and message, and the cause
   when it could not finish — through the escape step of
   [§ Shared leaves](#shared-leaves), since a message can quote the body and a
@@ -803,17 +816,18 @@ body-line checks use. Sketch:
    `retrospective`; a value holds at least one ASCII letter or digit, so a
    separator such as `·` alone is not a value, and a value wrapped in `<…>` —
    the separators `·`, `,`, `;` and whitespace trimmed from its ends — is not
-   one either, so the fix's placeholder copied unfilled fails. The `twin-doc`
-   value ends at the first dial key, so an empty `twin-doc:` followed by a dial
-   carries no value; a key that only ends in a dial's word, such as
+   one either, so the fix's `twin-doc` placeholder copied unfilled fails. The
+   `twin-doc` value ends at the first dial key, so an empty `twin-doc:` followed
+   by a dial carries no value; a key that only ends in a dial's word, such as
    `pre-review:`, or one after a character that is no separator, as in
    `twin-doc: (review: pending)`, ends nothing. Each dial key between them is
    allowed, and so is its absence. Beyond that, separators, a value's content
    and parenthesised annotations are not judged.
 5. Exactly one recognized settings line, carrying no `ceremony:` key, passes the
    check. A body with none gets an `error` finding that shows the form with
-   every dial at its default and the module's `twin-doc` value to fill in:
-   `work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: fresh · security: off · prospective (the human's dials, an unset one at its default)`.
+   every dial at its default and two values to fill in, the module's `twin-doc`
+   value and the session's model alias, the `review` dial's default:
+   `work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: <the session's alias> · security: off · prospective (the human's dials, an unset one at its default)`.
    A body with more than one gets an `error` too, since an earlier one could
    otherwise set the dials the other checks read; and so does a recognized line
    carrying the retired `ceremony:` key within its extent: "the retired ceremony
@@ -826,9 +840,11 @@ body-line checks use. Sketch:
    subject. Named limits: an example line in the body — fenced or not — counts,
    since the check reads shape; and a squash merge's message quotes the squashed
    commits' messages, indented, so a settings line among them is recognized — so
-   a squash of two or more commits is blocked; and an empty `twin-doc:` followed
-   by a key that is not a dial is recognized, since that key's text is read as
-   its value. So an example line beside the real one makes two, an `error`.
+   a squash of two or more commits is blocked; an empty `twin-doc:` followed by
+   a key that is not a dial is recognized, since that key's text is read as its
+   value; and the fix's `review:` placeholder copied unfilled passes, since a
+   dial's value is not judged. So an example line beside the real one makes two,
+   an `error`.
 7. Which keys the line must carry is
    [the `commit` skill § The settings line](../.claude/skills/commit/SKILL.md#the-settings-line)'s
    rule, not this check's, which judges only the shape above, the number of
@@ -854,31 +870,41 @@ body-line checks use. Sketch:
 ### Ruling-label check
 
 - With no ruling table, one `advisory` finding says the labels were not checked
-  and names `GOVERNANCE_RULINGS_TABLE`; nothing else is judged. A ruling table
-  that cannot be read, or that holds no ruling row, blocks: the checker could
-  not finish, its cause naming the table's path. The table is read only where
-  the variable names a regular file of at most 1 MiB: it is opened read-only and
-  non-blocking (`O_RDONLY | O_NONBLOCK`), so a FIFO cannot hang the open, and
-  its kind and size are then taken from the opened file (`fstat`); a directory,
-  a device, a FIFO or a larger file blocks the same way. The read takes at most
-  the `fstat` size plus one byte, and fails closed if that extra byte arrives,
-  so a file grown after the check never slips past the cap. A relative path
-  resolves against the worktree root.
-- Each ruling quote in the body is judged against its row: a ruling id the table
-  has no row for is an `error`; a quoted run that, every run of whitespace read
-  as one space and both ends trimmed, equals none of the row's labels read the
-  same way is an `error` naming the labels. So a label wrapped across body
+  and names `GOVERNANCE_RULINGS_TABLE`; nothing else is judged but a dated
+  quote's form, which needs no table (below). A ruling table that cannot be
+  read, or that holds no ruling row, blocks: the checker could not finish, its
+  cause naming the table's path. The table is read only where the variable names
+  a regular file of at most 1 MiB: it is opened read-only and non-blocking
+  (`O_RDONLY | O_NONBLOCK`), so a FIFO cannot hang the open, and its kind and
+  size are then taken from the opened file (`fstat`); a directory, a device, a
+  FIFO or a larger file blocks the same way. The read takes at most the `fstat`
+  size plus one byte, and fails closed if that extra byte arrives, so a file
+  grown after the check never slips past the cap. A relative path resolves
+  against the worktree root.
+- Each dated quote is an `error`, with or without a ruling table and whether or
+  not its run matches a label: one finding per dated quote, its fix the same
+  quote written `<id> "<label>"` — with a table, naming the row's labels, each
+  in double quotes, to quote one of exactly, saying the row has no label, or
+  saying the table has no row for the id. It takes the place of that quote's id
+  and label findings, so a dated quote never draws two. The check reports the
+  no-table `advisory` first, then one finding per ruling quote in body order.
+- Each other ruling quote in the body is judged against its row: a ruling id the
+  table has no row for is an `error`; a quoted run that, every run of whitespace
+  read as one space and both ends trimmed, equals none of the row's labels read
+  the same way is an `error` naming the labels. So a label wrapped across body
   lines, holding a double space the body collapsed, or quoted with spaces inside
   its quote marks, matches.
 - Named non-matches: a quote in the item cell is not a label; a row with no
   label matches no quote, its `error` saying the row has no label; a label with
   the item's text folded in (`S4b-R11 "Wave bar: Confirm (Recommended)"`) is not
   the label; and a piece of the human's words quoted straight after an id
-  (`S4b-R36 (2026-10-07): "use your best judgement …"`) is an `error` — the
-  human's words go elsewhere in the body. Not judged: a ruling id with no quoted
-  run after it — in a list or a range (`(S4b-R35)`, `S4b-R28–R31`), or in prose
-  — and a bare `R<n>`; an id in parentheses (`Readings (S3-R18): "…"`); an id
-  followed by a colon with no date (`S4b-R46: "…"`); a run in curly quotes.
+  (`S4b-R36, "use your best judgement …"`) is an `error` — the human's words go
+  elsewhere in the body. Not judged: a ruling id with no quoted run after it —
+  in a list or a range (`(S4b-R35)`, `S4b-R28–R31`), or in prose — and a bare
+  `R<n>`; an id in parentheses (`Readings (S3-R18): "…"`); an id followed by a
+  colon with no date (`S4b-R46: "…"`); a date with no colon after it or after a
+  comma (`S4b-R36 (2026-10-07) "…"`, `S4b-R36, (2026-10-07): "…"`) — the dated
+  quote's stated limit; a run in curly quotes.
 - Stated limits: every double-quoted run of a row's third cell counts as its
   label, so text quoted from another row's item cell — S3-R17's
   ``(supersedes S3-R1's "AR-5 stays `ar-5`")`` — passes under that row's id; a
@@ -899,24 +925,30 @@ body-line checks use. Sketch:
   — or, on a commit that only answers a checklist 6 or 8 review's findings,
   `re-verify of checklist 6, fresh: <verdict> <n>%` or
   `re-verify of checklist 8, fresh: <verdict> <n>%`: a governance document's
-  review, which a fresh reviewer runs whatever the `review` dial says
+  review, which a fresh reviewer runs on the `review` dial's model
   ([the `adversarial-review` skill § A pass per commit and a coverage check before a push](../.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
-  A re-verify line run `fresh` whose review is `checklist 6` or `checklist 8`
-  satisfies that rule too: the reviewer that raised the findings a fix-only
-  commit answers re-verifies it, the human's lightening of the review such a
-  commit owes
+  A re-verify line whose review is `checklist 6` or `checklist 8` satisfies that
+  rule too: the reviewer that raised the findings a fix-only commit answers
+  re-verifies it, the human's lightening of the review such a commit owes
   ([the `adversarial-review` skill § Resolution Rules](../.claude/skills/adversarial-review/SKILL.md#resolution-rules)).
-  A re-verify line of any other checklist, or run `self`, is a review line that
-  does not. Each retired review line — one prefixed `re-verify of` included — is
-  an `error` of this check too, naming the checklist to write in its place —
+  A re-verify line of any other checklist is a review line that does not. Each
+  retired review line — one prefixed `re-verify of` included — is an `error` of
+  this check too, naming the checklist to write in its place —
   `design challenge` checklist 1, `architectural sketch` checklist 2,
   `test strategy` checklist 3 and `implementation audit` checklist 4 — with the
-  line to add: `checklist <its checklist>, <its run>: <verdict> <n>%`, with
-  `re-verify of` before it where the retired line had it. Since a retired line
-  is no review line, a body whose only review-shaped line is retired also gets
-  the missing-review-line `error`. The check reports the missing-review-line
-  `error`, then the governance-document `error`, then one `error` per retired
-  line in body order.
+  line to add: `checklist <its checklist>, fresh: <verdict> <n>%`, run `fresh`
+  whatever the retired line's word — where that word was `self`, only once the
+  checklist has run on a fresh `reviewer`, as for a self line below — with
+  `re-verify of` before it where the retired line had it. Each self line is an
+  `error` of this check too: a review run `self` is retired, so the fix is to
+  run that checklist on a fresh `reviewer` — or to take it to the human where
+  none can spawn — and only then to write its line,
+  `checklist <its checklist>, fresh: <verdict> <n>%`, with `re-verify of` before
+  it where the self line had it. Since neither a retired line nor a self line is
+  a review line, a body whose only review-shaped lines are such also gets the
+  missing-review-line `error`. The check reports the missing-review-line
+  `error`, then the governance-document `error`, then one `error` per retired or
+  self line in body order.
 - **Pass-line check** — a `security:` value other than `off`, `diff` or `trace`,
   an empty one included, is an `error`, and so is a second `security:` key on
   the line, whatever the two values; no pass line is then required. Where the
@@ -933,20 +965,20 @@ body-line checks use. Sketch:
   `re-verify of` that names no checklist
   (`re-verify of the full review, fresh: …`) — the full review is `checklist 8`
   — and a security review's re-verify (`re-verify of security trace, fresh: …`),
-  which has no form here; a verdict wrapped onto the next body line; a review
-  line run `self` where `checklist 6, fresh` is owed —
-  `checklist 6, self (fresh unavailable): …` included, its run being the first
-  of the two words; a security line with no `(staged)`
-  (`security trace: PROCEED 93%`), with text other than `, fresh` between
-  `(staged)` and its colon, or naming a SHA, as a session's line or one a later
-  commit carries does. A run of six hexadecimal characters names no SHA.
+  which has no form here; a verdict wrapped onto the next body line; a self line
+  — `checklist 6, self (fresh unavailable): …` included, the first of the two
+  words deciding — which draws its own `error` (above); a security line with no
+  `(staged)` (`security trace: PROCEED 93%`), with text other than `, fresh`
+  between `(staged)` and its colon, or naming a SHA, as a session's line or one
+  a later commit carries does. A run of six hexadecimal characters names no SHA.
 - Stated limits: the checks read that a line is present, never that its review
   ran or that its verdict holds; one review line passes however many reviews
   fired; a re-verify line is read, never whether its commit only answers a
   review's findings, nor whether the instance that re-verified it raised them;
-  the model tier or the added checklists between the run and the colon are not
-  read; a pass line is not bound to the diff its pass read; any run of seven or
-  more hexadecimal characters bounded by non-alphanumerics reads as a SHA.
+  the text between the run and the colon — added checklists, or a model a body
+  still names there — is not read; a pass line is not bound to the diff its pass
+  read; any run of seven or more hexadecimal characters bounded by
+  non-alphanumerics reads as a SHA.
 
 ### Exemptions
 
@@ -1185,7 +1217,7 @@ whose text opens with `++` and a space is judged too.
   reads as one of these fires the pass too: a trigger that prints nothing is not
   a clearance.
 - A governance document fires no reason by being one: it is listed, and its
-  checklist 6 review, run fresh whatever the `review` dial says, carries the
+  checklist 6 review, run fresh on the `review` dial's model, carries the
   security item. A nested `.claude/` folder is one too, and only that: the
   trigger paths and the agent and skill reasons match the root's `.claude/`
   alone, so that review's security item is what reads it.

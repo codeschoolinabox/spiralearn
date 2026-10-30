@@ -832,7 +832,7 @@ A review node runs on a context-free registered `reviewer`, never in its
 author's context, spawned with the `review` dial's model as its `model`
 parameter — the model of the session the human launched, its current model as
 the agent last knows it, passed as its alias — the full review a downgrade fires
-excepted, which runs on the model the work was written at
+excepted, which runs on the pre-switch alias
 ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)) — unless the
 human sets another for the work, the human's rule — its prompt naming one
 checklist from [checklists.md](./checklists.md). The settings line's `review`
@@ -1024,11 +1024,11 @@ SHA list standing for the changeset, with the orchestrator's ledger of routed
 review points where a fan-out kept one, and is prepared and resolved as
 [§ Before a review spawns](#before-a-review-spawns) gives for a review over a
 SHA list. It is one fresh registered `reviewer`, on the `review` dial's model —
-for the one a downgrade fires, at the dial's default, the model the work was
-written at ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch));
-only where the SHA list is too large for one reviewer to read whole, one fresh
-reviewer per range of SHAs, the session's verdict the worst of theirs, one line
-per range naming its SHAs, and their points merged and re-verified as
+for the one a downgrade fires, at the dial's default, the pre-switch alias
+([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)); only where
+the SHA list is too large for one reviewer to read whole, one fresh reviewer per
+range of SHAs, the session's verdict the worst of theirs, one line per range
+naming its SHAs, and their points merged and re-verified as
 [§ Review nodes](#review-nodes) gives. Each of its fixes passes the gates
 [§ Fixes and record](#fixes-and-record)'s first sentence names — for a fix-only
 commit, the re-verify alone, its review line

@@ -569,14 +569,15 @@ README and any twins, built on
 over the DOCS sketch, the types and the stubs, built on
 [the architectural sketch challenge's](../adversarial-review/SKILL.md#architectural-sketch-challenge);
 and [checklist 3](../adversarial-review/checklists.md#3-skipped-test-files) over
-the skipped test files, its four checks. At a feature that is checklists 1 and
-2, at a slice 2 and 3, and at a delta the ones it touched. A large context is
-split by function group, one reviewer per group, never by checklist. On the lite
-path, with no README or DOCS, checklist 1 does not run and checklists 2 and 3
-cover the types, the stubs and the tests. Checklist 2 checks every opt-out
-reason where the node wrote tests — a slice or a lite node; checklist 4 checks,
-at `tests: full`, that the property tests have teeth, at the cluster. At `diff`
-or `trace`, where the per-commit trigger fires, the same reviewer also reads the
+the skipped test files, its four checks and, where a stub opts out of Stryker,
+its boundaries and near-misses. At a feature that is checklists 1 and 2, at a
+slice 2 and 3, and at a delta the ones it touched. A large context is split by
+function group, one reviewer per group, never by checklist. On the lite path,
+with no README or DOCS, checklist 1 does not run and checklists 2 and 3 cover
+the types, the stubs and the tests. Checklist 2 checks every opt-out reason
+where the node wrote tests — a slice or a lite node; checklist 4 checks, at
+`tests: full`, that the property tests have teeth, at the cluster. At `diff` or
+`trace`, where the per-commit trigger fires, the same reviewer also reads the
 commit's security pass
 ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 

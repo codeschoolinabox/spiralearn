@@ -1577,13 +1577,13 @@ with the tier: `AGENTS.md` binds every agent. A `review` value the human set
 keeps its model across the switch; at the dial's default the reviews move with
 the session's own work and its validators, from when you learn of the switch —
 so an upgrade needs none of this. At the dial's default the full review a
-downgrade fires runs on the alias the work was written at, the human's rule, so
-the at-tier AR-5 above holds across the switch; where it runs lower — the human
-names a tier for it, as under a usage cap — the limit stands, it reads the work
-from below, and the agent says so to the human, in the plan file and in the
-handoff where one follows; where the spawn on the pre-switch alias fails and the
-human has named no tier, the agent asks the human and never passes a lower alias
-itself. The human's half — reaching a clean boundary before switching — is
+downgrade fires runs on the pre-switch alias, the human's rule, so the at-tier
+AR-5 above holds across the switch; where it runs lower — the human names a tier
+for it, as under a usage cap — the limit stands, it reads the work from below,
+and the agent says so to the human, in the plan file and in the handoff where
+one follows; where the spawn on the pre-switch alias fails and the human has
+named no tier, the agent asks the human and never passes a lower alias itself.
+The human's half — reaching a clean boundary before switching — is
 [HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules).
 
 **A downgrade recommendation is permitted; a silent one is not.** Proposing a

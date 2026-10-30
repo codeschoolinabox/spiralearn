@@ -173,9 +173,9 @@ unpinned subagent reports one it did not expect; tell it. The governance that
 binds it does not change with the tier — `AGENTS.md` binds every agent. An
 upgrade needs no full review: the next validator is stronger, and a `review`
 value you set keeps its model; at the default, tell the agent so its reviews
-move up too. At the default the full review a downgrade fires runs on the model
-the work was written at, your rule; name a tier for it if that model is out of
-reach (a usage cap), and the agent tells you it read the work from below.
+move up too. At the default the full review a downgrade fires runs on the
+pre-switch model, your rule; name a tier for it if that model is out of reach (a
+usage cap), and the agent tells you it read the work from below.
 
 **Reasoning effort is a separate dial from the tier, and it is also yours.**
 Nothing in the roster models it — the dispatch mechanism is the `model:`
@@ -724,11 +724,13 @@ tell it, and why).
 checker showing the parent's model is **correct**: anything with no `model:`
 line and no `model` parameter inherits by design
 ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)). A reviewer should
-show your `review` dial's model — the parent's, unless you set the dial; the
-tell worth chasing is a reviewer on any other model, which means the spawner
-passed the wrong one or none, or a `model:` line the roster check should have
-failed. Each reviewer opens its report with the model it ran as, so you can read
-that off the report instead of the statusline.
+show your `review` dial's model — the parent's, unless you set the dial — or,
+for the full review a downgrade fires, the pre-switch model
+([§ Model selection rules](#model-selection-rules)); the tell worth chasing is a
+reviewer on any other model, which means the spawner passed the wrong one or
+none, or a `model:` line the roster check should have failed. Each reviewer
+opens its report with the model it ran as, so you can read that off the report
+instead of the statusline.
 
 **VSCode explorer suddenly empty + agent reporting EPERM in Documents.** That is
 a macOS TCC revocation, not data loss (metadata still stats; files are intact).
@@ -1132,7 +1134,8 @@ that section gives the lookups.
   its stub or the README, the attack rows for each input crossing a trust
   boundary, a row for every entry of a list in the contract, and triangulated
   first tests — and leaves near-misses and boundaries to the cluster, whose
-  coverage gate and Stryker demand them red-first; ZOMBIES order and a test per
+  coverage gate and, where it runs, Stryker demand them red-first — where a stub
+  opts out of Stryker, it reads them itself; ZOMBIES order and a test per
   data-flow transition are not checked, opt-out reasons move to checklist 2 and
   property teeth to checklist 4. How you work with it: the `review` dial is
   yours, and names the model every review runs on; every review runs on a fresh
@@ -1170,12 +1173,12 @@ that section gives the lookups.
   node's checklist first and the added ones after, in parentheses; checklist 3
   outside Phase 0 reading the test strategy challenge whole in place of its four
   checks; checklist 4 outside Phase 0 reading its first, second, fifth, sixth
-  and last bullets only; checklist 3 at Phase 0 also reading, for a function
-  whose stub opts out of Stryker, its boundaries and near-misses, since no
-  mutant will demand them, and checklist 2 its first four; the dispatcher naming
-  an absent input for any added checklist, not only the sketch's; the PAUSE
-  default for an uncommitted change kept to checklist 4 outside Phase 0, not
-  step 9; in DEV.md's sandbox cycle, the commit's own review placed after the 🔍
+  and last bullets only, and checklist 2 its first four; checklist 3 at Phase 0
+  also reading, for a function whose stub opts out of Stryker, its boundaries
+  and near-misses, since no mutant will demand them; the dispatcher naming an
+  absent input for any added checklist, not only the sketch's; the PAUSE default
+  for an uncommitted change kept to checklist 4 outside Phase 0, not step 9; in
+  DEV.md's sandbox cycle, the commit's own review placed after the 🔍
   checkpoint, so that the reviewer reads the code you saw — the order the
   `one-shot` skill's cluster gives a user-visible change, put to you before
   step 9.
@@ -1768,18 +1771,20 @@ implementation.
   waits, the worker resumes with what you saw, verbatim, and a reply other than
   a confirmation is a failure it fixes, after which you observe again; the
   tripwire brings a function to you when one signal repeats across attempts or a
-  sixth reroll would start. Not yet ruled: one-shot covers a function with a
-  Phase 0 suite, and a change outside Phase 0 follows DEV.md § Phase 1, its test
-  and code read by checklists 3 and 4 in the commit's own review; a dial the
-  brief does not carry is at its default, but `review`, which a brief always
-  carries, a brief without it BLOCKED; user-visibility decided in the plan, and
-  only an explicit confirmation passing; step 9 going on once no last verdict is
-  a PAUSE and every point is taken or declined; those guards; a callback treated
-  as a branch; the browser test un-skipped for step 8's run only; until a
-  command runs Stryker on the browser project, which the trial run builds, such
-  a function's step 8 reported to you as a FLAG naming the pair; each verdict's
-  line handed to the worker; a REROLL's new attempt getting a fresh reviewer;
-  the pass reading a binary-rendered path with `--text`.
+  sixth reroll would start. Not yet ruled: a Stryker run that exits before
+  mutating while step 4 is green being a FLAG, routed to a path-B slice that
+  writes the opt-out or fixes what stops Stryker; one-shot covers a function
+  with a Phase 0 suite, and a change outside Phase 0 follows DEV.md § Phase 1,
+  its test and code read by checklists 3 and 4 in the commit's own review; a
+  dial the brief does not carry is at its default, but `review`, which a brief
+  always carries, a brief without it BLOCKED; user-visibility decided in the
+  plan, and only an explicit confirmation passing; step 9 going on once no last
+  verdict is a PAUSE and every point is taken or declined; those guards; a
+  callback treated as a branch; the browser test un-skipped for step 8's run
+  only; until a command runs Stryker on the browser project, which the trial run
+  builds, such a function's step 8 reported to you as a FLAG naming the pair;
+  each verdict's line handed to the worker; a REROLL's new attempt getting a
+  fresh reviewer; the pass reading a binary-rendered path with `--text`.
 - [The quality bar](./.claude/skills/one-shot/SKILL.md#the-quality-bar): a
   worker is held to the function's own files — step 3 clean on them and step 4
   green — not to its whole directory, because sibling functions in one

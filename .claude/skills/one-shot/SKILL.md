@@ -78,12 +78,14 @@ any other value is the human's to set.
    carries no `@remarks No Stryker: <reason>.`: every surviving or uncovered
    mutant is killed by a test, except a mutant shown equivalent, named with its
    reason. A worker never writes that opt-out; where Stryker exits non-zero
-   before mutating while step 4 is green, the worker reports a FLAG. Where the
-   function has a v8 ignore pair (step 5), Stryker also runs its browser test,
-   un-skipped for that run only, so the pair's mutants are killed there; until a
-   command for that run exists, the worker writes none, un-skips no browser test
-   and edits no Stryker or vitest config: it reports a FLAG naming the pair in
-   place of rerolling (§ What runs today).
+   before mutating while step 4 is green, the worker reports a FLAG, which the
+   orchestrator routes to a path-B delta whose slice either writes the opt-out
+   or fixes what stops Stryker. Where the function has a v8 ignore pair (step
+   5), Stryker also runs its browser test, un-skipped for that run only, so the
+   pair's mutants are killed there; until a command for that run exists, the
+   worker writes none, un-skips no browser test and edits no Stryker or vitest
+   config: it reports a FLAG naming the pair in place of rerolling (§ What runs
+   today).
 9. **The review.** First the worker runs
    [checklist 4](../adversarial-review/checklists.md#4-code) on its own work —
    self-review stays in the loop, though it is never the review — and stages

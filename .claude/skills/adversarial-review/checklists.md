@@ -65,7 +65,9 @@ bullets, which read a Phase 0 one-shot's artifacts, do not.
   ([`phase-0` § Asks before the Phase-0 one-shot](../phase-0/SKILL.md#asks-before-the-phase-0-one-shot)).
 - One file per kind of test
   ([`conventions` § One test file per test type](../conventions/testing.md#one-test-file-per-test-type)),
-  or the stub's JSDoc opt-out, and each opt-out gives a reason from the list in
+  or the stub's JSDoc opt-out — at `tests: examples` the example file alone —
+  plus any `No Stryker` opt-out, and each opt-out gives a reason from the list
+  in
   [`phase-0` § Test files and opt-outs at Phase 0](../phase-0/SKILL.md#test-files-and-opt-outs-at-phase-0),
   or an "other" sentence that holds for the function.
 
@@ -85,7 +87,8 @@ whole.
   ([`conventions` testing.md](../conventions/testing.md#assertions-that-pass-without-asserting))
   — against the session's baseline: the new and changed tests are skipped, and
   nothing else went red.
-- Then only these four:
+- Then only these four, and the boundaries below where a stub opts out of
+  Stryker:
   - no test contradicts its stub's JSDoc or the README;
   - every input crossing a trust boundary has its attack rows — a denylist is
     fully covered by its happy cases;
@@ -96,7 +99,10 @@ whole.
     triangulation check.
 - Near-misses, boundaries and further triangulation are left to the cluster: its
   coverage gate and Stryker demand them red-first
-  ([`one-shot` § The cluster](../one-shot/SKILL.md#the-cluster)).
+  ([`one-shot` § The cluster](../one-shot/SKILL.md#the-cluster)) — but for a
+  function whose stub opts out of Stryker, whose boundaries and near-misses this
+  review reads in the examples, since no mutant will demand them; at
+  `tests: examples` that gap is the human's switch.
 
 ## 4. Code
 
@@ -105,10 +111,11 @@ green handback — step 9 of
 [the `one-shot` skill's cluster](../one-shot/SKILL.md#the-cluster). And a commit
 outside Phase 0 that changes code
 ([the skill's § Review nodes](./SKILL.md#review-nodes)), over the change's
-files: the first, second, fifth and last bullets apply there; the third, fourth
-and sixth read a cluster's own artifacts — the tests it added, its coverage gate
-and Stryker run, its growth — and do not, a test such a change brings live being
-read by checklist 3, and a test it changes by the second bullet.
+files: the first, second, fifth, sixth and last bullets apply there; the third,
+fourth and seventh read a cluster's own artifacts — the tests it added, its
+coverage gate and Stryker run, its growth — and do not, a test such a change
+brings live being read by checklist 3, and a test it changes by the second
+bullet.
 
 - Start from the `signal:` lines: every one is closed. A review handed an open
   signal stops there and reports it.
@@ -122,22 +129,26 @@ read by checklist 3, and a test it changes by the second bullet.
   cites the artifact sentence it rests on; an uncited test is a new contract and
   should have come as a FLAG. Its behaviour is in its name, with no comment.
 - Every gap is closed by a test, never only explained: every uncovered line and
-  branch, and at `tests: full` every surviving or uncovered mutant. The
-  exceptions: a mutant a fresh reviewer proves equivalent — by a differential
-  run or a stated argument — named with its proof in the worker's DONE and the
-  ledger, and not put to the human; one unproven or contested goes to the human;
-  and, the human's, for lines and branches only, never their mutants, a branch
-  or callback under a v8 ignore pair. Check every hit of the step-5 hint list: a
-  `start`/`stop` pair inside one function, enclosing exactly one branch or
-  callback — `start` on the line before it opens, `stop` after its last line;
-  the API it names being an API neither the unit project's node environment nor
-  its jsdom one provides; the browser test it names present at the parent commit
-  and asserting an outcome only the hinted code produces. Any other hit — a
-  `next` count, an unpaired `start`, a `c8` or `node:coverage` directive, a
-  Stryker disable comment — is a gap only explained.
+  branch, and every surviving or uncovered mutant wherever step 8 is owed
+  ([`one-shot` § The cluster](../one-shot/SKILL.md#the-cluster)), its output in
+  the bundle. The exceptions: a mutant a fresh reviewer proves equivalent — by a
+  differential run or a stated argument — named with its proof in the worker's
+  DONE and the ledger, and not put to the human; one unproven or contested goes
+  to the human; and, the human's, for lines and branches only, never their
+  mutants, a branch or callback under a v8 ignore pair. Check every hit of the
+  step-5 hint list: a `start`/`stop` pair inside one function, enclosing exactly
+  one branch or callback — `start` on the line before it opens, `stop` after its
+  last line; the API it names being an API neither the unit project's node
+  environment nor its jsdom one provides; the browser test it names present at
+  the parent commit and asserting an outcome only the hinted code produces. Any
+  other hit — a `next` count, an unpaired `start`, a `c8` or `node:coverage`
+  directive, a Stryker disable comment — is a gap only explained.
 - At `tests: full`, the property tests have teeth: no tautology, no property
   that uses the code under test as its own oracle, no generator too narrow to
-  reach the cases that matter. At `tests: base` nothing checks teeth.
+  reach the cases that matter. At `tests: examples` there are no property tests.
+- The stub's `@remarks No …` opt-outs are those of the stub at its Phase 0
+  commit — its slice or the lite one-shot — wherever the stub now lives: a
+  worker never writes one.
 - A function grown into a folder keeps the DOCS signature at the folder's index
   file and changes no docs or diagram.
 - At `diff` or `trace`, where the per-commit trigger fires on the function's

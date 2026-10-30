@@ -53,8 +53,9 @@ any other value is the human's to set.
    from its stub and its Phase 0 artifacts. It may grow (§ Growth).
 3. **The static gate** on the function's files:
    [`phase-0` § The static gate](../phase-0/SKILL.md#the-static-gate).
-4. **The example and property tests, twice, shuffled**, with coverage on the
-   first run; both seeds are printed (§ What runs today).
+4. **The example and property tests, twice, shuffled** — the example tests alone
+   at `tests: examples` or where the stub opts out of property tests — with
+   coverage on the first run; both seeds are printed (§ What runs today).
 5. **The coverage gate**: every uncovered line and branch of the function's own
    files is closed by a test (§ Updating tests), never only explained — except a
    branch or callback no unit test can reach, because it needs an API neither
@@ -70,13 +71,19 @@ any other value is the human's to set.
 7. **At `tests: full`, the fuzz step**, unless the stub's JSDoc opts out —
    Jazzer.js rounds at a fixed `-seed` and `-runs` — once Jazzer.js is in
    `package.json`; until then this step does not run.
-8. **At `tests: full`, Stryker on the function's own file**: every surviving or
-   uncovered mutant is killed by a test, except a mutant shown equivalent, named
-   with its reason. Where the function has a v8 ignore pair (step 5), Stryker
-   also runs its browser test, un-skipped for that run only, so the pair's
-   mutants are killed there; until a command for that run exists, the worker
-   writes none, un-skips no browser test and edits no Stryker or vitest config:
-   it reports a FLAG naming the pair in place of rerolling (§ What runs today).
+8. **Stryker on the function's own file, where step 8 is owed** — at
+   `tests: full`, for a function in the scope
+   [`phase-0` § Test files and opt-outs at Phase 0](../phase-0/SKILL.md#test-files-and-opt-outs-at-phase-0)
+   names, whose stub, as Phase 0 committed it — its slice or the lite one-shot —
+   carries no `@remarks No Stryker: <reason>.`: every surviving or uncovered
+   mutant is killed by a test, except a mutant shown equivalent, named with its
+   reason. A worker never writes that opt-out; where Stryker exits non-zero
+   before mutating while step 4 is green, the worker reports a FLAG. Where the
+   function has a v8 ignore pair (step 5), Stryker also runs its browser test,
+   un-skipped for that run only, so the pair's mutants are killed there; until a
+   command for that run exists, the worker writes none, un-skips no browser test
+   and edits no Stryker or vitest config: it reports a FLAG naming the pair in
+   place of rerolling (§ What runs today).
 9. **The review.** First the worker runs
    [checklist 4](../adversarial-review/checklists.md#4-code) on its own work —
    self-review stays in the loop, though it is never the review — and stages
@@ -115,8 +122,10 @@ expected observation is a failure like any other. No step runs the browser
 project but step 8's run of a function with a v8 ignore pair — it stays out of
 every other fix-or-reroll loop — and no step runs the build, because parallel
 workers share `build/` and `.docusaurus/` and nothing yet computes which files a
-build reaches. At `tests: base` steps 6 to 8 do not run, and nothing checks that
-the properties have teeth; at `tests: full` checklist 4 checks them at step 9.
+build reaches. At `tests: examples` steps 6 to 8 do not run and there are no
+property tests; a stub's opt-out skips what it names alone — properties in steps
+4 and 6, fuzz at step 7, Stryker at step 8; at `tests: full` checklist 4 checks
+the property tests' teeth at step 9.
 
 ## The quality bar
 
@@ -131,12 +140,13 @@ checks after the last DONE.
 
 Every failure in steps 3 to 8, and every finding from step 9, first passes §
 Updating tests, then takes one of three routes — except step 8's wait on a
-Stryker browser command for a v8 ignore pair, a FLAG (step 8), and an optional
-or MINOR point about wording, which is taken only where it changes what an agent
-does or corrects a fact an agent or the human relies on, and otherwise declined,
-named with its reason in the DONE report — a finding about code, a test, or a
-source and a sink is never one — and, after one fix round, a re-verify's MINOR
-point about code or a test, which goes to the DONE report and the orchestrator's
+Stryker browser command for a v8 ignore pair, or a Stryker run that exits before
+mutating while step 4 is green, each a FLAG (step 8), and an optional or MINOR
+point about wording, which is taken only where it changes what an agent does or
+corrects a fact an agent or the human relies on, and otherwise declined, named
+with its reason in the DONE report — a finding about code, a test, or a source
+and a sink is never one — and, after one fix round, a re-verify's MINOR point
+about code or a test, which goes to the DONE report and the orchestrator's
 ledger, read by the full review
 ([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules)):
 
@@ -212,7 +222,7 @@ moves to a file of its own only at two or more call sites
 a helper beside the entry may have one, and putting it there is not the
 new-domain-file trigger of two-tier autonomy. Its tests stay where Phase 0 put
 them, and their import is re-pointed — the only edit growth makes to a test
-file. At `tests: full` a function stays one file until Stryker can mutate a
+file. Where step 8 runs, a function stays one file until Stryker can mutate a
 folder's files from one test file: its per-function form needs the function's
 own file beside its `tests/` folder.
 
@@ -230,13 +240,14 @@ UNDETERMINED, never guessed; a REROLL's one line is the one after it.
 - **FLAG** — an inter-file contract boundary, an uncited test, a suspected
   coupling across subtrees, a mismatch between a REROLL line's paths and what
   git lists, a file a reroll left that HEAD lacks, a v8 ignore pair whose step 8
-  waits on a Stryker browser command that does not exist yet, or a user-visible
-  change, the brief's or one the worker finds: for that one, the action to take
-  and the observation to expect; the orchestrator adds the port of the one dev
-  server it runs, puts it to the human and resumes the worker with the
-  observation, verbatim. Until the human answers, the function waits; a reply
-  other than an explicit confirmation of the expected observation is a failure
-  like any other, and the change is observed again after its fix.
+  waits on a Stryker browser command that does not exist yet, a function Stryker
+  cannot run on whose stub does not opt out (step 8), or a user-visible change,
+  the brief's or one the worker finds: for that one, the action to take and the
+  observation to expect; the orchestrator adds the port of the one dev server it
+  runs, puts it to the human and resumes the worker with the observation,
+  verbatim. Until the human answers, the function waits; a reply other than an
+  explicit confirmation of the expected observation is a failure like any other,
+  and the change is observed again after its fix.
 
 DONE | BLOCKED | FLAG are the only reports, and any change to the types or the
 DOCS sketch needs the human's approval.
@@ -278,11 +289,11 @@ step 4's coverage run deletes its reports directory before it writes — and
   The banner prints `Running tests with seed "<n>"`; the second run repeats the
   test files with `--sequence.shuffle --sequence.seed=<another n>` and no
   coverage. Name only the test files the function has — no property file where
-  its JSDoc opts out. A path that matches nothing fails silently here, so check:
-  the `Test Files` line counts every test file named, and
-  `coverage/<dir>/<name>/lcov.info` has an `SF:` line for each of the function's
-  source files. Read the `Test Files` and `Tests` lines, and an `Errors` line,
-  which appears only when there are errors.
+  its JSDoc opts out or at `tests: examples`. A path that matches nothing fails
+  silently here, so check: the `Test Files` line counts every test file named,
+  and `coverage/<dir>/<name>/lcov.info` has an `SF:` line for each of the
+  function's source files. Read the `Test Files` and `Tests` lines, and an
+  `Errors` line, which appears only when there are errors.
 - **Step 5** — the text report's `Uncovered Line #s` for the function's files,
   and in that `lcov.info` every `BRDA` line whose last field is `0` or `-`, an
   untaken branch; `BRF` equal to `BRH` means every branch ran or sits under a

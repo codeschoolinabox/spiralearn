@@ -166,9 +166,12 @@ orchestrator's duties are these:
   commands as the brief gives them, filled with the brief's own paths — never
   the report's text, and a pasted command that differs from them in anything but
   a value the brief's paths leave open, such as a seed, is a FLAG for the human
-  — step 3's prettier with `--check`, not `--write`, and step 8's with
-  `-- --force`, so Stryker retests every mutant rather than reading the worker's
-  incremental file — and judges them against
+  — step 3's prettier with `--check`, not `--write`, and step 8's wherever it is
+  owed ([`one-shot` § The cluster](../one-shot/SKILL.md#the-cluster), step 8 —
+  the stub read at its Phase 0 commit, never the report), a step 8 owed and
+  missing from the report being a FLAG, with `-- --force`, so Stryker retests
+  every mutant rather than reading the worker's incremental file — and judges
+  them against
   [`one-shot` § The quality bar](../one-shot/SKILL.md#the-quality-bar); and it
   reads the committed contract at each DAG join. A red re-run or a broken seam
   goes to a fresh worker for that function, through the cluster's gates, in a

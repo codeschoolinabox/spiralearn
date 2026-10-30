@@ -8,9 +8,9 @@ description:
   order — and committed skipped; the paths A and B and the lite Phase 0, the
   asks before them, the spike before a contract that rests on an outside tool,
   the vertical slices that write each function's rules and tests after the gate,
-  the property and fuzz opt-outs, the review and the human gate. Load before
-  establishing or reshaping a module, contract or region, and before a change to
-  existing code.
+  the property, Stryker and fuzz opt-outs, the review and the human gate. Load
+  before establishing or reshaping a module, contract or region, and before a
+  change to existing code.
 ---
 
 # phase-0
@@ -534,17 +534,26 @@ the commit follow; there is no human gate, and implementation follows by
 Each function's test files are written at Phase 0, for real — in its slice on
 paths A and B
 ([`conventions` § One test file per test type](../conventions/testing.md#one-test-file-per-test-type)).
-A function with no property worth stating — or, once `tests: full` includes the
-fuzz step (that section), no input worth fuzzing — says why in its stub's JSDoc
-instead, choosing a reason from the list or writing "other" and one sentence:
+At `tests: full`, the default, properties and Stryker bind every TypeScript or
+JavaScript function in the unit project's roots — `src/lib/`, `src/plugins/`,
+`scripts/`, `eslint-rules/` (`vitest.workspace.ts`, `stryker.config.mjs`); the
+Python hooks owe neither, their table-driven suites being their contract. A
+function with no property worth stating, one Stryker should not run on — or,
+once `tests: full` includes the fuzz step (that section), no input worth fuzzing
+— says why in its stub's JSDoc instead, choosing a reason from the list or
+writing "other" and one sentence; each opt-out stands alone, and each is written
+at its slice or the lite one-shot, never by a worker:
 
 - `@remarks No property tests: <reason>.` — no natural invariant · I/O glue · UI
   component · lookup table · other: one sentence.
+- `@remarks No Stryker: <reason>.` — I/O glue · UI component · other: one
+  sentence.
 - `@remarks No fuzz harness: <reason>.` — no string, byte or structured input ·
   UI component · I/O glue · lookup table · other: one sentence.
 
-`tests: base` never fuzzes. The review checks each reason on every path, in
-checklist 2. Nothing checks them mechanically.
+`tests: examples` writes no property tests and runs no Stryker and no fuzz step,
+so it owes none of these opt-outs. The review checks each reason on every path,
+in checklist 2. Nothing checks them mechanically.
 
 ### What the review checks at Phase 0
 

@@ -277,16 +277,16 @@ invocation flips that.
 > the twin ask. The test below for a banned ask changes with it: the agent's
 > dial ask names a value, the default, so the banned ask is the one that names a
 > value leaner than the default — _"shall we run this one at `review: sonnet`?"_
-> is drafting your phrase. The level phrase becomes a dial's — **"tests: base
-> this campaign, my call"**, **"review: sonnet this increment, my call"** — and,
-> each default but `security`'s and `review`'s being its dial's heaviest setting
-> (`security` defaults to `off`, its lightest, your rule; `review`'s values are
-> models, the session's own your default), `full`'s nearest equivalent is to set
-> nothing but `security: trace`; a lighter gate set is a leaner dial or a per-AR
-> skip phrase, each yours. A dial, like a level, is recorded only in the body of
-> the commit that carries the work. Not yet ruled: the dial phrases' form, with
-> the level phrase's two slots; whether reading out a dial's whole value set is
-> a menu.
+> is drafting your phrase. The level phrase becomes a dial's — **"tests:
+> examples this campaign, my call"**, **"review: sonnet this increment, my
+> call"** — and, each default but `security`'s and `review`'s being its dial's
+> heaviest setting (`security` defaults to `off`, its lightest, your rule;
+> `review`'s values are models, the session's own your default), `full`'s
+> nearest equivalent is to set nothing but `security: trace`; a lighter gate set
+> is a leaner dial or a per-AR skip phrase, each yours. A dial, like a level, is
+> recorded only in the body of the commit that carries the work. Not yet ruled:
+> the dial phrases' form, with the level phrase's two slots; whether reading out
+> a dial's whole value set is a menu.
 
 **Two things the agent may ask you, and only these** (the second added
 2026-08-13) — read them as the "surface the friction explicitly" half of the
@@ -969,12 +969,12 @@ that section gives the lookups.
   Phase 0, in the DONE report and the ledger the full review reads at its own
   review — and a MINOR security point with no realistic source becomes a stated
   limit, because the rounds after a first fix cost more than the defects they
-  find: the cluster's coverage gate and Stryker demand such cases red-first
-  anyway. It is a trial — in your words, "test it in the trial ubild, then
-  reevaluate if necessary". How you work with it: the design's trial log records
-  the rounds per commit and every escaped defect — a routed point no worker
-  added, a stated limit that later mattered — and is where to look when you
-  re-evaluate. Not yet ruled: the stated limit living in the artifact it
+  find: the cluster's coverage gate and, where it runs, Stryker demand such
+  cases red-first anyway. It is a trial — in your words, "test it in the trial
+  ubild, then reevaluate if necessary". How you work with it: the design's trial
+  log records the rounds per commit and every escaped defect — a routed point no
+  worker added, a stated limit that later mattered — and is where to look when
+  you re-evaluate. Not yet ruled: the stated limit living in the artifact it
   concerns.
 - [Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules),
   batch-fix: the author fixes every concern of a verdict in the current commit
@@ -1163,11 +1163,13 @@ that section gives the lookups.
   dropping a check the node's review already covers; the review line naming the
   node's checklist first and the added ones after, in parentheses; checklist 3
   outside Phase 0 reading the test strategy challenge whole in place of its four
-  checks; checklist 4 outside Phase 0 reading its first, second, fifth and last
-  bullets only, and checklist 2 its first four; the dispatcher naming an absent
-  input for any added checklist, not only the sketch's; the PAUSE default for an
-  uncommitted change kept to checklist 4 outside Phase 0, not step 9; in
-  DEV.md's sandbox cycle, the commit's own review placed after the 🔍
+  checks; checklist 4 outside Phase 0 reading its first, second, fifth, sixth
+  and last bullets only; checklist 3 at Phase 0 also reading, for a function
+  whose stub opts out of Stryker, its boundaries and near-misses, since no
+  mutant will demand them, and checklist 2 its first four; the dispatcher naming
+  an absent input for any added checklist, not only the sketch's; the PAUSE
+  default for an uncommitted change kept to checklist 4 outside Phase 0, not
+  step 9; in DEV.md's sandbox cycle, the commit's own review placed after the 🔍
   checkpoint, so that the reviewer reads the code you saw — the order the
   `one-shot` skill's cluster gives a user-visible change, put to you before
   step 9.
@@ -1350,25 +1352,31 @@ that section gives the lookups.
   no gate stops for you, so what you read, if anything, is the stubs, their
   JSDoc and the tests.
 - [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line), the
-  `tests` levels: properties are in `tests: base` because a few properties catch
-  wrong implementations that pass every example, and a function with no property
-  worth stating says why in its stub's JSDoc
-  (`@remarks No property tests: <reason>.`). Stryker and the fuzz step are the
-  augmented testing the second dial switches on, and the slowest steps, so they
-  are in `full`: Stryker with the dial as its opt-out — work not worth it is set
-  to `base` — and the fuzz step with a JSDoc opt-out per unit, once Jazzer.js
-  and a long fast-check script are in `package.json`; until then `full` is
-  `base` plus Stryker [measured: `grep -ci jazzer package.json`]. How you work
-  with it: the review reads each opt-out's reason, and where a human gate
-  follows so do you; nothing checks them mechanically —
-  `git grep -nE 'No (property tests|fuzz harness)' -- scripts eslint-rules .husky .claude/hooks`
-  finds nothing.
+  `tests` levels, one opt-out model, your rule: at `tests: full`, the default,
+  property tests and Stryker both run, because a few properties catch wrong
+  implementations that pass every example and Stryker finds survivors every
+  review misses [read: ~/.claude/plans/governance-restructure-design.md § S4b
+  rulings — "B core at `base` left 5 real Stryker survivors, all five past every
+  node to its full review"]; a function with no property worth stating, or one
+  Stryker should not run on, says why in its stub's JSDoc
+  (`@remarks No property tests: <reason>.`, `@remarks No Stryker: <reason>.`),
+  written at its slice or the lite one-shot. Both bind the TypeScript and
+  JavaScript functions in the unit project's roots, where the tools run; the
+  Python hooks owe neither. `tests: examples` is your switch turning both off
+  together — example tests and coverage only, leaner than the retired `base`,
+  which kept the properties. The fuzz step joins `full`, with its own JSDoc
+  opt-out, once Jazzer.js and a long fast-check script are in `package.json`
+  [measured: `grep -ci jazzer package.json`]. How you work with it: the review
+  reads each opt-out's reason, and where a human gate follows so do you; nothing
+  checks them mechanically —
+  `git grep -nE 'No (property tests|fuzz harness|Stryker)' -- scripts eslint-rules .husky .claude/hooks`
+  finds only the opt-out declarations themselves. Not yet ruled: the
+  `No Stryker` reasons — I/O glue, UI component, other.
 - [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line), the
-  defaults and their scope: `ddd: on`, `tests: full`, which wait on the trial's
-  data, `review` the session's model, and `security: off`, your rule — security
-  reviews run when you ask for them (› adversarial-review above). How you work
-  with it: the agent asks, before the Phase-0 one-shot, for each dial you have
-  not set
+  defaults and their scope: `ddd: on`, `tests: full`, `review` the session's
+  model, and `security: off`, your rule — security reviews run when you ask for
+  them (› adversarial-review above). How you work with it: the agent asks,
+  before the Phase-0 one-shot, for each dial you have not set
   ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)),
   recommending its default and never a leaner one, and silence takes the
   default. Every commit records every dial, an unset one at its default, whether
@@ -1475,11 +1483,12 @@ inline `export default function`) lets a reader predict where things are.
   with it: a comment in a test that is none of the three is a review finding.
 - [One test file per test type](./.claude/skills/conventions/testing.md#one-test-file-per-test-type):
   one file per kind of test because, in your words, "this would make it easy to
-  detect which level was used to build something". Once the fuzz step lands, the
-  files present — with the stubs' opt-outs — show it; until then `base` and
-  `full` write the same files, and the settings line is the record. Which
-  `tests` level owes which file follows the dials under [§ commit](#commit)
-  above: Stryker needs no file, the dial being its opt-out, and the fuzz harness
+  detect which level was used to build something". The files present — with the
+  stubs' opt-outs — show `examples` against `full`, `examples` writing no
+  property file and no opt-out, and, once the fuzz step lands, its harness or
+  opt-out too; the settings line is the record. Which `tests` level owes which
+  file follows the dials under [§ commit](#commit) above: Stryker needs no file,
+  its opt-out being the stub's JSDoc or `tests: examples`, and the fuzz harness
   is `.fuzz.ts`, not a vitest file. How you work with it: read a commit's
   `tests` value for the level a unit was built at. Not yet ruled: one file per
   kind per exported function; a `.browser.test.ts` is an environment split, not
@@ -1585,26 +1594,27 @@ implementation.
   come from a named list plus "other" and live in the stub's JSDoc, beside the
   function they excuse; the review reads them, in checklist 2, and nothing
   checks them mechanically —
-  `git grep -nE 'No (property tests|fuzz harness)' -- scripts eslint-rules .husky .claude/hooks`
-  finds nothing. No one checks that properties have teeth at `tests: base` — in
-  your words, "this is a 'yolo' mode for building fast and accepting the risks."
-  Path B — a delta to existing code — has a human gate only when there is
-  something new for you to approve: a changed contract, a reading the one-shot
-  listed, a twin answer that came late, or a slice's change to the README, the
-  DOCS or the types; a delta with none of these brings nothing new, and the
-  trial's data may move that line. How you work with it: answer the one batched
-  ask (the dials you have not set, the twin ask, every ambiguity found), knowing
-  silence takes only a stated default; on path A's gate, read the artifacts, the
-  DAG of slices, the brief template and every reading the one-shot listed; on
-  path B, the same, when its gate fires; the lite path, at `ddd: off`, has no
-  gate, and neither has a slice. On path B, a change to the types, the DOCS
-  data-flow diagram, a structural constraint or an out-of-scope line of the DOCS
-  sketch, a public signature, a glossary term or a line of a twin is a changed
-  contract and fires the gate — for a term or a twin, a change of wording alone
-  included — because the glossary and a twin say what the code means, and the
-  gate costs you one read. Not yet ruled: an unanswered ambiguity proceeds on
-  its recommended answer only where a human gate follows, and on path B counts
-  as a contract change; a dial is recommended at its default; on path B, tests
+  `git grep -nE 'No (property tests|fuzz harness|Stryker)' -- scripts eslint-rules .husky .claude/hooks`
+  finds only the opt-out declarations themselves. `tests: examples` turns
+  properties and Stryker off together, leaner than the `base` you called, in
+  your words, "a 'yolo' mode for building fast and accepting the risks." Path B
+  — a delta to existing code — has a human gate only when there is something new
+  for you to approve: a changed contract, a reading the one-shot listed, a twin
+  answer that came late, or a slice's change to the README, the DOCS or the
+  types; a delta with none of these brings nothing new, and the trial's data may
+  move that line. How you work with it: answer the one batched ask (the dials
+  you have not set, the twin ask, every ambiguity found), knowing silence takes
+  only a stated default; on path A's gate, read the artifacts, the DAG of
+  slices, the brief template and every reading the one-shot listed; on path B,
+  the same, when its gate fires; the lite path, at `ddd: off`, has no gate, and
+  neither has a slice. On path B, a change to the types, the DOCS data-flow
+  diagram, a structural constraint or an out-of-scope line of the DOCS sketch, a
+  public signature, a glossary term or a line of a twin is a changed contract
+  and fires the gate — for a term or a twin, a change of wording alone included
+  — because the glossary and a twin say what the code means, and the gate costs
+  you one read. Not yet ruled: an unanswered ambiguity proceeds on its
+  recommended answer only where a human gate follows, and on path B counts as a
+  contract change; a dial is recommended at its default; on path B, tests
   already live stay live; a trivial fix stays outside Phase 0.
 - [Spike](./.claude/skills/phase-0/SKILL.md#spike) and
   [spike.md](./.claude/skills/phase-0/spike.md): a contract that rests on an
@@ -1799,7 +1809,8 @@ implementation.
   carrying only the committed attempt's line. After one fix round, a MINOR point
   about code or a test goes to the DONE report and the orchestrator's ledger,
   which the full review reads — your rule — so a worker's review ends instead of
-  looping over points the coverage gate and Stryker would catch anyway.
+  looping over points the coverage gate and, where it runs, Stryker would catch
+  anyway.
 - [Updating tests](./.claude/skills/one-shot/SKILL.md#updating-tests): a test
   added during the cluster is red-first and cites a sentence of the Phase 0
   artifacts, so it pins a case the contract already implies; a test that cites
@@ -1810,7 +1821,7 @@ implementation.
   a folder of its own with helpers beside its entry, because helpers inside the
   folder change no contract while the entry keeps the signature the DOCS sketch
   gives it. Not yet ruled: re-pointing a test's import is the only edit growth
-  makes to a test file; at `tests: full` a function stays one file until Stryker
+  makes to a test file; where Stryker runs, a function stays one file until it
   can mutate a folder's files from one test file.
 - [What runs today](./.claude/skills/one-shot/SKILL.md#what-runs-today): until
   one script runs steps 3 to 8, the worker runs each and pastes its output, so

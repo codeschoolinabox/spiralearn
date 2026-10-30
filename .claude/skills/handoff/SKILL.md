@@ -3,8 +3,8 @@ name: handoff
 description:
   Build a resumption point from measured state and validate it context-free
   before any session handoff — and, while working, context discipline (persist
-  at checkpoints, never wrap up early) and when to hand off; read it at every
-  wave or increment-cluster close.
+  at checkpoints, never wrap up early on your own estimate) and when to hand
+  off; read it at every wave or increment-cluster close.
 ---
 
 # handoff
@@ -87,9 +87,10 @@ the swap two keystrokes. That message MUST contain all three of:
 ## Context discipline
 
 The harness summarizes the conversation automatically when context fills and
-work continues across the boundary — do not wrap up early for context's sake
-before 500k context (the test below), and do not announce context estimates of
-your own. Durability comes from artifacts, not the transcript.
+work continues across the boundary — do not wrap up early on an estimate of your
+own (the tests in § Handoff agency, the 500k reading among them, call a handoff
+at any size), and do not announce context estimates of your own. Durability
+comes from artifacts, not the transcript.
 
 **Persist proactively at natural checkpoints.** The plan file's **RESUMPTION
 POINT** block (top of `~/.claude/plans/<plan>.md`) is the durable handoff.

@@ -74,11 +74,12 @@ the time you notice you're at 80% context, you're already paying compaction tax
 (Anthropic team's own data: ~90% code quality drop, per `~/.claude/CLAUDE.md`
 Anthropic-tips section). Hand off past 500k context (half the 1M window these
 sessions run on), at the next clean boundary — well before the window fills and
-the compaction tax starts; the agent asks you for a `/context` reading at each
-reassessment moment — a wave's close, a contract-changing round, a gate — until
-a hook reports it. Better cadence: after every committed milestone (Phase 0
-done, increment shipped, AR-5 closed), check in with yourself — does this
-session need to continue, or is now the natural break?
+the compaction tax starts; until a hook reports the size, the agent asks you for
+a `/context` reading at each reassessment moment — a wave's close, a
+contract-changing round, a gate (the agent's reading, not yet ruled). Better
+cadence: after every committed milestone (Phase 0 done, increment shipped, AR-5
+closed), check in with yourself — does this session need to continue, or is now
+the natural break?
 
 **Don't trust the agent's self-report on context state.** When you ask "how much
 context do you have left?" the answer is a confident guess, not a measurement.
@@ -1258,7 +1259,8 @@ that section gives the lookups.
   never drafted by the agent. How you work with it: the `review` dial is the
   model every review an agent spawns runs on; the settings line records it.
   Every report opens with a `Reviewed as:` line that shows the model. Not yet
-  ruled: batching needing your naming as the dial does; the naming's grain — by
+  ruled: the session's model read as its current model as the agent last knows
+  it; batching needing your naming as the dial does; the naming's grain — by
   commit, kind or path; the batch handed to the reviewer as an ordered patch
   series; each batched commit's verdict its own, an edit after it going back to
   that reviewer.
@@ -1753,14 +1755,15 @@ implementation.
   sixth reroll would start. Not yet ruled: one-shot covers a function with a
   Phase 0 suite, and a change outside Phase 0 follows DEV.md § Phase 1, its test
   and code read by checklists 3 and 4 in the commit's own review; a dial the
-  brief does not carry is at its default; user-visibility decided in the plan,
-  and only an explicit confirmation passing; step 9 going on once no last
-  verdict is a PAUSE and every point is taken or declined; those guards; a
-  callback treated as a branch; the browser test un-skipped for step 8's run
-  only; until a command runs Stryker on the browser project, which the trial run
-  builds, such a function's step 8 reported to you as a FLAG naming the pair;
-  each verdict's line handed to the worker; a REROLL's new attempt getting a
-  fresh reviewer; the pass reading a binary-rendered path with `--text`.
+  brief does not carry is at its default, but `review`, which a brief always
+  carries, a brief without it BLOCKED; user-visibility decided in the plan, and
+  only an explicit confirmation passing; step 9 going on once no last verdict is
+  a PAUSE and every point is taken or declined; those guards; a callback treated
+  as a branch; the browser test un-skipped for step 8's run only; until a
+  command runs Stryker on the browser project, which the trial run builds, such
+  a function's step 8 reported to you as a FLAG naming the pair; each verdict's
+  line handed to the worker; a REROLL's new attempt getting a fresh reviewer;
+  the pass reading a binary-rendered path with `--text`.
 - [The quality bar](./.claude/skills/one-shot/SKILL.md#the-quality-bar): a
   worker is held to the function's own files — step 3 clean on them and step 4
   green — not to its whole directory, because sibling functions in one
@@ -1900,8 +1903,9 @@ implementation.
   a handoff is checked by a reader with none of the author's context, because
   the author cannot see what only lives in its own. How you work with it: only
   you waive that reader, which runs as a review node on your `review` dial's
-  model. Not yet ruled: checklist 5 checking what the `handoff` skill § 4's
-  message needs, the author checking the message itself after the verdict.
+  model, so every checklist run follows the one dial you set. Not yet ruled:
+  checklist 5 checking what the `handoff` skill § 4's message needs, the author
+  checking the message itself after the verdict.
 - [Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs)
   and
   [Handoff agency](./.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call):
@@ -1912,14 +1916,14 @@ implementation.
   that comes late. How you work with it: expect the agent to propose a handoff
   at a wave's close, after a contract-changing round, or at a gate, and past
   500k context at its next clean boundary — orchestrators slipped more per turn
-  as their context grew, well before the window filled (16 self-reported slips;
-  late turns were also closing work) [read:
-  ~/.claude/plans/governance-restructure-design.md § S4b rulings — "orchestrator
-  slips per 1,000 turns 3.5 below 500k, 7.8 at 500–800k, 23.9 above 800k, n = 16
-  self-reported"]; its context size is not in its own context, so it asks you
-  for a `/context` reading at each reassessment moment until a hook reports it,
-  and your reading is the trigger. The swap itself — `/clear` or a fresh
-  session, and the model — stays yours.
+  as their context grew, well before the window filled, late turns also being
+  closing work [read: ~/.claude/plans/governance-restructure-design.md § S4b
+  rulings — "orchestrator slips per 1,000 turns 3.5 below 500k, 7.8 at 500–800k,
+  23.9 above 800k, n = 16 self-reported"]. The swap itself — `/clear` or a fresh
+  session, and the model — stays yours. Not yet ruled: until a hook reports the
+  size, the agent asking you for a `/context` reading at each reassessment
+  moment, your reading the trigger, since its context size is not in its own
+  context.
 
 ---
 

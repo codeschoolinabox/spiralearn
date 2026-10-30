@@ -629,11 +629,11 @@ Quick reference:
   list, `git show -M <sha>` per commit, itself. Reviewers have Read and Bash —
   `git grep` covers search; let them pull their own inputs.
 - **Pass the `review` dial's model** — by default the session's own, as its
-  alias, unless the human sets another — as the `model` parameter of every
-  review spawn: the registered `reviewer` carries no model pin, so without it a
-  review would inherit the spawning session's model. The `fanout` skill § 4
-  launch check and any checker a brief adds before a review get no `model`
-  parameter and inherit the session's. The reasoning lives in
+  alias, unless the human sets another, the human's rule — as the `model`
+  parameter of every review spawn: the registered `reviewer` carries no model
+  pin, so without it a review would inherit the spawning session's model. The
+  `fanout` skill § 4 launch check and any checker a brief adds before a review
+  get no `model` parameter and inherit the session's. The reasoning lives in
   [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
 - Reviews are mandatory. Only the human can skip; the implementing agent never
   skips on its own. **Skip-resistance rule**: when you catch yourself reasoning

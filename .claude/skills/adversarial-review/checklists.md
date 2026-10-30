@@ -212,9 +212,9 @@ The session's SHA list
   the orchestrator's ledger of routed review points where a fan-out kept one.
 - [The pre-merge review's focus areas](./SKILL.md#pre-merge-review), over the
   SHA list: `git show -M <sha>` per commit.
-- Commit bodies are read as evidence — verdicts and rulings — and no finding is
-  raised on a message's form, the human's exemption: the commit-msg hook alone
-  judges it.
+- Commit bodies are read as evidence — settings lines, verdicts and rulings —
+  and no finding is raised on a message's form, the human's exemption: the
+  commit-msg hook alone judges it.
 - Across the list: each ruling is recorded where
   [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance) puts it, and
   each in-force rule a commit replaces is removed, or carries a note naming its

@@ -250,13 +250,13 @@ UNDETERMINED, never guessed; a REROLL's one line is the one after it.
   git lists, a file a reroll left that HEAD lacks, a v8 ignore pair whose step 8
   waits on a Stryker browser command that does not exist yet, a function Stryker
   cannot run on whose stub does not opt out (step 8), a call into another of the
-  module's files or a nested module where no DOCS is owed, or a user-visible
-  change, the brief's or one the worker finds: for that one, the action to take
-  and the observation to expect; the orchestrator adds the port of the one dev
-  server it runs, puts it to the human and resumes the worker with the
-  observation, verbatim. Until the human answers, the function waits; a reply
-  other than an explicit confirmation of the expected observation is a failure
-  like any other, and the change is observed again after its fix.
+  module's files or a nested module where the README says no DOCS is owed, or a
+  user-visible change, the brief's or one the worker finds: for that one, the
+  action to take and the observation to expect; the orchestrator adds the port
+  of the one dev server it runs, puts it to the human and resumes the worker
+  with the observation, verbatim. Until the human answers, the function waits; a
+  reply other than an explicit confirmation of the expected observation is a
+  failure like any other, and the change is observed again after its fix.
 
 DONE | BLOCKED | FLAG are the only reports, and any change to the types or the
 DOCS sketch, or to whether one is owed, needs the human's approval.

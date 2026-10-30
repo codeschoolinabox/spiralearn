@@ -293,10 +293,10 @@ function's in-module callees, and at path B step 2 off that DAG and the imports;
 checklist 2 checks the reading. Where none is owed, the README's scope says so
 in one line — `No DOCS.md: no data crosses this module's files.` — and that line
 is how a worker, a reviewer or a dispatcher tells a DOCS not owed from one
-missing. **Where no DOCS is owed — at `ddd: off`, and at `ddd: on` where the
-README says so — the stubs' signatures and JSDoc stand in for the sketch
-wherever governance names the sketch or its diagram**. A DOCS a module already
-has counts as owed and stays its contract.
+missing. **Where no DOCS is owed — at `ddd: off` where the module has none, and
+at `ddd: on` where the README says so — the stubs' signatures and JSDoc stand in
+for the sketch wherever governance names the sketch or its diagram**. A DOCS a
+module already has counts as owed and stays its contract.
 
 Not yet ruled by the human: where no DOCS is owed, a call the trigger counts —
 into another of the module's files or a nested module — added after the gate is

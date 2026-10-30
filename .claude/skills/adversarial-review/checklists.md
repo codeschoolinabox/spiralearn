@@ -61,7 +61,7 @@ bullets, which read a Phase 0 one-shot's artifacts, do not.
   [`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)'s
   trigger read off the DAG of slices' in-module callees and the stubs — at a
   delta, the imports too — a sketch where it is met, the README's no-DOCS line
-  where it is not.
+  where it is not; a DOCS the module already has stays (`phase-0` § 0.3).
 - The types follow
   [`conventions` § 2. Type Location Convention](../conventions/codebase-conventions.md#2-type-location-convention).
 - Each stub carries its JSDoc, its signature and its own types, and no body

@@ -1265,10 +1265,11 @@ For each behavioral increment:
    that needs it? Is any transformation redundant?
 
    **Inter-file contract check** — verify the file's inputs and outputs match
-   what the peer `DOCS.md`'s Mermaid data flow diagram shows; where no DOCS is
-   owed, a change that makes one of the module's files call into another, or
-   into a nested module, meets the `phase-0` skill's § 0.3 trigger and goes
-   through a path-B delta, which writes the DOCS.
+   what the peer `DOCS.md`'s Mermaid data flow diagram shows; at `ddd: on`,
+   where the README says no DOCS is owed, a change that makes one of the
+   module's files call into another, or into a nested module, meets the
+   `phase-0` skill's § 0.3 trigger and goes through a path-B delta, which writes
+   the DOCS.
    - Contract preserved → intra-file refactor is autonomous; commit.
    - Contract changed → **flag to user before proceeding**; discuss together;
      update DOCS.md only with approval.

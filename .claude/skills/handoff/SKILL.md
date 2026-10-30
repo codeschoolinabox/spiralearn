@@ -89,8 +89,9 @@ the swap two keystrokes. That message MUST contain all three of:
 The harness summarizes the conversation automatically when context fills and
 work continues across the boundary — do not wrap up early on an estimate of your
 own (the tests in § Handoff agency, the 500k reading among them, call a handoff
-at any size), and do not announce context estimates of your own. Durability
-comes from artifacts, not the transcript.
+at any size), and do not announce context estimates of your own — a reading of
+your own transcript (§ Handoff agency) is a measurement, not an estimate.
+Durability comes from artifacts, not the transcript.
 
 **Persist proactively at natural checkpoints.** The plan file's **RESUMPTION
 POINT** block (top of `~/.claude/plans/<plan>.md`) is the durable handoff.
@@ -157,9 +158,18 @@ orchestrator's own lifetime.
 - **Past 500k context → hand off at the next clean boundary.** A long session
   hands off before it reaches compaction, the human's rule (observed in the
   field: orchestrators' slips per turn rose with context well before the window
-  filled). Your context size is not in your own context: until a hook reports
-  it, ask the human for a `/context` reading at each reassessment moment above,
-  and treat the reading as the trigger.
+  filled). Your context size is not in your own context, but your session's
+  transcript holds it: at each reassessment moment above, read the last
+  `"type":"assistant"` line whose `message.model` is not `<synthetic>` (a
+  session-limit or API-error line, its usage 0) of
+  `~/.claude/projects/*/$CLAUDE_CODE_SESSION_ID.jsonl` and sum its `usage`'s
+  `input_tokens`, `cache_read_input_tokens` and `cache_creation_input_tokens` —
+  a lower bound, one turn behind — and treat the sum as the trigger; where the
+  variable or the file is missing, the sum is 0, or the line is older than the
+  human's last message, ask the human for a `/context` reading instead. The 500k
+  bound is for the 1M window these sessions run on — on a smaller one it never
+  fires before compaction, the human's rule. Only the main session reads it: a
+  subagent inherits its parent's session id.
 - Session-limit interruptions and mounting summarization risk weigh the same
   direction.
 

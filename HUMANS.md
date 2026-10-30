@@ -20,8 +20,8 @@ once) ([AGENTS.md § AI Agent Context](./AGENTS.md#ai-agent-context)'s opening
 paragraph), so after a governance change, start a fresh session — or, for an
 `AGENTS.md` change, run `/compact` — before the next spawn. Opus on max for
 everything burns tokens; reviews run on the session's model unless you set the
-`review` dial, so a cheaper session means cheaper reviews
-([§ Model selection rules](#model-selection-rules)).
+`review` dial, so a cheaper session means cheaper reviews — but for the full
+review a downgrade fires ([§ Model selection rules](#model-selection-rules)).
 
 This file's protocols are the discipline that recovers session efficiency
 without sacrificing the rigor that makes the work hold up.
@@ -70,21 +70,23 @@ commits to write at once with stale context — that's the recipe for sloppy
 commit messages and skipped doc updates.
 
 **`/clear` after milestone, not on the wall.** The 5-hour limit sneaks up. By
-the time you notice you're at 80% context, you're already paying compaction tax
-(Anthropic team's own data: ~90% code quality drop, per `~/.claude/CLAUDE.md`
-Anthropic-tips section). Hand off past 500k context (half the 1M window these
-sessions run on), at the next clean boundary — well before the window fills and
-the compaction tax starts; until a hook reports the size, the agent asks you for
-a `/context` reading at each reassessment moment — a wave's close, a
-contract-changing round, a gate (the agent's reading, not yet ruled). Better
-cadence: after every committed milestone (Phase 0 done, increment shipped, AR-5
-closed), check in with yourself — does this session need to continue, or is now
-the natural break?
+the time you notice you're at 80% context, you're already paying compaction tax.
+Hand off past 500k context — half the 1M window these sessions run on [read:
+~/.claude/plans/s7-trial/readout.md § Context, compactions and the
+orchestrator's slips (item 6) — "Every long session ran its context to the 1M
+window"], a bound stated for that window only, your rule — at the next clean
+boundary, well before the window fills and the compaction tax starts. The agent
+reads its own context from its session transcript at each reassessment moment —
+a wave's close, a contract-changing round, a gate — and asks you for a
+`/context` reading only where it cannot, your rule. Better cadence: after every
+committed milestone (Phase 0 done, increment shipped, AR-5 closed), check in
+with yourself — does this session need to continue, or is now the natural break?
 
 **Don't trust the agent's self-report on context state.** When you ask "how much
-context do you have left?" the answer is a confident guess, not a measurement.
-Trust the statusline (configured to show context %, current model, time
-remaining in 5-hour window) over the agent's introspection.
+context do you have left?" the answer is a confident guess unless it quotes the
+agent's transcript reading — the `usage` sum, a lower bound a turn behind. Trust
+the statusline (configured to show context %, current model, time remaining in
+5-hour window) over the agent's introspection.
 
 **Handoff folders cost setup time.** `.handoff*/` folders work, but the overhead
 of writing them and resuming from them is substantial. Reserve handoffs for
@@ -139,17 +141,18 @@ quality cliff is small or absent.
 
 Every review an agent spawns runs on the registered `reviewer`, which carries no
 model pin, spawned with your `review` dial's model — by default the session's
-own, as its alias, unless you set another for the work, in your own message (a
-launch prompt or brief carries it only quoted with its ruling id) — which the
-spawner passes and the settings line records
-([§ Governance rationale › reviewer](#reviewer)). The `fanout` skill's launch
-check, or a checker a brief adds before a review, gets no `model` parameter and
-inherits the session's model, while the handoff's context-free check runs as a
-review node on the dial's model; so the model you pick for a session is the tier
-all of them run at unless you set the dial. After a mid-session switch the alias
-is the one the agent's stale environment still names until you tell it. The
-reasoning lives in [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch);
-if the agent doesn't follow it without prompting, point it there.
+own, as its alias, the full review a downgrade fires excepted (below), unless
+you set another for the work, in your own message (a launch prompt or brief
+carries it only quoted with its ruling id) — which the spawner passes and the
+settings line records ([§ Governance rationale › reviewer](#reviewer)). The
+`fanout` skill's launch check, or a checker a brief adds before a review, gets
+no `model` parameter and inherits the session's model, while the handoff's
+context-free check runs as a review node on the dial's model; so the model you
+pick for a session is the tier all of them run at unless you set the dial. After
+a mid-session switch the alias is the one the agent's stale environment still
+names until you tell it. The reasoning lives in
+[DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch); if the agent doesn't
+follow it without prompting, point it there.
 
 You can also set per-agent default models in `.claude/agents/<name>.md`
 frontmatter (`model: sonnet`) for any reusable agent definition — except the
@@ -162,16 +165,17 @@ first.** Otherwise expect a full review at the switch, which is what
 [the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)
 now obliges: a `review` value you set keeps its model, but at the dial's default
 the reviews follow your tier with the session's own work and its validators, so
-a downgrade with work still standing leaves that work, and its reviews, below
-the tier its plan assumed. One thing the agent cannot do for you here: it
-**cannot detect the switch** — its environment block goes stale at exactly that
-event, so it learns your new tier only when you say so or when an unpinned
-subagent reports one it did not expect; tell it. The governance that binds it
-does not change with the tier — `AGENTS.md` binds every agent. An upgrade needs
-no full review: the next validator is stronger, and a `review` value you set
-keeps its model; at the default, tell the agent so its reviews move up too. At
-the default, too, the full review a downgrade fires runs at the new tier, below
-the work it reads: let the agent run it before you switch, or set the dial.
+a downgrade with work still standing leaves the rest of that work, and its
+reviews, below the tier its plan assumed. One thing the agent cannot do for you
+here: it **cannot detect the switch** — its environment block goes stale at
+exactly that event, so it learns your new tier only when you say so or when an
+unpinned subagent reports one it did not expect; tell it. The governance that
+binds it does not change with the tier — `AGENTS.md` binds every agent. An
+upgrade needs no full review: the next validator is stronger, and a `review`
+value you set keeps its model; at the default, tell the agent so its reviews
+move up too. At the default the full review a downgrade fires runs on the model
+the work was written at, your rule; name a tier for it if that model is out of
+reach (a usage cap), and the agent tells you it read the work from below.
 
 **Reasoning effort is a separate dial from the tier, and it is also yours.**
 Nothing in the roster models it — the dispatch mechanism is the `model:`
@@ -704,10 +708,11 @@ you and you can't tell who's right: ask for the agent's reasoning chain in
 writing, then verify a specific claim with a single command (test run, grep,
 file read). The agent claims confidence; you confirm reality.
 
-**Statusline thresholds.** Hand off past 500k context (half the 1M window), at
-the next clean boundary. If you see a 5-hour timer under 30 minutes, finish your
-current commit and stop — starting a new increment under that timer means
-rushing into compaction.
+**Statusline thresholds.** Hand off past 500k context (half the 1M window, a
+bound for that window only — § Session sizing rules), at the next clean
+boundary. If you see a 5-hour timer under 30 minutes, finish your current commit
+and stop — starting a new increment under that timer means rushing into
+compaction.
 
 **Watch your OWN model indicator; it is your only detector for a tier change.**
 The agent cannot see one — its environment block goes stale at exactly that
@@ -771,7 +776,8 @@ applied to the human side:
   drift. AR-5 catches cross-file consistency, scope creep, and documentation
   desync — those don't track increment size.
 - **Trusting the agent's introspection on context state.** The agent's answer is
-  a confident guess, not a measurement. The statusline is the truth.
+  a confident guess unless it quotes its transcript reading; the statusline
+  outranks either.
 
 ## What NOT to delegate to the agent
 
@@ -1931,10 +1937,10 @@ implementation.
   closing work [read: ~/.claude/plans/governance-restructure-design.md § S4b
   rulings — "orchestrator slips per 1,000 turns 3.5 below 500k, 7.8 at 500–800k,
   23.9 above 800k, n = 16 self-reported"]. The swap itself — `/clear` or a fresh
-  session, and the model — stays yours. Not yet ruled: until a hook reports the
-  size, the agent asking you for a `/context` reading at each reassessment
-  moment, your reading the trigger, since its context size is not in its own
-  context.
+  session, and the model — stays yours. Until a hook reports the size, the agent
+  reads it from its own session transcript at each reassessment moment — a lower
+  bound, a turn behind — and asks you for a `/context` reading only where it
+  cannot, your rule.
 
 ---
 

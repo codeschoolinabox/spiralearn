@@ -831,15 +831,18 @@ and the commit's verdict is the worst of the groups'.
 A review node runs on a context-free registered `reviewer`, never in its
 author's context, spawned with the `review` dial's model as its `model`
 parameter — the model of the session the human launched, its current model as
-the agent last knows it, passed as its alias, unless the human sets another for
-the work, the human's rule — its prompt naming one checklist from
-[checklists.md](./checklists.md). The settings line's `review` value records the
-model. Where the human names batching, one fresh reviewer reads several small
-config or docs commits ([checklist 6](./checklists.md#6-docs-and-governance)). A
-model other than the session's or a batch applies only to the work the human
-names — by commit, kind or path — in the human's own message, or quoted with its
-ruling id in a launch prompt or a brief, never drafted by the agent; the agent
-never sorts commits by its own sense of size
+the agent last knows it, passed as its alias — the full review a downgrade fires
+excepted, which runs on the model the work was written at
+([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)) — unless the
+human sets another for the work, the human's rule — its prompt naming one
+checklist from [checklists.md](./checklists.md). The settings line's `review`
+value records the model. Where the human names batching, one fresh reviewer
+reads several small config or docs commits
+([checklist 6](./checklists.md#6-docs-and-governance)). A model other than the
+session's — but for that downgrade's full review — or a batch applies only to
+the work the human names — by commit, kind or path — in the human's own message,
+or quoted with its ruling id in a launch prompt or a brief, never drafted by the
+agent; the agent never sorts commits by its own sense of size
 ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)). Where a
 node wrote several kinds of artifact — a Phase-0, delta, lite or slice node —
 one fresh reviewer runs the checklists of every kind it wrote or touched, of
@@ -1020,7 +1023,9 @@ what you can and cannot detect, and what else a tier change moves). It runs with
 SHA list standing for the changeset, with the orchestrator's ledger of routed
 review points where a fan-out kept one, and is prepared and resolved as
 [§ Before a review spawns](#before-a-review-spawns) gives for a review over a
-SHA list. It is one fresh registered `reviewer`, on the `review` dial's model;
+SHA list. It is one fresh registered `reviewer`, on the `review` dial's model —
+for the one a downgrade fires, at the dial's default, the model the work was
+written at ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch));
 only where the SHA list is too large for one reviewer to read whole, one fresh
 reviewer per range of SHAs, the session's verdict the worst of theirs, one line
 per range naming its SHAs, and their points merged and re-verified as

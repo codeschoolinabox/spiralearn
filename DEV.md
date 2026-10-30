@@ -1475,7 +1475,9 @@ In the
 > registered `reviewer`, which carries no model pin
 > ([`.claude/agents/reviewer.md` § Report](./.claude/agents/reviewer.md#report)),
 > spawned with the `review` dial's model — by default the model of the session
-> the human launched, passed as its alias, unless the human sets another
+> the human launched, its current model as the agent last knows it, passed as
+> its alias (the full review a downgrade fires excepted, below), unless the
+> human sets another
 > ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line))
 > — so a review's model follows the session's only through the dial's default.
 > The roster table, AR-1's pin and the caveat's "pin explicitly" describe agents
@@ -1486,11 +1488,11 @@ In the
 > § 4 launch check
 > ([the `fanout` skill § 4](./.claude/skills/fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory))
 > and any checker a brief adds before a review — so the paragraphs below on a
-> downgrade ("The guarantee above …", "AR-2 has no equivalent trigger", "two
-> cheaper judgment reviews") now speak of those spawns, of the session's own
-> work and, at the dial's default, of its reviews; the full review a downgrade
-> fires still guards that work, written below the tier its plan assumed. The
-> roster check fails a `model:` line in the reviewer other than `inherit`
+> downgrade ("The guarantee above …", "AR-2 has no equivalent trigger") now
+> speak of those spawns, of the session's own work and, at the dial's default,
+> of its reviews; the full review a downgrade fires reads the work written
+> before the switch at that work's tier (below). The roster check fails a
+> `model:` line in the reviewer other than `inherit`
 > ([scripts/README.md § Scope of each check](./scripts/README.md#scope-of-each-check)).
 > Read its `ceremony` as the dials: the session's model is yours to name and a
 > dial is not.
@@ -1575,20 +1577,24 @@ with the tier: `AGENTS.md` binds every agent. A `review` value the human set
 keeps its model across the switch; at the dial's default the reviews move with
 the session's own work and its validators, from when you learn of the switch —
 so an upgrade needs none of this. At the dial's default the full review a
-downgrade fires runs at the new tier, below the work it reads, so the at-tier
-AR-5 above holds there only when that review runs before the switch, or where
-the human sets the dial. The human's half — reaching a clean boundary before
-switching — is
+downgrade fires runs on the alias the work was written at, the human's rule, so
+the at-tier AR-5 above holds across the switch; where it runs lower — the human
+names a tier for it, as under a usage cap — the limit stands, it reads the work
+from below, and the agent says so to the human, in the plan file and in the
+handoff where one follows; where the spawn on the pre-switch alias fails and the
+human has named no tier, the agent asks the human and never passes a lower alias
+itself. The human's half — reaching a clean boundary before switching — is
 [HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules).
 
 **A downgrade recommendation is permitted; a silent one is not.** Proposing a
 cheaper session model proposes cheaper reviews — at the dial's default every
-one, its handoff and full reviews included — say so in the same breath. No gate
-is removed, so this is not what [§ ceremony](#ceremony) forbids; what drops is
-the tier the gates run at, and nobody consents to a cost that was never named.
-Every reviewer opens its report with the tier it ran as, so the drop is visible
-even when no one announced it. This repo's handoffs named the consequence
-unprompted before it was a rule (`git grep -n "ar-2/ar-5 then inherit"`).
+one, its handoff and full reviews included, but for the full review a
+mid-session switch fires (above) — say so in the same breath. No gate is
+removed, so this is not what [§ ceremony](#ceremony) forbids; what drops is the
+tier the gates run at, and nobody consents to a cost that was never named. Every
+reviewer opens its report with the tier it ran as, so the drop is visible even
+when no one announced it. This repo's handoffs named the consequence unprompted
+before it was a rule (`git grep -n "ar-2/ar-5 then inherit"`).
 
 **The line under all of it: you may state anything whose worst case is more
 expense, and never anything whose worst case is fewer gates.** That is why a

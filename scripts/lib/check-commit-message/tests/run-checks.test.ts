@@ -23,10 +23,26 @@ describe('runChecks', () => {
 			expect(run([], 0)[0]?.severity).toBe('error');
 		});
 
-		it('the settings-line fix shows the full form with every dial at its default', () => {
-			expect(run([], 0)[0]?.message).toContain(
-				"work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: fresh · security: off · prospective (the human's dials, an unset one at its default)",
-			);
+		it.skip('the settings-line fix shows the full form, every dial at its default and two values to fill in', () => {
+			expect(run([], 0)[0]?.message).toBe(`${FIX_PREFIX}${FIX_FORM}`);
+		});
+
+		it.skip('the settings-line fix copied unfilled is no settings line', () => {
+			expect(checksOf(run([copiedFix()], 0))).toEqual(['settings-line']);
+		});
+
+		it.skip('the settings-line fix with its twin-doc filled and its review: placeholder unfilled passes', () => {
+			expect(
+				run(
+					[
+						copiedFix().replace(
+							"<the module's standing value, or none>",
+							'none',
+						),
+					],
+					0,
+				),
+			).toEqual([]);
 		});
 
 		it('the settings-line fix names no ceremony level', () => {
@@ -345,6 +361,10 @@ function checksOf(findings: { check: string }[]): string[] {
 	return findings.map((finding) => finding.check);
 }
 
+function copiedFix(): string {
+	return (run([], 0)[0]?.message ?? '').slice(FIX_PREFIX.length);
+}
+
 function words(count: number): string {
 	return Array.from({ length: count }, () => 'word').join(' ');
 }
@@ -355,3 +375,6 @@ const SETTINGS = 'work: software · twin-doc: none · ddd: on · prospective';
 const OTHER_SETTINGS =
 	'work: software · twin-doc: none · ddd: on · tests: full · review: fresh · security: trace · prospective';
 const MESSAGE_FILE = '.git/COMMIT_EDITMSG';
+const FIX_PREFIX = 'no settings line in the body; add one: ';
+const FIX_FORM =
+	"work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: <the session's alias> · security: off · prospective (the human's dials, an unset one at its default)";

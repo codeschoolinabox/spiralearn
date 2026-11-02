@@ -4,8 +4,12 @@
  * them. Each finding's message carries its fix.
  *
  * - **Settings-line check** — each of these is one `error`, in this order:
- *   no settings line recognized in the body (the fix shows the form with
- *   every dial at its default and the module's twin-doc value to fill in);
+ *   no settings line recognized in the body — its message is
+ *   `no settings line in the body; add one: ` followed by the form with every
+ *   dial at its default and two values to fill in, the module's `twin-doc`
+ *   value and the session's model alias, the `review` dial's default, and
+ *   nothing after it:
+ *   `work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: <the session's alias> · security: off · prospective (the human's dials, an unset one at its default)`;
  *   more than one recognized, a fenced or quoted example line included,
  *   since an earlier one could otherwise set the dials the other checks read
  *   (the fix: keep one). Recognized lines are counted with

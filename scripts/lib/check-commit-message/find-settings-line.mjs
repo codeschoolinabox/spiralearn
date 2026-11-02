@@ -12,11 +12,11 @@
  * is no separator, as in `twin-doc: (review: pending)`, ends nothing. A value
  * holds at least one ASCII letter or digit, so a separator alone is none, and
  * is not — the separators `·`, `,`, `;` and whitespace trimmed from both its
- * ends — wrapped in `<…>`, so the fix's placeholder copied unfilled is none
- * either; `<x> none` is not wrapped. Every dial key may be present or absent
- * here — a line carrying the retired `ceremony:` key is recognized, and is the
- * settings-line check's error; beyond that, separators, a value's content and
- * annotations are not judged.
+ * ends — wrapped in `<…>`, so the fix's `twin-doc` placeholder copied
+ * unfilled is none either; `<x> none` is not wrapped. Every dial key may be
+ * present or absent here — a line carrying the retired `ceremony:` key is
+ * recognized, and is the settings-line check's error; beyond that,
+ * separators, a value's content and annotations are not judged.
  *
  * @typedef {import('./types.mjs').CommitMessage} CommitMessage
  */

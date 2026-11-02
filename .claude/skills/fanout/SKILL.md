@@ -190,7 +190,7 @@ orchestrator's duties are these:
   back, and is otherwise a FLAG for the human. The trigger then runs over that
   one commit against its parent, `npm run check:security-trigger -- --sha <sha>`
   (exit 3 fired, 0 not fired, 1 could not finish — never a clearance), and the
-  pass's line goes in the body of the campaign's next commit, naming the SHA.
+  pass's line goes in the plan's ledger, naming the SHA.
 - **Governance files stay as launched.** Before each spawn — a worker's, a
   reviewer's or a pass's — and after each DONE,
   `git status --porcelain -- .claude CLAUDE.md 'AGENTS*.md' DEV.md` prints what

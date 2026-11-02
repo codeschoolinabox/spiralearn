@@ -42,12 +42,11 @@ shared, and concurrent sessions stage into the same index.
   peer's staged work is safe. Run
   `npx prettier --check --ignore-unknown <your files>` first and fix what the
   hooks report. The message body carries the settings line your brief gives
-  (`-m "<subject>" -m "<settings line>"`, or `-F <body file>`), plus a
-  `pin-change: <ruling>` line if you remove a pinned expectation — the
-  commit-msg hook blocks a body without them. `git commit --no-verify`/`-n`,
-  setting `HUSKY` or `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`,
-  `git stash` (any form) and index sweeps (`git add -A`/`-u`/`.`) are denied by
-  the governance-guard — see
+  (`-m "<subject>" -m "<settings line>"`, or `-F <body file>`), and nothing else
+  ([§ Messages and bodies](#messages-and-bodies)).
+  `git commit --no-verify`/`-n`, setting `HUSKY` or `SKIP_GOVERNANCE_HOOKS`,
+  changing `core.hooksPath`, `git stash` (any form) and index sweeps
+  (`git add -A`/`-u`/`.`) are denied by the governance-guard — see
   [AGENTS.md § Git Policy](../../../AGENTS.md#git-policy).
 - **This rule has copies, and none is kept in sync.** Launch briefs under
   `.planning-handoffs/` and `START-HERE-*.md` carry their own paraphrases and
@@ -61,59 +60,18 @@ shared, and concurrent sessions stage into the same index.
 
 ## Messages and bodies
 
-**Commit messages**: imperative voice, one line, describe the behavior or
-artifact — not the mechanical change. Prefixes: `add:` (new behavior), `docs:`
-(documentation/types/README), `fix:` (correcting broken behavior), `refactor:`
-(structural change, no behavior change).
+**A commit message is its subject and its settings line, nothing else** — the
+human's rule (S4b-R334, S4b-R335): written once, never reviewed, checked or
+fixed; no agent spends tokens on it.
 
-Before committing, run
-`GOVERNANCE_RULINGS_TABLE=<the campaign's ruling table> node scripts/check-commit-message.mjs <message file>`
-on the whole message file `-F` takes, subject first — it is the commit-msg
-hook's own command (`.husky/commit-msg`), and the same variable prefixes the
-`git commit`. Its settings-line, word and ruling-label checks read only the
-message; its pin check, its security trigger and so its review-line check's
-`checklist 6` clause and its pass-line check read the index, so it matches the
-hook only once your paths are staged, and a finding on a peer's staged file is
-theirs.
-
-**Commit bodies follow one contract, at most 250 words below the subject:** one
-or two sentences of what changed and why; the settings line
-([§ The settings line](#the-settings-line)); one line per review that ran, its
-final verdict with the reviewer's percentage — the reviewer's confidence in the
-verdict — (`checklist 6, fresh: PROCEED 92%`; a commit that only answers a
-review's findings carries its re-verify's line,
-`re-verify of checklist 8, fresh: PROCEED 90%`; the other forms are
-[`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)'s);
-a security pass's own line where the trigger fires at `diff` or `trace`
-(`security diff (staged), fresh: PROCEED 90%`); `pin-change: <ruling>` where the
-commit removes a pinned expectation; and each ruling the commit applies as its
-id and its label quoted as its table row gives it,
-`S4b-R73 "It gets checklist 6, fresh (Recommended)"`
-([scripts/README.md § Ruling-label check](../../../scripts/README.md#ruling-label-check);
-[DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)). The settings
-line's `review` value records the `review` dial's model, the one every review is
-spawned with; the full review a downgrade fires runs, at the dial's default, on
-the pre-switch alias, which its report's `Reviewed as:` line, the plan file and
-the handoff name. Drops and readings go in the plan file, which the reviews
-read; interim items, the gates run and the rounds go there or nowhere: the diff
-and the code are the truth, and the body points at them. The body is immutable
-once written, since amend is forbidden; sourced-claim tags belong in the rest of
-what is written, not here
-([DEV.md § Sourced claims](../../../DEV.md#sourced-claims)).
-
-**No agent review judges a commit message's form, subject or body — the human's
-rule; the commit-msg hook alone does.** The full review reads bodies as evidence
-— verdicts and rulings — and the coverage check before a push reads their
-settings and security lines. The hook checks each quoted ruling label against
-the campaign's ruling table where `GOVERNANCE_RULINGS_TABLE` names it — without
-it, one advisory says the labels went unchecked — and blocks a missing or second
-settings line, a retired `ceremony` key, more than 250 body words, a missing
-review line — a commit that touches a governance document owes
-`checklist 6, fresh`, or, where it only answers a checklist 6 or 8 review's
-findings, that review's re-verify run fresh — a line under a retired review
-name, a removed pinned expectation with no `pin-change:` line, and, where the
-security trigger fires at `diff` or `trace`, a missing pass line
-([scripts/README.md § Commit-message checker](../../../scripts/README.md#commit-message-checker)).
+- **Subject**: imperative voice, one line, the behavior or artifact — not the
+  mechanical change. Prefixes: `add:` (new behavior), `docs:`
+  (documentation/types/README), `fix:` (correcting broken behavior), `refactor:`
+  (structural change, no behavior change).
+- **Body**: the settings line ([§ The settings line](#the-settings-line)), the
+  only record of the dials, and the trailer the harness asks for. No review
+  lines, ruling quotes, pass lines or prose: verdicts, rulings, drops and
+  readings go in the plan file, which the reviews read.
 
 **A rule amendment ships as its own commit**. When a change alters a standing
 rule — in DEV.md, in the governance files, or in a module's own contract — it
@@ -161,11 +119,5 @@ the per-commit review is a review node of
 the property and Stryker steps outside Phase 0 are
 [the `one-shot` skill](../one-shot/SKILL.md)'s.
 
-The commit-msg hook finds the line by `work:` … `twin-doc:` … the direction word
-(`scripts/lib/check-commit-message/find-settings-line.mjs`) and checks that
-`work` and `twin-doc` carry a value, that the body holds one such line, that it
-carries no `ceremony` key — the retired key older lines carry — and that a
-`security` key, where it has one, appears once and holds `off`, `diff` or
-`trace`; beyond those it parses no dial, so a missing `security` key, or a
-missing or misspelt `ddd`, `tests` or `review`, passes it: check the line
-yourself.
+No hook checks the line (S4b-R335): write it once, from this section, and move
+on.

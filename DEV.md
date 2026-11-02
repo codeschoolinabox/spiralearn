@@ -1774,10 +1774,10 @@ use the underlying tools directly:
 
 ### Pre-commit Hooks
 
-Husky runs two checkers automatically: the staged-format checker before each
-commit and each merge commit (`.husky/pre-commit`, `.husky/pre-merge-commit`),
-and the commit-message checker on each commit's message (`.husky/commit-msg`);
-their shared bypass is the human's, never an agent's
+Husky runs one checker automatically: the staged-format checker before each
+commit and each merge commit (`.husky/pre-commit`, `.husky/pre-merge-commit`);
+no hook checks the commit message (S4b-R335); its bypass is the human's, never
+an agent's
 ([scripts/README.md § Staged-format checker](./scripts/README.md#staged-format-checker),
 "the bypass"):
 
@@ -1786,21 +1786,11 @@ their shared bypass is the human's, never an agent's
   it blocks on one that is unformatted or unparseable, and writes nothing,
   stashes nothing
   ([scripts/README.md § Staged-format checker](./scripts/README.md#staged-format-checker))
-- `node scripts/check-commit-message.mjs "$1"` — blocks a body with no settings
-  line or a second one, a retired `ceremony:` key, more than 250 body words, a
-  quoted ruling label its row in the table `GOVERNANCE_RULINGS_TABLE` names does
-  not hold, a body with no review line (or no `checklist 6, fresh` line — or
-  re-verify of checklist 6 or 8 run fresh — where a governance document
-  changes), a line under a retired review name, no pass line where the security
-  trigger fires at `diff` or `trace`, and a commit that removes pin markers from
-  test files without a `pin-change:` line; merges and reverts are exempt
-  ([scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker))
 
-Of what the commit changes, style is checked only as formatting at commit time —
-the commit-message checker judges the message and counts pin markers, never
-style — and nothing is fixed there: the committer formats their own files first
-(the prettier row of the per-file checkpoints above). **Linters do not run in
-the hook** — `--fix` applies fixers regardless of severity (warn-level autofixes
+Of what the commit changes, style is checked only as formatting at commit time,
+and nothing is fixed there: the committer formats their own files first (the
+prettier row of the per-file checkpoints above). **Linters do not run in the
+hook** — `--fix` applies fixers regardless of severity (warn-level autofixes
 land as readily as errors), so lint violations are caught by the per-file
 checkpoints and `npm run validate`, never by the hook.
 

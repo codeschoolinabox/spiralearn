@@ -7,13 +7,15 @@
  * process, git and filesystem touch lives here, in the staged-format checker's
  * hook-index reading or in the security trigger's staged reading; the pure
  * functions live in lib/check-commit-message/ and the security trigger's
- * judgement. Every line it prints passes the shared escape step. Fails closed:
- * anything that stops it from finishing exits 1 with the cause.
+ * judgement. Every line it prints passes the shared escape step. Never blocks
+ * (S4b-R334): its findings, or the cause when it could not finish, are printed
+ * and appended to the message file, and it exits 0.
  */
 
 import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import {
+	appendFileSync,
 	closeSync,
 	constants,
 	fstatSync,
@@ -62,19 +64,36 @@ function runChecker() {
 		return;
 	}
 
-	// From here on the checker fails closed: whatever stops it blocks the commit.
+	// S4b-R334: the commit always goes through; what the check found rides in
+	// its message. The report's text is already escaped line by line, so it is
+	// written as it is: escaping it whole would escape the line breaks.
+	let text;
 	try {
-		const report = checkMessage(process.argv[2]);
-		// The report's text is already escaped line by line, so it is written
-		// as it is: escaping it whole would escape the line breaks between
-		// findings.
-		if (report.text !== '') process.stderr.write(`${report.text}\n`);
-		process.exitCode = report.exitCode;
+		text = checkMessage(process.argv[2]).text;
 	} catch (error) {
-		printLine(
-			`check-commit-message: could not finish, so the commit is blocked: ${describe(error)}`,
+		text = escapeText(
+			`check-commit-message: could not finish: ${describe(error)}`,
 		);
-		process.exitCode = 1;
+	}
+	if (text === '') return;
+	process.stderr.write(`${text}\n`);
+	appendFindings(process.argv[2], text);
+}
+
+/**
+ * Appends the findings to the message file once — a hand run before the hook
+ * leaves them there, and the hook does not add them twice — and never throws.
+ *
+ * @param {string | undefined} messageFile
+ * @param {string} text
+ */
+function appendFindings(messageFile, text) {
+	if (messageFile === undefined) return;
+	try {
+		if (readFileSync(messageFile, 'utf8').includes(text)) return;
+		appendFileSync(messageFile, `\n${text}\n`);
+	} catch (error) {
+		printLine(`check-commit-message: could not append: ${describe(error)}`);
 	}
 }
 

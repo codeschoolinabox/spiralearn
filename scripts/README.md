@@ -777,7 +777,9 @@ use. Sketch:
 - Reads the message file, git's merge and revert state, the base-tree and
   hook-index blobs of the changed test files, the ruling table where one is set,
   and the staged change, through the security trigger's reading.
-- Never rewrites the message file, though git allows a commit-msg hook to.
+- Never blocks (S4b-R334): it appends what it printed to the message file, once,
+  and the commit goes through; the findings below say what it reports, not what
+  it stops.
 - Reads shape, not truth: whether the settings line's values are right, whether
   a review line's review ran and its verdict is the reviewer's, and whether a
   quoted ruling is the one the commit applies, are the committer's and the
@@ -1009,8 +1011,8 @@ use. Sketch:
 
 - `0` — no `error` finding (an `advisory` one printed), an exempt commit, or the
   bypass.
-- `1` — any `error` finding, each printed with its fix; or the checker could not
-  finish (fails closed).
+- `0` always (S4b-R334): `error` findings, and the cause when it could not
+  finish, are printed and appended to the message; nothing blocks.
 
 ### Running
 

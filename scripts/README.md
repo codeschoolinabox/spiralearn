@@ -722,14 +722,16 @@ use. Sketch:
   several, or none; where two rows share an id, every row's labels are that
   id's.
 - **ruling quote** — in the body, its lines joined with single spaces, exactly:
-  a ruling id as a whole word; then, optionally, either a `,` or a space, a
-  parenthesised date `(YYYY-MM-DD)` and a `:`; then whitespace; then a run
-  between two straight double quotes —
-  `S4b-R46 "Rulings line checked, rest not (Recommended)"`, `S4b-R46, "…"`,
-  `S4b-R36 (2026-10-07): "…"`. A **dated quote** is one carrying the date: a
-  refused form, still recognized so that it is always refused, never passed as
-  prose. Only that form is: a date with no colon after it, or one after a comma,
-  makes no ruling quote.
+  a ruling id as a whole word; then, optionally, either a `,` alone, or
+  whitespace (a wrapped line's indent included) followed by a parenthesised date
+  `(YYYY-MM-DD)` and a `:`; then whitespace; then a run between two straight
+  double quotes — `S4b-R46 "Rulings line checked, rest not (Recommended)"`,
+  `S4b-R46, "…"`, `S4b-R36 (2026-10-07): "…"`. A **dated quote** is one carrying
+  the date: a refused form, still recognized so that it is always refused, never
+  passed as prose. Only that form is: a date between the id and the run with no
+  colon straight after it, or after a comma, makes no ruling quote; a date after
+  the run is no part of one, so `S9-R1 "x" (2026-10-08).` is the quote
+  `S9-R1 "x"`.
 - **trigger result** — the security trigger's judgement of the staged change:
   its reasons — the trigger **fires** when there is one — and every changed
   governance document.
@@ -887,7 +889,8 @@ use. Sketch:
   in double quotes, to quote one of exactly, saying the row has no label, or
   saying the table has no row for the id. It takes the place of that quote's id
   and label findings, so a dated quote never draws two. The check reports the
-  no-table `advisory` first, then one finding per ruling quote in body order.
+  no-table `advisory` first, then each ruling quote's finding, where it draws
+  one, in body order.
 - Each other ruling quote in the body is judged against its row: a ruling id the
   table has no row for is an `error`; a quoted run that, every run of whitespace
   read as one space and both ends trimmed, equals none of the row's labels read
@@ -902,9 +905,10 @@ use. Sketch:
   elsewhere in the body. Not judged: a ruling id with no quoted run after it —
   in a list or a range (`(S4b-R35)`, `S4b-R28–R31`), or in prose — and a bare
   `R<n>`; an id in parentheses (`Readings (S3-R18): "…"`); an id followed by a
-  colon with no date (`S4b-R46: "…"`); a date with no colon after it or after a
-  comma (`S4b-R36 (2026-10-07) "…"`, `S4b-R36, (2026-10-07): "…"`) — the dated
-  quote's stated limit; a run in curly quotes.
+  colon with no date (`S4b-R46: "…"`); a date between the id and the run with no
+  colon straight after it or after a comma (`S4b-R36 (2026-10-07) "…"`,
+  `S4b-R36, (2026-10-07): "…"`) — the dated quote's stated limit; a run in curly
+  quotes.
 - Stated limits: every double-quoted run of a row's third cell counts as its
   label, so text quoted from another row's item cell — S3-R17's
   ``(supersedes S3-R1's "AR-5 stays `ar-5`")`` — passes under that row's id; a
@@ -938,11 +942,16 @@ use. Sketch:
   `test strategy` checklist 3 and `implementation audit` checklist 4 — with the
   line to add: `checklist <its checklist>, fresh: <verdict> <n>%`, run `fresh`
   whatever the retired line's word — where that word was `self`, only once the
-  checklist has run on a fresh `reviewer`, as for a self line below — with
+  checklist has run on a fresh reviewer, as for a self line below — with
   `re-verify of` before it where the retired line had it. Each self line is an
   `error` of this check too: a review run `self` is retired, so the fix is to
-  run that checklist on a fresh `reviewer` — or to take it to the human where
-  none can spawn — and only then to write its line,
+  run that checklist on a fresh reviewer, spawned as
+  [the `adversarial-review` skill § How to Run an Adversarial Review](../.claude/skills/adversarial-review/SKILL.md#how-to-run-an-adversarial-review)
+  gives — that section says when a general-purpose subagent stands in and when
+  the review goes to the human instead; where one stands in, the line written
+  below names it after the run and before the colon — text that is not judged;
+  named before the run, a `self` in it, a `self-` word included, would make the
+  line a self line — and only then to write its line,
   `checklist <its checklist>, fresh: <verdict> <n>%`, with `re-verify of` before
   it where the self line had it. Since neither a retired line nor a self line is
   a review line, a body whose only review-shaped lines are such also gets the
@@ -975,10 +984,10 @@ use. Sketch:
   ran or that its verdict holds; one review line passes however many reviews
   fired; a re-verify line is read, never whether its commit only answers a
   review's findings, nor whether the instance that re-verified it raised them;
-  the text between the run and the colon — added checklists, or a model a body
-  still names there — is not read; a pass line is not bound to the diff its pass
-  read; any run of seven or more hexadecimal characters bounded by
-  non-alphanumerics reads as a SHA.
+  the text between the run and the colon — added checklists, a fallback the line
+  names, or a model a body still names there — is not read; a pass line is not
+  bound to the diff its pass read; any run of seven or more hexadecimal
+  characters bounded by non-alphanumerics reads as a SHA.
 
 ### Exemptions
 

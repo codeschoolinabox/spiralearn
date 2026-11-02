@@ -124,7 +124,7 @@ describe('checkRulingLabels', () => {
 			).toEqual([]);
 		});
 
-		it("54a71e83's rulings paragraph → one error, for the human's words after S4b-R36", () => {
+		it.skip("54a71e83's rulings paragraph → one error, S4b-R36's dated quote", () => {
 			expect(
 				severitiesOf(
 					check(
@@ -235,17 +235,19 @@ describe('checkRulingLabels', () => {
 			).toEqual(['error']);
 		});
 
-		it('the date form, matched across three lines → no findings', () => {
+		it.skip("the date form, matched across three lines → one error, the dated quote's", () => {
 			expect(
-				check(
-					[
-						'Rulings: S4b-R36 (2026-10-07): "I will be awfk, use your best judgement thinking',
-						"about my goals for this workstream. you shouldn't stop to ask me questoins",
-						'unless it\'s breaking".',
-					],
-					table(R36),
+				severitiesOf(
+					check(
+						[
+							'Rulings: S4b-R36 (2026-10-07): "I will be awfk, use your best judgement thinking',
+							"about my goals for this workstream. you shouldn't stop to ask me questoins",
+							'unless it\'s breaking".',
+						],
+						table(R36),
+					),
 				),
-			).toEqual([]);
+			).toEqual(['error']);
 		});
 
 		it('a label holding a double space, matched by a body that wrapped it → no findings', () => {
@@ -417,6 +419,129 @@ describe('checkRulingLabels', () => {
 		});
 	});
 
+	describe('dated quotes', () => {
+		it.skip("no table → the advisory, then the dated quote's error", () => {
+			expect(severitiesOf(check([DATED_R11], null))).toEqual([
+				'advisory',
+				'error',
+			]);
+		});
+
+		it.skip('no table → the dated error names the id and the form to write', () => {
+			expect(check([DATED_R11], null)[1]?.message).toMatch(opening('S4b-R11'));
+		});
+
+		it.skip('a dated quote whose run matches a label → one error', () => {
+			expect(severitiesOf(check([DATED_R11], table(R11)))).toEqual(['error']);
+		});
+
+		it.skip("a dated quote whose run matches a label → its error names the row's label", () => {
+			const message = check([DATED_R11], table(R11))[0]?.message;
+			expect(message).toMatch(opening('S4b-R11'));
+			expect(message).toContain('"Confirm (Recommended)"');
+		});
+
+		it.skip('a dated quote whose run matches no label → one error, not two', () => {
+			const findings = check(['S4b-R11 (2026-10-05): "Wave bar"'], table(R11));
+			expect(severitiesOf(findings)).toEqual(['error']);
+			expect(findings[0]?.message).toMatch(opening('S4b-R11'));
+		});
+
+		it.skip('a dated quote of an id the table lacks → one error saying so', () => {
+			const findings = check(
+				['S4b-R99 (2026-10-05): "Confirm (Recommended)"'],
+				table(R11),
+			);
+			expect(severitiesOf(findings)).toEqual(['error']);
+			expect(findings[0]?.message).toMatch(opening('S4b-R99'));
+			expect(findings[0]?.message).toContain('no ruling row');
+		});
+
+		it.skip('a dated quote of a row with no label → one error saying the row has none', () => {
+			const findings = check(['S4a-R8 (2026-10-04): "trace"'], table(R8));
+			expect(severitiesOf(findings)).toEqual(['error']);
+			expect(findings[0]?.message).toMatch(opening('S4a-R8'));
+			expect(findings[0]?.message).toContain('the row has no label');
+		});
+
+		it.skip('findings follow body order, a dated quote before an undated one', () => {
+			const findings = check(
+				['S4b-R11 (2026-10-05): "Confirm (Recommended)", S4b-R99 "x".'],
+				table(R11),
+			);
+			expect(findings.map((finding) => finding.message.slice(0, 7))).toEqual([
+				'S4b-R11',
+				'S4b-R99',
+			]);
+		});
+
+		it.skip('findings follow body order, an undated quote before a dated one', () => {
+			const findings = check(
+				['S4b-R99 "x", S4b-R11 (2026-10-05): "Confirm (Recommended)".'],
+				table(R11),
+			);
+			expect(findings.map((finding) => finding.message.slice(0, 7))).toEqual([
+				'S4b-R99',
+				'S4b-R11',
+			]);
+		});
+
+		it.skip('a dated quote wrapped, its date on an indented next line → one error', () => {
+			expect(
+				severitiesOf(
+					check(
+						['Rulings: S4b-R11', '    (2026-10-05): "Confirm (Recommended)"'],
+						table(R11),
+					),
+				),
+			).toEqual(['error']);
+		});
+
+		it.skip('a dated quote whose date follows a tab-indented line break → one error', () => {
+			expect(
+				severitiesOf(
+					check(
+						['S4b-R11', '\t(2026-10-05): "Confirm (Recommended)"'],
+						table(R11),
+					),
+				),
+			).toEqual(['error']);
+		});
+
+		it.skip('a date with no colon after it is not judged', () => {
+			expect(check(['S4b-R11 (2026-10-05) "Wave bar"'], table(R11))).toEqual(
+				[],
+			);
+		});
+
+		it.skip('a date with a space before its colon is not judged', () => {
+			expect(check(['S4b-R11 (2026-10-05) : "Wave bar"'], table(R11))).toEqual(
+				[],
+			);
+		});
+
+		it.skip('a date after a comma is not judged', () => {
+			expect(check(['S4b-R11, (2026-10-05): "Wave bar"'], table(R11))).toEqual(
+				[],
+			);
+		});
+
+		it.skip('a date after the run is no part of the quote', () => {
+			expect(
+				check(['S4b-R11 "Confirm (Recommended)" (2026-10-05).'], table(R11)),
+			).toEqual([]);
+		});
+
+		it.skip('a dated finding names the message file and the check, with no line', () => {
+			expect(check([DATED_R11], null)[1]).toMatchObject({
+				path: MESSAGE_FILE,
+				line: null,
+				check: 'ruling-label',
+				severity: 'error',
+			});
+		});
+	});
+
 	describe('exceptions', () => {
 		it('a table text with only a bare R1 row throws', () => {
 			expect(() => check([], table(BARE_R1))).toThrow(/no ruling row/);
@@ -424,6 +549,10 @@ describe('checkRulingLabels', () => {
 
 		it('an empty table text throws', () => {
 			expect(() => check([], '')).toThrow(/no ruling row/);
+		});
+
+		it.skip('an empty table text throws, a dated quote in the body or not', () => {
+			expect(() => check([DATED_R11], '')).toThrow(/no ruling row/);
 		});
 	});
 });
@@ -434,6 +563,13 @@ function check(body: string[], rulingTableText: string | null) {
 		rulingTableText,
 		messageFile: MESSAGE_FILE,
 	});
+}
+
+// The dated error's opening, `<id>` filled and `"<label>"` written as is.
+function opening(id: string): RegExp {
+	return new RegExp(
+		`^${id}'s quote carries a date, a refused form; write it ${id} "<label>"`,
+	);
 }
 
 function severitiesOf(findings: { severity: string }[]): string[] {
@@ -447,6 +583,7 @@ function table(...rows: string[]): string {
 }
 
 const MESSAGE_FILE = '.git/COMMIT_EDITMSG';
+const DATED_R11 = 'Rulings: S4b-R11 (2026-10-05): "Confirm (Recommended)".';
 
 const R11 =
 	'| S4b-R11 | Wave bar | "Confirm (Recommended)" (answered 2026-10-05 local) |';

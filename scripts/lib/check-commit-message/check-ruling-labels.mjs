@@ -6,7 +6,8 @@
  * - **No table** — `rulingTableText` is `null` (the entry read
  *   `GOVERNANCE_RULINGS_TABLE` as unset, an empty value included): one
  *   `advisory` finding, "ruling labels not checked: GOVERNANCE_RULINGS_TABLE
- *   is unset", and nothing else is judged.
+ *   is unset", first; then each dated quote's `error` (below), and no other
+ *   quote is judged.
  * - **Ruling row** — a table line `| <id> | <item> | <ruling> |…` whose first
  *   cell, trimmed, is a ruling id: `S`, digits, an optional lower-case letter,
  *   `-R` and digits (`S4b-R11`, `S3-R2`); a bare `R1` is no id, so its row is
@@ -21,14 +22,28 @@
  *   labels are that id's.
  * - **Ruling quote** — in the body, its lines joined with single spaces,
  *   exactly: a ruling id standing as a whole word; then, optionally, either a
- *   `,` or a space, a parenthesised date `(YYYY-MM-DD)` and a `:`; then
- *   whitespace; then a run between two straight double quotes (`"`) —
- *   `S4b-R46 "…"`, `S4b-R46, "…"`, `S4b-R36 (2026-10-07): "…"`. Not ruling
- *   quotes, so not judged: an id in parentheses (`Readings (S3-R18): "…"`,
+ *   `,` alone, or whitespace — a wrapped line's indent included, since body
+ *   lines are joined untrimmed — followed by a parenthesised date
+ *   `(YYYY-MM-DD)` and a `:` straight after it; then whitespace; then a run
+ *   between two straight double quotes (`"`) — `S4b-R46 "…"`, `S4b-R46, "…"`,
+ *   `S4b-R36 (2026-10-07): "…"`. A **dated quote** is one carrying the date: a
+ *   refused form, recognized so that it is always refused. Not ruling quotes,
+ *   so not judged: a date between the id and the run with no colon straight
+ *   after it, or after a comma (`S4b-R36 (2026-10-07) "…"`,
+ *   `S4b-R36 (2026-10-07) : "…"`, `S4b-R36, (2026-10-07): "…"`); a date after
+ *   the run is no part of a quote, so `S9-R1 "x" (2026-10-08).` is the quote
+ *   `S9-R1 "x"`; and an id in parentheses (`Readings (S3-R18): "…"`,
  *   `(S4b-R35)`); an id followed by a colon with no date (`S4b-R46: "…"`); a
  *   run in curly quotes; an id in a list or a range (`S4b-R28–R31`) or in
  *   prose, with no run after it.
- * - **Judged** — each ruling quote, in body order: an id the table has no
+ * - **Dated quote** — table or not, and whether or not its run matches a
+ *   label, one `error`, in place of that quote's id and label errors, its
+ *   message opening `<id>'s quote carries a date, a refused form; write it
+ *   <id> "<label>"` — `<id>` the quote's id, `"<label>"` written as is —
+ *   and, where a table is set, going on to name the row's labels, each in
+ *   double quotes, to quote one of exactly — or to say the row has no label,
+ *   or that the table has no ruling row for the id.
+ * - **Judged** — with a table, each other ruling quote: an id the table has no
  *   ruling row for → `error`, naming the id; a run that, every run of
  *   whitespace read as one space and both ends trimmed, equals none of its
  *   row's labels read the same way → `error`, naming the id and the row's
@@ -36,9 +51,10 @@
  *   with no label, saying "the row has no label". So a label wrapped across
  *   body lines, holding a double space the body collapsed, or quoted with
  *   spaces inside its quote marks, still matches, while a piece of the
- *   human's words quoted straight after an id (`S4b-R36 (2026-10-07): "use
- *   your best judgement …"`) is an `error`: those words go elsewhere in the
- *   body.
+ *   human's words quoted straight after an id (`S4b-R36, "use your best
+ *   judgement …"`) is an `error`: those words go elsewhere in the body.
+ * - **Order** — the no-table `advisory` first, then each ruling quote's
+ *   finding, where it draws one, in body order.
  * - Stated limits: every double-quoted run of a row's third cell counts as
  *   its label, so text quoted from another row's item cell — S3-R17's
  *   `(supersedes S3-R1's "AR-5 stays `ar-5`")` — passes under that row's id;
@@ -63,8 +79,8 @@
  * @param {string | null} input.rulingTableText The ruling table's text,
  *   whole; `null` when no table is set.
  * @param {string} input.messageFile The path every finding names.
- * @returns {Finding[]} Each with the check `ruling-label`; empty when every
- *   ruling quote matches.
+ * @returns {Finding[]} Each with the check `ruling-label`; empty when a table
+ *   is set and every ruling quote is undated and matches a label.
  */
 export default function checkRulingLabels(input) {
 	const { body, rulingTableText, messageFile } = input;

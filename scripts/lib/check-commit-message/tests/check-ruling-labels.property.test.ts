@@ -26,6 +26,40 @@ describe('checkRulingLabels — properties', () => {
 		);
 	});
 
+	it.skip('each dated quote draws exactly one error, table or not', () => {
+		fc.assert(
+			fc.property(
+				fc.array(
+					fc.tuple(
+						fc.integer({ min: 1, max: 999 }),
+						fc.stringMatching(/^[A-Za-z ()]{1,24}$/),
+					),
+					{ minLength: 1, maxLength: 4 },
+				),
+				fc.boolean(),
+				(quotes, withTable) => {
+					const quoted = quotes
+						.map(([number, label]) => `S9-R${number} (2026-10-08): "${label}"`)
+						.join(', ');
+					expect(
+						checkRulingLabels({
+							body: [`Rulings: ${quoted}.`],
+							rulingTableText: withTable
+								? quotes
+										.map(
+											([number, label]) =>
+												`| S9-R${number} | an item | "${label}" |`,
+										)
+										.join('\n')
+								: null,
+							messageFile: '.git/COMMIT_EDITMSG',
+						}).filter((finding) => finding.severity === 'error'),
+					).toHaveLength(quotes.length);
+				},
+			),
+		);
+	});
+
 	it('a quoted id the table lacks always yields exactly one error', () => {
 		fc.assert(
 			fc.property(

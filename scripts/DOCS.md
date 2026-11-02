@@ -1374,20 +1374,18 @@ path only.
 
 ## Push coverage check
 
-Bounded context: which commits a push would carry that no security review covers
-and the human must see, judged from the settings lines and security review lines
-of the bodies in the push and, at `security: off`, from the per-commit security
-trigger — never whether a change is harmful. Ubiquitous language and boundary
-live in [README.md § Push coverage check](./README.md#push-coverage-check);
-typedefs live in `lib/pre-push/types.mjs`, beside the pre-push hook's. It reads
-a message through the commit-message checker's
-`lib/check-commit-message/clean-message.mjs` and
+Bounded context: which commits a push would carry that the human must see,
+judged from the settings lines of the bodies in the push and, at
+`security: off`, from the per-commit security trigger — never whether a change
+is harmful. Ubiquitous language and boundary live in
+[README.md § Push coverage check](./README.md#push-coverage-check); typedefs
+live in `lib/pre-push/types.mjs`, beside the pre-push hook's. It reads a message
+through `lib/check-commit-message/clean-message.mjs` and
 `lib/check-commit-message/find-settings-line.mjs`, and a commit change through
 the security trigger's `lib/security-trigger/read-change.mjs` and
-`lib/security-trigger/judge-trigger.mjs`, one way, as the commit-message checker
-does; it builds its git environment with the CI dry run's
-`lib/ci-act/isolate-git-environment.mjs`, and every line printed passes through
-the escape step, `lib/shared/escape-text.mjs`
+`lib/security-trigger/judge-trigger.mjs`, one way; it builds its git environment
+with the CI dry run's `lib/ci-act/isolate-git-environment.mjs`, and every line
+printed passes through the escape step, `lib/shared/escape-text.mjs`
 ([§ Shared leaves](#shared-leaves)), both one way.
 
 ### Phases
@@ -1403,20 +1401,18 @@ the escape step, `lib/shared/escape-text.mjs`
    object names. A git call that fails fails closed, exit 1.
 3. **Read commits** — each commit of the range, from the object store, whole; a
    commit that cannot be read fails closed, exit 1. Pure: its parents and its
-   raw message; the message cleaned as the commit-message checker cleans it; its
-   settings lines counted and the first one read for its level; its security
-   review lines, each with its extent and last verdict — the commit facts.
-4. **Trigger** — for each commit at `off` that is not a merge, covered or not,
-   the trigger's reading and judgement of its commit change, in process; a
-   reading that throws is recorded with its cause, never as not fired.
+   raw message; the message cleaned; its settings lines counted and the first
+   one read for its level — the commit facts.
+4. **Trigger** — for each commit at `off` that is not a merge, the trigger's
+   reading and judgement of its commit change, in process; a reading that throws
+   is recorded with its cause, never as not fired.
 5. **Judge** — pure: the commit facts become each commit's status and why —
-   covered, unlisted, listed or owed — the counts, and the lines that cover
-   nothing.
+   unlisted, listed or owed — and the counts.
 6. **Report** — pure: the base, HEAD's commit and the counts, then the listed
-   commits grouped by why and the owed ones, then the lines that cover nothing,
-   then the result line, every line opening with the check's own words and
-   passing through the escape step; exit 3 when any commit is listed or owed, 0
-   otherwise — from the statuses, never from the printed text.
+   commits grouped by why and the owed ones, then the result line, every line
+   opening with the check's own words and passing through the escape step; exit
+   3 when any commit is listed or owed, 0 otherwise — from the statuses, never
+   from the printed text.
 
 ### Data flow
 
@@ -1428,11 +1424,11 @@ flowchart TD
     B -->|rev-list over the two commits| R[the range's commits]
     R -->|cat-file each, whole| O[commit objects]
     O -->|a commit unreadable| X1
-    O -->|parse, clean, count settings lines, read security review lines, pure| C[commit facts without the trigger]
+    O -->|parse, clean, count settings lines, pure| C[commit facts without the trigger]
     C -->|at off, not a merge: the trigger's reading and judgement, in process| T[trigger result, or its cause]
-    C -->|judge, pure| J[each commit's status and why; counts; lines that cover nothing]
+    C -->|judge, pure| J[each commit's status and why; counts]
     T -->|joined to its commit| J
-    J -->|report, escape, pure| L[header, listed and owed commits, lines that cover nothing, result line]
+    J -->|report, escape, pure| L[header, listed and owed commits, result line]
     L -->|any listed or owed| Y[exit 3]
     L -->|none| Z[exit 0]
 ```
@@ -1449,27 +1445,20 @@ The diagram draws the data path only.
   starts. The branch, the upstream and the base are read as full refs and turned
   into object names once, so a tag or local branch spelled like the base never
   stands in for it.
-- A settings line is found exactly as the commit-message checker finds it, by
-  importing its finder; the count of settings lines, the retired key, the level
-  and the pass-line rules are written again here, since the checker keeps its
-  own private: a test holds them equal through the checker's public
-  settings-line and body-line checks, so a change to either side fails it.
-- The trigger runs in process, as the commit-message checker runs it, for each
-  commit at `off` that is not a merge — which the trigger refuses — whether or
-  not a line covers it, so the judgement stays one pure step; a root commit is
-  read against the empty tree.
+- A settings line is found by importing
+  `lib/check-commit-message/find-settings-line.mjs`; the count of settings
+  lines, the retired key and the level are read by
+  `lib/pre-push/read-commit-dials.mjs`.
+- The trigger runs in process for each commit at `off` that is not a merge —
+  which the trigger refuses — so the judgement stays one pure step; a root
+  commit is read against the empty tree.
 - The statuses follow the skill's rule with its readings: a merge commit, no
-  settings line, more than one, a retired key or no level is listed; a commit
-  with a level that a line covers at that level or above is covered; at `off`,
-  otherwise, the trigger decides; at `diff` or `trace`, otherwise, it is owed. A
-  pass line covers its own commit; a review line naming SHAs, from another
-  commit's body, covers each commit it names one by one; a range, another form,
-  a line with no verdict or a PAUSE never covers, and each line that covers
-  nothing is listed with its commit.
-- Untrusted text — subjects, lines, reasons — reaches only the printed lines:
-  each escaped, a subject and a line that covers nothing cut to their first line
-  and 200 characters, a fired commit's reasons cut to five, and every line
-  opened with the check's own words.
+  settings line, more than one, a retired key or no level is listed; at `off`
+  the trigger decides; at `diff` or `trace` a commit is owed, since its security
+  review is recorded outside the repository.
+- Untrusted text — subjects and reasons — reaches only the printed lines: each
+  escaped, a subject cut to its first line and 200 characters, a fired commit's
+  reasons cut to five, and every line opened with the check's own words.
 - Exit codes keep the security trigger's split: 3 is a result for the human, 1
   that the check could not finish. Exit status is set, never forced, so output
   drains.
@@ -1482,5 +1471,6 @@ The diagram draws the data path only.
   fetching, which refreshes a remote-tracking base — an agent's or the human's,
   as that policy allows, before the check runs; and choosing a base other than
   the rule's own — no one's, since the check takes no argument.
-- A session's SHA list kept outside the repository.
+- A session's plan kept outside the repository — its SHA list and its ledger of
+  security reviews.
 - When it runs: an agent runs it by hand before a push; no git hook runs it.

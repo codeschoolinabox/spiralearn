@@ -9,19 +9,19 @@ repo. Nothing here ships with the Docusaurus site build.
 
 ## Inventory
 
-| Script                      | What it does                                                                                                                                | npm entry                                                                     |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `lint-all.mjs`              | Compound linter: eslint (code + `.mdx`), markdownlint-cli2, ls-lint                                                                         | `npm run lint`                                                                |
-| `lint-fix-study-lenses.mjs` | The one sanctioned, scoped autofix (study-lenses tree only)                                                                                 | `npm run lint:fix:study-lenses`                                               |
-| `check-governance.mjs`      | Governance checker: verifies the governance corpus keeps naming things that exist, and that its pointers still land on what they claim      | `npm run check:governance`                                                    |
-| `repo-facts.mjs`            | Measured-facts oracle: prints the numbers governance keeps misquoting, live                                                                 | `npm run repo:facts`                                                          |
-| `check-staged-format.mjs`   | Staged-format checker: the pre-commit and pre-merge-commit prettier check                                                                   | `npm run check:staged-format`                                                 |
-| `check-commit-message.mjs`  | Commit-message checker: the commit-msg check of the settings line, pin removals, the word ceiling, ruling labels, review and pass lines     | `npm run check:commit-message`                                                |
-| `security-trigger.mjs`      | Security trigger: names what fires a commit's security pass, and every governance document it touches, from the staged change or one commit | `npm run check:security-trigger`                                              |
-| `ci-act.mjs`                | CI dry run: runs `.github/workflows/ci.yml` locally under act, on HEAD or on the working tree                                               | `npm run ci:act`, `npm run ci:act:tree`                                       |
-| `pre-push.mjs`              | Pre-push hook: refuses a push of anything but HEAD, then runs the CI dry run, or ci.yml's blocking steps on the working tree                | `npm run hook:pre-push` (`.husky/pre-push`, not yet in the tree, will run it) |
-| `check-merge.mjs`           | Merge check: refuses a branch whose merge would commit a tree its steps did not judge, then runs ci.yml's blocking steps on its worktree    | `npm run check:merge -- <base>`                                               |
-| `pre-push-coverage.mjs`     | Push coverage check: lists each commit a push would carry that no security review covers and the human must see                             | `npm run check:push-coverage`                                                 |
+| Script                      | What it does                                                                                                                                                             | npm entry                                                                     |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `lint-all.mjs`              | Compound linter: eslint (code + `.mdx`), markdownlint-cli2, ls-lint                                                                                                      | `npm run lint`                                                                |
+| `lint-fix-study-lenses.mjs` | The one sanctioned, scoped autofix (study-lenses tree only)                                                                                                              | `npm run lint:fix:study-lenses`                                               |
+| `check-governance.mjs`      | Governance checker: verifies the governance corpus keeps naming things that exist, and that its pointers still land on what they claim                                   | `npm run check:governance`                                                    |
+| `repo-facts.mjs`            | Measured-facts oracle: prints the numbers governance keeps misquoting, live                                                                                              | `npm run repo:facts`                                                          |
+| `check-staged-format.mjs`   | Staged-format checker: the pre-commit and pre-merge-commit prettier check                                                                                                | `npm run check:staged-format`                                                 |
+| `check-commit-message.mjs`  | Commit-message checker: the commit-msg check of the settings line, pin removals, the word ceiling, ruling labels, review and pass lines                                  | `npm run check:commit-message`                                                |
+| `security-trigger.mjs`      | Security trigger: names what fires a commit's security pass, and every governance document it touches, from the staged change or one commit                              | `npm run check:security-trigger`                                              |
+| `ci-act.mjs`                | CI dry run: runs `.github/workflows/ci.yml` locally under act, on HEAD or on the working tree                                                                            | `npm run ci:act`, `npm run ci:act:tree`                                       |
+| `pre-push.mjs`              | Pre-push hook: refuses a push of anything but HEAD, then runs the CI dry run, or ci.yml's blocking steps on the working tree                                             | `npm run hook:pre-push` (`.husky/pre-push`, not yet in the tree, will run it) |
+| `check-merge.mjs`           | Merge check: refuses a branch whose merge would commit a tree its steps did not judge, then runs ci.yml's blocking steps on its worktree                                 | `npm run check:merge -- <base>`                                               |
+| `pre-push-coverage.mjs`     | Push coverage check: lists each commit a push would carry that the human must see: unreadable settings lines, merges, trigger hits at `off`, every `diff` or `trace` one | `npm run check:push-coverage`                                                 |
 
 **Standing rule:** new checks get their own npm script — never added to
 `lint-all.mjs`, and never a blocking CI step while repo-wide lint debt burns
@@ -777,9 +777,9 @@ use. Sketch:
 - Reads the message file, git's merge and revert state, the base-tree and
   hook-index blobs of the changed test files, the ruling table where one is set,
   and the staged change, through the security trigger's reading.
-- Never blocks (S4b-R334): it appends what it printed to the message file, once,
-  and the commit goes through; the findings below say what it reports, not what
-  it stops.
+- Never blocks: it appends what it printed to the message file, once, and the
+  commit goes through; the findings below say what it reports, not what it
+  stops.
 - Reads shape, not truth: whether the settings line's values are right, whether
   a review line's review ran and its verdict is the reviewer's, and whether a
   quoted ruling is the one the commit applies, are the committer's and the
@@ -1011,8 +1011,8 @@ use. Sketch:
 
 - `0` — no `error` finding (an `advisory` one printed), an exempt commit, or the
   bypass.
-- `0` always (S4b-R334): `error` findings, and the cause when it could not
-  finish, are printed and appended to the message; nothing blocks.
+- `0` always: `error` findings, and the cause when it could not finish, are
+  printed and appended to the message; nothing blocks.
 
 ### Running
 
@@ -1865,22 +1865,38 @@ before a merge goes unchecked. Run with `npm run test:unit scripts/`;
 The coverage check before a push
 ([the `adversarial-review` skill § A pass per commit and a coverage check before a push](../.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)),
 as a command an agent runs before it tells the human a branch is ready to push.
-It reads every commit the push would carry — each commit's settings line, the
-security review lines of every body in the push, and, for a commit at
-`security: off`, the per-commit security trigger
-([§ Security trigger](#security-trigger)) — and lists each commit no security
-review covers that the human must see, with each security review line that
-covers nothing. It never judges whether a change is harmful: a listed commit is
-one to put to the human, not a finding. Its pure functions live in
-`lib/pre-push/`, beside the pre-push hook's. Sketch:
-[DOCS.md § Push coverage check](./DOCS.md#push-coverage-check).
+It reads every commit the push would carry — each commit's settings line and,
+for a commit at `security: off`, the per-commit security trigger
+([§ Security trigger](#security-trigger)) — and lists each commit the human must
+see: a merge, a commit whose settings line it cannot read for a level, at `off`
+one the trigger fires on, and every commit at `diff` or `trace`, whose security
+review is recorded outside the repository, in its session's plan. It never
+judges whether a change is harmful: a listed commit is one to put to the human,
+not a finding. Its pure functions live in `lib/pre-push/`, beside the pre-push
+hook's. Sketch: [DOCS.md § Push coverage check](./DOCS.md#push-coverage-check).
 
 ### Ubiquitous language
 
-The terms of [§ Commit-message checker](#commit-message-checker) — message,
-subject, settings line, dial key and pass line — and of
-[§ Security trigger](#security-trigger) — commit change, reason, trigger result
-and fires — mean the same here.
+The terms of [§ Security trigger](#security-trigger) — commit change, reason,
+trigger result and fires — mean the same here.
+
+- **message** — a commit's message as the object store holds it, cleaned by
+  `lib/check-commit-message/clean-message.mjs`: every line starting with `#`
+  dropped, and a scissors line with everything below it. **Subject** — its first
+  non-blank paragraph. **Body** — every line after the subject's paragraph.
+- **settings line** — the body line that records the commit's dials
+  ([the `commit` skill § The settings line](../.claude/skills/commit/SKILL.md#the-settings-line)),
+  recognized as `lib/check-commit-message/find-settings-line.mjs`'s JSDoc states
+  it: a line whose first non-blank text is `work:`, its paragraph's later lines
+  joined to it, up to the first whole word `prospective` or `retrospective`,
+  carrying a `work:` and then a `twin-doc:` value. Its shape is read, never its
+  truth, so an example line in a body counts as one, and a squash merge's
+  message, which quotes the squashed commits' lines, holds several. How the
+  lines are counted, and the retired key and the level read, is
+  `lib/pre-push/read-commit-dials.mjs`'s JSDoc.
+- **separator** — `·`, `,`, `;` or whitespace. **Dial key** — `ceremony:`,
+  `ddd:`, `tests:`, `review:` or `security:`, matched whole after a separator,
+  so `pre-review:` and `nosecurity:` are none; `ceremony:` is the retired one.
 
 - **isolated git environment** — the environment every git call runs in, the
   trigger's included: the caller's, less the variables
@@ -1902,41 +1918,19 @@ and fires — mean the same here.
   line with no `security:` key is at `off`, the default. A value the check
   cannot read — another word, an empty one, or a second `security:` key — has no
   level. A body that holds more than one settings line has no level either.
-- **verdict** — a review's `PROCEED`, `CONSIDER` or `PAUSE`, a space and a
-  percentage, as the commit-message checker reads it.
-- **security review line** — a body line whose first non-blank text is
-  `security diff` or `security trace`, with the lines after it up to a blank
-  line or the next line that opens a settings line, a security review line, a
-  `full review` line or any line opening with a review's name, whatever follows
-  the name (the review names: `lib/pre-push/read-security-lines.mjs`); its
-  **last verdict** is the last verdict in all of them:
-  - a **pass line** covers the commit whose body holds it, at its level;
-  - a **review line naming SHAs** — `security <level>,` and then the commits it
-    covers, each named one by one — covers, from another commit's body in the
-    range, each commit of the range one of its names starts, at its level. A
-    name is a whole-word run of seven or more hexadecimal characters, case
-    folded, that starts exactly one commit of the range.
-  - A line covers a commit at its level or below: one at `trace` covers a commit
-    at `diff` or `off`, one at `diff` never one at `trace`. A line that names a
-    range of commits (`a..b`), a line in any other form, a line with no verdict
-    and a line whose last verdict is PAUSE cover nothing.
-- **line that covers nothing** — a security review line that covers no commit of
-  the range — among them a session's line written before the rule, which names
-  no SHAs: listed for the human with the commit whose body holds it.
 - **commit facts** — what the check reads of one commit of the range: its full
-  object name, its subject, its parents, what its settings line says, its body's
-  security review lines, and the trigger's judgement where it was asked.
+  object name, its subject, its parents, what its settings line says, and the
+  trigger's judgement where it was asked.
 - **status** — what the check makes of each commit of the range, and why:
-  - **covered** — a commit with a level, `off` included, that a security review
-    line covers;
-  - **unlisted** — at `off`, no line covers it, and the trigger does not fire;
+  - **unlisted** — at `off`, and the trigger does not fire;
   - **listed** — put to the human: a merge commit, whatever its body holds (two
-    or more parents: the commit-msg hook never judged its message, and the
-    trigger refuses it); a commit with no settings line, with a retired key, or
-    with no level; at `off`, a commit no line covers that the trigger fires on,
-    with its reasons, or cannot finish reading, with its cause;
-  - **owed** — at `diff` or `trace`, and no line covers it: a security review at
-    its level runs over it before the push.
+    or more parents: the trigger refuses it); a commit with no settings line,
+    with a retired key, or with no level; at `off`, a commit the trigger fires
+    on, with its reasons, or cannot finish reading, with its cause;
+  - **owed** — at `diff` or `trace`: a security review at its level runs over it
+    before the push, unless its session's plan records one that did. A commit
+    made before `9487853f`, whose own body may hold its security review line,
+    keeps that line as its record, read by hand.
 
 ### Boundary
 
@@ -1950,30 +1944,27 @@ and fires — mean the same here.
   the file-system monitor off and replace refs ignored.
 - Writes nothing: no index, working-tree file, ref or stash. It never fetches,
   so a base it reads is as fresh as the last fetch.
-- Reads commit bodies only. The skill's rule also checks a commit with a retired
-  key, or none, that a session run under the dials names in the SHA list kept in
-  its plan or handoff, outside the repository; such a commit is listed here
-  anyway, for its retired key or its missing line.
-- A body's lines are taken as written: the check never verifies that a named
-  review ran, or that its verdict holds. It never reads a ruling that changed a
-  commit's level: a line below the level a commit's body records does not cover
-  it here, even where the human changed that level.
+- Reads a body's settings line only, never another line of the body. What lives
+  outside the repository — a session's plan, with its ledger of security reviews
+  and its SHA list — is never read: every commit at `diff` or `trace` is owed
+  here, and a commit with a retired key, or none, is listed, whatever a plan
+  says of it.
+- A settings line is taken as written: the check never verifies its values, and
+  never reads a ruling that changed a commit's level.
 - Not covered: a graft in `.git/info/grafts`, which `--no-replace-objects` does
-  not turn off; a commit's own pass bound to the index state it read
-  ([§ Security trigger](#security-trigger) › Boundary).
+  not turn off.
 
 ### Output
 
 On stdout, and the cause on stderr, every line opens with `push coverage:`, so a
-listing pasted into a commit body can never read as a settings or security
-review line, and passes through the escape step of
-[§ Shared leaves](#shared-leaves): first the base's full ref and commit, HEAD's
-commit, the range's size and how many commits have each status; then the listed
-commits, grouped by why they are listed, and the owed ones, each with its full
-object name and its subject — its first line, cut to 200 characters, then `…` —
-and a fired commit with its first five reasons and how many more; then each line
-that covers nothing, cut as a subject is, with the commit that holds it; then
-the result line, which gives the counts of listed and owed commits.
+listing pasted into a body can never read as a settings line, and passes through
+the escape step of [§ Shared leaves](#shared-leaves): first the base's full ref
+and commit, HEAD's commit, the range's size and how many commits have each
+status; then the listed commits, grouped by why they are listed, and the owed
+ones, each with its full object name and its subject — its first line, cut to
+200 characters, then `…` — and a fired commit with its first five reasons and
+how many more; then the result line, which gives the counts of listed and owed
+commits.
 
 ### Exit
 
@@ -1989,17 +1980,15 @@ the result line, which gives the counts of listed and owed commits.
 
 `npm run check:push-coverage` (`node scripts/pre-push-coverage.mjs`), from the
 branch's worktree, before telling the human the branch is ready to push; its
-result line and counts go in that message and in the body of the next commit, as
-the skill's rule says, and the listing itself to the human. npm passes the
-check's exit status through: a listing is a result, so read the status (§ Exit).
+result line and counts go in that message, and the listing itself to the human.
+npm passes the check's exit status through: a listing is a result, so read the
+status (§ Exit).
 
 ### Tests
 
-The pure layer — reading a commit object, a body's settings lines and level, its
-security review lines, the judgement and the report — is tested with injected
-strings in `lib/pre-push/tests/`, where a test also holds the settings-line
-count, the retired key, the level and the pass-line reading equal to the
-commit-message checker's, through its settings-line and body-line checks. A
-process test file of its own in `scripts/tests/` runs the entry as a child
-process in throwaway repositories made by `scripts/tests/temp-repo.ts`. Run with
-`npm run test:unit scripts/`; `npm run typecheck:scripts` enforces the typedefs.
+The pure layer — reading a commit object, a body's settings lines and level, the
+judgement and the report — is tested with injected strings in
+`lib/pre-push/tests/`. A process test file of its own in `scripts/tests/` runs
+the entry as a child process in throwaway repositories made by
+`scripts/tests/temp-repo.ts`. Run with `npm run test:unit scripts/`;
+`npm run typecheck:scripts` enforces the typedefs.

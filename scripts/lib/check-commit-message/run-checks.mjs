@@ -100,7 +100,7 @@ const PIN_CHANGE_LINE = /^\s*pin-change:\s*\S/;
 const CEREMONY_KEY = /[·,;\s]ceremony:/;
 
 const SETTINGS_LINE_FIX =
-	"no settings line in the body; add one: work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: fresh · security: off · prospective (the human's dials, an unset one at its default)";
+	"no settings line in the body; add one: work: software · twin-doc: <the module's standing value, or none> · ddd: on · tests: full · review: <the session's alias> · security: off · prospective (the human's dials, an unset one at its default)";
 
 const MORE_THAN_ONE_FIX =
 	'more than one settings line in the body, a fenced or quoted example line included, and an earlier one could set the dials the other checks read; keep one';

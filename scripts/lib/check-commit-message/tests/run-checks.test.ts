@@ -23,15 +23,15 @@ describe('runChecks', () => {
 			expect(run([], 0)[0]?.severity).toBe('error');
 		});
 
-		it.skip('the settings-line fix shows the full form, every dial at its default and two values to fill in', () => {
+		it('the settings-line fix shows the full form, every dial at its default and two values to fill in', () => {
 			expect(run([], 0)[0]?.message).toBe(`${FIX_PREFIX}${FIX_FORM}`);
 		});
 
-		it.skip('the settings-line fix copied unfilled is no settings line', () => {
+		it('the settings-line fix copied unfilled is no settings line', () => {
 			expect(checksOf(run([copiedFix()], 0))).toEqual(['settings-line']);
 		});
 
-		it.skip('the settings-line fix with its twin-doc filled and its review: placeholder unfilled passes', () => {
+		it('the settings-line fix with its twin-doc filled and its review: placeholder unfilled passes', () => {
 			expect(
 				run(
 					[

@@ -124,7 +124,7 @@ describe('checkRulingLabels', () => {
 			).toEqual([]);
 		});
 
-		it.skip("54a71e83's rulings paragraph → one error, S4b-R36's dated quote", () => {
+		it("54a71e83's rulings paragraph → one error, S4b-R36's dated quote", () => {
 			expect(
 				severitiesOf(
 					check(
@@ -235,7 +235,7 @@ describe('checkRulingLabels', () => {
 			).toEqual(['error']);
 		});
 
-		it.skip("the date form, matched across three lines → one error, the dated quote's", () => {
+		it("the date form, matched across three lines → one error, the dated quote's", () => {
 			expect(
 				severitiesOf(
 					check(
@@ -420,34 +420,34 @@ describe('checkRulingLabels', () => {
 	});
 
 	describe('dated quotes', () => {
-		it.skip("no table → the advisory, then the dated quote's error", () => {
+		it("no table → the advisory, then the dated quote's error", () => {
 			expect(severitiesOf(check([DATED_R11], null))).toEqual([
 				'advisory',
 				'error',
 			]);
 		});
 
-		it.skip('no table → the dated error names the id and the form to write', () => {
+		it('no table → the dated error names the id and the form to write', () => {
 			expect(check([DATED_R11], null)[1]?.message).toMatch(opening('S4b-R11'));
 		});
 
-		it.skip('a dated quote whose run matches a label → one error', () => {
+		it('a dated quote whose run matches a label → one error', () => {
 			expect(severitiesOf(check([DATED_R11], table(R11)))).toEqual(['error']);
 		});
 
-		it.skip("a dated quote whose run matches a label → its error names the row's label", () => {
+		it("a dated quote whose run matches a label → its error names the row's label", () => {
 			const message = check([DATED_R11], table(R11))[0]?.message;
 			expect(message).toMatch(opening('S4b-R11'));
 			expect(message).toContain('"Confirm (Recommended)"');
 		});
 
-		it.skip('a dated quote whose run matches no label → one error, not two', () => {
+		it('a dated quote whose run matches no label → one error, not two', () => {
 			const findings = check(['S4b-R11 (2026-10-05): "Wave bar"'], table(R11));
 			expect(severitiesOf(findings)).toEqual(['error']);
 			expect(findings[0]?.message).toMatch(opening('S4b-R11'));
 		});
 
-		it.skip('a dated quote of an id the table lacks → one error saying so', () => {
+		it('a dated quote of an id the table lacks → one error saying so', () => {
 			const findings = check(
 				['S4b-R99 (2026-10-05): "Confirm (Recommended)"'],
 				table(R11),
@@ -457,14 +457,14 @@ describe('checkRulingLabels', () => {
 			expect(findings[0]?.message).toContain('no ruling row');
 		});
 
-		it.skip('a dated quote of a row with no label → one error saying the row has none', () => {
+		it('a dated quote of a row with no label → one error saying the row has none', () => {
 			const findings = check(['S4a-R8 (2026-10-04): "trace"'], table(R8));
 			expect(severitiesOf(findings)).toEqual(['error']);
 			expect(findings[0]?.message).toMatch(opening('S4a-R8'));
 			expect(findings[0]?.message).toContain('the row has no label');
 		});
 
-		it.skip('findings follow body order, a dated quote before an undated one', () => {
+		it('findings follow body order, a dated quote before an undated one', () => {
 			const findings = check(
 				['S4b-R11 (2026-10-05): "Confirm (Recommended)", S4b-R99 "x".'],
 				table(R11),
@@ -475,7 +475,7 @@ describe('checkRulingLabels', () => {
 			]);
 		});
 
-		it.skip('findings follow body order, an undated quote before a dated one', () => {
+		it('findings follow body order, an undated quote before a dated one', () => {
 			const findings = check(
 				['S4b-R99 "x", S4b-R11 (2026-10-05): "Confirm (Recommended)".'],
 				table(R11),
@@ -486,7 +486,7 @@ describe('checkRulingLabels', () => {
 			]);
 		});
 
-		it.skip('a dated quote wrapped, its date on an indented next line → one error', () => {
+		it('a dated quote wrapped, its date on an indented next line → one error', () => {
 			expect(
 				severitiesOf(
 					check(
@@ -497,7 +497,7 @@ describe('checkRulingLabels', () => {
 			).toEqual(['error']);
 		});
 
-		it.skip('a dated quote whose date follows a tab-indented line break → one error', () => {
+		it('a dated quote whose date follows a tab-indented line break → one error', () => {
 			expect(
 				severitiesOf(
 					check(
@@ -508,31 +508,31 @@ describe('checkRulingLabels', () => {
 			).toEqual(['error']);
 		});
 
-		it.skip('a date with no colon after it is not judged', () => {
+		it('a date with no colon after it is not judged', () => {
 			expect(check(['S4b-R11 (2026-10-05) "Wave bar"'], table(R11))).toEqual(
 				[],
 			);
 		});
 
-		it.skip('a date with a space before its colon is not judged', () => {
+		it('a date with a space before its colon is not judged', () => {
 			expect(check(['S4b-R11 (2026-10-05) : "Wave bar"'], table(R11))).toEqual(
 				[],
 			);
 		});
 
-		it.skip('a date after a comma is not judged', () => {
+		it('a date after a comma is not judged', () => {
 			expect(check(['S4b-R11, (2026-10-05): "Wave bar"'], table(R11))).toEqual(
 				[],
 			);
 		});
 
-		it.skip('a date after the run is no part of the quote', () => {
+		it('a date after the run is no part of the quote', () => {
 			expect(
 				check(['S4b-R11 "Confirm (Recommended)" (2026-10-05).'], table(R11)),
 			).toEqual([]);
 		});
 
-		it.skip('a dated finding names the message file and the check, with no line', () => {
+		it('a dated finding names the message file and the check, with no line', () => {
 			expect(check([DATED_R11], null)[1]).toMatchObject({
 				path: MESSAGE_FILE,
 				line: null,
@@ -551,7 +551,7 @@ describe('checkRulingLabels', () => {
 			expect(() => check([], '')).toThrow(/no ruling row/);
 		});
 
-		it.skip('an empty table text throws, a dated quote in the body or not', () => {
+		it('an empty table text throws, a dated quote in the body or not', () => {
 			expect(() => check([DATED_R11], '')).toThrow(/no ruling row/);
 		});
 	});

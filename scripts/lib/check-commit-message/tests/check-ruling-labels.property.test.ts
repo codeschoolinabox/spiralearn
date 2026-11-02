@@ -26,7 +26,7 @@ describe('checkRulingLabels — properties', () => {
 		);
 	});
 
-	it.skip('each dated quote draws exactly one error, table or not', () => {
+	it('each dated quote draws exactly one error, table or not', () => {
 		fc.assert(
 			fc.property(
 				fc.array(
@@ -54,6 +54,43 @@ describe('checkRulingLabels — properties', () => {
 								: null,
 							messageFile: '.git/COMMIT_EDITMSG',
 						}).filter((finding) => finding.severity === 'error'),
+					).toHaveLength(quotes.length);
+				},
+			),
+		);
+	});
+
+	it('each dated quote draws exactly one finding, whether its row matches, differs or is absent', () => {
+		fc.assert(
+			fc.property(
+				fc.array(
+					fc.tuple(
+						fc.integer({ min: 1, max: 999 }),
+						fc.stringMatching(/^[A-Za-z ()]{1,24}$/),
+						fc.constantFrom('match', 'mismatch', 'absent'),
+					),
+					{ minLength: 1, maxLength: 4 },
+				),
+				(quotes) => {
+					const quoted = quotes
+						.map(([number, label]) => `S9-R${number} (2026-10-08): "${label}"`)
+						.join(', ');
+					const rows = quotes.map(
+						([number, label, kind]) =>
+							({
+								match: `| S9-R${number} | an item | "${label}" |`,
+								mismatch: `| S9-R${number} | an item | "another ${label}" |`,
+								absent: '',
+							})[kind],
+					);
+					expect(
+						checkRulingLabels({
+							body: [`Rulings: ${quoted}.`],
+							rulingTableText: ['| S9-R0 | an item | "filler" |', ...rows].join(
+								'\n',
+							),
+							messageFile: '.git/COMMIT_EDITMSG',
+						}),
 					).toHaveLength(quotes.length);
 				},
 			),

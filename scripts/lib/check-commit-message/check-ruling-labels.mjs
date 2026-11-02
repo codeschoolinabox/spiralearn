@@ -85,12 +85,9 @@
 export default function checkRulingLabels(input) {
 	const { body, rulingTableText, messageFile } = input;
 
-	if (rulingTableText === null) {
-		return [createFinding(messageFile, 'advisory', NO_TABLE_MESSAGE)];
-	}
-
-	const labelsById = readRulingTable(rulingTableText);
-	if (labelsById.size === 0) {
+	const labelsById =
+		rulingTableText === null ? null : readRulingTable(rulingTableText);
+	if (labelsById?.size === 0) {
 		throw new Error('the ruling table holds no ruling row');
 	}
 
@@ -98,10 +95,22 @@ export default function checkRulingLabels(input) {
 	// as one run.
 	const quotes = [...body.join(' ').matchAll(RULING_QUOTE)];
 
-	return quotes
-		.map(([, id, run]) => judgeQuote(id, run, labelsById.get(id)))
+	const errors = quotes
+		.map(([, id, date, run]) =>
+			date === undefined
+				? judgeQuote(id, run, labelsById)
+				: refuseDatedQuote(id, labelsById),
+		)
 		.filter((message) => message !== null)
 		.map((message) => createFinding(messageFile, 'error', message));
+
+	if (labelsById === null) {
+		return [
+			createFinding(messageFile, 'advisory', NO_TABLE_MESSAGE),
+			...errors,
+		];
+	}
+	return errors;
 }
 
 const NO_TABLE_MESSAGE =
@@ -112,10 +121,11 @@ const UNESCAPED_PIPE = /(?<!\\)\|/;
 
 const RULING_ID = /^S\d+[a-z]?-R\d+$/;
 
-// A whole-word id; then, optionally, a `,` or ` (YYYY-MM-DD):`; then
-// whitespace and a run between straight double quotes.
+// A whole-word id; then, optionally, a `,` or whitespace and `(YYYY-MM-DD):`
+// (the second capture, set only for a dated quote); then whitespace and a run
+// between straight double quotes (the third capture).
 const RULING_QUOTE =
-	/\b(S\d+[a-z]?-R\d+)(?:,| \(\d{4}-\d{2}-\d{2}\):)?\s+"([^"]*)"/g;
+	/\b(S\d+[a-z]?-R\d+)(?:,|(\s+\(\d{4}-\d{2}-\d{2}\):))?\s+"([^"]*)"/g;
 
 const QUOTED_RUN = /"([^"]*)"/g;
 
@@ -169,12 +179,15 @@ function readLabels(cell) {
 /**
  * @param {string} id
  * @param {string} run The quoted run, without its quote marks.
- * @param {string[] | undefined} labels `undefined` when the table has no
- *   ruling row for the id.
+ * @param {Map<string, string[]> | null} labelsById `null` when no table is
+ *   set, so no quote is judged.
  * @returns {string | null} The error's message; `null` when the run is one of
- *   the labels.
+ *   the labels, or no table is set.
  */
-function judgeQuote(id, run, labels) {
+function judgeQuote(id, run, labelsById) {
+	if (labelsById === null) return null;
+
+	const labels = labelsById.get(id);
 	if (labels === undefined) {
 		return `${id} is not in the ruling table; quote an id the table holds, with its label`;
 	}
@@ -188,8 +201,38 @@ function judgeQuote(id, run, labels) {
 		return null;
 	}
 
-	const choices = labels.map((label) => `"${label}"`).join(', ');
-	return `${id}'s quote is none of its labels; quote one of exactly: ${choices}`;
+	return `${id}'s quote is none of its labels; quote one of exactly: ${quoteAll(labels)}`;
+}
+
+/**
+ * @param {string} id
+ * @param {Map<string, string[]> | null} labelsById `null` when no table is
+ *   set, so the message names no label.
+ * @returns {string} The error's message: the dated form is refused whatever
+ *   its run says.
+ */
+function refuseDatedQuote(id, labelsById) {
+	const refusal = `${id}'s quote carries a date, a refused form; write it ${id} "<label>"`;
+	if (labelsById === null) return refusal;
+
+	const labels = labelsById.get(id);
+	if (labels === undefined) {
+		return `${refusal}; the ruling table has no ruling row for ${id}`;
+	}
+
+	if (labels.length === 0) {
+		return `${refusal}; the row has no label, so put those words elsewhere in the body`;
+	}
+
+	return `${refusal}; quote one of exactly: ${quoteAll(labels)}`;
+}
+
+/**
+ * @param {string[]} labels
+ * @returns {string} Each label in its own double quotes, comma-separated.
+ */
+function quoteAll(labels) {
+	return labels.map((label) => `"${label}"`).join(', ');
 }
 
 /**

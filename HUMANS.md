@@ -512,11 +512,7 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
   recording a file prettier would reformat or cannot parse; commit-msg blocks
   what
   [the `commit` skill § Messages and bodies](./.claude/skills/commit/SKILL.md#messages-and-bodies)
-  lists — among them a commit that removes a `// PINNED(<the rule>)` marker
-  unless its body carries `pin-change: <your sign-off, cited>`; merges and
-  reverts pass every check. The agent writes that line, so each one is a claim
-  of YOUR sign-off; list them with
-  `git log -E --grep='^[[:space:]]*pin-change:'`. Tested by
+  lists; merges and reverts pass every check. Tested by
   `npm run test:unit scripts/` (unit and temp-repo integration suites).
 - **`/btw` (`Cmd+;`)** — side-question overlay that does NOT enter the
   conversation context; use it for questions that don't need to steer the
@@ -632,16 +628,14 @@ agent claims things are done; you verify they actually are.
   tag itself ([DEV.md § Sourced claims](./DEV.md#sourced-claims)). The dangerous
   ones do not sound uncertain; they sound settled. "Which command?" costs you
   four words.
-- **"You ruled X" with no citation is the other tell.** Rulings live in
-  `PINNED(...)` beside the assertion they settle — the rule there, its sign-off
-  in the commits that wrote that line — or in the commit body that applied a
-  rule — in a module's docs or code, or in a governance document (a skill's or
-  an agent definition's reason is under
+- **"You ruled X" with no citation is the other tell.** Rulings live in the
+  commit body that applied a rule — in a module's docs or code, or in a
+  governance document (a skill's or an agent definition's reason is under
   [§ Governance rationale](#governance-rationale))
   ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)); a governance
   document other than this file sheds a dated `(human ruling YYYY-MM-DD)` line
-  the next time a commit changes it. Two greps find the working-tree ones,
-  `git grep -n 'human ruling'` and `git grep -n 'PINNED('`;
+  the next time a commit changes it. A grep finds the working-tree ones,
+  `git grep -n 'human ruling'`;
   `git log --follow -G '<a few words of the rule, from one line, with no quote mark or regex metacharacter>' -p -- <file>`
   finds the commits behind the rest;
   `git log -F --grep '<a ruling's id, or a fragment of its label from one body line, with no quote mark>'`
@@ -845,7 +839,7 @@ nothing here is an agent instruction, and "not yet ruled:" marks the agent's own
 readings. Which ruling a rule rests on is in git, not here — its id and label in
 the commit that landed the rule, or, for a rule moved into a skill from DEV.md,
 in DEV.md's history, or in an earlier revision of this file. This section is the
-third home [DEV.md § Ruling provenance](./DEV.md#ruling-provenance) names, and
+second home [DEV.md § Ruling provenance](./DEV.md#ruling-provenance) names, and
 that section gives the lookups.
 
 ### lossless-editing
@@ -1489,10 +1483,13 @@ inline `export default function`) lets a reader predict where things are.
 
 - [No Comments in Tests](./.claude/skills/conventions/testing.md#no-comments-in-tests):
   test names and describe blocks are the documentation, so the exceptions are
-  the comments a test cannot replace — the `PINNED` marker the pin check counts,
-  a hazard-context header recording why a file exists when its rows cannot say
-  it, and a WHY comment carrying a constraint no assertion states. How you work
-  with it: a comment in a test that is none of the three is a review finding.
+  the comments a test cannot replace — a hazard-context header recording why a
+  file exists when its rows cannot say it, and a WHY comment carrying a
+  constraint no assertion states; a `PINNED(` comment left from the retired
+  convention is let stand, because PINNED cost review rounds and questions to
+  you out of proportion to what it caught (your rule, S4b-R338 "retire pinned? …
+  we're looking for fast and good enough"). How you work with it: a comment in a
+  test that is none of the two, and no leftover `PINNED(`, is a review finding.
 - [One test file per test type](./.claude/skills/conventions/testing.md#one-test-file-per-test-type):
   one file per kind of test because, in your words, "this would make it easy to
   detect which level was used to build something". The files present — with the

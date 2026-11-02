@@ -482,13 +482,8 @@ AR, or a prior decision settled anything, produce the record. The citation is
 the ruling's existence proof, not its footnote — a ruling you cannot locate in
 one command is one you are inventing. Say so and ask.
 
-Three homes already exist; **add no new file**:
+Two homes already exist; **add no new file**:
 
-- `PINNED(<the rule>)` beside a settled test assertion, defended by the
-  commit-msg hook's pin check — see
-  [§ Pinned expectations](#pinned-expectations). The marker states the rule; who
-  settled it, and when, is in the commits that wrote that line — a body or a
-  diff.
 - > **Superseded for all work** in what a body carries: a ruling's id and its
   > label, `<id> "<label>"` — the label is the human's answer verbatim, checked
   > by the commit-msg hook where `GOVERNANCE_RULINGS_TABLE` names the table, and
@@ -502,7 +497,7 @@ Three homes already exist; **add no new file**:
   code comment — and for a rule in a governance document (the list closes
   [§ No task references in module docs or code](#no-task-references-in-module-docs-or-code))
   other than HUMANS.md, which keeps the human's words where they are the reason
-  (the third home) and whose own rulings are in the commit body too. The
+  (the second home) and whose own rulings are in the commit body too. The
   document states the rule and — but for a skill or an agent definition, whose
   reason is in HUMANS.md — why it is the right choice; the commit body carries
   the ruling's id and label
@@ -555,13 +550,12 @@ Three homes already exist; **add no new file**:
   this shape takes it when it is next edited.
 
 `git grep -n 'human ruling' -- DEV.md 'AGENTS*.md' CLAUDE.md CONTRIBUTING.md CODE-OF-CONDUCT.md .claude`
-and `git grep -n 'PINNED('` are the two working-tree lookups: the first lists
-the citations a governance document has not yet shed, beside the passages that
-only name the phrase — run without its paths it also lists the module docs and
-code a touch has not yet cleaned, HUMANS.md and plan artifacts — and the second
-a settled assertion. A ruling behind a module's documentation or code, behind a
-pinned marker, or behind a rule in any governance document, is found from the
-rule's own words in the file it governs:
+is the working-tree lookup: it lists the citations a governance document has not
+yet shed, beside the passages that only name the phrase — run without its paths
+it also lists the module docs and code a touch has not yet cleaned, HUMANS.md
+and plan artifacts. A ruling behind a module's documentation or code, or behind
+a rule in any governance document, is found from the rule's own words in the
+file it governs:
 `git log --follow -G '<a few words of the rule, from one line, with no quote mark or regex metacharacter>' -p -- <file>`
 lists every commit that changed a line carrying them, across renames — the
 oldest wrote the line — the rule itself, the move that brought it in, or the
@@ -580,10 +574,10 @@ knowing which commit to open.
 
 **Record on confirmation, not eventually.** The read half of this rule is
 useless without the write half: when the human confirms a ruling, write it into
-one of the three homes **in the same turn**, and state it in that turn's commit
-body. A rule that says "grep the homes, and finding nothing means you invented
-it" degrades into a near-always-fail gate agents learn to route around, unless
-the corpus actually accumulates. A ruling that lives only in a plan file under
+one of the homes **in the same turn**, and state it in that turn's commit body.
+A rule that says "grep the homes, and finding nothing means you invented it"
+degrades into a near-always-fail gate agents learn to route around, unless the
+corpus actually accumulates. A ruling that lives only in a plan file under
 `~/.claude/plans/` does not exist — `git grep` cannot see it. A ruling recorded
 only in a commit body, with its rule absent from the document it governs, is
 findable but not readable where it binds: the document states the rule, the body
@@ -607,11 +601,10 @@ with no task reference; a rename or move that leaves the content unchanged is
 not a touch. Each reason a reference carried stays, in the present tense and in
 its own words where they stand alone; the who, the when and the task go. Whose
 decision a thing is — "the human's", "an agent never …" — is a standing rule,
-not history, and stays. A pinned marker is reworded to the rule alone, never
-removed ([§ Pinned expectations](#pinned-expectations)). A file nobody touches
-keeps its references until someone does — the human's accepted risk. The plan
-file lists the removals once per file, as a class — the rule requiring them and
-the file — and the diff is the item list
+not history, and stays. A file nobody touches keeps its references until someone
+does — the human's accepted risk. The plan file lists the removals once per
+file, as a class — the rule requiring them and the file — and the diff is the
+item list
 ([the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline));
 the `-G` lookup in [§ Ruling provenance](#ruling-provenance) finds the commits
 behind a line, and `git log --follow -p -S 'human ruling' -- <file>` lists every
@@ -1085,52 +1078,10 @@ per-commit gate once the lint debt clears.
 
 #### Pinned expectations
 
-A settled test expectation — one an AR PAUSE or a human ruling decided — carries
-its rule with it:
-
-```ts
-// PINNED(duplicate rows must never silently overwrite)
-```
-
-on the line above the settled assertion. The obligation: **never invert a pinned
-expectation without human sign-off** — a commit that removes one carries a body
-line `pin-change: <the human's sign-off, cited>`, which the commit-msg hook
-requires
-([scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker)).
-Inventory, zero rot: `git grep -n "// PINNED" -- "*.test.ts" "*.test.tsx"`.
-Python suites use a `# PINNED(<the rule>)` analog — convention-only: it sits
-outside the inventory one-liner and the commit-msg hook's pin check, so
-reviewers alone hold it. Honest limit, stated: coverage equals seeding
-discipline — plant a pin at every AR PAUSE resolution and human ruling, and
-never bulk-sweep pins onto expectations nobody ruled on. Disambiguation:
-elsewhere in this file "pin" means a _model pin_
-([§ Sub-model dispatch](#sub-model-dispatch)); a pinned expectation is a
-different concept — a test-level ruling marker.
-
-**A marker cites what a reader can grep TODAY**. The reason inside the
-parentheses states the rule the assertion answers to, in enough words to stand
-alone; a pointer to a document, an increment id, or a review round is not a
-citation, because the reader in front of the assertion cannot resolve it. Name
-the rule alone — not its date, its review or the file: who settled it and when
-is in the commits that wrote the marker's line, a body or a diff —
-`git log --follow -G '<a few words of the rule, from one line, with no quote mark or regex metacharacter>' -p -- <test file>`.
-A marker in the older form, `PINNED(AR-4 2026-07-29: …)`, is reworded to the
-rule alone when its file is touched
-([§ No task references in module docs or code](#no-task-references-in-module-docs-or-code));
-the pin check counts a reworded marker as one removed and one added, so a
-rewording that keeps the rule and the assertion below it unchanged owes no
-`pin-change:` line; one that changes either is an inversion and owes it.
-
-**The pin check guards removal; plant pins again**: no guard-down period bars a
-new marker, since the hook that had one is gone. A commit that removes a marker
-is blocked unless its body carries `pin-change:`; an assertion inverted under a
-marker kept verbatim passes the check, and reviewers hold it. What else it
-counts and misses — a moved or reworded marker, a removal offset by one added
-elsewhere, an amend, a commit whose hooks were skipped, and whether the cited
-sign-off exists — is stated in
-[scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker).
-The sign-off obligation is a rule about inverting a ruling, not a property of
-any hook, and binds whether or not anything mechanical is watching.
+Retired — the human's rule. A `// PINNED(<the rule>)` or `# PINNED(<the rule>)`
+comment left in a test is an ordinary comment: nothing reads, counts or guards
+it, no commit owes a sign-off line for removing or inverting one, and none is
+planted.
 
 #### Triangulation
 

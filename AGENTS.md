@@ -29,9 +29,9 @@ its own commits — the session's SHA list, kept in its plan or handoff:
 `git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md` (the
 whole list if there is no mark). A peer session's governance commit is not on
 that list; that gap stays open. [`DEV.md`](./DEV.md) is the canonical reference
-for pinned expectations and Fake It, sub-model dispatch and linting, read by
-section on demand. `HUMANS.md` is the human collaborator's manual; it contains
-no agent instructions.
+for Fake It, sub-model dispatch and linting, read by section on demand.
+`HUMANS.md` is the human collaborator's manual; it contains no agent
+instructions.
 
 "Orchestrator" here is a _session role_: whichever session is currently fanning
 work out to worker subagents, which any agent can occupy for a small fan-out,
@@ -204,7 +204,7 @@ it.
 | move, split or rewrite a document                                          | [the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md)                                                                                                                                                                                                                                                                                                                             |
 | work with Aran instrumentation                                             | [the `aran-weaving` skill](./.claude/skills/aran-weaving/SKILL.md)                                                                                                                                                                                                                                                                                                                                     |
 | lint or format, or run a per-file checkpoint                               | [DEV.md § Linting Conventions](./DEV.md#linting-conventions)                                                                                                                                                                                                                                                                                                                                           |
-| write a pinned expectation, or Fake It                                     | [DEV.md § Testing Strategy](./DEV.md#testing-strategy)                                                                                                                                                                                                                                                                                                                                                 |
+| Fake It                                                                    | [DEV.md § Testing Strategy](./DEV.md#testing-strategy)                                                                                                                                                                                                                                                                                                                                                 |
 | write a claim about repo state                                             | [DEV.md § Sourced claims](./DEV.md#sourced-claims)                                                                                                                                                                                                                                                                                                                                                     |
 | decide what goes in docs, plans or handoffs                                | [DEV.md § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs)                                                                                                                                                                                                                                                                                                   |
 | pick a model, or name a downgrade                                          | [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)                                                                                                                                                                                                                                                                                                                                             |
@@ -734,8 +734,8 @@ never arises from the agent skipping ceremony on its own assessment.
 
 ## References
 
-- [DEV.md](./DEV.md) — pinned expectations and Fake It, sub-model dispatch,
-  linting, and the reference sections the index above names
+- [DEV.md](./DEV.md) — Fake It, sub-model dispatch, linting, and the reference
+  sections the index above names
 - `.claude/skills/` — the `adversarial-review`, `aran-weaving`, `commit`,
   `conventions`, `fanout`, `handoff`, `lossless-editing`, `one-shot` and
   `phase-0` skills

@@ -7,13 +7,9 @@ the tracked configuration inventoried in [../README.md](../README.md). One
 design principle: **mechanise intent-independent command shape; leave intent to
 the reviewers.** Architecture and constraints: [DOCS.md](./DOCS.md).
 
-Current occupants: **the governance-guard and the governance-advisory**. The
-pinned-guard (an ask-only PreToolUse Edit|Write hook) was retired 2026-09-28:
-pinned expectations are defended by the commit-msg hook's pin check
-([scripts/README.md § Commit-message checker](../../scripts/README.md#commit-message-checker)).
-Later tool hooks add their glossary and protocol deltas to this README — and
-their sketch amendments to DOCS.md — at their own gates, under their own
-reviews.
+Current occupants: **the governance-guard and the governance-advisory**. Later
+tool hooks add their glossary and protocol deltas to this README — and their
+sketch amendments to DOCS.md — at their own gates, under their own reviews.
 
 ## Ubiquitous language
 
@@ -65,8 +61,8 @@ reviews.
 - **invisible character** — a code point that changes how text displays, or
   takes no space, without being seen: the bidi controls U+061C, U+200E, U+200F,
   U+202A–U+202E and U+2066–U+2069; the zero-width U+200B–U+200D, U+2060 and
-  U+FEFF; the separators U+2028 and U+2029 (S4b-R256). A U+200D inside an emoji
-  ZWJ sequence (🧑‍💻) is part of the emoji and is not one; the exact rule is in
+  U+FEFF; the separators U+2028 and U+2029. A U+200D inside an emoji ZWJ
+  sequence (🧑‍💻) is part of the emoji and is not one; the exact rule is in
   `invisible_characters.py`'s `find_invisible`. The set and that rule have one
   owner, `invisible_characters.py`, which both hooks import.
 - **decoded escape** — how invisible characters reach a file or a command: a
@@ -90,9 +86,8 @@ reviews.
 - **pin** — elsewhere in this repo "pin" means a _model pin_, the `model:` key
   of an agent definition
   ([the `reviewer`'s § Report](../agents/reviewer.md#report): "This review
-  carries no model pin"). The test-expectation `PINNED` marker is a different
-  concept, defended at commit time by the commit-msg hook's pin check, not by a
-  tool hook.
+  carries no model pin"). A `PINNED(` comment left in a test is a different
+  thing, an ordinary comment.
 
 **Collision criterion** (applies to every future glossary in this layer):
 governance-context collisions are renamed or disambiguated (`reason`, not the AR
@@ -166,12 +161,12 @@ construction: it emits only `context` and `silence` — NEVER a deny. Two
 independent relays share one `hookSpecificOutput.additionalContext`:
 
 1. **Invisible characters**, after every Edit or Write, whatever the path — in
-   this repository or outside it, plan and memory files included (S4b-R257): it
-   reads the written file from disk and lists the position of each invisible
-   character in it, with the surviving forms to write instead. It reads only a
-   regular file of at most 1 MiB that decodes as UTF-8 and holds no NUL byte;
-   anything else is silence. It reports positions, never the file's text, and it
-   reports characters that were in the file before the write too.
+   this repository or outside it, plan and memory files included: it reads the
+   written file from disk and lists the position of each invisible character in
+   it, with the surviving forms to write instead. It reads only a regular file
+   of at most 1 MiB that decodes as UTF-8 and holds no NUL byte; anything else
+   is silence. It reports positions, never the file's text, and it reports
+   characters that were in the file before the write too.
 2. **Governance findings**, on an edit to a governance-corpus document: it runs
    the governance checker and relays only the edited document's findings. A
    finding that quotes the document can carry an invisible character back; relay

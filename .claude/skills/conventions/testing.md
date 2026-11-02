@@ -2,9 +2,7 @@
 
 How tests are organised, named and written here. Triangulation and ZOMBIES
 sequencing, which shape the suite Phase 0 writes, are in
-[the `phase-0` skill § Writing the test suite](../phase-0/SKILL.md#writing-the-test-suite);
-pinned expectations are in
-[DEV.md § Pinned expectations](../../../DEV.md#pinned-expectations).
+[the `phase-0` skill § Writing the test suite](../phase-0/SKILL.md#writing-the-test-suite).
 
 ## Test Organization
 
@@ -178,13 +176,11 @@ it.each([
 
 ### No Comments in Tests
 
-Test names and describe blocks are executable documentation. Three sanctioned
-exceptions — the first machine-checked:
+Test names and describe blocks are executable documentation. Two sanctioned
+exceptions; a `PINNED(<the rule>)` comment, `//` or `#`, left from a retired
+convention ([DEV.md § Pinned expectations](../../../DEV.md#pinned-expectations))
+is let stand, and is no finding — the human's rule:
 
-- **The `// PINNED(<the rule>)` marker**
-  ([DEV.md § Pinned expectations](../../../DEV.md#pinned-expectations)) — a
-  settled-expectation marker the commit-msg hook's pin check counts, not
-  commentary.
 - **A hazard-context header** — a module-scope header comment placed above the
   construct it explains (the mock, the guard, the `describe`), on a test file
   whose method or existence is not readable from its rows alone (a mock-forced

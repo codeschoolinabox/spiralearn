@@ -60,6 +60,8 @@
  * - **Any error it did not expect** — exit 1, its message as the cause.
  *
  * @remarks No property tests: I/O glue.
+ * @remarks No Stryker: it runs only as a child process of its process tests,
+ *   which are its check; no unit test reaches it.
  */
 
 import { spawnSync } from 'node:child_process';

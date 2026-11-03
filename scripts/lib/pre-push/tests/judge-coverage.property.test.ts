@@ -32,7 +32,6 @@ function commitsArbitrary() {
 								level: fc.constantFrom('off', 'diff', 'trace'),
 							}),
 						),
-						securityLines: fc.constant([]),
 						trigger: fc.oneof(
 							fc.constant({ result: { reasons: [], governanceDocuments: [] } }),
 							fc.constant({ cause: 'unreadable' }),
@@ -57,7 +56,7 @@ function commitsArbitrary() {
 }
 
 describe('judgeCoverage', () => {
-	it.skip('gives each commit one status, the counts summing to the commits', () => {
+	it('gives each commit one status, the counts summing to the commits', () => {
 		fc.assert(
 			fc.property(commitsArbitrary(), (commits) => {
 				const { counts } = judge(commits);
@@ -89,7 +88,7 @@ describe('judgeCoverage', () => {
 			}),
 		);
 	});
-	it.skip('owes every one-parent commit at diff or trace, at its level', () => {
+	it('owes every one-parent commit at diff or trace, at its level', () => {
 		fc.assert(
 			fc.property(
 				commitsArbitrary(),

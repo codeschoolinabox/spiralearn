@@ -9,13 +9,13 @@ describe('judgeCoverage', () => {
 			expect(judgeCoverage([]).commits).toEqual([]);
 		});
 
-		it.skip('the result holds the commits and the counts, nothing else', () => {
+		it('the result holds the commits and the counts, nothing else', () => {
 			expect(
 				Object.keys(judgeCoverage([commit(A, { level: 'trace' })])).sort(),
 			).toEqual(['commits', 'counts']);
 		});
 
-		it.skip('no commits → every count zero', () => {
+		it('no commits → every count zero', () => {
 			expect(judgeCoverage([]).counts).toEqual({
 				unlisted: 0,
 				listed: 0,
@@ -144,7 +144,7 @@ describe('judgeCoverage', () => {
 	});
 
 	describe('counts and order', () => {
-		it.skip('counts each status', () => {
+		it('counts each status', () => {
 			expect(
 				judgeCoverage([
 					commit(A, { level: 'off' }),
@@ -153,6 +153,16 @@ describe('judgeCoverage', () => {
 					commit(D, { level: 'trace' }),
 				]).counts,
 			).toEqual({ unlisted: 1, listed: 1, owed: 2 });
+		});
+
+		it('counts one owed commit among two unlisted ones', () => {
+			expect(
+				judgeCoverage([
+					commit(A, { level: 'off' }),
+					commit(B, { level: 'off' }),
+					commit(C, { level: 'diff' }),
+				]).counts,
+			).toEqual({ unlisted: 2, listed: 0, owed: 1 });
 		});
 
 		it('keeps the commits in the order given', () => {
@@ -214,7 +224,6 @@ function commit(
 		subject: `subject ${sha[0]}`,
 		parents: [P],
 		dials: { kind: 'level', level: options.level },
-		securityLines: [],
 		trigger:
 			options.trigger ??
 			(options.level === 'off'

@@ -568,7 +568,7 @@ names what it covered: a commit's own pass names that commit; a session's review
 names its SHAs one by one, or as a range only where the range holds no other
 work's commits. A commit made before `9487853f` may carry its own pass line, or
 be named by another body's line, in its body; that line stays its record, read
-by hand.
+by hand, the human's rule.
 
 Before the human is told a branch is ready to push, the author takes the base —
 `git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}'`, or
@@ -594,14 +594,14 @@ other SHA — a `ceremony:` key on its settings line, or no settings line — is
 listed for the human. The coverage check's verdict, and the lines of the reviews
 it runs, go in the message that tells the human the branch is ready and in the
 session plan's ledger. `npm run check:push-coverage` lists what this coverage
-check owes from the settings lines alone
+check owes from the settings lines alone, the human's rule
 ([scripts/README.md § Push coverage check](../../../scripts/README.md#push-coverage-check)):
-it lists as owed every one-parent commit whose settings line reads `diff` or
-`trace` — a pre-`9487853f` body's own line read by hand, the human's rule — and
-the author runs it by hand — no git hook runs it — and checks itself what it
-does not read: the ledgers' security review lines, a pre-`9487853f` body's own
-line, a session's SHA list, a ruling that changed a level; nothing beyond the
-opener above ties a pass's line to the content committed.
+each commit's status — owed, listed or unlisted — follows the rules
+`scripts/lib/pre-push/judge-coverage.mjs`'s JSDoc gives, and the author runs it
+by hand — no git hook runs it — and checks itself what it does not read: the
+ledgers' security review lines, a pre-`9487853f` body's own line, a session's
+SHA list, a ruling that changed a level; nothing beyond the opener above ties a
+pass's line to the content committed.
 
 Not yet closed — the push coverage check closes none of these (the trigger
 script's own list,

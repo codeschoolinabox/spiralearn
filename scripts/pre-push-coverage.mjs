@@ -2,9 +2,9 @@
 /**
  * The push coverage check's thin entry (scripts/DOCS.md § Push coverage
  * check): Arguments → Inspect → Read commits → Trigger → Judge → Report. Every git
- * touch lives here; the pure functions live in lib/pre-push/, and a message
- * and a commit change are read by the commit-message checker's and the
- * security trigger's own functions, one way. Run as
+ * touch lives here; the pure functions live in lib/pre-push/, a message is
+ * read by lib/check-commit-message/'s cleaning and settings-line finder, and a
+ * commit change by the security trigger's own functions, one way. Run as
  * `node scripts/pre-push-coverage.mjs`, before a push.
  *
  * The wiring, exactly:
@@ -40,9 +40,9 @@
  *   oldest first, parents before their children.
  * - **Read commits** — for each SHA, `git cat-file commit <sha>` (never `git
  *   log` or `git show`, which can start a signature check), then
- *   `parseCommitObject`; `cleanMessage(rawMessage)` (the commit-message
- *   checker's); `readCommitDials(body)` and `readSecurityLines(body)`; the
- *   subject is `subjectLines[0]`, or the empty string when there is none. A
+ *   `parseCommitObject`; `cleanMessage(rawMessage)`; `readCommitDials(body)`
+ *   — no other line of the body is read; the subject is `subjectLines[0]`, or
+ *   the empty string when there is none. A
  *   commit that cannot be read or parsed fails closed, exit 1.
  * - **Trigger** — for each commit with one parent or none whose dials are
  *   `{ kind: 'level', level: 'off' }`: `judgeTrigger(readChange({ kind:

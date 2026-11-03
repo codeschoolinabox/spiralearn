@@ -77,7 +77,7 @@ describe('readCommitDials', () => {
 			).toEqual({ kind: 'several' });
 		});
 
-		it("two work: lines in one paragraph, only the second complete → the hook's one line, its level (merge blocker (a))", () => {
+		it('two work: lines in one paragraph, only the second complete → one line, its level', () => {
 			expect(
 				readCommitDials([
 					'work: draft · twin-doc: none',
@@ -86,7 +86,7 @@ describe('readCommitDials', () => {
 			).toEqual({ kind: 'level', level: 'trace' });
 		});
 
-		it("an unfinished work: line with a security key, then a complete one in its paragraph → the hook's level read over both, the key twice: no-level (merge blocker (a))", () => {
+		it('an unfinished work: line with a security key, then a complete one in its paragraph → the level read over both, the key twice: no-level', () => {
 			expect(
 				readCommitDials([
 					'work: draft · twin-doc: none · security: trace',
@@ -95,7 +95,7 @@ describe('readCommitDials', () => {
 			).toEqual({ kind: 'no-level' });
 		});
 
-		it("an unfinished work: line with a ceremony key, then a complete one in its paragraph → the counted line's reading, not retired (merge blocker (a))", () => {
+		it("an unfinished work: line with a ceremony key, then a complete one in its paragraph → the counted line's reading, not retired", () => {
 			expect(
 				readCommitDials([
 					'work: draft · twin-doc: none · ceremony: full',

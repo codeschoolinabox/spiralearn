@@ -210,8 +210,9 @@ verdict; an edit after it goes back to that reviewer
   added "the human's" sign against its ruling. The commit message is not
   reviewed and no finding is raised on it — the human's exemption — and the plan
   file's list of what was dropped is read in its place.
-- Nothing elsewhere goes false on the day the commit lands, and a rule amendment
-  is alone in its commit.
+- Nothing elsewhere goes false on the day the commit lands — the workflow map in
+  [HUMANS.md](../../../HUMANS.md#the-workflow-as-a-map) included — and a rule
+  amendment is alone in its commit.
 
 ## 7. Transport
 

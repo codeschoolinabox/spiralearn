@@ -451,10 +451,15 @@ is `off` by default, your rule, since automated reviews were "burning a lot of
 tokens+time for little benefit", while the per-commit trigger runs on every
 commit; a commit before `9487853f` keeps its body's security lines as its
 record, read by hand: S4b-R339 "Old bodies stay the record (Recommended)".
-Yours: a PAUSE; the `review` and `security` dials. Not yet ruled: the trigger's
-lists of paths, keys, sinks and sources, and the gaps it leaves; the fix-round
-and fix-only boundaries; the review line's and the `signal:` line's forms; the
-sweep's items beyond the five ruled; a split review's merge order.
+[Checklist 6](./.claude/skills/adversarial-review/checklists.md#6-docs-and-governance)
+holds [the map](#the-workflow-as-a-map) true, so a docs or governance commit
+that changes a step fixes the map with it — a map nobody checks drifts: S4b-R330
+"HUMANS.md chart, S10g (Recommended)" and S4b-R359 "Spine of the rewrite
+(Recommended)". Yours: a PAUSE; the `review` and `security` dials. Not yet
+ruled: the trigger's lists of paths, keys, sinks and sources, and the gaps it
+leaves; the fix-round and fix-only boundaries; the review line's and the
+`signal:` line's forms; the sweep's items beyond the five ruled; a split
+review's merge order.
 
 ### reviewer
 

@@ -23,11 +23,7 @@ import {
 import { devNull, tmpdir } from 'node:os';
 import path from 'node:path';
 
-export type HookName =
-	| 'pre-commit'
-	| 'pre-merge-commit'
-	| 'commit-msg'
-	| 'pre-push';
+export type HookName = 'pre-commit' | 'pre-merge-commit' | 'pre-push';
 
 export type TempRepo = {
 	root: string;
@@ -191,9 +187,8 @@ function run(
 // inherits GIT_DIR / GIT_INDEX_FILE / GIT_WORK_TREE, which would point the
 // throwaway git at this repository; the config and pathspec variables would
 // reshape its output. The two hook-control variables go so a case sets them
-// deliberately or not at all, and so do `GOVERNANCE_RULINGS_TABLE`, which the
-// commit-message checker reads, and `CI`, dropped defensively: a run under CI,
-// or with the table set, must not change what any case judges.
+// deliberately or not at all, and so does `CI`, dropped defensively: a run
+// under CI must not change what any case judges.
 export function isolatedEnvironment(repo: TempRepo): NodeJS.ProcessEnv {
 	const inherited = Object.fromEntries(
 		Object.entries(process.env).filter(([name]) => isInheritable(name)),
@@ -217,14 +212,7 @@ export function isolatedEnvironment(repo: TempRepo): NodeJS.ProcessEnv {
 }
 
 function isInheritable(name: string): boolean {
-	const dropped = [
-		'HUSKY',
-		'SKIP_GOVERNANCE_HOOKS',
-		'EDITOR',
-		'VISUAL',
-		'CI',
-		'GOVERNANCE_RULINGS_TABLE',
-	];
+	const dropped = ['HUSKY', 'SKIP_GOVERNANCE_HOOKS', 'EDITOR', 'VISUAL', 'CI'];
 	return !name.startsWith('GIT_') && !dropped.includes(name);
 }
 
@@ -235,6 +223,5 @@ function scriptsDirectory(): string {
 const ENTRY_BY_HOOK: Record<HookName, string> = {
 	'pre-commit': 'check-staged-format.mjs',
 	'pre-merge-commit': 'check-staged-format.mjs',
-	'commit-msg': 'check-commit-message.mjs',
 	'pre-push': 'pre-push.mjs',
 };

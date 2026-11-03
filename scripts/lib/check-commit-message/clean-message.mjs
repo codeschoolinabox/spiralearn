@@ -1,7 +1,7 @@
 /**
  * The push coverage check's cleaning of a commit's raw message
- * (scripts/README.md § Push coverage check): the message file becomes the
- * message. Every line starting with `#` is dropped, and so are the scissors
+ * (scripts/README.md § Push coverage check): a commit's raw message becomes
+ * the message. Every line starting with `#` is dropped, and so are the scissors
  * line and everything below it; the first non-blank paragraph is the subject,
  * and every line after it the body. The subject is handed back twice: joined
  * with single spaces, and as its paragraph's lines, as written
@@ -12,7 +12,7 @@
  */
 
 /**
- * @param {string} text The message file's content.
+ * @param {string} text A commit's raw message.
  * @returns {CommitMessage}
  */
 export default function cleanMessage(text) {

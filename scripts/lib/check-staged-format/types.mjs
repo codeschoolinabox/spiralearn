@@ -1,10 +1,8 @@
 /**
  * Single typedef home for the staged-format checker's bounded context (see
- * scripts/DOCS.md § Staged-format checker), and for the hook-index reading
- * both git-hook checkers share: this module owns that reading, so the
- * commit-message checker imports `ChangedPath` from here, and `Severity`, which
- * both git-hook checkers share so they report in one vocabulary — never
- * redeclares them.
+ * scripts/DOCS.md § Staged-format checker): this module owns the hook-index
+ * reading and its `ChangedPath`, and `Severity`, the vocabulary its findings
+ * report in.
  *
  * @typedef {object} ListedSide One side of a changed path, as git's listing
  *   writes it.

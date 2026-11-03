@@ -1,6 +1,6 @@
 /**
- * The Read phase — the other half of the hook-index reading both git-hook
- * checkers share (scripts/DOCS.md § Staged-format checker): one blob from the
+ * The Read phase — the other half of the staged-format checker's hook-index
+ * reading (scripts/DOCS.md § Staged-format checker): one blob from the
  * object store by its object name, never from the working tree. Covered by
  * the integration tests in `scripts/tests/`.
  */

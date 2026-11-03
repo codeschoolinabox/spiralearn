@@ -13,7 +13,6 @@
 		"typecheck:scripts": "tsc --noEmit -p tsconfig.scripts.json",
 		"check:governance": "node scripts/check-governance.mjs",
 		"check:staged-format": "node scripts/check-staged-format.mjs",
-		"check:commit-message": "node scripts/check-commit-message.mjs",
 		"check:security-trigger": "node scripts/security-trigger.mjs",
 		"check:merge": "node scripts/check-merge.mjs",
 		"check:push-coverage": "node scripts/pre-push-coverage.mjs",

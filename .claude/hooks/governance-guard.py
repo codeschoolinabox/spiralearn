@@ -561,10 +561,9 @@ def judge_hook_bypass(tokens):
     return [
         "[hook-bypass] "
         + ", ".join(found)
-        + " skips the git hooks — pre-commit's format check and commit-msg's "
-        "settings-line and pin checks. They judge only your commit's own "
-        "blobs and message and write nothing, so a peer's staged work is safe: commit "
-        "through them and fix what they report. SKIP_GOVERNANCE_HOOKS=1 is "
+        + " skips the git hooks — pre-commit's format check. It judges only "
+        "your commit's own blobs and writes nothing, so a peer's staged work is safe: commit "
+        "through it and fix what it reports. SKIP_GOVERNANCE_HOOKS=1 is "
         "the human's bypass — blocked on something you cannot fix in your "
         "own files, stop and report. Run the same commit without the "
         "bypass. " + CORRECTED_FORM

@@ -14,11 +14,11 @@ shared leaf. Ubiquitous language lives in
 `lib/shared/types.mjs` (the single typedef home for this folder — the changed
 file and the added line; the security trigger's typedef home names them through
 JSDoc imports, never redeclares them). It imports nothing from the governance
-checker, the commit-message checker, the security trigger, the merge check or
-the push coverage check; the governance checker and the security trigger import
-both its steps, and the commit-message checker, the merge check and the push
-coverage check its escape step, all one way. Its one import is the staged-format
-checker's parse of git's raw listing, one way, which imports nothing back.
+checker, the security trigger, the merge check or the push coverage check; the
+governance checker and the security trigger import both its steps, and the merge
+check and the push coverage check its escape step, all one way. Its one import
+is the staged-format checker's parse of git's raw listing, one way, which
+imports nothing back.
 
 ### Constraints
 
@@ -567,8 +567,8 @@ they are, judged from the hook index by the checker's one check, the commit-blob
 check. Ubiquitous language and boundary live in
 [README.md § Staged-format checker](./README.md#staged-format-checker); typedefs
 live in `lib/check-staged-format/types.mjs`, which also holds the types the
-hook-index reading hands out and the severity both git-hook checkers report in,
-since this module owns that reading.
+hook-index reading hands out and the severity its findings report in, since this
+module owns that reading.
 
 ### Phases
 
@@ -634,8 +634,7 @@ commit with its cause (exit 1). The diagram draws the data path only.
   checker cannot finish.
 - Each blob is judged whole. `unparseable` is an `error`, never read as
   formatted.
-- The hook-index reading (the List and Read phases) is owned here, and the
-  commit-message checker uses it one way; nothing here reads from that module.
+- The hook-index reading (the List and Read phases) is owned here.
 - The hook-index reading's two git-touching functions are the only non-entry
   code that starts a process; they are exercised by the integration tests in
   `scripts/tests/`, not by the pure-layer tests. No test imports an entry — an
@@ -649,159 +648,11 @@ commit with its cause (exit 1). The diagram draws the data path only.
 - Fixing formatting — the committer runs prettier.
 - Lint — the per-file checkpoints and `npm run validate` own it.
 - Choosing which paths a commit records — the pathspec discipline does.
-- The commit message — the commit-message checker's.
+- The commit message — no hook checks it.
 - Who may set the bypass or skip the git hooks — the Git Policy's and the repo
   guard's.
 - When the checker runs — husky's registration of the pre-commit and
   pre-merge-commit hooks.
-
-## Commit-message checker
-
-Bounded context: whether a commit message carries its settings line and stays
-under the word ceiling, whether a commit that removes pin markers names the
-ruling that allows it, whether each ruling the body quotes carries its label
-verbatim, and whether a body carries the review and pass lines it owes.
-Ubiquitous language, the recognition contract and the boundary live in
-[README.md § Commit-message checker](./README.md#commit-message-checker);
-typedefs live in `lib/check-commit-message/types.mjs`, which imports the
-hook-index reading's types and the shared severity from the staged-format
-checker's, and the trigger result from the security trigger's.
-
-### Phases
-
-1. **Gate** — the bypass, as in the staged-format checker; fails closed from
-   here on.
-2. **Load** — the thin entry reads the message file, whether git's merge state
-   exists, and which commit git's revert state names, if any.
-3. **Clean** — pure: the message file becomes the message — comment lines and
-   the scissors section dropped — split into subject and body, the subject also
-   kept line by line.
-4. **Exempt** — pure: a merge, or a revert whose body names the commit the
-   revert state names, passes here, before any index, the ruling table or the
-   staged change is read.
-5. **Read the ruling table** — the entry reads the file the ruling-table
-   variable names, whole, when the variable is set and not empty; unset or
-   empty, there is no table. A file it cannot read fails closed. It reads only a
-   regular file of at most 1 MiB: it opens the path read-only and non-blocking,
-   so a FIFO cannot hang the open, then takes the kind and size from the opened
-   file itself, so the path cannot change between the check and the read;
-   anything else fails closed, the cause naming the path. The read takes at most
-   the size the opened file reported plus one byte, and fails closed if that
-   byte arrives. A relative path resolves against the worktree root.
-6. **List** — the staged-format checker's hook-index reading lists the changed
-   paths.
-7. **Select test files** — pure: keep the changed paths whose name ends
-   `.test.ts` or `.test.tsx`, deleted ones included.
-8. **Read both sides** — the hook-index reading takes each selected path's
-   base-tree and hook-index blobs, whole; a side the path does not have is read
-   as nothing.
-9. **Count** — pure: pin markers per side, summed into the pin count.
-10. **Trigger** — the security trigger's staged reading takes the staged change
-    against the base, reading the hook index in the process's own environment,
-    as List does — under a pathspec commit, git's temporary index — and its
-    judgement turns that into the trigger result: the reasons it fires on, and
-    the changed governance documents.
-11. **Check** — pure: the settings-line check, the pin check and the
-    word-ceiling check turn the message and the pin count into findings — no
-    settings line, more than one, or one carrying the retired key each an
-    `error`, and the subject's lines after its first counted as body words; the
-    ruling-label check turns the body and the ruling table into findings — one
-    advisory where there is no table, and a table with no ruling row fails
-    closed; the body-line checks turn the body, the settings line and the
-    trigger result into findings.
-12. **Report** — pure: findings become text and an exit status, each path and
-    message escaped; any `error` blocks, an `advisory` is printed and never
-    changes the exit.
-
-### Data flow
-
-```mermaid
-flowchart TD
-    A[committing environment] -->|bypass set| P[pass, one line printed]
-    A -->|bypass unset, read the message file| M[message file]
-    A -->|bypass unset, read git's merge and revert state| S[merge and revert state]
-    M -->|drop comment lines and scissors section, pure| N[message: subject and body]
-    N --> E{exempt?}
-    S --> E
-    E -->|merge, or revert naming its commit| P2[pass, exit 0]
-    E -->|no, read the ruling table when one is set: a regular file of at most 1 MiB, fails closed| R[ruling table, or none]
-    E -->|no, list read-only plumbing| C[changed paths]
-    C -->|keep test-file names, pure| T[changed test files]
-    T -->|read both sides from the object store, whole| U[test-file blob pairs]
-    U -->|count markers per side, pure| K[pin count]
-    E -->|no, the security trigger's staged reading of the hook index| D[staged change]
-    D -->|the security trigger's judgement, pure| G[trigger result: reasons and governance documents]
-    E -->|no, the message| Q[message to judge]
-    Q -->|settings-line, pin, word-ceiling, ruling-label and body-line checks, pure| F[findings]
-    K -->|pin check| F
-    R -->|ruling-label check, one advisory without a table| F
-    G -->|review-line and pass-line checks| F
-    F -->|any error| X[blocked, findings printed escaped, exit 1]
-    F -->|advisories or none| Y[pass, advisories printed escaped, exit 0]
-```
-
-Every phase after the Gate fails closed, as in the staged-format checker.
-
-### Constraints
-
-- The recognition contract in the README is implemented as written.
-- The exemption is decided before the hook index is read.
-- The ruling table and the staged change are read after the exemption too, so a
-  merge or a revert reads neither, and a ruling table that cannot be read never
-  blocks one.
-- The pin count comes from whole blobs, never from diff output, so no diff
-  setting can reshape it; test files are chosen from the listing by name, never
-  by a pathspec glob.
-- The trigger result is taken as the security trigger gives it: this checker
-  never judges a path or a line itself.
-- Two severities: an `advisory` never changes the exit status.
-- Every check but the ruling-label check's no-table notice reports `error`; a
-  table that cannot be read, or holds no ruling row, fails closed rather than
-  judging every quote unknown.
-- A settings line carrying the retired `ceremony:` key is an `error`, and the
-  body-line checks judge it like any other: every commit with a settings line
-  owes a review line.
-- A review is named by its checklist, or by `re-verify of` and its checklist; a
-  retired review line is an `error` naming the checklist that replaces it, and
-  never counts as a review line.
-- Every printed line passes through the shared escape step
-  ([§ Shared leaves](#shared-leaves)) — each finding's path and message, and the
-  cause printed when the checker could not finish; the findings handed back stay
-  as found.
-- The ruling table is read only as a regular file of at most 1 MiB, opened
-  read-only and non-blocking, its kind and size taken from the opened file, and
-  never more than that size plus one byte read; a relative path resolves against
-  the worktree root.
-- The trigger reads the hook index in the process's own environment, as the
-  listing does, so under a pathspec commit a peer's staged file never fires it.
-- Writes nothing, the message file included.
-- Depends on the staged-format checker's hook-index reading, one way.
-- Depends on the security trigger's staged reading and judgement, and on the
-  shared escape step ([§ Shared leaves](#shared-leaves)), one way each; neither
-  depends back.
-- All phases are synchronous, single-process.
-- Stated restrictions: a `core.commentChar` other than `#`, git's cleanup modes
-  (the checker drops every `#` line whatever the mode), CRLF line endings, and
-  an amend's base being the commit it replaces. Node 20 APIs.
-
-### Out of scope
-
-- Whether the settings line's values are true — the reviewers'.
-- Whether a pin-change line's ruling was really given — the check reads that one
-  is named, not that it exists; nothing mechanical verifies the sign-off.
-- Whether a review line's review ran, or its verdict and percentage are the
-  reviewer's — the check reads that the line is there.
-- Whether a commit carrying a re-verify line only answers a review's findings,
-  and whether its re-verifier raised them — the reviewers', the full review's
-  included; a security review's re-verify, which has no line form here.
-- Binding a pass line to the diff its pass read — the line is read, not the
-  pass.
-- Whether a quoted ruling is the one the commit applies — the reviewers'.
-- What fires the trigger — the security trigger's lists
-  ([README.md § Security trigger](./README.md#security-trigger)).
-- Pin markers outside test files, and the Python suites' `# PINNED(` analog.
-- Merges and reverts — exempt, as the README states.
-- When the checker runs — husky's registration of the commit-msg hook.
 
 ## Security trigger
 
@@ -810,11 +661,11 @@ commit changes — staged, or already made — against the lists, and which
 governance documents the commit touches. Ubiquitous language, the lists and the
 boundary live in [README.md § Security trigger](./README.md#security-trigger);
 typedefs live in `lib/security-trigger/types.mjs`, the single typedef home for
-this bounded context, which the commit-message checker imports one way; the
-changed file and the added line it names from `lib/shared/types.mjs`. It uses
-the staged-format checker's parse of git's raw listing, and the unified-diff
-reading in `lib/shared/` and the escape step
-([§ Shared leaves](#shared-leaves)), one way.
+this bounded context, which the push coverage check imports one way; the changed
+file and the added line it names from `lib/shared/types.mjs`. It uses the
+staged-format checker's parse of git's raw listing, and the unified-diff reading
+in `lib/shared/` and the escape step ([§ Shared leaves](#shared-leaves)), one
+way.
 
 ### Phases
 
@@ -941,8 +792,8 @@ prints its cause and exits 1. The diagram draws the data path only.
   author's, by the pass's own rule.
 - Running the pass, or choosing its level — the `security` dial's and the
   reviewer's.
-- Whether the commit body records the pass and the review a governance document
-  owes — the commit-message checker's.
+- Whether the pass and the review a governance document owes were recorded — the
+  session plan's ledger, read by the reviews.
 - Binding a commit to the index state its pass read, a fingerprint of the
   governance files, and checking that a worker's commit stays inside its brief's
   paths.
@@ -953,9 +804,8 @@ prints its cause and exits 1. The diagram draws the data path only.
 - Binary as git decides it under the committer's own attributes — an uncommitted
   or local attributes file that sets `diff` shows a binary file as text to both
   the numstat and the patch.
-- Merges and reverts in the commit-msg hook, which the commit-message checker's
-  exemption passes before the trigger runs; the coverage check before a push is
-  their backstop.
+- A merge commit: the trigger refuses its `--sha` reading; the coverage check
+  before a push lists it for the human.
 
 ## CI dry run
 
@@ -1379,8 +1229,9 @@ judged from the settings lines of the bodies in the push and, at
 `security: off`, from the per-commit security trigger — never whether a change
 is harmful. Ubiquitous language and boundary live in
 [README.md § Push coverage check](./README.md#push-coverage-check); typedefs
-live in `lib/pre-push/types.mjs`, beside the pre-push hook's. It reads a message
-through `lib/check-commit-message/clean-message.mjs` and
+live in `lib/pre-push/types.mjs`, beside the pre-push hook's, and the cleaned
+message's in `lib/check-commit-message/types.mjs`. It reads a message through
+`lib/check-commit-message/clean-message.mjs` and
 `lib/check-commit-message/find-settings-line.mjs`, and a commit change through
 the security trigger's `lib/security-trigger/read-change.mjs` and
 `lib/security-trigger/judge-trigger.mjs`, one way; it builds its git environment

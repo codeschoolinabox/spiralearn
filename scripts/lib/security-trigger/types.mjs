@@ -1,7 +1,7 @@
 /**
  * Single typedef home for the security trigger's bounded context (see
- * scripts/DOCS.md § Security trigger). The commit-message checker imports
- * from here, one way — never redeclare. `AddedLine` and `DiffFile` live in
+ * scripts/DOCS.md § Security trigger). The push coverage check imports from
+ * here, one way — never redeclare. `AddedLine` and `DiffFile` live in
  * the shared leaves' typedef home (lib/shared/types.mjs, scripts/DOCS.md
  * § Shared leaves), imported one way and named here so every reference to
  * this file still resolves.

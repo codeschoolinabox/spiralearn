@@ -49,13 +49,12 @@ import escapeText from '../shared/escape-text.mjs';
  * @returns {string}
  */
 export default function renderCoverageReport(result, range) {
-	const { commits, counts, uncoveringLines } = result;
+	const { commits, counts } = result;
 	const lines = [
 		renderHeader(commits.length, range),
-		`${counts.covered} covered, ${counts.unlisted} unlisted, ${counts.listed} listed, ${counts.owed} owed`,
+		`${counts.unlisted} unlisted, ${counts.listed} listed, ${counts.owed} owed`,
 		...LISTED_GROUPS.flatMap((group) => renderListedGroup(group, commits)),
 		...renderOwedGroup(commits),
-		...renderUncoveringGroup(uncoveringLines),
 		renderResultLine(counts),
 	];
 	return lines.map(toReportLine).join('\n');
@@ -67,7 +66,7 @@ const REPORT_PREFIX = 'push coverage: ';
 
 /** @type {readonly { kind: ListedWhy['kind'], label: string }[]} */
 const LISTED_GROUPS = [
-	{ kind: 'merge', label: 'merge commits, whose messages no hook judged' },
+	{ kind: 'merge', label: 'merge commits, which the trigger refuses' },
 	{ kind: 'no-settings-line', label: 'no settings line' },
 	{ kind: 'several', label: 'more than one settings line' },
 	{ kind: 'retired', label: 'a retired ceremony key' },
@@ -163,20 +162,6 @@ function renderOwedGroup(commits) {
 			(commit) =>
 				`  ${commit.sha} ${cutText(commit.subject)} — at ${commit.level}`,
 		),
-	];
-}
-
-/**
- * @param {CoverageResult['uncoveringLines']} uncoveringLines
- * @returns {string[]}
- */
-function renderUncoveringGroup(uncoveringLines) {
-	if (uncoveringLines.length === 0) {
-		return [];
-	}
-	return [
-		`lines that cover nothing (${uncoveringLines.length}):`,
-		...uncoveringLines.map((line) => `  ${line.sha} ${cutText(line.text)}`),
 	];
 }
 

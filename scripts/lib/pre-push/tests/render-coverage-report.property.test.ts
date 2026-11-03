@@ -117,7 +117,6 @@ function resultArbitrary() {
 					listed: commits.filter((commit) => commit.status === 'listed').length,
 					owed: commits.filter((commit) => commit.status === 'owed').length,
 				},
-				uncoveringLines: [],
 			};
 		});
 }
@@ -156,7 +155,6 @@ describe('renderCoverageReport', () => {
 							{ sha: 'a'.repeat(40), subject, status: 'owed', level: 'diff' },
 						],
 						counts: { unlisted: 0, listed: 0, owed: 1 },
-						uncoveringLines: [],
 					},
 					RANGE,
 				);
@@ -183,7 +181,6 @@ describe('renderCoverageReport', () => {
 							},
 						],
 						counts: { unlisted: 0, listed: 1, owed: 0 },
-						uncoveringLines: [],
 					},
 					RANGE,
 				);
@@ -194,7 +191,7 @@ describe('renderCoverageReport', () => {
 		);
 	});
 
-	it.skip('prints one line for each listed or owed commit', () => {
+	it('prints one line for each listed or owed commit', () => {
 		fc.assert(
 			fc.property(resultArbitrary(), (result) => {
 				expect(

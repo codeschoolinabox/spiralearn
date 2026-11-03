@@ -5,7 +5,7 @@ import type { TriggerReason } from '../../security-trigger/types.mjs';
 
 describe('renderCoverageReport', () => {
 	describe('zero', () => {
-		it.skip('an empty range → header, counts and the zero result line', () => {
+		it('an empty range → header, counts and the zero result line', () => {
 			expect(renderCoverageReport(result([]), RANGE)).toBe(
 				[
 					`push coverage: base refs/remotes/origin/main at ${BASE}, HEAD at ${HEAD}, 0 commits`,
@@ -15,7 +15,7 @@ describe('renderCoverageReport', () => {
 			);
 		});
 
-		it.skip('unlisted commits alone → no group, the zero result line', () => {
+		it('unlisted commits alone → no group, the zero result line', () => {
 			expect(
 				renderCoverageReport(
 					result([
@@ -47,7 +47,7 @@ describe('renderCoverageReport', () => {
 			]);
 		});
 
-		it.skip.each([
+		it.each([
 			['merge', 'merge commits, which the trigger refuses'],
 			['no-settings-line', 'no settings line'],
 			['several', 'more than one settings line'],
@@ -113,7 +113,7 @@ describe('renderCoverageReport', () => {
 	});
 
 	describe('many', () => {
-		it.skip('listed groups in the fixed order, then owed, then the result', () => {
+		it('listed groups in the fixed order, then owed, then the result', () => {
 			const kinds = [
 				{ kind: 'trigger-failed', cause: 'x' },
 				{ kind: 'fired', reasons: [reason('p')] },
@@ -262,7 +262,7 @@ describe('renderCoverageReport', () => {
 			).toBe(`push coverage:   ${A} ${'x'.repeat(199)}\\u{1b}… — at diff`);
 		});
 
-		it.skip('the counts printed are the result counts as given', () => {
+		it('the counts printed are the result counts as given', () => {
 			expect(
 				renderCoverageReport(
 					{
@@ -272,6 +272,20 @@ describe('renderCoverageReport', () => {
 					RANGE,
 				).split('\n')[1],
 			).toBe('push coverage: 6 unlisted, 0 listed, 0 owed');
+		});
+
+		it('the listed and owed counts printed are the result counts, not recounted from the commits', () => {
+			const report = renderCoverageReport(
+				{
+					commits: [],
+					counts: { unlisted: 0, listed: 2, owed: 3 },
+				},
+				RANGE,
+			).split('\n');
+			expect([report[1], report.at(-1)]).toEqual([
+				'push coverage: 0 unlisted, 2 listed, 3 owed',
+				'push coverage: 2 listed, 3 owed — put them to the human before the push',
+			]);
 		});
 
 		it('a subject of exactly 200 code points → whole', () => {
@@ -424,7 +438,6 @@ function result(commits: unknown[]) {
 			listed: count('listed'),
 			owed: count('owed'),
 		},
-		uncoveringLines: [],
 	};
 }
 

@@ -29,87 +29,265 @@
 
 ## The workflow, as a map
 
-A map, not the rule: each numbered step links the section that binds it, and
-where the map and a linked section disagree, the section wins.
+Your chart of 2026-10-02, brought up to the current skills. It is a map, not the
+rule: where it and a linked section disagree, the section wins. Every check is
+pass → next stage, fail → fix or reroll; FIX = nameable in one sentence; REROLL
+= crosses the sketch, the same failure twice, or green by guessing; HUMAN = the
+same signal twice, a sixth reroll, or a reviewer's PAUSE. Deterministic local
+checks run before anything that spends tokens.
 
 ```mermaid
 flowchart TD
-  S[1 session start · plan mode] --> W{2 which path}
-  W -->|Phase 0| Q[3 the asks]
-  Q -->|path A| A[4 Phase 0]
-  Q -->|path B| B[5 delta Phase 0]
-  Q -->|lite| L[6 lite Phase 0]
-  W -->|outside Phase 0| T[7 a fix or correction]
-  W -->|docs and governance| D[8 edit without loss]
-  A --> G[9 static gate]
-  B --> G
-  L --> G
-  T --> G
-  D --> G
-  G --> R{{10 review node}}
-  R --> C[11 commit and security trigger]
-  C -->|path A| H{{12 your gate}}
-  C -->|path B| H
-  H --> SL[13 slices]
-  C -->|path B| SL
-  C -->|lite| F
-  SL --> F[14 fan-out]
-  F --> K[15 the cluster, one worker per function]
-  K --> E
-  C -->|outside Phase 0| E
-  C -->|docs and governance| E
-  E{{16 security review}} --> FR{{17 full review}}
-  FR --> HO[18 handoff]
-  HO --> PC[19 coverage check]
-  PC --> P[[20 you push]]
+    S["SESSION START · repo-facts baselines · plan mode + Plan agent + alignment check<br/>your dials: ddd · tests · review · security"] --> K{kind of work?}
+    K -->|A · new code| DA{ddd?}
+    K -->|B · change to existing code| DB{ddd?}
+    K -->|C · docs / governance / prose| C1
+    K -->|D · move / split / rename| D1
+    K -->|outside Phase 0 · a trivial fix or a correction| T1
+    DA -->|on| A0
+    DB -->|on| B0
+    DA & DB -->|off| LQ
+
+    subgraph L["LITE PHASE 0 · ddd off"]
+        LQ["the asks: dials · ambiguities · spike where required"] --> L0["ONE-SHOT the .ts artifacts only: types · stubs = JSDoc + signature + own types<br/>tests skipped: name.test.ts · name.property.test.ts or a JSDoc opt-out<br/>no README / DOCS / twins"]
+        L0 --> L1[STATIC GATE]
+        L1 -->|pass| L2[whole unit run vs baseline]
+        L2 -->|pass| L3{{"REVIEW · fresh · review dial<br/>properties have teeth · opt-out reasons valid"}}
+        L3 -->|pass| L4[COMMIT]
+        L1 & L2 & L3 -->|fail| LF{fix or reroll?}
+        LF -->|FIX| L1
+        LF -->|REROLL| L0
+        LF -->|HUMAN| LH[[human]]
+    end
+
+    subgraph A["A · PHASE 0 · ⇉ across independent modules, one agent each"]
+        A0["the asks: dials · twin ask · ambiguities<br/>spike where a contract rests on an outside tool"] --> A1["ONE-SHOT the feature<br/>README + glossary · twins owed · DOCS sketch where data crosses files, else the no-DOCS line<br/>types · stubs = signature + own types + one-line JSDoc + a body that throws<br/>DAG of slices + brief template"]
+        A1 --> A2[STATIC GATE]
+        A2 -->|pass| A4[whole unit run vs baseline]
+        A4 -->|pass| A3{{"REVIEW · fresh · checklists 1 + 2"}}
+        A3 -->|pass| A5[COMMIT Phase 0]
+        A5 --> A6{{"HUMAN GATE · artifacts · DAG of slices · brief template · readings"}}
+        A2 & A3 & A4 -->|fail| AF{fix or reroll?}
+        AF -->|FIX| A2
+        AF -->|REROLL all artifacts| A1
+        AF -->|HUMAN| AH[[human]]
+        A6 -->|changes asked| A1
+        A6 -->|approved| A7[handoff skill]
+        A7 --> A8{{"REVIEW of the handoff · checklist 5, fresh"}}
+        A8 -->|fail| A7
+    end
+
+    subgraph B["B · DELTA PHASE 0"]
+        B0["the asks · spike where required<br/>ONE-SHOT only the touched artifacts · migrate-on-touch<br/>live tests stay live"] --> B1[STATIC GATE]
+        B1 -->|pass| BR{"touched anything runnable?<br/>code · types · tests"}
+        BR -->|yes| BU[whole unit run vs baseline]
+        BU -->|pass| B2
+        BR -->|no| B2{{"REVIEW · fresh · the checklists of the kinds touched"}}
+        B2 -->|pass| B3[COMMIT delta]
+        B1 & BU & B2 -->|fail| BF{fix or reroll?}
+        BF -->|FIX| B1
+        BF -->|REROLL| B0
+        BF -->|HUMAN| BH[[human]]
+        B3 --> B4{"contract changed · a reading listed · a twin answer late · a slice changed the README, DOCS or types?"}
+        B4 -->|yes| B5{{HUMAN GATE}}
+        B5 -->|changes asked| B0
+    end
+
+    A8 -->|pass · fresh session| SLC
+    B4 -->|no| SLC
+    B5 -->|approved| SLC
+    L4 --> P1
+
+    subgraph SL["SLICES · after the gate · one per function, or a group in DAG order"]
+        SLC["spike where required · the stub's exact rules in its JSDoc + its tests (ZOMBIES), skipped"] --> SLG["STATIC GATE + whole unit run vs baseline"]
+        SLG -->|pass| SLR{{"REVIEW · fresh · checklists 2 + 3<br/>properties have teeth · opt-out reasons valid"}}
+        SLR -->|pass| SLK[COMMIT slice]
+        SLG & SLR -->|fail| SLF{fix or reroll?}
+        SLF -->|FIX| SLG
+        SLF -->|REROLL| SLC
+        SLF -->|HUMAN| SLX[[human]]
+    end
+    SLK -.->|"changes the README, DOCS or types"| B0
+
+    SLK --> P1["fanout skill: baselines measured · decomposition checked context-free · the build before the first worker"]
+    P1 --> PA{{"human approval of the DAG + brief template · at the gate, or in plan mode where none fired"}}
+    PA -->|changes asked| P1
+    PA -->|approved| SP["orchestrator spawns a FRESH tdd-worker per function, serial only along type edges<br/>brief: Phase 0 artifacts + attempt digest, empty at first"]
+    SP --> W1
+
+    subgraph CL["CLUSTER · ⇉ one fresh worker per function, never the orchestrator · steps 3–8 run cheapest first, the first failure stops the run, each pasted with its output · signal: lines"]
+        W1["1 un-skip the function's test files"] --> W2["2 ONE-SHOT the function<br/>may grow into name/index.ts + helpers"]
+        W2 --> W3[3 STATIC GATE]
+        W3 -->|pass| W4["4 example + property tests, twice, shuffled (both seeds printed) + coverage on the first run"]
+        W4 -->|pass| W5["5 coverage gate: every uncovered line or branch closed by a test, never only explained"]
+        W5 -->|pass| TA{tests?}
+        TA -->|full| W6["6 long fast-check runs · not run yet: no long-run script in package.json"]
+        W6 -->|pass| FZ["7 FUZZ · not built yet: joins full once Jazzer.js is in package.json"]
+        FZ --> W8["8 STRYKER on own file, unless the JSDoc opts out · every surviving mutant killed by a test or proven equivalent"]
+        TA -->|examples| GR
+        W8 -->|pass| GR["green · no open signal · handback to the orchestrator"]
+        W3 & W4 & W5 & W6 & W8 -->|"fail · latest signal: lines"| UT{"update tests: a red-first test for the failure,<br/>counterexample or survivor, cited to an artifact sentence?"}
+        UT -->|"cited, or no test owed"| WF{fix or reroll?}
+        UT -->|uncited = new contract| FL[["FLAG → orchestrator → human → Phase 0 delta"]]
+        WF -->|"FIX · same worker, only the latest output"| W3
+        WF -->|REROLL| RR["report REROLL + one digest line: approach tried, failing signals"]
+        GR -.->|user-visible · before step 9| SB[["🔍 FLAG → orchestrator → human → resume with the observation"]]
+    end
+    RR --> TW{"tripwire on the digest:<br/>same signal twice, or a sixth reroll?"}
+    TW -->|no| SP
+    TW -->|yes| WH[[human via orchestrator]]
+    GR --> W9{{"9 REVIEW · checklist 4, fresh, spawned by the orchestrator<br/>input: signal: lines + the pasted outputs · one fix round"}}
+    W9 -->|"findings · resume the worker"| UT
+    W9 -->|PAUSE| WH
+    W9 -->|pass| W10["10 COMMIT · per-commit security trigger · DONE report: signal: lines, each added test with what it caught and its citation"]
+    W10 --> J["orchestrator: re-runs the brief's commands · trigger over the commit · seam read at each DAG join · tallies signals → sensor proposals"]
+    J -->|seam broken| UT
+
+    subgraph C["C · DOCS / GOVERNANCE · ⇉ one agent per file"]
+        C1["EDIT IN PLACE · lossless-editing skill · every drop listed with its reason<br/>governance surface only on the human's instruction"] --> C2["STATIC GATE + check:governance · test:hooks · typecheck:scripts where they apply"]
+        C2 -->|pass| C3{{"REVIEW · checklist 6, fresh, with its security item"}}
+        C3 -->|pass| C4["COMMIT · per-commit security trigger"]
+        C2 & C3 -->|fail| CF{fix or reroll?}
+        CF -->|FIX| C2
+        CF -->|"REROLL from the original text"| C1
+        CF -->|HUMAN| CH[[human]]
+    end
+
+    subgraph D["D · TRANSPORT · ⇉ across independent subtrees"]
+        D1["copy → modify in place · every drop listed in the plan file"] --> D2[STATIC GATE]
+        D2 -->|pass| D3[whole unit run]
+        D3 -->|pass| D4{{"REVIEW · checklist 7, fresh · with checklist 6 for a governance document"}}
+        D4 -->|pass| D5["COMMIT · per-commit security trigger"]
+        D2 & D3 & D4 -->|fail| DF{fix or reroll?}
+        DF -->|FIX| D2
+        DF -->|REROLL| D1
+        DF -->|HUMAN| DH[[human]]
+    end
+
+    subgraph O["OUTSIDE PHASE 0 · DEV.md § Phase 1"]
+        T1["red → green → refactor → lint · self-review"] --> T2["STATIC GATE + unit run"]
+        T2 -->|pass| T3{{"REVIEW · fresh · the commit's node, with checklists 2 · 3 · 4 as its change touches"}}
+        T3 -->|pass| T4["COMMIT · per-commit security trigger"]
+        T2 & T3 -->|fail| TF{fix or reroll?}
+        TF -->|FIX| T2
+        TF -->|REROLL| T1
+        TF -->|HUMAN| TH[[human]]
+    end
+
+    J --> V1
+
+    subgraph VB["AFTER THE LAST DONE · one-shot § After the last DONE"]
+        V1["browser-split tests un-skipped · npm run test:browser until it passes"] --> VR{{"the un-skip commit's review · checklist 3, fresh"}}
+        VR --> V2["build again · compare every file's hash with the build before the first worker"]
+        V2 --> V9{"a changed page outside the known per-build files?"}
+        V9 -->|yes| VS[["🔍 checkpoint · the human looks at the changed output"]]
+        VS -->|unexpected change| VF["fix commits through the same path's gates"]
+        V1 & V2 -->|fail| VF
+        VF --> V1
+    end
+    V9 -->|no| DC
+    VS -->|as expected| DC
+    C4 & D5 & T4 --> DC["the session's deterministic checks, re-run against the baseline"]
+    DC --> SL1
+    DC -->|"fail, where green at baseline"| DCF["fix commits through the same path's gates"] --> DC
+    VR -->|findings| VF
+
+    subgraph SC["SECURITY · the trigger runs on every commit; a review only at a level the human sets"]
+        SL1{"security dial · the human's, per piece of work"}
+        SL1 -->|off| SOK[screening done]
+        SL1 -->|diff| SR1{{"reviewer: changed lines against the threat models"}}
+        SL1 -->|trace| SR2{{"reviewer: data flow traced from untrusted input to sinks"}}
+        SR1 & SR2 -.->|if available, findings only add| ICE["/security-review · /code-review"]
+        SR1 & SR2 -->|pass| SOK
+        SR1 & SR2 -->|findings| SX["fix commits through the same path's gates"]
+        SX --> SV{{"re-verified by the reviewer that raised them"}}
+    end
+    SV --> DC
+
+    SOK --> FR{{"FULL REVIEW · checklist 8, fresh, over the session's SHA list · split by range only for a large list"}}
+    FR -->|findings| FX[fix commits through the same path's gates] --> FV{{"re-verified by the reviewer that raised them"}}
+    FV --> DC
+    FR -->|pass| HO["handoff · checklist 5, fresh"]
+    HO --> PUSH["npm run check:push-coverage, by hand → owed reviews run, listed SHAs to the human<br/>'ready to push' → the human pushes · no pre-push hook is built yet"]
+    classDef default fill:#eeeeee,stroke:#888888,color:#1a1a1a
+    classDef human fill:#fde2b8,stroke:#b8660b,color:#1a1a1a
+    classDef agent fill:#d6e6ff,stroke:#2f5fa7,color:#1a1a1a
+    classDef review fill:#eadcfb,stroke:#6a3fa0,color:#1a1a1a
+    classDef script fill:#d5f2d5,stroke:#2e7d32,color:#1a1a1a
+    class A6,B5,PA,LH,AH,BH,SLX,TH,CH,DH,FL,SB,WH,VS,PUSH human
+    class S,LQ,A0,B0,L0,A1,SLC,W1,W2,T1,C1,D1,A7,P1,SP,RR,J,UT,HO,VF,SX,FX,DCF agent
+    class ICE,L3,A3,A8,B2,SLR,W9,C3,D4,T3,VR,SR1,SR2,SV,FR,FV review
+    class L1,L2,A2,A4,B1,BU,SLG,W3,W4,W5,W6,FZ,W8,C2,D2,D3,T2,V1,V2,DC,L4,A5,B3,SLK,W10,C4,D5,T4 script
 ```
 
-1. [AGENTS.md § Session Start](./AGENTS.md#session-start) — read, restate, plan
-   mode with its Plan-agent pass.
-2. [`phase-0` § Which path](./.claude/skills/phase-0/SKILL.md#which-path).
-3. [`phase-0` § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)
-   — each dial you have not set, the twin ask, every ambiguity, in one batch;
-   `ddd` settles path A or B against lite; then the spike, where one is
-   required; outside Phase 0 nothing is asked.
-4. [Path A — a new module](./.claude/skills/phase-0/SKILL.md#path-a--a-new-module).
-5. [Path B — a delta Phase 0](./.claude/skills/phase-0/SKILL.md#path-b--a-delta-phase-0).
-6. [The lite Phase 0](./.claude/skills/phase-0/SKILL.md#the-lite-phase-0) — no
-   README, DOCS or twins, no gate.
-7. [DEV.md § Phase 1: TDD Implementation](./DEV.md#phase-1-tdd-implementation) —
-   a change outside Phase 0.
-8. [The `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md).
-9. [`phase-0` § The static gate](./.claude/skills/phase-0/SKILL.md#the-static-gate).
-10. [`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
-    and [its checklists](./.claude/skills/adversarial-review/checklists.md).
-11. [The `commit` skill](./.claude/skills/commit/SKILL.md) and
-    [§ A pass per commit and a coverage check before a push](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push).
-12. Your gate: always on path A; on path B only when
-    [its step 6](./.claude/skills/phase-0/SKILL.md#path-b--a-delta-phase-0)
-    says, else its slices follow; never on the lite path, which has no slices.
-    On path A, a handoff follows the gate and a fresh session runs the slices.
-13. [`phase-0` § Slices](./.claude/skills/phase-0/SKILL.md#slices).
-14. [The `fanout` skill](./.claude/skills/fanout/SKILL.md).
-15. [`one-shot` § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster).
-16. [`adversarial-review` § Security review](./.claude/skills/adversarial-review/SKILL.md#security-review)
-    — at the `security` dial's level; at `off`, none runs.
-17. [`adversarial-review` § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review).
-18. [The `handoff` skill](./.claude/skills/handoff/SKILL.md), its context-free
-    check included.
-19. `npm run check:push-coverage`, run by hand —
-    [scripts/README.md § Push coverage check](./scripts/README.md#push-coverage-check).
-20. [AGENTS.md § Git Policy](./AGENTS.md#git-policy) — pushing is yours.
+**Legend.** Colour says who spends what; shape says what kind of step it is.
+
+| Colour | Who                                                                                                                     | Tokens?                    |
+| ------ | ----------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| orange | you: a gate, a FLAG, a 🔍 checkpoint, a PAUSE, the push                                                                 | your time, no agent tokens |
+| blue   | the agent working: asks, one-shots, fixes, the orchestrator, the handoff                                                | yes                        |
+| purple | a fresh reviewer, on your `review` dial's model                                                                         | yes — a spawn each         |
+| green  | a deterministic script or git: static gate, tests, coverage, Stryker, commits with their hooks and the security trigger | no                         |
+| grey   | a decision or a state, no work of its own                                                                               | no                         |
+
+| Shape                | Meaning                                                                  |
+| -------------------- | ------------------------------------------------------------------------ |
+| rectangle            | a step that does work                                                    |
+| hexagon `{{ }}`      | a review or your gate (a rectangle can fail too: every static gate does) |
+| diamond `{ }`        | a decision                                                               |
+| double-edged `[[ ]]` | the work stops and comes to you                                          |
+| dotted edge          | a FLAG or a delta that leaves the normal flow, or an optional extra      |
+
+- **STATIC GATE** (own files):
+  [`phase-0` § The static gate](./.claude/skills/phase-0/SKILL.md#the-static-gate)
+  — `npx prettier --write` on own files → `npx tsc --noEmit` → `npx eslint` →
+  `npx markdownlint-cli2 --no-globs` → `npm run lint:names` →
+  `npx prettier --check`.
+- **Git hooks:** pre-commit and pre-merge-commit refuse a commit recording a
+  file prettier would reformat or cannot parse; no hook checks the commit
+  message.
+- **Steering loop:** workers copy their `signal:` lines into DONE; the
+  orchestrator tallies them across functions and, when a signal recurs, proposes
+  a new sensor (a lint rule, a test) first and a guide line last; you decide.
+- **Where each part binds:** session start —
+  [AGENTS.md § Session Start](./AGENTS.md#session-start); the kinds of work and
+  the paths —
+  [`phase-0` § Which path](./.claude/skills/phase-0/SKILL.md#which-path),
+  [§ Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot),
+  [§ Path A](./.claude/skills/phase-0/SKILL.md#path-a--a-new-module),
+  [§ Path B](./.claude/skills/phase-0/SKILL.md#path-b--a-delta-phase-0),
+  [§ The lite Phase 0](./.claude/skills/phase-0/SKILL.md#the-lite-phase-0),
+  [§ Slices](./.claude/skills/phase-0/SKILL.md#slices); the reviews —
+  [`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
+  and [its checklists](./.claude/skills/adversarial-review/checklists.md); the
+  fan-out — [the `fanout` skill](./.claude/skills/fanout/SKILL.md); the cluster
+  and after it —
+  [`one-shot` § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster),
+  [§ After the last DONE](./.claude/skills/one-shot/SKILL.md#after-the-last-done);
+  docs and transport —
+  [the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md);
+  security, the full review and the coverage check —
+  [`adversarial-review` § A pass per commit and a coverage check before a push](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push),
+  [§ Security review](./.claude/skills/adversarial-review/SKILL.md#security-review),
+  [§ The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
+  [scripts/README.md § Push coverage check](./scripts/README.md#push-coverage-check);
+  the handoff — [the `handoff` skill](./.claude/skills/handoff/SKILL.md); a
+  change outside Phase 0 —
+  [DEV.md § Phase 1: TDD Implementation](./DEV.md#phase-1-tdd-implementation);
+  pushing — [AGENTS.md § Git Policy](./AGENTS.md#git-policy).
 
 ---
 
 ## Words used here
 
 - **Phase 0** — before any code: the README with its glossary, the twin ask, the
-  types, a DOCS sketch where one is owed, each function's stub; reviewed,
-  committed, then your gate.
+  types, a DOCS sketch where one is owed, each function's stub; reviewed and
+  committed, then your gate on path A, and on path B when its step 6 fires.
 - **Path A, path B, lite** — Phase 0 for a new module, for a change to existing
   code, and at `ddd: off` (types, stubs and tests only, no gate).
-- **Slice** — after your gate, one function's exact rules (its stub's JSDoc) and
-  its tests, committed skipped for its worker.
+- **Slice** — after the gate, or after a path-B delta that needs none, one
+  function's exact rules (its stub's JSDoc) and its tests, committed skipped for
+  its worker.
 - **The DAG** — the dependency graph the types define; it decides what runs in
   parallel.
 - **Fan-out, the cluster** — one fresh `tdd-worker` per function along the DAG,
@@ -126,8 +304,10 @@ flowchart TD
   fresh reviewer reads one kind of artifact against its checklist (1 README and
   twins … 8 the full review); AR-1 to AR-4 are the older names of checklists 1
   to 4, AR-5 of the full review.
-- **Twin document** — a written model the work owes beside its README:
-  `machine`, `user` or `data`; `twin-doc: none`, the usual answer, owes none.
+- **Twin document** — a written model the work owes: `machine` (a document
+  beside the README), `user` (a `ux/` directory) or `data` (a document, or a
+  section of the README when small); `twin-doc: none`, the usual answer, owes
+  none.
 - **Settings line** — the one line of a commit message after its subject; it
   records every dial.
 - **Session plan, ledger** — the plan file under `~/.claude/plans/`; its ledger
@@ -191,11 +371,10 @@ flowchart TD
   ([AGENTS.md § Orchestrated delegation](./AGENTS.md#orchestrated-delegation)).
 - **Before a push:** the agent runs `npm run check:push-coverage` before it
   tells you a branch is ready, and gives you its listing (you can run it too).
-  An **owed** commit (at `diff` or `trace`) gets a security review at its level
-  before the push, unless a session plan records one; a **listed** commit — a
-  merge, one with no readable settings line or with a retired key, or one at
-  `off` the per-commit trigger fires on or cannot finish reading — is yours to
-  decide: review it, or push it as it is. Unlisted commits need nothing
+  An **owed** commit gets a security review at its level before the push, unless
+  a session plan records one; a **listed** commit is yours to decide — review
+  it, or push it as it is; the listing prints why each is listed, and an
+  unlisted one needs nothing
   ([scripts/README.md § Push coverage check](./scripts/README.md#push-coverage-check)).
   Not yet ruled: the two choices named for a listed commit.
 
@@ -597,9 +776,10 @@ recurs three sessions running. Audit at ~400 lines.
 
 - **A workflow step changes shape** — renamed, renumbered, merged, reordered, or
   gaining or losing a gate: re-read every place this file recites the workflow
-  against the changed step: [the map](#the-workflow-as-a-map) and its legend;
-  [§ Words used here](#words-used-here)' Phase 0, path and slice;
-  [§ What is yours](#what-is-yours)' gate;
+  against the changed step: [the map](#the-workflow-as-a-map) and the notes
+  under it; [§ Words used here](#words-used-here)' Phase 0, path, slice and the
+  cluster; [§ What is yours](#what-is-yours)' gate and "Before a push";
+  [§ Override grammar](#override-grammar)' batched ask;
   [§ Verification rituals](#verification-rituals)' "After a Phase 0", the one
   you run at the gate; [§ Session sizing rules](#session-sizing-rules)' one
   Phase 0 per session; and [§ Model selection rules](#model-selection-rules)'

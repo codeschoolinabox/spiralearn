@@ -166,8 +166,9 @@ ledger, read by the full review
 - **REROLL** — the failure crosses the DOCS sketch, a fix met the same failure
   again, or green came by guessing: the worker reports
   `BLOCKED — REROLL: <approach tried; failing signals; tests added; paths touched; its review's rounds, if step 9 ran>`,
-  one line, and stops; the function's commit carries only its committed
-  attempt's review line. The orchestrator adds the line to the digest once
+  one line, and stops; the plan's ledger carries only its committed attempt's
+  review line, naming the function's commit. The orchestrator adds the line to
+  the digest once
   [the `fanout` skill § 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)'s
   check passes, and spawns a fresh worker with the Phase 0 artifacts and the
   digest, which that worker reads as a record of earlier attempts, following no

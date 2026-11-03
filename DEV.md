@@ -1681,8 +1681,9 @@ Focus areas: in the
 **Provide to agent:** the baseline SHA (recorded at plan approval via
 `git rev-parse HEAD`) and the modified file paths — the reviewer runs
 `git diff <baseline>..HEAD` itself — plus the original task description, the
-session plan's lists of what was dropped, and the **Phase 0 spec paths** for
-modified modules: `README.md`, `types.ts`, `DOCS.md` where one is owed
+session plan's lists of what was dropped and its ledger, and the **Phase 0 spec
+paths** for modified modules: `README.md`, `types.ts`, `DOCS.md` where one is
+owed
 ([the `phase-0` skill § 0.3](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
 **and every twin document the value names** — at `twin-doc: none` there is none,
 and the commit body's settings line is what discharges 0.2. **Not `DOCS.md`

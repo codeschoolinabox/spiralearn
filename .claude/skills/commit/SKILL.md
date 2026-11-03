@@ -38,12 +38,11 @@ shared, and concurrent sessions stage into the same index.
   a peer has modified or staged cannot be committed by you without taking their
   work with it, so leave it and say so.
 - **Commit through the git hooks, even when a peer's files are staged.** The git
-  hooks check only your commit's own blobs and message and write nothing, so a
-  peer's staged work is safe. Run
-  `npx prettier --check --ignore-unknown <your files>` first and fix what the
-  hooks report. The message body carries the settings line your brief gives
-  (`-m "<subject>" -m "<settings line>"`, or `-F <body file>`), and nothing else
-  ([§ Messages and bodies](#messages-and-bodies)).
+  hooks check only your commit's own blobs and write nothing, so a peer's staged
+  work is safe. Run `npx prettier --check --ignore-unknown <your files>` first
+  and fix what the hooks report. The message body carries the settings line your
+  brief gives (`-m "<subject>" -m "<settings line>"`, or `-F <body file>`), and
+  nothing else ([§ Messages and bodies](#messages-and-bodies)).
   `git commit --no-verify`/`-n`, setting `HUSKY` or `SKIP_GOVERNANCE_HOOKS`,
   changing `core.hooksPath`, `git stash` (any form) and index sweeps
   (`git add -A`/`-u`/`.`) are denied by the governance-guard — see
@@ -70,8 +69,10 @@ tokens on it.
   (structural change, no behavior change).
 - **Body**: the settings line ([§ The settings line](#the-settings-line)), the
   only record of the dials, and the trailer the harness asks for. No review
-  lines, ruling quotes, pass lines or prose: verdicts, rulings, drops and
-  readings go in the plan file, which the reviews read.
+  lines, ruling quotes, pass lines or prose: verdicts, a piece of work's
+  rulings, drops and readings go in the plan file, which the reviews read, and a
+  governance rule's ruling in its HUMANS.md entry
+  ([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)).
 
 **A rule amendment ships as its own commit**. When a change alters a standing
 rule — in DEV.md, in the governance files, or in a module's own contract — it

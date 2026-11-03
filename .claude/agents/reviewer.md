@@ -194,7 +194,9 @@ together?
    and **every twin document the recorded value names**. At `twin-doc: none`
    there is none, and Phase 0 step 0.2 is discharged by the recorded answer on
    the commit body's settings line. **The README alone is not the spec.**
-5. The session plan's lists of what was dropped, for the loss lens.
+5. The session plan's lists of what was dropped, for the loss lens, and its
+   ledger — each commit's review and pass lines and the work's rulings, which
+   commit bodies no longer carry.
 6. The orchestrator's ledger of routed review points, where a fan-out kept one.
 
 Also check **scope vs. spec**: did anything ship that none of the Phase 0 spec's

@@ -134,7 +134,6 @@ quality cliff is small or absent.
 
 - File moves / renames
 - Format-only changes
-- Commit message proposals (when the changeset is small)
 - Trivial subagent reads that need only "find this and report it"
 
 **Sub-model dispatch when spawning subagents:**
@@ -416,9 +415,8 @@ is not set. This campaign learned that the expensive way — seven increments
 shipped carrying a ceremony value no ruling recorded.
 
 **Override is not skip-with-no-record.** Every override should be visible: in
-the conversation, in the commit message, or in a plan-file note. Future-you
-needs to see "this AR was skipped on 2026-04-28 because [reason]" so the audit
-trail isn't broken.
+the conversation or in a plan-file note. Future-you needs to see "this AR was
+skipped on 2026-04-28 because [reason]" so the audit trail isn't broken.
 
 ---
 
@@ -488,7 +486,7 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
   level: `off` where you set none — no model security review beyond the focus
   areas' security bullets, in the reviews that read them, where those fire — and
   `diff` or `trace` where you set one. Nothing mechanical checks that a levelled
-  review ran — ask for its review line in the campaign's next commit.
+  review ran — ask for its review line in the session plan's ledger.
   `settings.local.json` stays personal and untracked. **Propagation caveat:**
   whether a settings/hook change binds at session start or hot-reloads has
   varied across observations (bind-at-start measured 2026-07-29 morning;
@@ -508,10 +506,8 @@ Quick reference for the tools you can fire (or that I can fire on your behalf).
   blocking). After ANY hook edit: `npm run test:hooks` — the suites are the
   layer's only behavioral contract.
 - **`.husky/`** — the git hooks. Pre-commit and pre-merge-commit block a commit
-  recording a file prettier would reformat or cannot parse; commit-msg blocks
-  what
-  [the `commit` skill § Messages and bodies](./.claude/skills/commit/SKILL.md#messages-and-bodies)
-  lists; merges and reverts pass every check. Tested by
+  recording a file prettier would reformat or cannot parse; no hook checks the
+  commit message, your rule; merges and reverts pass every check. Tested by
   `npm run test:unit scripts/` (unit and temp-repo integration suites).
 - **`/btw` (`Cmd+;`)** — side-question overlay that does NOT enter the
   conversation context; use it for questions that don't need to steer the
@@ -562,8 +558,7 @@ agent claims things are done; you verify they actually are.
 - **Verify the review ran** — one fresh `reviewer` running together the
   checklists of the kinds the one-shot wrote — 1 and 2 at the feature, 2 and 3
   at each slice — or one per function group in a large context (check for the
-  spawned agents in conversation history). The commit body's review lines say
-  which
+  spawned agents in conversation history). The session plan's ledger says which
   ([the `phase-0` skill § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)).
 - Verify **the run that reads checklist 1 was handed every twin the value names,
   as well as the README** — it challenges them together, so at any `twin-doc`
@@ -953,8 +948,9 @@ rule's ruling, and that section gives the lookups.
   with its attention on what it changes, so a new defect in it goes unseen by
   its author; one that reaches past what was reviewed gets a new full round. How
   you work with it: you may ask for a full round at any time; each review that
-  fired has its line in the commit body. Not yet ruled: an edit going back after
-  the last verdict whatever that verdict was, not only after a PROCEED.
+  fired has its line in the session plan's ledger. Not yet ruled: an edit going
+  back after the last verdict whatever that verdict was, not only after a
+  PROCEED.
 - [Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules),
   fix-only commits: a commit that only answers a review's findings is
   re-verified by the reviewer that raised them and gets no review node of its
@@ -1008,24 +1004,23 @@ rule's ruling, and that section gives the lookups.
   and, before it lands, the re-verify by the reviewer that raised the finding,
   because a fix is new text: its own review judges it on its own terms, and the
   re-verify checks that it answers the finding. How you work with it: a fix
-  commit's body carries its own review line, and the security review's line is
-  in the campaign's next commit after its final verdict; the level is yours, set
-  for the work — `off`, `diff` or `trace` — and silence takes `off`, since every
-  commit records every dial, an unset one at its default. `off` is the default
-  because the automated reviews were, in your words, "burning a lot of
-  tokens+time for little benefit. we could get the same wins after the thing is
-  built if we accept some refactoring & such" — so a security review runs when
-  you set a level for a commit, a session or a deliverable, or ask for one.
-  Where you set one for the session, the review runs once per session, after the
-  deterministic checks and before the full review, always by a fresh reviewer on
-  the `review` dial's model — and its prompt pastes each deterministic check
-  with its exit code: a check not pasted did not run. At `diff` a finding may
-  say "source not traced"; at `trace` every hop has its file and line, and the
-  report names the sources it looked for. `/security-review` runs only when
-  `origin/HEAD..HEAD` holds just the session's own commits, so it is skipped
-  while other work is unpushed. Not yet ruled: a security-fix commit's gates
-  including any human gate its path owes, and the re-verify coming before the
-  fix lands.
+  commit's review line and the security review's line are in the session plan's
+  ledger; the level is yours, set for the work — `off`, `diff` or `trace` — and
+  silence takes `off`, since every commit records every dial, an unset one at
+  its default. `off` is the default because the automated reviews were, in your
+  words, "burning a lot of tokens+time for little benefit. we could get the same
+  wins after the thing is built if we accept some refactoring & such" — so a
+  security review runs when you set a level for a commit, a session or a
+  deliverable, or ask for one. Where you set one for the session, the review
+  runs once per session, after the deterministic checks and before the full
+  review, always by a fresh reviewer on the `review` dial's model — and its
+  prompt pastes each deterministic check with its exit code: a check not pasted
+  did not run. At `diff` a finding may say "source not traced"; at `trace` every
+  hop has its file and line, and the report names the sources it looked for.
+  `/security-review` runs only when `origin/HEAD..HEAD` holds just the session's
+  own commits, so it is skipped while other work is unpushed. Not yet ruled: a
+  security-fix commit's gates including any human gate its path owes, and the
+  re-verify coming before the fix lands.
 - [A pass per commit and a coverage check before a push](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push),
   with the Phase 0 security question of the design and sketch challenges: a flaw
   that enters with one commit and is found only at the session's end can have
@@ -1057,43 +1052,42 @@ rule's ruling, and that section gives the lookups.
   silent. A list here — of paths, keys, sinks or sources — gains an entry the
   first time such a file appears, not in advance, so a new entry stands for a
   file that exists; the entries already listed stay. How you work with it: the
-  level is yours, and each pass runs at it; at `diff` or `trace` a body whose
-  change matches the trigger carries its pass's line; before a push, ask for the
-  coverage check — every SHA whose settings line carries no `ceremony:` key
-  named by a security review line, or reviewed, or listed, but for one at `off`
-  the trigger does not fire on, which passes unlisted — and decide about every
-  SHA it lists, and about review lines written before this rule, which name no
-  SHAs. A commit with no review node of its own gets a fresh reviewer for its
-  pass alone, your rule. Not yet ruled: the sink, source, build and hint lists
-  and the script that finds them; a coverage or mutation directive under `src/`
-  as a trigger, judged as checklist 4's v8 ignore pair item; the configuration
-  paths beyond the threat models' own (`.mcp.json`, `tsconfig*.json`, the
-  prettier, editorconfig, markdownlint, ls-lint and gitignore files) and
-  `.claude/**` narrowed to its configuration paths; the frontmatter keys named;
-  `src/plugins/**` counted as build-time code; the code it imports, and a repo
-  module an MDX file requires, left to the session's review; `static/**` left to
-  the session's review — at `off`, to the security review you ask for; a renamed
-  or added agent or skill as a trigger; a line the author reads as a trigger
-  firing the pass, and a reason the trigger script prints firing it even when
-  judged harmless; the pass reading the staged diff before the commit, and
-  `git diff --quiet` before the commit's `git add`; a worker staging its own
-  existing paths at step 9, and the orchestrator running the trigger on the
-  brief's paths as staged; `git diff --quiet` and an empty untracked list
-  opening a commit; the gaps the skill lists as not yet closed, which the push
-  coverage check closes none of; a path git renders as binary, and any
-  `.gitattributes`, as triggers; `.claude/README.md` and HUMANS.md among the
-  governance documents, though you run the commands HUMANS.md gives; checklist
-  6's security item as worded; a line below a SHA's recorded level covering it
-  only where you changed the level, your ruling cited; the session's review,
-  where you set a level, before the full review; a session's review naming its
-  SHAs one by one, a range only where the range holds no other work's commits;
-  lines from before this rule listed for you; a SHA checked as one whose
-  settings line carries no `ceremony:` key, every commit since `ceremony`
+  level is yours, and each pass runs at it; at `diff` or `trace` a commit whose
+  change matches the trigger has its pass's line in the plan's ledger; before a
+  push, ask for the coverage check — it lists every SHA at `diff` or `trace` as
+  owed, whose review the ledgers record (a commit before `9487853f` in its own
+  body), and every SHA at `off` the trigger fires on — and decide about every
+  SHA it lists. A commit with no review node of its own gets a fresh reviewer
+  for its pass alone, your rule. Not yet ruled: the sink, source, build and hint
+  lists and the script that finds them; a coverage or mutation directive under
+  `src/` as a trigger, judged as checklist 4's v8 ignore pair item; the
+  configuration paths beyond the threat models' own (`.mcp.json`,
+  `tsconfig*.json`, the prettier, editorconfig, markdownlint, ls-lint and
+  gitignore files) and `.claude/**` narrowed to its configuration paths; the
+  frontmatter keys named; `src/plugins/**` counted as build-time code; the code
+  it imports, and a repo module an MDX file requires, left to the session's
+  review; `static/**` left to the session's review — at `off`, to the security
+  review you ask for; a renamed or added agent or skill as a trigger; a line the
+  author reads as a trigger firing the pass, and a reason the trigger script
+  prints firing it even when judged harmless; the pass reading the staged diff
+  before the commit, and `git diff --quiet` before the commit's `git add`; a
+  worker staging its own existing paths at step 9, and the orchestrator running
+  the trigger on the brief's paths as staged; `git diff --quiet` and an empty
+  untracked list opening a commit; the gaps the skill lists as not yet closed,
+  which the push coverage check closes none of; a path git renders as binary,
+  and any `.gitattributes`, as triggers; `.claude/README.md` and HUMANS.md among
+  the governance documents, though you run the commands HUMANS.md gives;
+  checklist 6's security item as worded; a line below a SHA's recorded level
+  covering it only where you changed the level, your ruling cited; the session's
+  review, where you set a level, before the full review; a session's review
+  naming its SHAs one by one, a range only where the range holds no other work's
+  commits; lines from before this rule listed for you; a SHA checked as one
+  whose settings line carries no `ceremony:` key, every commit since `ceremony`
   retired, or that a session run under the dials names in its SHA list, kept in
   the session's plan or handoff; an uncovered SHA reviewed at the level its own
   body records; a committed SHA's trigger run with `--sha <sha>`; the coverage
-  verdict and its reviews' lines in the ready-to-push message and the next
-  commit's body; until a pre-push check binds a pass's line to the content
+  verdict and its reviews' lines in the ready-to-push message and the session
+  plan's ledger; until a pre-push check binds a pass's line to the content
   committed, nothing beyond `git diff --quiet`; where no DOCS is owed, the types
   and stubs carrying the Phase 0 question; the coverage check reviewing every
   SHA at `diff` or `trace` whose settings line carries no `ceremony:` key, and
@@ -1187,18 +1181,18 @@ rule's ruling, and that section gives the lookups.
   nodes on one commit: a move, split or rename of a governance document owes the
   transport checklist and, being a governance-document commit, checklist 6
   fresh; one fresh reviewer runs both and the line names checklist 6 with
-  checklist 7's items, because the commit-msg hook needs a `checklist 6, fresh`
-  line on such a commit and one reader across the move and the governance
-  reading sees the seams a second spawn would split. How you work with it: the
-  line tells you both checklists ran. Not yet ruled: the line form itself; such
-  a move too large for one reader split by file group, one reviewer per group,
-  each moved text's source and destination in one group, the first group's
-  reviewer also reading the cross-group rows of the transport account, the
-  cross-group links and the commit-wide items, each line naming its group and
-  the commit's verdict the worst of the groups' — today's splits cover a
-  Phase-0, delta, lite or slice node's large context, by function group, and the
-  full review, by range; a move of a document that is not governance, which owes
-  checklists 6 and 7 too, left as it stands.
+  checklist 7's items, because such a commit owes a `checklist 6, fresh` line
+  and one reader across the move and the governance reading sees the seams a
+  second spawn would split. How you work with it: the line tells you both
+  checklists ran. Not yet ruled: the line form itself; such a move too large for
+  one reader split by file group, one reviewer per group, each moved text's
+  source and destination in one group, the first group's reviewer also reading
+  the cross-group rows of the transport account, the cross-group links and the
+  commit-wide items, each line naming its group and the commit's verdict the
+  worst of the groups' — today's splits cover a Phase-0, delta, lite or slice
+  node's large context, by function group, and the full review, by range; a move
+  of a document that is not governance, which owes checklists 6 and 7 too, left
+  as it stands.
 - [Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns):
   before a review of a change, the author runs the checks the sweep lists and
   then reads the change against a short checklist; a review over a session's SHA
@@ -1764,14 +1758,9 @@ implementation.
     written yet is how a convention gets invented ahead of its use; each is
     named when the first is owed, and that ruling is yours. No README block is
     owed at `twin-doc: none` because the recorded answer on the settings line
-    discharges 0.2, and a block in the README would add nothing a check reads —
-    the commit-msg hook's settings-line check
-    ([scripts/README.md § Commit-message checker](./scripts/README.md#commit-message-checker))
-    finds the line's shape, not whether its values are true. How you work with
-    it: the hook checks only the line's shape — a `work:` and a `twin-doc:`
-    value and the direction word, one such line, no `ceremony` key and a known
-    `security` value; whether the values are true is AR-5's settings-line check,
-    and yours.
+    discharges 0.2, and a block in the README would add nothing a check reads.
+    How you work with it: no hook checks the line; whether its values are true
+    is the full review's settings-line check, and yours.
 
 ### one-shot
 

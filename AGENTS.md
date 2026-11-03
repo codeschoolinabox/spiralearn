@@ -321,7 +321,7 @@ branches unless explicitly instructed in the current conversation.
   `list` included), index sweeps (`git add -A`/`--all`/`-u`/`--update`, `.` or
   `:/`), and hook bypasses (`git commit --no-verify`/`-n`, setting `HUSKY` or
   `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`) — the git hooks judge only
-  your commit's own blobs and message and write nothing, so commit through them
+  your commit's own blobs and write nothing, so commit through them
 - Undoing history: `git revert`, `git cherry-pick` — these are additive, but the
   agent does not unilaterally undo or replay history; prompt the human
 - Merging: `git merge` — branch topology is the human's decision
@@ -663,8 +663,7 @@ Single source of truth; they are not restated here.
 Project-specific requirements:
 
 - Certainty quantification is mandatory in review verdict reporting, plan-mode
-  proposals, commit-message proposals, and any technical claim about whether
-  something will work.
+  proposals and any technical claim about whether something will work.
 - Lead with problems and risks, not optimism — architectural drift is the most
   expensive thing this codebase has historically suffered.
 - **Repo-state claims carry `[measured:]` / `[read:]` / `[relayed:]` with their

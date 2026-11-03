@@ -45,12 +45,10 @@ creation ([AGENTS.md § Git Policy](../AGENTS.md#git-policy)).
   takes their place, at the `security` dial's level: `off` where the human set
   none, and at `off` no model security review beyond the focus areas' security
   bullets, in the reviews that read them, where those fire. Unlike the plugin's
-  hooks, nothing mechanical checks that a levelled review ran: the commit-msg
-  hook reads the `security` key and, at `diff` or `trace`, blocks a commit the
-  per-commit trigger fires on whose body has no pass line — but it reads only
-  that the line is there, never that its review ran, and nothing checks a
-  session's security review
-  ([scripts/README.md § Body-line checks](../scripts/README.md#body-line-checks)).
+  hooks, nothing mechanical checks that a levelled review ran: a pass's line is
+  recorded in the session plan's ledger, and the push coverage check lists every
+  commit at `diff` or `trace` for the human
+  ([scripts/README.md § Push coverage check](../scripts/README.md#push-coverage-check)).
   The plugin itself is enabled in each user's own settings, not here.
 - **`hooks/`** — project tool hooks: the governance-guard (PreToolUse Bash,
   deny-capable — it also denies a command holding an invisible character), the

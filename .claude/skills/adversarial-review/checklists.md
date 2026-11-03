@@ -190,8 +190,8 @@ A commit of documentation, governance or prose, reviewed one commit at a time �
 or, where the human names batching for the commits it names
 ([the skill's § Review nodes](./SKILL.md#review-nodes)), several small config or
 docs commits read by one fresh reviewer, each commit's diff with its own verdict
-and its own review line, each landing unchanged after its verdict; an edit after
-it goes back to that reviewer
+and its own review line in the plan's ledger, each landing unchanged after its
+verdict; an edit after it goes back to that reviewer
 ([the skill's § Resolution Rules](./SKILL.md#resolution-rules)).
 
 - Start from the static gate and `npm run check:governance`, with
@@ -208,9 +208,8 @@ it goes back to that reviewer
   read a credential (`~/.ssh`, the `gh` hosts file, git credentials, the
   environment, a keychain) or to fetch and follow outside content, and each
   added "the human's" sign against its ruling. The commit message is not
-  reviewed and no finding is raised on its form — the human's exemption; the
-  commit-msg hook alone judges it — and the plan file's list of what was dropped
-  is read in its place.
+  reviewed and no finding is raised on it — the human's exemption — and the plan
+  file's list of what was dropped is read in its place.
 - Nothing elsewhere goes false on the day the commit lands, and a rule amendment
   is alone in its commit.
 
@@ -230,24 +229,24 @@ The session's SHA list
 
 - Start from the deterministic checks the session ran, each pasted with its exit
   code and its baseline result, the security review's report where one ran, and
-  the orchestrator's ledger of routed review points where a fan-out kept one.
+  the orchestrator's ledger of routed review points where a fan-out kept one,
+  and the session plan's ledger — each commit's review lines, pass lines and
+  rulings on the work — whose path the prompt names.
 - [The pre-merge review's focus areas](./SKILL.md#pre-merge-review), over the
   SHA list: `git show -M <sha>` per commit.
-- Commit bodies are read as evidence — settings lines, verdicts and rulings —
-  and no finding is raised on a message's form, the human's exemption: the
-  commit-msg hook alone judges it.
+- A commit body holds its subject and settings line only, read as evidence of
+  the dials; no finding is raised on a message, the human's exemption. A commit
+  made before `9487853f` may also hold verdicts and rulings in its body, read as
+  history.
 - Across the list: each ruling is recorded where
   [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance) puts it, and
   each in-force rule a commit replaces is removed, or carries a note naming its
-  replacement, in that commit. Review lines and pass lines are the commit-msg
-  hook's: it blocks a commit with no review line, and one the per-commit
-  security trigger fires on at `diff` or `trace` with no pass line — at `off`
-  none is owed
-  ([scripts/README.md § Body-line checks](../../../scripts/README.md#body-line-checks));
-  a commit made before the hook judged them (2d6ad512), or one the hook did not
-  run on — a bypass, a cherry-pick, an `am` — is still read for them here
-  ([the skill's § A pass per commit and a coverage check before a push](./SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
-- A commit whose review line is a re-verify line is fix-only
+  replacement, in that commit. Each commit has its review line in the ledger,
+  and each one the per-commit security trigger fires on at `diff` or `trace` its
+  pass line — at `off` none is owed
+  ([the skill's § A pass per commit and a coverage check before a push](./SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push));
+  a missing one is a finding.
+- A commit whose ledger review line is a re-verify line is fix-only
   ([the skill's § Resolution Rules](./SKILL.md#resolution-rules)): a change in
   it that no finding asked for is a finding, and so is a re-verify of a review
   that did not raise the findings it answers.

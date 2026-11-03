@@ -128,7 +128,7 @@ gives, not a score of the work.
   a fresh instance.
 
 - **An edit to the rule text after a reviewer's verdict goes back to that
-  reviewer before the commit**; a commit body, whose prose no reviewer reviews,
+  reviewer before the commit**; a commit message, which no reviewer reviews,
   needs no re-verify — the human's exemption. A discard-and-retry after such a
   PAUSE stays a full round. Any other edit that answers a finding is a fix round
   whenever it is made (the bullet above), and is re-verified before the commit
@@ -389,13 +389,12 @@ areas below.
   tests all agree — and where none is, is the README's no-DOCS line still true?
   Include Phase 0 step 0.2. At `twin-doc: none` there is no document to audit —
   the discharge is the recorded answer, so the check is that the settings line
-  records the twin-doc answer (its presence is the commit-msg hook's). At any
-  other value every named twin document must exist, describe what was built, and
-  still name the right model; if these increments changed what this work owes an
-  account of, the value is stale. **Judge whether the recorded answer is still
-  _true_ of the changeset, not whether it was ever _wise_** — the latter is the
-  design challenge's question, and re-opening it here turns the merge gate into
-  a second design review.
+  records the twin-doc answer. At any other value every named twin document must
+  exist, describe what was built, and still name the right model; if these
+  increments changed what this work owes an account of, the value is stale.
+  **Judge whether the recorded answer is still _true_ of the changeset, not
+  whether it was ever _wise_** — the latter is the design challenge's question,
+  and re-opening it here turns the merge gate into a second design review.
 - Missing test scenarios: are there untested code paths?
 - Convention compliance: does the full changeset follow the `conventions` skill
   and DEV.md?
@@ -517,12 +516,12 @@ registered `reviewer` its review node spawns ([§ Review nodes](#review-nodes)) 
 a Phase-0 node's, checklist 6's — with the checklists
 [§ Review nodes](#review-nodes) adds to it outside Phase 0 — or step 9's
 checklist 4 — also reads the checklist of each threat model whose paths the
-commit touches, at the dial's level, and the commit carries the pass's line,
-`security <level> (staged), fresh: <verdict> <n>%`, beside the node's own. Only
-a commit with no review node of its own gets a fresh reviewer for the pass
-alone. At `off`, the default, no pass runs and none is owed, and a firing
-trigger spawns nothing. Each list above gains an entry the first time such a
-file appears, not in advance; the entries already listed stay.
+commit touches, at the dial's level, and the plan's ledger carries the pass's
+line, `security <level> (staged), fresh: <verdict> <n>%`, beside the node's own,
+naming the commit. Only a commit with no review node of its own gets a fresh
+reviewer for the pass alone. At `off`, the default, no pass runs and none is
+owed, and a firing trigger spawns nothing. Each list above gains an entry the
+first time such a file appears, not in advance; the entries already listed stay.
 
 A commit that touches a governance document — the skills and agent definitions
 under `.claude/`, `.claude/README.md`, `CLAUDE.md`, `AGENTS*.md`, `DEV.md` and
@@ -544,9 +543,9 @@ trigger fires, 0 when it does not and 1 when it could not finish, which is never
 a clearance. The author runs it from the repository root over the commit's own
 paths that are staged,
 `npm run check:security-trigger -- -- <each staged path, quoted>` — a given path
-with nothing staged is refused, exit 1 —, and the commit-msg hook runs it again
-over the hook index. A line the author reads as one of these fires the trigger
-too: a run that prints no reason is not a clearance.
+with nothing staged is refused, exit 1 —; no git hook runs it. A line the author
+reads as one of these fires the trigger too: a run that prints no reason is not
+a clearance.
 
 First in the commit's own shell invocation, before its `git add`, the opener
 [the `commit` skill § Shared-worktree commit form](../commit/SKILL.md#shared-worktree-commit-form)
@@ -564,11 +563,12 @@ stages a worker's paths and routes them through the trigger and, at `diff` or
 Where the human set a level for the session, the session's review above runs
 before its full review, over the SHAs that full review reads, those with a pass
 of their own included; a fix after it is covered by its own pass or by the
-coverage check before a push. Each security review line names what it covered: a
-commit's own pass, in that commit's body, covers that commit; a session's review
+coverage check before a push. Each security review line, in the plan's ledger,
+names what it covered: a commit's own pass names that commit; a session's review
 names its SHAs one by one, or as a range only where the range holds no other
-work's commits. A line written before this rule, which names no SHAs, is listed
-for the human with the session record that names them.
+work's commits. A commit made before `9487853f` may carry its own pass line, or
+be named by another body's line, in its body; that line stays its record, read
+by hand.
 
 Before the human is told a branch is ready to push, the author takes the base —
 `git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}'`, or
@@ -577,12 +577,14 @@ Before the human is told a branch is ready to push, the author takes the base �
 `git log --format='%h %s' <base>..HEAD`. Each SHA whose settings line carries no
 `ceremony:` key — every commit since `ceremony` retired — or that a session run
 under the dials names in its SHA list, the list its full review reads, kept in
-the session's plan or handoff, is checked against the security review lines, and
-a security review runs over every one no line covers, at the level its own body
-records, `diff` or `trace`. A SHA at `off`, the default, which a body recording
-no level is read as, is listed for the human instead where the per-commit
-trigger fires on it — `npm run check:security-trigger -- --sha <its full sha>`
-(an abbreviated SHA is refused; `git rev-parse` gives the full one), as
+the session's plan or handoff, is checked against the security review lines in
+the session plans' ledgers — or, for a commit before `9487853f`, in its body —
+and a security review runs over every one no line covers, at the level its own
+body records, `diff` or `trace`. A SHA at `off`, the default, which a body
+recording no level is read as, is listed for the human instead where the
+per-commit trigger fires on it —
+`npm run check:security-trigger -- --sha <its full sha>` (an abbreviated SHA is
+refused; `git rev-parse` gives the full one), as
 [the `fanout` skill § 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)
 gives — and passes unlisted where it does not. A line at a level below the one a
 SHA's body records does not cover it, unless the human changed the level for
@@ -591,14 +593,14 @@ that work, a ruling cited where
 other SHA — a `ceremony:` key on its settings line, or no settings line — is
 listed for the human. The coverage check's verdict, and the lines of the reviews
 it runs, go in the message that tells the human the branch is ready and in the
-body of the next commit, which the next coverage check reads; a commit made only
-to carry them would itself be uncovered. `npm run check:push-coverage` runs this
-coverage check over the commit bodies
+session plan's ledger. `npm run check:push-coverage` lists what this coverage
+check owes from the settings lines alone
 ([scripts/README.md § Push coverage check](../../../scripts/README.md#push-coverage-check)):
-the author runs it by hand — no git hook runs it — and checks itself what it
-does not read: a session's SHA list, a ruling that changed a level, a session
-line naming a range; nothing beyond the opener above ties a pass's line to the
-content committed.
+it lists every commit at `diff` or `trace` as owed, and the author runs it by
+hand — no git hook runs it — and checks itself what it does not read: the
+ledgers' security review lines, a pre-`9487853f` body's own line, a session's
+SHA list, a ruling that changed a level; nothing beyond the opener above ties a
+pass's line to the content committed.
 
 Not yet closed — the push coverage check closes none of these (the trigger
 script's own list,
@@ -777,8 +779,8 @@ reviewer instance that raised the finding
 a commit, as for a changed contract, still follows it, and the full review then
 reads these fix commits with the rest of the session's SHA list. The security
 review's final verdict is recorded as a line — `security trace: PROCEED 93%` —
-in the body of the campaign's next commit after its last verdict, its rounds in
-the plan file; a session's review line also names the SHAs it covered
+in the session plan's ledger, its rounds beside it; a session's review line also
+names the SHAs it covered
 ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 ## Review nodes
@@ -791,9 +793,9 @@ implementation (step 9 of
 [the `one-shot` skill's cluster](../one-shot/SKILL.md#the-cluster)); a handoff;
 a commit of documentation, governance or prose; a move, split or rename; a
 commit no other node covers, a config-only one among them, whose review is
-[checklist 6](./checklists.md#6-docs-and-governance), fresh, so every commit
-carries a review line; and [§ The full review](#the-full-review) below. A
-fix-only commit gets none of them: its review is its re-verify
+[checklist 6](./checklists.md#6-docs-and-governance), fresh, so every commit has
+a review line in the plan's ledger; and [§ The full review](#the-full-review)
+below. A fix-only commit gets none of them: its review is its re-verify
 ([§ Resolution Rules](#resolution-rules)). The nodes take the place of
 [DEV.md § AR-1](../../../DEV.md#ar-1-design-challenge),
 [§ AR-2](../../../DEV.md#ar-2-architectural-sketch-challenge),
@@ -882,9 +884,9 @@ bundle to a path, the author writes one per new failure by hand, and the bundle
 — the commands the node ran with their summary lines, verbatim — is pasted in
 the prompt. Verdicts are resolved per [§ Resolution Rules](#resolution-rules) —
 fix rounds and residuals go back to the same instance, and a PAUSE goes to the
-human — and each run is one review line in the commit body, naming its checklist
-and `fresh`; a run of several checklists names them as a range,
-`checklist 1–3, fresh: PROCEED 90%`, a commit outside Phase 0 its added
+human — and each run is one review line in the plan's ledger, naming the commit
+and its checklist and `fresh`; a run of several checklists names them as a
+range, `checklist 1–3, fresh: PROCEED 90%`, a commit outside Phase 0 its added
 checklists after its node's own, as above, and a run that read the commit's pass
 adds the pass's line.
 
@@ -954,12 +956,10 @@ what the change touches, and fixes what it finds:
   `--open-files-in-pager`, `--ext-diff`, `--textconv`), or a read of the working
   tree through a configured clean filter — is not run, and the review's prompt
   names it as read, not run;
-- the commit message: its settings line carrying every dial; then, once its
-  review lines hold their verdicts and the paths are staged,
-  `GOVERNANCE_RULINGS_TABLE=<the campaign's table> node scripts/check-commit-message.mjs "<body>"`,
-  the commit-msg hook's own check, whose blocks
-  [the `commit` skill § Messages and bodies](../commit/SKILL.md#messages-and-bodies)
-  lists — no other check of the message's form, the human's rule;
+- the commit message: its subject and its settings line carrying every dial,
+  nothing else and never checked
+  ([the `commit` skill § Messages and bodies](../commit/SKILL.md#messages-and-bodies)),
+  the human's rule;
 - the per-commit security trigger,
   `npm run check:security-trigger -- -- <the change's staged paths, each quoted>`
   ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)),
@@ -1051,6 +1051,4 @@ checks run again over the tree it makes, and the instance that raised the
 finding re-verifies it, all before it lands; the full review does not run again
 over its own fix commits unless the human asks or a fix grows
 ([§ Resolution Rules](#resolution-rules)). Its final verdict is a line —
-`full review: PROCEED 92%` — in the body of the session's next commit after its
-last verdict, beside that commit's own review line, since the commit-msg hook
-reads no `full review` line as one; its rounds in the plan file.
+`full review: PROCEED 92%` — in the session plan's ledger, its rounds beside it.

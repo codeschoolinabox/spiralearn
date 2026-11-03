@@ -39,19 +39,19 @@ whole-repo green explicitly NOT the gate.
 
 ## 3. Every brief is a cold start
 
-Each worker brief carries: the module README and DOCS paths, each read whole,
-and the types paths (at `ddd: off`, the types and only the README and DOCS the
-module already has — its lite Phase 0 writes neither; no DOCS path where none is
-owed); the function's own stub, the stubs of its in-module callees, which the
-plan's DAG lists (none for a function with none) — their JSDoc and signatures,
-and the JSDoc of whatever its code imports from outside the module, are all the
-worker may read of other functions' code; and the callees' test file paths,
-opened only on request, the human's rule — read here as: where the worker's own
-work needs one, each it opened named in its DONE report; the cluster contract,
-the pasted baselines, and the instruction to read only the skill sections the
-brief names, by file and heading — never a whole skill — and `DEV.md` only where
-a named section cites it. Callee stubs and tests are read only, never edited,
-and are not among the brief's paths that
+Each worker brief carries: the module README and DOCS paths, and every twin the
+`twin-doc` value names, each read whole, and the types paths (at `ddd: off`, the
+types and only the README and DOCS the module already has — its lite Phase 0
+writes neither; no DOCS path where none is owed); the function's own stub, the
+stubs of its in-module callees, which the plan's DAG lists (none for a function
+with none) — their JSDoc and signatures, and the JSDoc of whatever its code
+imports from outside the module, are all the worker may read of other functions'
+code; and the callees' test file paths, opened only on request, the human's rule
+— read here as: where the worker's own work needs one, each it opened named in
+its DONE report; the cluster contract, the pasted baselines, and the instruction
+to read only the skill sections the brief names, by file and heading — never a
+whole skill — and `DEV.md` only where a named section cites it. Callee stubs and
+tests are read only, never edited, and are not among the brief's paths that
 [§ 6](#6-the-orchestrators-duties-through-the-wave)'s checks and a reroll's
 reset ([`one-shot` § Fix or reroll](../one-shot/SKILL.md#fix-or-reroll)) read. A
 section of a SKILL.md the worker's definition preloads is already in its context

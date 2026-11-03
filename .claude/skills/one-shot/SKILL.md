@@ -24,9 +24,9 @@ approves the plan — its DAG of slices and the template of the worker briefs
 ([`phase-0` § Slices](../phase-0/SKILL.md#slices)). Each brief carries the
 function's Phase 0 artifacts as
 [the `fanout` skill § 3](../fanout/SKILL.md#3-every-brief-is-a-cold-start)
-scopes them — the README and DOCS whole, the types, its own and its callees'
-stubs, its callees' tests on request — its own paths, the dials, the measured
-baselines, the review points routed to it from Phase 0
+scopes them — the README, DOCS and twins whole, the types, its own and its
+callees' stubs, its callees' tests on request — its own paths, the dials, the
+measured baselines, the review points routed to it from Phase 0
 ([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules))
 and an attempt digest — empty at first, one line per earlier attempt;
 [the `fanout` skill § 3](../fanout/SKILL.md#3-every-brief-is-a-cold-start) and

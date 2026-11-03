@@ -482,7 +482,7 @@ AR, or a prior decision settled anything, produce the record. The citation is
 the ruling's existence proof, not its footnote — a ruling you cannot locate in
 one command is one you are inventing. Say so and ask.
 
-Two cases, and **no new file**:
+Three cases, and **no new file**:
 
 - **The rule's entry in
   [HUMANS.md § Governance rationale](./HUMANS.md#governance-rationale)**, for a
@@ -506,9 +506,11 @@ Two cases, and **no new file**:
   workflows & conventions are the way they are (not the history that got here)
   and to help them work agentially within this codebase; no human will read it
   all, and anything beyond that is bloat that risks going stale. Only an entry
-  whose rule lands or changes from now on carries its ruling's id and label; an
-  older entry keeps its ruling in git history, found with the lookups below, and
-  an edit that only re-points it owes none.
+  whose rule lands or changes from `25a2cd92` on carries its ruling's id and
+  label; an older entry keeps its ruling in git history, found with the lookups
+  below, and an edit that only re-points it owes none. An entry written before
+  this shape takes the rest of it — but its ruling's id and label — when it is
+  next edited.
 
   **A governance document other than HUMANS.md carries no inline citation of a
   human ruling** — `(human ruling YYYY-MM-DD)` or a ruling id such as
@@ -525,8 +527,8 @@ Two cases, and **no new file**:
   or switches off a gate, a check or a review, exempts something from one, or
   accepts a risk, where the citation was that rule's only sign in the file**, in
   one form — undated, beside the rule: the human's setting, rule, choice,
-  exemption or accepted risk — and a rule of that kind written from now on
-  carries the same sign. The sign is written only with its ruling found — the
+  exemption or accepted risk — and a rule of that kind written from `25a2cd92`
+  on carries the same sign. The sign is written only with its ruling found — the
   citation the shed removes, or the ruling's id and label in the rule's
   HUMANS.md entry; an older rule without one is not thereby an agent's, and is
   never signed on an agent's reading. The plan file lists the removals once per
@@ -540,6 +542,11 @@ Two cases, and **no new file**:
   ([§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)),
   and no ruling record is kept for it — the human's rule. A claim that the human
   ruled it quotes the rule's own text, or asks.
+
+- **A row of the campaign's ruling table or the session plan**, for a ruling on
+  a piece of work — a route, a gate's pass, a review's scope or waiver, a
+  spike's answer — that is no document's rule: cited by its file and id, it
+  binds only that work — the human's rule.
 
 A commit made before bodies were cut to the subject and the settings line
 (`9487853f`) may carry its rulings' ids and labels in its body; those are read
@@ -574,9 +581,9 @@ useless without the write half: when the human confirms a ruling on a rule in a
 governance document, write its id and label into the rule's HUMANS.md entry in
 the commit that lands the rule. A rule that says "grep the homes, and finding
 nothing means you invented it" degrades into a near-always-fail gate agents
-learn to route around, unless the corpus actually accumulates. A campaign may
-keep its asks and answers in its plan file while it works; that file is working
-memory, not a ruling's record.
+learn to route around, unless the corpus actually accumulates. A ruling on a
+piece of work goes into its campaign's ruling table or session plan in the same
+turn; that file records the work's rulings, never a document's rule.
 
 #### No task references in module docs or code
 

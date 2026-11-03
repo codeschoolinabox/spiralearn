@@ -1455,7 +1455,8 @@ The diagram draws the data path only.
 - The statuses follow the skill's rule with its readings: a merge commit, no
   settings line, more than one, a retired key or no level is listed; at `off`
   the trigger decides; at `diff` or `trace` a commit is owed, since its security
-  review is recorded outside the repository.
+  review is recorded outside the repository — or, for a commit made before
+  `9487853f`, in its own body, read by hand.
 - Untrusted text — subjects and reasons — reaches only the printed lines: each
   escaped, a subject cut to its first line and 200 characters, a fired commit's
   reasons cut to five, and every line opened with the check's own words.

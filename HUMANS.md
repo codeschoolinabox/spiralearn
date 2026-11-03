@@ -829,20 +829,20 @@ Some things are yours to do. Don't outsource these:
 
 ## Governance rationale
 
-Why the rules that live in skills, agent definitions, DEV.md and AGENTS.md are
-the way they are, and how you work with each: which dial or gate is yours (where
-there is one), what to ask for, what to check at a gate. This file is, in your
-words, "meant for humans to learn why this repository's workflows & conventions
-are the way they are (not the history that got here!) and help them work
-agentially within this codebase." Each rule binds from the document it links to;
-nothing here is an agent instruction, and "not yet ruled:" marks the agent's own
-readings. Which ruling a rule rests on is written here, beside its entry — its
-id and label, your answer verbatim — so a ruling stays in git once commit bodies
-no longer carry it: your rule, S4b-R336 "HUMANS.md, in git". Only an entry whose
-rule lands or changes from then on carries it (S4b-R350 "fine, your last
-recommendation"); an older entry's ruling is in the body of the commit that
-landed the rule, or, for a rule moved into a skill from DEV.md, in DEV.md's
-history, or in an earlier revision of this file. This section is the home
+Why the rules that live in skills, agent definitions and the other governance
+documents are the way they are, and how you work with each: which dial or gate
+is yours (where there is one), what to ask for, what to check at a gate. This
+file is, in your words, "meant for humans to learn why this repository's
+workflows & conventions are the way they are (not the history that got here!)
+and help them work agentially within this codebase." Each rule binds from the
+document it links to; nothing here is an agent instruction, and "not yet ruled:"
+marks the agent's own readings. Which ruling a rule rests on is written here,
+beside its entry — its id and label, your answer verbatim — so a ruling stays in
+git once commit bodies no longer carry it: your rule, S4b-R336 "HUMANS.md, in
+git". Only an entry whose rule lands or changes from `25a2cd92` on carries it;
+an older entry's ruling is in the body of the commit that landed the rule, or,
+for a rule moved into a skill from DEV.md, in DEV.md's history, or in an earlier
+revision of this file. This section is the home
 [DEV.md § Ruling provenance](./DEV.md#ruling-provenance) names for a governance
 rule's ruling, and that section gives the lookups.
 
@@ -1491,9 +1491,11 @@ inline `export default function`) lets a reader predict where things are.
   file exists when its rows cannot say it, and a WHY comment carrying a
   constraint no assertion states; a `PINNED(` comment left from the retired
   convention is let stand, because PINNED cost review rounds and questions to
-  you out of proportion to what it caught (your rule, S4b-R338 "retire pinned? …
-  we're looking for fast and good enough"). How you work with it: a comment in a
-  test that is none of the two, and no leftover `PINNED(`, is a review finding.
+  you out of proportion to what it caught (your rule, S4b-R338 "retire pinned?
+  its something you grew obsessed with and I think it sucked tokens and review
+  spins and questions to me without actually adding much value. we're looking
+  for fast and good enough"). How you work with it: a comment in a test that is
+  none of the two, and no leftover `PINNED(`, is a review finding.
 - [One test file per test type](./.claude/skills/conventions/testing.md#one-test-file-per-test-type):
   one file per kind of test because, in your words, "this would make it easy to
   detect which level was used to build something". The files present — with the
@@ -1981,9 +1983,19 @@ implementation.
   carry only the settings line now and a ruling in git is one a later reader can
   find with `git grep`: your rule, S4b-R336 "HUMANS.md, in git". A module rule's
   ruling is not recorded at all — the module's document states the rule: your
-  rule, S4b-R349 "No record needed". How you work with it: when you rule on a
-  governance rule, the commit that lands it adds your id and label to its entry
-  here; ask an agent that says "you ruled X" of a module rule to quote the rule.
+  rule, S4b-R349 "No record needed". Only an entry whose rule lands or changes
+  from `25a2cd92` on carries its ruling: S4b-R350 "fine, your last
+  recommendation", read and confirmed as "ids for new rulings", S4b-R351 "A: ids
+  for new rulings". A ruling on a piece of work — a route, a gate, a waiver — is
+  a row of the campaign's table or session plan, binding only that work:
+  S4b-R352 "Session plan (Recommended)". How you work with it: when you rule on
+  a governance rule, the commit that lands it adds your id and label to its
+  entry here; ask an agent that says "you ruled X" of a module rule to quote the
+  rule, and of a work ruling to name its plan row.
+- [DEV.md § Pinned expectations](./DEV.md#pinned-expectations): retired, your
+  rule, S4b-R337 "Drop the guarantee" and S4b-R338 (its words under ›
+  conventions). How you work with it: nothing to check; a leftover `PINNED(`
+  comment is an ordinary comment.
 
 ---
 

@@ -1870,10 +1870,11 @@ for a commit at `security: off`, the per-commit security trigger
 ([§ Security trigger](#security-trigger)) — and lists each commit the human must
 see: a merge, a commit whose settings line it cannot read for a level, at `off`
 one the trigger fires on, and every commit at `diff` or `trace`, whose security
-review is recorded outside the repository, in its session's plan. It never
-judges whether a change is harmful: a listed commit is one to put to the human,
-not a finding. Its pure functions live in `lib/pre-push/`, beside the pre-push
-hook's. Sketch: [DOCS.md § Push coverage check](./DOCS.md#push-coverage-check).
+review is recorded outside the repository, in its session's plan (or, before
+`9487853f`, in its own body). It never judges whether a change is harmful: a
+listed commit is one to put to the human, not a finding. Its pure functions live
+in `lib/pre-push/`, beside the pre-push hook's. Sketch:
+[DOCS.md § Push coverage check](./DOCS.md#push-coverage-check).
 
 ### Ubiquitous language
 

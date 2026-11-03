@@ -493,24 +493,28 @@ Three cases, and **no new file**:
   verbatim — written in the commit that lands the rule. The governance document
   states the rule and — but for a skill or an agent definition, whose reason is
   in HUMANS.md — why it is the right choice; HUMANS.md keeps the human's words
-  where they are the reason. Each entry says, per rule: why the rule is right,
-  in the present tense; the human's quoted words only where they are the reason;
-  the ruling's id and label; how the human works with it agentially — which dial
-  or gate is theirs (where there is one), what to ask for, what to check at a
-  gate; and "not yet ruled: …" before each of the agent's readings. Dates, dated
-  counts, superseded names, how the rule got here, the order its reviews were
-  adopted in, "moved from" notes and the human's words that are not the reason
-  stay in git; a present-tense claim an entry keeps that rests on repo state
-  carries the command that re-measures it ([§ Sourced claims](#sourced-claims)),
-  not a count. HUMANS.md is meant for humans to learn why this repository's
-  workflows & conventions are the way they are (not the history that got here)
-  and to help them work agentially within this codebase; no human will read it
-  all, and anything beyond that is bloat that risks going stale. Only an entry
-  whose rule lands or changes from `25a2cd92` on carries its ruling's id and
-  label; an older entry keeps its ruling in git history, found with the lookups
-  below, and an edit that only re-points it owes none. An entry written before
-  this shape takes the rest of it — but its ruling's id and label — when it is
-  next edited.
+  where they are the reason. HUMANS.md is meant for humans to learn why this
+  repository's workflows & conventions are the way they are (not the history
+  that got here) and to help them work agentially within this codebase — a light
+  reference for how to best ai-dev with the checks, conventions and governance
+  here — so an entry is short. Each entry says, per rule area (a `###` heading
+  of that section): why its rules are right, in one or two present-tense lines
+  linked to the rules; the human's quoted words only where they are the reason;
+  each ruling's id and label, beside the rule it set; how the human works with
+  it agentially — which dial or gate is theirs (where there is one), what to ask
+  for, what to check at a gate; and one terse "Not yet ruled: …" line in that
+  area, holding the agent's readings. Long rationale, dates, dated counts,
+  superseded names, how the rule got here, the order its reviews were adopted
+  in, "moved from" notes and the human's words that are not the reason stay in
+  git — the per-rule entries in their long form are
+  `git show 01357198:HUMANS.md`; a present-tense claim an entry keeps that rests
+  on repo state carries the command that re-measures it
+  ([§ Sourced claims](#sourced-claims)), not a count. No human will read more,
+  and anything beyond that is bloat that risks going stale. Only an entry whose
+  rule lands or changes from `25a2cd92` on carries its ruling's id and label; an
+  older entry keeps its ruling in git history, found with the lookups below, and
+  an edit that only re-points it owes none. An entry written before this shape
+  takes the rest of it — but its ruling's id and label — when it is next edited.
 
   **A governance document other than HUMANS.md carries no inline citation of a
   human ruling** — `(human ruling YYYY-MM-DD)` or a ruling id such as
@@ -623,8 +627,8 @@ says of the root ones. Their rulings follow
 rule's [§ Governance rationale](./HUMANS.md#governance-rationale) entry, and the
 human's words stay quoted and attributed in a governance document only in
 HUMANS.md, where they are the reason; when a rule's section moves into a skill,
-its reason and its ruling move to HUMANS.md. Curriculum content under
-`spiralearn/` is outside it too.
+its reason, as its area's line or two, and its ruling move to HUMANS.md.
+Curriculum content under `spiralearn/` is outside it too.
 
 ## Work routing and ceremony
 

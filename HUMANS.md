@@ -1981,10 +1981,17 @@ implementation.
   recommendation", read and confirmed as "ids for new rulings", S4b-R351 "A: ids
   for new rulings". A ruling on a piece of work — a route, a gate, a waiver — is
   a row of the campaign's table or session plan, binding only that work:
-  S4b-R352 "Session plan (Recommended)". How you work with it: when you rule on
-  a governance rule, the commit that lands it adds your id and label to its
-  entry here; ask an agent that says "you ruled X" of a module rule to quote the
-  rule, and of a work ruling to name its plan row.
+  S4b-R352 "Session plan (Recommended)". An entry is one or two lines of why per
+  rule area, the long rationale left in git (`git show 01357198:HUMANS.md`), the
+  agent's readings still marked, one terse line per area, because no human reads
+  more: your rule, S4b-R354 "also. humans is bloated AF. no human wil lread
+  that. let's deeply revise it. it should be a light reference for how to best
+  ai-dev with the checks and conventions and governance in this repository.",
+  S4b-R355 "Light ≈300–450 lines (Recommended)", S4b-R356 "One-line why + ids
+  (Recommended)" and S4b-R357 "Keep, terse (Recommended)". How you work with it:
+  when you rule on a governance rule, the commit that lands it adds your id and
+  label to its entry here; ask an agent that says "you ruled X" of a module rule
+  to quote the rule, and of a work ruling to name its plan row.
 - [DEV.md § Pinned expectations](./DEV.md#pinned-expectations): retired, your
   rule, S4b-R337 "Drop the guarantee" and S4b-R338 (its words under ›
   conventions). How you work with it: nothing to check; a leftover `PINNED(`

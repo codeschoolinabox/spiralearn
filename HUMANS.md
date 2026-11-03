@@ -1037,64 +1037,68 @@ rule's ruling, and that section gives the lookups.
   adds a coverage or mutation directive under `src/`, gets, at `diff` or
   `trace`, a security pass of its own before it lands, a function's commit
   included, through step 9 of the one-shot cluster — read by the commit's own
-  one fresh reviewer, with a second line in the body, your rule, so one reviewer
-  reads both lenses where two did; at `off` no pass runs, though the trigger
-  still runs on every commit, since only its run shows that none of its cases
-  fires; a commit that touches a governance document and meets none of these
-  gets checklist 6 in its place, by a fresh reviewer on the `review` dial's
-  model, with its security item — your rule again; and before you are told a
-  branch is ready to push, every commit in it whose settings line carries no
-  `ceremony:` key has been read by a security review at the level its body
-  records, or, at `off` — the level a body recording none is read as — is listed
-  for you where the trigger fires on it. Where you set a level for the session,
-  the session's review stays, because the trigger finds only what its lists
-  name. A line the author reads as a trigger fires it even when the trigger is
-  silent. A list here — of paths, keys, sinks or sources — gains an entry the
-  first time such a file appears, not in advance, so a new entry stands for a
-  file that exists; the entries already listed stay. How you work with it: the
-  level is yours, and each pass runs at it; at `diff` or `trace` a commit whose
-  change matches the trigger has its pass's line in the plan's ledger; before a
-  push, ask for the coverage check — it lists every SHA at `diff` or `trace` as
-  owed, whose review the ledgers record (a commit before `9487853f` in its own
-  body), and every SHA at `off` the trigger fires on — and decide about every
-  SHA it lists. A commit with no review node of its own gets a fresh reviewer
-  for its pass alone, your rule. Not yet ruled: the sink, source, build and hint
-  lists and the script that finds them; a coverage or mutation directive under
-  `src/` as a trigger, judged as checklist 4's v8 ignore pair item; the
-  configuration paths beyond the threat models' own (`.mcp.json`,
-  `tsconfig*.json`, the prettier, editorconfig, markdownlint, ls-lint and
-  gitignore files) and `.claude/**` narrowed to its configuration paths; the
-  frontmatter keys named; `src/plugins/**` counted as build-time code; the code
-  it imports, and a repo module an MDX file requires, left to the session's
-  review; `static/**` left to the session's review — at `off`, to the security
-  review you ask for; a renamed or added agent or skill as a trigger; a line the
-  author reads as a trigger firing the pass, and a reason the trigger script
-  prints firing it even when judged harmless; the pass reading the staged diff
-  before the commit, and `git diff --quiet` before the commit's `git add`; a
-  worker staging its own existing paths at step 9, and the orchestrator running
-  the trigger on the brief's paths as staged; `git diff --quiet` and an empty
-  untracked list opening a commit; the gaps the skill lists as not yet closed,
-  which the push coverage check closes none of; a path git renders as binary,
-  and any `.gitattributes`, as triggers; `.claude/README.md` and HUMANS.md among
-  the governance documents, though you run the commands HUMANS.md gives;
-  checklist 6's security item as worded; a line below a SHA's recorded level
-  covering it only where you changed the level, your ruling cited; the session's
-  review, where you set a level, before the full review; a session's review
-  naming its SHAs one by one, a range only where the range holds no other work's
-  commits; lines from before this rule listed for you; a SHA checked as one
-  whose settings line carries no `ceremony:` key, every commit since `ceremony`
-  retired, or that a session run under the dials names in its SHA list, kept in
-  the session's plan or handoff; an uncovered SHA reviewed at the level its own
-  body records; a committed SHA's trigger run with `--sha <sha>`; the coverage
-  verdict and its reviews' lines in the ready-to-push message and the session
-  plan's ledger; until a pre-push check binds a pass's line to the content
-  committed, nothing beyond `git diff --quiet`; where no DOCS is owed, the types
-  and stubs carrying the Phase 0 question; the coverage check reviewing every
-  SHA at `diff` or `trace` whose settings line carries no `ceremony:` key, and
-  listing every other one for you — at `off`, only those the trigger fires on;
-  the design challenge's form of the Phase 0 question, over the README; the
-  focus areas' security bullets still running at `security: off`, in the reviews
-  that read them; no general-purpose fallback for a security review.
+  one fresh reviewer, with a second line in the session plan's ledger, your
+  rule, so one reviewer reads both lenses where two did; at `off` no pass runs,
+  though the trigger still runs on every commit, since only its run shows that
+  none of its cases fires; a commit that touches a governance document and meets
+  none of these gets checklist 6 in its place, by a fresh reviewer on the
+  `review` dial's model, with its security item — your rule again; and before
+  you are told a branch is ready to push, every commit in it whose settings line
+  carries no `ceremony:` key has been read by a security review at the level its
+  body records, or, at `off` — the level a body recording none is read as — is
+  listed for you where the trigger fires on it. Where you set a level for the
+  session, the session's review stays, because the trigger finds only what its
+  lists name. A line the author reads as a trigger fires it even when the
+  trigger is silent. A list here — of paths, keys, sinks or sources — gains an
+  entry the first time such a file appears, not in advance, so a new entry
+  stands for a file that exists; the entries already listed stay. How you work
+  with it: the level is yours, and each pass runs at it; at `diff` or `trace` a
+  commit whose change matches the trigger has its pass's line in the plan's
+  ledger; before a push, ask for the coverage check — it lists as owed every
+  one-parent commit whose settings line reads `diff` or `trace`, whose review
+  the ledgers record (a commit before `9487853f` in its own body, read by hand —
+  your rule, S4b-R339 "Old bodies stay the record (Recommended)"), and lists
+  every merge, every unreadable settings line and every SHA at `off` the trigger
+  fires on — and decide about every SHA it lists. No git hook re-runs the
+  trigger or checks a body, your rule (S4b-R335 "ok to your recommendation. do
+  the commit message simplification here"). A commit with no review node of its
+  own gets a fresh reviewer for its pass alone, your rule. Not yet ruled: the
+  sink, source, build and hint lists and the script that finds them; a coverage
+  or mutation directive under `src/` as a trigger, judged as checklist 4's v8
+  ignore pair item; the configuration paths beyond the threat models' own
+  (`.mcp.json`, `tsconfig*.json`, the prettier, editorconfig, markdownlint,
+  ls-lint and gitignore files) and `.claude/**` narrowed to its configuration
+  paths; the frontmatter keys named; `src/plugins/**` counted as build-time
+  code; the code it imports, and a repo module an MDX file requires, left to the
+  session's review; `static/**` left to the session's review — at `off`, to the
+  security review you ask for; a renamed or added agent or skill as a trigger; a
+  line the author reads as a trigger firing the pass, and a reason the trigger
+  script prints firing it even when judged harmless; the pass reading the staged
+  diff before the commit, and `git diff --quiet` before the commit's `git add`;
+  a worker staging its own existing paths at step 9, and the orchestrator
+  running the trigger on the brief's paths as staged; `git diff --quiet` and an
+  empty untracked list opening a commit; the gaps the skill lists as not yet
+  closed, which the push coverage check closes none of; a path git renders as
+  binary, and any `.gitattributes`, as triggers; `.claude/README.md` and
+  HUMANS.md among the governance documents, though you run the commands
+  HUMANS.md gives; checklist 6's security item as worded; a line below a SHA's
+  recorded level covering it only where you changed the level, your ruling
+  cited; the session's review, where you set a level, before the full review; a
+  session's review naming its SHAs one by one, a range only where the range
+  holds no other work's commits; a SHA checked as one whose settings line
+  carries no `ceremony:` key, every commit since `ceremony` retired, or that a
+  session run under the dials names in its SHA list, kept in the session's plan
+  or handoff; an uncovered SHA reviewed at the level its own body records; a
+  committed SHA's trigger run with `--sha <sha>`; the coverage verdict and its
+  reviews' lines in the ready-to-push message and the session plan's ledger;
+  until a pre-push check binds a pass's line to the content committed, nothing
+  beyond `git diff --quiet`; where no DOCS is owed, the types and stubs carrying
+  the Phase 0 question; the coverage check reviewing every SHA at `diff` or
+  `trace` whose settings line carries no `ceremony:` key, and listing every
+  other one for you — at `off`, only those the trigger fires on; the design
+  challenge's form of the Phase 0 question, over the README; the focus areas'
+  security bullets still running at `security: off`, in the reviews that read
+  them; no general-purpose fallback for a security review.
 - [Implementation audit](./.claude/skills/adversarial-review/SKILL.md#implementation-audit),
   why twin-doc conformance is checked and what it cannot reach: a correct change
   and a change that fits the module's model are different things, and tests

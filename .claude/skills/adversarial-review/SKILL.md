@@ -543,9 +543,9 @@ trigger fires, 0 when it does not and 1 when it could not finish, which is never
 a clearance. The author runs it from the repository root over the commit's own
 paths that are staged,
 `npm run check:security-trigger -- -- <each staged path, quoted>` — a given path
-with nothing staged is refused, exit 1 —; no git hook runs it. A line the author
-reads as one of these fires the trigger too: a run that prints no reason is not
-a clearance.
+with nothing staged is refused, exit 1 —; no git hook runs it, the human's rule.
+A line the author reads as one of these fires the trigger too: a run that prints
+no reason is not a clearance.
 
 First in the commit's own shell invocation, before its `git add`, the opener
 [the `commit` skill § Shared-worktree commit form](../commit/SKILL.md#shared-worktree-commit-form)
@@ -596,11 +596,12 @@ it runs, go in the message that tells the human the branch is ready and in the
 session plan's ledger. `npm run check:push-coverage` lists what this coverage
 check owes from the settings lines alone
 ([scripts/README.md § Push coverage check](../../../scripts/README.md#push-coverage-check)):
-it lists every commit at `diff` or `trace` as owed, and the author runs it by
-hand — no git hook runs it — and checks itself what it does not read: the
-ledgers' security review lines, a pre-`9487853f` body's own line, a session's
-SHA list, a ruling that changed a level; nothing beyond the opener above ties a
-pass's line to the content committed.
+it lists as owed every one-parent commit whose settings line reads `diff` or
+`trace` — a pre-`9487853f` body's own line read by hand, the human's rule — and
+the author runs it by hand — no git hook runs it — and checks itself what it
+does not read: the ledgers' security review lines, a pre-`9487853f` body's own
+line, a session's SHA list, a ruling that changed a level; nothing beyond the
+opener above ties a pass's line to the content committed.
 
 Not yet closed — the push coverage check closes none of these (the trigger
 script's own list,

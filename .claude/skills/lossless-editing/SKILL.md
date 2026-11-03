@@ -66,11 +66,8 @@ deletion is listed as dropped like any other removal.
   the lister is re-run at the end.
 - It is temporary and bound to the task: it lives in the task's plan or handoff
   and is deleted when the task ends. Its open lines move to the backlog; its
-  rules move into the documents they govern, and its rulings to their homes —
-  the commit body, with the rule's reason in the document it governs or, for a
-  rule in a skill or an agent definition, in
-  [HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale)
-  ([§ Ruling provenance](../../../DEV.md#ruling-provenance)).
+  rules move into the documents they govern, and its rulings to their homes
+  ([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)).
 - The task is done when every line has a disposition and the re-run lister finds
   nothing new.
 - [§ Pivot, not summary](#pivot-not-summary) applies within each item that is

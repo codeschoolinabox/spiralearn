@@ -405,10 +405,9 @@ pattern to catch yourself in.
 
 **Ceremony's record has a narrower home than the other overrides.** The closing
 rule below accepts a conversation, a commit message, or a plan-file note. For a
-ceremony level a plan-file note is **not enough**: the level is a ruling, and
-rulings live in the commit body that carries the work
-([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). A module's own docs
-carry no dated ruling line
+ceremony level a plan-file note is **not enough**: the level is a ruling,
+recorded on the settings line in the body of the commit that carries the work. A
+module's own docs carry no dated ruling line
 ([DEV.md § No task references in module docs or code](./DEV.md#no-task-references-in-module-docs-or-code)),
 so where the level governs a module's ongoing practice a later reader reads it
 from the settings lines of that module's own commits,
@@ -628,18 +627,19 @@ agent claims things are done; you verify they actually are.
   tag itself ([DEV.md § Sourced claims](./DEV.md#sourced-claims)). The dangerous
   ones do not sound uncertain; they sound settled. "Which command?" costs you
   four words.
-- **"You ruled X" with no citation is the other tell.** Rulings live in the
-  commit body that applied a rule — in a module's docs or code, or in a
-  governance document (a skill's or an agent definition's reason is under
-  [§ Governance rationale](#governance-rationale))
+- **"You ruled X" with no citation is the other tell.** Rulings live beside
+  their rule's entry in [§ Governance rationale](#governance-rationale), for a
+  rule in a governance document; a module rule's ruling is not recorded, so ask
+  for the rule's own text
   ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)); a governance
   document other than this file sheds a dated `(human ruling YYYY-MM-DD)` line
   the next time a commit changes it. A grep finds the working-tree ones,
-  `git grep -n 'human ruling'`;
+  `git grep -n 'human ruling'`, and
+  `git grep -n -F '<a ruling's id>' -- HUMANS.md` a governance rule's ruling;
   `git log --follow -G '<a few words of the rule, from one line, with no quote mark or regex metacharacter>' -p -- <file>`
   finds the commits behind the rest;
   `git log -F --grep '<a ruling's id, or a fragment of its label from one body line, with no quote mark>'`
-  finds the commit that applied a ruling; and
+  finds an older commit whose body applied a ruling; and
   `git log -G '<a few words of an entry, from one line, with no quote mark or regex metacharacter>' -p -- HUMANS.md`
   shows what [§ Governance rationale](#governance-rationale) once cited for it.
   An agent has invented one before. Ask where it is written.
@@ -829,18 +829,22 @@ Some things are yours to do. Don't outsource these:
 
 ## Governance rationale
 
-Why the rules that live in skills and agent definitions are the way they are,
-and how you work with each: which dial or gate is yours (where there is one),
-what to ask for, what to check at a gate. This file is, in your words, "meant
-for humans to learn why this repository's workflows & conventions are the way
-they are (not the history that got here!) and help them work agentially within
-this codebase." Each rule binds from the skill or agent definition it links to;
+Why the rules that live in skills, agent definitions, DEV.md and AGENTS.md are
+the way they are, and how you work with each: which dial or gate is yours (where
+there is one), what to ask for, what to check at a gate. This file is, in your
+words, "meant for humans to learn why this repository's workflows & conventions
+are the way they are (not the history that got here!) and help them work
+agentially within this codebase." Each rule binds from the document it links to;
 nothing here is an agent instruction, and "not yet ruled:" marks the agent's own
-readings. Which ruling a rule rests on is in git, not here — its id and label in
-the commit that landed the rule, or, for a rule moved into a skill from DEV.md,
-in DEV.md's history, or in an earlier revision of this file. This section is the
-second home [DEV.md § Ruling provenance](./DEV.md#ruling-provenance) names, and
-that section gives the lookups.
+readings. Which ruling a rule rests on is written here, beside its entry — its
+id and label, your answer verbatim — so a ruling stays in git once commit bodies
+no longer carry it: your rule, S4b-R336 "HUMANS.md, in git". Only an entry whose
+rule lands or changes from then on carries it (S4b-R350 "fine, your last
+recommendation"); an older entry's ruling is in the body of the commit that
+landed the rule, or, for a rule moved into a skill from DEV.md, in DEV.md's
+history, or in an earlier revision of this file. This section is the home
+[DEV.md § Ruling provenance](./DEV.md#ruling-provenance) names for a governance
+rule's ruling, and that section gives the lookups.
 
 ### lossless-editing
 
@@ -1313,28 +1317,28 @@ that section gives the lookups.
 
 ### commit
 
-- [Messages and bodies](./.claude/skills/commit/SKILL.md#messages-and-bodies):
-  the body follows one contract because it is the one durable record of the
-  commit, and immutable once written; a rule amendment ships as its own commit
-  because an amendment buried inside a batch is invisible to
-  `git log --oneline`, which is where a later reader looks for when a rule
-  changed and why. The body is capped at 250 words and holds only what points at
-  the diff — one or two sentences of what and why, the settings line, each
-  review's final verdict, a ruling's id and label — because the diff and the
-  code are the truth and review time spent on a message changes nothing an agent
-  does; drops, readings and rounds go in the plan file. No agent review judges a
-  commit message's form, your rule: the commit-msg hook alone does, checking the
-  settings line, the word cap, the review and pass lines and each ruling label
-  against the ruling table, and the full review reads bodies only as evidence —
-  verdicts and rulings. A verdict's percentage is the reviewer's confidence in
+- [Messages and bodies](./.claude/skills/commit/SKILL.md#messages-and-bodies): a
+  commit message is its subject and its settings line, nothing else — written
+  once, never reviewed, checked or fixed — because review time and tokens spent
+  on a message changed nothing an agent does: your rule, S4b-R334 "no tokens on
+  commit-message _anything_. they are written, one-shot is cheapest and good
+  enough, then auto-checked, and ... not even fixed if the break the check. just
+  append the check results to the commit message and carry the fuck on" (its
+  check half superseded by the next) and S4b-R335 "ok to your recommendation. do
+  the commit message simplification here", then "can' the dials go in the commit
+  message, and nothing else?". The settings line stays because it is the only
+  record of your dials, bound to the exact changeset they govern; verdicts,
+  readings, drops and rounds go in the session plan's ledger, and rulings where
+  [DEV.md § Ruling provenance](./DEV.md#ruling-provenance) puts them. A rule
+  amendment ships as its own commit because an amendment buried inside a batch
+  is invisible to `git log --oneline`, which is where a later reader looks for
+  when a rule changed. A verdict's percentage is the reviewer's confidence in
   that verdict, not a score of the work, the certainty AR verdict reporting
   owes, so a PAUSE 90% means very sure this should stop. How you work with it:
-  read a body's settings line, its review lines and its rulings; a commit that
-  changes a rule its subject does not name is the one to flag. Not yet ruled:
-  merging without squashing, so the bodies that hold rulings survive a merge;
-  the full review reading a body's settings line where a review or pass line
-  being owed depends on a dial, and reading review and pass lines on commits the
-  hook did not judge.
+  read a commit's subject and settings line, and the session plan for its
+  verdicts; a commit that changes a rule its subject does not name is the one to
+  flag. Not yet ruled: merging without squashing, so the settings lines — and
+  the rulings older bodies hold — survive a merge.
 - [The settings line](./.claude/skills/commit/SKILL.md#the-settings-line), the
   dials: they are yours, three for the choices you named — "ddd or not (no DDD
   phase 0 just does the oneshotting, for true "gimme something to try quick"
@@ -1554,35 +1558,35 @@ implementation.
   `none` when nobody answered; a dial's default is recorded on the dials' own
   rule, its cost marked under › commit.
 
-  The answer is re-asked, not remembered, because a plan file is not a record
-  and a session can end between the ask and the commit. Finding the twin is a
-  lookup, not a search: a twin lives beside its module's README under the name
-  its row gives it, so "does a twin exist?" has one place to look. The bound
-  that keeps an existing twin standing resolves per value, not per module — a
-  module can hold one twin and owe another, and silence leaves standing exactly
-  the values whose artifacts are present — a value the module's standing record
-  does not carry included, where its artifact is the file or directory its row
-  gives, because the tree, not a record that may have drifted, is the answer.
+  The answer is re-asked, not remembered, because a plan file is not the dials'
+  record and a session can end between the ask and the commit. Finding the twin
+  is a lookup, not a search: a twin lives beside its module's README under the
+  name its row gives it, so "does a twin exist?" has one place to look. The
+  bound that keeps an existing twin standing resolves per value, not per module
+  — a module can hold one twin and owe another, and silence leaves standing
+  exactly the values whose artifacts are present — a value the module's standing
+  record does not carry included, where its artifact is the file or directory
+  its row gives, because the tree, not a record that may have drifted, is the
+  answer.
 
   **The five accepted costs.** At `twin-doc: none` a deliberate "no" and an
   unanswered ask look the same in the record, and so do an ask that was put and
   one never put; the working tree carries no artifact for the step, so the
-  commit body is its only record — "the document states the rule, the body is
-  its timestamp" ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)); the
-  removed `## Epistemology` README block's **Falsified if** field, this repo's
-  only falsification-condition mechanism, went with the block; and a twin's file
-  or directory that outlives your deliberate "no" makes silence at the next
-  re-ask adopt its value again, since the record cannot tell that "no" from
-  drift. How you work with it: you are the one observation channel that tells a
-  "no" from a skipped ask, which is why
-  [§ Verification rituals](#verification-rituals) asks you first whether you
-  were asked; finding one of these costs again re-opens nothing — only a new
-  ruling from you does. The ask itself is yours to answer: "no" ends it, "yes"
-  brings a second question about which model, and silence records `none` unless
-  a twin already exists — so a "no" over a twin's file or directory still in the
-  tree lasts only until the next silent re-ask: answer that re-ask, or take the
-  artifact out of the tree. Not yet ruled: whether a data twin kept as a README
-  section counts as present on silence; the tree read at `HEAD`.
+  commit body's settings line is its only record; the removed `## Epistemology`
+  README block's **Falsified if** field, this repo's only
+  falsification-condition mechanism, went with the block; and a twin's file or
+  directory that outlives your deliberate "no" makes silence at the next re-ask
+  adopt its value again, since the record cannot tell that "no" from drift. How
+  you work with it: you are the one observation channel that tells a "no" from a
+  skipped ask, which is why [§ Verification rituals](#verification-rituals) asks
+  you first whether you were asked; finding one of these costs again re-opens
+  nothing — only a new ruling from you does. The ask itself is yours to answer:
+  "no" ends it, "yes" brings a second question about which model, and silence
+  records `none` unless a twin already exists — so a "no" over a twin's file or
+  directory still in the tree lasts only until the next silent re-ask: answer
+  that re-ask, or take the artifact out of the tree. Not yet ruled: whether a
+  data twin kept as a README section counts as present on silence; the tree read
+  at `HEAD`.
 
 - [0.3. The types, the DOCS.md sketch, and the tests](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests):
   the tests are written for real and committed skipped, because a plan-only test
@@ -1969,6 +1973,17 @@ implementation.
   reads it from its own session transcript at each reassessment moment — a lower
   bound, a turn behind — and asks you for a `/context` reading only where it
   cannot, your rule.
+
+### DEV.md and AGENTS.md
+
+- [DEV.md § Ruling provenance](./DEV.md#ruling-provenance): a governance rule's
+  ruling sits beside the rule's entry in this section, because commit bodies
+  carry only the settings line now and a ruling in git is one a later reader can
+  find with `git grep`: your rule, S4b-R336 "HUMANS.md, in git". A module rule's
+  ruling is not recorded at all — the module's document states the rule: your
+  rule, S4b-R349 "No record needed". How you work with it: when you rule on a
+  governance rule, the commit that lands it adds your id and label to its entry
+  here; ask an agent that says "you ruled X" of a module rule to quote the rule.
 
 ---
 

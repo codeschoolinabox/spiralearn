@@ -141,8 +141,7 @@ what each item models and when it is owed, and nothing on it is required**.
 **Naming the menu is not pinning it.** A surface whose risk is pacing owes a
 journey, one whose risk is arrangement owes wire-frames, a module may owe both,
 and a module may owe something not listed — the row that fits nothing here is a
-reason to add a row (its ruling recorded in the commit body that adds it, its
-reason in
+reason to add a row (its ruling and its reason in
 [HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale)),
 not a reason to force one of these.
 
@@ -265,7 +264,7 @@ representable, and why.
 **No format is pinned and no menu is named.** What the document owns is fixed
 above; which sections it uses is the module's own call, justified where that
 module documents itself. Revisit when a second module owes one, and record the
-ruling in the commit body and its reason in
+ruling and its reason in
 [HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale). For
 the shape of this material as the repo writes it today,
 `git grep -n 'State residency'` finds the closest thing there is.
@@ -299,7 +298,7 @@ owed [measured 2026-10-04:
 `git log --all --format='%x00%H %B' | tr '\n' ' ' | tr -s ' ' | tr '\0' '\n' | grep -E 'work: [a-z]+ (-|·) twin-doc: [a-z+ ]*(learner|teacher)'`
 → no output]. Naming a document nobody has written yet is how a convention gets
 invented ahead of its use. **Name each one when the first is owed, and record
-its ruling in the commit body and its reason in
+its ruling and its reason in
 [HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale).**
 
 **No README block is owed at `twin-doc: none`**: the recorded answer to the twin

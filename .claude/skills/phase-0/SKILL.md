@@ -171,9 +171,9 @@ this one is.
 **The answer is re-asked, not remembered.** The twin ask happens among the asks
 before the Phase-0 one-shot; the settings line is written when the Phase 0
 commits, a few steps later. If a session ends in between, **ask again** — do not
-carry the answer in a plan file, which
-[§ Ruling provenance](../../../DEV.md#ruling-provenance) says is not a record at
-all.
+carry the answer in a plan file: the settings line in the commit body is the
+answer's only record
+([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
 
 **The answer window closes when the Phase-0 one-shot starts, not at the commit**
 ([§ Asks before the Phase-0 one-shot](#asks-before-the-phase-0-one-shot)). An

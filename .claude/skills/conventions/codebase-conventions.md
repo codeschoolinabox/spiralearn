@@ -406,7 +406,7 @@ for (const user of users.filter(isActive)) {
 
 A comment — JSDoc included — names no task: no review or finding, no ruling or
 its date, no campaign or increment. It says why the code is right as it stands;
-who decided it, and when, is in the commit body
+who decided it, and when, is not recorded
 ([DEV.md § No task references in module docs or code](../../../DEV.md#no-task-references-in-module-docs-or-code),
 which also says what a touched file owes).
 

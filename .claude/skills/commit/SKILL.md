@@ -61,8 +61,8 @@ shared, and concurrent sessions stage into the same index.
 ## Messages and bodies
 
 **A commit message is its subject and its settings line, nothing else** — the
-human's rule (S4b-R334, S4b-R335): written once, never reviewed, checked or
-fixed; no agent spends tokens on it.
+human's rule: written once, never reviewed, checked or fixed; no agent spends
+tokens on it.
 
 - **Subject**: imperative voice, one line, the behavior or artifact — not the
   mechanical change. Prefixes: `add:` (new behavior), `docs:`
@@ -86,8 +86,7 @@ piece of work (why, in
 
 **Where:** the **commit body**. It is reachable through `git log --grep`,
 immutable once written, and bound to the exact changeset the answers govern. A
-plan file under `~/.claude/plans/` is **not** a record — see
-[DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance). The form:
+plan file under `~/.claude/plans/` is **not** the dials' record. The form:
 
 ```text
 work: software · twin-doc: none · ddd: on · tests: full · review: opus · security: off · prospective
@@ -106,18 +105,18 @@ The keys a settings line can carry, in this order, separated by `·`:
 | (direction) | `prospective` · `retrospective`, which is blocked                           | the agent states it                                                           | [DEV.md § Prospective and retrospective documentation](../../../DEV.md#prospective-and-retrospective-documentation)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 Merge this repository's branches without squashing: a squash would drop the
-commit bodies that hold its rulings. A settings line in history sets no dial for
-new work; a `tests: base` in an older commit's line is a retired value, read as
-history — example and property tests with coverage, no Stryker — and a
-`ceremony` key there is a retired key, read as history: it named which ARs fired
-at that commit, by [DEV.md § ceremony](../../../DEV.md#ceremony)'s table. The
-key table above defines each value, not its procedure: the lite Phase 0, paths A
-and B and the Phase 0 opt-outs are in
+commit bodies that hold its settings lines, and the rulings older bodies hold. A
+settings line in history sets no dial for new work; a `tests: base` in an older
+commit's line is a retired value, read as history — example and property tests
+with coverage, no Stryker — and a `ceremony` key there is a retired key, read as
+history: it named which ARs fired at that commit, by
+[DEV.md § ceremony](../../../DEV.md#ceremony)'s table. The key table above
+defines each value, not its procedure: the lite Phase 0, paths A and B and the
+Phase 0 opt-outs are in
 [the `phase-0` skill § Paths A, B and lite](../phase-0/SKILL.md#paths-a-b-and-lite);
 the per-commit review is a review node of
 [the `adversarial-review` skill](../adversarial-review/SKILL.md#review-nodes);
 the property and Stryker steps outside Phase 0 are
 [the `one-shot` skill](../one-shot/SKILL.md)'s.
 
-No hook checks the line (S4b-R335): write it once, from this section, and move
-on.
+No hook checks the line: write it once, from this section, and move on.

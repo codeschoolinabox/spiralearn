@@ -350,7 +350,7 @@ Commits are autonomous and announced; pushing is prompted:
 
 **Commit messages and bodies** follow the contract in the `commit` skill
 (`.claude/skills/commit/SKILL.md`): a subject and the settings line, nothing
-else, unchecked (S4b-R335), and the pathspec commit form.
+else, unchecked (the human's rule), and the pathspec commit form.
 
 ---
 
@@ -701,7 +701,7 @@ comes, the human's rule
 ([the `phase-0` skill § 0.2](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)).
 **Outside Phase 0 nothing is asked**: the commit carries the module's standing
 value, and `none` where none was ever established — the human's rule. Record the
-answers in the **commit body**. A plan file is not a record.
+answers in the **commit body**. A plan file is not the dials' record.
 
 ## Vibetoading and Frogramming — house terms
 

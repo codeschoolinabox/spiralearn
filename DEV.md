@@ -482,35 +482,44 @@ AR, or a prior decision settled anything, produce the record. The citation is
 the ruling's existence proof, not its footnote — a ruling you cannot locate in
 one command is one you are inventing. Say so and ask.
 
-Two homes already exist; **add no new file**:
+Two cases, and **no new file**:
 
-- > **Superseded for all work** in what a body carries: a ruling's id and its
-  > label, `<id> "<label>"` — the label is the human's answer verbatim, checked
-  > by the commit-msg hook where `GOVERNANCE_RULINGS_TABLE` names the table, and
-  > the ruling's date is the commit's — the body at most 250 words
-  > ([the `commit` skill § Messages and bodies](./.claude/skills/commit/SKILL.md#messages-and-bodies));
-  > the human's other words stay in the campaign's ruling table as context, and
-  > the removal lists and a closing commit's enumeration go in the plan file.
-
-  **The commit body that applies the ruling**, for a rule in a module's
-  documentation or code — its `README.md`, `DOCS.md`, a twin, `types.ts` or any
-  code comment — and for a rule in a governance document (the list closes
+- **The rule's entry in
+  [HUMANS.md § Governance rationale](./HUMANS.md#governance-rationale)**, for a
+  rule in a governance document (the list closes
   [§ No task references in module docs or code](#no-task-references-in-module-docs-or-code))
-  other than HUMANS.md, which keeps the human's words where they are the reason
-  (the second home) and whose own rulings are in the commit body too. The
-  document states the rule and — but for a skill or an agent definition, whose
-  reason is in HUMANS.md — why it is the right choice; the commit body carries
-  the ruling's id and label
-  ([§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)).
+  and for HUMANS.md's own: beside a link to the rule, the entry carries the
+  ruling's id and label, `<id> "<label>"` — the label is the human's answer
+  verbatim — written in the commit that lands the rule. The governance document
+  states the rule and — but for a skill or an agent definition, whose reason is
+  in HUMANS.md — why it is the right choice; HUMANS.md keeps the human's words
+  where they are the reason. Each entry says, per rule: why the rule is right,
+  in the present tense; the human's quoted words only where they are the reason;
+  the ruling's id and label; how the human works with it agentially — which dial
+  or gate is theirs (where there is one), what to ask for, what to check at a
+  gate; and "not yet ruled: …" before each of the agent's readings. Dates, dated
+  counts, superseded names, how the rule got here, the order its reviews were
+  adopted in, "moved from" notes and the human's words that are not the reason
+  stay in git; a present-tense claim an entry keeps that rests on repo state
+  carries the command that re-measures it ([§ Sourced claims](#sourced-claims)),
+  not a count. HUMANS.md is meant for humans to learn why this repository's
+  workflows & conventions are the way they are (not the history that got here)
+  and to help them work agentially within this codebase; no human will read it
+  all, and anything beyond that is bloat that risks going stale. Only an entry
+  whose rule lands or changes from now on carries its ruling's id and label; an
+  older entry keeps its ruling in git history, found with the lookups below, and
+  an edit that only re-points it owes none.
+
   **A governance document other than HUMANS.md carries no inline citation of a
-  human ruling** — `(human ruling YYYY-MM-DD)` in any of its forms: plural,
-  several dates, a date alone, the human's words or the ruling's history beside
-  it; the citation is all a parenthetical says about the ruling, and a pointer
-  or a record that is not a ruling stays. One that still holds one sheds it,
-  with every other in the file, in the next commit that changes the file's
-  content — the human's accepted risk: each reason stays, in the present tense
-  and in its own words where they stand alone; words that already say whose
-  decision a rule is ("the human's", "an agent never …") stay too, as
+  human ruling** — `(human ruling YYYY-MM-DD)` or a ruling id such as
+  `(S4b-R1)`, in any of its forms: plural, several dates, a date alone, the
+  human's words or the ruling's history beside it; the citation is all a
+  parenthetical says about the ruling, and a pointer or a record that is not a
+  ruling stays. One that still holds one sheds it, with every other in the file,
+  in the next commit that changes the file's content — the human's accepted
+  risk: each reason stays, in the present tense and in its own words where they
+  stand alone; words that already say whose decision a rule is ("the human's",
+  "an agent never …") stay too, as
   [§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)
   keeps them. **A shed leaves "the human's" beside a rule that lightens, skips
   or switches off a gate, a check or a review, exempts something from one, or
@@ -518,36 +527,23 @@ Two homes already exist; **add no new file**:
   one form — undated, beside the rule: the human's setting, rule, choice,
   exemption or accepted risk — and a rule of that kind written from now on
   carries the same sign. The sign is written only with its ruling found — the
-  citation the shed removes, or the ruling's id and label in the body of the
-  commit that writes the rule; an older rule without one is not thereby an
-  agent's, and is never signed on an agent's reading. The plan file lists the
-  removals once per file, as a class — the rule requiring them and the file — as
+  citation the shed removes, or the ruling's id and label in the rule's
+  HUMANS.md entry; an older rule without one is not thereby an agent's, and is
+  never signed on an agent's reading. The plan file lists the removals once per
+  file, as a class — the rule requiring them and the file — as
   [§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)
-  gives it for a module's docs. A ruling whose end-state home does not exist yet
-  rides its campaign's own durable artifact — a spec, a ledger, a brief — and
-  its rule moves into that document when it is written; the campaign's plan file
-  records what went where.
+  gives it for a module's docs.
 
-- For a rule that lives in a skill or an agent definition under `.claude/`, an
-  entry in [HUMANS.md § Governance rationale](./HUMANS.md#governance-rationale),
-  under the skill's or agent's name and beside a link to the rule: the skill or
-  agent carries the rule, HUMANS.md its reason, and the commit body that lands
-  the rule carries the ruling's id and label — the split
-  [§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)
-  gives a module's docs. Each entry says, per rule: why the rule is right, in
-  the present tense; the human's quoted words only where they are the reason;
-  how the human works with it agentially — which dial or gate is theirs (where
-  there is one), what to ask for, what to check at a gate; and "not yet ruled:
-  …" before each of the agent's readings. Dates, dated counts, superseded names,
-  how the rule got here, the order its reviews were adopted in, "moved from"
-  notes and the human's words that are not the reason stay in git; a
-  present-tense claim an entry keeps that rests on repo state carries the
-  command that re-measures it ([§ Sourced claims](#sourced-claims)), not a
-  count. HUMANS.md is meant for humans to learn why this repository's workflows
-  & conventions are the way they are (not the history that got here) and to help
-  them work agentially within this codebase; no human will read it all, and
-  anything beyond that is bloat that risks going stale. An entry written before
-  this shape takes it when it is next edited.
+- **No record**, for a rule in a module's documentation or code — its
+  `README.md`, `DOCS.md`, a twin, `types.ts` or any code comment: the module's
+  document states the rule and why it is the right choice
+  ([§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)),
+  and no ruling record is kept for it — the human's rule. A claim that the human
+  ruled it quotes the rule's own text, or asks.
+
+A commit made before bodies were cut to the subject and the settings line
+(`9487853f`) may carry its rulings' ids and labels in its body; those are read
+as history.
 
 `git grep -n 'human ruling' -- DEV.md 'AGENTS*.md' CLAUDE.md CONTRIBUTING.md CODE-OF-CONDUCT.md .claude`
 is the working-tree lookup: it lists the citations a governance document has not
@@ -560,10 +556,11 @@ file it governs:
 lists every commit that changed a line carrying them, across renames — the
 oldest wrote the line — the rule itself, the move that brought it in, or the
 reword that brought those words in — and each diff shows the line's earlier
-forms, dated citations included.
+forms, dated citations included. `git grep -n -F '<a ruling's id>' -- HUMANS.md`
+finds a governance rule's ruling;
 `git log -F --grep '<a ruling's id, or a fragment of its label, with no quote mark>'`
-finds the commit that applied a ruling; a body wraps, so a label's fragment must
-sit on one body line. A ruling that
+finds the commit, made before `9487853f`, whose body applied a ruling; a body
+wraps, so a label's fragment must sit on one body line. A ruling that
 [HUMANS.md § Governance rationale](./HUMANS.md#governance-rationale) cited
 before its entry took the shape above — the human's words, or only a date — is
 in the diffs of the commits that changed the entry:
@@ -573,15 +570,13 @@ checks a quotation someone claims HUMANS.md once carried. None of these needs
 knowing which commit to open.
 
 **Record on confirmation, not eventually.** The read half of this rule is
-useless without the write half: when the human confirms a ruling, write it into
-one of the homes **in the same turn**, and state it in that turn's commit body.
-A rule that says "grep the homes, and finding nothing means you invented it"
-degrades into a near-always-fail gate agents learn to route around, unless the
-corpus actually accumulates. A ruling that lives only in a plan file under
-`~/.claude/plans/` does not exist — `git grep` cannot see it. A ruling recorded
-only in a commit body, with its rule absent from the document it governs, is
-findable but not readable where it binds: the document states the rule, the body
-is its timestamp.
+useless without the write half: when the human confirms a ruling on a rule in a
+governance document, write its id and label into the rule's HUMANS.md entry in
+the commit that lands the rule. A rule that says "grep the homes, and finding
+nothing means you invented it" degrades into a near-always-fail gate agents
+learn to route around, unless the corpus actually accumulates. A campaign may
+keep its asks and answers in its plan file while it works; that file is working
+memory, not a ruling's record.
 
 #### No task references in module docs or code
 
@@ -592,8 +587,9 @@ comments and test titles included (JSDoc, line and block comments, `#` comments,
 `describe` and `it` names), say the way things are and why that is the right
 choice. They name no task: no review or finding (`AR-5 BLOCKER 1`), no ruling,
 ruling id or ruling date (`(human ruling …)`, `R-8`), no campaign, increment,
-wave, ledger row, plan or handoff. That history lives in commit bodies: in a
-module's docs or code it is bloat and a drift risk.
+wave, ledger row, plan or handoff. That history is not kept, but for a commit
+made before `9487853f`, in its body: in a module's docs or code it is bloat and
+a drift risk.
 
 The rule binds **on touch, per file**: a commit that changes such a file's
 content — a fix, a link or import re-point, a reflow — leaves the whole file
@@ -616,13 +612,12 @@ the skills and agent definitions under `.claude/`. They describe process as
 their end-state contract — as
 [§ What goes in docs vs. plans vs. handoffs](#what-goes-in-docs-vs-plans-vs-handoffs)
 says of the root ones. Their rulings follow
-[§ Ruling provenance](#ruling-provenance): the ruling's id and label are in the
-commit body — inline only in HUMANS.md, outside its
-[§ Governance rationale](./HUMANS.md#governance-rationale) entries — and the
+[§ Ruling provenance](#ruling-provenance): the ruling's id and label sit in the
+rule's [§ Governance rationale](./HUMANS.md#governance-rationale) entry, and the
 human's words stay quoted and attributed in a governance document only in
 HUMANS.md, where they are the reason; when a rule's section moves into a skill,
-its reason moves to HUMANS.md and its ruling, where the section still cites one,
-to the commit body. Curriculum content under `spiralearn/` is outside it too.
+its reason and its ruling move to HUMANS.md. Curriculum content under
+`spiralearn/` is outside it too.
 
 ## Work routing and ceremony
 
@@ -1727,8 +1722,8 @@ use the underlying tools directly:
 
 Husky runs one checker automatically: the staged-format checker before each
 commit and each merge commit (`.husky/pre-commit`, `.husky/pre-merge-commit`);
-no hook checks the commit message (S4b-R335); its bypass is the human's, never
-an agent's
+no hook checks the commit message, the human's rule; its bypass is the human's,
+never an agent's
 ([scripts/README.md § Staged-format checker](./scripts/README.md#staged-format-checker),
 "the bypass"):
 

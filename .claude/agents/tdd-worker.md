@@ -28,13 +28,18 @@ files your definition preloads are already in your context and are not re-read
 unless your context lacks one (below) — and `DEV.md` only where one of those
 sections cites it.
 
-**Your brief.** The orchestrator's launch prompt carries the module
-README/DOCS/types paths, your cluster contract, and the measured foreign-debt
-baselines (typecheck error locations, failing test files). If any of these is
-missing from your brief, report BLOCKED before writing anything — except that at
-`ddd: off` the brief carries only the README and DOCS paths the module already
-has, because the lite Phase 0 writes neither, and that it carries no DOCS path
-where no DOCS is owed (`phase-0` § 0.3).
+**Your brief.** The orchestrator's launch prompt carries the module README and
+DOCS paths, read each whole, the types paths, your stub and your in-module
+callees' stubs (none if your function has none) — their JSDoc and signatures,
+and the JSDoc of what you import from outside the module, are all you read of
+other functions' code, and you never edit another function's files or its tests
+— your callees' test file paths, which you open only where your own work needs
+one, naming each in your DONE report, your cluster contract, and the measured
+foreign-debt baselines (typecheck error locations, failing test files). If any
+of these is missing from your brief, report BLOCKED before writing anything —
+except that at `ddd: off` the brief carries only the README and DOCS paths the
+module already has, because the lite Phase 0 writes neither, and that it carries
+no DOCS path where no DOCS is owed (`phase-0` § 0.3).
 
 **Your cycle is the `one-shot` skill's cluster**
 (`.claude/skills/one-shot/SKILL.md`); this file's `skills:` list preloads it

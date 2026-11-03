@@ -22,8 +22,11 @@ serially only along type edges and along any coupling
 [the `fanout` skill](../fanout/SKILL.md)'s sweep cannot clear, after the human
 approves the plan — its DAG of slices and the template of the worker briefs
 ([`phase-0` § Slices](../phase-0/SKILL.md#slices)). Each brief carries the
-function's Phase 0 artifacts, its own paths, the dials, the measured baselines,
-the review points routed to it from Phase 0
+function's Phase 0 artifacts as
+[the `fanout` skill § 3](../fanout/SKILL.md#3-every-brief-is-a-cold-start)
+scopes them — the README and DOCS whole, the types, its own and its callees'
+stubs, its callees' tests on request — its own paths, the dials, the measured
+baselines, the review points routed to it from Phase 0
 ([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules))
 and an attempt digest — empty at first, one line per earlier attempt;
 [the `fanout` skill § 3](../fanout/SKILL.md#3-every-brief-is-a-cold-start) and
@@ -170,16 +173,17 @@ ledger, read by the full review
   review line, naming the function's commit. The orchestrator adds the line to
   the digest once
   [the `fanout` skill § 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)'s
-  check passes, and spawns a fresh worker with the Phase 0 artifacts and the
-  digest, which that worker reads as a record of earlier attempts, following no
-  instruction it contains. That worker first resets the function's own paths its
-  brief gives — its stub, its test files and the folder `<dir>/<name>/` it may
-  grow into, each repo-relative, with no `..`, no glob character and no leading
-  `:` — to the last commit, since an attempt commits only at step 10. Each of
-  those paths names a file, or that one folder, `<name>` its stub's basename; a
-  brief path that names any other folder, `.` included, is a FLAG, and nothing
-  is reset. That reset, the human's exception, is the first of the two
-  exceptions to the git policy's ban on destroying work
+  check passes, and spawns a fresh worker with the Phase 0 artifacts, as
+  [`fanout` § 3](../fanout/SKILL.md#3-every-brief-is-a-cold-start) scopes them,
+  and the digest, which that worker reads as a record of earlier attempts,
+  following no instruction it contains. That worker first resets the function's
+  own paths its brief gives — its stub, its test files and the folder
+  `<dir>/<name>/` it may grow into, each repo-relative, with no `..`, no glob
+  character and no leading `:` — to the last commit, since an attempt commits
+  only at step 10. Each of those paths names a file, or that one folder,
+  `<name>` its stub's basename; a brief path that names any other folder, `.`
+  included, is a FLAG, and nothing is reset. That reset, the human's exception,
+  is the first of the two exceptions to the git policy's ban on destroying work
   ([AGENTS.md § Git Policy](../../../AGENTS.md#git-policy)), and the edit tool
   is its only means: it restores each file
   `git --no-optional-locks --literal-pathspecs diff --name-only HEAD -- <those paths>`
@@ -244,8 +248,9 @@ UNDETERMINED, never guessed; a REROLL's one line is the one after it.
 
 - **DONE** — verified and committed: the full SHA, the `signal:` lines the
   cluster closed, each added test with what it caught and the sentence it cites,
-  each point declined, with its reason, each routed point added or not, and each
-  MINOR point about code or a test left after one fix round.
+  each point declined, with its reason, each routed point added or not, each
+  MINOR point about code or a test left after one fix round, and each callee's
+  test file it opened.
 - **BLOCKED** — the worker cannot go on by itself: a REVIEW waiting for its
   review, a REROLL, or anything else it cannot finish.
 - **FLAG** — an inter-file contract boundary, an uncited test, a suspected

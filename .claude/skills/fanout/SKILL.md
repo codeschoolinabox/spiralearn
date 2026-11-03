@@ -39,36 +39,46 @@ whole-repo green explicitly NOT the gate.
 
 ## 3. Every brief is a cold start
 
-Each worker brief carries: the module README/DOCS/types paths (at `ddd: off`,
-the types and only the README and DOCS the module already has — its lite Phase 0
-writes neither; no DOCS path where none is owed), the cluster contract, the
-pasted baselines, and the instruction to read only the skill sections the brief
-names, by file and heading — never a whole skill — and `DEV.md` only where a
-named section cites it. A section of a SKILL.md the worker's definition preloads
-is already in its context and is not re-read; a skill's other files are not
-preloaded, so a section the worker needs there is named, `conventions`
-testing.md's included. A reviewer's prompt names the checklist and the
-focus-area section it reads, beyond its own definition's reading list, and no
-governance file to read. `AGENTS.md` is already in a `reviewer`'s and a
-`tdd-worker`'s context through `CLAUDE.md`'s import (measured 2026-10-20 from a
-fresh session; a spawn carries the text its session held at launch, refreshed by
-the human's `/compact` for an `AGENTS.md` change, measured once), so neither a
-brief nor a prompt tells one to read it — except in a session that changed
-`CLAUDE.md` since it launched, or `AGENTS.md` since it launched or the human's
-last `/compact`, whose spawns hold the older text: there the brief or prompt
-names the working-tree `AGENTS.md` to read, the human runs `/compact` before the
-next spawn (an `AGENTS.md` change only; the plan's RESUMPTION POINT updated
-first, and the SHA list marked `/compact after <sha>`), or the work moves to a
-fresh session — the human's rule;
-[§ 6](#6-the-orchestrators-duties-through-the-wave)'s status check, which sees
-uncommitted changes only, and the orchestrator's own commits — the session's SHA
-list, `git log --no-walk --oneline <its SHAs> -- CLAUDE.md` over the whole list
-and `git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md`
-(the whole list if there is no mark) — are how it knows; a peer session's
-governance commit is not on that list. Spawn workers as
-`subagent_type: tdd-worker`, with no `model` parameter — its definition pins
-Sonnet, and a parameter would override that — the registered contract covers the
-cluster, the commit form, and DONE/BLOCKED/FLAG reporting.
+Each worker brief carries: the module README and DOCS paths, each read whole,
+and the types paths (at `ddd: off`, the types and only the README and DOCS the
+module already has — its lite Phase 0 writes neither; no DOCS path where none is
+owed); the function's own stub, the stubs of its in-module callees, which the
+plan's DAG lists (none for a function with none) — their JSDoc and signatures,
+and the JSDoc of whatever its code imports from outside the module, are all the
+worker may read of other functions' code; and the callees' test file paths,
+opened only on request, the human's rule — read here as: where the worker's own
+work needs one, each it opened named in its DONE report; the cluster contract,
+the pasted baselines, and the instruction to read only the skill sections the
+brief names, by file and heading — never a whole skill — and `DEV.md` only where
+a named section cites it. Callee stubs and tests are read only, never edited,
+and are not among the brief's paths that
+[§ 6](#6-the-orchestrators-duties-through-the-wave)'s checks and a reroll's
+reset ([`one-shot` § Fix or reroll](../one-shot/SKILL.md#fix-or-reroll)) read. A
+section of a SKILL.md the worker's definition preloads is already in its context
+and is not re-read; a skill's other files are not preloaded, so a section the
+worker needs there is named, `conventions` testing.md's included. A reviewer's
+prompt names the checklist and the focus-area section it reads, beyond its own
+definition's reading list, and no governance file to read. `AGENTS.md` is
+already in a `reviewer`'s and a `tdd-worker`'s context through `CLAUDE.md`'s
+import (measured 2026-10-20 from a fresh session; a spawn carries the text its
+session held at launch, refreshed by the human's `/compact` for an `AGENTS.md`
+change, measured once), so neither a brief nor a prompt tells one to read it —
+except in a session that changed `CLAUDE.md` since it launched, or `AGENTS.md`
+since it launched or the human's last `/compact`, whose spawns hold the older
+text: there the brief or prompt names the working-tree `AGENTS.md` to read, the
+human runs `/compact` before the next spawn (an `AGENTS.md` change only; the
+plan's RESUMPTION POINT updated first, and the SHA list marked
+`/compact after <sha>`), or the work moves to a fresh session — the human's
+rule; [§ 6](#6-the-orchestrators-duties-through-the-wave)'s status check, which
+sees uncommitted changes only, and the orchestrator's own commits — the
+session's SHA list, `git log --no-walk --oneline <its SHAs> -- CLAUDE.md` over
+the whole list and
+`git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md` (the
+whole list if there is no mark) — are how it knows; a peer session's governance
+commit is not on that list. Spawn workers as `subagent_type: tdd-worker`, with
+no `model` parameter — its definition pins Sonnet, and a parameter would
+override that — the registered contract covers the cluster, the commit form, and
+DONE/BLOCKED/FLAG reporting.
 
 ## 4. Validate the decomposition context-free (mandatory)
 

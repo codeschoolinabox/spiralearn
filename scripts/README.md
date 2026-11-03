@@ -1217,9 +1217,12 @@ same worktree, whether or not it stages.
   it ends; and what the push check writes: the dry run, what § CI dry run ›
   Boundary says; the fallback, what its steps write into the working tree —
   `build/` and `.docusaurus/` (gitignored; a peer's running `npm start` uses
-  `.docusaurus/` too) and caches under `node_modules/`.
-- The fallback runs on the host and on the first `node` on the pusher's `PATH`,
-  not in the runner image. Its banner names that node's version beside
+  `.docusaurus/` too), caches under `node_modules/`, a test bundle under `src/`
+  that the unit run rebuilds, and Python's bytecode cache
+  `.claude/hooks/__pycache__/` (all gitignored).
+- The fallback runs on the host, not in the runner image: each tool a step calls
+  is the first on the pusher's `PATH` — `node`, and `python3` for
+  `npm run test:hooks`. Its banner names that node's version beside
   `package.json`'s `engines`, and the steps run either way. It leaves ci.yml's
   npm upgrade out, so its npm steps run on the pusher's own npm, whatever its
   version. A passing fallback can hide a failure at HEAD behind an uncommitted
@@ -1365,13 +1368,13 @@ check uses.
   - **moved** — after the steps, HEAD's branch, HEAD's commit or the base's tip
     is not the one the check read before them.
 - **merge steps** — `npm run typecheck`, `npm run format:check`,
-  `npm run test:unit`, `npm run check:governance` and `npm run build`: ci.yml's
-  `run:` steps in ci.yml's order, less the pre-push hook's excluded commands —
-  the npm upgrade and `npm ci`, which would reinstall npm on the machine and
-  rewrite the shared install — and less `npm run lint`, which ci.yml marks
-  `continue-on-error: true` and so never blocks CI. Each runs on the worktree
-  with `CI=true`; the first that fails stops the rest. A test pins the list
-  against ci.yml and the excluded commands.
+  `npm run test:unit`, `npm run check:governance`, `npm run test:hooks` and
+  `npm run build`: ci.yml's `run:` steps in ci.yml's order, less the pre-push
+  hook's excluded commands — the npm upgrade and `npm ci`, which would reinstall
+  npm on the machine and rewrite the shared install — and less `npm run lint`,
+  which ci.yml marks `continue-on-error: true` and so never blocks CI. Each runs
+  on the worktree with `CI=true`; the first that fails stops the rest. A test
+  pins the list against ci.yml and the excluded commands.
 - **re-inspection** — after the steps, the check reads the merge facts again and
   judges them against the expected tips: the steps take minutes, and a step or a
   peer can move HEAD or the base, switch the branch, or leave a file behind, in
@@ -1396,8 +1399,9 @@ check uses.
 - Never merges, commits, stages, fetches, or writes a ref or the index. What it
   writes is what the merge steps write: `build/` and `.docusaurus/`, the caches
   under the worktree's `node_modules/`, a test bundle under `src/` that the unit
-  run rebuilds (gitignored), and the unit tests' temporary repositories under
-  the OS temp directory.
+  run rebuilds (gitignored), Python's bytecode cache
+  `.claude/hooks/__pycache__/` (gitignored), and the unit tests' temporary
+  repositories and the hook tests' temporary files under the OS temp directory.
 - Judges the worktree it runs in and nothing else. The base's worktree, where
   the merge runs, is not read: a peer's staged or uncommitted files there are
   the merging agent's to see.
@@ -1444,10 +1448,12 @@ through unchanged.
 ### Running
 
 `npm run check:merge -- <base>` (`node scripts/check-merge.mjs <base>`), from
-the merging branch's own worktree, with its `node_modules/` in place. The merge
-steps took about two minutes on a fresh worktree of this repository (typecheck 5
-s, format:check 31 s, test:unit 43 s, check:governance 2 s, a cold build 37 s,
-measured 2026-10-17), so an agent whose shell caps a command's time runs it in
+the merging branch's own worktree, with its `node_modules/` in place and
+`python3` on `PATH`, which `npm run test:hooks` runs. The merge steps take about
+two minutes on a fresh worktree of this repository, summing separate
+measurements (typecheck 5 s, format:check 31 s, test:unit 43 s, check:governance
+2 s, a cold build 37 s, measured 2026-10-17; test:hooks 7 s on a fresh clone,
+measured 2026-11-03), so an agent whose shell caps a command's time runs it in
 the background. npm passes the check's exit status through: read it (§ Exit).
 
 ### Tests

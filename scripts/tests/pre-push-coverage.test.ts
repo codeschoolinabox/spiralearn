@@ -205,7 +205,7 @@ describe('the push coverage check against throwaway repositories', () => {
 	});
 
 	describe('the range and its statuses', () => {
-		it.skip(
+		it(
 			'one docs commit at off the trigger leaves alone → unlisted, exit 0',
 			() => {
 				const repo = trackedRepo();
@@ -235,7 +235,7 @@ describe('the push coverage check against throwaway repositories', () => {
 			TIMEOUT,
 		);
 
-		it.skip(
+		it(
 			'an owed commit whose subject quotes the zero result line → still exit 3',
 			() => {
 				const repo = trackedRepo();
@@ -250,7 +250,7 @@ describe('the push coverage check against throwaway repositories', () => {
 			TIMEOUT,
 		);
 
-		it.skip(
+		it(
 			'a commit at trace whose body holds a pass line → still owed, exit 3',
 			() => {
 				const repo = trackedRepo();
@@ -317,7 +317,7 @@ describe('the push coverage check against throwaway repositories', () => {
 			TIMEOUT,
 		);
 
-		it.skip(
+		it(
 			'a merge commit → listed as a merge, exit 3',
 			() => {
 				const repo = trackedRepo();

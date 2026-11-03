@@ -72,7 +72,6 @@ import isolateGitEnvironment from './lib/ci-act/isolate-git-environment.mjs';
 import judgeCoverage from './lib/pre-push/judge-coverage.mjs';
 import parseCommitObject from './lib/pre-push/parse-commit-object.mjs';
 import readCommitDials from './lib/pre-push/read-commit-dials.mjs';
-import readSecurityLines from './lib/pre-push/read-security-lines.mjs';
 import renderCoverageReport from './lib/pre-push/render-coverage-report.mjs';
 import judgeTrigger from './lib/security-trigger/judge-trigger.mjs';
 import readChange from './lib/security-trigger/read-change.mjs';
@@ -273,7 +272,6 @@ function readCommit(sha, place) {
 		subject: subjectLines[0] ?? '',
 		parents,
 		dials,
-		securityLines: readSecurityLines(body),
 		trigger: readTrigger(sha, parents, dials, place),
 	};
 }

@@ -39,11 +39,11 @@ checks run before anything that spends tokens.
 ```mermaid
 flowchart TD
     S["SESSION START · repo-facts baselines · plan mode + Plan agent + alignment check<br/>your dials: ddd · tests · review · security"] --> K{kind of work?}
-    K -->|A · new code| DA{ddd?}
-    K -->|B · change to existing code| DB{ddd?}
-    K -->|C · docs / governance / prose| C1
-    K -->|D · move / split / rename| D1
-    K -->|outside Phase 0 · a trivial fix or a correction| T1
+    K -->|"A · new code"| DA{ddd?}
+    K -->|"B · change to existing code"| DB{ddd?}
+    K -->|"C · docs / governance / prose"| C1
+    K -->|"D · move / split / rename"| D1
+    K -->|"outside Phase 0 · a trivial fix or a correction"| T1
     DA -->|on| A0
     DB -->|on| B0
     DA & DB -->|off| LQ
@@ -54,7 +54,7 @@ flowchart TD
         L1 -->|pass| L2[whole unit run vs baseline]
         L2 -->|pass| L3{{"REVIEW · fresh · review dial<br/>properties have teeth · opt-out reasons valid"}}
         L3 -->|pass| L4[COMMIT]
-        L1 & L2 & L3 -->|fail| LF{fix or reroll?}
+        L1 & L2 & L3 -->|fail| LF{"fix or reroll? · the author decides"}
         LF -->|FIX| L1
         LF -->|REROLL| L0
         LF -->|HUMAN| LH[[human]]
@@ -67,7 +67,7 @@ flowchart TD
         A4 -->|pass| A3{{"REVIEW · fresh · checklists 1 + 2"}}
         A3 -->|pass| A5[COMMIT Phase 0]
         A5 --> A6{{"HUMAN GATE · artifacts · DAG of slices · brief template · readings"}}
-        A2 & A3 & A4 -->|fail| AF{fix or reroll?}
+        A2 & A3 & A4 -->|fail| AF{"fix or reroll? · the author decides"}
         AF -->|FIX| A2
         AF -->|REROLL all artifacts| A1
         AF -->|HUMAN| AH[[human]]
@@ -84,7 +84,7 @@ flowchart TD
         BU -->|pass| B2
         BR -->|no| B2{{"REVIEW · fresh · the checklists of the kinds touched"}}
         B2 -->|pass| B3[COMMIT delta]
-        B1 & BU & B2 -->|fail| BF{fix or reroll?}
+        B1 & BU & B2 -->|fail| BF{"fix or reroll? · the author decides"}
         BF -->|FIX| B1
         BF -->|REROLL| B0
         BF -->|HUMAN| BH[[human]]
@@ -93,7 +93,7 @@ flowchart TD
         B5 -->|changes asked| B0
     end
 
-    A8 -->|pass · fresh session| SLC
+    A8 -->|"pass · fresh session"| SLC
     B4 -->|no| SLC
     B5 -->|approved| SLC
     L4 --> P1
@@ -102,7 +102,7 @@ flowchart TD
         SLC["spike where required · the stub's exact rules in its JSDoc + its tests (ZOMBIES), skipped"] --> SLG["STATIC GATE + whole unit run vs baseline"]
         SLG -->|pass| SLR{{"REVIEW · fresh · checklists 2 + 3<br/>properties have teeth · opt-out reasons valid"}}
         SLR -->|pass| SLK[COMMIT slice]
-        SLG & SLR -->|fail| SLF{fix or reroll?}
+        SLG & SLR -->|fail| SLF{"fix or reroll? · the author decides"}
         SLF -->|FIX| SLG
         SLF -->|REROLL| SLC
         SLF -->|HUMAN| SLX[[human]]
@@ -127,13 +127,13 @@ flowchart TD
         TA -->|examples| GR
         W8 -->|pass| GR["green · no open signal · handback to the orchestrator"]
         W3 & W4 & W5 & W6 & W8 -->|"fail · latest signal: lines"| UT{"update tests: a red-first test for the failure,<br/>counterexample or survivor, cited to an artifact sentence?"}
-        UT -->|"cited, or no test owed"| WF{fix or reroll?}
+        UT -->|"cited, or no test owed"| WF{"fix or reroll? · the worker decides"}
         UT -->|uncited = new contract| FL[["FLAG → orchestrator → human → Phase 0 delta"]]
         WF -->|"FIX · same worker, only the latest output"| W3
         WF -->|REROLL| RR["report REROLL + one digest line: approach tried, failing signals"]
-        GR -.->|user-visible · before step 9| SB[["🔍 FLAG → orchestrator → human → resume with the observation"]]
+        GR -.->|"user-visible · before step 9"| SB[["🔍 FLAG → orchestrator → human → resume with the observation"]]
     end
-    RR --> TW{"tripwire on the digest:<br/>same signal twice, or a sixth reroll?"}
+    RR --> TW{"tripwire on the digest · the orchestrator decides:<br/>same signal twice, or a sixth reroll?"}
     TW -->|no| SP
     TW -->|yes| WH[[human via orchestrator]]
     GR --> W9{{"9 REVIEW · checklist 4, fresh, spawned by the orchestrator<br/>input: signal: lines + the pasted outputs · one fix round"}}
@@ -147,7 +147,7 @@ flowchart TD
         C1["EDIT IN PLACE · lossless-editing skill · every drop listed with its reason<br/>governance surface only on the human's instruction"] --> C2["STATIC GATE + check:governance · test:hooks · typecheck:scripts where they apply"]
         C2 -->|pass| C3{{"REVIEW · checklist 6, fresh, with its security item"}}
         C3 -->|pass| C4["COMMIT · per-commit security trigger"]
-        C2 & C3 -->|fail| CF{fix or reroll?}
+        C2 & C3 -->|fail| CF{"fix or reroll? · the author decides"}
         CF -->|FIX| C2
         CF -->|"REROLL from the original text"| C1
         CF -->|HUMAN| CH[[human]]
@@ -158,7 +158,7 @@ flowchart TD
         D2 -->|pass| D3[whole unit run]
         D3 -->|pass| D4{{"REVIEW · checklist 7, fresh · with checklist 6 for a governance document"}}
         D4 -->|pass| D5["COMMIT · per-commit security trigger"]
-        D2 & D3 & D4 -->|fail| DF{fix or reroll?}
+        D2 & D3 & D4 -->|fail| DF{"fix or reroll? · the author decides"}
         DF -->|FIX| D2
         DF -->|REROLL| D1
         DF -->|HUMAN| DH[[human]]
@@ -168,7 +168,7 @@ flowchart TD
         T1["red → green → refactor → lint · self-review"] --> T2["STATIC GATE + unit run"]
         T2 -->|pass| T3{{"REVIEW · fresh · the commit's node, with checklists 2 · 3 · 4 as its change touches"}}
         T3 -->|pass| T4["COMMIT · per-commit security trigger"]
-        T2 & T3 -->|fail| TF{fix or reroll?}
+        T2 & T3 -->|fail| TF{"fix or reroll? · the author decides"}
         TF -->|FIX| T2
         TF -->|REROLL| T1
         TF -->|HUMAN| TH[[human]]
@@ -222,13 +222,13 @@ flowchart TD
 
 **Legend.** Colour says who spends what; shape says what kind of step it is.
 
-| Colour | Who                                                                                                                     | Tokens?                    |
-| ------ | ----------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| orange | you: a gate, a FLAG, a 🔍 checkpoint, a PAUSE, the push                                                                 | your time, no agent tokens |
-| blue   | the agent working: asks, one-shots, fixes, the orchestrator, the handoff                                                | yes                        |
-| purple | a fresh reviewer, on your `review` dial's model                                                                         | yes — a spawn each         |
-| green  | a deterministic script or git: static gate, tests, coverage, Stryker, commits with their hooks and the security trigger | no                         |
-| grey   | a decision or a state, no work of its own                                                                               | no                         |
+| Colour | Who                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Tokens?                    |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| orange | you: a gate, a FLAG, a 🔍 checkpoint, a PAUSE, the push                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | your time, no agent tokens |
+| blue   | the agent working: asks, one-shots, fixes, the orchestrator, the handoff                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | yes                        |
+| purple | a fresh reviewer, on your `review` dial's model                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | yes — a spawn each         |
+| green  | a deterministic script or git: static gate, tests, coverage, Stryker, commits with their hooks and the security trigger                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | no                         |
+| grey   | a decision or a state, no work of its own. Each "fix or reroll?" is the call of the agent that ran the step: in the cluster, the worker's ([`one-shot` § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)); elsewhere, the author's ([`phase-0` § Fix or reroll](./.claude/skills/phase-0/SKILL.md#fix-or-reroll) for Phase 0 and slices; [DEV.md § Phase 1](./DEV.md#phase-1-tdd-implementation) step 7b outside Phase 0). A reviewer gives findings and a verdict; its PAUSE comes to you, and so do the tripwire (the orchestrator's call), every FLAG and the other stops in [What stops work until you answer](#what-is-yours) | no                         |
 
 | Shape                | Meaning                                                                  |
 | -------------------- | ------------------------------------------------------------------------ |

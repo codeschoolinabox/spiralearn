@@ -460,9 +460,12 @@ artifact rather than by reading it.
    and late — one such count was true for months and is false now, and another
    grew a false positive the moment someone wrote about it. Exclude the
    documenting commits, state the claim structurally, or publish no number. The
-   "Why this claim carries no corpus size" paragraph in
-   [HUMANS.md § Governance rationale › phase-0](./HUMANS.md#phase-0) is the
-   worked example.
+   worked example: that curriculum work has no way to the twin ask yet is stated
+   with no count of curriculum records, deliberately — a settings line wraps, a
+   long one hard-wrapped in the body, so a single-line `grep` for its keys
+   counts too few, and a count published beside the claim gets discussed in the
+   bodies of the commits that edit it, which its own search then matches. The
+   claim needs no denominator.
 
 **Flattening a body to defeat the wrap needs its spaces squeezed.** `proseWrap`
 indents a continuation, so `tr '\n' ' '` alone leaves two spaces where the

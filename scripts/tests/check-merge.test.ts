@@ -55,7 +55,7 @@ describe('the merge check against throwaway repositories', () => {
 			TIMEOUT,
 		);
 
-		it.skip(
+		it(
 			'ready → every merge step ran',
 			() => {
 				const repo = readyRepo();
@@ -170,7 +170,7 @@ describe('the merge check against throwaway repositories', () => {
 			TIMEOUT,
 		);
 
-		it.skip(
+		it(
 			'ready → one step line per merge step',
 			() => {
 				const repo = readyRepo();
@@ -455,6 +455,16 @@ describe('the merge check against throwaway repositories', () => {
 			() => {
 				const repo = readyRepo({ failing: 'test:unit' });
 				expect(check(repo, ['main']).status).toBe(1);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a failing test:hooks → exit 1 and the build step did not run',
+			() => {
+				const repo = readyRepo({ failing: 'test:hooks' });
+				const result = check(repo, ['main']);
+				expect([result.status, ranStep(repo, 'build')]).toEqual([1, false]);
 			},
 			TIMEOUT,
 		);

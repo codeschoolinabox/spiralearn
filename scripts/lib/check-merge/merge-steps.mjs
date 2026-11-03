@@ -27,6 +27,10 @@ const MERGE_STEPS = Object.freeze([
 		blocking: true,
 	}),
 	Object.freeze({
+		command: Object.freeze(['npm', 'run', 'test:hooks']),
+		blocking: true,
+	}),
+	Object.freeze({
 		command: Object.freeze(['npm', 'run', 'build']),
 		blocking: true,
 	}),

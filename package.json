@@ -20,6 +20,7 @@
 		"ci:act:tree": "node scripts/ci-act.mjs --tree",
 		"hook:pre-push": "node scripts/pre-push.mjs",
 		"repo:facts": "node scripts/repo-facts.mjs",
+		"context:gauge": "node scripts/context-gauge.mjs",
 		"lint:js": "eslint \"**/*.{js,mjs,jsx,ts,tsx}\"",
 		"lint:md": "markdownlint-cli2 \"**/*.md\" \"#node_modules\"",
 		"lint:mdx": "eslint \"**/*.mdx\"",

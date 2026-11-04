@@ -1326,3 +1326,74 @@ The diagram draws the data path only.
 - A session's plan kept outside the repository — its SHA list and its ledger of
   security reviews.
 - When it runs: an agent runs it by hand before a push; no git hook runs it.
+
+## Context gauge
+
+Bounded context: how large the main session's context is, read from its
+transcript each time a prompt is submitted, and whether that is at or past the
+bound — never whether or when the session hands off. Ubiquitous language,
+boundary and stated limits live in
+[README.md § Context gauge](./README.md#context-gauge); typedefs live in
+`lib/context-gauge/types.mjs`, and what it pins in
+`lib/context-gauge/gauge-settings.mjs`. It imports nothing from another context,
+and nothing imports it.
+
+### Phases
+
+1. **Read** — the thin entry reads stdin whole;
+   `lib/context-gauge/read-payload.mjs` (pure) turns it into the transcript
+   path, or none. The entry then reads the transcript's tail — its last
+   `tailBytes`, or all of it — and whether the tail starts at the file's first
+   byte. No path, no file, or a read that fails is silence.
+2. **Measure** — `lib/context-gauge/read-context-size.mjs` (pure): the tail's
+   last qualifying line's context size, or none — where the tail holds no
+   qualifying line, or a compact boundary follows the last one.
+3. **Render** — `lib/context-gauge/render-notice.mjs` (pure): the handoff notice
+   at or past the bound, none below it.
+4. **Print** — the entry writes the notice and a newline to stdout, or nothing,
+   and exits 0.
+
+### Data flow
+
+```mermaid
+flowchart TD
+    I[payload on stdin] -->|read-payload, pure| P[transcript path]
+    I -->|not JSON, or no transcript_path| S[silence, exit 0]
+    P -->|stat, read the last tailBytes| T[tail and whether it starts the file]
+    P -->|no file, or the read fails| S
+    T -->|read-context-size, pure| C[context size]
+    T -->|no qualifying line, or a compact boundary after it| S
+    C -->|render-notice with the bound, pure| N[handoff notice]
+    C -->|below the bound| S
+    N -->|stdout, exit 0| M[the model's context, from this turn on]
+```
+
+The diagram draws the data path only.
+
+### Constraints
+
+- Fails open: every path ends in exit 0, an error the entry did not expect
+  included. It never exits 2, which blocks the prompt.
+- Writes nothing and keeps no state between runs: one run reads one payload and
+  one tail, so a notice repeats on every prompt at or past the bound.
+- Reads at most `tailBytes` of the transcript, whatever its size; a tail that
+  does not start the file may begin mid-line, and that first line is never read
+  as a qualifying line.
+- Untrusted text — the payload, the transcript — never reaches the output: the
+  notice holds the context size, formatted by the renderer, and fixed text only.
+- The three pure steps take strings, numbers and the `Tail` typedef and return a
+  value or `null`, so every fail-open branch but the entry's I/O is tested
+  without a process.
+
+### Out of scope
+
+- Registering the hook in `.claude/settings.json` — the human's — and the
+  restart and live fire that make it bind a session.
+- Blocking a prompt, compacting, or handing off: the notice only informs the
+  agent, which hands off by
+  [the `handoff` skill](../.claude/skills/handoff/SKILL.md).
+- Windows under 1M, where the context compacts before the bound; a subagent's
+  context, whose prompts fire no UserPromptSubmit (a reading, not measured
+  directly).
+- Snapshots before a compaction and their restore after it — the compact hook
+  pair, a unit of its own.

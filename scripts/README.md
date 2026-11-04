@@ -1611,7 +1611,7 @@ made by `scripts/tests/temp-repo.ts`. Run with `npm run test:unit scripts/`;
 ## Context gauge
 
 The past-500k rule of
-[the `handoff` skill § Context discipline](../.claude/skills/handoff/SKILL.md#context-discipline),
+[the `handoff` skill § Handoff agency](../.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call),
 as a command the harness runs each time a prompt reaches the main session — the
 human's, and a task notification's or an agent message's. It reads the session's
 transcript and, once the session's context size is at or past the bound, prints
@@ -1635,8 +1635,9 @@ then it is inert. Its pure functions live in `lib/context-gauge/`. Sketch:
 - **tail** — the transcript's last 2 MiB, or all of it when it is shorter;
   `lib/context-gauge/gauge-settings.mjs` holds the size. When it does not start
   the file its first line may be cut, and is never read.
-- **silence** — no output, exit 0, as in the hooks README: the gauge's answer
-  below the bound and on every failure.
+- **silence** — no output, exit 0, as in
+  [the hooks README](../.claude/hooks/README.md): the gauge's answer below the
+  bound and on every failure.
 - **qualifying line** — a transcript line for one model reply in the main
   session: its `type` is `assistant`, its `message.model` is not `<synthetic>`
   (the harness's line for an API error or a session limit, its usage all zeros),
@@ -1653,9 +1654,9 @@ then it is inert. Its pure functions live in `lib/context-gauge/`. Sketch:
   JSDoc.
 - **bound** — 500,000 tokens, in `lib/context-gauge/gauge-settings.mjs`.
 - **handoff notice** — the one line the gauge prints at or past the bound:
-  `context gauge: this session's context size is <n> tokens, at or past the 500,000 bound — hand off at the next clean boundary (.claude/skills/handoff/SKILL.md § Context discipline).`,
-  `<n>` the context size; its exact form is
-  `lib/context-gauge/render-notice.mjs`'s JSDoc.
+  `context gauge: this session's context size is <n> tokens, at or past the <bound> bound — hand off at the next clean boundary (.claude/skills/handoff/SKILL.md § Handoff agency).`,
+  `<n>` the context size and `<bound>` the bound; its exact form, character for
+  character, is `lib/context-gauge/render-notice.mjs`'s JSDoc.
 
 ### Boundary
 
@@ -1708,8 +1709,8 @@ Registered by the human, as `repo-facts` is for SessionStart, under `"hooks"` in
 `node` directly, never `npm run`, whose banner lines would reach the model on
 every prompt; the time limit, in seconds, keeps a stalled read from holding the
 prompt. A registration binds a session rooted at this repository; whether it
-loads mid-session is the hooks README's question, not settled here. By hand,
-`npm run context:gauge` with a payload on stdin —
+loads mid-session is [the hooks README](../.claude/hooks/README.md)'s question,
+not settled here. By hand, `npm run context:gauge` with a payload on stdin —
 `printf '{"transcript_path":"%s"}' <file> | node scripts/context-gauge.mjs`.
 
 ### Stated limits
@@ -1718,8 +1719,10 @@ loads mid-session is the hooks README's question, not settled here. By hand,
   counted.
 - The bound is for the 1M window these sessions run on: on a smaller window the
   context compacts before 500,000 and the notice never prints. A session can
-  also auto-compact below the bound on a 1M window (measured at 202,153 and
-  423,069 in one session), and then never sees it.
+  also auto-compact below the bound (measured at 202,153 and 423,069 in one
+  session — on a 1M window by reading, since the transcript names no window
+  size; both boundaries are the corpus's only `precomputed: true` ones), and
+  then never sees it.
 - Only the tail is read: a last qualifying line farther back than 2 MiB is not
   found, and the gauge stays silent (the longest gap measured on 2026-11-04 was
   about 1 MiB).

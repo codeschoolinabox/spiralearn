@@ -11,7 +11,7 @@ const VSCODE_PAYLOAD = String.raw`{"session_id":"a6f78d1f-3338-4e95-a5d5-454b7f5
 const VSCODE_TRANSCRIPT =
 	'/Users/master/.claude/projects/-Users-master-Documents-0-teach-code-0-spiralearn-0-curriculum-committee-0-curricula-restructure/a6f78d1f-3338-4e95-a5d5-454b7f5e63b8.jsonl';
 
-describe.skip('readPayload', () => {
+describe('readPayload', () => {
 	describe('zero', () => {
 		it('empty stdin → null', () => {
 			expect(readPayload('')).toBeNull();
@@ -167,6 +167,20 @@ describe.skip('readPayload', () => {
 	});
 
 	describe('simple scenarios — untrusted keys', () => {
+		it('a transcript_path inherited from a polluted Object.prototype, none of its own → null', () => {
+			Object.defineProperty(Object.prototype, 'transcript_path', {
+				value: '/inherited.jsonl',
+				configurable: true,
+				enumerable: false,
+				writable: true,
+			});
+			try {
+				expect(readPayload('{}')).toBeNull();
+			} finally {
+				Reflect.deleteProperty(Object.prototype, 'transcript_path');
+			}
+		});
+
 		it('a __proto__ key is a key like any other: a path inside it, none at the top → null', () => {
 			expect(
 				readPayload('{"__proto__":{"transcript_path":"/evil.jsonl"}}'),

@@ -18,9 +18,35 @@
  * It runs on the hook's `node` — v20.11.0, measured on 2026-11-04 — so it
  * uses no API newer than Node 20.11.
  *
- * @param {string} _stdin The gauge's stdin, whole.
+ * @param {string} stdin The gauge's stdin, whole.
  * @returns {string | null}
  */
-export default function readPayload(_stdin) {
-	throw new Error('readPayload: not implemented');
+export default function readPayload(stdin) {
+	const payload = parseJson(stdin);
+	if (!isPlainObject(payload)) return null;
+
+	if (!Object.hasOwn(payload, 'transcript_path')) return null;
+
+	const path = payload.transcript_path;
+	return typeof path === 'string' && path !== '' ? path : null;
+}
+
+/**
+ * @param {string} text
+ * @returns {unknown} The parsed value, or `undefined` when `text` is not JSON.
+ */
+function parseJson(text) {
+	try {
+		return JSON.parse(text);
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * @param {unknown} value
+ * @returns {value is Record<string, unknown>}
+ */
+function isPlainObject(value) {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

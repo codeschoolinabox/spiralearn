@@ -2,7 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import readPayload from '../read-payload.mjs';
 
-describe.skip('readPayload', () => {
+describe('readPayload', () => {
 	it('gives back any non-empty string path, whatever other keys the payload holds', () => {
 		fc.assert(
 			fc.property(

@@ -21,10 +21,35 @@
  * It runs on the hook's `node` — v20.11.0, measured on 2026-11-04 — so it
  * uses no API newer than Node 20.11.
  *
- * @param {number} _contextSize The context size, in tokens.
- * @param {number} _bound The bound, in tokens.
+ * @param {number} contextSize The context size, in tokens.
+ * @param {number} bound The bound, in tokens.
  * @returns {string | null}
  */
-export default function renderNotice(_contextSize, _bound) {
-	throw new Error('renderNotice: not implemented');
+export default function renderNotice(contextSize, bound) {
+	if (
+		!isNonNegativeSafeInteger(contextSize) ||
+		!isNonNegativeSafeInteger(bound)
+	) {
+		return null;
+	}
+	if (contextSize < bound) {
+		return null;
+	}
+	return `context gauge: this session's context size is ${withCommas(contextSize)} tokens, at or past the ${withCommas(bound)} bound — hand off at the next clean boundary (.claude/skills/handoff/SKILL.md § Handoff agency).`;
+}
+
+/**
+ * @param {number} value Not trusted to be one: a caller may pass anything.
+ * @returns {boolean}
+ */
+function isNonNegativeSafeInteger(value) {
+	return Number.isSafeInteger(value) && value >= 0;
+}
+
+/**
+ * @param {number} count A non-negative safe integer.
+ * @returns {string}
+ */
+function withCommas(count) {
+	return String(count).replace(/\B(?=(\d{3})+(?!\d))/gu, ',');
 }

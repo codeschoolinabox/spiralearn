@@ -5,7 +5,7 @@ function notice(size: string, bound: string): string {
 	return `context gauge: this session's context size is ${size} tokens, at or past the ${bound} bound — hand off at the next clean boundary (.claude/skills/handoff/SKILL.md § Handoff agency).`;
 }
 
-describe.skip('renderNotice', () => {
+describe('renderNotice', () => {
 	describe('zero', () => {
 		it('a size of 0 against a bound of 0 → the notice, at the bound', () => {
 			expect(renderNotice(0, 0)).toBe(notice('0', '0'));

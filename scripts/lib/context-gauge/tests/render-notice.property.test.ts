@@ -13,7 +13,7 @@ function atOrPast() {
 		.map(([a, b]) => (a >= b ? { size: a, bound: b } : { size: b, bound: a }));
 }
 
-describe.skip('renderNotice', () => {
+describe('renderNotice', () => {
 	it('gives null exactly when the size is below the bound', () => {
 		fc.assert(
 			fc.property(fc.maxSafeNat(), fc.maxSafeNat(), (size, bound) => {

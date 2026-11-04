@@ -32,9 +32,95 @@
  */
 
 /**
- * @param {Tail} _tail The end of the transcript.
+ * @param {Tail} tail The end of the transcript.
  * @returns {number | null}
  */
-export default function readContextSize(_tail) {
-	throw new Error('readContextSize: not implemented');
+export default function readContextSize(tail) {
+	const lines = tail.text.split('\n');
+	const readable = tail.fromStart ? lines : lines.slice(1);
+
+	for (const line of readable.reverse()) {
+		const value = parseLine(line);
+		if (value === null) {
+			continue;
+		}
+		if (isCompactBoundary(value)) {
+			return null;
+		}
+		const size = qualifyingSize(value);
+		if (size !== null) {
+			return size;
+		}
+	}
+	return null;
+}
+
+/**
+ * @param {string} line One line of the tail.
+ * @returns {Record<string, unknown> | null} The line's JSON value when it is a
+ *   plain object, otherwise `null`.
+ */
+function parseLine(line) {
+	try {
+		const value = JSON.parse(line);
+		return isPlainObject(value) ? value : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * @param {unknown} value
+ * @returns {value is Record<string, unknown>}
+ */
+function isPlainObject(value) {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * @param {Record<string, unknown>} value A parsed line.
+ * @returns {boolean}
+ */
+function isCompactBoundary(value) {
+	return value.type === 'system' && value.subtype === 'compact_boundary';
+}
+
+/**
+ * @param {Record<string, unknown>} value A parsed line.
+ * @returns {number | null} The sum of the three input counts when the line
+ *   qualifies, otherwise `null`.
+ */
+function qualifyingSize(value) {
+	const { message } = value;
+	if (
+		value.type !== 'assistant' ||
+		value.isApiErrorMessage === true ||
+		value.isSidechain === true ||
+		!isPlainObject(message) ||
+		typeof message.model !== 'string' ||
+		message.model === '<synthetic>' ||
+		!isPlainObject(message.usage)
+	) {
+		return null;
+	}
+
+	const { usage } = message;
+	const counts = [
+		usage.input_tokens,
+		usage.cache_read_input_tokens,
+		usage.cache_creation_input_tokens,
+	];
+	if (!counts.every(isCount)) {
+		return null;
+	}
+	const sum = counts.reduce((total, count) => total + count, 0);
+	return Number.isSafeInteger(sum) ? sum : null;
+}
+
+/**
+ * @param {unknown} count
+ * @returns {count is number}
+ */
+function isCount(count) {
+	return Number.isSafeInteger(count) && /** @type {number} */ (count) >= 0;
 }

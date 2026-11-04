@@ -54,7 +54,7 @@ function tail(lines: string[], fromStart = true) {
 	return { text: lines.map((line) => `${line}\n`).join(''), fromStart };
 }
 
-describe.skip('readContextSize', () => {
+describe('readContextSize', () => {
 	describe('zero', () => {
 		it('an empty tail → null', () => {
 			expect(readContextSize({ text: '', fromStart: true })).toBeNull();

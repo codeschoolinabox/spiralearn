@@ -61,7 +61,7 @@ function nonQualifyingArbitrary() {
 	);
 }
 
-describe.skip('readContextSize', () => {
+describe('readContextSize', () => {
 	it('the last of a run of qualifying lines decides, larger earlier ones included', () => {
 		fc.assert(
 			fc.property(

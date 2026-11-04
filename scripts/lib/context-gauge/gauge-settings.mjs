@@ -3,6 +3,9 @@
  * from the handoff skill's past-500k rule, and the tail's size — 2 MiB, about
  * twice the longest gap measured between a transcript's qualifying lines.
  *
+ * It runs on the hook's `node` — v20.11.0, measured on 2026-11-04 — so it
+ * uses no API newer than Node 20.11.
+ *
  * @typedef {import('./types.mjs').GaugeSettings} GaugeSettings
  */
 

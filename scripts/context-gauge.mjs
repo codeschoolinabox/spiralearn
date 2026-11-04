@@ -35,4 +35,95 @@
  * @remarks No Stryker: I/O glue.
  */
 
-throw new Error('context gauge: not implemented');
+import { Buffer } from 'node:buffer';
+import {
+	closeSync,
+	constants,
+	fstatSync,
+	openSync,
+	readSync,
+	writeSync,
+} from 'node:fs';
+
+import GAUGE_SETTINGS from './lib/context-gauge/gauge-settings.mjs';
+import readContextSize from './lib/context-gauge/read-context-size.mjs';
+import readPayload from './lib/context-gauge/read-payload.mjs';
+import renderNotice from './lib/context-gauge/render-notice.mjs';
+
+/** @typedef {import('./lib/context-gauge/types.mjs').Tail} Tail */
+
+const STDOUT = 1;
+
+await main();
+
+/** Runs the four phases; every failure is silence, so it never rejects. */
+async function main() {
+	try {
+		const transcriptPath = readPayload(await readStdin());
+		if (transcriptPath === null) return;
+
+		const tail = readTail(transcriptPath);
+		if (tail === null) return;
+
+		const contextSize = readContextSize(tail);
+		if (contextSize === null) return;
+
+		const notice = renderNotice(contextSize, GAUGE_SETTINGS.bound);
+		if (notice === null) return;
+
+		writeSync(STDOUT, `${notice}\n`);
+	} catch {
+		// Fails open: silence and exit 0 — an exit 2 would block the prompt.
+	}
+}
+
+/** @returns {Promise<string>} Stdin, read whole and decoded as UTF-8. */
+async function readStdin() {
+	/** @type {Buffer[]} */
+	const chunks = [];
+	for await (const chunk of process.stdin) {
+		chunks.push(Buffer.from(chunk));
+	}
+	return Buffer.concat(chunks).toString('utf8');
+}
+
+/**
+ * The file's last `tailBytes` bytes, or all of it when shorter. The file is
+ * opened without blocking and its size read from the open file, so a named
+ * pipe with no writer is not waited on and never more than `tailBytes` is read.
+ *
+ * @param {string} filePath
+ * @returns {Tail | null} `null` where the file's size reads as 0.
+ */
+function readTail(filePath) {
+	const descriptor = openSync(
+		filePath,
+		constants.O_RDONLY | constants.O_NONBLOCK,
+	);
+	try {
+		const { size } = fstatSync(descriptor);
+		const length = Math.min(size, GAUGE_SETTINGS.tailBytes);
+		if (length === 0) return null;
+
+		const start = size - length;
+		const bytes = Buffer.alloc(length);
+		let filled = 0;
+		while (filled < length) {
+			const count = readSync(
+				descriptor,
+				bytes,
+				filled,
+				length - filled,
+				start + filled,
+			);
+			if (count === 0) break;
+			filled += count;
+		}
+		return {
+			text: bytes.subarray(0, filled).toString('utf8'),
+			fromStart: start === 0,
+		};
+	} finally {
+		closeSync(descriptor);
+	}
+}

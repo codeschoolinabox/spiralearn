@@ -182,7 +182,7 @@ function withCommas(count: number): string {
 	return groups.join(',');
 }
 
-describe.skip('the context gauge entry, run as the hook runs it', () => {
+describe('the context gauge entry, run as the hook runs it', () => {
 	describe('zero', () => {
 		it(
 			'empty stdin → silence',

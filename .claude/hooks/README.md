@@ -21,13 +21,16 @@ sketch amendments to DOCS.md — at their own gates, under their own reviews.
 - **matcher** — the tool-name pattern a registration binds a tool hook to (the
   governance-guard's matcher is `Bash`).
 - **registration** — the settings entry that makes a tool hook live. An
-  unregistered hook is inert, and a registration binds a session only at session
-  start, and only a session whose project directory is this repository's root
-  (the registration lives in this repository's project settings, which a session
-  rooted elsewhere does not load — measured 2026-09-29): a session rooted
-  anywhere else, even with this repository as an additional working directory,
-  runs unguarded. That is why every hook lands with a restart-then-live-fire
-  gate, fired from a session rooted here.
+  unregistered hook is inert, and a registration binds only a session whose
+  project directory is this repository's root (the registration lives in this
+  repository's project settings, which a session rooted elsewhere does not load
+  — measured 2026-09-29): a session rooted anywhere else, even with this
+  repository as an additional working directory, runs unguarded. A registration
+  once bound only at session start (measured 2026-07-29); one added mid-session
+  has since loaded without a restart (PostToolUse and UserPromptSubmit, measured
+  2026-11-03; UserPromptSubmit, 2026-11-04, VS Code, Claude Code 2.1.314). That
+  is why every hook lands with a live-fire gate — after a restart where it does
+  not load — fired from a session rooted here.
 - **payload** — the JSON object the harness writes to a tool hook's stdin. A
   `Bash`-matched payload carries a **command**; file-tool payloads differ and
   their hooks define their own terms in their amendments.

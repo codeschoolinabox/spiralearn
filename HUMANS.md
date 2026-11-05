@@ -472,11 +472,17 @@ source; in the browser, you saw what the agent said you would.
 
 - **One Phase 0 per session**, then a fresh session for its slices and workers;
   the agent reminds you, and pushing through is your call.
-- **Hand off past 500k context** at the next clean boundary — a wave's close, a
-  gate, a contract-changing round — well before the 1M window fills and
-  compaction starts. The agent reads its context from its session transcript and
-  asks you for `/context` only where it cannot; trust the statusline over its
-  self-report.
+- **A soft zone from 400k context, a hand-off past 600k** — from 400k the agent
+  starts nothing new, finishes the work in flight that gains from its context,
+  writes the rest into its handoff and hands off; past 600k it hands off at the
+  next clean boundary — a wave's close, a gate, a contract-changing round — well
+  before the 1M window fills and compaction starts. The agent reads its context
+  from its session transcript; where the context gauge is registered (a
+  UserPromptSubmit hook,
+  [scripts/README.md § Context gauge](./scripts/README.md#context-gauge)), a
+  notice usually reaches it on each prompt from 400k, and its silence proves
+  nothing. It asks you for `/context` only where it cannot read it; trust the
+  statusline over its self-report.
 - **A handoff is the plan's RESUMPTION POINT**, checked by a context-free
   reader; plan file plus git history is enough for routine increments.
 - **After a governance change**, start a fresh session before the next spawn —
@@ -537,10 +543,11 @@ replace a review.
   agent's file-tool edit to governance surface: approve only an edit you
   instructed in that conversation; headless and `dontAsk` runs deny it, and a
   session launched below the repository root may not be covered — not measured),
-  hook registrations, and `ENABLE_CODE_SECURITY_REVIEW=0` (the levelled security
-  review takes the plugin's place). Whether a settings change binds at session
-  start or hot-reloads has varied: probe it, or restart at the next clean
-  boundary.
+  hook registrations — among them, where registered, the context gauge's
+  UserPromptSubmit entry — and `ENABLE_CODE_SECURITY_REVIEW=0` (the levelled
+  security review takes the plugin's place). Whether a settings change binds at
+  session start or hot-reloads has varied: probe it, or restart at the next
+  clean boundary.
 - `.claude/hooks/` — the governance-guard denies bad command shapes (unscoped
   commits, autofix, stash, index sweeps, hook bypasses); the governance-advisory
   relays the checker's findings after an edit. It binds only a session rooted at
@@ -749,7 +756,9 @@ A handoff is checked by a reader with none of the author's context, because the
 author cannot see what lives only in its own, and the agent calls the boundary
 because orchestrators slipped more per turn as their context grew (the figures
 at `git show 01357198:HUMANS.md`)
-([the `handoff` skill](./.claude/skills/handoff/SKILL.md)). Yours: the swap —
+([the `handoff` skill](./.claude/skills/handoff/SKILL.md)); from 400k it is a
+soft zone, not a cutoff — S4b-R387 "good plan. and good point about quality" —
+and its numbers are S4b-R388 "400k / 600k (Recommended)". Yours: the swap —
 `/clear` or a fresh session, and the model. Not yet ruled: the handoff check
 reading the swap message too.
 

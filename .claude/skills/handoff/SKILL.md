@@ -88,10 +88,11 @@ the swap two keystrokes. That message MUST contain all three of:
 
 The harness summarizes the conversation automatically when context fills and
 work continues across the boundary — do not wrap up early on an estimate of your
-own (the tests in § Handoff agency, the soft zone among them, call a handoff at
-any size), and do not announce context estimates of your own — a reading of your
-own transcript (§ Handoff agency) is a measurement, not an estimate. Durability
-comes from artifacts, not the transcript.
+own (the tests in [§ Handoff agency](#handoff-agency--the-agent-owns-the-call)
+call a handoff, and the soft zone a weighing, at any size), and do not announce
+context estimates of your own — a reading of your own transcript (§ Handoff
+agency) is a measurement, not an estimate. Durability comes from artifacts, not
+the transcript.
 
 **Persist proactively at natural checkpoints.** The plan file's **RESUMPTION
 POINT** block (top of `~/.claude/plans/<plan>.md`) is the durable handoff.
@@ -119,8 +120,9 @@ instead of a lossy summary. The discipline that makes this possible:
   ([§ 3](#3-validate-context-free-mandatory)).
 
 After a mid-task summarization: read the plan file's RESUMPTION POINT, re-read
-the relevant module docs, and verify understanding with the user before
-resuming.
+the relevant module docs, and verify understanding with the user before resuming
+— unless the human's override
+([§ Handoff agency](#handoff-agency--the-agent-owns-the-call)) lifts it.
 
 ## Handoff agency — the agent owns the call
 
@@ -156,16 +158,33 @@ orchestrator's own lifetime.
   boundary.** Same-mistake-twice is the context-past-optimum tell (observed in
   the field: a gate-ordering slip recurring hours after its lesson was adopted).
 - **From 400k context, the soft zone; past 600k, hand off at the next clean
-  boundary.** A long session prepares its handoff before it reaches compaction,
-  the human's rule, numbers included (observed in the field: orchestrators'
-  slips per turn rose with context well before the window filled). From 400k,
-  start no new unit, slice or contract; of the work in flight — uncommitted
-  work, an open review round, a reported worker not yet dealt with, the last
-  step of a started unit — finish what gains from the context you hold, write
-  the rest into the handoff, and hand off once none of it is left. Past 600k,
-  hand off at the next clean boundary, whatever is still in flight. Your context
-  size is not in your own context, but your session's transcript holds it: at
-  each reassessment moment above, read the last `"type":"assistant"` line whose
+  boundary.** A long session prepares its handoff before it reaches compaction —
+  unless the human overrides, below — the human's rule, numbers included
+  (observed in the field: orchestrators' slips per turn rose with context well
+  before the window filled). From 400k — and wherever a plan's own budget guard
+  fires — a new unit, slice or contract starts only after a weighing, its answer
+  a ledger line: would building the context the work needs in a fresh session
+  cost more than doing it here, and would the work be worse here than fresh —
+  its projected size against 600k, the slips this session has shown? Where
+  continuing is cheaper and no worse, and no other test here fires, continue;
+  otherwise, of the work in flight — uncommitted work, an open review round, a
+  reported worker not yet dealt with, the last step of a started unit — finish
+  what gains from the context you hold, write the rest into the handoff, and
+  hand off once none of it is left. Past 600k, hand off at the next clean
+  boundary, whatever is still in flight. The human may lift both numbers — never
+  the other tests here — for a session they name, in their own words, where
+  running long without intervention matters more than context-awareness; the
+  agent never offers it, and it does not carry to the next session unless the
+  human gives it again. The session then runs on through compaction, keeps its
+  RESUMPTION POINT current at every checkpoint so a summary loses nothing, and
+  names the override in its ledger and its RESUMPTION POINT; every other rule
+  still binds under it — [§ 3](#3-validate-context-free-mandatory)'s check at
+  any handoff, every review node and gate — unless the human's words lift one.
+  The override does lift the check with the human after a summarization
+  ([§ Cold-start handoffs](#cold-start-handoffs)): the session re-reads its
+  RESUMPTION POINT and the relevant docs and resumes. Your context size is not
+  in your own context, but your session's transcript holds it: at each
+  reassessment moment above, read the last `"type":"assistant"` line whose
   `message.model` is not `<synthetic>` (a session-limit or API-error line, its
   usage 0) of `~/.claude/projects/*/$CLAUDE_CODE_SESSION_ID.jsonl` and sum its
   `usage`'s `input_tokens`, `cache_read_input_tokens` and

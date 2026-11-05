@@ -406,6 +406,11 @@ reinterpretations do not ("let's just go" is not "skip plan mode").
 - **"script fan-out, my call"** — authorizes the probe run of a script-driven
   fan-out, which stays blocked until that probe measures its preconditions
   ([AGENTS.md § Execution mechanics](./AGENTS.md#execution-mechanics)).
+- **"run long, no handoff, my call"** — lifts the 400k / 600k numbers, and the
+  check with you after a summarization, for this session
+  ([the `handoff` skill § Handoff agency](./.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call));
+  the other handoff tests, reviews and gates still bind. Not yet ruled: this
+  phrase's wording.
 
 **What the agent may ask:** the one batched ask before a Phase 0 — each dial you
 have not set, named at its default, the twin ask, and every ambiguity it found.
@@ -472,12 +477,19 @@ source; in the browser, you saw what the agent said you would.
 
 - **One Phase 0 per session**, then a fresh session for its slices and workers;
   the agent reminds you, and pushing through is your call.
-- **A soft zone from 400k context, a hand-off past 600k** — from 400k the agent
-  starts nothing new, finishes the work in flight that gains from its context,
-  writes the rest into its handoff and hands off; past 600k it hands off at the
-  next clean boundary — a wave's close, a gate, a contract-changing round — well
-  before the 1M window fills and compaction starts. The agent reads its context
-  from its session transcript; where the context gauge is registered (a
+- **A soft zone from 400k context, a hand-off past 600k** — from 400k, or at a
+  plan's own budget guard, the agent starts new work only after a weighing it
+  writes in its ledger: only where rebuilding its context in a fresh session
+  would cost more and the work would be no worse here; otherwise it finishes the
+  work in flight that gains from its context, writes the rest into its handoff
+  and hands off; past 600k it hands off at the next clean boundary — a wave's
+  close, a gate, a contract-changing round — well before the 1M window fills and
+  compaction starts. You can override both for a session where running long
+  without intervention matters more than context-awareness — say "run long, no
+  handoff, my call" ([§ Override grammar](#override-grammar)); it then runs
+  through compaction without stopping to check with you, its RESUMPTION POINT
+  kept current, and the other handoff tests still bind. The agent reads its
+  context from its session transcript; where the context gauge is registered (a
   UserPromptSubmit hook,
   [scripts/README.md § Context gauge](./scripts/README.md#context-gauge)), a
   notice usually reaches it on each prompt from 400k, and its silence proves
@@ -758,9 +770,17 @@ because orchestrators slipped more per turn as their context grew (the figures
 at `git show 01357198:HUMANS.md`)
 ([the `handoff` skill](./.claude/skills/handoff/SKILL.md)); from 400k it is a
 soft zone, not a cutoff — S4b-R387 "good plan. and good point about quality" —
-and its numbers are S4b-R388 "400k / 600k (Recommended)". Yours: the swap —
-`/clear` or a fresh session, and the model. Not yet ruled: the handoff check
-reading the swap message too.
+and its numbers are S4b-R388 "400k / 600k (Recommended)"; a start in the zone is
+weighed, not barred — S4b-R406 "the guard is when you consider if it's worth
+handing off or continuing" — and you can lift both numbers for a long unattended
+run — S4b-R406 "a human override for when long-running without interveintion is
+more important than context-awareness" — and with them the check with you after
+a summarization — S4b-R407 "Lift it too". Yours: the swap — `/clear` or a fresh
+session, the model, and that override. Not yet ruled: the handoff check reading
+the swap message too; the override read as lifting the two numbers and the check
+after a summarization only — never the other tests — by your words for one
+session; continuing read as needing both cheaper and no worse; a plan's own
+budget guard read as a weighing point.
 
 ### DEV.md and AGENTS.md
 

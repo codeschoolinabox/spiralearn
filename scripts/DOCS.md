@@ -1220,9 +1220,9 @@ path only.
 ### Out of scope
 
 - Merging — the merging agent's where the human instructs it; pushing — the
-  human's; removing the branch or its worktree afterwards — the worktree by the
-  remove command of [§ Agent worktrees](#agent-worktrees), the branch under the
-  git policy and the human's hooks.
+  human's; removing the branch or its worktree afterwards — an agent worktree by
+  the remove command of [§ Agent worktrees](#agent-worktrees), the branch under
+  the git policy and the human's hooks.
 - The base's worktree, where the merge runs, and anything a peer holds there.
 - ci.yml's non-blocking lint step, the browser test project, and deploy.
 - Installing dependencies or making the worktree's `node_modules/` — the make
@@ -1318,7 +1318,8 @@ path only.
 ### Out of scope
 
 - Merging, pushing and deleting the branch — the git policy's and the human's
-  hooks'.
+  hooks'; until that policy says agents make and remove their own worktrees,
+  whether an agent runs either command at all.
 - The governance exclude itself — the human's line in
   `.claude/settings.local.json`; make only reports whether it is there.
 - Installing the branch's dependencies, and any worktree outside `.worktrees/`.

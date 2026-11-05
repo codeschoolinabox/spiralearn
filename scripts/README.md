@@ -1496,7 +1496,10 @@ with a `node_modules/` folder of links into the shared tree's install. Neither
 merges, pushes or deletes a branch: merging and pushing follow
 [AGENTS.md § Git Policy](../AGENTS.md#git-policy) as it stands, and a merged
 branch is deleted with `git branch -d`, run by whoever that policy and the
-human's hooks allow, where the hooks can see it. Sketch:
+human's hooks allow, where the hooks can see it. Make creates a branch and
+remove deletes the agent worktree's ignored files: until AGENTS.md § Git Policy
+says agents make and remove their own worktrees, an agent runs either only where
+the human has instructed it in the current conversation. Sketch:
 [DOCS.md § Agent worktrees](./DOCS.md#agent-worktrees).
 
 ### Ubiquitous language
@@ -1590,21 +1593,22 @@ its tip, and any notice; or, removed, the path and the branch left in place.
 `npm run worktree:make -- <branch>` and `npm run worktree:remove -- <branch>`
 (`node scripts/make-worktree.mjs`, `node scripts/remove-worktree.mjs`), from the
 shared tree's top level. Work in the agent worktree goes through `git -C` and,
-for npm and node, a subshell entered at the path make printed; the merge check
-runs there (§ Merge check).
+for npm and node, a subshell entered at the path make printed and left on a
+failed `cd`, `(cd '<path>' || exit 1; …)`; the merge check runs there (§ Merge
+check).
 
 ### Stated limits
 
 - One governance copy holds only with the governance exclude in place, and only
   for sessions launched in the shared tree and their subagents [measured
-  2026-11-05, headless, Claude Code 2.1.318 and 2.1.285, one foreground subagent
-  and one Read each; no terminal or VS Code view, no background subagent]. The
-  exclude never goes in a committed settings file: every agent worktree carries
-  the committed one, and a session launched in an agent worktree under it holds
-  no copy at all [measured, the same day]. A session launched in an agent
-  worktree also loads the shared tree's `CLAUDE.md` as an ancestor; its import
-  of `AGENTS.md` did not load headless, and an interactive approval of it might
-  — unmeasured.
+  2026-11-05, headless, Claude Code 2.1.318 and 2.1.285 for the Read, 2.1.318
+  for one foreground subagent; no terminal or VS Code view, no background
+  subagent]. The exclude never goes in a committed settings file: every agent
+  worktree carries the committed one, and a session launched in an agent
+  worktree under it holds no copy at all [measured, the same day]. A session
+  launched in an agent worktree also loads the shared tree's `CLAUDE.md` as an
+  ancestor; its import of `AGENTS.md` did not load headless, and an interactive
+  approval of it might — unmeasured.
 - The session holds the shared tree's governance as it launched, not a later
   edit on the branch.
 - The shared tree's committed `ask` rules are anchored at its root, so an edit
@@ -1613,8 +1617,8 @@ runs there (§ Merge check).
 - Removing the shared tree itself — a linked worktree, with
   `git worktree remove` — deletes every agent worktree nested in it with its
   uncommitted work, since `.worktrees/` is ignored content [measured 2026-11-05,
-  git 2.50.1]. Remove the agent worktrees first; the measured-facts oracle lists
-  them.
+  git 2.50.1]. Remove the agent worktrees first; the measured-facts oracle run
+  in that shared tree lists them — run from another checkout, it does not.
 - A package added to the shared install after a worktree was made is missing
   from its folder of links until it is made again. A branch that changes
   `package.json` needs its own install, which these commands never run; what

@@ -7,7 +7,7 @@ function notice(size: string, bound: string): string {
 
 describe('renderNotice', () => {
 	describe('zero', () => {
-		it.skip('a size of 0 against a bound of 0 → the notice, at the bound', () => {
+		it('a size of 0 against a bound of 0 → the notice, at the bound', () => {
 			expect(renderNotice(0, 0)).toBe(notice('0', '0'));
 		});
 
@@ -21,7 +21,7 @@ describe('renderNotice', () => {
 	});
 
 	describe('one', () => {
-		it.skip('exactly at a 500,000 bound → the notice', () => {
+		it('exactly at a 500,000 bound → the notice', () => {
 			expect(renderNotice(500_000, 500_000)).toBe(notice('500,000', '500,000'));
 		});
 
@@ -29,19 +29,19 @@ describe('renderNotice', () => {
 			expect(renderNotice(499_999, 500_000)).toBeNull();
 		});
 
-		it.skip('one past the bound → the notice with that size', () => {
+		it('one past the bound → the notice with that size', () => {
 			expect(renderNotice(500_001, 500_000)).toBe(notice('500,001', '500,000'));
 		});
 	});
 
 	describe('many', () => {
-		it.skip('a size in the millions → grouped by threes', () => {
+		it('a size in the millions → grouped by threes', () => {
 			expect(renderNotice(1_234_567, 500_000)).toBe(
 				notice('1,234,567', '500,000'),
 			);
 		});
 
-		it.skip('the bound comes from its parameter, not a fixed value', () => {
+		it('the bound comes from its parameter, not a fixed value', () => {
 			expect(renderNotice(1500, 1000)).toBe(notice('1,500', '1,000'));
 		});
 
@@ -51,7 +51,7 @@ describe('renderNotice', () => {
 	});
 
 	describe('boundaries — digit grouping', () => {
-		it.skip.each([
+		it.each([
 			[1, '1'],
 			[999, '999'],
 			[1000, '1,000'],
@@ -66,7 +66,7 @@ describe('renderNotice', () => {
 			expect(renderNotice(size, 0)).toBe(notice(written, '0'));
 		});
 
-		it.skip('a bound in the millions → grouped by threes too', () => {
+		it('a bound in the millions → grouped by threes too', () => {
 			expect(renderNotice(2_000_000, 1_048_576)).toBe(
 				notice('2,000,000', '1,048,576'),
 			);
@@ -95,13 +95,13 @@ describe('renderNotice', () => {
 			expect(renderNotice(600_000, value as number)).toBeNull();
 		});
 
-		it.skip('negative zero, a non-negative integer → the notice written 0', () => {
+		it('negative zero, a non-negative integer → the notice written 0', () => {
 			expect(renderNotice(-0, 0)).toBe(notice('0', '0'));
 		});
 	});
 
 	describe('simple scenarios', () => {
-		it.skip('a reading measured near the bound → the notice, no trailing newline', () => {
+		it('a reading measured near the bound → the notice, no trailing newline', () => {
 			expect(renderNotice(512_345, 500_000)).toBe(notice('512,345', '500,000'));
 		});
 

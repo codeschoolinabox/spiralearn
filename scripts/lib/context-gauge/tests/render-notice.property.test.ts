@@ -22,7 +22,7 @@ describe('renderNotice', () => {
 		);
 	});
 
-	it.skip('at or past the bound, the line is the notice’s template', () => {
+	it('at or past the bound, the line is the notice’s template', () => {
 		fc.assert(
 			fc.property(atOrPast(), ({ size, bound }) => {
 				expect(renderNotice(size, bound)).toMatch(NOTICE);
@@ -30,7 +30,7 @@ describe('renderNotice', () => {
 		);
 	});
 
-	it.skip('the size is written in groups of three digits', () => {
+	it('the size is written in groups of three digits', () => {
 		fc.assert(
 			fc.property(atOrPast(), ({ size, bound }) => {
 				expect(NOTICE.exec(renderNotice(size, bound) ?? '')?.[1]).toMatch(
@@ -40,7 +40,7 @@ describe('renderNotice', () => {
 		);
 	});
 
-	it.skip('the size, its commas removed, gives back the size', () => {
+	it('the size, its commas removed, gives back the size', () => {
 		fc.assert(
 			fc.property(atOrPast(), ({ size, bound }) => {
 				expect(
@@ -53,7 +53,7 @@ describe('renderNotice', () => {
 		);
 	});
 
-	it.skip('the bound is written in groups of three digits', () => {
+	it('the bound is written in groups of three digits', () => {
 		fc.assert(
 			fc.property(atOrPast(), ({ size, bound }) => {
 				expect(NOTICE.exec(renderNotice(size, bound) ?? '')?.[2]).toMatch(
@@ -63,7 +63,7 @@ describe('renderNotice', () => {
 		);
 	});
 
-	it.skip('the bound, its commas removed, gives back the bound', () => {
+	it('the bound, its commas removed, gives back the bound', () => {
 		fc.assert(
 			fc.property(atOrPast(), ({ size, bound }) => {
 				expect(

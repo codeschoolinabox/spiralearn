@@ -35,7 +35,7 @@ export default function renderNotice(contextSize, bound) {
 	if (contextSize < bound) {
 		return null;
 	}
-	return `context gauge: this session's context size is ${withCommas(contextSize)} tokens, at or past the ${withCommas(bound)} bound — hand off at the next clean boundary (.claude/skills/handoff/SKILL.md § Handoff agency).`;
+	return `context gauge: this session's context size is ${withCommas(contextSize)} tokens, at or past the ${withCommas(bound)} bound — see .claude/skills/handoff/SKILL.md § Handoff agency.`;
 }
 
 /**

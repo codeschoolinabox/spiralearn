@@ -451,14 +451,15 @@ timestamp it prints beside that value.
    where the version falls is measurement, concluding "therefore do Y" would be
    judging and stays out; `tsc --noEmit` count + locations; markdownlint count;
    prettier drift count (`npm run format:check`); `HEAD`; foreign dirty files
-   from `git status --porcelain`) and captures raw output with a timestamp.
-   eslint is deliberately absent from the injected path (measured 16–19s).
-   "Slow" is a fixed design-time classification — the slow set is exactly the
-   markdownlint and prettier-drift measurements — never a live runtime
-   threshold: nothing measures a command's duration to decide. A slow
-   measurement whose cached value is fresh — and no `--refresh` — is read from
-   the cache instead of run: the cached measurement joins the set with its
-   ORIGINAL timestamp intact.
+   from `git status --porcelain`; `git worktree list --porcelain` and
+   `git branch --merged HEAD --format=%(refname)`, each with its exit status)
+   and captures raw output with a timestamp. eslint is deliberately absent from
+   the injected path (measured 16–19s). "Slow" is a fixed design-time
+   classification — the slow set is exactly the markdownlint and prettier-drift
+   measurements — never a live runtime threshold: nothing measures a command's
+   duration to decide. A slow measurement whose cached value is fresh — and no
+   `--refresh` — is read from the cache instead of run: the cached measurement
+   joins the set with its ORIGINAL timestamp intact.
 2. **Condense** — pure functions reduce raw command output to measurement
    values: tsc output to a count plus locations (a location-less global
    diagnostic still counts), porcelain output to a foreign-dirt line list
@@ -466,7 +467,9 @@ timestamp it prints beside that value.
    placement (within, outside, or unparsed and printed as not compared — the
    README's `engines range` glossary entry), and prettier-check output to a
    drift count or a failure value per the README's prettier-drift recognition
-   contract.
+   contract, and the worktree listing and the merged branches to the README's
+   worktree lines, a git exit other than 0 to a failure value
+   (`lib/repo-facts/condense-worktrees.mjs`).
 3. **Persist** — the thin entry writes each freshly-run successful slow
    measurement to the cache through the pure merge, temp-then-rename. The pure
    layer owns the merge; the entry owns the write, over cache text re-read
@@ -513,10 +516,11 @@ flowchart TD
   here" is itself a measured fact, and precisely the fact this oracle exists to
   inject.
 - Pure functions (report assembly, tsc parsing, prettier-check parsing,
-  porcelain condensing, cache merging, staleness, engine-range comparison) are
-  exported and vitest-tested with injected strings rather than injected runners:
-  pure functions over strings need no runner seam at all. No test shells out;
-  the thin entry (`repo-facts.mjs`) owns every process/fs/git touch.
+  porcelain condensing, worktree condensing, cache merging, staleness,
+  engine-range comparison) are exported and vitest-tested with injected strings
+  rather than injected runners: pure functions over strings need no runner seam
+  at all. No test shells out; the thin entry (`repo-facts.mjs`) owns every
+  process/fs/git touch.
 - The header line is contract, verbatim, on its own line — downstream skills and
   briefs quote it; changing it breaks them.
 - A false zero is the worst failure: a tsc diagnostic without a file(line,col)
@@ -1150,8 +1154,9 @@ The entry catches every error it did not expect and exits 2.
    the branch, HEAD's commit and the base's tip read before the steps; a branch
    or a tip that moved, or a path left uncommitted, is refused, exit 3.
 8. **Report** — the verdict, ready, with the expected tips and the merge command
-   for the merging agent to run in the base's worktree, each name in it
-   single-quoted for a POSIX shell, exit 0.
+   for the merging agent to run in the base's worktree, the merging branch named
+   by its full ref, `refs/heads/<name>`, single-quoted for a POSIX shell,
+   exit 0.
 
 ### Data flow
 
@@ -1215,12 +1220,108 @@ path only.
 ### Out of scope
 
 - Merging — the merging agent's where the human instructs it; pushing — the
-  human's; removing the branch or its worktree afterwards — under the git policy
-  and the human's hooks.
+  human's; removing the branch or its worktree afterwards — the worktree by the
+  remove command of [§ Agent worktrees](#agent-worktrees), the branch under the
+  git policy and the human's hooks.
 - The base's worktree, where the merge runs, and anything a peer holds there.
 - ci.yml's non-blocking lint step, the browser test project, and deploy.
-- Installing dependencies or making the worktree's `node_modules/`.
+- Installing dependencies or making the worktree's `node_modules/` — the make
+  command's ([§ Agent worktrees](#agent-worktrees)).
 - Editing ci.yml — the workflow is its own source of truth.
+
+## Agent worktrees
+
+Bounded context: making an agent worktree under the shared tree's `.worktrees/`
+and removing it once its branch has merged — never the merge, the push or the
+branch's deletion. Ubiquitous language and boundary live in
+[README.md § Agent worktrees](./README.md#agent-worktrees); typedefs live in
+`lib/worktree/types.mjs`. Git calls run in the merge check's isolated
+environment, from the CI dry run's `lib/ci-act/isolate-git-environment.mjs`, one
+way; every line printed passes through the escape step,
+`lib/shared/escape-text.mjs` ([§ Shared leaves](#shared-leaves)), one way.
+
+### Phases
+
+Each entry catches every error it did not expect and exits 2.
+
+1. **Read** — pure, shared: the arguments become a branch name, or the
+   invocation or bad-name refusal, exit 3
+   (`lib/worktree/parse-worktree-arguments.mjs`).
+2. **Inspect** — the entry reads, at the shared tree's top level: whether
+   `git check-ref-format --branch` prints the name back unchanged; HEAD's branch
+   as its full ref and its tip. Make adds the rule ignoring
+   `.worktrees/<branch>` and its source file, whether the branch and the path
+   exist, the shared install's entry names, and whether
+   `.claude/settings.local.json` lists the governance exclude — the make facts.
+   Remove adds the worktree registered at `.worktrees/<branch>` from
+   `git worktree list --porcelain` — its branch, whether git has it locked,
+   whether its folder exists — its uncommitted paths, by `git status` run in it
+   where the folder exists, and whether the branch is merged into the base — the
+   remove facts. A git call that fails fails closed, exit 2.
+3. **Judge** — pure: the facts become every refusal that applies, exit 3, or
+   ready with its notices (`lib/worktree/judge-make-facts.mjs`,
+   `lib/worktree/judge-remove-facts.mjs`).
+4. **Make** — `git worktree add` of the new branch from the tip read at Inspect,
+   with no upstream; then the link plan, pure
+   (`lib/worktree/plan-module-links.mjs`), and the folder of links it gives.
+   **Remove** — `git worktree remove` of the path, without `--force`. A failure
+   part-way is exit 2.
+5. **Report** — made, with the path, the branch, the base, its tip and any
+   notice; or removed, with the path and the branch left; exit 0.
+
+### Data flow
+
+```mermaid
+flowchart TD
+    A[arguments] -->|parse, pure| I{invocation result}
+    I -->|not a branch name| X3[refused, exit 3]
+    I -->|branch name; plumbing, status, listings, isolated git env| F[make facts or remove facts]
+    F -->|a git call failed| X2[could not run, exit 2]
+    F -->|judge, pure| J{judgement}
+    J -->|refusals| X3
+    J -->|make: ready; git worktree add from the tip| W[agent worktree, no links]
+    W -->|the shared install's names, plan, pure| P[link plan: linked, copied, left out]
+    P -->|links made| L[agent worktree with its folder of links]
+    J -->|remove: ready; git worktree remove, no --force| G[registration and folder gone, branch left]
+    J -.->|git worktree add failed| X2
+    P -.->|a link failed| X2
+    J -.->|git refused the removal| X2
+    L -->|report| Y[made: path, branch, base, tip, notices, exit 0]
+    G -->|report| Z[removed: path, branch left, exit 0]
+```
+
+Every line printed passes through the escape step. The diagram draws the data
+path only.
+
+### Constraints
+
+- The only writes are the new branch's ref, git's worktree record in the common
+  git directory, and `.worktrees/<branch>/` — git's checkout and the folder of
+  links; removal goes through git alone. No delete of the entries' own, no
+  `--force`, no `git branch` subcommand, no install — each pinned by a test,
+  because the global hooks judge the `npm run` line, never the git calls inside
+  it.
+- Every refusal is judged before the first write, so a refused command writes
+  nothing.
+- Links are never followed: git's removal deletes a link without following it, a
+  linked `.bin` included [measured 2026-11-05, git 2.50.1], and a process test
+  with decoy targets pins it at the installed version.
+- The base is the shared tree's HEAD branch as a full ref and its tip as read,
+  never a remote-tracking ref; a name is the README's branch name — a fixed
+  character set, then git's own check.
+- A branch name reaches only git's argv and the printed lines: escaped as every
+  line is, and the path single-quoted for a POSIX shell.
+- Exit codes keep the house split: 2 could not run or stopped part-way, 3
+  refused; set, never forced, so output drains.
+- Synchronous; no signal handlers, lock or time limit — stated limits.
+
+### Out of scope
+
+- Merging, pushing and deleting the branch — the git policy's and the human's
+  hooks'.
+- The governance exclude itself — the human's line in
+  `.claude/settings.local.json`; make only reports whether it is there.
+- Installing the branch's dependencies, and any worktree outside `.worktrees/`.
 
 ## Push coverage check
 

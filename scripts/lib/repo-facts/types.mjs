@@ -26,6 +26,24 @@
  *   measurement's cache key. A write merges its record over the keys already
  *   present — persisting one measurement preserves the records under the
  *   others.
+ *
+ * @typedef {object} WorktreeFactsInput The raw outputs the worktree lines are
+ *   condensed from.
+ * @property {string} topLevel This checkout's top level, absolute.
+ * @property {string} worktreeList The stdout of `git worktree list
+ *   --porcelain`.
+ * @property {number} worktreeListStatus Its exit status.
+ * @property {string} mergedBranches The stdout of `git branch --merged HEAD
+ *   --format=%(refname)`.
+ * @property {number} mergedStatus Its exit status.
+ * @property {string | null} headRef HEAD's branch as its full ref; `null` when
+ *   detached.
+ *
+ * @typedef {object} WorktreeLines The two worktree lines' values.
+ * @property {string[] | { failure: string }} worktrees Each agent worktree
+ *   with its branch; a failure value when git exited other than 0.
+ * @property {string[] | 'detached' | { failure: string }} mergedBranches Each
+ *   merged branch no worktree holds; `detached` when HEAD is on no branch; a failure value when either git call exited other than 0.
  */
 
 export {};

@@ -20,6 +20,8 @@ repo. Nothing here ships with the Docusaurus site build.
 | `ci-act.mjs`                | CI dry run: runs `.github/workflows/ci.yml` locally under act, on HEAD or on the working tree                                                                            | `npm run ci:act`, `npm run ci:act:tree`                                       |
 | `pre-push.mjs`              | Pre-push hook: refuses a push of anything but HEAD, then runs the CI dry run, or ci.yml's blocking steps on the working tree                                             | `npm run hook:pre-push` (`.husky/pre-push`, not yet in the tree, will run it) |
 | `check-merge.mjs`           | Merge check: refuses a branch whose merge would commit a tree its steps did not judge, then runs ci.yml's blocking steps on its worktree                                 | `npm run check:merge -- <base>`                                               |
+| `make-worktree.mjs`         | Agent worktrees: makes `.worktrees/<branch>` from the shared tree's branch, with a folder of links for `node_modules/`                                                   | `npm run worktree:make -- <branch>`                                           |
+| `remove-worktree.mjs`       | Agent worktrees: removes a clean, merged agent worktree, links unlinked first, never `--force`; the branch stays                                                         | `npm run worktree:remove -- <branch>`                                         |
 | `pre-push-coverage.mjs`     | Push coverage check: lists each commit a push would carry that the human must see: unreadable settings lines, merges, trigger hits at `off`, every `diff` or `trace` one | `npm run check:push-coverage`                                                 |
 | `context-gauge.mjs`         | Context gauge: a UserPromptSubmit hook's command that prints the handoff notice once the session's context size reaches its bound, 400,000 tokens                        | `npm run context:gauge` (by hand; the hook's registration runs `node`)        |
 
@@ -469,8 +471,8 @@ it runs standalone and is deliberately not part of `npm run validate` or
 
 The oracle prints repo numbers nobody should ever quote from memory: node and
 npm versions vs their engines ranges, tsc error count and locations,
-markdownlint count, prettier drift count, `HEAD`, and the foreign dirty files
-("working tree not yours until proven"). Sketch:
+markdownlint count, prettier drift count, `HEAD`, the foreign dirty files
+("working tree not yours until proven"), and the worktree lines. Sketch:
 [DOCS.md § Measured-facts oracle](./DOCS.md#measured-facts-oracle).
 
 - **measurement** — a value produced by a command the oracle just ran, carried
@@ -509,6 +511,18 @@ markdownlint count, prettier drift count, `HEAD`, and the foreign dirty files
   4. anything else → a failure value, never 0 — the error-exit sentence
      included, even when it carries a count (a count of files that failed to
      parse, not a drift count).
+
+- **worktree lines** — two measurements from git: each worktree registered under
+  this checkout's `.worktrees/` — the agent worktrees of
+  [§ Agent worktrees](#agent-worktrees) — with its branch, one git marks
+  prunable included (its folder gone), from `git worktree list --porcelain`; and
+  each local branch merged into HEAD's branch, HEAD's own branch and any branch
+  a worktree has checked out left out, from
+  `git branch --merged HEAD --format=%(refname)` (`git branch -d` also checks an
+  upstream where one is set). Each prints `none` when empty; detached, the
+  second prints that HEAD is on no branch. A git exit other than 0 is a failure
+  value under the same label, never `none` — the false zero this oracle exists
+  to prevent.
 
 Every emission opens with the load-bearing header, verbatim:
 `MEASURED AT <ts>, not asserted — supersedes any memory or handoff claim about these numbers.`
@@ -1470,6 +1484,159 @@ starts; it merges only inside those repositories. A second test file there reads
 this repository's ci.yml and the pre-push hook's excluded commands against the
 merge steps' list, so a step added to or removed from ci.yml fails the tests
 before a merge goes unchecked. Run with `npm run test:unit scripts/`;
+`npm run typecheck:scripts` enforces the typedefs.
+
+## Agent worktrees
+
+Two commands an agent runs from the shared tree — the working checkout its
+session was launched in — to make its own worktree and, once its branch has
+merged, to remove it: `.worktrees/<branch>`, nested in the shared tree and
+ignored by its `.gitignore`, on a new branch from the shared tree's own branch,
+with a `node_modules/` folder of links into the shared tree's install. Neither
+merges, pushes or deletes a branch: merging and pushing follow
+[AGENTS.md § Git Policy](../AGENTS.md#git-policy) as it stands, and a merged
+branch is deleted with `git branch -d`, run by whoever that policy and the
+human's hooks allow, where the hooks can see it. Sketch:
+[DOCS.md § Agent worktrees](./DOCS.md#agent-worktrees).
+
+### Ubiquitous language
+
+- **shared tree** — the worktree a command runs in, at its top level: the
+  human's working checkout, where sessions launch. Never itself under
+  `.worktrees/`.
+- **shared install** — the shared tree's `node_modules/`.
+- **base** — the branch HEAD is on in the shared tree, read as its full ref, and
+  its tip as read at Inspect. An agent worktree's branch starts from that tip,
+  never from a remote-tracking ref.
+- **branch name** — one or more of `A`–`Z`, `a`–`z`, `0`–`9`, `.`, `_`, `-`, not
+  starting with `.` or `-`, that `git check-ref-format --branch` accepts and
+  prints back unchanged. No `/`, `@`, quote or shell character can be one.
+- **agent worktree** — the worktree registered at exactly
+  `<shared tree>/.worktrees/<branch>`, on the branch of that name.
+- **folder of links** — the agent worktree's own `node_modules/`: one symbolic
+  link per entry directly under the shared install, its `.package-lock.json`
+  included; `.bin` copied with its entries kept as links; `.cache` and `.vite`
+  left out, as per-worktree caches the tools make. The **link plan** is that
+  split of the shared install's entry names: linked, copied, left out.
+- **governance exclude** — the line `"claudeMdExcludes": ["**/.worktrees/**"]`
+  in the shared tree's `.claude/settings.local.json`, the human's. With it, a
+  session launched in the shared tree, and a foreground subagent it spawns, load
+  no second copy of `CLAUDE.md` and `AGENTS.md` when they read under
+  `.worktrees/` [measured once each, [§ Stated limits](#stated-limits)]; without
+  it, the first read there loads the agent worktree's copy as well.
+- **make facts** and **remove facts** — what a command reads from git and the
+  file system for its judgement (DOCS § Agent worktrees › Phases).
+- **clean** — the agent worktree, by `git status` run in it, has no modified,
+  staged or untracked path; an ignored path does not count.
+- **judgement** — what the facts come to: every refusal that applies, or ready,
+  with any **notice** — a line printed that refuses nothing.
+- **refusal** — a command stops before it writes anything, naming what is wrong
+  and its fix. Its kinds:
+  - **invocation** — not exactly one argument.
+  - **bad name** — the argument is not a branch name.
+  - **nested** — the shared tree's top level is itself under `.worktrees/`.
+  - **detached** — HEAD is on no branch in the shared tree.
+  - **not ignored** — no rule of the shared tree's `.gitignore` ignores
+    `.worktrees/<branch>`; a rule in `.git/info/exclude` does not count. Make
+    only.
+  - **branch exists**, **path exists** — make only.
+  - **no install** — the shared tree has no `node_modules/`. Make only.
+  - **not a worktree** — no worktree is registered at `.worktrees/<branch>`, or
+    the one there is not on that branch. Remove only.
+  - **locked** — git has the agent worktree locked; the fix names
+    `git worktree unlock`. Remove only.
+  - **unclean** — each path the agent worktree holds uncommitted, named. Remove
+    only; skipped where its folder is gone (git lists it as prunable).
+  - **not merged** — the branch adds commits the base lacks. Remove only.
+- **made** — `git worktree add` of the new branch at `.worktrees/<branch>`, from
+  the base's tip, with no upstream; then the folder of links, by the link plan.
+- **removed** — `git worktree remove .worktrees/<branch>`, never `--force`: git
+  deletes the folder of links without following a link, and deletes the agent
+  worktree's ignored files, unasked [measured 2026-11-05, git 2.50.1]. The
+  branch stays.
+
+### Boundary
+
+- Reads git through plumbing and `git status` without its optional lock, every
+  call with the file-system monitor off and replace refs ignored, without the
+  variables `git rev-parse --local-env-vars` lists, as the merge check's do. A
+  branch name reaches only git's argv and the printed lines. Reads the shared
+  install's listing and, for a notice only, the shared tree's
+  `.claude/settings.local.json`.
+- Writes only the new branch's ref, git's worktree record in the common git
+  directory, and `.worktrees/<branch>/` — git's checkout and the folder of
+  links; removes only through git. Never `--force`, never a `git branch`
+  subcommand, never a delete of its own, never an install: the global hooks see
+  only `npm run`, so each of these is a test (§ Tests).
+- Make prints a notice where the governance exclude is missing.
+
+### Output
+
+On stdout, and the cause on stderr, every line through the escape step of
+[§ Shared leaves](#shared-leaves): each refusal with its fix; or, made, the
+agent worktree's path, single-quoted for a POSIX shell, its branch, the base and
+its tip, and any notice; or, removed, the path and the branch left in place.
+
+### Exit
+
+- `0` — made, or removed.
+- `2` — the command could not run, or stopped part-way: a git call failed, a
+  link could not be made, or an error it did not expect (it catches every one).
+  A worktree left half-made is removed with the remove command.
+- `3` — refused, before anything was written.
+
+### Running
+
+`npm run worktree:make -- <branch>` and `npm run worktree:remove -- <branch>`
+(`node scripts/make-worktree.mjs`, `node scripts/remove-worktree.mjs`), from the
+shared tree's top level. Work in the agent worktree goes through `git -C` and,
+for npm and node, a subshell entered at the path make printed; the merge check
+runs there (§ Merge check).
+
+### Stated limits
+
+- One governance copy holds only with the governance exclude in place, and only
+  for sessions launched in the shared tree and their subagents [measured
+  2026-11-05, headless, Claude Code 2.1.318 and 2.1.285, one foreground subagent
+  and one Read each; no terminal or VS Code view, no background subagent]. The
+  exclude never goes in a committed settings file: every agent worktree carries
+  the committed one, and a session launched in an agent worktree under it holds
+  no copy at all [measured, the same day]. A session launched in an agent
+  worktree also loads the shared tree's `CLAUDE.md` as an ancestor; its import
+  of `AGENTS.md` did not load headless, and an interactive approval of it might
+  — unmeasured.
+- The session holds the shared tree's governance as it launched, not a later
+  edit on the branch.
+- The shared tree's committed `ask` rules are anchored at its root, so an edit
+  of `.worktrees/<branch>/AGENTS.md` asks nothing [measured 2026-11-05]; the
+  same is read, unmeasured, for `.worktrees/<branch>/.claude/**`.
+- Removing the shared tree itself — a linked worktree, with
+  `git worktree remove` — deletes every agent worktree nested in it with its
+  uncommitted work, since `.worktrees/` is ignored content [measured 2026-11-05,
+  git 2.50.1]. Remove the agent worktrees first; the measured-facts oracle lists
+  them.
+- A package added to the shared install after a worktree was made is missing
+  from its folder of links until it is made again. A branch that changes
+  `package.json` needs its own install, which these commands never run; what
+  `npm install` does inside a folder of links — whether it writes through the
+  links into the shared install — is unmeasured.
+- No signal handlers, lock or time limit: a change between Inspect and git's
+  removal ends at git's own refusal, exit 2.
+- The repository's lint, format, type, unit-test and governance checks do not
+  reach `.worktrees/` [measured 2026-11-05]; `/usr/bin/grep -r` and `find` do,
+  and Stryker's sandbox copy is read, unmeasured, to include it.
+
+### Tests
+
+The pure layer — the arguments, the two judgements and the link plan — is tested
+with injected values in a `tests/` folder beside its functions in
+`lib/worktree/`. A process test file in `scripts/tests/` runs each entry as a
+child process in throwaway repositories made by `scripts/tests/temp-repo.ts`: a
+folder of links, its `.bin` a link too, whose targets are a decoy folder,
+outlives a removal with the decoy intact; no git call the entries make carries
+`--force` or a `branch` subcommand; no install runs; no file is deleted except
+by git's removal; every refusal leaves the repository's refs, worktrees and
+files as they were. Run with `npm run test:unit scripts/`;
 `npm run typecheck:scripts` enforces the typedefs.
 
 ## Push coverage check

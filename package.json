@@ -15,6 +15,8 @@
 		"check:staged-format": "node scripts/check-staged-format.mjs",
 		"check:security-trigger": "node scripts/security-trigger.mjs",
 		"check:merge": "node scripts/check-merge.mjs",
+		"worktree:make": "node scripts/make-worktree.mjs",
+		"worktree:remove": "node scripts/remove-worktree.mjs",
 		"check:push-coverage": "node scripts/pre-push-coverage.mjs",
 		"ci:act": "node scripts/ci-act.mjs",
 		"ci:act:tree": "node scripts/ci-act.mjs --tree",

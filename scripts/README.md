@@ -1751,10 +1751,10 @@ runs the first `node` on its `PATH` — v20.11.0 on the machine measured, outsid
 - No prompt, no notice: a stretch of work with no human prompt, task
   notification or agent message runs unwarned. A subagent's prompt fires no
   UserPromptSubmit (a reading of an earlier probe, not measured directly).
-- The exit and time-out behaviour above was measured headless (`claude -p`,
-  Claude Code 2.1.285); in the VS Code extension (2.1.314) only a run fed a
-  fixture payload, beside the entry above, was seen to print the notice — the
-  entry above has not yet been seen to print there.
+- The non-zero exit and time-out behaviour above was measured headless only
+  (`claude -p`, Claude Code 2.1.285). In the VS Code extension (Claude Code
+  2.1.314) § Running's registration printed the notice past the bound (measured
+  2026-11-04, at 403,368).
 
 ### Tests
 

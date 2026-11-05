@@ -1,6 +1,46 @@
 /**
  * The remove command's Judge phase (scripts/DOCS.md § Agent worktrees): the
- * remove facts into every refusal that applies, or ready.
+ * remove facts into every refusal that applies, or ready. Pure: it reads its
+ * argument and changes nothing.
+ *
+ * The facts co-vary as Inspect reads them: where `isRegistered` is `false`,
+ * `worktreeBranchRef` is `null` and `isLocked` is `false`; where
+ * `folderExists` is `false`, `uncleanPaths` is empty (`git status` is not run
+ * in a folder that is gone — the README's "skipped where its folder is
+ * gone"); where `baseRef` is `null`, `isMerged` is `null` too.
+ *
+ * Each refusal that applies, in this order, every one listed; none applies →
+ * `{ kind: 'ready', notices: [] }`:
+ *
+ * 1. `bad-name` — `isValidName` is `false`.
+ * 2. `nested` — `topLevel` contains `/.worktrees/`, as for the make command.
+ * 3. `detached` — `baseRef` is `null`.
+ * 4. `not-a-worktree` — `worktreeBranchRef` is not exactly
+ *    `refs/heads/<branch>`: none is registered at `.worktrees/<branch>`, or
+ *    the one there is detached or on another branch.
+ * 5. `locked` — `isLocked` is `true`.
+ * 6. `unclean` — `uncleanPaths` is not empty.
+ * 7. `not-merged` — `isMerged` is not `true`: `false`, the branch adds commits
+ *    the base lacks; `null`, it could not be read — and is never taken for
+ *    merged.
+ *
+ * Each refusal's `failure` and `fix`, exactly (`<branch>`, `<topLevel>` and
+ * `<baseRef>` as the facts give them; the caller escapes every line it
+ * prints):
+ *
+ * | kind                                   | failure                                                              | fix                                                                                                          |
+ * | -------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+ * | `bad-name`                             | `git does not accept <branch> as a branch name`                      | ``give a name `git check-ref-format --branch` prints back unchanged: no `..`, not ending in `.` or `.lock` `` |
+ * | `nested`                               | `the shared tree, <topLevel>, is itself under a .worktrees/ folder` | `run the command from the human's working checkout, never from an agent worktree`                            |
+ * | `detached`                             | `HEAD is on no branch in the shared tree`                            | `run the command from a shared tree whose HEAD is on the branch the agent worktree merged into`              |
+ * | `not-a-worktree`, `isRegistered` false | `no worktree is registered at .worktrees/<branch>`                   | `name the agent worktree by the branch the make command printed; the oracle's worktree line lists them`      |
+ * | `not-a-worktree`, `isRegistered` true  | `the worktree at .worktrees/<branch> is not on the branch <branch>`  | `name the agent worktree by the branch the make command printed; the oracle's worktree line lists them`      |
+ * | `locked`                               | `git has the worktree at .worktrees/<branch> locked`                 | ``ask the human: `git worktree unlock .worktrees/<branch>` lifts the lock, then run the command again``         |
+ * | `unclean`                              | `uncommitted in .worktrees/<branch>: <each path, joined by ", ">`    | `commit each path through the hooks, or ask the human about any path to discard, then run the command again` |
+ * | `not-merged`, `isMerged` false         | `the branch <branch> has commits the base, <baseRef>, lacks`         | `merge the branch into the base first, under AGENTS.md § Git Policy, then run the command again`              |
+ * | `not-merged`, `isMerged` null          | `whether the branch <branch> is merged into the base could not be read` | `run the command again from the shared tree, with HEAD on the base and the branch holding a commit`     |
+ *
+ * No fix names `--force`, a `git branch` subcommand or a delete.
  *
  * @typedef {import('./types.mjs').RemoveFacts} RemoveFacts
  * @typedef {import('./types.mjs').WorktreeJudgement} WorktreeJudgement

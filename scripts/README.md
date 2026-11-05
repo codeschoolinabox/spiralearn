@@ -522,7 +522,9 @@ markdownlint count, prettier drift count, `HEAD`, the foreign dirty files
   upstream where one is set). Each prints `none` when empty; detached, the
   second prints that HEAD is on no branch. A git exit other than 0 is a failure
   value under the same label, never `none` — the false zero this oracle exists
-  to prevent.
+  to prevent. Git's porcelain quotes no worktree path, so a path holding a line
+  break can forge a record — a stated limit. The exact rules:
+  `lib/repo-facts/condense-worktrees.mjs`.
 
 Every emission opens with the load-bearing header, verbatim:
 `MEASURED AT <ts>, not asserted — supersedes any memory or handoff claim about these numbers.`
@@ -1513,14 +1515,20 @@ the human has instructed it in the current conversation. Sketch:
   never from a remote-tracking ref.
 - **branch name** — one or more of `A`–`Z`, `a`–`z`, `0`–`9`, `.`, `_`, `-`, not
   starting with `.` or `-`, that `git check-ref-format --branch` accepts and
-  prints back unchanged. No `/`, `@`, quote or shell character can be one.
+  prints back unchanged. No `/`, `@`, quote or shell character can be one. Nor
+  is `HEAD`, a name ending in `_HEAD`, or `AUTO_MERGE`, `BISECT_EXPECTED_REV`,
+  `MERGE_AUTOSTASH`, `NOTES_MERGE_PARTIAL` or `NOTES_MERGE_REF`, in any mix of
+  case: git's names for its own state, which a case-insensitive file system
+  matches in lower case too. The exact rule:
+  `lib/worktree/parse-worktree-arguments.mjs`.
 - **agent worktree** — the worktree registered at exactly
   `<shared tree>/.worktrees/<branch>`, on the branch of that name.
 - **folder of links** — the agent worktree's own `node_modules/`: one symbolic
   link per entry directly under the shared install, its `.package-lock.json`
   included; `.bin` copied with its entries kept as links; `.cache` and `.vite`
   left out, as per-worktree caches the tools make. The **link plan** is that
-  split of the shared install's entry names: linked, copied, left out.
+  split of the shared install's entry names: linked, copied, left out. The exact
+  rule: `lib/worktree/plan-module-links.mjs`.
 - **governance exclude** — the line `"claudeMdExcludes": ["**/.worktrees/**"]`
   in the shared tree's `.claude/settings.local.json`, the human's. With it, a
   session launched in the shared tree, and a foreground subagent it spawns, load
@@ -1611,6 +1619,12 @@ check).
   approval of it might — unmeasured.
 - The session holds the shared tree's governance as it launched, not a later
   edit on the branch.
+- A branch name beyond those refused above that matches, ignoring case, another
+  file in the git directory — a hook's state file, say — is still accepted, and
+  git's short-name lookup finds that file before the branch [measured
+  2026-11-05, git 2.50.1, a case-insensitive volume: `head` and `fetch_head`,
+  refused above, and `sg-reviewed-shas`, accepted]; the commands themselves look
+  the branch up only by its full ref.
 - The shared tree's committed `ask` rules are anchored at its root, so an edit
   of `.worktrees/<branch>/AGENTS.md` asks nothing [measured 2026-11-05]; the
   same is read, unmeasured, for `.worktrees/<branch>/.claude/**`.

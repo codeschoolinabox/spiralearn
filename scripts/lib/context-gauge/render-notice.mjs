@@ -6,7 +6,7 @@
  *   with no trailing newline (the entry adds it):
  *
  *   ```text
- *   context gauge: this session's context size is <n> tokens, at or past the <bound> bound — hand off at the next clean boundary (.claude/skills/handoff/SKILL.md § Handoff agency).
+ *   context gauge: this session's context size is <n> tokens, at or past the <bound> bound — see .claude/skills/handoff/SKILL.md § Handoff agency.
  *   ```
  *
  *   `<n>` is `contextSize` and `<bound>` is `bound`, each written in decimal

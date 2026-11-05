@@ -1387,8 +1387,10 @@ The diagram draws the data path only.
 
 ### Out of scope
 
-- Registering the hook in `.claude/settings.json` — the human's — and the
-  restart and live fire that make it bind a session.
+- Registering the hook in `.claude/settings.json`
+  ([README.md § Context gauge](./README.md#context-gauge), its Running) — a
+  change to that file is the human's, or made on the human's leave — and its
+  live fire.
 - Blocking a prompt, compacting, or handing off: the notice only informs the
   agent, which hands off by
   [the `handoff` skill](../.claude/skills/handoff/SKILL.md).

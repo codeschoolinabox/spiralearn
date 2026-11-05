@@ -21,7 +21,7 @@ repo. Nothing here ships with the Docusaurus site build.
 | `pre-push.mjs`              | Pre-push hook: refuses a push of anything but HEAD, then runs the CI dry run, or ci.yml's blocking steps on the working tree                                             | `npm run hook:pre-push` (`.husky/pre-push`, not yet in the tree, will run it) |
 | `check-merge.mjs`           | Merge check: refuses a branch whose merge would commit a tree its steps did not judge, then runs ci.yml's blocking steps on its worktree                                 | `npm run check:merge -- <base>`                                               |
 | `pre-push-coverage.mjs`     | Push coverage check: lists each commit a push would carry that the human must see: unreadable settings lines, merges, trigger hits at `off`, every `diff` or `trace` one | `npm run check:push-coverage`                                                 |
-| `context-gauge.mjs`         | Context gauge: a UserPromptSubmit hook's command that prints the handoff notice once the session's context size reaches 500,000 tokens                                   | `npm run context:gauge` (by hand; the human's registration runs `node`)       |
+| `context-gauge.mjs`         | Context gauge: a UserPromptSubmit hook's command that prints the handoff notice once the session's context size reaches its bound, 400,000 tokens                        | `npm run context:gauge` (by hand; the hook's registration runs `node`)        |
 
 **Standing rule:** new checks get their own npm script — never added to
 `lint-all.mjs`, and never a blocking CI step while repo-wide lint debt burns
@@ -1610,17 +1610,17 @@ made by `scripts/tests/temp-repo.ts`. Run with `npm run test:unit scripts/`;
 
 ## Context gauge
 
-The past-500k rule of
+The soft zone of
 [the `handoff` skill § Handoff agency](../.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call),
 as a command the harness runs each time a prompt reaches the main session — the
 human's, and a task notification's or an agent message's. It reads the session's
 transcript and, once the session's context size is at or past the bound, prints
 one line, the handoff notice, which the harness adds to the model's context from
 that turn on; below the bound it prints nothing. It never blocks a prompt and
-never decides the handoff: the agent hands off at its next clean boundary. It
-runs only once registered as a UserPromptSubmit command hook in
-`.claude/settings.json`, which is the human's to add (§ Running, below); until
-then it is inert. Its pure functions live in `lib/context-gauge/`. Sketch:
+never decides the handoff: what the agent does in the zone, and when it hands
+off, is that section's. It runs only where registered as a UserPromptSubmit
+command hook in `.claude/settings.json` (§ Running, below); unregistered, it is
+inert. Its pure functions live in `lib/context-gauge/`. Sketch:
 [DOCS.md § Context gauge](./DOCS.md#context-gauge).
 
 ### Ubiquitous language
@@ -1652,11 +1652,12 @@ then it is inert. Its pure functions live in `lib/context-gauge/`. Sketch:
   it measures the last reply of the turn before, without the prompt now being
   submitted. The exact reading is `lib/context-gauge/read-context-size.mjs`'s
   JSDoc.
-- **bound** — 500,000 tokens, in `lib/context-gauge/gauge-settings.mjs`.
-- **handoff notice** — the one line the gauge prints at or past the bound:
-  `context gauge: this session's context size is <n> tokens, at or past the <bound> bound — hand off at the next clean boundary (.claude/skills/handoff/SKILL.md § Handoff agency).`,
-  `<n>` the context size and `<bound>` the bound; its exact form, character for
-  character, is `lib/context-gauge/render-notice.mjs`'s JSDoc.
+- **bound** — 400,000 tokens, where the `handoff` skill's soft zone starts, in
+  `lib/context-gauge/gauge-settings.mjs`.
+- **handoff notice** — the one line the gauge prints at or past the bound,
+  holding the context size and the bound and pointing at the `handoff` skill §
+  Handoff agency; its exact text is `lib/context-gauge/render-notice.mjs`'s
+  JSDoc.
 
 ### Boundary
 
@@ -1673,7 +1674,8 @@ then it is inert. Its pure functions live in `lib/context-gauge/`. Sketch:
 The handoff notice and a newline on stdout at or past the bound; nothing below
 it, and nothing on stderr. A UserPromptSubmit hook's stdout on exit 0 reaches
 the model; stderr on exit 0 is dropped (measured 2026-11-04, Claude Code
-2.1.285, headless).
+2.1.285, headless; the notice reaching the model measured again in the VS Code
+extension, Claude Code 2.1.314).
 
 ### Exit
 
@@ -1689,8 +1691,9 @@ exits 2.
 
 ### Running
 
-Registered by the human, as `repo-facts` is for SessionStart, under `"hooks"` in
-`.claude/settings.json`:
+Its registration, under `"hooks"` in `.claude/settings.json` beside
+`repo-facts`'s SessionStart entry — a change to that file is the human's, or
+made on the human's leave — is:
 
 ```json
 "UserPromptSubmit": [
@@ -1708,9 +1711,12 @@ Registered by the human, as `repo-facts` is for SessionStart, under `"hooks"` in
 
 `node` directly, never `npm run`, whose banner lines would reach the model on
 every prompt; the time limit, in seconds, keeps a stalled read from holding the
-prompt. A registration binds a session rooted at this repository; whether it
-loads mid-session is [the hooks README](../.claude/hooks/README.md)'s question,
-not settled here. By hand, `npm run context:gauge` with a payload on stdin —
+prompt. A registration binds a session rooted at this repository, and one added
+mid-session can bind without a restart
+([the hooks README](../.claude/hooks/README.md)'s **registration**). The harness
+runs the first `node` on its `PATH` — v20.11.0 on the machine measured, outside
+`package.json`'s engines range — so every gauge file uses no API newer than Node
+20.11. By hand, `npm run context:gauge` with a payload on stdin —
 `printf '{"transcript_path":"%s"}' <file> | node scripts/context-gauge.mjs`.
 
 ### Stated limits
@@ -1718,25 +1724,37 @@ not settled here. By hand, `npm run context:gauge` with a payload on stdin —
 - One turn behind: the prompt being submitted, and what it attaches, are not
   counted.
 - The bound is for the 1M window these sessions run on: on a smaller window the
-  context compacts before 500,000 and the notice never prints. A session can
-  also auto-compact below the bound (measured at 202,153 and 423,069 in one
-  session — on a 1M window by reading, since the transcript names no window
-  size; both boundaries are the corpus's only `precomputed: true` ones), and
-  then never sees it.
+  context compacts before 400,000 and the notice never prints. A session can
+  also auto-compact early (measured at 202,153 and 423,069 in one session — on a
+  1M window by reading, since the transcript names no window size; both
+  boundaries are the corpus's only `precomputed: true` ones): below the bound it
+  never sees the notice, and past it the notice stops at the compact boundary.
 - Only the tail is read: a last qualifying line farther back than 2 MiB is not
   found, and the gauge stays silent (the longest gap measured on 2026-11-04 was
   about 1 MiB).
 - A rewound conversation is not followed: the gauge reads the last qualifying
   line in file order, which after a rewind may belong to the abandoned branch
   (none seen in the corpus measured; not spiked).
+- A tail of many short lines that are not JSON is slow to read: 2 MiB of empty
+  lines took 4.4 to 9.0 s on v20.11.0 (measured 2026-11-04), near and at times
+  past § Running's five-second limit, and a time-out is silence. The harness
+  writes one JSON object per line, and 2 MiB of its lines read in about 3 ms.
+- Every error the gauge did not expect is silence, a few of them measured: a
+  stdin past about 512 MiB, past V8's longest string, and a stdout another
+  writer has already filled.
+- "No network call" and "no API newer than Node 20.11" rest on review: Node's
+  permission model, which the process tests use against child processes and file
+  writes, does not cover the network, and CI runs Node 22 — the process tests
+  run on v20.11.0 only by hand.
 - The transcript's format is the harness's, undocumented: a change to it
   silences the gauge without a sign, since every failure is silence.
 - No prompt, no notice: a stretch of work with no human prompt, task
   notification or agent message runs unwarned. A subagent's prompt fires no
   UserPromptSubmit (a reading of an earlier probe, not measured directly).
-- The harness behaviour above was measured headless (`claude -p`, Claude Code
-  2.1.285), not in the VS Code extension's view, whose sessions run its own
-  later versions.
+- The exit and time-out behaviour above was measured headless (`claude -p`,
+  Claude Code 2.1.285); in the VS Code extension (2.1.314) only a run fed a
+  fixture payload, beside the entry above, was seen to print the notice — the
+  entry above has not yet been seen to print there.
 
 ### Tests
 

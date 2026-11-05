@@ -1,8 +1,8 @@
 /**
  * Single typedef home for the context gauge's bounded context (see
  * scripts/DOCS.md § Context gauge and scripts/README.md § Context gauge).
- * Like every gauge file, it is read by the hook's `node` — v20.11.0, measured
- * on 2026-11-04 — so it uses no API newer than Node 20.11.
+ * Like every gauge file, it uses no API newer than Node 20.11 — the hook's
+ * `node`, v20.11.0, measured on 2026-11-04.
  *
  * @typedef {object} Tail The end of the transcript the gauge reads.
  * @property {string} text The tail's bytes, decoded as UTF-8.

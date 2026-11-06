@@ -112,7 +112,7 @@ flowchart TD
     SLK --> P1["fanout skill: baselines measured · decomposition checked context-free · the build before the first worker"]
     P1 --> PA{{"human approval of the DAG + brief template · at the gate, or in plan mode where none fired"}}
     PA -->|changes asked| P1
-    PA -->|approved| SP["orchestrator spawns a FRESH tdd-worker per function, serial only along type edges<br/>brief: README + DOCS + twins whole · types · its own and its callees' stubs · callees' tests on request · attempt digest, empty at first"]
+    PA -->|approved| SP["orchestrator spawns a FRESH tdd-worker per function, serial only along type edges<br/>brief: README + DOCS sections it touches + twins whole · types · its own and its callees' stubs · callees' tests on request · attempt digest, empty at first"]
     SP --> W1
 
     subgraph CL["CLUSTER · ⇉ one fresh worker per function, never the orchestrator · steps 3–8 run cheapest first, the first failure stops the run, each pasted with its output · signal: lines"]
@@ -748,19 +748,19 @@ branch's ignore pair; no build inside the cluster.
 
 Everything the DAG allows runs in parallel, because serializing it wastes your
 wall-clock and saves no tokens; a brief names exact skill sections, and of the
-module only the README, DOCS and twins whole, the types, the function's own stub
-and its callees' stubs, with the callees' tests on request, because a spawn pays
-for every word it reads
+module only the README's and DOCS' sections the function touches and the twins,
+whole, the types, the function's own stub and its callees' stubs, with the
+callees' tests on request, because a spawn pays for every word it reads
 ([the `fanout` skill](./.claude/skills/fanout/SKILL.md)): S4b-R365 "trim away!
 whole md files, only own and imported jsdocs. access to dependency's tests upon
-request". Yours: the DAG and the brief template at your gate; sensor proposals;
-overriding to synchronous. Not yet ruled: "upon request" read as the worker
-opening a callee's test file only where its own work needs it and naming it in
-DONE (a worker has no channel to ask but BLOCKED, which would cost a resume each
-time); "imported" read as in-module callees' stubs plus the JSDoc of outside
-imports; the types and the DOCS kept in every brief; the signal tally kept in
-the plan's ledger; the digest treated as data; the governance files checked
-before each spawn.
+request", and S4b-R425 "cut it" (the whole README and DOCS read). Yours: the DAG
+and the brief template at your gate; sensor proposals; overriding to
+synchronous. Not yet ruled: "upon request" read as the worker opening a callee's
+test file only where its own work needs it and naming it in DONE (a worker has
+no channel to ask but BLOCKED, which would cost a resume each time); "imported"
+read as in-module callees' stubs plus the JSDoc of outside imports; the types
+and the DOCS kept in every brief; the signal tally kept in the plan's ledger;
+the digest treated as data; the governance files checked before each spawn.
 
 ### handoff
 

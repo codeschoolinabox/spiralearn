@@ -18,7 +18,7 @@ const ORDER = [
 	'not-merged',
 ];
 
-describe.skip('judgeRemoveFacts', () => {
+describe('judgeRemoveFacts', () => {
 	describe('zero — nothing refuses', () => {
 		it('a clean, merged, registered agent worktree → ready, no notices', () => {
 			expect(judgeRemoveFacts(facts({}))).toEqual({

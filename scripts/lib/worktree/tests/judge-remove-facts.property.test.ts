@@ -81,7 +81,7 @@ function applies(facts: {
 	};
 }
 
-describe.skip('judgeRemoveFacts', () => {
+describe('judgeRemoveFacts', () => {
 	it('lists each refusal exactly when its condition holds, in the fixed order', () => {
 		fc.assert(
 			fc.property(factsArbitrary(), (facts) => {

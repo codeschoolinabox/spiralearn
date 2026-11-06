@@ -44,12 +44,79 @@
  *
  * @typedef {import('./types.mjs').RemoveFacts} RemoveFacts
  * @typedef {import('./types.mjs').WorktreeJudgement} WorktreeJudgement
+ * @typedef {import('./types.mjs').WorktreeRefusal} WorktreeRefusal
  */
 
 /**
- * @param {RemoveFacts} _facts
+ * @param {RemoveFacts} facts
  * @returns {WorktreeJudgement}
  */
-export default function judgeRemoveFacts(_facts) {
-	throw new Error('judgeRemoveFacts: not implemented');
+export default function judgeRemoveFacts(facts) {
+	const path = `.worktrees/${facts.branch}`;
+	/** @type {WorktreeRefusal[]} */
+	const refusals = [];
+
+	if (!facts.isValidName) {
+		refusals.push({
+			kind: 'bad-name',
+			failure: `git does not accept ${facts.branch} as a branch name`,
+			fix: 'give a name `git check-ref-format --branch` prints back unchanged: no `..`, not ending in `.` or `.lock`',
+		});
+	}
+	if (facts.topLevel.includes('/.worktrees/')) {
+		refusals.push({
+			kind: 'nested',
+			failure: `the shared tree, ${facts.topLevel}, is itself under a .worktrees/ folder`,
+			fix: "run the command from the human's working checkout, never from an agent worktree",
+		});
+	}
+	if (facts.baseRef === null) {
+		refusals.push({
+			kind: 'detached',
+			failure: 'HEAD is on no branch in the shared tree',
+			fix: 'run the command from a shared tree whose HEAD is on the branch the agent worktree merged into',
+		});
+	}
+	if (facts.worktreeBranchRef !== `refs/heads/${facts.branch}`) {
+		refusals.push({
+			kind: 'not-a-worktree',
+			failure: facts.isRegistered
+				? `the worktree at ${path} is not on the branch ${facts.branch}`
+				: `no worktree is registered at ${path}`,
+			fix: "name the agent worktree by the branch the make command printed; the oracle's worktree line lists them",
+		});
+	}
+	if (facts.isLocked) {
+		refusals.push({
+			kind: 'locked',
+			failure: `git has the worktree at ${path} locked`,
+			fix: `ask the human: \`git worktree unlock ${path}\` lifts the lock, then run the command again`,
+		});
+	}
+	if (facts.uncleanPaths.length > 0) {
+		refusals.push({
+			kind: 'unclean',
+			failure: `uncommitted in ${path}: ${facts.uncleanPaths.join(', ')}`,
+			fix: 'commit each path through the hooks, or ask the human about any path to discard, then run the command again',
+		});
+	}
+	if (facts.isMerged !== true) {
+		refusals.push(
+			facts.isMerged === false
+				? {
+						kind: 'not-merged',
+						failure: `the branch ${facts.branch} has commits the base, ${facts.baseRef}, lacks`,
+						fix: 'merge the branch into the base first, under AGENTS.md § Git Policy, then run the command again',
+					}
+				: {
+						kind: 'not-merged',
+						failure: `whether the branch ${facts.branch} is merged into the base could not be read`,
+						fix: 'run the command again from the shared tree, with HEAD on the base and the branch holding a commit',
+					},
+		);
+	}
+
+	return refusals.length === 0
+		? { kind: 'ready', notices: [] }
+		: { kind: 'refused', refusals };
 }

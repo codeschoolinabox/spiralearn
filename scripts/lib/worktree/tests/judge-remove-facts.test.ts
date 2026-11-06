@@ -165,6 +165,7 @@ describe('judgeRemoveFacts', () => {
 				'/x/.worktrees',
 				undefined,
 			],
+			['a folder that only ends in .worktrees', '/x/a.worktrees/b', undefined],
 		])('%s', (_name, topLevel, expected) => {
 			expect(kinds(judgeRemoveFacts(facts({ topLevel })))).toEqual(expected);
 		});

@@ -69,11 +69,19 @@ function failedRunArbitrary(lowest: number) {
 	});
 }
 
+function failedRunWithOutputArbitrary(lowest: number) {
+	return fc.record({
+		status: fc.option(fc.integer({ min: lowest, max: 255 })),
+		stdout: textArbitrary(['\n']),
+		stderr: textArbitrary(['\n']),
+	});
+}
+
 function answered(stdout: string): GitRun {
 	return { status: 0, stdout, stderr: '' };
 }
 
-describe.skip('renderWorktreeLines', () => {
+describe('renderWorktreeLines', () => {
 	it('gives a FAILED TO RUN value exactly where a call its line rests on failed', () => {
 		fc.assert(
 			fc.property(
@@ -208,6 +216,23 @@ describe.skip('renderWorktreeLines', () => {
 						list: list ?? answered(listing(records)),
 						merged: merged ?? answered('refs/heads/gr\nrefs/heads/x\n'),
 					};
+					const before = structuredClone(value);
+					renderWorktreeLines(value);
+					expect(value).toEqual(before);
+				},
+			),
+		);
+	});
+
+	it("leaves a failed run's stdout unchanged", () => {
+		fc.assert(
+			fc.property(
+				failedRunWithOutputArbitrary(1),
+				failedRunWithOutputArbitrary(2),
+				failedRunWithOutputArbitrary(1),
+				failedRunWithOutputArbitrary(1),
+				(topLevel, head, list, merged) => {
+					const value = { topLevel, head, list, merged };
 					const before = structuredClone(value);
 					renderWorktreeLines(value);
 					expect(value).toEqual(before);

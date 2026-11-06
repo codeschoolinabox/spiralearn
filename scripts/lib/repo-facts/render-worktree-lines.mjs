@@ -47,12 +47,123 @@
  *
  * @typedef {import('./types.mjs').WorktreeRuns} WorktreeRuns
  * @typedef {import('./types.mjs').WorktreeValues} WorktreeValues
+ * @typedef {import('./types.mjs').GitRun} GitRun
+ * @typedef {import('./types.mjs').WorktreeLines} WorktreeLines
+ * @typedef {keyof WorktreeRuns} CallName
  */
 
+import escapeText from '../shared/escape-text.mjs';
+import condenseWorktrees from './condense-worktrees.mjs';
+
+const FAILED_PREFIX = 'FAILED TO RUN: ';
+const NO_STATUS = 'no status';
+const EMPTY_LIST = 'none';
+const DETACHED_TEXT = 'HEAD is on no branch';
+
+/** @type {Record<CallName, string>} */
+const COMMANDS = {
+	topLevel: 'git rev-parse --show-toplevel',
+	head: 'git symbolic-ref -q HEAD',
+	list: 'git worktree list --porcelain -z',
+	merged: 'git branch --merged HEAD --format=%(refname)',
+};
+
+// `head` answers at exit 1 (detached) as well as 0.
+/** @type {Record<CallName, readonly (number | null)[]>} */
+const ANSWERING_STATUSES = {
+	topLevel: [0],
+	head: [0, 1],
+	list: [0],
+	merged: [0],
+};
+
+/** @type {CallName[]} */
+const WORKTREES_REST_ON = ['topLevel', 'list'];
+/** @type {CallName[]} */
+const MERGED_BRANCHES_REST_ON = ['head', 'list', 'merged'];
+
 /**
- * @param {WorktreeRuns} _runs
+ * @param {WorktreeRuns} runs
  * @returns {WorktreeValues}
  */
-export default function renderWorktreeLines(_runs) {
-	throw new Error('renderWorktreeLines: not implemented');
+export default function renderWorktreeLines(runs) {
+	const lines = condenseWorktrees({
+		topLevel: isAnswered('topLevel', runs.topLevel)
+			? firstLine(runs.topLevel.stdout)
+			: '',
+		headRef: runs.head.status === 0 ? firstLine(runs.head.stdout) : null,
+		worktreeList: isAnswered('list', runs.list) ? runs.list.stdout : '',
+		worktreeListStatus: 0,
+		mergedBranches: isAnswered('merged', runs.merged) ? runs.merged.stdout : '',
+		mergedStatus: 0,
+	});
+	return {
+		worktrees: renderLine(WORKTREES_REST_ON, runs, lines.worktrees),
+		mergedBranches: renderLine(
+			MERGED_BRANCHES_REST_ON,
+			runs,
+			lines.mergedBranches,
+		),
+	};
+}
+
+/**
+ * @param {CallName[]} restsOn
+ * @param {WorktreeRuns} runs
+ * @param {WorktreeLines[keyof WorktreeLines]} condensed
+ * @returns {string}
+ */
+function renderLine(restsOn, runs, condensed) {
+	const failures = restsOn
+		.filter((call) => !isAnswered(call, runs[call]))
+		.map((call) => escapeText(describeFailure(call, runs[call])));
+	if (failures.length > 0) {
+		return `${FAILED_PREFIX}${failures.join('; ')}`;
+	}
+	return renderCondensed(condensed);
+}
+
+/**
+ * @param {WorktreeLines[keyof WorktreeLines]} condensed
+ * @returns {string}
+ */
+function renderCondensed(condensed) {
+	if (condensed === 'detached') {
+		return DETACHED_TEXT;
+	}
+	if ('failure' in condensed) {
+		return escapeText(condensed.failure);
+	}
+	return condensed.length === 0
+		? EMPTY_LIST
+		: condensed.map(escapeText).join('\n');
+}
+
+/**
+ * @param {CallName} call
+ * @param {GitRun} run
+ * @returns {boolean}
+ */
+function isAnswered(call, run) {
+	return ANSWERING_STATUSES[call].includes(run.status);
+}
+
+/**
+ * @param {CallName} call
+ * @param {GitRun} run
+ * @returns {string}
+ */
+function describeFailure(call, run) {
+	const status = run.status === null ? NO_STATUS : String(run.status);
+	const reason = run.stderr === '' ? '' : `: ${firstLine(run.stderr)}`;
+	return `${COMMANDS[call]} exited ${status}${reason}`;
+}
+
+/**
+ * @param {string} text
+ * @returns {string}
+ */
+function firstLine(text) {
+	const end = text.indexOf('\n');
+	return end === -1 ? text : text.slice(0, end);
 }

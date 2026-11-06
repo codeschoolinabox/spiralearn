@@ -60,7 +60,7 @@ function runs(overrides: Partial<WorktreeRuns> = {}): WorktreeRuns {
 	};
 }
 
-describe.skip('renderWorktreeLines', () => {
+describe('renderWorktreeLines', () => {
 	describe('zero', () => {
 		it('all four answered, nothing listed or merged → none and none', () => {
 			expect(

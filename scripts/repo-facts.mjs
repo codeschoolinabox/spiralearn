@@ -40,9 +40,11 @@ import compareToEngineRange from './lib/repo-facts/compare-to-engine-range.mjs';
 import condenseForeignDirt from './lib/repo-facts/condense-foreign-dirt.mjs';
 import formatFacts from './lib/repo-facts/format-facts.mjs';
 import parseTscOutput from './lib/repo-facts/parse-tsc-output.mjs';
+import renderWorktreeLines from './lib/repo-facts/render-worktree-lines.mjs';
 import isStale from './lib/repo-facts/staleness.mjs';
 
 /** @typedef {import('./lib/repo-facts/types.mjs').Measurement} Measurement */
+/** @typedef {import('./lib/repo-facts/types.mjs').GitRun} GitRun */
 /** @typedef {import('./lib/repo-facts/types.mjs').CacheRecord} CacheRecord */
 
 const CACHE_DIR = '.claude/cache';
@@ -58,6 +60,7 @@ try {
 		measureMarkdownlint(refresh),
 		measureHead(),
 		measureForeignDirt(),
+		...measureWorktrees(),
 	];
 	console.log(formatFacts(measurements, new Date().toISOString()));
 	process.exit(0);
@@ -182,6 +185,51 @@ function measureForeignDirt() {
 		value: lines.length === 0 ? 'clean' : lines.join('\n'),
 		timestamp,
 	};
+}
+
+/**
+ * The two worktree measurements, from four git calls; one timestamp, taken
+ * before the first call, is both measurements' timestamp.
+ *
+ * @returns {Measurement[]}
+ */
+function measureWorktrees() {
+	const timestamp = new Date().toISOString();
+	const values = renderWorktreeLines({
+		topLevel: runGit(['git', 'rev-parse', '--show-toplevel']),
+		head: runGit(['git', 'symbolic-ref', '-q', 'HEAD']),
+		list: runGit(['git', 'worktree', 'list', '--porcelain', '-z']),
+		merged: runGit([
+			'git',
+			'branch',
+			'--merged',
+			'HEAD',
+			'--format=%(refname)',
+		]),
+	});
+	return [
+		{
+			label: 'agent worktrees (under .worktrees/)',
+			command: 'git worktree list --porcelain -z',
+			value: values.worktrees,
+			timestamp,
+		},
+		{
+			label: 'merged branches no worktree holds',
+			command: 'git branch --merged HEAD --format=%(refname)',
+			value: values.mergedBranches,
+			timestamp,
+		},
+	];
+}
+
+/**
+ * @param {string[]} argv
+ * @returns {GitRun}
+ */
+function runGit(argv) {
+	const { status, stdout, stderr } = runCommand(argv);
+	return { status, stdout, stderr };
 }
 
 /**

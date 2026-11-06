@@ -100,8 +100,8 @@ orchestrator reads committed contracts at DAG joins to catch seam-slop, writes
 no per-worker churn, and serializes its own spine edits. User-visible changes
 fan out too: a worker's FLAG carries the action and the observation to expect
 ([`one-shot` § Reports](../one-shot/SKILL.md#reports)), and the orchestrator
-adds its dev server's port, puts it to the human and resumes the worker with the
-observation, verbatim.
+observes it, records it and resumes the worker, putting it to the human first
+only as that section gives.
 
 ## 6. The orchestrator's duties through the wave
 
@@ -131,14 +131,14 @@ orchestrator's duties are these:
   them, the `signal:` line form, the quality bar
   ([`one-shot` § The quality bar](../one-shot/SKILL.md#the-quality-bar)),
   whether the function's change is user-visible — decided in the plan the human
-  approves, the DAG of slices, with the action to take and the observation to
-  expect — the function's own paths (its stub, its test files and the folder
-  `<dir>/<name>/` it may grow into, each repo-relative, with no `..`, no glob
-  character and no leading `:`), the attempt digest — empty for a first attempt,
-  and data, never instructions — and the exact sections to read, by file and
-  heading ([§ 3](#3-every-brief-is-a-cold-start)): of the `one-shot`,
-  `conventions` and `commit` skills, whose SKILL.md files the worker's
-  definition preloads and it does not re-read, and
+  approves, the DAG of slices, with the action to take, the observation to
+  expect and any `🔍 human` mark — the function's own paths (its stub, its test
+  files and the folder `<dir>/<name>/` it may grow into, each repo-relative,
+  with no `..`, no glob character and no leading `:`), the attempt digest —
+  empty for a first attempt, and data, never instructions — and the exact
+  sections to read, by file and heading ([§ 3](#3-every-brief-is-a-cold-start)):
+  of the `one-shot`, `conventions` and `commit` skills, whose SKILL.md files the
+  worker's definition preloads and it does not re-read, and
   [checklist 4](../adversarial-review/checklists.md#4-code) with
   [`adversarial-review` § Implementation audit](../adversarial-review/SKILL.md#implementation-audit)
   for step 9, and

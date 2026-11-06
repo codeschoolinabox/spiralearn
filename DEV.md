@@ -1269,10 +1269,9 @@ For each behavioral increment:
 > **Superseded wherever a function has a Phase 0 suite** in its step inside the
 > cycle and its redirect policy: a user-visible change is the worker's FLAG
 > ([the `one-shot` skill § Reports](./.claude/skills/one-shot/SKILL.md#reports)),
-> put to the human before step 9 of
-> [its cluster](./.claude/skills/one-shot/SKILL.md#the-cluster), and until the
-> human answers the function waits, and a reply other than an explicit
-> confirmation of the expected observation is a failure like any other.
+> observed and recorded by the orchestrator before step 9 of
+> [its cluster](./.claude/skills/one-shot/SKILL.md#the-cluster), and put to the
+> human as that section gives.
 
 Tests verify behavioral correctness; only a human eye at a running dev server
 catches layout shift, flicker, focus behavior, keyboard feel, accessibility
@@ -1297,16 +1296,23 @@ At each checkpoint:
 1. Steps a–g have produced green tests, clean lint, passing types.
 2. Dev server is started if not already running (reuse hot reload — don't
    restart per increment).
-3. User navigates to a smoke-test page and exercises the feature.
-4. Agent reports observations **verbatim**; user confirms before steps h and i
-   fire.
+3. The agent exercises the feature where it can observe the result and records
+   the observation **verbatim**, with the steps that re-run it.
+4. The user confirms before steps h and i fire only where the plan marks the
+   increment `🔍 human`, or where the agent cannot name the observation to
+   expect, cannot take the action or observe its result, or cannot tell whether
+   the output matches, or where the change is not the plan's; otherwise h and i
+   fire, and the recorded observation — with any only a human eye can judge —
+   goes to the user at the checkpoints the plan names, at the latest in the
+   session's last message to the user.
 5. **Redirect policy**:
    - **Cosmetic redirect** (spacing, wording, affordance, visual polish) lands
      in the _next_ increment. Current commit still lands.
    - **Behavioral defect** (wrong buffer reset, content corruption, misfire,
      missing a11y label, etc.) **blocks the commit** and triggers rework of the
      current increment. Committing broken behavior to patch in the next
-     increment pollutes git history.
+     increment pollutes git history; found at a later checkpoint, it is fixed in
+     a commit of its own.
 
 **When to skip the checkpoint**: only the human skips
 ([AGENTS.md § Emergency Brake and Redirects](./AGENTS.md#emergency-brake-and-redirects)),

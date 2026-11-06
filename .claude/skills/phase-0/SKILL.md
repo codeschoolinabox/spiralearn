@@ -442,8 +442,10 @@ own, in the order of the DAG the human approves.
   JSDoc of the stub that implements it, and the README links to that stub rather
   than restating it. One reviewer reads them, checklists 1 and 2 together. The
   human gate covers them with the DAG of slices — which names, per function,
-  whether its change is user-visible, with the action to take and the
-  observation to expect — and one template for the worker briefs.
+  whether its change is user-visible, with the action to take, the observation
+  to expect and any `🔍 human` mark the human sets
+  ([the `one-shot` skill § Reports](../one-shot/SKILL.md#reports)) — and one
+  template for the worker briefs.
 - **Each slice**, written by the orchestrator at the session's tier: the spike,
   where [§ Spike](#spike) requires one → each of its stubs' JSDoc, with its
   exact rules → their test files, skipped → the static gate and the unit run →

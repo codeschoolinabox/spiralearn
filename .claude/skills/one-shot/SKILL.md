@@ -129,16 +129,16 @@ any other value is the human's to set.
 
 Steps 3 to 8 run cheapest first, and the first failure stops the run. No review
 spawns while a signal is open. A user-visible change is reported as a FLAG once
-steps 3 to 8 are green and before step 9 (§ Reports); until the human answers,
-the function waits, and a reply other than an explicit confirmation of the
-expected observation is a failure like any other. No step runs the browser
-project but step 8's run of a function with a v8 ignore pair — it stays out of
-every other fix-or-reroll loop — and no step runs the build, because parallel
-workers share `build/` and `.docusaurus/` and nothing yet computes which files a
-build reaches. At `tests: examples` steps 6 to 8 do not run and there are no
-property tests; a stub's opt-out skips what it names alone — properties in steps
-4 and 6, fuzz at step 7, Stryker at step 8; at `tests: full` checklist 4 checks
-the property tests' teeth at step 9.
+steps 3 to 8 are green and before step 9 (§ Reports), and the function waits for
+the observation that section gives; one that does not match the expected
+observation is a failure like any other. No step runs the browser project but
+step 8's run of a function with a v8 ignore pair — it stays out of every other
+fix-or-reroll loop — and no step runs the build, because parallel workers share
+`build/` and `.docusaurus/` and nothing yet computes which files a build
+reaches. At `tests: examples` steps 6 to 8 do not run and there are no property
+tests; a stub's opt-out skips what it names alone — properties in steps 4 and 6,
+fuzz at step 7, Stryker at step 8; at `tests: full` checklist 4 checks the
+property tests' teeth at step 9.
 
 ## The quality bar
 
@@ -261,11 +261,20 @@ UNDETERMINED, never guessed; a REROLL's one line is the one after it.
   cannot run on whose stub does not opt out (step 8), a call into another of the
   module's files or a nested module where no DOCS is owed (`phase-0` § 0.3), or
   a user-visible change, the brief's or one the worker finds: for that one, the
-  action to take and the observation to expect; the orchestrator adds the port
-  of the one dev server it runs, puts it to the human and resumes the worker
-  with the observation, verbatim. Until the human answers, the function waits; a
-  reply other than an explicit confirmation of the expected observation is a
-  failure like any other, and the change is observed again after its fix.
+  action to take and the observation to expect. The orchestrator takes the
+  action itself — on the one dev server it runs, where there is one — records
+  the output verbatim in its plan's ledger with the commands that re-run it, and
+  resumes the worker with it; an output that does not match the expected
+  observation is a failure like any other, and the change is observed again
+  after its fix. It puts the change to the human first, the function waiting for
+  an explicit confirmation, only where the plan the human approves marks the
+  function, its slice or its wave `🔍 human`, or where it cannot name the
+  observation to expect, cannot take the action or observe its result, or cannot
+  tell whether the output matches, or where the change is one the worker found,
+  not the plan's. Every recorded observation, and any only a human eye can judge
+  — layout, motion, feel — goes to the human at the checkpoints the plan names,
+  at the latest in the session's last message to the human; a defect found there
+  is fixed in a commit of its own.
 
 DONE | BLOCKED | FLAG are the only reports, and any change to the types or the
 DOCS sketch, or to whether one is owed, needs the human's approval.

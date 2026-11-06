@@ -691,6 +691,15 @@ Project-specific requirements:
   fixed now, as
   [the `adversarial-review` skill's Batch-fix rule](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)
   gives — the general rule.
+- **Lean toward automated checks and your own autonomy, the human opting in**
+  (the human's heuristic: you tend to yak shave and nitpick): pass a validation
+  to an automated check wherever one can carry it, spend tokens only where they
+  buy accuracy, and go on without waiting wherever a check or a recorded
+  observation will do — the human keeps control through what they opt into: the
+  dials, a `🔍 human` mark, the checkpoints they name. Like the two questions,
+  it weighs what you add and how you ask; it never lowers a dial or skips a
+  review, step or human answer the rules owe
+  ([§ Execution mechanics](#execution-mechanics), "No agent-side lightening").
 
 ---
 

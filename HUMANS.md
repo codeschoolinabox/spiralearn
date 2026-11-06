@@ -131,7 +131,7 @@ flowchart TD
         UT -->|uncited = new contract| FL[["FLAG → orchestrator → human → Phase 0 delta"]]
         WF -->|"FIX · same worker, only the latest output"| W3
         WF -->|REROLL| RR["report REROLL + one digest line: approach tried, failing signals"]
-        GR -.->|"user-visible · before step 9"| SB[["🔍 FLAG → orchestrator → human → resume with the observation"]]
+        GR -.->|"user-visible · before step 9"| SB[["🔍 FLAG → orchestrator observes, records → resume · you first only where 🔍 human"]]
     end
     RR --> TW{"tripwire on the digest · the orchestrator decides:<br/>same signal twice, or a sixth reroll?"}
     TW -->|no| SP
@@ -341,13 +341,14 @@ flowchart TD
   and the brief template — approving the types is approving what runs in
   parallel.
 - **What stops work until you answer:** a reviewer's PAUSE; a FLAG — a
-  user-visible change to observe (only your explicit confirmation lets the
-  worker go on), a test that adds to the contract, an inter-file contract
-  change, a twin divergence; the tripwire; an ambiguity a slice finds; a REROLL
-  line whose failing signals are not `signal:` lines or whose tests fall outside
-  the function's test files; an unproven or contested equivalent mutant; the 🔍
-  checkpoint when the build after the last DONE changed a page; a file a reroll
-  left that HEAD lacks, for you to delete. The FLAGs' full list is
+  user-visible change you marked `🔍 human`, or whose observation the agent
+  cannot name, take, see or judge, or the plan never named, a test that adds to
+  the contract, an inter-file contract change, a twin divergence; the tripwire;
+  an ambiguity a slice finds; a REROLL line whose failing signals are not
+  `signal:` lines or whose tests fall outside the function's test files; an
+  unproven or contested equivalent mutant; the 🔍 checkpoint when the build
+  after the last DONE changed a page; a file a reroll left that HEAD lacks, for
+  you to delete. The FLAGs' full list is
   [`one-shot` § Reports](./.claude/skills/one-shot/SKILL.md#reports); the
   REROLL-line check is
   [`fanout` § 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)'s,
@@ -744,7 +745,8 @@ A fresh worker implements one function whole against its suite, every gap closed
 by a test, and a reroll starts fresh, because a worker that guessed its way to a
 wrong shape carries the guess into every fix
 ([the cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)). Yours: a
-user-visible change waits for your confirmed observation; the tripwire; a test
+user-visible change you mark `🔍 human` waits for your confirmed observation,
+the rest agent-observed and listed at your checkpoints; the tripwire; a test
 that cites no Phase 0 sentence adds to your contract. Not yet ruled: a Stryker
 run that stops before mutating as a FLAG; the reroll's guards; a browser-only
 branch's ignore pair; no build inside the cluster.
@@ -819,6 +821,21 @@ budget guard read as a weighing point.
   the static gate does, since the root `tsc` checks `src/**` only
   (`tsconfig.json`'s `include`): S4b-R428 "Fix in S10r (Recommended)", with
   Phase 2's line by S4b-R434 "R428 reaches :1334 (Recommended)".
+- [the `one-shot` skill § Reports](./.claude/skills/one-shot/SKILL.md#reports),
+  with `fanout` § 5–6, `phase-0` § Slices and
+  [DEV.md § Sandbox Checkpoints](./DEV.md#sandbox-checkpoints--user-observable-features):
+  a user-visible change is observed and recorded by the agent, put to you first
+  only where you mark it `🔍 human`, the plan never named it, or the agent
+  cannot name, take, see or judge the observation, and listed at your
+  checkpoints: S4b-R442 "make my change. this governance rewrite is to pass of
+  as much validation to automated checks as possible, optimize token use,
+  increase agent autonomy, etc. while giving humans pelnty of control to opt in
+  to".
+- [AGENTS.md § Communication](./AGENTS.md#communication): lean toward automated
+  checks and the agent's autonomy, you opting in — one heuristic, no other rule
+  changed: S4b-R443 "you can make this intent canon", "without changing
+  everything else! as a canon heuristic", "because you tend to yak shave and
+  nitpick too much".
 - [DEV.md § Pinned expectations](./DEV.md#pinned-expectations): retired, your
   rule, S4b-R337 "Drop the guarantee" and S4b-R338 (under › conventions).
 

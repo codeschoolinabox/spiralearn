@@ -4,7 +4,7 @@ import parseWorktreeArguments from '../parse-worktree-arguments.mjs';
 const FIX =
 	"give one argument, a branch name: letters, digits, `.`, `_` or `-`, not starting with `.` or `-`, and not one of git's own names such as `HEAD` or `FETCH_HEAD`: `npm run worktree:make -- <branch>` or `npm run worktree:remove -- <branch>`";
 
-describe.skip('parseWorktreeArguments', () => {
+describe('parseWorktreeArguments', () => {
 	describe('zero', () => {
 		it('no arguments → an invocation refusal, no branch name given', () => {
 			expect(parseWorktreeArguments([])).toEqual({

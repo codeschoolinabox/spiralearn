@@ -33,7 +33,7 @@ function caseMixed(word: string) {
 		);
 }
 
-describe.skip('parseWorktreeArguments', () => {
+describe('parseWorktreeArguments', () => {
 	it("accepts any one name of the fixed set that is not one of git's own names, as given", () => {
 		fc.assert(
 			fc.property(setName(), (branch) => {

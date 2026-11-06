@@ -680,6 +680,14 @@ Project-specific requirements:
   Full rule — including what a downgrade must name, and why "this increment is
   mechanical" is a banned route rather than a banned conclusion:
   [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
+- **Before you propose a guard — a check, a rule, a test row, a review point
+  taken — ask the human's two questions: does it use tokens, and does the thing
+  it guards really matter?** Tokens: what it costs to write, review and keep,
+  and to run. Matter: how likely the failure is, how bad, and whether something
+  already catches it. Propose it only where the answers earn it, and give them
+  when you do. This weighs what you add; it never lowers a dial or skips a
+  review or step the rules already owe
+  ([§ Execution mechanics](#execution-mechanics), "No agent-side lightening").
 
 ---
 

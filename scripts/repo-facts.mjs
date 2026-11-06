@@ -6,6 +6,32 @@
  * pure functions live in lib/repo-facts/. Exits nonzero only on the
  * oracle's own operational failure — never because a measured number is
  * bad.
+ *
+ * The worktree lines' wiring, exactly:
+ *
+ * - **One function** returns the two worktree measurements, spread into the
+ *   measurement list right after `measureForeignDirt()`'s; one timestamp,
+ *   taken before its first git call, is both measurements' timestamp.
+ * - **The four calls**, through `runCommand`, plain, as the oracle's other git
+ *   calls run, in this order, each into its `WorktreeRuns` field
+ *   (lib/repo-facts/types.mjs) as `runCommand`'s `status`, `stdout` and
+ *   `stderr`, as returned — its `status` is already `null` on a spawn failure
+ *   or a signal: `topLevel` `['git', 'rev-parse', '--show-toplevel']`; `head`
+ *   `['git', 'symbolic-ref', '-q', 'HEAD']`; `list`
+ *   `['git', 'worktree', 'list', '--porcelain', '-z']`; `merged`
+ *   `['git', 'branch', '--merged', 'HEAD', '--format=%(refname)']`.
+ * - **The values** — `renderWorktreeLines(runs)`
+ *   (lib/repo-facts/render-worktree-lines.mjs), whose two values become the two
+ *   measurements, in this order: label `agent worktrees (under .worktrees/)`,
+ *   command `git worktree list --porcelain -z`, value `worktrees`; label
+ *   `merged branches no worktree holds`, command
+ *   `git branch --merged HEAD --format=%(refname)`, value `mergedBranches`.
+ *
+ * No example tests: the oracle's tests never shell out (scripts/README.md
+ * § Measured-facts oracle).
+ *
+ * @remarks No property tests: I/O glue.
+ * @remarks No Stryker: I/O glue.
  */
 
 import { execFileSync } from 'node:child_process';

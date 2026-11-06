@@ -809,7 +809,9 @@ budget guard read as a weighing point.
   matter — because guards have cost review rounds out of proportion to what they
   caught: S4b-R421 "do guards use tokens? and does the thing they guard really
   matter?", made canon by S4b-R423 "remember those two questions and their
-  spirit as you make decisions. and you can make that canon".
+  spirit as you make decisions. and you can make that canon". A reviewer's point
+  is not weighed so: it is fixed now under Batch-fix, made the general rule:
+  S4b-R427 "batch fix wins, and make that the general rule".
 - [DEV.md § Pinned expectations](./DEV.md#pinned-expectations): retired, your
   rule, S4b-R337 "Drop the guarantee" and S4b-R338 (under › conventions).
 

@@ -995,12 +995,13 @@ npx eslint <changed files>                        # code + .mdx
 npx markdownlint-cli2 --no-globs "<changed .md>"
 npx prettier --check --ignore-unknown <changed files>  # the pre-commit hook blocks what this flags; fix with --write
 npx tsc --noEmit                                  # stays at the measured baseline
+npm run typecheck:scripts                         # when you changed a file under scripts/; stays at the measured baseline — the root tsc checks src/** only
 ./node_modules/.bin/vitest run --project unit <changed test paths>
 ```
 
 `npm run validate` (typecheck + governance check + hook tests + format check +
-test + lint, lint last) is the full aspirational gate — restore it as the
-per-commit gate once the lint debt clears.
+test + lint, lint last; it omits `typecheck:scripts`) is the full aspirational
+gate — restore it as the per-commit gate once the lint debt clears.
 
 ### 3. Conventions Checklist
 
@@ -1246,8 +1247,9 @@ For each behavioral increment:
 11. **Update types** — finalize based on actual implementation
 12. **Self-review** — simplest solution? only what requested?
     junior-maintainable?
-13. **Quality checks** — scoped to the increment: `npx tsc --noEmit`
-    (baseline-delta), the unit project for this module
+13. **Quality checks** — scoped to the increment: `npx tsc --noEmit` and, for a
+    file under `scripts/`, `npm run typecheck:scripts` (each baseline-delta; the
+    root `tsc` checks `src/**` only), the unit project for this module
     (`./node_modules/.bin/vitest run --project unit <paths>`), and the per-file
     lint checkpoints from steps 4/6/8/10. Repo-wide `npm run lint` is a known
     red under incremental burndown; the per-file checkpoints are the gate.
@@ -1331,11 +1333,12 @@ green is the exact failure mode they exist to prevent.
 After all increments are complete, before the session's final commit and the
 push prompt:
 
-1. **Run full quality checks** — `npx tsc --noEmit` clean at the measured
-   baseline, the unit project green for every changed module
-   (`./node_modules/.bin/vitest run --project unit <paths>`), and per-file lint
-   checkpoints clean on every changed file. `npm run validate` remains the
-   aspirational full gate while the repo-wide lint debt burns down.
+1. **Run full quality checks** — `npx tsc --noEmit` and, for a change under
+   `scripts/`, `npm run typecheck:scripts`, each clean at the measured baseline
+   (the root `tsc` checks `src/**` only), the unit project green for every
+   changed module (`./node_modules/.bin/vitest run --project unit <paths>`), and
+   per-file lint checkpoints clean on every changed file. `npm run validate`
+   remains the aspirational full gate while the repo-wide lint debt burns down.
 2. **The full review** — at the end of the session, after the session's security
    review where one runs,
    [checklist 8](./.claude/skills/adversarial-review/checklists.md#8-the-full-review)

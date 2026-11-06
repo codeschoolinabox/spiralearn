@@ -729,14 +729,14 @@ well without the README and DOCS as with them (its figures at
 `git show 01357198:HUMANS.md`).
 [The static gate](./.claude/skills/phase-0/SKILL.md#the-static-gate) runs
 `npm run typecheck:scripts` for a file under `scripts/`, the root `tsc` checking
-`src/**` only: S4b-R424 "ok to the static wroding change". Yours: the one
-batched ask; your gate. Not yet ruled: a module without its own machine-twin
-document inheriting nothing until a canon is written; a data twin kept as a
-README section counting as present, and the data twin's format, which a second
-`data-model.md` (`git ls-files | grep data-model.md`) has made yours to rule;
-the criterion for admitting a twin value; how curriculum work reaches the twin
-ask; an unanswered ambiguity proceeding on its recommended answer only where a
-gate follows.
+`src/**` only (`tsconfig.json`'s `include`): S4b-R424 "ok to the static wroding
+change". Yours: the one batched ask; your gate. Not yet ruled: a module without
+its own machine-twin document inheriting nothing until a canon is written; a
+data twin kept as a README section counting as present, and the data twin's
+format, which a second `data-model.md` (`git ls-files | grep data-model.md`) has
+made yours to rule; the criterion for admitting a twin value; how curriculum
+work reaches the twin ask; an unanswered ambiguity proceeding on its recommended
+answer only where a gate follows.
 
 ### one-shot
 
@@ -812,6 +812,13 @@ budget guard read as a weighing point.
   spirit as you make decisions. and you can make that canon". A reviewer's point
   is not weighed so: it is fixed now under Batch-fix, made the general rule:
   S4b-R427 "batch fix wins, and make that the general rule".
+- [DEV.md § 2. Making Changes](./DEV.md#2-making-changes),
+  [§ Phase 1: TDD Implementation](./DEV.md#phase-1-tdd-implementation) and
+  [§ Phase 2: Pre-Merge Review](./DEV.md#phase-2-pre-merge-review): their
+  quality checks run `npm run typecheck:scripts` for a file under `scripts/`, as
+  the static gate does, since the root `tsc` checks `src/**` only
+  (`tsconfig.json`'s `include`): S4b-R428 "Fix in S10r (Recommended)", with
+  Phase 2's line by S4b-R434 "R428 reaches :1334 (Recommended)".
 - [DEV.md § Pinned expectations](./DEV.md#pinned-expectations): retired, your
   rule, S4b-R337 "Drop the guarantee" and S4b-R338 (under › conventions).
 

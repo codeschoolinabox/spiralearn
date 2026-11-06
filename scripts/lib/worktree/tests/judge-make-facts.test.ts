@@ -17,7 +17,7 @@ const ORDER = [
 	'no-install',
 ];
 
-describe.skip('judgeMakeFacts', () => {
+describe('judgeMakeFacts', () => {
 	describe('zero — nothing refuses', () => {
 		it('facts with the exclude → ready, no notices', () => {
 			expect(judgeMakeFacts(facts({}))).toEqual({
@@ -168,6 +168,16 @@ describe.skip('judgeMakeFacts', () => {
 			expect(judgeMakeFacts(facts({ hasExclude: false }))).toEqual({
 				kind: 'ready',
 				notices: [NOTICE],
+			});
+		});
+	});
+
+	describe('interfaces — the refused judgement', () => {
+		it('a refusal → kind refused, holding its refusals and no notices', () => {
+			const judgement = judgeMakeFacts(facts({ branchExists: true }));
+			expect(judgement).toEqual({
+				kind: 'refused',
+				refusals: [expect.objectContaining({ kind: 'branch-exists' })],
 			});
 		});
 	});

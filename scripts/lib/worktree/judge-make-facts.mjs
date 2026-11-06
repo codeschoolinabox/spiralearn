@@ -47,9 +47,108 @@
  */
 
 /**
- * @param {MakeFacts} _facts
+ * @typedef {import('./types.mjs').WorktreeRefusal} WorktreeRefusal
+ */
+
+const GOVERNANCE_EXCLUDE_NOTICE =
+	"notice: the shared tree's .claude/settings.local.json lacks the governance exclude, so a session launched there that reads under .worktrees/ also loads this worktree's CLAUDE.md and AGENTS.md; the line is the human's to add (scripts/README.md § Agent worktrees, governance exclude)";
+
+/**
+ * @param {MakeFacts} facts
  * @returns {WorktreeJudgement}
  */
-export default function judgeMakeFacts(_facts) {
-	throw new Error('judgeMakeFacts: not implemented');
+export default function judgeMakeFacts(facts) {
+	const refusals = listCandidates(facts).filter(isApplicable).map(toRefusal);
+
+	if (refusals.length > 0) {
+		return { kind: 'refused', refusals };
+	}
+	return {
+		kind: 'ready',
+		notices: facts.hasExclude ? [] : [GOVERNANCE_EXCLUDE_NOTICE],
+	};
+}
+
+/**
+ * Every refusal the make command knows, in the order it lists them, each with
+ * whether the facts make it apply.
+ *
+ * @param {MakeFacts} facts
+ * @returns {{ applies: boolean, refusal: WorktreeRefusal }[]}
+ */
+function listCandidates(facts) {
+	return [
+		{
+			applies: !facts.isValidName,
+			refusal: {
+				kind: 'bad-name',
+				failure: `git does not accept ${facts.branch} as a branch name`,
+				fix: 'give a name `git check-ref-format --branch` prints back unchanged: no `..`, not ending in `.` or `.lock`',
+			},
+		},
+		{
+			applies: facts.topLevel.includes('/.worktrees/'),
+			refusal: {
+				kind: 'nested',
+				failure: `the shared tree, ${facts.topLevel}, is itself under a .worktrees/ folder`,
+				fix: "run the command from the human's working checkout, never from an agent worktree",
+			},
+		},
+		{
+			applies: facts.baseRef === null,
+			refusal: {
+				kind: 'detached',
+				failure: 'HEAD is on no branch in the shared tree',
+				fix: 'run the command from a shared tree whose HEAD is on the branch the agent worktree starts from',
+			},
+		},
+		{
+			applies: facts.ignoreSource !== '.gitignore',
+			refusal: {
+				kind: 'not-ignored',
+				failure: `no rule in the shared tree's .gitignore ignores .worktrees/${facts.branch}`,
+				fix: "put `/.worktrees/` in the shared tree's committed .gitignore; a rule in .git/info/exclude or a global excludes file does not count",
+			},
+		},
+		{
+			applies: facts.branchExists,
+			refusal: {
+				kind: 'branch-exists',
+				failure: `a branch named ${facts.branch} exists`,
+				fix: 'choose another branch name: an existing branch is never reused',
+			},
+		},
+		{
+			applies: facts.pathExists,
+			refusal: {
+				kind: 'path-exists',
+				failure: `.worktrees/${facts.branch} exists`,
+				fix: 'choose another branch name, or ask the human about the folder that is there',
+			},
+		},
+		{
+			applies: facts.baseModuleEntries === null,
+			refusal: {
+				kind: 'no-install',
+				failure: 'the shared tree has no node_modules/',
+				fix: 'ask the human to install in the shared tree: these commands never install',
+			},
+		},
+	];
+}
+
+/**
+ * @param {{ applies: boolean }} candidate
+ * @returns {boolean}
+ */
+function isApplicable(candidate) {
+	return candidate.applies;
+}
+
+/**
+ * @param {{ refusal: WorktreeRefusal }} candidate
+ * @returns {WorktreeRefusal}
+ */
+function toRefusal(candidate) {
+	return candidate.refusal;
 }

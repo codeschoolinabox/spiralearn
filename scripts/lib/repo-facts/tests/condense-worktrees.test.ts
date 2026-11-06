@@ -37,7 +37,7 @@ const LOCKED = [
 const LIST_FAILED = 'git worktree list --porcelain -z exited 128';
 const MERGED_FAILED = 'git branch --merged HEAD --format=%(refname) exited 129';
 
-describe.skip('condenseWorktrees', () => {
+describe('condenseWorktrees', () => {
 	describe('zero', () => {
 		it('only the main and shared trees → no worktrees, no merged branches', () => {
 			expect(

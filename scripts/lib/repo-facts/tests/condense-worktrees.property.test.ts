@@ -46,7 +46,7 @@ function listing(records: readonly GeneratedRecord[]) {
 		.join('');
 }
 
-describe.skip('condenseWorktrees', () => {
+describe('condenseWorktrees', () => {
 	it("lists exactly the records under this checkout's .worktrees/, in order", () => {
 		fc.assert(
 			fc.property(fc.array(recordArbitrary(), { maxLength: 6 }), (records) => {

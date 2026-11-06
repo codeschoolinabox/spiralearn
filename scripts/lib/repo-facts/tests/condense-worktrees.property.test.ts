@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import condenseWorktrees from '../condense-worktrees.mjs';
 
 const TOP = '/Users/h/repo';
+const NUL = '\u0000';
 
 function nameArbitrary() {
 	return fc.stringMatching(/^[a-z][a-z0-9-]{0,6}$/);
@@ -39,9 +40,10 @@ function listing(records: readonly GeneratedRecord[]) {
 					: `branch refs/heads/${record.branch}`,
 				...(record.locked ? ['locked'] : []),
 				...(record.prunable ? ['prunable gitdir file points nowhere'] : []),
-			].join('\n'),
+			].join(NUL),
 		)
-		.join('\n\n');
+		.map((record) => `${record}${NUL}${NUL}`)
+		.join('');
 }
 
 describe.skip('condenseWorktrees', () => {

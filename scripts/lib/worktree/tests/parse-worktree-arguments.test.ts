@@ -217,9 +217,9 @@ describe.skip('parseWorktreeArguments', () => {
 
 	describe('simple scenarios', () => {
 		it('the name an agent would choose → the branch', () => {
-			expect(parseWorktreeArguments(['s10p-u5.wave_1'])).toEqual({
+			expect(parseWorktreeArguments(['topic-5.part_1'])).toEqual({
 				ok: true,
-				invocation: { branch: 's10p-u5.wave_1' },
+				invocation: { branch: 'topic-5.part_1' },
 			});
 		});
 	});

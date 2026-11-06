@@ -54,6 +54,29 @@ function factsArbitrary() {
 		}));
 }
 
+function readyFactsArbitrary() {
+	// Facts no refusal applies to, so the notice is judged on every run.
+	return fc.record({
+		branch: fc.stringMatching(/^[A-Za-z0-9_][A-Za-z0-9._-]{0,10}$/),
+		isValidName: fc.constant(true),
+		topLevel: fc.constantFrom(
+			'/r',
+			'/Users/h/repo',
+			'/a/.worktrees-old/b',
+			'/',
+		),
+		baseRef: fc.constantFrom('refs/heads/main', 'refs/heads/team/x'),
+		baseSha: fc.stringMatching(/^[0-9a-f]{40}$/),
+		ignoreSource: fc.constant('.gitignore'),
+		branchExists: fc.constant(false),
+		pathExists: fc.constant(false),
+		baseModuleEntries: fc.array(fc.constantFrom('.bin', 'vitest', '@types'), {
+			maxLength: 3,
+		}),
+		hasExclude: fc.boolean(),
+	});
+}
+
 function applies(facts: {
 	isValidName: boolean;
 	topLevel: string;
@@ -103,10 +126,11 @@ describe.skip('judgeMakeFacts', () => {
 
 	it('gives one notice exactly when ready without the exclude', () => {
 		fc.assert(
-			fc.property(factsArbitrary(), (facts) => {
-				const judgement = judgeMakeFacts(facts);
-				fc.pre(judgement.kind === 'ready');
-				expect(judgement.notices).toHaveLength(facts.hasExclude ? 0 : 1);
+			fc.property(readyFactsArbitrary(), (facts) => {
+				expect(judgeMakeFacts(facts)).toEqual({
+					kind: 'ready',
+					notices: facts.hasExclude ? [] : [expect.any(String)],
+				});
 			}),
 		);
 	});

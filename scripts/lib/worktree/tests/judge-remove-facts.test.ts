@@ -324,8 +324,8 @@ describe.skip('judgeRemoveFacts', () => {
 			expect(
 				judgeRemoveFacts(
 					facts({
-						branch: 's10p-u5',
-						worktreeBranchRef: 'refs/heads/s10p-u5',
+						branch: 'topic-5',
+						worktreeBranchRef: 'refs/heads/topic-5',
 						uncleanPaths: ['notes.md'],
 					}),
 				),
@@ -334,7 +334,7 @@ describe.skip('judgeRemoveFacts', () => {
 				refusals: [
 					{
 						kind: 'unclean',
-						failure: 'uncommitted in .worktrees/s10p-u5: notes.md',
+						failure: 'uncommitted in .worktrees/topic-5: notes.md',
 						fix: 'commit each path through the hooks, or ask the human about any path to discard, then run the command again',
 					},
 				],

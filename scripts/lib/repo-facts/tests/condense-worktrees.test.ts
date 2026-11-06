@@ -3,6 +3,7 @@ import condenseWorktrees from '../condense-worktrees.mjs';
 
 const TOP = '/Users/h/repo';
 const SHA = '1111111111111111111111111111111111111111';
+const NUL = '\u0000';
 
 const MAIN = [
 	'worktree /Users/h/main',
@@ -11,9 +12,9 @@ const MAIN = [
 ];
 const SHARED = [`worktree ${TOP}`, `HEAD ${SHA}`, 'branch refs/heads/gr'];
 const AGENT = [
-	`worktree ${TOP}/.worktrees/s10p-a`,
+	`worktree ${TOP}/.worktrees/topic-a`,
 	`HEAD ${SHA}`,
-	'branch refs/heads/s10p-a',
+	'branch refs/heads/topic-a',
 ];
 const DETACHED = [
 	`worktree ${TOP}/.worktrees/spike`,
@@ -30,10 +31,10 @@ const LOCKED = [
 	`worktree ${TOP}/.worktrees/held`,
 	`HEAD ${SHA}`,
 	'branch refs/heads/held',
-	'locked "on a removable disk"',
+	'locked on a removable disk',
 ];
 
-const LIST_FAILED = 'git worktree list --porcelain exited 128';
+const LIST_FAILED = 'git worktree list --porcelain -z exited 128';
 const MERGED_FAILED = 'git branch --merged HEAD --format=%(refname) exited 129';
 
 describe.skip('condenseWorktrees', () => {
@@ -61,7 +62,7 @@ describe.skip('condenseWorktrees', () => {
 			expect(
 				condenseWorktrees(input({ worktreeList: listing(MAIN, SHARED, AGENT) }))
 					.worktrees,
-			).toEqual(['.worktrees/s10p-a on s10p-a']);
+			).toEqual(['.worktrees/topic-a on topic-a']);
 		});
 
 		it('one detached agent worktree → its path, detached', () => {
@@ -78,14 +79,14 @@ describe.skip('condenseWorktrees', () => {
 			).toEqual(['.worktrees/gone on gone (prunable)']);
 		});
 
-		it('a bare prunable line counts too', () => {
+		it('a bare prunable attribute counts too', () => {
 			expect(
 				condenseWorktrees(
 					input({
 						worktreeList: listing(SHARED, [...AGENT, 'prunable']),
 					}),
 				).worktrees,
-			).toEqual(['.worktrees/s10p-a on s10p-a (prunable)']);
+			).toEqual(['.worktrees/topic-a on topic-a (prunable)']);
 		});
 
 		it('a locked agent worktree → listed, the lock not printed', () => {
@@ -113,7 +114,7 @@ describe.skip('condenseWorktrees', () => {
 					}),
 				).worktrees,
 			).toEqual([
-				'.worktrees/s10p-a on s10p-a',
+				'.worktrees/topic-a on topic-a',
 				'.worktrees/spike detached',
 				'.worktrees/gone on gone (prunable)',
 			]);
@@ -130,7 +131,7 @@ describe.skip('condenseWorktrees', () => {
 							'refs/heads/gr',
 							'refs/heads/main',
 							'refs/heads/old',
-							'refs/heads/s10p-a',
+							'refs/heads/topic-a',
 							'',
 						].join('\n'),
 					}),
@@ -177,7 +178,7 @@ describe.skip('condenseWorktrees', () => {
 				condenseWorktrees(
 					input({ topLevel: `${TOP}/`, worktreeList: listing(SHARED, AGENT) }),
 				).worktrees,
-			).toEqual(['.worktrees/s10p-a on s10p-a']);
+			).toEqual(['.worktrees/topic-a on topic-a']);
 		});
 
 		it('the root as the top level → /.worktrees/ is the prefix', () => {
@@ -196,15 +197,17 @@ describe.skip('condenseWorktrees', () => {
 	});
 
 	describe('boundaries — reading the listing', () => {
-		it('no trailing blank line → the last record still read', () => {
+		it('no closing empty attribute → the last record still read', () => {
 			expect(
 				condenseWorktrees(
-					input({ worktreeList: [...SHARED, '', ...AGENT].join('\n') }),
+					input({
+						worktreeList: `${[...SHARED, '', ...AGENT].join(NUL)}${NUL}`,
+					}),
 				).worktrees,
-			).toEqual(['.worktrees/s10p-a on s10p-a']);
+			).toEqual(['.worktrees/topic-a on topic-a']);
 		});
 
-		it('lines before the first worktree line → ignored', () => {
+		it('attributes before the first worktree attribute → ignored', () => {
 			expect(
 				condenseWorktrees(
 					input({
@@ -212,18 +215,21 @@ describe.skip('condenseWorktrees', () => {
 							'branch refs/heads/stray',
 							'prunable',
 							...SHARED,
-						].join('\n'),
+						].join(NUL),
 						mergedBranches: 'refs/heads/stray\n',
 					}),
 				),
 			).toEqual({ worktrees: [], mergedBranches: ['stray'] });
 		});
 
-		it('a \\r before each newline → kept in the path and in the branch', () => {
+		it("a \\r at an attribute's end → kept in the path and in the branch", () => {
 			expect(
 				condenseWorktrees(
 					input({
-						worktreeList: `worktree ${TOP}/.worktrees/x\r\nbranch refs/heads/x\r\n`,
+						worktreeList: listing([
+							`worktree ${TOP}/.worktrees/x\r`,
+							'branch refs/heads/x\r',
+						]),
 					}),
 				).worktrees,
 			).toEqual(['.worktrees/x\r on x\r']);
@@ -242,7 +248,7 @@ describe.skip('condenseWorktrees', () => {
 			).toEqual(['.worktrees/r on refs/remotes/origin/r']);
 		});
 
-		it('two branch lines in a record → the first is its branch', () => {
+		it('two branch attributes in a record → the first is its branch', () => {
 			expect(
 				condenseWorktrees(
 					input({
@@ -256,7 +262,7 @@ describe.skip('condenseWorktrees', () => {
 			).toEqual(['.worktrees/t on first']);
 		});
 
-		it('a line merely holding prunable → not prunable', () => {
+		it('an attribute merely holding prunable → not prunable', () => {
 			expect(
 				condenseWorktrees(
 					input({
@@ -267,7 +273,7 @@ describe.skip('condenseWorktrees', () => {
 						]),
 					}),
 				).worktrees,
-			).toEqual(['.worktrees/s10p-a on s10p-a']);
+			).toEqual(['.worktrees/topic-a on topic-a']);
 		});
 
 		it('a bare record → printed detached', () => {
@@ -380,7 +386,7 @@ describe.skip('condenseWorktrees', () => {
 					input({ worktreeList: listing(SHARED, AGENT), mergedStatus: 129 }),
 				),
 			).toEqual({
-				worktrees: ['.worktrees/s10p-a on s10p-a'],
+				worktrees: ['.worktrees/topic-a on topic-a'],
 				mergedBranches: { failure: MERGED_FAILED },
 			});
 		});
@@ -404,12 +410,12 @@ describe.skip('condenseWorktrees', () => {
 		it('a negative status → a failure value, as String writes it', () => {
 			expect(
 				condenseWorktrees(input({ worktreeListStatus: -1 })).worktrees,
-			).toEqual({ failure: 'git worktree list --porcelain exited -1' });
+			).toEqual({ failure: 'git worktree list --porcelain -z exited -1' });
 		});
 	});
 
 	describe('interfaces — untrusted text', () => {
-		it('a path holding a newline can forge a branch line — the stated limit', () => {
+		it('a path holding a newline stays one path, its branch line part of it', () => {
 			expect(
 				condenseWorktrees(
 					input({
@@ -419,10 +425,10 @@ describe.skip('condenseWorktrees', () => {
 						]),
 					}),
 				).worktrees,
-			).toEqual(['.worktrees/x on forged']);
+			).toEqual(['.worktrees/x\nbranch refs/heads/forged on x']);
 		});
 
-		it('a forged worktree line inside an outside path → read as a record of its own', () => {
+		it('a worktree line inside an outside path → part of that path, no record of its own', () => {
 			expect(
 				condenseWorktrees(
 					input({
@@ -430,9 +436,25 @@ describe.skip('condenseWorktrees', () => {
 							`worktree /tmp/evil\nworktree ${TOP}/.worktrees/fake`,
 							'branch refs/heads/fake',
 						]),
+						mergedBranches: 'refs/heads/gr\nrefs/heads/fake\n',
+					}),
+				),
+			).toEqual({ worktrees: [], mergedBranches: [] });
+		});
+
+		it('a lock reason holding a newline → ignored whole, its prunable line with it', () => {
+			expect(
+				condenseWorktrees(
+					input({
+						worktreeList: listing(SHARED, [
+							`worktree ${TOP}/.worktrees/held`,
+							`HEAD ${SHA}`,
+							'branch refs/heads/held',
+							'locked moved\nprunable',
+						]),
 					}),
 				).worktrees,
-			).toEqual(['.worktrees/fake on fake']);
+			).toEqual(['.worktrees/held on held']);
 		});
 
 		it('shell text in a branch → kept as given, for the caller to escape', () => {
@@ -463,19 +485,19 @@ describe.skip('condenseWorktrees', () => {
 					input({
 						worktreeList: listing(MAIN, SHARED, AGENT),
 						mergedBranches:
-							'refs/heads/gr\nrefs/heads/s10o-old\nrefs/heads/s10p-a\n',
+							'refs/heads/gr\nrefs/heads/old-topic\nrefs/heads/topic-a\n',
 					}),
 				),
 			).toEqual({
-				worktrees: ['.worktrees/s10p-a on s10p-a'],
-				mergedBranches: ['s10o-old'],
+				worktrees: ['.worktrees/topic-a on topic-a'],
+				mergedBranches: ['old-topic'],
 			});
 		});
 	});
 });
 
 function listing(...records: string[][]) {
-	return `${records.map((record) => record.join('\n')).join('\n\n')}\n\n`;
+	return records.map((record) => `${record.join(NUL)}${NUL}${NUL}`).join('');
 }
 
 function input(overrides: Record<string, unknown>) {

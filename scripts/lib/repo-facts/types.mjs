@@ -1,8 +1,7 @@
 /**
  * Single typedef home for the measured-facts oracle's bounded context (see
- * scripts/DOCS.md § Measured-facts oracle). `Measurement` lives here — moved
- * from the checker's context per the campaign's R1 ruling: one typedef home
- * PER bounded context.
+ * scripts/DOCS.md § Measured-facts oracle). `Measurement` lives here, not in
+ * the checker's context: one typedef home per bounded context.
  *
  * @typedef {object} Measurement
  * @property {string} label What the number is, in the oracle's own words.
@@ -31,7 +30,8 @@
  *   condensed from.
  * @property {string} topLevel This checkout's top level, absolute.
  * @property {string} worktreeList The stdout of `git worktree list
- *   --porcelain`.
+ *   --porcelain -z`: each attribute ends in a NUL, and an empty one ends a
+ *   record.
  * @property {number} worktreeListStatus Its exit status.
  * @property {string} mergedBranches The stdout of `git branch --merged HEAD
  *   --format=%(refname)`.
@@ -43,7 +43,8 @@
  * @property {string[] | { failure: string }} worktrees Each agent worktree
  *   with its branch; a failure value when git exited other than 0.
  * @property {string[] | 'detached' | { failure: string }} mergedBranches Each
- *   merged branch no worktree holds; `detached` when HEAD is on no branch; a failure value when either git call exited other than 0.
+ *   merged branch no worktree holds; `detached` when HEAD is on no branch; a
+ *   failure value when either git call exited other than 0.
  */
 
 export {};

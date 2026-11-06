@@ -267,7 +267,7 @@ describe.skip('judgeMakeFacts', () => {
 			expect(
 				judgeMakeFacts(
 					facts({
-						branch: 's10p-u5',
+						branch: 'topic-5',
 						topLevel: '/Users/h/repo-restructure',
 						baseRef: 'refs/heads/governance-restructure',
 						hasExclude: false,

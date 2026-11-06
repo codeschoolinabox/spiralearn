@@ -451,7 +451,7 @@ timestamp it prints beside that value.
    where the version falls is measurement, concluding "therefore do Y" would be
    judging and stays out; `tsc --noEmit` count + locations; markdownlint count;
    prettier drift count (`npm run format:check`); `HEAD`; foreign dirty files
-   from `git status --porcelain`; `git worktree list --porcelain` and
+   from `git status --porcelain`; `git worktree list --porcelain -z` and
    `git branch --merged HEAD --format=%(refname)`, each with its exit status)
    and captures raw output with a timestamp. eslint is deliberately absent from
    the injected path (measured 16–19s). "Slow" is a fixed design-time
@@ -1254,7 +1254,7 @@ Each entry catches every error it did not expect and exits 2.
    exist, the shared install's entry names, and whether
    `.claude/settings.local.json` lists the governance exclude — the make facts.
    Remove adds the worktree registered at `.worktrees/<branch>` from
-   `git worktree list --porcelain` — its branch, whether git has it locked,
+   `git worktree list --porcelain -z` — its branch, whether git has it locked,
    whether its folder exists — its uncommitted paths, by `git status` run in it
    where the folder exists, and whether the branch is merged into the base — the
    remove facts. A git call that fails fails closed, exit 2.
@@ -1308,7 +1308,7 @@ path only.
   with decoy targets pins it at the installed version.
 - The base is the shared tree's HEAD branch as a full ref and its tip as read,
   never a remote-tracking ref; a name is the README's branch name — a fixed
-  character set, then git's own check.
+  character set, not one of git's own names (README), then git's own check.
 - A branch name reaches only git's argv and the printed lines: escaped as every
   line is, and the path single-quoted for a POSIX shell.
 - Exit codes keep the house split: 2 could not run or stopped part-way, 3

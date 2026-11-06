@@ -515,16 +515,16 @@ markdownlint count, prettier drift count, `HEAD`, the foreign dirty files
 - **worktree lines** — two measurements from git: each worktree registered under
   this checkout's `.worktrees/` — the agent worktrees of
   [§ Agent worktrees](#agent-worktrees) — with its branch, one git marks
-  prunable included (its folder gone), from `git worktree list --porcelain`; and
-  each local branch merged into HEAD's branch, HEAD's own branch and any branch
-  a worktree has checked out left out, from
+  prunable included (its folder gone), from `git worktree list --porcelain -z`;
+  and each local branch merged into HEAD's branch, HEAD's own branch and any
+  branch a worktree has checked out left out, from
   `git branch --merged HEAD --format=%(refname)` (`git branch -d` also checks an
   upstream where one is set). Each prints `none` when empty; detached, the
   second prints that HEAD is on no branch. A git exit other than 0 is a failure
   value under the same label, never `none` — the false zero this oracle exists
-  to prevent. Git's porcelain quotes no worktree path, so a path holding a line
-  break can forge a record — a stated limit. The exact rules:
-  `lib/repo-facts/condense-worktrees.mjs`.
+  to prevent. Read NUL-terminated (`-z`): no path holds a NUL, so a worktree
+  path holding a line break stays one path and forges no record. The exact
+  rules: `lib/repo-facts/condense-worktrees.mjs`.
 
 Every emission opens with the load-bearing header, verbatim:
 `MEASURED AT <ts>, not asserted — supersedes any memory or handoff claim about these numbers.`

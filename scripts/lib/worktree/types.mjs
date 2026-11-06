@@ -41,13 +41,17 @@
  *   checked out, as its full ref; `null` when none is registered or it is
  *   detached.
  * @property {boolean} isLocked Whether git has that worktree locked.
- * @property {boolean} folderExists Whether its folder exists; `false` for a
- *   worktree git lists as prunable.
+ * @property {boolean} folderExists Whether `.worktrees/<branch>` is a folder,
+ *   read from the file system.
  * @property {readonly string[]} uncleanPaths Each path that worktree holds
- *   modified, staged or untracked, by `git status` run in it; empty where its
- *   folder is gone.
+ *   modified, staged or untracked, by `git status` run in it; empty where none
+ *   is registered or its folder is gone.
  * @property {boolean | null} isMerged Whether the branch's tip is the base's
  *   tip or one of its ancestors; `null` when either is missing.
+ *
+ * @typedef {Pick<RemoveFacts, 'isRegistered' | 'worktreeBranchRef' |
+ *   'isLocked'>} RegisteredWorktree What git's listing says of the worktree
+ *   registered at `.worktrees/<branch>`.
  *
  * @typedef {'invocation' | 'bad-name' | 'nested' | 'detached' | 'not-ignored'
  *   | 'branch-exists' | 'path-exists' | 'no-install' | 'not-a-worktree' |

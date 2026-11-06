@@ -30,7 +30,8 @@
  * the `/` after it removed (so it starts `.worktrees/`); then ` on <branch>`,
  * `<branch>` less a leading `refs/heads/` and any other ref in full, or
  * ` detached` where the record has no branch; then ` (prunable)` where it is
- * prunable. `[]` where none is kept; the formatter prints it as `none`.
+ * prunable. `[]` where none is kept; `lib/repo-facts/render-worktree-lines.mjs`
+ * prints it as `none`.
  *
  * **`mergedBranches`**, the first that applies:
  *

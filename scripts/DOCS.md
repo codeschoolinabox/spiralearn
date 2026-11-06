@@ -451,15 +451,16 @@ timestamp it prints beside that value.
    where the version falls is measurement, concluding "therefore do Y" would be
    judging and stays out; `tsc --noEmit` count + locations; markdownlint count;
    prettier drift count (`npm run format:check`); `HEAD`; foreign dirty files
-   from `git status --porcelain`; `git worktree list --porcelain -z` and
-   `git branch --merged HEAD --format=%(refname)`, each with its exit status)
-   and captures raw output with a timestamp. eslint is deliberately absent from
-   the injected path (measured 16–19s). "Slow" is a fixed design-time
-   classification — the slow set is exactly the markdownlint and prettier-drift
-   measurements — never a live runtime threshold: nothing measures a command's
-   duration to decide. A slow measurement whose cached value is fresh — and no
-   `--refresh` — is read from the cache instead of run: the cached measurement
-   joins the set with its ORIGINAL timestamp intact.
+   from `git status --porcelain`; `git rev-parse --show-toplevel`,
+   `git symbolic-ref -q HEAD`, `git worktree list --porcelain -z` and
+   `git branch --merged HEAD --format=%(refname)`, each with its exit status and
+   stderr) and captures raw output with a timestamp. eslint is deliberately
+   absent from the injected path (measured 16–19s). "Slow" is a fixed
+   design-time classification — the slow set is exactly the markdownlint and
+   prettier-drift measurements — never a live runtime threshold: nothing
+   measures a command's duration to decide. A slow measurement whose cached
+   value is fresh — and no `--refresh` — is read from the cache instead of run:
+   the cached measurement joins the set with its ORIGINAL timestamp intact.
 2. **Condense** — pure functions reduce raw command output to measurement
    values: tsc output to a count plus locations (a location-less global
    diagnostic still counts), porcelain output to a foreign-dirt line list
@@ -469,7 +470,10 @@ timestamp it prints beside that value.
    drift count or a failure value per the README's prettier-drift recognition
    contract, and the worktree listing and the merged branches to the README's
    worktree lines, a git exit other than 0 to a failure value
-   (`lib/repo-facts/condense-worktrees.mjs`).
+   (`lib/repo-facts/condense-worktrees.mjs`); then to the two printed values —
+   `none` for an empty list, each line escaped, a failure naming each failing
+   call with its exit and stderr's first line
+   (`lib/repo-facts/render-worktree-lines.mjs`).
 3. **Persist** — the thin entry writes each freshly-run successful slow
    measurement to the cache through the pure merge, temp-then-rename. The pure
    layer owns the merge; the entry owns the write, over cache text re-read
@@ -516,11 +520,11 @@ flowchart TD
   here" is itself a measured fact, and precisely the fact this oracle exists to
   inject.
 - Pure functions (report assembly, tsc parsing, prettier-check parsing,
-  porcelain condensing, worktree condensing, cache merging, staleness,
-  engine-range comparison) are exported and vitest-tested with injected strings
-  rather than injected runners: pure functions over strings need no runner seam
-  at all. No test shells out; the thin entry (`repo-facts.mjs`) owns every
-  process/fs/git touch.
+  porcelain condensing, worktree condensing and rendering, cache merging,
+  staleness, engine-range comparison) are exported and vitest-tested with
+  injected strings rather than injected runners: pure functions over strings
+  need no runner seam at all. No test shells out; the thin entry
+  (`repo-facts.mjs`) owns every process/fs/git touch.
 - The header line is contract, verbatim, on its own line — downstream skills and
   briefs quote it; changing it breaks them.
 - A false zero is the worst failure: a tsc diagnostic without a file(line,col)
@@ -1253,11 +1257,13 @@ Each entry catches every error it did not expect and exits 2.
    `.worktrees/<branch>` and its source file, whether the branch and the path
    exist, the shared install's entry names, and whether
    `.claude/settings.local.json` lists the governance exclude — the make facts.
-   Remove adds the worktree registered at `.worktrees/<branch>` from
-   `git worktree list --porcelain -z` — its branch, whether git has it locked,
-   whether its folder exists — its uncommitted paths, by `git status` run in it
-   where the folder exists, and whether the branch is merged into the base — the
-   remove facts. A git call that fails fails closed, exit 2.
+   Remove adds the worktree registered at `.worktrees/<branch>`, read from
+   `git worktree list --porcelain -z` — its branch and whether git has it locked
+   (`lib/worktree/read-registered-worktree.mjs`, pure); whether its folder
+   exists, from the file system; its uncommitted paths, by `git status` run in
+   it where it is registered and its folder exists; and whether the branch is
+   merged into the base — the remove facts. A git call that fails fails closed,
+   exit 2.
 3. **Judge** — pure: the facts become every refusal that applies, exit 3, or
    ready with its notices (`lib/worktree/judge-make-facts.mjs`,
    `lib/worktree/judge-remove-facts.mjs`).

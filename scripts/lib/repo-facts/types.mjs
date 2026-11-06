@@ -45,6 +45,22 @@
  * @property {string[] | 'detached' | { failure: string }} mergedBranches Each
  *   merged branch no worktree holds; `detached` when HEAD is on no branch; a
  *   failure value when either git call exited other than 0.
+ *
+ * @typedef {object} GitRun One git call as the entry ran it.
+ * @property {number | null} status Its exit status; `null` when it did not
+ *   exit — a spawn error or a signal.
+ * @property {string} stdout
+ * @property {string} stderr
+ *
+ * @typedef {object} WorktreeRuns The four git calls the worktree lines rest on.
+ * @property {GitRun} topLevel `git rev-parse --show-toplevel`.
+ * @property {GitRun} head `git symbolic-ref -q HEAD`.
+ * @property {GitRun} list `git worktree list --porcelain -z`.
+ * @property {GitRun} merged `git branch --merged HEAD --format=%(refname)`.
+ *
+ * @typedef {object} WorktreeValues The two worktree lines as printed.
+ * @property {string} worktrees
+ * @property {string} mergedBranches
  */
 
 export {};

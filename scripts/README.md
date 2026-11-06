@@ -524,7 +524,8 @@ markdownlint count, prettier drift count, `HEAD`, the foreign dirty files
   value under the same label, never `none` — the false zero this oracle exists
   to prevent. Read NUL-terminated (`-z`): no path holds a NUL, so a worktree
   path holding a line break stays one path and forges no record. The exact
-  rules: `lib/repo-facts/condense-worktrees.mjs`.
+  rules: `lib/repo-facts/condense-worktrees.mjs`, and for what is printed,
+  `lib/repo-facts/render-worktree-lines.mjs`.
 
 Every emission opens with the load-bearing header, verbatim:
 `MEASURED AT <ts>, not asserted — supersedes any memory or handoff claim about these numbers.`
@@ -1557,7 +1558,7 @@ the human has instructed it in the current conversation. Sketch:
   - **locked** — git has the agent worktree locked; the fix names
     `git worktree unlock`. Remove only.
   - **unclean** — each path the agent worktree holds uncommitted, named. Remove
-    only; skipped where its folder is gone (git lists it as prunable).
+    only; skipped where its folder is gone.
   - **not merged** — the branch adds commits the base lacks. Remove only.
 - **made** — `git worktree add` of the new branch at `.worktrees/<branch>`, from
   the base's tip, with no upstream; then the folder of links, by the link plan.
@@ -1646,16 +1647,16 @@ check).
 
 ### Tests
 
-The pure layer — the arguments, the two judgements and the link plan — is tested
-with injected values in a `tests/` folder beside its functions in
-`lib/worktree/`. A process test file in `scripts/tests/` runs each entry as a
-child process in throwaway repositories made by `scripts/tests/temp-repo.ts`: a
-folder of links, its `.bin` a link too, whose targets are a decoy folder,
-outlives a removal with the decoy intact; no git call the entries make carries
-`--force` or a `branch` subcommand; no install runs; no file is deleted except
-by git's removal; every refusal leaves the repository's refs, worktrees and
-files as they were. Run with `npm run test:unit scripts/`;
-`npm run typecheck:scripts` enforces the typedefs.
+The pure layer — the arguments, the two judgements, the link plan and the
+listing's reader — is tested with injected values in a `tests/` folder beside
+its functions in `lib/worktree/`. A process test file per entry in
+`scripts/tests/` runs it as a child process in throwaway repositories made by
+`scripts/tests/temp-repo.ts`: a folder of links, its `.bin` a link too, whose
+targets are a decoy folder, outlives a removal with the decoy intact; no git
+call the entries make carries `--force` or a `branch` subcommand; no install
+runs; no file is deleted except by git's removal; every refusal leaves the
+repository's refs, worktrees and files as they were. Run with
+`npm run test:unit scripts/`; `npm run typecheck:scripts` enforces the typedefs.
 
 ## Push coverage check
 

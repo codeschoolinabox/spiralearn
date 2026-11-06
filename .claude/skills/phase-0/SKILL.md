@@ -471,7 +471,8 @@ governs how they are edited.
 ### The static gate
 
 On your own files, in this order: `npx prettier --write` → `npx tsc --noEmit`
-(it runs project-wide) → `npx eslint` → `npx markdownlint-cli2 --no-globs` →
+(the root project, `src/**` only), then `npm run typecheck:scripts` for a file
+under `scripts/` → `npx eslint` → `npx markdownlint-cli2 --no-globs` →
 `npm run lint:names` (never `npx ls-lint`, which fetches an unrelated package
 where the local one is missing) → `npx prettier --check`. On an existing
 document, run `npx prettier --check` before `--write`: `--write` reflows a

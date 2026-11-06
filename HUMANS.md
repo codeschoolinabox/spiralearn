@@ -240,7 +240,8 @@ flowchart TD
 
 - **STATIC GATE** (own files):
   [`phase-0` § The static gate](./.claude/skills/phase-0/SKILL.md#the-static-gate)
-  — `npx prettier --write` on own files → `npx tsc --noEmit` → `npx eslint` →
+  — `npx prettier --write` on own files → `npx tsc --noEmit` (and
+  `npm run typecheck:scripts` for a file under `scripts/`) → `npx eslint` →
   `npx markdownlint-cli2 --no-globs` → `npm run lint:names` →
   `npx prettier --check`.
 - **Git hooks:** pre-commit and pre-merge-commit refuse a commit recording a
@@ -725,13 +726,17 @@ were asked ([§ Verification rituals](#verification-rituals)), and answer the
 re-ask or take the artifact out of the tree. A DOCS is owed only where data
 crosses the module's files, your rule — readers in a cold-reader probe did as
 well without the README and DOCS as with them (its figures at
-`git show 01357198:HUMANS.md`). Yours: the one batched ask; your gate. Not yet
-ruled: a module without its own machine-twin document inheriting nothing until a
-canon is written; a data twin kept as a README section counting as present, and
-the data twin's format, which a second `data-model.md`
-(`git ls-files | grep data-model.md`) has made yours to rule; the criterion for
-admitting a twin value; how curriculum work reaches the twin ask; an unanswered
-ambiguity proceeding on its recommended answer only where a gate follows.
+`git show 01357198:HUMANS.md`).
+[The static gate](./.claude/skills/phase-0/SKILL.md#the-static-gate) runs
+`npm run typecheck:scripts` for a file under `scripts/`, the root `tsc` checking
+`src/**` only: S4b-R424 "ok to the static wroding change". Yours: the one
+batched ask; your gate. Not yet ruled: a module without its own machine-twin
+document inheriting nothing until a canon is written; a data twin kept as a
+README section counting as present, and the data twin's format, which a second
+`data-model.md` (`git ls-files | grep data-model.md`) has made yours to rule;
+the criterion for admitting a twin value; how curriculum work reaches the twin
+ask; an unanswered ambiguity proceeding on its recommended answer only where a
+gate follows.
 
 ### one-shot
 
@@ -759,8 +764,8 @@ synchronous. Not yet ruled: "upon request" read as the worker opening a callee's
 test file only where its own work needs it and naming it in DONE (a worker has
 no channel to ask but BLOCKED, which would cost a resume each time); "imported"
 read as in-module callees' stubs plus the JSDoc of outside imports; the types
-and the DOCS kept in every brief; the signal tally kept in the plan's ledger;
-the digest treated as data; the governance files checked before each spawn.
+kept in every brief; the signal tally kept in the plan's ledger; the digest
+treated as data; the governance files checked before each spawn.
 
 ### handoff
 
@@ -799,6 +804,12 @@ budget guard read as a weighing point.
   "Light ≈300–450 lines (Recommended)", S4b-R356 "One-line why + ids
   (Recommended)" and S4b-R357 "Keep, terse (Recommended)". Yours: when you rule
   on a governance rule, the commit that lands it adds your id and label here.
+- [AGENTS.md § Communication](./AGENTS.md#communication): before you propose a
+  guard, the two questions — does it use tokens, does what it guards really
+  matter — because guards have cost review rounds out of proportion to what they
+  caught: S4b-R421 "do guards use tokens? and does the thing they guard really
+  matter?", made canon by S4b-R423 "remember those two questions and their
+  spirit as you make decisions. and you can make that canon".
 - [DEV.md § Pinned expectations](./DEV.md#pinned-expectations): retired, your
   rule, S4b-R337 "Drop the guarantee" and S4b-R338 (under › conventions).
 

@@ -745,11 +745,12 @@ A fresh worker implements one function whole against its suite, every gap closed
 by a test, and a reroll starts fresh, because a worker that guessed its way to a
 wrong shape carries the guess into every fix
 ([the cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)). Yours: a
-user-visible change you mark `🔍 human` waits for your confirmed observation,
-the rest agent-observed and listed at your checkpoints; the tripwire; a test
-that cites no Phase 0 sentence adds to your contract. Not yet ruled: a Stryker
-run that stops before mutating as a FLAG; the reroll's guards; a browser-only
-branch's ignore pair; no build inside the cluster.
+user-visible change you mark `🔍 human`, the plan never named, or the agent
+cannot name, take, see or judge waits for your confirmed observation, the rest
+agent-observed and listed at your checkpoints; the tripwire; a test that cites
+no Phase 0 sentence adds to your contract. Not yet ruled: a Stryker run that
+stops before mutating as a FLAG; the reroll's guards; a browser-only branch's
+ignore pair; no build inside the cluster.
 
 ### fanout
 

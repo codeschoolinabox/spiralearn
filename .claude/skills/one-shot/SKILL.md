@@ -266,15 +266,16 @@ UNDETERMINED, never guessed; a REROLL's one line is the one after it.
   the output verbatim in its plan's ledger with the commands that re-run it, and
   resumes the worker with it; an output that does not match the expected
   observation is a failure like any other, and the change is observed again
-  after its fix. It puts the change to the human first, the function waiting for
-  an explicit confirmation, only where the plan the human approves marks the
-  function, its slice or its wave `🔍 human`, or where it cannot name the
-  observation to expect, cannot take the action or observe its result, or cannot
-  tell whether the output matches, or where the change is one the worker found,
-  not the plan's. Every recorded observation, and any only a human eye can judge
-  — layout, motion, feel — goes to the human at the checkpoints the plan names,
-  at the latest in the session's last message to the human; a defect found there
-  is fixed in a commit of its own.
+  after its fix. It puts the change to the human first — with its dev server's
+  port, where there is one — the function waiting for an explicit confirmation,
+  only where the plan the human approves marks the function, its slice or its
+  wave `🔍 human`, or where it cannot name the observation to expect, cannot
+  take the action or observe its result, or cannot tell whether the output
+  matches, or where the change is one the worker found, not the plan's. Every
+  recorded observation, and any only a human eye can judge — layout, motion,
+  feel — goes to the human at the checkpoints the plan names, at the latest in
+  the session's last message to the human; a defect found there is fixed in a
+  commit of its own.
 
 DONE | BLOCKED | FLAG are the only reports, and any change to the types or the
 DOCS sketch, or to whether one is owed, needs the human's approval.

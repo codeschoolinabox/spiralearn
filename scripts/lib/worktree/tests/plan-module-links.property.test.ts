@@ -24,7 +24,7 @@ function expectedList(name: string) {
 	return 'link';
 }
 
-describe.skip('planModuleLinks', () => {
+describe('planModuleLinks', () => {
 	it('puts every entry in exactly one list, as many times as it is given', () => {
 		fc.assert(
 			fc.property(fc.array(segment(), { maxLength: 12 }), (entries) => {

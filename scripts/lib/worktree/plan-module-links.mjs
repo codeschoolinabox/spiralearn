@@ -29,10 +29,46 @@
  */
 
 /**
- * @param {readonly string[]} _entries The names directly under the shared
+ * @param {readonly string[]} entries The names directly under the shared
  *   install.
  * @returns {ModuleLinks}
  */
-export default function planModuleLinks(_entries) {
-	throw new Error('planModuleLinks: not implemented');
+export default function planModuleLinks(entries) {
+	for (const entry of entries) {
+		if (!isOnePathSegment(entry)) {
+			throw new TypeError(
+				`the entry ${JSON.stringify(entry)} is not one path segment`,
+			);
+		}
+	}
+
+	return {
+		link: entries.filter((entry) => listOf(entry) === 'link'),
+		copy: entries.filter((entry) => listOf(entry) === 'copy'),
+		skip: entries.filter((entry) => listOf(entry) === 'skip'),
+	};
+}
+
+/**
+ * @param {string} entry
+ * @returns {boolean}
+ */
+function isOnePathSegment(entry) {
+	return (
+		entry !== '' &&
+		entry !== '.' &&
+		entry !== '..' &&
+		!entry.includes('/') &&
+		!entry.includes('\u0000')
+	);
+}
+
+/**
+ * @param {string} entry
+ * @returns {'link' | 'copy' | 'skip'}
+ */
+function listOf(entry) {
+	if (entry === '.bin') return 'copy';
+	if (entry === '.cache' || entry === '.vite') return 'skip';
+	return 'link';
 }

@@ -11,7 +11,7 @@ const INSTALL = [
 	'vitest',
 ];
 
-describe.skip('planModuleLinks', () => {
+describe('planModuleLinks', () => {
 	describe('zero', () => {
 		it('no entries → three empty lists', () => {
 			expect(planModuleLinks([])).toEqual({ link: [], copy: [], skip: [] });

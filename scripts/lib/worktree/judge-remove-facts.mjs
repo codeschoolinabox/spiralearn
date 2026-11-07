@@ -4,10 +4,10 @@
  * argument and changes nothing.
  *
  * The facts co-vary as Inspect reads them: where `isRegistered` is `false`,
- * `worktreeBranchRef` is `null` and `isLocked` is `false`; where
- * `folderExists` is `false`, `uncleanPaths` is empty (`git status` is not run
- * in a folder that is gone — the README's "skipped where its folder is
- * gone"); where `baseRef` is `null`, `isMerged` is `null` too.
+ * `worktreeBranchRef` is `null`, `isLocked` is `false` and `uncleanPaths` is
+ * empty; where `folderExists` is `false`, `uncleanPaths` is empty (`git
+ * status` runs only where a worktree is registered and its folder exists);
+ * where `baseRef` is `null`, `isMerged` is `null` too.
  *
  * Each refusal that applies, in this order, every one listed; none applies →
  * `{ kind: 'ready', notices: [] }`:

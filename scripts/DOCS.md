@@ -1242,7 +1242,9 @@ branch's deletion. Ubiquitous language and boundary live in
 `lib/worktree/types.mjs`. Git calls run in the merge check's isolated
 environment, from the CI dry run's `lib/ci-act/isolate-git-environment.mjs`, one
 way; every line printed passes through the escape step,
-`lib/shared/escape-text.mjs` ([§ Shared leaves](#shared-leaves)), one way.
+`lib/shared/escape-text.mjs` ([§ Shared leaves](#shared-leaves)), one way; the
+remove command's uncommitted paths are read through the merge check's
+`lib/check-merge/parse-status-paths.mjs`, one way.
 
 ### Phases
 

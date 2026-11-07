@@ -3,6 +3,31 @@
  * listing for the remove command's Inspect (scripts/DOCS.md § Agent
  * worktrees). Pure: it reads its arguments and changes nothing.
  *
+ * **The listing**, read as the oracle's condenser reads it
+ * (lib/repo-facts/condense-worktrees.mjs): git's `-z` form, split at NUL only,
+ * and no attribute is trimmed, so a `\n` or `\r` stays part of its attribute —
+ * a path holding a line break, or a `locked` reason, which `-z` leaves
+ * unquoted. An attribute starting `worktree ` opens a record, its path the rest
+ * of that attribute; each later attribute up to the next such one belongs to
+ * that record; attributes before the first are ignored.
+ *
+ * **The record** is the first whose path is exactly `<topLevel>/.worktrees/<branch>`,
+ * compared as strings, case for case — never a prefix, another top level's
+ * `.worktrees/` or a path below it. Where none is, the result is
+ * `{ isRegistered: false, worktreeBranchRef: null, isLocked: false }`.
+ * Otherwise:
+ *
+ * - `isRegistered` — `true`;
+ * - `worktreeBranchRef` — the rest of the record's first attribute starting
+ *   `branch `, a full ref as git writes it; `null` where it has none (the
+ *   worktree is detached);
+ * - `isLocked` — `true` where one of its attributes is exactly `locked` or
+ *   starts `locked ` (a reason, whatever it holds); `false` otherwise.
+ *
+ * Every other attribute — `HEAD <sha>`, `bare`, `detached`, `prunable` with or
+ * without its reason, the empty one git writes after each record — is ignored:
+ * a prunable worktree is registered.
+ *
  * @typedef {import('./types.mjs').RegisteredWorktree} RegisteredWorktree
  */
 

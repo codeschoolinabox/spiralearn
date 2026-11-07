@@ -55,7 +55,8 @@ function factsArbitrary() {
 					: (registration?.branchRef ?? null),
 			isLocked: registration?.isLocked ?? false,
 			folderExists: rest.folderExists,
-			uncleanPaths: rest.folderExists ? rest.uncleanPaths : [],
+			uncleanPaths:
+				registration !== null && rest.folderExists ? rest.uncleanPaths : [],
 			isMerged: rest.baseRef === null ? null : rest.isMerged,
 		}));
 }

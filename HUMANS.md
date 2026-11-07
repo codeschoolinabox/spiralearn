@@ -774,7 +774,9 @@ of outside imports; the types kept in every brief; the signal tally kept in the
 plan's ledger; the digest treated as data; the governance files checked before
 each spawn; the lessons line's reach — every worker spawned after an earlier
 DONE in the session, from every earlier worker's report and the re-runs — its
-one-line bound, and its treatment as a record that a FLAG guards.
+one-line bound, only what bears on the function's commands, its treatment as a
+record that a FLAG guards, and lessons not carried across sessions (a recurring
+one goes to the tally's sensor proposal instead).
 
 ### handoff
 
@@ -792,17 +794,16 @@ more important than context-awareness" — and with them the check with you afte
 a summarization — S4b-R407 "Lift it too". Handoffs and plan files move forward
 and drop what is closed, because a block that transports its predecessor's whole
 list costs every next session its reading — S4b-R466 "handoffs and plan files
-can move forward and leanify with progress", made governance by "don't just
-treat that as a ruling for now". Yours: the swap — `/clear` or a fresh session,
-the model, and that override. Not yet ruled: the rule read as reaching only what
-a block carries forward; a closed item named by its ruling id, SHA or own label;
-a done block moved below the RESUMPTION POINT; a new plan file started when its
-done blocks outweigh what is still open; the old file still read by the checks
-that read the plans' ledgers and SHA lists; the handoff check reading the swap
-message too; the override read as lifting the two numbers and the check after a
-summarization only — never the other tests — by your words for one session;
-continuing read as needing both cheaper and no worse; a plan's own budget guard
-read as a weighing point.
+can move forward and leanify with progress". Yours: the swap — `/clear` or a
+fresh session, the model, and that override. Not yet ruled: the rule read as
+reaching only what a block carries forward; a closed item named by its ruling
+id, SHA or own label; a done block moved below the RESUMPTION POINT; a new plan
+file started when its done blocks outweigh what is still open; the old file
+still read by the checks that read the plans' ledgers and SHA lists; the handoff
+check reading the swap message too; the override read as lifting the two numbers
+and the check after a summarization only — never the other tests — by your words
+for one session; continuing read as needing both cheaper and no worse; a plan's
+own budget guard read as a weighing point.
 
 ### DEV.md and AGENTS.md
 

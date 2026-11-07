@@ -25,6 +25,17 @@ a stale number travels furthest, because the next agent has no way to tell
 measurement from memory. Never persist running diffs, file contents or tool
 transcripts — those are recoverable.
 
+**It moves forward and stays lean**, the human's rule: of what a block carries
+forward — carry-forward notes, deferrals, review points — a handoff carries only
+what is still open; a closed one is dropped and named by its ruling id, SHA or
+own label, never transported whole into the next block. The rest of the list
+above — the ledger, the decisions, the standing rulings — stays. A done block
+leaves the RESUMPTION POINT and moves below it. The plan file moves forward too:
+when its done blocks outweigh what is still open, the next handoff starts a new
+campaign plan file holding only the RESUMPTION POINT and the open items, and the
+old file, given a forward pointer at its top, is read only where the new file
+cites it or where a check reads the session plans' ledgers and SHA lists.
+
 ## 2. Measured, never remembered
 
 Every number in the handoff is re-measured NOW — `git log`/`git status` run

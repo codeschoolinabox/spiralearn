@@ -32,7 +32,7 @@ function listing(...records: readonly (readonly string[])[]) {
 		.join('');
 }
 
-describe.skip('readRegisteredWorktree', () => {
+describe('readRegisteredWorktree', () => {
 	describe('zero', () => {
 		it('an empty listing → none registered', () => {
 			expect(readRegisteredWorktree('', TOP, 'x')).toEqual(NONE);
@@ -195,6 +195,24 @@ describe.skip('readRegisteredWorktree', () => {
 				'branch refs/heads/x',
 			];
 			expect(readRegisteredWorktree(listing(padded), TOP, 'x')).toEqual(NONE);
+		});
+
+		it('a last attribute with no NUL after it → still the record’s: locked', () => {
+			const unterminated = `worktree ${TOP}/.worktrees/x${NUL}HEAD ${SHA}${NUL}locked`;
+			expect(readRegisteredWorktree(unterminated, TOP, 'x')).toEqual({
+				isRegistered: true,
+				worktreeBranchRef: null,
+				isLocked: true,
+			});
+		});
+
+		it('a last attribute with no NUL after it → still the record’s: branch', () => {
+			const unterminated = `worktree ${TOP}/.worktrees/x${NUL}HEAD ${SHA}${NUL}branch refs/heads/x`;
+			expect(readRegisteredWorktree(unterminated, TOP, 'x')).toEqual({
+				isRegistered: true,
+				worktreeBranchRef: 'refs/heads/x',
+				isLocked: false,
+			});
 		});
 
 		it('a ref is kept exactly, a trailing \\r included', () => {

@@ -32,11 +32,54 @@
  */
 
 /**
- * @param {string} _listing The stdout of `git worktree list --porcelain -z`.
- * @param {string} _topLevel The shared tree's top level, absolute.
- * @param {string} _branch The branch name, as given.
+ * @param {string} listing The stdout of `git worktree list --porcelain -z`.
+ * @param {string} topLevel The shared tree's top level, absolute.
+ * @param {string} branch The branch name, as given.
  * @returns {RegisteredWorktree}
  */
-export default function readRegisteredWorktree(_listing, _topLevel, _branch) {
-	throw new Error('readRegisteredWorktree: not implemented');
+export default function readRegisteredWorktree(listing, topLevel, branch) {
+	const attributes = listing.split('\u0000');
+	const start = attributes.indexOf(`worktree ${topLevel}/.worktrees/${branch}`);
+
+	if (start === -1) {
+		return { isRegistered: false, worktreeBranchRef: null, isLocked: false };
+	}
+
+	const afterOpener = attributes.slice(start + 1);
+	const next = afterOpener.findIndex(isRecordOpener);
+	const record = next === -1 ? afterOpener : afterOpener.slice(0, next);
+	const branchAttribute = record.find(isBranchAttribute);
+
+	return {
+		isRegistered: true,
+		worktreeBranchRef:
+			branchAttribute === undefined
+				? null
+				: branchAttribute.slice('branch '.length),
+		isLocked: record.some(isLockedAttribute),
+	};
+}
+
+/**
+ * @param {string} attribute
+ * @returns {boolean}
+ */
+function isRecordOpener(attribute) {
+	return attribute.startsWith('worktree ');
+}
+
+/**
+ * @param {string} attribute
+ * @returns {boolean}
+ */
+function isBranchAttribute(attribute) {
+	return attribute.startsWith('branch ');
+}
+
+/**
+ * @param {string} attribute
+ * @returns {boolean}
+ */
+function isLockedAttribute(attribute) {
+	return attribute === 'locked' || attribute.startsWith('locked ');
 }

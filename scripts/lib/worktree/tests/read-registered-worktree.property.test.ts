@@ -91,7 +91,7 @@ function listingArbitrary() {
 		});
 }
 
-describe.skip('readRegisteredWorktree', () => {
+describe('readRegisteredWorktree', () => {
 	it('registered iff a record stands at the target path', () => {
 		fc.assert(
 			fc.property(listingArbitrary(), ({ target, records }) => {

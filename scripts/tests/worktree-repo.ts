@@ -2,9 +2,11 @@
  * Throwaway repositories for the agent-worktree commands' process tests
  * (scripts/README.md § Agent worktrees › Tests), built over
  * `scripts/tests/temp-repo.ts`: a shared tree with one commit on `main`,
- * agent worktrees with a folder of links into a decoy folder, recording `git`
- * and `npm` shims first on `PATH`, and a snapshot of everything the commands
- * could change. Nothing here touches this repository.
+ * agent worktrees with a folder of links into a decoy folder, a shared tree
+ * with no commit, a shared install, the local settings file and git hooks for
+ * the make command, recording `git` and `npm` shims first on `PATH`, and a
+ * snapshot of everything the commands could change. Nothing here touches this
+ * repository.
  */
 
 import { createHash } from 'node:crypto';
@@ -116,6 +118,52 @@ export function commitIn(
 	writeFileSync(path.join(worktree, relativePath), content);
 	runGit(repo, ['-C', worktree, 'add', '--', relativePath]);
 	runGit(repo, ['-C', worktree, 'commit', '--quiet', '-m', relativePath]);
+}
+
+/** A shared tree on `main` with its `.gitignore` written and no commit yet. */
+export function createUnbornSharedTree(): TempRepo {
+	const repo = createTempRepo([]);
+	writeFileSync(
+		path.join(repo.worktree, '.gitignore'),
+		'/.worktrees/\nnode_modules/\n',
+	);
+	return repo;
+}
+
+/**
+ * The shared install, `<shared tree>/node_modules/`: `pkg/` (holding
+ * `tool.js`), `@scope/name/` (holding `index.js`), a `.package-lock.json`
+ * file, `.bin/` holding one relative link (`tool` → `../pkg/tool.js`), and the
+ * caches `.cache/` and `.vite/`. Returns its path.
+ */
+export function addSharedInstall(repo: TempRepo): string {
+	const modules = path.join(repo.worktree, 'node_modules');
+	mkdirSync(path.join(modules, 'pkg'), { recursive: true });
+	writeFileSync(path.join(modules, 'pkg', 'tool.js'), 'tool\n');
+	mkdirSync(path.join(modules, '@scope', 'name'), { recursive: true });
+	writeFileSync(path.join(modules, '@scope', 'name', 'index.js'), 'name\n');
+	writeFileSync(path.join(modules, '.package-lock.json'), '{}\n');
+	mkdirSync(path.join(modules, '.bin'));
+	symlinkSync('../pkg/tool.js', path.join(modules, '.bin', 'tool'));
+	mkdirSync(path.join(modules, '.cache'));
+	mkdirSync(path.join(modules, '.vite'));
+	return modules;
+}
+
+/** Writes `<shared tree>/.claude/settings.local.json` holding exactly `text`. */
+export function writeLocalSettings(repo: TempRepo, text: string): void {
+	mkdirSync(path.join(repo.worktree, '.claude'), { recursive: true });
+	writeFileSync(
+		path.join(repo.worktree, '.claude', 'settings.local.json'),
+		text,
+	);
+}
+
+/** Writes the executable hook `name` holding `body` into `core.hooksPath`. */
+export function writeHook(repo: TempRepo, name: string, body: string): void {
+	const hook = path.join(repo.hooks, name);
+	writeFileSync(hook, `#!/bin/sh\n${body}\n`);
+	chmodSync(hook, 0o755);
 }
 
 /**

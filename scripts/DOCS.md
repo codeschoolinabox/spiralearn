@@ -1305,10 +1305,10 @@ path only.
 
 - The only writes are the new branch's ref, git's worktree record in the common
   git directory, and `.worktrees/<branch>/` — git's checkout and the folder of
-  links; removal goes through git alone. No delete of the entries' own, no
-  `--force`, no `git branch` subcommand, no install — each pinned by a test,
-  because the global hooks judge the `npm run` line, never the git calls inside
-  it.
+  links — with `.worktrees/` itself where git makes it; removal goes through git
+  alone. No delete of the entries' own, no `--force`, no `git branch`
+  subcommand, no install — each pinned by a test, because the global hooks judge
+  the `npm run` line, never the git calls inside it.
 - Every refusal is judged before the first write, so a refused command writes
   nothing.
 - Links are never followed: git's removal deletes a link without following it, a
@@ -1317,8 +1317,8 @@ path only.
 - The base is the shared tree's HEAD branch as a full ref and its tip as read,
   never a remote-tracking ref; a name is the README's branch name — a fixed
   character set, not one of git's own names (README), then git's own check.
-- A branch name reaches only git's argv and the printed lines: escaped as every
-  line is, and the path single-quoted for a POSIX shell.
+- A branch name reaches only git's argv and standard input, and the printed
+  lines: escaped as every line is, and the path single-quoted for a POSIX shell.
 - Exit codes keep the house split: 2 could not run or stopped part-way, 3
   refused; set, never forced, so output drains.
 - Synchronous; no signal handlers, lock or time limit — stated limits.

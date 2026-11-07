@@ -21,7 +21,7 @@ repo. Nothing here ships with the Docusaurus site build.
 | `pre-push.mjs`              | Pre-push hook: refuses a push of anything but HEAD, then runs the CI dry run, or ci.yml's blocking steps on the working tree                                             | `npm run hook:pre-push` (`.husky/pre-push`, not yet in the tree, will run it) |
 | `check-merge.mjs`           | Merge check: refuses a branch whose merge would commit a tree its steps did not judge, then runs ci.yml's blocking steps on its worktree                                 | `npm run check:merge -- <base>`                                               |
 | `make-worktree.mjs`         | Agent worktrees: makes `.worktrees/<branch>` from the shared tree's branch, with a folder of links for `node_modules/`                                                   | `npm run worktree:make -- <branch>`                                           |
-| `remove-worktree.mjs`       | Agent worktrees: removes a clean, merged agent worktree, links unlinked first, never `--force`; the branch stays                                                         | `npm run worktree:remove -- <branch>`                                         |
+| `remove-worktree.mjs`       | Agent worktrees: removes a clean, merged agent worktree, never `--force`; the branch stays                                                                               | `npm run worktree:remove -- <branch>`                                         |
 | `pre-push-coverage.mjs`     | Push coverage check: lists each commit a push would carry that the human must see: unreadable settings lines, merges, trigger hits at `off`, every `diff` or `trace` one | `npm run check:push-coverage`                                                 |
 | `context-gauge.mjs`         | Context gauge: a UserPromptSubmit hook's command that prints the handoff notice once the session's context size reaches its bound, 400,000 tokens                        | `npm run context:gauge` (by hand; the hook's registration runs `node`)        |
 
@@ -1572,14 +1572,15 @@ the human has instructed it in the current conversation. Sketch:
 - Reads git through plumbing and `git status` without its optional lock, every
   call with the file-system monitor off and replace refs ignored, without the
   variables `git rev-parse --local-env-vars` lists, as the merge check's do. A
-  branch name reaches only git's argv and the printed lines. Reads the shared
-  install's listing and, for a notice only, the shared tree's
+  branch name reaches only git's argv and standard input, and the printed lines.
+  Reads the shared install's listing and, for a notice only, the shared tree's
   `.claude/settings.local.json`.
 - Writes only the new branch's ref, git's worktree record in the common git
-  directory, and `.worktrees/<branch>/` — git's checkout and the folder of
-  links; removes only through git. Never `--force`, never a `git branch`
-  subcommand, never a delete of its own, never an install: the global hooks see
-  only `npm run`, so each of these is a test (§ Tests).
+  directory, and `.worktrees/<branch>/` — git's checkout and the folder of links
+  — with `.worktrees/` itself where git makes it; removes only through git.
+  Never `--force`, never a `git branch` subcommand, never a delete of its own,
+  never an install: the global hooks see only `npm run`, so each of these is a
+  test (§ Tests).
 - Make prints a notice where the governance exclude is missing.
 
 ### Output
@@ -1641,6 +1642,11 @@ check).
   links into the shared install — is unmeasured.
 - No signal handlers, lock or time limit: a change between Inspect and git's
   removal ends at git's own refusal, exit 2.
+- Make's `worktree add` call runs the `post-checkout` hook git's configuration
+  names in the new agent worktree, before its folder of links exists, as git
+  does [measured 2026-11-06, git 2.50.1]: what the hook writes is the hook's,
+  outside [§ Boundary](#boundary), and a hook that exits non-zero stops the make
+  part-way, exit 2. The commands never turn the hooks off.
 - The repository's lint, format, type, unit-test and governance checks do not
   reach `.worktrees/` [measured 2026-11-05]; `/usr/bin/grep -r` and `find` do,
   and Stryker's sandbox copy is read, unmeasured, to include it.

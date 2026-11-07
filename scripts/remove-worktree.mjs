@@ -53,7 +53,9 @@
  *   A git call that fails — a non-zero exit it does not name above, or a
  *   signal — fails closed: exit 2, its cause `git <its arguments after
  *   `--no-replace-objects -c core.fsmonitor=false`, joined by spaces> failed:
- *   <the first line of its stderr>`.
+ *   <the first line of its stderr>`, or, where that line is empty,
+ *   `exit status <its exit status>` (for a signal, `signal <its name>`; for a
+ *   git that could not be started, the error's message).
  * - **Judge** — `judgeRemoveFacts(facts)`; refused → every refusal printed,
  *   exit 3.
  * - **Remove** — `git worktree remove .worktrees/<branch>`, never `--force`;

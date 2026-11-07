@@ -296,6 +296,44 @@ describe('the remove command against throwaway repositories', () => {
 		);
 
 		it(
+			'a status listing longer than 1 MiB → unclean, not a failed call',
+			() => {
+				const repo = sharedTree();
+				addAgentWorktree(repo, 'x');
+				const listingFile = path.join(repo.root, 'long-status');
+				// WHY short names: the refusal names every path, and the helper that
+				// runs the entry captures at most 1 MiB; at 8 bytes a record and 6 a
+				// printed path, the listing passes 1 MiB while the refusal stays under it.
+				writeFileSync(
+					listingFile,
+					Array.from(
+						{ length: 135_000 },
+						(_unused, index) => `?? ${index.toString(36).padStart(4, '0')}\0`,
+					).join(''),
+				);
+				const result = remove(
+					repo,
+					['x'],
+					repo.worktree,
+					gitShim(
+						repo,
+						`case " $* " in *" status "*) cat '${listingFile}'; exit 0 ;; esac`,
+					),
+				);
+				expect(result.status).toBe(3);
+				expect(refusalKinds(result.stdout)).toEqual(['unclean']);
+				expect(result.stdout).toContain(
+					`remove-worktree: refused (unclean): uncommitted in .worktrees/x: 0000, 0001, `,
+				);
+				expect(result.stderr).toBe('');
+				expect(existsSync(path.join(repo.worktree, '.worktrees', 'x'))).toBe(
+					true,
+				);
+			},
+			TIMEOUT,
+		);
+
+		it(
 			'the branch adds a commit the base lacks → not-merged',
 			() => {
 				const repo = sharedTree();

@@ -35,7 +35,8 @@
  *     `readRegisteredWorktree(<stdout>, topLevel, branch)` of
  *     `git worktree list --porcelain -z`.
  *   - `folderExists` — the file system's own entry at `<path>`, read without
- *     following a link (`lstat`), is a directory; `false` where there is none.
+ *     following a link (`lstat`), is a directory; `false` where there is none
+ *     (`ENOENT`); any other error is one it did not expect.
  *   - `uncleanPaths` — where `isRegistered` and `folderExists` are both
  *     `true`, `parseStatusPaths` of `git --no-optional-locks status
  *     --porcelain=v1 -z --untracked-files=all --ignore-submodules=none
@@ -100,6 +101,10 @@ const LINE_PREFIX = 'remove-worktree: ';
 
 // What every git call but the one that lists the local variables starts with.
 const GIT_OPTIONS = ['--no-replace-objects', '-c', 'core.fsmonitor=false'];
+
+// WHY large: a git call's output is captured whole, and spawnSync's default
+// buffer would end a long `git status` listing as a failed call.
+const MAX_BUFFER = 256 * 1024 * 1024;
 
 main();
 
@@ -310,6 +315,7 @@ function spawnGit(argv, described, session, okStatuses) {
 		cwd: session.cwd,
 		env: session.environment,
 		encoding: 'utf8',
+		maxBuffer: MAX_BUFFER,
 	});
 	if (result.status === null || !okStatuses.includes(result.status)) {
 		const stderrLine = firstLine(result.stderr ?? '');

@@ -456,6 +456,27 @@ describe.skip('the remove command against throwaway repositories', () => {
 			},
 			TIMEOUT,
 		);
+
+		it(
+			'a replace ref grafting the branch into the base → ignored, not-merged',
+			() => {
+				const repo = sharedTree();
+				const worktree = addAgentWorktree(repo, 'x');
+				commitIn(repo, worktree, 'b.txt', 'b\n');
+				const tree = revParse(repo, 'refs/heads/main^{tree}');
+				const fake = runGit(repo, [
+					'commit-tree',
+					'-p',
+					revParse(repo, 'refs/heads/x'),
+					'-m',
+					'fake',
+					tree,
+				]).stdout.trim();
+				runGit(repo, ['replace', revParse(repo, 'refs/heads/main'), fake]);
+				expectRefused(repo, ['x'], ['not-merged']);
+			},
+			TIMEOUT,
+		);
 	});
 });
 

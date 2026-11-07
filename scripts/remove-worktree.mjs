@@ -60,8 +60,7 @@
  *   exit 3.
  * - **Remove** — `git worktree remove .worktrees/<branch>`, never `--force`;
  *   git refusing it is a failed call as above, exit 2 (the same fail-closed
- *   call the outside-a-repository case pins; no test makes git refuse a
- *   removal the judgement let through).
+ *   call; a git found by `PATH` that refuses the removal pins it).
  * - **Report** — on stdout, `remove-worktree: removed <quoted path>`, the
  *   path quoted for a POSIX shell: wrapped in `'`, each `'` inside it written
  *   `'\''`; then `remove-worktree: branch <branch> left in place`; exit 0.
@@ -76,4 +75,295 @@
  * @remarks No Stryker: I/O glue.
  */
 
-throw new Error('remove worktree: not implemented');
+import { spawnSync } from 'node:child_process';
+import { lstatSync } from 'node:fs';
+
+import parseStatusPaths from './lib/check-merge/parse-status-paths.mjs';
+import isolateGitEnvironment from './lib/ci-act/isolate-git-environment.mjs';
+import escapeText from './lib/shared/escape-text.mjs';
+import judgeRemoveFacts from './lib/worktree/judge-remove-facts.mjs';
+import parseWorktreeArguments from './lib/worktree/parse-worktree-arguments.mjs';
+import readRegisteredWorktree from './lib/worktree/read-registered-worktree.mjs';
+
+/**
+ * @typedef {import('./lib/worktree/types.mjs').RemoveFacts} RemoveFacts
+ * @typedef {import('./lib/worktree/types.mjs').WorktreeExitCode} WorktreeExitCode
+ * @typedef {import('./lib/worktree/types.mjs').WorktreeRefusal} WorktreeRefusal
+ *
+ * @typedef {object} GitSession Where and in what environment git calls run.
+ * @property {string | undefined} cwd The working directory; `undefined` is the
+ *   process's own.
+ * @property {Readonly<Record<string, string | undefined>>} environment
+ */
+
+const LINE_PREFIX = 'remove-worktree: ';
+
+// What every git call but the one that lists the local variables starts with.
+const GIT_OPTIONS = ['--no-replace-objects', '-c', 'core.fsmonitor=false'];
+
+main();
+
+function main() {
+	try {
+		process.exitCode = run();
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error);
+		process.stderr.write(printedLine(`could not run: ${firstLine(message)}`));
+		process.exitCode = 2;
+	}
+}
+
+/** @returns {WorktreeExitCode} 0 or 3; exit 2 is a thrown error. */
+function run() {
+	const invocation = parseWorktreeArguments(process.argv.slice(2));
+	if (!invocation.ok) {
+		return refuse([invocation.refusal]);
+	}
+	const { branch } = invocation.invocation;
+
+	const environment = isolateGitEnvironment(
+		process.env,
+		readLocalVariableNames(),
+	);
+	const topLevel = firstLine(
+		runGit(['rev-parse', '--show-toplevel'], { cwd: undefined, environment })
+			.stdout,
+	);
+	const session = { cwd: topLevel, environment };
+
+	const judgement = judgeRemoveFacts(inspect(branch, topLevel, session));
+	if (judgement.kind === 'refused') {
+		return refuse(judgement.refusals);
+	}
+
+	runGit(['worktree', 'remove', `.worktrees/${branch}`], session);
+
+	process.stdout.write(
+		printedLine(
+			`removed ${quoteForShell(`${topLevel}/.worktrees/${branch}`)}`,
+		) + printedLine(`branch ${branch} left in place`),
+	);
+	return 0;
+}
+
+/**
+ * @param {string} branch
+ * @param {string} topLevel
+ * @param {GitSession} session
+ * @returns {RemoveFacts}
+ */
+function inspect(branch, topLevel, session) {
+	const worktreePath = `${topLevel}/.worktrees/${branch}`;
+
+	const isValidName = readIsValidName(branch, session);
+	const baseRef = readBaseRef(session);
+	const registered = readRegisteredWorktree(
+		runGit(['worktree', 'list', '--porcelain', '-z'], session).stdout,
+		topLevel,
+		branch,
+	);
+	const folderExists = isDirectory(worktreePath);
+	const uncleanPaths =
+		registered.isRegistered && folderExists
+			? readUncleanPaths({ ...session, cwd: worktreePath })
+			: [];
+	const isMerged = readIsMerged(branch, baseRef, session);
+
+	return {
+		branch,
+		isValidName,
+		topLevel,
+		baseRef,
+		...registered,
+		folderExists,
+		uncleanPaths,
+		isMerged,
+	};
+}
+
+/** @returns {string[]} The variables git treats as repository-local. */
+function readLocalVariableNames() {
+	return spawnGit(
+		['rev-parse', '--local-env-vars'],
+		['rev-parse', '--local-env-vars'],
+		{ cwd: undefined, environment: process.env },
+		[0],
+	)
+		.stdout.split(/\s+/)
+		.filter((name) => name !== '');
+}
+
+/**
+ * @param {string} branch
+ * @param {GitSession} session
+ * @returns {boolean}
+ */
+function readIsValidName(branch, session) {
+	const result = runGit(
+		['check-ref-format', '--branch', branch],
+		session,
+		[0, 128],
+	);
+	return result.status === 0 && firstLine(result.stdout) === branch;
+}
+
+/**
+ * @param {GitSession} session
+ * @returns {string | null}
+ */
+function readBaseRef(session) {
+	const result = runGit(['symbolic-ref', '-q', 'HEAD'], session, [0, 1]);
+	return result.status === 0 ? firstLine(result.stdout) : null;
+}
+
+/**
+ * @param {GitSession} worktreeSession
+ * @returns {string[]}
+ */
+function readUncleanPaths(worktreeSession) {
+	return parseStatusPaths(
+		runGit(
+			[
+				'--no-optional-locks',
+				'status',
+				'--porcelain=v1',
+				'-z',
+				'--untracked-files=all',
+				'--ignore-submodules=none',
+				'--no-renames',
+			],
+			worktreeSession,
+		).stdout,
+	);
+}
+
+/**
+ * @param {string} branch
+ * @param {string | null} baseRef
+ * @param {GitSession} session
+ * @returns {boolean | null}
+ */
+function readIsMerged(branch, baseRef, session) {
+	const records = runGit(
+		['for-each-ref', '--format=%(refname)%00%(objectname)', 'refs/heads/'],
+		session,
+	)
+		.stdout.split('\n')
+		.filter((record) => record !== '')
+		.map((record) => record.split('\0'));
+	const baseTip = baseRef === null ? undefined : tipOf(records, baseRef);
+	const branchTip = tipOf(records, `refs/heads/${branch}`);
+	if (baseTip === undefined || branchTip === undefined) {
+		return null;
+	}
+	return (
+		runGit(['merge-base', '--is-ancestor', branchTip, baseTip], session, [0, 1])
+			.status === 0
+	);
+}
+
+/**
+ * @param {string[][]} records Each `[ref name, object name]`.
+ * @param {string} ref
+ * @returns {string | undefined}
+ */
+function tipOf(records, ref) {
+	return records.find(([name]) => name === ref)?.[1];
+}
+
+/**
+ * @param {string} target
+ * @returns {boolean} Whether the entry itself, not followed if a link, is a folder.
+ */
+function isDirectory(target) {
+	try {
+		return lstatSync(target).isDirectory();
+	} catch (error) {
+		if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+			return false;
+		}
+		throw error;
+	}
+}
+
+/**
+ * @param {string[]} args Git's arguments after its fixed options.
+ * @param {GitSession} session
+ * @param {number[]} [okStatuses] The exit statuses that are not a failure.
+ */
+function runGit(args, session, okStatuses = [0]) {
+	return spawnGit([...GIT_OPTIONS, ...args], args, session, okStatuses);
+}
+
+/**
+ * Runs git by argument list, found by `PATH`, its output captured; throws the
+ * failed call's cause where it exits with a status outside `okStatuses`, is
+ * killed by a signal or cannot be started.
+ *
+ * @param {string[]} argv
+ * @param {string[]} described The arguments the cause names.
+ * @param {GitSession} session
+ * @param {number[]} okStatuses
+ */
+function spawnGit(argv, described, session, okStatuses) {
+	const result = spawnSync('git', argv, {
+		cwd: session.cwd,
+		env: session.environment,
+		encoding: 'utf8',
+	});
+	if (result.status === null || !okStatuses.includes(result.status)) {
+		const stderrLine = firstLine(result.stderr ?? '');
+		const cause =
+			stderrLine !== ''
+				? stderrLine
+				: result.signal !== null
+					? `signal ${result.signal}`
+					: (result.error?.message ?? `exit status ${result.status}`);
+		throw new Error(`git ${described.join(' ')} failed: ${cause}`);
+	}
+	return result;
+}
+
+/**
+ * @param {readonly WorktreeRefusal[]} refusals
+ * @returns {3}
+ */
+function refuse(refusals) {
+	process.stdout.write(refusals.flatMap(printRefusal).join(''));
+	return 3;
+}
+
+/**
+ * @param {WorktreeRefusal} refusal
+ * @returns {string[]}
+ */
+function printRefusal(refusal) {
+	return [
+		printedLine(`refused (${refusal.kind}): ${refusal.failure}`),
+		printedLine(`  fix: ${refusal.fix}`),
+	];
+}
+
+/**
+ * @param {string} text
+ * @returns {string} One printed line: prefixed, escaped whole, line-fed.
+ */
+function printedLine(text) {
+	return `${escapeText(`${LINE_PREFIX}${text}`)}\n`;
+}
+
+/**
+ * @param {string} text
+ * @returns {string}
+ */
+function firstLine(text) {
+	return text.split('\n')[0];
+}
+
+/**
+ * @param {string} text
+ * @returns {string} The text wrapped in `'` for a POSIX shell.
+ */
+function quoteForShell(text) {
+	return `'${text.replaceAll("'", "'\\''")}'`;
+}

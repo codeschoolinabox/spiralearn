@@ -38,7 +38,7 @@ afterEach(() => {
 	repos.splice(0).forEach(removeTempRepo);
 });
 
-describe.skip('the remove command against throwaway repositories', () => {
+describe('the remove command against throwaway repositories', () => {
 	describe('removed (exit 0)', () => {
 		it(
 			'a merged, clean, unlocked agent worktree → exit 0, its registration and folder gone, its branch kept',
@@ -339,6 +339,114 @@ describe.skip('the remove command against throwaway repositories', () => {
 			},
 			TIMEOUT,
 		);
+
+		it(
+			'a git found by PATH that refuses the removal with an empty first stderr line → exit 2, the cause its exit status',
+			() => {
+				const repo = sharedTree();
+				addAgentWorktree(repo, 'x');
+				const refusingBin = path.join(repo.root, 'refusing-bin');
+				mkdirSync(refusingBin);
+				writeFileSync(
+					path.join(refusingBin, 'git'),
+					[
+						'#!/bin/sh',
+						`case " $* " in *" worktree remove "*) printf '\\nsaid no\\n' >&2; exit 1 ;; esac`,
+						`exec '${repo.root}/shims/git' "$@"`,
+						'',
+					].join('\n'),
+					{ mode: 0o755 },
+				);
+				const result = remove(repo, ['x'], repo.worktree, {
+					PATH: `${refusingBin}${path.delimiter}${shimPath(repo)}`,
+				});
+				expect(result.status).toBe(2);
+				expect(result.stdout).toBe('');
+				expect(result.stderr).toBe(
+					'remove-worktree: could not run: git worktree remove .worktrees/x failed: exit status 1\n',
+				);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a git killed by a signal while listing the status → exit 2, the cause its signal, the worktree kept',
+			() => {
+				const repo = sharedTree();
+				const worktree = addAgentWorktree(repo, 'x');
+				writeFileSync(path.join(worktree, 'new.txt'), 'n\n');
+				const result = remove(
+					repo,
+					['x'],
+					repo.worktree,
+					gitShim(repo, `case " $* " in *" status "*) kill -KILL $$ ;; esac`),
+				);
+				expect(result.status).toBe(2);
+				expect(result.stdout).toBe('');
+				expect(result.stderr).toBe(
+					'remove-worktree: could not run: git --no-optional-locks status --porcelain=v1 -z --untracked-files=all --ignore-submodules=none --no-renames failed: signal SIGKILL\n',
+				);
+				expect(existsSync(path.join(worktree, 'new.txt'))).toBe(true);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'no git on PATH → exit 2, the cause the error of the git that could not be started',
+			() => {
+				const repo = sharedTree();
+				addAgentWorktree(repo, 'x');
+				const emptyBin = path.join(repo.root, 'empty-bin');
+				mkdirSync(emptyBin);
+				const result = remove(repo, ['x'], repo.worktree, { PATH: emptyBin });
+				expect(result.status).toBe(2);
+				expect(result.stdout).toBe('');
+				expect(result.stderr).toBe(
+					'remove-worktree: could not run: git rev-parse --local-env-vars failed: spawnSync git ENOENT\n',
+				);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'git exiting 128 on the merge test → exit 2, the cause its first stderr line, the worktree kept',
+			() => {
+				const repo = sharedTree();
+				const worktree = addAgentWorktree(repo, 'x');
+				const result = remove(
+					repo,
+					['x'],
+					repo.worktree,
+					gitShim(
+						repo,
+						`case " $* " in *" merge-base "*) echo 'fatal: boom' >&2; exit 128 ;; esac`,
+					),
+				);
+				expect(result.status).toBe(2);
+				expect(result.stdout).toBe('');
+				expect(result.stderr).toMatch(
+					/^remove-worktree: could not run: git merge-base --is-ancestor [0-9a-f]+ [0-9a-f]+ failed: fatal: boom\n$/,
+				);
+				expect(existsSync(worktree)).toBe(true);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'.worktrees a regular file → exit 2, the cause the file system error, not a worktree folder gone',
+			() => {
+				const repo = sharedTree();
+				runGit(repo, ['branch', 'x']);
+				writeFileSync(path.join(repo.worktree, '.worktrees'), 'f\n');
+				const result = remove(repo, ['x']);
+				expect(result.status).toBe(2);
+				expect(result.stdout).toBe('');
+				expect(result.stderr).toMatch(
+					/^remove-worktree: could not run: ENOTDIR/,
+				);
+			},
+			TIMEOUT,
+		);
 	});
 
 	describe('never', () => {
@@ -477,6 +585,19 @@ describe.skip('the remove command against throwaway repositories', () => {
 			},
 			TIMEOUT,
 		);
+
+		it(
+			'status.showUntrackedFiles=no in the configuration, an untracked file in the worktree → unclean, the file kept',
+			() => {
+				const repo = sharedTree();
+				const worktree = addAgentWorktree(repo, 'x');
+				runGit(repo, ['config', 'status.showUntrackedFiles', 'no']);
+				writeFileSync(path.join(worktree, 'precious.txt'), 'p\n');
+				expectRefused(repo, ['x'], ['unclean']);
+				expect(existsSync(path.join(worktree, 'precious.txt'))).toBe(true);
+			},
+			TIMEOUT,
+		);
 	});
 });
 
@@ -499,6 +620,21 @@ function remove(
 		LC_ALL: 'C',
 		...extraEnv,
 	});
+}
+
+/**
+ * An environment whose `PATH` finds a `git` that runs `line` first, then the
+ * recording shim.
+ */
+function gitShim(repo: TempRepo, line: string): Record<string, string> {
+	const bin = path.join(repo.root, 'fake-bin');
+	mkdirSync(bin);
+	writeFileSync(
+		path.join(bin, 'git'),
+		['#!/bin/sh', line, `exec '${repo.root}/shims/git' "$@"`, ''].join('\n'),
+		{ mode: 0o755 },
+	);
+	return { PATH: `${bin}${path.delimiter}${shimPath(repo)}` };
 }
 
 /** Runs the command, expects exit 3 with exactly these refusals, in order, and nothing changed. */

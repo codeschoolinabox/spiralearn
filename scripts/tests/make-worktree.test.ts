@@ -52,7 +52,7 @@ afterEach(() => {
 	repos.splice(0).forEach(removeTempRepo);
 });
 
-describe.skip('the make command against throwaway repositories', () => {
+describe('the make command against throwaway repositories', () => {
 	describe('made (exit 0)', () => {
 		it(
 			"a shared tree on main with an install → registered at .worktrees/x on refs/heads/x at the base's tip, with no upstream",
@@ -135,6 +135,29 @@ describe.skip('the make command against throwaway repositories', () => {
 		);
 
 		it(
+			'the ignore rule is asked of git once: check-ignore -v -z --stdin, with no path argument',
+			() => {
+				const repo = sharedTree();
+				make(repo, ['x']);
+				const ignoreCalls = gitCalls(repo).filter(
+					(call) => subcommandOf(call.argv) === 'check-ignore',
+				);
+				expect(ignoreCalls.map((call) => call.argv)).toEqual([
+					[
+						'--no-replace-objects',
+						'-c',
+						'core.fsmonitor=false',
+						'check-ignore',
+						'-v',
+						'-z',
+						'--stdin',
+					],
+				]);
+			},
+			TIMEOUT,
+		);
+
+		it(
 			'prints the made path, quoted, the branch, the base and its tip, then the notice; nothing on stderr',
 			() => {
 				const repo = sharedTree();
@@ -191,6 +214,28 @@ describe.skip('the make command against throwaway repositories', () => {
 		);
 
 		it(
+			"run from a subfolder → each linked entry's target is <top>/node_modules/<entry>, not the current folder's",
+			() => {
+				const repo = sharedTree();
+				const sub = path.join(repo.worktree, 'sub');
+				mkdirSync(sub);
+				make(repo, ['x'], sub);
+				expect(
+					readlinkSync(
+						path.join(
+							topLevelOf(repo),
+							'.worktrees',
+							'x',
+							'node_modules',
+							'pkg',
+						),
+					),
+				).toBe(path.join(topLevelOf(repo), 'node_modules', 'pkg'));
+			},
+			TIMEOUT,
+		);
+
+		it(
 			'run from a subfolder, the exclude in place → the made line names <top>/.worktrees/x, and no notice',
 			() => {
 				const repo = sharedTree();
@@ -218,7 +263,7 @@ describe.skip('the make command against throwaway repositories', () => {
 		);
 
 		it(
-			"the shared tree's post-checkout hook → run once, in the new worktree, before its folder of links",
+			"the post-checkout hook git's configuration names → run once, in the new worktree, before its folder of links",
 			() => {
 				const repo = sharedTree();
 				const log = path.join(repo.root, 'post-checkout.log');
@@ -352,6 +397,21 @@ describe.skip('the make command against throwaway repositories', () => {
 				const repo = sharedTree();
 				runGit(repo, ['branch', 'x']);
 				expectRefused(repo, ['x'], ['branch-exists']);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a branch named x → exactly two lines on stdout, the failure and its fix, and nothing on stderr',
+			() => {
+				const repo = sharedTree();
+				runGit(repo, ['branch', 'x']);
+				const result = make(repo, ['x']);
+				expect(result.stdout).toBe(
+					'make-worktree: refused (branch-exists): a branch named x exists\n' +
+						'make-worktree:   fix: choose another branch name: an existing branch is never reused\n',
+				);
+				expect(result.stderr).toBe('');
 			},
 			TIMEOUT,
 		);
@@ -519,6 +579,67 @@ describe.skip('the make command against throwaway repositories', () => {
 		);
 
 		it(
+			'a post-checkout hook writing an empty line, then text, to stderr and exiting 1 → the cause names the exit status, not the text',
+			() => {
+				const repo = sharedTree();
+				const tip = revParse(repo, 'refs/heads/main');
+				writeHook(repo, 'post-checkout', "printf '\\nsecond\\n' >&2; exit 1");
+				expect(make(repo, ['x']).stderr).toBe(
+					`make-worktree: could not run: git worktree add --quiet --no-track -b x .worktrees/x ${tip} failed: exit status 1\n`,
+				);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'no git on the PATH → exit 2, the first call named with the spawn error',
+			() => {
+				const repo = sharedTree();
+				const empty = path.join(repo.root, 'empty-bin');
+				mkdirSync(empty);
+				const result = make(repo, ['x'], repo.worktree, { PATH: empty });
+				expect(result.status).toBe(2);
+				expect(result.stdout).toBe('');
+				expect(result.stderr).toBe(
+					'make-worktree: could not run: git rev-parse --local-env-vars failed: spawnSync git ENOENT\n',
+				);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a git that exits 7 writing fatal: boom to stderr → exit 2, the first call named with that line',
+			() => {
+				const repo = sharedTree();
+				const result = make(repo, ['x'], repo.worktree, {
+					PATH: fakeGit(repo, "echo 'fatal: boom' >&2; exit 7"),
+				});
+				expect(result.status).toBe(2);
+				expect(result.stdout).toBe('');
+				expect(result.stderr).toBe(
+					'make-worktree: could not run: git rev-parse --local-env-vars failed: fatal: boom\n',
+				);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a git killed by SIGTERM → exit 2, the first call named with the signal',
+			() => {
+				const repo = sharedTree();
+				const result = make(repo, ['x'], repo.worktree, {
+					PATH: fakeGit(repo, 'kill -TERM $$'),
+				});
+				expect(result.status).toBe(2);
+				expect(result.stdout).toBe('');
+				expect(result.stderr).toBe(
+					'make-worktree: could not run: git rev-parse --local-env-vars failed: signal SIGTERM\n',
+				);
+			},
+			TIMEOUT,
+		);
+
+		it(
 			'.worktrees a regular file → exit 2, the error named, nothing made',
 			() => {
 				const repo = sharedTree();
@@ -618,6 +739,19 @@ describe.skip('the make command against throwaway repositories', () => {
 	});
 
 	describe('never', () => {
+		it(
+			'the first git call is rev-parse --local-env-vars, with no option before rev-parse',
+			() => {
+				const repo = sharedTree();
+				make(repo, ['x']);
+				expect(gitCalls(repo)[0].argv).toEqual([
+					'rev-parse',
+					'--local-env-vars',
+				]);
+			},
+			TIMEOUT,
+		);
+
 		it(
 			'across a make and a refusal, no git call carries --force or -f, or the branch subcommand',
 			() => {
@@ -762,6 +896,14 @@ function make(
 		LC_ALL: 'C',
 		...extraEnv,
 	});
+}
+
+/** A `PATH` holding only a `git` that runs `body`, under the temp root. */
+function fakeGit(repo: TempRepo, body: string): string {
+	const bin = path.join(repo.root, 'fake-bin');
+	mkdirSync(bin);
+	writeFileSync(path.join(bin, 'git'), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
+	return bin;
 }
 
 /** Runs the command, expects exit 3 with exactly these refusals, in order, and nothing changed. */

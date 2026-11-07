@@ -107,4 +107,454 @@
  * @remarks No Stryker: I/O glue.
  */
 
-throw new Error('make worktree: not implemented');
+import { spawnSync } from 'node:child_process';
+import {
+	lstatSync,
+	mkdirSync,
+	readdirSync,
+	readFileSync,
+	readlinkSync,
+	symlinkSync,
+} from 'node:fs';
+import path from 'node:path';
+import process from 'node:process';
+import isolateGitEnvironment from './lib/ci-act/isolate-git-environment.mjs';
+import judgeMakeFacts from './lib/worktree/judge-make-facts.mjs';
+import parseWorktreeArguments from './lib/worktree/parse-worktree-arguments.mjs';
+import planModuleLinks from './lib/worktree/plan-module-links.mjs';
+import escapeText from './lib/shared/escape-text.mjs';
+
+/** @typedef {import('./lib/worktree/types.mjs').MakeFacts} MakeFacts */
+/** @typedef {import('./lib/worktree/types.mjs').WorktreeRefusal} WorktreeRefusal */
+/** @typedef {import('./lib/worktree/types.mjs').WorktreeExitCode} WorktreeExitCode */
+/**
+ * @typedef {object} GitContext Where and under what environment every git call
+ *   runs.
+ * @property {string | undefined} cwd The shared tree's top level; `undefined`
+ *   only for the call that finds it.
+ * @property {Record<string, string | undefined>} environment The inherited
+ *   environment less git's repository-local variables.
+ */
+
+// WHY above the call: an entry runs at load, and a const read by a function
+// it calls must already be initialised.
+const GIT_PREFIX = Object.freeze([
+	'--no-replace-objects',
+	'-c',
+	'core.fsmonitor=false',
+]);
+
+// WHY large: a git call's output is captured whole, and spawnSync's default
+// buffer would end a big listing as a failed call.
+const MAX_BUFFER = 256 * 1024 * 1024;
+
+// WHY two parts: this file's header comment names the glob, and a JSDoc cannot
+// hold the two characters that close it.
+const GOVERNANCE_EXCLUDE = '**' + '/.worktrees/**';
+
+main();
+
+function main() {
+	try {
+		process.exitCode = runMake(process.argv.slice(2));
+	} catch (error) {
+		printCouldNotRun(error);
+		process.exitCode = 2;
+	}
+}
+
+/**
+ * @param {readonly string[]} args
+ * @returns {WorktreeExitCode}
+ */
+function runMake(args) {
+	const invocation = parseWorktreeArguments(args);
+	if (!invocation.ok) {
+		return printRefused([invocation.refusal]);
+	}
+	const { branch } = invocation.invocation;
+
+	const environment = isolateGitEnvironment(
+		process.env,
+		readLocalVariableNames(),
+	);
+	const topLevel = readTopLevel(environment);
+	const facts = readMakeFacts(branch, topLevel, { cwd: topLevel, environment });
+
+	const judgement = judgeMakeFacts(facts);
+	if (judgement.kind === 'refused') {
+		return printRefused(judgement.refusals);
+	}
+
+	const worktreePath = worktreePathOf(topLevel, branch);
+	makeWorktree(facts, worktreePath, { cwd: topLevel, environment });
+
+	printLine(`made ${quoteForShell(worktreePath)}`);
+	printLine(`branch ${branch}, from ${facts.baseRef} at ${facts.baseSha}`);
+	judgement.notices.forEach(printLine);
+	return 0;
+}
+
+/**
+ * The names git treats as repository-local, read bare: no option before
+ * `rev-parse`, and the environment as inherited, since this is what builds the
+ * isolated one.
+ *
+ * @returns {string[]}
+ */
+function readLocalVariableNames() {
+	const args = ['rev-parse', '--local-env-vars'];
+	const result = spawnSync('git', args, {
+		encoding: 'utf8',
+		maxBuffer: MAX_BUFFER,
+	});
+	assertGitStatus(result, args, [0]);
+	return result.stdout.split(/\s+/).filter((name) => name !== '');
+}
+
+/**
+ * @param {Record<string, string | undefined>} environment
+ * @returns {string}
+ */
+function readTopLevel(environment) {
+	const { stdout } = runGit(['rev-parse', '--show-toplevel'], {
+		cwd: undefined,
+		environment,
+	});
+	return firstLine(stdout);
+}
+
+/**
+ * @param {string} branch
+ * @param {string} topLevel
+ * @param {GitContext} context
+ * @returns {MakeFacts}
+ */
+function readMakeFacts(branch, topLevel, context) {
+	const baseRef = readBaseRef(context);
+	return {
+		branch,
+		isValidName: readIsValidName(branch, context),
+		topLevel,
+		baseRef,
+		baseSha: baseRef === null ? null : readBaseSha(context),
+		ignoreSource: readIgnoreSource(branch, context),
+		branchExists: readBranchExists(branch, context),
+		pathExists: readPathExists(worktreePathOf(topLevel, branch)),
+		baseModuleEntries: readBaseModuleEntries(topLevel),
+		hasExclude: readHasExclude(topLevel),
+	};
+}
+
+/**
+ * @param {string} branch
+ * @param {GitContext} context
+ * @returns {boolean} `false` where git refuses the name; its message, which git
+ *   may translate, is never read.
+ */
+function readIsValidName(branch, context) {
+	const { status, stdout } = runGit(
+		['check-ref-format', '--branch', branch],
+		context,
+		[0, 128],
+	);
+	return status === 0 && firstLine(stdout) === branch;
+}
+
+/**
+ * @param {GitContext} context
+ * @returns {string | null} `null` when HEAD is detached.
+ */
+function readBaseRef(context) {
+	const { status, stdout } = runGit(
+		['symbolic-ref', '-q', 'HEAD'],
+		context,
+		[0, 1],
+	);
+	return status === 0 ? firstLine(stdout) : null;
+}
+
+/**
+ * @param {GitContext} context
+ * @returns {string}
+ */
+function readBaseSha(context) {
+	const { stdout } = runGit(
+		['rev-parse', '--verify', '--end-of-options', 'HEAD^{commit}'],
+		context,
+	);
+	return firstLine(stdout);
+}
+
+/**
+ * @param {string} branch
+ * @param {GitContext} context
+ * @returns {string | null} The file whose rule ignores `.worktrees/<branch>`,
+ *   as git names it; `null` where no rule does, or the rule is a negated one.
+ */
+function readIgnoreSource(branch, context) {
+	const { status, stdout } = runGit(
+		['check-ignore', '-v', '-z', '--stdin'],
+		context,
+		[0, 1],
+		`.worktrees/${branch}\0`,
+	);
+	if (status !== 0) {
+		return null;
+	}
+	const [source, , pattern] = stdout.split('\0');
+	return pattern.startsWith('!') ? null : source;
+}
+
+/**
+ * @param {string} branch
+ * @param {GitContext} context
+ * @returns {boolean} Whether a ref is `refs/heads/<branch>`: a branch is looked
+ *   up by its full ref only.
+ */
+function readBranchExists(branch, context) {
+	const { stdout } = runGit(
+		['for-each-ref', '--format=%(refname)', 'refs/heads/'],
+		context,
+	);
+	return stdout.split('\n').includes(`refs/heads/${branch}`);
+}
+
+/**
+ * @param {string} entryPath
+ * @returns {boolean} Whether anything is there, a dangling link included.
+ */
+function readPathExists(entryPath) {
+	try {
+		lstatSync(entryPath);
+		return true;
+	} catch (error) {
+		if (isMissing(error)) {
+			return false;
+		}
+		throw error;
+	}
+}
+
+/**
+ * @param {string} topLevel
+ * @returns {string[] | null} `null` where the shared tree has no
+ *   `node_modules`.
+ */
+function readBaseModuleEntries(topLevel) {
+	try {
+		return readdirSync(path.join(topLevel, 'node_modules'));
+	} catch (error) {
+		if (isMissing(error)) {
+			return null;
+		}
+		throw error;
+	}
+}
+
+/**
+ * @param {string} topLevel
+ * @returns {boolean} Whether the governance exclude is listed; anything that
+ *   keeps it from being read gives `false`, never a failure.
+ */
+function readHasExclude(topLevel) {
+	try {
+		const settings = JSON.parse(
+			readFileSync(
+				path.join(topLevel, '.claude', 'settings.local.json'),
+				'utf8',
+			),
+		);
+		return (
+			typeof settings === 'object' &&
+			settings !== null &&
+			Array.isArray(settings.claudeMdExcludes) &&
+			settings.claudeMdExcludes.includes(GOVERNANCE_EXCLUDE)
+		);
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * `git worktree add`, then the folder of links by the link plan.
+ *
+ * @param {MakeFacts} facts
+ * @param {string} worktreePath
+ * @param {GitContext} context
+ */
+function makeWorktree(facts, worktreePath, context) {
+	const { branch, topLevel } = facts;
+	runGit(
+		[
+			'worktree',
+			'add',
+			'--quiet',
+			'--no-track',
+			'-b',
+			branch,
+			`.worktrees/${branch}`,
+			/** @type {string} */ (facts.baseSha),
+		],
+		context,
+	);
+
+	const plan = planModuleLinks(
+		/** @type {readonly string[]} */ (facts.baseModuleEntries),
+	);
+	const sharedModules = path.join(topLevel, 'node_modules');
+	const linkedModules = path.join(worktreePath, 'node_modules');
+	mkdirSync(linkedModules);
+	for (const entry of plan.link) {
+		symlinkSync(
+			path.join(sharedModules, entry),
+			path.join(linkedModules, entry),
+		);
+	}
+	for (const entry of plan.copy) {
+		copyAsLinks(
+			path.join(sharedModules, entry),
+			path.join(linkedModules, entry),
+		);
+	}
+}
+
+/**
+ * A folder holding a link for each entry of `sharedFolder`: where the shared
+ * one is a link, with its own target; otherwise with its absolute path.
+ *
+ * @param {string} sharedFolder
+ * @param {string} linkedFolder
+ */
+function copyAsLinks(sharedFolder, linkedFolder) {
+	const names = readdirSync(sharedFolder);
+	mkdirSync(linkedFolder);
+	for (const name of names) {
+		const shared = path.join(sharedFolder, name);
+		symlinkSync(
+			lstatSync(shared).isSymbolicLink() ? readlinkSync(shared) : shared,
+			path.join(linkedFolder, name),
+		);
+	}
+}
+
+/**
+ * @param {string} topLevel
+ * @param {string} branch
+ * @returns {string}
+ */
+function worktreePathOf(topLevel, branch) {
+	return path.join(topLevel, '.worktrees', branch);
+}
+
+/**
+ * @param {readonly string[]} args The arguments after git's own fixed options.
+ * @param {GitContext} context
+ * @param {readonly number[]} [acceptedStatuses] The exit statuses that are
+ *   answers, not failures.
+ * @param {string} [input] What git reads on its standard input.
+ * @returns {{ status: number | null, stdout: string }}
+ */
+function runGit(args, context, acceptedStatuses = [0], input = undefined) {
+	const result = spawnSync('git', [...GIT_PREFIX, ...args], {
+		cwd: context.cwd,
+		env: context.environment,
+		encoding: 'utf8',
+		maxBuffer: MAX_BUFFER,
+		input,
+	});
+	assertGitStatus(result, args, acceptedStatuses);
+	return { status: result.status, stdout: result.stdout };
+}
+
+/**
+ * A git call that fails — a status that is no answer, or a signal — fails
+ * closed.
+ *
+ * @param {import('node:child_process').SpawnSyncReturns<string>} result
+ * @param {readonly string[]} args
+ * @param {readonly number[]} acceptedStatuses
+ */
+function assertGitStatus(result, args, acceptedStatuses) {
+	const isAnswer =
+		result.error === undefined &&
+		result.signal === null &&
+		result.status !== null &&
+		acceptedStatuses.includes(result.status);
+	if (!isAnswer) {
+		throw new Error(`git ${args.join(' ')} failed: ${describeFailure(result)}`);
+	}
+}
+
+/**
+ * @param {import('node:child_process').SpawnSyncReturns<string>} result
+ * @returns {string} The first line of git's stderr; where it wrote none, what
+ *   spawnSync knows.
+ */
+function describeFailure(result) {
+	const stderrLine = firstLine(result.stderr ?? '');
+	if (stderrLine !== '') {
+		return stderrLine;
+	}
+	// WHY the signal first: a call that overflows `maxBuffer` is killed and
+	// returns both its signal and an `ENOBUFS` error; the signal is the cause.
+	if (result.signal !== null) {
+		return `signal ${result.signal}`;
+	}
+	return result.error?.message ?? `exit status ${result.status}`;
+}
+
+/**
+ * @param {unknown} error
+ * @returns {boolean} Whether the file system reported nothing there.
+ */
+function isMissing(error) {
+	return (
+		error instanceof Error &&
+		/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT'
+	);
+}
+
+/**
+ * Quoted for a POSIX shell: wrapped in single quotes, each one inside written
+ * as `'\''`.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function quoteForShell(text) {
+	return `'${text.replaceAll("'", `'\\''`)}'`;
+}
+
+/**
+ * @param {readonly WorktreeRefusal[]} refusals
+ * @returns {3}
+ */
+function printRefused(refusals) {
+	for (const refusal of refusals) {
+		printLine(`refused (${refusal.kind}): ${refusal.failure}`);
+		printLine(`  fix: ${refusal.fix}`);
+	}
+	return 3;
+}
+
+/** @param {string} text */
+function printLine(text) {
+	process.stdout.write(`${escapeText(`make-worktree: ${text}`)}\n`);
+}
+
+/** @param {unknown} error */
+function printCouldNotRun(error) {
+	const message = error instanceof Error ? error.message : String(error);
+	process.stderr.write(
+		`${escapeText(`make-worktree: could not run: ${firstLine(message)}`)}\n`,
+	);
+}
+
+/**
+ * @param {string} text
+ * @returns {string}
+ */
+function firstLine(text) {
+	return text.split('\n')[0];
+}

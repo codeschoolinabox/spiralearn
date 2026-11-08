@@ -21,9 +21,12 @@ delete, stash or commit there, in its files, its index or its object store
 vitest's cache under `node_modules/.vite`, which a vitest run writes — never
 `coverage/` or Stryker's output; never install; never `cd` into it, but in the
 translation rule's subshell, `(cd '<wt>' || exit 1; …)`, for a check in an agent
-worktree (`DEV.md` § Shared-worktree git mechanics); run git status only as
-`git [-C <path>] --no-optional-locks status`, the option before the subcommand.
-You write only under the sandbox root your prompt names,
+worktree (`DEV.md` § Shared-worktree git mechanics) — your Bash starts in the
+folder your session launched in, the shared tree, so a check over its files runs
+there with no `cd`, and over `<wt>`'s only in the subshell [measured 2026-11-07,
+the `cwd` of S10x's subagent transcripts and a spawn's `pwd`]; run git status
+only as `git [-C <path>] --no-optional-locks status`, the option before the
+subcommand. You write only under the sandbox root your prompt names,
 `<the session's scratchpad>/sandbox/<label>/`: `git init` there, run git or node
 there by absolute path or with `-C`, and report every measurement `[measured:]`
 with its command, its output and the sandbox path. A prompt that names no root

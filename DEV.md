@@ -941,12 +941,15 @@ hooks, the merge gate, and the copies, none kept in step — is in
   relative to `<wt>` — a subshell, so its `cd` does not persist, and the one
   `cd` a reviewer runs — never as `<wt>/<path>` from the shared tree, where
   `.worktrees/` is gitignored and prettier passes such a path without judging it
-  [measured 2026-11-07, prettier 3.8.1, a scratch repository]; every edit-tool
-  path is `<wt>/<path>`, and every brief and review prompt names `<wt>`. A bare
-  `HEAD` in a command run from the shared tree names the base, and run under
-  `-C '<wt>'` the branch: the governance's commands keep their `HEAD` and are
-  read through this rule. **The shared-tree class** stays in the shared tree,
-  never under `-C '<wt>'`: `npm run worktree:make` and
+  [measured 2026-11-07, prettier 3.8.1, a scratch repository]; every other path
+  in the repository a tool reads or writes, but for the shared-tree class's —
+  Read, Grep, Glob, Edit and Write, and every shell command but git's and the
+  subshell's, the session's and every spawn's — is `<wt>/<path>`, a path a brief
+  or prompt hands relative to `<wt>` included, and every brief and review prompt
+  names `<wt>`. A bare `HEAD` in a command run from the shared tree names the
+  base, and run under `-C '<wt>'` the branch: the governance's commands keep
+  their `HEAD` and are read through this rule. **The shared-tree class** stays
+  in the shared tree, never under `-C '<wt>'`: `npm run worktree:make` and
   `npm run worktree:remove`, the merge gate and the merge into the base,
   `git branch -d`, `npm run check:push-coverage`, the measured-facts oracle
   (`node scripts/repo-facts.mjs` — run from `<wt>` it lists no agent worktree),
@@ -979,10 +982,12 @@ hooks, the merge gate, and the copies, none kept in step — is in
   `git show --stat -M` elides the leading segments of long paths and prints no
   similarity index, so it cannot evidence a rename. Uncommitted changeset
   members are reviewed in the working tree by pathspec, as the reviewer's own
-  contract already provides. After a base merge, the full review's SHA list is
-  read as `git log --first-parent <make's printed base tip>..<branch tip>` —
-  without `--first-parent` the range lists the absorbed base commits as the
-  session's own — and the `<baseline>..HEAD` fallback becomes
+  contract already provides. After a base merge, the full review's SHA list
+  stays the session's own, as its plan or handoff records it, its base merge
+  commits included — checked against
+  `git log --first-parent <make's printed base tip>..<branch tip>`, which also
+  lists a predecessor session's commits and, without `--first-parent`, the
+  absorbed base commits — and the `<baseline>..HEAD` fallback becomes
   `<base tip>..<branch tip>`. Before a merge, the merging session's full review
   also reads the merged state
   ([the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review));

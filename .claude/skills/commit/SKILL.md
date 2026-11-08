@@ -159,13 +159,14 @@ The keys a settings line can carry, in this order, separated by `·`:
 Merge this repository's branches without squashing: a squash would drop the
 commit bodies that hold its settings lines, and the rulings older bodies hold. A
 merge commit — the base merged into a branch, or a branch into its base — takes
-git's own message (`Merge branch 'refs/heads/<name>' into <base>` [measured
-2026-11-07, git 2.50.1]) and carries no settings line, the one exception to
-every commit carrying one; the push coverage check lists each for the human. A
-settings line in history sets no dial for new work; a `tests: base` in an older
-commit's line is a retired value, read as history — example and property tests
-with coverage, no Stryker — and a `ceremony` key there is a retired key, read as
-history: it named which ARs fired at that commit, by
+git's own message
+(`Merge branch 'refs/heads/<name>' into <the branch merged into>` [measured
+2026-11-07, git 2.50.1, both directions]) and carries no settings line, the one
+exception to every commit carrying one; the push coverage check lists each for
+the human. A settings line in history sets no dial for new work; a `tests: base`
+in an older commit's line is a retired value, read as history — example and
+property tests with coverage, no Stryker — and a `ceremony` key there is a
+retired key, read as history: it named which ARs fired at that commit, by
 [DEV.md § ceremony](../../../DEV.md#ceremony)'s table. The key table above
 defines each value, not its procedure: the lite Phase 0, paths A and B and the
 Phase 0 opt-outs are in

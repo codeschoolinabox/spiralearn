@@ -1006,12 +1006,15 @@ in the repository — its files, its index or its object store, which `git add`,
 under `node_modules/.vite`, which a vitest run writes, and never `coverage/` or
 Stryker's output; it never installs, and never `cd`s into the repository — but
 for the translation rule's subshell, `(cd '<wt>' || exit 1; …)`, for a check in
-an agent worktree, whose `cd` does not persist; a check that would write
-anywhere else is named as not re-run. A vitest run of the git-hook checkers'
-tests also writes temporary repositories under the OS temp directory, so a
-reviewer with no root names the unit run as not re-run. Every measurement it
-reports is `[measured:]`, with its command, its output and its sandbox path. The
-session's end cascade lists the sandbox roots for the human.
+an agent worktree, whose `cd` does not persist; its Bash starts in the folder
+its session launched in, the shared tree, so a check over the shared tree's
+files runs there with no `cd` [measured 2026-11-07, the `cwd` of S10x's subagent
+transcripts and a spawn's `pwd`]; a check that would write anywhere else is
+named as not re-run. A vitest run of the git-hook checkers' tests also writes
+temporary repositories under the OS temp directory, so a reviewer with no root
+names the unit run as not re-run. Every measurement it reports is `[measured:]`,
+with its command, its output and its sandbox path. The session's end cascade
+lists the sandbox roots for the human.
 
 **The prompt.** Beyond [§ Agent Prompt Structure](#agent-prompt-structure) and
 its review's inputs, the prompt names the reviewer's sandbox root, or that it
@@ -1065,10 +1068,11 @@ the full review is also the review of the merged state
 is inside the branch and `check:merge` prints ready, `<base tip>` and
 `<branch tip>` the SHAs on that ready line, pasted into the prompt — never a ref
 name or `HEAD`, which resolve differently in the shared tree and in `<wt>`.
-Beside the SHA list — after a base merge
-`git log --first-parent <make's printed base tip>..<branch tip>`, since without
-`--first-parent` the absorbed base commits list as the session's own — it reads
-`git diff <base tip>..<branch tip>` (valid once
+Beside the SHA list — the session's own, as its plan or handoff records it, base
+merge or not, checked after a base merge against
+`git log --first-parent <make's printed base tip>..<branch tip>`, which also
+lists a predecessor session's commits and, without `--first-parent`, the
+absorbed base commits — it reads `git diff <base tip>..<branch tip>` (valid once
 `git merge-base --is-ancestor <base tip> <branch tip>` holds; where it fails,
 the base merge runs again first) and the base commits the branch absorbed:
 `git log --oneline` and `git diff --stat` over

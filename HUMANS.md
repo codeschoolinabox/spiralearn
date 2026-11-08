@@ -208,7 +208,7 @@ flowchart TD
     FR -->|findings| FX[fix commits through the same path's gates] --> FV{{"re-verified by the reviewer that raised them"}}
     FV --> DC
     FR -->|pass| HO["handoff · checklist 5, fresh"]
-    HO --> PUSH["the merge gate: check:merge ready + the merging session's full review → git merge --no-ff, worktree:remove, git branch -d<br/>npm run check:push-coverage, by hand → owed reviews run, listed SHAs to the human<br/>'ready to push' → the human pushes · no pre-push hook is built yet"]
+    HO --> PUSH["the merge gate (this session's, or that of the successor its handoff names): check:merge ready + its full review → git merge --no-ff, worktree:remove, git branch -d<br/>npm run check:push-coverage, by hand → owed reviews run, listed SHAs to the human<br/>'ready to push' → the human pushes · no pre-push hook is built yet"]
     classDef default fill:#eeeeee,stroke:#888888,color:#1a1a1a
     classDef human fill:#fde2b8,stroke:#b8660b,color:#1a1a1a
     classDef agent fill:#d6e6ff,stroke:#2f5fa7,color:#1a1a1a
@@ -587,10 +587,13 @@ hooks and the guard]: `git branch -d -r`, `git merge --no-verify`,
 `git merge --no-ff --no-commit`, `git commit -i … -- <path>`, a bare
 `git worktree remove`, `git -C … worktree remove --force` and
 `git symbolic-ref HEAD <ref>`. A merge into the base whose pre-merge-commit hook
-refuses is aborted at once, and a change a peer stages into the shared tree
-during that hook's run to one of the branch's own paths is lost with it — yours
-to weigh. Removing the shared tree itself with `git worktree remove` deletes
-every agent worktree nested in it, with its uncommitted work: run
+refuses is aborted in the same invocation unless a path outside the branch's is
+staged, which leaves the merge unfinished for you, every pathspec commit in the
+shared tree refused (exit 128) [measured 2026-11-07, a scratch repository] until
+you finish or abort it; a change a peer stages into the shared tree during that
+hook's run to one of the branch's own paths is lost with the abort — yours to
+weigh. Removing the shared tree itself with `git worktree remove` deletes every
+agent worktree nested in it, with its uncommitted work: run
 `node scripts/repo-facts.mjs` in that tree first — run from another checkout, it
 lists none.
 
@@ -892,8 +895,9 @@ own budget guard read as a weighing point.
   review (Recommended)", S4b-R462 "Merging session's full review (Recommended)",
   S4b-R463 "One per session (Recommended)", S4b-R464 "At once, with stops
   (Recommended)", S4b-R465 "Resolve-or-abort (Recommended)", S4b-R469 "You
-  measure it (Recommended)" and S4b-R470 "Reviewer subshell cd, Branch file text
-  binds, Real scratch reviewer, Shared-tree merge --abort". Yours: the
+  measure it (Recommended)", S4b-R470 "Reviewer subshell cd, Branch file text
+  binds, Real scratch reviewer, Shared-tree merge --abort", S4b-R471 "Keep
+  narrowed (Recommended)" and S4b-R473 "Its own SHAs (Recommended)". Yours: the
   governance exclude line before the first session in a real agent worktree; ask
   rules for `.worktrees/`; the hook change that passes `git merge --continue`;
   your launch prompt's "directly on it"; the push. Not yet ruled: a session that
@@ -901,12 +905,16 @@ own budget guard read as a weighing point.
   tree's `CLAUDE.md`, `AGENTS.md`, agent definitions and preloaded skills, so a
   branch's own edit reaches them only by name, the named text binding; the
   governance-files check run in both trees; the shared-tree class of commands;
-  worktree removal only through the remove command;
-  `git merge-base --is-ancestor` among the read-only commands;
-  `git symbolic-ref HEAD` as the read form only; both merge commits carrying
-  git's message and no settings line; the gate's abort in the same invocation as
-  its merge; a mid-branch handoff naming `<wt>`, the branch, the base and make's
-  base tip.
+  every repository path a tool reads or writes, a spawn's included, at
+  `<wt>/<path>`; worktree removal only through the remove command; the exclude
+  stop removing what make made; `git merge-base --is-ancestor` among the
+  read-only commands; `git symbolic-ref HEAD` as the read form only; both merge
+  commits carrying git's message and no settings line; the merged-state review's
+  inputs beyond S4b-R462's three — the `--first-parent` listing,
+  `--remerge-diff`, `--stat` and the paths both ranges touch, `git show -M` of
+  the absorbed commits touching them, the tips pasted as SHAs, never refs, and
+  the ledger's lower bound; a mid-branch handoff naming `<wt>`, the branch, the
+  base and make's base tip.
 - [DEV.md § Pinned expectations](./DEV.md#pinned-expectations): retired, your
   rule, S4b-R337 "Drop the guarantee" and S4b-R338 (under › conventions).
 

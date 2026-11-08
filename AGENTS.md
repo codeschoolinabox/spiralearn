@@ -31,10 +31,13 @@ measured), and neither a `/compact` nor a fresh session launched in the shared
 tree reads the branch
 ([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees), its
 stated limits) — so the brief or prompt names `<wt>/AGENTS.md`, or `<wt>/<file>`
-for a skill or agent definition the branch changed, and says that the named text
-binds over the copy loaded at launch. The dispatcher decides it, from the
-`fanout` skill § 6's status check or its own commits — the session's SHA list,
-kept in its plan or handoff:
+for a governance file the branch changed — a skill, an agent definition,
+`DEV.md` — read at that path as
+[DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics)'s
+translation rule gives every path a spawn reads, and says that the named text
+binds over the shared tree's copy, loaded at launch or read there. The
+dispatcher decides it, from the `fanout` skill § 6's status check or its own
+commits — the session's SHA list, kept in its plan or handoff:
 `git log --no-walk --oneline <its SHAs> -- CLAUDE.md` over the whole list, and
 `git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md` (the
 whole list if there is no mark). A peer session's governance commit is not on
@@ -304,16 +307,17 @@ make printed; its successor runs no make and inherits the merge and the cleanup.
 
 **Merging and cleanup** — the session's, for its own branch, in this order:
 
-1. **The base into the branch**, where the base moved since make:
-   `git -C '<wt>' merge --no-ff 'refs/heads/<base>'`, only while `<wt>` is
-   clean, at a wave boundary. On a conflict the session resolves only the paths
-   whose resolution it can name in one sentence each (the `one-shot` FIX test),
-   stages them by explicit path (`git -C '<wt>' add -- <paths>`), runs the
-   static checks over them, and concludes with `git -C '<wt>' merge --continue`
-   in the form the human's hook passes — until the hook passes it, it is denied
-   and the session aborts; otherwise — a resolution it cannot name, a governance
-   file it was not instructed to edit, a peer's contract —
-   `git -C '<wt>' merge --abort`, and the human. Never `git commit -i`.
+1. **The base into the branch**, where the base moved since make or the last
+   base merge: `git -C '<wt>' merge --no-ff 'refs/heads/<base>'`, only while
+   `<wt>` is clean, at a wave boundary. On a conflict the session resolves only
+   the paths whose resolution it can name in one sentence each (the `one-shot`
+   FIX test), stages them by explicit path (`git -C '<wt>' add -- <paths>`),
+   runs the static checks over them, and concludes with
+   `git -C '<wt>' merge --continue` in the form the human's hook passes — until
+   the hook passes it, it is denied and the session aborts; otherwise — a
+   resolution it cannot name, a governance file it was not instructed to edit, a
+   peer's contract — `git -C '<wt>' merge --abort`, and the human. Never
+   `git commit -i`.
 2. **The merge check**: `(cd '<wt>' || exit 1; npm run check:merge -- <base>)`
    prints ready, with the tips it judged and the merge command
    ([scripts/README.md § Merge check](./scripts/README.md#merge-check)).

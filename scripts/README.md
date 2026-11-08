@@ -1784,10 +1784,10 @@ commits.
 ### Running
 
 `npm run check:push-coverage` (`node scripts/pre-push-coverage.mjs`), from the
-branch's worktree, before telling the human the branch is ready to push; its
-result line and counts go in that message, and the listing itself to the human.
-npm passes the check's exit status through: a listing is a result, so read the
-status (§ Exit).
+worktree of the branch to be pushed (after an agent's merge, the shared tree),
+before telling the human the branch is ready to push; its result line and counts
+go in that message, and the listing itself to the human. npm passes the check's
+exit status through: a listing is a result, so read the status (§ Exit).
 
 ### Tests
 

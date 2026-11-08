@@ -73,18 +73,21 @@ plan's RESUMPTION POINT updated first, and the SHA list marked
 `/compact after <sha>`), or the work moves to a fresh session — the human's
 rule; in a session working in its own worktree `<wt>`, only the first remedy
 carries the branch's own edit: the brief or prompt names `<wt>/AGENTS.md`, or
-`<wt>/<file>` for a skill or agent definition the branch changed — a preloaded
-SKILL.md included, read again from there — and says that the named text binds
-over the copy loaded at launch (`AGENTS.md`'s opening paragraph);
-[§ 6](#6-the-orchestrators-duties-through-the-wave)'s status check, which sees
-uncommitted changes only, and the orchestrator's own commits — the session's SHA
-list, `git log --no-walk --oneline <its SHAs> -- CLAUDE.md` over the whole list
-and `git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md`
-(the whole list if there is no mark) — are how it knows; a peer session's
-governance commit is not on that list. Spawn workers as
-`subagent_type: tdd-worker`, with no `model` parameter — its definition pins
-Sonnet, and a parameter would override that — the registered contract covers the
-cluster, the commit form, and DONE/BLOCKED/FLAG reporting.
+`<wt>/<file>` for a governance file the branch changed — a skill, an agent
+definition, `DEV.md`, a preloaded SKILL.md included, read again from there, as
+[DEV.md § Shared-worktree git mechanics](../../../DEV.md#shared-worktree-git-mechanics)'s
+translation rule gives every path a spawn reads — and says that the named text
+binds over the shared tree's copy, loaded at launch or read there (`AGENTS.md`'s
+opening paragraph); [§ 6](#6-the-orchestrators-duties-through-the-wave)'s status
+check, which sees uncommitted changes only, and the orchestrator's own commits —
+the session's SHA list, `git log --no-walk --oneline <its SHAs> -- CLAUDE.md`
+over the whole list and
+`git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md` (the
+whole list if there is no mark) — are how it knows; a peer session's governance
+commit is not on that list. Spawn workers as `subagent_type: tdd-worker`, with
+no `model` parameter — its definition pins Sonnet, and a parameter would
+override that — the registered contract covers the cluster, the commit form, and
+DONE/BLOCKED/FLAG reporting.
 
 ## 4. Validate the decomposition context-free (mandatory)
 

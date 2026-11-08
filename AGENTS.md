@@ -845,9 +845,9 @@ never arises from the agent skipping ceremony on its own assessment.
 
 - [DEV.md](./DEV.md) — Fake It, sub-model dispatch, linting, and the reference
   sections the index above names
-- `.claude/skills/` — the `adversarial-review`, `aran-weaving`, `commit`,
-  `conventions`, `fanout`, `handoff`, `lossless-editing`, `one-shot` and
-  `phase-0` skills
+- `.claude/skills/` — the `adversarial-review`, `aran-weaving`, `brainstorm`,
+  `commit`, `conventions`, `fanout`, `handoff`, `lossless-editing`, `one-shot`
+  and `phase-0` skills
 - `.claude/agents/` — the `reviewer`, `tdd-worker` and `harness-probe` subagents
 - [HUMANS.md](./HUMANS.md) — the human collaborator's manual
 - `src/` directory READMEs — module-specific context

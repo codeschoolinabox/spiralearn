@@ -49,7 +49,7 @@ flowchart TD
     DA & DB -->|off| LQ
 
     subgraph L["LITE PHASE 0 · ddd off"]
-        LQ["the asks: dials · ambiguities · spike where required"] --> L0["ONE-SHOT the .ts artifacts only: types · stubs = JSDoc + signature + own types<br/>tests skipped: name.test.ts · name.property.test.ts or a JSDoc opt-out<br/>no README / DOCS / twins"]
+        LQ["the asks: dials · the larger version · ambiguities · spike where required"] --> L0["ONE-SHOT the .ts artifacts only: types · stubs = JSDoc + signature + own types<br/>tests skipped: name.test.ts · name.property.test.ts or a JSDoc opt-out<br/>no README / DOCS / twins"]
         L0 --> L1[STATIC GATE]
         L1 -->|pass| L2[whole unit run vs baseline]
         L2 -->|pass| L3{{"REVIEW · fresh · review dial<br/>properties have teeth · opt-out reasons valid"}}
@@ -61,7 +61,7 @@ flowchart TD
     end
 
     subgraph A["A · PHASE 0 · ⇉ across independent modules, one agent each"]
-        A0["the asks: dials · twin ask · ambiguities<br/>spike where a contract rests on an outside tool"] --> A1["ONE-SHOT the feature<br/>README + glossary · twins owed · DOCS sketch where data crosses files, else the no-DOCS line<br/>types · stubs = signature + own types + one-line JSDoc + a body that throws<br/>DAG of slices + brief template"]
+        A0["the asks: dials · twin ask · the larger version · ambiguities<br/>spike where a contract rests on an outside tool"] --> A1["ONE-SHOT the feature<br/>README + glossary · twins owed · DOCS sketch where data crosses files, else the no-DOCS line<br/>types · stubs = signature + own types + one-line JSDoc + a body that throws<br/>DAG of slices + brief template"]
         A1 --> A2[STATIC GATE]
         A2 -->|pass| A4[whole unit run vs baseline]
         A4 -->|pass| A3{{"REVIEW · fresh · checklists 1 + 2"}}
@@ -336,6 +336,9 @@ flowchart TD
 - **The twin ask**, at Phase 0: whether this work owes a twin document, and on
   "yes", which model. Silence records `twin-doc: none` — unless a twin's file or
   directory is already in the tree, whose value silence keeps.
+- **The larger version**, at a Phase 0 with a learner in its path: one offer
+  beside the scoped one, yours to take, and on any work whenever you ask for
+  one; silence takes the scoped version.
 - **Your gate** after Phase 0: always on path A; on path B when its step 6 fires
   — a contract changed, a reading listed, a twin answer late; never on the lite
   path. You read the README, any DOCS, the types and stubs, the DAG of slices
@@ -417,14 +420,14 @@ reinterpretations do not ("let's just go" is not "skip plan mode").
   phrase's wording.
 
 **What the agent may ask:** the one batched ask before a Phase 0 — each dial you
-have not set, named at its default, the twin ask, and every ambiguity it found.
-An ask that names a value leaner than the default — _"shall we run this one at
-`review: sonnet`?"_ — is drafting your phrase: push back on it. Reading you the
-twin ask's whole closed value set is not a menu; a subset would be. Every
-override is visible in the conversation or the session plan. A phrase you need
-that is not here belongs in this list, added after the session. Not yet ruled:
-the dial phrases' form, with their two slots; whether reading out a dial's whole
-value set is a menu.
+have not set, named at its default, the twin ask, the larger version where a
+learner is in the work's path, and every ambiguity it found. An ask that names a
+value leaner than the default — _"shall we run this one at `review: sonnet`?"_ —
+is drafting your phrase: push back on it. Reading you the twin ask's whole
+closed value set is not a menu; a subset would be. Every override is visible in
+the conversation or the session plan. A phrase you need that is not here belongs
+in this list, added after the session. Not yet ruled: the dial phrases' form,
+with their two slots; whether reading out a dial's whole value set is a menu.
 
 ---
 
@@ -433,13 +436,15 @@ value set is a menu.
 The agent claims; you verify.
 
 **After a Phase 0:** were you actually asked the twin ask? A skipped ask and an
-unanswered one look the same in the record, so you are the only check. Then: the
-glossary is inside the README; a DOCS exists, or the README's no-DOCS line holds
-(no function in one of the module's files calls one in another); every twin the
-`twin-doc` value names exists, and the review that read the README was handed
-every one of them; the stubs throw and the suites arrive skipped in each slice;
-the review's line is in the session plan's ledger; the commit carries its
-settings line — amend is forbidden, so a missing one is missing forever.
+unanswered one look the same in the record, so you are the only check. Were you
+offered the larger version, where a learner is in its path? An offer never made
+reads as "none taken" in the reach trial. Then: the glossary is inside the
+README; a DOCS exists, or the README's no-DOCS line holds (no function in one of
+the module's files calls one in another); every twin the `twin-doc` value names
+exists, and the review that read the README was handed every one of them; the
+stubs throw and the suites arrive skipped in each slice; the review's line is in
+the session plan's ledger; the commit carries its settings line — amend is
+forbidden, so a missing one is missing forever.
 
 **After an increment:** did the tests run (`npm run test path/to/test` is one
 command)? Is the diff only what was specified?
@@ -766,6 +771,36 @@ format, which a second `data-model.md` (`git ls-files | grep data-model.md`) has
 made yours to rule; the criterion for admitting a twin value; how curriculum
 work reaches the twin ask; an unanswered ambiguity proceeding on its recommended
 answer only where a gate follows.
+
+### brainstorm
+
+Reach proposes the larger version of a piece of work and never does it unasked:
+at a Phase 0 with a learner in its path, the main session loads
+[the `brainstorm` skill](./.claude/skills/brainstorm/SKILL.md) before the
+batched ask and puts one offer beside the scoped version
+([`phase-0` § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)).
+A skill rather than a fresh agent, so it anchors on the session's own reading —
+the cost you accepted — and on trial: the offers you take are counted over the
+next 3–5 Phase 0s with a learner in their path, and none taken retires the
+bullet and the skill: S4b-R461 "Bullet + brainstorm skill" and "Trial, after
+unit 3 (Recommended)"; its wording, S4b-R484 "As drafted (Recommended)". Each
+session plan's ledger records the offer and your answer, or "no learner in its
+path" — one line per Phase 0, without which the trial cannot be counted. Yours:
+take the offer or not; contest a "no learner in its path" line. Not yet ruled:
+that reading's tie to
+[DEV.md § Software work and curriculum work](./DEV.md#software-work-and-curriculum-work),
+which names only `spiralearn/frogramming-and-vibetoading/` as curriculum work,
+so the other courses under `spiralearn/` (`welcome-to-programming`,
+`welcome-to-algorithms`, `data-shapes-processes-relationships`,
+`welcome-to-frogramming`) read as having no learner in their path until you rule
+them; whether the ledger line should also say whether the skill loaded, since no
+`phase-0` path step names it and its `description` in the harness's skill
+listing is what loads it; its being the one skill with no row in `AGENTS.md`'s
+index (the `phase-0` bullet reaches it, and every session and spawn would pay
+for a row); the ledger line as the trial's count; the "After a Phase 0" check
+that you were offered it; the map's two labels; the offer's window closing with
+the asks', when the one-shot starts; whether a taken offer that changes the path
+opens the asks again.
 
 ### one-shot
 

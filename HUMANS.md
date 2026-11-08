@@ -208,7 +208,7 @@ flowchart TD
     FR -->|findings| FX[fix commits through the same path's gates] --> FV{{"re-verified by the reviewer that raised them"}}
     FV --> DC
     FR -->|pass| HO["handoff · checklist 5, fresh"]
-    HO --> PUSH["npm run check:push-coverage, by hand → owed reviews run, listed SHAs to the human<br/>'ready to push' → the human pushes · no pre-push hook is built yet"]
+    HO --> PUSH["the merge gate: check:merge ready + the merging session's full review → git merge --no-ff, worktree:remove, git branch -d<br/>npm run check:push-coverage, by hand → owed reviews run, listed SHAs to the human<br/>'ready to push' → the human pushes · no pre-push hook is built yet"]
     classDef default fill:#eeeeee,stroke:#888888,color:#1a1a1a
     classDef human fill:#fde2b8,stroke:#b8660b,color:#1a1a1a
     classDef agent fill:#d6e6ff,stroke:#2f5fa7,color:#1a1a1a
@@ -275,7 +275,8 @@ flowchart TD
   the handoff — [the `handoff` skill](./.claude/skills/handoff/SKILL.md); a
   change outside Phase 0 —
   [DEV.md § Phase 1: TDD Implementation](./DEV.md#phase-1-tdd-implementation);
-  pushing — [AGENTS.md § Git Policy](./AGENTS.md#git-policy).
+  worktrees, merging and pushing —
+  [AGENTS.md § Git Policy](./AGENTS.md#git-policy).
 
 ---
 
@@ -364,12 +365,13 @@ flowchart TD
   just claimed; never let an agent override a PAUSE; when it says "ready for
   review", ask whether it ran the code, triggered the feature and saw the
   result.
-- **Only you:** push, merge and rewrite history
-  ([AGENTS.md § Git Policy](./AGENTS.md#git-policy)), and run every deletion;
-  waive a review, the Plan-agent pass, a handoff's context-free check or plan
-  mode; and instruct any edit to governance surface — `CLAUDE.md`, `AGENTS*.md`,
-  `DEV.md`, `.claude/agents`, `.claude/skills`, `.claude/hooks`,
-  `.claude/settings.json`
+- **Only you:** push and rewrite history
+  ([AGENTS.md § Git Policy](./AGENTS.md#git-policy)) — an agent merges its own
+  branch behind the gate there, and removes its own merged worktree and branch —
+  and run every other deletion; waive a review, the Plan-agent pass, a handoff's
+  context-free check or plan mode; and instruct any edit to governance surface —
+  `CLAUDE.md`, `AGENTS*.md`, `DEV.md`, `.claude/agents`, `.claude/skills`,
+  `.claude/hooks`, `.claude/settings.json`
   ([AGENTS.md § Orchestrated delegation](./AGENTS.md#orchestrated-delegation)).
 - **Before a push:** the agent runs `npm run check:push-coverage` before it
   tells you a branch is ready, and gives you its listing (you can run it too).
@@ -569,6 +571,28 @@ replace a review.
 - `.husky/` — pre-commit and pre-merge-commit refuse a commit recording a file
   prettier would reformat or cannot parse; no hook checks the commit message or
   re-runs the security trigger, your rule (S4b-R335, under [› commit](#commit)).
+  Every linked worktree reads `core.hooksPath` from the main checkout's
+  `.git/config` (`git config --show-origin --get-all core.hooksPath`); whether
+  pre-merge-commit fires in a nested agent worktree is not yet measured.
+
+**Agent worktrees:** agents make and remove their own under
+[AGENTS.md § Git Policy](./AGENTS.md#git-policy) (`npm run worktree:make`,
+`npm run worktree:remove`). Two guardrail gaps: the `ask` rules and the
+governance-advisory do not reach `.worktrees/` — an edit of
+`.worktrees/<branch>/AGENTS.md` asks nothing
+([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees)) —
+until you add ask rules for those paths; and these forms are denied by policy
+only, the hooks passing them [measured 2026-11-07, piped through both global
+hooks and the guard]: `git branch -d -r`, `git merge --no-verify`,
+`git merge --no-ff --no-commit`, `git commit -i … -- <path>`, a bare
+`git worktree remove`, `git -C … worktree remove --force` and
+`git symbolic-ref HEAD <ref>`. A merge into the base whose pre-merge-commit hook
+refuses is aborted at once, and a change a peer stages into the shared tree
+during that hook's run to one of the branch's own paths is lost with it — yours
+to weigh. Removing the shared tree itself with `git worktree remove` deletes
+every agent worktree nested in it, with its uncommitted work: run
+`node scripts/repo-facts.mjs` in that tree first — run from another checkout, it
+lists none.
 
 **Standing accepted risks** (yours, re-decide any time):
 `~/.claude/settings.json` still auto-approves `git push`/`rebase`/`pull`, held
@@ -587,9 +611,10 @@ holds, hunk by hunk.
 - **The types at your gate** — they define the DAG the agent fans out over;
   approve them deliberately, not as "just types".
 - **Pushing and history** — the agent commits each increment, announced with its
-  SHA, so you can audit and revert; it never pushes. Merge this branch with a
-  merge commit or a fast-forward: a squash or a rebase loses the SHAs these
-  documents point at, `01357198` among them.
+  SHA, so you can audit and revert; it never pushes, and its own merges are
+  `--no-ff` merge commits. Your own merge of this branch takes a merge commit or
+  a fast-forward: a squash or a rebase loses the SHAs these documents point at,
+  `01357198` among them.
 - **Pruning plan clutter and curating memory files** — the agent's bias is to
   keep "for context"; memories about paths and names decay.
 - **What a billed run is worth.**
@@ -852,6 +877,36 @@ own budget guard read as a weighing point.
   changed: S4b-R443 "you can make this intent canon", "without changing
   everything else! as a canon heuristic", "because you tend to yak shave and
   nitpick too much".
+- [AGENTS.md § Git Policy](./AGENTS.md#git-policy), with the `commit` skill's
+  merge gate and DEV.md's translation rule: each session works in its own
+  worktree on its own branch, merges it into its base behind a gate —
+  `check:merge` ready and one fresh review of the merged state — and removes its
+  worktree and branch after, because you should not have to merge or manage
+  every agent's branch: S4b-R146 "so agents can operate autonomously without me.
+  I can't be merging every branch to main", S4b-R150 "all agents should work
+  this way, no exception for lone agents", S4b-R274 "start from the shared tree
+  and manage their own branching/worktreeing", S4b-R275 "you would be working in
+  0-curricula/.worktrees/", S4b-R276 "agents remove their own worktrees",
+  S4b-R151 "Agent cleans its own (Recommended)", S4b-R405 "Hook passes git
+  branch -d", S4b-R278 "avoid loading CLAUDE.md toice", S4b-R285 "check + merged
+  review (Recommended)", S4b-R462 "Merging session's full review (Recommended)",
+  S4b-R463 "One per session (Recommended)", S4b-R464 "At once, with stops
+  (Recommended)", S4b-R465 "Resolve-or-abort (Recommended)", S4b-R469 "You
+  measure it (Recommended)" and S4b-R470 "Reviewer subshell cd, Branch file text
+  binds, Real scratch reviewer, Shared-tree merge --abort". Yours: the
+  governance exclude line before the first session in a real agent worktree; ask
+  rules for `.worktrees/`; the hook change that passes `git merge --continue`;
+  your launch prompt's "directly on it"; the push. Not yet ruled: a session that
+  writes nothing in the repository making no worktree; spawns loading the shared
+  tree's `CLAUDE.md`, `AGENTS.md`, agent definitions and preloaded skills, so a
+  branch's own edit reaches them only by name, the named text binding; the
+  governance-files check run in both trees; the shared-tree class of commands;
+  worktree removal only through the remove command;
+  `git merge-base --is-ancestor` among the read-only commands;
+  `git symbolic-ref HEAD` as the read form only; both merge commits carrying
+  git's message and no settings line; the gate's abort in the same invocation as
+  its merge; a mid-branch handoff naming `<wt>`, the branch, the base and make's
+  base tip.
 - [DEV.md § Pinned expectations](./DEV.md#pinned-expectations): retired, your
   rule, S4b-R337 "Drop the guarantee" and S4b-R338 (under › conventions).
 

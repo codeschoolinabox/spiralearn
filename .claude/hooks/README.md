@@ -211,10 +211,12 @@ escape, which no agent intends. Text no tool hook sees carries decoded escapes
 too and is not covered: SendMessage, Agent prompts and subagent hand-backs, and
 NotebookEdit, which the `Edit|Write` matcher does not match. Determined bypass
 (shell wrappers like `bash -c`, `xargs`, aliasing, encoding, backticks, a QUOTED
-`"$(…)"`, git's `GIT_CONFIG_*` environment, and `git merge --no-verify` —
-merging is the human's) is out of scope, as in the precedent; closing it would
-be an unwinnable arms race inside a fail-open guard. An UNQUOTED `$(…)` is
-covered: the lexer splits it into its own segment, judged like any other. The
+`"$(…)"`, git's `GIT_CONFIG_*` environment, and `git merge --no-verify` — not
+yet judged: agents merge under
+[AGENTS.md § Git Policy](../../AGENTS.md#git-policy), and the gap is listed for
+a later unit) is out of scope, as in the precedent; closing it would be an
+unwinnable arms race inside a fail-open guard. An UNQUOTED `$(…)` is covered:
+the lexer splits it into its own segment, judged like any other. The
 `hook-bypass` rule targets typed habits only — the forms an agent reaches for
 out of momentum, not every way git can be told to skip a hook.
 

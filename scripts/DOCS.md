@@ -1223,7 +1223,8 @@ path only.
 
 ### Out of scope
 
-- Merging — the merging agent's where the human instructs it; pushing — the
+- Merging — the merging agent's, behind the git policy's gate (this check's
+  ready verdict and one fresh review of the merged state); pushing — the
   human's; removing the branch or its worktree afterwards — an agent worktree by
   the remove command of [§ Agent worktrees](#agent-worktrees), the branch under
   the git policy and the human's hooks.
@@ -1326,8 +1327,8 @@ path only.
 ### Out of scope
 
 - Merging, pushing and deleting the branch — the git policy's and the human's
-  hooks'; until that policy says agents make and remove their own worktrees,
-  whether an agent runs either command at all.
+  hooks'; which agent runs either command — the git policy's (each session its
+  own worktree).
 - The governance exclude itself — the human's line in
   `.claude/settings.local.json`; make only reports whether it is there.
 - Installing the branch's dependencies, and any worktree outside `.worktrees/`.

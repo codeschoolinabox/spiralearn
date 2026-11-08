@@ -126,6 +126,10 @@ any other value is the human's to set.
     ([§ Shared-worktree commit form](../commit/SKILL.md#shared-worktree-commit-form))
     over its paths, so it commits what is staged, which the opener proves the
     working tree matches — on either failure, back to step 9 — and report DONE.
+    In the session's worktree `<wt>` every command runs under the translation
+    rule
+    ([DEV.md § Shared-worktree git mechanics](../../../DEV.md#shared-worktree-git-mechanics)),
+    on the session's branch; the worker never merges.
 
 Steps 3 to 8 run cheapest first, and the first failure stops the run. No review
 spawns while a signal is open. A user-visible change is reported as a FLAG once
@@ -189,7 +193,9 @@ ledger, read by the full review
   is its only means: it restores each file
   `git --no-optional-locks --literal-pathspecs diff --name-only HEAD -- <those paths>`
   lists that HEAD holds, reading it with `git show HEAD:<path>`, writing it back
-  with its own edit tool, then checking it with
+  with its own edit tool — in the session's worktree, under the translation
+  rule: `git -C '<wt>' show HEAD:<path>`, `HEAD` the branch's, written to
+  `<wt>/<path>` — then checking it with
   `git --no-optional-locks --literal-pathspecs diff --quiet HEAD -- <path>`,
   whose non-zero exit is a FLAG that stops the reset; and it reports as a FLAG
   for the human to delete each file that list holds and HEAD lacks, and each

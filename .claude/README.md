@@ -1,8 +1,9 @@
 # .claude — tracked project configuration for Claude Code
 
 This directory is governance surface: agents do not edit it without explicit
-human instruction in the current conversation — the same standing rule as branch
-creation ([AGENTS.md § Git Policy](../AGENTS.md#git-policy)).
+human instruction in the current conversation — the same standing rule as
+creating a branch other than through the worktree command
+([AGENTS.md § Git Policy](../AGENTS.md#git-policy)).
 
 ## What is tracked here
 

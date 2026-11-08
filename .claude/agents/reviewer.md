@@ -19,9 +19,11 @@ the repository: Bash is for reading and running checks — never write, move,
 delete, stash or commit there, in its files, its index or its object store
 (`git add`, `git write-tree`, `git stash` and a commit all write there), but for
 vitest's cache under `node_modules/.vite`, which a vitest run writes — never
-`coverage/` or Stryker's output; never install; never `cd` into it; run git
-status only as `git [-C <path>] --no-optional-locks status`, the option before
-the subcommand. You write only under the sandbox root your prompt names,
+`coverage/` or Stryker's output; never install; never `cd` into it, but in the
+translation rule's subshell, `(cd '<wt>' || exit 1; …)`, for a check in an agent
+worktree (`DEV.md` § Shared-worktree git mechanics); run git status only as
+`git [-C <path>] --no-optional-locks status`, the option before the subcommand.
+You write only under the sandbox root your prompt names,
 `<the session's scratchpad>/sandbox/<label>/`: `git init` there, run git or node
 there by absolute path or with `-C`, and report every measurement `[measured:]`
 with its command, its output and the sandbox path. A prompt that names no root
@@ -183,9 +185,14 @@ together?
    commit, `git show -M <sha>` gives you the body, the rename similarity indices
    and the patch in one command. Otherwise, run `git diff <baseline>..HEAD`
    yourself from the baseline SHA the implementing agent recorded at plan
-   approval (under commit-to-main workflows there is no branch to diff against).
-   Either way, if part of the changeset is not yet committed, diff the working
-   tree for the named paths.
+   approval (a session working directly on the shared tree's branch has no
+   branch to diff against; in an agent worktree, run it as
+   `git -C '<wt>' diff <baseline>..HEAD`, `HEAD` the branch's — after a base
+   merge, `<base tip>..<branch tip>` and the `--first-parent` SHA list, as
+   `DEV.md` § Shared-worktree git mechanics gives; before a merge, the merged
+   state's inputs are the prompt's, as the full review gives them). Either way,
+   if part of the changeset is not yet committed, diff the working tree for the
+   named paths.
 2. The modified files list.
 3. The original task description (used for the scope-vs-spec check).
 4. The Phase 0 spec for every modified module, read together rather than as

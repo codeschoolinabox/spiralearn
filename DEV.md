@@ -925,12 +925,33 @@ nobody was ever asked to confirm.
 > — the function's own files, not the worker's directory — and the baselines
 > still go into every brief.
 
-Canonical for **every** agent and tool that commits here — this worktree is
-shared, and concurrent sessions stage into the same index. `AGENTS.md` points in
-and does not restate it. The commit form — the pathspec, committing through the
-git hooks, and the copies, none kept in step — is in
+Canonical for **every** agent and tool that commits here — every worktree here
+is shared: concurrent sessions stage into the shared tree's index, and a
+session's workers into its own agent worktree's. `AGENTS.md` points in and does
+not restate it. The commit form — the pathspec, committing through the git
+hooks, the merge gate, and the copies, none kept in step — is in
 [the `commit` skill](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form).
 
+- **The translation rule, in an agent worktree.** Where a session works in its
+  own worktree `<wt>` ([AGENTS.md § Git Policy](./AGENTS.md#git-policy)), every
+  git command the governance names runs as `git -C '<wt>' …` (a global option
+  such as `--no-optional-locks` beside `-C`, in either order), every npm, npx or
+  node command — every check run over files, prettier, eslint and
+  markdownlint-cli2 included — in `(cd '<wt>' || exit 1; …)` with its paths
+  relative to `<wt>` — a subshell, so its `cd` does not persist, and the one
+  `cd` a reviewer runs — never as `<wt>/<path>` from the shared tree, where
+  `.worktrees/` is gitignored and prettier passes such a path without judging it
+  [measured 2026-11-07, prettier 3.8.1, a scratch repository]; every edit-tool
+  path is `<wt>/<path>`, and every brief and review prompt names `<wt>`. A bare
+  `HEAD` in a command run from the shared tree names the base, and run under
+  `-C '<wt>'` the branch: the governance's commands keep their `HEAD` and are
+  read through this rule. **The shared-tree class** stays in the shared tree,
+  never under `-C '<wt>'`: `npm run worktree:make` and
+  `npm run worktree:remove`, the merge gate and the merge into the base,
+  `git branch -d`, `npm run check:push-coverage`, the measured-facts oracle
+  (`node scripts/repo-facts.mjs` — run from `<wt>` it lists no agent worktree),
+  and the shared half of the governance-files check before each spawn
+  ([the `fanout` skill § 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)).
 - **A script-driven fan-out inherits this form only through the worker
   contract.** Workers spawned by a workflow script carry the pathspec discipline
   because they are spawned as `tdd-worker`, not because a script is driving
@@ -958,7 +979,15 @@ git hooks, and the copies, none kept in step — is in
   `git show --stat -M` elides the leading segments of long paths and prints no
   similarity index, so it cannot evidence a rename. Uncommitted changeset
   members are reviewed in the working tree by pathspec, as the reviewer's own
-  contract already provides.
+  contract already provides. After a base merge, the full review's SHA list is
+  read as `git log --first-parent <make's printed base tip>..<branch tip>` —
+  without `--first-parent` the range lists the absorbed base commits as the
+  session's own — and the `<baseline>..HEAD` fallback becomes
+  `<base tip>..<branch tip>`. Before a merge, the merging session's full review
+  also reads the merged state
+  ([the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review));
+  a base merge commit is read with `git show --remerge-diff <sha>`, empty for a
+  clean merge and each resolution against its conflict for a resolved one.
 
 ### 1. Setup
 
@@ -981,9 +1010,11 @@ All non-trivial changes follow
 [§ Incremental Development Workflow](#incremental-development-workflow) below.
 For quick reference:
 
-1. Work directly on main — atomic commits per increment (agents never create
-   branches unless explicitly instructed; see
-   [AGENTS.md § Git Policy](./AGENTS.md#git-policy))
+1. Work on your session's own branch, in its own agent worktree — atomic commits
+   per increment, the branch merged into its base behind the merge gate (agents
+   create branches only through the worktree command or on the human's explicit
+   instruction, and the human's launch prompt can keep a session directly on the
+   shared tree's branch; see [AGENTS.md § Git Policy](./AGENTS.md#git-policy))
 2. Follow Phase 0 → Phase 1 (per increment) → Phase 2 (see below)
 3. Update `README.md` in affected directories
 4. Run quality checks before each commit — scoped to what you changed, because
@@ -1379,7 +1410,10 @@ Each passing TDD cycle = one atomic commit:
 
 - One behavior per commit
 - Descriptive message: `add: createConfig expands boolean shorthand`
-- Commits go directly to main; branches only when the human explicitly instructs
+- Commits go to the session's own branch, in its worktree, and reach the base
+  through the merge gate — or directly to the shared tree's branch where the
+  human's launch prompt says so; any other branch only when the human explicitly
+  instructs ([AGENTS.md § Git Policy](./AGENTS.md#git-policy))
 - **A rule amendment ships as its own commit** — see
   [the `commit` skill](./.claude/skills/commit/SKILL.md#messages-and-bodies).
 - **The body follows one contract** — see
@@ -1696,10 +1730,15 @@ Focus areas: in the
 
 **Provide to agent:** the baseline SHA (recorded at plan approval via
 `git rev-parse HEAD`) and the modified file paths — the reviewer runs
-`git diff <baseline>..HEAD` itself — plus the original task description, the
-session plan's lists of what was dropped and its ledger, and the **Phase 0 spec
-paths** for modified modules: `README.md`, `types.ts`, `DOCS.md` where one is
-owed
+`git diff <baseline>..HEAD` itself, from `<wt>` in an agent worktree
+(`git -C '<wt>' diff <baseline>..HEAD`, `HEAD` the branch's — after a base
+merge, `<base tip>..<branch tip>` and the `--first-parent` SHA list, as
+[§ Shared-worktree git mechanics](#shared-worktree-git-mechanics) gives), and
+before a merge also the merged state's inputs
+([the full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review))
+— plus the original task description, the session plan's lists of what was
+dropped and its ledger, and the **Phase 0 spec paths** for modified modules:
+`README.md`, `types.ts`, `DOCS.md` where one is owed
 ([the `phase-0` skill § 0.3](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
 **and every twin document the value names** — at `twin-doc: none` there is none,
 and the commit body's settings line is what discharges 0.2. **Not `DOCS.md`

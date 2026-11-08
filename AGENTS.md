@@ -23,8 +23,18 @@ the older text: there the brief or prompt names the working-tree `AGENTS.md` to
 read, the human runs `/compact` before the next spawn (an `AGENTS.md` change
 only, the session's plan updated first and its SHA list marked
 `/compact after <sha>`), or the work moves to a fresh session — the human's
-rule. The dispatcher decides it, from the `fanout` skill § 6's status check or
-its own commits — the session's SHA list, kept in its plan or handoff:
+rule. In a session working in its own agent worktree `<wt>`
+([§ Git Policy](#git-policy)), the working-tree `AGENTS.md` is `<wt>/AGENTS.md`,
+and only the first remedy carries the branch's own edit: the session holds the
+shared tree's text as it launched, and its spawns the same (a reading, not yet
+measured), and neither a `/compact` nor a fresh session launched in the shared
+tree reads the branch
+([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees), its
+stated limits) — so the brief or prompt names `<wt>/AGENTS.md`, or `<wt>/<file>`
+for a skill or agent definition the branch changed, and says that the named text
+binds over the copy loaded at launch. The dispatcher decides it, from the
+`fanout` skill § 6's status check or its own commits — the session's SHA list,
+kept in its plan or handoff:
 `git log --no-walk --oneline <its SHAs> -- CLAUDE.md` over the whole list, and
 `git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md` (the
 whole list if there is no mark). A peer session's governance commit is not on
@@ -263,24 +273,89 @@ check in.
 
 ## Git Policy
 
-**Default workflow: commit directly to main.** Frequent atomic commits on main
-provide rollback points without branching overhead. Agents do NOT create
-branches unless explicitly instructed in the current conversation.
+**Default workflow: each session commits on its own branch, in its own
+worktree.** Frequent atomic commits on that branch provide rollback points, and
+the branch reaches its base through the merge gate below, so agents work without
+the human merging each branch. A session that writes in the repository makes one
+agent worktree before its first edit — `npm run worktree:make -- <branch>`, run
+from the top level of the shared tree (the working checkout the session launched
+in), on a new branch from the shared tree's own branch, never from `origin` —
+and works in it, `<wt>` being the path make printed, under
+[DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics)'s
+translation rule: git through `git -C '<wt>'`, npm and node in
+`(cd '<wt>' || exit 1; …)`. One worktree per session, never per worker: its
+spawns — workers, reviewers, validators — work in that same worktree, and never
+make, remove or merge a worktree or a branch, nor delete one; the session does.
+Agents create branches only through make, or where the human explicitly
+instructs a branch in the current conversation. The human's launch prompt can
+place a session elsewhere — "directly on it", the shared tree's own branch, as
+before — the human's rule, not an agent's exception. Two things stop or bound
+worktree work: make's notice that the shared tree's
+`.claude/settings.local.json` lacks the governance exclude stops the session,
+which removes what it made (`npm run worktree:remove -- <branch>`, then
+`git branch -d <branch>`) and goes to the human
+([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees));
+and the `ask` rules and the governance-advisory do not reach `.worktrees/`, so a
+file-tool edit to a governance file under `<wt>` asks nothing — an agent edits
+one only on the human's instruction in the current conversation, as anywhere
+([§ Orchestrated delegation](#orchestrated-delegation), the governance surface).
+A handoff written mid-branch names `<wt>`, the branch, the base and the base tip
+make printed; its successor runs no make and inherits the merge and the cleanup.
+
+**Merging and cleanup** — the session's, for its own branch, in this order:
+
+1. **The base into the branch**, where the base moved since make:
+   `git -C '<wt>' merge --no-ff 'refs/heads/<base>'`, only while `<wt>` is
+   clean, at a wave boundary. On a conflict the session resolves only the paths
+   whose resolution it can name in one sentence each (the `one-shot` FIX test),
+   stages them by explicit path (`git -C '<wt>' add -- <paths>`), runs the
+   static checks over them, and concludes with `git -C '<wt>' merge --continue`
+   in the form the human's hook passes — until the hook passes it, it is denied
+   and the session aborts; otherwise — a resolution it cannot name, a governance
+   file it was not instructed to edit, a peer's contract —
+   `git -C '<wt>' merge --abort`, and the human. Never `git commit -i`.
+2. **The merge check**: `(cd '<wt>' || exit 1; npm run check:merge -- <base>)`
+   prints ready, with the tips it judged and the merge command
+   ([scripts/README.md § Merge check](./scripts/README.md#merge-check)).
+3. **The review of the merged state**: the merging session's full review, its
+   SHA list empty or not, reading the merged state as
+   [the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)
+   gives; its fixes re-verified, then step 2 again; a base that moved again,
+   step 1 again.
+4. **The merge gate**, in the shared tree, one invocation:
+   `git merge --no-ff 'refs/heads/<branch>'` behind its checks, as
+   [the `commit` skill § Shared-worktree commit form](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form)
+   gives it — never a fast-forward, a squash or `--no-commit`.
+5. **Cleanup**, from the shared tree: `npm run worktree:remove -- <branch>`,
+   then `git branch -d <branch>` — its own branch, the one its plan or handoff
+   names; another's leftovers go to the human — then
+   `npm run check:push-coverage`, whose listing names every merge commit for the
+   human, as it is built to, and "ready to push".
 
 **Allowed** (read-only and additive):
 
 - Read-only: `git status`, `git diff`, `git log`, `git show`, `git blame`,
   `git branch --list`, `git ls-files`, `git remote -v`, `git rev-parse`,
-  `git grep`
+  `git grep`, `git symbolic-ref HEAD` (the one-argument read form),
+  `git merge-base --is-ancestor`
 - Additive: `git add <specific-files>`, `git commit -m "..." -- <your paths>`
-  (new commits only), `git fetch` (without `--prune`)
-- Branch creation: `git branch <new-name>`, `git checkout -b <new-name>` — only
-  when the user has explicitly instructed a branch in the current conversation
+  (new commits only), `git fetch` (without `--prune`); the two merges of
+  **Merging and cleanup** — the base into one's own branch and one's own branch
+  into its base, each `git merge --no-ff` — with `git merge --abort` where those
+  steps give it
+- Branch creation: through `npm run worktree:make -- <branch>`; otherwise
+  `git branch <new-name>`, `git checkout -b <new-name>` — only when the user has
+  explicitly instructed a branch in the current conversation
+- Cleanup of one's own merged branch: `npm run worktree:remove -- <branch>`
+  (never a bare `git worktree remove`) and `git branch -d <branch>`
 
-> **This worktree is shared, and the commit form is enforced by a hook.** A
-> commit with no explicit pathspec after `--` is DENIED at `PreToolUse`, because
-> an unscoped commit takes whatever is staged — including a peer's files. The
-> canonical rules — the stage-and-commit sequence and the `index.lock` retry in
+> **Every worktree is shared, and the commit form is enforced by a hook.** The
+> shared tree's index is shared with peer sessions and hosts every merge into
+> the base; an agent worktree's index is shared with the session's own workers.
+> A commit with no explicit pathspec after `--` is DENIED at `PreToolUse`,
+> because an unscoped commit takes whatever is staged — including a peer's
+> files. The canonical rules — the stage-and-commit sequence and the
+> `index.lock` retry in
 > [the `commit` skill](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form),
 > the foreign-debt baselines your quality gates are measured against in
 > [DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics).
@@ -294,11 +369,15 @@ branches unless explicitly instructed in the current conversation.
 - Publishing: `git push` (any form, including `--force`, `--force-with-lease`,
   `--tags`, `--delete`)
 - Destroying work: `git checkout [<commit>] [--] <path>` / `git restore <file>`,
-  `git clean -f`, `git branch -D`/`-d`, `git tag -d`, `git fetch --prune`
-  (deletes local remote-tracking refs). Two exceptions. First, a reroll's new
-  worker — a `tdd-worker` whose brief carries a non-empty attempt digest —
-  resets the function's own paths its brief names to the last commit by writing
-  each file's `git show HEAD:<path>` content back with its edit tool, as
+  `git clean -f`, `git branch -D`, `git branch -d` on any branch but one's own
+  merged one, and with `--force`/`-f` or `-r` on any (a remote branch: policy
+  only, the hooks pass `-r`), `git worktree remove` other than through the
+  remove command, and `--force` on it, `git tag -d`, `git fetch --prune`
+  (deletes local remote-tracking refs); another session's worktree or branch is
+  never touched. Two exceptions. First, a reroll's new worker — a `tdd-worker`
+  whose brief carries a non-empty attempt digest — resets the function's own
+  paths its brief names to the last commit by writing each file's
+  `git show HEAD:<path>` content back with its edit tool, as
   [the `one-shot` skill § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)
   gives, never by a git command or a shell redirect; the attempt it discards is
   uncommitted by design, and the cases of its added tests survive in the digest.
@@ -320,11 +399,16 @@ branches unless explicitly instructed in the current conversation.
 - Shared-index hazards, denied by the governance-guard: `git stash` (any form,
   `list` included), index sweeps (`git add -A`/`--all`/`-u`/`--update`, `.` or
   `:/`), and hook bypasses (`git commit --no-verify`/`-n`, setting `HUSKY` or
-  `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`) — the git hooks judge only
-  your commit's own blobs and write nothing, so commit through them
+  `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`; and
+  `git merge --no-verify`, forbidden by policy only — the hooks pass it) — the
+  git hooks judge only your commit's own blobs and write nothing, so commit and
+  merge through them
 - Undoing history: `git revert`, `git cherry-pick` — these are additive, but the
   agent does not unilaterally undo or replay history; prompt the human
-- Merging: `git merge` — branch topology is the human's decision
+- Merging: `git merge` but the two merges of **Merging and cleanup** — beyond
+  the session's own branch, branch topology is the human's decision; a
+  conflicted merge concluded other than by `git merge --continue` as step 1
+  gives it; `git commit -i`/`--include`
 - `--no-gpg-sign` unless the user explicitly requests it
 
 **Rule of thumb**: if undoing the command would require a force-push or a reflog
@@ -345,7 +429,8 @@ Commits are autonomous and announced; pushing is prompted:
   SHA, and stop at the Phase-0 → Phase-1 human review gate (unchanged).
 - After each passing TDD cycle: commit
   `add: [behavior this increment implements]` and announce the SHA.
-- After the last increment: "Sprint complete — ready to push to main" — the push
+- After the last increment: the branch merged and cleaned up as **Merging and
+  cleanup** gives, then "Sprint complete — ready to push `<base>`" — the push
   itself stays with the human.
 
 **Commit messages and bodies** follow the contract in the `commit` skill
@@ -585,11 +670,12 @@ reviewers read the working copy, not the baseline.
   worker with its verdict mid-script; whether pathspec commits and the
   `index.lock` retry hold at a script's concurrency, having been sized for
   hand-launched waves; and whether per-agent worktree isolation is usable at all
-  under "no branches, commit to main". **`harness-probe` measures none of these
-  today** — closing the block needs it _extended_, and the first script-driven
-  launch is itself that probe: no real work, human opt-in, scoped to measuring
-  what a hand-launched session cannot reach. Nothing mechanical enforces this;
-  the guard hooks match command shapes, not spawn modes.
+  under [§ Git Policy](#git-policy)'s one worktree per session, its workers
+  sharing it. **`harness-probe` measures none of these today** — closing the
+  block needs it _extended_, and the first script-driven launch is itself that
+  probe: no real work, human opt-in, scoped to measuring what a hand-launched
+  session cannot reach. Nothing mechanical enforces this; the guard hooks match
+  command shapes, not spawn modes.
 - **No agent-side lightening.** No piece of work is classified "mechanical" by
   its implementer to skip or thin its reviews: in practice the catch
   distribution is flat across mechanical-looking and novel increments, and

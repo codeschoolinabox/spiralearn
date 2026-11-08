@@ -11,8 +11,15 @@ description:
 
 ## Shared-worktree commit form
 
-Canonical for **every** agent and tool that commits here — this worktree is
-shared, and concurrent sessions stage into the same index.
+Canonical for **every** agent and tool that commits here — every worktree here
+is shared: concurrent sessions stage into the shared tree's index, and a
+session's workers into its own agent worktree's. In an agent worktree every
+command below runs under
+[DEV.md § Shared-worktree git mechanics](../../../DEV.md#shared-worktree-git-mechanics)'s
+translation rule — `git -C '<wt>' add …`,
+`git -C '<wt>' --no-optional-locks diff …`, `git -C '<wt>' commit … -- <paths>`,
+and `(cd '<wt>' || exit 1; npx prettier --check --ignore-unknown <paths>)`, its
+paths relative to `<wt>`.
 
 - **Concurrent commits share one worktree — commit with a pathspec.** Stage and
   commit in ONE shell invocation, so a peer's `git add` cannot land between your
@@ -47,6 +54,50 @@ shared, and concurrent sessions stage into the same index.
   changing `core.hooksPath`, `git stash` (any form) and index sweeps
   (`git add -A`/`-u`/`.`) are denied by the governance-guard — see
   [AGENTS.md § Git Policy](../../../AGENTS.md#git-policy).
+- **Merge through the gate, in the shared tree.** A session merges its own
+  branch into its base only after
+  [AGENTS.md § Git Policy](../../../AGENTS.md#git-policy)'s earlier steps —
+  `check:merge` printed ready and the merging session's full review passed — in
+  one invocation run in the shared tree, `<base tip>` and `<branch tip>` the
+  tips `check:merge` printed:
+
+  ```sh
+  { test "$(git symbolic-ref HEAD)" = 'refs/heads/<base>' || { echo 'gate: not on the base' >&2; false; }; } &&
+    { test "$(git rev-parse HEAD)" = '<base tip>' || { echo 'gate: the base moved' >&2; false; }; } &&
+    { test "$(git rev-parse 'refs/heads/<branch>')" = '<branch tip>' || { echo 'gate: the branch moved' >&2; false; }; } &&
+    { git diff --cached --quiet || { echo 'gate: the index is not clean' >&2; false; }; } &&
+    { git merge --no-ff 'refs/heads/<branch>' || {
+        echo 'gate: git refused the merge or left it unfinished' >&2
+        test -e "$(git rev-parse --git-path MERGE_HEAD)" &&
+          test -z "$(git diff --cached --name-only | grep -vxF -f <(git diff --name-only '<base tip>' '<branch tip>'))" &&
+          git merge --abort
+        false; }; } &&
+    { test "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse 'refs/heads/<branch>^{tree}')" || { echo 'gate: FLAG — merged, trees differ' >&2; false; }; }
+  ```
+
+  It runs in bash, the process substitution included. Never `--no-commit`,
+  `--no-verify`, a fast-forward or a squash. Each failure names itself on
+  stderr. "The base moved" goes back to the base merge, `check:merge` and the
+  review of the new range. Any other failed check or git refusal stops it —
+  never unstage, stash, restore or retry — and goes to the human, or waits for a
+  peer's staged files to clear: here alone a peer's staged files are a reason to
+  stop, the written exception to the first bullet's rule. git refuses the merge
+  on its own while the shared tree's index differs from HEAD, while an unstaged
+  edit overlaps the branch's paths, or while an untracked file sits at a path
+  the branch adds; an unstaged edit elsewhere stays unstaged [measured
+  2026-11-07, git 2.50.1, a scratch clone]. A merge left unfinished — only a
+  pre-merge-commit refusal can leave one, since the base is inside the branch —
+  is aborted in the same invocation, which narrows the window to that hook's
+  run: `git merge --abort` discards a change a peer staged during it, its
+  working-tree edit included [measured, the same day, a scratch repository]. So
+  the abort runs only while every staged path is one of the branch's; a staged
+  path outside them is a peer's, and the merge is left unfinished for the human
+  instead. A peer's change to one of the branch's own paths during the hook
+  cannot be told apart and is lost — a risk the human weighs. Then the human. A
+  tree that differs after a committed merge is a FLAG: undoing it is the
+  human's. A merged branch that changed `package.json` or the lockfile leaves
+  the shared install stale: tell the human.
+
 - **This rule has copies, and none is kept in sync.** Launch briefs under
   `.planning-handoffs/` and `START-HERE-*.md` carry their own paraphrases and
   several still teach the retired "staged diff must be exclusively yours"
@@ -107,6 +158,10 @@ The keys a settings line can carry, in this order, separated by `·`:
 
 Merge this repository's branches without squashing: a squash would drop the
 commit bodies that hold its settings lines, and the rulings older bodies hold. A
+merge commit — the base merged into a branch, or a branch into its base — takes
+git's own message (`Merge branch 'refs/heads/<name>' into <base>` [measured
+2026-11-07, git 2.50.1]) and carries no settings line, the one exception to
+every commit carrying one; the push coverage check lists each for the human. A
 settings line in history sets no dial for new work; a `tests: base` in an older
 commit's line is a retired value, read as history — example and property tests
 with coverage, no Stryker — and a `ceremony` key there is a retired key, read as

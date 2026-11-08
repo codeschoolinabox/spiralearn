@@ -225,7 +225,8 @@ flowchart TD
   encoding, backticks, a QUOTED `"$(…)"` (one token — and it must stay one, or
   the heredoc commit-message form would split), git's `GIT_CONFIG_*`
   environment. An UNQUOTED `$(…)` is covered: the lexer splits it into its own
-  segment. `git merge --no-verify` is out of scope too: merging is the human's.
+  segment. `git merge --no-verify` is out of scope too, not yet judged: agents
+  merge under AGENTS.md § Git Policy, and the gap is listed for a later unit.
   The threat model is agent momentum, not malice (README § Threat model);
   closing bypass would be an unwinnable arms race inside a fail-open guard. The
   tests pin each uncovered shape that has a typed form (quoted `$(…)`,

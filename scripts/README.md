@@ -1334,10 +1334,10 @@ that lacks some of its base's commits, or whose worktree holds anything
 uncommitted — and then runs ci.yml's blocking steps on the worktree. Because the
 base is already inside the branch, the merge commit records the branch's own
 tree, so what the steps judged is exactly what the merge commits. It never
-merges. Merging stays the human's unless the human instructs an agent to merge
-([AGENTS.md § Git Policy](../AGENTS.md#git-policy)); the merge is then the
-merging agent's, and pushing stays the human's. Sketch:
-[DOCS.md § Merge check](./DOCS.md#merge-check).
+merges. The merge is the merging agent's, behind the gate
+[AGENTS.md § Git Policy](../AGENTS.md#git-policy) gives — this check's ready
+verdict and one fresh review of the merged state — and pushing stays the
+human's. Sketch: [DOCS.md § Merge check](./DOCS.md#merge-check).
 
 ### Ubiquitous language
 
@@ -1497,12 +1497,11 @@ merged, to remove it: `.worktrees/<branch>`, nested in the shared tree and
 ignored by its `.gitignore`, on a new branch from the shared tree's own branch,
 with a `node_modules/` folder of links into the shared tree's install. Neither
 merges, pushes or deletes a branch: merging and pushing follow
-[AGENTS.md § Git Policy](../AGENTS.md#git-policy) as it stands, and a merged
-branch is deleted with `git branch -d`, run by whoever that policy and the
-human's hooks allow, where the hooks can see it. Make creates a branch and
-remove deletes the agent worktree's ignored files: until AGENTS.md § Git Policy
-says agents make and remove their own worktrees, an agent runs either only where
-the human has instructed it in the current conversation. Sketch:
+[AGENTS.md § Git Policy](../AGENTS.md#git-policy), and a merged branch is
+deleted with `git branch -d` by the session that owns it — its maker, or the
+successor its handoff names — as that policy gives, where the hooks can see it.
+Make creates a branch and remove deletes the agent worktree's ignored files;
+each agent session makes and removes its own worktree under that policy. Sketch:
 [DOCS.md § Agent worktrees](./DOCS.md#agent-worktrees).
 
 ### Ubiquitous language

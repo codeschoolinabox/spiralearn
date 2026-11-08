@@ -484,8 +484,8 @@ ALLOW_BYPASS = [
     "git config CORE.HOOKSPATH",
     "git config --list | grep -i hookspath",
     # KNOWN LIMITATION, pinned (README § Threat model): git's environment
-    # config is out of scope, and merging is the human's, so merge's own
-    # --no-verify is not this rule's
+    # config is out of scope, and merge's own --no-verify is not yet judged
+    # (agents merge under AGENTS.md § Git Policy; a gap listed for a later unit)
     "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=x git status",
     "git merge --no-verify topic",
 ]

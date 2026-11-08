@@ -22,11 +22,13 @@ pointer you follow.
 `CLAUDE.md`'s import, and is not re-read — unless your brief names the
 working-tree `AGENTS.md` to read (a session that changed `CLAUDE.md` since its
 launch, or `AGENTS.md` since its launch or the human's last `/compact`,
-`AGENTS.md`'s opening paragraph), which you then read first. Read only the skill
-sections your brief names — the `one-shot`, `conventions` and `commit` SKILL.md
-files your definition preloads are already in your context and are not re-read
-unless your context lacks one (below) — and `DEV.md` only where one of those
-sections cites it.
+`AGENTS.md`'s opening paragraph), which you then read first — in a session's own
+worktree, `<wt>/AGENTS.md`, or `<wt>/<file>` for a skill or agent definition the
+branch changed, the named text binding over the copy loaded at launch. Read only
+the skill sections your brief names — the `one-shot`, `conventions` and `commit`
+SKILL.md files your definition preloads are already in your context and are not
+re-read unless your context lacks one (below) — and `DEV.md` only where one of
+those sections cites it.
 
 **Your brief.** The orchestrator's launch prompt carries the module README's and
 DOCS' sections your function's contract touches, by file and heading, and every
@@ -52,10 +54,13 @@ passes run are the `review` and `security` dials' business, and the dials are
 the human's — your brief's settings line carries them; this file never states
 one.
 
-**Commit form** (the worktree is shared with peer sessions): the preloaded
+**Commit form** (the worktree is shared — the shared tree's with peer sessions,
+a session's own worktree with its other workers): the preloaded
 [`commit` skill § Shared-worktree commit form](../skills/commit/SKILL.md#shared-worktree-commit-form).
-Never push, never branch, never amend. Announce each commit as it lands (full
-SHA + message).
+You work in the session's worktree your brief names, under the translation rule
+(`DEV.md` § Shared-worktree git mechanics), and never make or remove one. Never
+push, never branch, never merge, never amend. Announce each commit as it lands
+(full SHA + message).
 
 **Quality bar** (honest gates in a shared tree):
 [the `one-shot` skill § The quality bar](../skills/one-shot/SKILL.md#the-quality-bar).

@@ -71,16 +71,20 @@ text: there the brief or prompt names the working-tree `AGENTS.md` to read, the
 human runs `/compact` before the next spawn (an `AGENTS.md` change only; the
 plan's RESUMPTION POINT updated first, and the SHA list marked
 `/compact after <sha>`), or the work moves to a fresh session — the human's
-rule; [§ 6](#6-the-orchestrators-duties-through-the-wave)'s status check, which
-sees uncommitted changes only, and the orchestrator's own commits — the
-session's SHA list, `git log --no-walk --oneline <its SHAs> -- CLAUDE.md` over
-the whole list and
-`git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md` (the
-whole list if there is no mark) — are how it knows; a peer session's governance
-commit is not on that list. Spawn workers as `subagent_type: tdd-worker`, with
-no `model` parameter — its definition pins Sonnet, and a parameter would
-override that — the registered contract covers the cluster, the commit form, and
-DONE/BLOCKED/FLAG reporting.
+rule; in a session working in its own worktree `<wt>`, only the first remedy
+carries the branch's own edit: the brief or prompt names `<wt>/AGENTS.md`, or
+`<wt>/<file>` for a skill or agent definition the branch changed — a preloaded
+SKILL.md included, read again from there — and says that the named text binds
+over the copy loaded at launch (`AGENTS.md`'s opening paragraph);
+[§ 6](#6-the-orchestrators-duties-through-the-wave)'s status check, which sees
+uncommitted changes only, and the orchestrator's own commits — the session's SHA
+list, `git log --no-walk --oneline <its SHAs> -- CLAUDE.md` over the whole list
+and `git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md`
+(the whole list if there is no mark) — are how it knows; a peer session's
+governance commit is not on that list. Spawn workers as
+`subagent_type: tdd-worker`, with no `model` parameter — its definition pins
+Sonnet, and a parameter would override that — the registered contract covers the
+cluster, the commit form, and DONE/BLOCKED/FLAG reporting.
 
 ## 4. Validate the decomposition context-free (mandatory)
 
@@ -113,6 +117,16 @@ orchestrator's duties are these:
   human approves at the feature's gate — or, where no gate fires, on the lite
   path or path B, in plan mode — before any worker spawns; each slice's briefs
   are filled from that template and the slice's commit.
+- **The session's worktree first**
+  ([AGENTS.md § Git Policy](../../../AGENTS.md#git-policy)): made before any
+  spawn, one per session, never per worker. Every brief and prompt names its
+  path `<wt>` and the translation rule
+  ([DEV.md § Shared-worktree git mechanics](../../../DEV.md#shared-worktree-git-mechanics)),
+  and the checks below run under it (`git -C '<wt>' --no-optional-locks …`), but
+  for its shared-tree class. The base merges into the branch only at a wave
+  boundary — no worker running, `<wt>` clean; the merge gate and the cleanup
+  after it — the worktree's removal and the branch's deletion — are the
+  session's, after the last DONE and the session's full review.
 - **Before the first worker spawns**, no two briefs' paths overlap — an overlap
   is a FLAG — and each function's own paths are clean:
   `git --no-optional-locks --literal-pathspecs status --porcelain --untracked-files=all -- <its brief's paths>`
@@ -123,8 +137,9 @@ orchestrator's duties are these:
   gives them, and starts the one dev server it runs
   ([`one-shot` § Reports](../one-shot/SKILL.md#reports)).
 - **Every brief carries** the settings line, its dials included, its slice's
-  commit SHA, the review points routed to the function — as data, each to be
-  added red-first and cited
+  commit SHA, the session's worktree `<wt>` with the translation rule, the
+  review points routed to the function — as data, each to be added red-first and
+  cited
   ([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules))
   — the cluster's commands as
   [`one-shot` § What runs today](../one-shot/SKILL.md#what-runs-today) gives
@@ -213,14 +228,18 @@ orchestrator's duties are these:
   pass's line goes in the plan's ledger, naming the SHA.
 - **Governance files stay as launched.** Before each spawn — a worker's, a
   reviewer's or a pass's — and after each DONE,
-  `git status --porcelain -- .claude CLAUDE.md 'AGENTS*.md' DEV.md` prints what
-  it printed at launch — but for `AGENTS.md`'s line, which after the human's
-  `/compact` is compared with what it printed just after it; any change goes to
-  the human, since a later worker would load a changed skill, agent definition
-  or `DEV.md` section, while `CLAUDE.md` stays as the session launched it and
-  the `AGENTS.md` it imports as the session held it at launch or its last
-  `/compact` ([§ 3](#3-every-brief-is-a-cold-start)). It sees uncommitted
-  changes only — a committed change (for `CLAUDE.md` and `AGENTS.md`,
+  `git --no-optional-locks status --porcelain -- .claude CLAUDE.md 'AGENTS*.md' DEV.md`
+  prints what it printed at launch — in the shared tree, whose files the spawns
+  load at launch, and, in a session working in its own worktree, also as
+  `git -C '<wt>' --no-optional-locks status --porcelain -- …`, whose files a
+  brief names, each compared with its own print at launch — but for
+  `AGENTS.md`'s line, which after the human's `/compact` is compared with what
+  it printed just after it; any change goes to the human, since a later worker
+  would load a changed skill, agent definition or `DEV.md` section, while
+  `CLAUDE.md` stays as the session launched it and the `AGENTS.md` it imports as
+  the session held it at launch or its last `/compact`
+  ([§ 3](#3-every-brief-is-a-cold-start)). It sees uncommitted changes only — a
+  committed change (for `CLAUDE.md` and `AGENTS.md`,
   [§ 3](#3-every-brief-is-a-cold-start)'s two `git log` commands over the
   session's SHA list see the session's own), a file already dirty at launch and
   a gitignored settings file are not yet seen.

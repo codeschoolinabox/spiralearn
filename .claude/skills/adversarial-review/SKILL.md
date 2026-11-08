@@ -921,7 +921,11 @@ repository, and staged again after every fix —
 `git diff --stat -- <paths, each quoted>` prints nothing and
 `git diff --staged --name-only -- <paths, each quoted>` lists every one of them
 when a reviewer spawns or is resumed — the author runs each item that applies to
-what the change touches, and fixes what it finds:
+what the change touches, and fixes what it finds, in an agent worktree each
+command under
+[DEV.md § Shared-worktree git mechanics](../../../DEV.md#shared-worktree-git-mechanics)'s
+translation rule (`git -C '<wt>' diff …`,
+`(cd '<wt>' || exit 1; npm run check:governance -- --packet -- …)`):
 
 - the static gate its path gives it — for code,
   [`phase-0` § The static gate](../phase-0/SKILL.md#the-static-gate); for a
@@ -1000,12 +1004,14 @@ prompt that names no root gives it none, and it writes nothing. There it may
 in the repository — its files, its index or its object store, which `git add`,
 `git write-tree`, `git stash` and a commit all write — but for vitest's cache
 under `node_modules/.vite`, which a vitest run writes, and never `coverage/` or
-Stryker's output; it never installs, and never `cd`s into the repository; a
-check that would write anywhere else is named as not re-run. A vitest run of the
-git-hook checkers' tests also writes temporary repositories under the OS temp
-directory, so a reviewer with no root names the unit run as not re-run. Every
-measurement it reports is `[measured:]`, with its command, its output and its
-sandbox path. The session's end cascade lists the sandbox roots for the human.
+Stryker's output; it never installs, and never `cd`s into the repository — but
+for the translation rule's subshell, `(cd '<wt>' || exit 1; …)`, for a check in
+an agent worktree, whose `cd` does not persist; a check that would write
+anywhere else is named as not re-run. A vitest run of the git-hook checkers'
+tests also writes temporary repositories under the OS temp directory, so a
+reviewer with no root names the unit run as not re-run. Every measurement it
+reports is `[measured:]`, with its command, its output and its sandbox path. The
+session's end cascade lists the sandbox roots for the human.
 
 **The prompt.** Beyond [§ Agent Prompt Structure](#agent-prompt-structure) and
 its review's inputs, the prompt names the reviewer's sandbox root, or that it
@@ -1051,5 +1057,35 @@ commit, the re-verify alone, its review line
 checks run again over the tree it makes, and the instance that raised the
 finding re-verifies it, all before it lands; the full review does not run again
 over its own fix commits unless the human asks or a fix grows
-([§ Resolution Rules](#resolution-rules)). Its final verdict is a line —
+([§ Resolution Rules](#resolution-rules)).
+
+In the session that merges a branch into its base — its SHA list empty or not —
+the full review is also the review of the merged state
+([AGENTS.md § Git Policy](../../../AGENTS.md#git-policy)). It runs once the base
+is inside the branch and `check:merge` prints ready, `<base tip>` and
+`<branch tip>` the SHAs on that ready line, pasted into the prompt — never a ref
+name or `HEAD`, which resolve differently in the shared tree and in `<wt>`.
+Beside the SHA list — after a base merge
+`git log --first-parent <make's printed base tip>..<branch tip>`, since without
+`--first-parent` the absorbed base commits list as the session's own — it reads
+`git diff <base tip>..<branch tip>` (valid once
+`git merge-base --is-ancestor <base tip> <branch tip>` holds; where it fails,
+the base merge runs again first) and the base commits the branch absorbed:
+`git log --oneline` and `git diff --stat` over
+`<make's printed base tip>..<base tip>`, the paths both that range and the
+branch's diff touch, and `git show -M` of each absorbed commit touching one of
+those paths or a type or contract the branch's diff uses — the drift between a
+branch and peer work already in the base is what no review read when merges ran
+on `check:merge` alone; the paths both touch are
+`comm -12 <(git diff --name-only <make's printed base tip>..<base tip> | sort) <(git diff --name-only <base tip>..<branch tip> | sort)`.
+Its prompt names each path a base merge resolved, with its one sentence. A base
+merge commit is read with `git show --remerge-diff <sha>`: empty for a clean
+merge, and for a resolved one each resolution against its conflict, which each
+path's sentence is checked against. Its fixes are re-verified, then
+`check:merge` runs again; a base that moves again means a new base merge,
+`check:merge`, and the same reviewer reading `git log --oneline` and
+`git diff --stat` over `<last reviewed base tip>..<new base tip>`, the new
+`<new base tip>..<new branch tip>` diff and the new merge commit's
+`--remerge-diff` — each reviewed base tip recorded in the plan's ledger as the
+next pass's lower bound. Its final verdict is a line —
 `full review: PROCEED 92%` — in the session plan's ledger, its rounds beside it.

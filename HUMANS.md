@@ -793,13 +793,14 @@ which names only `spiralearn/frogramming-and-vibetoading/` as curriculum work,
 so the other courses under `spiralearn/` (`welcome-to-programming`,
 `welcome-to-algorithms`, `data-shapes-processes-relationships`,
 `welcome-to-frogramming`) read as having no learner in their path until you rule
-them; no `phase-0` path step names the skill, its `description` in the harness's
-skill listing its only trigger, so the ledger line also says whether it loaded;
-its being the one skill with no row in `AGENTS.md`'s index (the `phase-0` bullet
-reaches it, and every session and spawn would pay for a row); the ledger line as
-the trial's count; the "After a Phase 0" check that you were offered it; the
-map's two labels; the offer's window closing with the asks', when the one-shot
-starts; whether a taken offer that changes the path opens the asks again.
+them; whether the ledger line should also say whether the skill loaded, since no
+`phase-0` path step names it and its `description` in the harness's skill
+listing is what loads it; its being the one skill with no row in `AGENTS.md`'s
+index (the `phase-0` bullet reaches it, and every session and spawn would pay
+for a row); the ledger line as the trial's count; the "After a Phase 0" check
+that you were offered it; the map's two labels; the offer's window closing with
+the asks', when the one-shot starts; whether a taken offer that changes the path
+opens the asks again.
 
 ### one-shot
 

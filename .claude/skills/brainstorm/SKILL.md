@@ -24,7 +24,7 @@ how the offer is found.
   output a learner's page runs or shows; `scripts/`, `.claude/` and root docs
   have none
   ([DEV.md § Software work and curriculum work](../../../DEV.md#software-work-and-curriculum-work)
-  gives the paths).
+  gives curriculum work's path).
 - **Whenever the human asks** for the larger version, on any work.
 - **Never per slice or increment**, and never for work with no learner in its
   path unless the human asks.

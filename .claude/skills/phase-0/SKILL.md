@@ -386,20 +386,29 @@ what they mean:
   ([§ 0.2](#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)): on
   path A as § 0.2 puts it; on path B with the module's standing `twin-doc` value
   as the recommended answer;
+- **the larger version**: one offer beside the scoped one — the larger
+  learner-facing outcome this work could reach, the simplest mechanism that gets
+  there (what it adds, what it deletes), and its cost — from
+  [the `brainstorm` skill](../brainstorm/SKILL.md) where it ran. Recommended
+  only when it is also simpler, or its learner gain plainly outweighs its cost;
+  otherwise the scoped version is the recommendation. Silence takes the scoped
+  version. Work with no learner in its path (governance, tooling) takes the
+  scoped version unless the human asks for an offer. The session plan's ledger
+  records the offer and the answer, or "no learner in its path";
 - every ambiguity found while reading the inputs: two sources that disagree, a
   term with two meanings, an edge of the scope.
 
 The dials are settled first; `ddd` decides the path. Silence takes a stated
-default: a dial's own, and the twin ask's own
+default: a dial's own, the twin ask's own
 ([§ 0.2](#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed),
-including its bound where a twin already exists). The twin ask's window closes
-when the one-shot starts; a later answer is a change asked at the human gate,
-and on path B it makes that gate fire. An ambiguity left unanswered is not
-guessed away: the one-shot uses the recommended answer, the plan file lists it
-as the agent's reading, and the human gate asks it again. On path B such a
-reading counts as a contract change at step 6, so the gate fires; on the lite
-path, which has no human gate, the one-shot waits for the answer, and so does a
-slice ([§ Slices](#slices)).
+including its bound where a twin already exists), and the larger version's, the
+scoped version. The twin ask's window closes when the one-shot starts; a later
+answer is a change asked at the human gate, and on path B it makes that gate
+fire. An ambiguity left unanswered is not guessed away: the one-shot uses the
+recommended answer, the plan file lists it as the agent's reading, and the human
+gate asks it again. On path B such a reading counts as a contract change at step
+6, so the gate fires; on the lite path, which has no human gate, the one-shot
+waits for the answer, and so does a slice ([§ Slices](#slices)).
 
 ### Spike
 

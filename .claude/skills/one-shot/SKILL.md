@@ -134,17 +134,17 @@ any other value is the human's to set.
     on the session's branch; the worker never merges.
 
 Steps 3 to 8 run cheapest first, and the first failure stops the run. No review
-spawns while a signal of its function is open. A user-visible change is reported
-as a FLAG once steps 3 to 8 are green and before step 9 (§ Reports), and the
-function waits for the observation that section gives; one that does not match
-the expected observation is a failure like any other. No step runs the browser
-project but step 8's run of a function with a v8 ignore pair — it stays out of
-every other fix-or-reroll loop — and no step runs the build, because parallel
-workers share `build/` and `.docusaurus/` and nothing yet computes which files a
-build reaches. At `tests: examples` steps 6 to 8 do not run and there are no
-property tests; a stub's opt-out skips what it names alone — properties in steps
-4 and 6, fuzz at step 7, Stryker at step 8; at `tests: full` checklist 4 checks
-the property tests' teeth at step 9.
+spawns while a signal is open — in a wave batch, one of its function's. A
+user-visible change is reported as a FLAG once steps 3 to 8 are green and before
+step 9 (§ Reports), and the function waits for the observation that section
+gives; one that does not match the expected observation is a failure like any
+other. No step runs the browser project but step 8's run of a function with a v8
+ignore pair — it stays out of every other fix-or-reroll loop — and no step runs
+the build, because parallel workers share `build/` and `.docusaurus/` and
+nothing yet computes which files a build reaches. At `tests: examples` steps 6
+to 8 do not run and there are no property tests; a stub's opt-out skips what it
+names alone — properties in steps 4 and 6, fuzz at step 7, Stryker at step 8; at
+`tests: full` checklist 4 checks the property tests' teeth at step 9.
 
 ## The quality bar
 

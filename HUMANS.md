@@ -697,10 +697,10 @@ record, read by hand: S4b-R339 "Old bodies stay the record (Recommended)".
 holds [the map](#the-workflow-as-a-map) true, so a docs or governance commit
 that changes a step fixes the map with it — a map nobody checks drifts: S4b-R330
 "HUMANS.md chart, S10g (Recommended)" and S4b-R359 "Spine of the rewrite
-(Recommended)". Yours: a PAUSE; the `review` and `security` dials. Not yet
-ruled: the trigger's lists of paths, keys, sinks and sources, and the gaps it
-leaves; the fix-round and fix-only boundaries; the review line's and the
-`signal:` line's forms; the sweep's items beyond the five ruled; a split
+(Recommended)". Yours: a PAUSE; the `review`, `security` and `batch-review`
+dials. Not yet ruled: the trigger's lists of paths, keys, sinks and sources, and
+the gaps it leaves; the fix-round and fix-only boundaries; the review line's and
+the `signal:` line's forms; the sweep's items beyond the five ruled; a split
 review's merge order.
 
 ### reviewer
@@ -727,9 +727,12 @@ written by their own workers.
 [`tdd-worker.md`](./.claude/agents/tdd-worker.md) pins `model: sonnet`, your
 rule: the written suite, the coverage gate, Stryker and a review on your dial's
 model all stand between a worker and its commit, so a weaker worker shows up as
-more rerolls — a cost, not a defect. Yours: after a change to its definition,
-ask for a probe from a later turn. Not yet ruled: the `Model:` line on a BLOCKED
-or FLAG report; whether a worker takes the session's effort.
+more rerolls — a cost, not a defect. At `batch: wave` one worker serves a whole
+wave batch
+([`one-shot` § The wave batch](./.claude/skills/one-shot/SKILL.md#the-wave-batch)).
+Yours: after a change to its definition, ask for a probe from a later turn. Not
+yet ruled: the `Model:` line on a BLOCKED or FLAG report; whether a worker takes
+the session's effort.
 
 ### commit
 
@@ -851,7 +854,8 @@ for it and "discard-and-retry" a REROLL; a helper two functions need written in
 each, its extraction a FLAG; a missing item of one function's brief block
 blocking only that function; a call from one function of a wave batch into
 another's paths as a FLAG; the context hand-off's `context:` digest line in
-place of signals.
+place of signals, and whether such a hand-off counts toward the tripwire's five
+rerolls.
 
 ### fanout
 

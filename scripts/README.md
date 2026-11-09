@@ -1533,8 +1533,9 @@ each agent session makes and removes its own worktree under that policy. Sketch:
   in the shared tree's `.claude/settings.local.json`, the human's. With it, a
   session launched in the shared tree, and a subagent it spawns, foreground or
   background, load no second copy of `CLAUDE.md` and `AGENTS.md` when they read
-  under `.worktrees/` [measured, [§ Stated limits](#stated-limits)]; without it,
-  the first read there loads the agent worktree's copy as well.
+  under `.worktrees/` [measured, each case once,
+  [§ Stated limits](#stated-limits)]; without it, the first read there loads the
+  agent worktree's copy as well.
 - **make facts** and **remove facts** — what a command reads from git and the
   file system for its judgement (DOCS § Agent worktrees › Phases).
 - **clean** — the agent worktree, by `git status` run in it, has no modified,

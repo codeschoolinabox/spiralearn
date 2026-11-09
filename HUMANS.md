@@ -784,24 +784,21 @@ A skill rather than a fresh agent, so it anchors on the session's own reading �
 the cost you accepted — and on trial: the offers you take are counted over the
 next 3–5 Phase 0s with a learner in their path, and none taken retires the
 bullet and the skill: S4b-R461 "Bullet + brainstorm skill" and "Trial, after
-unit 3 (Recommended)"; its wording, S4b-R484 "As drafted (Recommended)". Each
-session plan's ledger records the offer and your answer, or "no learner in its
-path" — one line per Phase 0, without which the trial cannot be counted. Yours:
-take the offer or not; contest a "no learner in its path" line. Not yet ruled:
-that reading's tie to
-[DEV.md § Software work and curriculum work](./DEV.md#software-work-and-curriculum-work),
-which names only `spiralearn/frogramming-and-vibetoading/` as curriculum work,
-so the other courses under `spiralearn/` (`welcome-to-programming`,
-`welcome-to-algorithms`, `data-shapes-processes-relationships`,
-`welcome-to-frogramming`) read as having no learner in their path until you rule
-them; whether the ledger line should also say whether the skill loaded, since no
-`phase-0` path step names it and its `description` in the harness's skill
-listing is what loads it; its being the one skill with no row in `AGENTS.md`'s
-index (the `phase-0` bullet reaches it, and every session and spawn would pay
-for a row); the ledger line as the trial's count; the "After a Phase 0" check
-that you were offered it; the map's two labels; the offer's window closing with
-the asks', when the one-shot starts; whether a taken offer that changes the path
-opens the asks again.
+unit 3 (Recommended)"; its wording, S4b-R484 "As drafted (Recommended)". The
+trial counts from the batched ask's records and your own read, with no ledger
+line of its own: S4b-R489 "Drop it (Recommended)". The other courses under
+`spiralearn/` (`welcome-to-programming`, `welcome-to-algorithms`,
+`data-shapes-processes-relationships`, `welcome-to-frogramming`), which
+[DEV.md § Software work and curriculum work](./DEV.md#software-work-and-curriculum-work)
+does not name as curriculum work, stay with no learner in their path: S4b-R487
+"out of reach is ok for now". Yours: take the offer or not. Not yet ruled: "a
+learner in its path" tied to that section; where an offer's answer is recorded —
+no rule names the batched ask's record beyond the dials and `twin-doc` on the
+settings line; its being the one skill with no row in `AGENTS.md`'s index (the
+`phase-0` bullet reaches it, and every session and spawn would pay for a row);
+the "After a Phase 0" check that you were offered it; the map's two labels; the
+offer's window closing with the asks', when the one-shot starts; whether a taken
+offer that changes the path opens the asks again.
 
 ### one-shot
 

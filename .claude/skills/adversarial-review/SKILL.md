@@ -871,6 +871,7 @@ governance document above. In a fan-out the orchestrator spawns it, never the
 worker. At `batch-review: wave` — the human's dial
 ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line))
 — step 9's node runs once over the functions of a wave batch awaiting review
+when it spawns
 ([`fanout` § 1](../fanout/SKILL.md#1-decompose-from-the-type-defined-dag)): one
 fresh reviewer, checklist 4 named once, one block per function — its paths, its
 command block, its parent SHA, its `signal:` lines, its bundle and its trigger
@@ -881,7 +882,9 @@ round for that function alone, Batch-fix's "current commit" is that function's,
 the security pass is per function, and each function's line is
 `checklist 4, fresh (wave batch <id>): PROCEED 90%`, `<id>` the one the plan
 records
-([`fanout` § 1](../fanout/SKILL.md#1-decompose-from-the-type-defined-dag)).
+([`fanout` § 1](../fanout/SKILL.md#1-decompose-from-the-type-defined-dag)). A
+function of the wave batch that reaches review after that reviewer spawned gets
+its own fresh reviewer, its line the plain `checklist 4, fresh: …`.
 
 It runs after the node's deterministic checks pass and, at every node but the
 full review, the author's pre-review sweep and checklist

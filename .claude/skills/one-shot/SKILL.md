@@ -106,7 +106,8 @@ any other value is the human's to set.
    `BLOCKED — REVIEW: <its files · the parent SHA · its signal: lines>` and
    stops — in a wave batch, as § The wave batch gives. The orchestrator spawns
    one fresh reviewer on checklist 4 — at `batch-review: wave`, one for the wave
-   batch — a review node, on the `review` dial's model
+   batch's functions awaiting review when it spawns — a review node, on the
+   `review` dial's model
    ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes));
    at `diff` or `trace` it first runs the trigger over the brief's own paths as
    staged,
@@ -209,8 +210,10 @@ ledger, read by the full review
   attempt's added tests go with it; the REROLL line names each of them, so their
   cases survive in the digest.
 - **The tripwire** — the same signal in two digest lines, or more than five
-  rerolls: the orchestrator stops the function and puts it to the human. A
-  reviewer's PAUSE goes to the human the same way.
+  rerolls, a wave-batch worker's context hand-off not counted among them, the
+  human's exemption ([§ The wave batch](#the-wave-batch)): the orchestrator
+  stops the function and puts it to the human. A reviewer's PAUSE goes to the
+  human the same way.
 
 ## The wave batch
 
@@ -247,14 +250,16 @@ section gives.
   never the union. A PAUSE stops only its function: "patch" resumes the worker
   for it, "discard-and-retry" is a REROLL. A worker that stops on its context
   hands each unfinished function off as a REROLL, its digest line
-  `context: <the step it reached>`.
+  `context: <the step it reached>` — a hand-off the tripwire does not count as a
+  reroll, the human's exemption.
 - **Isolation.** No function imports another's paths in the wave batch — that is
   a FLAG; a helper two of them need is written in each, and extracting it is a
   FLAG for a later path-B delta. One function's cluster stays with one worker: a
   REROLL restarts it, never splits it.
 - **Review.** Step 9's reviewer reads one function at `batch-review: function`
-  and the wave batch at `batch-review: wave` — whichever `batch` wrote it — one
-  verdict per function either way
+  and, at `batch-review: wave`, the wave batch's functions awaiting review when
+  it spawns — whichever `batch` wrote them; a function reaching review later
+  gets its own fresh reviewer — one verdict per function either way
   ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
 
 ## Updating tests

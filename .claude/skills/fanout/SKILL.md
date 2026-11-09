@@ -37,10 +37,13 @@ the plan with an id, `wb<n>` numbered in the session; on the lite path, which
 has no slices, the plan's approved DAG stands for the slice. At `batch: wave`
 one fresh wave-batch worker runs them
 ([`one-shot` § The wave batch](../one-shot/SKILL.md#the-wave-batch)); at
-`batch: function` each has its own worker, and `batch-review: wave` still has
-one reviewer read them together. "Wave" keeps its meaning — the functions a
-launch runs together — and every sentence about the group says "wave batch" or
-"wave-batch worker", never "batch" alone.
+`batch: function` each has its own worker. At `batch-review: wave`, either way,
+one reviewer reads those awaiting review when it spawns, and one reaching review
+later gets its own fresh reviewer
+([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
+"Wave" keeps its meaning — the functions a launch runs together — and every
+sentence about the group says "wave batch" or "wave-batch worker", never "batch"
+alone.
 
 ## 2. Measure the baselines, paste the output
 
@@ -274,8 +277,10 @@ orchestrator's duties are these:
   checks above read each function's own paths, never the union; each DONE gets
   its re-run and its trigger before the worker's next resume or the next spawn,
   and the governance files are checked before each resume as before each spawn.
-  At `batch-review: wave` step 9's review reads the wave batch's functions
-  awaiting review together, one verdict each
+- **A wave-batch review** (at `batch-review: wave`, whichever `batch` wrote the
+  functions): step 9's review reads the wave batch's functions awaiting review
+  when it spawns, one verdict each; a function reaching review later gets its
+  own fresh reviewer, its line the plain `checklist 4, fresh: …`
   ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
 - **After the last DONE**, the browser-split tests and the second build, as that
   section gives them.

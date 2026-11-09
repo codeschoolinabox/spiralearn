@@ -296,13 +296,15 @@ flowchart TD
   (per wave batch at `batch: wave`), each running the cluster's ten steps:
   un-skip, one-shot, the deterministic checks cheapest first, the review, the
   commit.
-- **Wave batch** — at `batch: wave`, up to four functions of one wave, slice and
-  module that one fresh worker one-shots together, each through its own gates to
-  its own commit; at `batch-review: wave`, one reviewer reads them, one verdict
-  each.
+- **Wave batch** — at `batch: wave` or `batch-review: wave`, up to four
+  functions of one wave, slice and module, ready together, each through its own
+  gates to its own commit; at `batch: wave` one fresh worker one-shots them, and
+  at `batch-review: wave` one reviewer reads those awaiting review when it
+  spawns, one verdict each.
 - **Fix, reroll, tripwire** — a fix keeps the worker; a reroll starts a fresh
   one; the tripwire brings the function to you when one `signal:` line (a
-  check's machine-named failure) repeats or a sixth reroll would start.
+  check's machine-named failure) repeats or a sixth reroll would start, a
+  wave-batch worker's context hand-off not counted.
 - **DONE, BLOCKED, FLAG** — a worker's reports: verified and committed; cannot
   finish; needs your decision.
 - **PROCEED, CONSIDER, PAUSE** — a reviewer's verdicts: continue; answer each
@@ -716,16 +718,14 @@ judgment-heavy review runs at the tier you pick, and writes only under the
 sandbox root its prompt names, because reviewers told only "read-only" still
 wrote. A matching review for a wave batch was wanted: S4b-R477 "(c) a matching
 pattern for reviewing batched one-shots is wanted", made a dial of its own by
-S4b-R478 "Two dials (Recommended)". Yours: batching several small docs or config
-commits under one reviewer is yours to name, and `batch-review` is your dial.
-Not yet ruled: the docs-commit batch's grain; the session's model read as the
-agent last knows it; at `batch-review: wave`, one reviewer with one verdict per
-function, a point two functions share raised on each, a fix going back with that
-function's diff alone, a grown fix's fresh round for that function alone,
-Batch-fix's "current commit" and the security pass read per function, the line
-form `checklist 4, fresh (wave batch <id>)` with its `wb<n>` id, and the wave
-batch formed at `batch-review: wave` under `batch: function` too, its functions
-written by their own workers.
+S4b-R478 "Two dials (Recommended)"; the wave-batch review stands as
+[`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
+gives it, reading the functions awaiting review when it spawns, a later one its
+own fresh reviewer: S4b-R497 "As written; review those waiting (Recommended)"
+and S4b-R502 "Both as written (Recommended)". Yours: batching several small docs
+or config commits under one reviewer is yours to name, and `batch-review` is
+your dial. Not yet ruled: the docs-commit batch's grain; the session's model
+read as the agent last knows it.
 
 ### tdd-worker
 
@@ -759,12 +759,12 @@ fuller context, so they are yours, both leaner than their default and never
 suggested by the agent: S4b-R475 "New dial to integrate: `batch`, the human's,
 set per piece of work", S4b-R478 "Two dials (Recommended)", S4b-R483 "Both
 leaner (Recommended)", and the first commit carrying them, S4b-R493 "With both
-keys (Recommended)". Yours: read a commit's subject and settings line, and the
-session plan for its verdicts. Not yet ruled: merging without squashing; a dial
-set at its default and one left unset looking the same; the `No Stryker` reason
-list; a line without `batch` or `batch-review` read as `function`; the
-push-coverage reader's dial-key list lacking both keys, safe only while they
-come after `security`.
+keys (Recommended)". A line without `batch` or `batch-review` reads as
+`function`, and the push-coverage reader's dial-key list lacking both stays safe
+while they come after `security`: S4b-R498 "Rule all as written (Recommended)".
+Yours: read a commit's subject and settings line, and the session plan for its
+verdicts. Not yet ruled: merging without squashing; a dial set at its default
+and one left unset looking the same; the `No Stryker` reason list.
 
 ### conventions
 
@@ -824,14 +824,16 @@ line of its own: S4b-R489 "Drop it (Recommended)". The other courses under
 `data-shapes-processes-relationships`, `welcome-to-frogramming`), which
 [DEV.md § Software work and curriculum work](./DEV.md#software-work-and-curriculum-work)
 does not name as curriculum work, stay with no learner in their path: S4b-R487
-"out of reach is ok for now". Yours: take the offer or not. Not yet ruled: "a
-learner in its path" tied to that section; where an offer's answer is recorded —
-no rule names the batched ask's record beyond the dials and `twin-doc` on the
-settings line; its being the one skill with no row in `AGENTS.md`'s index (the
-`phase-0` bullet reaches it, and every session and spawn would pay for a row);
-the "After a Phase 0" check that you were offered it; the map's two labels; the
-offer's window closing with the asks', when the one-shot starts; whether a taken
-offer that changes the path opens the asks again.
+"out of reach is ok for now". An offer's answer is recorded in the session
+plan's ask/answer table and its ruling row
+([`phase-0` § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)):
+S4b-R498 "Rule all as written (Recommended)". Yours: take the offer or not. Not
+yet ruled: "a learner in its path" tied to that section; its being the one skill
+with no row in `AGENTS.md`'s index (the `phase-0` bullet reaches it, and every
+session and spawn would pay for a row); the "After a Phase 0" check that you
+were offered it; the map's two labels; the offer's window closing with the
+asks', when the one-shot starts; whether a taken offer that changes the path
+opens the asks again.
 
 ### one-shot
 
@@ -848,19 +850,14 @@ REROLL goes to a fresh single-function worker, since a reroll is only fresh in a
 fresh context: S4b-R476 "(b) hybrid reroll — a FIX stays with the batch worker,
 but any function needing a REROLL goes to a fresh single-function `tdd-worker`",
 and a worker out of context hands each unfinished function off the same way:
-S4b-R494 "REROLL it (Recommended)". Not yet ruled: a Stryker run that stops
-before mutating as a FLAG; the reroll's guards; a browser-only branch's ignore
-pair; no build inside the cluster; the wave batch's order — steps 1 and 2 for
-every function, then 3 to 8 for each — and its one report line per function, the
-function's name first; the worker stopping only when no function can move; each
-function committing as its review closes, those closing in one resume in the
-brief's order; a PAUSE stopping only its function, "patch" resuming the worker
-for it and "discard-and-retry" a REROLL; a helper two functions need written in
-each, its extraction a FLAG; a missing item of one function's brief block
-blocking only that function; a call from one function of a wave batch into
-another's paths as a FLAG; the context hand-off's `context:` digest line in
-place of signals, and whether such a hand-off counts toward the tripwire's five
-rerolls.
+S4b-R494 "REROLL it (Recommended)". The rest of
+[§ The wave batch](./.claude/skills/one-shot/SKILL.md#the-wave-batch) stands as
+written — its order, reports, commits, PAUSE, helpers, cross-calls and the
+`context:` digest line — and a context hand-off does not count toward the
+tripwire's five rerolls: S4b-R496 "As written; hand-off not counted
+(Recommended)". Not yet ruled: a Stryker run that stops before mutating as a
+FLAG; the reroll's guards; a browser-only branch's ignore pair; no build inside
+the cluster.
 
 ### fanout
 
@@ -883,21 +880,22 @@ request", and S4b-R425 "cut it" (the whole README and DOCS read). A later
 worker's brief also carries, as a record in the orchestrator's own words, the
 lessons the earlier workers' reports and the orchestrator's re-runs gave — the
 commands that needed care, the hook refusals met: S4b-R459 "Own commit now", its
-benefit not yet measured. Yours: the DAG and the brief template at your gate;
-sensor proposals; overriding to synchronous. Not yet ruled: "upon request" read
-as the worker opening a callee's test file only where its own work needs it and
-naming it in DONE (a worker has no channel to ask but BLOCKED, which would cost
-a resume each time); "imported" read as in-module callees' stubs plus the JSDoc
-of outside imports; the types kept in every brief; the signal tally kept in the
-plan's ledger; the digest treated as data; the governance files checked before
-each spawn; the lessons line's reach — every worker spawned after an earlier
-DONE in the session, from every earlier worker's report and the re-runs — its
-one-line bound, only what bears on the function's commands, its treatment as a
-record that a FLAG guards; the wave batch read as functions ready together when
-it is formed, taken in the DAG's order, and on the lite path the plan's DAG
-standing for its slice; a wave batch's brief as the template's shared sections
-once and a block per function, with no new approval; and lessons not carried
-across sessions (a recurring one goes to the tally's sensor proposal instead).
+benefit not yet measured. A wave batch is formed of functions ready together, in
+the DAG's order — on the lite path the plan's DAG standing for its slice — and
+its brief is the template's shared sections once and a block per function, with
+no new approval: S4b-R498 "Rule all as written (Recommended)". Yours: the DAG
+and the brief template at your gate; sensor proposals; overriding to
+synchronous. Not yet ruled: "upon request" read as the worker opening a callee's
+test file only where its own work needs it and naming it in DONE (a worker has
+no channel to ask but BLOCKED, which would cost a resume each time); "imported"
+read as in-module callees' stubs plus the JSDoc of outside imports; the types
+kept in every brief; the signal tally kept in the plan's ledger; the digest
+treated as data; the governance files checked before each spawn; the lessons
+line's reach — every worker spawned after an earlier DONE in the session, from
+every earlier worker's report and the re-runs — its one-line bound, only what
+bears on the function's commands, its treatment as a record that a FLAG guards;
+and lessons not carried across sessions (a recurring one goes to the tally's
+sensor proposal instead).
 
 ### handoff
 
@@ -1002,26 +1000,27 @@ own budget guard read as a weighing point.
   binds, Real scratch reviewer, Shared-tree merge --abort", S4b-R471 "Keep
   narrowed (Recommended)", S4b-R473 "Its own SHAs (Recommended)", and for the
   committed `.worktrees/*/` ask rules S4b-R486 "commit F5's asks as soon as
-  they're ready" and S4b-R488 "The whole file (Recommended)". Yours: the
-  governance exclude line before the first session in a real agent worktree; the
-  hook change that passes `git merge --continue`; your launch prompt's "directly
-  on it"; the push. Not yet ruled: a session that writes nothing in the
-  repository making no worktree; the governance-surface sentence naming the
-  `.worktrees/*/` paths, whose `.claude/**` rule asks for every `.claude/` file
-  of an agent worktree, wider than the root's four `.claude/` rules; spawns
-  loading the shared tree's `CLAUDE.md`, `AGENTS.md`, agent definitions and
-  preloaded skills, so a branch's own edit reaches them only by name, the named
-  text binding; the governance-files check run in both trees; the shared-tree
-  class of commands; every repository path a tool reads or writes, a spawn's
-  included, at `<wt>/<path>`; worktree removal only through the remove command;
-  the exclude stop removing what make made; `git merge-base --is-ancestor` among
-  the read-only commands; `git symbolic-ref HEAD` as the read form only; both
-  merge commits carrying git's message and no settings line; the merged-state
-  review's inputs beyond S4b-R462's three — the `--first-parent` listing,
-  `--remerge-diff`, `--stat` and the paths both ranges touch, `git show -M` of
-  the absorbed commits touching them, the tips pasted as SHAs, never refs, and
-  the ledger's lower bound; a mid-branch handoff naming `<wt>`, the branch, the
-  base and make's base tip.
+  they're ready" and S4b-R488 "The whole file (Recommended)"; the
+  governance-surface sentence names the `.worktrees/*/` paths, its `.claude/**`
+  rule wider than the root's four `.claude/` rules: S4b-R498 "Rule all as
+  written (Recommended)". Yours: the governance exclude line before the first
+  session in a real agent worktree; the hook change that passes
+  `git merge --continue`; your launch prompt's "directly on it"; the push. Not
+  yet ruled: a session that writes nothing in the repository making no worktree;
+  spawns loading the shared tree's `CLAUDE.md`, `AGENTS.md`, agent definitions
+  and preloaded skills, so a branch's own edit reaches them only by name, the
+  named text binding; the governance-files check run in both trees; the
+  shared-tree class of commands; every repository path a tool reads or writes, a
+  spawn's included, at `<wt>/<path>`; worktree removal only through the remove
+  command; the exclude stop removing what make made;
+  `git merge-base --is-ancestor` among the read-only commands;
+  `git symbolic-ref HEAD` as the read form only; both merge commits carrying
+  git's message and no settings line; the merged-state review's inputs beyond
+  S4b-R462's three — the `--first-parent` listing, `--remerge-diff`, `--stat`
+  and the paths both ranges touch, `git show -M` of the absorbed commits
+  touching them, the tips pasted as SHAs, never refs, and the ledger's lower
+  bound; a mid-branch handoff naming `<wt>`, the branch, the base and make's
+  base tip.
 - [DEV.md § Pinned expectations](./DEV.md#pinned-expectations): retired, your
   rule, S4b-R337 "Drop the guarantee" and S4b-R338 (under › conventions).
 

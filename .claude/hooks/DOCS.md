@@ -159,15 +159,17 @@ flowchart TD
   all-matched reporting removes any coupling between rule order and which
   correction an agent is taught.
 - **Rules are declarative rows where the shape allows** (name, invocation
-  basenames, optional git-subcommand scope, forbidden flags with a per-row match
-  mode — prefix for a flag FAMILY, exact-or-`=` where an unrelated real flag
-  shares the prefix — and reason) sharing one judging implementation. Subcommand
-  scoping is meaningful only for git rows; the suite statically asserts that
-  constraint. Six rules are bespoke logic by necessity, each a shape rows cannot
-  express: `commit-pathspec` (multi-condition), `markdownlint-globs`
-  (conditional on flag ABSENCE), `git-stash` (a subcommand with no flag),
-  `index-sweep` (short clusters, git's abbreviations, positional pathspecs),
-  `hook-bypass` (variable assignments, commit clusters, config keys) and
+  basenames, optional git-subcommand scope, forbidden flags — or a forbidden
+  token after the subcommand, `worktree-remove`'s `remove` — with a per-row
+  match mode — prefix for a flag FAMILY, exact-or-`=` where an unrelated real
+  flag shares the prefix — and reason) sharing one judging implementation.
+  Subcommand scoping is meaningful only for git rows; the suite statically
+  asserts that constraint. Six rules are bespoke logic by necessity, each a
+  shape rows cannot express: `commit-pathspec` (multi-condition),
+  `markdownlint-globs` (conditional on flag ABSENCE), `git-stash` (a subcommand
+  with no flag), `index-sweep` (short clusters, git's abbreviations, positional
+  pathspecs), `hook-bypass` (variable assignments, commit clusters, config keys
+  — its `git merge --no-verify` form is a row under the same name) and
   `invisible-character` (characters, in no token shape at all). Shared helpers
   keep one reading of each git shape: `git_subcommand` (global options),
   `commit_short_flags` (clusters up to the first value-taking short) and
@@ -191,9 +193,12 @@ flowchart TD
   cannot tell a forbidden flag from a preceding flag's VALUE that happens to
   start with the same characters. Accepted per the momentum threat model — real
   path/glob values essentially never begin with a literal `--fix` — and pinned
-  by a documented test case. `git commit`'s cluster scan is the exception: a
-  required-value flag's detached value (`-m "- note"`, `--message "-n"`) is
-  skipped, so a message starting with `-` is never read as `-n` or `-a`.
+  by a documented test case. A row matching a token after the subcommand denies
+  an argument equal to it the same way: a path, branch or target named `remove`
+  (`git worktree add -b remove …`), or `git merge -m --no-commit`; each is
+  pinned too. `git commit`'s cluster scan is the exception: a required-value
+  flag's detached value (`-m "- note"`, `--message "-n"`) is skipped, so a
+  message starting with `-` is never read as `-n` or `-a`.
 - **No hook reads test results or lint results as a gate**: the workflow
   mandates a failing test, a lint-red stub, and `any` placeholders; a guard
   firing on those fires on correct work. Quality-tool output reaches agents only
@@ -225,12 +230,10 @@ flowchart TD
   encoding, backticks, a QUOTED `"$(…)"` (one token — and it must stay one, or
   the heredoc commit-message form would split), git's `GIT_CONFIG_*`
   environment. An UNQUOTED `$(…)` is covered: the lexer splits it into its own
-  segment. `git merge --no-verify` is out of scope too, not yet judged: agents
-  merge under AGENTS.md § Git Policy, and the gap is listed for a later unit.
-  The threat model is agent momentum, not malice (README § Threat model);
-  closing bypass would be an unwinnable arms race inside a fail-open guard. The
-  tests pin each uncovered shape that has a typed form (quoted `$(…)`,
-  backticks, `bash -c`, `xargs`, `GIT_CONFIG_*`, merge) as a known limitation.
+  segment. The threat model is agent momentum, not malice (README § Threat
+  model); closing bypass would be an unwinnable arms race inside a fail-open
+  guard. The tests pin each uncovered shape that has a typed form (quoted
+  `$(…)`, backticks, `bash -c`, `xargs`, `GIT_CONFIG_*`) as a known limitation.
 - **Post-lex shell semantics** — the guard judges the string the agent typed,
   never what the shell makes of it afterwards: an unquoted glob the shell would
   expand before the tool runs is judged as the glob that was typed.
@@ -240,7 +243,13 @@ flowchart TD
 - **Text no tool hook sees** — SendMessage, Agent prompts and subagent
   hand-backs carry decoded escapes too; no hook here reads them, nor a
   NotebookEdit, which the `Edit|Write` matcher does not match.
-- **Non-commit destructive git shapes** (`push`, `reset`, `rebase`, …) — owned
-  by the user-global destructive-git sibling, which is machine-local; this hook
-  covers the commit shapes (including `--amend`), `git stash` and index sweeps
-  so the repo's own guarantee is self-contained on a fresh checkout.
+- **Other destructive git shapes** (`push`, `reset`, `rebase`, …) — owned by the
+  user-global destructive-git sibling, which is machine-local; this hook covers
+  the commit shapes (including `--amend` and `-i`), `git merge --no-commit` and
+  `--no-verify`, `git worktree remove`, `git stash` and index sweeps, so the
+  repo's own guarantee is self-contained on a fresh checkout. `git branch -d -r`
+  and `git symbolic-ref HEAD <ref>` are outside this hook: no row expresses
+  either without denying a read (`git branch -r`, `git symbolic-ref HEAD`), and
+  a rule of their own would be new machinery; the sibling passes them today.
+  `git pull --no-commit` and `--no-verify` are outside both hooks;
+  `git merge --squash` is the sibling's.

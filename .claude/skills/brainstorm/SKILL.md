@@ -53,8 +53,9 @@ Each step is an action, not a persona:
 At most three options, each with its learner outcome, its mechanism, what it
 deletes, its cost and a certainty %. "The scoped version is already right,
 because …" is a valid answer, and it is then the offer itself: put to the human
-in the batched ask and answered like any other. The strongest option becomes the
-bullet's one offer, recommended only as that bullet says.
+in the batched ask, answered like any other and its answer recorded where that
+bullet gives. The strongest option becomes the bullet's one offer, recommended
+only as that bullet says.
 
 ## Limits
 

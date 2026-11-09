@@ -393,7 +393,9 @@ what they mean:
   only when it is also simpler, or its learner gain plainly outweighs its cost;
   otherwise the scoped version is the recommendation. Silence takes the scoped
   version. Work with no learner in its path (governance, tooling) takes the
-  scoped version unless the human asks for an offer;
+  scoped version unless the human asks for an offer. The offer's answer is
+  recorded in the session plan's ask/answer table and its ruling row
+  ([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance));
 - every ambiguity found while reading the inputs: two sources that disagree, a
   term with two meanings, an edge of the scope.
 

@@ -325,8 +325,10 @@ the author's own check; with `--packet` it lists the review packet as well.
   file outside the corpus is advisory, for the author to check by hand.
 - **not-yet-ruled** — advisory only: each `Not yet ruled` mark (its three words
   in that case, a line wrap between them allowed, a blank line not) on a changed
-  line of the root `HUMANS.md`, listed so the author checks by hand that every
-  reading of their own drafting sits after one. It judges nothing.
+  line of the root `HUMANS.md`, listed so the author checks by hand that the
+  change added no reading under it — a reading of their own goes to the human as
+  an ask ([DEV.md § Ruling provenance](../DEV.md#ruling-provenance)). It judges
+  nothing.
 - **published-commands** — advisory only: each published command on a changed
   line, listed; the author runs by hand only each one that is the evidence for a
   claim and read-only. The checker runs none.

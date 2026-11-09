@@ -871,6 +871,7 @@ governance document above. In a fan-out the orchestrator spawns it, never the
 worker. At `batch-review: wave` — the human's dial
 ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line))
 — step 9's node runs once over the functions of a wave batch awaiting review
+when it spawns
 ([`fanout` § 1](../fanout/SKILL.md#1-decompose-from-the-type-defined-dag)): one
 fresh reviewer, checklist 4 named once, one block per function — its paths, its
 command block, its parent SHA, its `signal:` lines, its bundle and its trigger
@@ -881,7 +882,9 @@ round for that function alone, Batch-fix's "current commit" is that function's,
 the security pass is per function, and each function's line is
 `checklist 4, fresh (wave batch <id>): PROCEED 90%`, `<id>` the one the plan
 records
-([`fanout` § 1](../fanout/SKILL.md#1-decompose-from-the-type-defined-dag)).
+([`fanout` § 1](../fanout/SKILL.md#1-decompose-from-the-type-defined-dag)). A
+function of the wave batch that reaches review after that reviewer spawned gets
+its own fresh reviewer, its line the plain `checklist 4, fresh: …`.
 
 It runs after the node's deterministic checks pass and, at every node but the
 full review, the author's pre-review sweep and checklist
@@ -985,9 +988,10 @@ translation rule (`git -C '<wt>' diff …`,
   `npm run check:security-trigger -- -- <the change's staged paths, each quoted>`
   ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)),
   on every commit;
-- in HUMANS.md, every rule of the author's own drafting sits after "Not yet
-  ruled:" — the checker lists the marks the change adds or edits, and each new
-  reading follows one of them, or an unchanged marker, in its entry.
+- in HUMANS.md, no new reading under "Not yet ruled:" — for each mark the
+  checker lists, the change added no reading under it, and every reading of the
+  author's own drafting goes to the human as an ask
+  ([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)).
 
 **The author's checklist.** Then the author reads its change for what no check
 reaches:
@@ -999,7 +1003,8 @@ reaches:
   (`git grep -n -F -e "$term" -- .claude/skills .claude/agents 'AGENTS*.md'`,
   the term held in a shell variable), and each hit is re-read for a sentence the
   change contradicts or makes false;
-- every reading of its own is marked as one;
+- every reading of its own is put to the human as an ask
+  ([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance));
 - the loss lens — the removed runs of
   `git diff --word-diff=porcelain --end-of-options <parent> -- "<file>"`
   ([`lossless-editing` § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary),

@@ -1,8 +1,9 @@
 /**
  * The not-yet-ruled listing (scripts/README.md § Scope of each check): in
  * `HUMANS.md` — the root file, no other — each `Not yet ruled` mark on a
- * changed line is listed, so the author checks by hand that every reading of
- * their own drafting sits after one. It judges nothing.
+ * changed line is listed, so the author checks by hand that the change added
+ * no reading under it — a reading of their own goes to the human as an ask
+ * (DEV.md § Ruling provenance). It judges nothing.
  *
  * - A mark is the words `Not`, `yet`, `ruled`, in that case, separated by
  *   whitespace that may wrap a line (`Not yet` ending one line, `ruled`
@@ -72,6 +73,6 @@ function listMark(line) {
 		check: 'not-yet-ruled',
 		severity: 'advisory',
 		message:
-			'"Not yet ruled" mark on a changed line — check by hand that every reading of your own drafting sits after one',
+			'"Not yet ruled" mark on a changed line — check by hand that the change added no reading under it: a new reading goes to the human as an ask',
 	};
 }

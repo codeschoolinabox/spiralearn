@@ -140,10 +140,10 @@ Where no DOCS is owed (`phase-0` § 0.3), the stub's signature and JSDoc stand i
 for the sketch.
 
 At `batch-review: wave` your prompt carries one block per function of the wave
-batch — its paths and command block, its parent SHA, its `signal:` lines, its
-bundle and its trigger result — and you judge each on its own files: a point two
-functions share is raised on each, and you give one verdict per function, none
-for the wave batch.
+batch awaiting review when you were spawned — its paths and command block, its
+parent SHA, its `signal:` lines, its bundle and its trigger result — and you
+judge each on its own files: a point two functions share is raised on each, and
+you give one verdict per function, none for the wave batch.
 
 Also check:
 

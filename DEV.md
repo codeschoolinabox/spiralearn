@@ -505,19 +505,25 @@ Three cases, and **no new file**:
   linked to the rules; the human's quoted words only where they are the reason;
   each ruling's id and label, beside the rule it set; how the human works with
   it agentially — which dial or gate is theirs (where there is one), what to ask
-  for, what to check at a gate; and one terse "Not yet ruled: …" line in that
-  area, holding the agent's readings. Long rationale, dates, dated counts,
-  superseded names, how the rule got here, the order its reviews were adopted
-  in, "moved from" notes and the human's words that are not the reason stay in
-  git — the per-rule entries in their long form are
-  `git show 01357198:HUMANS.md`; a present-tense claim an entry keeps that rests
-  on repo state carries the command that re-measures it
-  ([§ Sourced claims](#sourced-claims)), not a count. No human will read more,
-  and anything beyond that is bloat that risks going stale. Only an entry whose
-  rule lands or changes from `25a2cd92` on carries its ruling's id and label; an
-  older entry keeps its ruling in git history, found with the lookups below, and
-  an edit that only re-points it owes none. An entry written before this shape
-  takes the rest of it — but its ruling's id and label — when it is next edited.
+  for, what to check at a gate; and, in an area that still has one, one terse
+  "Not yet ruled: …" line holding the older readings not yet put to the human,
+  ruled down over the coming sessions. No new reading joins it, since a list
+  nobody rules only grows: an agent puts each reading of its own to the human in
+  its plan's batched ask before ExitPlanMode, and one found later — a review's —
+  in its last message to the human
+  ([the `handoff` skill § 4](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)'s,
+  where it hands off). Long rationale, dates, dated counts, superseded names,
+  how the rule got here, the order its reviews were adopted in, "moved from"
+  notes and the human's words that are not the reason stay in git — the per-rule
+  entries in their long form are `git show 01357198:HUMANS.md`; a present-tense
+  claim an entry keeps that rests on repo state carries the command that
+  re-measures it ([§ Sourced claims](#sourced-claims)), not a count. No human
+  will read more, and anything beyond that is bloat that risks going stale. Only
+  an entry whose rule lands or changes from `25a2cd92` on carries its ruling's
+  id and label; an older entry keeps its ruling in git history, found with the
+  lookups below, and an edit that only re-points it owes none. An entry written
+  before this shape takes the rest of it — but its ruling's id and label — when
+  it is next edited.
 
   **A governance document other than HUMANS.md carries no inline citation of a
   human ruling** — `(human ruling YYYY-MM-DD)` or a ruling id such as

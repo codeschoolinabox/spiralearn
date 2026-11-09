@@ -118,9 +118,17 @@ describe('judgeRemoveFacts', () => {
 			fc.property(factsArbitrary(), (facts) => {
 				const judgement = judgeRemoveFacts(facts);
 				fc.pre(judgement.kind === 'refused');
+				// The path `.worktrees/<branch>` is masked, never the bare branch: a
+				// generated name such as `a.rm` is the caller's word, not the
+				// judge's, and a branch `force` must not hide `--force`.
 				expect(
 					judgement.refusals.some((refusal) =>
-						/--force|git branch|\bdelete\b|\brm\b/u.test(refusal.fix),
+						/--force|git branch|\bdelete\b|\brm\b/u.test(
+							refusal.fix.replaceAll(
+								`.worktrees/${facts.branch}`,
+								'.worktrees/<branch>',
+							),
+						),
 					),
 				).toBe(false);
 			}),

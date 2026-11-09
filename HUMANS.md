@@ -392,7 +392,8 @@ flowchart TD
   it, or push it as it is; the listing prints why each is listed, and an
   unlisted one needs nothing
   ([scripts/README.md § Push coverage check](./scripts/README.md#push-coverage-check)).
-  Not yet ruled: the two choices named for a listed commit.
+  The two choices named for a listed commit stand as written (S4b-R524, under
+  [› DEV.md and AGENTS.md](#devmd-and-agentsmd)).
 
 ---
 
@@ -426,8 +427,8 @@ reinterpretations do not ("let's just go" is not "skip plan mode").
 - **"run long, no handoff, my call"** — lifts the 400k / 600k numbers, and the
   check with you after a summarization, for this session
   ([the `handoff` skill § Handoff agency](./.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call));
-  the other handoff tests, reviews and gates still bind. Not yet ruled: this
-  phrase's wording.
+  the other handoff tests, reviews and gates still bind. Its wording stands as
+  written (S4b-R517, under [› DEV.md and AGENTS.md](#devmd-and-agentsmd)).
 
 **What the agent may ask:** the one batched ask before ExitPlanMode — at a Phase
 0, each dial you have not set, named at its default, the twin ask, the larger
@@ -440,8 +441,10 @@ value leaner than the default — _"shall we run this one at `review: sonnet`?"_
 is drafting your phrase: push back on it. Reading you the twin ask's whole
 closed value set is not a menu; a subset would be. Every override is visible in
 the conversation or the session plan. A phrase you need that is not here belongs
-in this list, added after the session. Not yet ruled: the dial phrases' form,
-with their two slots; whether reading out a dial's whole value set is a menu.
+in this list, added after the session. The dial phrases' form, with their two
+slots, stands as written, and reading out a dial's whole value set is a menu,
+only the twin ask's being exempt (S4b-R517 and S4b-R525, under
+[› DEV.md and AGENTS.md](#devmd-and-agentsmd)).
 
 ---
 
@@ -672,11 +675,12 @@ rule binds from the document it links to. A ruling's id and label — your answe
 verbatim — sit beside the rule it set, for rulings landed from `25a2cd92` on
 (your rule, S4b-R336 "HUMANS.md, in git"); an older one is in git, found with
 [DEV.md § Ruling provenance](./DEV.md#ruling-provenance)'s lookups. "Not yet
-ruled:" marks the older readings in each area still to be put to you, ruled down
+ruled:" marks the older readings in an area still to be put to you, ruled down
 over the coming sessions as each session puts those of the areas its work
 touches in its batched ask — no new one is added, since the agent asks you
 instead; every reading listed in the long entries at
-`git show 01357198:HUMANS.md` is still unruled too.
+`git show 01357198:HUMANS.md` is still unruled too, but those an entry here
+rules.
 
 ### lossless-editing
 
@@ -710,10 +714,11 @@ S4b-R499 "Ask in the batch, no lists (Recommended)". Checklist 6's rule
 amendment alone in its commit gives way where the plan you approved groups
 several rulings from one ask batch: S4b-R507 "Plan approval ruled it
 (Recommended)". Yours: a PAUSE; the `review`, `security` and `batch-review`
-dials. Not yet ruled: the trigger's lists of paths, keys, sinks and sources, and
-the gaps it leaves; the fix-round and fix-only boundaries; the review line's and
-the `signal:` line's forms; the sweep's other items beyond the five ruled; a
-split review's merge order.
+dials. The rest stands as written — the trigger's lists of paths, keys, sinks
+and sources, and the gaps it leaves; the fix-round and fix-only boundaries; the
+review line's and the `signal:` line's forms; the sweep's other items beyond the
+five ruled; a split review's merge order: S4b-R517 "Rule all as written
+(Recommended)".
 
 ### reviewer
 
@@ -766,15 +771,18 @@ set per piece of work", S4b-R478 "Two dials (Recommended)", S4b-R483 "Both
 leaner (Recommended)", and the first commit carrying them, S4b-R493 "With both
 keys (Recommended)". A line without `batch` or `batch-review` reads as
 `function`, and the push-coverage reader's dial-key list lacking both stays safe
-while they come after `security`: S4b-R498 "Rule all as written (Recommended)".
-A rule amendment
+while they come after `security`
+(`git grep -n 'DIAL_KEY =' -- scripts/lib/check-commit-message/find-settings-line.mjs`):
+S4b-R498 "Rule all as written (Recommended)". A rule amendment
 [lands alone in its commit](./.claude/skills/commit/SKILL.md#messages-and-bodies),
 but rulings from one ask batch may share one where the plan you approved groups
 them, your approval being the ruling: S4b-R507 "Plan approval ruled it
 (Recommended)". Yours: read a commit's subject and settings line, and the
-session plan for its verdicts. Not yet ruled: merging without squashing; a dial
-set at its default and one left unset looking the same; the `No Stryker` reason
-list.
+session plan for its verdicts. The rest stands as written — merging without
+squashing; a dial set at its default and one left unset looking the same, as
+[the settings line](./.claude/skills/commit/SKILL.md#the-settings-line)'s "an
+unset one at its default" gives; the `No Stryker` reason list: S4b-R517 "Rule
+all as written (Recommended)" and S4b-R526 "Commit skill's words (Recommended)".
 
 ### conventions
 
@@ -928,15 +936,16 @@ readings that came after the batched ask, as asks: S4b-R499 "Ask in the batch,
 no lists (Recommended)"; one you leave unanswered stays an open item of the
 RESUMPTION POINT and is asked again in the next batched ask: S4b-R506 "Carry +
 touch-area (Recommended)". Yours: the swap — `/clear` or a fresh session, the
-model, and that override; answering those asks. Not yet ruled: the rule read as
-reaching only what a block carries forward; a closed item named by its ruling
-id, SHA or own label; a done block moved below the RESUMPTION POINT; a new plan
-file started when its done blocks outweigh what is still open; the old file
-still read by the checks that read the plans' ledgers and SHA lists; the handoff
-check reading the swap message too; the override read as lifting the two numbers
-and the check after a summarization only — never the other tests — by your words
-for one session; continuing read as needing both cheaper and no worse; a plan's
-own budget guard read as a weighing point.
+model, and that override; answering those asks. The rest stands as written — the
+rule read as reaching only what a block carries forward; a closed item named by
+its ruling id, SHA or own label; a done block moved below the RESUMPTION POINT;
+a new plan file started when its done blocks outweigh what is still open; the
+old file still read by the checks that read the plans' ledgers and SHA lists;
+the handoff check reading the swap message too; the override read as lifting the
+two numbers and the check after a summarization only — never the other tests —
+by your words for one session; continuing read as needing both cheaper and no
+worse; a plan's own budget guard read as a weighing point: S4b-R517 "Rule all as
+written (Recommended)".
 
 ### DEV.md and AGENTS.md
 
@@ -961,9 +970,13 @@ own budget guard read as a weighing point.
   leave unanswered stays an open item of the RESUMPTION POINT and comes back in
   the next batched ask, and a batched ask carries the older marks of each area
   its work touches, so they are ruled down as their areas are worked on:
-  S4b-R506 "Carry + touch-area (Recommended)". Yours: when you rule on a
-  governance rule, the commit that lands it adds your id and label here; answer
-  the readings' asks.
+  S4b-R506 "Carry + touch-area (Recommended)". The older marks of § Override
+  grammar, › adversarial-review, › commit, › handoff and this entry were ruled
+  as written: S4b-R517 "Rule all as written (Recommended)"; § What is yours's,
+  S4b-R524 "Rule as written (Recommended)"; and reading out a dial's whole value
+  set is a menu, S4b-R525 "It is a menu (Recommended)". Yours: when you rule on
+  a governance rule, the commit that lands it adds your id and label here;
+  answer the readings' asks.
 - [AGENTS.md § Non-Negotiable Invariants](./AGENTS.md#non-negotiable-invariants),
   invariant 6: a plan owes a data-flow diagram only for a code change crossing
   modules or layers — a hook's included — or a config change crossing them, such
@@ -1030,22 +1043,22 @@ own budget guard read as a weighing point.
   rule wider than the root's four `.claude/` rules: S4b-R498 "Rule all as
   written (Recommended)". Yours: the governance exclude line before the first
   session in a real agent worktree; the hook change that passes
-  `git merge --continue`; your launch prompt's "directly on it"; the push. Not
-  yet ruled: a session that writes nothing in the repository making no worktree;
-  spawns loading the shared tree's `CLAUDE.md`, `AGENTS.md`, agent definitions
-  and preloaded skills, so a branch's own edit reaches them only by name, the
-  named text binding; the governance-files check run in both trees; the
-  shared-tree class of commands; every repository path a tool reads or writes, a
-  spawn's included, at `<wt>/<path>`; worktree removal only through the remove
-  command; the exclude stop removing what make made;
-  `git merge-base --is-ancestor` among the read-only commands;
+  `git merge --continue`; your launch prompt's "directly on it"; the push. The
+  rest stands as written — a session that writes nothing in the repository
+  making no worktree; spawns loading the shared tree's `CLAUDE.md`, `AGENTS.md`,
+  agent definitions and preloaded skills, so a branch's own edit reaches them
+  only by name, the named text binding (S4b-R470 above); the governance-files
+  check run in both trees; the shared-tree class of commands; every repository
+  path a tool reads or writes, a spawn's included, at `<wt>/<path>`; worktree
+  removal only through the remove command; the exclude stop removing what make
+  made; `git merge-base --is-ancestor` among the read-only commands;
   `git symbolic-ref HEAD` as the read form only; both merge commits carrying
   git's message and no settings line; the merged-state review's inputs beyond
   S4b-R462's three — the `--first-parent` listing, `--remerge-diff`, `--stat`
   and the paths both ranges touch, `git show -M` of the absorbed commits
   touching them, the tips pasted as SHAs, never refs, and the ledger's lower
   bound; a mid-branch handoff naming `<wt>`, the branch, the base and make's
-  base tip.
+  base tip: S4b-R517 "Rule all as written (Recommended)".
 - [DEV.md § Pinned expectations](./DEV.md#pinned-expectations): retired, your
   rule, S4b-R337 "Drop the guarantee" and S4b-R338 (under › conventions).
 

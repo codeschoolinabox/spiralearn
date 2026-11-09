@@ -26,9 +26,9 @@ only, the session's plan updated first and its SHA list marked
 rule. In a session working in its own agent worktree `<wt>`
 ([§ Git Policy](#git-policy)), the working-tree `AGENTS.md` is `<wt>/AGENTS.md`,
 and only the first remedy carries the branch's own edit: the session holds the
-shared tree's text as it launched, and its spawns the same (a reading, not yet
-measured), and neither a `/compact` nor a fresh session launched in the shared
-tree reads the branch
+shared tree's text as it launched, and its spawns the shared tree's, not the
+branch's (measured once, 2026-11-08, a reviewer spawn), and neither a `/compact`
+nor a fresh session launched in the shared tree reads the branch
 ([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees), its
 stated limits) — so the brief or prompt names `<wt>/AGENTS.md`, or `<wt>/<file>`
 for a governance file the branch changed — a skill, an agent definition,
@@ -298,9 +298,10 @@ worktree work: make's notice that the shared tree's
 which removes what it made (`npm run worktree:remove -- <branch>`, then
 `git branch -d <branch>`) and goes to the human
 ([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees));
-and the `ask` rules and the governance-advisory do not reach `.worktrees/`, so a
-file-tool edit to a governance file under `<wt>` asks nothing — an agent edits
-one only on the human's instruction in the current conversation, as anywhere
+and a file-tool edit to a governance file under `<wt>` asks the human through
+the `ask` rules' `.worktrees/*/` forms, while the governance-advisory's checker
+findings do not reach `.worktrees/` — an agent edits one only on the human's
+instruction in the current conversation, as anywhere
 ([§ Orchestrated delegation](#orchestrated-delegation), the governance surface).
 A handoff written mid-branch names `<wt>`, the branch, the base and the base tip
 make printed; its successor runs no make and inherits the merge and the cleanup.
@@ -642,10 +643,12 @@ builds and context-free-validates resumption points, ending in the human's
 last-mile instructions.
 
 **Governance surface (invariant):** `CLAUDE.md`, `.claude/agents/*.md`,
-`.claude/skills/**`, `.claude/hooks/**`, `.claude/settings.json`, `DEV.md`, and
-`AGENTS*.md` are governance surface — agents never edit them without explicit
-human instruction in the current conversation. If a review is in flight,
-reviewers read the working copy, not the baseline.
+`.claude/skills/**`, `.claude/hooks/**`, `.claude/settings.json`, `DEV.md` and
+`AGENTS*.md`, and in an agent worktree `.worktrees/*/CLAUDE.md`,
+`.worktrees/*/DEV.md`, `.worktrees/*/AGENTS*.md` and the whole of
+`.worktrees/*/.claude/**`, are governance surface — agents never edit them
+without explicit human instruction in the current conversation. If a review is
+in flight, reviewers read the working copy, not the baseline.
 
 ### Execution mechanics
 

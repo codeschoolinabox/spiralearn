@@ -565,10 +565,11 @@ replace a review.
   instructed in that conversation; headless and `dontAsk` runs deny it, and a
   session launched below the repository root may not be covered — not measured),
   hook registrations — among them, where registered, the context gauge's
-  UserPromptSubmit entry — and `ENABLE_CODE_SECURITY_REVIEW=0` (the levelled
-  security review takes the plugin's place). Whether a settings change binds at
-  session start or hot-reloads has varied: probe it, or restart at the next
-  clean boundary.
+  UserPromptSubmit entry and a SessionStart `compact` echo that tells the agent
+  to re-read its plan's RESUMPTION POINT after a compaction — and
+  `ENABLE_CODE_SECURITY_REVIEW=0` (the levelled security review takes the
+  plugin's place). Whether a settings change binds at session start or
+  hot-reloads has varied: probe it, or restart at the next clean boundary.
 - `.claude/hooks/` — the governance-guard denies bad command shapes (unscoped
   commits, autofix, stash, index sweeps, hook bypasses); the governance-advisory
   relays the checker's findings after an edit. It binds only a session rooted at
@@ -582,25 +583,25 @@ replace a review.
 
 **Agent worktrees:** agents make and remove their own under
 [AGENTS.md § Git Policy](./AGENTS.md#git-policy) (`npm run worktree:make`,
-`npm run worktree:remove`). Two guardrail gaps: the `ask` rules and the
-governance-advisory do not reach `.worktrees/` — an edit of
-`.worktrees/<branch>/AGENTS.md` asks nothing
-([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees)) —
-until you add ask rules for those paths; and these forms are denied by policy
-only, the hooks passing them [measured 2026-11-07, piped through both global
-hooks and the guard]: `git branch -d -r`, `git merge --no-verify`,
-`git merge --no-ff --no-commit`, `git commit -i … -- <path>`, a bare
-`git worktree remove`, `git -C … worktree remove --force` and
-`git symbolic-ref HEAD <ref>`. A merge into the base whose pre-merge-commit hook
-refuses is aborted in the same invocation unless a path outside the branch's is
-staged, which leaves the merge unfinished for you, every pathspec commit in the
-shared tree refused (exit 128) [measured 2026-11-07, a scratch repository] until
-you finish or abort it; a change a peer stages into the shared tree during that
-hook's run to one of the branch's own paths is lost with the abort — yours to
-weigh. Removing the shared tree itself with `git worktree remove` deletes every
-agent worktree nested in it, with its uncommitted work: run
-`node scripts/repo-facts.mjs` in that tree first — run from another checkout, it
-lists none.
+`npm run worktree:remove`). The `ask` rules reach an agent worktree's governance
+files through their `.worktrees/*/` forms, so an agent's edit there asks you as
+at the root; the governance-advisory's checker findings do not reach
+`.worktrees/`
+([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees)).
+One guardrail gap: these forms are denied by policy only, the hooks passing them
+[measured 2026-11-07, piped through both global hooks and the guard]:
+`git branch -d -r`, `git merge --no-verify`, `git merge --no-ff --no-commit`,
+`git commit -i … -- <path>`, a bare `git worktree remove`,
+`git -C … worktree remove --force` and `git symbolic-ref HEAD <ref>`. A merge
+into the base whose pre-merge-commit hook refuses is aborted in the same
+invocation unless a path outside the branch's is staged, which leaves the merge
+unfinished for you, every pathspec commit in the shared tree refused (exit 128)
+[measured 2026-11-07, a scratch repository] until you finish or abort it; a
+change a peer stages into the shared tree during that hook's run to one of the
+branch's own paths is lost with the abort — yours to weigh. Removing the shared
+tree itself with `git worktree remove` deletes every agent worktree nested in
+it, with its uncommitted work: run `node scripts/repo-facts.mjs` in that tree
+first — run from another checkout, it lists none.
 
 **Standing accepted risks** (yours, re-decide any time):
 `~/.claude/settings.json` still auto-approves `git push`/`rebase`/`pull`, held
@@ -932,20 +933,24 @@ own budget guard read as a weighing point.
   (Recommended)", S4b-R465 "Resolve-or-abort (Recommended)", S4b-R469 "You
   measure it (Recommended)", S4b-R470 "Reviewer subshell cd, Branch file text
   binds, Real scratch reviewer, Shared-tree merge --abort", S4b-R471 "Keep
-  narrowed (Recommended)" and S4b-R473 "Its own SHAs (Recommended)". Yours: the
-  governance exclude line before the first session in a real agent worktree; ask
-  rules for `.worktrees/`; the hook change that passes `git merge --continue`;
-  your launch prompt's "directly on it"; the push. Not yet ruled: a session that
-  writes nothing in the repository making no worktree; spawns loading the shared
-  tree's `CLAUDE.md`, `AGENTS.md`, agent definitions and preloaded skills, so a
-  branch's own edit reaches them only by name, the named text binding; the
-  governance-files check run in both trees; the shared-tree class of commands;
-  every repository path a tool reads or writes, a spawn's included, at
-  `<wt>/<path>`; worktree removal only through the remove command; the exclude
-  stop removing what make made; `git merge-base --is-ancestor` among the
-  read-only commands; `git symbolic-ref HEAD` as the read form only; both merge
-  commits carrying git's message and no settings line; the merged-state review's
-  inputs beyond S4b-R462's three — the `--first-parent` listing,
+  narrowed (Recommended)", S4b-R473 "Its own SHAs (Recommended)", and for the
+  committed `.worktrees/*/` ask rules S4b-R486 "commit F5's asks as soon as
+  they're ready" and S4b-R488 "The whole file (Recommended)". Yours: the
+  governance exclude line before the first session in a real agent worktree; the
+  hook change that passes `git merge --continue`; your launch prompt's "directly
+  on it"; the push. Not yet ruled: a session that writes nothing in the
+  repository making no worktree; the governance-surface sentence naming the
+  `.worktrees/*/` paths, whose `.claude/**` rule asks for every `.claude/` file
+  of an agent worktree, wider than the root's four `.claude/` rules; spawns
+  loading the shared tree's `CLAUDE.md`, `AGENTS.md`, agent definitions and
+  preloaded skills, so a branch's own edit reaches them only by name, the named
+  text binding; the governance-files check run in both trees; the shared-tree
+  class of commands; every repository path a tool reads or writes, a spawn's
+  included, at `<wt>/<path>`; worktree removal only through the remove command;
+  the exclude stop removing what make made; `git merge-base --is-ancestor` among
+  the read-only commands; `git symbolic-ref HEAD` as the read form only; both
+  merge commits carrying git's message and no settings line; the merged-state
+  review's inputs beyond S4b-R462's three — the `--first-parent` listing,
   `--remerge-diff`, `--stat` and the paths both ranges touch, `git show -M` of
   the absorbed commits touching them, the tips pasted as SHAs, never refs, and
   the ledger's lower bound; a mid-branch handoff naming `<wt>`, the branch, the

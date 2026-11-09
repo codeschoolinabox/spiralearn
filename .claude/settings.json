@@ -32,7 +32,11 @@
 			"Edit(/.claude/hooks/**)",
 			"Edit(/.claude/settings.json)",
 			"Edit(/DEV.md)",
-			"Edit(/AGENTS*.md)"
+			"Edit(/AGENTS*.md)",
+			"Edit(/.worktrees/*/AGENTS*.md)",
+			"Edit(/.worktrees/*/CLAUDE.md)",
+			"Edit(/.worktrees/*/DEV.md)",
+			"Edit(/.worktrees/*/.claude/**)"
 		]
 	},
 	"hooks": {
@@ -64,6 +68,26 @@
 					{
 						"type": "command",
 						"command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/repo-facts.mjs --session-start"
+					}
+				]
+			},
+			{
+				"matcher": "compact",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "echo 'After this compaction: read your plan § RESUMPTION POINT before acting (handoff skill § Cold-start handoffs).'"
+					}
+				]
+			}
+		],
+		"UserPromptSubmit": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/context-gauge.mjs",
+						"timeout": 5
 					}
 				]
 			}

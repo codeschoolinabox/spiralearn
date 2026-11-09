@@ -65,7 +65,7 @@ a context-free agent, as above, on the `review` dial's model.
 An agent never clears its own session, chooses the next session's model, or
 launches it — whatever the harness allows, the handoff's last mile is ALWAYS the
 human's. The skill's final deliverable is therefore a chat message that makes
-the swap two keystrokes. That message MUST contain all three of:
+the swap two keystrokes. That message MUST contain all four of:
 
 1. **Exactly what to do next, including the model.** Open a fresh session (or
    `/clear`), select the NAMED model — design phases track the strongest
@@ -94,6 +94,10 @@ the swap two keystrokes. That message MUST contain all three of:
    agent, an uncommitted file, an unwritten ledger entry). If anything important
    still exists ONLY in this session's context, it is not yet a handoff — write
    it into the plan file first, then say so.
+4. **The readings still unasked.** Each reading of the agent's own that came
+   after its batched ask — a review's included — put to the human as an ask with
+   its recommended answer, or "none"; never left only in a list
+   ([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)).
 
 ## Context discipline
 

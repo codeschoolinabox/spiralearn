@@ -429,13 +429,16 @@ reinterpretations do not ("let's just go" is not "skip plan mode").
 
 **What the agent may ask:** the one batched ask before a Phase 0 — each dial you
 have not set, named at its default, the twin ask, the larger version where a
-learner is in the work's path, and every ambiguity it found. An ask that names a
-value leaner than the default — _"shall we run this one at `review: sonnet`?"_ —
-is drafting your phrase: push back on it. Reading you the twin ask's whole
-closed value set is not a menu; a subset would be. Every override is visible in
-the conversation or the session plan. A phrase you need that is not here belongs
-in this list, added after the session. Not yet ruled: the dial phrases' form,
-with their two slots; whether reading out a dial's whole value set is a menu.
+learner is in the work's path, and every ambiguity it found — and, in every
+plan's batched ask and its last message to you, each reading of its own, never
+left only in a list ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)).
+An ask that names a value leaner than the default — _"shall we run this one at
+`review: sonnet`?"_ — is drafting your phrase: push back on it. Reading you the
+twin ask's whole closed value set is not a menu; a subset would be. Every
+override is visible in the conversation or the session plan. A phrase you need
+that is not here belongs in this list, added after the session. Not yet ruled:
+the dial phrases' form, with their two slots; whether reading out a dial's whole
+value set is a menu.
 
 ---
 
@@ -666,9 +669,10 @@ rule binds from the document it links to. A ruling's id and label — your answe
 verbatim — sit beside the rule it set, for rulings landed from `25a2cd92` on
 (your rule, S4b-R336 "HUMANS.md, in git"); an older one is in git, found with
 [DEV.md § Ruling provenance](./DEV.md#ruling-provenance)'s lookups. "Not yet
-ruled:" marks the agent's own readings in each area, by kind; every reading
-listed in the long entries at `git show 01357198:HUMANS.md` is still unruled
-too.
+ruled:" marks the older readings in each area still to be put to you, ruled down
+over the coming sessions — no new one is added, since the agent asks you
+instead; every reading listed in the long entries at
+`git show 01357198:HUMANS.md` is still unruled too.
 
 ### lossless-editing
 
@@ -697,11 +701,12 @@ record, read by hand: S4b-R339 "Old bodies stay the record (Recommended)".
 holds [the map](#the-workflow-as-a-map) true, so a docs or governance commit
 that changes a step fixes the map with it — a map nobody checks drifts: S4b-R330
 "HUMANS.md chart, S10g (Recommended)" and S4b-R359 "Spine of the rewrite
-(Recommended)". Yours: a PAUSE; the `review`, `security` and `batch-review`
-dials. Not yet ruled: the trigger's lists of paths, keys, sinks and sources, and
-the gaps it leaves; the fix-round and fix-only boundaries; the review line's and
-the `signal:` line's forms; the sweep's items beyond the five ruled; a split
-review's merge order.
+(Recommended)". The sweep's HUMANS.md item and the author's readings follow
+S4b-R499 "Ask in the batch, no lists (Recommended)". Yours: a PAUSE; the
+`review`, `security` and `batch-review` dials. Not yet ruled: the trigger's
+lists of paths, keys, sinks and sources, and the gaps it leaves; the fix-round
+and fix-only boundaries; the review line's and the `signal:` line's forms; the
+sweep's other items beyond the five ruled; a split review's merge order.
 
 ### reviewer
 
@@ -910,8 +915,10 @@ more important than context-awareness" — and with them the check with you afte
 a summarization — S4b-R407 "Lift it too". Handoffs and plan files move forward
 and drop what is closed, because a block that transports its predecessor's whole
 list costs every next session its reading — S4b-R466 "handoffs and plan files
-can move forward and leanify with progress". Yours: the swap — `/clear` or a
-fresh session, the model, and that override. Not yet ruled: the rule read as
+can move forward and leanify with progress". The swap message also carries the
+readings that came after the batched ask, as asks: S4b-R499 "Ask in the batch,
+no lists (Recommended)". Yours: the swap — `/clear` or a fresh session, the
+model, and that override; answering those asks. Not yet ruled: the rule read as
 reaching only what a block carries forward; a closed item named by its ruling
 id, SHA or own label; a done block moved below the RESUMPTION POINT; a new plan
 file started when its done blocks outweigh what is still open; the old file
@@ -931,13 +938,17 @@ own budget guard read as a weighing point.
   confirmed as S4b-R351 "A: ids for new rulings". A ruling on a piece of work is
   a row of the campaign's table or session plan: S4b-R352 "Session plan
   (Recommended)". An entry is a line or two of why per rule area, the long
-  rationale left in git, the agent's readings still marked, because no human
-  reads more: S4b-R354 "also. humans is bloated AF. no human wil lread that.
-  let's deeply revise it. it should be a light reference for how to best ai-dev
-  with the checks and conventions and governance in this repository.", S4b-R355
+  rationale left in git, the older readings still marked, because no human reads
+  more: S4b-R354 "also. humans is bloated AF. no human wil lread that. let's
+  deeply revise it. it should be a light reference for how to best ai-dev with
+  the checks and conventions and governance in this repository.", S4b-R355
   "Light ≈300–450 lines (Recommended)", S4b-R356 "One-line why + ids
-  (Recommended)" and S4b-R357 "Keep, terse (Recommended)". Yours: when you rule
-  on a governance rule, the commit that lands it adds your id and label here.
+  (Recommended)" and S4b-R357 "Keep, terse (Recommended)". The agent's readings
+  come to you as asks — in its plan's batched ask, or a review's in its last
+  message to you — never as new marks, since a list nobody rules only grows:
+  S4b-R499 "Ask in the batch, no lists (Recommended)". Yours: when you rule on a
+  governance rule, the commit that lands it adds your id and label here; answer
+  the readings' asks.
 - [AGENTS.md § Non-Negotiable Invariants](./AGENTS.md#non-negotiable-invariants),
   invariant 6: a plan owes a data-flow diagram only for a code change crossing
   modules or layers — a hook's included — since prose has no data path to show:

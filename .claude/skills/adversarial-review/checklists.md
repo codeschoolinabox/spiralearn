@@ -218,7 +218,8 @@ verdict; an edit after it goes back to that reviewer
   file's list of what was dropped is read in its place.
 - Nothing elsewhere goes false on the day the commit lands — the workflow map in
   [HUMANS.md](../../../HUMANS.md#the-workflow-as-a-map) included — and a rule
-  amendment is alone in its commit.
+  amendment is alone in its commit, but for the human's exemption
+  [the `commit` skill](../commit/SKILL.md#messages-and-bodies) gives.
 
 ## 7. Transport
 

@@ -433,14 +433,15 @@ reinterpretations do not ("let's just go" is not "skip plan mode").
 have not set, named at its default, the twin ask, the larger version where a
 learner is in the work's path, and every ambiguity it found — and, in every
 plan's batched ask and its last message to you, each reading of its own, never
-left only in a list ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)).
-An ask that names a value leaner than the default — _"shall we run this one at
-`review: sonnet`?"_ — is drafting your phrase: push back on it. Reading you the
-twin ask's whole closed value set is not a menu; a subset would be. Every
-override is visible in the conversation or the session plan. A phrase you need
-that is not here belongs in this list, added after the session. Not yet ruled:
-the dial phrases' form, with their two slots; whether reading out a dial's whole
-value set is a menu.
+left only in a list, and in a batched ask the older marks of each area of this
+file its work touches
+([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). An ask that names a
+value leaner than the default — _"shall we run this one at `review: sonnet`?"_ —
+is drafting your phrase: push back on it. Reading you the twin ask's whole
+closed value set is not a menu; a subset would be. Every override is visible in
+the conversation or the session plan. A phrase you need that is not here belongs
+in this list, added after the session. Not yet ruled: the dial phrases' form,
+with their two slots; whether reading out a dial's whole value set is a menu.
 
 ---
 
@@ -672,7 +673,8 @@ verbatim — sit beside the rule it set, for rulings landed from `25a2cd92` on
 (your rule, S4b-R336 "HUMANS.md, in git"); an older one is in git, found with
 [DEV.md § Ruling provenance](./DEV.md#ruling-provenance)'s lookups. "Not yet
 ruled:" marks the older readings in each area still to be put to you, ruled down
-over the coming sessions — no new one is added, since the agent asks you
+over the coming sessions as each session puts those of the areas its work
+touches in its batched ask — no new one is added, since the agent asks you
 instead; every reading listed in the long entries at
 `git show 01357198:HUMANS.md` is still unruled too.
 
@@ -704,11 +706,14 @@ holds [the map](#the-workflow-as-a-map) true, so a docs or governance commit
 that changes a step fixes the map with it — a map nobody checks drifts: S4b-R330
 "HUMANS.md chart, S10g (Recommended)" and S4b-R359 "Spine of the rewrite
 (Recommended)". The sweep's HUMANS.md item and the author's readings follow
-S4b-R499 "Ask in the batch, no lists (Recommended)". Yours: a PAUSE; the
-`review`, `security` and `batch-review` dials. Not yet ruled: the trigger's
-lists of paths, keys, sinks and sources, and the gaps it leaves; the fix-round
-and fix-only boundaries; the review line's and the `signal:` line's forms; the
-sweep's other items beyond the five ruled; a split review's merge order.
+S4b-R499 "Ask in the batch, no lists (Recommended)". Checklist 6's rule
+amendment alone in its commit gives way where the plan you approved groups
+several rulings from one ask batch: S4b-R507 "Plan approval ruled it
+(Recommended)". Yours: a PAUSE; the `review`, `security` and `batch-review`
+dials. Not yet ruled: the trigger's lists of paths, keys, sinks and sources, and
+the gaps it leaves; the fix-round and fix-only boundaries; the review line's and
+the `signal:` line's forms; the sweep's other items beyond the five ruled; a
+split review's merge order.
 
 ### reviewer
 
@@ -762,9 +767,14 @@ leaner (Recommended)", and the first commit carrying them, S4b-R493 "With both
 keys (Recommended)". A line without `batch` or `batch-review` reads as
 `function`, and the push-coverage reader's dial-key list lacking both stays safe
 while they come after `security`: S4b-R498 "Rule all as written (Recommended)".
-Yours: read a commit's subject and settings line, and the session plan for its
-verdicts. Not yet ruled: merging without squashing; a dial set at its default
-and one left unset looking the same; the `No Stryker` reason list.
+A rule amendment
+[lands alone in its commit](./.claude/skills/commit/SKILL.md#messages-and-bodies),
+but rulings from one ask batch may share one where the plan you approved groups
+them, your approval being the ruling: S4b-R507 "Plan approval ruled it
+(Recommended)". Yours: read a commit's subject and settings line, and the
+session plan for its verdicts. Not yet ruled: merging without squashing; a dial
+set at its default and one left unset looking the same; the `No Stryker` reason
+list.
 
 ### conventions
 
@@ -915,7 +925,9 @@ and drop what is closed, because a block that transports its predecessor's whole
 list costs every next session its reading — S4b-R466 "handoffs and plan files
 can move forward and leanify with progress". The swap message also carries the
 readings that came after the batched ask, as asks: S4b-R499 "Ask in the batch,
-no lists (Recommended)". Yours: the swap — `/clear` or a fresh session, the
+no lists (Recommended)"; one you leave unanswered stays an open item of the
+RESUMPTION POINT and is asked again in the next batched ask: S4b-R506 "Carry +
+touch-area (Recommended)". Yours: the swap — `/clear` or a fresh session, the
 model, and that override; answering those asks. Not yet ruled: the rule read as
 reaching only what a block carries forward; a closed item named by its ruling
 id, SHA or own label; a done block moved below the RESUMPTION POINT; a new plan
@@ -944,13 +956,18 @@ own budget guard read as a weighing point.
   (Recommended)" and S4b-R357 "Keep, terse (Recommended)". The agent's readings
   come to you as asks — in its plan's batched ask, or a review's in its last
   message to you — never as new marks, since a list nobody rules only grows:
-  S4b-R499 "Ask in the batch, no lists (Recommended)". Yours: when you rule on a
-  governance rule, the commit that lands it adds your id and label here; answer
-  the readings' asks.
+  S4b-R499 "Ask in the batch, no lists (Recommended)". One you leave unanswered
+  stays an open item of the RESUMPTION POINT and comes back in the next batched
+  ask, and a batched ask carries the older marks of each area its work touches,
+  so they are ruled down as their areas are worked on: S4b-R506 "Carry +
+  touch-area (Recommended)". Yours: when you rule on a governance rule, the
+  commit that lands it adds your id and label here; answer the readings' asks.
 - [AGENTS.md § Non-Negotiable Invariants](./AGENTS.md#non-negotiable-invariants),
   invariant 6: a plan owes a data-flow diagram only for a code change crossing
-  modules or layers — a hook's included — since prose has no data path to show:
-  S4b-R495 "I accept the flowchart suggestion, do that".
+  modules or layers — a hook's included — or a config change crossing them, such
+  as a CI job that runs the repository's scripts, since prose has no data path
+  to show: S4b-R495 "I accept the flowchart suggestion, do that" and S4b-R505
+  "Both owe one; add sign (Recommended)".
 - [AGENTS.md § Communication](./AGENTS.md#communication): before you propose a
   guard, the two questions — does it use tokens, does what it guards really
   matter — because guards have cost review rounds out of proportion to what they

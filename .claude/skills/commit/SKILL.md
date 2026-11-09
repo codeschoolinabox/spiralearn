@@ -127,7 +127,9 @@ tokens on it.
 
 **A rule amendment ships as its own commit**. When a change alters a standing
 rule — in DEV.md, in the governance files, or in a module's own contract — it
-lands alone, with the amendment as the subject line.
+lands alone, with the amendment as the subject line — but where the plan the
+human approved groups several rulings from one ask batch, they land in one
+commit, its subject naming the amendments, the human's exemption.
 
 ## The settings line
 

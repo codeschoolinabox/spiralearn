@@ -124,9 +124,11 @@ encouragement. They cannot be overridden by momentum.
    AGENTS.md" is not a plan step — an assumed-in-context rule is not a
    substitute for an explicit step written where the work happens. Plans must
    also include at least one **Mermaid data-flow diagram** (or sequence/state
-   diagram) for any code change crossing modules or layers, making the
-   before/after data path visually obvious; a plan whose changes are prose only
-   — documentation or governance text — has no data path to show and owes none.
+   diagram) for any code change crossing modules or layers — a hook's included —
+   or a config change crossing them, such as a CI job that runs the repository's
+   scripts, making the before/after data path visually obvious; a plan whose
+   changes are prose only — documentation or governance text — has no data path
+   to show and owes none, the human's rule.
 7. **Stop at the emergency brake** — the conditions in
    [§ Emergency Brake](#emergency-brake-and-redirects) stop work immediately and
    surface to the human.

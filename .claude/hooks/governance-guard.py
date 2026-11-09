@@ -255,7 +255,19 @@ def git_invocation(tokens):
 
 
 def judge_commit_pathspec(tokens):
-    """The commit-pathspec rule (README roster item 1). Returns reasons."""
+    """The commit-pathspec rule (README roster item 1). Returns reasons.
+
+    Read among the flags before `--`: no message flag, `-a`/`--all` (an `a`
+    in commit_short_flags), `--amend`, and `-i`/`--include` — an `i` in
+    commit_short_flags, or a flag that `abbreviates` `--include` (git takes
+    `--inc` and longer; `--i` and `--in` it rejects as ambiguous with
+    `--interactive`; `--no-include`, the negation, passes;
+    ABBREVIATED_LONGS gains `--include` → `--inc`) — each add a
+    reason; so does a missing or empty pathspec, or one holding a
+    SWEEP_PATHSPECS member. The `-i` reason names `-i/--include`, says the
+    commit takes everything already staged, a peer's files with it, and that
+    a conflicted merge concludes as AGENTS.md § Git Policy gives, never by
+    `-i`, then the corrected form."""
     invocation = git_invocation(tokens)
     if invocation is None or invocation[0] != "commit":
         return []
@@ -313,7 +325,18 @@ def judge_commit_pathspec(tokens):
 # forbidden flags, reason; one judge shared by every row). `subcommands`
 # scopes a git row to specific subcommands; `prefix` picks the match mode —
 # True for a flag FAMILY (--fix, --fix-type, ...), False for exact-or-`=`
-# (--output vs the unrelated --output-indicator-* flags).
+# (--output vs the unrelated --output-indicator-* flags). A row's flags may
+# also hold a token that is not a flag, matched the same way after the
+# subcommand. Three rows guard git's merge and worktree shapes, each
+# exact-or-`=` and scoped to its subcommand: `merge-no-commit` — `merge` with
+# `--no-commit` or an abbreviation git accepts (`--no-com`, `--no-comm`,
+# `--no-commi`; `--no-c` and `--no-co` it rejects as ambiguous), its reason
+# naming the merge gate's one `git merge --no-ff` that commits;
+# `worktree-remove` — `worktree` with the token `remove`, its reason naming
+# `npm run worktree:remove -- <branch>`; and a row named `hook-bypass` —
+# `merge` with `--no-verify` (git rejects `--no-veri` and `--no-verif` as
+# ambiguous with `--no-verify-signatures`, which passes), its reason naming
+# pre-merge-commit and the same merge without the flag.
 FLAG_ROWS = [
     {
         "name": "eslint-autofix",

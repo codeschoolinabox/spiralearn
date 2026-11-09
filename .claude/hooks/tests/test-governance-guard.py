@@ -32,9 +32,9 @@ DENY = [
     ("git commit -am 'x' -- src/", "-a"),
     ("git commit -a -m 'x' -- src/", "-a"),
     ("git commit --all -m 'x' -- src/", "-a"),
-    # -a alone: aggregation across three violations (AR-3 concern 4)
+    # -a alone: aggregation across three violations
     ("git commit -a", ("-a", "-m", "pathspec")),
-    # whole-tree sweep pathspecs — all three documented forms (AR-3 concern 6)
+    # whole-tree sweep pathspecs — all three documented forms
     ("git commit -m 'x' -- .", "name the files"),
     ("git commit -m 'x' -- :/", "name the files"),
     ("git commit -m 'x' -- *", "name the files"),
@@ -43,16 +43,16 @@ DENY = [
     ("git commit -m 'x' -- ./", "name the files"),
     ("git commit -m 'x' -- ':/*'", "name the files"),
     ("git commit -m 'x' -- ':(top)'", "name the files"),
-    # PINNED(Wave-3 ruling 2026-07-29: --amend is denied — history rewrites are
-    # forbidden by governance, and the repo's own guarantee must hold on a fresh
-    # checkout without the machine-local destructive-git sibling)
+    # PINNED(--amend is denied — history rewrites are forbidden by governance,
+    # and the repo's own guarantee must hold on a fresh checkout without the
+    # machine-local destructive-git sibling)
     # --amend is a history rewrite (covered here so a fresh checkout is
     # guarded); bare --amend also aggregates the message/pathspec teaching
     ("git commit --amend -m 'x' -- DEV.md", "amend"),
     ("git commit --amend --no-edit", "amend"),
     ("git commit --amend", ("amend", "-m")),
     # runner prefixes and git global options must not hide the subcommand —
-    # including the runners' OWN flags (AR-4 3.1 blocker 2)
+    # including the runners' OWN flags
     ("sudo git commit -m 'x'", "pathspec"),
     ("sudo -u root git commit -m 'x'", "pathspec"),
     ("env GIT_AUTHOR_DATE=2026-01-01 git commit -m 'x'", "pathspec"),
@@ -62,8 +62,8 @@ DENY = [
     ("nohup -- git commit -m 'x'", "pathspec"),
     ("git -C /tmp commit -m 'x'", "pathspec"),
     ("git -c user.name=x commit -m 'x'", "pathspec"),
-    # shell keywords and grouping must not hide the invocation (AR-4 3.1
-    # blocker 1): ordinary momentum syntax, not determined bypass
+    # shell keywords and grouping must not hide the invocation: ordinary
+    # momentum syntax, not determined bypass
     ("{ git commit -m 'x'; }", "pathspec"),
     ("if true; then git commit -m 'x'; fi", "pathspec"),
     ("for f in a b; do git commit -m 'x'; done", "pathspec"),
@@ -71,7 +71,7 @@ DENY = [
     ("time git commit -m 'x'", "pathspec"),
     ("! git commit -m 'x'", "pathspec"),
     # every segment is judged: violator first, middle, and last; every
-    # operator from the documented set (AR-3 concerns 3, 9, 16)
+    # operator from the documented set
     ("git commit -m 'x' && git status", "pathspec"),
     ("git status && git commit -m 'x'", "pathspec"),
     ("git status; git commit -m 'x'; echo done", "pathspec"),
@@ -82,17 +82,17 @@ DENY = [
     ("git status\ngit commit -m 'x'", "pathspec"),
     # a violation split across a backslash continuation still denies
     ("git commit -a \\\n  -m 'x' -- src/", "-a"),
-    # bash concatenates a continuation with NO separator (AR-4 3.1 c.3):
+    # bash concatenates a continuation with NO separator:
     # git com\<newline>mit really runs git commit
     ("git com\\\nmit -m 'x'", "pathspec"),
     # one malformed neighbour must not blind the guard to a real violation
-    # in a well-formed segment (per-piece re-lex, AR-4 3.1 c.6)
+    # in a well-formed segment (per-piece re-lex)
     ("git commit -m 'x' && echo 'unterminated", "pathspec"),
     # glued -m value: message present, pathspec still missing
     ("git commit -mfoo", "pathspec"),
     # bare '--' with nothing after it
     ("git commit -m 'x' --", "pathspec"),
-    # the incident-1 form: `--` exists only INSIDE the quoted message
+    # a form agents really type: `--` exists only INSIDE the quoted message
     ('git commit -m "docs: the -- pathspec rule"', "pathspec"),
     # lex failure -> coarse fallback, anchored to the segment start
     ("git commit -m 'unterminated", "quote"),
@@ -112,13 +112,13 @@ ALLOW = [
     "git commit --file msg.txt -- DEV.md",
     # -ma is -m with glued value "a" per git semantics, NOT bundled -a
     "git commit -ma -- DEV.md",
-    # glued values of OTHER flags containing 'a' are not -a (AR-4 3.1 c.4)
+    # glued values of OTHER flags containing 'a' are not -a
     "git commit -uall -m 'x' -- file.txt",
     "git commit -Sabc123 -m 'x' -- file.txt",
-    # mid-word '#' is literal, as in bash — commenters disabled (c.5)
+    # mid-word '#' is literal, as in bash — commenters disabled
     "git commit -m 'x' -- notes#1.md",
     # a well-formed, correctly-scoped commit beside a malformed neighbour
-    # stays allowed (per-piece re-lex: no cross-segment contamination, c.6)
+    # stays allowed (per-piece re-lex: no cross-segment contamination)
     "git commit -m 'valid' -- file.txt && echo 'unterminated",
     # silent shell grouping with no violation stays silent
     "{ git status; }",
@@ -126,7 +126,7 @@ ALLOW = [
     # quoting forbidden commands is ONE token and never splits
     "git commit -m 'subject\n\nbody quoting git commit -m x and npx eslint --fix .' -- DEV.md",
     # a QUOTED command substitution with a heredoc is one token — a valid
-    # commit shape (AR-3 concern 1: verified against real shlex)
+    # commit shape (verified against real shlex)
     "git commit -m \"$(cat <<'EOF'\nsubject\nEOF\n)\" -- DEV.md",
     # backslash-newline continuation is normalized before segmentation
     "git commit -m 'x' \\\n  -- DEV.md",
@@ -141,6 +141,42 @@ ALLOW = [
     "npm run lint:md",
 ]
 
+# -i/--include commits everything already staged beside the named paths.
+# Unwired until the implementation: see SKIPPED below.
+DENY_INCLUDE = [
+    (
+        "git commit -i -m x -- a.md",
+        ("commit-pathspec", "-i/--include", "already staged", "never by", "correct form"),
+    ),
+    ("git commit --include -m x -- a.md", "-i/--include"),
+    # the abbreviations git accepts: --inc and longer
+    ("git commit --inc -m x -- a.md", "-i/--include"),
+    ("git commit --incl -m x -- a.md", "-i/--include"),
+    # an i in a short cluster before a value-taking short, and after a
+    # detached message value
+    ("git commit -im x -- a.md", "-i/--include"),
+    ("git commit -vi -m x -- a.md", "-i/--include"),
+    ("git commit -m x -i -- a.md", "-i/--include"),
+    ("git -C /tmp/r commit -i -m x -- a.md", "-i/--include"),
+    # aggregation with the rule's other reasons
+    ("git commit -i -m x", ("-i/--include", "pathspec")),
+    ("git commit -i -a -m x -- a.md", ("-i/--include", "-a/--all")),
+]
+
+ALLOW_INCLUDE = [
+    # -mi is -m with the glued value "i"; -Fi reads the file named i
+    "git commit -mi -- a.md",
+    "git commit -Fi -- a.md",
+    # a detached message value is prose
+    'git commit -m "-i" -- a.md',
+    # the negation, and git's default --only
+    "git commit --no-include -m x -- a.md",
+    "git commit -o -m x -- a.md",
+    # after `--` everything is a path
+    "git commit -m x -- -i",
+    "git commit -m 'never git commit -i' -- a.md",
+]
+
 # --- eslint-autofix rule ----------------------------------------------------
 
 DENY_ESLINT = [
@@ -153,13 +189,13 @@ DENY_ESLINT = [
     ("npm exec eslint -- --fix src/", "0e05c5ac"),
     ("npx eslint --fix-type layout src/", "0e05c5ac"),
     ("npx eslint --fix-dry-run src/", "0e05c5ac"),
-    # npx version pins are ordinary momentum syntax (AR-4 3.2 c.1)
+    # npx version pins are ordinary momentum syntax
     ("npx eslint@9 --fix src/", "0e05c5ac"),
     ("npx -y eslint@^9.0.0 --fix src/", "0e05c5ac"),
-    # yarn/pnpm runner families (AR-4 3.2 c.6)
+    # yarn/pnpm runner families
     ("pnpm exec eslint --fix src/", "0e05c5ac"),
     ("yarn eslint --fix src/", "0e05c5ac"),
-    # KNOWN LIMITATION, pinned (AR-4 3.2 c.2): the any-position scan cannot
+    # KNOWN LIMITATION, pinned: the any-position scan cannot
     # tell a flag from a preceding flag's VALUE that happens to start with
     # --fix; accepted per the momentum threat model (real values almost
     # never start with the literal --fix)
@@ -172,12 +208,12 @@ DENY_ESLINT = [
 ]
 
 ALLOW_ESLINT = [
-    # every basename form WITHOUT the flag stays silent (AR-3 3.2 c.1)
+    # every basename form WITHOUT the flag stays silent
     "npx eslint src/a.ts",
     "eslint src/a.ts",
     "npm exec eslint -- src/a.ts",
     "./node_modules/.bin/eslint src/lib/a.ts",
-    # basename EQUALITY, not substring: eslint_d is a different tool (c.2)
+    # basename EQUALITY, not substring: eslint_d is a different tool
     "./node_modules/.bin/eslint_d --fix src/a.ts",
     # the sanctioned autofix path carries no eslint invocation of its own
     "npm run lint:fix:study-lenses",
@@ -236,7 +272,7 @@ ALLOW += ALLOW_MDLINT
 
 DENY_WRITEFLAG = [
     # --output turns a read command into an arbitrary-path write primitive
-    # (proven live during Wave 2's review); any token position
+    # (proven live); any token position
     ("git diff --output=/tmp/x -- DEV.md", ("write-flag-on-read-command", "--output")),
     ("git diff -- DEV.md --output=/tmp/x", "--output"),
     ("git log --output=/tmp/x -3", "--output"),
@@ -452,7 +488,7 @@ ALLOW_BYPASS = [
     "git commit -mn -- a.md",
     "git commit -uno -m x -- a.md",
     # a DETACHED value of a required-value flag is not a cluster: messages
-    # that start with '-' are prose (AR-1 concern 2)
+    # that start with '-' are prose
     'git commit -m "- rename foo" -- a.md',
     'git commit -m x -m "-nothing" -- a.md',
     'git commit --message "-n" -- a.md',
@@ -484,14 +520,90 @@ ALLOW_BYPASS = [
     "git config CORE.HOOKSPATH",
     "git config --list | grep -i hookspath",
     # KNOWN LIMITATION, pinned (README § Threat model): git's environment
-    # config is out of scope, and merge's own --no-verify is not yet judged
-    # (agents merge under AGENTS.md § Git Policy; a gap listed for a later unit)
+    # config is out of scope
     "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=x git status",
-    "git merge --no-verify topic",
 ]
 
 DENY += DENY_BYPASS
 ALLOW += ALLOW_BYPASS
+
+# --- merge-no-commit, worktree-remove and hook-bypass's merge row -----------
+# Unwired until the implementation: see SKIPPED below.
+
+# the commit skill's merge gate, filled in: it must pass
+MERGE_GATE = """{ test "$(git symbolic-ref HEAD)" = 'refs/heads/main' || { echo 'gate: not on the base' >&2; false; }; } &&
+  { test "$(git rev-parse HEAD)" = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' || { echo 'gate: the base moved' >&2; false; }; } &&
+  { test "$(git rev-parse 'refs/heads/topic')" = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' || { echo 'gate: the branch moved' >&2; false; }; } &&
+  { git diff --cached --quiet || { echo 'gate: the index is not clean' >&2; false; }; } &&
+  { git merge --no-ff 'refs/heads/topic' || {
+      echo 'gate: git refused the merge or left it unfinished' >&2
+      test -e "$(git rev-parse --git-path MERGE_HEAD)" &&
+        test -z "$(git diff --cached --name-only | grep -vxF -f <(git diff --name-only 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'))" &&
+        git merge --abort
+      false; }; } &&
+  { test "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse 'refs/heads/topic^{tree}')" || { echo 'gate: FLAG — merged, trees differ' >&2; false; }; }"""
+
+DENY_ROWS = [
+    # --no-commit leaves the merge in the index; any position, and the
+    # abbreviations git accepts (--no-com and longer)
+    ("git merge --no-commit topic", ("merge-no-commit", "git merge --no-ff")),
+    ("git merge --no-ff --no-commit 'refs/heads/b'", "merge-no-commit"),
+    ("git merge topic --no-commit", "merge-no-commit"),
+    ("git -C /x/.worktrees/b merge --no-ff --no-commit 'refs/heads/main'", "merge-no-commit"),
+    ("git merge --no-com topic", "merge-no-commit"),
+    ("git merge --no-comm topic", "merge-no-commit"),
+    ("git merge --no-commi topic", "merge-no-commit"),
+    # KNOWN LIMITATION, pinned (DOCS.md § Structural constraints,
+    # flag-vs-value): a message value equal to the flag denies too
+    ("git merge --no-ff -m --no-commit topic", "merge-no-commit"),
+    # the worktree verb, every form; the remove command is the way
+    ("git worktree remove .worktrees/b", ("worktree-remove", "npm run worktree:remove")),
+    ("git worktree remove --force .worktrees/b", "worktree-remove"),
+    ("git worktree remove -f /x", "worktree-remove"),
+    ("git -C /r worktree remove --force /x", "worktree-remove"),
+    # KNOWN LIMITATION, pinned (DOCS.md § Structural constraints): a branch
+    # or path named remove denies too
+    ("git worktree add -b remove /tmp/x", "worktree-remove"),
+    # merge --no-verify skips pre-merge-commit
+    ("git merge --no-verify topic", ("hook-bypass", "pre-merge-commit")),
+    ("git merge --no-ff --no-verify 'refs/heads/b'", "hook-bypass"),
+    ("git -C /tmp merge --no-verify x", "hook-bypass"),
+    # two rows, one decision
+    ("git merge --no-ff --no-commit --no-verify topic", ("merge-no-commit", "hook-bypass")),
+]
+
+ALLOW_ROWS = [
+    MERGE_GATE,
+    # the base into the branch, and concluding or aborting a merge
+    "git -C '/x/.worktrees/b' merge --no-ff 'refs/heads/main'",
+    "git merge --abort",
+    "git -C /x merge --abort",
+    "git merge --continue",
+    "git merge --commit topic",
+    # verify-signatures is not a hook bypass; merge's -n is --no-stat
+    "git merge --no-verify-signatures topic",
+    "git merge --verify topic",
+    "git merge -n topic",
+    "git merge-base --is-ancestor a b",
+    # the other worktree verbs, and the sanctioned remove command
+    "git worktree list",
+    "git worktree add .worktrees/b -b b",
+    "git worktree prune",
+    "npm run worktree:remove -- b",
+    "node scripts/remove-worktree.mjs b",
+    # prose and quoted mentions are not invocations
+    "git commit -m 'git merge --no-commit and git worktree remove are denied' -- a.md",
+    'grep -n "worktree remove" AGENTS.md',
+    # each row is scoped to its subcommand: the same words elsewhere pass
+    "git remote remove origin",
+    "git pull --no-commit origin main",
+    "git pull --no-verify origin main",
+]
+
+SKIPPED = {
+    "-i/--include": len(DENY_INCLUDE) + len(ALLOW_INCLUDE),
+    "the three rows": len(DENY_ROWS) + len(ALLOW_ROWS),
+}  # each unit drops its entry when it wires its lists
 
 # --- invisible-character rule ----------------------------------------------
 # Every hostile character is built with chr(): a typed backslash-u escape
@@ -563,7 +675,7 @@ DENY_INVISIBLE = [
     # scanned as typed: a continuation line keeps its own number
     (f"echo a {BACKSLASH}\n{RLO}b", "on command line 2 "),
 ] + [
-    # every code point of S4b-R256 is caught on its own
+    # every code point of the set is caught on its own
     (f"echo x{chr(code_point)}y", f"U+{code_point:04X}")
     for code_point in INVISIBLE
 ]
@@ -574,7 +686,7 @@ ALLOW_INVISIBLE = [
     "python3 -c 'print(chr(0x202E))'",
     f"echo $'{BACKSLASH}u202e'",
     "git commit -m 'docs: write U+202E by name' -- a.md",
-    # U+200D inside emoji ZWJ sequences (S4b-R260)
+    # U+200D inside emoji ZWJ sequences
     f"git commit -m 'docs: {TECHNOLOGIST} chapters' -- a.md",
     f"echo {HEART_ON_FIRE}",
     f"echo {BLACK_CAT}",
@@ -664,7 +776,7 @@ MALFORMED = [
     json.dumps({"tool_name": "Bash"}),  # no tool_input
     json.dumps({"tool_name": "Bash", "tool_input": {}}),  # no command
     json.dumps({"tool_name": "Read", "tool_input": {"file_path": "/x"}}),
-    # command-level Zero: present but degenerate (AR-3 concern 8)
+    # command-level Zero: present but degenerate
     json.dumps({"tool_name": "Bash", "tool_input": {"command": ""}}),
     json.dumps({"tool_name": "Bash", "tool_input": {"command": "   "}}),
     json.dumps({"tool_name": "Bash", "tool_input": {"command": None}}),
@@ -746,6 +858,11 @@ print(
     f"deny cases: {len(DENY)}  allow cases: {len(ALLOW)}  "
     f"malformed cases: {len(MALFORMED)}"
 )
+if SKIPPED:
+    print(
+        f"skipped: {sum(SKIPPED.values())} ({', '.join(SKIPPED)}, unwired until "
+        "implemented)"
+    )
 if failures:
     print(f"FAILURES ({len(failures)}):")
     for failure in failures:

@@ -27,7 +27,8 @@ repo. Nothing here ships with the Docusaurus site build.
 
 **Standing rule:** new checks get their own npm script — never added to
 `lint-all.mjs`, and never a blocking CI step while repo-wide lint debt burns
-down.
+down. A job that runs existing tests on another node, such as `gauge-node-20`,
+is not a new check.
 
 ## Shared leaves
 
@@ -1164,8 +1165,10 @@ same worktree, whether or not it stages.
   `npm install -g npm@11.20.0`, which would reinstall npm on the pusher's
   machine at every push. The second must name ci.yml's npm upgrade step word for
   word — `validate` and `gauge-node-20` each run it — so those steps and this
-  entry change together; `scripts/tests/pre-push-steps.test.ts` pins that every
-  excluded command is one of `validate`'s steps.
+  entry change together; `scripts/tests/check-merge-steps.test.ts` pins that
+  every excluded command is one of `validate`'s steps, and
+  `scripts/tests/pre-push-steps.test.ts`, skipped until the hook is built, will
+  pin it for the fallback.
 - **fallback** — the dry run's job's `run:` steps less the excluded commands,
   read from the working tree's ci.yml at each push and run on the working tree
   as it stands with `CI=true`, in ci.yml's order, stopping after the first

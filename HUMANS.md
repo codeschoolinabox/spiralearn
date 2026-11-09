@@ -938,6 +938,10 @@ own budget guard read as a weighing point.
   "Light ≈300–450 lines (Recommended)", S4b-R356 "One-line why + ids
   (Recommended)" and S4b-R357 "Keep, terse (Recommended)". Yours: when you rule
   on a governance rule, the commit that lands it adds your id and label here.
+- [AGENTS.md § Non-Negotiable Invariants](./AGENTS.md#non-negotiable-invariants),
+  invariant 6: a plan owes a data-flow diagram only for a code change crossing
+  modules or layers — a hook's included — since prose has no data path to show:
+  S4b-R495 "I accept the flowchart suggestion, do that".
 - [AGENTS.md § Communication](./AGENTS.md#communication): before you propose a
   guard, the two questions — does it use tokens, does what it guards really
   matter — because guards have cost review rounds out of proportion to what they

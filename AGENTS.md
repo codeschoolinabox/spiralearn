@@ -124,9 +124,11 @@ encouragement. They cannot be overridden by momentum.
    AGENTS.md" is not a plan step — an assumed-in-context rule is not a
    substitute for an explicit step written where the work happens. Plans must
    also include at least one **Mermaid data-flow diagram** (or sequence/state
-   diagram) for any code change crossing modules or layers, making the
-   before/after data path visually obvious; a plan whose changes are prose only
-   — documentation or governance text — has no data path to show and owes none.
+   diagram) for any code change crossing modules or layers — a hook's included —
+   or a config change crossing them, such as a CI job that runs the repository's
+   scripts, making the before/after data path visually obvious; a plan whose
+   changes are prose only — documentation or governance text — has no data path
+   to show and owes none, the human's rule.
 7. **Stop at the emergency brake** — the conditions in
    [§ Emergency Brake](#emergency-brake-and-redirects) stop work immediately and
    surface to the human.
@@ -821,9 +823,10 @@ each dial not set, recommending its default
 and you _ask_ for `twin-doc` — **the twin ask** — and record `none` if no answer
 comes, the human's rule
 ([the `phase-0` skill § 0.2](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)).
-**Outside Phase 0 nothing is asked**: the commit carries the module's standing
-value, and `none` where none was ever established — the human's rule. Record the
-answers in the **commit body**. A plan file is not the dials' record.
+**Outside Phase 0 no dial is asked**, and there is no twin ask: the commit
+carries the module's standing `twin-doc` value, and `none` where none was ever
+established — the human's rule. Record the answers in the **commit body**. A
+plan file is not the dials' record.
 
 ## Vibetoading and Frogramming — house terms
 

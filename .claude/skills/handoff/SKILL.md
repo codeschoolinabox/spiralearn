@@ -18,12 +18,14 @@ implementation and its review).
 Top of the campaign plan in `~/.claude/plans/`. It carries findings, not just
 status: state at pause, the commit ledger (full SHAs + one-line summaries), user
 decisions that won't be obvious from the diff, prose drafts not yet in canonical
-files, review status and carry-forward notes, explicit deferrals, untracked
-scratch files, and **tagged evidence for every repo-state claim it asserts**
-([DEV.md § Sourced claims](../../../DEV.md#sourced-claims)) — a handoff is where
-a stale number travels furthest, because the next agent has no way to tell
-measurement from memory. Never persist running diffs, file contents or tool
-transcripts — those are recoverable.
+files, review status and carry-forward notes, explicit deferrals, the open
+reading-asks (those the human left unanswered and those the swap message puts,
+[§ 4](#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off) item 4),
+untracked scratch files, and **tagged evidence for every repo-state claim it
+asserts** ([DEV.md § Sourced claims](../../../DEV.md#sourced-claims)) — a
+handoff is where a stale number travels furthest, because the next agent has no
+way to tell measurement from memory. Never persist running diffs, file contents
+or tool transcripts — those are recoverable.
 
 **It moves forward and stays lean**, the human's rule: of what a block carries
 forward — carry-forward notes, deferrals, review points — a handoff carries only
@@ -97,7 +99,10 @@ the swap two keystrokes. That message MUST contain all four of:
 4. **The readings still unasked.** Each reading of the agent's own that came
    after its batched ask — a review's included — put to the human as an ask with
    its recommended answer, or "none"; never left only in a list
-   ([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)).
+   ([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance)). Each is
+   also an open item of the RESUMPTION POINT
+   ([§ 1](#1-update-the-plan-files-resumption-point)) until answered, asked
+   again in the next batched ask.
 
 ## Context discipline
 

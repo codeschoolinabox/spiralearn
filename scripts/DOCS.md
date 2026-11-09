@@ -817,9 +817,9 @@ prints its cause and exits 1. The diagram draws the data path only.
 
 ## CI dry run
 
-Bounded context: whether `.github/workflows/ci.yml`'s job passes when act runs
-it in a pinned runner image, on the HEAD clone (push mode) or on the working
-tree as it stands (tree mode). Ubiquitous language and boundary live in
+Bounded context: whether `.github/workflows/ci.yml`'s `validate` job passes when
+act runs it in a pinned runner image, on the HEAD clone (push mode) or on the
+working tree as it stands (tree mode). Ubiquitous language and boundary live in
 [README.md § CI dry run](./README.md#ci-dry-run); typedefs live in
 `lib/ci-act/types.mjs`, and what the run pins in `lib/ci-act/run-settings.mjs`.
 
@@ -941,6 +941,7 @@ flowchart TD
 - Editing the workflow — the workflow is its own source of truth.
 - The browser test project and `.github/workflows/deploy.yml` — the workflow
   does not run them.
+- The `gauge-node-20` job — the dry run runs `validate` only; GitHub runs it.
 - Deciding to push, and pushing — the human's.
 - Installing act or Docker — the preflight names the fix; the human runs it.
 - Which commit to give, and judging that it is the one being pushed — the
@@ -1119,10 +1120,11 @@ Any exit but 0 makes git abort the push without sending anything.
 ## Merge check
 
 Bounded context: whether a branch is ready to be merged into its base — judged
-from what git says of HEAD, the base and the worktree, and from ci.yml's
-blocking steps run on the worktree — never the merge itself. Ubiquitous language
-and boundary live in [README.md § Merge check](./README.md#merge-check);
-typedefs live in `lib/check-merge/types.mjs`, and the merge steps, data, in
+from what git says of HEAD, the base and the worktree, and from the `validate`
+job's blocking steps run on the worktree — never the merge itself. Ubiquitous
+language and boundary live in
+[README.md § Merge check](./README.md#merge-check); typedefs live in
+`lib/check-merge/types.mjs`, and the merge steps, data, in
 `lib/check-merge/merge-steps.mjs`. The merge steps are typed as the pre-push
 hook's fallback steps, and their outcomes are judged by the hook's
 `lib/pre-push/judge-fallback.mjs`; the hook's excluded commands, which the merge
@@ -1202,9 +1204,9 @@ path only.
   is never judged in its place. HEAD's branch is read as its full ref and
   compared as one, so a tag sharing its name never shortens it.
 - The merge steps are data, run by argv without a shell, in their listed order;
-  their list holds ci.yml's run steps less the hook's excluded commands and the
-  one step ci.yml lets fail, and a test reads ci.yml and the excluded commands
-  so the three change together.
+  their list holds the `validate` job's run steps less the hook's excluded
+  commands and the one step it lets fail, and a test reads that job and the
+  excluded commands so the three change together.
 - A branch name reaches only git's argv and the printed lines: escaped as every
   line is, and, in the merge command, single-quoted for a POSIX shell, since git
   accepts names that a shell would run.
@@ -1229,7 +1231,8 @@ path only.
   the remove command of [§ Agent worktrees](#agent-worktrees), the branch under
   the git policy and the human's hooks.
 - The base's worktree, where the merge runs, and anything a peer holds there.
-- ci.yml's non-blocking lint step, the browser test project, and deploy.
+- ci.yml's non-blocking lint step, the `gauge-node-20` job, the browser test
+  project, and deploy.
 - Installing dependencies or making the worktree's `node_modules/` — the make
   command's ([§ Agent worktrees](#agent-worktrees)).
 - Editing ci.yml — the workflow is its own source of truth.

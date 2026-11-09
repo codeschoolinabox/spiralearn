@@ -17,9 +17,9 @@ repo. Nothing here ships with the Docusaurus site build.
 | `repo-facts.mjs`            | Measured-facts oracle: prints the numbers governance keeps misquoting, live                                                                                              | `npm run repo:facts`                                                          |
 | `check-staged-format.mjs`   | Staged-format checker: the pre-commit and pre-merge-commit prettier check                                                                                                | `npm run check:staged-format`                                                 |
 | `security-trigger.mjs`      | Security trigger: names what fires a commit's security pass, and every governance document it touches, from the staged change or one commit                              | `npm run check:security-trigger`                                              |
-| `ci-act.mjs`                | CI dry run: runs `.github/workflows/ci.yml` locally under act, on HEAD or on the working tree                                                                            | `npm run ci:act`, `npm run ci:act:tree`                                       |
-| `pre-push.mjs`              | Pre-push hook: refuses a push of anything but HEAD, then runs the CI dry run, or ci.yml's blocking steps on the working tree                                             | `npm run hook:pre-push` (`.husky/pre-push`, not yet in the tree, will run it) |
-| `check-merge.mjs`           | Merge check: refuses a branch whose merge would commit a tree its steps did not judge, then runs ci.yml's blocking steps on its worktree                                 | `npm run check:merge -- <base>`                                               |
+| `ci-act.mjs`                | CI dry run: runs `.github/workflows/ci.yml`'s `validate` job locally under act, on HEAD or on the working tree                                                           | `npm run ci:act`, `npm run ci:act:tree`                                       |
+| `pre-push.mjs`              | Pre-push hook: refuses a push of anything but HEAD, then runs the CI dry run, or `validate`'s blocking steps on the working tree                                         | `npm run hook:pre-push` (`.husky/pre-push`, not yet in the tree, will run it) |
+| `check-merge.mjs`           | Merge check: refuses a branch whose merge would commit a tree its steps did not judge, then runs `validate`'s blocking steps on its worktree                             | `npm run check:merge -- <base>`                                               |
 | `make-worktree.mjs`         | Agent worktrees: makes `.worktrees/<branch>` from the shared tree's branch, with a folder of links for `node_modules/`                                                   | `npm run worktree:make -- <branch>`                                           |
 | `remove-worktree.mjs`       | Agent worktrees: removes a clean, merged agent worktree, never `--force`; the branch stays                                                                               | `npm run worktree:remove -- <branch>`                                         |
 | `pre-push-coverage.mjs`     | Push coverage check: lists each commit a push would carry that the human must see: unreadable settings lines, merges, trigger hits at `off`, every `diff` or `trace` one | `npm run check:push-coverage`                                                 |
@@ -948,12 +948,13 @@ process in such repositories, as
 
 ## CI dry run
 
-Runs `.github/workflows/ci.yml` on this machine the way GitHub runs it, so an
-agent knows before it asks the human to push whether CI will pass. It drives
-[act](https://github.com/nektos/act), which runs the workflow's job in a
-container built from a runner image, so it needs a running Docker daemon and
-`act` on `PATH`. It has two modes: one checks what would be pushed, the other
-the current tree. Sketch: [DOCS.md § CI dry run](./DOCS.md#ci-dry-run).
+Runs `.github/workflows/ci.yml`'s `validate` job on this machine the way GitHub
+runs it, so an agent knows before it asks the human to push whether that job
+will pass — not the `gauge-node-20` job, which no local check runs. It drives
+[act](https://github.com/nektos/act), which runs that job in a container built
+from a runner image, so it needs a running Docker daemon and `act` on `PATH`. It
+has two modes: one checks what would be pushed, the other the current tree.
+Sketch: [DOCS.md § CI dry run](./DOCS.md#ci-dry-run).
 
 ### Ubiquitous language
 
@@ -1103,9 +1104,10 @@ not implemented", `.husky/pre-push` is not in the tree
 (`git ls-files -- .husky/pre-push` prints nothing), and its tests are skipped,
 so no push is checked locally. Once implemented, it refuses a push of anything
 other than HEAD, then runs [§ CI dry run](#ci-dry-run) on HEAD, or — when the
-dry run cannot run — ci.yml's blocking steps on the working tree. The dry run
-sits here, at the push, rather than as a step of routine work, where it would be
-wasteful and slow. Sketch: [DOCS.md § Pre-push hook](./DOCS.md#pre-push-hook).
+dry run cannot run — the `validate` job's blocking steps on the working tree.
+The dry run sits here, at the push, rather than as a step of routine work, where
+it would be wasteful and slow. Sketch:
+[DOCS.md § Pre-push hook](./DOCS.md#pre-push-hook).
 
 ### Ubiquitous language
 
@@ -1161,9 +1163,9 @@ same worktree, whether or not it stages.
   compared whole: `npm ci`, which would rewrite the shared `node_modules`, and
   `npm install -g npm@11.20.0`, which would reinstall npm on the pusher's
   machine at every push. The second must name ci.yml's npm upgrade step word for
-  word, so ci.yml's step and this entry change together;
-  `scripts/tests/pre-push-steps.test.ts` pins that every excluded command is one
-  of ci.yml's steps.
+  word — `validate` and `gauge-node-20` each run it — so those steps and this
+  entry change together; `scripts/tests/pre-push-steps.test.ts` pins that every
+  excluded command is one of `validate`'s steps.
 - **fallback** — the dry run's job's `run:` steps less the excluded commands,
   read from the working tree's ci.yml at each push and run on the working tree
   as it stands with `CI=true`, in ci.yml's order, stopping after the first
@@ -1247,14 +1249,15 @@ same worktree, whether or not it stages.
   npm upgrade out, so its npm steps run on the pusher's own npm, whatever its
   version. A passing fallback can hide a failure at HEAD behind an uncommitted
   file, and cannot see a lockfile change.
-- The dry run checks ci.yml as committed at HEAD; the fallback reads the working
-  tree's copy, so a peer's uncommitted edit to it changes which steps run. A dry
-  run that fails for its own infrastructure — the image or an action cannot be
-  pulled, Docker fails mid-run — exits `1`, so the push is blocked, never sent
-  to the fallback; and a first run that must pull the runner image (1.63 GB) can
-  pass the time limit and block too.
+- The dry run runs `validate` as committed at HEAD; the fallback reads the
+  working tree's copy, so a peer's uncommitted edit to it changes which steps
+  run. A dry run that fails for its own infrastructure — the image or an action
+  cannot be pulled, Docker fails mid-run — exits `1`, so the push is blocked,
+  never sent to the fallback; and a first run that must pull the runner image
+  (1.63 GB) can pass the time limit and block too.
 - Neither push check covers GitHub's own runner, a `pull_request` run on the
-  merge commit, `.github/workflows/deploy.yml`, or the browser test project.
+  merge commit, the `gauge-node-20` job, `.github/workflows/deploy.yml`, or the
+  browser test project.
 - The connection stays open. git runs the hook after it has talked to the
   remote, so an SSH connection idles for the length of the push check — 403 s
   and 652 s on two dry runs measured 2026-09-29, more when the runner image must
@@ -1333,10 +1336,10 @@ The check an agent runs on its own branch, in that branch's own worktree, right
 before the branch is merged into its base with `git merge --no-ff`. It refuses a
 branch whose merge would commit a tree other than the one its steps judge — one
 that lacks some of its base's commits, or whose worktree holds anything
-uncommitted — and then runs ci.yml's blocking steps on the worktree. Because the
-base is already inside the branch, the merge commit records the branch's own
-tree, so what the steps judged is exactly what the merge commits. It never
-merges. The merge is the merging agent's, behind the gate
+uncommitted — and then runs the `validate` job's blocking steps on the worktree.
+Because the base is already inside the branch, the merge commit records the
+branch's own tree, so what the steps judged is exactly what the merge commits.
+It never merges. The merge is the merging agent's, behind the gate
 [AGENTS.md § Git Policy](../AGENTS.md#git-policy) gives — this check's ready
 verdict and one fresh review of the merged state — and pushing stays the
 human's. Sketch: [DOCS.md § Merge check](./DOCS.md#merge-check).
@@ -1389,12 +1392,13 @@ check uses.
     is not the one the check read before them.
 - **merge steps** — `npm run typecheck`, `npm run format:check`,
   `npm run test:unit`, `npm run check:governance`, `npm run test:hooks` and
-  `npm run build`: ci.yml's `run:` steps in ci.yml's order, less the pre-push
-  hook's excluded commands — the npm upgrade and `npm ci`, which would reinstall
-  npm on the machine and rewrite the shared install — and less `npm run lint`,
-  which ci.yml marks `continue-on-error: true` and so never blocks CI. Each runs
-  on the worktree with `CI=true`; the first that fails stops the rest. A test
-  pins the list against ci.yml and the excluded commands.
+  `npm run build`: the `validate` job's `run:` steps in ci.yml's order, less the
+  pre-push hook's excluded commands — the npm upgrade and `npm ci`, which would
+  reinstall npm on the machine and rewrite the shared install — and less
+  `npm run lint`, which ci.yml marks `continue-on-error: true` and so never
+  blocks CI. Each runs on the worktree with `CI=true`; the first that fails
+  stops the rest. A test pins the list against `validate`'s steps and the
+  excluded commands.
 - **re-inspection** — after the steps, the check reads the merge facts again and
   judges them against the expected tips: the steps take minutes, and a step or a
   peer can move HEAD or the base, switch the branch, or leave a file behind, in
@@ -1440,10 +1444,11 @@ check uses.
 - Not covered: the time between the check's exit and the merge — a base that
   moves in between needs a new run, and the ready verdict prints the tips it
   judged so the merging agent can compare them; lint; the browser test project;
-  `.github/workflows/deploy.yml`; GitHub's own run on a pull request's merge
-  commit. It installs no signal handlers and has no time limit: a terminal's
-  interrupt reaches the running step too, but a signal sent to the check alone
-  ends the check and leaves that step running to its own end.
+  `.github/workflows/deploy.yml`; the `gauge-node-20` job, whose tests the check
+  runs on the host's node, not on v20.11.0; GitHub's own run on a pull request's
+  merge commit. It installs no signal handlers and has no time limit: a
+  terminal's interrupt reaches the running step too, but a signal sent to the
+  check alone ends the check and leaves that step running to its own end.
 
 ### Output
 
@@ -1486,10 +1491,10 @@ hook's, tested in `lib/pre-push/tests/`. A process test file of its own in
 made by `scripts/tests/temp-repo.ts`, whose `package.json` gives each merge step
 a script that only prints a marker, so no real typecheck, test run or build
 starts; it merges only inside those repositories. A second test file there reads
-this repository's ci.yml and the pre-push hook's excluded commands against the
-merge steps' list, so a step added to or removed from ci.yml fails the tests
-before a merge goes unchecked. Run with `npm run test:unit scripts/`;
-`npm run typecheck:scripts` enforces the typedefs.
+this repository's ci.yml's `validate` job and the pre-push hook's excluded
+commands against the merge steps' list, so a step added to or removed from
+`validate` fails the tests before a merge goes unchecked. Run with
+`npm run test:unit scripts/`; `npm run typecheck:scripts` enforces the typedefs.
 
 ## Agent worktrees
 
@@ -1924,7 +1929,8 @@ mid-session can bind without a restart
 ([the hooks README](../.claude/hooks/README.md)'s **registration**). The harness
 runs the first `node` on its `PATH` — v20.11.0 on the machine measured, outside
 `package.json`'s engines range — so every gauge file uses no API newer than Node
-20.11. By hand, `npm run context:gauge` with a payload on stdin —
+20.11, and CI runs the gauge's tests on v20.11.0 in a job of their own,
+`gauge-node-20`. By hand, `npm run context:gauge` with a payload on stdin —
 `printf '{"transcript_path":"%s"}' <file> | node scripts/context-gauge.mjs`.
 
 ### Stated limits
@@ -1950,10 +1956,12 @@ runs the first `node` on its `PATH` — v20.11.0 on the machine measured, outsid
 - Every error the gauge did not expect is silence, a few of them measured: a
   stdin past about 512 MiB, past V8's longest string, and a stdout another
   writer has already filled.
-- "No network call" and "no API newer than Node 20.11" rest on review: Node's
-  permission model, which the process tests use against child processes and file
-  writes, does not cover the network, and CI runs Node 22 — the process tests
-  run on v20.11.0 only by hand.
+- "No network call" rests on review: Node's permission model, which the process
+  tests use against child processes and file writes, does not cover the network.
+  CI's `gauge-node-20` job runs the gauge's tests on v20.11.0, so "no API newer
+  than Node 20.11" rests on review only for a code path no test reaches, and for
+  one reached only by tests that expect silence, since the entry turns any throw
+  into silence.
 - The transcript's format is the harness's, undocumented: a change to it
   silences the gauge without a sign, since every failure is silence.
 - No prompt, no notice: a stretch of work with no human prompt, task

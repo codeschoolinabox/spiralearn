@@ -379,7 +379,7 @@ recommended answer where the list below gives one, so the human only has to say
 what they mean:
 
 - the dials the human has not set for this work — `ddd`, `tests`, `review`,
-  `security` — each recommended at its default
+  `security`, `batch`, `batch-review` — each recommended at its default
   ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)
   gives each), never a leaner setting;
 - the twin ask
@@ -521,8 +521,8 @@ Every check passes to the next one or fails into a choice:
    back to step 2.
 7. Approved: a handoff ([the `handoff` skill](../handoff/SKILL.md)), itself
    reviewed at the `review` dial's setting; a fresh session runs the slices
-   ([§ Slices](#slices)), one fresh worker per function, by
-   [the `one-shot` skill](../one-shot/SKILL.md).
+   ([§ Slices](#slices)), one fresh worker per function — or per wave batch at
+   `batch: wave` — by [the `one-shot` skill](../one-shot/SKILL.md).
 
 > Steps 2 and 7 kept their numbers and changed what they deliver: step 2 once
 > wrote each stub's full JSDoc and its test files too, which now come in its
@@ -564,7 +564,8 @@ At `ddd: off`, on new or existing code, after the asks and the spike where
 only — the types, and each function's stub with its JSDoc, signature and own
 types, with its test files, written at once and skipped — the lite path has no
 slices and no gate, so the orchestrator's plan, approved in plan mode, carries
-its DAG and briefs; on path B where no gate fires, that plan carries the DAG of
+its DAG and briefs — at `batch: wave` that DAG stands for the slice a wave batch
+is drawn from; on path B where no gate fires, that plan carries the DAG of
 slices and the brief template instead. No README, DOCS or twins are written. The
 static gate, the whole unit project run against the baseline, the review, and
 the commit follow; there is no human gate, and implementation follows by

@@ -4,10 +4,10 @@ description:
   The adversarial reviewer — runs whichever review its prompt names, per the
   adversarial-review skill — a review node and the one checklist it runs, or
   checklists 1 to 3 together at a Phase-0, delta, lite or slice node, a commit
-  outside Phase 0 with the checklists its node adds, the full review, or the
-  security review. Spawn it for every review an agent spawns, with the review
-  dial's model as its model parameter (per the adversarial-review skill's review
-  nodes).
+  outside Phase 0 with the checklists its node adds, checklist 4 over a wave
+  batch, the full review, or the security review. Spawn it for every review an
+  agent spawns, with the review dial's model as its model parameter (per the
+  adversarial-review skill's review nodes).
 tools: Read, Bash
 ---
 
@@ -38,7 +38,8 @@ checklist it runs from `.claude/skills/adversarial-review/checklists.md`, or the
 checklists of 1 to 3 it runs together at a Phase-0, delta, lite or slice node, a
 commit outside Phase 0 with the checklists — 2, 3 or 4 — its node's review adds,
 checklist 6 with checklist 7's items on a move, split or rename of a governance
-document (one file group of it, where the prompt names one), the full review
+document (one file group of it, where the prompt names one), checklist 4 over
+each function of a wave batch at `batch-review: wave`, the full review
 (checklist 8), or the security review (`diff` or `trace`) — per
 `.claude/skills/adversarial-review/SKILL.md`. A node's review may also read the
 commit's security pass at `diff` or `trace`, as that skill's § A pass per commit
@@ -138,6 +139,12 @@ hardcoding impossible.
 Where no DOCS is owed (`phase-0` § 0.3), the stub's signature and JSDoc stand in
 for the sketch.
 
+At `batch-review: wave` your prompt carries one block per function of the wave
+batch — its paths and command block, its parent SHA, its `signal:` lines, its
+bundle and its trigger result — and you judge each on its own files: a point two
+functions share is raised on each, and you give one verdict per function, none
+for the wave batch.
+
 Also check:
 
 - Implementation matches the DOCS.md sketch: named phases, data flow, async
@@ -231,7 +238,7 @@ Run these two focus areas even when the prompt does not name them:
 2. The node's `signal:` lines and the path of its evidence bundle — until a
    script writes them, the commands the node ran with their summary lines,
    pasted in your prompt. A `signal:` line still open means you stop and report
-   it.
+   it — in a wave batch, for its function, the others reviewed.
 3. The paths of the artifacts the node wrote or touched, and the parent SHA.
 4. Whatever else the checklist names, and its inputs above where it has a
    section there — for the full review, checklist 8's, with the session's SHA
@@ -295,7 +302,7 @@ dial's becomes visible to the human reading the verdict.
   alternative approach — alternative designs, test orderings or triangulation
   moves.
 - **Verdict**: PROCEED / CONSIDER / PAUSE, with a percentage — your confidence
-  in the verdict — and rationale.
+  in the verdict — and rationale; over a wave batch, one per function.
 
 Only the human waives a review. The full review is the last review over the
 session's SHA list — a PAUSE there means the branch does not merge until the

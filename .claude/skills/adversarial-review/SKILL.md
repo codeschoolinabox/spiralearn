@@ -855,28 +855,43 @@ human sets another for the work, the human's rule — its prompt naming one
 checklist from [checklists.md](./checklists.md). The settings line's `review`
 value records the model. Where the human names batching, one fresh reviewer
 reads several small config or docs commits
-([checklist 6](./checklists.md#6-docs-and-governance)). A model other than the
-session's — but for that downgrade's full review — or a batch applies only to
-the work the human names — by commit, kind or path — in the human's own message,
-or quoted with its ruling id in a launch prompt or a brief, never drafted by the
-agent; the agent never sorts commits by its own sense of size
-([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)). Where a
-node wrote several kinds of artifact — a Phase-0, delta, lite or slice node —
+([checklist 6](./checklists.md#6-docs-and-governance)) — the docs-commit batch,
+apart from the `batch-review` dial's wave batch below. A model other than the
+session's — but for that downgrade's full review — or a docs-commit batch
+applies only to the work the human names — by commit, kind or path — in the
+human's own message, or quoted with its ruling id in a launch prompt or a brief,
+never drafted by the agent; the agent never sorts commits by its own sense of
+size ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)). Where
+a node wrote several kinds of artifact — a Phase-0, delta, lite or slice node —
 one fresh reviewer runs the checklists of every kind it wrote or touched, of
 checklists 1 to 3, together, the reader across the artifacts; a large context is
 split by function group, one reviewer per group, never by checklist. Elsewhere
 one run for the node, but for the file-group split of a large move of a
 governance document above. In a fan-out the orchestrator spawns it, never the
-worker.
+worker. At `batch-review: wave` — the human's dial
+([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line))
+— step 9's node runs once over the functions of a wave batch awaiting review
+([`fanout` § 1](../fanout/SKILL.md#1-decompose-from-the-type-defined-dag)): one
+fresh reviewer, checklist 4 named once, one block per function — its paths, its
+command block, its parent SHA, its `signal:` lines, its bundle and its trigger
+result — and one verdict per function judged on its own files, a point two of
+them share raised on each, no verdict for the wave batch. A fix goes back to
+that instance with that function's diff alone, a fix that grows runs a fresh
+round for that function alone, Batch-fix's "current commit" is that function's,
+the security pass is per function, and each function's line is
+`checklist 4, fresh (wave batch <id>): PROCEED 90%`, `<id>` the one the plan
+records
+([`fanout` § 1](../fanout/SKILL.md#1-decompose-from-the-type-defined-dag)).
 
 It runs after the node's deterministic checks pass and, at every node but the
 full review, the author's pre-review sweep and checklist
 ([§ Before a review spawns](#before-a-review-spawns)), and before its commit,
 where it has one: no reviewer spawns while a check is red where it was green at
 the session's baseline, or while a `signal:` line is open — one whose failure
-did not occur at the baseline and still occurs on the current tree. Its inputs
-are the artifacts' paths, the parent SHA, the node's `signal:` lines and its
-evidence bundle, the spike's facts list where one ran
+did not occur at the baseline and still occurs on the current tree; in a wave
+batch, a function with one open stays out of the review until it closes. Its
+inputs are the artifacts' paths, the parent SHA, the node's `signal:` lines and
+its evidence bundle, the spike's facts list where one ran
 ([the `phase-0` skill § Spike](../phase-0/SKILL.md#spike)), and whatever the
 checklist names. A `signal:` line names one machine-named failure — a rule id, a
 test name, a mutator — with its file and line,
@@ -885,9 +900,10 @@ bundle to a path, the author writes one per new failure by hand, and the bundle
 — the commands the node ran with their summary lines, verbatim — is pasted in
 the prompt. Verdicts are resolved per [§ Resolution Rules](#resolution-rules) —
 fix rounds and residuals go back to the same instance, and a PAUSE goes to the
-human — and each run is one review line in the plan's ledger, naming the commit
-and its checklist and `fresh`; a run of several checklists names them as a
-range, `checklist 1–3, fresh: PROCEED 90%`, a commit outside Phase 0 its added
+human — and each run is one review line in the plan's ledger (at
+`batch-review: wave`, one per function), naming the commit and its checklist and
+`fresh`; a run of several checklists names them as a range,
+`checklist 1–3, fresh: PROCEED 90%`, a commit outside Phase 0 its added
 checklists after its node's own, as above, and a run that read the commit's pass
 adds the pass's line.
 

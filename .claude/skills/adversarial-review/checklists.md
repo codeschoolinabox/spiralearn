@@ -9,10 +9,12 @@ checklist with the ones [the skill's § Review nodes](./SKILL.md#review-nodes)
 adds, recorded the same way, `checklist 6, fresh (with checklists 3 and 4): …`;
 or, on a move, split or rename of a governance document, checklist 6 with
 checklist 7's items, `checklist 6, fresh (with checklist 7's items): …`, a move
-too large for one reader split by file group, each line naming its group; the
-reviewer reads each here whole, with the section it cites. Each checklist starts
-from what the node's deterministic checks printed — its `signal:` lines and its
-bundle — and spends its reading on what no check can see. Where a spike ran, or
+too large for one reader split by file group, each line naming its group; or, at
+`batch-review: wave`, checklist 4 over each function of a wave batch, one line
+per function, `checklist 4, fresh (wave batch <id>): …`; the reviewer reads each
+here whole, with the section it cites. Each checklist starts from what the
+node's deterministic checks printed — its `signal:` lines and its bundle — and
+spends its reading on what no check can see. Where a spike ran, or
 [`phase-0` § Spike](../phase-0/SKILL.md#spike) requires one, a claim about how
 an outside tool behaves is checked against its facts list; one that no fact
 measures is a spike question, not a review round. Each cites the focus areas or
@@ -123,7 +125,9 @@ files: the first, second, fifth, sixth and last bullets apply there; the third,
 fourth and seventh read a cluster's own artifacts — the tests it added, its
 coverage gate and Stryker run, its growth — and do not, a test such a change
 brings live being read by checklist 3, and a test it changes by the second
-bullet.
+bullet. At `batch-review: wave` one reviewer runs it over each function of a
+wave batch, each judged on its own files and every bullet read per function
+([the skill's § Review nodes](./SKILL.md#review-nodes)).
 
 - Start from the `signal:` lines: every one is closed. A review handed an open
   signal stops there and reports it.

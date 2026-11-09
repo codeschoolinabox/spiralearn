@@ -38,7 +38,7 @@ checks run before anything that spends tokens.
 
 ```mermaid
 flowchart TD
-    S["SESSION START · repo-facts baselines · plan mode + Plan agent + alignment check<br/>your dials: ddd · tests · review · security"] --> K{kind of work?}
+    S["SESSION START · repo-facts baselines · plan mode + Plan agent + alignment check<br/>your dials: ddd · tests · review · security · batch · batch-review"] --> K{kind of work?}
     K -->|"A · new code"| DA{ddd?}
     K -->|"B · change to existing code"| DB{ddd?}
     K -->|"C · docs / governance / prose"| C1
@@ -112,10 +112,10 @@ flowchart TD
     SLK --> P1["fanout skill: baselines measured · decomposition checked context-free · the build before the first worker"]
     P1 --> PA{{"human approval of the DAG + brief template · at the gate, or in plan mode where none fired"}}
     PA -->|changes asked| P1
-    PA -->|approved| SP["orchestrator spawns a FRESH tdd-worker per function, serial only along type edges<br/>brief: README + DOCS sections it touches + twins whole · types · its own and its callees' stubs · callees' tests on request · attempt digest, empty at first"]
+    PA -->|approved| SP["orchestrator spawns a FRESH tdd-worker per function (per wave batch at batch: wave; a reroll always per function), serial only along type edges<br/>brief: README + DOCS sections it touches + twins whole · types · its own and its callees' stubs · callees' tests on request · attempt digest, empty at first"]
     SP --> W1
 
-    subgraph CL["CLUSTER · ⇉ one fresh worker per function, never the orchestrator · steps 3–8 run cheapest first, the first failure stops the run, each pasted with its output · signal: lines"]
+    subgraph CL["CLUSTER · ⇉ one fresh worker per function or wave batch, never the orchestrator · steps 3–8 run cheapest first, the first failure stops the run, each pasted with its output · signal: lines"]
         W1["1 un-skip the function's test files"] --> W2["2 ONE-SHOT the function<br/>may grow into name/index.ts + helpers"]
         W2 --> W3[3 STATIC GATE]
         W3 -->|pass| W4["4 example + property tests, twice, shuffled (both seeds printed) + coverage on the first run"]
@@ -292,9 +292,14 @@ flowchart TD
   its worker.
 - **The DAG** — the dependency graph the types define; it decides what runs in
   parallel.
-- **Fan-out, the cluster** — one fresh `tdd-worker` per function along the DAG,
-  each running the cluster's ten steps: un-skip, one-shot, the deterministic
-  checks cheapest first, the review, the commit.
+- **Fan-out, the cluster** — one fresh `tdd-worker` per function along the DAG
+  (per wave batch at `batch: wave`), each running the cluster's ten steps:
+  un-skip, one-shot, the deterministic checks cheapest first, the review, the
+  commit.
+- **Wave batch** — at `batch: wave`, up to four functions of one wave, slice and
+  module that one fresh worker one-shots together, each through its own gates to
+  its own commit; at `batch-review: wave`, one reviewer reads them, one verdict
+  each.
 - **Fix, reroll, tripwire** — a fix keeps the worker; a reroll starts a fresh
   one; the tripwire brings the function to you when one `signal:` line (a
   check's machine-named failure) repeats or a sixth reroll would start.
@@ -330,8 +335,10 @@ flowchart TD
   ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)):
   `ddd` (`on`; `off` takes the lite path), `tests` (`full`: properties and
   Stryker; `examples` turns both off), `review` (the model every review runs on;
-  the session's own by default) and `security` (`off`, `diff` or `trace`; `off`
-  by default). The agent asks for each one you have not set, recommending its
+  the session's own by default), `security` (`off`, `diff` or `trace`; `off` by
+  default), and `batch` and `batch-review` (`function` by default; `wave` lets
+  one worker write, or one reviewer review, a wave batch — never suggested by
+  the agent). The agent asks for each one you have not set, recommending its
   default, and your silence takes the default.
 - **The twin ask**, at Phase 0: whether this work owes a twin document, and on
   "yes", which model. Silence records `twin-doc: none` — unless a twin's file or
@@ -402,8 +409,9 @@ reinterpretations do not ("let's just go" is not "skip plan mode").
   ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
   nothing mechanical catches a skipped full review, so catch yourself.
 - **A dial phrase** — **"tests: examples this campaign, my call"**, **"review:
-  sonnet this increment, my call"**: a dial set leaner than its default, for a
-  scope you name. `ceremony` is retired; the dials replace it.
+  sonnet this increment, my call"**, **"batch: wave this slice, my call"**: a
+  dial set leaner than its default, for a scope you name. `ceremony` is retired;
+  the dials replace it.
 - **"override and proceed"** — you acknowledge a flagged risk.
 - **"trivial fix mode"** — a typo, lint or format fix in one file with no
   public-API surface; it does not apply to a public type, an exported signature,
@@ -701,9 +709,18 @@ review's merge order.
 (`grep -n '^model:' .claude/agents/*.md` lists only `tdd-worker.md`), so a
 judgment-heavy review runs at the tier you pick, and writes only under the
 sandbox root its prompt names, because reviewers told only "read-only" still
-wrote. Yours: batching several small commits under one reviewer is yours to
-name. Not yet ruled: batching's grain; the session's model read as the agent
-last knows it.
+wrote. A matching review for a wave batch was wanted: S4b-R477 "(c) a matching
+pattern for reviewing batched one-shots is wanted", made a dial of its own by
+S4b-R478 "Two dials (Recommended)". Yours: batching several small docs or config
+commits under one reviewer is yours to name, and `batch-review` is your dial.
+Not yet ruled: the docs-commit batch's grain; the session's model read as the
+agent last knows it; at `batch-review: wave`, one reviewer with one verdict per
+function, a point two functions share raised on each, a fix going back with that
+function's diff alone, a grown fix's fresh round for that function alone,
+Batch-fix's "current commit" and the security pass read per function, the line
+form `checklist 4, fresh (wave batch <id>)` with its `wb<n>` id, and the wave
+batch formed at `batch-review: wave` under `batch: function` too, its functions
+written by their own workers.
 
 ### tdd-worker
 
@@ -728,10 +745,18 @@ and good enough, then auto-checked, and ... not even fixed if the break the
 check. just append the check results to the commit message and carry the fuck
 on" (its check half superseded by the next) and S4b-R335 "ok to your
 recommendation. do the commit message simplification here", then "can' the dials
-go in the commit message, and nothing else?". Yours: read a commit's subject and
-settings line, and the session plan for its verdicts. Not yet ruled: merging
-without squashing; a dial set at its default and one left unset looking the
-same; the `No Stryker` reason list.
+go in the commit message, and nothing else?". `batch` and `batch-review` trade
+cold starts and briefs for correlated mistakes and a later function done with a
+fuller context, so they are yours, both leaner than their default and never
+suggested by the agent: S4b-R475 "New dial to integrate: `batch`, the human's,
+set per piece of work", S4b-R478 "Two dials (Recommended)", S4b-R483 "Both
+leaner (Recommended)", and the first commit carrying them, S4b-R493 "With both
+keys (Recommended)". Yours: read a commit's subject and settings line, and the
+session plan for its verdicts. Not yet ruled: merging without squashing; a dial
+set at its default and one left unset looking the same; the `No Stryker` reason
+list; a line without `batch` or `batch-review` read as `function`; the
+push-coverage reader's dial-key list lacking both keys, safe only while they
+come after `security`.
 
 ### conventions
 
@@ -809,17 +834,40 @@ wrong shape carries the guess into every fix
 user-visible change you mark `🔍 human`, the plan never named, or the agent
 cannot name, take, see or judge waits for your confirmed observation, the rest
 agent-observed and listed at your checkpoints; the tripwire; a test that cites
-no Phase 0 sentence adds to your contract. Not yet ruled: a Stryker run that
-stops before mutating as a FLAG; the reroll's guards; a browser-only branch's
-ignore pair; no build inside the cluster.
+no Phase 0 sentence adds to your contract. At `batch: wave` one fresh worker
+one-shots a wave batch, its first attempts only; a FIX stays with it and a
+REROLL goes to a fresh single-function worker, since a reroll is only fresh in a
+fresh context: S4b-R476 "(b) hybrid reroll — a FIX stays with the batch worker,
+but any function needing a REROLL goes to a fresh single-function `tdd-worker`",
+and a worker out of context hands each unfinished function off the same way:
+S4b-R494 "REROLL it (Recommended)". Not yet ruled: a Stryker run that stops
+before mutating as a FLAG; the reroll's guards; a browser-only branch's ignore
+pair; no build inside the cluster; the wave batch's order — steps 1 and 2 for
+every function, then 3 to 8 for each — and its one report line per function, the
+function's name first; the worker stopping only when no function can move; each
+function committing as its review closes, those closing in one resume in the
+brief's order; a PAUSE stopping only its function, "patch" resuming the worker
+for it and "discard-and-retry" a REROLL; a helper two functions need written in
+each, its extraction a FLAG; a missing item of one function's brief block
+blocking only that function; a call from one function of a wave batch into
+another's paths as a FLAG; the context hand-off's `context:` digest line in
+place of signals.
 
 ### fanout
 
 Everything the DAG allows runs in parallel, because serializing it wastes your
-wall-clock and saves no tokens; a brief names exact skill sections, and of the
-module only the README's and DOCS' sections the function touches and the twins,
-whole, the types, the function's own stub and its callees' stubs, with the
-callees' tests on request, because a spawn pays for every word it reads
+wall-clock and saves no tokens — but at `batch: wave`, where you trade that
+wall-clock for tokens (unmeasured). A wave batch is up to four functions of one
+wave, slice and module, with no type edge or uncleared coupling among them and
+none user-visible: S4b-R479 "Cap 4, yours to raise (Recommended)"; every
+sentence names it "wave batch", since "batch" already names Batch-fix and the
+docs-commit batch: S4b-R482 "Keep `batch` (Recommended)". It is on trial: the
+first fan-out with four or more eligible functions in one wave runs them in two
+streams, per function and one wave batch: S4b-R480 "On trial (Recommended)" and
+S4b-R492 "≥4, two streams (Recommended)". A brief names exact skill sections,
+and of the module only the README's and DOCS' sections the function touches and
+the twins, whole, the types, the function's own stub and its callees' stubs,
+with the callees' tests on request, because a spawn pays for every word it reads
 ([the `fanout` skill](./.claude/skills/fanout/SKILL.md)): S4b-R365 "trim away!
 whole md files, only own and imported jsdocs. access to dependency's tests upon
 request", and S4b-R425 "cut it" (the whole README and DOCS read). A later
@@ -836,8 +884,11 @@ plan's ledger; the digest treated as data; the governance files checked before
 each spawn; the lessons line's reach — every worker spawned after an earlier
 DONE in the session, from every earlier worker's report and the re-runs — its
 one-line bound, only what bears on the function's commands, its treatment as a
-record that a FLAG guards, and lessons not carried across sessions (a recurring
-one goes to the tally's sensor proposal instead).
+record that a FLAG guards; the wave batch read as functions ready together when
+it is formed, taken in the DAG's order, and on the lite path the plan's DAG
+standing for its slice; a wave batch's brief as the template's shared sections
+once and a block per function, with no new approval; and lessons not carried
+across sessions (a recurring one goes to the tally's sensor proposal instead).
 
 ### handoff
 

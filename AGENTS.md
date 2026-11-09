@@ -823,9 +823,10 @@ each dial not set, recommending its default
 and you _ask_ for `twin-doc` — **the twin ask** — and record `none` if no answer
 comes, the human's rule
 ([the `phase-0` skill § 0.2](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)).
-**Outside Phase 0 nothing is asked**: the commit carries the module's standing
-value, and `none` where none was ever established — the human's rule. Record the
-answers in the **commit body**. A plan file is not the dials' record.
+**Outside Phase 0 no dial is asked**, and there is no twin ask: the commit
+carries the module's standing `twin-doc` value, and `none` where none was ever
+established — the human's rule. Record the answers in the **commit body**. A
+plan file is not the dials' record.
 
 ## Vibetoading and Frogramming — house terms
 

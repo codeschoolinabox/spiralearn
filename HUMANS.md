@@ -340,8 +340,8 @@ flowchart TD
   the session's own by default), `security` (`off`, `diff` or `trace`; `off` by
   default), and `batch` and `batch-review` (`function` by default; `wave` lets
   one worker write, or one reviewer review, a wave batch — never suggested by
-  the agent). The agent asks for each one you have not set, recommending its
-  default, and your silence takes the default.
+  the agent). The agent asks, at a Phase 0, for each one you have not set,
+  recommending its default, and your silence takes the default.
 - **The twin ask**, at Phase 0: whether this work owes a twin document, and on
   "yes", which model. Silence records `twin-doc: none` — unless a twin's file or
   directory is already in the tree, whose value silence keeps.
@@ -429,12 +429,12 @@ reinterpretations do not ("let's just go" is not "skip plan mode").
   the other handoff tests, reviews and gates still bind. Not yet ruled: this
   phrase's wording.
 
-**What the agent may ask:** the one batched ask before a Phase 0 — each dial you
-have not set, named at its default, the twin ask, the larger version where a
-learner is in the work's path, and every ambiguity it found — and, in every
-plan's batched ask and its last message to you, each reading of its own, never
-left only in a list, and in a batched ask the older marks of each area of this
-file its work touches
+**What the agent may ask:** the one batched ask before ExitPlanMode — at a Phase
+0, each dial you have not set, named at its default, the twin ask, the larger
+version where a learner is in the work's path, and every ambiguity it found,
+with the plan's readings in the same batch — and, in every plan's batched ask
+and its last message to you, each reading of its own, never left only in a list,
+and in a batched ask the older marks of each area of this file its work touches
 ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). An ask that names a
 value leaner than the default — _"shall we run this one at `review: sonnet`?"_ —
 is drafting your phrase: push back on it. Reading you the twin ask's whole
@@ -956,18 +956,26 @@ own budget guard read as a weighing point.
   (Recommended)" and S4b-R357 "Keep, terse (Recommended)". The agent's readings
   come to you as asks — in its plan's batched ask, or a review's in its last
   message to you — never as new marks, since a list nobody rules only grows:
-  S4b-R499 "Ask in the batch, no lists (Recommended)". One you leave unanswered
-  stays an open item of the RESUMPTION POINT and comes back in the next batched
-  ask, and a batched ask carries the older marks of each area its work touches,
-  so they are ruled down as their areas are worked on: S4b-R506 "Carry +
-  touch-area (Recommended)". Yours: when you rule on a governance rule, the
-  commit that lands it adds your id and label here; answer the readings' asks.
+  S4b-R499 "Ask in the batch, no lists (Recommended)", and at a Phase 0 they
+  share one batch with its asks: S4b-R509 "One batch (Recommended)". One you
+  leave unanswered stays an open item of the RESUMPTION POINT and comes back in
+  the next batched ask, and a batched ask carries the older marks of each area
+  its work touches, so they are ruled down as their areas are worked on:
+  S4b-R506 "Carry + touch-area (Recommended)". Yours: when you rule on a
+  governance rule, the commit that lands it adds your id and label here; answer
+  the readings' asks.
 - [AGENTS.md § Non-Negotiable Invariants](./AGENTS.md#non-negotiable-invariants),
   invariant 6: a plan owes a data-flow diagram only for a code change crossing
   modules or layers — a hook's included — or a config change crossing them, such
   as a CI job that runs the repository's scripts, since prose has no data path
   to show: S4b-R495 "I accept the flowchart suggestion, do that" and S4b-R505
   "Both owe one; add sign (Recommended)".
+- [AGENTS.md § Work routing](./AGENTS.md#work-routing): outside Phase 0 no dial
+  is asked and there is no twin ask — the commit carries each dial you set, an
+  unset one at its default, and the module's standing `twin-doc` — because a fix
+  or a correction re-decides nothing, its commit transcribing what stands, and a
+  batched ask there still carries the agent's readings and the older marks, only
+  never a dial: S4b-R508 "Qualify to dials (Recommended)".
 - [AGENTS.md § Communication](./AGENTS.md#communication): before you propose a
   guard, the two questions — does it use tokens, does what it guards really
   matter — because guards have cost review rounds out of proportion to what they

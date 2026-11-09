@@ -1508,5 +1508,6 @@ The diagram draws the data path only.
 - Windows under 1M, where the context compacts before the bound; a subagent's
   context, whose prompts fire no UserPromptSubmit (a reading, not measured
   directly).
-- Snapshots before a compaction and their restore after it — the compact hook
-  pair, a unit of its own.
+- Snapshots before a compaction and their restore after it — neither is built: a
+  SessionStart `compact` echo, registered in `.claude/settings.json`, re-points
+  the agent at its plan's RESUMPTION POINT.

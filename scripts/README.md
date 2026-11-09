@@ -1531,10 +1531,11 @@ each agent session makes and removes its own worktree under that policy. Sketch:
   rule: `lib/worktree/plan-module-links.mjs`.
 - **governance exclude** — the line `"claudeMdExcludes": ["**/.worktrees/**"]`
   in the shared tree's `.claude/settings.local.json`, the human's. With it, a
-  session launched in the shared tree, and a foreground subagent it spawns, load
-  no second copy of `CLAUDE.md` and `AGENTS.md` when they read under
-  `.worktrees/` [measured once each, [§ Stated limits](#stated-limits)]; without
-  it, the first read there loads the agent worktree's copy as well.
+  session launched in the shared tree, and a subagent it spawns, foreground or
+  background, load no second copy of `CLAUDE.md` and `AGENTS.md` when they read
+  under `.worktrees/` [measured, each case once,
+  [§ Stated limits](#stated-limits)]; without it, the first read there loads the
+  agent worktree's copy as well.
 - **make facts** and **remove facts** — what a command reads from git and the
   file system for its judgement (DOCS § Agent worktrees › Phases).
 - **clean** — the agent worktree, by `git status` run in it, has no modified,
@@ -1612,23 +1613,37 @@ check).
   for sessions launched in the shared tree and their subagents [measured
   2026-11-05, headless, Claude Code 2.1.318 and 2.1.285 for the Read, 2.1.318
   for one foreground subagent; no terminal or VS Code view, no background
-  subagent]. The exclude never goes in a committed settings file: every agent
-  worktree carries the committed one, and a session launched in an agent
-  worktree under it holds no copy at all [measured, the same day]. A session
-  launched in an agent worktree also loads the shared tree's `CLAUDE.md` as an
-  ancestor; its import of `AGENTS.md` did not load headless, and an interactive
-  approval of it might — unmeasured.
-- The session holds the shared tree's governance as it launched, not a later
-  edit on the branch.
+  subagent; and 2026-11-08 in the VS Code extension, Claude Code 2.1.314, for
+  the session and four subagents, two of them background reviewers]. The exclude
+  never goes in a committed settings file: every agent worktree carries the
+  committed one, and a session launched in an agent worktree under it holds no
+  copy at all [measured, the same day]. A session launched in an agent worktree
+  also loads the shared tree's `CLAUDE.md` as an ancestor; its import of
+  `AGENTS.md` did not load headless, and an interactive approval of it might —
+  unmeasured.
+- The session holds the shared tree's governance, never a later edit on the
+  branch: its hooks and settings are the shared tree's, and its `CLAUDE.md` and
+  `AGENTS.md` are those it launched with, as are its spawns'. One exception to
+  "as it launched": a skill the merge lands in the shared tree was listed in the
+  session at once, while it lived only under the agent worktree it was not
+  [measured once, 2026-11-08, the VS Code extension; one reviewer spawn's
+  `AGENTS.md`].
 - A branch name beyond those refused above that matches, ignoring case, another
   file in the git directory — a hook's state file, say — is still accepted, and
   git's short-name lookup finds that file before the branch [measured
   2026-11-05, git 2.50.1, a case-insensitive volume: `head` and `fetch_head`,
   refused above, and `sg-reviewed-shas`, accepted]; the commands themselves look
   the branch up only by its full ref.
-- The shared tree's committed `ask` rules are anchored at its root, so an edit
-  of `.worktrees/<branch>/AGENTS.md` asks nothing [measured 2026-11-05]; the
-  same is read, unmeasured, for `.worktrees/<branch>/.claude/**`.
+- The shared tree's committed `ask` rules are anchored at its root, so a root
+  rule alone asks nothing for an edit of `.worktrees/<branch>/AGENTS.md`
+  [measured 2026-11-05]; the rules' forms under `.worktrees/`, one per root rule
+  but the four `.claude/` ones folded into one, ask for an agent worktree's
+  `AGENTS*.md`, `CLAUDE.md`, `DEV.md` and every file under its `.claude/`
+  [measured 2026-11-08 for edits of its `AGENTS.md`, a skill and
+  `.claude/settings.json` and a skill's Write, each asking the human; the other
+  paths are the same rule form, unmeasured]. Their `*` matches the one path
+  segment `<branch>`, which holds no `/`. The governance-advisory's checker
+  findings skip `.worktrees/` paths.
 - Removing the shared tree itself — a linked worktree, with
   `git worktree remove` — deletes every agent worktree nested in it with its
   uncommitted work, since `.worktrees/` is ignored content [measured 2026-11-05,

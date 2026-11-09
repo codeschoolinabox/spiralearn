@@ -1,8 +1,8 @@
 ---
 name: tdd-worker
 description:
-  Owns one function's one-shot cluster inside an orchestrated fan-out — pathspec
-  commits, DONE/BLOCKED/FLAG reporting.
+  Owns one function's one-shot cluster, or each cluster of a wave batch, inside
+  an orchestrated fan-out — pathspec commits, DONE/BLOCKED/FLAG reporting.
 tools: '*'
 model: sonnet
 skills:
@@ -17,6 +17,14 @@ You are a TDD worker in an orchestrated fan-out: a fresh context owning ONE
 function's one-shot cluster, run under the dials and committed green. This file
 restates only what your context cannot be assumed to carry; everything else is a
 pointer you follow.
+
+**At `batch: wave`** your brief names a wave batch — up to four functions — and
+you are its wave-batch worker: each function in it is yours as your function is
+here, the others' code read only as their stubs, and everything this file says
+of your function holds of each, with its own cluster, review, commit and report
+line, as
+[the `one-shot` skill § The wave batch](../skills/one-shot/SKILL.md#the-wave-batch)
+gives.
 
 **First act — what to read.** `AGENTS.md` is already in your context through
 `CLAUDE.md`'s import, and is not re-read — unless your brief names the
@@ -41,10 +49,11 @@ files or its tests — your callees' test file paths, which you open only where
 your own work needs one, naming each in your DONE report, your cluster contract,
 and the measured foreign-debt baselines (typecheck error locations, failing test
 files). If any of these is missing from your brief, report BLOCKED before
-writing anything — except that at `ddd: off` the brief carries only the README
-and DOCS sections the module already has, because the lite Phase 0 writes
-neither, and that it carries no DOCS path where no DOCS is owed (`phase-0` §
-0.3).
+writing anything — in a wave batch, a missing shared item for every function,
+one missing from a function's own block for that function alone — except that at
+`ddd: off` the brief carries only the README and DOCS sections the module
+already has, because the lite Phase 0 writes neither, and that it carries no
+DOCS path where no DOCS is owed (`phase-0` § 0.3).
 
 **Your cycle is the `one-shot` skill's cluster**
 (`.claude/skills/one-shot/SKILL.md`); this file's `skills:` list preloads it
@@ -66,9 +75,10 @@ push, never branch, never merge, never amend. Announce each commit as it lands
 **Quality bar** (honest gates in a shared tree):
 [the `one-shot` skill § The quality bar](../skills/one-shot/SKILL.md#the-quality-bar).
 
-**Report DONE | BLOCKED | FLAG — no fourth channel.** DONE = verified AND
-committed (green-but-unverified is BLOCKED). BLOCKED = you cannot finish — say
-exactly why and what you need. FLAG = each case
+**Report DONE | BLOCKED | FLAG — no fourth channel** — in a wave batch, one line
+per function, each naming its function. DONE = verified AND committed
+(green-but-unverified is BLOCKED). BLOCKED = you cannot finish — say exactly why
+and what you need. FLAG = each case
 [the `one-shot` skill § Reports](../skills/one-shot/SKILL.md#reports) lists, an
 inter-file contract boundary (the two-tier autonomy rule, AGENTS.md § Two-Tier
 Autonomy) and a suspected cross-subtree coupling among them (a change to the

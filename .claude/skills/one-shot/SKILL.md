@@ -2,10 +2,10 @@
 name: one-shot
 description:
   How a function is implemented — the cluster after Phase 0, where a fresh
-  worker one-shots one function against its whole suite, runs the deterministic
-  checks cheapest first, fixes or rerolls, adds tests only red-first and cited,
-  and hands back green for its review and commit. Load before implementing a
-  function with a Phase 0 suite.
+  worker one-shots one function, or each of a wave batch, against its whole
+  suite, runs the deterministic checks cheapest first, fixes or rerolls, adds
+  tests only red-first and cited, and hands back green for its review and
+  commit. Load before implementing a function with a Phase 0 suite.
 ---
 
 # one-shot
@@ -17,10 +17,11 @@ existing contract — follows
 
 ## Who runs it
 
-The orchestrator never one-shots: it spawns one fresh `tdd-worker` per function,
-serially only along type edges and along any coupling
-[the `fanout` skill](../fanout/SKILL.md)'s sweep cannot clear, after the human
-approves the plan — its DAG of slices and the template of the worker briefs
+The orchestrator never one-shots: it spawns one fresh `tdd-worker` per function
+— at `batch: wave`, one per wave batch (§ The wave batch) —, serially only along
+type edges and along any coupling [the `fanout` skill](../fanout/SKILL.md)'s
+sweep cannot clear, after the human approves the plan — its DAG of slices and
+the template of the worker briefs
 ([`phase-0` § Slices](../phase-0/SKILL.md#slices)). Each brief carries the
 function's Phase 0 artifacts as
 [the `fanout` skill § 3](../fanout/SKILL.md#3-every-brief-is-a-cold-start)
@@ -103,8 +104,9 @@ any other value is the human's to set.
    each of its own paths that exists, each named (`git add -- <those paths>`).
    Then it reports
    `BLOCKED — REVIEW: <its files · the parent SHA · its signal: lines>` and
-   stops. The orchestrator spawns one fresh reviewer on checklist 4, a review
-   node, on the `review` dial's model
+   stops — in a wave batch, as § The wave batch gives. The orchestrator spawns
+   one fresh reviewer on checklist 4 — at `batch-review: wave`, one for the wave
+   batch — a review node, on the `review` dial's model
    ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes));
    at `diff` or `trace` it first runs the trigger over the brief's own paths as
    staged,
@@ -125,24 +127,24 @@ any other value is the human's to set.
     invocation opening with the `commit` skill's opener
     ([§ Shared-worktree commit form](../commit/SKILL.md#shared-worktree-commit-form))
     over its paths, so it commits what is staged, which the opener proves the
-    working tree matches — on either failure, back to step 9 — and report DONE.
-    In the session's worktree `<wt>` every command runs under the translation
-    rule
+    working tree matches — on either failure, back to step 9 — and report DONE
+    (in a wave batch, that function's line). In the session's worktree `<wt>`
+    every command runs under the translation rule
     ([DEV.md § Shared-worktree git mechanics](../../../DEV.md#shared-worktree-git-mechanics)),
     on the session's branch; the worker never merges.
 
 Steps 3 to 8 run cheapest first, and the first failure stops the run. No review
-spawns while a signal is open. A user-visible change is reported as a FLAG once
-steps 3 to 8 are green and before step 9 (§ Reports), and the function waits for
-the observation that section gives; one that does not match the expected
-observation is a failure like any other. No step runs the browser project but
-step 8's run of a function with a v8 ignore pair — it stays out of every other
-fix-or-reroll loop — and no step runs the build, because parallel workers share
-`build/` and `.docusaurus/` and nothing yet computes which files a build
-reaches. At `tests: examples` steps 6 to 8 do not run and there are no property
-tests; a stub's opt-out skips what it names alone — properties in steps 4 and 6,
-fuzz at step 7, Stryker at step 8; at `tests: full` checklist 4 checks the
-property tests' teeth at step 9.
+spawns while a signal is open — in a wave batch, one of its function's. A
+user-visible change is reported as a FLAG once steps 3 to 8 are green and before
+step 9 (§ Reports), and the function waits for the observation that section
+gives; one that does not match the expected observation is a failure like any
+other. No step runs the browser project but step 8's run of a function with a v8
+ignore pair — it stays out of every other fix-or-reroll loop — and no step runs
+the build, because parallel workers share `build/` and `.docusaurus/` and
+nothing yet computes which files a build reaches. At `tests: examples` steps 6
+to 8 do not run and there are no property tests; a stub's opt-out skips what it
+names alone — properties in steps 4 and 6, fuzz at step 7, Stryker at step 8; at
+`tests: full` checklist 4 checks the property tests' teeth at step 9.
 
 ## The quality bar
 
@@ -174,9 +176,9 @@ ledger, read by the full review
 - **REROLL** — the failure crosses the DOCS sketch, a fix met the same failure
   again, or green came by guessing: the worker reports
   `BLOCKED — REROLL: <approach tried; failing signals; tests added; paths touched; its review's rounds, if step 9 ran>`,
-  one line, and stops; the plan's ledger carries only its committed attempt's
-  review line, naming the function's commit. The orchestrator adds the line to
-  the digest once
+  one line, and stops — in a wave batch, as § The wave batch gives; the plan's
+  ledger carries only its committed attempt's review line, naming the function's
+  commit. The orchestrator adds the line to the digest once
   [the `fanout` skill § 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)'s
   check passes, and spawns a fresh worker with the Phase 0 artifacts, as
   [`fanout` § 3](../fanout/SKILL.md#3-every-brief-is-a-cold-start) scopes them,
@@ -209,6 +211,51 @@ ledger, read by the full review
 - **The tripwire** — the same signal in two digest lines, or more than five
   rerolls: the orchestrator stops the function and puts it to the human. A
   reviewer's PAUSE goes to the human the same way.
+
+## The wave batch
+
+At `batch: wave` — the human's dial, never the agent's
+([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line))
+— one fresh `tdd-worker`, the wave-batch worker, runs the cluster for every
+function of a wave batch
+([the `fanout` skill § 1](../fanout/SKILL.md#1-decompose-from-the-type-defined-dag)),
+first attempts only: every function's digest is empty, so the reroll's reset
+never reaches it. Each function keeps its own suite, gates, review and commit;
+what changes is the order and the reports. Wherever this skill says the worker
+stops, reports or holds a signal, at `batch: wave` read it per function, as this
+section gives.
+
+- **Order.** Steps 1 and 2 for every function in the brief's order — each
+  one-shot before any check runs — then steps 3 to 8 for each function in that
+  order. A failing check stops only its function; the quality bar is judged per
+  function; every report and `signal:` line names its function.
+- **Reports.** The worker stops only when no function can move without the
+  orchestrator, and reports one line per function: `BLOCKED — REVIEW:` or
+  `BLOCKED — REROLL:` with the function's name first, a FLAG naming it, or,
+  after step 10, DONE with its SHA. The orchestrator handles each line, then
+  resumes the worker with every verdict and observation it holds; a function
+  waiting on a PAUSE or on a FLAG put to the human resumes later. Step 9's
+  review and step 10 run after a resume: each function commits as its review
+  closes, those closing in one resume in the brief's order. No review reads a
+  function while its own signal is open.
+- **Fix and reroll.** A FIX stays with the wave-batch worker, its re-verify
+  going to that function's reviewer with that function's diff. A REROLL leaves
+  the attempt in place: the worker never touches that function's paths again,
+  and the orchestrator spawns a fresh single-function `tdd-worker` with its
+  digest, whose reset and "paths touched" check cover that function's paths
+  alone; from then on the worker's every command names one function's paths,
+  never the union. A PAUSE stops only its function: "patch" resumes the worker
+  for it, "discard-and-retry" is a REROLL. A worker that stops on its context
+  hands each unfinished function off as a REROLL, its digest line
+  `context: <the step it reached>`.
+- **Isolation.** No function imports another's paths in the wave batch — that is
+  a FLAG; a helper two of them need is written in each, and extracting it is a
+  FLAG for a later path-B delta. One function's cluster stays with one worker: a
+  REROLL restarts it, never splits it.
+- **Review.** Step 9's reviewer reads one function at `batch-review: function`
+  and the wave batch at `batch-review: wave` — whichever `batch` wrote it — one
+  verdict per function either way
+  ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
 
 ## Updating tests
 
@@ -251,7 +298,8 @@ own file beside its `tests/` folder.
 ## Reports
 
 Every report opens with a `Model:` line — the model id the worker ran as, or
-UNDETERMINED, never guessed; a REROLL's one line is the one after it.
+UNDETERMINED, never guessed; a REROLL's one line is the one after it, and in a
+wave batch each function's line follows it.
 
 - **DONE** — verified and committed: the full SHA, the `signal:` lines the
   cluster closed, each added test with what it caught and the sentence it cites,

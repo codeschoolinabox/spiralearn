@@ -14,8 +14,7 @@ This skill writes the one offer that
 [`phase-0` § Asks before the Phase-0 one-shot](../phase-0/SKILL.md#asks-before-the-phase-0-one-shot)
 puts beside the scoped version: the larger learner-facing outcome the work could
 reach, and the simplest way there. That bullet holds the offer's rules — when it
-is recommended, what silence takes, what the ledger records; this skill holds
-how the offer is found.
+is recommended and what silence takes; this skill holds how the offer is found.
 
 ## When
 
@@ -54,14 +53,13 @@ Each step is an action, not a persona:
 At most three options, each with its learner outcome, its mechanism, what it
 deletes, its cost and a certainty %. "The scoped version is already right,
 because …" is a valid answer, and it is then the offer itself: put to the human
-in the batched ask, its answer recorded in the ledger like any other. The
-strongest option becomes the bullet's one offer, recommended only as that bullet
-says.
+in the batched ask and answered like any other. The strongest option becomes the
+bullet's one offer, recommended only as that bullet says.
 
 ## Limits
 
 - It proposes, and never designs or does anything unasked. It writes nothing but
-  the ledger line the bullet names.
+  the offer.
 - An offer the human takes enters through the ask's answer and the path's gates:
   plan mode and the Plan-agent pass, which stays convergent
   ([AGENTS.md § Non-Negotiable Invariants](../../../AGENTS.md#non-negotiable-invariants),

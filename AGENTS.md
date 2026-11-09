@@ -26,9 +26,9 @@ only, the session's plan updated first and its SHA list marked
 rule. In a session working in its own agent worktree `<wt>`
 ([§ Git Policy](#git-policy)), the working-tree `AGENTS.md` is `<wt>/AGENTS.md`,
 and only the first remedy carries the branch's own edit: the session holds the
-shared tree's text as it launched, and its spawns the same (a reading, not yet
-measured), and neither a `/compact` nor a fresh session launched in the shared
-tree reads the branch
+shared tree's text as it launched, and its spawns the shared tree's, not the
+branch's (measured once, 2026-11-08, a reviewer spawn), and neither a `/compact`
+nor a fresh session launched in the shared tree reads the branch
 ([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees), its
 stated limits) — so the brief or prompt names `<wt>/AGENTS.md`, or `<wt>/<file>`
 for a governance file the branch changed — a skill, an agent definition,
@@ -95,8 +95,11 @@ encouragement. They cannot be overridden by momentum.
    fix. Exception: user explicitly says "skip plan mode."
 4. **One increment at a time** — a function with a Phase 0 suite is implemented
    whole against it
-   ([the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster));
-   a change outside Phase 0 completes Red → Green → Refactor → Lint before
+   ([the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)),
+   and a wave-batch worker holds its wave batch's functions open together, each
+   through its own gates
+   ([§ The wave batch](./.claude/skills/one-shot/SKILL.md#the-wave-batch)); a
+   change outside Phase 0 completes Red → Green → Refactor → Lint before
    starting the next behavior.
 5. **Atomic commits, announced** — commit autonomously after each passing TDD
    cycle and after completing Phase 0 artifacts; one behavior or milestone per
@@ -298,9 +301,10 @@ worktree work: make's notice that the shared tree's
 which removes what it made (`npm run worktree:remove -- <branch>`, then
 `git branch -d <branch>`) and goes to the human
 ([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees));
-and the `ask` rules and the governance-advisory do not reach `.worktrees/`, so a
-file-tool edit to a governance file under `<wt>` asks nothing — an agent edits
-one only on the human's instruction in the current conversation, as anywhere
+and a file-tool edit to a governance file under `<wt>` asks the human through
+the `ask` rules' `.worktrees/*/` forms, while the governance-advisory's checker
+findings do not reach `.worktrees/` — an agent edits one only on the human's
+instruction in the current conversation, as anywhere
 ([§ Orchestrated delegation](#orchestrated-delegation), the governance surface).
 A handoff written mid-branch names `<wt>`, the branch, the base and the base tip
 make printed; its successor runs no make and inherits the merge and the cleanup.
@@ -593,17 +597,22 @@ The human may override to synchronous.
 
 - **The guard.** A type edge ⇒ serialize that pair. Everything else runs
   parallel by default — serializing work the DAG allows in parallel wastes the
-  human's wall-clock and saves no tokens. Sweep the candidates for non-type
+  human's wall-clock and saves no tokens (at `batch: wave` the human trades that
+  wall-clock for tokens, unmeasured). Sweep the candidates for non-type
   couplings first (environment colocation, frozen-singleton / registration
   order, semantic protocol — not an exhaustive list): a cleared sweep launches
   parallel; a coupling that cannot be cleared serializes that pair only, never
   the wave. A hidden dependency the types can't see is a `types.ts` modeling gap
   to enrich, not paper over.
 - **A worker** is a fresh `tdd-worker` subagent owning one function and its
-  Phase 0 suite, running
+  Phase 0 suite — at `batch: wave`, the human's dial, each function of a wave
+  batch of up to four
+  ([the `fanout` skill § 1](./.claude/skills/fanout/SKILL.md#1-decompose-from-the-type-defined-dag))
+  — running
   [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)
-  and committing green — full ceremony, never split mid-cluster. Parallelize
-  only committed-and-covered subtrees that pass the guard, bottom-up
+  and committing green — full ceremony, never split mid-cluster: a function's
+  cluster stays with one worker, and a REROLL restarts it. Parallelize only
+  committed-and-covered subtrees that pass the guard, bottom-up
   ([§ Dependency-order coverage](./.claude/skills/conventions/testing.md#dependency-order-coverage)).
   Each worker is a mini cold-start — its brief names the module README where it
   has one, DOCS where one is owed, and types, its cluster contract and the exact
@@ -619,10 +628,11 @@ The human may override to synchronous.
   delegated). Lean ≠ blind: it writes no per-worker churn and serializes its own
   spine edits.
 
-**Workers report DONE | BLOCKED | FLAG — no fourth channel.** DONE = verified
-and committed (no "green but unverified" — that is BLOCKED, or out of scope and
-already on the DAG; coverage a node test can't reach → move the test). BLOCKED =
-can't finish; the orchestrator pivots. FLAG = every case
+**Workers report DONE | BLOCKED | FLAG — no fourth channel**, a wave-batch
+worker one line per function. DONE = verified and committed (no "green but
+unverified" — that is BLOCKED, or out of scope and already on the DAG; coverage
+a node test can't reach → move the test). BLOCKED = can't finish; the
+orchestrator pivots. FLAG = every case
 [the `one-shot` skill § Reports](./.claude/skills/one-shot/SKILL.md#reports)
 lists, among them an inter-file contract boundary (the
 [two-tier rule](#two-tier-autonomy), delegated; `types.ts`/DOCS changes, and
@@ -642,10 +652,12 @@ builds and context-free-validates resumption points, ending in the human's
 last-mile instructions.
 
 **Governance surface (invariant):** `CLAUDE.md`, `.claude/agents/*.md`,
-`.claude/skills/**`, `.claude/hooks/**`, `.claude/settings.json`, `DEV.md`, and
-`AGENTS*.md` are governance surface — agents never edit them without explicit
-human instruction in the current conversation. If a review is in flight,
-reviewers read the working copy, not the baseline.
+`.claude/skills/**`, `.claude/hooks/**`, `.claude/settings.json`, `DEV.md` and
+`AGENTS*.md`, and in an agent worktree `.worktrees/*/CLAUDE.md`,
+`.worktrees/*/DEV.md`, `.worktrees/*/AGENTS*.md` and the whole of
+`.worktrees/*/.claude/**`, are governance surface — agents never edit them
+without explicit human instruction in the current conversation. If a review is
+in flight, reviewers read the working copy, not the baseline.
 
 ### Execution mechanics
 
@@ -799,7 +811,7 @@ Two questions govern every piece of work here — **what kind of work is this**,
 and **how heavily is it reviewed** — and they are answered in
 [DEV.md § Work routing and ceremony](./DEV.md#work-routing-and-ceremony) and the
 dials. Every commit records the human's dials — `ddd`, `tests`, `review`,
-`security` — an unset one at its default, in the form
+`security`, `batch`, `batch-review` — an unset one at its default, in the form
 [the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)
 gives. You state the kind of work (derived from the path) and
 prospective/retrospective; you never set or lower a dial. At Phase 0 you ask for

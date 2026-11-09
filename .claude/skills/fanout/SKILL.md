@@ -20,12 +20,27 @@ brief template (§ 6). It is a DAG of slices
 or a group in dependency order — gets its stubs' rules, its tests and its one
 review before its workers spawn. A type edge serializes that pair. Everything
 else runs PARALLEL BY DEFAULT — serializing work the DAG allows in parallel
-wastes the human's wall-clock and saves no tokens. Before launching, sweep the
-candidates for non-type couplings (environment colocation, frozen-singleton or
-registration order, semantic protocol): a cleared sweep launches parallel; a
-coupling you cannot clear serializes THAT PAIR only, never the wave; a hidden
-dependency the types cannot see is a modeling gap in the types to surface, not a
-reason to go serial.
+wastes the human's wall-clock and saves no tokens, but at `batch: wave`, where
+the human trades that wall-clock for tokens (unmeasured). Before launching,
+sweep the candidates for non-type couplings (environment colocation,
+frozen-singleton or registration order, semantic protocol): a cleared sweep
+launches parallel; a coupling you cannot clear serializes THAT PAIR only, never
+the wave; a hidden dependency the types cannot see is a modeling gap in the
+types to surface, not a reason to go serial.
+
+**A wave batch**, at `batch: wave` or `batch-review: wave` — the human's dials
+([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)):
+up to four functions ready together when it is formed — in one wave and one
+slice, in one module, with no type edge or uncleared coupling among them and
+none of them user-visible — taken in the approved DAG's order and recorded in
+the plan with an id, `wb<n>` numbered in the session; on the lite path, which
+has no slices, the plan's approved DAG stands for the slice. At `batch: wave`
+one fresh wave-batch worker runs them
+([`one-shot` § The wave batch](../one-shot/SKILL.md#the-wave-batch)); at
+`batch: function` each has its own worker, and `batch-review: wave` still has
+one reviewer read them together. "Wave" keeps its meaning — the functions a
+launch runs together — and every sentence about the group says "wave batch" or
+"wave-batch worker", never "batch" alone.
 
 ## 2. Measure the baselines, paste the output
 
@@ -88,6 +103,12 @@ commit is not on that list. Spawn workers as `subagent_type: tdd-worker`, with
 no `model` parameter — its definition pins Sonnet, and a parameter would
 override that — the registered contract covers the cluster, the commit form, and
 DONE/BLOCKED/FLAG reporting.
+
+A wave batch's brief carries the approved template's shared sections once and
+each function's own sections in a block of its own — its paths, its empty
+digest, its routed review points, its user-visible decision and its lessons line
+— with no new approval; a missing shared item blocks the whole wave batch, an
+item missing from one block that function alone.
 
 ## 4. Validate the decomposition context-free (mandatory)
 
@@ -173,9 +194,10 @@ orchestrator's duties are these:
   [`one-shot` § Fix or reroll](../one-shot/SKILL.md#fix-or-reroll) gives them:
   the orchestrator adds each `BLOCKED — REROLL:` line to the function's digest
   once each failing signal it lists is in the `signal:` form and each test it
-  names is in the function's test files, and reports to the human any line that
-  is not, the function waiting for the answer; then, unless the tripwire fires,
-  it spawns the fresh worker.
+  names is in the function's test files — a wave-batch function handed off on
+  context carries `context: <the step it reached>` in place of signals — and
+  reports to the human any line that is not, the function waiting for the
+  answer; then, unless the tripwire fires, it spawns the fresh worker.
 - **The review.** On a `BLOCKED — REVIEW:` report
   ([`one-shot` step 9](../one-shot/SKILL.md#the-cluster)), the orchestrator runs
   step 9's review node, its prompt — and that of any reviewer below — saying
@@ -246,6 +268,15 @@ orchestrator's duties are these:
   [§ 3](#3-every-brief-is-a-cold-start)'s two `git log` commands over the
   session's SHA list see the session's own), a file already dirty at launch and
   a gitignored settings file are not yet seen.
+- **A wave batch** (at `batch: wave`): one fresh wave-batch worker per wave
+  batch, its brief as [§ 3](#3-every-brief-is-a-cold-start) gives, run as
+  [`one-shot` § The wave batch](../one-shot/SKILL.md#the-wave-batch) gives. The
+  checks above read each function's own paths, never the union; each DONE gets
+  its re-run and its trigger before the worker's next resume or the next spawn,
+  and the governance files are checked before each resume as before each spawn.
+  At `batch-review: wave` step 9's review reads the wave batch's functions
+  awaiting review together, one verdict each
+  ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
 - **After the last DONE**, the browser-split tests and the second build, as that
   section gives them.
 - **The tally.** The orchestrator keeps every `signal:` line from every DONE,

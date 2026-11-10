@@ -588,9 +588,11 @@ replace a review.
   plugin's place). Whether a settings change binds at session start or
   hot-reloads has varied: probe it, or restart at the next clean boundary.
 - `.claude/hooks/` — the governance-guard denies bad command shapes (unscoped
-  commits, autofix, stash, index sweeps, hook bypasses); the governance-advisory
-  relays the checker's findings after an edit. It binds only a session rooted at
-  this repository. After any hook edit: `npm run test:hooks`.
+  commits and `commit -i`, autofix, stash, index sweeps, hook bypasses, a merge
+  left uncommitted, a worktree removal outside `npm run worktree:remove`); the
+  governance-advisory relays the checker's findings after an edit. It binds only
+  a session rooted at this repository. After any hook edit:
+  `npm run test:hooks`.
 - `.husky/` — pre-commit and pre-merge-commit refuse a commit recording a file
   prettier would reformat or cannot parse; no hook checks the commit message or
   re-runs the security trigger, your rule (S4b-R335, under [› commit](#commit)).
@@ -605,12 +607,13 @@ files through their `.worktrees/*/` forms, so an agent's edit there asks you as
 at the root; the governance-advisory's checker findings do not reach
 `.worktrees/`
 ([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees)).
-One guardrail gap: these forms are denied by policy only, the hooks passing them
-[measured 2026-11-07, piped through both global hooks and the guard]:
-`git branch -d -r`, `git merge --no-verify`, `git merge --no-ff --no-commit`,
-`git commit -i … -- <path>`, a bare `git worktree remove`,
-`git -C … worktree remove --force` and `git symbolic-ref HEAD <ref>`. A merge
-into the base whose pre-merge-commit hook refuses is aborted in the same
+One guardrail gap: two forms are denied by policy only, the hooks passing them
+[measured 2026-11-09, piped through both global hooks and the guard]:
+`git branch -d -r` and `git symbolic-ref HEAD <ref>` — no guard row expresses
+either without denying a read (`git branch -r`, `git symbolic-ref HEAD`), and a
+rule of their own would be new machinery
+([.claude/hooks/DOCS.md § Out of scope](./.claude/hooks/DOCS.md#out-of-scope)).
+A merge into the base whose pre-merge-commit hook refuses is aborted in the same
 invocation unless a path outside the branch's is staged, which leaves the merge
 unfinished for you, every pathspec commit in the shared tree refused (exit 128)
 [measured 2026-11-07, a scratch repository] until you finish or abort it; a
@@ -624,9 +627,10 @@ first — run from another checkout, it lists none.
 `~/.claude/settings.json` still auto-approves `git push`/`rebase`/`pull`, held
 back only by a fail-open hook; `.vscode/settings.json` keeps
 `source.fixAll.eslint` on every human save; an agent may revert its own
-uncommitted edits, so a peer's hunks in the same file can go with them. Not yet
-ruled: the bounds on "its own" — this session's edit-tool calls, text it still
-holds, hunk by hunk.
+uncommitted edits, so a peer's hunks in the same file can go with them; the
+bounds on "its own" — this session's edit-tool calls, text it still holds, hunk
+by hunk — stand as written (S4b-R530, under
+[› DEV.md and AGENTS.md](#devmd-and-agentsmd)).
 
 ---
 
@@ -1041,10 +1045,19 @@ written (Recommended)".
   they're ready" and S4b-R488 "The whole file (Recommended)"; the
   governance-surface sentence names the `.worktrees/*/` paths, its `.claude/**`
   rule wider than the root's four `.claude/` rules: S4b-R498 "Rule all as
-  written (Recommended)". Yours: the governance exclude line before the first
-  session in a real agent worktree; the hook change that passes
-  `git merge --continue`; your launch prompt's "directly on it"; the push. The
-  rest stands as written — a session that writes nothing in the repository
+  written (Recommended)". The governance-guard denies the commit, merge and
+  worktree shapes it can tell by their words
+  ([.claude/hooks/README.md § Roster — the governance-guard](./.claude/hooks/README.md#roster--the-governance-guard),
+  `npm run test:hooks`) — `git commit -i`/`--include`, `git merge --no-commit`
+  and `--no-verify`, `git worktree remove` — so a slip is caught before it runs:
+  S4b-R519 "Rider 1, the guard denials: YES, scoped.", S4b-R529 "Add
+  worktree-remove row (Recommended)"; the bounds on an agent's own revert, under
+  [§ Tools and guardrails](#tools-and-guardrails): S4b-R530 "All as recommended
+  (Recommended)". Yours: the governance exclude line before the first session in
+  a real agent worktree; the hook change that passes `git merge --continue`; the
+  user-global hooks' messages that still allow `git commit --no-verify` and
+  advise `git worktree remove`; your launch prompt's "directly on it"; the push.
+  The rest stands as written — a session that writes nothing in the repository
   making no worktree; spawns loading the shared tree's `CLAUDE.md`, `AGENTS.md`,
   agent definitions and preloaded skills, so a branch's own edit reaches them
   only by name, the named text binding (S4b-R470 above); the governance-files

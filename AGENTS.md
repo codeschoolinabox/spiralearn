@@ -409,17 +409,16 @@ make printed; its successor runs no make and inherits the merge and the cleanup.
   by file. Every other restore stays forbidden, by any means.
 - Shared-index hazards, denied by the governance-guard: `git stash` (any form,
   `list` included), index sweeps (`git add -A`/`--all`/`-u`/`--update`, `.` or
-  `:/`), and hook bypasses (`git commit --no-verify`/`-n`, setting `HUSKY` or
-  `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`; and
-  `git merge --no-verify`, forbidden by policy only — the hooks pass it) — the
-  git hooks judge only your commit's own blobs and write nothing, so commit and
-  merge through them
+  `:/`), `git commit -i`/`--include`, `git merge --no-commit`, and hook bypasses
+  (`git commit --no-verify`/`-n`, `git merge --no-verify`, setting `HUSKY` or
+  `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`) — the git hooks judge only
+  your commit's own blobs and write nothing, so commit and merge through them
 - Undoing history: `git revert`, `git cherry-pick` — these are additive, but the
   agent does not unilaterally undo or replay history; prompt the human
 - Merging: `git merge` but the two merges of **Merging and cleanup** — beyond
   the session's own branch, branch topology is the human's decision; a
   conflicted merge concluded other than by `git merge --continue` as step 1
-  gives it; `git commit -i`/`--include`
+  gives it
 - `--no-gpg-sign` unless the user explicitly requests it
 
 **Rule of thumb**: if undoing the command would require a force-push or a reflog

@@ -99,18 +99,24 @@ directory.
 ## Roster — the governance-guard
 
 `governance-guard.py` (PreToolUse, matcher `Bash`). Named rules, in registration
-order; **every rule that matches contributes its reason to the one decision** —
-a command tripping two rules teaches both corrections in one round-trip:
+order but for the declarative rows (items 2, 4, 5, 6 and `hook-bypass`'s merge
+row), which run together in one step after `commit-pathspec`; **every rule that
+matches contributes its reason to the one decision** — a command tripping two
+rules teaches both corrections in one round-trip:
 
 1. **`commit-pathspec`** — denies a `git commit` that has no message flag
    (`-m`/`--message`/`-F`/`--file`, glued, `=`, or space-separated values all
    recognized); or no bare `--` pathspec (or nothing after it); or `-a`/`--all`
    (including bundled short flags — note `-ma` is `-m` with the glued value `a`,
-   per git's own semantics); or a whole-tree sweep (`-- .`, `-- ./`, `-- :/`,
-   `-- :/*`, `-- *`, `-- :(top)`); or `--amend` — history rewrites are forbidden
-   by governance, and covering them here keeps a fresh checkout guarded (the
-   user-global destructive-git sibling also denies them where it exists;
-   overlapping denies are harmless).
+   per git's own semantics); or `-i`/`--include` (in a short cluster before a
+   value-taking short, so `-mi` is `-m "i"`, and the abbreviations git accepts,
+   `--inc` and longer; `--no-include`, the negation, passes), which commits
+   everything already staged as well as the named paths, a peer's staged files
+   with them; or a whole-tree sweep (`-- .`, `-- ./`, `-- :/`, `-- :/*`, `-- *`,
+   `-- :(top)`); or `--amend` — history rewrites are forbidden by governance,
+   and covering them here keeps a fresh checkout guarded (the user-global
+   destructive-git sibling also denies them where it exists; overlapping denies
+   are harmless).
 2. **`eslint-autofix`** — denies any eslint invocation carrying any
    `--fix`-prefixed flag (`--fix`, `--fix-dry-run`, `--fix-type`, …), at any
    token position, across runner families (`npx` — version pins included —
@@ -127,33 +133,51 @@ a command tripping two rules teaches both corrections in one round-trip:
    real flags, and `-O<orderfile>` reorders, it does not write) and `--fix` on
    markdownlint-cli2, at any token position (the settings denies are
    leading-position belts only).
-5. **`git-stash`** — denies `git stash`, every subcommand (`list` included): a
+5. **`merge-no-commit`** — denies `git merge --no-commit` and the abbreviations
+   git accepts (`--no-com`, `--no-comm`, `--no-commi`), at any token position
+   (`--no-ff --no-commit` included; subcommand-scoped through git's global
+   options; matched exact-or-`=`): it stops before the merge commit and leaves
+   the merge in the index, where a pathspec commit is refused until the merge is
+   finished or aborted, and finishing it skips the merge gate's checks. A merge
+   here is one `git merge --no-ff` that commits
+   ([the `commit` skill § Shared-worktree commit form](../skills/commit/SKILL.md#shared-worktree-commit-form)).
+6. **`worktree-remove`** — denies `git worktree remove` in every form (`--force`
+   and `git -C … worktree remove` included): the token `remove` anywhere after
+   the `worktree` subcommand. An agent removes its worktree only through
+   `npm run worktree:remove -- <branch>`, which removes a clean, merged one and
+   never forces; it passes by construction, its own command line carrying no
+   `git worktree` invocation.
+7. **`git-stash`** — denies `git stash`, every subcommand (`list` included): a
    stash works on the index and worktree every concurrent session shares. The
    human runs it.
-6. **`index-sweep`** — denies a `git add` that stages the whole tree: `-A` or
+8. **`index-sweep`** — denies a `git add` that stages the whole tree: `-A` or
    `-u` in any short cluster, `--all`/`--update` and the abbreviations git
    accepts (`--a`, `--u`), `--no-ignore-removal`, or a whole-tree pathspec (`.`,
    `./`, `:/`, `:/*`, `*`, `:(top)` — the set `commit-pathspec` also uses;
    membership is exact, so `.gitignore` is a named file). `-n` (dry-run) is not
    itself a sweep: `git add -n src/` passes, `git add -n .` still denies.
-7. **`hook-bypass`** — denies skipping the git hooks: `git commit --no-verify`
+9. **`hook-bypass`** — denies skipping the git hooks: `git commit --no-verify`
    (and `--no-veri`/`--no-verif`), `-n` in a cluster before a value-taking short
-   (`-nm x` denies, `-mn` is `-m "n"`); setting `HUSKY` or
+   (`-nm x` denies, `-mn` is `-m "n"`); `git merge --no-verify`, exactly, which
+   skips pre-merge-commit — a declarative row of its own under this rule's name,
+   its reason teaching the same merge without the flag (git rejects the prefixes
+   `--no-veri`/`--no-verif` for merge as ambiguous, and `--no-verify-signatures`
+   passes, as does merge's `-n`, `--no-stat`); setting `HUSKY` or
    `SKIP_GOVERNANCE_HOOKS` as a command prefix, after `env`, bare, or through
    `export`/`declare`/`typeset` (naming or reading them passes);
    `git -c core.hooksPath=…` and `--config-env`; and `git config` writing or
    unsetting `core.hooksPath` (reads pass, a trailing `2>/dev/null` included).
    Keys match case-insensitively, as git's do.
-8. **`invisible-character`** — denies a command holding an invisible character
-   anywhere in it: a heredoc, a commit message, a quoted string, a comment. Its
-   reasons name each distinct code point once — its U+ name, how many times it
-   occurs and on which lines of the command, the first ten and how many more —
-   say that a decoded escape put it there, and teach its surviving forms. It is
-   the one rule that reads the raw command, before segmentation (DOCS.md §
-   Structural constraints), so a command that cannot be lexed is judged too; it
-   runs first, outside the registration order, and its reasons lead the
-   decision. Characters a command builds when it runs (`$'\xe2\x80\xae'`,
-   `chr(0x202E)`) pass.
+10. **`invisible-character`** — denies a command holding an invisible character
+    anywhere in it: a heredoc, a commit message, a quoted string, a comment. Its
+    reasons name each distinct code point once — its U+ name, how many times it
+    occurs and on which lines of the command, the first ten and how many more —
+    say that a decoded escape put it there, and teach its surviving forms. It is
+    the one rule that reads the raw command, before segmentation (DOCS.md §
+    Structural constraints), so a command that cannot be lexed is judged too; it
+    runs first, outside the registration order, and its reasons lead the
+    decision. Characters a command builds when it runs (`$'\xe2\x80\xae'`,
+    `chr(0x202E)`) pass.
 
 ## Roster — the governance-advisory
 
@@ -211,14 +235,11 @@ escape, which no agent intends. Text no tool hook sees carries decoded escapes
 too and is not covered: SendMessage, Agent prompts and subagent hand-backs, and
 NotebookEdit, which the `Edit|Write` matcher does not match. Determined bypass
 (shell wrappers like `bash -c`, `xargs`, aliasing, encoding, backticks, a QUOTED
-`"$(…)"`, git's `GIT_CONFIG_*` environment, and `git merge --no-verify` — not
-yet judged: agents merge under
-[AGENTS.md § Git Policy](../../AGENTS.md#git-policy), and the gap is listed for
-a later unit) is out of scope, as in the precedent; closing it would be an
-unwinnable arms race inside a fail-open guard. An UNQUOTED `$(…)` is covered:
-the lexer splits it into its own segment, judged like any other. The
-`hook-bypass` rule targets typed habits only — the forms an agent reaches for
-out of momentum, not every way git can be told to skip a hook.
+`"$(…)"`, and git's `GIT_CONFIG_*` environment) is out of scope, as in the
+precedent; closing it would be an unwinnable arms race inside a fail-open guard.
+An UNQUOTED `$(…)` is covered: the lexer splits it into its own segment, judged
+like any other. The `hook-bypass` rule targets typed habits only — the forms an
+agent reaches for out of momentum, not every way git can be told to skip a hook.
 
 ## Tests
 

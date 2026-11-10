@@ -42,8 +42,14 @@ COMMIT_VALUE_LONGS = {"--message", "--file"}  # detached-value long forms
 SWEEP_PATHSPECS = {".", "./", ":/", ":/*", "*", ":(top)"}
 # long options as typed -> the shortest abbreviation git accepts for each
 # (git takes any unambiguous prefix; `--no-ver` is ambiguous with
-# `--no-verbose` and git itself rejects it)
-ABBREVIATED_LONGS = {"--all": "--a", "--update": "--u", "--no-verify": "--no-veri"}
+# `--no-verbose` and git itself rejects it, as it does `--i` and `--in`,
+# ambiguous with `--interactive`)
+ABBREVIATED_LONGS = {
+    "--all": "--a",
+    "--update": "--u",
+    "--no-verify": "--no-veri",
+    "--include": "--inc",
+}
 ADD_SWEEP_SHORTS = {"A", "u"}  # git add has no value-taking short option
 BYPASS_VARIABLES = {"SKIP_GOVERNANCE_HOOKS", "HUSKY"}
 EXPORT_WORDS = {"export", "declare", "typeset"}
@@ -63,7 +69,12 @@ CORRECTED_FORM = (
 
 def normalize(command):
     """Join backslash-newline continuations, then turn every UNQUOTED newline
-    into a `;` separator so the lexer sees one line. A quote-state scan keeps
+    into a ` ; ` separator so the lexer sees one line. The spaces keep it its
+    own token: the lexer joins adjacent punctuation, so a bare `;` beside
+    another operator character — a line ending in `&&`, `|`, `;` or `)`, a
+    blank line, or a next line opening with `(` — would lex as one unknown
+    token (`&&;`, `;;`, `;(`), and the line would join its neighbour's
+    segment. A quote-state scan keeps
     newlines inside quoted strings intact — the quoted multi-line message
     stays one token. Textual, quoted content included for the continuation
     join — accepted lossiness (DOCS.md)."""
@@ -82,7 +93,7 @@ def normalize(command):
             if char in ("'", '"'):
                 state = char
             elif char == "\n":
-                char = ";"
+                char = " ; "
         elif state == '"':
             if char == "\\" and i + 1 < len(joined):
                 out.append(char)
@@ -255,7 +266,19 @@ def git_invocation(tokens):
 
 
 def judge_commit_pathspec(tokens):
-    """The commit-pathspec rule (README roster item 1). Returns reasons."""
+    """The commit-pathspec rule (README roster item 1). Returns reasons.
+
+    Read among the flags before `--`: no message flag, `-a`/`--all` (an `a`
+    in commit_short_flags), `--amend`, and `-i`/`--include` — an `i` in
+    commit_short_flags, or a flag that `abbreviates` `--include` (git takes
+    `--inc` and longer; `--i` and `--in` it rejects as ambiguous with
+    `--interactive`; `--no-include`, the negation, passes;
+    ABBREVIATED_LONGS holds `--include` → `--inc`) — each add a
+    reason; so does a missing or empty pathspec, or one holding a
+    SWEEP_PATHSPECS member. The `-i` reason names `-i/--include`, says the
+    commit takes everything already staged, a peer's files with it, and that
+    a conflicted merge concludes as AGENTS.md § Git Policy gives, never by
+    `-i`, then the corrected form."""
     invocation = git_invocation(tokens)
     if invocation is None or invocation[0] != "commit":
         return []
@@ -270,6 +293,9 @@ def judge_commit_pathspec(tokens):
     shorts = commit_short_flags(flags)
     has_amend = "--amend" in flags
     has_all = "--all" in flags or "a" in shorts
+    has_include = "i" in shorts or any(
+        abbreviates(flag, "--include") for flag in flags
+    )
     has_message = "m" in shorts or "F" in shorts or any(
         flag in ("--message", "--file")
         or flag.startswith("--message=")
@@ -289,6 +315,13 @@ def judge_commit_pathspec(tokens):
             "[commit-pathspec] -a/--all sweeps every tracked change in a "
             "worktree shared by concurrent sessions — a peer's staged work "
             "rides your commit. " + CORRECTED_FORM
+        )
+    if has_include:
+        reasons.append(
+            "[commit-pathspec] -i/--include commits everything already "
+            "staged as well as the named paths — a peer's staged files ride "
+            "your commit. A conflicted merge concludes as AGENTS.md § Git "
+            "Policy gives, never by `-i`. " + CORRECTED_FORM
         )
     if not has_message:
         reasons.append(
@@ -313,7 +346,18 @@ def judge_commit_pathspec(tokens):
 # forbidden flags, reason; one judge shared by every row). `subcommands`
 # scopes a git row to specific subcommands; `prefix` picks the match mode —
 # True for a flag FAMILY (--fix, --fix-type, ...), False for exact-or-`=`
-# (--output vs the unrelated --output-indicator-* flags).
+# (--output vs the unrelated --output-indicator-* flags). A row's flags may
+# also hold a token that is not a flag, matched the same way after the
+# subcommand. Three rows guard git's merge and worktree shapes, each
+# exact-or-`=` and scoped to its subcommand: `merge-no-commit` — `merge` with
+# `--no-commit` or an abbreviation git accepts (`--no-com`, `--no-comm`,
+# `--no-commi`; `--no-c` and `--no-co` it rejects as ambiguous), its reason
+# naming the merge gate's one `git merge --no-ff` that commits;
+# `worktree-remove` — `worktree` with the token `remove`, its reason naming
+# `npm run worktree:remove -- <branch>`; and a row named `hook-bypass` —
+# `merge` with `--no-verify` (git rejects `--no-veri` and `--no-verif` as
+# ambiguous with `--no-verify-signatures`, which passes), its reason naming
+# pre-merge-commit and the same merge without the flag.
 FLAG_ROWS = [
     {
         "name": "eslint-autofix",
@@ -351,6 +395,48 @@ FLAG_ROWS = [
             "markdownlint-cli2 --fix mutates files from a checkpoint "
             "command — checkpoints are read-only. Full sweep: "
             "`npm run lint:md`; fixes by hand."
+        ),
+    },
+    {
+        "name": "merge-no-commit",
+        "invocations": {"git"},
+        "subcommands": {"merge"},
+        "flags": ("--no-commit", "--no-commi", "--no-comm", "--no-com"),
+        "prefix": False,
+        "reason": (
+            "git merge --no-commit stops before the merge commit and leaves "
+            "the merge in the index, where a pathspec commit is refused until "
+            "the merge is finished or aborted — and finishing it skips the "
+            "merge gate's checks. A merge here is one `git merge --no-ff` "
+            "that commits (the commit skill § Shared-worktree commit form)."
+        ),
+    },
+    {
+        "name": "worktree-remove",
+        "invocations": {"git"},
+        "subcommands": {"worktree"},
+        "flags": ("remove",),
+        "prefix": False,
+        "reason": (
+            "git worktree remove deletes a worktree's directory, its ignored "
+            "files with it, and with --force a dirty one's uncommitted work "
+            "too; nothing in the command tells your merged worktree from a "
+            "peer's. Remove your own merged, clean worktree through `npm run "
+            "worktree:remove -- <branch>`, which never forces; another "
+            "session's worktree is never yours to remove."
+        ),
+    },
+    {
+        "name": "hook-bypass",
+        "invocations": {"git"},
+        "subcommands": {"merge"},
+        "flags": ("--no-verify",),
+        "prefix": False,
+        "reason": (
+            "git merge --no-verify skips the pre-merge-commit hook, the "
+            "checks a merge commits behind. Run the same merge without the "
+            "flag, through the hooks (the commit skill § Shared-worktree "
+            "commit form)."
         ),
     },
 ]

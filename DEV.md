@@ -1474,46 +1474,29 @@ commands and § Fixes and record yourself
 
 ### Sub-model dispatch
 
-> **Superseded for all work** in its roster, its `ceremony` and its inheritance:
-> the `ar-N` agents are removed, and every review an agent spawns runs on the
-> registered `reviewer`, which carries no model pin
-> ([`.claude/agents/reviewer.md` § Report](./.claude/agents/reviewer.md#report)),
-> spawned with the `review` dial's model — by default the model of the session
-> the human launched, its current model as the agent last knows it, passed as
-> its alias (the full review a downgrade fires excepted, below), unless the
-> human sets another
-> ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line))
-> — so a review's model follows the session's only through the dial's default.
-> The roster table, AR-1's pin and the caveat's "pin explicitly" describe agents
-> that are gone; the table does not list the `tdd-worker`'s `model: sonnet` pin,
-> which the paragraph below states; the Reasoning paragraph's "Mechanical
-> reviews … ride a cheaper tier" no longer binds. What still inherits the
-> session's model is every spawn given no `model` parameter — the `fanout` skill
-> § 4 launch check
-> ([the `fanout` skill § 4](./.claude/skills/fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory))
-> and any checker a brief adds before a review — so the paragraphs below on a
-> downgrade ("The guarantee above …", "AR-2 has no equivalent trigger") now
-> speak of those spawns, of the session's own work and, at the dial's default,
-> of its reviews; the full review a downgrade fires reads the work written
-> before the switch at that work's tier (below). The roster check fails a
-> `model:` line in the reviewer other than `inherit`
-> ([scripts/README.md § Scope of each check](./scripts/README.md#scope-of-each-check)).
-> Read its `ceremony` as the dials: the session's model is yours to name and a
-> dial is not.
-
-Model selection for AR reviewers follows one mechanism: an explicit `model`
-parameter overrides the agent definition's frontmatter, which overrides
-inheriting the spawning session's model. **Pass the `review` dial's model as the
-`model` parameter when spawning a review** — the human's dial, set per piece of
-work; the reasoning from "this commit is small" to a cheaper one is the human's,
-never yours (below), and the settings line records it
+Model selection for a spawn follows one mechanism: an explicit `model` parameter
+overrides the agent definition's frontmatter, which overrides inheriting the
+spawning session's model. Every review an agent spawns runs on the registered
+`reviewer`, which carries no model pin
+([`.claude/agents/reviewer.md` § Report](./.claude/agents/reviewer.md#report)) —
+the roster check fails a `model:` line in it other than `inherit`
+([scripts/README.md § Scope of each check](./scripts/README.md#scope-of-each-check)).
+**Pass the `review` dial's model as the `model` parameter when spawning a
+review** — the human's dial, set per piece of work; the reasoning from "this
+commit is small" to a cheaper one is the human's, never yours (below), and the
+settings line records it
 ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
-At its default the dial is the session's model, so naming a cheaper session
-names cheaper reviews too
+At its default the dial is the model of the session the human launched, its
+current model as the agent last knows it, passed as its alias — the full review
+a downgrade fires excepted (below) — so a review's model follows the session's
+only through the dial's default, and naming a cheaper session names cheaper
+reviews too
 ([the `handoff` skill § 4](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)).
-The `fanout` skill § 4 launch check, or a checker a brief adds before a review,
-gets no `model` parameter and inherits the session's; the handoff's context-free
-check is a review node, on the dial's model
+The `fanout` skill § 4 launch check
+([the `fanout` skill § 4](./.claude/skills/fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)),
+or a checker a brief adds before a review, gets no `model` parameter and, where
+its agent definition pins none, inherits the session's. The handoff's
+context-free check is a review node, on the dial's model
 ([the `handoff` skill § 3](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory)).
 The worker is the other way round: the registered `tdd-worker` pins
 `model: sonnet` in its frontmatter, the human's rule. A one-shot is bounded by
@@ -1524,52 +1507,35 @@ worker declines, which the full review reads from the ledger. A spawner passes
 no `model` to a worker either
 ([the `one-shot` skill § Who runs it](./.claude/skills/one-shot/SKILL.md#who-runs-it)).
 
-Current roster (mirrors the frontmatter; if they ever diverge, the frontmatter
-wins):
+Reasoning: a review should track or exceed the authoring model's tier — a
+reviewer below the author's tier is the most likely to rubber-stamp the author's
+subtle drift — and at its default the dial keeps reviews at the session's tier.
+Tier choices are a directional cost/quality trade, not a measured optimization.
 
-| AR                          | What it catches               | Model    |
-| --------------------------- | ----------------------------- | -------- |
-| AR-1 (Design Challenge)     | Drift / cross-cutting         | `opus`   |
-| AR-2 (Architectural Sketch) | Drift / cross-cutting         | inherit  |
-| AR-3 (Test Strategy)        | Implementation correctness    | `sonnet` |
-| AR-4 (Impl Audit)           | Implementation correctness    | `sonnet` |
-| AR-5 (Pre-Merge)            | Drift + cross-cutting + scope | inherit  |
-
-Reasoning: judgment-heavy reviews (design, sketch, pre-merge) should track or
-exceed the authoring model's tier — a reviewer below the author's tier is the
-most likely to rubber-stamp the author's subtle drift. Mechanical reviews (test
-strategy, implementation audit) ride a cheaper tier, because independence and
-fresh context — not raw capability — do most of their work. Tier choices are a
-directional cost/quality trade, not a measured optimization.
-
-"inherit" means no `model:` line in that agent's frontmatter: the reviewer runs
-on whatever model the spawning session runs, so the two most consequential
-judgment reviews (AR-2, AR-5) track the authoring model automatically across
-generations. AR-1 keeps an explicit `opus` pin as a deliberate cost trim — it
-fires at the earliest, cheapest-to-redo gate, and the Phase-0→1 human gate
-follows it. Caveat: under a deliberately cheaper main agent, inherited reviews
-downgrade with the session — pin explicitly if that matters.
-
-**The guarantee above is narrower than it reads.** Inside one session it is
-automatic — the spawning session _is_ the authoring session. Across a boundary
-it survives only because the full review also runs _"at the last commit before a
-handoff, whichever comes first"_
+**At the dial's default, that tracking is narrower than it reads.** Inside one
+session it is automatic — the spawning session _is_ the authoring session.
+Across a boundary it survives only because the full review also runs _"at the
+last commit before a handoff, whichever comes first"_
 ([the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)),
-and what that buys is **one at-tier AR-5 per stretch of work** — not an at-tier
-_terminal_ one: that review's baseline is the campaign's, recorded at plan
-approval, so after a downgrade the push gate reads the earlier increments below
-the tier that wrote them. Weaken the handoff trigger and even the per-stretch
-coverage goes, silently.
+and what that buys is **one at-tier full review per stretch of work** — not an
+at-tier _last_ one: where a handoff falls mid-branch, the merging session's full
+review reads the whole branch's diff, a predecessor session's commits included,
+below the tier that wrote them after a downgrade at that handoff; and after a
+mid-session downgrade, the session's last full review reads the work before the
+switch below the tier that wrote it, that work's at-tier read being the full
+review the switch fired (below). Weaken the handoff trigger and even the
+per-stretch coverage goes, silently.
 
-**AR-2 has no equivalent trigger.** Two human-facing defaults keep it near the
-authoring tier and neither is a guarantee: Phase 0 design work is assigned to
-the strongest tier
+**The Phase-0 node's review has no equivalent trigger.** Two human-facing
+defaults keep it near the authoring tier and neither is a guarantee: Phase 0
+design work is assigned to the strongest tier
 ([HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules)), and
 Phase 0 defaults to one session
 ([HUMANS.md § Session sizing rules](./HUMANS.md#session-sizing-rules)). Both
 speak to session boundaries; neither speaks to a tier change inside one. A Phase
-0 that crosses a downgrade gets its sketch challenged below the tier that drew
-it, and nothing catches that.
+0 that crosses a downgrade gets its artifacts challenged below the tier that
+wrote them; the full review the switch fires reads that work at its tier, but
+with the full review's checklist, not the Phase-0 node's.
 
 **A mid-session tier downgrade is the same discontinuity as a handoff**, so
 [the full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)
@@ -1582,35 +1548,35 @@ keeps its model across the switch; at the dial's default the reviews move with
 the session's own work and its validators, from when you learn of the switch —
 so an upgrade needs none of this. At the dial's default the full review a
 downgrade fires runs on the pre-switch alias, the human's rule, so the at-tier
-AR-5 above holds across the switch; where it runs lower — the human names a tier
-for it, as under a usage cap — the limit stands, it reads the work from below,
-and the agent says so to the human, in the plan file and in the handoff where
-one follows; where the spawn on the pre-switch alias fails and the human has
-named no tier, the agent asks the human and never passes a lower alias itself.
-The human's half — reaching a clean boundary before switching — is
+full review above holds across the switch; where it runs lower — the human names
+a tier for it, as under a usage cap — the limit stands, it reads the work from
+below, and the agent says so to the human, in the plan file and in the handoff
+where one follows; where the spawn on the pre-switch alias fails and the human
+has named no tier, the agent asks the human and never passes a lower alias
+itself. The human's half — reaching a clean boundary before switching — is
 [HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules).
 
 **A downgrade recommendation is permitted; a silent one is not.** Proposing a
 cheaper session model proposes cheaper reviews — at the dial's default every
 one, its handoff and full reviews included, but for the full review a
 mid-session switch fires (above) — say so in the same breath. No gate is
-removed, so this is not what [§ ceremony](#ceremony) forbids; what drops is the
-tier the gates run at, and nobody consents to a cost that was never named. Every
-reviewer opens its report with the tier it ran as, so the drop is visible even
-when no one announced it. This repo's handoffs named the consequence unprompted
-before it was a rule (`git grep -n "ar-2/ar-5 then inherit"`).
+removed, so this is not the agent-side lightening
+[AGENTS.md § Execution mechanics](./AGENTS.md#execution-mechanics) forbids; what
+drops is the tier the gates run at, and nobody consents to a cost that was never
+named. Every reviewer opens its report with the tier it ran as, so the drop is
+visible even when no one announced it.
 
 **The line under all of it: you may state anything whose worst case is more
 expense, and never anything whose worst case is fewer gates.** That is why a
-session's model is yours to name and `ceremony` is not — a wrong tier costs
-money, a wrong level costs a gate that never fired. Naming a model is therefore
-a resource call, required at a handoff (`.claude/skills/handoff/SKILL.md`
-step 4) and permitted any time. What stays forbidden is the route, not the
-destination: **you never reason from _"this increment is mechanical"_ to a
-cheaper anything**, because that classification is the move
-[§ ceremony](#ceremony) forbids, whatever it is then used to justify. Reasoning
-effort is the human's too, and is deliberately not covered by any of this — it
-is not modeled here, and
+session's model is yours to name and a dial is not — a wrong tier costs money, a
+wrong dial can cost a gate that never fired. Naming a model is therefore a
+resource call, required at a handoff (`.claude/skills/handoff/SKILL.md` step 4)
+and permitted any time. What stays forbidden is the route, not the destination:
+**you never reason from _"this increment is mechanical"_ to a cheaper
+anything**, because that classification is the move
+[AGENTS.md § Execution mechanics](./AGENTS.md#execution-mechanics) forbids,
+whatever it is then used to justify. Reasoning effort is the human's too, and is
+deliberately not covered by any of this — it is not modeled here, and
 [HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules) says why.
 
 ## Linting Conventions

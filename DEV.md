@@ -794,7 +794,8 @@ than assumed.
 
 ### Who decides, and where the answers are recorded
 
-**Who:** four answers, three kinds of owner.
+**Who:** four kinds of answer — the kind of work, the direction, the dials and
+`twin-doc` — and three kinds of owner.
 
 - **The agent states two of them** — the kind of work (derived from the path)
   and prospective/retrospective — because each has a safe default, and a
@@ -1457,10 +1458,10 @@ design work is assigned to the strongest tier
 ([HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules)), and
 Phase 0 defaults to one session
 ([HUMANS.md § Session sizing rules](./HUMANS.md#session-sizing-rules)). Both
-speak to session boundaries; neither speaks to a tier change inside one. A Phase
-0 that crosses a downgrade gets its artifacts challenged below the tier that
-wrote them; the full review the switch fires reads that work at its tier, but
-with the full review's checklist, not the Phase-0 node's.
+speak to session boundaries; neither speaks to a tier change inside one. At the
+dial's default, a Phase 0 that crosses a downgrade gets its artifacts challenged
+below the tier that wrote them; the full review the switch fires reads that work
+at its tier, but with the full review's checklist, not the Phase-0 node's.
 
 **A mid-session tier downgrade is the same discontinuity as a handoff**, so
 [the full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)

@@ -43,14 +43,15 @@ DENY = [
     ("git commit -m 'x' -- ./", "name the files"),
     ("git commit -m 'x' -- ':/*'", "name the files"),
     ("git commit -m 'x' -- ':(top)'", "name the files"),
-    # PINNED(--amend is denied — history rewrites are forbidden by governance,
-    # and the repo's own guarantee must hold on a fresh checkout without the
-    # machine-local destructive-git sibling)
     # --amend is a history rewrite (covered here so a fresh checkout is
     # guarded); bare --amend also aggregates the message/pathspec teaching
     ("git commit --amend -m 'x' -- DEV.md", "amend"),
     ("git commit --amend --no-edit", "amend"),
     ("git commit --amend", ("amend", "-m")),
+    # KNOWN LIMITATION, pinned (DOCS.md § Structural constraints,
+    # flag-vs-value): a detached message equal to a long flag reads as it
+    ("git commit -m --all -- a.md", "-a/--all"),
+    ("git commit --message --amend -- a.md", "amend"),
     # runner prefixes and git global options must not hide the subcommand —
     # including the runners' OWN flags
     ("sudo git commit -m 'x'", "pathspec"),
@@ -381,6 +382,21 @@ ALLOW_STASH = [
     # KNOWN LIMITATION, pinned (DOCS.md § Structural constraints): the coarse
     # fallback judges only commit-shaped unparseable pieces
     "git stash push -m 'unterminated",
+    # KNOWN LIMITATION, pinned (README § Ubiquitous language, segment): the
+    # lexer fuses a run of adjacent operator characters into one token, and a
+    # run that is not exactly a member of the segment set splits nothing, so
+    # the invocation after it joins its neighbour's segment — `|&` and an
+    # unspaced `;(` both hide what follows
+    "echo x |& git stash",
+    "true;(git stash)",
+    # the same fusion, with no command run past it: outside a `case`, `;;` and
+    # `;&` are a bash syntax error, and inside one the next pattern's `)` splits
+    "true ;; git stash",
+    "true ;& git stash",
+    # KNOWN LIMITATION, pinned (DOCS.md § Execution phases, Normalize): the
+    # continuation join is textual, so an escaped backslash before a newline
+    # still joins the next line into this segment
+    "echo a \\\\\ngit stash",
 ]
 
 DENY += DENY_STASH

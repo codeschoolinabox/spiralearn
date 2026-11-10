@@ -36,9 +36,12 @@ sketch amendments to DOCS.md — at their own gates, under their own reviews.
   their hooks define their own terms in their amendments.
 - **command** — the raw Bash command string carried by the payload.
 - **segment** — a run of tokens between shell-operator tokens (`&&`, `||`, `;`,
-  `|`, `&`, `(`, `)`, `{`, `}`, newline), obtained from one whole-command lex.
-  When the whole command cannot be lexed, a raw-string split on those operators
-  is the fallback, and its pieces are judged only by the coarse fallback.
+  `|`, `&`, `(`, `)`, `{`, `}`, newline), obtained from one whole-command lex —
+  where adjacent operator characters fuse into one token, and a run that is not
+  exactly one of these splits nothing (`|&`, an unspaced `;(`; a known
+  limitation, pinned in the tests). When the whole command cannot be lexed, a
+  raw-string split on those operators is the fallback, and its pieces are judged
+  only by the coarse fallback.
 - **token** — one shlex-parsed word of the command.
 - **invocation** — the tool a segment invokes, matched by **basename** after
   skipping shell keywords (`if`, `for`, `time`, `!`, …), the runner prefixes

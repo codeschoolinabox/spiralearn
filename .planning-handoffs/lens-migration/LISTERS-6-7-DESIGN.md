@@ -286,7 +286,7 @@ asserting the checks work.
 2. Run **AR-1** and **AR-2** over it — AR-2's structural artifact on a
    documentation changeset is the workflow-shaping block being rewritten, and
    the dispatching agent names it in the prompt
-   ([DEV.md § AR-2](../../DEV.md#ar-2-architectural-sketch-challenge)).
+   ([the `adversarial-review` skill § Review nodes](../../.claude/skills/adversarial-review/SKILL.md#review-nodes)).
 3. Re-measure every `[relayed: plan-agent]` claim above and re-tag it
    `[measured:]`, or strike it.
 4. Only then fold the checks into FIDELITY-METHOD §§ 4-5, lift SPEC's embargo,

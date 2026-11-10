@@ -603,13 +603,13 @@ verdict; applying them settles its round.
 **When each review re-fires:** AR-2 wherever a sketch or structural artifact
 changes; AR-1 on each documentation commit-group; the context-free validation at
 every handoff boundary. **AR-5's trigger is
-[DEV.md § AR-5: Pre-Merge Review](../../DEV.md#ar-5-pre-merge-review)'s and is
-not restated here** — a rule with a home in governance cannot acquire a second
-one in a campaign file, and the restatement this replaces had dropped that
-section's _"whichever comes first"_. ⛔ **This states the trigger and makes no
-claim that it has been honoured** — whether one has fired unanswered is derived
-at read time, never published, because a cell holding it goes stale as the
-struck `status` column did, for which see § The AR trail's erratum.
+[the `adversarial-review` skill § The full review](../../.claude/skills/adversarial-review/SKILL.md#the-full-review)'s
+and is not restated here** — a rule with a home in governance cannot acquire a
+second one in a campaign file, and the restatement this replaces had dropped
+that section's _"whichever comes first"_. ⛔ **This states the trigger and makes
+no claim that it has been honoured** — whether one has fired unanswered is
+derived at read time, never published, because a cell holding it goes stale as
+the struck `status` column did, for which see § The AR trail's erratum.
 
 **The back-fill predicate.** A `closed by` cell lands empty because a commit
 cannot name itself. It is a **pending** back-fill until a campaign commit lands

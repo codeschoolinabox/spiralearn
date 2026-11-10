@@ -311,10 +311,9 @@ lost one round's MINOR set exactly that way.
 
 ### OW-1 — the governance-trigger fork · trigger: before any edit to § How this file is written · ⛔ HUMAN DECIDES
 
-The fix round wrote: _"AR-5's trigger is
-[`DEV.md` § AR-5: Pre-Merge Review](../../DEV.md#ar-5-pre-merge-review)'s and is
-not restated here — a rule with a home in governance cannot acquire a second one
-in a campaign file."_ **That rule contradicts governance**, which ends its
+The fix round wrote: _"AR-5's trigger is `DEV.md` § AR-5: Pre-Merge Review's and
+is not restated here — a rule with a home in governance cannot acquire a second
+one in a campaign file."_ **That rule contradicts governance**, which ends its
 docs-only gate-set ruling with _"name the set in the campaign's own record
 either way"_ — and it condemns the AR-1 and AR-2 clauses standing three lines
 above it, both of which also drop clauses (`DEV.md` scopes AR-1 _"on **the
@@ -327,10 +326,10 @@ ruling nobody made does not exist."_ Present these and wait:
 
 - **(a) Narrow-and-true** — _"AR-5's re-fire trigger is cited rather than
   restated, because the restatement had drifted from
-  [`DEV.md` § AR-5](../../DEV.md#ar-5-pre-merge-review) by dropping 'whichever
-  comes first'. The docs-only gate **set** is named locally because
-  [`DEV.md` § ceremony](../../DEV.md#ceremony) requires it."_ True,
-  reproducible, explains why AR-1 and AR-2 stay and AR-5 goes.
+  [the `adversarial-review` skill § The full review](../../.claude/skills/adversarial-review/SKILL.md#the-full-review)
+  by dropping 'whichever comes first'. The docs-only gate **set** is named
+  locally because [`DEV.md` § ceremony](../../DEV.md#ceremony) requires it."_
+  True, reproducible, explains why AR-1 and AR-2 stay and AR-5 goes.
 - **(b) Consistent citation** — cite
   [`DEV.md` § ceremony](../../DEV.md#ceremony) (⛔ the `###`, **not** its parent
   `## Work routing and ceremony`) and `AGENTS.principal.md` invariant 12, and

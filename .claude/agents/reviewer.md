@@ -198,11 +198,11 @@ together?
    approval (a session working directly on the shared tree's branch has no
    branch to diff against; in an agent worktree, run it as
    `git -C '<wt>' diff <baseline>..HEAD`, `HEAD` the branch's — after a base
-   merge, `<base tip>..<branch tip>` and the `--first-parent` SHA list, as
-   `DEV.md` § Shared-worktree git mechanics gives; before a merge, the merged
-   state's inputs are the prompt's, as the full review gives them). Either way,
-   if part of the changeset is not yet committed, diff the working tree for the
-   named paths.
+   merge, `<base tip>..<branch tip>` and the session's own SHA list, checked
+   against the `--first-parent` listing, as `DEV.md` § Shared-worktree git
+   mechanics gives; before a merge, the merged state's inputs are the prompt's,
+   as the full review gives them). Either way, if part of the changeset is not
+   yet committed, diff the working tree for the named paths.
 2. The modified files list.
 3. The original task description (used for the scope-vs-spec check).
 4. The Phase 0 spec for every modified module, read together rather than as

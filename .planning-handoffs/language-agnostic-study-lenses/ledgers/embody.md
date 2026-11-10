@@ -108,9 +108,8 @@ discharged when that locator prints nothing.
   sense is not this one.
 - **back-fill**: writing a value into an existing row's `verified` cell after
   the round that earned it returns; never a change to any other cell.
-- **structural artifact**:
-  [DEV.md § AR-2](../../../DEV.md#ar-2-architectural-sketch-challenge)'s term;
-  not redefined here.
+- **structural artifact**: the retired DEV.md § AR-2's term
+  (`git show 483663bc^:DEV.md`, its Provide line); not redefined here.
 - **block**, **driver**, **record**, **acceptance test**, **census floor**,
   **negative test**, **revision**: [§ Verification](#verification)'s words — a
   _block_ is one fenced command there; the _driver_ is the last block, which

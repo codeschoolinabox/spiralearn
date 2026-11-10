@@ -8,7 +8,7 @@ amends nothing yet. Fold into FIDELITY-METHOD.md §§ 4-5 when ruled, then delet
 embargo still stands — _no ledger records a lister result for the
 `public/static/` root_ — and it stands until a human rules on this document and
 it passes AR-1 and AR-2. Building it is a **fresh session's** work:
-[AGENTS.principal.md § Handoff agency](../../AGENTS.principal.md#handoff-agency--the-agent-owns-the-call)
+[the `handoff` skill § Handoff agency](../../.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)
 sends a design-ahead unit to a fresh session unconditionally.
 
 **Provenance.** Designed by a Plan subagent, 2026-08-16. Every claim below is

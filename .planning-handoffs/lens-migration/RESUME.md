@@ -336,12 +336,12 @@ which is the one class this campaign's own invariant 13 exists to stop.
 >   missed one.
 >
 > **Why the split:** the schema binds all eight ledgers and is a design unit.
-> [AGENTS.principal.md § Handoff agency](../../AGENTS.principal.md#handoff-agency--the-agent-owns-the-call)
-> rules _"Design ahead → always fresh"_, and this file's own § Read this first
-> records three consecutive same-session fix rounds each introducing the defect
-> they removed. AR-2's rounds on the template half repeatedly found their defect
-> in the PREVIOUS round's newest code — never in the fixes for the reproduced
-> findings. Expect that pattern; it is why the re-verify is not optional.
+> AGENTS.principal.md § Handoff agency (retired) rules _"Design ahead → always
+> fresh"_, and this file's own § Read this first records three consecutive
+> same-session fix rounds each introducing the defect they removed. AR-2's
+> rounds on the template half repeatedly found their defect in the PREVIOUS
+> round's newest code — never in the fixes for the reproduced findings. Expect
+> that pattern; it is why the re-verify is not optional.
 >
 > **Two standing rulings that bind this unit and are stated FAR below** — a
 > context-free reader found one 363 lines down and the other 1,185, neither
@@ -540,7 +540,7 @@ gates you must run.
 Why the fix went to a fresh session rather than another in-place round: the
 rounds closed by `b7459ffd` and `78b93ada` both ran in a context long past the
 point where
-[AGENTS.principal.md § Handoff agency](../../AGENTS.principal.md#handoff-agency--the-agent-owns-the-call)
+[the `handoff` skill § Handoff agency](../../.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)
 says to stop — _"a learned lesson repeats as an error"_. The round over
 `78b93ada` then ran fresh and still found its blockers inside that commit, which
 is why a fresh context is necessary and not sufficient.
@@ -1094,7 +1094,7 @@ inside a context spent on transport-check shell debugging is the wrong
 instrument for reading a lens, and the reverse is equally true — three
 consecutive same-session fix rounds in this campaign each introduced the defect
 they removed. Hand off between the steps
-([AGENTS.principal.md § Handoff agency](../../AGENTS.principal.md#handoff-agency--the-agent-owns-the-call)).
+([the `handoff` skill § Handoff agency](../../.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)).
 
 ### STEP 1 — the `parsons` twin pilot
 
@@ -1312,7 +1312,7 @@ go in `<em>`, and **paired HTML tags inside an evidence cell end the table too**
 again AFTER `prettier --write`, not only before.**
 
 Take it in a **fresh session** —
-[AGENTS.principal.md § Handoff agency](../../AGENTS.principal.md#handoff-agency--the-agent-owns-the-call)
+[the `handoff` skill § Handoff agency](../../.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)
 sends a design-ahead unit to one unconditionally, and a twin drafted from a
 context full of transport-check debugging is the wrong instrument for reading a
 lens.
@@ -1532,7 +1532,7 @@ it every time:
 removed.** Round 1 shipped a check with no parse floor. Round 2 shipped a census
 and called it a floor. Round 3 shipped a false overshoot claim inside the
 paragraph retracting a false overshoot claim.
-[AGENTS.principal.md § Handoff agency](../../AGENTS.principal.md#handoff-agency--the-agent-owns-the-call)
+[the `handoff` skill § Handoff agency](../../.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)
 names this exactly — _"a learned lesson repeats as an error → hand off at the
 next clean boundary"_. A fourth round would be an agent anchored to its own
 design reviewing its own fix.
@@ -1985,7 +1985,7 @@ re-derive it from here.
    changeset is the workflow-shaping block being rewritten, named in the prompt.
    Every claim in it tagged `[relayed: plan-agent]` must be re-measured or
    struck. **Building it goes to a fresh session unconditionally**
-   ([AGENTS.principal.md § Handoff agency](../../AGENTS.principal.md#handoff-agency--the-agent-owns-the-call)).
+   ([the `handoff` skill § Handoff agency](../../.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)).
 
 8. ~~**THEN re-seed `parsons`** against the widened root. The ledger still has
    **zero `G1-live` rows**~~ — **DONE at `fd6066b3`, struck rather than

@@ -148,7 +148,7 @@ rather than left to review.
 ### Standing with the module-load convention
 
 The repo convention is that
-[nothing executes at module load](../../../../../AGENTS.principal.md#critical-conventions).
+[nothing executes at module load](../../../../../../../../.claude/skills/conventions/codebase-conventions.md#file-anatomy-newspaper-order).
 A capture takes the same exemption this directory's codec singletons already
 take, and for a comparable reason: it is a read whose correctness _is_ its
 timing — taken later it is not the same value, and taking it here is what makes

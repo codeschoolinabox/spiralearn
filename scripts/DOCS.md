@@ -318,7 +318,7 @@ flowchart TD
   and the advisory still sends the author to look. The citing file named
   explicitly is a reference like any other, and its missing heading an error.
   Each heading is cut where a cited text would end before the two are compared,
-  so a cited text running on into its sentence ("Phase 1 with its AR-3") still
+  so a cited text running on into its sentence ("Phase 1 with its step 9") still
   meets the heading it opens with ("Phase 1: TDD Implementation").
 - Every line the checker prints passes through the one escape step
   ([§ Shared leaves](#shared-leaves)), so a file's text or name cannot move the
@@ -450,39 +450,32 @@ timestamp it prints beside that value.
    versions and their `package.json` engines ranges — printing both values and
    where the version falls is measurement, concluding "therefore do Y" would be
    judging and stays out; `tsc --noEmit` count + locations; markdownlint count;
-   prettier drift count (`npm run format:check`); `HEAD`; foreign dirty files
-   from `git status --porcelain`; `git rev-parse --show-toplevel`,
-   `git symbolic-ref -q HEAD`, `git worktree list --porcelain -z` and
+   `HEAD`; foreign dirty files from `git status --porcelain`;
+   `git rev-parse --show-toplevel`, `git symbolic-ref -q HEAD`,
+   `git worktree list --porcelain -z` and
    `git branch --merged HEAD --format=%(refname)`, each with its exit status and
    stderr) and captures raw output with a timestamp. eslint is deliberately
    absent from the injected path (measured 16–19s). "Slow" is a fixed
-   design-time classification — the slow set is exactly the markdownlint and
-   prettier-drift measurements — never a live runtime threshold: nothing
-   measures a command's duration to decide. A slow measurement whose cached
-   value is fresh — and no `--refresh` — is read from the cache instead of run:
-   the cached measurement joins the set with its ORIGINAL timestamp intact.
+   design-time classification — the slow set is exactly the markdownlint
+   measurement — never a live runtime threshold: nothing measures a command's
+   duration to decide. A slow measurement whose cached value is fresh — and no
+   `--refresh` — is read from the cache instead of run: the cached measurement
+   joins the set with its ORIGINAL timestamp intact.
 2. **Condense** — pure functions reduce raw command output to measurement
    values: tsc output to a count plus locations (a location-less global
    diagnostic still counts), porcelain output to a foreign-dirt line list
    (renames and quoted paths verbatim), a version and its engines range to a
    placement (within, outside, or unparsed and printed as not compared — the
-   README's `engines range` glossary entry), and prettier-check output to a
-   drift count or a failure value per the README's prettier-drift recognition
-   contract, and the worktree listing and the merged branches to the README's
-   worktree lines, a git exit other than 0 to a failure value
-   (`lib/repo-facts/condense-worktrees.mjs`); then to the two printed values —
-   `none` for an empty list, each line escaped, a failure naming each failing
-   call with its exit and stderr's first line
+   README's `engines range` glossary entry), and the worktree listing and the
+   merged branches to the README's worktree lines, a git exit other than 0 to a
+   failure value (`lib/repo-facts/condense-worktrees.mjs`); then to the two
+   printed values — `none` for an empty list, each line escaped, a failure
+   naming each failing call with its exit and stderr's first line
    (`lib/repo-facts/render-worktree-lines.mjs`).
-3. **Persist** — the thin entry writes each freshly-run successful slow
-   measurement to the cache through the pure merge, temp-then-rename. The pure
-   layer owns the merge; the entry owns the write, over cache text re-read
-   immediately before each write, never from a snapshot taken earlier in the
-   run: each record lands under its own cache key, the keys already present
-   survive the write, and a torn or unparsable existing file merges as if it
-   were empty. A failure value is emitted but never persisted. The re-read
-   narrows the concurrent-session window without closing it — the accepted
-   residue is a lost cache record and a later re-measure.
+3. **Persist** — the thin entry writes the freshly-run successful slow
+   measurement to the cache whole, under its key `markdownlint`,
+   temp-then-rename. A spawn failure is emitted but never persisted; a run whose
+   output holds no summary line is cached as that value.
 4. **Emit** — the formatter opens with the load-bearing header, verbatim:
    `MEASURED AT <ts>, not asserted — supersedes any memory or handoff claim about these numbers.`
    — `<ts>` is the EMISSION time; each measurement block below it carries its
@@ -500,7 +493,7 @@ flowchart TD
     K -->|cached measurement, original timestamp| C[measurements]
     Z -->|no, run and capture with timestamp| B[raw outputs]
     B -->|condense| C
-    C -->|merge freshly-run successful slow measurements over existing keys, temp-then-rename| K
+    C -->|write the freshly-run successful slow measurement whole, temp-then-rename| K
     C -->|format under the measured-at header| E[emission on stdout]
 ```
 
@@ -519,40 +512,29 @@ flowchart TD
   command, and timestamp — never omitted, never a zero. "This tool cannot run
   here" is itself a measured fact, and precisely the fact this oracle exists to
   inject.
-- Pure functions (report assembly, tsc parsing, prettier-check parsing,
-  porcelain condensing, worktree condensing and rendering, cache merging,
-  staleness, engine-range comparison) are exported and vitest-tested with
-  injected strings rather than injected runners: pure functions over strings
-  need no runner seam at all. No test shells out; the thin entry
-  (`repo-facts.mjs`) owns every process/fs/git touch.
+- Pure functions (report assembly, tsc parsing, porcelain condensing, worktree
+  condensing and rendering, staleness, engine-range comparison) are exported and
+  vitest-tested with injected strings rather than injected runners: pure
+  functions over strings need no runner seam at all. No test shells out; the
+  thin entry (`repo-facts.mjs`) owns every process/fs/git touch.
 - The header line is contract, verbatim, on its own line — downstream skills and
   briefs quote it; changing it breaks them.
 - A false zero is the worst failure: a tsc diagnostic without a file(line,col)
-  location still increments the count, and prettier-check output outside the
-  README's prettier-drift recognition contract condenses to a failure value,
-  never to 0 — a count printed under prettier's error exit is a parse-failure
-  count, not a drift count, and maps to the failure value too.
-- The prettier-drift emission label is `prettier drift (npm run format:check)` —
-  the label carries its own scope, the producing command; a bare "repo-wide"
-  would claim an enumeration the command does not make. The markdownlint label's
-  `(repo-wide)` predates this rule and is grandfathered.
+  location still increments the count.
 - "Slow" is an implementation constant, fixed at design time (Measure, above)
   and never measured at run time; the cache lives at
-  `.claude/cache/repo-facts.json`, one keyed record per successful slow
-  measurement, merged on write, temp-then-rename, gitignored; a torn or
-  unparsable cache read counts as stale.
-- The check glob includes `**/*.json` and the oracle writes its cache to
-  `.claude/cache/repo-facts.json` — the root `.gitignore`'s `.claude/cache/`
-  line, honored by prettier's default ignore path, is what keeps the oracle out
-  of its own measurement. A stated coupling, not an accident.
+  `.claude/cache/repo-facts.json`, the one slow measurement's record, written
+  whole, temp-then-rename, gitignored; a torn or unparsable cache read counts as
+  stale.
+- The `format:check` glob includes `**/*.json` and the oracle writes its cache
+  to `.claude/cache/repo-facts.json` — the root `.gitignore`'s `.claude/cache/`
+  line, honored by prettier's default ignore path, is what keeps the cache out
+  of that check. A stated coupling, not an accident.
 - The oracle exits nonzero only on its own operational failure — never because a
   measured number is bad (that would be judging).
 - All measurements run sequentially, synchronously, single-process — the
   injected path's budget is the sum, which is why eslint is out and the slow
-  measurements (markdownlint, prettier drift) read through the cache. The
-  discriminator is the cache, not raw cost: a cold prettier-check run (measured
-  11–17s, 2026-08-05) sits in eslint's own exclusion band, but pays it once per
-  cache window rather than every run.
+  measurement (markdownlint) reads through the cache.
 - **SessionStart reach into spawned subagents is unmeasured** (harness-probe
   covers AGENTS.md reach, not SessionStart) — treated as a hole and baked into
   the fanout skill: orchestrators paste this script's OUTPUT into briefs, never
@@ -912,8 +894,9 @@ flowchart TD
   expired timer runs before the poll (measured 2026-09-29 on node 20 and 22) —
   and re-checks; an interrupt pending before Run means act is never started.
   During Run the handler acts at once, sending act its one SIGINT. The entry
-  holds the interrupt state — the § 8 low-level exception in DEV.md, marked in
-  its header.
+  holds the interrupt state — the low-level exception of
+  [`conventions` § 8. No Mutable Closures](../.claude/skills/conventions/codebase-conventions.md#8-no-mutable-closures),
+  marked in its header.
 - Never binds the working tree into the container, never runs a git command that
   writes this repository's index or refs, and never fetches from or pushes to
   `origin`. The tool's own git calls — the preflight's branch probe and every
@@ -1089,11 +1072,13 @@ Any exit but 0 makes git abort the push without sending anything.
   recorded.
 - Every child runs detached, in its own process group, so the hook alone decides
   when a child is interrupted: one SIGINT per child, whatever reached the hook.
-  The entry holds the interrupt, time-limit and lock state — the § 8 low-level
-  exception in DEV.md, marked in its header — and, after each synchronous phase
-  and before any exit decision, yields as the dry run's entry does (two
-  immediate turns, measured there) and re-checks; each entry's WHY comment names
-  the other, so the two copies are changed together.
+  The entry holds the interrupt, time-limit and lock state — the low-level
+  exception of
+  [`conventions` § 8. No Mutable Closures](../.claude/skills/conventions/codebase-conventions.md#8-no-mutable-closures),
+  marked in its header — and, after each synchronous phase and before any exit
+  decision, yields as the dry run's entry does (two immediate turns, measured
+  there) and re-checks; each entry's WHY comment names the other, so the two
+  copies are changed together.
 - The hook's own banner names only what runs; the dry run names the commit it
   checks in its own banner.
 - Stated restrictions: a child that ignores its SIGINT holds the push open, past

@@ -952,5 +952,4 @@ workstream's alone to prune:
   [`ux/wireframes.md`](../../src/lib/study-lenses/lenses/socratize/ux/wireframes.md)
 - The engine:
   [`socratizing/README.md`](../../src/lib/study-lenses/lib/questioning/socratizing/README.md)
-- Governance: [`DEV.md`](../../DEV.md) ·
-  [`AGENTS.principal.md`](../../AGENTS.principal.md)
+- Governance: [`DEV.md`](../../DEV.md) · [`AGENTS.md`](../../AGENTS.md)

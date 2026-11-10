@@ -1,9 +1,9 @@
 # Architecture — the hook layer
 
-> Written Phase 0, before implementation. The Refactor step is held against this
-> document — not what the code does, but what shape it takes. This sketch covers
-> the governance-guard; later tool hooks add their own sketch amendments here,
-> reviewed at their own gates, before implementation.
+> Written Phase 0, before implementation. Each function's implementation is held
+> against this document — not what the code does, but what shape it takes. This
+> sketch covers the governance-guard; later tool hooks add their own sketch
+> amendments here, reviewed at their own gates, before implementation.
 
 ## Architectural Sketch
 
@@ -222,9 +222,9 @@ flowchart TD
 
 ### Out of scope
 
-- **Intent judgment** — whether a red test is deliberate, whether an AR
-  happened, whether an increment is "mechanical": reviewers own those, and how
-  heavily work is reviewed is the human's call; no rule here infers intent.
+- **Intent judgment** — whether a red test is deliberate, whether a review ran,
+  whether an increment is "mechanical": reviewers own those, and how heavily
+  work is reviewed is the human's call; no rule here infers intent.
 - **Child processes** — hooks see the command line, never what it spawns; the
   sanctioned autofix script passes by construction because its own command line
   carries no eslint invocation.

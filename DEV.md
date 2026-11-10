@@ -239,7 +239,7 @@ function createConfig(options: UserOptions = {}): ResolvedConfig { ... }
 `DOCS.md` and type files inside source directories. **Governance docs**
 (`AGENTS.md`, `CLAUDE.md`, `HUMANS.md`, this file, `CONTRIBUTING.md`,
 `CODE-OF-CONDUCT.md`) describe process AS their end-state contract — workflow
-rules, AR ceremony, plan discipline — and are out of scope.
+rules, review nodes, plan discipline — and are out of scope.
 
 Within scope, four kinds of documentation, with strict separation:
 
@@ -271,9 +271,9 @@ Within scope, four kinds of documentation, with strict separation:
     in present tense.
 - **Plan files** (per-task scratchpad files; for the Claude Code workflow these
   live at `~/.claude/plans/*.md`, other tools use their own location): context,
-  scope, AR cycles, open questions, verification. Ephemeral; deleted or archived
-  when the task lands. May contain process narrative as long as it's pruned
-  aggressively
+  scope, review rounds, open questions, verification. Ephemeral; deleted or
+  archived when the task lands. May contain process narrative as long as it's
+  pruned aggressively
   ([HUMANS.md § Plan-clutter discipline](./HUMANS.md#plan-clutter-discipline)
   covers the pruning).
 - **Handoff files** (`*-HANDOFF.md` at repo or directory root,
@@ -283,7 +283,7 @@ Within scope, four kinds of documentation, with strict separation:
   scaffolding, deleted when their migration completes (git history retains
   them); they are never a durable source of truth — the end-state docs are.
 - **Git history** (commit messages, `git log`, PR descriptions): what was
-  changed and why, captured at commit time. AR-cycle history, rejected
+  changed and why, captured at commit time. Review history, rejected
   alternatives, prior attempts, "we tried Y before X" narratives — all go here.
   Not in `DOCS.md`.
 
@@ -430,10 +430,9 @@ is never split. Search on the opening token. Whether a tag's evidence is
 adequate is a reviewer's judgment, not a grep's.
 
 **Two rules for a claim that publishes its own command, both earned the
-expensive way** (adopted 2026-09-01 under AR-5's challenge; not separately
-ruled). A campaign that shipped four such commands got four wrong, each correct
-as reasoned and wrong as published, and every one was caught by running the
-artifact rather than by reading it.
+expensive way**. A campaign that shipped four such commands got four wrong, each
+correct as reasoned and wrong as published, and every one was caught by running
+the artifact rather than by reading it.
 
 1. **Derive the number by running the string you are publishing, extracted from
    the file after the file is written.** Not by running a command and then
@@ -461,17 +460,17 @@ pattern has one, and a search still misses. `tr '\n' ' ' | tr -s ' '` is the
 form. Measured on one phrase in this file, the three instruments returned 5, 7
 and 8; only the last is right.
 
-The four written surfaces where this is auditable are **plan files, AR reports,
-handoffs, and the repository's documents**. A commit body carries no tags, and
-chat is not required to carry them — the human's exemptions; chat is not
-auditable and never will be.
+The four written surfaces where this is auditable are **plan files, review
+reports, handoffs, and the repository's documents**. A commit body carries no
+tags, and chat is not required to carry them — the human's exemptions; chat is
+not auditable and never will be.
 
 ### Ruling provenance
 
-**A ruling is cited or it does not exist.** Before asserting that the human, an
-AR, or a prior decision settled anything, produce the record. The citation is
-the ruling's existence proof, not its footnote — a ruling you cannot locate in
-one command is one you are inventing. Say so and ask.
+**A ruling is cited or it does not exist.** Before asserting that the human, a
+review, or a prior decision settled anything, produce the record. The citation
+is the ruling's existence proof, not its footnote — a ruling you cannot locate
+in one command is one you are inventing. Say so and ask.
 
 Three cases, and **no new file**:
 
@@ -1508,7 +1507,7 @@ npm run typecheck      # TypeScript
 npm run format         # Prettier
 
 # Run all checks at once
-npm run validate       # typecheck + governance check + hook tests + format check + test + lint
+npm run validate       # typecheck + governance check + hook tests + format check + test + lint (not typecheck:scripts)
 ```
 
 Per-file checkpoints — the compound script does not forward file arguments, so

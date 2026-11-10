@@ -20,11 +20,10 @@ own file. **Where the brief and this ledger differ on a row's fact or on a
 recorded ruling, this ledger governs; design content is the brief's until a
 ruling moves it, and nothing here proposes a design.** That sentence lives here
 and nowhere else; the brief points at this section and does not restate it.
-Discipline:
-[DEV.md § Documentation migration discipline](../../../DEV.md#documentation-migration-discipline)
-— transport is verbatim by default; every omission, merge or reword is a row; an
-empty mechanical listing never discharges a row (that discipline says "the
-ledger"; the per-row form here is a deliberate narrowing).
+Discipline: DEV.md § Documentation migration discipline (retired) — transport is
+verbatim by default; every omission, merge or reword is a row; an empty
+mechanical listing never discharges a row (that discipline says "the ledger";
+the per-row form here is a deliberate narrowing).
 
 **Home.** That discipline names the commit body or the plan as the ledger's
 home; this one lives in the campaign directory instead, on the precedent of
@@ -2277,8 +2276,7 @@ the human's word is quoted and the agent's reading of it is marked as such.
   (row 21), the human's words: "you can make necessary changes for this refactor
   _without losing nuance or otherwise LLMcrapifyingcompressifying what's
   there_". The agent's reading: the campaign edits that file, but only what the
-  refactor requires;
-  [DEV.md § Documentation migration discipline](../../../DEV.md#documentation-migration-discipline)
+  refactor requires; DEV.md § Documentation migration discipline (retired)
   governs every edit — transport is verbatim by default, every omission, merge
   or reword is a row quoting the words, and nothing is summarised, paraphrased
   for brevity or flattened in voice; the glossary entries the shell's terms

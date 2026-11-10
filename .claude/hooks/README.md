@@ -36,9 +36,9 @@ sketch amendments to DOCS.md — at their own gates, under their own reviews.
   their hooks define their own terms in their amendments.
 - **command** — the raw Bash command string carried by the payload.
 - **segment** — a run of tokens between shell-operator tokens (`&&`, `||`, `;`,
-  `|`, `&`, `(`, `)`, newline), obtained from one whole-command lex. When the
-  whole command cannot be lexed, a raw-string split on those operators is the
-  fallback, and its pieces are judged only by the coarse fallback.
+  `|`, `&`, `(`, `)`, `{`, `}`, newline), obtained from one whole-command lex.
+  When the whole command cannot be lexed, a raw-string split on those operators
+  is the fallback, and its pieces are judged only by the coarse fallback.
 - **token** — one shlex-parsed word of the command.
 - **invocation** — the tool a segment invokes, matched by **basename** after
   skipping shell keywords (`if`, `for`, `time`, `!`, …), the runner prefixes
@@ -87,12 +87,13 @@ sketch amendments to DOCS.md — at their own gates, under their own reviews.
 - **pin** — elsewhere in this repo "pin" means a _model pin_, the `model:` key
   of an agent definition
   ([the `reviewer`'s § Report](../agents/reviewer.md#report): "This review
-  carries no model pin"). A `PINNED(` comment left in a test is a different
-  thing, an ordinary comment.
+  carries no model pin"); in this layer's tests, a row pinned as a known
+  limitation or a settled call records today's behavior, whether wanted or
+  accepted.
 
 **Collision criterion** (applies to every future glossary in this layer):
-governance-context collisions are renamed or disambiguated (`reason`, not the AR
-protocol's "verdict"; "tool hook" vs "the hook"; "pin" ×2); far-context homonyms
+governance-context collisions are renamed or disambiguated (`reason`, not a
+review's "verdict"; "tool hook" vs "the hook"; "pin" ×2); far-context homonyms
 inside `src/**` (embody's token/segment/payload) are tolerated and scoped by
 directory.
 

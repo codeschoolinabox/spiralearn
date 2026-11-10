@@ -120,7 +120,8 @@ probe's real findings, all internal:
    ConditionalEvent, LoopEvent) are `BaseEvent & common & (variant-union)` —
    `Omit`/`Extract`/`DistributiveOmit` collapse to common keys, so only a
    one-directional shape check + the return-annotation trick holds; per-variant
-   field drift is invisible to the type system (human/AR review covers it).
+   field drift is invisible to the type system (human or adversarial review
+   covers it).
 3. **Legacy situ/standalone global-read fabrication** — see
    `references/api-map.md` § semantic facts. Do NOT copy instrument.ts's
    `situ:{type:'local',mode:'strict'}` + standalone config forward.

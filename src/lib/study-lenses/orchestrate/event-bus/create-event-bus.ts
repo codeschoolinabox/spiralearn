@@ -16,7 +16,7 @@
  * @remarks This module is a stateful-pattern exception to the codebase's
  * no-mutable-closures rule — `dispatch` / `subscribe` / `clear` close over a
  * mutable per-event listener store. That is the library-interfacing exception
- * in [`../../../../DEV.md`](../../../../DEV.md) § 8.
+ * in [`conventions` § 8](../../../../../.claude/skills/conventions/codebase-conventions.md#8-no-mutable-closures).
  *
  * **Freeze scope**: `freezeInPlace` freezes the bus's own method properties
  * (stable references for the lifetime of the holding `useRef`). The mutable

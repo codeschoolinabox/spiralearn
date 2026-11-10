@@ -36,7 +36,7 @@ leaves the RESUMPTION POINT and moves below it. The plan file moves forward too:
 when its done blocks outweigh what is still open, the next handoff starts a new
 campaign plan file holding only the RESUMPTION POINT and the open items, and the
 old file, given a forward pointer at its top, is read only where the new file
-cites it or where a check reads the session plans' ledgers and SHA lists.
+cites it or where a check reads its ledgers and SHA lists.
 
 ## 2. Measured, never remembered
 

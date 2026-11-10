@@ -795,11 +795,10 @@ commit no other node covers, a config-only one among them, whose review is
 [checklist 6](./checklists.md#6-docs-and-governance), fresh, so every commit has
 a review line in the plan's ledger; and [§ The full review](#the-full-review)
 below. A fix-only commit gets none of them: its review is its re-verify
-([§ Resolution Rules](#resolution-rules)). The nodes at Phase 0, at a function's
-implementation and, outside Phase 0, as the paragraph below gives, run on the
-registered `reviewer`, the full review among them. The security review stays
-beside them where the human sets a level, with its pass per commit, which the
-node's own reviewer reads. The coverage check before a push runs at every level
+([§ Resolution Rules](#resolution-rules)). Every node runs on the registered
+`reviewer`, and so does the full review. The security review stays beside them
+where the human sets a level, with its pass per commit, which the node's own
+reviewer reads. The coverage check before a push runs at every level
 ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 Outside Phase 0 a commit's own review also runs, in the same spawn, the

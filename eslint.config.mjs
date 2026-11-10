@@ -104,7 +104,8 @@ export default tseslint.config(
 			'src/lib/*--deprecated*/**',
 			// The archive the glob below names: a byte-frozen copy of a disposable
 			// bench (not a git repo), so documents can cite an immutable source,
-			// plus files kept out of the module. An archive is not edited, so it is
+			// plus the files kept out of the Scheme lens module
+			// (`not-migrated/`). An archive is not edited, so it is
 			// not held to lint standard, and it should not be: what it records is
 			// what was written, warts included. Neither tree is in tsconfig's
 			// project either, so type-aware rules cannot parse them at all. See its

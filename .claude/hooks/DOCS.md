@@ -197,8 +197,10 @@ flowchart TD
   an argument equal to it the same way: a path, branch or target named `remove`
   (`git worktree add -b remove …`), or `git merge -m --no-commit`; each is
   pinned too. `git commit`'s cluster scan is the exception: a required-value
-  flag's detached value (`-m "- note"`, `--message "-n"`) is skipped, so a
-  message starting with `-` is never read as `-n` or `-a`.
+  flag's detached value (`-m "- note"`, `--message "-n"`) is skipped by the
+  cluster scan, so a message starting with `-` is never read as `-n` or `-a`; a
+  detached value equal to a long flag (`-m --all`, `-m --include`,
+  `--message --amend`) is still read as that flag — the same limitation, pinned.
 - **No hook reads test results or lint results as a gate**: the workflow
   mandates a failing test, a lint-red stub, and `any` placeholders; a guard
   firing on those fires on correct work. Quality-tool output reaches agents only

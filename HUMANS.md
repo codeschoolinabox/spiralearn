@@ -588,11 +588,11 @@ replace a review.
   plugin's place). Whether a settings change binds at session start or
   hot-reloads has varied: probe it, or restart at the next clean boundary.
 - `.claude/hooks/` — the governance-guard denies bad command shapes (unscoped
-  commits and `commit -i`, autofix, stash, index sweeps, hook bypasses, a merge
-  left uncommitted, a worktree removal outside `npm run worktree:remove`); the
-  governance-advisory relays the checker's findings after an edit. It binds only
-  a session rooted at this repository. After any hook edit:
-  `npm run test:hooks`.
+  commits and `commit -i`, autofix, stash, index sweeps, hook bypasses,
+  `git merge --no-commit`, `git worktree remove` outside
+  `npm run worktree:remove`); the governance-advisory relays the checker's
+  findings after an edit. It binds only a session rooted at this repository.
+  After any hook edit: `npm run test:hooks`.
 - `.husky/` — pre-commit and pre-merge-commit refuse a commit recording a file
   prettier would reformat or cannot parse; no hook checks the commit message or
   re-runs the security trigger, your rule (S4b-R335, under [› commit](#commit)).

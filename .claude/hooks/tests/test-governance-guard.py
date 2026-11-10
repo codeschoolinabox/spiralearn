@@ -170,6 +170,9 @@ DENY_INCLUDE = [
     # aggregation with the rule's other reasons
     ("git commit -i -m x", ("-i/--include", "pathspec")),
     ("git commit -i -a -m x -- a.md", ("-i/--include", "-a/--all")),
+    # KNOWN LIMITATION, pinned (DOCS.md § Structural constraints,
+    # flag-vs-value): a detached message equal to a long flag reads as it
+    ("git commit -m --include -- a.md", "-i/--include"),
     # the reason names the peer's files and the merge rule it points at
     ("git commit -i -m x -- a.md b.md", ("a peer's", "AGENTS.md § Git Policy")),
 ]

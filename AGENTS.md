@@ -612,7 +612,7 @@ The human may override to synchronous.
   ([the `fanout` skill § 1](./.claude/skills/fanout/SKILL.md#1-decompose-from-the-type-defined-dag))
   — running
   [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)
-  and committing green — full ceremony, never split mid-cluster: a function's
+  and committing green — every gate, never split mid-cluster: a function's
   cluster stays with one worker, and a REROLL restarts it. Parallelize only
   committed-and-covered subtrees that pass the guard, bottom-up
   ([§ Dependency-order coverage](./.claude/skills/conventions/testing.md#dependency-order-coverage)).
@@ -852,7 +852,7 @@ They are a spectrum, not a binary, and **neither is the default governance
 mode**. The default is stated in one place — every key at its default in
 [the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line).
 Deliberate vibetoading is supported but explicit: the human declares it; it
-never arises from the agent skipping ceremony on its own assessment.
+never arises from the agent skipping a step or review on its own assessment.
 
 ---
 

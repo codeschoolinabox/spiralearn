@@ -59,8 +59,7 @@ dispatcher before reviewing.
    including the fallback model for a path no model names.
 3. Your review's inputs, below.
 
-If that skill does not exist, fall back to `~/.claude/AGENTS-template.md`. If
-that does not exist either, request clarification from the implementing agent
+If that skill does not exist, request clarification from the implementing agent
 before proceeding.
 
 **Twin values.** A `twin-doc` value may name more than one twin, written as a

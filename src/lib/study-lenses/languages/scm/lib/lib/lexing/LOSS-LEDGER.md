@@ -257,7 +257,7 @@ the six-versus-seven and eleven-versus-twelve mismatches in one pass.
 Neither is this transport's, and both are in text it was rewriting anyway.
 
 - **Eleven `§` citations carried no `#fragment`.** DEV.md
-  [§ Section citations](../../../../../../../DEV.md#section-citations) is
+  [§ Section citations](../../../../../../../../DEV.md#section-citations) is
   explicit: _a `§` citation is a link with a `#fragment`_, and _a link with no
   fragment_ is one of three named defect forms — "it reads as verified and is
   not". Nine were written by this transport and two were pre-existing in

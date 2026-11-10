@@ -191,8 +191,8 @@ gives, not a score of the work.
   rounds.
 - Never skip a PAUSE verdict — it exists to protect the codebase
 - **Cite the ruling you are resolving against.** A resolution that appeals to
-  what the human, an AR, or a prior decision settled produces the record — see
-  [§ Ruling provenance](../../../DEV.md#ruling-provenance).
+  what the human, a review, or a prior decision settled produces the record —
+  see [§ Ruling provenance](../../../DEV.md#ruling-provenance).
 
 ### Design challenge
 

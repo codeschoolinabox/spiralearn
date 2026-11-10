@@ -12,8 +12,8 @@
 
 **Nothing in this brief is a ruling.** It proposes; the human rules; rulings are
 recorded in their own home
-([DEV.md § Ruling provenance](./DEV.md#ruling-provenance), paths from the repo
-root) — for this campaign,
+([DEV.md § Ruling provenance](../../DEV.md#ruling-provenance), paths from the
+repo root) — for this campaign,
 `.planning-handoffs/evaluators-api-restoration/LOSS-LEDGER.md` § Rulings of
 record. § 1.1 lists decisions taken verbally that are **not yet recorded
 anywhere but here**.
@@ -30,8 +30,8 @@ Re-running is unnecessary — every number is here — but it is available.
 > ~44 MEASUREMENTS.** It was drafted in a session-scoped temp directory that
 > does not survive the session. **It must be committed to
 > `.planning-handoffs/engine-script-axis/BRIEF.md` before anything else** —
-> [DEV.md § Ruling provenance](./DEV.md#ruling-provenance) is explicit that a
-> record `git grep` cannot see does not exist, and a scratchpad is weaker than
+> [DEV.md § Ruling provenance](../../DEV.md#ruling-provenance) is explicit that
+> a record `git grep` cannot see does not exist, and a scratchpad is weaker than
 > the plan file that rule was written about. If you are reading this from a temp
 > path, moving it is step zero.
 
@@ -82,8 +82,8 @@ request**. That is a ruled, deliberate position — see § 1.1 decision 5.
 ### 1.1 Human decisions — provenance
 
 Taken in an interactive session 2026-08-26. **Their only record is this brief.**
-Under [DEV.md § Ruling provenance](./DEV.md#ruling-provenance) that is not yet a
-recorded ruling. **The receiving session should get them confirmed into §
+Under [DEV.md § Ruling provenance](../../DEV.md#ruling-provenance) that is not
+yet a recorded ruling. **The receiving session should get them confirmed into §
 Rulings of record before relying on them, and must not treat any of them as
 settled in the meantime.** All are `[relayed:]`.
 
@@ -863,7 +863,7 @@ constraints · `engine/worker/bootstrap.ts` end to end · `engine/worker/types.t
 **Governance:** software work; `twin-doc` is asked at Phase 0 step 0.2, not
 here; **`ceremony` is the human's and is not stated in this brief.**
 Shared-worktree git mechanics are canonical in
-[DEV.md](./DEV.md#shared-worktree-git-mechanics) and deliberately not
+[DEV.md](../../DEV.md#shared-worktree-git-mechanics) and deliberately not
 paraphrased.
 
 **Model:** design work tracks the strongest available tier. `ar-2` and `ar-5`

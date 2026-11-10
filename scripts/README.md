@@ -196,10 +196,10 @@ the author's own check; with `--packet` it lists the review packet as well.
   ([§ Shared leaves](#shared-leaves)).
 - **finding** — one violation a check reports, or one item a check that judges
   nothing lists (a "Not yet ruled" mark, a published command, a review-packet
-  item): path, line, reporting check, severity, message. (Distinct from the AR
-  protocol's "findings", which are human-reviewer output.)
+  item): path, line, reporting check, severity, message. (Distinct from a
+  reviewer's findings.)
 - **severity** — `error` (sets exit 1) or `advisory` (reported, never affects
-  the exit code). A third vocabulary on purpose: AR reviews use
+  the exit code). A third vocabulary on purpose: reviews use
   BLOCKER/IMPORTANT/MINOR and linters use error/warning; `advisory` matches the
   governance-advisory hook channel. Content-tree paths are advisory: governance
   should not hardcode volatile content paths at all, so the checker nudges each
@@ -474,8 +474,8 @@ it runs standalone and is deliberately not part of `npm run validate` or
 
 The oracle prints repo numbers nobody should ever quote from memory: node and
 npm versions vs their engines ranges, tsc error count and locations,
-markdownlint count, prettier drift count, `HEAD`, the foreign dirty files
-("working tree not yours until proven"), and the worktree lines. Sketch:
+markdownlint count, `HEAD`, the foreign dirty files ("working tree not yours
+until proven"), and the worktree lines. Sketch:
 [DOCS.md § Measured-facts oracle](./DOCS.md#measured-facts-oracle).
 
 - **measurement** — a value produced by a command the oracle just ran, carried
@@ -488,33 +488,14 @@ markdownlint count, prettier drift count, `HEAD`, the foreign dirty files
   with an optional leading `v`. It places the version **within** or **outside**
   the range; any other range or version form, a prerelease included, is
   **unparsed** and printed as "not compared" — never a verdict.
-- **cache** — `.claude/cache/repo-facts.json`, one record per successful slow
-  measurement, keyed by producing tool (`markdownlint`, `prettier`), merged on
-  write, temp-then-rename, gitignored: only slow measurements read through it (a
-  cached value is fresh within an implementation-constant window, day-scale
-  today), and only `--refresh` re-measures them eagerly. It holds successful
-  measurements only — a failure value is emitted but never persisted, so the
-  next run re-measures. "Slow" is a fixed design-time classification (today:
-  markdownlint and prettier drift), not a measured runtime threshold.
-- **prettier drift** — the count of files `npm run format:check` reports as
-  needing formatting. The count is that command's scope, not "the repo's": the
-  npm script's glob, minus prettier's default ignore path (the root `.gitignore`
-  and `.prettierignore`) — prettier's ignore resolution is not git's. A slow
-  measurement — it reads through the cache under the key `prettier`. "Drift",
-  not "format": in this bounded context the formatter is the report assembler
-  (`lib/repo-facts/format-facts.mjs`), a different thing. **Recognition
-  contract** — a shape is recognized when its sentence appears within the
-  concatenated stdout+stderr of prettier 3.8.1's `--check` output; the `[warn]`
-  prefix, the per-file lines, and npm's script banner are ambient text, not
-  shapes, and the shapes are this reader's contract, not an enumeration of
-  prettier's output space:
-  1. `All matched files use Prettier code style!` → 0
-  2. `Code style issues found in the above file.` → 1
-  3. `Code style issues found in <n> files.` → n
-  4. anything else → a failure value, never 0 — the error-exit sentence
-     included, even when it carries a count (a count of files that failed to
-     parse, not a drift count).
-
+- **cache** — `.claude/cache/repo-facts.json`, the one slow measurement's
+  record, under the key `markdownlint`, written whole, temp-then-rename,
+  gitignored: only slow measurements read through it (a cached value is fresh
+  within an implementation-constant window, day-scale today), and only
+  `--refresh` re-measures them eagerly. A spawn failure is emitted but never
+  persisted, so the next run re-measures; a run whose output holds no summary
+  line is cached as that value. "Slow" is a fixed design-time classification
+  (today: markdownlint), not a measured runtime threshold.
 - **worktree lines** — two measurements from git: each worktree registered under
   this checkout's `.worktrees/` — the agent worktrees of
   [§ Agent worktrees](#agent-worktrees) — with its branch, one git marks

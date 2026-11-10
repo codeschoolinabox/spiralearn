@@ -546,7 +546,7 @@ distinguishing them (`orchestrate ux`, 2026-09-09).
 
 ## Folder signals and the index door
 
-Replaces the `README.md` and `DOCS.md` mandates of
+What a folder's `README.md` and `DOCS.md` hold, where it has them, is
 [DEV.md § Directory Documentation Convention](../../../DEV.md#directory-documentation-convention).
 
 - `README.md`, `DOCS.md`, `index.*`, `lib/` and `components/` are **signals**:

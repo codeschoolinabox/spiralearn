@@ -154,68 +154,55 @@ Each heading below forwards to its section there.
 
 ### Directory Documentation Convention
 
-> **Superseded for all work** in its `README.md` and `DOCS.md` mandates by the
-> `conventions` skill's
-> [folder signals](./.claude/skills/conventions/codebase-conventions.md#folder-signals-and-the-index-door);
-> what each file holds, below, still applies, and the sketch is held against
-> each function's implementation, not a Refactor step.
-
-Every module directory under `src/` has both a `README.md` and a `DOCS.md`; a
-container directory has a `README.md` alone (the rule below):
+What each documentation file holds, where a folder has one. Whether one is owed
+is not set by what the folder is — `README.md` and `DOCS.md` are
+[folder signals](./.claude/skills/conventions/codebase-conventions.md#folder-signals-and-the-index-door)
+— but by Phase 0: at `ddd: on` it writes or updates the README at
+[step 0.1](./.claude/skills/phase-0/SKILL.md#01-readmemd--and-the-ubiquitous-language-inside-it)
+and a `DOCS.md` where
+[§ 0.3](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)
+owes one, else the README's no-DOCS line, and the lite path writes neither
+([the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)).
 
 | Content                                             | Where                      | Audience     |
 | --------------------------------------------------- | -------------------------- | ------------ |
 | API reference (signatures, params, returns, throws) | JSDoc/TSDoc in source      | Consumers    |
 | Consumer-facing "why" context                       | TSDoc `@remarks` in source | Consumers    |
-| What this module does, how to navigate it           | `README.md` per directory  | Contributors |
-| Architecture, design decisions, why this approach   | `DOCS.md` per directory    | Developers   |
+| What this module does, how to navigate it           | a folder's `README.md`     | Contributors |
+| Architecture, design decisions, why this approach   | a folder's `DOCS.md`       | Developers   |
 | Non-obvious implementation detail                   | Inline `//` comment        | Code readers |
 
 <strong>Rules:</strong>
 
-- Every **module** directory has a `README.md` AND a `DOCS.md`
-- A **container directory** — one that holds modules and no machinery of its
-  own: `contracts/`, `lenses/`, `languages/`, `languages/<id>/`, the kind
-  directories under a language (`lenses/`, `evaluators/`, `levels/`), the `lib/`
-  shelves — carries a `README.md` and **no `DOCS.md`**. Its README is written
-  for a cold start, detailed enough to carry context for a cold-start agent, not
-  just stubby-stubs: which decisions shaped the directory and why each is the
-  right choice; what its members are and why each is here; where a reader goes
-  next. A `DOCS.md` holds an architectural sketch and a data-flow diagram, and a
-  container has no data flow to draw. The package README's glossary entry
-  _container directory_ states the same rule (its list omits the kind
-  directories under a language, which this rule names; U0 reconciles the entry);
-  the eleven READMEs under `src/lib/study-lenses/` written at the layout
-  transport's follow-up (2026-09-22) are the reference shape, less the ruling
-  citations they carry
-  ([§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)).
-- A directory that holds a README alone — or a README and a twin — ahead of any
-  code is a **module in Phase 0**, not a container (today
-  `languages/js/translations/`, `orchestrate/telemetry/` and the nine pieces of
-  the Scheme drawings): it owes its `DOCS.md` at step 0.3, not before. A
-  directory that holds machinery and no `DOCS.md` is a module in debt, whatever
-  its README says.
+- A **container directory** — one that holds modules and no machinery of its own
+  — has its `README.md`, where it has one, written for a cold start, detailed
+  enough to carry context for a cold-start agent, not just stubby-stubs: which
+  decisions shaped the directory and why each is the right choice; what its
+  members are and why each is here; where a reader goes next.
 - A `lib/` whose entries are files rather than module directories is its
-  enclosing module's machinery: that module's `DOCS.md` documents it, and it
-  owes no README or DOCS of its own. A shelf outside any module — a `lib/`
-  directly under a container directory, or a directory on the package's shelf
-  such as `src/lib/study-lenses/lib/utils/` — whose entries are single-file
-  leaves documents each leaf in its `README.md` and owes no `DOCS.md`; a leaf
-  that grows into several files serving one contract becomes a module and owes
-  its own.
+  enclosing module's machinery, documented by that module's `DOCS.md` where it
+  has one. A shelf outside any module — a `lib/` directly under a container
+  directory, or a directory on the package's shelf such as
+  `src/lib/study-lenses/lib/utils/` — whose entries are single-file leaves
+  documents each leaf in its `README.md`, where it has one.
 - `DOCS.md` captures the "why" — tradeoffs, alternatives considered,
   constraints, and the **data flow diagram**
   ([its rules](./.claude/skills/phase-0/docs-sketch.md#data-flow-diagram)) for
   this directory's abstraction level. It is NOT an API reference — JSDoc handles
-  that. Hand-maintained: fix it or delete it if it goes stale.
-- For **new modules**, DOCS.md is written inside Phase 0 step 0.3 as an
-  **architectural sketch**, before any implementation exists. This is the
-  structural target the Refactor step is held against. See
+  that. Hand-maintained: fix it or delete it if it goes stale — a stale passage,
+  that is; the file a module has counts as owed
+  ([§ 0.3](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests))
+  and stays unless the human rules it no longer owed
+  ([AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy)).
+- For **new modules**, a `DOCS.md`, where
+  [§ 0.3](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)
+  owes one, is written inside Phase 0 step 0.3 as an **architectural sketch**,
+  before any implementation exists, and is held against each function's
+  implementation. See
   [the `phase-0` skill's docs-sketch.md](./.claude/skills/phase-0/docs-sketch.md)
   for the format.
-- Tests directories (`tests/`) are exempt from needing `README.md`
-- `README.md` is cross-referenced: parent links down, child links up, siblings
-  link to each other
+- Where folders have a `README.md`, the READMEs are cross-referenced: parent
+  links down, child links up, siblings link to each other
 - Public functions have JSDoc/TSDoc in source; no generated-docs pipeline is
   currently wired
 
@@ -249,17 +236,19 @@ function createConfig(options: UserOptions = {}): ResolvedConfig { ... }
 #### What goes in docs vs. plans vs. handoffs
 
 **Scope.** This rule governs **package/module documentation** — `README.md`,
-`DOCS.md`, `types.ts` files inside source directories. **Governance docs**
+`DOCS.md` and type files inside source directories. **Governance docs**
 (`AGENTS.md`, `CLAUDE.md`, `HUMANS.md`, this file, `CONTRIBUTING.md`,
 `CODE-OF-CONDUCT.md`) describe process AS their end-state contract — workflow
-rules, AR ceremony, plan discipline — and are out of scope.
+rules, review nodes, plan discipline — and are out of scope.
 
 Within scope, four kinds of documentation, with strict separation:
 
-- **End-state docs** (`README.md`, `DOCS.md`, `types.ts` per module directory; a
-  container directory carries the README alone — § Directory Documentation
-  Convention): describe the **intended end state** of the package/module. What
-  it IS, not where the work CURRENTLY STANDS.
+- **End-state docs** (a folder's `README.md` and `DOCS.md` where it has them —
+  [§ Directory Documentation Convention](#directory-documentation-convention) —
+  and the types
+  [`conventions` § 2](./.claude/skills/conventions/codebase-conventions.md#2-type-location-convention)
+  places): describe the **intended end state** of the package/module. What it
+  IS, not where the work CURRENTLY STANDS.
   - Forbidden: status snapshots, migration-phase notes,
     `(under active development)`, `(will be deprecated)`, `(will be split)`,
     `implementation begins in phase X`, `we tried Y, then migrated to X`
@@ -282,9 +271,9 @@ Within scope, four kinds of documentation, with strict separation:
     in present tense.
 - **Plan files** (per-task scratchpad files; for the Claude Code workflow these
   live at `~/.claude/plans/*.md`, other tools use their own location): context,
-  scope, AR cycles, open questions, verification. Ephemeral; deleted or archived
-  when the task lands. May contain process narrative as long as it's pruned
-  aggressively
+  scope, review rounds, open questions, verification. Ephemeral; deleted or
+  archived when the task lands. May contain process narrative as long as it's
+  pruned aggressively
   ([HUMANS.md § Plan-clutter discipline](./HUMANS.md#plan-clutter-discipline)
   covers the pruning).
 - **Handoff files** (`*-HANDOFF.md` at repo or directory root,
@@ -294,7 +283,7 @@ Within scope, four kinds of documentation, with strict separation:
   scaffolding, deleted when their migration completes (git history retains
   them); they are never a durable source of truth — the end-state docs are.
 - **Git history** (commit messages, `git log`, PR descriptions): what was
-  changed and why, captured at commit time. AR-cycle history, rejected
+  changed and why, captured at commit time. Review history, rejected
   alternatives, prior attempts, "we tried Y before X" narratives — all go here.
   Not in `DOCS.md`.
 
@@ -441,10 +430,9 @@ is never split. Search on the opening token. Whether a tag's evidence is
 adequate is a reviewer's judgment, not a grep's.
 
 **Two rules for a claim that publishes its own command, both earned the
-expensive way** (adopted 2026-09-01 under AR-5's challenge; not separately
-ruled). A campaign that shipped four such commands got four wrong, each correct
-as reasoned and wrong as published, and every one was caught by running the
-artifact rather than by reading it.
+expensive way**. A campaign that shipped four such commands got four wrong, each
+correct as reasoned and wrong as published, and every one was caught by running
+the artifact rather than by reading it.
 
 1. **Derive the number by running the string you are publishing, extracted from
    the file after the file is written.** Not by running a command and then
@@ -472,17 +460,17 @@ pattern has one, and a search still misses. `tr '\n' ' ' | tr -s ' '` is the
 form. Measured on one phrase in this file, the three instruments returned 5, 7
 and 8; only the last is right.
 
-The four written surfaces where this is auditable are **plan files, AR reports,
-handoffs, and the repository's documents**. A commit body carries no tags, and
-chat is not required to carry them — the human's exemptions; chat is not
-auditable and never will be.
+The four written surfaces where this is auditable are **plan files, review
+reports, handoffs, and the repository's documents**. A commit body carries no
+tags, and chat is not required to carry them — the human's exemptions; chat is
+not auditable and never will be.
 
 ### Ruling provenance
 
-**A ruling is cited or it does not exist.** Before asserting that the human, an
-AR, or a prior decision settled anything, produce the record. The citation is
-the ruling's existence proof, not its footnote — a ruling you cannot locate in
-one command is one you are inventing. Say so and ask.
+**A ruling is cited or it does not exist.** Before asserting that the human, a
+review, or a prior decision settled anything, produce the record. The citation
+is the ruling's existence proof, not its footnote — a ruling you cannot locate
+in one command is one you are inventing. Say so and ask.
 
 Three cases, and **no new file**:
 
@@ -853,12 +841,6 @@ at the review nodes, and its AR-5 the full review
 
 ### Shared-worktree git mechanics
 
-> **Superseded for all work** in its quality-bar bullet where a function is
-> implemented by the one-shot cluster: there the bar is
-> [the `one-shot` skill § The quality bar](./.claude/skills/one-shot/SKILL.md#the-quality-bar)
-> — the function's own files, not the worker's directory — and the baselines
-> still go into every brief.
-
 Canonical for **every** agent and tool that commits here — every worktree here
 is shared: concurrent sessions stage into the shared tree's index, and a
 session's workers into its own agent worktree's. `AGENTS.md` points in and does
@@ -898,9 +880,13 @@ hooks, the merge gate, and the copies, none kept in step — is in
 - **Honest quality gates in a shared tree.** Capture the repo's foreign-debt
   baselines (typecheck error count and locations; failing test files) before
   starting, and — under fan-out — bake the numbers into every worker brief. The
-  bar: your own directory's test run fully green (show the three vitest summary
-  lines), and zero NEW failures outside the named baseline paths. Whole-repo
-  green is not the gate — peers hold deliberately-red tests mid-increment.
+  bar, for a function the one-shot cluster implements: the function's own files,
+  not the worker's directory
+  ([the `one-shot` skill § The quality bar](./.claude/skills/one-shot/SKILL.md#the-quality-bar)).
+  For other work: your own directory's test run fully green (show the three
+  vitest summary lines), and zero NEW failures outside the named baseline paths.
+  Whole-repo green is not the gate — peers hold deliberately-red tests
+  mid-increment.
 - **A review's changeset is a SHA list, not `baseline..HEAD`.** Foreign commits
   land between a campaign's own commits faster than any range survives — one
   wave measured 38, 44, 46 and 49 foreign commits behind the same baseline
@@ -936,14 +922,6 @@ npm run test:watch  # Run tests in watch mode
 
 ### 2. Making Changes
 
-> **Superseded for all work** in step 3, and in step 2's Phase 0 and — wherever
-> a function has a Phase 0 suite — Phase 1: `README.md` is a
-> [folder signal](./.claude/skills/conventions/codebase-conventions.md#folder-signals-and-the-index-door),
-> Phase 0 follows
-> [the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite),
-> and each function is implemented whole by
-> [the `one-shot` skill](./.claude/skills/one-shot/SKILL.md#the-cluster).
-
 All non-trivial changes follow
 [§ Incremental Development Workflow](#incremental-development-workflow) below.
 For quick reference:
@@ -953,8 +931,12 @@ For quick reference:
    create branches only through the worktree command or on the human's explicit
    instruction, and the human's launch prompt can keep a session directly on the
    shared tree's branch; see [AGENTS.md § Git Policy](./AGENTS.md#git-policy))
-2. Follow Phase 0 → Phase 1 (per increment) → Phase 2 (see below)
-3. Update `README.md` in affected directories
+2. Follow Phase 0, by its path
+   ([the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite))
+   → Phase 1 — each function with a Phase 0 suite implemented whole by
+   [the `one-shot` skill](./.claude/skills/one-shot/SKILL.md#the-cluster), any
+   other change per increment → Phase 2 (see below)
+3. Keep the `README.md` current in each affected directory that has one
 4. Run quality checks before each commit — scoped to what you changed, because
    repo-wide lint carries known debt under incremental burndown (CI runs
    `npm run lint` non-blocking for the same reason):
@@ -974,19 +956,15 @@ gate — restore it as the per-commit gate once the lint debt clears.
 
 ### 3. Conventions Checklist
 
-> **Superseded for all work** in its `types.ts`, `README.md` and `DOCS.md`
-> items: types go where
-> [`conventions` § 2. Type Location Convention](./.claude/skills/conventions/codebase-conventions.md#2-type-location-convention)
-> puts them, and `README.md` and `DOCS.md` are
-> [folder signals](./.claude/skills/conventions/codebase-conventions.md#folder-signals-and-the-index-door).
-
 - [ ] Named function/const, then `export default` at bottom
 - [ ] Direct imports from source files (no barrels), always with `.js` extension
 - [ ] Named `function` declarations (arrows only for inline callbacks)
 - [ ] No `this` keyword, no mutable closures
 - [ ] Default empty object `= {}` on all destructured parameters
 - [ ] Verb-first naming; predicates prefixed with `is`/`has`/`can`/`should`
-- [ ] Types added to module's `types.ts`; prefer `type` over `interface`
+- [ ] Types where
+      [`conventions` § 2](./.claude/skills/conventions/codebase-conventions.md#2-type-location-convention)
+      puts them; prefer `type` over `interface`
 - [ ] Tests in `tests/` subdirectory (not alongside source files), `.test.ts`
       suffix (or `.test.tsx` for React component tests)
 - [ ] Tests written in ZOMBIES order; suite is triangulated (no single test
@@ -997,11 +975,13 @@ gate — restore it as the per-commit gate once the lint debt clears.
       `cloneAndFreeze` for external)
 - [ ] Throw on invalid input at boundaries; fail fast for critical errors
 - [ ] Errors handled gracefully past the boundary check
-- [ ] `README.md` exists and is current in every modified directory
+- [ ] `README.md` current in every modified directory that has one
 - [ ] Phase 0 step 0.2 discharged and recorded: the commit body carries the
       work-routing settings line, and at any `twin-doc` other than `none` every
       named twin document exists and is current
-- [ ] `DOCS.md` written (new module) or updated (structural change); reflects
+- [ ] `DOCS.md`, where one is owed, written at step 0.3 (new module) or updated
+      on a structural change, with the human's approval
+      ([AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy)); reflects
       actual implementation phases and constraints
 - [ ] JSDoc/TSDoc on public functions; `@remarks` for consumer-facing "why"
 - [ ] Every module doc or code file the change touched carries no task reference
@@ -1527,7 +1507,7 @@ npm run typecheck      # TypeScript
 npm run format         # Prettier
 
 # Run all checks at once
-npm run validate       # typecheck + governance check + hook tests + format check + test + lint
+npm run validate       # typecheck + governance check + hook tests + format check + test + lint (not typecheck:scripts)
 ```
 
 Per-file checkpoints — the compound script does not forward file arguments, so
@@ -1591,11 +1571,8 @@ All TypeScript strict checks are enabled. Run `npm run typecheck` to verify.
 The conventions no lint rule checks are listed in
 [the `conventions` skill § What lint enforces, and where](./.claude/skills/conventions/SKILL.md#what-lint-enforces-and-where);
 these particular rules require human code review — ESLint cannot check them. One
-more, not a code convention: `README.md` updated in every modified directory
-([Conventions Checklist](#3-conventions-checklist)) — superseded for all work: a
-`README.md` is a
-[folder signal](./.claude/skills/conventions/codebase-conventions.md#folder-signals-and-the-index-door),
-kept current where the folder has one.
+more, not a code convention: `README.md` kept current in every modified
+directory that has one ([Conventions Checklist](#3-conventions-checklist)).
 
 ### Teaching Moments for Linting Errors
 

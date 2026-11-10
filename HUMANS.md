@@ -311,8 +311,8 @@ flowchart TD
   concern, then continue; stop and bring it to you.
 - **Review node, checklist, AR-1 to AR-5** — a review node is a point where a
   fresh reviewer reads one kind of artifact against its checklist (1 README and
-  twins … 8 the full review); AR-1 to AR-4 are the older names of checklists 1
-  to 4, AR-5 of the full review.
+  twins … 8 the full review); in older commits and handoffs, AR-1 to AR-4 name
+  checklists 1 to 4, and AR-5 the full review.
 - **Twin document** — a written model the work owes: `machine` (a document
   beside the README), `user` (a `ux/` directory) or `data` (a document, or a
   section of the README when small); `twin-doc: none`, the usual answer, owes
@@ -408,15 +408,14 @@ reinterpretations do not ("let's just go" is not "skip plan mode").
 - **"skip plan mode"** — straight to execution.
 - **"skip alignment check"** — the alignment checkpoint from
   `~/.claude/CLAUDE.md`.
-- **"skip AR-3 this increment, my call"** (or AR-1, 2, 4, 5) — one review off.
-  AR-1 to AR-4 now run as the review nodes and checklists 1 to 4, AR-5 as the
-  full review
+- **"skip checklist 3 this increment, my call"** (or any checklist, or the full
+  review) — one review off
   ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
-  nothing mechanical catches a skipped full review, so catch yourself.
+  nothing mechanical catches a skipped full review, so catch yourself (S4b-R549,
+  under [› adversarial-review](#adversarial-review)).
 - **A dial phrase** — **"tests: examples this campaign, my call"**, **"review:
   sonnet this increment, my call"**, **"batch: wave this slice, my call"**: a
-  dial set leaner than its default, for a scope you name. `ceremony` is retired;
-  the dials replace it.
+  dial set leaner than its default, for a scope you name.
 - **"override and proceed"** — you acknowledge a flagged risk.
 - **"trivial fix mode"** — a typo, lint or format fix in one file with no
   public-API surface; it does not apply to a public type, an exported signature,
@@ -719,12 +718,13 @@ that changes a step fixes the map with it — a map nobody checks drifts: S4b-R3
 S4b-R499 "Ask in the batch, no lists (Recommended)". Checklist 6's rule
 amendment alone in its commit gives way where the plan you approved groups
 several rulings from one ask batch: S4b-R507 "Plan approval ruled it
-(Recommended)". Yours: a PAUSE; the `review`, `security` and `batch-review`
-dials. The rest stands as written — the trigger's lists of paths, keys, sinks
-and sources, and the gaps it leaves; the fix-round and fix-only boundaries; the
-review line's and the `signal:` line's forms; the sweep's other items beyond the
-five ruled; a split review's merge order: S4b-R517 "Rule all as written
-(Recommended)".
+(Recommended)". The override phrase names a checklist or the full review:
+S4b-R549 "All as recommended (Recommended)". Yours: a PAUSE; the `review`,
+`security` and `batch-review` dials. The rest stands as written — the trigger's
+lists of paths, keys, sinks and sources, and the gaps it leaves; the fix-round
+and fix-only boundaries; the review line's and the `signal:` line's forms; the
+sweep's other items beyond the five ruled; a split review's merge order:
+S4b-R517 "Rule all as written (Recommended)".
 
 ### reviewer
 

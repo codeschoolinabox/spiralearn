@@ -69,7 +69,12 @@ CORRECTED_FORM = (
 
 def normalize(command):
     """Join backslash-newline continuations, then turn every UNQUOTED newline
-    into a `;` separator so the lexer sees one line. A quote-state scan keeps
+    into a ` ; ` separator so the lexer sees one line. The spaces keep it its
+    own token: the lexer joins adjacent punctuation, so a bare `;` beside
+    another operator character — a line ending in `&&`, `|`, `;` or `)`, a
+    blank line, or a next line opening with `(` — would lex as one unknown
+    token (`&&;`, `;;`, `;(`), and the line would join its neighbour's
+    segment. A quote-state scan keeps
     newlines inside quoted strings intact — the quoted multi-line message
     stays one token. Textual, quoted content included for the continuation
     join — accepted lossiness (DOCS.md)."""
@@ -88,7 +93,7 @@ def normalize(command):
             if char in ("'", '"'):
                 state = char
             elif char == "\n":
-                char = ";"
+                char = " ; "
         elif state == '"':
             if char == "\\" and i + 1 < len(joined):
                 out.append(char)

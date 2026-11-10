@@ -80,6 +80,16 @@ DENY = [
     ("(git commit -m 'x')", "pathspec"),
     # unquoted newline is a segment boundary
     ("git status\ngit commit -m 'x'", "pathspec"),
+    # ...after a line that ends in an operator, after a blank line, and
+    # before a line that opens with `(` too: the separator must not fuse
+    # with a neighbouring operator into one unknown token (`&&;`, `;;`, `;(`)
+    ("git status &&\ngit commit -m 'x'", "pathspec"),
+    ("git status;\ngit stash", "git-stash"),
+    ("git status |\ngit commit -m 'x'", "pathspec"),
+    ("(git status)\ngit add -A", "index-sweep"),
+    ("git status\n\ngit stash", "git-stash"),
+    ("git status &&\n\ngit stash", "git-stash"),
+    ("git status\n(git stash)", "git-stash"),
     # a violation split across a backslash continuation still denies
     ("git commit -a \\\n  -m 'x' -- src/", "-a"),
     # bash concatenates a continuation with NO separator:
@@ -599,7 +609,8 @@ ALLOW_ROWS = [
     "git worktree list",
     "git worktree add .worktrees/b -b b",
     "git worktree prune",
-    # the token is exactly `remove`: a branch or path that merely starts with it
+    # the token is exactly `remove`: a branch or path that merely starts with
+    # it passes
     "git worktree add .worktrees/remove-old -b remove-old",
     "npm run worktree:remove -- b",
     "node scripts/remove-worktree.mjs b",

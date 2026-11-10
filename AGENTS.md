@@ -110,12 +110,12 @@ encouragement. They cannot be overridden by momentum.
    checkpoint is droppable. Pushing remains human-gated
    ([§ Git Policy](#git-policy)). The Phase-0 human review gate fires as
    [the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)
-   says: always on path A, on path B when a contract changed, a reading was
-   listed or a twin answer came late, and never on the lite path. Under
-   orchestrated fan-out ([§ Orchestrated delegation](#orchestrated-delegation))
-   each worker's commits are still announced individually for audit (full SHA +
-   message); the orchestrator only orders the ledger per-subtree — presentation,
-   not aggregation — and the safe revert unit is the subtree. Message format in
+   says: always on path A, on path B when its step 6 says, and never on the lite
+   path. Under orchestrated fan-out
+   ([§ Orchestrated delegation](#orchestrated-delegation)) each worker's commits
+   are still announced individually for audit (full SHA + message); the
+   orchestrator only orders the ledger per-subtree — presentation, not
+   aggregation — and the safe revert unit is the subtree. Message format in
    [the `commit` skill](./.claude/skills/commit/SKILL.md#messages-and-bodies).
 6. **Plans are execution checklists, not references** — every plan document
    explicitly lists every required workflow step: Phase 0 DDD steps, every
@@ -436,9 +436,12 @@ Commits are autonomous and announced; pushing is prompted:
 
 - After Phase 0: commit
   `docs: establish [module] domain model and architectural sketch`, announce the
-  SHA, and stop at the Phase-0 → Phase-1 human review gate (unchanged).
-- After each passing TDD cycle: commit
-  `add: [behavior this increment implements]` and announce the SHA.
+  SHA, and stop at the human gate where the path has one
+  ([the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)).
+- After each passing TDD cycle of a code change outside Phase 0, and once for
+  each function with a Phase 0 suite
+  ([the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)):
+  commit `add: [behavior this commit implements]` and announce the SHA.
 - After the last increment: the branch merged and cleaned up as **Merging and
   cleanup** gives, then "Sprint complete — ready to push `<base>`" — the push
   itself stays with the human.

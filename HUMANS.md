@@ -349,10 +349,10 @@ flowchart TD
   beside the scoped one, yours to take, and on any work whenever you ask for
   one; silence takes the scoped version.
 - **Your gate** after Phase 0: always on path A; on path B when its step 6 fires
-  — a contract changed, a reading listed, a twin answer late; never on the lite
-  path. You read the README, any DOCS, the types and stubs, the DAG of slices
-  and the brief template — approving the types is approving what runs in
-  parallel.
+  ([`phase-0` § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite));
+  never on the lite path. You read the README, any DOCS, the types and stubs,
+  the DAG of slices and the brief template — approving the types is approving
+  what runs in parallel.
 - **What stops work until you answer:** a reviewer's PAUSE; a FLAG — a
   user-visible change you marked `🔍 human`, or whose observation the agent
   cannot name, take, see or judge, or the plan never named, a test that adds to

@@ -1,13 +1,12 @@
 # Developer Guide
 
 Internal architecture, conventions, and implementation details for contributors.
-This file had one companion reference file, DEV-READABILITY-PATTERNS.md, now
-removed; its worked examples live in the `conventions` skill
+Worked readability examples live in the `conventions` skill
 ([readability.md](./.claude/skills/conventions/readability.md)). A section earns
 its own `DEV-*.md` companion only when it is ≥150 lines, dominated by worked
 before/after code examples (not a rules list), and already headline-summarized
-in every governance file that cites it (so no citation loses its target) — that
-file was the only example; don't split further without meeting that bar.
+in every governance file that cites it (so no citation loses its target); don't
+split without meeting that bar.
 
 ## Table of Contents
 
@@ -190,7 +189,8 @@ owes one, else the README's no-DOCS line, and the lite path writes neither
   ([its rules](./.claude/skills/phase-0/docs-sketch.md#data-flow-diagram)) for
   this directory's abstraction level. It is NOT an API reference — JSDoc handles
   that. Hand-maintained: fix it or delete it if it goes stale — a stale passage,
-  that is; the file a module has counts as owed
+  that is, and either takes the human's approval, as every update to an owed
+  `DOCS.md` does; the file a module has counts as owed
   ([§ 0.3](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests))
   and stays unless the human rules it no longer owed
   ([AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy)).
@@ -595,11 +595,11 @@ any directory that holds code: under `src/`, `scripts/`, `eslint-rules/` and
 `.claude/hooks/`, and the repository root's `README.md` — and all code, its
 comments and test titles included (JSDoc, line and block comments, `#` comments,
 `describe` and `it` names), say the way things are and why that is the right
-choice. They name no task: no review or finding (`AR-5 BLOCKER 1`), no ruling,
-ruling id or ruling date (`(human ruling …)`, `R-8`), no campaign, increment,
-wave, ledger row, plan or handoff. That history is not kept, but for a commit
-made before `9487853f`, in its body: in a module's docs or code it is bloat and
-a drift risk.
+choice. They name no task: no review or finding (`full review BLOCKER 1`), no
+ruling, ruling id or ruling date (`(human ruling …)`, `R-8`), no campaign,
+increment, wave, ledger row, plan or handoff. That history is not kept, but for
+a commit made before `9487853f`, in its body: in a module's docs or code it is
+bloat and a drift risk.
 
 The rule binds **on touch, per file**: a commit that changes such a file's
 content — a fix, a link or import re-point, a reflow — leaves the whole file
@@ -1056,17 +1056,17 @@ planted.
 
 #### Fake It (Till You Make It)
 
-> **Superseded wherever a function has a Phase 0 suite** as a move, since that
-> suite is whole before the code is written
-> ([the `one-shot` skill](./.claude/skills/one-shot/SKILL.md#the-cluster)); a
-> hardcoded value that passes it is still the residue
-> [checklist 4](./.claude/skills/adversarial-review/checklists.md#4-code) looks
-> for.
-
-**Fake It** means returning a hardcoded value to pass the first test. It is a
-legitimate and intentional TDD move — not a shortcut. It gives you a Red → Green
-cycle with near-zero implementation risk, confirming the test harness works
-before writing real logic.
+**Fake It** means returning a hardcoded value to pass a function's first test in
+a code change outside Phase 0, where tests are written one at a time
+([§ Phase 1](#phase-1-tdd-implementation)). It is a legitimate and intentional
+TDD move — not a shortcut. It gives you a Red → Green cycle with near-zero
+implementation risk, confirming the test harness works before writing real
+logic. A function with a Phase 0 suite has that suite whole before its code is
+written
+([the `one-shot` skill](./.claude/skills/one-shot/SKILL.md#the-cluster)), so
+Fake It is no move there; a hardcoded value that passes such a suite is the
+residue [checklist 4](./.claude/skills/adversarial-review/checklists.md#4-code)
+looks for.
 
 **Fake It has an expiry date**: it expires when the second test is written. The
 second test must be written to make the hardcoded value fail. If it doesn't — if
@@ -1083,17 +1083,12 @@ cause of hardcoded magic values in otherwise-passing implementations.
 
 ## Incremental Development Workflow
 
-> **Superseded wherever a function has a Phase 0 suite** in one unit test as one
-> increment, and wherever the sections below restate it —
-> [§ Atomic Commits](#atomic-commits)' one TDD cycle per commit and the first
-> two bullets of [§ What NOT to Do](#what-not-to-do): such a function is
-> implemented whole against that suite instead, and committed once —
-> [the `one-shot` skill](./.claude/skills/one-shot/SKILL.md#the-cluster); a
-> change outside Phase 0 — a trivial fix, or a correction inside an existing
-> contract — still follows this section.
-
-All development uses TDD with atomic increments. One unit test = one increment
-of work.
+A code change outside Phase 0
+([the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite))
+uses TDD with atomic increments: one unit test = one increment of work. A
+function with a Phase 0 suite is implemented whole against that suite instead,
+and committed once
+([the `one-shot` skill](./.claude/skills/one-shot/SKILL.md#the-cluster)).
 
 ### Phase 0: Documentation Specification (before any code)
 
@@ -1102,31 +1097,21 @@ In
 
 ### Phase 1: TDD Implementation
 
-> **Superseded wherever a function has a Phase 0 suite** by
-> [the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster):
-> a fresh worker implements such a function whole against that suite; a change
-> outside Phase 0 — a trivial fix, or a correction inside an existing contract —
-> still follows this section. Step 9's two-tier autonomy still binds: an
-> inter-file trigger is the worker's FLAG
-> ([§ Reports](./.claude/skills/one-shot/SKILL.md#reports)), and growth fires no
-> new-domain-file trigger while its entry keeps the signature its DOCS — or,
-> where none is owed, its stub — gives
-> ([§ Growth](./.claude/skills/one-shot/SKILL.md#growth)).
-
-For each behavioral increment:
+For each behavioral increment of a code change outside Phase 0 (a function with
+a Phase 0 suite is implemented whole against that suite by a fresh worker
+instead —
+[the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)):
 
 1. **JSDoc/TSDoc** — document the behavioral contract (with `@remarks` for
    consumer-facing "why")
 2. **Stub function** — create function with stub body
 3. **Placeholder types** — `any`/`unknown` to unblock; tighten later
 4. **Lint checkpoint 1** — `npx eslint <new-file>`. Fix violations.
-5. **Unit test** — bring ONE failing test live, in ZOMBIES order. Where 0.3
-   committed the suite skipped, this is an **un-skip**, one at a time; where
-   there is no suite yet, write the test. Either way exactly one test goes red
-   per increment. Start with the degenerate case (Zero) if this is the first for
-   this function. Then ask: _could this be passed by returning a hardcoded
-   value?_ If yes, note what the second test will be — the one that makes
-   hardcoding impossible — before moving on.
+5. **Unit test** — write ONE failing test, in ZOMBIES order; exactly one test
+   goes red per increment. Start with the degenerate case (Zero) if this is the
+   first for this function. Then ask: _could this be passed by returning a
+   hardcoded value?_ If yes, note what the second test will be — the one that
+   makes hardcoding impossible — before moving on.
 
 6. **Lint checkpoint 2** — `npx eslint <test-file>`. Fix violations.
 7. **Implement** — minimal code to pass the test (Red → Green). **Fake It is
@@ -1189,7 +1174,10 @@ For each behavioral increment:
      freely. Ephemeral Mermaid reasoning is fine, not committed.
    - **Inter-file data flow**: flag to the user before proceeding if any trigger
      of [AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy) fires —
-     its triggers, its extraction rule and the DOCS contract live there.
+     its triggers, its extraction rule and the DOCS contract live there. Inside
+     a one-shot cluster the same triggers bind the worker: one that fires is its
+     FLAG
+     ([the `one-shot` skill § Reports](./.claude/skills/one-shot/SKILL.md#reports)).
 
 10. **Lint checkpoint 4** — final `npx eslint` on modified files (plus
     `npx markdownlint-cli2` for any modified `.md`). Should be clean.
@@ -1215,19 +1203,19 @@ For each behavioral increment:
 
 #### Sandbox Checkpoints — user-observable features
 
-> **Superseded wherever a function has a Phase 0 suite** in its step inside the
-> cycle and its redirect policy: a user-visible change is the worker's FLAG
-> ([the `one-shot` skill § Reports](./.claude/skills/one-shot/SKILL.md#reports)),
-> observed and recorded by the orchestrator before step 9 of
-> [its cluster](./.claude/skills/one-shot/SKILL.md#the-cluster), and put to the
-> human as that section gives.
-
 Tests verify behavioral correctness; only a human eye at a running dev server
 catches layout shift, flicker, focus behavior, keyboard feel, accessibility
-regressions, and visual polish. **When a TDD increment adds a user-observable
-change** (a new UI element, a new button, a new behavior visible in the
-browser), a **🔍 Sandbox checkpoint** step is inserted into the cycle **between
-step g (quality checks green) and step h (the commit's own review)**.
+regressions, and visual polish. **When a TDD increment of a code change outside
+Phase 0 adds a user-observable change** (a new UI element, a new button, a new
+behavior visible in the browser), a **🔍 Sandbox checkpoint** step is inserted
+into its cycle **between step g (quality checks green) and step h (the commit's
+own review)**; the cycle below, the checkpoint's steps and its redirect policy
+apply to such an increment. Inside a one-shot cluster, a user-visible change is
+the worker's FLAG
+([the `one-shot` skill § Reports](./.claude/skills/one-shot/SKILL.md#reports)),
+observed and recorded by the orchestrator before step 9 of
+[its cluster](./.claude/skills/one-shot/SKILL.md#the-cluster), and put to the
+human as that section gives.
 
 The cycle becomes:
 
@@ -1324,9 +1312,11 @@ shorter, older shape of the same thing.
 
 ### Atomic Commits
 
-Each passing TDD cycle = one atomic commit:
+Each passing TDD cycle of a code change outside Phase 0 = one atomic commit; a
+function with a Phase 0 suite is committed once, whole
+([the `one-shot` skill](./.claude/skills/one-shot/SKILL.md#the-cluster)):
 
-- One behavior per commit
+- One behavior or milestone per commit
 - Descriptive message: `add: createConfig expands boolean shorthand`
 - Commits go to the session's own branch, in its worktree, and reach the base
   through the merge gate — or directly to the shared tree's branch where the
@@ -1340,8 +1330,9 @@ Each passing TDD cycle = one atomic commit:
 
 ### What NOT to Do
 
-- No implementing multiple behaviors before testing
-- No skipping the refactor step
+- In a code change outside Phase 0, no implementing multiple behaviors before
+  testing
+- In a code change outside Phase 0, no skipping the refactor step
 - No skipping doc updates ("I'll do it at the end")
 - Each edit should do exactly one thing
 - **No full implementations in plans** — plans describe BEHAVIOR and INTENT, not
@@ -1685,16 +1676,14 @@ When the region list changes:
 
 ## Code Quality Anti-Patterns
 
-> **Superseded wherever a function has a Phase 0 suite** in its step-12 cadence:
-> a function's self-review is the worker's own run of
-> [checklist 4](./.claude/skills/adversarial-review/checklists.md#4-code) at
-> step 9 of
-> [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster).
-
 The self-review anti-pattern table and pre-proposal checklist live in
 [the `conventions` skill's self-review.md](./.claude/skills/conventions/self-review.md),
-where they fire at step 12 of every change outside Phase 0 — one canonical copy,
-not duplicated here.
+where they fire at step 12 of every code change outside Phase 0 — one canonical
+copy, not duplicated here. For a function with a Phase 0 suite, the self-review
+is the worker's own run of
+[checklist 4](./.claude/skills/adversarial-review/checklists.md#4-code) at step
+9 of
+[the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster).
 
 ## VS Code Setup
 

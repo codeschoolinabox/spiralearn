@@ -69,14 +69,13 @@ reproducible blanking and shuffling.
 | `ABBREVIATION_NAMES`   | `abbreviation-names.ts`     | TRANSPORT, then corrected (2026-10-26): now a frozen null-prototype record, as `SPECIAL_FORMS` is, so a leaf spelled `constructor` is a miss rather than an inherited member — the bench's plain object leaked one through `displayLeaf`                                                                                                                      |
 
 **Eighteen files, one export each, against the bench's two.** RE-AUTHOR of the
-file layout, not of any behaviour.
-[DEV.md § Directory Structure](../../../../../../../DEV.md#directory-structure)
-requires one concept per file named after its default export, and named exports
-are banned outside the package entry point. The handoff proposed ten grouped
-modules; three of them (`paths` · `cons` · `translate-path`) would have carried
-three or four co-equal named exports each, which this repo's lint configuration
-rejects outright. The cohesion argument the grouping was defending is preserved
-by the **directory**, and said so in the README.
+file layout, not of any behaviour. DEV.md § Directory Structure (as it read
+then) requires one concept per file named after its default export, and named
+exports are banned outside the package entry point. The handoff proposed ten
+grouped modules; three of them (`paths` · `cons` · `translate-path`) would have
+carried three or four co-equal named exports each, which this repo's lint
+configuration rejects outright. The cohesion argument the grouping was defending
+is preserved by the **directory**, and said so in the README.
 
 ## The types
 

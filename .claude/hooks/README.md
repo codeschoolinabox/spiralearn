@@ -37,7 +37,7 @@ sketch amendments to DOCS.md — at their own gates, under their own reviews.
 - **command** — the raw Bash command string carried by the payload.
 - **segment** — a run of tokens between shell-operator tokens (`&&`, `||`, `;`,
   `|`, `&`, `(`, `)`, `{`, `}`, newline), obtained from one whole-command lex —
-  where adjacent operator characters fuse into one token, and a run that is not
+  where adjacent `;()<>|&` characters fuse into one token, and a run that is not
   exactly one of these splits nothing (`|&`, an unspaced `;(`; a known
   limitation, pinned in the tests). When the whole command cannot be lexed, a
   raw-string split on those operators is the fallback, and its pieces are judged

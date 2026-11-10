@@ -142,7 +142,6 @@ ALLOW = [
 ]
 
 # -i/--include commits everything already staged beside the named paths.
-# Unwired until the implementation: see SKIPPED below.
 DENY_INCLUDE = [
     (
         "git commit -i -m x -- a.md",
@@ -161,6 +160,8 @@ DENY_INCLUDE = [
     # aggregation with the rule's other reasons
     ("git commit -i -m x", ("-i/--include", "pathspec")),
     ("git commit -i -a -m x -- a.md", ("-i/--include", "-a/--all")),
+    # the reason names the peer's files and the merge rule it points at
+    ("git commit -i -m x -- a.md b.md", ("a peer's", "AGENTS.md § Git Policy")),
 ]
 
 ALLOW_INCLUDE = [
@@ -174,8 +175,14 @@ ALLOW_INCLUDE = [
     "git commit -o -m x -- a.md",
     # after `--` everything is a path
     "git commit -m x -- -i",
+    "git commit -m x -- --include",
+    # git rejects --i and --in as ambiguous with --interactive
+    "git commit --in -m x -- a.md",
     "git commit -m 'never git commit -i' -- a.md",
 ]
+
+DENY += DENY_INCLUDE
+ALLOW += ALLOW_INCLUDE
 
 # --- eslint-autofix rule ----------------------------------------------------
 
@@ -601,7 +608,6 @@ ALLOW_ROWS = [
 ]
 
 SKIPPED = {
-    "-i/--include": len(DENY_INCLUDE) + len(ALLOW_INCLUDE),
     "the three rows": len(DENY_ROWS) + len(ALLOW_ROWS),
 }  # each unit drops its entry when it wires its lists
 

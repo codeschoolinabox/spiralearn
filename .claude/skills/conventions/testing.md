@@ -177,9 +177,8 @@ it.each([
 ### No Comments in Tests
 
 Test names and describe blocks are executable documentation. Two sanctioned
-exceptions; a `PINNED(<the rule>)` comment, `//` or `#`, left from a retired
-convention ([DEV.md § Pinned expectations](../../../DEV.md#pinned-expectations))
-is let stand, and is no finding — the human's rule:
+exceptions; a comment left in a test from a retired convention is let stand, and
+is no finding — the human's rule:
 
 - **A hazard-context header** — a module-scope header comment placed above the
   construct it explains (the mock, the guard, the `describe`), on a test file

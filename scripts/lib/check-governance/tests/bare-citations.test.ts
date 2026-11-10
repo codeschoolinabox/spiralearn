@@ -103,7 +103,7 @@ describe('checkBareCitations', () => {
 						{
 							path: 'HUMANS.md',
 							line: 1487,
-							citedText: 'Phase 1 with its AR-3 and AR-4',
+							citedText: 'Phase 1 with its step 9 and step 12',
 							citedPath: 'DEV.md',
 							citedBy: 'reference',
 						},

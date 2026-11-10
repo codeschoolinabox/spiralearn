@@ -15,7 +15,7 @@ describe('isCorpusPath', () => {
 
 	it.each([
 		'.claude/README.md',
-		'.claude/agents/ar-1.md',
+		'.claude/agents/critic.md',
 		'.claude/skills/aran-weaving/SKILL.md',
 	])('accepts dot-claude markdown at any depth: %s', (path) => {
 		expect(isCorpusPath(path)).toBe(true);

@@ -292,12 +292,12 @@ describe('checkRoster', () => {
 		});
 
 		it('reports a reviewer file whose name is not reviewer', () => {
-			const reviewer = agentDoc('reviewer', 'name: ar-5\ntools: Read, Bash');
+			const reviewer = agentDoc('reviewer', 'name: critic\ntools: Read, Bash');
 			expect(checkRoster([reviewer])).toEqual([
 				expect.objectContaining({
 					path: '.claude/agents/reviewer.md',
 					line: 2,
-					message: expect.stringContaining('ar-5'),
+					message: expect.stringContaining('critic'),
 				}),
 			]);
 		});
@@ -318,7 +318,7 @@ describe('checkRoster', () => {
 		it('reports both a reviewer’s wrong name and its pin', () => {
 			const reviewer = agentDoc(
 				'reviewer',
-				'name: ar-5\nmodel: opus\ntools: Read, Bash',
+				'name: critic\nmodel: opus\ntools: Read, Bash',
 			);
 			expect(checkRoster([reviewer])).toEqual([
 				expect.objectContaining({
@@ -576,7 +576,7 @@ describe('checkRoster', () => {
 		it('accepts a name of digits, letters and hyphens equal to its stem', () => {
 			const docs = [
 				agentDoc('reviewer', 'name: reviewer\ntools: Read, Bash'),
-				agentDoc('0-ar-5', 'name: 0-ar-5\ntools: Read'),
+				agentDoc('0-critic-5', 'name: 0-critic-5\ntools: Read'),
 			];
 			expect(checkRoster(docs)).toEqual([]);
 		});
@@ -680,7 +680,7 @@ describe('checkRoster', () => {
 				parseDocument({
 					path: 'DEV.md',
 					content:
-						'### Sub-model dispatch\n\n| AR | What | Model |\n| --- | --- | --- |\n| AR-1 (Design) | Drift | `opus` |\n',
+						'### Sub-model dispatch\n\n| Review | What | Model |\n| --- | --- | --- |\n| checklist 1 | Drift | `opus` |\n',
 				}),
 				agentDoc('reviewer', 'name: reviewer\ntools: Read, Bash'),
 			];

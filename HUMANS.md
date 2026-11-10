@@ -797,12 +797,13 @@ The [conventions](./.claude/skills/conventions/SKILL.md) help an agent write
 correct code on the first attempt — complete types, predictable filenames, one
 file anatomy, no task references in module docs or code ("bloat and
 drift-risks"), one test file per kind of test so it is "easy to detect which
-level was used". PINNED markers are retired, a leftover an ordinary comment
-(your rule, S4b-R338 "retire pinned? its something you grew obsessed with and I
-think it sucked tokens and review spins and questions to me without actually
-adding much value. we're looking for fast and good enough"). Yours: convention
-findings surface in reviews. Not yet ruled: a plain shape bans only `Map`, `Set`
-and `Date`; migrating on touch per file; a property file's shape.
+level was used". A comment left in a test from a retired convention is an
+ordinary comment (your rule, S4b-R337 "Drop the guarantee" and S4b-R338 "retire
+pinned? its something you grew obsessed with and I think it sucked tokens and
+review spins and questions to me without actually adding much value. we're
+looking for fast and good enough"). Yours: convention findings surface in
+reviews. Not yet ruled: a plain shape bans only `Map`, `Set` and `Date`;
+migrating on touch per file; a property file's shape.
 
 ### phase-0
 
@@ -1078,8 +1079,6 @@ written (Recommended)".
   touching them, the tips pasted as SHAs, never refs, and the ledger's lower
   bound; a mid-branch handoff naming `<wt>`, the branch, the base and make's
   base tip: S4b-R517 "Rule all as written (Recommended)".
-- [DEV.md § Pinned expectations](./DEV.md#pinned-expectations): retired, your
-  rule, S4b-R337 "Drop the guarantee" and S4b-R338 (under › conventions).
 
 ---
 

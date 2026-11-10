@@ -1035,13 +1035,6 @@ gate — restore it as the per-commit gate once the lint debt clears.
 
 [`conventions` § Assertions that pass without asserting](./.claude/skills/conventions/testing.md#assertions-that-pass-without-asserting).
 
-#### Pinned expectations
-
-Retired — the human's rule. A `// PINNED(<the rule>)` or `# PINNED(<the rule>)`
-comment left in a test is an ordinary comment: nothing reads, counts or guards
-it, no commit owes a sign-off line for removing or inverting one, and none is
-planted.
-
 #### Triangulation
 
 [`phase-0` § Triangulation](./.claude/skills/phase-0/SKILL.md#triangulation).

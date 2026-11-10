@@ -535,7 +535,6 @@ DENY += DENY_BYPASS
 ALLOW += ALLOW_BYPASS
 
 # --- merge-no-commit, worktree-remove and hook-bypass's merge row -----------
-# Unwired until the implementation: see SKIPPED below.
 
 # the commit skill's merge gate, filled in: it must pass
 MERGE_GATE = """{ test "$(git symbolic-ref HEAD)" = 'refs/heads/main' || { echo 'gate: not on the base' >&2; false; }; } &&
@@ -591,11 +590,17 @@ ALLOW_ROWS = [
     "git merge --no-verify-signatures topic",
     "git merge --verify topic",
     "git merge -n topic",
+    # --no-verify is matched exactly, and --no-commit's abbreviations stop at
+    # --no-com: git rejects --no-veri and --no-co as ambiguous, so they never merge
+    "git merge --no-veri topic",
+    "git merge --no-co topic",
     "git merge-base --is-ancestor a b",
     # the other worktree verbs, and the sanctioned remove command
     "git worktree list",
     "git worktree add .worktrees/b -b b",
     "git worktree prune",
+    # the token is exactly `remove`: a branch or path that merely starts with it
+    "git worktree add .worktrees/remove-old -b remove-old",
     "npm run worktree:remove -- b",
     "node scripts/remove-worktree.mjs b",
     # prose and quoted mentions are not invocations
@@ -607,9 +612,8 @@ ALLOW_ROWS = [
     "git pull --no-verify origin main",
 ]
 
-SKIPPED = {
-    "the three rows": len(DENY_ROWS) + len(ALLOW_ROWS),
-}  # each unit drops its entry when it wires its lists
+DENY += DENY_ROWS
+ALLOW += ALLOW_ROWS
 
 # --- invisible-character rule ----------------------------------------------
 # Every hostile character is built with chr(): a typed backslash-u escape
@@ -864,11 +868,6 @@ print(
     f"deny cases: {len(DENY)}  allow cases: {len(ALLOW)}  "
     f"malformed cases: {len(MALFORMED)}"
 )
-if SKIPPED:
-    print(
-        f"skipped: {sum(SKIPPED.values())} ({', '.join(SKIPPED)}, unwired until "
-        "implemented)"
-    )
 if failures:
     print(f"FAILURES ({len(failures)}):")
     for failure in failures:

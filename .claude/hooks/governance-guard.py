@@ -392,6 +392,48 @@ FLAG_ROWS = [
             "`npm run lint:md`; fixes by hand."
         ),
     },
+    {
+        "name": "merge-no-commit",
+        "invocations": {"git"},
+        "subcommands": {"merge"},
+        "flags": ("--no-commit", "--no-commi", "--no-comm", "--no-com"),
+        "prefix": False,
+        "reason": (
+            "git merge --no-commit stops before the merge commit and leaves "
+            "the merge in the index, where a pathspec commit is refused until "
+            "the merge is finished or aborted — and finishing it skips the "
+            "merge gate's checks. A merge here is one `git merge --no-ff` "
+            "that commits (the commit skill § Shared-worktree commit form)."
+        ),
+    },
+    {
+        "name": "worktree-remove",
+        "invocations": {"git"},
+        "subcommands": {"worktree"},
+        "flags": ("remove",),
+        "prefix": False,
+        "reason": (
+            "git worktree remove deletes a worktree's directory, its ignored "
+            "files with it, and with --force a dirty one's uncommitted work "
+            "too; nothing in the command tells your merged worktree from a "
+            "peer's. Remove your own merged, clean worktree through `npm run "
+            "worktree:remove -- <branch>`, which never forces; another "
+            "session's worktree is never yours to remove."
+        ),
+    },
+    {
+        "name": "hook-bypass",
+        "invocations": {"git"},
+        "subcommands": {"merge"},
+        "flags": ("--no-verify",),
+        "prefix": False,
+        "reason": (
+            "git merge --no-verify skips the pre-merge-commit hook, the "
+            "checks a merge commits behind. Run the same merge without the "
+            "flag, through the hooks (the commit skill § Shared-worktree "
+            "commit form)."
+        ),
+    },
 ]
 
 

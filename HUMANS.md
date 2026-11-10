@@ -779,7 +779,7 @@ leaner (Recommended)", and the first commit carrying them, S4b-R493 "With both
 keys (Recommended)". A line without `batch` or `batch-review` reads as
 `function`, and the push-coverage reader's dial-key list lacking both stays safe
 while they come after `security`
-(`git grep -n 'DIAL_KEY =' -- scripts/lib/check-commit-message/find-settings-line.mjs`):
+(`git grep -n 'DIAL_KEY =' -- scripts/lib/settings-line/find-settings-line.mjs`):
 S4b-R498 "Rule all as written (Recommended)". A rule amendment
 [lands alone in its commit](./.claude/skills/commit/SKILL.md#messages-and-bodies),
 but rulings from one ask batch may share one where the plan you approved groups

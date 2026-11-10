@@ -380,7 +380,9 @@ flowchart TD
 - **Only you:** push and rewrite history
   ([AGENTS.md § Git Policy](./AGENTS.md#git-policy)) — an agent merges its own
   branch behind the gate there, and removes its own merged worktree and branch —
-  and run every other deletion; waive a review, the Plan-agent pass, a handoff's
+  and run every other deletion, a worktree outside `.worktrees/<branch>` among
+  them (a harness-made one): the remove command reaches only
+  `.worktrees/<branch>`; waive a review, the Plan-agent pass, a handoff's
   context-free check or plan mode; and instruct any edit to governance surface —
   `CLAUDE.md`, `AGENTS*.md`, `DEV.md`, `.claude/agents`, `.claude/skills`,
   `.claude/hooks`, `.claude/settings.json`
@@ -738,8 +740,9 @@ gives it, reading the functions awaiting review when it spawns, a later one its
 own fresh reviewer: S4b-R497 "As written; review those waiting (Recommended)"
 and S4b-R502 "Both as written (Recommended)". Yours: batching several small docs
 or config commits under one reviewer is yours to name, and `batch-review` is
-your dial. Not yet ruled: the docs-commit batch's grain; the session's model
-read as the agent last knows it.
+your dial. The docs-commit batch's grain and the session's model read as the
+agent last knows it stand as written (S4b-R537, under
+[› DEV.md and AGENTS.md](#devmd-and-agentsmd)).
 
 ### tdd-worker
 
@@ -978,9 +981,9 @@ written (Recommended)".
   grammar, › adversarial-review, › commit, › handoff and this entry were ruled
   as written: S4b-R517 "Rule all as written (Recommended)"; § What is yours's,
   S4b-R524 "Rule as written (Recommended)"; and reading out a dial's whole value
-  set is a menu, S4b-R525 "It is a menu (Recommended)". Yours: when you rule on
-  a governance rule, the commit that lands it adds your id and label here;
-  answer the readings' asks.
+  set is a menu, S4b-R525 "It is a menu (Recommended)"; › reviewer's, S4b-R537
+  "recommended.". Yours: when you rule on a governance rule, the commit that
+  lands it adds your id and label here; answer the readings' asks.
 - [AGENTS.md § Non-Negotiable Invariants](./AGENTS.md#non-negotiable-invariants),
   invariant 6: a plan owes a data-flow diagram only for a code change crossing
   modules or layers — a hook's included — or a config change crossing them, such
@@ -1051,7 +1054,10 @@ written (Recommended)".
   `npm run test:hooks`) — `git commit -i`/`--include`, `git merge --no-commit`
   and `--no-verify`, `git worktree remove` — so a slip is caught before it runs:
   S4b-R519 "Rider 1, the guard denials: YES, scoped.", S4b-R529 "Add
-  worktree-remove row (Recommended)"; the bounds on an agent's own revert, under
+  worktree-remove row (Recommended)"; the `commit` skill naming the commit and
+  merge forms beside the older denials and a worktree outside
+  `.worktrees/<branch>` left yours ([§ What is yours](#what-is-yours)): S4b-R536
+  "All as recommended (Recommended)"; the bounds on an agent's own revert, under
   [§ Tools and guardrails](#tools-and-guardrails): S4b-R530 "All as recommended
   (Recommended)". Yours: the governance exclude line before the first session in
   a real agent worktree; the hook change that passes `git merge --continue`; the

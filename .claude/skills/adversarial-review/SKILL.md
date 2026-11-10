@@ -444,10 +444,9 @@ dial, so an unset level is the default, `off`
 ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
 At `off` no agent security review runs unless the human asks for one: the human
 sets `diff` or `trace` for a commit, a session or a deliverable, or asks for a
-review on demand. It is not a review node or an AR: no node, no Trigger, Skip or
-Provide line, the `review` dial setting only its model, and the security bullets
-of the focus areas stay in force beside it, in the reviews that read them, at
-`security: off` too.
+review on demand. It is not a review node: the `review` dial sets only its
+model, and the security bullets of the focus areas stay in force beside it, in
+the reviews that read them, at `security: off` too.
 
 ### Levels
 
@@ -797,16 +796,12 @@ commit no other node covers, a config-only one among them, whose review is
 [checklist 6](./checklists.md#6-docs-and-governance), fresh, so every commit has
 a review line in the plan's ledger; and [§ The full review](#the-full-review)
 below. A fix-only commit gets none of them: its review is its re-verify
-([§ Resolution Rules](#resolution-rules)). The nodes take the place of
-[DEV.md § AR-1](../../../DEV.md#ar-1-design-challenge),
-[§ AR-2](../../../DEV.md#ar-2-architectural-sketch-challenge),
-[§ AR-3](../../../DEV.md#ar-3-test-strategy-challenge) and
-[§ AR-4](../../../DEV.md#ar-4-implementation-audit) — at Phase 0, at a
-function's implementation and, outside Phase 0, as the paragraph below gives —
-and run on the registered `reviewer`; AR-5 runs as the full review. The security
-review stays beside them where the human sets a level, with its pass per commit,
-which the node's own reviewer reads. The coverage check before a push runs at
-every level
+([§ Resolution Rules](#resolution-rules)). The nodes take the place of the older
+AR-1 to AR-4 — at Phase 0, at a function's implementation and, outside Phase 0,
+as the paragraph below gives — and run on the registered `reviewer`; AR-5 runs
+as the full review. The security review stays beside them where the human sets a
+level, with its pass per commit, which the node's own reviewer reads. The
+coverage check before a push runs at every level
 ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 Outside Phase 0 a commit's own review also runs, in the same spawn, the
@@ -1066,10 +1061,10 @@ mid-session tier downgrade with work not yet reviewed fires it the same way
 ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch) says why,
 what you can and cannot detect, and what else a tier change moves). It runs with
 [checklist 8](./checklists.md#8-the-full-review). It is handed what
-[DEV.md § AR-5](../../../DEV.md#ar-5-pre-merge-review)'s Provide line names, the
-SHA list standing for the changeset, with the orchestrator's ledger of routed
-review points where a fan-out kept one, and is prepared and resolved as
-[§ Before a review spawns](#before-a-review-spawns) gives for a review over a
+[`.claude/agents/reviewer.md` § Checklist 8](../../agents/reviewer.md#checklist-8-the-full-review)
+names, the SHA list standing for the changeset, with the orchestrator's ledger
+of routed review points where a fan-out kept one, and is prepared and resolved
+as [§ Before a review spawns](#before-a-review-spawns) gives for a review over a
 SHA list. It is one fresh registered `reviewer`, on the `review` dial's model —
 for the one a downgrade fires, at the dial's default, the pre-switch alias
 ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)); only where

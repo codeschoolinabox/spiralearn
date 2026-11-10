@@ -50,9 +50,10 @@ paths relative to `<wt>`.
   and fix what the hooks report. The message body carries the settings line your
   brief gives (`-m "<subject>" -m "<settings line>"`, or `-F <body file>`), and
   nothing else ([§ Messages and bodies](#messages-and-bodies)).
-  `git commit --no-verify`/`-n`, setting `HUSKY` or `SKIP_GOVERNANCE_HOOKS`,
-  changing `core.hooksPath`, `git stash` (any form) and index sweeps
-  (`git add -A`/`-u`/`.`) are denied by the governance-guard — see
+  `git commit --no-verify`/`-n`, `git commit -i`/`--include`,
+  `git merge --no-commit` and `--no-verify`, setting `HUSKY` or
+  `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`, `git stash` (any form) and
+  index sweeps (`git add -A`/`-u`/`.`) are denied by the governance-guard — see
   [AGENTS.md § Git Policy](../../../AGENTS.md#git-policy).
 - **Merge through the gate, in the shared tree.** A session merges its own
   branch into its base only after

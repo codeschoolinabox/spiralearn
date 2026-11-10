@@ -40,10 +40,9 @@ otherwise.
   — the Phase 0-2 workflow skeleton; Phase 0 itself is in the `phase-0` skill,
   the message and body contract in the `commit` skill)
 - [Adversarial Review Protocol](#adversarial-review-protocol) — (core: sub-model
-  dispatch, and each AR's note saying where its review now runs, with the lines
-  the notes leave in force. The protocol's mechanics — how to run a review,
-  verdicts, resolution rules, the review nodes and their checklists — are in the
-  `adversarial-review` skill and bind you.)
+  dispatch. The protocol's mechanics — how to run a review, verdicts, resolution
+  rules, the review nodes and their checklists — are in the `adversarial-review`
+  skill and bind you.)
 - [Linting Conventions](#linting-conventions) — (core for the command reference;
   Enforced/Manual Review Conventions point to the `conventions` skill's lint
   map; Teaching Moments and the `DOCS-FLAG` definition stay here)
@@ -364,7 +363,7 @@ abbreviate only when the full name would wreck the sentence, as
 | form          | write it as                                                                                      |
 | ------------- | ------------------------------------------------------------------------------------------------ |
 | cross-file    | `[DEV.md § Testing Strategy](./DEV.md#testing-strategy)`                                         |
-| same-document | `[§ Resolution Rules](#resolution-rules)`                                                        |
+| same-document | `[§ Ruling provenance](#ruling-provenance)`                                                      |
 | positional    | `[§ Two-Tier Autonomy](#two-tier-autonomy) above`                                                |
 | possessive    | `[§ Orchestrated delegation](#orchestrated-delegation)'s worker briefs`                          |
 | sub-anchor    | `[DEV.md § Incremental Development Workflow](./DEV.md#incremental-development-workflow), step 9` |
@@ -981,13 +980,12 @@ hooks, the merge gate, and the copies, none kept in step — is in
   wave measured 38, 44, 46 and 49 foreign commits behind the same baseline
   within a single day. So the dispatching agent hands the reviewer **the
   campaign's own SHAs** and states that the range form is overridden **in the
-  prompt** — the human's choice;
-  [§ AR-5: Pre-Merge Review](#ar-5-pre-merge-review)'s _Provide to agent_ line
-  still describes the range, and the full review's inputs in
-  `.claude/agents/reviewer.md` keep it as the fallback where no SHA list is
-  named. Per commit, `git show -M <sha>` carries the body, the rename similarity
-  indices and the patch together — the three things AR-5's settings-line check,
-  the rename post-condition and the Loss lens respectively need.
+  prompt** — the human's choice; the full review's inputs in
+  [`.claude/agents/reviewer.md` § Checklist 8](./.claude/agents/reviewer.md#checklist-8-the-full-review)
+  keep the range as the fallback where no SHA list is named. Per commit,
+  `git show -M <sha>` carries the body, the rename similarity indices and the
+  patch together — the three things the full review's settings-line check, the
+  rename post-condition and the Loss lens respectively need.
   `git show --stat -M` elides the leading segments of long paths and prints no
   similarity index, so it cannot evidence a rename. Uncommitted changeset
   members are reviewed in the working tree by pathspec, as the reviewer's own
@@ -1447,43 +1445,32 @@ Each passing TDD cycle = one atomic commit:
 
 ## Adversarial Review Protocol
 
-> **Superseded for all work** in its AR-1…AR-5: each review runs at a node of
-> [the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes),
-> or as
-> [its full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
-> on the registered `reviewer`, spawned with the `review` dial's model, the
-> focus areas renamed for what each challenges; the Trigger, Skip and Provide
-> lines below stay in force only where their notes say, and the `ar-N` agents
-> are removed.
-
-The protocol, the AR-1…AR-5 focus areas and the levelled security review are in
+Each review but the security review runs at a node of
+[the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes),
+or as
+[its full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
+on the registered `reviewer`, spawned with the `review` dial's model; each
+review's inputs are in
+[`.claude/agents/reviewer.md`](./.claude/agents/reviewer.md), passed as paths,
+not pasted contents: the reviewer has Read and Bash — `git grep` covers search —
+and pulls its own inputs
+([AGENTS.md § Adversarial Review Protocol](./AGENTS.md#adversarial-review-protocol)).
+The protocol — how to run a review
+([§ How to Run an Adversarial Review](./.claude/skills/adversarial-review/SKILL.md#how-to-run-an-adversarial-review)),
 the
+[agent prompt structure](./.claude/skills/adversarial-review/SKILL.md#agent-prompt-structure),
+the
+[verdict definitions](./.claude/skills/adversarial-review/SKILL.md#verdict-definitions)
+and the
+[resolution rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)
+—, the focus areas of the design challenge, the architectural sketch challenge,
+the test strategy challenge, the implementation audit and the pre-merge review,
+and the levelled security review are in the
 [`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#adversarial-review-protocol).
 When you dispatch a security review, read its § When it runs, § Built-in review
 commands and § Fixes and record yourself
 ([the skill's § Security review](./.claude/skills/adversarial-review/SKILL.md#security-review)).
-[§ Sub-model dispatch](#sub-model-dispatch) stays here, with each AR's section
-and its note saying where that review now runs.
-
-### How to Run an Adversarial Review
-
-In the
-[`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#how-to-run-an-adversarial-review).
-
-### Agent Prompt Structure
-
-In the
-[`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#agent-prompt-structure).
-
-### Verdict Definitions
-
-In the
-[`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#verdict-definitions).
-
-### Resolution Rules
-
-In the
-[`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#resolution-rules).
+[§ Sub-model dispatch](#sub-model-dispatch) stays here.
 
 ### Sub-model dispatch
 
@@ -1625,142 +1612,6 @@ cheaper anything**, because that classification is the move
 effort is the human's too, and is deliberately not covered by any of this — it
 is not modeled here, and
 [HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules) says why.
-
-### AR-1: Design Challenge
-
-> **Superseded for all work** in its Trigger: at Phase 0,
-> [checklist 1](./.claude/skills/adversarial-review/checklists.md#1-readme-and-twins)
-> runs at the review
-> [the `phase-0` skill § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)
-> gives; in its Skip, whose level-keyed disjunct is struck, retired with
-> [`ceremony`](#ceremony); and in its Provide line, by checklist 1's inputs in
-> [`.claude/agents/reviewer.md`](./.claude/agents/reviewer.md#checklist-1-readme-and-twins),
-> on the registered `reviewer`.
-
-**Trigger:** During Phase 0, after the README (0.1) and step 0.2's ask, before
-`types.ts` locks the contract (0.3). It challenges the README **and** every twin
-the value names, together **wherever a twin is owed**; at `twin-doc: none` the
-recorded answer discharges 0.2 and this reviewer challenges the README alone —
-which is its complete input set at that value, not half of one. **Skip:** Only
-when the human explicitly opts out.
-
-Focus areas: in the
-[`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#design-challenge).
-
-**Provide to agent:** README updates, **every twin the value names**, any design
-notes, existing codebase patterns. At `twin-doc: none` there is no twin to hand
-over and the README is this reviewer's complete input; at any other value, AR-1
-challenges the README and every named twin together, so handing over the README
-alone — or a subset of what the value names — gives it a fraction of its inputs.
-On a reshape of a document that already exists, the inputs also include the
-floors and their baseline commands, the word-diff account and both cold-reader
-reports
-([`lossless-editing` § Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary)).
-
-### AR-2: Architectural Sketch Challenge
-
-> **Superseded for all work**: at Phase 0 — a change to the types included,
-> which is a delta or lite Phase 0 —
-> [checklist 2](./.claude/skills/adversarial-review/checklists.md#2-docs-sketch-types-and-stubs)
-> runs at the review
-> [the `phase-0` skill § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)
-> gives. **For all work** outside Phase 0 too: a commit that changes a `DOCS.md`
-> sketch or the types — a `types.ts`, a file in a `types/` folder or a type in a
-> code file — in any way, a doc comment, a move or a deletion included, owes
-> [checklist 2](./.claude/skills/adversarial-review/checklists.md#2-docs-sketch-types-and-stubs)
-> in its own review, at its `review` dial
-> ([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)),
-> which carries this section's Trigger conditions and its rule for an absent
-> input; checklist 2's inputs are in
-> [`.claude/agents/reviewer.md`](./.claude/agents/reviewer.md#checklist-2-docs-sketch-types-and-stubs).
-> Nothing fires from this section any more.
-
-Focus areas: in the
-[`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#architectural-sketch-challenge).
-
-### AR-3: Test Strategy Challenge
-
-> **Superseded wherever a function has a Phase 0 suite** in its Trigger: the
-> suite is written whole at Phase 0 and
-> [checklist 3](./.claude/skills/adversarial-review/checklists.md#3-skipped-test-files)
-> reads it at the review
-> [the `phase-0` skill § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)
-> gives; a test added after Phase 0 is read at step 9's review node of
-> [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster).
-> **For all work** outside Phase 0 too: a test brought live outside Phase 0 — a
-> trivial fix's or a correction's — is read by
-> [checklist 3](./.claude/skills/adversarial-review/checklists.md#3-skipped-test-files)
-> in the commit's own review, with
-> [the skill's § Test strategy challenge](./.claude/skills/adversarial-review/SKILL.md#test-strategy-challenge)
-> whole, at its `review` dial and after the change is written
-> ([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
-> its inputs — the test file, the stub or types being tested, related existing
-> tests, the peer DOCS.md data flow diagram — are in
-> [`.claude/agents/reviewer.md`](./.claude/agents/reviewer.md#checklist-3-skipped-test-files).
-> Nothing fires from this section any more.
-
-Focus areas: in the
-[`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#test-strategy-challenge).
-
-### AR-4: Implementation Audit
-
-> **Superseded wherever a function has a Phase 0 suite** in its Trigger: such a
-> function's implementation is reviewed at step 9's review node of
-> [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster),
-> on [checklist 4](./.claude/skills/adversarial-review/checklists.md#4-code).
-> **For all work** outside Phase 0 too: a change's code is read by checklist 4
-> in the commit's own review, at its `review` dial
-> ([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
-> its inputs — the implementation file, its test file, the types, the DOCS.md
-> sketch with its data flow diagram, any utilities used — are in
-> [`.claude/agents/reviewer.md`](./.claude/agents/reviewer.md#checklist-4-code).
-> Nothing fires from this section any more.
-
-Focus areas: in the
-[`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#implementation-audit).
-
-### AR-5: Pre-Merge Review
-
-> **Superseded for all work** in its Skip's account of the level-keyed disjunct:
-> that disjunct is struck from AR-1's, AR-3's and AR-4's Skip lines, retired
-> with [`ceremony`](#ceremony), so no AR's Skip keys on a level, and this one's
-> stays the human's explicit opt-out alone. It runs as
-> [the full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
-> on
-> [checklist 8](./.claude/skills/adversarial-review/checklists.md#8-the-full-review),
-> after the session's security review; its Trigger is stated in
-> [that section](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
-> its Skip and Provide lines below are the full review's, and its inputs are in
-> [`.claude/agents/reviewer.md`](./.claude/agents/reviewer.md#checklist-8-the-full-review).
-
-**Skip:** Only when the human explicitly opts out. The second disjunct AR-1,
-AR-3 and AR-4 carried before it was struck — "when the declared ceremony level
-does not include this review" — **could never be true here**:
-[§ ceremony](#ceremony) states that **no value removes AR-5**. An agent reading
-only this section's Skip line must not find a ceremony-shaped escape hatch on
-the one review that has none.
-
-Focus areas: in the
-[`adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md#pre-merge-review).
-
-**Provide to agent:** the baseline SHA (recorded at plan approval via
-`git rev-parse HEAD`) and the modified file paths — the reviewer runs
-`git diff <baseline>..HEAD` itself, from `<wt>` in an agent worktree
-(`git -C '<wt>' diff <baseline>..HEAD`, `HEAD` the branch's — after a base
-merge, `<base tip>..<branch tip>` and the `--first-parent` SHA list, as
-[§ Shared-worktree git mechanics](#shared-worktree-git-mechanics) gives), and
-before a merge also the merged state's inputs
-([the full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review))
-— plus the original task description, the session plan's lists of what was
-dropped and its ledger, and the **Phase 0 spec paths** for modified modules:
-`README.md`, `types.ts`, `DOCS.md` where one is owed
-([the `phase-0` skill § 0.3](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
-**and every twin document the value names** — at `twin-doc: none` there is none,
-and the commit body's settings line is what discharges 0.2. **Not `DOCS.md`
-alone** — the spec is those artifacts read together, so a reviewer handed one of
-them runs its scope-vs-spec check against a fraction of the spec. Pass paths,
-not pasted contents: the reviewer has Read and Bash — `git grep` covers search —
-and pulls its own inputs.
 
 ## Linting Conventions
 

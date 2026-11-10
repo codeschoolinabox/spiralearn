@@ -710,11 +710,13 @@ docs match the implementation → commit. Invoke reviewers by registered name;
 never pass a `model` parameter; carry "strictly read-only — no writes, moves, or
 deletes" and the sourced-claims rule in every review prompt.
 
-**AR-5 fires more than once.** Its trigger
-([DEV.md § AR-5](../../DEV.md#ar-5-pre-merge-review)): _"After all increments
-complete, before the final commit and the push prompt, or at the last commit
-before a handoff, whichever comes first. A mid-session tier downgrade with work
-not yet reviewed fires it the same way"_. You own the handoff call
+**AR-5 fires more than once.** Its trigger (the retired `DEV.md` § AR-5's words;
+now
+[the `adversarial-review` skill § The full review](../../.claude/skills/adversarial-review/SKILL.md#the-full-review)):
+_"After all increments complete, before the final commit and the push prompt, or
+at the last commit before a handoff, whichever comes first. A mid-session tier
+downgrade with work not yet reviewed fires it the same way"_. You own the
+handoff call
 ([AGENTS.principal.md § Handoff agency](../../AGENTS.principal.md#handoff-agency--the-agent-owns-the-call)):
 reassess at each phase boundary and wave close, prefer the ones that coincide
 with a human gate (the Phase-0 → DAG-lock gate first), and run AR-5 over the

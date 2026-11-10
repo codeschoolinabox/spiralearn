@@ -643,20 +643,16 @@ Curriculum content under `spiralearn/` is outside it too.
 
 ## Work routing and ceremony
 
-> **Superseded for all work** in its `ceremony` half: how heavily work is
-> reviewed is no longer a level — every commit records the human's dials, an
-> unset one at its default, where the default below has `ceremony: medium`
-> ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)),
-> and [§ ceremony](#ceremony) retires.
-
 Two questions govern every piece of work here: **what kind of work is this**,
 and **how heavily is it reviewed**. They are separate questions with separate
 answers, and neither implies the other.
 
-**The default, which is what almost all work is in:**
+**The default, which is what almost all work is in** — every key at its default,
+recorded on every commit
+([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)):
 
 ```text
-software work · twin-doc: none · ceremony: medium · prospective
+work: software · twin-doc: none · ddd: on · tests: full · review: <the session's alias> · security: off · batch: function · batch-review: function · prospective
 ```
 
 Unnamed paths are software work. Nothing about that default is a lapse — it is a
@@ -668,12 +664,12 @@ declared position, and the declaration is what makes it one.
 > process _with_ strong twinning is itself a failure mode"** — processes are
 > descriptive, and a practitioner who treats them as composition rules "loses
 > the responsiveness their twin and automated experience provide". That is why
-> ceremony is adjustable at all rather than pinned at maximum. But the same
-> section also says twin-less processes "have evolved as effective guardrails …
-> they **carry accumulated wisdom against well-known failure patterns** … they
-> aren't worthless without it either". That is the argument **against** lowering
-> ceremony where no twin is held. Read together: **ceremony and `twin-doc` move
-> inversely.** Low ceremony is earned by a strong twin, not by a missing one.
+> the dials are adjustable at all rather than fixed. But the same section also
+> says twin-less processes "have evolved as effective guardrails … they **carry
+> accumulated wisdom against well-known failure patterns** … they aren't
+> worthless without it either". That is the argument **against** a leaner dial
+> where no twin is held. Read together: **the dials' weight and `twin-doc` move
+> inversely.** A leaner dial is earned by a strong twin, not by a missing one.
 > The healthy relationship § 4 states: _processes afford structure; twins do the
 > work._
 
@@ -718,139 +714,59 @@ whole reason they are two kinds:**
 
 [`phase-0` twins.md § The twin-doc value](./.claude/skills/phase-0/twins.md#the-twin-doc-value).
 
-### ceremony
+### The dials
 
-> **Superseded for all work**: `ceremony` retires, and its levels with it. Every
-> commit records the human's dials instead
-> ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)),
-> the `review` dial naming the model each review runs on; the AR sections'
-> level-keyed clauses retire too, so each review fires wherever its node or the
-> full review puts it
-> ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)),
-> unless the human opts out. Still binding below, a dial in the level's place:
-> no agent-side lightening (no work is classified "mechanical" to thin its
-> reviews, an agent never sets or lowers a dial, and an agent never proposes a
-> per-review opt-out, AR-5's included); the three rules for a setting and a
-> per-review opt-out in play together; and the known gaps, read for a leaner
-> dial. History only: the gate set below that documentation-only work named,
-> which checklist 6 at each commit and the full review replace
-> ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)),
-> the level table, which reads a `ceremony` key in an older commit's line, and
-> the silence rule, with the contrast it draws with the twin ask, which held
-> only while `ceremony` did.
+The dials name **how heavily work is designed, tested and reviewed** — `ddd`,
+`tests`, `review`, `security`, `batch`, `batch-review`, their values and
+defaults in
+[the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line).
+They are a separate question from `twin-doc` and from the kind of work. No dial
+removes a review node: each review fires at its node or as the full review
+([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)),
+the `security` dial adding the security review beside them, and **no dial
+removes the full review** — when it fires is stated once, in
+[the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review).
 
-`ceremony` names **which reviews fire**. It is a separate question from
-`twin-doc` and from the kind of work.
+**The dials are the human's to set, per increment or per campaign — the agent
+never sets one, never lowers one, and never proposes a per-review opt-out, the
+full review's included.** A dial applies to every increment under it, equally:
+the agent classifies no increment "mechanical" to thin its reviews
+([AGENTS.md § Execution mechanics](./AGENTS.md#execution-mechanics), "No
+agent-side lightening", says why).
 
-| Value                    | Fires                                                                        |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| `full`                   | AR-1 · AR-2 · AR-3 · AR-4 · AR-5                                             |
-| **`medium`** _(default)_ | **AR-1 · AR-3 · AR-5** — the design gate, the test challenge, the drift read |
-| `light`                  | AR-5 only                                                                    |
+**How a dial interacts with the per-review opt-out.** They are separate
+mechanisms
+([the `adversarial-review` skill § Adversarial Review Protocol](./.claude/skills/adversarial-review/SKILL.md#adversarial-review-protocol))
+and both are the human's, so an agent needs a rule for what to do when both are
+in play. Three, and no others:
 
-`medium`'s row is the human's.
-
-**No value removes AR-5.** When its floor fires is stated once, in
-[the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
-which AR-5 runs as — a second copy here would be a second thing to keep in sync,
-and the first edit to that trigger already missed it.
-
-**Ceremony is the human's to set, per increment or per campaign — the agent
-never states it and never lowers it**. This is the same rule as "no agent-side
-lightening"; what changed is that the level is now explicit rather than assumed.
-An agent may state **two** of the other three answers — the kind of work and
-prospective/retrospective — because their defaults are safe by construction.
-**It may not state `ceremony`.** `twin-doc` it **asks** for and records,
-including the default when no answer comes
-([the `phase-0` skill § 0.2](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)'s
-twin ask). When no answer comes to the ceremony question, the settings line
-ships `ceremony` unset rather than filled: unlike `twin-doc`, this axis has no
-safe **record** default to fall back on, and it is the human's alone. The two
-unanswered questions therefore resolve differently on purpose, argued in
-[HUMANS.md § Governance rationale › phase-0](./HUMANS.md#phase-0).
-
-**Uniformity now means uniform _within a declared level_.** An agent may not
-classify one increment "mechanical" and thin its reviews: the catch distribution
-is flat across mechanical-looking and novel increments, and self-classification
-fails precisely where review is needed. The level applies to every increment
-under it, equally.
-
-**How the level interacts with the per-review opt-out.** They are separate
-mechanisms ([§ Adversarial Review Protocol](#adversarial-review-protocol)) and
-both are the human's, so an agent needs a rule for what to do when both are in
-play. Three, and no others:
-
-- **The narrower scope wins for the increment it names, and leaves the level
+- **The narrower scope wins for the increment it names, and leaves the setting
   standing afterwards.** Scope beats value; increment beats campaign; later
-  beats earlier. A per-increment opt-out does not lower the campaign's level.
-- **The per-review opt-out only ever subtracts.** There is no "add AR-4 this
-  increment" — a review is put back by raising the level, and an
-  increment-scoped raise applies to that increment alone, after which the
-  campaign level resumes.
-- **"No value removes AR-5" is a statement about _levels_.** The human's
-  explicit per-review opt-out still reaches AR-5; no level does. An agent never
-  proposes that one, and nothing mechanical catches it.
+  beats earlier. A per-increment opt-out does not lower the campaign's dials.
+- **The per-review opt-out only ever subtracts.** There is no "add checklist 4
+  this commit": what a commit's review runs is set by its node and the dials,
+  and a dial set for one increment applies to that increment alone, after which
+  the campaign's setting resumes.
+- **"No dial removes the full review" is a statement about _dials_.** The
+  human's explicit per-review opt-out still reaches the full review; no dial
+  does. An agent never proposes that one, and nothing mechanical catches it.
 
-**When no level has been set and one is about to be recorded, the agent asks —
-it does not supply.** A level written into a commit body is a ruling, and a
-ruling nobody made does not exist ([§ Ruling provenance](#ruling-provenance)).
-Silence is an answer for the _work_ — it runs at `medium`, and the agent must
-not interrupt to confirm that — but it is not an answer for the _record_.
-Transcribing the human's level is not stating it; supplying one they never set
-is. If the human does not answer, the settings line ships with `ceremony` marked
-unset rather than filled in: an honest, greppable gap beats an invented value,
-and beats omitting the line entirely. The human-facing half of this rule,
-including the phrases that set a level, is
+The phrases that set a dial, and the per-review opt-out's, are
 [HUMANS.md § Override grammar](./HUMANS.md#override-grammar).
 
-⚠ **`full` and `medium` are not fully defined for work with no code.** All three
-values are specified in ARs that presuppose an implementation — AR-3 needs a
-failing test, AR-4 an implementation file — and `medium` includes AR-3. A
-documentation-only campaign running `full` or `medium` must name its real gate
-set explicitly rather than assume one.
+**Two known gaps, recorded so they are not rediscovered as defects:**
 
-**The gate set docs-only work has actually used, twice, and may adopt by citing
-it** — the human's exemption, though not yet a universal rule (below): **AR-1 on
-the content of each documentation commit-group, and AR-5 over the campaign's own
-SHA list.** Those campaigns also ran AR-2 where a sketch or structural artifact
-was among the changed files; it now fires on documentation-only work only at
-`full`, when a `DOCS.md` sketch changes, since such work changes no `types.ts` —
-the human's setting. AR-3 and AR-4 are `n/a` and the settings line says so — a
-documentation change has no failing test to challenge and no implementation to
-audit, so declaring them fired would be ceremony-without-substance. A campaign
-whose changeset also touches source declares that increment under the ordinary
-set. This is a followed precedent, not yet a universal rule: name the set in the
-campaign's own record either way.
-
-**Three known gaps in this section, recorded so they are not rediscovered as
-defects** (raised 2026-08-05, still open):
-
-- **No re-review trigger exists for work that landed at a low level and later
-  became load-bearing.** This gap was first stated against a model that no
-  longer exists: the `## Epistemology` block's **Falsified if** field, a named
-  condition under which a standing delegation stopped holding, stripped with the
-  rest of that convention on 2026-08-11. The model it named is gone; the gap is
-  not, and a level chosen while a module was peripheral still keeps applying
-  silently once it is not. Worth carrying forward **why** that model was no
-  better than the gap it was cited against — this is the strip campaign's own
-  recorded diagnosis, not a fresh argument (2026-08-11): **Falsified if** was
-  the one field of the three that could not be written correctly at authoring
-  time, because a condition broad enough to be true fires the moment the module
-  is used and one narrow enough not to fire is decoration, and nothing at write
-  time tells the two apart. The repo's single instance demonstrated it — the
-  block was self-falsifying four and a half hours after the convention landed. A
-  `ceremony` re-review trigger inherits that difficulty exactly, which is why
-  "give `ceremony` a Falsified-if" was never the cheap fix it looked like.
-- **Nothing records the GROUND for a sub-maximum level.** This section's own
-  lead says low ceremony "is earned by a strong twin" — a claim no artifact can
-  support or refute, since no `twin-doc` value asserts that anyone holds a twin.
-  As written it is aspirational, not checkable.
-- **The docs-only set above is a precedent, not a ruling.** **Three** campaigns
-  have now used it — the two recorded 2026-07-30 and 2026-08-05, and the
-  epistemology strip on 2026-08-13, which cited the precedent rather than
-  inventing a set. Nobody has ruled it universal, which is why the
-  name-it-in-your-own-record sentence stands rather than a bare citation; a
-  third use is evidence, not a ruling.
+- **No re-review trigger exists for work that landed at a leaner dial and later
+  became load-bearing.** A dial chosen while a module was peripheral keeps
+  applying silently once it is not. A trigger is not the cheap fix it looks
+  like: a condition broad enough to be true fires the moment the module is used,
+  one narrow enough not to fire is decoration, and nothing at write time tells
+  the two apart.
+- **Nothing records the GROUND for a leaner dial.**
+  [§ Work routing and ceremony](#work-routing-and-ceremony)'s lead says a leaner
+  dial "is earned by a strong twin" — a claim no artifact can support or refute,
+  since no `twin-doc` value asserts that anyone holds a twin. As written it is
+  aspirational, not checkable.
 
 ### Prospective and retrospective documentation
 
@@ -864,35 +780,32 @@ than assumed.
 **`retrospective`** means the documentation is produced after the code exists.
 
 > ⛔ **`retrospective` is blocked and may not be used.** Under it, 0.1, 0.2 and
-> the DOCS half of 0.3 all defer, so **AR-1 has no inputs at all** — not the
-> README, and not the twin where one is owed — and Phase 0 reduces to types plus
-> tests, which collides with the Phase-0-before-Phase-1 invariant. (That is a
-> different condition from the ordinary `twin-doc: none` path, where AR-1 has
-> the README and the twin is not owed; a review with one input is a review, a
-> review with none is a scheduling error.) Resolving that collision needs a
-> human ruling that has not been made. **Its price, whatever the resolution:
-> each function's implementation loses its structural target**, because there is
-> no sketch to hold the implementation against. Saying that plainly is what lets
-> the documentation be asked for without pretending the design discipline
-> happened.
+> the DOCS half of 0.3 all defer, so **the Phase-0 node's checklist 1 has no
+> inputs at all** — not the README, and not the twin where one is owed — and
+> Phase 0 reduces to types plus tests, which collides with the
+> Phase-0-before-Phase-1 invariant. (That is a different condition from the
+> ordinary `twin-doc: none` path, where checklist 1 has the README and the twin
+> is not owed; a review with one input is a review, a review with none is a
+> scheduling error.) Resolving that collision needs a human ruling that has not
+> been made. **Its price, whatever the resolution: each function's
+> implementation loses its structural target**, because there is no sketch to
+> hold the implementation against. Saying that plainly is what lets the
+> documentation be asked for without pretending the design discipline happened.
 
 ### Who decides, and where the answers are recorded
 
-> **Superseded for all work** in its `ceremony` answer: the human sets the dials
-> and the agent never sets or lowers one; at Phase 0 the agent asks for each
-> dial not set, recommending its default
-> ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)),
-> and an unset dial is recorded at its default
-> ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)).
-
-**Who:** four answers, three kinds of owner.
+**Who:** four kinds of answer — the kind of work, the direction, the dials and
+`twin-doc` — and three kinds of owner.
 
 - **The agent states two of them** — the kind of work (derived from the path)
   and prospective/retrospective — because each has a safe default, and a
   question whose answer is almost always the default is friction on a path that
   should have none.
-- **The human sets `ceremony`**, and the agent never states it and never lowers
-  it.
+- **The human sets the dials**, and the agent never sets or lowers one; at Phase
+  0 the agent asks for each dial not set, recommending its default
+  ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)),
+  and an unset dial is recorded at its default
+  ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)).
 - **`twin-doc` is `asked`** — a third category alongside stated and set: **asked
   of the human, recorded by the agent, and agent-statable only at its default.**
   Phase 0 step 0.2 puts the question; the agent records what comes back,
@@ -922,6 +835,19 @@ nobody was ever asked to confirm.
 
 **Where:** the commit body — its form, and every key the line can carry, are in
 [the `commit` skill](./.claude/skills/commit/SKILL.md#the-settings-line).
+
+### ceremony
+
+A `ceremony` key in an older commit's settings line, written before the dials,
+reads by this table: its AR-1 to AR-4 name the reviews checklists 1 to 4 now run
+at the review nodes, and its AR-5 the full review
+([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
+
+| Value                         | Fires                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| `full`                        | AR-1 · AR-2 · AR-3 · AR-4 · AR-5                                         |
+| `medium` _(the default then)_ | AR-1 · AR-3 · AR-5 — the design gate, the test challenge, the drift read |
+| `light`                       | AR-5 only                                                                |
 
 ## Development Workflow
 
@@ -1474,46 +1400,29 @@ commands and § Fixes and record yourself
 
 ### Sub-model dispatch
 
-> **Superseded for all work** in its roster, its `ceremony` and its inheritance:
-> the `ar-N` agents are removed, and every review an agent spawns runs on the
-> registered `reviewer`, which carries no model pin
-> ([`.claude/agents/reviewer.md` § Report](./.claude/agents/reviewer.md#report)),
-> spawned with the `review` dial's model — by default the model of the session
-> the human launched, its current model as the agent last knows it, passed as
-> its alias (the full review a downgrade fires excepted, below), unless the
-> human sets another
-> ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line))
-> — so a review's model follows the session's only through the dial's default.
-> The roster table, AR-1's pin and the caveat's "pin explicitly" describe agents
-> that are gone; the table does not list the `tdd-worker`'s `model: sonnet` pin,
-> which the paragraph below states; the Reasoning paragraph's "Mechanical
-> reviews … ride a cheaper tier" no longer binds. What still inherits the
-> session's model is every spawn given no `model` parameter — the `fanout` skill
-> § 4 launch check
-> ([the `fanout` skill § 4](./.claude/skills/fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory))
-> and any checker a brief adds before a review — so the paragraphs below on a
-> downgrade ("The guarantee above …", "AR-2 has no equivalent trigger") now
-> speak of those spawns, of the session's own work and, at the dial's default,
-> of its reviews; the full review a downgrade fires reads the work written
-> before the switch at that work's tier (below). The roster check fails a
-> `model:` line in the reviewer other than `inherit`
-> ([scripts/README.md § Scope of each check](./scripts/README.md#scope-of-each-check)).
-> Read its `ceremony` as the dials: the session's model is yours to name and a
-> dial is not.
-
-Model selection for AR reviewers follows one mechanism: an explicit `model`
-parameter overrides the agent definition's frontmatter, which overrides
-inheriting the spawning session's model. **Pass the `review` dial's model as the
-`model` parameter when spawning a review** — the human's dial, set per piece of
-work; the reasoning from "this commit is small" to a cheaper one is the human's,
-never yours (below), and the settings line records it
+Model selection for a spawn follows one mechanism: an explicit `model` parameter
+overrides the agent definition's frontmatter, which overrides inheriting the
+spawning session's model. Every review an agent spawns runs on the registered
+`reviewer`, which carries no model pin
+([`.claude/agents/reviewer.md` § Report](./.claude/agents/reviewer.md#report)) —
+the roster check fails a `model:` line in it other than `inherit`
+([scripts/README.md § Scope of each check](./scripts/README.md#scope-of-each-check)).
+**Pass the `review` dial's model as the `model` parameter when spawning a
+review** — the human's dial, set per piece of work; the reasoning from "this
+commit is small" to a cheaper one is the human's, never yours (below), and the
+settings line records it
 ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
-At its default the dial is the session's model, so naming a cheaper session
-names cheaper reviews too
+At its default the dial is the model of the session the human launched, its
+current model as the agent last knows it, passed as its alias — the full review
+a downgrade fires excepted (below) — so a review's model follows the session's
+only through the dial's default, and naming a cheaper session names cheaper
+reviews too
 ([the `handoff` skill § 4](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)).
-The `fanout` skill § 4 launch check, or a checker a brief adds before a review,
-gets no `model` parameter and inherits the session's; the handoff's context-free
-check is a review node, on the dial's model
+The `fanout` skill § 4 launch check
+([the `fanout` skill § 4](./.claude/skills/fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)),
+or a checker a brief adds before a review, gets no `model` parameter and, where
+its agent definition pins none, inherits the session's. The handoff's
+context-free check is a review node, on the dial's model
 ([the `handoff` skill § 3](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory)).
 The worker is the other way round: the registered `tdd-worker` pins
 `model: sonnet` in its frontmatter, the human's rule. A one-shot is bounded by
@@ -1524,52 +1433,35 @@ worker declines, which the full review reads from the ledger. A spawner passes
 no `model` to a worker either
 ([the `one-shot` skill § Who runs it](./.claude/skills/one-shot/SKILL.md#who-runs-it)).
 
-Current roster (mirrors the frontmatter; if they ever diverge, the frontmatter
-wins):
+Reasoning: a review should track or exceed the authoring model's tier — a
+reviewer below the author's tier is the most likely to rubber-stamp the author's
+subtle drift — and at its default the dial keeps reviews at the session's tier.
+Tier choices are a directional cost/quality trade, not a measured optimization.
 
-| AR                          | What it catches               | Model    |
-| --------------------------- | ----------------------------- | -------- |
-| AR-1 (Design Challenge)     | Drift / cross-cutting         | `opus`   |
-| AR-2 (Architectural Sketch) | Drift / cross-cutting         | inherit  |
-| AR-3 (Test Strategy)        | Implementation correctness    | `sonnet` |
-| AR-4 (Impl Audit)           | Implementation correctness    | `sonnet` |
-| AR-5 (Pre-Merge)            | Drift + cross-cutting + scope | inherit  |
-
-Reasoning: judgment-heavy reviews (design, sketch, pre-merge) should track or
-exceed the authoring model's tier — a reviewer below the author's tier is the
-most likely to rubber-stamp the author's subtle drift. Mechanical reviews (test
-strategy, implementation audit) ride a cheaper tier, because independence and
-fresh context — not raw capability — do most of their work. Tier choices are a
-directional cost/quality trade, not a measured optimization.
-
-"inherit" means no `model:` line in that agent's frontmatter: the reviewer runs
-on whatever model the spawning session runs, so the two most consequential
-judgment reviews (AR-2, AR-5) track the authoring model automatically across
-generations. AR-1 keeps an explicit `opus` pin as a deliberate cost trim — it
-fires at the earliest, cheapest-to-redo gate, and the Phase-0→1 human gate
-follows it. Caveat: under a deliberately cheaper main agent, inherited reviews
-downgrade with the session — pin explicitly if that matters.
-
-**The guarantee above is narrower than it reads.** Inside one session it is
-automatic — the spawning session _is_ the authoring session. Across a boundary
-it survives only because the full review also runs _"at the last commit before a
-handoff, whichever comes first"_
+**At the dial's default, that tracking is narrower than it reads.** Inside one
+session it is automatic — the spawning session _is_ the authoring session.
+Across a boundary it survives only because the full review also runs _"at the
+last commit before a handoff, whichever comes first"_
 ([the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)),
-and what that buys is **one at-tier AR-5 per stretch of work** — not an at-tier
-_terminal_ one: that review's baseline is the campaign's, recorded at plan
-approval, so after a downgrade the push gate reads the earlier increments below
-the tier that wrote them. Weaken the handoff trigger and even the per-stretch
-coverage goes, silently.
+and what that buys is **one at-tier full review per stretch of work** — not an
+at-tier _last_ one: where a handoff falls mid-branch, the merging session's full
+review reads the whole branch's diff, a predecessor session's commits included,
+below the tier that wrote them after a downgrade at that handoff; and after a
+mid-session downgrade, the session's last full review reads the work before the
+switch below the tier that wrote it, that work's at-tier read being the full
+review the switch fired (below). Weaken the handoff trigger and even the
+per-stretch coverage goes, silently.
 
-**AR-2 has no equivalent trigger.** Two human-facing defaults keep it near the
-authoring tier and neither is a guarantee: Phase 0 design work is assigned to
-the strongest tier
+**The Phase-0 node's review has no equivalent trigger.** Two human-facing
+defaults keep it near the authoring tier and neither is a guarantee: Phase 0
+design work is assigned to the strongest tier
 ([HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules)), and
 Phase 0 defaults to one session
 ([HUMANS.md § Session sizing rules](./HUMANS.md#session-sizing-rules)). Both
-speak to session boundaries; neither speaks to a tier change inside one. A Phase
-0 that crosses a downgrade gets its sketch challenged below the tier that drew
-it, and nothing catches that.
+speak to session boundaries; neither speaks to a tier change inside one. At the
+dial's default, a Phase 0 that crosses a downgrade gets its artifacts challenged
+below the tier that wrote them; the full review the switch fires reads that work
+at its tier, but with the full review's checklist, not the Phase-0 node's.
 
 **A mid-session tier downgrade is the same discontinuity as a handoff**, so
 [the full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)
@@ -1582,35 +1474,35 @@ keeps its model across the switch; at the dial's default the reviews move with
 the session's own work and its validators, from when you learn of the switch —
 so an upgrade needs none of this. At the dial's default the full review a
 downgrade fires runs on the pre-switch alias, the human's rule, so the at-tier
-AR-5 above holds across the switch; where it runs lower — the human names a tier
-for it, as under a usage cap — the limit stands, it reads the work from below,
-and the agent says so to the human, in the plan file and in the handoff where
-one follows; where the spawn on the pre-switch alias fails and the human has
-named no tier, the agent asks the human and never passes a lower alias itself.
-The human's half — reaching a clean boundary before switching — is
+full review above holds across the switch; where it runs lower — the human names
+a tier for it, as under a usage cap — the limit stands, it reads the work from
+below, and the agent says so to the human, in the plan file and in the handoff
+where one follows; where the spawn on the pre-switch alias fails and the human
+has named no tier, the agent asks the human and never passes a lower alias
+itself. The human's half — reaching a clean boundary before switching — is
 [HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules).
 
 **A downgrade recommendation is permitted; a silent one is not.** Proposing a
 cheaper session model proposes cheaper reviews — at the dial's default every
 one, its handoff and full reviews included, but for the full review a
 mid-session switch fires (above) — say so in the same breath. No gate is
-removed, so this is not what [§ ceremony](#ceremony) forbids; what drops is the
-tier the gates run at, and nobody consents to a cost that was never named. Every
-reviewer opens its report with the tier it ran as, so the drop is visible even
-when no one announced it. This repo's handoffs named the consequence unprompted
-before it was a rule (`git grep -n "ar-2/ar-5 then inherit"`).
+removed, so this is not the agent-side lightening
+[AGENTS.md § Execution mechanics](./AGENTS.md#execution-mechanics) forbids; what
+drops is the tier the gates run at, and nobody consents to a cost that was never
+named. Every reviewer opens its report with the tier it ran as, so the drop is
+visible even when no one announced it.
 
 **The line under all of it: you may state anything whose worst case is more
 expense, and never anything whose worst case is fewer gates.** That is why a
-session's model is yours to name and `ceremony` is not — a wrong tier costs
-money, a wrong level costs a gate that never fired. Naming a model is therefore
-a resource call, required at a handoff (`.claude/skills/handoff/SKILL.md`
-step 4) and permitted any time. What stays forbidden is the route, not the
-destination: **you never reason from _"this increment is mechanical"_ to a
-cheaper anything**, because that classification is the move
-[§ ceremony](#ceremony) forbids, whatever it is then used to justify. Reasoning
-effort is the human's too, and is deliberately not covered by any of this — it
-is not modeled here, and
+session's model is yours to name and a dial is not — a wrong tier costs money, a
+wrong dial can cost a gate that never fired. Naming a model is therefore a
+resource call, required at a handoff (`.claude/skills/handoff/SKILL.md` step 4)
+and permitted any time. What stays forbidden is the route, not the destination:
+**you never reason from _"this increment is mechanical"_ to a cheaper
+anything**, because that classification is the move
+[AGENTS.md § Execution mechanics](./AGENTS.md#execution-mechanics) forbids,
+whatever it is then used to justify. Reasoning effort is the human's too, and is
+deliberately not covered by any of this — it is not modeled here, and
 [HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules) says why.
 
 ## Linting Conventions

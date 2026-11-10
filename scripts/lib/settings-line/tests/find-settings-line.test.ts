@@ -102,7 +102,10 @@ describe('findSettingsLine', () => {
 
 		it('the extent ends at the first direction word', () => {
 			expect(
-				findSettingsLine([`${CANONICAL} and more`, 'ar-1 PROCEED 85%']),
+				findSettingsLine([
+					`${CANONICAL} and more`,
+					'Co-Authored-By: Claude <noreply@anthropic.com>',
+				]),
 			).toBe(CANONICAL);
 		});
 

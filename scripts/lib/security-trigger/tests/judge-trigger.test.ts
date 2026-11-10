@@ -1751,7 +1751,7 @@ describe('judgeTrigger', () => {
 			'CLAUDE.local.md',
 			'src/lib/CLAUDE.local.md',
 			'AGENTS.md',
-			'AGENTS.principal.md',
+			'AGENTS.extra.md',
 			'DEV.md',
 			'HUMANS.md',
 			'CONTRIBUTING.md',
@@ -1853,13 +1853,13 @@ describe('judgeTrigger', () => {
 				judged(
 					file('.claude/README.md'),
 					file('AGENTS.md'),
-					file('AGENTS.principal.md'),
+					file('AGENTS.extra.md'),
 					file('CLAUDE.md'),
 				).governanceDocuments,
 			).toEqual([
 				'.claude/README.md',
 				'AGENTS.md',
-				'AGENTS.principal.md',
+				'AGENTS.extra.md',
 				'CLAUDE.md',
 			]);
 		});

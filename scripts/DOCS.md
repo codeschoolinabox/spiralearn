@@ -472,10 +472,10 @@ timestamp it prints beside that value.
    printed values — `none` for an empty list, each line escaped, a failure
    naming each failing call with its exit and stderr's first line
    (`lib/repo-facts/render-worktree-lines.mjs`).
-3. **Persist** — the thin entry writes the freshly-run successful slow
-   measurement to the cache whole, under its key `markdownlint`,
-   temp-then-rename. A spawn failure is emitted but never persisted; a run whose
-   output holds no summary line is cached as that value.
+3. **Persist** — the thin entry writes a freshly-run slow measurement (no spawn
+   failure) to the cache whole, under its key `markdownlint`, temp-then-rename.
+   A spawn failure is emitted but never persisted; a run whose output holds no
+   summary line is cached as that value.
 4. **Emit** — the formatter opens with the load-bearing header, verbatim:
    `MEASURED AT <ts>, not asserted — supersedes any memory or handoff claim about these numbers.`
    — `<ts>` is the EMISSION time; each measurement block below it carries its
@@ -493,7 +493,7 @@ flowchart TD
     K -->|cached measurement, original timestamp| C[measurements]
     Z -->|no, run and capture with timestamp| B[raw outputs]
     B -->|condense| C
-    C -->|write the freshly-run successful slow measurement whole, temp-then-rename| K
+    C -->|write a freshly-run slow measurement, no spawn failure, whole, temp-then-rename| K
     C -->|format under the measured-at header| E[emission on stdout]
 ```
 
@@ -1329,10 +1329,10 @@ judged from the settings lines of the bodies in the push and, at
 is harmful. Ubiquitous language and boundary live in
 [README.md § Push coverage check](./README.md#push-coverage-check); typedefs
 live in `lib/pre-push/types.mjs`, beside the pre-push hook's, and the cleaned
-message's in `lib/check-commit-message/types.mjs`. It reads a message through
-`lib/check-commit-message/clean-message.mjs` and
-`lib/check-commit-message/find-settings-line.mjs`, and a commit change through
-the security trigger's `lib/security-trigger/read-change.mjs` and
+message's in `lib/settings-line/types.mjs`. It reads a message through
+`lib/settings-line/clean-message.mjs` and
+`lib/settings-line/find-settings-line.mjs`, and a commit change through the
+security trigger's `lib/security-trigger/read-change.mjs` and
 `lib/security-trigger/judge-trigger.mjs`, one way; it builds its git environment
 with the CI dry run's `lib/ci-act/isolate-git-environment.mjs`, and every line
 printed passes through the escape step, `lib/shared/escape-text.mjs`
@@ -1396,9 +1396,8 @@ The diagram draws the data path only.
   into object names once, so a tag or local branch spelled like the base never
   stands in for it.
 - A settings line is found by importing
-  `lib/check-commit-message/find-settings-line.mjs`; the count of settings
-  lines, the retired key and the level are read by
-  `lib/pre-push/read-commit-dials.mjs`.
+  `lib/settings-line/find-settings-line.mjs`; the count of settings lines, the
+  retired key and the level are read by `lib/pre-push/read-commit-dials.mjs`.
 - The trigger runs in process for each commit at `off` that is not a merge —
   which the trigger refuses — so the judgement stays one pure step; a root
   commit is read against the empty tree.

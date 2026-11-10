@@ -11,8 +11,8 @@
  *   alike, backticks, `*` and `_` are stripped and each run of whitespace
  *   reads as one space, and the heading names the cited text when either
  *   starts with the other at a word boundary: the longer one's next character
- *   is not a letter or a digit (or they are equal). So "Phase 1 with its AR-3"
- *   is named by "Phase 1: TDD Implementation", "Governance rationale ›
+ *   is not a letter or a digit (or they are equal). So "Phase 1 with its step
+ *   9" is named by "Phase 1: TDD Implementation", "Governance rationale ›
  *   phase-0" by "Governance rationale", "Phase" not by "Phases", and "Phase 1"
  *   not by "Phase 10". Case counts.
  * - **Error** — `citedBy` is `'reference'` and the cited file is a corpus

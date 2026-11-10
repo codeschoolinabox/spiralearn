@@ -18,7 +18,7 @@ function otherStems() {
 				fc.constantFrom(
 					'reviewers',
 					'reviewer-old',
-					'ar-5',
+					'critic-2',
 					'tdd-worker',
 					'harness-probe',
 				),

@@ -196,8 +196,7 @@ gives, not a score of the work.
 
 ### Design challenge
 
-Read by [checklist 1](./checklists.md#1-readme-and-twins), the review that takes
-AR-1's place at Phase 0.
+Read by [checklist 1](./checklists.md#1-readme-and-twins) at Phase 0.
 
 <strong>Focus areas:</strong>
 
@@ -225,9 +224,9 @@ AR-1's place at Phase 0.
 
 ### Architectural sketch challenge
 
-Read by [checklist 2](./checklists.md#2-docs-sketch-types-and-stubs) at Phase 0,
-in AR-2's place, and on a commit outside Phase 0 that changes a sketch or the
-types ([§ Review nodes](#review-nodes)).
+Read by [checklist 2](./checklists.md#2-docs-sketch-types-and-stubs) at Phase 0
+and on a commit outside Phase 0 that changes a sketch or the types
+([§ Review nodes](#review-nodes)).
 
 Where no DOCS is owed
 ([`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
@@ -279,8 +278,8 @@ areas below.
 Read whole by [checklist 3](./checklists.md#3-skipped-test-files) on a commit
 outside Phase 0 that brings a test live ([§ Review nodes](#review-nodes)).
 Wherever a function has a Phase 0 suite,
-[checklist 3](./checklists.md#3-skipped-test-files) takes AR-3's place and reads
-only its triangulation check, beside the checks it adds.
+[checklist 3](./checklists.md#3-skipped-test-files) reads only its triangulation
+check, beside the checks it adds.
 
 Where no DOCS is owed
 ([`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
@@ -311,7 +310,7 @@ areas below.
 ### Implementation audit
 
 Read by [checklist 4](./checklists.md#4-code) wherever a function has a Phase 0
-suite, in AR-4's place, and on a commit outside Phase 0 that changes code
+suite, and on a commit outside Phase 0 that changes code
 ([§ Review nodes](#review-nodes)).
 
 Where no DOCS is owed
@@ -374,8 +373,8 @@ areas below.
 ### Pre-merge review
 
 Read by [checklist 6](./checklists.md#6-docs-and-governance), scoped to one
-commit, and by [checklist 8](./checklists.md#8-the-full-review), the full
-review, which AR-5 runs as ([§ The full review](#the-full-review)).
+commit, and by [checklist 8](./checklists.md#8-the-full-review), the full review
+([§ The full review](#the-full-review)).
 
 Where no DOCS is owed
 ([`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)),
@@ -796,12 +795,10 @@ commit no other node covers, a config-only one among them, whose review is
 [checklist 6](./checklists.md#6-docs-and-governance), fresh, so every commit has
 a review line in the plan's ledger; and [§ The full review](#the-full-review)
 below. A fix-only commit gets none of them: its review is its re-verify
-([§ Resolution Rules](#resolution-rules)). The nodes take the place of the older
-AR-1 to AR-4 — at Phase 0, at a function's implementation and, outside Phase 0,
-as the paragraph below gives — and run on the registered `reviewer`; AR-5 runs
-as the full review. The security review stays beside them where the human sets a
-level, with its pass per commit, which the node's own reviewer reads. The
-coverage check before a push runs at every level
+([§ Resolution Rules](#resolution-rules)). Every node runs on the registered
+`reviewer`, and so does the full review. The security review stays beside them
+where the human sets a level, with its pass per commit, which the node's own
+reviewer reads. The coverage check before a push runs at every level
 ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 Outside Phase 0 a commit's own review also runs, in the same spawn, the
@@ -1053,11 +1050,11 @@ as not re-run (the sourced-claims rule in
 
 ## The full review
 
-AR-5 runs as the full review: at the end of a session — after all its work,
-before its final commit and the push prompt, or at the last commit before a
-handoff, whichever comes first — over the session's SHA list
-(`git show -M <sha>` per commit), after the security review where one runs; a
-mid-session tier downgrade with work not yet reviewed fires it the same way
+The full review runs at the end of a session — after all its work, before its
+final commit and the push prompt, or at the last commit before a handoff,
+whichever comes first — over the session's SHA list (`git show -M <sha>` per
+commit), after the security review where one runs; a mid-session tier downgrade
+with work not yet reviewed fires it the same way
 ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch) says why,
 what you can and cannot detect, and what else a tier change moves). It runs with
 [checklist 8](./checklists.md#8-the-full-review). It is handed what

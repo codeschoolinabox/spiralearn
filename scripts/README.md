@@ -493,9 +493,9 @@ until proven"), and the worktree lines. Sketch:
   gitignored: only slow measurements read through it (a cached value is fresh
   within an implementation-constant window, day-scale today), and only
   `--refresh` re-measures them eagerly. A spawn failure is emitted but never
-  persisted, so the next run re-measures; a run whose output holds no summary
-  line is cached as that value. "Slow" is a fixed design-time classification
-  (today: markdownlint), not a measured runtime threshold.
+  persisted, so the cache keeps its last record; a run whose output holds no
+  summary line is cached as that value. "Slow" is a fixed design-time
+  classification (today: markdownlint), not a measured runtime threshold.
 - **worktree lines** — two measurements from git: each worktree registered under
   this checkout's `.worktrees/` — the agent worktrees of
   [§ Agent worktrees](#agent-worktrees) — with its branch, one git marks
@@ -1683,7 +1683,7 @@ review is recorded outside the repository, in its session's plan (or, before
 `9487853f`, in its own body). It never judges whether a change is harmful: a
 listed commit is one to put to the human, not a finding. Its pure functions live
 in `lib/pre-push/`, beside the pre-push hook's, and its message cleaning and
-settings-line finder in `lib/check-commit-message/`. Sketch:
+settings-line finder in `lib/settings-line/`. Sketch:
 [DOCS.md § Push coverage check](./DOCS.md#push-coverage-check).
 
 ### Ubiquitous language
@@ -1692,18 +1692,18 @@ The terms of [§ Security trigger](#security-trigger) — commit change, reason,
 trigger result and fires — mean the same here.
 
 - **message** — a commit's message as the object store holds it, cleaned by
-  `lib/check-commit-message/clean-message.mjs`: every line starting with `#`
-  dropped, and a scissors line with everything below it. **Subject** — its first
+  `lib/settings-line/clean-message.mjs`: every line starting with `#` dropped,
+  and a scissors line with everything below it. **Subject** — its first
   non-blank paragraph. **Body** — every line after the subject's paragraph.
 - **settings line** — the body line that records the commit's dials
   ([the `commit` skill § The settings line](../.claude/skills/commit/SKILL.md#the-settings-line)),
-  recognized as `lib/check-commit-message/find-settings-line.mjs`'s JSDoc states
-  it: a line whose first non-blank text is `work:`, its paragraph's later lines
-  joined to it, up to the first whole word `prospective` or `retrospective`,
-  carrying a `work:` and then a `twin-doc:` value. Its shape is read, never its
-  truth, so an example line in a body counts as one, and a squash merge's
-  message, which quotes the squashed commits' lines, holds several. How the
-  lines are counted, and the retired key and the level read, is
+  recognized as `lib/settings-line/find-settings-line.mjs`'s JSDoc states it: a
+  line whose first non-blank text is `work:`, its paragraph's later lines joined
+  to it, up to the first whole word `prospective` or `retrospective`, carrying a
+  `work:` and then a `twin-doc:` value. Its shape is read, never its truth, so
+  an example line in a body counts as one, and a squash merge's message, which
+  quotes the squashed commits' lines, holds several. How the lines are counted,
+  and the retired key and the level read, is
   `lib/pre-push/read-commit-dials.mjs`'s JSDoc.
 - **separator** — `·`, `,`, `;` or whitespace. **Dial key** — `ceremony:`,
   `ddd:`, `tests:`, `review:` or `security:`, matched whole after a separator,
@@ -1800,9 +1800,9 @@ exit status through: a listing is a result, so read the status (§ Exit).
 The pure layer — reading a commit object, a body's settings lines and level, the
 judgement and the report — is tested with injected strings in
 `lib/pre-push/tests/`, and the message cleaning and the settings-line finder in
-`lib/check-commit-message/tests/`. A process test file of its own in
-`scripts/tests/` runs the entry as a child process in throwaway repositories
-made by `scripts/tests/temp-repo.ts`. Run with `npm run test:unit scripts/`;
+`lib/settings-line/tests/`. A process test file of its own in `scripts/tests/`
+runs the entry as a child process in throwaway repositories made by
+`scripts/tests/temp-repo.ts`. Run with `npm run test:unit scripts/`;
 `npm run typecheck:scripts` enforces the typedefs.
 
 ## Context gauge

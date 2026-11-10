@@ -12,10 +12,7 @@ describe('condenseForeignDirt', () => {
 		]);
 	});
 
-	// PINNED(Wave-6 AR-4 2026-07-30: porcelain is fixed-width — staged-only
-	// "M " and worktree-only " M" must render distinctly; trim+collapse
-	// conflated them and destroyed the measurement's forensic value)
-	it('keeps staged-only and worktree-only entries distinct', () => {
+	it('keeps staged-only and worktree-only entries distinct, porcelain being fixed-width', () => {
 		const porcelain = 'M  staged-only.md\n M worktree-only.md\n';
 		expect(condenseForeignDirt(porcelain)).toEqual([
 			'M  staged-only.md',

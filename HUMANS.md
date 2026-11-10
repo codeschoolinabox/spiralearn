@@ -311,8 +311,8 @@ flowchart TD
   concern, then continue; stop and bring it to you.
 - **Review node, checklist, AR-1 to AR-5** — a review node is a point where a
   fresh reviewer reads one kind of artifact against its checklist (1 README and
-  twins … 8 the full review); AR-1 to AR-4 are the older names of checklists 1
-  to 4, AR-5 of the full review.
+  twins … 8 the full review); in older commits and handoffs, AR-1 to AR-4 name
+  checklists 1 to 4, and AR-5 the full review.
 - **Twin document** — a written model the work owes: `machine` (a document
   beside the README), `user` (a `ux/` directory) or `data` (a document, or a
   section of the README when small); `twin-doc: none`, the usual answer, owes
@@ -349,10 +349,10 @@ flowchart TD
   beside the scoped one, yours to take, and on any work whenever you ask for
   one; silence takes the scoped version.
 - **Your gate** after Phase 0: always on path A; on path B when its step 6 fires
-  — a contract changed, a reading listed, a twin answer late; never on the lite
-  path. You read the README, any DOCS, the types and stubs, the DAG of slices
-  and the brief template — approving the types is approving what runs in
-  parallel.
+  ([`phase-0` § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite));
+  never on the lite path. You read the README, any DOCS, the types and stubs,
+  the DAG of slices and the brief template — approving the types is approving
+  what runs in parallel.
 - **What stops work until you answer:** a reviewer's PAUSE; a FLAG — a
   user-visible change you marked `🔍 human`, or whose observation the agent
   cannot name, take, see or judge, or the plan never named, a test that adds to
@@ -408,15 +408,14 @@ reinterpretations do not ("let's just go" is not "skip plan mode").
 - **"skip plan mode"** — straight to execution.
 - **"skip alignment check"** — the alignment checkpoint from
   `~/.claude/CLAUDE.md`.
-- **"skip AR-3 this increment, my call"** (or AR-1, 2, 4, 5) — one review off.
-  AR-1 to AR-4 now run as the review nodes and checklists 1 to 4, AR-5 as the
-  full review
+- **"skip checklist 3 this increment, my call"** (or any checklist, or the full
+  review) — one review off
   ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
-  nothing mechanical catches a skipped full review, so catch yourself.
+  nothing mechanical catches a skipped full review, so catch yourself (S4b-R549,
+  under [› adversarial-review](#adversarial-review)).
 - **A dial phrase** — **"tests: examples this campaign, my call"**, **"review:
   sonnet this increment, my call"**, **"batch: wave this slice, my call"**: a
-  dial set leaner than its default, for a scope you name. `ceremony` is retired;
-  the dials replace it.
+  dial set leaner than its default, for a scope you name.
 - **"override and proceed"** — you acknowledge a flagged risk.
 - **"trivial fix mode"** — a typo, lint or format fix in one file with no
   public-API surface; it does not apply to a public type, an exported signature,
@@ -719,12 +718,13 @@ that changes a step fixes the map with it — a map nobody checks drifts: S4b-R3
 S4b-R499 "Ask in the batch, no lists (Recommended)". Checklist 6's rule
 amendment alone in its commit gives way where the plan you approved groups
 several rulings from one ask batch: S4b-R507 "Plan approval ruled it
-(Recommended)". Yours: a PAUSE; the `review`, `security` and `batch-review`
-dials. The rest stands as written — the trigger's lists of paths, keys, sinks
-and sources, and the gaps it leaves; the fix-round and fix-only boundaries; the
-review line's and the `signal:` line's forms; the sweep's other items beyond the
-five ruled; a split review's merge order: S4b-R517 "Rule all as written
-(Recommended)".
+(Recommended)". The override phrase names a checklist or the full review:
+S4b-R549 "All as recommended (Recommended)". Yours: a PAUSE; the `review`,
+`security` and `batch-review` dials. The rest stands as written — the trigger's
+lists of paths, keys, sinks and sources, and the gaps it leaves; the fix-round
+and fix-only boundaries; the review line's and the `signal:` line's forms; the
+sweep's other items beyond the five ruled; a split review's merge order:
+S4b-R517 "Rule all as written (Recommended)".
 
 ### reviewer
 
@@ -779,7 +779,7 @@ leaner (Recommended)", and the first commit carrying them, S4b-R493 "With both
 keys (Recommended)". A line without `batch` or `batch-review` reads as
 `function`, and the push-coverage reader's dial-key list lacking both stays safe
 while they come after `security`
-(`git grep -n 'DIAL_KEY =' -- scripts/lib/check-commit-message/find-settings-line.mjs`):
+(`git grep -n 'DIAL_KEY =' -- scripts/lib/settings-line/find-settings-line.mjs`):
 S4b-R498 "Rule all as written (Recommended)". A rule amendment
 [lands alone in its commit](./.claude/skills/commit/SKILL.md#messages-and-bodies),
 but rulings from one ask batch may share one where the plan you approved groups
@@ -797,12 +797,13 @@ The [conventions](./.claude/skills/conventions/SKILL.md) help an agent write
 correct code on the first attempt — complete types, predictable filenames, one
 file anatomy, no task references in module docs or code ("bloat and
 drift-risks"), one test file per kind of test so it is "easy to detect which
-level was used". PINNED markers are retired, a leftover an ordinary comment
-(your rule, S4b-R338 "retire pinned? its something you grew obsessed with and I
-think it sucked tokens and review spins and questions to me without actually
-adding much value. we're looking for fast and good enough"). Yours: convention
-findings surface in reviews. Not yet ruled: a plain shape bans only `Map`, `Set`
-and `Date`; migrating on touch per file; a property file's shape.
+level was used". A comment left in a test from a retired convention is an
+ordinary comment (your rule, S4b-R337 "Drop the guarantee" and S4b-R338 "retire
+pinned? its something you grew obsessed with and I think it sucked tokens and
+review spins and questions to me without actually adding much value. we're
+looking for fast and good enough"). Yours: convention findings surface in
+reviews. Not yet ruled: a plain shape bans only `Map`, `Set` and `Date`;
+migrating on touch per file; a property file's shape.
 
 ### phase-0
 
@@ -1078,8 +1079,6 @@ written (Recommended)".
   touching them, the tips pasted as SHAs, never refs, and the ledger's lower
   bound; a mid-branch handoff naming `<wt>`, the branch, the base and make's
   base tip: S4b-R517 "Rule all as written (Recommended)".
-- [DEV.md § Pinned expectations](./DEV.md#pinned-expectations): retired, your
-  rule, S4b-R337 "Drop the guarantee" and S4b-R338 (under › conventions).
 
 ---
 

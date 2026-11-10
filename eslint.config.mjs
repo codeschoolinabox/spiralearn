@@ -18,12 +18,12 @@ import noIterableSpread from './eslint-rules/no-iterable-spread.mjs';
 // The study-lenses package's regions (DEV.md § Module Boundaries). Tier 1 of
 // the boundary rule: a region may depend on a sibling's public surface
 // (index.ts / types.ts) and never on its lib/ internals — nor on any shelf
-// inside it, a lib/ or a components/ at any depth (up-or-across, the
-// package README's glossary; human rulings 2026-09-23). The generic shelf
-// lib/ and the package's components/ are shelves themselves: their leaves are
-// public by definition to the regions that may import them, and only a
-// member's own nested shelf is private. components/ joins the regions on the
-// human's "yup" (2026-09-23; ledger rows 157 and 202) and has no member yet.
+// inside it, a lib/ or a components/ at any depth (up-or-across, the package
+// README's glossary; the human's rule). The generic shelf lib/ and the
+// package's components/ are shelves themselves: their leaves are public by
+// definition to the regions that may import them, and only a member's own
+// nested shelf is private. components/ is a region, the human's rule, and has
+// no member yet.
 const STUDY_LENSES_REGIONS = [
 	'contracts',
 	'lenses',
@@ -35,25 +35,21 @@ const STUDY_LENSES_REGIONS = [
 ];
 // The two shelf names, and the regions that are shelves at their top.
 const STUDY_LENSES_SHELVES = ['lib', 'components'];
-// The package's components/ edges are the agent's reading of "linting
-// boundaries should also be updated accordingly", ruled "ok" by the human
-// (2026-09-23; ledger row 157; DEV.md § Module Boundaries): contracts/
-// imports only contracts/ and a lib/ holds no React, so neither imports
-// components/; a component the orchestrator and the lenses share knows no
-// language and no lens, so it imports only lib/ and contracts/.
+// The package's components/ edges, the human's rule (DEV.md § Module
+// Boundaries): contracts/ imports only contracts/ and a lib/ holds no React,
+// so neither imports components/; a component the orchestrator and the lenses
+// share knows no language and no lens, so it imports only lib/ and contracts/.
 const STUDY_LENSES_COMPONENTS_REFUSED_TO = ['contracts', 'lib'];
 const STUDY_LENSES_COMPONENTS_REFUSES = ['lenses', 'languages', 'orchestrate'];
-// Tier 2: a language never imports another language (the layout ruling,
-// 2026-09-20/21). What two languages both need is generic and lives in lib/,
-// or is a contract and lives in contracts/.
+// Tier 2: a language never imports another language. What two languages both
+// need is generic and lives in lib/, or is a contract and lives in contracts/.
 const STUDY_LENSES_LANGUAGES = ['languages/js', 'languages/scm'];
 // Leaves of a language's lib/ that a region outside the language still
 // consumes — keyed by leaf, naming the regions permitted to consume it, each
-// a dated exception a ledger row records and a Phase 0 retires: orchestrate/
-// imports distilling/, the level contract imports distilling/ and screening/
-// (.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md rows
-// 56 and 114). Drop a region from a leaf's list the day its import goes, and
-// tier 1 closes over that pair; every other region is already held to it.
+// an exception a Phase 0 retires: orchestrate/ imports distilling/, the level
+// contract imports distilling/ and screening/. Drop a region from a leaf's list
+// the day its import goes, and tier 1 closes over that pair; every other region
+// is already held to it.
 const STUDY_LENSES_LIB_EXCEPTIONS = {
 	'languages/js': {
 		distilling: ['contracts', 'orchestrate'],
@@ -106,14 +102,14 @@ export default tseslint.config(
 			// import, and the browser project runs their browser tests locally; no
 			// CI step tests these trees.
 			'src/lib/*--deprecated*/**',
-			// The Scheme lens migration's archive: a byte-frozen copy of the
-			// disposable bench (taken 2026-09-18, so the loss ledger and the ux/
-			// twins can cite an immutable source — the bench is not a git repo),
-			// plus the files AR-1 moved out of the module. An archive is not
-			// edited, so it is not held to lint standard, and it should not be:
-			// what it records is what was written, warts included. Neither tree
-			// is in tsconfig's project either, so type-aware rules cannot parse
-			// them at all. See its README.md files.
+			// The archive the glob below names: a byte-frozen copy of a disposable
+			// bench (not a git repo), so documents can cite an immutable source,
+			// plus the files kept out of the Scheme lens module
+			// (`not-migrated/`). An archive is not edited, so it is
+			// not held to lint standard, and it should not be: what it records is
+			// what was written, warts included. Neither tree is in tsconfig's
+			// project either, so type-aware rules cannot parse them at all. See its
+			// README.md files.
 			'.planning-handoffs/scheme-lens-migration/{bench,not-migrated}/**',
 			// Test fixtures are intentional inputs (some malformed, some
 			// using legacy syntax) — ESLint rules don't apply to them.
@@ -122,13 +118,13 @@ export default tseslint.config(
 			// docusaurus.config.ts; do not add new content). Files here
 			// teach JS concepts (e.g. 'declaring-and-initializing.js'
 			// using `let`) — ESLint autofix is pedagogically wrong.
-			// Mirrors the .prettierignore exclusion from Sprint 2.7.
+			// Mirrors the .prettierignore exclusion.
 			'spiralearn/welcome-to-programming/**',
 			// The remark plugin's fixtures contain pedagogical snippets used as
 			// test inputs (single-line `let x = 1;` to demonstrate the
 			// 'declare' concept). Autofix to const defeats the demo.
 			'spiralearn/sandbox--pre-migration/plugin-fixtures/**',
-			// Per-package scaffolding (will be removed after Phase 7)
+			// Per-package scaffolding
 			'src/lib/*/node_modules/**',
 			'src/lib/*/dist/**',
 			'src/lib/*/docs/**',
@@ -170,7 +166,7 @@ export default tseslint.config(
 	},
 
 	// =========================================================================
-	// Zone 1b: MDX files (unchanged)
+	// Zone 1b: MDX files
 	// =========================================================================
 	{
 		...mdx.flat,
@@ -357,9 +353,7 @@ export default tseslint.config(
 			'unicorn/prefer-spread': 'off',
 			// `prevent-abbreviations`: keep ON but allowList the Node/React
 			// conventions this codebase legitimately uses (fs APIs: dir/ext;
-			// React: props; docs/refs/etc). The previous 'off' here used the
-			// wrong rule name ('prevent-abbreviations' instead of
-			// 'unicorn/prevent-abbreviations') so the rule was actually active.
+			// React: props; docs/refs/etc).
 			'unicorn/prevent-abbreviations': [
 				'error',
 				{
@@ -436,7 +430,7 @@ export default tseslint.config(
 			'sonarjs/expression-complexity': 'error',
 			'sonarjs/no-inverted-boolean-check': 'error',
 			// TODOs are legitimate task markers in this codebase (handoff
-			// docs, planned work, AR-deferred items). Downgrade from error
+			// docs, planned work, deferred review items). Downgrade from error
 			// to warn so they don't gate validation.
 			'sonarjs/todo-tag': 'warn',
 			// Domain-named string aliases (NodePath, LensName, LangName)
@@ -504,9 +498,9 @@ export default tseslint.config(
 	// Tier 1: a region may depend on a sibling's public surface (index.ts /
 	// types.ts) but never reach into its lib/ internals, nor into any lib/ or
 	// components/ nested inside it. Tier 2: a language directory never imports
-	// another language's. The package's components/ zones follow the ruled
-	// edges above. Scoped to study-lenses/ only; narrow by design — the
-	// pattern already in use, not a speculative full dependency graph. The
+	// another language's. The package's components/ zones follow the edges
+	// above. Scoped to study-lenses/ only; narrow by design — the pattern
+	// already in use, not a speculative full dependency graph. The
 	// zones see reaches between regions only: a reach down into a sibling's
 	// shelf inside one region (languages/js/lenses/ into
 	// languages/js/evaluators/lib/) is the shelf test's to catch
@@ -514,11 +508,11 @@ export default tseslint.config(
 	// beside it lints fixtures against these zones. The third tier the layout
 	// names — contracts/ imports only contracts/ — is stated in DEV.md § Module
 	// Boundaries and NOT encoded until the three contracts → languages/js
-	// edges retire (ledger rows 112–114). The cross product also yields zones
-	// for a shelf a region does not hold today (contracts/ has none): forward
-	// protection at no cost, and a zone count is not a count of zones that can
-	// fire. No glob spans the whole package, so evaluators-deprecated/, which is
-	// not a region, stays outside every zone.
+	// edges retire. The cross product also yields zones for a shelf a region
+	// does not hold today (contracts/ has none): forward protection at no cost,
+	// and a zone count is not a count of zones that can fire. No glob spans the
+	// whole package, so evaluators-deprecated/, which is not a region, stays
+	// outside every zone.
 	// In a zone, target is the importing region and from the imported shelf —
 	// the plugin's words; the shelf test's target is the imported path.
 	{
@@ -592,23 +586,20 @@ export default tseslint.config(
 	// =========================================================================
 	// Zone 2d: study-lenses type-safety gate + newspaper-order convention
 	// =========================================================================
-	// The type-safety rules are `warn` globally in Zone 2b so the WIP embody/ and
-	// snippetry/ trees stay visible-but-non-blocking during their rebuild. The
-	// clean study-lenses/ tree already satisfies all of them (0 violations), so
-	// promoting to `error` here lands green and makes them a real blocking gate
-	// for the greenfield code — the same scoping principle as Zone 2c. As WIP
-	// trees migrate into study-lenses/ they inherit the gate. `newspaper-order`
-	// (local rule) mechanically enforces the DEV.md file anatomy: imports → main
-	// → consts → helpers.
+	// The type-safety rules are `warn` globally in Zone 2b so the trees outside
+	// study-lenses/ stay visible but non-blocking. The study-lenses/ tree is held
+	// to all of them, so `error` here makes them a blocking gate for it — the
+	// same scoping principle as Zone 2c. A tree that moves into study-lenses/
+	// inherits the gate. `newspaper-order` (local rule) mechanically enforces the
+	// DEV.md file anatomy: imports → main → consts → helpers.
 	{
 		files: ['src/lib/study-lenses/**/*.ts', 'src/lib/study-lenses/**/*.tsx'],
 		plugins: {
 			'@eslint-community/eslint-comments': eslintComments,
 		},
 		// Flag eslint-disable directives that outlived their violation, so stale
-		// suppressions don't rot. Scoped to the clean study-lenses/ tree (its
-		// disables are all current) → lands green as a real gate; WIP trees stay
-		// lenient, same principle as Zone 2b/2c.
+		// suppressions don't rot. Scoped to the study-lenses/ tree, a real gate;
+		// other trees stay lenient, same principle as Zone 2b/2c.
 		linterOptions: { reportUnusedDisableDirectives: 'error' },
 		rules: {
 			// Every eslint-disable must carry a `-- reason`. The tree already

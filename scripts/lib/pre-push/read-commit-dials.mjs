@@ -28,7 +28,7 @@
  * @typedef {import('./types.mjs').DialReading} DialReading
  */
 
-import findSettingsLine from '../check-commit-message/find-settings-line.mjs';
+import findSettingsLine from '../settings-line/find-settings-line.mjs';
 
 /**
  * @param {readonly string[]} body A cleaned message's body

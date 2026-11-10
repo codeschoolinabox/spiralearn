@@ -3,7 +3,7 @@
  * The push coverage check's thin entry (scripts/DOCS.md § Push coverage
  * check): Arguments → Inspect → Read commits → Trigger → Judge → Report. Every git
  * touch lives here; the pure functions live in lib/pre-push/, a message is
- * read by lib/check-commit-message/'s cleaning and settings-line finder, and a
+ * read by lib/settings-line/'s cleaning and settings-line finder, and a
  * commit change by the security trigger's own functions, one way. Run as
  * `node scripts/pre-push-coverage.mjs`, before a push.
  *
@@ -67,7 +67,6 @@
 import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 
-import cleanMessage from './lib/check-commit-message/clean-message.mjs';
 import isolateGitEnvironment from './lib/ci-act/isolate-git-environment.mjs';
 import judgeCoverage from './lib/pre-push/judge-coverage.mjs';
 import parseCommitObject from './lib/pre-push/parse-commit-object.mjs';
@@ -75,6 +74,7 @@ import readCommitDials from './lib/pre-push/read-commit-dials.mjs';
 import renderCoverageReport from './lib/pre-push/render-coverage-report.mjs';
 import judgeTrigger from './lib/security-trigger/judge-trigger.mjs';
 import readChange from './lib/security-trigger/read-change.mjs';
+import cleanMessage from './lib/settings-line/clean-message.mjs';
 import escapeText from './lib/shared/escape-text.mjs';
 
 /** @typedef {import('./lib/pre-push/types.mjs').CommitFacts} CommitFacts */

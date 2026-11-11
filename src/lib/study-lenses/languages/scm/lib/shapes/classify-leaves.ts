@@ -1,6 +1,6 @@
 import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
-import scan from '../lib/lexing/scan.js';
-import type { TokenKind } from '../lib/lexing/types.js';
+import scan from '../lexing/scan.js';
+import type { TokenKind } from '../lexing/types.js';
 import type {
 	Sexp,
 	SexpPath,

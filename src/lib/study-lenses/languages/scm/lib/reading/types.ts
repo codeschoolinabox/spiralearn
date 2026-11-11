@@ -38,7 +38,7 @@
  * README.md § Edge cases; identity, ownership and lifetime in data-model.md.
  */
 
-import type { SourceFailure, SourceSpan } from '../lib/lexing/types.js';
+import type { SourceFailure, SourceSpan } from '../lexing/types.js';
 
 // ─── The datum ────────────────────────────────────────────────────────────────
 

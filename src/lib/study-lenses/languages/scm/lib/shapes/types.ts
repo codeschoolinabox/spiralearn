@@ -26,7 +26,7 @@
  * (architecture and data flow).
  */
 
-import type { TokenKind } from '../lib/lexing/types.js';
+import type { TokenKind } from '../lexing/types.js';
 import type {
 	ConsSequence,
 	ConsSpansByPath,

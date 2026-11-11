@@ -742,13 +742,9 @@ Quick reference:
   list, `git show -M <sha>` per commit, itself. Reviewers have Read and Bash —
   `git grep` covers search; let them pull their own inputs.
 - **Pass the `review` dial's model** — by default the session's own, as its
-  alias (the full review a downgrade fires excepted,
-  [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)), unless the human
-  sets another, the human's rule — as the `model` parameter of every review
-  spawn: the registered `reviewer` carries no model pin, so without it a review
-  would inherit the spawning session's model. The `fanout` skill § 4 launch
-  check and any checker a brief adds before a review get no `model` parameter
-  and inherit the session's. The reasoning lives in
+  alias — as the `model` parameter of every review spawn; the default's one
+  exception (the full review a downgrade fires), the reasoning and the checks
+  that get no `model` parameter are in
   [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
 - Reviews are mandatory. Only the human can skip; the implementing agent never
   skips on its own. **Skip-resistance rule**: when you catch yourself reasoning
@@ -773,19 +769,10 @@ Project-specific requirements:
   proposals and any technical claim about whether something will work.
 - Lead with problems and risks, not optimism — architectural drift is the most
   expensive thing this codebase has historically suffered.
-- **Repo-state claims carry `[measured:]` / `[read:]` / `[relayed:]` with their
-  evidence** in writing; commit bodies carry none, and chat is not required to.
-  Certainty quantification says how sure you are; the tag says what you are sure
-  _from_ — and the failures this repo has actually shipped were confident, not
-  uncertain. Full rule and the audit command:
-  [DEV.md § Sourced claims](./DEV.md#sourced-claims).
 - **You may say anything whose worst case is more expense. You may never say
-  anything whose worst case is fewer gates.** Naming a session's model is a
-  resource call and is yours to make; the dials are not, and none is yours to
-  set
-  ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)).
-  Full rule — including what a downgrade must name, and why "this increment is
-  mechanical" is a banned route rather than a banned conclusion:
+  anything whose worst case is fewer gates.** Full rule — including what a
+  downgrade must name, and why "this increment is mechanical" is a banned route
+  rather than a banned conclusion:
   [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
 - **Before you propose a guard — a check, a rule, a test row — ask the human's
   two questions: does it use tokens, and does the thing it guards really
@@ -830,13 +817,7 @@ established — the human's rule.
 
 ## References
 
-- [DEV.md](./DEV.md) — Fake It, sub-model dispatch, linting, and the reference
-  sections the index above names
 - `.claude/skills/` — the `adversarial-review`, `aran-weaving`, `brainstorm`,
   `commit`, `conventions`, `fanout`, `handoff`, `lossless-editing`, `one-shot`
   and `phase-0` skills
 - `.claude/agents/` — the `reviewer`, `tdd-worker` and `harness-probe` subagents
-- [HUMANS.md](./HUMANS.md) — the human collaborator's manual
-- `src/` directory READMEs — module-specific context
-- API contracts live as JSDoc/TSDoc in source; no generated-docs pipeline is
-  currently wired

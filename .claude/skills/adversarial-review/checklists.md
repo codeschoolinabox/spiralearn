@@ -204,9 +204,10 @@ verdict; an edit after it goes back to that reviewer
   `npm run test:hooks` and `npm run typecheck:scripts` where they apply.
 - [The pre-merge review's focus areas](./SKILL.md#pre-merge-review) scoped to
   the commit, its loss lens and its sourced-claims check first; where the commit
-  rewrites existing text, the whole account
+  rewrites existing text, every check
   [`lossless-editing` § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary)
-  owes.
+  owes — the author's checks read from their output and the list of what was
+  dropped, the blind seam test the reviewer's own.
 - The security item, read as a threat to the developer and agent environment
   ([§ Threat models](./SKILL.md#threat-models)): an exception added to a forbid,
   a forbid removed or narrowed, a gate or review rerouted or lightened, an

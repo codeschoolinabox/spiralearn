@@ -158,9 +158,8 @@ gives, not a score of the work.
   read checklist 6's security item over its diff, standing in for the checklist
   6 review that carries it. A commit that changes anything a finding did not ask
   for is not fix-only, and its node runs; a fix-only commit made before the
-  session's full review is read by it with the rest of the SHA list. The trial
-  log counts the defects that escape fix-only commits. `full review, <SHAs>: …`
-  or `full review: …` alone is no review line.
+  session's full review is read by it with the rest of the SHA list.
+  `full review, <SHAs>: …` or `full review: …` alone is no review line.
 - **Rounds are bounded in a review of documentation, governance or prose** — the
   human's rule. A point about the prose is taken only where it changes what an
   agent does or corrects a fact an agent or the human relies on, and any other
@@ -179,9 +178,7 @@ gives, not a score of the work.
   worker's DONE report and the orchestrator's ledger, which the full review
   reads. A MINOR security point with no realistic source becomes a one-line
   stated limit in the artifact it concerns. Only an IMPORTANT or BLOCKER point
-  is fixed and re-verified again. The trial log records the rounds per commit
-  and every escaped defect — a routed point no worker added, a stated limit that
-  later mattered.
+  is fixed and re-verified again.
 - **Batch-fix review findings now.** When a review surfaces multiple concerns,
   default to fixing all of them in the current commit — recommend "fix all
   unless one is out of scope" rather than asking the human to pick. Deferred
@@ -409,10 +406,10 @@ areas below.
   the result, and missing from the lists of what was dropped — BEFORE judging
   style
   ([§ Large-task discipline](../lossless-editing/SKILL.md#large-task-discipline)).
-  For a rewrite of an existing document, also the floors and their baseline
-  commands, the word-diff account, the filler count, both cold-reader reports
-  and the questions they were asked, the blind seam test, and one sentence
-  picked at random read against its baseline neighbour
+  For a rewrite of an existing document, also the floor and word-diff commands
+  with their output, the filler count, both cold-reader reports and the
+  questions they were asked, the blind seam test, and one sentence picked at
+  random read against its baseline neighbour
   ([`lossless-editing` § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary)).
 - Type contract integrity: are the types still the single source of truth, each
   where

@@ -64,7 +64,6 @@ and unrelated to this codebase's `orchestrate/` product module.
 - [Adversarial Review Protocol](#adversarial-review-protocol)
 - [Communication](#communication)
 - [Work routing](#work-routing)
-- [Vibetoading and Frogramming — house terms](#vibetoading-and-frogramming--house-terms)
 - [References](#references)
 
 ---
@@ -829,33 +828,6 @@ comes, the human's rule
 carries the module's standing `twin-doc` value, and `none` where none was ever
 established — the human's rule. Record the answers in the **commit body**. A
 plan file is not the dials' record.
-
-## Vibetoading and Frogramming — house terms
-
-Two house terms appear throughout this org's documentation:
-
-- **Frogramming** (🔬) — development grounded in the notional machine: the
-  practitioner predicts what the machine will do, evaluates output against that
-  prediction, and applies craft practices to mitigate the specific risks that
-  awareness makes visible.
-- **Vibetoading** (🎨) — development grounded in user-visible behavior: the
-  machine underneath is a black box; iteration is on outcomes.
-
-These are terms the **curriculum teaches**. They are **not** governance labels,
-and reaching for one as a routing label is the error this section exists to
-catch. What kind of work a unit is is answered by
-[DEV.md § Software work and curriculum work](./DEV.md#software-work-and-curriculum-work),
-and how heavily it is reviewed by the dials
-([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line))
-— neither of which uses either word as a label. Frogramming and Vibetoading name
-a practitioner's **stance**, defined by which twin they hold; no file path, no
-declared value, and no dial asserts that anyone holds a twin.
-
-They are a spectrum, not a binary, and **neither is the default governance
-mode**. The default is stated in one place — every key at its default in
-[the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line).
-Deliberate vibetoading is supported but explicit: the human declares it; it
-never arises from the agent skipping a step or review on its own assessment.
 
 ---
 

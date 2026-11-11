@@ -158,7 +158,7 @@ the agent's job
 fan-out already gives every worker a fresh context — this rule governs the
 orchestrator's own lifetime.
 
-**Reassess at each of these moments** (one ledger line each):
+**Reassess at each of these moments:**
 
 - a wave or increment-cluster closes;
 - a discussion/decision round changes a contract — each mid-flight
@@ -182,25 +182,25 @@ orchestrator's own lifetime.
   unless the human overrides, below — the human's rule, numbers included
   (observed in the field: orchestrators' slips per turn rose with context well
   before the window filled). From 400k — and wherever a plan's own budget guard
-  fires — a new unit, slice or contract starts only after a weighing, its answer
-  a ledger line: would building the context the work needs in a fresh session
-  cost more than doing it here, and would the work be worse here than fresh —
-  its projected size against 600k, the slips this session has shown? Where
-  continuing is cheaper and no worse, and no other test here fires, continue;
-  otherwise, of the work in flight — uncommitted work, an open review round, a
-  reported worker not yet dealt with, the last step of a started unit — finish
-  what gains from the context you hold, write the rest into the handoff, and
-  hand off once none of it is left. Past 600k, hand off at the next clean
-  boundary, whatever is still in flight. The human may lift both numbers — never
-  the other tests here — for a session they name, in their own words, where
-  running long without intervention matters more than context-awareness; the
-  agent never offers it, and it does not carry to the next session unless the
-  human gives it again. The session then runs on through compaction, keeps its
-  RESUMPTION POINT current at every checkpoint so a summary loses nothing, and
-  names the override in its ledger and its RESUMPTION POINT; every other rule
-  still binds under it — [§ 3](#3-validate-context-free-mandatory)'s check at
-  any handoff, every review node and gate — unless the human's words lift one.
-  The override does lift the check with the human after a summarization
+  fires — a new unit, slice or contract starts only after a weighing: would
+  building the context the work needs in a fresh session cost more than doing it
+  here, and would the work be worse here than fresh — its projected size against
+  600k, the slips this session has shown? Where continuing is cheaper and no
+  worse, and no other test here fires, continue; otherwise, of the work in
+  flight — uncommitted work, an open review round, a reported worker not yet
+  dealt with, the last step of a started unit — finish what gains from the
+  context you hold, write the rest into the handoff, and hand off once none of
+  it is left. Past 600k, hand off at the next clean boundary, whatever is still
+  in flight. The human may lift both numbers — never the other tests here — for
+  a session they name, in their own words, where running long without
+  intervention matters more than context-awareness; the agent never offers it,
+  and it does not carry to the next session unless the human gives it again. The
+  session then runs on through compaction, keeps its RESUMPTION POINT current at
+  every checkpoint so a summary loses nothing, and names the override in its
+  RESUMPTION POINT; every other rule still binds under it —
+  [§ 3](#3-validate-context-free-mandatory)'s check at any handoff, every review
+  node and gate — unless the human's words lift one. The override does lift the
+  check with the human after a summarization
   ([§ Cold-start handoffs](#cold-start-handoffs)): the session re-reads its
   RESUMPTION POINT and the relevant docs and resumes. Your context size is not
   in your own context, but your session's transcript holds it: at each

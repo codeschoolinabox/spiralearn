@@ -286,13 +286,13 @@ orchestrator's duties are these:
   section gives them.
 - **The tally.** The orchestrator keeps every `signal:` line from every DONE,
   every digest line, and every routed review point with whether its worker added
-  it, in its plan's ledger until a script writes the trial log; when one recurs
-  across functions it proposes a sensor — a lint rule or a test first, a guide
-  line last — and the human decides.
+  it, in its plan's ledger; when one recurs across functions it proposes a
+  sensor — a lint rule or a test first, a guide line last — and the human
+  decides.
 - **Continuity at every wave boundary, and proactively before context fills:**
-  update the in-repo ledgers (strongest durability), the campaign memory, and
-  the plan file's RESUMPTION POINT. Session interruptions are survivable exactly
-  to the extent these artifacts are current.
+  update the campaign memory and the plan file's RESUMPTION POINT. Session
+  interruptions are survivable exactly to the extent these artifacts are
+  current.
 - **Usage-window awareness.** No live usage meter is visible, and sibling
   sessions draw invisibly from the same window — limit management is
   risk-shifting, never control. Track the burn you can see (completed subagents

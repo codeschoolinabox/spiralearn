@@ -14,7 +14,9 @@ lib/
   recommending/ recommendation ranking
 ```
 
-Each library documents itself in its own README and DOCS.
+Each library documents itself in its own README, and in a DOCS where
+[the `phase-0` skill § 0.3](../../../../../.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)
+owes one.
 
 ## Navigation
 

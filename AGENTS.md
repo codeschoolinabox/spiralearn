@@ -232,9 +232,8 @@ The refactor boundary is mechanical, not judgment:
   ([the `phase-0` skill § 0.3](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)).
   Extracting a helper to a new domain-related file IS a trigger; extracting to a
   domain-agnostic utility (freeze, merge, clone — invisible in data-flow
-  diagrams) is NOT. A function grown into a folder of its own, its helpers
-  beside its entry, fires no new-domain-file trigger while the entry keeps the
-  signature its DOCS — or, where none is owed, its stub — gives
+  diagrams) is NOT. Nor is a function grown into a folder of its own, as long as
+  its entry keeps its signature
   ([the `one-shot` skill § Growth](./.claude/skills/one-shot/SKILL.md#growth)).
 - A `DOCS.md`, where one is owed, is an architectural contract; updating it, or
   whether one is owed, requires user approval.
@@ -255,11 +254,9 @@ check in.
   discovers the implementation; the sketch constrains the structure; the plan
   names what each increment does and what types enter and exit.
 - Plans start from completed work and list ONLY unimplemented work.
-- **Repo-state claims in the plan carry their evidence** —
-  `[measured:]`/`[read:]`/`[relayed:]`, per
-  [DEV.md § Sourced claims](./DEV.md#sourced-claims). A plan is one of the four
-  auditable surfaces, and the human's approval gate is where a stale fact does
-  the most damage.
+- **Repo-state claims in the plan carry their evidence**
+  ([§ Non-Negotiable Invariants](#non-negotiable-invariants), invariant 13): the
+  human's approval gate is where a stale fact does the most damage.
 - Before starting, verify understanding with the user: what will be built, what
   constraints apply, what success looks like.
 

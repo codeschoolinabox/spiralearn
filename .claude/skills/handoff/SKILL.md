@@ -109,10 +109,10 @@ the swap two keystrokes. That message MUST contain all four of:
 The harness summarizes the conversation automatically when context fills and
 work continues across the boundary — do not wrap up early on an estimate of your
 own (the tests in [§ Handoff agency](#handoff-agency--the-agent-owns-the-call)
-call a handoff, and the soft zone a weighing, at any size), and do not announce
-context estimates of your own — a reading of your own transcript (§ Handoff
-agency) is a measurement, not an estimate. Durability comes from artifacts, not
-the transcript.
+call a handoff at any size, and the weighing there decides the rest), and do not
+announce context estimates of your own — a reading of your own transcript (§
+Handoff agency) is a measurement, not an estimate. Durability comes from
+artifacts, not the transcript.
 
 **Persist proactively at natural checkpoints.** The plan file's **RESUMPTION
 POINT** block (top of `~/.claude/plans/<plan>.md`) is the durable handoff.
@@ -177,30 +177,36 @@ orchestrator's own lifetime.
 - **A learned lesson repeats as an error → hand off at the next clean
   boundary.** Same-mistake-twice is the context-past-optimum tell (observed in
   the field: a gate-ordering slip recurring hours after its lesson was adopted).
-- **From 400k context, the soft zone; past 600k, hand off at the next clean
-  boundary.** A long session prepares its handoff before it reaches compaction —
-  unless the human overrides, below — the human's rule, numbers included
-  (observed in the field: orchestrators' slips per turn rose with context well
-  before the window filled). From 400k — and wherever a plan's own budget guard
-  fires — a new unit, slice or contract starts only after a weighing: would
+- **Below 600k, weigh; past 600k, hand off at the next clean boundary.** A long
+  session prepares its handoff before it reaches compaction — unless the human
+  overrides, below — the human's rule, the number included (observed in the
+  field: orchestrators' slips per turn rose with context well before the window
+  filled). Below 600k no context size, and no budget a plan sets, is a reason to
+  stop or to cut: at each reassessment moment above, a new unit, slice or
+  contract starts only after a weighing of cost, quality and speed — would
   building the context the work needs in a fresh session cost more than doing it
-  here, and would the work be worse here than fresh — its projected size against
-  600k, the slips this session has shown? Where continuing is cheaper and no
-  worse, and no other test here fires, continue; otherwise, of the work in
+  here; would the work be worse here than fresh, read from the slips this
+  session has shown — such as a review's point on the author's own work, a gate
+  or step the author skipped, a SHA, baseline or measurement the author got
+  wrong, or in a rewrite a loss the author's list missed — and never from its
+  size alone; and which way finishes sooner. A projected crossing of 600k counts
+  only as the mid-unit hand-off it would force: a unit with clean boundaries
+  inside it starts anyway. Where continuing is cheaper or finishes sooner, and
+  is no worse, and no other test here fires, continue; otherwise, of the work in
   flight — uncommitted work, an open review round, a reported worker not yet
   dealt with, the last step of a started unit — finish what gains from the
   context you hold, write the rest into the handoff, and hand off once none of
   it is left. Past 600k, hand off at the next clean boundary, whatever is still
-  in flight. The human may lift both numbers — never the other tests here — for
-  a session they name, in their own words, where running long without
-  intervention matters more than context-awareness; the agent never offers it,
-  and it does not carry to the next session unless the human gives it again. The
-  session then runs on through compaction, keeps its RESUMPTION POINT current at
-  every checkpoint so a summary loses nothing, and names the override in its
-  RESUMPTION POINT; every other rule still binds under it —
-  [§ 3](#3-validate-context-free-mandatory)'s check at any handoff, every review
-  node and gate — unless the human's words lift one. The override does lift the
-  check with the human after a summarization
+  in flight. The human may lift the 600k number and the weighing's hand-off —
+  never the other tests here — for a session they name, in their own words,
+  where running long without intervention matters more than context-awareness;
+  the agent never offers it, and it does not carry to the next session unless
+  the human gives it again. The session then runs on through compaction, keeps
+  its RESUMPTION POINT current at every checkpoint so a summary loses nothing,
+  and names the override in its RESUMPTION POINT; every other rule still binds
+  under it — [§ 3](#3-validate-context-free-mandatory)'s check at any handoff,
+  every review node and gate — unless the human's words lift one. The override
+  does lift the check with the human after a summarization
   ([§ Cold-start handoffs](#cold-start-handoffs)): the session re-reads its
   RESUMPTION POINT and the relevant docs and resumes. Your context size is not
   in your own context, but your session's transcript holds it: at each
@@ -214,12 +220,12 @@ orchestrator's own lifetime.
   `/context` reading instead. Where the context gauge is registered
   ([scripts/README.md § Context gauge](../../../scripts/README.md#context-gauge)),
   its notice reaches your context on each prompt at or past its bound, with the
-  size it read — the notice marks the zone, and what the zone asks is this
-  bullet's; its silence never means you are under the bound — a gauge that is
-  unregistered, fails or times out is silent too — so the transcript reading
-  stays yours. Both numbers are for the 1M window these sessions run on — on a
-  smaller one they never fire before compaction, the human's rule. Only the main
-  session reads its transcript: a subagent inherits its parent's session id.
+  size it read — what the notice asks is this bullet's; its silence never means
+  you are under the bound — a gauge that is unregistered, fails or times out is
+  silent too — so the transcript reading stays yours. The number is for the 1M
+  window these sessions run on — on a smaller one it never fires before
+  compaction, the human's rule. Only the main session reads its transcript: a
+  subagent inherits its parent's session id.
 - Session-limit interruptions and mounting summarization risk weigh the same
   direction.
 

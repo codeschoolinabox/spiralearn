@@ -325,10 +325,9 @@ worktree work: make's notice that the shared tree's
 which removes what it made (`npm run worktree:remove -- <branch>`, then
 `git branch -d <branch>`) and goes to the human
 ([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees));
-and a file-tool edit to a governance file under `<wt>` asks the human through
-the `ask` rules' `.worktrees/*/` forms, while the governance-advisory's checker
-findings do not reach `.worktrees/` — an agent edits one only on the human's
-instruction in the current conversation, as anywhere
+and a file-tool edit to a governance file under `<wt>` asks the human, as the
+stated limits of scripts/README.md § Agent worktrees give — an agent edits one
+only on the human's instruction in the current conversation, as anywhere
 ([§ Orchestrated delegation](#orchestrated-delegation), the governance surface).
 A handoff written mid-branch names `<wt>`, the branch, the base and the base tip
 make printed; its successor runs no make and inherits the merge and the cleanup.
@@ -381,13 +380,10 @@ make printed; its successor runs no make and inherits the merge and the cleanup.
 - Cleanup of one's own merged branch: `npm run worktree:remove -- <branch>`
   (never a bare `git worktree remove`) and `git branch -d <branch>`
 
-> **Every worktree is shared, and the commit form is enforced by a hook.** The
-> shared tree's index is shared with peer sessions and hosts every merge into
-> the base; an agent worktree's index is shared with the session's own workers.
-> A commit with no explicit pathspec after `--` is DENIED at `PreToolUse`,
-> because an unscoped commit takes whatever is staged — including a peer's
-> files. The canonical rules — the stage-and-commit sequence and the
-> `index.lock` retry in
+> **Every worktree is shared, and the commit form is enforced by a hook.** A
+> commit with no explicit pathspec after `--` is DENIED at `PreToolUse`, because
+> an unscoped commit takes whatever is staged — including a peer's files. The
+> canonical rules — the stage-and-commit sequence and the `index.lock` retry in
 > [the `commit` skill](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form),
 > the foreign-debt baselines your quality gates are measured against in
 > [DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics).
@@ -453,23 +449,21 @@ describe what's about to happen in plain language before running it.
 
 ### Git checkpoints
 
-Commits are autonomous and announced; pushing is prompted:
+Commits are autonomous and announced
+([§ Non-Negotiable Invariants](#non-negotiable-invariants), invariant 5);
+pushing is prompted:
 
 - After Phase 0: commit
-  `docs: establish [module] domain model and architectural sketch`, announce the
-  SHA, and stop at the human gate where the path has one
-  ([the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)).
+  `docs: establish [module] domain model and architectural sketch`.
 - After each passing TDD cycle of a code change outside Phase 0, and once for
-  each function with a Phase 0 suite
-  ([the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)):
-  commit `add: [behavior this commit implements]` and announce the SHA.
+  each function with a Phase 0 suite: commit
+  `add: [behavior this commit implements]`.
 - After the last increment: the branch merged and cleaned up as **Merging and
   cleanup** gives, then "Sprint complete — ready to push `<base>`" — the push
   itself stays with the human.
 
 **Commit messages and bodies** follow the contract in the `commit` skill
-(`.claude/skills/commit/SKILL.md`): a subject and the settings line, nothing
-else, unchecked (the human's rule), and the pathspec commit form.
+(`.claude/skills/commit/SKILL.md`).
 
 ---
 
@@ -519,10 +513,8 @@ immeasurable trust loss.
 These bind a session working without plan mode and a fresh reviewer — a tool
 outside Claude Code (Cursor, Copilot, a CLI agent with no registered subagents),
 or a session the human has told to skip plan mode — the human's rule. In a
-planned session, plan mode and the review nodes do their job: multi-file
-changes, refactors and architectural changes route through plan mode and
-incremental breakdown (invariants 3, 6 and 10) and are exactly what the workflow
-is for ([§ Emergency Brake](#emergency-brake-and-redirects)).
+planned session, plan mode and the review nodes do their job
+([§ Emergency Brake](#emergency-brake-and-redirects)).
 
 Such an agent must actively protect the codebase — especially from its own worst
 tendencies. Before starting any task involving multiple files, refactoring,
@@ -588,13 +580,12 @@ Multi-file changes, refactors, and architectural changes are not forbidden —
 they are exactly what the workflow is for. They route through plan mode and
 incremental breakdown (invariants 3, 6, 10) rather than proceeding on momentum.
 
-When something breaks: stop. You may revert your own uncommitted edits — a
-`tdd-worker` only inside a FIX, and for it a different approach is a REROLL, its
-attempt left in place; any other restore of the last known working state is a
-human action under the git policy, but for its other named exception, the
-reroll's reset ([§ Git Policy](#git-policy)) — prompt the user about any other
-restore. When stuck, say "I'm stuck" — asking beats shipping broken code. Never
-edit a file without understanding why it exists.
+When something breaks: stop. You may revert your own uncommitted edits as
+[§ Git Policy](#git-policy)'s second exception gives; any other restore of the
+last known working state is a human action under the git policy, but for its
+first exception, the reroll's reset — prompt the user about any other restore.
+When stuck, say "I'm stuck" — asking beats shipping broken code. Never edit a
+file without understanding why it exists.
 
 **Resolution default**: if the brake fires before this increment is committed,
 default to _proposing_ discard-and-retry over patch-in-place — name the specific
@@ -640,13 +631,13 @@ The human may override to synchronous.
   cluster stays with one worker, and a REROLL restarts it. Parallelize only
   committed-and-covered subtrees that pass the guard, bottom-up
   ([§ Dependency-order coverage](./.claude/skills/conventions/testing.md#dependency-order-coverage)).
-  Each worker is a mini cold-start — its brief names the module README where it
-  has one, DOCS where one is owed, and types, its cluster contract and the exact
-  skill sections it reads
-  ([the `fanout` skill § 3](./.claude/skills/fanout/SKILL.md#3-every-brief-is-a-cold-start))
-  — this file is already in its context through the import, and is not re-read,
-  but for the exception in this file's opening paragraph. Validate the
-  **decomposition** before each fan-out wave
+  Each worker is a mini cold-start
+  ([the `fanout` skill § 3](./.claude/skills/fanout/SKILL.md#3-every-brief-is-a-cold-start)),
+  its brief carrying the foreign-debt baselines
+  ([DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics))
+  the orchestrator captures **before** launching
+  ([the `fanout` skill § 2](./.claude/skills/fanout/SKILL.md#2-measure-the-baselines-paste-the-output)).
+  Validate the **decomposition** before each fan-out wave
   ([the `fanout` skill § 4](./.claude/skills/fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)).
 - **The orchestrator** holds the spine — `types.ts`, the DOCS `## Data flow`
   diagram where one is owed, the plan/gate ledger — and reads committed
@@ -654,17 +645,14 @@ The human may override to synchronous.
   delegated). Lean ≠ blind: it writes no per-worker churn and serializes its own
   spine edits.
 
-**Workers report DONE | BLOCKED | FLAG — no fourth channel**, a wave-batch
-worker one line per function. DONE = verified and committed (no "green but
-unverified" — that is BLOCKED, or out of scope and already on the DAG; coverage
-a node test can't reach → move the test). BLOCKED = can't finish; the
-orchestrator pivots. FLAG = every case
+**Workers report DONE | BLOCKED | FLAG — no fourth channel**, as
 [the `one-shot` skill § Reports](./.claude/skills/one-shot/SKILL.md#reports)
-lists, among them an inter-file contract boundary (the
-[two-tier rule](#two-tier-autonomy), delegated; `types.ts`/DOCS changes, and
-whether a DOCS is owed, still need human approval) and a suspected cross-subtree
-coupling the orchestrator then checks at the seam. Gates are unchanged; the win
-is a permanently lean, coherent orchestrator — not throughput.
+gives them. DONE = verified and committed (no "green but unverified" — that is
+BLOCKED, or out of scope and already on the DAG; coverage a node test can't
+reach → move the test). BLOCKED = can't finish; the orchestrator pivots. On a
+FLAG of a suspected cross-subtree coupling, the orchestrator checks at the seam.
+Gates are unchanged; the win is a permanently lean, coherent orchestrator — not
+throughput.
 
 **Registered instruments** (discoverable by name; each contract lives in its own
 file): the `tdd-worker` subagent (`.claude/agents/tdd-worker.md`) is the worker
@@ -687,15 +675,6 @@ in flight, reviewers read the working copy, not the baseline.
 
 ### Execution mechanics
 
-- **The shared-worktree git mechanics are canonical in DEV.md and the `commit`
-  skill, not here** —
-  [DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics)
-  carries the foreign-debt baselines, and
-  [the `commit` skill](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form)
-  the pathspec commit form and the `index.lock` retry. They bind every agent and
-  tool in this repo. Fan-out adds one obligation on top: the orchestrator
-  captures those baselines **before** launching and bakes the numbers into every
-  worker brief, so each worker knows which failures are not its own.
 - **Script-driven fan-out is blocked pending measurement.** A _script-driven_
   fan-out is one where a deterministic script spawns and sequences the workers
   instead of you — the harness's "ultracode" mode. It is not available, and your
@@ -763,13 +742,9 @@ Quick reference:
   list, `git show -M <sha>` per commit, itself. Reviewers have Read and Bash —
   `git grep` covers search; let them pull their own inputs.
 - **Pass the `review` dial's model** — by default the session's own, as its
-  alias (the full review a downgrade fires excepted,
-  [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)), unless the human
-  sets another, the human's rule — as the `model` parameter of every review
-  spawn: the registered `reviewer` carries no model pin, so without it a review
-  would inherit the spawning session's model. The `fanout` skill § 4 launch
-  check and any checker a brief adds before a review get no `model` parameter
-  and inherit the session's. The reasoning lives in
+  alias — as the `model` parameter of every review spawn; the default's one
+  exception (the full review a downgrade fires), the reasoning and the checks
+  that get no `model` parameter are in
   [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
 - Reviews are mandatory. Only the human can skip; the implementing agent never
   skips on its own. **Skip-resistance rule**: when you catch yourself reasoning
@@ -794,19 +769,10 @@ Project-specific requirements:
   proposals and any technical claim about whether something will work.
 - Lead with problems and risks, not optimism — architectural drift is the most
   expensive thing this codebase has historically suffered.
-- **Repo-state claims carry `[measured:]` / `[read:]` / `[relayed:]` with their
-  evidence** in writing; commit bodies carry none, and chat is not required to.
-  Certainty quantification says how sure you are; the tag says what you are sure
-  _from_ — and the failures this repo has actually shipped were confident, not
-  uncertain. Full rule and the audit command:
-  [DEV.md § Sourced claims](./DEV.md#sourced-claims).
 - **You may say anything whose worst case is more expense. You may never say
-  anything whose worst case is fewer gates.** Naming a session's model is a
-  resource call and is yours to make; the dials are not, and none is yours to
-  set
-  ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)).
-  Full rule — including what a downgrade must name, and why "this increment is
-  mechanical" is a banned route rather than a banned conclusion:
+  anything whose worst case is fewer gates.** Full rule — including what a
+  downgrade must name, and why "this increment is mechanical" is a banned route
+  rather than a banned conclusion:
   [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
 - **Before you propose a guard — a check, a rule, a test row — ask the human's
   two questions: does it use tokens, and does the thing it guards really
@@ -851,13 +817,7 @@ established — the human's rule.
 
 ## References
 
-- [DEV.md](./DEV.md) — Fake It, sub-model dispatch, linting, and the reference
-  sections the index above names
 - `.claude/skills/` — the `adversarial-review`, `aran-weaving`, `brainstorm`,
   `commit`, `conventions`, `fanout`, `handoff`, `lossless-editing`, `one-shot`
   and `phase-0` skills
 - `.claude/agents/` — the `reviewer`, `tdd-worker` and `harness-probe` subagents
-- [HUMANS.md](./HUMANS.md) — the human collaborator's manual
-- `src/` directory READMEs — module-specific context
-- API contracts live as JSDoc/TSDoc in source; no generated-docs pipeline is
-  currently wired

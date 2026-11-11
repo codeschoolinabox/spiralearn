@@ -222,4 +222,4 @@ Parent rules: [`lenses/lib/README.md`](../../../../lenses/lib/README.md). The
 architecture and its data flow: [`DOCS.md`](./DOCS.md). What did and did not
 survive transport, and what remains open: [`LOSS-LEDGER.md`](./LOSS-LEDGER.md).
 Upstream: [`lib/scheming/`](../README.md). The drawings are next door in
-[`scheme-drawings/`](../../lenses/lib/drawings/README.md).
+[`scheme-drawings/`](../../lenses/components/drawings/README.md).

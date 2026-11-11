@@ -38,8 +38,8 @@ scm/
   [`expanding/`](./lib/expanding/README.md) rewrites a skim's derived forms into
   the kernel forms they stand for, in the skim's own shape;
   [`shapes/`](./lib/shapes/README.md) holds the shared shapes; beneath them
-  [`lib/lexing/`](./lib/lib/lexing/README.md) holds the lexical seam they share
-  — the shelf's sub-tier, kept as an inner `lib/` so the language's top level
+  [`lib/lexing/`](./lib/lexing/README.md) holds the lexical seam they share —
+  the shelf's sub-tier, kept as an inner `lib/` so the language's top level
   stays tidy; the doubled name is deliberate.
 - [`sandbox/`](./sandbox/README.md) — a live bench over reading, bundled by its
   own dev server.
@@ -50,10 +50,10 @@ scm/
 - [`lenses/slot-fill/`](./lenses/slot-fill/README.md) — the slot-fill exercise,
   the language's first machine lens: it lifts a seeded fraction of a skim's
   leaves into a shuffled bank and judges each chip a learner puts back.
-- [`lenses/lib/drawings/`](./lenses/lib/drawings/README.md) — the shared React
-  that keeps nine lenses from each painting their own picture: the shell and the
-  eight drawings (arcs, boxes, icicle, pairs, rainbow, skyline, stack-scrub,
-  tree).
+- [`lenses/components/drawings/`](./lenses/components/drawings/README.md) — the
+  shared React that keeps nine lenses from each painting their own picture: the
+  shell and the eight drawings (arcs, boxes, icicle, pairs, rainbow, skyline,
+  stack-scrub, tree).
 
 ## The line, applied to Scheme
 

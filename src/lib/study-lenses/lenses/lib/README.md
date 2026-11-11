@@ -51,7 +51,7 @@ or more lenses and must stay lens-agnostic.
   pictures of one tree, the fixed anatomy they are seated in, and the
   `Drawing`/`DrawingProperties` contract between them. **JSX, by the exemption
   above.** See
-  [`../../languages/scm/lenses/lib/drawings/README.md`](../../languages/scm/lenses/lib/drawings/README.md).
+  [`../../languages/scm/lenses/components/drawings/README.md`](../../languages/scm/lenses/components/drawings/README.md).
 
   **Named `drawings` rather than `views`.** _View_ is already taken twice in
   this region:

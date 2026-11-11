@@ -1,4 +1,4 @@
-import type { SourceFailure } from '../../lib/lexing/types.js';
+import type { SourceFailure } from '../../lexing/types.js';
 
 /**
  * A skim with failures, refused: no tree is expanded.

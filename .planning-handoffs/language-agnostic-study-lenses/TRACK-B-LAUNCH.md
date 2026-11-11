@@ -55,32 +55,33 @@ Governance first, always.
 3. `RESUME.md` beside this file — **superseded as a launch document**, but § 8
    (SICP findings) and § 7 (the human's decisions) are where several rulings
    this track depends on were first recorded. Read those two sections.
-4. `src/lib/study-lenses/evaluators/README.md` — the kind contract, the handle
-   lattice, the glossary, the rules every evaluator obeys. **This is the
-   contract we satisfy.**
-5. `src/lib/study-lenses/evaluators/DOCS.md` — **the region's own architectural
-   sketch**, and _"the Refactor step is held against this document."_ ⚠ It is
-   written around a worker: phase 3 hands _"a clone-safe engine projection"_ to
-   the machinery, phase 4's input is _"worker-authored records and asks"_, and a
-   structural constraint reads _"**Worker-authored order is authoritative.**
-   Step numbers and event order are minted worker-side."_ Eight on-thread
-   evaluators satisfy none of that as written, and § 10.1 mints `step`
-   thread-side. Either the region sketch widens to machinery-shaped, or Track
-   B's evaluators are held against a sketch they cannot satisfy. **Wave 0 ask —
-   see § 15.**
-6. `src/lib/study-lenses/evaluators/intercept/README.md` + `types.ts` — the
-   closest working analogue: streaming handle, generator surface, io mocks,
-   pending interaction, enriched events. Read both end to end.
-7. `src/lib/study-lenses/evaluators/lib/execution-handle/README.md` +
-   `create-execution.ts` — the factory that builds the consumption laws. § 9
-   says exactly what it does and does not give.
-8. `src/lib/study-lenses/lib/scheming/reading/` — `README.md`, `types.ts`,
+4. `src/lib/study-lenses/contracts/evaluators/README.md` — the kind contract,
+   the handle lattice, the glossary, the rules every evaluator obeys. **This is
+   the contract we satisfy.**
+5. `src/lib/study-lenses/contracts/evaluators/DOCS.md` — **the region's own
+   architectural sketch**, and _"the Refactor step is held against this
+   document."_ ⚠ It is written around a worker: phase 3 hands _"a clone-safe
+   engine projection"_ to the machinery, phase 4's input is _"worker-authored
+   records and asks"_, and a structural constraint reads _"**Worker-authored
+   order is authoritative.** Step numbers and event order are minted
+   worker-side."_ Eight on-thread evaluators satisfy none of that as written,
+   and § 10.1 mints `step` thread-side. Either the region sketch widens to
+   machinery-shaped, or Track B's evaluators are held against a sketch they
+   cannot satisfy. **Wave 0 ask — see § 15.**
+6. `src/lib/study-lenses/languages/js/evaluators/intercept/README.md` +
+   `types.ts` — the closest working analogue: streaming handle, generator
+   surface, io mocks, pending interaction, enriched events. Read both end to
+   end.
+7. `src/lib/study-lenses/lib/execution-handle/README.md` + `create-execution.ts`
+   — the factory that builds the consumption laws. § 9 says exactly what it does
+   and does not give.
+8. `src/lib/study-lenses/languages/scm/lib/reading/` — `README.md`, `types.ts`,
    `data-model.md`, `notional-machine.md`. The reader's contract is our input
    contract.
-9. `src/lib/study-lenses/evaluators/lib/step-instrumentation/types.ts` +
+9. `src/lib/study-lenses/languages/js/evaluators/lib/step-instrumentation/types.ts` +
    `data-model.md` + `notional-machine.md` — the ratified JS event model. **Our
    event model mirrors its shape.**
-10. `src/lib/study-lenses/language-levels/jej/notional-machine.md` — the
+10. `src/lib/study-lenses/languages/js/levels/jej/notional-machine.md` — the
     fully-worked NM document. It is the target shape for each of ours, and its §
     granularity rules are the ones we follow.
 11. `src/lib/embody/lib/evaluating/trace/semantics/tracing/types.ts` — the
@@ -197,16 +198,16 @@ message — so the human can audit and revert (invariant 5).
 
 ## 5. Blocking dependencies
 
-| #      | Blocker                                                                                    | Evidence                                                                                                                                                                                                                                                                                                                                                                                                   | What the track does about it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ------ | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **B1** | ~~`read()` is a stub~~ **CLOSED 2026-09-20**                                               | `[measured: git log --oneline -1, 2026-09-20]` → `ea79e20c add: two stages settle into one frozen result, or into one refusal`. `[measured: grep -c "not implemented" reading/read.ts]` → 0. `[measured: git status --short src/lib/study-lenses/lib/scheming/]` → clean. It landed **while this brief was being written** — the stub state recorded at baseline `b3075103` was already stale when written | **Consume it.** And take the lesson: this brief's own baselines are a snapshot of a tree a peer is committing to. Re-measure at the instant you need a fact (B9)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| **B2** | `EvaluationSpec.facts` is acorn-shaped and required                                        | `evaluators/types.ts` — `readonly facts: Facts` imported from `../embody/js/types.js`. Spec widening _"adds OPTIONAL members only"_, so it cannot be narrowed away                                                                                                                                                                                                                                         | Track A's AR-1 proposed the fix: _"the opaque embodiment is a required member of the base spec; the JS narrowing sits inside `main` behind the module's guard"_. **Unresolved.** Wave 0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| **B3** | **`EvaluationSpec.execution` is a second required JS-shaped member**                       | `evaluators/types.ts` — `readonly execution: ExecutionAxis` (`'function' \| 'module'`). Named as a Phase-0 constraint by Track A: _"`EvaluationSpec.execution` (JS-only, required today): the base spec must not force a JS value on other languages"_. And `lib/engine/types.ts` already ships a three-valued `ExecutionPath` against the two-valued axis                                                 | A Scheme program is neither value. _"Any Phase 0 hits this on day one"_. Wave 0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| **B4** | **`applicability` has nothing to discriminate on**                                         | `applicability: (spec: TSpec) => boolean` must answer "is this spec mine?" — and the only thing it is given is `spec.facts`, which is JS's                                                                                                                                                                                                                                                                 | The discriminant lives on the embodiment. **This is why wave 0 comes first**: without it no evaluator's applicability can be written, let alone tested                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| **B5** | The `LanguageLevel` spine's acorn edge is one hop away                                     | `language-levels/types.ts` header: _"(Levels themselves still read acorn; **this spine no longer does**.)"_ The edge runs `lib/distilling/types.ts` → `import type { Program } from 'acorn'` → `ParseFacts.ast`                                                                                                                                                                                            | The widening question is about **`ParseFacts`**, not `LanguageLevel`. Wave 8                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| **B6** | `embody/scm/` is Track A wave 3's, and hollow by design                                    | Track A: _"one embodiment, zero phases after source, no reader — it imports NOTHING from lib/scheming/"_ — verbatim, **no backticks in the source** and the sentence **wraps across two lines** inside a column-aligned code fence, so grep the fragment `zero phases after source` and read the block                                                                                                     | Track B fills it at wave 8. Do not build it early                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| **B7** | **The reader classifies five atom kinds, and rationals and characters are not among them** | `AtomKind = 'symbol' \| 'integer' \| 'decimal' \| 'string' \| 'boolean'`. `TokenKind` adds only structural kinds. No `#\a`, no `1/3`, no `#e`/`#i`/`#x`                                                                                                                                                                                                                                                    | ⚠ **CORRECTED by AR-1 — an earlier draft said `1/3` "lexes as a symbol". It does not; it REFUSES, loudly.** [read: `lexing/scan.ts`, `classifyWord`] — a lexeme matching `NUMBER_START_PATTERN` that parses as neither integer nor decimal returns `null`, and `scanWordToken` makes it one whole-run `unreadable-token` **failure with no token**. So `(+ 1/3 1/6)` reaches an evaluator as a `ReadFailureReport`, never as a bogus symbol — **the good state, and the opposite of what the draft described.** Same for `#\a`, the radix and exactness prefixes, and `#true`/`#false`. Two neighbours the draft missed: `#(1 2)` is a **partial** refusal (one `unreadable-token` for the bare `#` plus four ordinary tokens), and **`+inf.0`/`-inf.0`/`+nan.0`/`-nan.0` lex as ordinary SYMBOLS** — so § 10.6's `isNaN?`/`isInfinity?` legs have no producer either, and an evaluator meets `+inf.0` as an unbound variable. **The ask is therefore not "stop lying about rationals" but "does the reader grow rational support, and until it does, is a refusal the right learner experience at L2?"** |
-| **B8** | The `(a . b c)` divergence is unresolved upstream                                          | `scheming/README.md` § Where the members disagree: `build.ts`'s `foldFrame` _"takes `elements.at(-1)` as the tail unconditionally and would read the same source as `(a b . c)` — migrating the dot silently"_, and _"When `reading/`'s `exceptions` cluster lands it must either match this refusal or record why the region carries two answers for one source"_                                         | If it lands as silent migration, an L2 evaluator evaluates a structure the learner did not write. **§ 13 — the second ask**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| #      | Blocker                                                                                    | Evidence                                                                                                                                                                                                                                                                                                                                                                                                        | What the track does about it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------ | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **B1** | ~~`read()` is a stub~~ **CLOSED 2026-09-20**                                               | `[measured: git log --oneline -1, 2026-09-20]` → `ea79e20c add: two stages settle into one frozen result, or into one refusal`. `[measured: grep -c "not implemented" reading/read.ts]` → 0. `[measured: git status --short src/lib/study-lenses/languages/scm/lib/]` → clean. It landed **while this brief was being written** — the stub state recorded at baseline `b3075103` was already stale when written | **Consume it.** And take the lesson: this brief's own baselines are a snapshot of a tree a peer is committing to. Re-measure at the instant you need a fact (B9)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **B2** | `EvaluationSpec.facts` is acorn-shaped and required                                        | `evaluators/types.ts` — `readonly facts: Facts` imported from `../embody/js/types.js`. Spec widening _"adds OPTIONAL members only"_, so it cannot be narrowed away                                                                                                                                                                                                                                              | Track A's AR-1 proposed the fix: _"the opaque embodiment is a required member of the base spec; the JS narrowing sits inside `main` behind the module's guard"_. **Unresolved.** Wave 0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **B3** | **`EvaluationSpec.execution` is a second required JS-shaped member**                       | `evaluators/types.ts` — `readonly execution: ExecutionAxis` (`'function' \| 'module'`). Named as a Phase-0 constraint by Track A: _"`EvaluationSpec.execution` (JS-only, required today): the base spec must not force a JS value on other languages"_. And `lib/engine/types.ts` already ships a three-valued `ExecutionPath` against the two-valued axis                                                      | A Scheme program is neither value. _"Any Phase 0 hits this on day one"_. Wave 0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| **B4** | **`applicability` has nothing to discriminate on**                                         | `applicability: (spec: TSpec) => boolean` must answer "is this spec mine?" — and the only thing it is given is `spec.facts`, which is JS's                                                                                                                                                                                                                                                                      | The discriminant lives on the embodiment. **This is why wave 0 comes first**: without it no evaluator's applicability can be written, let alone tested                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| **B5** | The `LanguageLevel` spine's acorn edge is one hop away                                     | `language-levels/types.ts` header: _"(Levels themselves still read acorn; **this spine no longer does**.)"_ The edge runs `lib/distilling/types.ts` → `import type { Program } from 'acorn'` → `ParseFacts.ast`                                                                                                                                                                                                 | The widening question is about **`ParseFacts`**, not `LanguageLevel`. Wave 8                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **B6** | `embody/scm/` is Track A wave 3's, and hollow by design                                    | Track A: _"one embodiment, zero phases after source, no reader — it imports NOTHING from lib/scheming/"_ — verbatim, **no backticks in the source** and the sentence **wraps across two lines** inside a column-aligned code fence, so grep the fragment `zero phases after source` and read the block                                                                                                          | Track B fills it at wave 8. Do not build it early                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **B7** | **The reader classifies five atom kinds, and rationals and characters are not among them** | `AtomKind = 'symbol' \| 'integer' \| 'decimal' \| 'string' \| 'boolean'`. `TokenKind` adds only structural kinds. No `#\a`, no `1/3`, no `#e`/`#i`/`#x`                                                                                                                                                                                                                                                         | ⚠ **CORRECTED by AR-1 — an earlier draft said `1/3` "lexes as a symbol". It does not; it REFUSES, loudly.** [read: `lexing/scan.ts`, `classifyWord`] — a lexeme matching `NUMBER_START_PATTERN` that parses as neither integer nor decimal returns `null`, and `scanWordToken` makes it one whole-run `unreadable-token` **failure with no token**. So `(+ 1/3 1/6)` reaches an evaluator as a `ReadFailureReport`, never as a bogus symbol — **the good state, and the opposite of what the draft described.** Same for `#\a`, the radix and exactness prefixes, and `#true`/`#false`. Two neighbours the draft missed: `#(1 2)` is a **partial** refusal (one `unreadable-token` for the bare `#` plus four ordinary tokens), and **`+inf.0`/`-inf.0`/`+nan.0`/`-nan.0` lex as ordinary SYMBOLS** — so § 10.6's `isNaN?`/`isInfinity?` legs have no producer either, and an evaluator meets `+inf.0` as an unbound variable. **The ask is therefore not "stop lying about rationals" but "does the reader grow rational support, and until it does, is a refusal the right learner experience at L2?"** |
+| **B8** | The `(a . b c)` divergence is unresolved upstream                                          | `scheming/README.md` § Where the members disagree: `build.ts`'s `foldFrame` _"takes `elements.at(-1)` as the tail unconditionally and would read the same source as `(a b . c)` — migrating the dot silently"_, and _"When `reading/`'s `exceptions` cluster lands it must either match this refusal or record why the region carries two answers for one source"_                                              | If it lands as silent migration, an L2 evaluator evaluates a structure the learner did not write. **§ 13 — the second ask**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ---
 
@@ -491,7 +492,7 @@ read it whole before writing yours. Its shape, in its own words:
   `twin-doc: none`**; the evaluators being renamed carry no twin.
 
 Size:
-`[measured: git ls-files src/lib/study-lenses/evaluators/run src/lib/study-lenses/evaluators/intercept | wc -l, 2026-09-19]`
+`[measured: git ls-files src/lib/study-lenses/languages/js/evaluators/run src/lib/study-lenses/languages/js/evaluators/intercept | wc -l, 2026-09-19]`
 → **44 tracked files**.
 
 `[measured: grep -rn "evaluators/run\|evaluators/intercept" --include=*.ts --include=*.tsx --include=*.mjs --include=*.json, excluding those two directories and the deprecated tree, 2026-09-19]`
@@ -1567,42 +1568,128 @@ override or shadow; bundle-on-bundle; two bundles binding one name.
 
 ---
 
-## 20. Path dependencies — for the refactor
+## 20. The layout transport — the move map, and what it changed besides paths
 
-The brief is self-contained apart from these. A tree-wide refactor breaks
-exactly this list; re-point it and everything else in the document still holds.
+**Track A moved the tree on 2026-09-22** (`71b4853b` and six earlier commits).
+Every absolute `src/lib/...` path in this document has been **re-pointed and
+verified to exist**.
 
-`[measured: grep -oE '(src|\.planning-handoffs|\.claude)/[A-Za-z0-9_./-]+' TRACK-B-LAUNCH.md | sort -u, 2026-09-21]`
-→ 23 distinct paths across four roots.
+> ⚠ **Short region names in the prose above are PRE-TRANSPORT and were
+> deliberately left alone.** `evaluators/` appears ~48 times and now maps to
+> **three** different places depending on which sense is meant, so a blind
+> substitution would be wrong more often than right. **This section is the
+> authority.** House convention, stated by the transporting session: a dated
+> record keeps the path it describes.
 
-**`src/lib/study-lenses/` — 17, the region this track lives in**
+### The map
 
-- `evaluators/` · `evaluators/README.md` · `evaluators/DOCS.md` ·
-  `evaluators/types.ts`
-- `evaluators/run/` · `evaluators/intercept/` (both renamed at wave 0b — § 8.1)
-- `evaluators/lib/execution-handle/` · `evaluators/lib/step-instrumentation/`
-- `lib/scheming/` · `lib/scheming/reading/` · `lib/scheming/lib/lexing/`
-- `lib/engine/default-seconds.ts` · `language-levels/jej/` ·
-  `lenses/lib/scheme/`
-- `embody/` · `embody/js/` · `embody/scm/` (Track A wave 3's stub)
+| Was                                                                                      | Is                                                                                                                                                                             |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `lib/scheming/`                                                                          | `languages/scm/lib/`                                                                                                                                                           |
+| `lib/scheming/reading/`                                                                  | `languages/scm/lib/reading/`                                                                                                                                                   |
+| `lib/scheming/skimming/`                                                                 | `languages/scm/lib/skimming/`                                                                                                                                                  |
+| `lib/scheming/lib/lexing/`                                                               | `languages/scm/lib/lib/lexing/` ⚠ doubled `lib/lib`, accepted by the human                                                                                                     |
+| `lib/scheming/sandbox/`                                                                  | `languages/scm/sandbox/`                                                                                                                                                       |
+| `lenses/lib/scheme/`                                                                     | `languages/scm/lib/shapes/`                                                                                                                                                    |
+| `lenses/lib/scheme-drawings/`                                                            | `languages/scm/lenses/lib/drawings/`                                                                                                                                           |
+| **`evaluators/{README,DOCS,notional-machine}.md`, `types.ts`, `tests/`**                 | **`contracts/evaluators/`**                                                                                                                                                    |
+| `evaluators/run/`, `evaluators/intercept/`                                               | `languages/js/evaluators/`                                                                                                                                                     |
+| `evaluators/lib/{guarded-worker-base,iteration-guard,step-instrumentation}/`             | `languages/js/evaluators/lib/`                                                                                                                                                 |
+| `evaluators/lib/{execution-handle,environment-refusal}/`                                 | **`languages/js/evaluators/lib/`** — hoisted to the generic `lib/` by the transport and **back down on 2026-09-23** (ledger row 158) under the lexical rule. See consequence 3 |
+| `embody/js/`                                                                             | `languages/js/embodiments/js/`                                                                                                                                                 |
+| `language-levels/{jej,scaffold}/`                                                        | `languages/js/levels/`                                                                                                                                                         |
+| `lib/{engine,questioning,scanning,classifying,scoping,distilling,loop-guard,screening}/` | `languages/js/lib/`                                                                                                                                                            |
 
-**`src/lib/embody/` — 5, the READ-ONLY Aran quarry.** Note this is a _different,
-legacy top-level tree_, not `study-lenses/embody/`; the two are routinely
-confused.
+`src/lib/embody/` — the read-only Aran quarry, a _different top-level tree_ —
+has **not** moved yet; `→ src/lib/embody--deprecated/` is named as next.
+Re-check before citing it.
 
-- `lib/evaluating/trace/semantics/` and its `tracing/types.ts`
+`[verified: every target above resolved on disk before this section was written, 2026-09-22]`
+`[measured: the old directories hold 0 tracked files — only .DS_Store residue and empty dirs]`
 
-**One each:** `src/plugins/study-lenses/tests/remark-study-lenses.test.ts` (a
-failing-test baseline entry) · `src/lib/study-lenses--deprecated-architecture/`
-(read-only quarry)
+### Four things the transport changed that are NOT paths
 
-**Outside the repo, refactor-proof:** the design record at
-`~/.claude/plans/read-study-lenses-evaluators-for-the-squishy-iverson.md`, and
-this session's memory files.
+1. **§ 8.1's rename is MOOT — strike wave 0b and R8.** `run/` → `js-run/`
+   existed to disambiguate once Scheme evaluators sat beside them. They now live
+   at `languages/js/evaluators/`, where the **path carries the `js`**. A whole
+   wave, a ruling, and a Track-A scheduling collision all evaporate.
+2. **The placement debate is settled by the layout, not by argument.** Track B's
+   evaluators go at **`languages/scm/evaluators/`**, mirroring
+   `languages/js/evaluators/`; the machine at
+   **`languages/scm/lib/evaluating/`**, mirroring `languages/js/lib/`. The
+   `lib/scheming/evaluating/` versus `evaluators/` question — which I argued
+   twice, AR-2 weighed in on, and § 19.8 withdrew "finally" — no longer exists.
+   **§ 8 is superseded entirely.**
+3. ⚠ **`execution-handle/` sits under `languages/js/`, and Track B importing it
+   IS the hoisting trigger.** An earlier draft of this section said it had
+   become a generic `lib/` member and that this _strengthened_ § 9. **That was
+   true for one day and is now false** —
+   `[measured: find . -type d -name execution-handle, 2026-09-23]` →
+   `languages/js/evaluators/lib/execution-handle`. It came back down under the
+   **lexical placement rule** (human ruling 2026-09-23): _"a leaf lives on the
+   lowest shelf level every importer reaches by going up"_, and _"what a leaf
+   knows is not the test any more."_
 
-⚠ **Everything in § 3's baselines is stale after a refactor** — HEAD, the
-failing-test file list, the markdownlint count. Re-measure all three; § 3 says
-how, and says why `npm run validate` cannot be the gate.
+   The consequence is the opposite of what that draft claimed, and it is a
+   scheduling fact rather than a blocker. `languages/README.md`: _"**A language
+   never imports another language**"_, and _"a consumer arriving from outside
+   the language is the rule firing, the **hoisting trigger**, not the
+   definition."_ So **Track B's first evaluator is the event that hoists
+   `execution-handle` up to the package `lib/`** — we do not import across the
+   boundary, we trigger the move. Name it in wave 1. § 9's reuse claims are
+   unchanged; only their address, and the hoist event, are new.
+
+4. **B2/B3 got structurally obvious, and AR-2 F5 still stands.**
+   `[measured: grep -n "import type { Facts }" contracts/evaluators/types.ts, 2026-09-22]`
+   → the **language-neutral contracts region imports `Facts` from
+   `languages/js/embodiments/js/types.js`**. A contract importing one language's
+   implementation is now visible in the path itself — a much stronger argument
+   for wave 0 than the brief had. And
+   `[measured: grep -n "worker-authored" contracts/evaluators/DOCS.md]` → still
+   _"**Worker-authored order is authoritative.** Step numbers and event order
+   are minted worker-side"_, plus _"clone-safe engine projection"_ and _"Facts
+   never cross the worker boundary."_ **F5 is unresolved; wave 0's widening ask
+   stands, now against `contracts/evaluators/DOCS.md`.**
+
+### Five more things reorientation turned up (2026-09-23)
+
+1. **Track B's home is ruled, not inferred.** `languages/README.md` § The shape
+   of a language directory gives every language `embodiments/`, `lenses/`,
+   `evaluators/` _"with their own `lib/`"_, `levels/`, `translations/`,
+   `sandbox/`, `lib/`. So the evaluators go at **`languages/scm/evaluators/`**
+   and the machine at **`languages/scm/lib/evaluating/`** — by the ruled
+   pattern, not by my argument.
+2. **The placement debate is settled on different grounds than § 19.8 gave.** I
+   argued the machine belongs with the Scheme shelf because it _"speaks only
+   Scheme"_. The lexical rule retires that reasoning outright — _"what a leaf
+   knows is not the test any more"_ — and reaches the same answer for a better
+   one: only Scheme imports it. **Right conclusion, superseded argument.** Cite
+   the rule, not § 19.8's reasoning.
+3. **`languages/scm/README.md` already cites this brief and encodes § 19.1** —
+   `levels/` is listed as _"○ Track B's — six nested levels, six evaluators
+   (TRACK-B-LAUNCH.md § 19.1)"_, and `embodiments/scm/` as the hollow slice with
+   _"TRACK-B-LAUNCH.md B6: 'Do not build it early'"_. § 19 is load-bearing for
+   another session already, **despite having been through neither gate.** That
+   raises the cost of leaving it unreviewed.
+4. ⚠ **NEW SCOPE — the canon is Track B's to author.**
+   `languages/scm/README.md`: _"The `scm` canon —
+   `languages/scm/notional-machine.md` — is unwritten; **Track B's Phase 0
+   authors it**."_ No wave in § 15 covers this. It is the language's one
+   notional machine, and every level and lens under `scm/` is a lens or
+   projection on it.
+5. **"Levels are projections, not separate machines"** (human ruling
+   2026-09-21): _"they only provide a filter on static code for the orchestrator
+   to gate. they truly define sub-languages not different languages."_ This
+   **confirms § 19.1's nesting in the human's own words**, and reframes R2:
+   per-level notional-machine documents are **lenses on the one canon**, not
+   eight independent documents. R2 is already moot under § 19.2's single
+   evaluator — this is why it is moot.
+
+### Stale after the transport
+
+**Everything in § 3.** HEAD, the failing-test file list, the markdownlint count
+— all of it. § 3 says how to re-measure and why `npm run validate` cannot be the
+gate. The eight failing test files in particular are named by their old paths.
 
 ## 18. Navigation
 
@@ -1610,13 +1697,14 @@ how, and says why `npm run validate` cannot be the gate.
   the gate, the scaffolding definition, what is moving under us
 - Campaign history: [`RESUME.md`](./RESUME.md) — superseded as a launch doc; §§
   7 and 8 still bind
-- The contract we satisfy: `src/lib/study-lenses/evaluators/README.md`
-- The working analogue: `src/lib/study-lenses/evaluators/intercept/`
-- Our input: `src/lib/study-lenses/lib/scheming/reading/`
+- The contract we satisfy: `src/lib/study-lenses/contracts/evaluators/README.md`
+- The working analogue:
+  `src/lib/study-lenses/languages/js/evaluators/intercept/`
+- Our input: `src/lib/study-lenses/languages/scm/lib/reading/`
 - The event-model precedent:
-  `src/lib/study-lenses/evaluators/lib/step-instrumentation/`
+  `src/lib/study-lenses/languages/js/evaluators/lib/step-instrumentation/`
 - The NM document shape:
-  `src/lib/study-lenses/language-levels/jej/notional-machine.md`
+  `src/lib/study-lenses/languages/js/levels/jej/notional-machine.md`
 - The read-only Aran quarry: `src/lib/embody/lib/evaluating/trace/semantics/`
 - Design record this brief was written from:
   `~/.claude/plans/read-study-lenses-evaluators-for-the-squishy-iverson.md`

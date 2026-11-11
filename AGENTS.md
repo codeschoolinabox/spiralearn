@@ -631,13 +631,13 @@ The human may override to synchronous.
   cluster stays with one worker, and a REROLL restarts it. Parallelize only
   committed-and-covered subtrees that pass the guard, bottom-up
   ([§ Dependency-order coverage](./.claude/skills/conventions/testing.md#dependency-order-coverage)).
-  Each worker is a mini cold-start — its brief names the module README where it
-  has one, DOCS where one is owed, and types, its cluster contract and the exact
-  skill sections it reads
-  ([the `fanout` skill § 3](./.claude/skills/fanout/SKILL.md#3-every-brief-is-a-cold-start))
-  — this file is already in its context through the import, and is not re-read,
-  but for the exception in this file's opening paragraph. Validate the
-  **decomposition** before each fan-out wave
+  Each worker is a mini cold-start
+  ([the `fanout` skill § 3](./.claude/skills/fanout/SKILL.md#3-every-brief-is-a-cold-start)),
+  its brief carrying the foreign-debt baselines
+  ([DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics))
+  the orchestrator captures **before** launching
+  ([the `fanout` skill § 2](./.claude/skills/fanout/SKILL.md#2-measure-the-baselines-paste-the-output)).
+  Validate the **decomposition** before each fan-out wave
   ([the `fanout` skill § 4](./.claude/skills/fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)).
 - **The orchestrator** holds the spine — `types.ts`, the DOCS `## Data flow`
   diagram where one is owed, the plan/gate ledger — and reads committed
@@ -645,17 +645,14 @@ The human may override to synchronous.
   delegated). Lean ≠ blind: it writes no per-worker churn and serializes its own
   spine edits.
 
-**Workers report DONE | BLOCKED | FLAG — no fourth channel**, a wave-batch
-worker one line per function. DONE = verified and committed (no "green but
-unverified" — that is BLOCKED, or out of scope and already on the DAG; coverage
-a node test can't reach → move the test). BLOCKED = can't finish; the
-orchestrator pivots. FLAG = every case
+**Workers report DONE | BLOCKED | FLAG — no fourth channel**, as
 [the `one-shot` skill § Reports](./.claude/skills/one-shot/SKILL.md#reports)
-lists, among them an inter-file contract boundary (the
-[two-tier rule](#two-tier-autonomy), delegated; `types.ts`/DOCS changes, and
-whether a DOCS is owed, still need human approval) and a suspected cross-subtree
-coupling the orchestrator then checks at the seam. Gates are unchanged; the win
-is a permanently lean, coherent orchestrator — not throughput.
+gives them. DONE = verified and committed (no "green but unverified" — that is
+BLOCKED, or out of scope and already on the DAG; coverage a node test can't
+reach → move the test). BLOCKED = can't finish; the orchestrator pivots. On a
+FLAG of a suspected cross-subtree coupling, the orchestrator checks at the seam.
+Gates are unchanged; the win is a permanently lean, coherent orchestrator — not
+throughput.
 
 **Registered instruments** (discoverable by name; each contract lives in its own
 file): the `tdd-worker` subagent (`.claude/agents/tdd-worker.md`) is the worker
@@ -678,15 +675,6 @@ in flight, reviewers read the working copy, not the baseline.
 
 ### Execution mechanics
 
-- **The shared-worktree git mechanics are canonical in DEV.md and the `commit`
-  skill, not here** —
-  [DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics)
-  carries the foreign-debt baselines, and
-  [the `commit` skill](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form)
-  the pathspec commit form and the `index.lock` retry. They bind every agent and
-  tool in this repo. Fan-out adds one obligation on top: the orchestrator
-  captures those baselines **before** launching and bakes the numbers into every
-  worker brief, so each worker knows which failures are not its own.
 - **Script-driven fan-out is blocked pending measurement.** A _script-driven_
   fan-out is one where a deterministic script spawns and sequences the workers
   instead of you — the harness's "ultracode" mode. It is not available, and your

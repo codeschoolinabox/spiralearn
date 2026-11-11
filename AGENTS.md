@@ -513,10 +513,8 @@ immeasurable trust loss.
 These bind a session working without plan mode and a fresh reviewer — a tool
 outside Claude Code (Cursor, Copilot, a CLI agent with no registered subagents),
 or a session the human has told to skip plan mode — the human's rule. In a
-planned session, plan mode and the review nodes do their job: multi-file
-changes, refactors and architectural changes route through plan mode and
-incremental breakdown (invariants 3, 6 and 10) and are exactly what the workflow
-is for ([§ Emergency Brake](#emergency-brake-and-redirects)).
+planned session, plan mode and the review nodes do their job
+([§ Emergency Brake](#emergency-brake-and-redirects)).
 
 Such an agent must actively protect the codebase — especially from its own worst
 tendencies. Before starting any task involving multiple files, refactoring,
@@ -582,13 +580,12 @@ Multi-file changes, refactors, and architectural changes are not forbidden —
 they are exactly what the workflow is for. They route through plan mode and
 incremental breakdown (invariants 3, 6, 10) rather than proceeding on momentum.
 
-When something breaks: stop. You may revert your own uncommitted edits — a
-`tdd-worker` only inside a FIX, and for it a different approach is a REROLL, its
-attempt left in place; any other restore of the last known working state is a
-human action under the git policy, but for its other named exception, the
-reroll's reset ([§ Git Policy](#git-policy)) — prompt the user about any other
-restore. When stuck, say "I'm stuck" — asking beats shipping broken code. Never
-edit a file without understanding why it exists.
+When something breaks: stop. You may revert your own uncommitted edits as
+[§ Git Policy](#git-policy)'s second exception gives; any other restore of the
+last known working state is a human action under the git policy, but for its
+first exception, the reroll's reset — prompt the user about any other restore.
+When stuck, say "I'm stuck" — asking beats shipping broken code. Never edit a
+file without understanding why it exists.
 
 **Resolution default**: if the brake fires before this increment is committed,
 default to _proposing_ discard-and-retry over patch-in-place — name the specific

@@ -1,819 +1,1140 @@
 # HUMANS.md — Operating Manual for the Human in the Loop
 
-> **Audience: you, the human collaborator.** This file is your protocol; the
-> agent's is in `AGENTS.md` (agents and tools not on the principal-agent list)
-> and `AGENTS.principal.md` (principal agents — models with the capacity to
-> manage context over long sessions, reason strategically/architecturally, and
-> delegate effectively; see `CLAUDE.md` for the qualifying list); your style
-> across all projects is in `~/.claude/CLAUDE.md`; the contributor conventions
-> are in `DEV.md`. Three doors out, one door in: this is your door. It captures
-> _your end of the bargain_ — protocols you follow, when to /clear, when to
-> commit, how to coach the agent, and how to override its safety rails when you
-> need to.
-
-## Why this file exists
-
-The 5-hour Opus limit ran out faster than expected. Long sessions accumulate
-context cruft (rejected alternatives in plan files, stale handoff folders, agent
-self-reports of relevance that aren't reliable signals). Subagent spawns are
-intended to reload the matching governance doc as fresh context per spawn, but a
-harness reliably doing so for every spawn path isn't something this repo can
-verify — see
-[AGENTS.md § Orchestrated delegation](./AGENTS.md#orchestrated-delegation), or
-[AGENTS.principal.md § Orchestrated delegation](./AGENTS.principal.md#orchestrated-delegation)
-if that is the file `CLAUDE.md` routed you to, for the explicit-read backstop
-that doesn't depend on it. Opus on max for everything (including AR-3/AR-4
-reviewers that don't need it) burns tokens that Sonnet would handle
-indistinguishably.
-
-This file's protocols are the discipline that recovers session efficiency
-without sacrificing the rigor that makes the work hold up.
-
----
+> **Audience: you, the human collaborator.** A light reference for how to best
+> ai-dev with the checks, conventions and governance in this repository: what is
+> yours to set and decide, what to check, and why the rules are the way they
+> are, in a line or two each. The agent's rules are in `AGENTS.md`, which
+> `CLAUDE.md` imports, and in the skills it indexes; the contributor reference
+> is `DEV.md`; your style across all projects is `~/.claude/CLAUDE.md`. Nothing
+> here is an agent instruction. The long per-rule rationale this file used to
+> carry is in git: `git show 01357198:HUMANS.md`.
 
 ## Contents
 
+- [The workflow, as a map](#the-workflow-as-a-map)
+- [Words used here](#words-used-here)
+- [What is yours](#what-is-yours)
+- [Override grammar](#override-grammar)
+- [Verification rituals](#verification-rituals)
 - [Session sizing rules](#session-sizing-rules)
 - [Model selection rules](#model-selection-rules)
 - [Plan-clutter discipline](#plan-clutter-discipline)
-- [Coaching contract](#coaching-contract)
-- [Override grammar](#override-grammar)
-- [Tool inventory](#tool-inventory)
-- [Verification rituals](#verification-rituals)
-- [Field protocols](#field-protocols)
-- [Anti-protocol — patterns to catch yourself in](#anti-protocol--patterns-to-catch-yourself-in)
+- [Tools and guardrails](#tools-and-guardrails)
 - [What NOT to delegate to the agent](#what-not-to-delegate-to-the-agent)
+- [Field protocols](#field-protocols)
+- [Governance rationale](#governance-rationale)
 - [Update triggers](#update-triggers)
 
 ---
 
-## Session sizing rules
+## The workflow, as a map
 
-Long sessions decay. Plan for it.
+Your chart of 2026-10-02, brought up to the current skills. It is a map, not the
+rule: where it and a linked section disagree, the section wins. Every check is
+pass → next stage, fail → fix or reroll; FIX = nameable in one sentence; REROLL
+= crosses the sketch, the same failure twice, or green by guessing; HUMAN = the
+same signal twice, a sixth reroll, or a reviewer's PAUSE. Deterministic local
+checks run before anything that spends tokens.
 
-**Default to one Phase 0 increment per session, then `/clear`.** Phase 0 (DDD:
-0.1 the README, with the ubiquitous-language glossary inside it → 0.2 the twin,
-asked for and produced only where one is owed → AR-1, on the README and any twin
-owed → 0.3 types.ts + the DOCS.md sketch + the ZOMBIES suite, written for real
-and committed skipped → AR-2 → review, resolve, commit → your gate) is heavy
-context — the suite at 0.3 makes it heavier than the step count suggests. Phase
-0 + Phase 1 in one session is where context decay starts to bite. After Phase 0
-commits land, the natural break point is now. The agent should remind you of
-this when Phase 0 finishes; you decide whether to push through.
+```mermaid
+flowchart TD
+    S["SESSION START · repo-facts baselines · plan mode + Plan agent + alignment check<br/>your dials: ddd · tests · review · security · batch · batch-review"] --> K{kind of work?}
+    K -->|"A · new code"| DA{ddd?}
+    K -->|"B · change to existing code"| DB{ddd?}
+    K -->|"C · docs / governance / prose"| C1
+    K -->|"D · move / split / rename"| D1
+    K -->|"outside Phase 0 · a trivial fix or a correction"| T1
+    DA -->|on| A0
+    DB -->|on| B0
+    DA & DB -->|off| LQ
 
-**Commit between increments, not at session end.** Each passing TDD cycle is one
-atomic commit. If you finish three increments before committing, you have three
-commits to write at once with stale context — that's the recipe for sloppy
-commit messages and skipped doc updates.
+    subgraph L["LITE PHASE 0 · ddd off"]
+        LQ["the asks: dials · the larger version · ambiguities · spike where required"] --> L0["ONE-SHOT the .ts artifacts only: types · stubs = JSDoc + signature + own types<br/>tests skipped: name.test.ts · name.property.test.ts or a JSDoc opt-out<br/>no README / DOCS / twins"]
+        L0 --> L1[STATIC GATE]
+        L1 -->|pass| L2[whole unit run vs baseline]
+        L2 -->|pass| L3{{"REVIEW · fresh · review dial<br/>properties have teeth · opt-out reasons valid"}}
+        L3 -->|pass| L4[COMMIT]
+        L1 & L2 & L3 -->|fail| LF{"fix or reroll? · the author decides"}
+        LF -->|FIX| L1
+        LF -->|REROLL| L0
+        LF -->|HUMAN| LH[[human]]
+    end
 
-**`/clear` after milestone, not on the wall.** The 5-hour limit sneaks up. By
-the time you notice you're at 80% context, you're already paying compaction tax
-(Anthropic team's own data: ~90% code quality drop, per `~/.claude/CLAUDE.md`
-Anthropic-tips section). Stop at ~75% context, not 80% — the last 20% is
-compaction-tax territory. Better cadence: after every committed milestone (Phase
-0 done, increment shipped, AR-5 closed), check in with yourself — does this
-session need to continue, or is now the natural break?
+    subgraph A["A · PHASE 0 · ⇉ across independent modules, one agent each"]
+        A0["the asks: dials · twin ask · the larger version · ambiguities<br/>spike where a contract rests on an outside tool"] --> A1["ONE-SHOT the feature<br/>README + glossary · twins owed · DOCS sketch where data crosses files, else the no-DOCS line<br/>types · stubs = signature + own types + one-line JSDoc + a body that throws<br/>DAG of slices + brief template"]
+        A1 --> A2[STATIC GATE]
+        A2 -->|pass| A4[whole unit run vs baseline]
+        A4 -->|pass| A3{{"REVIEW · fresh · checklists 1 + 2"}}
+        A3 -->|pass| A5[COMMIT Phase 0]
+        A5 --> A6{{"HUMAN GATE · artifacts · DAG of slices · brief template · readings"}}
+        A2 & A3 & A4 -->|fail| AF{"fix or reroll? · the author decides"}
+        AF -->|FIX| A2
+        AF -->|REROLL all artifacts| A1
+        AF -->|HUMAN| AH[[human]]
+        A6 -->|changes asked| A1
+        A6 -->|approved| A7[handoff skill]
+        A7 --> A8{{"REVIEW of the handoff · checklist 5, fresh"}}
+        A8 -->|fail| A7
+    end
 
-**Don't trust the agent's self-report on context state.** When you ask "how much
-context do you have left?" the answer is a confident guess, not a measurement.
-Trust the statusline (configured to show context %, current model, time
-remaining in 5-hour window) over the agent's introspection.
+    subgraph B["B · DELTA PHASE 0"]
+        B0["the asks · spike where required<br/>ONE-SHOT only the touched artifacts · migrate-on-touch<br/>live tests stay live"] --> B1[STATIC GATE]
+        B1 -->|pass| BR{"touched anything runnable?<br/>code · types · tests"}
+        BR -->|yes| BU[whole unit run vs baseline]
+        BU -->|pass| B2
+        BR -->|no| B2{{"REVIEW · fresh · the checklists of the kinds touched"}}
+        B2 -->|pass| B3[COMMIT delta]
+        B1 & BU & B2 -->|fail| BF{"fix or reroll? · the author decides"}
+        BF -->|FIX| B1
+        BF -->|REROLL| B0
+        BF -->|HUMAN| BH[[human]]
+        B3 --> B4{"contract changed · a reading listed · a twin answer late · a slice changed the README, DOCS or types?"}
+        B4 -->|yes| B5{{HUMAN GATE}}
+        B5 -->|changes asked| B0
+    end
 
-**Handoff folders cost setup time.** `.handoff*/` folders work, but the overhead
-of writing them and resuming from them is substantial. Reserve handoffs for
-genuinely unfinished multi-session work. For routine Phase 1 increments, the
-plan file + git history is sufficient handoff.
+    A8 -->|"pass · fresh session"| SLC
+    B4 -->|no| SLC
+    B5 -->|approved| SLC
+    L4 --> P1
+
+    subgraph SL["SLICES · after the gate · one per function, or a group in DAG order"]
+        SLC["spike where required · the stub's exact rules in its JSDoc + its tests (ZOMBIES), skipped"] --> SLG["STATIC GATE + whole unit run vs baseline"]
+        SLG -->|pass| SLR{{"REVIEW · fresh · checklists 2 + 3<br/>properties have teeth · opt-out reasons valid"}}
+        SLR -->|pass| SLK[COMMIT slice]
+        SLG & SLR -->|fail| SLF{"fix or reroll? · the author decides"}
+        SLF -->|FIX| SLG
+        SLF -->|REROLL| SLC
+        SLF -->|HUMAN| SLX[[human]]
+    end
+    SLK -.->|"changes the README, DOCS or types"| B0
+
+    SLK --> P1["fanout skill: baselines measured · decomposition checked context-free · the build before the first worker"]
+    P1 --> PA{{"human approval of the DAG + brief template · at the gate, or in plan mode where none fired"}}
+    PA -->|changes asked| P1
+    PA -->|approved| SP["orchestrator spawns a FRESH tdd-worker per function (per wave batch at batch: wave; a reroll always per function), serial only along type edges<br/>brief: README + DOCS sections it touches + twins whole · types · its own and its callees' stubs · callees' tests on request · attempt digest, empty at first"]
+    SP --> W1
+
+    subgraph CL["CLUSTER · ⇉ one fresh worker per function or wave batch, never the orchestrator · steps 3–8 run cheapest first, the first failure stops the run, each pasted with its output · signal: lines"]
+        W1["1 un-skip the function's test files"] --> W2["2 ONE-SHOT the function<br/>may grow into name/index.ts + helpers"]
+        W2 --> W3[3 STATIC GATE]
+        W3 -->|pass| W4["4 example + property tests, twice, shuffled (both seeds printed) + coverage on the first run"]
+        W4 -->|pass| W5["5 coverage gate: every uncovered line or branch closed by a test, never only explained"]
+        W5 -->|pass| TA{tests?}
+        TA -->|full| W6["6 long fast-check runs · not run yet: no long-run script in package.json"]
+        W6 -->|pass| FZ["7 FUZZ · not built yet: joins full once Jazzer.js is in package.json"]
+        FZ --> W8["8 STRYKER on own file, unless the JSDoc opts out · every surviving mutant killed by a test or proven equivalent"]
+        TA -->|examples| GR
+        W8 -->|pass| GR["green · no open signal · handback to the orchestrator"]
+        W3 & W4 & W5 & W6 & W8 -->|"fail · latest signal: lines"| UT{"update tests: a red-first test for the failure,<br/>counterexample or survivor, cited to an artifact sentence?"}
+        UT -->|"cited, or no test owed"| WF{"fix or reroll? · the worker decides"}
+        UT -->|uncited = new contract| FL[["FLAG → orchestrator → human → Phase 0 delta"]]
+        WF -->|"FIX · same worker, only the latest output"| W3
+        WF -->|REROLL| RR["report REROLL + one digest line: approach tried, failing signals"]
+        GR -.->|"user-visible · before step 9"| SB[["🔍 FLAG → orchestrator observes, records → resume · you first only where 🔍 human"]]
+    end
+    RR --> TW{"tripwire on the digest · the orchestrator decides:<br/>same signal twice, or a sixth reroll?"}
+    TW -->|no| SP
+    TW -->|yes| WH[[human via orchestrator]]
+    GR --> W9{{"9 REVIEW · checklist 4, fresh, spawned by the orchestrator<br/>input: signal: lines + the pasted outputs · one fix round"}}
+    W9 -->|"findings · resume the worker"| UT
+    W9 -->|PAUSE| WH
+    W9 -->|pass| W10["10 COMMIT · per-commit security trigger · DONE report: signal: lines, each added test with what it caught and its citation"]
+    W10 --> J["orchestrator: re-runs the brief's commands · trigger over the commit · seam read at each DAG join · tallies signals → sensor proposals"]
+    J -->|seam broken| UT
+
+    subgraph C["C · DOCS / GOVERNANCE · ⇉ one agent per file"]
+        C1["EDIT IN PLACE · lossless-editing skill · every drop listed with its reason<br/>governance surface only on the human's instruction"] --> C2["STATIC GATE + check:governance · test:hooks · typecheck:scripts where they apply"]
+        C2 -->|pass| C3{{"REVIEW · checklist 6, fresh, with its security item"}}
+        C3 -->|pass| C4["COMMIT · per-commit security trigger"]
+        C2 & C3 -->|fail| CF{"fix or reroll? · the author decides"}
+        CF -->|FIX| C2
+        CF -->|"REROLL from the original text"| C1
+        CF -->|HUMAN| CH[[human]]
+    end
+
+    subgraph D["D · TRANSPORT · ⇉ across independent subtrees"]
+        D1["copy → modify in place · every drop listed in the plan file"] --> D2[STATIC GATE]
+        D2 -->|pass| D3[whole unit run]
+        D3 -->|pass| D4{{"REVIEW · checklist 7, fresh · with checklist 6 for a governance document"}}
+        D4 -->|pass| D5["COMMIT · per-commit security trigger"]
+        D2 & D3 & D4 -->|fail| DF{"fix or reroll? · the author decides"}
+        DF -->|FIX| D2
+        DF -->|REROLL| D1
+        DF -->|HUMAN| DH[[human]]
+    end
+
+    subgraph O["OUTSIDE PHASE 0 · DEV.md § Phase 1"]
+        T1["red → green → refactor → lint · self-review"] --> T2["STATIC GATE + unit run"]
+        T2 -->|pass| T3{{"REVIEW · fresh · the commit's node, with checklists 2 · 3 · 4 as its change touches"}}
+        T3 -->|pass| T4["COMMIT · per-commit security trigger"]
+        T2 & T3 -->|fail| TF{"fix or reroll? · the author decides"}
+        TF -->|FIX| T2
+        TF -->|REROLL| T1
+        TF -->|HUMAN| TH[[human]]
+    end
+
+    J --> V1
+
+    subgraph VB["AFTER THE LAST DONE · one-shot § After the last DONE"]
+        V1["browser-split tests un-skipped · npm run test:browser until it passes"] --> VR{{"the un-skip commit's review · checklist 3, fresh"}}
+        VR --> V2["build again · compare every file's hash with the build before the first worker"]
+        V2 --> V9{"a changed page outside the known per-build files?"}
+        V9 -->|yes| VS[["🔍 checkpoint · the human looks at the changed output"]]
+        VS -->|unexpected change| VF["fix commits through the same path's gates"]
+        V1 & V2 -->|fail| VF
+        VF --> V1
+    end
+    V9 -->|no| DC
+    VS -->|as expected| DC
+    C4 & D5 & T4 --> DC["the session's deterministic checks, re-run against the baseline"]
+    DC --> SL1
+    DC -->|"fail, where green at baseline"| DCF["fix commits through the same path's gates"] --> DC
+    VR -->|findings| VF
+
+    subgraph SC["SECURITY · the trigger runs on every commit; a review only at a level the human sets"]
+        SL1{"security dial · the human's, per piece of work"}
+        SL1 -->|off| SOK[screening done]
+        SL1 -->|diff| SR1{{"reviewer: changed lines against the threat models"}}
+        SL1 -->|trace| SR2{{"reviewer: data flow traced from untrusted input to sinks"}}
+        SR1 & SR2 -.->|if available, findings only add| ICE["/security-review · /code-review"]
+        SR1 & SR2 -->|pass| SOK
+        SR1 & SR2 -->|findings| SX["fix commits through the same path's gates"]
+        SX --> SV{{"re-verified by the reviewer that raised them"}}
+    end
+    SV --> DC
+
+    SOK --> FR{{"FULL REVIEW · checklist 8, fresh, over the session's SHA list · split by range only for a large list"}}
+    FR -->|findings| FX[fix commits through the same path's gates] --> FV{{"re-verified by the reviewer that raised them"}}
+    FV --> DC
+    FR -->|pass| HO["handoff · checklist 5, fresh"]
+    HO --> PUSH["the merge gate (this session's, or that of the successor its handoff names): check:merge ready + its full review → git merge --no-ff, worktree:remove, git branch -d<br/>npm run check:push-coverage, by hand → owed reviews run, listed SHAs to the human<br/>'ready to push' → the human pushes · no pre-push hook is built yet"]
+    classDef default fill:#eeeeee,stroke:#888888,color:#1a1a1a
+    classDef human fill:#fde2b8,stroke:#b8660b,color:#1a1a1a
+    classDef agent fill:#d6e6ff,stroke:#2f5fa7,color:#1a1a1a
+    classDef review fill:#eadcfb,stroke:#6a3fa0,color:#1a1a1a
+    classDef script fill:#d5f2d5,stroke:#2e7d32,color:#1a1a1a
+    class A6,B5,PA,LH,AH,BH,SLX,TH,CH,DH,FL,SB,WH,VS,PUSH human
+    class S,LQ,A0,B0,L0,A1,SLC,W1,W2,T1,C1,D1,A7,P1,SP,RR,J,UT,HO,VF,SX,FX,DCF agent
+    class ICE,L3,A3,A8,B2,SLR,W9,C3,D4,T3,VR,SR1,SR2,SV,FR,FV review
+    class L1,L2,A2,A4,B1,BU,SLG,W3,W4,W5,W6,FZ,W8,C2,D2,D3,T2,V1,V2,DC,L4,A5,B3,SLK,W10,C4,D5,T4 script
+```
+
+**Legend.** Colour says who spends what; shape says what kind of step it is.
+
+| Colour | Who                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Tokens?                    |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| orange | you: a gate, a FLAG, a 🔍 checkpoint, a PAUSE, the push                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | your time, no agent tokens |
+| blue   | the agent working: asks, one-shots, fixes, the orchestrator, the handoff                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | yes                        |
+| purple | a fresh reviewer, on your `review` dial's model                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | yes — a spawn each         |
+| green  | a deterministic script or git: static gate, tests, coverage, Stryker, commits with their hooks and the security trigger                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | no                         |
+| grey   | a decision or a state, no work of its own. Each "fix or reroll?" is the call of the agent that ran the step: in the cluster, the worker's ([`one-shot` § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)); elsewhere, the author's ([`phase-0` § Fix or reroll](./.claude/skills/phase-0/SKILL.md#fix-or-reroll) for Phase 0 and slices; [DEV.md § Phase 1](./DEV.md#phase-1-tdd-implementation) step 7b outside Phase 0). A reviewer gives findings and a verdict; its PAUSE comes to you, and so do the tripwire (the orchestrator's call), every FLAG and the other stops in [What stops work until you answer](#what-is-yours) | no                         |
+
+| Shape                | Meaning                                                                  |
+| -------------------- | ------------------------------------------------------------------------ |
+| rectangle            | a step that does work                                                    |
+| hexagon `{{ }}`      | a review or your gate (a rectangle can fail too: every static gate does) |
+| diamond `{ }`        | a decision                                                               |
+| double-edged `[[ ]]` | the work stops and comes to you                                          |
+| dotted edge          | a FLAG or a delta that leaves the normal flow, or an optional extra      |
+
+- **STATIC GATE** (own files):
+  [`phase-0` § The static gate](./.claude/skills/phase-0/SKILL.md#the-static-gate)
+  — `npx prettier --write` on own files → `npx tsc --noEmit` (and
+  `npm run typecheck:scripts` for a file under `scripts/`) → `npx eslint` →
+  `npx markdownlint-cli2 --no-globs` → `npm run lint:names` →
+  `npx prettier --check`.
+- **Git hooks:** pre-commit and pre-merge-commit refuse a commit recording a
+  file prettier would reformat or cannot parse; no hook checks the commit
+  message.
+- **Steering loop:** workers copy their `signal:` lines into DONE; the
+  orchestrator tallies them across functions and, when a signal recurs, proposes
+  a new sensor (a lint rule, a test) first and a guide line last; you decide.
+- **Where each part binds:** session start —
+  [AGENTS.md § Session Start](./AGENTS.md#session-start); the kinds of work and
+  the paths —
+  [`phase-0` § Which path](./.claude/skills/phase-0/SKILL.md#which-path),
+  [§ Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot),
+  [§ Path A](./.claude/skills/phase-0/SKILL.md#path-a--a-new-module),
+  [§ Path B](./.claude/skills/phase-0/SKILL.md#path-b--a-delta-phase-0),
+  [§ The lite Phase 0](./.claude/skills/phase-0/SKILL.md#the-lite-phase-0),
+  [§ Slices](./.claude/skills/phase-0/SKILL.md#slices); the reviews —
+  [`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
+  and [its checklists](./.claude/skills/adversarial-review/checklists.md); the
+  fan-out — [the `fanout` skill](./.claude/skills/fanout/SKILL.md); the cluster
+  and after it —
+  [`one-shot` § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster),
+  [§ After the last DONE](./.claude/skills/one-shot/SKILL.md#after-the-last-done);
+  docs and transport —
+  [the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md);
+  security, the full review and the coverage check —
+  [`adversarial-review` § A pass per commit and a coverage check before a push](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push),
+  [§ Security review](./.claude/skills/adversarial-review/SKILL.md#security-review),
+  [§ The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
+  [scripts/README.md § Push coverage check](./scripts/README.md#push-coverage-check);
+  the handoff — [the `handoff` skill](./.claude/skills/handoff/SKILL.md); a
+  change outside Phase 0 —
+  [DEV.md § Phase 1: TDD Implementation](./DEV.md#phase-1-tdd-implementation);
+  worktrees, merging and pushing —
+  [AGENTS.md § Git Policy](./AGENTS.md#git-policy).
 
 ---
 
-## Model selection rules
+## Words used here
 
-You're on the Max plan. Opus is the default. Reserve Sonnet for tasks where the
-quality cliff is small or absent.
-
-**Use Opus for:**
-
-- Phase 0 design work — the DDD thinking, across all three steps: the README and
-  the ubiquitous-language glossary inside it; the twin ask, and the twin itself
-  wherever one is owed; and types.ts with the architectural sketch in DOCS.md
-  **and the ZOMBIES suite** — 0.3 is three artifacts, and the suite is the one
-  that makes it expensive
-  ([DEV.md § Phase 0](./DEV.md#phase-0-documentation-specification-before-any-code))
-- AR-1 (Design Challenge) — drift / cross-cutting (the one pinned judgment
-  review; AR-2 and AR-5 are deliberately NOT pinned — they inherit the session's
-  model so they track the authoring tier, see
-  [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch))
-- Plan authoring, especially in plan mode
-- Hard refactors where the structural target is unclear
-- Cross-cutting changes that touch multiple modules
-
-**Use Sonnet for:**
-
-- AR-3 (Test Strategy Challenge) — implementation correctness
-- AR-4 (Implementation Audit) — implementation correctness
-- Post-gate TDD increment work (the phase boundary, not a judgment about how
-  clear the path looks — that judgment is the self-classification
-  [DEV.md § ceremony](./DEV.md#ceremony) distrusts)
-- Lint / format cleanup
-- Single-file fixes
-- Routine doc edits inside an established structure
-- Researching files (Explore subagent — most reads don't need Opus reasoning)
-
-**Use Haiku for:**
-
-- File moves / renames
-- Format-only changes
-- Commit message proposals (when the changeset is small)
-- Trivial subagent reads that need only "find this and report it"
-
-**Sub-model dispatch when spawning subagents:**
-
-AR-1/AR-3/AR-4 pin their model via the registered `ar-N` agent definitions'
-frontmatter (opus/sonnet/sonnet); AR-2/AR-5 inherit the spawning session's
-model. Never pass a `model` parameter when spawning an AR — it would silently
-override the configured roster. The authoritative table lives in
-[DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch); if the agent doesn't
-follow it without prompting, point it there.
-
-You can also set per-agent default models in `.claude/agents/<name>.md`
-frontmatter (`model: sonnet`) for any reusable agent definition — the registered
-reviewers live in this repo's `.claude/agents/`, not the global
-`~/.claude/agents/`.
-
-**Switching tier mid-session — let the agent reach a clean commit boundary
-first.** Otherwise expect an AR-5 at the switch, which is what
-[DEV.md § AR-5](./DEV.md#ar-5-pre-merge-review) now obliges: AR-2 and AR-5
-inherit your tier, so a downgrade with work still standing leaves that work
-reviewed below the tier that wrote it. Two things the agent cannot do for you
-here. It **cannot detect the switch** — its environment block goes stale at
-exactly that event, so it learns your new tier only when you say so or when an
-unpinned subagent reports one it did not expect; tell it. And a downgrade can
-move the session **off `CLAUDE.md`'s qualifying list**, so a different
-governance file binds it than the one it read at session start — say so, and it
-re-runs the router. An upgrade needs neither: the next review is stronger.
-
-**Reasoning effort is a separate dial from the tier, and it is also yours.**
-Nothing in the roster models it — the dispatch mechanism is the `model:`
-frontmatter key and nothing else — and **whether a spawned subagent inherits
-your effort setting has never been measured here**. Until `harness-probe` is
-extended to report it, treat effort as not modeled: no rule in this corpus keys
-off it, and none should until there is a measurement to key off.
+- **Phase 0** — before any code: the README with its glossary, the twin ask, the
+  types, a DOCS sketch where one is owed, each function's stub; reviewed and
+  committed, then your gate on path A, and on path B when its step 6 fires.
+- **Path A, path B, lite** — Phase 0 for a new module, for a change to existing
+  code, and at `ddd: off` (types, stubs and tests only, no gate).
+- **Slice** — after the gate, or after a path-B delta that needs none, one
+  function's exact rules (its stub's JSDoc) and its tests, committed skipped for
+  its worker.
+- **The DAG** — the dependency graph the types define; it decides what runs in
+  parallel.
+- **Fan-out, the cluster** — one fresh `tdd-worker` per function along the DAG
+  (per wave batch at `batch: wave`), each running the cluster's ten steps:
+  un-skip, one-shot, the deterministic checks cheapest first, the review, the
+  commit.
+- **Wave batch** — at `batch: wave` or `batch-review: wave`, up to four
+  functions of one wave, slice and module, ready together, each through its own
+  gates to its own commit; at `batch: wave` one fresh worker one-shots them, and
+  at `batch-review: wave` one reviewer reads those awaiting review when it
+  spawns, one verdict each.
+- **Fix, reroll, tripwire** — a fix keeps the worker; a reroll starts a fresh
+  one; the tripwire brings the function to you when one `signal:` line (a
+  check's machine-named failure) repeats or a sixth reroll would start, a
+  wave-batch worker's context hand-off not counted.
+- **DONE, BLOCKED, FLAG** — a worker's reports: verified and committed; cannot
+  finish; needs your decision.
+- **PROCEED, CONSIDER, PAUSE** — a reviewer's verdicts: continue; answer each
+  concern, then continue; stop and bring it to you.
+- **Review node, checklist, AR-1 to AR-5** — a review node is a point where a
+  fresh reviewer reads one kind of artifact against its checklist (1 README and
+  twins … 8 the full review); in older commits and handoffs, AR-1 to AR-4 name
+  checklists 1 to 4, and AR-5 the full review.
+- **Twin document** — a written model the work owes: `machine` (a document
+  beside the README), `user` (a `ux/` directory) or `data` (a document, or a
+  section of the README when small); `twin-doc: none`, the usual answer, owes
+  none.
+- **Settings line** — the one line of a commit message after its subject; it
+  records every dial.
+- **Session plan, ledger** — the plan file under `~/.claude/plans/`; its ledger
+  records SHAs, verdicts, trigger lines and what was dropped.
+- **Seam** — where one function's output feeds another's.
+- **Property tests, Stryker** — tests over generated inputs of a stated
+  property; mutation testing, which checks the tests fail when the code is
+  changed slightly.
+- **Sandbox root** — the scratchpad folder a reviewer may write in; the session
+  end lists them for you to delete.
 
 ---
 
-## Plan-clutter discipline
+## What is yours
 
-Plan files grow rejected alternatives, "how we got here" history, and "what we
-considered" footnotes. Over time, you can't tell live decisions from rejected
-ones. The plan stops being a checklist and becomes archaeology.
-
-**Live plan ≠ history book.** When a decision lands, prune. Rejected
-alternatives go to git history (the commit message can summarize), not the live
-plan file. The plan represents _what we are doing now_, not _what we
-considered_.
-
-**On resume after compaction or a fresh session:** read the plan file once and
-ask yourself: "If a new agent picked this up cold, would the plan tell them what
-to do, or would they have to read between the lines?" If the latter, prune
-before continuing.
-
-**The agent should help you prune, not generate clutter.** When the agent
-proposes plan updates that include "considered alternatives", "previous
-attempts", or "context for why we're not doing X", redirect: _"Drop the history.
-Keep only what's still live."_
-
-The mirror rule for end-state docs (READMEs, DOCSes, types.ts) is in
-[`DEV.md` § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs):
-process talk that belongs in plan files MUST NOT appear in end-state docs.
-Plan-clutter discipline prunes the plan; the docs rule keeps process out of the
-contract entirely.
-
----
-
-## Coaching contract
-
-You and the agent each have responsibilities. Yours, in priority order:
-
-**Push back when the agent is being lossy.** Multi-file refactors, cleanups,
-"simplifications", architectural changes — these are exactly the patterns where
-the agent has historically broken working systems. AGENTS.md has the warnings.
-For any commit that moves, restructures, or trims documentation, **demand the
-list of what was dropped, and on a large task the task inventory**
-([DEV.md § Large-task discipline](./DEV.md#large-task-discipline)): every
-omission listed with its reason. "Cleaner" is not a justification, and an empty
-mechanical listing does not discharge the list — your refusal to accept unlisted
-loss is the enforcement half of that rule. When you read a "Mandatory user
-warning" from the agent, read it seriously. The fact that it fired means the
-agent is in the danger zone, not that it's being overcautious.
-
-**Insist on plan mode for non-trivial work.** Even when the agent is confident.
-Especially when the agent is confident. The plan mode discipline catches
-misunderstandings before code is written.
-
-**Respond to AR verdicts.** PROCEED, you continue. CONSIDER, the agent should
-already be addressing the concerns; verify it actually did, not just claimed it
-did. PAUSE means stop and decide together — never let an agent override a PAUSE.
-
-**Verify the Always Works™ checks.** When the agent says "ready for review,"
-ask: did you run the code? did you trigger the exact feature? did you observe
-the result? Untested code is a guess, not a solution.
-
-**The agent's responsibilities back to you live in `AGENTS.md`** (Risk
-Assessment warnings, AR mandatoriness, context-capacity surfacing, Phase 0
-non-negotiable invariant) **and `~/.claude/CLAUDE.md`** (certainty
-quantification, no marketing speak, leading with risks). When you notice the
-agent failing to fulfill one of those, name the missing behavior — that's
-coaching.
-
-**ARs are mandatory and not skippable by the agent.** Non-negotiable. The whole
-reason ARs exist is that the agent cannot be trusted to assess whether risks are
-present in _this particular case_. The agent must NEVER propose skipping an AR
-on its own assessment. You are the only one who can override, and you do it via
-the override grammar below.
+- **The dials**, set per piece of work and recorded on every commit's settings
+  line, an unset one at its default
+  ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)):
+  `ddd` (`on`; `off` takes the lite path), `tests` (`full`: properties and
+  Stryker; `examples` turns both off), `review` (the model every review runs on;
+  the session's own by default), `security` (`off`, `diff` or `trace`; `off` by
+  default), and `batch` and `batch-review` (`function` by default; `wave` lets
+  one worker write, or one reviewer review, a wave batch — never suggested by
+  the agent). The agent asks, at a Phase 0, for each one you have not set,
+  recommending its default, and your silence takes the default.
+- **The twin ask**, at Phase 0: whether this work owes a twin document, and on
+  "yes", which model. Silence records `twin-doc: none` — unless a twin's file or
+  directory is already in the tree, whose value silence keeps.
+- **The larger version**, at a Phase 0 with a learner in its path: one offer
+  beside the scoped one, yours to take, and on any work whenever you ask for
+  one; silence takes the scoped version.
+- **Your gate** after Phase 0: always on path A; on path B when its step 6 fires
+  ([`phase-0` § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite));
+  never on the lite path. You read the README, any DOCS, the types and stubs,
+  the DAG of slices and the brief template — approving the types is approving
+  what runs in parallel.
+- **What stops work until you answer:** a reviewer's PAUSE; a FLAG — a
+  user-visible change you marked `🔍 human`, or whose observation the agent
+  cannot name, take, see or judge, or the plan never named, a test that adds to
+  the contract, an inter-file contract change, a twin divergence; the tripwire;
+  an ambiguity a slice finds; a REROLL line whose failing signals are not
+  `signal:` lines or whose tests fall outside the function's test files; an
+  unproven or contested equivalent mutant; the 🔍 checkpoint when the build
+  after the last DONE changed a page; a file a reroll left that HEAD lacks, for
+  you to delete. The FLAGs' full list is
+  [`one-shot` § Reports](./.claude/skills/one-shot/SKILL.md#reports); the
+  REROLL-line check is
+  [`fanout` § 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)'s,
+  the 🔍 checkpoint
+  [`one-shot` § After the last DONE](./.claude/skills/one-shot/SKILL.md#after-the-last-done)'s.
+- **What you may always ask for:** a full review round, at any time; the points
+  a review declined, in the session plan; after checklist 4's PAUSE on an
+  uncommitted change, discard-and-retry or a patch is your call; nothing
+  mechanical checks that a levelled security review ran, so ask for its line in
+  the ledger.
+- **Coaching:** insist on plan mode for non-trivial work, most of all when the
+  agent is confident; after a CONSIDER, check each concern was answered, not
+  just claimed; never let an agent override a PAUSE; when it says "ready for
+  review", ask whether it ran the code, triggered the feature and saw the
+  result.
+- **Only you:** push and rewrite history
+  ([AGENTS.md § Git Policy](./AGENTS.md#git-policy)) — an agent merges its own
+  branch behind the gate there, and removes its own merged worktree and branch —
+  and run every other deletion, a worktree outside `.worktrees/<branch>` among
+  them (a harness-made one): the remove command reaches only
+  `.worktrees/<branch>`; waive a review, the Plan-agent pass, a handoff's
+  context-free check or plan mode; and instruct any edit to governance surface —
+  `CLAUDE.md`, `AGENTS*.md`, `DEV.md`, `.claude/agents`, `.claude/skills`,
+  `.claude/hooks`, `.claude/settings.json`
+  ([AGENTS.md § Orchestrated delegation](./AGENTS.md#orchestrated-delegation)).
+- **Before a push:** the agent runs `npm run check:push-coverage` before it
+  tells you a branch is ready, and gives you its listing (you can run it too).
+  An **owed** commit gets a security review at its level before the push, unless
+  a session plan records one; a **listed** commit is yours to decide — review
+  it, or push it as it is; the listing prints why each is listed, and an
+  unlisted one needs nothing
+  ([scripts/README.md § Push coverage check](./scripts/README.md#push-coverage-check)).
+  The two choices named for a listed commit stand as written (S4b-R524, under
+  [› DEV.md and AGENTS.md](#devmd-and-agentsmd)).
 
 ---
 
 ## Override grammar
 
-**Only the human uses these phrases.** The agent never proposes them, never asks
-"should we skip AR-3 this increment?", never preemptively offers "trivial fix
-mode" as a shortcut. If the agent finds itself drafting any of these phrases,
-that is the signal it is rationalizing skipping ceremony and must instead
-surface the friction explicitly. ARs are mandatory; only the human's explicit
-invocation flips that.
+Only you use these phrases; an agent that drafts one is rationalizing a skip —
+push back. Close paraphrases count ("skip the alignment check");
+reinterpretations do not ("let's just go" is not "skip plan mode").
 
-**Two things the agent may ask you, and only these** (the second added
-2026-08-13) — read them as the "surface the friction explicitly" half of the
-rule above rather than an exception to it.
+- **"skip plan mode"** — straight to execution.
+- **"skip alignment check"** — the alignment checkpoint from
+  `~/.claude/CLAUDE.md`.
+- **"skip checklist 3 this increment, my call"** (or any checklist, or the full
+  review) — one review off
+  ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
+  nothing mechanical catches a skipped full review, so catch yourself (S4b-R549,
+  under [› adversarial-review](#adversarial-review)).
+- **A dial phrase** — **"tests: examples this campaign, my call"**, **"review:
+  sonnet this increment, my call"**, **"batch: wave this slice, my call"**: a
+  dial set leaner than its default, for a scope you name.
+- **"override and proceed"** — you acknowledge a flagged risk.
+- **"trivial fix mode"** — a typo, lint or format fix in one file with no
+  public-API surface; it does not apply to a public type, an exported signature,
+  a peer-file contract or a DOCS data flow, and Always Works™ still applies.
+- **"meta mode"** — planning or reading, no code expected.
+- **"explore only, no edits"** — research; read and report.
+- **"script fan-out, my call"** — authorizes the probe run of a script-driven
+  fan-out, which stays blocked until that probe measures its preconditions
+  ([AGENTS.md § Execution mechanics](./AGENTS.md#execution-mechanics)).
+- **"run long, no handoff, my call"** — lifts the 600k number and the weighing's
+  hand-off, and the check with you after a summarization, for this session
+  ([the `handoff` skill § Handoff agency](./.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call));
+  the other handoff tests, reviews and gates still bind. Its wording stands as
+  written (S4b-R517, under [› DEV.md and AGENTS.md](#devmd-and-agentsmd)).
 
-**The ceremony ask.** When a record is about to claim you chose a ceremony level
-and you never set one, the agent asks instead of supplying a value. **Your
-silence answers for the work, not for the record:** say nothing and the work
-runs at `medium`, and the agent must not interrupt you to confirm that — but a
-level in a commit body is a ruling, and a ruling nobody made is not one. The
-mechanics, including what the agent writes if you don't answer, are canonical in
-[DEV.md § ceremony](./DEV.md#ceremony).
-
-**The twin ask.** At Phase 0 step 0.2 the agent asks whether any twin docs are
-required, and on "yes" asks **which model** — one or more, recorded as a `+`
-list in the canonical order. **Here your silence answers for the record too:**
-say nothing and it records `twin-doc: none`, which is the same value it would
-otherwise have supplied — so a non-answer costs you nothing and blocks nothing.
-That is the opposite of the ceremony rule above, deliberately; the two axes
-differ in who owns them, not in whether they have a safe default. Canonical in
-[DEV.md § Phase 0](./DEV.md#phase-0-documentation-specification-before-any-code)'s
-twin ask.
-
-**What is yours here is telling a permitted ask from a banned one**, because
-that judgement is coaching and nothing mechanical makes it. The contrast pair:
-_"you haven't set a ceremony level for this campaign — what should the commit
-body say?"_ is permitted; _"shall we run this one light?"_ is not, and the only
-difference is that the second named a value. An agent that proposes a level,
-argues one is appropriate here, or offers you a menu is drafting your phrase —
-**push back on that one; answer the other.**
-
-**The one carve-out, so the test above does not misfire.** Offering you a menu
-is part of the banned pattern **for ceremony** and is exactly right **for the
-twin ask's second question**, which offers `machine` · `user` · `data` for
-software work and `learner` · `teacher` for curriculum work, any combination
-being recordable as a `+` list. The difference is that those are the axis's
-whole closed value set, fixed in `DEV.md` and selected by a path the agent does
-not choose — so it is reading you the options, not drafting your answer. **The
-set is closed, not frozen**: it gained `data` on 2026-09-01, and the carve-out
-survives a widening only because the agent still does not pick which values to
-put in front of you. If you are ever offered a subset, that is drafting. A
-ceremony menu is drafting, because the agent picks which levels to put in front
-of you.
-
-**Phrases below are listed verbatim.** The agent should accept close paraphrases
-("skip the alignment check" for "skip alignment check") but reject
-reinterpretations ("let's just go" is NOT "skip plan mode").
-
-Sometimes you genuinely need to override the agent's defaults. Use these phrases
-— they are recognizable signals to the agent that you have made an explicit,
-considered choice:
-
-- **"skip plan mode"** — proceed directly to execution. Agent confirms it heard
-  you and proceeds.
-- **"skip alignment check"** — bypass the Belgian-flavored alignment checkpoint
-  from `~/.claude/CLAUDE.md`.
-- **"skip AR-3 this increment, my call"** (or AR-1/2/4/5) — override a specific
-  AR. Agent notes the override in the commit/conversation. ARs default to
-  mandatory; this is the only legitimate way to skip.
-- **"ceremony: full this campaign, my call"** — set the review level. Two slots,
-  both closed: swap the value for `medium` or `light`, and `this campaign` for
-  `this increment` to scope it to one — so **"ceremony: light this increment, my
-  call"** is the other end of the grammar, written out here because this list
-  promises literals. `full` fires AR-1 · AR-2 · AR-3 · AR-4 · AR-5; `medium`
-  fires AR-1, AR-3 and AR-5; `light` fires AR-5; AR-2 fires on any `types.ts`
-  change whatever the level, and at `full` on a `DOCS.md` sketch change too;
-  **no level removes AR-5** ([DEV.md § ceremony](./DEV.md#ceremony)). Both
-  directions are yours: `medium` is the default, so `full` is a level someone
-  has to ask for, and the agent may not pick one, raise one, or lower one. Say
-  nothing and the work runs at `medium` — a declared position, not a lapse — but
-  see the ask above before that silence reaches a commit body.
-- **"override and proceed"** — when the agent has flagged a risk and you
-  acknowledge it. Agent proceeds with the risk noted.
-- **"trivial fix mode"** — for typo fixes, lint cleanup, format-only changes, or
-  other edits that touch a single file with no public-API surface. Phase 0 is
-  **not bypassed** — Phase 0 governs _new module establishment work_: the README
-  with the ubiquitous-language glossary inside it, the twin ask and the twin
-  wherever one is owed, and types.ts with the DOCS.md sketch and the test suite
-  ([DEV.md § Phase 0](./DEV.md#phase-0-documentation-specification-before-any-code)).
-  Trivial fixes aren't Phase 0 work in the first place. If the change touches a
-  public type, an exported function signature, a peer-file contract, or a
-  `DOCS.md` data flow, **trivial fix mode does NOT apply** and the agent must
-  refuse this label. Always Works™ verification still applies in all cases.
-- **"meta mode"** — non-code work (planning conversations, reading sessions,
-  refactor design). Agent skips test-writing and code-output expectations.
-- **"explore only, no edits"** — research session. Agent reads and reports; must
-  not produce code changes.
-- **"script fan-out, my call"** — authorize a script-driven fan-out, which is
-  otherwise blocked pending measurement ([§ Tool inventory](#tool-inventory)).
-  The first such launch is a probe run — no real work — because two of its five
-  unmeasured preconditions can only be measured from inside the mode. This
-  phrase does not lift the block; it authorizes the run that produces the
-  measurement that lifts it.
-
-If you find yourself needing an override phrase that isn't here, it's worth
-adding to this file rather than improvising — the agent doesn't recognize ad-hoc
-phrases reliably.
-
-**The level and the per-AR skip are two separate mechanisms, and both are
-yours.** The level declares the gate set for a scope; the per-AR phrase is a
-one-off opt-out from whatever gate set is already standing. How they interact
-when both are in play — the narrower scope wins and leaves the level standing,
-the per-AR phrase only ever subtracts, and **`skip AR-5 …, my call` is legal,
-because "no level removes AR-5" is a statement about _levels_** — is canonical
-in [DEV.md § ceremony](./DEV.md#ceremony), which binds every agent and tool, and
-is not restated here. The one consequence that is yours rather than the agent's:
-**nothing mechanical catches an AR-5 skip**, which is why
-[§ Anti-protocol](#anti-protocol--patterns-to-catch-yourself-in) names it as a
-pattern to catch yourself in.
-
-**Ceremony's record has a narrower home than the other overrides.** The closing
-rule below accepts a conversation, a commit message, or a plan-file note. For a
-ceremony level a plan-file note is **not enough**: the level is a ruling, and
-rulings live in the commit body that carries the work — and, where the level
-governs a module's ongoing practice, **also** in a dated line in that module's
-own docs ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). Both, not
-either: the commit body is where the level binds a changeset, and the dated line
-is where a later reader finds it — by grepping the thing it governs, with no
-commit to look up. A level that reached neither is not set. This campaign
-learned that the expensive way — seven increments shipped carrying a ceremony
-value no ruling recorded.
-
-**Override is not skip-with-no-record.** Every override should be visible: in
-the conversation, in the commit message, or in a plan-file note. Future-you
-needs to see "this AR was skipped on 2026-04-28 because [reason]" so the audit
-trail isn't broken.
-
----
-
-## Tool inventory
-
-Quick reference for the tools you can fire (or that I can fire on your behalf).
-
-**Local-session tools (burn 5-hour limit):**
-
-- **`/security-review`** — built-in skill. Reviews pending changes for security
-  issues. Useful before any commit that touches auth, validation, or network
-  code.
-- **Local AR-5 via Agent tool** — what the AR Protocol describes
-  ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)). AR-1/3/4 pin
-  opus/sonnet/sonnet via their agent definitions; AR-2/5 inherit. Never pass a
-  `model` parameter.
-- **Script-driven fan-out ("ultracode")** — a deterministic script spawns and
-  sequences the workers instead of the agent. **Blocked pending measurement**,
-  and the agent's answer is no until then; ordinary fan-out is unaffected and
-  stays the agent's default. Five preconditions are unmeasured and
-  `harness-probe` measures none of them today — the block lifts when the probe
-  is _extended_ and run, and the first script-driven launch is that probe.
-  Details, and why each precondition matters:
-  [AGENTS.principal.md § Execution mechanics](./AGENTS.principal.md#execution-mechanics),
-  or [AGENTS.md § Orchestrated delegation](./AGENTS.md#orchestrated-delegation)
-  for the copy an agent off the qualifying list reads. Whether this mode is even
-  available on your plan is not something this repo can verify — check before
-  spending a session on it.
-
-**Remote tools (don't burn 5-hour limit, run in cloud):**
-
-- **`/schedule`** — cron remote agents. Useful for nightly doc audits, scheduled
-  branch reviews, or "remind me to check X tomorrow." Runs against committed
-  state only — no in-flight work visibility.
-- **`/code-review ultra`** — multi-agent cloud review of the current branch, or
-  of a GitHub PR with `/code-review ultra <PR#>`. `/ultrareview` is a deprecated
-  alias for the same command. **Available to you, and billed.** The no-argument
-  form bundles the local branch and needs no GitHub remote, but it does need a
-  git repository. **You fire it; the agent cannot** — it is user-triggered, so
-  an agent that offers to run one is offering something it has no way to do.
-  Workable as an AR-5 substitute if you want one: commit the final increment →
-  fire it → walk away → read the report next session.
-
-**Configuration (skills + agents):**
-
-- **`statusline-setup`** — Agent type, invoked via the Agent tool (NOT a slash
-  command). Configures `~/.claude/settings.json` to display tokens used, context
-  %, current model, time-remaining. Run once; persists across sessions.
-- **`/fewer-permission-prompts`** — Skill that auto-generates an allowlist for
-  common read-only Bash and MCP calls. Reduces interruption density.
-- **`/update-config`** — Skill for `settings.json` edits via the harness. Use
-  for hooks, permissions, env vars.
-
-**Tracked project guardrails (in-repo, reach every session and checkout):**
-
-- **`.claude/settings.json`** — shared permissions (read-only verification
-  allowlist, write-flag denies) and the tool-hook registrations.
-  `settings.local.json` stays personal and untracked. **Propagation caveat:**
-  whether a settings/hook change binds at session start or hot-reloads has
-  varied across observations (bind-at-start measured 2026-07-29 morning;
-  hot-reload live-fired the same day) — treat it as version-dependent: verify
-  with a cheap probe after a change lands, or restart at the next clean boundary
-  (peers too).
-- **`.claude/hooks/`** — two occupants. The governance-guard (denies bad command
-  shapes: pathspec commits, autofix, markdownlint form, write-flags,
-  `git stash`, index sweeps, git-hook bypasses — so a stash check is yours to
-  run; it binds only a session whose project directory is this repository's
-  root, not one rooted elsewhere, even with this repository as an additional
-  working directory, since a session rooted elsewhere does not load this
-  repository's project settings — measured 2026-09-29). The governance-advisory
-  (after an agent edits a governance doc, it relays the checker's findings into
-  that agent's context — invisible to you, never blocking). After ANY hook edit:
-  `npm run test:hooks` — the suites are the layer's only behavioral contract.
-- **`.husky/`** — the git hooks. Pre-commit and pre-merge-commit block a commit
-  recording a file prettier would reformat or cannot parse; commit-msg blocks a
-  body without its settings line, and a commit that removes a
-  `// PINNED(<reason>)` test ruling unless its body carries
-  `pin-change: <your sign-off, cited>`; merges and reverts pass both checks. The
-  agent writes that line, so each one is a claim of YOUR sign-off; list them
-  with `git log -E --grep='^[[:space:]]*pin-change:'`. Tested by
-  `npm run test:unit scripts/` (unit and temp-repo integration suites).
-- **`/btw` (`Cmd+;`)** — side-question overlay that does NOT enter the
-  conversation context; use it for questions that don't need to steer the
-  running task.
-- **Plugin choices (2026-07-29 survey):** LSP is native in the VS Code extension
-  (no plugin needed);
-  `claude plugin install security-guidance@claude-plugins-official` from a
-  terminal if wanted; keep MCP servers ≤3-4 and verify `/context` shows their
-  tools "deferred".
-
-**NOT a substitute for AR-5:**
-
-- `/review` — built-in skill, but **only for GitHub PRs**, not generic local
-  changesets. Don't reach for it as a local AR-5 substitute.
+**What the agent may ask:** the one batched ask before ExitPlanMode — at a Phase
+0, each dial you have not set, named at its default, the twin ask, the larger
+version where a learner is in the work's path, and every ambiguity it found,
+with the plan's readings in the same batch — and, in every plan's batched ask
+and its last message to you, each reading of its own, never left only in a list,
+and in a batched ask the older marks of each area of this file its work touches
+([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). An ask that names a
+value leaner than the default — _"shall we run this one at `review: sonnet`?"_ —
+is drafting your phrase: push back on it. Reading you the twin ask's whole
+closed value set is not a menu; a subset would be. Every override is visible in
+the conversation or the session plan. A phrase you need that is not here belongs
+in this list, added after the session. The dial phrases' form, with their two
+slots, stands as written, and reading out a dial's whole value set is a menu,
+only the twin ask's being exempt (S4b-R517 and S4b-R525, under
+[› DEV.md and AGENTS.md](#devmd-and-agentsmd)).
 
 ---
 
 ## Verification rituals
 
-After each phase or substantial change, run through this list yourself. The
-agent claims things are done; you verify they actually are.
+The agent claims; you verify.
 
-**After a Phase 0 (new module):**
+**After a Phase 0:** were you actually asked the twin ask? A skipped ask and an
+unanswered one look the same in the record, so you are the only check. Were you
+offered the larger version, where a learner is in its path? An offer never made
+reads as "none taken" in the reach trial. Then: the glossary is inside the
+README; a DOCS exists, or the README's no-DOCS line holds (no function in one of
+the module's files calls one in another); every twin the `twin-doc` value names
+exists, and the review that read the README was handed every one of them; the
+stubs throw and the suites arrive skipped in each slice; the review's line is in
+the session plan's ledger; the commit carries its settings line — amend is
+forbidden, so a missing one is missing forever.
 
-- Read README.md, types.ts, and DOCS.md together. Can you predict what the
-  implementation will do?
-- **Find the glossary inside the README.** The ubiquitous language is step 0.1's
-  own content, not a separate deliverable — a README with no glossary is an
-  incomplete 0.1, not a complete step with another one still to come.
-- **Find step 0.2 — in the conversation first, then in the commit body**
-  (changed 2026-08-13; before that it was a `## Epistemology` block in the
-  README). **Were you actually asked?** If no question about twin docs ever
-  reached you, 0.2 was skipped, and a `twin-doc: none` on the settings line is
-  recording an answer nobody gave. **You are the only check on this** — a
-  skipped ask and an unanswered one are identical in the record, so nothing
-  downstream can catch it. Then: if you said yes, **every** document the
-  recorded value names exists — a value may name more than one, written as a `+`
-  list, so count them against the value — and this is where you read them. A
-  value naming a document that is not in the tree is a defect, not a silence:
-  the step that owed it did not produce it. If you said no — **or said nothing,
-  which records `none`** — the recorded answer on the settings line **is** the
-  whole of step 0.2 and **there is nothing in the working tree to look for**; an
-  absent artifact here is not a skipped step. Last, check a settings line is
-  present at all: an increment that ships without one ships without it forever,
-  since amend is forbidden.
-- **Verify the ARs your ceremony level actually fires** (check for the spawned
-  agents in conversation history). AR-2 fires at every level, because 0.3 writes
-  `types.ts`; AR-1 fires at `full` and at `medium` — the default; at `light` it
-  does not, and a missing AR-1 there is correct, not a lapse. Check the level
-  before you check the agents, or you will flag a compliant agent for skipping a
-  review its level never asked for.
-- Whichever fired, verify **AR-1 was handed every twin the value names, as well
-  as the README** — it challenges them together, so at any `twin-doc` other than
-  `none` an AR-1 that saw only the README, or only some of the twins, reviewed a
-  fraction of what it is for. Count the names in the value; a `+` list names
-  more than one. At `twin-doc: none` there is no twin to hand over and the
-  README **is** its complete input; do not flag that as a half-fed review.
-- **Ask to see the skipped test suite.** The full ZOMBIES suite is written for
-  real at 0.3 and committed in a skipped state; Phase 1 un-skips one at a time.
-  The tests should report as skipped, not as absent — a Phase 0 with no suite
-  has pushed the test-writing into Phase 1, where the AR-3 cadence assumes it is
-  already there.
-- Check that the commit message describes the artifacts
-  (`docs: establish [module] domain model and architectural sketch`)
-- **Check the commit BODY, not just the subject, for the work-routing line** —
-  `work: … · twin-doc: … · ceremony: … · prospective`
-  ([DEV.md § Work routing and ceremony](./DEV.md#work-routing-and-ceremony)).
-  The body is the only durable record of the level you set, and amend is
-  forbidden, so a body that ships without it ships without it forever. This is
-  the check that would have caught the seven increments counted above.
+**After an increment:** did the tests run (`npm run test path/to/test` is one
+command)? Is the diff only what was specified?
 
-**After a Phase 1 increment:**
+**After a fan-out:** the commits come per subtree, each with SHA and message;
+the safe revert unit is the subtree, and reverting is yours. Spot-check one seam
+where two subtrees meet.
 
-- Pull the file. Did the agent actually run the tests, or just claim it did?
-  `npm run test path/to/test` is one command.
-- Read the diff. Is the change _only_ what was specified, or did scope-creep
-  sneak in?
-- Verify the commit message describes the behavior, not the mechanical change
+**After a rewrite of a document:** ask for the drop list and the two cold-reader
+reports
+([the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary)).
+A rewrite that reads cleaner and shorter is the tell: that is what loss looks
+like.
 
-**After a refactor:**
+**After a refactor or a sandbox checkpoint:** behaviour unchanged, full suite
+green with no new skips; each phase a module's DOCS names still exists in its
+source; in the browser, you saw what the agent said you would.
 
-- `git diff` between base and HEAD; for each file, ask: did any _behavior_
-  change, or only structure?
-- `npm run test` (full suite, not just affected); zero failures, no skips that
-  weren't skipped before
-- Open the relevant `DOCS.md` sketch; for each module touched, name the named
-  phases the sketch lists, then grep the source for those names. If a phase from
-  the sketch is missing in the source, the refactor drifted and you have
-  follow-up work.
+**Any time:**
 
-**After a sandbox checkpoint:**
+- A repo-state claim with no command behind it is the tell — ask "which
+  command?" ([DEV.md § Sourced claims](./DEV.md#sourced-claims)).
+- "You ruled X" with no citation is the other tell — ask where it is written:
+  beside its rule in [§ Governance rationale](#governance-rationale)
+  (`git grep -n -F '<id>' -- HUMANS.md`), in a session plan for a ruling on one
+  piece of work; a module rule's ruling is not recorded, so ask for the rule's
+  own text. For an older ruling,
+  `git log --follow -G '<a few words of the rule, from one line, with no quote mark or regex metacharacter>' -p -- <file>`
+  lists the commits behind a rule, and `git log -F --grep '<id>'` finds a commit
+  before `9487853f` whose body applied it
+  ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance) has the rest). An
+  agent has invented one before.
+- Ask the agent to re-run every command its documents publish, in one turn:
+  published numbers drift, and running them is what catches it.
 
-- Actually exercise the feature in the browser. Did you see what the agent said
-  you'd see? If the agent said "tabs / single quotes / semicolons / 80-col wrap"
-  and you see four-space indents, the test was wrong.
+---
 
-**In any message, at any time:**
+## Session sizing rules
 
-- **Ask the agent to re-run every command its documents publish — extracted from
-  the file, in one turn, including ones it did not touch this session.** Cheap,
-  mechanical, and the only instrument in the 2026-09-01 twin-doc campaign that
-  caught anything by itself: four published commands did not return the number
-  printed beside them, and each was found by running it, never by reading it.
-- **A repo-state claim with no command behind it is the tell — ask for the
-  command.** When the agent says what a file contains, what a command outputs,
-  or what was ruled, it owes you the command on request, and in anything written
-  other than a commit body or chat the `[measured:]`, `[read:]` or `[relayed:]`
-  tag itself ([DEV.md § Sourced claims](./DEV.md#sourced-claims)). The dangerous
-  ones do not sound uncertain; they sound settled. "Which command?" costs you
-  four words.
-- **"You ruled X" with no citation is the other tell.** Rulings live in
-  `PINNED(...)` beside the assertion they settle, or in a dated
-  `(human ruling YYYY-MM-DD)` line in the document they govern
-  ([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). Two greps find
-  every one of them: `git grep -n 'human ruling'` and `git grep -n 'PINNED('`.
-  An agent has invented one before. Ask where it is written.
-- **A rewritten document that reads cleaner is the tell.** Shorter and fluent is
-  what the loss looks like. Ask for the baseline floors (words, links, terms,
-  citations per passage), the word-diff account and the two cold-reader reports
-  ([DEV.md § Pivot, not summary](./DEV.md#pivot-not-summary)). A rewrite without
-  them was regenerated, not pivoted.
+- **One Phase 0 per session**, then a fresh session for its slices and workers;
+  the agent reminds you, and pushing through is your call.
+- **A weighing below 600k context, a hand-off past it** — at each reassessment
+  moment the agent starts new work only after weighing cost, quality and speed:
+  only where rebuilding its context in a fresh session would cost more or take
+  longer and the work would be no worse here — read from the slips this session
+  has shown, such as its reviews' points on its own work, never from its size
+  alone; no context size below 600k, and no budget a plan sets, is a reason to
+  cut; otherwise it finishes the work in flight that gains from its context,
+  writes the rest into its handoff and hands off; past 600k it hands off at the
+  next clean boundary — a wave's close, a gate, a contract-changing round — well
+  before the 1M window fills and compaction starts. You can override both for a
+  session where running long without intervention matters more than
+  context-awareness — say "run long, no handoff, my call"
+  ([§ Override grammar](#override-grammar)); it then runs through compaction
+  without stopping to check with you, its RESUMPTION POINT kept current, and the
+  other handoff tests still bind. The agent reads its context from its session
+  transcript; where the context gauge is registered (a UserPromptSubmit hook,
+  [scripts/README.md § Context gauge](./scripts/README.md#context-gauge)), a
+  notice usually reaches it on each prompt from 600k, and its silence proves
+  nothing. It asks you for `/context` only where it cannot read it; trust the
+  statusline over its self-report.
+- **A handoff is the plan's RESUMPTION POINT**, checked by a context-free
+  reader; plan file plus git history is enough for routine increments.
+- **After a governance change**, start a fresh session before the next spawn —
+  or, for an `AGENTS.md` change only, run `/compact`: a spawn holds the
+  `CLAUDE.md` and `AGENTS.md` text its session launched or last compacted with.
 
-**Citation and claim conventions (human ruling 2026-07-30 — re-decide any
-time):** the tag rule is canonical in `DEV.md` with a short invariant in both
-AGENTS files pointing in; `§` citations are links with a fragment, swept across
-the corpus, with the fragment carrying identity and qualifiers left outside the
-link; `AGENTS.principal.md` carries its own cold-start-handoff heading; the
-` ```quote ` fence pilot is deferred to the session that builds its checker.
+---
 
-**Standing accepted risks (your rulings, 2026-07-29 — re-decide any time):**
+## Model selection rules
 
-- `~/.claude/settings.json` still auto-approves `git push`/`git rebase`/
-  `git pull`, held back only by a fail-open hook. You ruled the purge out of
-  scope; the repo-tracked guard covers commit shapes but cannot cover these.
-- `.vscode/settings.json` keeps `source.fixAll.eslint` armed on every human save
-  — the severity-blind autofix landmine (crater `0e05c5ac`). The
-  governance-guard closes only the agent/Bash path.
+- **The strongest tier (Opus, or Fable) for design:** Phase 0, a slice's rules
+  and suite, plan authoring, hard or cross-cutting refactors.
+- **Sonnet for the workers**, by the `tdd-worker` pin; their reviews run on your
+  `review` dial's model. Keep the session at the tier its own validators and
+  reviews should run at — a cheaper session buys cheaper reviews. Sonnet also
+  for lint and format cleanup, single-file fixes, routine doc edits and Explore
+  reads; Haiku for moves, renames and trivial reads.
+- **Switch tier at a clean commit boundary, and tell the agent:** it cannot see
+  the switch, since its environment block goes stale at that event. A downgrade
+  with work standing fires a full review, at the dial's default on the
+  pre-switch model; an upgrade needs none.
+- **Reasoning effort is yours and not modelled:** whether a subagent inherits it
+  has never been measured, so no rule keys off it.
 
-**After an orchestrated fan-out:**
+The reasoning lives in
+[DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
 
-- The orchestrator surfaces a **per-subtree ledger** — each worker's commits
-  (SHA + message), ordered by subtree, not interleaved by wall-clock. Read it
-  subtree by subtree. If commits from different subtrees are interleaved, or a
-  worker reported only "cluster done" without per-commit SHAs, the audit channel
-  collapsed — push back.
-- **The safe revert unit is the subtree, not the individual commit.**
-  Cross-worker commits within a subtree can depend on one another; backing one
-  out mid-history is human-only surgery (the agent is barred from it). To drop a
-  subtree, revert its commit range yourself.
-- Spot-check a **seam**: pick a DAG join where one subtree's output feeds
-  another and read the committed contract on both sides. Two individually-green
-  functions can integrate wrong — that's what the orchestrator's seam reads
-  guard, and what you're double-checking.
+---
+
+## Plan-clutter discipline
+
+A live plan is what we are doing now, not what we considered — its ledger of
+SHAs, verdicts, drops and work rulings is part of what is live. When a decision
+lands, prune the rejected alternatives and the history to git; on resume, ask
+whether a cold agent could act from the plan alone. Redirect an agent that adds
+"considered alternatives": _"Drop the history. Keep only what's still live."_
+End-state docs keep process out entirely
+([DEV.md § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs)).
+
+---
+
+## Tools and guardrails
+
+**Only you can fire** `/code-review ultra` (a cloud review, billed — whether a
+changeset is worth it is your call) and `/btw` (a side question kept out of the
+context). **You can also run** `/schedule` (cloud agents on committed state),
+`/fewer-permission-prompts` and `/update-config`, and ask the agent for
+`statusline-setup`, an agent type rather than a command. `/security-review`
+reviews every unpushed commit against `origin/HEAD` — set once with
+`git remote set-head origin main`, which the agent may run, since it writes only
+a local ref — so it adds to a session's security review only when those commits
+are the session's own. `/review` and `/code-review` add findings; they never
+replace a review.
+
+**Tracked guardrails:**
+
+- `.claude/settings.json` — permissions (its ask rules prompt you before an
+  agent's file-tool edit to governance surface: approve only an edit you
+  instructed in that conversation; headless and `dontAsk` runs deny it, and a
+  session launched below the repository root may not be covered — not measured),
+  hook registrations — among them, where registered, the context gauge's
+  UserPromptSubmit entry and a SessionStart `compact` echo that tells the agent
+  to re-read its plan's RESUMPTION POINT after a compaction — and
+  `ENABLE_CODE_SECURITY_REVIEW=0` (the levelled security review takes the
+  plugin's place). Whether a settings change binds at session start or
+  hot-reloads has varied: probe it, or restart at the next clean boundary.
+- `.claude/hooks/` — the governance-guard denies bad command shapes (unscoped
+  commits and `commit -i`, autofix, stash, index sweeps, hook bypasses,
+  `git merge --no-commit`, `git worktree remove` outside
+  `npm run worktree:remove`); the governance-advisory relays the checker's
+  findings after an edit. It binds only a session rooted at this repository.
+  After any hook edit: `npm run test:hooks`.
+- `.husky/` — pre-commit and pre-merge-commit refuse a commit recording a file
+  prettier would reformat or cannot parse; no hook checks the commit message or
+  re-runs the security trigger, your rule (S4b-R335, under [› commit](#commit)).
+  Every linked worktree reads `core.hooksPath` from the main checkout's
+  `.git/config` (`git config --show-origin --get-all core.hooksPath`); whether
+  pre-merge-commit fires in a nested agent worktree is not yet measured.
+
+**Agent worktrees:** agents make and remove their own under
+[AGENTS.md § Git Policy](./AGENTS.md#git-policy) (`npm run worktree:make`,
+`npm run worktree:remove`). The `ask` rules reach an agent worktree's governance
+files through their `.worktrees/*/` forms, so an agent's edit there asks you as
+at the root; the governance-advisory's checker findings do not reach
+`.worktrees/`
+([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees)).
+One guardrail gap: two forms are denied by policy only, the hooks passing them
+[measured 2026-11-09, piped through both global hooks and the guard]:
+`git branch -d -r` and `git symbolic-ref HEAD <ref>` — no guard row expresses
+either without denying a read (`git branch -r`, `git symbolic-ref HEAD`), and a
+rule of their own would be new machinery
+([.claude/hooks/DOCS.md § Out of scope](./.claude/hooks/DOCS.md#out-of-scope)).
+A merge into the base whose pre-merge-commit hook refuses is aborted in the same
+invocation unless a path outside the branch's is staged, which leaves the merge
+unfinished for you, every pathspec commit in the shared tree refused (exit 128)
+[measured 2026-11-07, a scratch repository] until you finish or abort it; a
+change a peer stages into the shared tree during that hook's run to one of the
+branch's own paths is lost with the abort — yours to weigh. Removing the shared
+tree itself with `git worktree remove` deletes every agent worktree nested in
+it, with its uncommitted work: run `node scripts/repo-facts.mjs` in that tree
+first — run from another checkout, it lists none.
+
+**Standing accepted risks** (yours, re-decide any time):
+`~/.claude/settings.json` still auto-approves `git push`/`rebase`/`pull`, held
+back only by a fail-open hook; `.vscode/settings.json` keeps
+`source.fixAll.eslint` on every human save; an agent may revert its own
+uncommitted edits, so a peer's hunks in the same file can go with them; the
+bounds on "its own" — this session's edit-tool calls, text it still holds, hunk
+by hunk — stand as written (S4b-R530, under
+[› DEV.md and AGENTS.md](#devmd-and-agentsmd)).
+
+---
+
+## What NOT to delegate to the agent
+
+- **Architectural decisions across modules** — ask for the implications of A vs
+  B, then decide.
+- **The types at your gate** — they define the DAG the agent fans out over;
+  approve them deliberately, not as "just types".
+- **Pushing and history** — the agent commits each increment, announced with its
+  SHA, so you can audit and revert; it never pushes, and its own merges are
+  `--no-ff` merge commits. Your own merge of this branch takes a merge commit or
+  a fast-forward: a squash or a rebase loses the SHAs these documents point at,
+  `01357198` among them.
+- **Pruning plan clutter and curating memory files** — the agent's bias is to
+  keep "for context"; memories about paths and names decay.
+- **What a billed run is worth.**
 
 ---
 
 ## Field protocols
 
-Quick rules for situations the file's other sections don't cover.
-
-**Slot-machine reroll threshold.** Per the Anthropic team, ~33% of one-shot
-attempts work. If the agent's third attempt at the same fix doesn't work,
-`/clear` and restart with fresh context — don't iterate further. Fixing broken
-context with more context is not a recovery path.
-
-**Confidence-conflict resolution.** When the agent disagrees confidently with
-you and you can't tell who's right: ask for the agent's reasoning chain in
-writing, then verify a specific claim with a single command (test run, grep,
-file read). The agent claims confidence; you confirm reality.
-
-**Statusline thresholds.** Stop at ~75% context, not 80%. If you see a 5-hour
-timer under 30 minutes, finish your current commit and stop — starting a new
-increment under that timer means rushing into compaction.
-
-**Watch your OWN model indicator; it is your only detector for a tier change.**
-The agent cannot see one — its environment block goes stale at exactly that
-event — so if the statusline changes and you do not say so, nothing in the
-system notices ([§ Model selection rules](#model-selection-rules) has what to
-tell it, and why).
-
-**What a SUBAGENT's indicator is and is not telling you.** A subagent showing
-the parent's model is usually **correct**: AR-2 and AR-5 inherit by design, and
-so does anything else with no `model:` line
-([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)). The tell worth
-chasing is the opposite one — a **pinned** reviewer running off its pin (ar-1
-not on opus, ar-3 or ar-4 not on sonnet), which means the pin did not take and
-the roster is describing something that is not happening. Each reviewer now
-opens its report with the tier it ran as, so you can read that off the report
-instead of the statusline.
-
-**VSCode explorer suddenly empty + agent reporting EPERM in Documents.** That is
-a macOS TCC revocation, not data loss (metadata still stats; files are intact).
-Fix: System Settings → Privacy & Security → Files and Folders → Visual Studio
-Code → re-enable Documents Folder (or grant Full Disk Access), then FULLY quit
-(⌘Q) and relaunch VSCode — the grant applies at process launch. Diagnosed and
-paid for on 2026-07-29.
-
-**Onboarding sequence (future-self or new collaborator).** Read this file first;
-then your governance file per `CLAUDE.md`'s router (`AGENTS.md` or
-`AGENTS.principal.md`); then `DEV.md` for code-level conventions.
-`~/.claude/CLAUDE.md` is personal — don't assume a new collaborator has your
-style preferences.
-
-**Lesson routing — where does a new lesson go?**
-
-| Lesson is about...                                                              | Goes in...                                                                                                                            |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| A rule that binds **every** agent and tool, whichever governance file routed it | `DEV.md` — one copy, both `AGENTS*.md` point in (the [§ Adversarial Review Protocol](./DEV.md#adversarial-review-protocol) precedent) |
-| A this-project workflow detail specific to one agent tier                       | The matching `AGENTS.md` / `AGENTS.principal.md` — and say which                                                                      |
-| A this-project human discipline                                                 | `HUMANS.md` (this file)                                                                                                               |
-| A cross-project personal style                                                  | `~/.claude/CLAUDE.md`                                                                                                                 |
-| A specific feedback pattern that should fire across sessions                    | Memory file (project-scoped)                                                                                                          |
-
-When a lesson could go in multiple places, pick the most-narrowly-scoped home;
-the broader docs reference it if needed.
-
-## Anti-protocol — patterns to catch yourself in
-
-Things to NOT do, mirroring the AGENTS.md "destructive patterns" structure but
-applied to the human side:
-
-- **Asking the agent "is this Phase 0 work?"** The agent's answer is unreliable.
-  You decide based on AGENTS.md's invariant: Phase 0 governs new-module
-  establishment work; you know whether you're establishing one.
-- **Accepting "tests pass" without running them yourself.** Trust but verify.
-  The agent's claim is a hypothesis until you've seen the green.
-- **Letting "trivial fix mode" expand session over session.** If you're invoking
-  it more than once a session, audit whether the changes really meet the
-  trivial-fix criteria, or whether you're using it as a Phase 0 bypass.
-- **Adding override phrases mid-session instead of after.** New override phrases
-  belong in this file's grammar list, not improvised in chat. If you find
-  yourself wanting one, finish the session first, then add it.
-- **Skipping AR-5 because "the increment was small."** Size doesn't predict
-  drift. AR-5 catches cross-file consistency, scope creep, and documentation
-  desync — those don't track increment size.
-- **Trusting the agent's introspection on context state.** The agent's answer is
-  a confident guess, not a measurement. The statusline is the truth.
-
-## What NOT to delegate to the agent
-
-Some things are yours to do. Don't outsource these:
-
-- **Final architectural decisions on multi-module changes.** The agent gives you
-  tradeoffs; you pick. Don't ask "which is better?" — ask "what are the
-  implications of A vs B?" then decide.
-- **Approving the `types.ts` contract at the Phase-0 gate — it _is_ the DAG.**
-  Under default [orchestrated delegation](./AGENTS.md#orchestrated-delegation)
-  (or the fuller mechanics under
-  [AGENTS.principal.md § Orchestrated delegation](./AGENTS.principal.md#orchestrated-delegation)
-  when on the qualifying list) the agent fans workers out across the
-  _type-defined_ dependency graph automatically, so `types.ts` approval at the
-  Phase-0 → Phase-1 gate is where your architectural control is
-  **front-loaded**: it defines what gets parallelized. That makes it your
-  _primary_ control surface, **not your only one** — the multi-module decision
-  right above persists _during_ execution (a worker FLAGs any inter-file /
-  `types.ts` / `DOCS.md` change up to you; the emergency brake still fires).
-  Approve the DAG deliberately; don't wave `types.ts` through as "just types."
-- **The merge of `*.DRAFT.md` files for governance docs.** The drafts-only
-  pattern exists because multi-file governance refactors are where the agent has
-  historically broken things. Verify the diff yourself before merging (or asking
-  the agent to merge with explicit one-shot approval).
-- **Commit-and-push.** The agent proposes commits; you commit. The agent never
-  pushes. Both are safety rails worth keeping.
-- **Pruning plan-file clutter.** The agent generates the clutter; you prune it.
-  The agent's pruning bias is to keep "for context" — yours should be to keep
-  only what's live.
-- **Deciding what a billed run is worth.** `/code-review ultra` is available and
-  billed, and firing it is yours alone — the agent cannot trigger one
-  ([§ Tool inventory](#tool-inventory)). It can describe what the run would
-  cover; it cannot decide whether this changeset is worth the spend, and under
-  [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch) it may name the
-  cost but never argue you into fewer gates.
-- **Memory file curation.** The agent writes memory entries; you periodically
-  review them for staleness. Memories about file paths, function names, or
-  architectural decisions decay as the codebase evolves. Prune annually.
+- **Your own reroll threshold:** if your third interactive attempt at the same
+  fix fails, `/clear` and restart; more context does not fix broken context.
+- **Confidence conflicts:** ask for the reasoning in writing, then check one
+  claim with one command.
+- **Under 30 minutes on the 5-hour timer:** finish the current commit and stop;
+  tell the agent when your usage window resets, if you know it — it sees only
+  its own subagents' burn.
+- **Watch your own model indicator** — it is the only detector of a tier change.
+  A reviewer should show your `review` dial's model, opened in its
+  `Reviewed as:` line; a validator showing the session's model is correct.
+- **VS Code explorer empty and EPERM in Documents:** a macOS privacy revocation,
+  not data loss — re-enable Documents for VS Code under Privacy & Security, then
+  quit (⌘Q) and relaunch.
+- **Onboarding:** this file, then `AGENTS.md`, then the `conventions` skill;
+  `~/.claude/CLAUDE.md` is personal.
 
 ---
 
-## Working with the agent — quick habits
+## Governance rationale
 
-(Relocated from AGENTS.md — these are your habits, not agent instructions.)
+Why the rules in the skills, agent definitions and other governance documents
+are the way they are, a line or two per area, and what is yours in each; each
+rule binds from the document it links to. A ruling's id and label — your answer
+verbatim — sit beside the rule it set, for rulings landed from `25a2cd92` on
+(your rule, S4b-R336 "HUMANS.md, in git"); an older one is in git, found with
+[DEV.md § Ruling provenance](./DEV.md#ruling-provenance)'s lookups. "Not yet
+ruled:" marks the older readings in an area still to be put to you, ruled down
+over the coming sessions as each session puts those of the areas its work
+touches in its batched ask — no new one is added, since the agent asks you
+instead; every reading listed in the long entries at
+`git show 01357198:HUMANS.md` is still unruled too, but those an entry here
+rules.
 
-- Treat the agent as an iterative partner, not a one-shot solution
-- Save your state (git commit) before letting it make large changes
-- Core business logic needs close human oversight; peripheral features can run
-  more autonomously
+### lossless-editing
+
+Content goes missing in a large task without anyone deciding it should, and
+every sentence of the result can still be true, so
+[every drop is listed with its reason](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline)
+and a rewrite is, in your words,
+["pivoted, not summarized! if anything, they should be more human-approachable than before your rewrite"](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary);
+a drop may rest on the wording having no value to "a lean agent getting a narrow
+job done", never on "cleaner". The checks behind the list — the floors and the
+word-diff — are run and their output handed to the reviewer, never written up in
+the plan, since "git history can implicitly log what was done": S4b-R553 "ok".
+Yours: ask for the drop list, the task inventory, and whether a move's old
+mentions were re-pointed.
+
+### adversarial-review
+
+A review's authority is its independence, so every review is a fresh `reviewer`
+on your `review` dial's model, after the deterministic checks, with one fix
+round — fresh reviewers caught IMPORTANT findings the author's own run missed,
+and most defects found after a first round were put there by fixes (the trial's
+figures, tagged with their sources, at `git show 01357198:HUMANS.md`)
+([the skill](./.claude/skills/adversarial-review/SKILL.md)). The security review
+is `off` by default, your rule, since automated reviews were "burning a lot of
+tokens+time for little benefit", while the per-commit trigger runs on every
+commit; a commit before `9487853f` keeps its body's security lines as its
+record, read by hand: S4b-R339 "Old bodies stay the record (Recommended)".
+[Checklist 6](./.claude/skills/adversarial-review/checklists.md#6-docs-and-governance)
+holds [the map](#the-workflow-as-a-map) true, so a docs or governance commit
+that changes a step fixes the map with it — a map nobody checks drifts: S4b-R330
+"HUMANS.md chart, S10g (Recommended)" and S4b-R359 "Spine of the rewrite
+(Recommended)". The sweep's HUMANS.md item and the author's readings follow
+S4b-R499 "Ask in the batch, no lists (Recommended)". Checklist 6's rule
+amendment alone in its commit gives way where the plan you approved groups
+several rulings from one ask batch: S4b-R507 "Plan approval ruled it
+(Recommended)". The override phrase names a checklist or the full review:
+S4b-R549 "All as recommended (Recommended)". No trial log of rounds and escaped
+defects is kept: the review lines with their rounds, in the session plan's
+ledger, the orchestrator's ledger of routed points and the SHA list are the
+record, since "git history can implicitly log what was done": S4b-R553 "ok".
+Yours: a PAUSE; the `review`, `security` and `batch-review` dials. The rest
+stands as written — the trigger's lists of paths, keys, sinks and sources, and
+the gaps it leaves; the fix-round and fix-only boundaries; the review line's and
+the `signal:` line's forms; the sweep's other items beyond the five ruled; a
+split review's merge order: S4b-R517 "Rule all as written (Recommended)".
+
+### reviewer
+
+[`reviewer.md`](./.claude/agents/reviewer.md) carries no model pin
+(`grep -n '^model:' .claude/agents/*.md` lists only `tdd-worker.md`), so a
+judgment-heavy review runs at the tier you pick, and writes only under the
+sandbox root its prompt names, because reviewers told only "read-only" still
+wrote. A matching review for a wave batch was wanted: S4b-R477 "(c) a matching
+pattern for reviewing batched one-shots is wanted", made a dial of its own by
+S4b-R478 "Two dials (Recommended)"; the wave-batch review stands as
+[`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
+gives it, reading the functions awaiting review when it spawns, a later one its
+own fresh reviewer: S4b-R497 "As written; review those waiting (Recommended)"
+and S4b-R502 "Both as written (Recommended)". Yours: batching several small docs
+or config commits under one reviewer is yours to name, and `batch-review` is
+your dial. The docs-commit batch's grain and the session's model read as the
+agent last knows it stand as written (S4b-R537, under
+[› DEV.md and AGENTS.md](#devmd-and-agentsmd)).
+
+### tdd-worker
+
+[`tdd-worker.md`](./.claude/agents/tdd-worker.md) pins `model: sonnet`, your
+rule: the written suite, the coverage gate, Stryker and a review on your dial's
+model all stand between a worker and its commit, so a weaker worker shows up as
+more rerolls — a cost, not a defect. At `batch: wave` one worker serves a whole
+wave batch
+([`one-shot` § The wave batch](./.claude/skills/one-shot/SKILL.md#the-wave-batch)).
+Yours: after a change to its definition, ask for a probe from a later turn. Not
+yet ruled: the `Model:` line on a BLOCKED or FLAG report; whether a worker takes
+the session's effort.
+
+### commit
+
+The dials are yours, per piece of work, because they are the choices you named —
+"ddd or not … - fuzz+stryker or not (and any other types of augmented testing) -
+0-context reviewers or not" — plus `security`, and only you know what a piece of
+work is worth
+([the settings line](./.claude/skills/commit/SKILL.md#the-settings-line)). A
+commit message is its subject and its settings line, never reviewed or checked,
+because tokens on a message changed nothing an agent does — your rule, S4b-R334
+"no tokens on commit-message _anything_. they are written, one-shot is cheapest
+and good enough, then auto-checked, and ... not even fixed if the break the
+check. just append the check results to the commit message and carry the fuck
+on" (its check half superseded by the next) and S4b-R335 "ok to your
+recommendation. do the commit message simplification here", then "can' the dials
+go in the commit message, and nothing else?". `batch` and `batch-review` trade
+cold starts and briefs for correlated mistakes and a later function done with a
+fuller context, so they are yours, both leaner than their default and never
+suggested by the agent: S4b-R475 "New dial to integrate: `batch`, the human's,
+set per piece of work", S4b-R478 "Two dials (Recommended)", S4b-R483 "Both
+leaner (Recommended)", and the first commit carrying them, S4b-R493 "With both
+keys (Recommended)". A line without `batch` or `batch-review` reads as
+`function`, and the push-coverage reader's dial-key list lacking both stays safe
+while they come after `security`
+(`git grep -n 'DIAL_KEY =' -- scripts/lib/settings-line/find-settings-line.mjs`):
+S4b-R498 "Rule all as written (Recommended)". A rule amendment
+[lands alone in its commit](./.claude/skills/commit/SKILL.md#messages-and-bodies),
+but rulings from one ask batch may share one where the plan you approved groups
+them, your approval being the ruling: S4b-R507 "Plan approval ruled it
+(Recommended)". Yours: read a commit's subject and settings line, and the
+session plan for its verdicts. The rest stands as written — merging without
+squashing; a dial set at its default and one left unset looking the same, as
+[the settings line](./.claude/skills/commit/SKILL.md#the-settings-line)'s "an
+unset one at its default" gives; the `No Stryker` reason list: S4b-R517 "Rule
+all as written (Recommended)" and S4b-R526 "Commit skill's words (Recommended)".
+
+### conventions
+
+The [conventions](./.claude/skills/conventions/SKILL.md) help an agent write
+correct code on the first attempt — complete types, predictable filenames, one
+file anatomy, no task references in module docs or code ("bloat and
+drift-risks"), one test file per kind of test so it is "easy to detect which
+level was used". A comment left in a test from a retired convention is an
+ordinary comment (your rule, S4b-R337 "Drop the guarantee" and S4b-R338 "retire
+pinned? its something you grew obsessed with and I think it sucked tokens and
+review spins and questions to me without actually adding much value. we're
+looking for fast and good enough"). Yours: convention findings surface in
+reviews. Not yet ruled: a plain shape bans only `Map`, `Set` and `Date`;
+migrating on touch per file; a property file's shape.
+
+### phase-0
+
+The glossary set at Phase 0 propagates into every name written after it, so a
+wrong name costs one find-and-replace there and a misread codebase later
+([the skill](./.claude/skills/phase-0/SKILL.md)). An unanswered twin ask records
+`twin-doc: none`, as an unset dial records its default, because its work and
+record defaults are the same value, so recording it invents nothing. Its five
+accepted costs: a "no" and a silence look the same, and so do an ask put and one
+never put; only the settings line records the step; the old `## Epistemology`
+block's **Falsified if** field went; and a twin's file left after your "no" is
+adopted again at the next silent re-ask. What they ask of you: say whether you
+were asked ([§ Verification rituals](#verification-rituals)), and answer the
+re-ask or take the artifact out of the tree. A DOCS is owed only where data
+crosses the module's files, your rule — readers in a cold-reader probe did as
+well without the README and DOCS as with them (its figures at
+`git show 01357198:HUMANS.md`).
+[The static gate](./.claude/skills/phase-0/SKILL.md#the-static-gate) runs
+`npm run typecheck:scripts` for a file under `scripts/`, the root `tsc` checking
+`src/**` only (`tsconfig.json`'s `include`): S4b-R424 "ok to the static wroding
+change". Yours: the one batched ask; your gate. Not yet ruled: a module without
+its own machine-twin document inheriting nothing until a canon is written; a
+data twin kept as a README section counting as present, and the data twin's
+format, which a second `data-model.md` (`git ls-files | grep data-model.md`) has
+made yours to rule; the criterion for admitting a twin value; how curriculum
+work reaches the twin ask; an unanswered ambiguity proceeding on its recommended
+answer only where a gate follows.
+
+### brainstorm
+
+Reach proposes the larger version of a piece of work and never does it unasked:
+at a Phase 0 with a learner in its path, the main session loads
+[the `brainstorm` skill](./.claude/skills/brainstorm/SKILL.md) before the
+batched ask and puts one offer beside the scoped version
+([`phase-0` § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)).
+A skill rather than a fresh agent, so it anchors on the session's own reading —
+the cost you accepted — and on trial: the offers you take are counted over the
+next 3–5 Phase 0s with a learner in their path, and none taken retires the
+bullet and the skill: S4b-R461 "Bullet + brainstorm skill" and "Trial, after
+unit 3 (Recommended)"; its wording, S4b-R484 "As drafted (Recommended)". The
+trial counts from the batched ask's records and your own read, with no ledger
+line of its own: S4b-R489 "Drop it (Recommended)". The other courses under
+`spiralearn/` (`welcome-to-programming`, `welcome-to-algorithms`,
+`data-shapes-processes-relationships`, `welcome-to-frogramming`), which
+[DEV.md § Software work and curriculum work](./DEV.md#software-work-and-curriculum-work)
+does not name as curriculum work, stay with no learner in their path: S4b-R487
+"out of reach is ok for now". An offer's answer is recorded in the session
+plan's ask/answer table and its ruling row
+([`phase-0` § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)):
+S4b-R498 "Rule all as written (Recommended)". Yours: take the offer or not. Not
+yet ruled: "a learner in its path" tied to that section; its being the one skill
+with no row in `AGENTS.md`'s index (the `phase-0` bullet reaches it, and every
+session and spawn would pay for a row); the "After a Phase 0" check that you
+were offered it; the map's two labels; the offer's window closing with the
+asks', when the one-shot starts; whether a taken offer that changes the path
+opens the asks again.
+
+### one-shot
+
+A fresh worker implements one function whole against its suite, every gap closed
+by a test, and a reroll starts fresh, because a worker that guessed its way to a
+wrong shape carries the guess into every fix
+([the cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)). Yours: a
+user-visible change you mark `🔍 human`, the plan never named, or the agent
+cannot name, take, see or judge waits for your confirmed observation, the rest
+agent-observed and listed at your checkpoints; the tripwire; a test that cites
+no Phase 0 sentence adds to your contract. At `batch: wave` one fresh worker
+one-shots a wave batch, its first attempts only; a FIX stays with it and a
+REROLL goes to a fresh single-function worker, since a reroll is only fresh in a
+fresh context: S4b-R476 "(b) hybrid reroll — a FIX stays with the batch worker,
+but any function needing a REROLL goes to a fresh single-function `tdd-worker`",
+and a worker out of context hands each unfinished function off the same way:
+S4b-R494 "REROLL it (Recommended)". The rest of
+[§ The wave batch](./.claude/skills/one-shot/SKILL.md#the-wave-batch) stands as
+written — its order, reports, commits, PAUSE, helpers, cross-calls and the
+`context:` digest line — and a context hand-off does not count toward the
+tripwire's five rerolls: S4b-R496 "As written; hand-off not counted
+(Recommended)". Not yet ruled: a Stryker run that stops before mutating as a
+FLAG; the reroll's guards; a browser-only branch's ignore pair; no build inside
+the cluster.
+
+### fanout
+
+Everything the DAG allows runs in parallel, because serializing it wastes your
+wall-clock and saves no tokens — but at `batch: wave`, where you trade that
+wall-clock for tokens (unmeasured). A wave batch is up to four functions of one
+wave, slice and module, with no type edge or uncleared coupling among them and
+none user-visible: S4b-R479 "Cap 4, yours to raise (Recommended)"; every
+sentence names it "wave batch", since "batch" already names Batch-fix and the
+docs-commit batch: S4b-R482 "Keep `batch` (Recommended)". It is on trial: the
+first fan-out with four or more eligible functions in one wave runs them in two
+streams, per function and one wave batch: S4b-R480 "On trial (Recommended)" and
+S4b-R492 "≥4, two streams (Recommended)". A brief names exact skill sections,
+and of the module only the README's and DOCS' sections the function touches and
+the twins, whole, the types, the function's own stub and its callees' stubs,
+with the callees' tests on request, because a spawn pays for every word it reads
+([the `fanout` skill](./.claude/skills/fanout/SKILL.md)): S4b-R365 "trim away!
+whole md files, only own and imported jsdocs. access to dependency's tests upon
+request", and S4b-R425 "cut it" (the whole README and DOCS read). A later
+worker's brief also carries, as a record in the orchestrator's own words, the
+lessons the earlier workers' reports and the orchestrator's re-runs gave — the
+commands that needed care, the hook refusals met: S4b-R459 "Own commit now", its
+benefit not yet measured. A wave batch is formed of functions ready together, in
+the DAG's order — on the lite path the plan's DAG standing for its slice — and
+its brief is the template's shared sections once and a block per function, with
+no new approval: S4b-R498 "Rule all as written (Recommended)". Yours: the DAG
+and the brief template at your gate; sensor proposals; overriding to
+synchronous. Not yet ruled: "upon request" read as the worker opening a callee's
+test file only where its own work needs it and naming it in DONE (a worker has
+no channel to ask but BLOCKED, which would cost a resume each time); "imported"
+read as in-module callees' stubs plus the JSDoc of outside imports; the types
+kept in every brief; the signal tally kept in the plan's ledger; the digest
+treated as data; the governance files checked before each spawn; the lessons
+line's reach — every worker spawned after an earlier DONE in the session, from
+every earlier worker's report and the re-runs — its one-line bound, only what
+bears on the function's commands, its treatment as a record that a FLAG guards;
+and lessons not carried across sessions (a recurring one goes to the tally's
+sensor proposal instead).
+
+### handoff
+
+A handoff is checked by a reader with none of the author's context, because the
+author cannot see what lives only in its own, and the agent calls the boundary
+because orchestrators slipped more per turn as their context grew (the figures
+at `git show 01357198:HUMANS.md`)
+([the `handoff` skill](./.claude/skills/handoff/SKILL.md)); below 600k it is a
+weighing, not a cutoff — S4b-R387 "good plan. and good point about quality",
+S4b-R406 "the guard is when you consider if it's worth handing off or
+continuing" — and no context size or plan budget below 600k is a reason to cut,
+since a token count was proposed as the reason "instead of a cost/quality/speed
+consideration" — S4b-R562 "consider quality of work, not this arbirary 400k
+handoff point"; the 600k number is S4b-R388's "400k / 600k (Recommended)", its
+400k superseded by S4b-R562; and you can lift it for a long unattended run —
+S4b-R406 "a human override for when long-running without interveintion is more
+important than context-awareness" — and with it the weighing's hand-off —
+S4b-R564 "Lift it too (Recommended)" — and the check with you after a
+summarization — S4b-R407 "Lift it too"; continuing needs to be cheaper or
+sooner, and no worse — S4b-R563 "Cheaper or sooner (Recommended)". Handoffs and
+plan files move forward and drop what is closed, because a block that transports
+its predecessor's whole list costs every next session its reading — S4b-R466
+"handoffs and plan files can move forward and leanify with progress". The
+weighing is made, not written into a ledger, and continuity lives in the
+RESUMPTION POINT and the campaign memory rather than in-repo ledgers, since "git
+history can implicitly log what was done": S4b-R553 "ok". The swap message also
+carries the readings that came after the batched ask, as asks: S4b-R499 "Ask in
+the batch, no lists (Recommended)"; one you leave unanswered stays an open item
+of the RESUMPTION POINT and is asked again in the next batched ask: S4b-R506
+"Carry + touch-area (Recommended)". Yours: the swap — `/clear` or a fresh
+session, the model, and that override; answering those asks. The rest stands as
+written — the rule read as reaching only what a block carries forward; a closed
+item named by its ruling id, SHA or own label; a done block moved below the
+RESUMPTION POINT; a new plan file started when its done blocks outweigh what is
+still open; the old file still read by the checks that read the plans' ledgers
+and SHA lists; the handoff check reading the swap message too; the override read
+as lifting the check after a summarization — never the other tests — by your
+words for one session: S4b-R517 "Rule all as written (Recommended)".
+
+### DEV.md and AGENTS.md
+
+- [DEV.md § Ruling provenance](./DEV.md#ruling-provenance): a governance rule's
+  ruling sits beside its entry here, because a ruling in git is one `git grep`
+  finds: S4b-R336 "HUMANS.md, in git". A module rule's ruling is not recorded:
+  S4b-R349 "No record needed". Only an entry whose rule lands or changes from
+  `25a2cd92` on carries its ruling: S4b-R350 "fine, your last recommendation",
+  confirmed as S4b-R351 "A: ids for new rulings". A ruling on a piece of work is
+  a row of the campaign's table or session plan: S4b-R352 "Session plan
+  (Recommended)". An entry is a line or two of why per rule area, the long
+  rationale left in git, the older readings still marked, because no human reads
+  more: S4b-R354 "also. humans is bloated AF. no human wil lread that. let's
+  deeply revise it. it should be a light reference for how to best ai-dev with
+  the checks and conventions and governance in this repository.", S4b-R355
+  "Light ≈300–450 lines (Recommended)", S4b-R356 "One-line why + ids
+  (Recommended)" and S4b-R357 "Keep, terse (Recommended)". The agent's readings
+  come to you as asks — in its plan's batched ask, or a review's in its last
+  message to you — never as new marks, since a list nobody rules only grows:
+  S4b-R499 "Ask in the batch, no lists (Recommended)", and at a Phase 0 they
+  share one batch with its asks: S4b-R509 "One batch (Recommended)". One you
+  leave unanswered stays an open item of the RESUMPTION POINT and comes back in
+  the next batched ask, and a batched ask carries the older marks of each area
+  its work touches, so they are ruled down as their areas are worked on:
+  S4b-R506 "Carry + touch-area (Recommended)". The older marks of § Override
+  grammar, › adversarial-review, › commit, › handoff and this entry were ruled
+  as written: S4b-R517 "Rule all as written (Recommended)"; § What is yours's,
+  S4b-R524 "Rule as written (Recommended)"; and reading out a dial's whole value
+  set is a menu, S4b-R525 "It is a menu (Recommended)"; › reviewer's, S4b-R537
+  "recommended.". Yours: when you rule on a governance rule, the commit that
+  lands it adds your id and label here; answer the readings' asks.
+- [AGENTS.md § Non-Negotiable Invariants](./AGENTS.md#non-negotiable-invariants),
+  invariant 6: a plan owes a data-flow diagram only for a code change crossing
+  modules or layers — a hook's included — or a config change crossing them, such
+  as a CI job that runs the repository's scripts, since prose has no data path
+  to show: S4b-R495 "I accept the flowchart suggestion, do that" and S4b-R505
+  "Both owe one; add sign (Recommended)".
+- [AGENTS.md § Work routing](./AGENTS.md#work-routing): outside Phase 0 no dial
+  is asked and there is no twin ask — the commit carries each dial you set, an
+  unset one at its default, and the module's standing `twin-doc` — because a fix
+  or a correction re-decides nothing, its commit transcribing what stands, and a
+  batched ask there still carries the agent's readings and the older marks, only
+  never a dial: S4b-R508 "Qualify to dials (Recommended)".
+- [AGENTS.md § Communication](./AGENTS.md#communication): before you propose a
+  guard, the two questions — does it use tokens, does what it guards really
+  matter — because guards have cost review rounds out of proportion to what they
+  caught: S4b-R421 "do guards use tokens? and does the thing they guard really
+  matter?", made canon by S4b-R423 "remember those two questions and their
+  spirit as you make decisions. and you can make that canon". A reviewer's point
+  is not weighed so: it is fixed now under Batch-fix, made the general rule:
+  S4b-R427 "batch fix wins, and make that the general rule".
+- [DEV.md § 2. Making Changes](./DEV.md#2-making-changes),
+  [§ Phase 1: TDD Implementation](./DEV.md#phase-1-tdd-implementation) and
+  [§ Phase 2: Pre-Merge Review](./DEV.md#phase-2-pre-merge-review): their
+  quality checks run `npm run typecheck:scripts` for a file under `scripts/`, as
+  the static gate does, since the root `tsc` checks `src/**` only
+  (`tsconfig.json`'s `include`): S4b-R428 "Fix in S10r (Recommended)", with
+  Phase 2's line by S4b-R434 "R428 reaches :1334 (Recommended)".
+- [the `one-shot` skill § Reports](./.claude/skills/one-shot/SKILL.md#reports),
+  with `fanout` § 5–6, `phase-0` § Slices and
+  [DEV.md § Sandbox Checkpoints](./DEV.md#sandbox-checkpoints--user-observable-features):
+  a user-visible change is observed and recorded by the agent, put to you first
+  only where you mark it `🔍 human`, the plan never named it, or the agent
+  cannot name, take, see or judge the observation, and listed at your
+  checkpoints: S4b-R442 "make my change. this governance rewrite is to pass of
+  as much validation to automated checks as possible, optimize token use,
+  increase agent autonomy, etc. while giving humans pelnty of control to opt in
+  to".
+- [AGENTS.md § Communication](./AGENTS.md#communication): lean toward automated
+  checks and the agent's autonomy, you opting in — one heuristic, no other rule
+  changed: S4b-R443 "you can make this intent canon", "without changing
+  everything else! as a canon heuristic", "because you tend to yak shave and
+  nitpick too much".
+- [AGENTS.md § Git Policy](./AGENTS.md#git-policy), with the `commit` skill's
+  merge gate and DEV.md's translation rule: each session works in its own
+  worktree on its own branch, merges it into its base behind a gate —
+  `check:merge` ready and one fresh review of the merged state — and removes its
+  worktree and branch after, because you should not have to merge or manage
+  every agent's branch: S4b-R146 "so agents can operate autonomously without me.
+  I can't be merging every branch to main", S4b-R150 "all agents should work
+  this way, no exception for lone agents", S4b-R274 "start from the shared tree
+  and manage their own branching/worktreeing", S4b-R275 "you would be working in
+  0-curricula/.worktrees/", S4b-R276 "agents remove their own worktrees",
+  S4b-R151 "Agent cleans its own (Recommended)", S4b-R405 "Hook passes git
+  branch -d", S4b-R278 "avoid loading CLAUDE.md toice", S4b-R285 "check + merged
+  review (Recommended)", S4b-R462 "Merging session's full review (Recommended)",
+  S4b-R463 "One per session (Recommended)", S4b-R464 "At once, with stops
+  (Recommended)", S4b-R465 "Resolve-or-abort (Recommended)", S4b-R469 "You
+  measure it (Recommended)", S4b-R470 "Reviewer subshell cd, Branch file text
+  binds, Real scratch reviewer, Shared-tree merge --abort", and in a worktree
+  every governance file the branch changed is named, `AGENTS.md` or not,
+  S4b-R566 "Widen the trigger (Recommended)", S4b-R471 "Keep narrowed
+  (Recommended)", S4b-R473 "Its own SHAs (Recommended)", and for the committed
+  `.worktrees/*/` ask rules S4b-R486 "commit F5's asks as soon as they're ready"
+  and S4b-R488 "The whole file (Recommended)"; the governance-surface sentence
+  names the `.worktrees/*/` paths, its `.claude/**` rule wider than the root's
+  four `.claude/` rules: S4b-R498 "Rule all as written (Recommended)". The
+  governance-guard denies the commit, merge and worktree shapes it can tell by
+  their words
+  ([.claude/hooks/README.md § Roster — the governance-guard](./.claude/hooks/README.md#roster--the-governance-guard),
+  `npm run test:hooks`) — `git commit -i`/`--include`, `git merge --no-commit`
+  and `--no-verify`, `git worktree remove` — so a slip is caught before it runs:
+  S4b-R519 "Rider 1, the guard denials: YES, scoped.", S4b-R529 "Add
+  worktree-remove row (Recommended)"; the `commit` skill naming the commit and
+  merge forms beside the older denials and a worktree outside
+  `.worktrees/<branch>` left yours ([§ What is yours](#what-is-yours)): S4b-R536
+  "All as recommended (Recommended)"; the bounds on an agent's own revert, under
+  [§ Tools and guardrails](#tools-and-guardrails): S4b-R530 "All as recommended
+  (Recommended)". Yours: the governance exclude line before the first session in
+  a real agent worktree; the hook change that passes `git merge --continue`; the
+  user-global hooks' messages that still allow `git commit --no-verify` and
+  advise `git worktree remove`; your launch prompt's "directly on it"; the push.
+  The rest stands as written — a session that writes nothing in the repository
+  making no worktree; spawns loading the shared tree's `CLAUDE.md`, `AGENTS.md`,
+  agent definitions and preloaded skills, so a branch's own edit reaches them
+  only by name, the named text binding (S4b-R470 above); the governance-files
+  check run in both trees; the shared-tree class of commands; every repository
+  path a tool reads or writes, a spawn's included, at `<wt>/<path>`; worktree
+  removal only through the remove command; the exclude stop removing what make
+  made; `git merge-base --is-ancestor` among the read-only commands;
+  `git symbolic-ref HEAD` as the read form only; both merge commits carrying
+  git's message and no settings line; the merged-state review's inputs beyond
+  S4b-R462's three — the `--first-parent` listing, `--remerge-diff`, `--stat`
+  and the paths both ranges touch, `git show -M` of the absorbed commits
+  touching them, the tips pasted as SHAs, never refs, and the ledger's lower
+  bound; a mid-branch handoff naming `<wt>`, the branch, the base and make's
+  base tip: S4b-R517 "Rule all as written (Recommended)".
 
 ---
 
 ## Update triggers
 
-New override phrase, retired tool, new AR type, **a workflow step changing shape
-— renamed, renumbered, merged, reordered, or gaining or losing a gate**,
-recurring coaching pattern (3+ sessions in a row), new collaborator joining, a
-new model qualifies for principal governance (append its model-id substring to
-CLAUDE.md's qualifying list — the list only, never rename `AGENTS.principal.md`
-itself), a new tool hook or tracked-settings change lands (restart sessions, run
-its live-fire probes, `npm run test:hooks`), **a closed value set gains or loses
-a value**. Audit at ~400 lines.
+Update this file when an override phrase, a tool, a hook or a tracked setting
+changes (after a hook change: restart sessions, run its live-fire probes and
+`npm run test:hooks`), when a collaborator joins, or when a coaching pattern
+recurs three sessions running. Audit at ~400 lines.
 
-**A step that keeps its number and changes its meaning is the dangerous case**,
-because nothing fails loudly — every other kind of change leaves a dangling
-reference that something eventually trips over. Watch for that one specifically.
-**Step 0.2 has now done it twice** — it meant _README_ before 2026-08-04, then
-_the twin or the block discharging it_, and since 2026-08-13 _the twin ask, and
-the twin wherever one is owed_. Both changes kept the number.
+- **A workflow step changes shape** — renamed, renumbered, merged, reordered, or
+  gaining or losing a gate: re-read every place this file recites the workflow
+  against the changed step: [the map](#the-workflow-as-a-map) and the notes
+  under it; [§ Words used here](#words-used-here)' Phase 0, path, slice and the
+  cluster; [§ What is yours](#what-is-yours)' gate and "Before a push";
+  [§ Override grammar](#override-grammar)' batched ask;
+  [§ Verification rituals](#verification-rituals)' "After a Phase 0", the one
+  you run at the gate; [§ Session sizing rules](#session-sizing-rules)' one
+  Phase 0 per session; and [§ Model selection rules](#model-selection-rules)'
+  design bullet. A step that keeps its number and changes its meaning is the
+  dangerous case — nothing fails loudly.
+- **A closed value set gains or loses a value** — every heading and link
+  survives and `npm run check:governance` stays clean, because no check reads a
+  value set; only the prose that lists the set goes wrong. Grep for its values.
+- **Which tier suits which phase changes** — it is written in three places:
+  [§ Model selection rules](#model-selection-rules), which owns it;
+  [`handoff` § 4](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)
+  item 1, which an agent executes from; and
+  [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch), which argues from
+  it. Change all three.
 
-**A closed value set gaining a value is the same hazard in different clothes,
-and it is why that trigger was added** (2026-09-01, when `twin-doc` gained
-`data`). Nothing is renamed, renumbered or reordered; every heading, anchor,
-link and step number survives; `npm run check:governance` reports clean, because
-no check in this repo reads a value set. Only the prose goes wrong — and it goes
-wrong in the recitals that enumerate the set, which was three of the six listed
-below. A widening slips past every other trigger on the list while doing exactly
-the damage the list exists to catch.
+The checker catches a renamed heading behind a link; whether the prose under it
+still says the right thing is yours.
 
-**When a workflow step changes shape, this file recites that workflow in six
-places and they are not next to each other.** That is why a stale recital
-survives here: you fix the section you happened to be editing, and five others
-keep teaching the old shape. Re-read all six against the changed step:
+**Where a new lesson goes:**
 
-- the Phase 0 chain in [§ Session sizing rules](#session-sizing-rules);
-- the Phase 0 bullet in [§ Model selection rules](#model-selection-rules);
-- the "Phase 0 is not bypassed" clause inside "trivial fix mode" in
-  [§ Override grammar](#override-grammar);
-- **the twin ask, in the permitted-asks pair in
-  [§ Override grammar](#override-grammar)** — a second, separate recital in the
-  same section as the one above, added 2026-08-13; the carve-out about menus
-  lives with it;
-- the "After a Phase 0" checklist in
-  [§ Verification rituals](#verification-rituals) — the one you actually run at
-  the gate, and therefore the one where a stale recital costs the most;
-- **the AR-1-was-handed-the-twin check**, a few bullets below that checklist in
-  the same section — it states what AR-1's inputs are, so it goes stale whenever
-  step 0.2 changes what exists to hand over.
-
-The source of truth is
-[DEV.md § Phase 0](./DEV.md#phase-0-documentation-specification-before-any-code);
-both AGENTS files carry a summary of it, so if the three disagree, one of them
-is stale and you do not get to pick which. If you ever add a seventh recital,
-add it to this list. (`npm run check:governance` verifies these links resolve,
-so a renamed heading fails loudly — but it cannot tell you whether the prose
-under them still says the right thing. That part is yours, and the last two
-entries are here because a strip in 2026-08 found them by reading rather than by
-grep.)
-
-**The tier-per-phase mapping is the same hazard, in four places, and it had no
-list until now.** "Design tracks the strongest tier, post-gate TDD runs on a
-cheaper one" appears in:
-
-- [§ Model selection rules](#model-selection-rules) — the copy that **owns** it;
-  the other three must not disagree with this one;
-- [AGENTS.principal.md § Handoff agency](./AGENTS.principal.md#handoff-agency--the-agent-owns-the-call),
-  in the "operating instructions" clause;
-- [.claude/skills/handoff/SKILL.md § 4. Hand the swap to the human](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off),
-  item 1 — the one an agent actually executes from, and therefore where a stale
-  copy does the most damage;
-- [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch) — **different in
-  kind**: it recites the design half only, and _argues from_ it rather than
-  instructing with it. The paragraph explaining why AR-2 has no boundary guard
-  rests on "Phase 0 design work is assigned to the strongest tier". Change that
-  and you do not stale a recital, you falsify an argument.
-
-When you change which tier suits which phase, change all four. The checker
-catches a renamed file or heading behind these links; it cannot tell you whether
-the prose under them still agrees — that part is yours. The first time this list
-was written, three of the four already disagreed: two recitals said the cheaper
-tier was "proven" where this section claimed nothing of the sort, and this
-section keyed on "where the path is clear" where they keyed on the phase
-boundary. The list is worth having because that is what it found on day one.
+| Lesson is about...                       | Goes in...                                               |
+| ---------------------------------------- | -------------------------------------------------------- |
+| A rule for one kind of work              | Its skill, or `DEV.md` where no skill owns it — one copy |
+| A rule for all work                      | `AGENTS.md`                                              |
+| A this-project human discipline          | `HUMANS.md` (this file)                                  |
+| A cross-project personal style           | `~/.claude/CLAUDE.md`                                    |
+| A feedback pattern to fire every session | Memory file (project-scoped)                             |

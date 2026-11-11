@@ -39,6 +39,21 @@ describe('the fallback’s steps, read from this repository’s ci.yml', () => {
 			),
 		).not.toContainEqual(expect.objectContaining({ command: ['npm', 'ci'] }));
 	});
+
+	// WHY every excluded command must be one of ci.yml's steps: compared whole,
+	// an exclusion that no step names is dead, and a step bumped in ci.yml alone
+	// (a new npm version) would stop matching it and reach the fallback.
+	it.skip('come from a ci.yml whose steps name every excluded command', () => {
+		expect(
+			readFallbackSteps(readWorkflow(), RUN_SETTINGS.job, []).map(
+				(step) => step.command,
+			),
+		).toEqual(
+			expect.arrayContaining(
+				HOOK_SETTINGS.excludedCommands.map((command) => [...command]),
+			),
+		);
+	});
 });
 
 function readWorkflow(): string {

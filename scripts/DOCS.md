@@ -1,21 +1,65 @@
 # Scripts — architecture
 
-> Written Phase 0, before implementation: this sketch is the structural contract
-> the Refactor step is held against.
+> Written Phase 0, before implementation. Each function's implementation is held
+> against this document — not what the code does, but what shape it takes.
+
+## Shared leaves
+
+Bounded context: the two pure steps both the governance checker and the security
+trigger need — the escape step every printed line passes through, and the
+unified-diff reading that pairs one git diff's raw listing with its patch into
+the changed files and their added lines. Not every step two contexts share is a
+shared leaf. Ubiquitous language lives in
+[README.md § Shared leaves](./README.md#shared-leaves); typedefs live in
+`lib/shared/types.mjs` (the single typedef home for this folder — the changed
+file and the added line; the security trigger's typedef home names them through
+JSDoc imports, never redeclares them). It imports nothing from the governance
+checker, the security trigger, the merge check or the push coverage check; the
+governance checker and the security trigger import both its steps, and the merge
+check and the push coverage check its escape step, all one way. Its one import
+is the staged-format checker's parse of git's raw listing, one way, which
+imports nothing back.
+
+### Constraints
+
+- Every line passed through the escape step: every character of
+  `[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]` prints as
+  `\u{<hex>}`, its code point in lowercase hexadecimal with no padding
+  (`\u{1b}`, `\u{202e}`) — so a file's text or name cannot move the terminal's
+  cursor, reorder what it shows, hide text or end a line.
+- The patch pairs with its listing one to one — a type change's two sections
+  with its one record, and a stat-only record, which only the governance
+  checker's reading of the working tree produces, with none when the next
+  section names another path or none is left. A header path that disagrees with
+  its record, an `index` line that names other object names than its record's, a
+  section left over, any other record left without one, a hunk that ends before
+  its counts or runs past them, or text outside any section fails closed: a
+  patch it cannot pair never reads as a smaller change, and a file re-staged
+  between the git calls never pairs one content with another's record.
+- A hunk is read by its header's counts, never by a line's look: an added line
+  whose text opens with `++` and a space is an added line.
 
 ## Governance checker
 
 Bounded context: the governance corpus and its truthfulness. Ubiquitous language
 and corpus definition live in [README.md](./README.md); typedefs live in
 `lib/check-governance/types.mjs` (the single typedef home for this bounded
-context — checks reference them via JSDoc imports, never redeclare them).
+context — checks reference them via JSDoc imports, never redeclare them). The
+unified-diff reading the changed lines come through, and the escape step, are
+the shared leaves' ([§ Shared leaves](#shared-leaves)), imported one way.
 
 ### Phases
 
 1. **Load** — the thin entry reads the working-tree corpus and the corpus at
-   `HEAD` (the baseline for the headings comparison). A corpus path that cannot
-   be read, a corpus glob that matches nothing, or a failed `HEAD` read is an
-   error (exit 1) — never a silent skip.
+   `HEAD` (the baseline for the headings comparison, quote-orphaned and the
+   review packet). A corpus path that cannot be read, a corpus glob that matches
+   nothing, or a failed `HEAD` read is an error (exit 1) — never a silent skip.
+   It also reads the changed lines: git's plumbing diff of the working tree
+   against `HEAD` over the corpus paths, or over the paths given after `--` — a
+   raw listing and a zero-context patch of the same command — through the
+   unified-diff reading in `lib/shared/`, plus every line of each untracked
+   corpus document git lists. A failed diff read is an error (exit 1); a
+   document whose file was rewritten unchanged has no changed line.
 2. **Parse** — one shared implementation reduces each document to a parsed
    document: fenced code blocks are BLANKED IN PLACE (line numbering is
    preserved end-to-end — every reported line refers to the file as it exists on
@@ -31,16 +75,29 @@ context — checks reference them via JSDoc imports, never redeclare them).
    referenced paths that exist, and the headings of referenced markdown targets.
    A referenced `.js`/`.jsx` path exists when its `.ts`/`.tsx` sibling does —
    the repo's NodeNext import convention writes `.js` specifiers for `.ts`
-   sources. Load and Resolve are the ONLY phases that touch the filesystem, git,
-   or `package.json`.
+   sources. It also makes the two listings, both pure, from the parsed documents
+   and the changed lines: the bare citations, each with its cited file, and the
+   published commands. And it outlines the parsed documents and the baseline's,
+   both pure: their sections and blocks, each link resolved against its own
+   corpus, each quoted span. Load and Resolve are the ONLY phases that touch the
+   filesystem, git, `package.json`, or a process.
 4. **Check** — each check (links, roster, claims, headings) maps parsed
    documents plus the snapshot to findings (the headings check consumes the
    baseline corpus instead of the snapshot — its second input is documents, not
-   facts). Checks are pure: same input, same findings; they never import
-   fs/git/process — all ground truth arrives as the snapshot's data or the
-   baseline corpus.
+   facts). The frontmatter check reads the documents raw; the bare-citations
+   check reads the bare citations plus the cited files' headings; the
+   not-yet-ruled check reads parsed HUMANS.md plus its changed lines; the
+   published-commands check reads the listed commands, and runs none. The
+   stale-pointer checks — quote-source, quote-orphaned, stub-target,
+   canonical-claim, positional, self-link — read the outlined documents,
+   quote-orphaned the baseline's beside them; only under `--packet`, the review
+   packet's two listings read both and judge nothing. Checks are pure: same
+   input, same findings; they never import fs/git/process — all ground truth
+   arrives as the snapshot's data, the baseline corpus, the changed lines, the
+   listings, or the outlined documents.
 5. **Report** — findings merge and print grouped by document, in corpus order
-   then line order; any error-severity finding sets exit 1, advisories never do.
+   then line order, every path and message escaped; any error-severity finding
+   sets exit 1, advisories never do.
 
 ### Data flow
 
@@ -48,16 +105,34 @@ context — checks reference them via JSDoc imports, never redeclare them).
 flowchart TD
     A[corpus paths] -->|read working tree| B[documents]
     A -->|read at HEAD| H[baseline documents]
+    A -->|diff working tree against HEAD, plus untracked documents whole| L[changed lines]
     B -->|shared parse: blank fences, extract| C[parsed documents]
     H -->|shared parse: keep heading terms| I[baseline terms]
     C -->|collect referenced targets| R[repo snapshot]
     R -->|ground truth consulted by checks| D
     C -->|links check| D[findings]
     C -->|roster check| D
+    B -->|frontmatter check, raw text| D
     C -->|claims check| D
     C -->|term presence diff vs baseline| D
     I -->|term presence diff vs baseline| D
-    D -->|merge, group by document| E[report]
+    C -->|find citations on changed lines| BC[bare citations, each with its cited file]
+    L -->|find citations on changed lines| BC
+    BC -->|bare-citations check| D
+    C -->|headings of the cited files| D
+    C -->|not-yet-ruled check: parsed HUMANS.md| D
+    L -->|not-yet-ruled check: its changed lines| D
+    C -->|list code-span commands on changed lines| PC[published commands]
+    L -->|list code-span commands on changed lines| PC
+    PC -->|published-commands check: the listing, none run| D
+    C -->|outline: blocks, sections, links resolved, quoted spans| O[outlined documents]
+    H -->|shared parse, then outline| BO[baseline outlined]
+    O -->|quote-source, stub-target, canonical-claim, positional, self-link| D
+    O -->|quote-orphaned: a source lost since the baseline| D
+    BO -->|quote-orphaned: a source lost since the baseline| D
+    O -->|only under --packet: moved-positional, claim-inbound| D
+    BO -->|only under --packet: moved-positional, claim-inbound| D
+    D -->|merge, group by document, escape| E[report]
     E -->|any error severity| F[exit 1]
     E -->|advisories only, or clean| G[exit 0]
 ```
@@ -87,16 +162,99 @@ flowchart TD
 
 ### Constraints
 
-- Checks are pure functions over parsed documents plus the snapshot — Load and
-  Resolve (the entry) own all ground-truth access (fs, git, `package.json`,
-  `node_modules/.bin`); the snapshot is plain data (no live resolvers), so
-  fixtures are literals and checks judge without looking anything up.
+- Checks are pure functions over parsed documents (raw documents, for the
+  frontmatter check; outlined documents, for the stale-pointer checks) plus the
+  snapshot, the changed lines or the listings — Load and Resolve (the entry) own
+  all ground-truth access (fs, git, `package.json`, `node_modules/.bin`,
+  processes); the snapshot, the changed lines, the listings and the outlined
+  documents are plain data (no live resolvers — a link's resolution names a path
+  and a section index, never an object), so fixtures are literals and checks
+  judge without looking anything up.
+- The changed lines come from git's plumbing, never its porcelain, because a
+  porcelain diff's configuration — an external diff, a text filter, rename
+  detection, colour, other path prefixes — can reshape a patch: the raw listing
+  `git --literal-pathspecs diff-index --raw -z --no-renames HEAD -- <paths>` and
+  the patch
+  `git --literal-pathspecs diff-index -p -U0 --full-index --no-color --no-ext-diff --no-textconv --no-renames --src-prefix=a/ --dst-prefix=b/ --submodule=short HEAD -- <paths>`,
+  each section matched to its listing record in order — by its `index` line's
+  object names, which `--full-index` prints whole — plus
+  `git --literal-pathspecs ls-files --others --exclude-standard -- <paths>` for
+  the untracked corpus documents. Literal pathspecs, because a corpus path or a
+  given path is a path, never a pattern: a name holding `*` or a leading `:`
+  would otherwise widen the diff. A listing record with no patch section — a
+  file rewritten unchanged, which the non-cached plumbing lists by its stat
+  alone — has no changed line and is no failure.
+- Every git call the entry makes runs as
+  `git --no-replace-objects -c core.fsmonitor=false …`, so a repository's
+  configured file-system monitor never runs, and no local replace ref swaps the
+  commit, tree or blob a read at `HEAD` sees — without it, `cat-file`, `ls-tree`
+  and the patch read a replacement while `rev-parse` still names the original
+  commit, and a replaced blob's patch pairs its original `index` line with the
+  replacement's lines, which the unified-diff reading's pairing cannot catch;
+  `ls-files` and `check-ignore` read no object and are unchanged by it
+  (measured, git 2.39.5). Its output is read whole (`maxBuffer: Infinity`), so a
+  corpus-wide reflow's patch, or a large document at `HEAD`, never overflows the
+  read into a false exit 1. `git check-ignore` refuses `--literal-pathspecs`
+  (measured, git 2.39.5: "pathspec magic not supported by this command"), so
+  each path goes to its stdin prefixed `./` and comes back with the prefix
+  stripped: a missing-path candidate whose first character is a colon is then a
+  path, where read bare it is pathspec magic and git's fatal error ends the
+  whole run (measured on the entry at `HEAD`).
+- The Resolve phase checks a candidate on disk only when it stays inside the
+  repository — not absolute, and no `..` step climbing above the top level — and
+  has no symbolic link among its leading folders; it asks `git check-ignore`
+  about a missing one only when the candidate also matches the claims check's
+  path charset (`PATH_CHARSET`, `lib/check-governance/path-charset.mjs`, which
+  the claims check imports). A candidate outside those bounds is neither read
+  nor asked, so it reads as missing and not ignored; for a token climbing above
+  the top level, its document-resolved form, which stops at the top level,
+  stands for it. Git exits 128 on a path outside the repository ("is outside
+  repository") and on one beyond a symbolic link ("is beyond a symbolic link"),
+  which ends the whole run (measured, git 2.39.5, on the entry at `HEAD`); and
+  the existence check would otherwise read outside the repository. The charset
+  bounds only what git is asked — a NUL in a name splits `check-ignore`'s `-z`
+  record in two (measured, git 2.39.5), and only the claims check, which reads
+  the charset's tokens alone, reads what git answers. The file system reads a
+  name holding `+`, `%` or a leading `:` as written, so a link to an existing
+  `a+b.md` is not dead, and one holding a NUL reads as missing (measured, node
+  22.18.0 on macOS: `existsSync` false, the reads throwing). A name outside
+  ASCII was measured on APFS only, which opens a file by either Unicode
+  normalization — a stated restriction, not a silent one.
+- The working-tree side of the patch passes through git's conversion, so a clean
+  filter that a committed `.gitattributes` names runs; its program comes only
+  from the git config of whoever runs the checker — a commit can name a filter,
+  never define one — as on every `git status` (measured, git 2.39.5).
+- The changed-line checks (bare-citations, not-yet-ruled, published-commands)
+  are blind on a clean checkout: CI has no changed line, so they never run
+  there. They guard the author's change before it is committed. Without
+  `-- <path>`, the changed lines are every uncommitted change in the working
+  tree — in a shared tree, a peer's too — so the published-commands check lists
+  a peer's published commands as well as the author's.
 - The claims recognition contract (which tokens are claims, how each class is
   classified, the named skip classes) lives in
   [README.md § Scope of each check](./README.md#scope-of-each-check) — the
   claims check implements it verbatim.
 - One parse, one term-extraction implementation — shared by every check and by
-  `--migration`; one place to fix false negatives.
+  `--migration` — and one paragraph split, shared by the two listings and the
+  outline; one place to fix false negatives.
+- The stale-pointer checks judge the whole corpus, never the changed lines only:
+  a pointer goes stale when the text it points at moves or changes, not when its
+  own line does. So quote-source, an error, fails CI wherever a quote has lost
+  its cited section, and a peer's move in a shared tree can raise one in an
+  author's run. quote-orphaned reads a source lost between `HEAD` and the
+  working tree, so on a clean checkout it reports nothing; `-- <path>` limits
+  neither it nor the review packet, which read the whole working corpus against
+  `HEAD`, a peer's change included.
+- Where a quote's source, a stub's target or a home claim's place is looked for,
+  only the corpus is searched, never `src/` or another document outside it:
+  content trees hold, as they stand, phrases a governance quote has lost
+  ("Written prospectively in Phase 0." in a `src/` `DOCS.md`), so a wider search
+  would hide the loss.
+- The arguments: `--migration` as the first argument selects the loss-lister;
+  otherwise only `--packet`, once, and `-- <path>…` are read
+  (`lib/check-governance/checker-args.mjs`), and any other argument before `--`
+  fails closed — exit 1, its cause escaped — so a mistyped flag never runs the
+  checker without it.
 - Fence blanking preserves line numbering end-to-end; inline code spans never
   span lines.
 - **Slug contract** (links check): lowercase; drop every character outside
@@ -109,23 +267,88 @@ flowchart TD
 - Only inline `[text](target)` links are checked; reference-style,
   angle-bracket, and titled links are out of reach (none exist in the corpus
   today) — a stated restriction, not a silent one.
-- The roster check hard-fails on an unparseable roster: zero rows or a missing
-  heading is a `ROSTER PARSE FAILURE` (exit 1), never an empty map — an empty
-  map would silently pass everything. Its reviewer-only scope (`ar-*.md`) is a
-  named skip class inside the check. Row-level breakage never hides: a row whose
-  AR cell does not parse and a duplicate row are each their own error finding at
-  that row's line (a duplicate must never silently overwrite), and a reviewer
-  file with malformed frontmatter is a whole-document error. Attribution follows
-  DEV.md's own "frontmatter wins" rule: parity and missing-row findings
-  attribute to DEV.md at the row (or heading) line; name-vs-stem findings
-  attribute to the agent file. The join key is the file stem. Trigger/Provide
-  framing is checked per existing `### AR-N` section; section existence per row
-  is deliberately not asserted.
+- The roster check fails closed: a corpus with no `.claude/agents/reviewer.md`
+  is an error (exit 1), never a pass — without it the pin assertion would pass
+  vacuously, and a review spawned on the `reviewer` would run on an agent
+  nothing checks. It reads every `.md` file under `.claude/agents/`; a file in a
+  folder below them is an error, whole-document — the harness loads it as an
+  agent — and the roster reads its frontmatter no further. Every finding
+  attributes to the agent file. A frontmatter is malformed — a whole-document
+  error — unless it is a closed `---` block opening the file, with no blank
+  line, no indented first line, no line-break character but the newline (a
+  carriage return, U+0085, U+2028 and U+2029 each break a line for a YAML
+  reader), no unindented key that repeats and no indented line under `name:`,
+  whose every unindented line is a plain `key:` line (a key of letters, digits,
+  `-` or `_`, then a colon and a space or the line's end), one of them `name:`:
+  that closes the shapes YAML reads as a key and a line reader would miss (a
+  quoted key, a space before the colon, an explicit `?` key, a merge key, a
+  comment line, a key after another line-break character), the ones a reader
+  resolves its own way (a repeated key), and a name the harness would join to
+  the indented line under it. The malformed message names every one of those
+  causes. A value is the text after a `key:` and its space, with trailing spaces
+  and tabs trimmed — no other character, so a trailing no-break space stays —
+  and is never unquoted. A `name` and its file stem must each match
+  `^[a-z0-9][a-z0-9-]*$` and be equal — the harness looks a name up case-blind
+  and strips its quotes, so only that shape gives one agent one name — else one
+  error at the name line naming each cause; a reviewer `model:` that is anything
+  but the one line `model: inherit`, with no indented line under it, is an error
+  at the model line: an empty value, a value on the next line (`inherit`
+  included), `inherit` with a line under it and a quoted `"inherit"` included.
+  Model pins on other agents are not the check's business. Fenced lines arrive
+  blanked, so a frontmatter holding a code fence reads as one with blank lines,
+  and is malformed. DEV.md is not read.
+- The frontmatter check reads the raw text, not the fence-blanked lines: a code
+  fence inside a frontmatter is still frontmatter to the harness. It parses the
+  fenced block with the `yaml` package, pinned exact (2.8.3) in devDependencies,
+  as `parse(block, { logLevel: 'error' })` — never `logLevel: 'silent'`, which
+  swallows errors such as a duplicate key; at `'error'` it throws on every error
+  and writes no warning to stderr, where a warning would print the file's raw
+  text unescaped. Any throw — a syntax error, a repeated key, an alias count
+  past the package's default limit of 100 — is the one "does not parse" error,
+  its reason the first line of the thrown message. It judges a `---` on a line
+  before it parses, because the harness cuts there whatever YAML would read, and
+  a `<<` merge key at any depth, because YAML readers disagree on whether it
+  merges — reported once, the walk skipping an object it has already entered and
+  going on with the rest, because an alias can make the parsed value share an
+  object or contain itself.
+- Bare citations are judged on changed lines only, so an untouched document
+  never gates on prose written before the check; a citation whose file the
+  sentence leaves undetermined, or that falls back on the citing file, is
+  advisory, never an error — a false error on a real line blocks correct work,
+  and the advisory still sends the author to look. The citing file named
+  explicitly is a reference like any other, and its missing heading an error.
+  Each heading is cut where a cited text would end before the two are compared,
+  so a cited text running on into its sentence ("Phase 1 with its step 9") still
+  meets the heading it opens with ("Phase 1: TDD Implementation").
+- Every line the checker prints passes through the one escape step
+  ([§ Shared leaves](#shared-leaves)), so a file's text or name cannot move the
+  terminal's cursor, reorder what it shows, hide text or end a line. There are
+  two print sites: the report, for every finding's path and message, and the
+  entry's own lines — each `--migration` candidate loss and each fail-closed
+  cause it prints before it exits.
+- A published command's text is a document's text, a peer's included, and
+  untrusted: the checker carries it only as data, escaped where it prints, and
+  the governance-advisory hook relays its advisory into an agent's context, so
+  the advisory never asks its reader to run it unconditionally — only by hand,
+  and only a read-only command that is the evidence for a claim. Two stated
+  limits: the advisory's backtick quoting can be closed early by a backtick in
+  the text it quotes; and its "read-only" does not carry the sweep's full rule
+  for a command that is not run — a fetch that writes nothing, or an option that
+  starts another program, among what that rule excludes
+  ([`adversarial-review` § Before a review spawns](../.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns)).
 - Zero silent suppressions: every skip class (http links, root-relative
   Docusaurus routes, non-path link targets, content-tree advisory paths, claims
-  in `.claude/skills/**` documents, non-reviewer agent files in roster,
-  placeholder/home-path/matching-glob tokens) is named in the check that skips
-  it.
+  in `.claude/skills/**` documents, placeholder/home-path/matching-glob tokens,
+  bare citations inside a link, a code span or double quotes and one-capital
+  cited texts, documents neither agent nor skill in frontmatter, one-word code
+  spans in the published-command listing; in the stale-pointer checks, a link
+  that leaves the corpus or names a dead fragment — the links check's — a quote
+  inside the section it cites, a stub link inside a contents section or a block
+  that says it forwards, a home claim whose link names a whole document rather
+  than a section, or whose phrase names no heading or more than one, a link in a
+  heading line or outside citation position in self-link; in the review packet,
+  a sentence under eight words and a claim from inside the section it claims
+  about) is named in the check that skips it.
 - `RepoSnapshot.existingPaths` is deliberately a `Set`: the snapshot is
   single-process, never serialized across a boundary, and never frozen by helper
   — "plain data" means no live resolvers, not JSON-primitives-only.
@@ -136,6 +359,20 @@ flowchart TD
   shorter fence inside a longer one is content); indented (4-space) code blocks
   and tilde fences are out of reach (none exist in the corpus today) — a stated
   restriction, not a silent one.
+- A backslash-escaped backtick reads as a backtick wherever the checker reads
+  code spans — the parse, the bare-citation finder and the published-command
+  listing — so a span after one can be missed; a stated restriction, not a
+  silent one.
+- The stale-pointer checks' stated restrictions, not silent ones: only straight
+  double quotes are read as quotes; a block blanks a line-start `>` where a
+  paragraph keeps it; a link whose text wraps across lines is read by these
+  checks and not by the links check, which reads single-line links; a quote is
+  joined to a link only through connecting words, so one attributed in looser
+  prose is not judged; a "below" or "above" is judged only after a link to a
+  section of the same document or a named table row; a self-link written as a
+  noun in its sentence is not reported; and the governance-advisory hook relays
+  the edited document's findings, while a stale pointer is reported on the
+  document that points.
 - Glob handling covers `*`, `**`, and `?` only; brace-alternation tokens
   (`*.{ts,tsx}` forms) fall outside the path charset and are ignored by the
   claims check — a stated restriction, not a silent one (one such token exists
@@ -146,34 +383,58 @@ flowchart TD
   until staged — a stated restriction, not a silent one.
 - Severity is two-valued: `error` gates, `advisory` never does.
 - A finding's line is `null` only for whole-document findings (unreadable file,
-  roster parse failure).
-- All phases are synchronous, single-process.
+  a malformed agent frontmatter, a file below `.claude/agents/`, a missing
+  reviewer, a frontmatter that is absent, does not parse, holds a `<<` merge
+  key, or whose `name` or `description` is not text).
+- The corpus walk follows no symbolic link to a directory (a directory entry
+  that is a link reads as no directory), so a corpus folder reached only through
+  one is out of reach — a stated restriction, not a silent one.
+- All phases are synchronous; each git call Load and Resolve make is waited for
+  before the next.
 - The checker reads no test results and no lint results — the workflow mandates
   red phases, so a gate on them would fire on correct work.
 - No `tools:` assertions in the roster check — reviewer toolsets are harness
   territory, measured by the harness-probe agent, never asserted by a checker.
 - `--migration` splits `<src>@<ref>` on the LAST `@`; a nonexistent destination
   path is a loud error, never an empty-diff pass.
-- Code conventions: `scripts/` follows DEV.md's functional conventions (named
-  function declarations, no `this`, no mutable closures, validate at boundaries)
-  with two stated exemptions — no deep-freeze helper (`@utils` is not reachable
-  from `scripts/`; outputs stay internal), and the shared pure modules (the
-  parse, the slugger, the term-extraction core) are exported and tested directly
-  rather than only through a consuming check (these are tooling scripts, not
-  product modules, so the test-through-the-public-export rule is deliberately
-  relaxed at module grain — a check's internal helpers still stay unexported and
-  are tested through the check).
+- Code conventions: `scripts/` follows the `conventions` skill's functional
+  conventions (named function declarations, no `this`, no mutable closures) and
+  the validate-at-boundaries rule of
+  [the `conventions` skill's self-review.md](../.claude/skills/conventions/self-review.md),
+  with three stated exemptions — no deep-freeze helper (`@utils` is not
+  reachable from `scripts/`; outputs stay internal), the shared pure modules
+  (the parse, the slugger, the term-extraction core, the paragraph split, the
+  outline and its leaves) are exported and tested directly rather than only
+  through a consuming check (these are tooling scripts, not product modules, so
+  the test-through-the-public-export rule is deliberately relaxed at module
+  grain — a check's internal helpers still stay unexported and are tested
+  through the check), and each folder's typedefs live in its one `types.mjs`
+  rather than in a folder of one-type files
+  ([`conventions` § 2. Type Location Convention](../.claude/skills/conventions/codebase-conventions.md#2-type-location-convention)):
+  a JSDoc typedef in an `.mjs` file has no `export default` form.
 
 ### Out of scope
 
 - Intent judgment — whether governance prose is wise stays with reviewers and
-  humans; the checker only verifies that what prose names exists.
+  humans; the checker only verifies that what prose names exists, and that its
+  pointers still land on what they claim.
 - Style and formatting — the linters own them.
 - Measuring repo state (node version, tsc counts, lint counts) — that is the
   measured-facts oracle's job, a separate bounded context (next section).
 - When and whether the checker runs (advisory hook, CI, npm invocation) — the
   callers' business, registered at their own gates.
 - Fixing — the checker reports; it never edits.
+- Running a published command, of any kind — listed, not run; the author runs by
+  hand only each one that is the evidence for a claim and read-only.
+- Whether a published command is the evidence for a claim, and whether a reading
+  in HUMANS.md is the author's own — the author's and the reviewers' reading;
+  the checker lists, it does not judge them.
+- Which file a citation means when its sentence leaves it undetermined — the
+  advisory sends the author to look.
+- The stale pointers only a reader can judge — a pronoun or "the rest of the
+  sentence" with no antecedent, a link the change dropped, whether a home is
+  complete or the right one, a bare "→ DEV.md" — the author's and the
+  reviewers'; the review packet points at some and judges none.
 
 ## Measured-facts oracle
 
@@ -185,32 +446,36 @@ timestamp it prints beside that value.
 
 ### Phases
 
-1. **Measure** — the thin entry runs each producing command (node version
-   against `package.json` engines — printing both values and their inequality is
-   measurement, concluding "therefore do Y" would be judging and stays out;
-   `tsc --noEmit` count + locations; markdownlint count; prettier drift count
-   (`npm run format:check`); `HEAD`; foreign dirty files from
-   `git status --porcelain`) and captures raw output with a timestamp. eslint is
-   deliberately absent from the injected path (measured 16–19s). "Slow" is a
-   fixed design-time classification — the slow set is exactly the markdownlint
-   and prettier-drift measurements — never a live runtime threshold: nothing
-   measures a command's duration to decide. A slow measurement whose cached
-   value is fresh — and no `--refresh` — is read from the cache instead of run:
-   the cached measurement joins the set with its ORIGINAL timestamp intact.
+1. **Measure** — the thin entry runs each producing command (node and npm
+   versions and their `package.json` engines ranges — printing both values and
+   where the version falls is measurement, concluding "therefore do Y" would be
+   judging and stays out; `tsc --noEmit` count + locations; markdownlint count;
+   `HEAD`; foreign dirty files from `git status --porcelain`;
+   `git rev-parse --show-toplevel`, `git symbolic-ref -q HEAD`,
+   `git worktree list --porcelain -z` and
+   `git branch --merged HEAD --format=%(refname)`, each with its exit status and
+   stderr) and captures raw output with a timestamp. eslint is deliberately
+   absent from the injected path (measured 16–19s). "Slow" is a fixed
+   design-time classification — the slow set is exactly the markdownlint
+   measurement — never a live runtime threshold: nothing measures a command's
+   duration to decide. A slow measurement whose cached value is fresh — and no
+   `--refresh` — is read from the cache instead of run: the cached measurement
+   joins the set with its ORIGINAL timestamp intact.
 2. **Condense** — pure functions reduce raw command output to measurement
    values: tsc output to a count plus locations (a location-less global
    diagnostic still counts), porcelain output to a foreign-dirt line list
-   (renames and quoted paths verbatim), prettier-check output to a drift count
-   or a failure value per the README's prettier-drift recognition contract.
-3. **Persist** — the thin entry writes each freshly-run successful slow
-   measurement to the cache through the pure merge, temp-then-rename. The pure
-   layer owns the merge; the entry owns the write, over cache text re-read
-   immediately before each write, never from a snapshot taken earlier in the
-   run: each record lands under its own cache key, the keys already present
-   survive the write, and a torn or unparsable existing file merges as if it
-   were empty. A failure value is emitted but never persisted. The re-read
-   narrows the concurrent-session window without closing it — the accepted
-   residue is a lost cache record and a later re-measure.
+   (renames and quoted paths verbatim), a version and its engines range to a
+   placement (within, outside, or unparsed and printed as not compared — the
+   README's `engines range` glossary entry), and the worktree listing and the
+   merged branches to the README's worktree lines, a git exit other than 0 to a
+   failure value (`lib/repo-facts/condense-worktrees.mjs`); then to the two
+   printed values — `none` for an empty list, each line escaped, a failure
+   naming each failing call with its exit and stderr's first line
+   (`lib/repo-facts/render-worktree-lines.mjs`).
+3. **Persist** — the thin entry writes a freshly-run slow measurement (no spawn
+   failure) to the cache whole, under its key `markdownlint`, temp-then-rename.
+   A spawn failure is emitted but never persisted; a run whose output holds no
+   summary line is cached as that value.
 4. **Emit** — the formatter opens with the load-bearing header, verbatim:
    `MEASURED AT <ts>, not asserted — supersedes any memory or handoff claim about these numbers.`
    — `<ts>` is the EMISSION time; each measurement block below it carries its
@@ -228,7 +493,7 @@ flowchart TD
     K -->|cached measurement, original timestamp| C[measurements]
     Z -->|no, run and capture with timestamp| B[raw outputs]
     B -->|condense| C
-    C -->|merge freshly-run successful slow measurements over existing keys, temp-then-rename| K
+    C -->|write a freshly-run slow measurement, no spawn failure, whole, temp-then-rename| K
     C -->|format under the measured-at header| E[emission on stdout]
 ```
 
@@ -247,43 +512,33 @@ flowchart TD
   command, and timestamp — never omitted, never a zero. "This tool cannot run
   here" is itself a measured fact, and precisely the fact this oracle exists to
   inject.
-- Pure functions (report assembly, tsc parsing, prettier-check parsing,
-  porcelain condensing, cache merging, staleness) are exported and vitest-tested
-  with injected strings — a deliberate, blessed narrowing of the plan's
-  "injected runners": pure functions over strings need no runner seam at all. No
-  test shells out; the thin entry (`repo-facts.mjs`) owns every process/fs/git
-  touch.
+- Pure functions (report assembly, tsc parsing, porcelain condensing, worktree
+  condensing and rendering, staleness, engine-range comparison) are exported and
+  vitest-tested with injected strings rather than injected runners: pure
+  functions over strings need no runner seam at all. No test shells out; the
+  thin entry (`repo-facts.mjs`) owns every process/fs/git touch.
 - The header line is contract, verbatim, on its own line — downstream skills and
   briefs quote it; changing it breaks them.
 - A false zero is the worst failure: a tsc diagnostic without a file(line,col)
-  location still increments the count, and prettier-check output outside the
-  README's prettier-drift recognition contract condenses to a failure value,
-  never to 0 — a count printed under prettier's error exit is a parse-failure
-  count, not a drift count, and maps to the failure value too.
-- The prettier-drift emission label is `prettier drift (npm run format:check)` —
-  the label carries its own scope, the producing command; a bare "repo-wide"
-  would claim an enumeration the command does not make. The markdownlint label's
-  `(repo-wide)` predates this rule and is grandfathered.
-- "Slow" is an implementation constant measured at execution (the plan's
-  threshold guidance: ~10s); the cache lives at `.claude/cache/repo-facts.json`,
-  one keyed record per successful slow measurement, merged on write,
-  temp-then-rename, gitignored; a torn or unparsable cache read counts as stale.
-- The check glob includes `**/*.json` and the oracle writes its cache to
-  `.claude/cache/repo-facts.json` — the root `.gitignore`'s `.claude/cache/`
-  line, honored by prettier's default ignore path, is what keeps the oracle out
-  of its own measurement. A stated coupling, not an accident.
+  location still increments the count.
+- "Slow" is an implementation constant, fixed at design time (Measure, above)
+  and never measured at run time; the cache lives at
+  `.claude/cache/repo-facts.json`, the one slow measurement's record, written
+  whole, temp-then-rename, gitignored; a torn or unparsable cache read counts as
+  stale.
+- The `format:check` glob includes `**/*.json` and the oracle writes its cache
+  to `.claude/cache/repo-facts.json` — the root `.gitignore`'s `.claude/cache/`
+  line, honored by prettier's default ignore path, is what keeps the cache out
+  of that check. A stated coupling, not an accident.
 - The oracle exits nonzero only on its own operational failure — never because a
   measured number is bad (that would be judging).
 - All measurements run sequentially, synchronously, single-process — the
   injected path's budget is the sum, which is why eslint is out and the slow
-  measurements (markdownlint, prettier drift) read through the cache. The
-  discriminator is the cache, not raw cost: a cold prettier-check run (measured
-  11–17s, 2026-08-05) sits in eslint's own exclusion band, but pays it once per
-  cache window rather than every run.
+  measurement (markdownlint) reads through the cache.
 - **SessionStart reach into spawned subagents is unmeasured** (harness-probe
-  covers router reach, not SessionStart) — treated as a hole and baked into the
-  fanout skill: orchestrators paste this script's OUTPUT into briefs, never a
-  retyped number.
+  covers AGENTS.md reach, not SessionStart) — treated as a hole and baked into
+  the fanout skill: orchestrators paste this script's OUTPUT into briefs, never
+  a retyped number.
 - Windows path shapes are out of reach (no Windows dev/CI platform exists here)
   — a stated restriction, not a silent one.
 
@@ -302,8 +557,8 @@ they are, judged from the hook index by the checker's one check, the commit-blob
 check. Ubiquitous language and boundary live in
 [README.md § Staged-format checker](./README.md#staged-format-checker); typedefs
 live in `lib/check-staged-format/types.mjs`, which also holds the types the
-hook-index reading hands out and the severity both git-hook checkers report in,
-since this module owns that reading.
+hook-index reading hands out and the severity its findings report in, since this
+module owns that reading.
 
 ### Phases
 
@@ -369,9 +624,7 @@ commit with its cause (exit 1). The diagram draws the data path only.
   checker cannot finish.
 - Each blob is judged whole. `unparseable` is an `error`, never read as
   formatted.
-- The hook-index reading (the List and Read phases) is owned here, and the
-  commit-message checker uses it one way; nothing here reads from that module
-  (human ruling 2026-09-24, "Staged-format owns it (Recommended)").
+- The hook-index reading (the List and Read phases) is owned here.
 - The hook-index reading's two git-touching functions are the only non-entry
   code that starts a process; they are exercised by the integration tests in
   `scripts/tests/`, not by the pure-layer tests. No test imports an entry — an
@@ -385,100 +638,170 @@ commit with its cause (exit 1). The diagram draws the data path only.
 - Fixing formatting — the committer runs prettier.
 - Lint — the per-file checkpoints and `npm run validate` own it.
 - Choosing which paths a commit records — the pathspec discipline does.
-- The commit message — the commit-message checker's.
+- The commit message — no hook checks it.
 - Who may set the bypass or skip the git hooks — the Git Policy's and the repo
   guard's.
 - When the checker runs — husky's registration of the pre-commit and
   pre-merge-commit hooks.
 
-## Commit-message checker
+## Security trigger
 
-Bounded context: whether a commit message carries its settings line and stays
-under the word ceiling, and whether a commit that removes pin markers names the
-ruling that allows it. Ubiquitous language, the recognition contract and the
-boundary live in
-[README.md § Commit-message checker](./README.md#commit-message-checker);
-typedefs live in `lib/check-commit-message/types.mjs`, which imports the
-hook-index reading's types and the shared severity from the staged-format
-checker's.
+Bounded context: what fires a commit's security pass, judged from what the
+commit changes — staged, or already made — against the lists, and which
+governance documents the commit touches. Ubiquitous language, the lists and the
+boundary live in [README.md § Security trigger](./README.md#security-trigger);
+typedefs live in `lib/security-trigger/types.mjs`, the single typedef home for
+this bounded context, which the push coverage check imports one way; the changed
+file and the added line it names from `lib/shared/types.mjs`. It uses the
+staged-format checker's parse of git's raw listing, and the unified-diff reading
+in `lib/shared/` and the escape step ([§ Shared leaves](#shared-leaves)), one
+way.
 
 ### Phases
 
-1. **Gate** — the bypass, as in the staged-format checker; fails closed from
+1. **Load** — the thin entry reads its arguments: the staged change by default,
+   one commit with one `--sha`, only the given paths after `--`; any other
+   argument is refused. The reading finds the repository's top level, then asks
+   git, read-only and through plumbing only, with the file-system monitor off,
+   for the change's raw listing, its patch and its numstat — the same diff run
+   three times, against the base tree, or against the commit's one parent (the
+   empty tree for a root commit) — and, by the object names the listing records,
+   for the frontmatter sides from the object store, whole. A commit is taken
+   only by its full object name, resolved to itself as a commit; a merge commit
+   is refused, and so is a given path that matches no record. Fails closed from
    here on.
-2. **Load** — the thin entry reads the message file, whether git's merge state
-   exists, and which commit git's revert state names, if any.
-3. **Clean** — pure: the message file becomes the message — comment lines and
-   the scissors section dropped — split into subject and body.
-4. **Exempt** — pure: a merge, or a revert whose body names the commit the
-   revert state names, passes here, before any index is read.
-5. **List** — the staged-format checker's hook-index reading lists the changed
-   paths.
-6. **Select test files** — pure: keep the changed paths whose name ends
-   `.test.ts` or `.test.tsx`, deleted ones included.
-7. **Read both sides** — the hook-index reading takes each selected path's
-   base-tree and hook-index blobs, whole; a side the path does not have is read
-   as nothing.
-8. **Count** — pure: pin markers per side, summed into the pin count.
-9. **Check** — pure: the settings-line check, the pin check and the word-ceiling
-   check turn the message and the pin count into findings.
-10. **Report** — pure: findings become text and an exit status; any `error`
-    blocks, an `advisory` is printed and never changes the exit.
+2. **Parse** — pure, through the unified-diff reading in `lib/shared/`
+   ([§ Shared leaves](#shared-leaves)): the patch's sections pair with the
+   listing's records in order, each section's header paths and `index` line
+   checked against its record, and each hunk is read by its header's counts into
+   added lines with their new-side line numbers. The result is the changed
+   files, each with its new mode and new object. Binary, deleted, mode-only,
+   empty and submodule files carry no added lines, and neither does a type
+   change with a binary side. The trigger's reading then marks binary every file
+   the numstat counts binary, and fails closed where the patch calls binary a
+   file the numstat counts, or the numstat calls binary a file with added lines.
+3. **Judge** — pure: the changed files and the frontmatter sides, held against
+   the lists with ASCII case folded, become the trigger result — the reasons and
+   the governance documents, each in listing order.
+4. **Report** — the entry prints one line per reason, one per governance
+   document and the verdict line, each through the escape step, and sets exit
+   status 3 when the trigger fired, 0 when it did not — from the trigger result,
+   never from the printed text.
 
 ### Data flow
 
 ```mermaid
 flowchart TD
-    A[committing environment] -->|bypass set| P[pass, one line printed]
-    A -->|bypass unset, read the message file| M[message file]
-    A -->|bypass unset, read git's merge and revert state| S[merge and revert state]
-    M -->|drop comment lines and scissors section, pure| N[message: subject and body]
-    N --> E{exempt?}
-    S --> E
-    E -->|merge, or revert naming its commit| P2[pass, exit 0]
-    E -->|no, list read-only plumbing| C[changed paths]
-    C -->|keep test-file names, pure| T[changed test files]
-    T -->|read both sides from the object store, whole| U[test-file blob pairs]
-    U -->|count markers per side, pure| K[pin count]
-    E -->|no, the message| Q[message to judge]
-    Q -->|settings-line, pin and word-ceiling checks, pure| F[findings]
-    K -->|pin check| F
-    F -->|any error| X[blocked, findings printed, exit 1]
-    F -->|advisories or none| Y[pass, advisories printed, exit 0]
+    A[arguments] -->|refused| X[could not finish, cause printed escaped, exit 1]
+    A -->|staged by default, or one commit; optional repo-relative paths| S[change source at the top level]
+    S -->|a name that is not one commit, or a merge commit| X
+    S -->|plumbing diff, read-only, monitor off, the same diff three times| R[raw listing, patch and numstat]
+    R -->|a given path matching no record| X
+    R -->|both sides of each changed agent definition and skill, by the listing's object names, from the object store, whole| F[frontmatter sides]
+    R -->|pair sections with records, check index lines, read hunks by their counts, mark numstat binaries, pure| C[changed files with new modes, new objects and added lines]
+    R -->|does not pair, or patch and numstat disagree| X
+    C -->|judge against the lists, ASCII case folded, pure| T[trigger result: reasons and governance documents]
+    F -->|parse as YAML, compare grant-or-load keys, pure| T
+    T -->|escape every line| L[report lines]
+    L -->|at least one reason| Y[trigger fired, exit 3]
+    L -->|no reason| Z[trigger not fired, exit 0]
 ```
 
-Every phase after the Gate fails closed, as in the staged-format checker.
+Every phase after the arguments are read fails closed: one that cannot finish
+prints its cause and exits 1. The diagram draws the data path only.
 
 ### Constraints
 
-- The recognition contract in the README is implemented as written.
-- The exemption is decided before the hook index is read.
-- The pin count comes from whole blobs, never from diff output, so no diff
-  setting can reshape it; test files are chosen from the listing by name, never
-  by a pathspec glob.
-- Two severities: an `advisory` never changes the exit status.
-- Writes nothing, the message file included.
-- Depends on the staged-format checker's hook-index reading, one way.
-- All phases are synchronous, single-process.
-- Stated restrictions: a `core.commentChar` other than `#`, git's cleanup modes
-  (the checker drops every `#` line whatever the mode), CRLF line endings, and
-  an amend's base being the commit it replaces. Node 20 APIs.
+- Writes nothing — no index, working-tree file, ref or stash — and never runs a
+  command that refreshes the index.
+- Reads git only: plumbing diffs and the object store, never the working tree
+  and never a porcelain diff. The patch is asked for with explicit prefixes,
+  whole object names, no external diff, no textconv and no color, so no diff
+  configuration reshapes it. Every git call runs with `core.fsmonitor` off, so
+  no configured monitor program runs; with replace refs ignored, so no local
+  replace ref swaps a commit's content after its name is checked; and at the
+  repository's top level, so paths are repo-relative wherever the trigger is run
+  from. The three diff calls never ignore a submodule, so a `.gitmodules` entry
+  with `ignore = all`, in the working tree or staged, or a
+  `submodule.<name>.ignore` setting, cannot hide one from the trigger.
+- Every git call is spawned by argument list, never through a shell, with empty
+  stdin; its output is read whole, never capped or truncated.
+- How the patch pairs with its listing, and how a hunk is read, are
+  [§ Shared leaves](#shared-leaves)' constraints.
+- Binary is read from the patch and from the numstat, which alone catches a
+  mode-only change to a binary file. A type change with a binary side — either
+  section says so, or the numstat does — is binary with no added lines from
+  either section. Otherwise, where the patch calls binary a file the numstat
+  counts, or the numstat calls binary a file with added lines, it fails closed.
+- Paths come from the listing, verbatim. A given path list reaches git in its
+  literal-pathspec mode, so a path never matches as a glob, and each given path
+  must match a listed record, so a typo never reads as an empty change.
+- A commit is named only by its full lowercase object name (40 or 64 hex
+  characters), and only when git resolves it to itself as a commit; a merge
+  commit — one with a second parent — is refused, since git's tree diff prints
+  nothing for one, which would read as an empty change. Nothing runs a command
+  that can start gpg.
+- The empty tree is asked of git, never hardcoded: a SHA-256 repository names it
+  differently.
+- The judgement is pure and synchronous, and judges shape, never harm. Every
+  path comparison folds ASCII case. Reasons and governance documents keep
+  listing order; within a file the path, binary, symlink, submodule, added and
+  frontmatter reasons come first, then the line reasons in line order. A line's
+  text in a detail is cut to 200 characters.
+- Frontmatter is read from the fenced block, parsed with the pinned `yaml` at
+  `logLevel: 'error'` — never `'silent'`, which swallows errors such as a
+  duplicate key — and compared as parsed values. A side that holds `---` inside
+  its fenced block, does not parse, or holds a `<<` merge key fires one reason —
+  it is never read as unchanged. The search for a `<<` key skips a node it has
+  already visited and goes on with the rest, so an alias inside its own anchor,
+  which parses to a cyclic value, cannot loop, and a `<<` beside it is still
+  found. The grant-or-load comparison is `node:util`'s `isDeepStrictEqual`, by
+  content: a YAML tag's Set, Map, Date or Buffer is compared by what it holds,
+  two values cyclic in the same shape are equal, and a change behind a shared
+  alias still fires.
+- The line patterns are the lists' regular expressions, ported as they are:
+  matched against the line's text without its marker, `.` matching any character
+  of the line.
+- Every printed line, the cause on stderr included, passes the escape step. It
+  never reports the trigger not fired for a change it could not read whole.
+  Three exit statuses: 0 not fired, 3 fired, 1 could not finish. The entry sets
+  its exit status and never ends the process early, so nothing it has written is
+  cut off.
+- The reading's git calls take a working directory and an environment, so the
+  in-process tests reach them; the entry passes neither, so it reads in the
+  process's own — inside a git hook, the hook index git names.
+- Depends one way on the staged-format checker's raw-listing parse and on the
+  unified-diff reading in `lib/shared/` and the escape step
+  ([§ Shared leaves](#shared-leaves)); no test imports the entry — an entry acts
+  when it is loaded. Node 20 APIs.
 
 ### Out of scope
 
-- Whether the settings line's values are true — AR-5's settings-line check.
-- Whether a pin-change line's ruling was really given — the check reads that one
-  is named, not that it exists; nothing mechanical verifies the sign-off.
-- The rest of the commit-body contract and the subject's style — the reviewers'.
-- Pin markers outside test files, and the Python suites' `# PINNED(` analog.
-- Merges and reverts — exempt, as the README states.
-- When the checker runs — husky's registration of the commit-msg hook.
+- Whether a matched line is harmful — the security pass's.
+- A line the author reads as a reason though no pattern matches it — the
+  author's, by the pass's own rule.
+- Running the pass, or choosing its level — the `security` dial's and the
+  reviewer's.
+- Whether the pass and the review a governance document owes were recorded — the
+  session plan's ledger, read by the reviews.
+- Binding a commit to the index state its pass read, a fingerprint of the
+  governance files, and checking that a worker's commit stays inside its brief's
+  paths.
+- An amend's whole change: under `git commit --amend` the base is the commit
+  being replaced, so the staged change is only the amend's own delta; `--sha` on
+  the amended commit reads it whole.
+- HUMANS.md's commands, and `.gitmodules`.
+- Binary as git decides it under the committer's own attributes — an uncommitted
+  or local attributes file that sets `diff` shows a binary file as text to both
+  the numstat and the patch.
+- A merge commit: the trigger refuses its `--sha` reading; the coverage check
+  before a push lists it for the human.
 
 ## CI dry run
 
-Bounded context: whether `.github/workflows/ci.yml`'s job passes when act runs
-it in a pinned runner image, on the HEAD clone (push mode) or on the working
-tree as it stands (tree mode). Ubiquitous language and boundary live in
+Bounded context: whether `.github/workflows/ci.yml`'s `validate` job passes when
+act runs it in a pinned runner image, on the HEAD clone (push mode) or on the
+working tree as it stands (tree mode). Ubiquitous language and boundary live in
 [README.md § CI dry run](./README.md#ci-dry-run); typedefs live in
 `lib/ci-act/types.mjs`, and what the run pins in `lib/ci-act/run-settings.mjs`.
 
@@ -554,10 +877,9 @@ flowchart TD
   mode, or a clone that cannot be made ends the run with exit 2 and the reason;
   an invocation it cannot read, or a clone that is not the given commit, with
   exit 3 and the reason. The two codes stay apart so a caller can tell "the dry
-  run could not run here" from "the caller asked wrongly, or the branch moved"
-  (human ruling 2026-09-29, "Own code 3, hook refuses (Recommended)"). There is
-  no fallback that runs the workflow without a container. An interrupt overrides
-  this: a failure that follows an interrupt exits 1.
+  run could not run here" from "the caller asked wrongly, or the branch moved".
+  There is no fallback that runs the workflow without a container. An interrupt
+  overrides this: a failure that follows an interrupt exits 1.
 - The given commit is compared whole with the clone's HEAD, which git reads as a
   full object name, so `--head` takes a full object name, never an abbreviation.
   The branch decides what is cloned and the comparison whether it runs: a branch
@@ -572,8 +894,9 @@ flowchart TD
   expired timer runs before the poll (measured 2026-09-29 on node 20 and 22) —
   and re-checks; an interrupt pending before Run means act is never started.
   During Run the handler acts at once, sending act its one SIGINT. The entry
-  holds the interrupt state — the § 8 low-level exception in DEV.md, marked in
-  its header.
+  holds the interrupt state — the low-level exception of
+  [`conventions` § 8. No Mutable Closures](../.claude/skills/conventions/codebase-conventions.md#8-no-mutable-closures),
+  marked in its header.
 - Never binds the working tree into the container, never runs a git command that
   writes this repository's index or refs, and never fetches from or pushes to
   `origin`. The tool's own git calls — the preflight's branch probe and every
@@ -601,6 +924,7 @@ flowchart TD
 - Editing the workflow — the workflow is its own source of truth.
 - The browser test project and `.github/workflows/deploy.yml` — the workflow
   does not run them.
+- The `gauge-node-20` job — the dry run runs `validate` only; GitHub runs it.
 - Deciding to push, and pushing — the human's.
 - Installing act or Docker — the preflight names the fix; the human runs it.
 - Which commit to give, and judging that it is the one being pushed — the
@@ -651,11 +975,12 @@ with exit 1. It catches every error it did not expect and exits 2.
    not run (its exit 2), the fallback.
 6. **Fallback** — the working tree's workflow is read and, pure, the dry run's
    job's `run:` steps become the fallback steps, less the excluded commands; a
-   step outside the allow-list fails closed, exit 2. Then the loud banner, with
-   the node the hook runs on and `package.json`'s `engines`, and each step in
-   order, on the working tree, with `CI=true`, each as a child in its own
-   process group, stopping after the first blocking step that fails. Pure: the
-   step outcomes become the fallback outcome, exit 0 or 1, its summary printed.
+   step outside the allow-list or a denied key fails closed, exit 2. Then the
+   loud banner, with the node the hook runs on and `package.json`'s `engines`,
+   and each step in order, on the working tree, with `CI=true`, each as a child
+   in its own process group, stopping after the first blocking step that fails.
+   Pure: the step outcomes become the fallback outcome, exit 0 or 1, its summary
+   printed.
 7. **Clean up** — the run lock this hook took, and only that, is removed however
    the hook ends, after any running child has exited.
 
@@ -686,7 +1011,7 @@ flowchart TD
     V -->|refused: HEAD moved, or asked wrongly| X3
     V -->|not run| W0[the working tree's workflow text]
     W0 -->|read the job's run steps less the excluded commands, pure| F[fallback steps]
-    W0 -->|a step outside the allow-list| X2
+    W0 -->|a step outside the allow-list, or a denied key| X2
     F -->|run in order on the working tree, CI=true, each in its own group; stop at the first blocking failure| O[step outcomes]
     O -->|judge, pure| W{fallback outcome}
     W -->|0| Y
@@ -705,10 +1030,8 @@ Any exit but 0 makes git abort the push without sending anything.
   commit, is refused, never checked (fails closed). At most one push check per
   push, however many lines.
 - Exit codes keep the dry run's split: 2 means the hook could not run, 3 that
-  the push was refused (human ruling 2026-09-29, "Align: 2 couldn't run, 3
-  refused (Recommended)"). The dry run's own 2 sends the hook to the fallback;
-  its 3 is a refusal and nothing else runs (human ruling 2026-09-29, "Own code
-  3, hook refuses (Recommended)"). A death by signal is a failure, never a
+  the push was refused. The dry run's own 2 sends the hook to the fallback; its
+  3 is a refusal and nothing else runs. A death by signal is a failure, never a
   fallback.
 - Every git call and every child runs without the variables
   `git rev-parse --local-env-vars` lists as repository-local, reusing the dry
@@ -719,30 +1042,43 @@ Any exit but 0 makes git abort the push without sending anything.
   hook's own location; Admit ties the two before any push check, so the dry run
   — which finds its repository from its own location — always checks the
   repository being pushed.
-- The fallback's steps are read from the working tree's workflow at each push
-  (human ruling 2026-09-29, "Read ci.yml at run time"), so there is one list;
-  the dry run instead runs the workflow as committed at HEAD. The reader is an
-  allow-list over the dry run's job only: plain one-line commands, run without a
-  shell, `continue-on-error: true` as the only key under a run step, `with:` as
-  the only key under a skipped `uses:` step, no `name:` on any step, and no
-  `env:`, `defaults:`, `if:`, `container:`, `services:` or `strategy:` around
-  the steps; anything else fails closed rather than being misrun or skipped. The
-  excluded commands are data, compared whole. An empty or all-non-blocking step
-  list blocks.
-- A second push check never starts while one runs (human ruling 2026-09-29,
-  "Single-run lock (Recommended)"). As design choices within the ruling: the
-  lock is one file per user, named with the user's id, in the OS temp directory,
-  created exclusively, holding the hook's process id and its child's
-  process-group id, and taken over only when neither still runs — so a killed
-  hook's orphaned child still holds it, except in the moment between the child's
-  start and its group being recorded.
+- The fallback's steps are read from the working tree's workflow at each push,
+  so there is one list; the dry run instead runs the workflow as committed at
+  HEAD. The reader reads the dry run's job only: its steps through an
+  allow-list, and the workflow and the job around them through a deny-list. The
+  allow-list: plain one-line commands, run without a shell,
+  `continue-on-error: true` as the only key under a run step, `with:` as the
+  only key under a skipped `uses:` step, whose `uses:` line may end in a
+  comment, and no `name:` on any step; any other step form fails closed rather
+  than being misrun or skipped. The deny-list: no `env:` or `defaults:` on the
+  workflow or the job, and no `if:`, `container:`, `services:` or `strategy:` on
+  the job, the keys that would change what an allow-listed command does on the
+  host (a design choice; `runs-on:` is read past because the fallback runs on
+  the host whatever it names); every other workflow or job key (all but `jobs:`
+  and `steps:`), `name:`, `on:`, `runs-on:` and `permissions:` among them, is
+  read past with its keys unread. A line the reader reads past — a comment line
+  wherever it stands, or any line inside a read-past key or a `with:` block — is
+  read past whole, a trailing comment included; a trailing comment on a line the
+  reader interprets (`jobs:`, the job, `steps:`, a `run:` line, or a key
+  directly under a step) fails closed, a `uses:` line excepted (a line read past
+  never changes what runs, and a line the reader interprets is read exactly, so
+  no comment can pass for part of it). The excluded commands are data, compared
+  whole. An empty or all-non-blocking step list blocks.
+- A second push check never starts while one runs. The lock is one file per
+  user, named with the user's id, in the OS temp directory, created exclusively,
+  holding the hook's process id and its child's process-group id, and taken over
+  only when neither still runs — so a killed hook's orphaned child still holds
+  it, except in the moment between the child's start and its group being
+  recorded.
 - Every child runs detached, in its own process group, so the hook alone decides
   when a child is interrupted: one SIGINT per child, whatever reached the hook.
-  The entry holds the interrupt, time-limit and lock state — the § 8 low-level
-  exception in DEV.md, marked in its header — and, after each synchronous phase
-  and before any exit decision, yields as the dry run's entry does (two
-  immediate turns, measured there) and re-checks; each entry's WHY comment names
-  the other, so the two copies are changed together.
+  The entry holds the interrupt, time-limit and lock state — the low-level
+  exception of
+  [`conventions` § 8. No Mutable Closures](../.claude/skills/conventions/codebase-conventions.md#8-no-mutable-closures),
+  marked in its header — and, after each synchronous phase and before any exit
+  decision, yields as the dry run's entry does (two immediate turns, measured
+  there) and re-checks; each entry's WHY comment names the other, so the two
+  copies are changed together.
 - The hook's own banner names only what runs; the dry run names the commit it
   checks in its own banner.
 - Stated restrictions: a child that ignores its SIGINT holds the push open, past
@@ -762,7 +1098,403 @@ Any exit but 0 makes git abort the push without sending anything.
 - Which `node` runs the hook — the pusher's `PATH`, and husky's own start-up
   file (README § Pre-push hook › Running).
 - Editing ci.yml — the workflow is its own source of truth.
-- Keeping the SSH connection alive through the push check (human ruling
-  2026-09-29, "Accept, measure live").
+- Keeping the SSH connection alive through the push check.
 - Remembering an outcome between pushes: every push is checked afresh.
 - When the hook runs — husky's registration of `.husky/pre-push`.
+
+## Merge check
+
+Bounded context: whether a branch is ready to be merged into its base — judged
+from what git says of HEAD, the base and the worktree, and from the `validate`
+job's blocking steps run on the worktree — never the merge itself. Ubiquitous
+language and boundary live in
+[README.md § Merge check](./README.md#merge-check); typedefs live in
+`lib/check-merge/types.mjs`, and the merge steps, data, in
+`lib/check-merge/merge-steps.mjs`. The merge steps are typed as the pre-push
+hook's fallback steps, and their outcomes are judged by the hook's
+`lib/pre-push/judge-fallback.mjs`; the hook's excluded commands, which the merge
+steps leave out, are its `lib/pre-push/hook-settings.mjs`. Every line printed
+passes through the escape step, `lib/shared/escape-text.mjs`
+([§ Shared leaves](#shared-leaves)), one way.
+
+### Phases
+
+The entry catches every error it did not expect and exits 2.
+
+1. **Read** — pure: the arguments become the base's name, or the invocation
+   refusal with its fix — anything but one argument that does not start with `-`
+   — exit 3, before git is asked anything.
+2. **Inspect** — the entry reads `git rev-parse --local-env-vars` and builds the
+   isolated git environment every later git call and merge step runs in, then
+   reads, at the worktree's top level: HEAD's branch as its full ref, or that it
+   is detached; HEAD's commit; the base's tip, as the exact ref
+   `refs/heads/<base>` and nothing else; whether the base is inside the branch
+   and whether the branch is merged, by two ancestry questions; and the
+   worktree's status, every untracked file listed, whose records become, pure,
+   the paths the worktree holds uncommitted. These are the merge facts. A git
+   call that fails fails closed, exit 2.
+3. **Judge** — pure: the merge facts become the merge judgement. Every refusal
+   that applies is printed with its fix, exit 3.
+4. **Run steps** — the banner, then each merge step in order, on the worktree,
+   with `CI=true`, its output streaming through, stopping after the first that
+   fails. Nothing runs through a shell.
+5. **Judge steps** — pure, by the pre-push hook's fallback judgement: the step
+   outcomes become the fallback outcome, its summary printed; `1` exits 1.
+6. **Re-inspect** — the merge facts are read again, as in Inspect.
+7. **Judge again** — pure: the new facts are judged against the expected tips —
+   the branch, HEAD's commit and the base's tip read before the steps; a branch
+   or a tip that moved, or a path left uncommitted, is refused, exit 3.
+8. **Report** — the verdict, ready, with the expected tips and the merge command
+   for the merging agent to run in the base's worktree, the merging branch named
+   by its full ref, `refs/heads/<name>`, single-quoted for a POSIX shell,
+   exit 0.
+
+### Data flow
+
+```mermaid
+flowchart TD
+    A[arguments] -->|parse, pure| I{invocation result}
+    I -->|not one base name| X3[refused, exit 3]
+    I -->|base name; plumbing and status, isolated git env| F[merge facts: HEAD's branch and commit, the base's tip, inside and merged, uncommitted paths]
+    F -->|a git call failed| X2[could not run, exit 2]
+    F -->|judge, pure| J{merge judgement}
+    J -->|refusals| X3
+    J -->|ready| E[expected tips]
+    E -->|run the merge steps in order on the worktree, CI=true; stop at the first failure| O[step outcomes]
+    O -->|judge as the pre-push fallback's, pure| W{fallback outcome}
+    W -->|1| X1[a merge step failed, exit 1]
+    W -->|0: read the merge facts again| F2[merge facts, read again]
+    F2 -->|a git call failed| X2
+    F2 -->|judge against the expected tips, pure| K{merge judgement}
+    E -.->|branch, HEAD's commit and the base's tip| K
+    K -->|refusals: moved, or unclean| X3
+    K -->|ready| Y[ready: the expected tips and the quoted merge command printed, exit 0]
+```
+
+Every line printed passes through the escape step. The diagram draws the data
+path only.
+
+### Constraints
+
+- Read-only toward git: no merge, commit, stage, fetch, ref or index write, and
+  `git status` runs without its optional lock. Every git call runs with
+  `--no-replace-objects` and `-c core.fsmonitor=false`, at the worktree's top
+  level, and, with every merge step, without the variables
+  `git rev-parse --local-env-vars` lists, reusing the CI dry run's
+  `lib/ci-act/isolate-git-environment.mjs` one way, as the pre-push hook does.
+- The base is a local branch, looked up as the exact ref `refs/heads/<base>` and
+  nowhere else — never through revision syntax (`~`, `^`, `:`, `@{`), a glob or
+  a prefix match, which would judge another commit, or another branch, as the
+  base — so a remote-tracking ref, a tag or an object name of the same spelling
+  is never judged in its place. HEAD's branch is read as its full ref and
+  compared as one, so a tag sharing its name never shortens it.
+- The merge steps are data, run by argv without a shell, in their listed order;
+  their list holds the `validate` job's run steps less the hook's excluded
+  commands and the one step it lets fail, and a test reads that job and the
+  excluded commands so the three change together.
+- A branch name reaches only git's argv and the printed lines: escaped as every
+  line is, and, in the merge command, single-quoted for a POSIX shell, since git
+  accepts names that a shell would run.
+- The step outcomes' judgement is the pre-push hook's (`lib/pre-push/` is read
+  one way; nothing there reads from here): a step passes on exit status `0` with
+  no signal, a step after a failure is not run, and no step at all blocks.
+- The clean-tree refusal makes the steps' tree HEAD's tree plus ignored files;
+  the inside refusal makes HEAD's tree the merge's. The re-inspection holds both
+  across the minutes the steps take.
+- Exit codes keep the pre-push hook's split: 1 a step failed, 2 the check could
+  not run, 3 refused. Exit status is set, never forced, so output drains.
+- Synchronous; no signal handlers, run lock or time limit — a stated limit. Its
+  code, its merge steps' list and the scripts they run are the branch's own, and
+  its packages are the worktree's `node_modules/`, never an install of the
+  branch's lockfile — stated limits (README § Merge check › Boundary).
+
+### Out of scope
+
+- Merging — the merging agent's, behind the git policy's gate (this check's
+  ready verdict and one fresh review of the merged state); pushing — the
+  human's; removing the branch or its worktree afterwards — an agent worktree by
+  the remove command of [§ Agent worktrees](#agent-worktrees), the branch under
+  the git policy and the human's hooks.
+- The base's worktree, where the merge runs, and anything a peer holds there.
+- ci.yml's non-blocking lint step, the `gauge-node-20` job, the browser test
+  project, and deploy.
+- Installing dependencies or making the worktree's `node_modules/` — the make
+  command's ([§ Agent worktrees](#agent-worktrees)).
+- Editing ci.yml — the workflow is its own source of truth.
+
+## Agent worktrees
+
+Bounded context: making an agent worktree under the shared tree's `.worktrees/`
+and removing it once its branch has merged — never the merge, the push or the
+branch's deletion. Ubiquitous language and boundary live in
+[README.md § Agent worktrees](./README.md#agent-worktrees); typedefs live in
+`lib/worktree/types.mjs`. Git calls run in the merge check's isolated
+environment, from the CI dry run's `lib/ci-act/isolate-git-environment.mjs`, one
+way; every line printed passes through the escape step,
+`lib/shared/escape-text.mjs` ([§ Shared leaves](#shared-leaves)), one way; the
+remove command's uncommitted paths are read through the merge check's
+`lib/check-merge/parse-status-paths.mjs`, one way.
+
+### Phases
+
+Each entry catches every error it did not expect and exits 2.
+
+1. **Read** — pure, shared: the arguments become a branch name, or the
+   invocation or bad-name refusal, exit 3
+   (`lib/worktree/parse-worktree-arguments.mjs`).
+2. **Inspect** — the entry reads, at the shared tree's top level: whether
+   `git check-ref-format --branch` prints the name back unchanged; HEAD's branch
+   as its full ref and its tip. Make adds the rule ignoring
+   `.worktrees/<branch>` and its source file, whether the branch and the path
+   exist, the shared install's entry names, and whether
+   `.claude/settings.local.json` lists the governance exclude — the make facts.
+   Remove adds the worktree registered at `.worktrees/<branch>`, read from
+   `git worktree list --porcelain -z` — its branch and whether git has it locked
+   (`lib/worktree/read-registered-worktree.mjs`, pure); whether its folder
+   exists, from the file system; its uncommitted paths, by `git status` run in
+   it where it is registered and its folder exists; and whether the branch is
+   merged into the base — the remove facts. A git call that fails fails closed,
+   exit 2.
+3. **Judge** — pure: the facts become every refusal that applies, exit 3, or
+   ready with its notices (`lib/worktree/judge-make-facts.mjs`,
+   `lib/worktree/judge-remove-facts.mjs`).
+4. **Make** — `git worktree add` of the new branch from the tip read at Inspect,
+   with no upstream; then the link plan, pure
+   (`lib/worktree/plan-module-links.mjs`), and the folder of links it gives.
+   **Remove** — `git worktree remove` of the path, without `--force`. A failure
+   part-way is exit 2.
+5. **Report** — made, with the path, the branch, the base, its tip and any
+   notice; or removed, with the path and the branch left; exit 0.
+
+### Data flow
+
+```mermaid
+flowchart TD
+    A[arguments] -->|parse, pure| I{invocation result}
+    I -->|not a branch name| X3[refused, exit 3]
+    I -->|branch name; plumbing, status, listings, isolated git env| F[make facts or remove facts]
+    F -->|a git call failed| X2[could not run, exit 2]
+    F -->|judge, pure| J{judgement}
+    J -->|refusals| X3
+    J -->|make: ready; git worktree add from the tip| W[agent worktree, no links]
+    W -->|the shared install's names, plan, pure| P[link plan: linked, copied, left out]
+    P -->|links made| L[agent worktree with its folder of links]
+    J -->|remove: ready; git worktree remove, no --force| G[registration and folder gone, branch left]
+    J -.->|git worktree add failed| X2
+    P -.->|a link failed| X2
+    J -.->|git refused the removal| X2
+    L -->|report| Y[made: path, branch, base, tip, notices, exit 0]
+    G -->|report| Z[removed: path, branch left, exit 0]
+```
+
+Every line printed passes through the escape step. The diagram draws the data
+path only.
+
+### Constraints
+
+- The only writes are the new branch's ref, git's worktree record in the common
+  git directory, and `.worktrees/<branch>/` — git's checkout and the folder of
+  links — with `.worktrees/` itself where git makes it; removal goes through git
+  alone. No delete of the entries' own, no `--force`, no `git branch`
+  subcommand, no install — each pinned by a test, because the global hooks judge
+  the `npm run` line, never the git calls inside it.
+- Every refusal is judged before the first write, so a refused command writes
+  nothing.
+- Links are never followed: git's removal deletes a link without following it, a
+  linked `.bin` included [measured 2026-11-05, git 2.50.1], and a process test
+  with decoy targets pins it at the installed version.
+- The base is the shared tree's HEAD branch as a full ref and its tip as read,
+  never a remote-tracking ref; a name is the README's branch name — a fixed
+  character set, not one of git's own names (README), then git's own check.
+- A branch name reaches only git's argv and standard input, and the printed
+  lines: escaped as every line is, and the path single-quoted for a POSIX shell.
+- Exit codes keep the house split: 2 could not run or stopped part-way, 3
+  refused; set, never forced, so output drains.
+- Synchronous; no signal handlers, lock or time limit — stated limits.
+
+### Out of scope
+
+- Merging, pushing and deleting the branch — the git policy's and the human's
+  hooks'; which agent runs either command — the git policy's (each session its
+  own worktree).
+- The governance exclude itself — the human's line in
+  `.claude/settings.local.json`; make only reports whether it is there.
+- Installing the branch's dependencies, and any worktree outside `.worktrees/`.
+
+## Push coverage check
+
+Bounded context: which commits a push would carry that the human must see,
+judged from the settings lines of the bodies in the push and, at
+`security: off`, from the per-commit security trigger — never whether a change
+is harmful. Ubiquitous language and boundary live in
+[README.md § Push coverage check](./README.md#push-coverage-check); typedefs
+live in `lib/pre-push/types.mjs`, beside the pre-push hook's, and the cleaned
+message's in `lib/settings-line/types.mjs`. It reads a message through
+`lib/settings-line/clean-message.mjs` and
+`lib/settings-line/find-settings-line.mjs`, and a commit change through the
+security trigger's `lib/security-trigger/read-change.mjs` and
+`lib/security-trigger/judge-trigger.mjs`, one way; it builds its git environment
+with the CI dry run's `lib/ci-act/isolate-git-environment.mjs`, and every line
+printed passes through the escape step, `lib/shared/escape-text.mjs`
+([§ Shared leaves](#shared-leaves)), both one way.
+
+### Phases
+
+1. **Arguments** — any argument is refused, exit 1.
+2. **Inspect** — the entry reads `git rev-parse --local-env-vars` and builds the
+   isolated git environment every later git call runs in, the trigger's
+   included; then the branch, as its full ref (a detached HEAD fails closed);
+   its upstream, as a full ref from the branch's configuration, or
+   `refs/remotes/origin/main` where it has none; the base's commit and HEAD's
+   commit, each read once to its object name (a configured upstream that names
+   no commit fails closed, never falls back); and the range between the two
+   object names. A git call that fails fails closed, exit 1.
+3. **Read commits** — each commit of the range, from the object store, whole; a
+   commit that cannot be read fails closed, exit 1. Pure: its parents and its
+   raw message; the message cleaned; its settings lines counted and the first
+   one read for its level — the commit facts.
+4. **Trigger** — for each commit at `off` that is not a merge, the trigger's
+   reading and judgement of its commit change, in process; a reading that throws
+   is recorded with its cause, never as not fired.
+5. **Judge** — pure: the commit facts become each commit's status and why —
+   unlisted, listed or owed — and the counts.
+6. **Report** — pure: the base, HEAD's commit and the counts, then the listed
+   commits grouped by why and the owed ones, then the result line, every line
+   opening with the check's own words and passing through the escape step; exit
+   3 when any commit is listed or owed, 0 otherwise — from the statuses, never
+   from the printed text.
+
+### Data flow
+
+```mermaid
+flowchart TD
+    A[arguments] -->|any| X1[could not finish, cause printed escaped, exit 1]
+    A -->|none: symbolic-ref, for-each-ref, rev-parse, isolated git env| B[branch, base's full ref, base's and HEAD's commits]
+    B -->|detached, an upstream naming no commit, or a git call failed| X1
+    B -->|rev-list over the two commits| R[the range's commits]
+    R -->|cat-file each, whole| O[commit objects]
+    O -->|a commit unreadable| X1
+    O -->|parse, clean, count settings lines, pure| C[commit facts without the trigger]
+    C -->|at off, not a merge: the trigger's reading and judgement, in process| T[trigger result, or its cause]
+    C -->|judge, pure| J[each commit's status and why; counts]
+    T -->|joined to its commit| J
+    J -->|report, escape, pure| L[header, listed and owed commits, result line]
+    L -->|any listed or owed| Y[exit 3]
+    L -->|none| Z[exit 0]
+```
+
+The diagram draws the data path only.
+
+### Constraints
+
+- Writes nothing, and reads git only through plumbing; every git call runs by
+  argument list, never through a shell, with `--no-replace-objects` and
+  `-c core.fsmonitor=false`, without the variables
+  `git rev-parse --local-env-vars` lists. A commit's message comes from
+  `cat-file`, never `git log` or `git show`, so no configured signature check
+  starts. The branch, the upstream and the base are read as full refs and turned
+  into object names once, so a tag or local branch spelled like the base never
+  stands in for it.
+- A settings line is found by importing
+  `lib/settings-line/find-settings-line.mjs`; the count of settings lines, the
+  retired key and the level are read by `lib/pre-push/read-commit-dials.mjs`.
+- The trigger runs in process for each commit at `off` that is not a merge —
+  which the trigger refuses — so the judgement stays one pure step; a root
+  commit is read against the empty tree.
+- The statuses follow the skill's rule with its readings: a merge commit, no
+  settings line, more than one, a retired key or no level is listed; at `off`
+  the trigger decides; at `diff` or `trace` a commit is owed, since its security
+  review is recorded outside the repository — or, for a commit made before
+  `9487853f`, in its own body, read by hand.
+- Untrusted text — subjects and reasons — reaches only the printed lines: each
+  escaped, a subject cut to its first line and 200 characters, a fired commit's
+  reasons cut to five, and every line opened with the check's own words.
+- Exit codes keep the security trigger's split: 3 is a result for the human, 1
+  that the check could not finish. Exit status is set, never forced, so output
+  drains.
+
+### Out of scope
+
+- Running the security reviews a commit is owed, and deciding what the human
+  does with a listed one.
+- Pushing — the human's ([AGENTS.md § Git Policy](../AGENTS.md#git-policy));
+  fetching, which refreshes a remote-tracking base — an agent's or the human's,
+  as that policy allows, before the check runs; and choosing a base other than
+  the rule's own — no one's, since the check takes no argument.
+- A session's plan kept outside the repository — its SHA list and its ledger of
+  security reviews.
+- When it runs: an agent runs it by hand before a push; no git hook runs it.
+
+## Context gauge
+
+Bounded context: how large the main session's context is, read from its
+transcript each time a prompt is submitted, and whether that is at or past the
+bound — never whether or when the session hands off. Ubiquitous language,
+boundary and stated limits live in
+[README.md § Context gauge](./README.md#context-gauge); typedefs live in
+`lib/context-gauge/types.mjs`, and what it pins in
+`lib/context-gauge/gauge-settings.mjs`. It imports nothing from another context,
+and nothing imports it.
+
+### Phases
+
+1. **Read** — the thin entry reads stdin whole;
+   `lib/context-gauge/read-payload.mjs` (pure) turns it into the transcript
+   path, or none. The entry then reads the transcript's tail — its last
+   `tailBytes`, or all of it — and whether the tail starts at the file's first
+   byte. No path, no file, or a read that fails is silence.
+2. **Measure** — `lib/context-gauge/read-context-size.mjs` (pure): the tail's
+   last qualifying line's context size, or none — where the tail holds no
+   qualifying line, or a compact boundary follows the last one.
+3. **Render** — `lib/context-gauge/render-notice.mjs` (pure): the handoff notice
+   at or past the bound, none below it.
+4. **Print** — the entry writes the notice and a newline to stdout, or nothing,
+   and exits 0.
+
+### Data flow
+
+```mermaid
+flowchart TD
+    I[payload on stdin] -->|read-payload, pure| P[transcript path]
+    I -->|not JSON, or no transcript_path| S[silence, exit 0]
+    P -->|stat, read the last tailBytes| T[tail and whether it starts the file]
+    P -->|no file, or the read fails| S
+    T -->|read-context-size, pure| C[context size]
+    T -->|no qualifying line, or a compact boundary after it| S
+    C -->|render-notice with the bound, pure| N[handoff notice]
+    C -->|below the bound| S
+    N -->|stdout, exit 0| M[the model's context, from this turn on]
+```
+
+The diagram draws the data path only.
+
+### Constraints
+
+- Fails open: every path ends in exit 0, an error the entry did not expect
+  included. It never exits 2, which blocks the prompt.
+- Writes nothing and keeps no state between runs: one run reads one payload and
+  one tail, so a notice repeats on every prompt at or past the bound.
+- Reads at most `tailBytes` of the transcript, whatever its size; a tail that
+  does not start the file may begin mid-line, and that first line is never read
+  as a qualifying line.
+- Untrusted text — the payload, the transcript — never reaches the output: the
+  notice holds the context size, formatted by the renderer, and fixed text only.
+- The three pure steps take strings, numbers and the `Tail` typedef and return a
+  value or `null`, so every fail-open branch but the entry's I/O is tested
+  without a process.
+
+### Out of scope
+
+- Registering the hook in `.claude/settings.json`
+  ([README.md § Context gauge](./README.md#context-gauge), its Running) — a
+  change to that file is the human's, or made on the human's leave — and its
+  live fire.
+- Blocking a prompt, compacting, or handing off: the notice only informs the
+  agent, which hands off by
+  [the `handoff` skill](../.claude/skills/handoff/SKILL.md).
+- Windows under 1M, where the context compacts before the bound; a subagent's
+  context, whose prompts fire no UserPromptSubmit (a reading, not measured
+  directly).
+- Snapshots before a compaction and their restore after it — neither is built: a
+  SessionStart `compact` echo, registered in `.claude/settings.json`, re-points
+  the agent at its plan's RESUMPTION POINT.

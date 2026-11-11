@@ -16,33 +16,31 @@ A subdirectory of [`lenses/lib/`](../../../../lenses/lib/README.md), so that
 region's three standing rules bind.
 
 - **Cross-lens** — satisfied **prospectively**. Nine Scheme lenses will consume
-  it, against the roster set by (human ruling 2026-09-18); at this increment
-  none of them exists yet. The parent's contents list names this directory and
-  says the same.
+  it, against a roster of nine; while none of them exists yet, the parent's
+  contents list names this directory and says the same.
 - **React-free** — holds in full. No JSX, no hooks, no `ComponentType`, not even
   as a type. The drawings live next door in `scheme-drawings/`, which holds JSX
-  under a scoped exemption **now recorded in the parent README** (human ruling
-  2026-09-18). That exemption is to that subtree and does not reach here.
+  under a scoped exemption **recorded in the parent README**. That exemption is
+  to that subtree and does not reach here.
 - **Leaf-level** — holds. The parent's wording is _"nothing here may import from
   embody, the orchestrator, or any lens"_, which governs **import direction**: a
   leaf in the dependency graph. Every module here imports downward and sideways
   into nothing. A directory occupies that position exactly as well as a file
   does, and nesting is the house pattern — `orchestrate/lib/`, `evaluators/lib/`
-  and `lenses/lib/` are all nested `lib/` directories under a region. ⚠ **An
-  earlier draft read "leaf-level" as _flat files rather than a directory_** and
-  asked for a human ruling on the grouping. That reading does not survive the
-  sentence, and no ruling is owed. Recorded rather than deleted, because the
-  draft's ask was put to the human and this is the answer.
+  and `lenses/lib/` are all nested `lib/` directories under a region. ⚠
+  **"Leaf-level" is not _flat files rather than a directory_**: that reading
+  does not survive the sentence, which governs import direction, so a grouping
+  directory needs no exception.
 
-Reproducible blanking and shuffling is **not** here: it knows no language, so it
-sits flat beside this directory as
-[`../../../../lenses/lib/seeded-random.ts`](../../../../lenses/lib/seeded-random.ts).
+Reproducible blanking and shuffling is **not** here: it knows no language and no
+lens, so it sits on the package's own shelf as
+[`../../../../lib/utils/seeded-random.ts`](../../../../lib/utils/seeded-random.ts).
 
 Consumes [`lib/scheming/skimming/`](../skimming/README.md) for both shapes of a
 source, and `lib/scheming/lib/lexing/` for `scan`. That second import crosses
 into a sub-tier which documents itself as closed to outsiders and which no
-linter protects; it is made **under a human ruling recorded there**
-(2026-09-18), with its reason and its cost.
+linter protects; it is made **under an exception recorded there**, with its
+reason and its cost.
 
 ## Why this exists, and why it is a directory
 
@@ -78,7 +76,8 @@ no synonyms for them.
 
 ⚠ **Aligned to `lib/scheming/` upstream wherever a word is already taken.** A
 term this module named differently from the region it consumes would be a
-defect, and three were caught at AR-1: _projection_, _shape_ and _refusal_.
+defect; _projection_, _shape_ and _refusal_ are the three words it has had to
+realign.
 
 | term               | means                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -94,7 +93,7 @@ defect, and three were caught at AR-1: _projection_, _shape_ and _refusal_.
 | **shape**          | one of **two** answers about the same source: **elements** (n-ary arrays) or **cons** (pairs). Upstream's word — a _projection_ there is a whole member directory, and `skimming/` is one, _"in two shapes"_                                                                                                                                                                                                                                                                                                                                                |
 | **crossing**       | translating a path from one shape's grammar into the other's                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | **decline**        | a crossing that returns nothing rather than a wrong node. A result, not a fault. ⚠ **Not called a refusal:** upstream states _"failure and refusal are one concept, not two"_, and the lens region uses _refusal_ for a lens's applicability gate                                                                                                                                                                                                                                                                                                           |
-| **drawing**        | one picture of one tree. This module's word for what the bench called a _view_ and what will live in `scheme-drawings/`. ⚠ The lens region uses **view** for what a whole lens renders, so that word is avoided here. The sibling directory was renamed from `scheme-views/` to `scheme-drawings/` for that reason (human ruling 2026-09-19), and its types are `Drawing`/`DrawingProperties` — so the word means one thing across the whole region                                                                                                         |
+| **drawing**        | one picture of one tree. This module's word for what the bench called a _view_ and what will live in `scheme-drawings/`. ⚠ The lens region uses **view** for what a whole lens renders, so that word is avoided here. The sibling directory was renamed from `scheme-views/` to `scheme-drawings/` for that reason, and its types are `Drawing`/`DrawingProperties` — so the word means one thing across the whole region                                                                                                                                   |
 | **skeleton**       | a drawing derived from the **tree alone** — no spans, no source, not for text and not for geometry or weight                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | **synthetic tree** | a tree nobody typed: one an exercise generated, or a learner half-built. It has no source and no spans, so it cannot be lexed and cannot be weighed by characters. Anything derived from real source is a **tell** it cannot have                                                                                                                                                                                                                                                                                                                           |
 | **blank**          | a slot standing in for a hidden sexp. Its **width is an answer**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

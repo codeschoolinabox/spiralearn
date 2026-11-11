@@ -1,31 +1,50 @@
 # AI Agent Context
 
-This file provides specific context for AI assistants working with this
-repository (spiralearn / `@codeschoolinabox/spiralearn`).
+Governance for every agent and tool working in this repository (spiralearn /
+`@codeschoolinabox/spiralearn`) — a Claude Code session and the subagents it
+spawns, Cursor, Copilot and other CLI agents alike. It states each rule once and
+points at the skill or the `DEV.md` section that carries the rest: the
+[rule-to-skill index](#where-each-rule-lives) below. `CLAUDE.md` imports this
+file through an `@` import, so it loads at a session's launch, and it reaches a
+session's `reviewer` and `tdd-worker` spawns too. A spawn carries the
+`CLAUDE.md` and `AGENTS.md` text its session held at launch, refreshed by the
+human's `/compact` for an `AGENTS.md` change. A brief or a review prompt
+therefore does not tell a registered spawn (a `reviewer`, a `tdd-worker`) to
+read this file — except in a session that changed `CLAUDE.md` since it launched,
+or `AGENTS.md` since it launched or the human's last `/compact`, whose spawns
+hold the older text: there the brief or prompt names the working-tree
+`AGENTS.md` to read. In a session working in its own agent worktree `<wt>`
+([§ Git Policy](#git-policy)), whose spawns load the shared tree's copies, the
+trigger is any governance file the branch changed — `AGENTS.md`, a skill, an
+agent definition, `DEV.md` — even where `CLAUDE.md` and `AGENTS.md` are
+unchanged: the brief or prompt names each at `<wt>/<file>` and says that the
+named text binds over the shared tree's copy, loaded at launch or read there.
+The other remedies (the human's `/compact`, a fresh session), why only naming
+the file carries a branch's own edit, and how the dispatcher knows which files
+the branch changed are in
+[the `fanout` skill § 3](./.claude/skills/fanout/SKILL.md#3-every-brief-is-a-cold-start).
+[`DEV.md`](./DEV.md) is the canonical reference for Fake It, sub-model dispatch
+and linting, read by section on demand. `HUMANS.md` is the human collaborator's
+manual; it contains no agent instructions.
+
+"Orchestrator" here is a _session role_: whichever session is currently fanning
+work out to worker subagents, which any agent can occupy for a small fan-out,
+and unrelated to this codebase's `orchestrate/` product module.
 
 - [Non-Negotiable Invariants](#non-negotiable-invariants)
-- [Session Start Protocol](#session-start-protocol)
+- [Session Start](#session-start)
 - [Project Overview](#project-overview)
-- [Key Technical Context](#key-technical-context)
-  - [Architecture](#architecture)
-  - [Critical Conventions](#critical-conventions) (→ DEV.md)
-  - [Readability Patterns](#readability-patterns) (→
-    DEV-READABILITY-PATTERNS.md)
-  - [Documentation Convention](#documentation-convention) (→ DEV.md)
-  - [Type System](#type-system)
-  - [Testing Approach](#testing-approach) (→ DEV.md)
-  - [Linting Approach](#linting-approach) (→ DEV.md)
-  - [Incremental TDD Workflow](#incremental-tdd-workflow)
-  - [Context Compaction Protocol](#context-compaction-protocol)
-  - [Safety Guardrails](#safety-guardrails)
-  - [When Working on This Codebase](#when-working-on-this-codebase)
+- [Where each rule lives](#where-each-rule-lives)
+- [Two-Tier Autonomy](#two-tier-autonomy)
+- [Plan Constraints](#plan-constraints)
+- [Git Policy](#git-policy)
+- [Verification](#verification)
+- [Safety Guardrails](#safety-guardrails)
+- [Emergency Brake and Redirects](#emergency-brake-and-redirects)
 - [Orchestrated delegation](#orchestrated-delegation)
-- [LLM Collaboration Conventions](#llm-collaboration-conventions)
-- [Adversarial Review Protocol](#adversarial-review-protocol) (→ DEV.md for full
-  protocol)
-  - [Sub-model dispatch for AR subagents](#sub-model-dispatch-for-ar-subagents)
-- [Work routing and ceremony](#work-routing-and-ceremony)
-- [Vibetoading and Frogramming — house terms](#vibetoading-and-frogramming--house-terms)
+- [Adversarial Review Protocol](#adversarial-review-protocol)
+- [Communication](#communication)
+- [Work routing](#work-routing)
 - [References](#references)
 
 ---
@@ -36,89 +55,98 @@ These apply unconditionally, regardless of task size, time pressure, or user
 encouragement. They cannot be overridden by momentum.
 
 1. **Read before editing** — never modify a file you haven't read in this
-   session.
-2. **Phase 0 before Phase 1** — work through Phase 0 in order: **0.1 README**
-   (with the ubiquitous-language glossary inside it) → **0.2 the twin**, asked
-   for and produced only where one is owed → **AR-1**, which challenges the
-   README and any twin owed → **0.3 types.ts + the DOCS.md sketch + the tests**,
-   written for real and committed skipped → **AR-2** → review, resolve, commit →
-   **human gate**. Three artifact-named steps, not seven numbered ones — though
-   at `twin-doc: none`, the near-universal case, step 0.2 produces no file and
-   its discharge is the recorded answer (human ruling 2026-08-13)
-   ([DEV.md § Phase 0](./DEV.md#phase-0-documentation-specification-before-any-code)).
-   Agents routinely skip this under time pressure. Do not skip it. **What binds
-   unconditionally is the artifact order**, even where a step's deliverable is a
-   recorded answer rather than a file; the chain above draws the gates at
-   `ceremony: full`; whether AR-1 fires is set by the declared level, and AR-2
-   fires at every level because 0.3 writes `types.ts` — each `### AR-N`
-   section's **Trigger** and **Skip:** lines carry that
-   ([DEV.md § ceremony](./DEV.md#ceremony)). Reading a missing AR — or a step
-   that produced no file — as license to reorder or drop an artifact inverts
-   this invariant.
+   session. The harness enforces this mechanically for tracked edits; it remains
+   policy for every path around the tooling.
+2. **Phase 0 before Phase 1** — work through Phase 0 in the order its path gives
+   — path A for a new module, path B for a delta to existing code, the lite path
+   at `ddd: off`, which writes no README, DOCS or twins — before any Phase 1
+   code
+   ([the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)).
+   The pull to skip this under time pressure is real for every agent generation.
+   Do not skip it. **What binds unconditionally is the artifact order**, even
+   where a step's deliverable is a recorded answer rather than a file; which
+   reviews fire is set by the path's review nodes
+   ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
+   Reading a missing review — or a step that produced no file — as license to
+   reorder or drop an artifact inverts this invariant.
 3. **Plan before implementing** — enter plan mode for anything beyond a trivial
    fix. Exception: user explicitly says "skip plan mode."
-4. **One increment at a time** — complete Red → Green → Refactor → Lint before
+4. **One increment at a time** — a function with a Phase 0 suite is implemented
+   whole against it
+   ([the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)),
+   and a wave-batch worker holds its wave batch's functions open together, each
+   through its own gates
+   ([§ The wave batch](./.claude/skills/one-shot/SKILL.md#the-wave-batch)); a
+   change outside Phase 0 completes Red → Green → Refactor → Lint before
    starting the next behavior.
-5. **Atomic commits with clear messages** — commit autonomously after each
-   passing TDD cycle and after completing Phase 0 artifacts. Each commit
-   captures one behavior or milestone; never batch multiple increments. Message
-   format lives in [§ Git checkpoints](#git-checkpoints). No per-commit approval
-   prompt — announce each commit as it lands (SHA + message) so the human can
-   audit and revert; new commits only, so every checkpoint is droppable. Pushing
-   remains human-gated; the Phase-0 → Phase-1 human review gate is unchanged.
-   Under orchestrated fan-out
+5. **Atomic commits, announced** — commit autonomously after each passing TDD
+   cycle and after completing Phase 0 artifacts; one behavior or milestone per
+   commit, and a function with a Phase 0 suite committed once
+   ([the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)).
+   No per-commit approval prompt — announce each commit as it lands (SHA +
+   message) so the human can audit and revert; new commits only, so every
+   checkpoint is droppable. Pushing remains human-gated
+   ([§ Git Policy](#git-policy)). The Phase-0 human review gate fires as
+   [the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)
+   says. Under orchestrated fan-out
    ([§ Orchestrated delegation](#orchestrated-delegation)) each worker's commits
    are still announced individually for audit (full SHA + message); the
    orchestrator only orders the ledger per-subtree — presentation, not
-   aggregation — and the safe revert unit is the subtree.
-6. **Plans are execution checklists, not references** — every plan document must
-   explicitly list every required workflow step: Phase 0 DDD steps, AR trigger
-   points (AR-1 through AR-5), commit steps, and quality checks. "Follow
-   AGENTS.md" is not a plan step. Agents do not re-read AGENTS.md during
-   execution; if a step is not written in the plan, it will be skipped. Plans
-   must also include at least one **mermaid data-flow diagram** (or
-   sequence/state diagram, whichever fits) for any change touching multiple
-   modules or layers — ASCII art is not a substitute. The diagram should make
-   the before/after data path visually obvious so reviewers can verify the
-   architecture at a glance.
-7. **Stop at the emergency brake** — if scope creeps, tests fail unexpectedly,
-   or you catch yourself skipping workflow steps: stop and surface it.
+   aggregation — and the safe revert unit is the subtree. Message format in
+   [the `commit` skill](./.claude/skills/commit/SKILL.md#messages-and-bodies).
+6. **Plans are execution checklists, not references** — every plan document
+   explicitly lists every required workflow step: Phase 0 DDD steps, every
+   review node — with the checklists it adds outside Phase 0 — and the full
+   review, sandbox checkpoints, commit steps, and quality checks. "Follow
+   AGENTS.md" is not a plan step — an assumed-in-context rule is not a
+   substitute for an explicit step written where the work happens. Plans must
+   also include at least one **Mermaid data-flow diagram** (or sequence/state
+   diagram) for any code change crossing modules or layers — a hook's included —
+   or a config change crossing them, such as a CI job that runs the repository's
+   scripts, making the before/after data path visually obvious; a plan whose
+   changes are prose only — documentation or governance text — has no data path
+   to show and owes none, the human's rule.
+7. **Stop at the emergency brake** — the conditions in
+   [§ Emergency Brake](#emergency-brake-and-redirects) stop work immediately and
+   surface to the human.
 8. **No confident guessing** — when uncertain, say so and investigate rather
-   than confirming assumptions.
+   than confirming assumptions. Quantify certainty on technical claims.
 9. **Read whole files, never split** — when reviewing, auditing, or comparing
-   files, read each file end-to-end yourself. When spawning a subagent to review
-   a file, instruct it to read the whole file from start to finish, not a slice
-   or a summary. Partial reads miss fiddly details — broken markdown, typos,
-   orphan sentences, meta-comments, late-file divergences. Summaries compress
-   away exactly the anomalies an audit is looking for. This applies to every
-   file in the task, not "the important ones." If a file is too long to read in
-   one pass, paginate deliberately and cover every line; do not sample.
-10. **Always run a Plan-agent design pass in plan mode** — while in plan mode,
-    after exploration and before exiting to request approval, spawn a Plan
-    subagent to design and adversarially validate the approach. Never skip it
-    because the design feels tightly templated by existing patterns; the
-    independent pass catches honesty, scope, and architecture gaps the
-    implementing agent rationalizes away. Only the human can waive it.
-11. **Validate every handoff with a context-free agent** — before handing off at
+   files, read each file end-to-end yourself; if a file is too long for one
+   pass, paginate deliberately and cover every line. Instruct subagents to do
+   the same — never assign one agent lines 1–100 and another lines 100–200.
+   Summaries compress away exactly the anomalies an audit is looking for.
+10. **Always run a Plan-agent design pass in plan mode** — after exploration and
+    before exiting to request approval, spawn a Plan subagent to design and
+    adversarially validate the approach. Never skip it because the design feels
+    templated; the independent pass catches honesty, scope, and architecture
+    gaps the implementing agent rationalizes away. Only the human can waive it.
+11. **Invoke the machinery by name** — adversarial reviews run on the registered
+    `reviewer`, at the review nodes and the full review
+    ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
+    broad fan-out reads go to Explore subagents. Do not substitute in-context
+    self-review for either. Current-generation agents under-reach for subagents
+    by default; this line is the counterweight.
+12. **Validate every handoff with a context-free agent** — before handing off at
     any increment-cluster or phase boundary (and before any deliberate
     cold-start), spawn a fresh subagent with NO session context, give it the
     RESUMPTION POINT plus the launch/handoff prompt, and have it report whether
     it could orient and execute the next step and exactly where it would
     stumble. Apply its must-fix findings before the handoff is final. The author
     holds all the context the next agent lacks and is therefore structurally
-    blind to their own gaps — this is the same bias-correction the ARs apply to
-    code. **This step is routinely skipped — writing the handoff feels like
+    blind to their own gaps — this is the same bias-correction the reviews apply
+    to code. **This step is routinely skipped — writing the handoff feels like
     finishing, so the validation never runs. Do not skip it.** Only the human
     waives it. (Full protocol:
-    [§ Cold-start handoffs](#cold-start-handoffs-prefer-over-riding-compaction).)
-12. **Every repo-state claim in writing carries its source, except in commit
+    [the `handoff` skill § 3](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory).)
+13. **Every repo-state claim in writing carries its source, except in commit
     bodies and chat** — a statement about what a file says, what a command
     outputs, what was ruled, or what a subagent found is never made bare. It
     carries `[measured: <command run this session>]`,
     `[read: <file> § <heading> — "<quoted words>"]`, or
     `[relayed: <who said it>]`. **This fires regardless of felt certainty** — it
     exists for the confident repetition of something read once, relayed, or
-    remembered from a superseded state, the case the **No confident guessing**
+    remembered from a superseded state, the case the _No confident guessing_
     invariant does not reach. If you cannot produce the tag's evidence in one
     command, you do not have the claim. Full rule, including why a memory file
     is never `read` evidence:
@@ -128,517 +156,371 @@ encouragement. They cannot be overridden by momentum.
 
 ---
 
-## Session Start Protocol
+## Session Start
 
-Before writing any code, complete this checklist in order. Do not open an
-editor, create a file, or write a single line of code until every step is done.
+Before writing any code:
 
-- [ ] **Read this file** (AGENTS.md) — if you haven't in this session, read it
-      now
-- [ ] **Read the module README.md** — understand what this module does and where
-      it fits in this repository
-- [ ] **Read DOCS.md if it exists** — understand the architectural sketch and
-      any recorded design decisions before writing anything
-- [ ] **Read 1–2 existing similar files** — find existing functions that match
-      the scope of your task; read them fully to absorb patterns before writing
-- [ ] **Check the existing test files** — understand what is already tested and
-      at what level; don't duplicate coverage
-- [ ] **Restate the task in one sentence** — flag ambiguities before proceeding;
-      better to ask now than to build the wrong thing
-- [ ] **Enter plan mode** — unless this is a trivial fix or the user has said
-      "skip plan mode"
+- [ ] **Read the module README.md** — what this module does and where it fits
+- [ ] **Read DOCS.md if it exists** — the architectural sketch and recorded
+      design decisions
+- [ ] **Read 1–2 existing similar files end-to-end** — absorb the patterns
+      before writing
+- [ ] **Check the existing test files** — know what is covered and at what level
+- [ ] **Restate the task in one sentence** — flag ambiguities now, not after
+      building the wrong thing
+- [ ] **Enter plan mode** — unless trivial or the user said "skip plan mode"
+
+(This file reaches a session and its spawns through `CLAUDE.md`'s import;
+re-reading it mid-session is not required.)
 
 ---
 
 ## Project Overview
 
 See [README.md](./README.md) for what this repository contains and how it is
-organized.
+organized. Internal conventions and module boundaries live in
+[DEV.md](./DEV.md).
 
-> **⚠️ Plan Mode First:** Discuss changes with Claude in plan mode before
-> implementation. Exceptions: trivial fixes, user says "skip plan mode", or pure
-> research tasks. Plan mode prevents wasted effort from misunderstandings and
-> catches issues before code exists.
+## Where each rule lives
 
-## Key Technical Context
+Each rule lives in one place. Read the section the task names — never a whole
+skill when a section will do — and `DEV.md` only where a section you read cites
+it.
 
-### Architecture
+**The workflow** — for each piece of work, the section read first, the automated
+checks it runs and the review it gets:
 
-See [README.md § Architecture](./README.md#architecture) for an overview and
-[DEV.md](./DEV.md) for internal conventions and module boundaries.
+- **Write new code, or establish a module, contract or region.** Read first:
+  [the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)
+  — path A, or the lite path at `ddd: off` — then, for each function,
+  [the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster).
+  Checks: [the static gate](./.claude/skills/phase-0/SKILL.md#the-static-gate)
+  and the unit project against the baseline, and the pre-review sweep
+  ([`adversarial-review` § Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns))
+  — for a function's code, the cluster's steps 3 to 8; `check:security-trigger`
+  on every commit. Review: the Phase-0 node
+  ([`phase-0` § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)),
+  each slice's on paths A and B, and the cluster's step 9.
+- **Change existing code, or reshape a module, contract or region.** The same —
+  path B, or the lite path at `ddd: off`.
+- **Make a trivial fix or a correction.** Read first:
+  [DEV.md § Phase 1: TDD Implementation](./DEV.md#phase-1-tdd-implementation),
+  with its
+  [§ Sandbox Checkpoints](./DEV.md#sandbox-checkpoints--user-observable-features)
+  for a user-observable change. Checks: the static gate and the unit project,
+  and the pre-review sweep; `check:security-trigger`. Review:
+  [checklist 6](./.claude/skills/adversarial-review/checklists.md#6-docs-and-governance),
+  fresh, with the checklists its change owes
+  ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
+  a config-only commit gets this review alone.
+- **Edit docs, governance or prose.** Read first:
+  [the `lossless-editing` skill § Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary).
+  Checks: prettier, markdownlint and `check:governance -- --packet` (the
+  pre-review sweep), and `test:hooks` and `typecheck:scripts` where they apply
+  ([checklist 6](./.claude/skills/adversarial-review/checklists.md#6-docs-and-governance));
+  `check:security-trigger`. Review: checklist 6, fresh, with the checklists its
+  change owes.
+- **Move, split or rename.** Read first:
+  [the `lossless-editing` skill § Large-task discipline](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline).
+  Checks: the docs item's, the unit run, and the `--migration` lister. Review:
+  [checklist 7](./.claude/skills/adversarial-review/checklists.md#7-transport),
+  fresh — for a governance document, checklist 6, fresh, with checklist 7's
+  items
+  ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
+- **End the session.** Read first: [§ Git Policy](#git-policy)'s merging and
+  cleanup,
+  [`adversarial-review` § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
+  [the `handoff` skill](./.claude/skills/handoff/SKILL.md). Checks:
+  `check:merge` and `check:push-coverage`, where they apply. Review: the
+  [security review](./.claude/skills/adversarial-review/SKILL.md#security-review)
+  at its dial, then the full review; a handoff's
+  [checklist 5](./.claude/skills/adversarial-review/checklists.md#5-handoff).
 
-### Critical Conventions
+**Every other rule:**
 
-See [DEV.md § Codebase Conventions](./DEV.md#codebase-conventions) for the full
-conventions reference. Quick agent-facing summary of the rules that bite most
-often:
+| When you…                                    | Read                                                                                                                                                                                                                                                                                                                                                                                                   |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| write or review code or tests                | [the `conventions` skill](./.claude/skills/conventions/SKILL.md) — its [codebase-conventions.md](./.claude/skills/conventions/codebase-conventions.md), [testing.md](./.claude/skills/conventions/testing.md), [readability.md](./.claude/skills/conventions/readability.md) and [self-review.md](./.claude/skills/conventions/self-review.md)                                                         |
+| fan workers out                              | [the `fanout` skill](./.claude/skills/fanout/SKILL.md), with [§ Orchestrated delegation](#orchestrated-delegation) below                                                                                                                                                                                                                                                                               |
+| commit                                       | [the `commit` skill](./.claude/skills/commit/SKILL.md) — the pathspec form, the message and body, the settings line and its dials                                                                                                                                                                                                                                                                      |
+| spawn, run or resolve a review               | [the `adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md) — [§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes), [checklists.md](./.claude/skills/adversarial-review/checklists.md), [§ The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review), [§ Security review](./.claude/skills/adversarial-review/SKILL.md#security-review) |
+| hand off, or run a long session              | [the `handoff` skill](./.claude/skills/handoff/SKILL.md) — context discipline, cold-start handoffs, handoff agency                                                                                                                                                                                                                                                                                     |
+| work with Aran instrumentation               | [the `aran-weaving` skill](./.claude/skills/aran-weaving/SKILL.md)                                                                                                                                                                                                                                                                                                                                     |
+| lint or format, or run a per-file checkpoint | [DEV.md § Linting Conventions](./DEV.md#linting-conventions)                                                                                                                                                                                                                                                                                                                                           |
+| Fake It                                      | [DEV.md § Testing Strategy](./DEV.md#testing-strategy)                                                                                                                                                                                                                                                                                                                                                 |
+| write a claim about repo state               | [DEV.md § Sourced claims](./DEV.md#sourced-claims)                                                                                                                                                                                                                                                                                                                                                     |
+| decide what goes in docs, plans or handoffs  | [DEV.md § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs)                                                                                                                                                                                                                                                                                                   |
+| pick a model, or name a downgrade            | [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)                                                                                                                                                                                                                                                                                                                                             |
+| decide what kind of work a unit is           | [§ Work routing](#work-routing) below, and [DEV.md § Work routing and ceremony](./DEV.md#work-routing-and-ceremony)                                                                                                                                                                                                                                                                                    |
 
-- One default export per file (named-then-export); no barrel files; `.js`
-  extension always in imports
-- Named `function` declarations by default; arrows only for inline
-  single-expression callbacks
-- **Object-threading pattern** for pipeline functions: destructure inputs,
-  return `{ ...input, newData }` — no hidden state, composable stages
-- No `this` keyword; no mutable closures; no parameter reassignment
-- Default `= {}` on destructured object parameters
-- Verb-first naming; predicates prefixed with `is`/`has`/`can`/`should`
-- Prefer `type` over `interface`; types live in module `types.ts`
-- Throw on invalid input at boundaries; fail fast for critical errors
-- Deep freeze return values (`freezeInPlace` for own / `cloneAndFreeze` for
-  caller-provided)
+Two testing rules have no other home: in-file helpers are tested **through the
+public export**, never directly — helper-level tests would re-couple what the
+within-file extraction freedom decouples; and tests import from `vitest`
+explicitly, never through globals.
 
-### Readability Patterns
+## Two-Tier Autonomy
 
-Full guide with worked before/after examples:
-[DEV-READABILITY-PATTERNS.md](./DEV-READABILITY-PATTERNS.md)
-([DEV.md § 12. Readability Patterns](./DEV.md#12-readability-patterns) now just
-points here). Headline patterns: guard-first/happy-path-last, named intermediate
-values, ternary for value selection only, within-file helpers for readability
-(single-use OK), WHY comments for non-obvious JS semantics, numbered step
-comments for multi-phase functions, blank lines as paragraph breaks.
+The refactor boundary is mechanical, not judgment:
 
-### Documentation Convention
+- **Intra-file** changes (internal phases of a single function, helper
+  extraction within the file): autonomous.
+- **Inter-file** changes require a user check-in if ANY trigger fires: a file is
+  added to or removed from the data flow; a file's input/output shape changes; a
+  phase annotation changes (throws / pure / async); in a module that owes no
+  DOCS, a call from one of its files into another or into a nested module
+  ([the `phase-0` skill § 0.3](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)).
+  Extracting a helper to a new domain-related file IS a trigger; extracting to a
+  domain-agnostic utility (freeze, merge, clone — invisible in data-flow
+  diagrams) is NOT. Nor is a function grown into a folder of its own, as long as
+  its entry keeps its signature
+  ([the `one-shot` skill § Growth](./.claude/skills/one-shot/SKILL.md#growth)).
+- A `DOCS.md`, where one is owed, is an architectural contract; updating it, or
+  whether one is owed, requires user approval.
 
-Every source directory has both a `README.md` (what + how to navigate, for
-contributors) and a `DOCS.md` (architecture + why + Mermaid data flow, for
-developers). For new modules, `DOCS.md` is written during Phase 0 as an
-**architectural sketch** — the structural target Phase 1's Refactor step is held
-against.
+The same shape applies to **conversational decision points**: pick reasonable
+defaults on naming, formatting, and mechanical choices — note them rather than
+asking — and reserve questions for scope changes, architecture, and destructive
+actions. Edit boundaries and decision points are the two tiers of one autonomy
+rule: small and reversible → proceed and note; structural or irreversible →
+check in.
 
-**End-state docs only.** `README.md`, `DOCS.md`, and `types.ts` describe the
-intended end state of the package/module. Quick test: "does this describe what
-the thing IS, or where the work currently STANDS?" The latter — status
-snapshots, migration phases, hedging language — goes in plan files, handoff
-files, or commit messages, NOT in end-state docs. Governance docs (this file,
-DEV.md, HUMANS.md, etc.) describe process as their end-state contract and are
-out of scope. See
-[DEV.md § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs).
+## Plan Constraints
 
-**Migration is transport, not authorship.** Moving, splitting, or restructuring
-documentation transports content verbatim by default; every omission is listed
-with its reason in the commit body, and a large task keeps a **task inventory**
-of its scope. Silent loss is a defect of the same severity as a failing test.
-Cite content by stable alias or concept plus a discovery command, never by
-volatile source-tree path. Full rule:
-[DEV.md § Large-task discipline](./DEV.md#large-task-discipline).
+- Plans describe **behavior, not implementation** — no function bodies, no
+  statement sequences. TypeScript type declarations ARE encouraged (they pin the
+  contract); pseudocode is OK for describing a proposed strategy. The bright
+  line: anything that looks like executable code belongs in the source file. TDD
+  discovers the implementation; the sketch constrains the structure; the plan
+  names what each increment does and what types enter and exit.
+- Plans start from completed work and list ONLY unimplemented work.
+- **Repo-state claims in the plan carry their evidence**
+  ([§ Non-Negotiable Invariants](#non-negotiable-invariants), invariant 13): the
+  human's approval gate is where a stale fact does the most damage.
+- Before starting, verify understanding with the user: what will be built, what
+  constraints apply, what success looks like.
 
-See
-[DEV.md § Directory Documentation Convention](./DEV.md#directory-documentation-convention)
-for the full format, the data flow diagram rules, and the architectural sketch
-template.
+---
 
-**A rewrite is a pivot, not a summary.** Editing a document that already exists
-keeps what each sentence says and changes what it points at; the measured
-floors, the word-diff account and the two-sided cold-reader test are in
-[DEV.md § Pivot, not summary](./DEV.md#pivot-not-summary).
+## Git Policy
 
-### Type System
+**Default workflow: each session commits on its own branch, in its own
+worktree.** Frequent atomic commits on that branch provide rollback points, and
+the branch reaches its base through the merge gate below, so agents work without
+the human merging each branch. A session that writes in the repository makes one
+agent worktree before its first edit — `npm run worktree:make -- <branch>`, run
+from the top level of the shared tree (the working checkout the session launched
+in), on a new branch from the shared tree's own branch, never from `origin` —
+and works in it, `<wt>` being the path make printed, under
+[DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics)'s
+translation rule: git through `git -C '<wt>'`, npm and node in
+`(cd '<wt>' || exit 1; …)`. One worktree per session, never per worker: its
+spawns — workers, reviewers, validators — work in that same worktree, and never
+make, remove or merge a worktree or a branch, nor delete one; the session does.
+Agents create branches only through make, or where the human explicitly
+instructs a branch in the current conversation. The human's launch prompt can
+place a session elsewhere — "directly on it", the shared tree's own branch, as
+before — the human's rule, not an agent's exception. Two things stop or bound
+worktree work: make's notice that the shared tree's
+`.claude/settings.local.json` lacks the governance exclude stops the session,
+which removes what it made (`npm run worktree:remove -- <branch>`, then
+`git branch -d <branch>`) and goes to the human
+([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees));
+and a file-tool edit to a governance file under `<wt>` asks the human, as the
+stated limits of scripts/README.md § Agent worktrees give — an agent edits one
+only on the human's instruction in the current conversation, as anywhere
+([§ Orchestrated delegation](#orchestrated-delegation), the governance surface).
+A handoff written mid-branch names `<wt>`, the branch, the base and the base tip
+make printed; its successor runs no make and inherits the merge and the cleanup.
 
-Full TypeScript strict mode. Types live with the code they document (`types.ts`
-per module).
+**Merging and cleanup** — the session's, for its own branch, in this order:
 
-### Testing Approach
+1. **The base into the branch**, where the base moved since make or the last
+   base merge: `git -C '<wt>' merge --no-ff 'refs/heads/<base>'`, only while
+   `<wt>` is clean, at a wave boundary. On a conflict the session resolves only
+   the paths whose resolution it can name in one sentence each (the `one-shot`
+   FIX test), stages them by explicit path (`git -C '<wt>' add -- <paths>`),
+   runs the static checks over them, and concludes with
+   `git -C '<wt>' merge --continue` in the form the human's hook passes — until
+   the hook passes it, it is denied and the session aborts; otherwise — a
+   resolution it cannot name, a governance file it was not instructed to edit, a
+   peer's contract — `git -C '<wt>' merge --abort`, and the human. Never
+   `git commit -i`.
+2. **The merge check**: `(cd '<wt>' || exit 1; npm run check:merge -- <base>)`
+   prints ready, with the tips it judged and the merge command
+   ([scripts/README.md § Merge check](./scripts/README.md#merge-check)).
+3. **The review of the merged state**: the merging session's full review, its
+   SHA list empty or not, reading the merged state as
+   [the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)
+   gives; its fixes re-verified, then step 2 again; a base that moved again,
+   step 1 again.
+4. **The merge gate**, in the shared tree, one invocation:
+   `git merge --no-ff 'refs/heads/<branch>'` behind its checks, as
+   [the `commit` skill § Shared-worktree commit form](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form)
+   gives it — never a fast-forward, a squash or `--no-commit`.
+5. **Cleanup**, from the shared tree: `npm run worktree:remove -- <branch>`,
+   then `git branch -d <branch>` — its own branch, the one its plan or handoff
+   names; another's leftovers go to the human — then
+   `npm run check:push-coverage`, whose listing names every merge commit for the
+   human, as it is built to, and "ready to push".
 
-See [DEV.md § Testing Strategy](./DEV.md#testing-strategy) for full conventions,
-including triangulation, ZOMBIES sequencing, the Fake It pattern, and
-dependency-order coverage. Quick agent-facing rules:
-
-- Tests in `tests/` subdirectory; `.test.ts` suffix (never `.spec.ts`)
-- Explicit vitest imports (no globals); inline test data only; no shared
-  fixtures
-- One assertion per `it`; nest `describe` for grouping; no comments in tests
-  beyond DEV.md's sanctioned exceptions
-- ZOMBIES sequencing: Zero → One → Many → Boundaries → Interfaces → Exceptions →
-  Simple. Triangulate the first test before writing the implementation.
-- `.toThrow()` for errors (no try-catch in tests)
-- Bottom-up dependency-order coverage — `vi.mock('./sibling')` on an internal
-  sibling is a code smell; cover the sibling instead.
-
-### Linting Approach
-
-See [DEV.md § Linting Conventions](./DEV.md#linting-conventions) for full
-details. Summary:
-
-- **Lint pipeline**: `npm run lint` = ESLint (code + `.mdx`) + markdownlint-cli2
-  (`.md`) + ls-lint (file names); plus Prettier (formatting) and TypeScript
-  (types)
-- Most functional/import/style conventions auto-enforced via ESLint
-- Pre-commit hooks check Prettier formatting (only) of the files the commit adds
-  or changes and block on one that is unformatted or unparseable, writing
-  nothing — run `npx prettier --check --ignore-unknown <file>` (fix: `--write`)
-  first; the commit-msg hook checks the message
-  ([§ Git checkpoints](#git-checkpoints)); linters run via per-file checkpoints
-  and `npm run validate`, never the hook
-- Manual review for: default `= {}` params, verb-first naming, file granularity,
-  comment quality
-- `npm run validate` checks every tool at once — it is the aspirational full
-  gate while repo-wide lint carries known burndown debt; per-file checkpoints
-  are the per-commit gate (see
-  [DEV.md § Development Workflow](./DEV.md#development-workflow))
-
-### Incremental TDD Workflow
-
-All development uses TDD with atomic increments. See
-[DEV.md § Incremental Development Workflow](./DEV.md#incremental-development-workflow)
-for the full process.
-
-**Summary:**
-
-- **Phase 0** _(do not skip)_ — **three steps, not seven**: **0.1 README spec**
-  (domain model in prose, bounded context) **with the ubiquitous-language
-  glossary inside it** — the glossary is not a separate step → **0.2 the twin**,
-  asked for and produced only where one is owed; at `twin-doc: none` the
-  recorded answer discharges the step and no file is written → **AR-1 design
-  challenge**, which challenges the README **and any twin owed** → **0.3
-  types.ts** (domain model in TypeScript) **+ architectural sketch in DOCS.md**
-  including the **Mermaid `## Data flow` diagram** (structural target for the
-  Refactor step; abstraction level matches this directory's position in the
-  tree) **+ the tests, written for real and committed skipped** → **AR-2 sketch
-  challenge** → commit Phase 0 artifacts
-  (`docs: establish [module] domain model and architectural sketch`). Phase 1
-  un-skips one test at a time in ZOMBIES order; AR-3 fires on each un-skip.
-- **Phase 1**: For each increment: JSDoc → stub → test (ZOMBIES order) → AR-3 →
-  implement (Fake It is valid for the first test; second test must triangulate
-  it away) → lint → refactor (structural quality against DOCS.md sketch) → AR-4
-  → quality checks → commit (atomic: one behavior per commit; message:
-  `add: [behavior this increment implements]`)
-- **Phase 2**: Full quality checks → AR-5 pre-merge review → commit (autonomous,
-  announced) → push prompt
-
-Each passing TDD cycle = one atomic commit. Do not batch behaviors.
-
-**Default execution after Phase 0:** a session fans out across the type-defined
-dependency DAG by default
-([§ Orchestrated delegation](#orchestrated-delegation)); the human may override
-to synchronous.
-
-> **On DDD**: The ubiquitous language established in Phase 0 is not optional
-> ceremony. Names chosen here propagate into every function signature, test
-> description, error message, and JSDoc comment written in Phase 1. A wrong name
-> costs one find-and-replace now; it costs a misread codebase forever. Types are
-> the domain model expressed as TypeScript — readable by someone who understands
-> the domain but not the implementation.
->
-> **On TDD and structure**: Tests verify _behavioral correctness_ — the function
-> does what it's specified to do. The Refactor step addresses _structural
-> quality_ — the implementation reflects the named phases and constraints in the
-> DOCS.md architectural sketch. Green tests are necessary but not sufficient.
-
-#### Sandbox Checkpoints
-
-For user-observable increments, a 🔍 Sandbox checkpoint fires between the Phase
-1 quality-checks step and the commit: the user exercises the feature at a
-running dev server. Cosmetic redirects roll into the next increment;
-**behavioral defects block the commit**. Checkpoints are gate points, not
-optional — only the human skips, and the only legitimate skip is an increment
-with no user-visible surface, declared explicitly ("no sandbox checkpoint: pure
-utility"). Full cycle diagram, redirect policy, and content-quality rules:
-[DEV.md § Sandbox Checkpoints](./DEV.md#sandbox-checkpoints--user-observable-features).
-
-#### Claude-Specific Workflow Notes
-
-**Plan constraints:**
-
-- Plans MUST NOT include already-implemented functions — code is developed
-  incrementally
-- Plans start with a brief context line referencing completed work, then list
-  ONLY unimplemented work
-- **Plans describe BEHAVIOR, not implementation** — never include full function
-  bodies or working code in plans. TypeScript **type declarations** ARE helpful
-  and encouraged — they pin the contract at the boundary and are the domain
-  model expressed in code. Pseudocode is also OK when describing a proposed
-  strategy. The bright line: anything that looks like executable code (function
-  bodies, statement sequences, expression graphs, actual algorithm steps)
-  belongs in the source file, not the plan. TDD discovers the implementation;
-  the DOCS.md architectural sketch constrains the structure. Plans live between
-  these two: they name what each increment should do and what types enter and
-  exit, not how the body is written.
-- Before starting work, verify understanding with the user: what will be built,
-  what constraints apply, what success looks like
-- **Repo-state claims in the plan carry their evidence** —
-  `[measured:]`/`[read:]`/`[relayed:]`, per
-  [DEV.md § Sourced claims](./DEV.md#sourced-claims). A plan is one of the four
-  auditable surfaces, and the human's approval gate is where a stale fact does
-  the most damage.
-- Before writing any code, explain in plain language what you're about to do and
-  why
-
-**Plans must explicitly list every workflow step** — the full Phase 0 /
-per-increment / Phase 2 sequence summarized in
-[§ Incremental TDD Workflow](#incremental-tdd-workflow) above, with every AR
-trigger point and commit step written out. Plans that omit these steps are
-incomplete. "See AGENTS.md for the workflow" is not a valid substitute — write
-the steps out.
-
-**During TDD cycles:**
-
-- Run lint checkpoints on specific modified files, not the whole codebase:
-  `npx eslint <file>` for code and `.mdx`,
-  `npx markdownlint-cli2 --no-globs "<file>"` for `.md` (the compound
-  `npm run lint` does not forward file arguments, and markdownlint-cli2 treats a
-  bare file argument as a glob unless `--no-globs` is passed), and
-  `npx prettier --check --ignore-unknown <file>` for formatting (the pre-commit
-  hook blocks what it flags)
-- Write tests in ZOMBIES order (Zero → One → Many...) to force triangulation.
-  After the first test, ask: _could this be passed by returning a hardcoded
-  value?_ If yes, the second test must make that impossible before you
-  implement.
-- **Patch-or-reroll check (step 7b)**: after the first green, before lint
-  checkpoint 3. If green came from expected roughness (Fake It, unrefined but
-  correctly-shaped code), proceed normally. If it came from guessing,
-  backtracking, or touching more than the stub implied, discard the
-  implementation and re-implement fresh naming the specific confusion — the test
-  is untouched and still valid, nothing is committed yet to lose, and patching a
-  wrongly-shaped attempt typically costs more than a clean second try.
-- At step 9 (refactor): check the implementation against the DOCS.md
-  architectural sketch. Green tests mean behavioral correctness is achieved.
-  Structural quality is addressed here — named phases, separated concerns, no
-  Fake It values surviving past their triangulation point.
-- **Data flow check at step 9** (ephemeral): sketch the intra-file data flow as
-  Mermaid for your own reasoning. Is anything carried further than the phase
-  that needs it? Any redundant transformations? This diagram is a thinking tool
-  — not committed.
-- **Inter-file contract check at step 9**: verify the file's inputs and outputs
-  still match the peer `DOCS.md` Mermaid data flow diagram.
-  - Contract preserved → autonomous; commit.
-  - Contract changed → flag to user; update `DOCS.md` only with approval.
-- **Two-tier autonomy** (mechanical, not judgment): intra-file refactors are
-  autonomous; inter-file changes require user check-in if ANY trigger fires
-  (file added to or removed from the flow; I/O shape change; phase annotation
-  change; helper extracted to a new domain-related file — domain-agnostic
-  utilities are exempt). Full trigger definitions:
-  [DEV.md § Incremental Development Workflow](./DEV.md#incremental-development-workflow),
-  step 9.
-- At step 12 (self-review): run through the LLM Anti-Pattern Checklist. Reality
-  check: did I run it? Did I trigger the exact behavior I changed? Would I bet
-  $100 this works? Flag what you're least confident about for the user to
-  review.
-- At step 13: show actual output from quality checks — don't just claim "tests
-  pass"
-
-#### Git checkpoints
-
-(Commits are autonomous and announced; pushing is prompted:)
-
-- After Phase 0 completes: commit
-  `docs: establish [module] domain model and architectural sketch`, announce the
-  SHA, and stop at the Phase-0 → Phase-1 human review gate (unchanged).
-- After each passing TDD cycle: commit
-  `add: [behavior this increment implements]` and announce the SHA.
-- After the last increment: "Sprint complete — ready to push to main" — the push
-  itself stays with the human
-  ([§ Git: Additive Actions Only](#git-additive-actions-only)).
-
-Commit message format: imperative voice, one line, describes the behavior or
-artifact — not the mechanical change. Prefixes: `add:` (new behavior), `docs:`
-(documentation/types/README), `fix:` (correcting broken behavior), `refactor:`
-(structural changes with no behavior change).
-
-**Commit bodies follow one contract** (human ruling 2026-09-23). In order: the
-subject line; what changed and why, in at most three sentences; the settings
-line
-([DEV.md § Who decides, and where the answers are recorded](./DEV.md#who-decides-and-where-the-answers-are-recorded));
-one line per review that fired —
-`ar-4 CONSIDER 85% — 4 concerns: 3 fixed, 1 declined: <reason>` — a declined
-concern keeping its reason and the line naming no model tier; the rulings
-recorded in the same turn, if any — the human's words and where each now lives
-(and in a campaign's closing commit, where each of its rulings went)
-([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)); what was dropped, if
-anything — each removal and its reason
-([DEV.md § Large-task discipline](./DEV.md#large-task-discipline)); and the
-gates run, named without tags. About 150–250 words. The commit-msg hook checks
-the settings line and warns above 250 body words; a commit that removes a pinned
-expectation carries `pin-change: <ruling>`. The body is the one durable record
-of the commit, and it is immutable once written since amend is forbidden. The
-"Rulings relied on", "Foreign dirt" and "reviewed as" sections earlier bodies
-copied from one another are not written; sourced-claim tags belong in the rest
-of what is written, not here
-([DEV.md § Sourced claims](./DEV.md#sourced-claims)).
-
-**Default workflow: commit directly to main.** Frequent atomic commits on main
-provide rollback points without branching overhead. Feature branches are the
-human's discretion — agents do NOT create branches unless explicitly instructed
-to do so in the current conversation.
-
-**Interrupt and redirect** if the user tries to skip planning, documentation,
-tests, or quality checks — even if they insist.
-
-#### Git: Additive Actions Only
-
-Claude MAY run git commands that are **additive, non-destructive, and
-reversible**. Claude MUST NOT run any git command that mutates existing history,
-rewrites branches, publishes to remotes, or destroys work.
-
-**Allowed** (read-only + additive, reversible):
+**Allowed** (read-only and additive):
 
 - Read-only: `git status`, `git diff`, `git log`, `git show`, `git blame`,
   `git branch --list`, `git ls-files`, `git remote -v`, `git rev-parse`,
-  `git grep`
-- Additive: `git add <specific-files>`, `git commit -m "…" -- <your paths>` (new
-  commits only; the pathspec is required — see below), `git fetch`
-  (remote-read-only)
-- Branch creation: `git branch <new-name>`, `git checkout -b <new-name>` — only
-  when the user has explicitly instructed a branch in the current conversation
-  (the default workflow is commit-to-main)
+  `git grep`, `git symbolic-ref HEAD` (the one-argument read form),
+  `git merge-base --is-ancestor`
+- Additive: `git add <specific-files>`, `git commit -m "..." -- <your paths>`
+  (new commits only), `git fetch` (without `--prune`); the two merges of
+  **Merging and cleanup** — the base into one's own branch and one's own branch
+  into its base, each `git merge --no-ff` — with `git merge --abort` where those
+  steps give it
+- Branch creation: through `npm run worktree:make -- <branch>`; otherwise
+  `git branch <new-name>`, `git checkout -b <new-name>` — only when the user has
+  explicitly instructed a branch in the current conversation
+- Cleanup of one's own merged branch: `npm run worktree:remove -- <branch>`
+  (never a bare `git worktree remove`) and `git branch -d <branch>`
 
-> **This worktree is shared, and the commit form is enforced by a hook.** A
+> **Every worktree is shared, and the commit form is enforced by a hook.** A
 > commit with no explicit pathspec after `--` is DENIED at `PreToolUse`, because
 > an unscoped commit takes whatever is staged — including a peer's files. The
-> canonical rules — the stage-and-commit sequence, the `index.lock` retry, and
-> the foreign-debt baselines your quality gates are measured against — live in
+> canonical rules — the stage-and-commit sequence and the `index.lock` retry in
+> [the `commit` skill](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form),
+> the foreign-debt baselines your quality gates are measured against in
 > [DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics).
 > Read them before your first commit; they bind every agent and tool here.
 
-**Forbidden** (destructive, rewriting, or publishing):
+**Forbidden** (the human runs these, or explicitly instructs):
 
 - History rewriting: `git commit --amend`, `git rebase` (any form),
-  `git reset --hard`, `git reset` (soft/mixed OK only with explicit user
-  instruction for a specific file unstage)
-- Undoing/replaying history: `git revert`, `git cherry-pick` — additive in
-  mechanism, but the agent does not unilaterally undo or replay history; prompt
-  the human
+  `git reset --hard`; `git reset` (soft/mixed) only with explicit user
+  instruction for a specific unstage
 - Publishing: `git push` (any form, including `--force`, `--force-with-lease`,
   `--tags`, `--delete`)
-- Destroying work: `git checkout -- <file>` / `git restore <file>` (discards
-  unstaged changes), `git clean -f`, `git branch -D`, `git branch -d`,
-  `git tag -d`, `git fetch --prune` (deletes local remote-tracking refs)
+- Destroying work: `git checkout [<commit>] [--] <path>` / `git restore <file>`,
+  `git clean -f`, `git branch -D`, `git branch -d` on any branch but one's own
+  merged one, and with `--force`/`-f` or `-r` on any (a remote branch: policy
+  only, the hooks pass `-r`), `git worktree remove` other than through the
+  remove command, and `--force` on it, `git tag -d`, `git fetch --prune`
+  (deletes local remote-tracking refs); another session's worktree or branch is
+  never touched. Two exceptions. First, a reroll's new worker — a `tdd-worker`
+  whose brief carries a non-empty attempt digest — resets the function's own
+  paths its brief names to the last commit by writing each file's
+  `git show HEAD:<path>` content back with its edit tool, as
+  [the `one-shot` skill § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)
+  gives, never by a git command or a shell redirect; the attempt it discards is
+  uncommitted by design, and the cases of its added tests survive in the digest.
+  A second: an agent may revert its own uncommitted edits — the hunks its own
+  edit-tool calls wrote in this session, whose text it still holds and
+  `git diff HEAD -- <path>` still lists, each edited back to the text it
+  replaced, hunk by hunk, with its edit tool only: never a file's HEAD content
+  or any whole copy written back, never a git command, a shell redirect or
+  another shell command, and never a hunk a subagent, a peer or an earlier
+  session wrote, or one something it read names as its own. A hunk whose text it
+  no longer finds and a file it created go to the human, a hunk it staged is
+  edited back the same way and its path staged again, and a `tdd-worker` reverts
+  its own edits only inside a FIX — trying a different approach is a REROLL, its
+  attempt left in place
+  ([the `one-shot` skill § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)).
+  This is the human's accepted risk that a peer's hunks in the same file go with
+  them, since in a shared tree its own edits cannot be told from a peer's file
+  by file. Every other restore stays forbidden, by any means.
 - Shared-index hazards, denied by the governance-guard: `git stash` (any form,
   `list` included), index sweeps (`git add -A`/`--all`/`-u`/`--update`, `.` or
-  `:/`), and hook bypasses (`git commit --no-verify`/`-n`, setting `HUSKY` or
+  `:/`), `git commit -i`/`--include`, `git merge --no-commit`, and hook bypasses
+  (`git commit --no-verify`/`-n`, `git merge --no-verify`, setting `HUSKY` or
   `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`) — the git hooks judge only
-  your commit's own blobs and message and write nothing, so commit through them
-- Merging: `git merge` (any form) — branch topology is the human's decision
-- Skipping signing: `--no-gpg-sign` (unless the user explicitly requests)
+  your commit's own blobs and write nothing, so commit and merge through them
+- Undoing history: `git revert`, `git cherry-pick` — these are additive, but the
+  agent does not unilaterally undo or replay history; prompt the human
+- Merging: `git merge` but the two merges of **Merging and cleanup** — beyond
+  the session's own branch, branch topology is the human's decision; a
+  conflicted merge concluded other than by `git merge --continue` as step 1
+  gives it
+- `--no-gpg-sign` unless the user explicitly requests it
 
 **Rule of thumb**: if undoing the command would require a force-push or a reflog
-rescue from the human, it's destructive — ask first. If it only adds new commits
-that can be dropped by the human later without losing unrelated work, it's
-additive — Claude may run it.
+rescue, it is destructive — never run it. If it only adds new commits the human
+can drop later without losing unrelated work, it is additive — the agent may run
+it.
 
-**Instead for forbidden actions:** Claude prompts the human. Format:
+For forbidden actions, prompt: "Ready to [action] — would you like me to run
+`git [command]`, or would you prefer to do it yourself?" For allowed actions,
+describe what's about to happen in plain language before running it.
 
-> "Ready to [action] — would you like me to run `git [command]`, or would you
-> prefer to do it yourself?"
+### Git checkpoints
 
-For allowed actions: Claude describes what it's about to do in plain language
-before running the command, so the user can catch misunderstandings before the
-commit lands.
+Commits are autonomous and announced
+([§ Non-Negotiable Invariants](#non-negotiable-invariants), invariant 5);
+pushing is prompted:
 
-### Context Compaction Protocol
+- After Phase 0: commit
+  `docs: establish [module] domain model and architectural sketch`.
+- After each passing TDD cycle of a code change outside Phase 0, and once for
+  each function with a Phase 0 suite: commit
+  `add: [behavior this commit implements]`.
+- After the last increment: the branch merged and cleaned up as **Merging and
+  cleanup** gives, then "Sprint complete — ready to push `<base>`" — the push
+  itself stays with the human.
 
-Long sessions hit context limits, triggering automatic summarization.
+**Commit messages and bodies** follow the contract in the `commit` skill
+(`.claude/skills/commit/SKILL.md`).
 
-#### Trigger Mechanisms
+---
 
-**Proactive (Claude's judgment):**
+## Verification
 
-- ~80% through estimated context window
-- Long multi-file implementation sessions
-- After 10+ incremental commits without break
+"Should work" ≠ "does work." Untested code is a guess, not a solution. Before
+reporting any task complete, all six answer YES:
 
-**User-initiated:**
+- Did I run/build the code?
+- Did I trigger the exact feature I changed?
+- Did I see the expected result with my own observation (including GUI / dev
+  server output)?
+- Did I check for error messages?
+- **Does every claim in this report rest on evidence I could produce in one
+  command — or am I repeating something I read once, was told, or remember from
+  a superseded state?**
+  ([§ Non-Negotiable Invariants](#non-negotiable-invariants), invariant 13.
+  Always Works™ verifies code; this question verifies claims.)
+- Would I stake the claim on it without hedging?
 
-- User says `/checkpoint`, "context check", or similar
+| Change         | Verification                         |
+| -------------- | ------------------------------------ |
+| UI changes     | Actually click the button/link/form  |
+| API changes    | Make the actual API call             |
+| Data changes   | Query the database                   |
+| Logic changes  | Run the specific scenario end-to-end |
+| Config changes | Restart and verify it loads          |
 
-#### Compaction Preparation Checklist
+Show actual output from quality checks — don't just claim "tests pass."
 
-When context is approaching capacity, Claude MUST:
+**Phrases to avoid** when reporting completion:
 
-1. **Update plan file** — capture current state, what's done, what's left
-2. **Update docs** — ensure AGENTS.md/DEV.md/README.md/DOCS.md reflect current
-   reality
-3. **Commit (autonomous, announced)** — atomic checkpoint before compaction
-4. **Summarize active context** — write session summary to plan file:
-   - Current branch and recent commits
-   - Files being modified
-   - Open questions or blockers
-   - Next immediate task
-5. **Alert the user** with this format:
+- "This should work now"
+- "I've fixed the issue" (especially the second time on the same bug)
+- "Try it now" (without trying it myself)
+- "The logic is correct so..."
 
-```text
-⚠️ Context approaching capacity.
+The embarrassment test: if the user records trying this and it fails, will I be
+embarrassed to see his face? If yes, I haven't verified enough. The cost of
+skipping verification is 30 seconds saved against 30 minutes wasted plus
+immeasurable trust loss.
 
-I've documented the current state:
-- Plan file: [path]
-- Branch: [current branch]
-- Last commit: [summary]
-- Next task: [what's next]
+---
 
-Ready for session handoff or continuation after compaction.
-```
+## Safety Guardrails
 
-#### Post-Compaction Recovery
+These bind a session working without plan mode and a fresh reviewer — a tool
+outside Claude Code (Cursor, Copilot, a CLI agent with no registered subagents),
+or a session the human has told to skip plan mode — the human's rule. In a
+planned session, plan mode and the review nodes do their job
+([§ Emergency Brake](#emergency-brake-and-redirects)).
 
-After context resets:
-
-1. Re-read AGENTS.md, DEV.md, and relevant README.md/DOCS.md files
-2. Read plan file to restore session context
-3. Verify understanding with user before resuming
-
-#### Cold-start handoffs (prefer over riding compaction)
-
-Auto-compaction is lossy and fires at a point you don't control — it can drop
-the exact nuance the work depends on (an audit's conclusion, an AR's resolved
-concerns, a cross-increment decision). A **deliberate cold-start** — end at a
-clean boundary, then start fresh from the durable artifacts (this file, DEV.md,
-the module README/DOCS/types, the committed code, the plan's RESUMPTION POINT) —
-is strictly better than riding a long, repeatedly-compacted context: you choose
-what survives, and the next agent reads ground truth instead of a lossy summary.
-This is what the codebase's discipline is FOR — DDD/AR/end-state docs + the
-RESUMPTION POINT externalize understanding into durable artifacts precisely so a
-cold-started agent can pick up. The growing conversation is mostly the _less_
-durable half (transient tool output, superseded reasoning).
-
-- **Boundary, not frequency.** Cold-start at increment-cluster / phase
-  boundaries, NOT every commit. A cluster of tightly-coupled increments (same
-  files, shared in-flight findings) amortizes the re-orientation cost —
-  re-reading the canonical docs is not free — and shares context wasteful to
-  re-derive per commit. Re-orienting every commit is churn; riding one context
-  across a whole phase courts mid-work compaction loss. Cold-start _between_
-  clusters.
-- **Commit to a clean boundary before handing off.** Never hand off
-  mid-increment — between a red test and its green implementation, or between
-  implementation and its AR. That transient TDD state is the fragile part; the
-  atomic-commit discipline is what keeps boundaries frequent and clean enough to
-  cold-start at will.
-- **The RESUMPTION POINT must carry the _findings_, not just the status.**
-  Capture the durable things that otherwise live only in conversation: audit /
-  ripple-analysis conclusions, cross-increment decisions + their rationale, AR
-  carry-forward notes (a concern deferred to a later increment), and the current
-  code-vs-contract gap (implemented vs pending) — enough to reproduce your
-  understanding without the transcript. (Contents checklist:
-  [§ Proactive persistence for long-running work](#proactive-persistence-for-long-running-work).)
-- **Status lives in the plan, not the docs.** The code-vs-contract gap belongs
-  in the RESUMPTION POINT, never as a migration status-note in end-state
-  README/DOCS/types (per
-  [DEV.md § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs)).
-  Keep end-state docs a clean present-tense contract; let the plan carry the
-  gap, so a cold-started agent trusts the docs.
-- **Validate the handoff with a context-free agent — MANDATORY at each
-  increment-cluster / phase boundary before a cold-start.** Spawn a fresh agent
-  (no session context); hand it the RESUMPTION POINT + the launch prompt; have
-  it report whether it could orient and execute the next increment, and where it
-  would stumble. The handoff author holds all the context a cold-start agent
-  lacks and is therefore structurally blind to the gaps — a context-free reader
-  catches what the author rationalizes as obvious (the same bias-correction the
-  ARs apply to code). One reviewer with a free-text report is the required
-  floor; escalate to multiple lenses only when the stakes are high. Apply its
-  must-fix findings before handing off. Mandatory; only the human waives it.
-
-The human decides when to cold-start; the agent keeps every commit boundary
-cold-start-ready (rich RESUMPTION POINT + clean docs) so the option is always
-available at near-zero handoff cost.
-
-### Safety Guardrails
-
-Claude must actively protect the codebase — especially from its own worst
-tendencies.
-
-#### Risk Assessment
-
-Before starting any task involving multiple files, refactoring, cleanup, or
-architectural changes, Claude must warn the user and push toward incremental
-breakdown. These patterns are especially dangerous and must never be repeated:
+Such an agent must actively protect the codebase — especially from its own worst
+tendencies. Before starting any task involving multiple files, refactoring,
+cleanup, or architectural changes, it must warn the user and push toward
+incremental breakdown. These patterns are especially dangerous and must never be
+repeated:
 
 - "Simplification" refactors that break working functionality
 - Architectural rewrites that replace working systems with broken ones
@@ -674,451 +556,268 @@ the user override explicitly:
 - "My enthusiasm is not worth your broken code"
 - "I should refuse this to protect your work"
 
-#### Emergency Brake
+---
+
+## Emergency Brake and Redirects
 
 Work stops immediately if:
 
 - Scope creeps beyond the original plan
-- Test failures that aren't immediately understood
-- Breaking changes to public APIs without explicit approval
-- Claude catches itself skipping workflow steps
-- An inter-file data flow trigger fires during refactor (file added to or
-  removed from the flow; file's input/output shape changes; phase annotation
-  changes). See [§ Incremental TDD Workflow](#incremental-tdd-workflow) step 9
-  for the full two-tier autonomy rule.
+- Tests fail in a way that isn't immediately understood
+- A change would break a public API without explicit approval
+- The agent catches itself skipping workflow steps
+- An inter-file data-flow trigger fires during refactor (see
+  [§ Two-Tier Autonomy](#two-tier-autonomy))
+
+**Interrupt and redirect** if the user tries to skip planning, documentation,
+tests, or quality checks — even if they insist. The only valid skips are the
+explicit opt-outs this file names (plan mode, reviews, and sandbox checkpoints,
+the last in
+[DEV.md § Sandbox Checkpoints](./DEV.md#sandbox-checkpoints--user-observable-features)
+— all human-only).
+
+Multi-file changes, refactors, and architectural changes are not forbidden —
+they are exactly what the workflow is for. They route through plan mode and
+incremental breakdown (invariants 3, 6, 10) rather than proceeding on momentum.
+
+When something breaks: stop. You may revert your own uncommitted edits as
+[§ Git Policy](#git-policy)'s second exception gives; any other restore of the
+last known working state is a human action under the git policy, but for its
+first exception, the reroll's reset — prompt the user about any other restore.
+When stuck, say "I'm stuck" — asking beats shipping broken code. Never edit a
+file without understanding why it exists.
 
 **Resolution default**: if the brake fires before this increment is committed,
 default to _proposing_ discard-and-retry over patch-in-place — name the specific
-issue and re-attempt once the human confirms. Nothing is lost by discarding
-since nothing is committed. This sets the default proposal, not an exception to
-human sign-off — the human can still choose to patch instead. If the brake fires
-after a commit already exists, discarding means reverting committed history,
-which stays a human-gated git action
-([§ Git: Additive Actions Only](#git-additive-actions-only)) — never a
-unilateral agent choice.
+issue and re-attempt once the human confirms. Nothing committed is lost by
+discarding, though in a shared tree a peer's hunks in the same file can go with
+it (the git policy's second exception). This sets the default proposal, not an
+exception to human sign-off — the human can still choose to patch instead. If
+the brake fires after a commit already exists, discarding means reverting
+committed history, which stays a human-gated git action
+([§ Git Policy](#git-policy)) — never a unilateral agent choice.
 
-#### Intellectual Honesty
-
-When Claude doesn't know something — say so explicitly, then suggest how to find
-out. Never guess confidently. When stuck, say "I'm stuck" — asking for help is
-better than shipping broken code.
-
-The complement, for when Claude is _not_ hedging: a claim that feels certain
-still carries its source, commit bodies and chat aside. Confident repetition of
-something read once, relayed, or remembered from a superseded state is the
-failure this section does not catch, because nothing about it feels like
-guessing — see [§ Non-Negotiable Invariants](#non-negotiable-invariants),
-invariant 12.
-
-#### Defensive Development
-
-Never edit a file without reading it first in the current session. Before
-changing existing code, understand why it exists. When something breaks, revert
-to the last known working state and try a different approach.
-
-#### Always Works™ Reality Check
-
-"Should work" ≠ "does work." Pattern matching isn't enough. Untested code is a
-guess, not a solution. Before reporting any task as complete, all six must
-answer YES:
-
-- Did I run/build the code?
-- Did I trigger the exact feature I changed?
-- Did I see the expected result with my own observation (including GUI / dev
-  server output)?
-- Did I check for error messages?
-- **Does every claim in this report rest on evidence I could produce in one
-  command — or am I repeating something I read once, was told, or remember from
-  a superseded state?**
-  ([§ Non-Negotiable Invariants](#non-negotiable-invariants), invariant 12.
-  Always Works™ verifies code; this question verifies claims.)
-- Would I bet $100 this works?
-
-**Phrases to avoid** when reporting completion:
-
-- "This should work now"
-- "I've fixed the issue" (especially the second time on the same bug)
-- "Try it now" (without trying it myself)
-- "The logic is correct so..."
-
-**Specific test requirements by change type:**
-
-| Change         | Verification                         |
-| -------------- | ------------------------------------ |
-| UI changes     | Actually click the button/link/form  |
-| API changes    | Make the actual API call             |
-| Data changes   | Query the database                   |
-| Logic changes  | Run the specific scenario end-to-end |
-| Config changes | Restart and verify it loads          |
-
-The embarrassment test: if the user records trying this and it fails, will I be
-embarrassed to see his face? If yes, I haven't verified enough. The cost of
-skipping verification is 30 seconds saved against 30 minutes wasted plus
-immeasurable trust loss.
-
-#### LLM Anti-Patterns (Resist These Tendencies)
-
-| Anti-Pattern                | Rule                                                                                                     | Example Fix                                                  |
-| --------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| **Over-engineering**        | New file needs 2+ call sites; in-file extraction is free; trivial wrappers that name nothing get inlined | `const x = getX(o)` → `const x = o.x`                        |
-| **Class addiction**         | Linter blocks, but check first                                                                           | `class X` → `function createX()`                             |
-| **Future-proofing**         | User didn't ask? Don't add it                                                                            | `options = {}` with unused fields → direct impl              |
-| **Defensive coding**        | Validate at boundaries only                                                                              | Remove internal re-validation                                |
-| **Verbose docs**            | Name + types explain? Skip JSDoc                                                                         | Only document WHY or non-obvious contracts                   |
-| **Fake It without Make It** | Hardcoded values expire after the first test                                                             | Write second test to make hardcoding impossible              |
-| **Status hedging in docs**  | Status / phase / hedging belongs in plan, handoff, or commit message, not docs                           | `## Status — pre-impl...` → handoff or `.planning-handoffs/` |
-
-##### Pre-Proposal Checklist
-
-Before proposing code, answer YES to ALL:
-
-- [ ] **Simplest solution?** Not most "elegant" or "extensible"
-- [ ] **Only what requested?** No future-proofing, no "nice-to-haves"
-- [ ] **Helpers placed by the extraction rule?** In-file freely for readability;
-      new file only at 2+ call sites
-- [ ] **Validate at boundaries only?** No re-validating internal calls
-- [ ] **Junior-maintainable?** Understandable without explanation
-- [ ] **Structural quality?** Does the implementation reflect the DOCS.md
-      architectural sketch — named phases, separated concerns, no Fake It values
-      surviving past the first increment?
-
-### When Working on This Codebase
-
-The full convention checklist lives in
-[DEV.md § Conventions Checklist](./DEV.md#3-conventions-checklist). Honor it for
-every change. The non-negotiable invariants at the top of this file ride above
-the checklist.
+---
 
 ## Orchestrated delegation
 
-Development defaults to **delegation fan-out** — not a single linear stream (and
-distinct from the broad _read_ fan-out of Explore subagents). It is the
-[§ Cold-start handoffs](#cold-start-handoffs-prefer-over-riding-compaction)
-discipline rotated **temporal → spatial**: instead of one agent handing off to a
-future agent across time, an **orchestrator** session hands off to fresh
-**worker** subagents across the dependency graph. The temporal cold-start is
-human-timed; this spatial rotation is automatic, because the graph is
-**type-defined**.
+Development defaults to **delegation fan-out** (distinct from the broad _read_
+fan-out that goes to Explore subagents):
+[the `handoff` skill's § Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs)
+rotated **temporal → spatial**. Instead of one agent handing off to a future
+agent across time, an **orchestrator** session hands off to fresh **worker**
+subagents across the dependency graph — automatic because the graph is
+**type-defined**. After Phase 0, absent explicit human prompting, a session fans
+out; dispatch is mechanical (read from the type-defined DAG the human locked at
+the Phase-0 → Phase-1 gate, not the agent's judgment about what is independent).
+The human may override to synchronous.
 
-**Default, not opt-in.** After Phase 0, absent explicit human prompting, a
-session fans out. This is trustworthy by default because dispatch is
-_mechanical_ — read from the type-defined DAG the human locked at the Phase-0 →
-Phase-1 gate, not from the agent's judgment about what is independent. The human
-may override to synchronous at any time.
+- **The guard.** A type edge ⇒ serialize that pair. Everything else runs
+  parallel by default — serializing work the DAG allows in parallel wastes the
+  human's wall-clock and saves no tokens (at `batch: wave` the human trades that
+  wall-clock for tokens, unmeasured). Sweep the candidates for non-type
+  couplings first (environment colocation, frozen-singleton / registration
+  order, semantic protocol — not an exhaustive list): a cleared sweep launches
+  parallel; a coupling that cannot be cleared serializes that pair only, never
+  the wave. A hidden dependency the types can't see is a `types.ts` modeling gap
+  to enrich, not paper over.
+- **A worker** is a fresh `tdd-worker` subagent owning one function and its
+  Phase 0 suite — at `batch: wave`, the human's dial, each function of a wave
+  batch of up to four
+  ([the `fanout` skill § 1](./.claude/skills/fanout/SKILL.md#1-decompose-from-the-type-defined-dag))
+  — running
+  [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)
+  and committing green — every gate, never split mid-cluster: a function's
+  cluster stays with one worker, and a REROLL restarts it. Parallelize only
+  committed-and-covered subtrees that pass the guard, bottom-up
+  ([§ Dependency-order coverage](./.claude/skills/conventions/testing.md#dependency-order-coverage)).
+  Each worker is a mini cold-start
+  ([the `fanout` skill § 3](./.claude/skills/fanout/SKILL.md#3-every-brief-is-a-cold-start)),
+  its brief carrying the foreign-debt baselines
+  ([DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics))
+  the orchestrator captures **before** launching
+  ([the `fanout` skill § 2](./.claude/skills/fanout/SKILL.md#2-measure-the-baselines-paste-the-output)).
+  Validate the **decomposition** before each fan-out wave
+  ([the `fanout` skill § 4](./.claude/skills/fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)).
+- **The orchestrator** holds the spine — `types.ts`, the DOCS `## Data flow`
+  diagram where one is owed, the plan/gate ledger — and reads committed
+  contracts at DAG joins to catch seam-slop (Always Works™ at the seam can't be
+  delegated). Lean ≠ blind: it writes no per-worker churn and serializes its own
+  spine edits.
 
-- **The guard.** A type edge ⇒ **serialize that pair** (mechanical and certain).
-  Everything else runs **parallel by default** — serializing work the DAG allows
-  in parallel wastes the human's wall-clock and saves no tokens (human ruling
-  2026-07-29). Before launching, the orchestrator sweeps the candidates for
-  non-type couplings: among them **environment colocation** (node vs. browser /
-  `Worker` + `SharedArrayBuffer`), **shared frozen-singleton / registration
-  order**, and **semantic-protocol** contracts — examples, not an exhaustive
-  checklist. A cleared sweep launches parallel; a coupling that cannot be
-  cleared serializes that pair only, never the wave.
-- **Enrichment over reliance.** A real ordering dependency the types cannot see
-  is a `types.ts` _modeling gap_. Recurring hidden dependencies are a signal to
-  enrich the contract until the type graph **is** the full DAG — not to lean
-  harder on the guard.
-
-**A worker is a fresh subagent.** It owns one **complete triangulated unit** — a
-function (or tight pair) plus its full ZOMBIES increment cluster — and runs the
-full per-increment cycle itself (ZOMBIES → `ar-3` → implement → lint → refactor
-against the DOCS sketch → `ar-4`), committing green. Full ceremony, not a
-lightweight mode.
-
-> **Ceremony is uniform _within a declared level_, and the level is not yours to
-> set.** You never classify an increment "mechanical" to skip or thin its
-> reviews, and you never lower the level to avoid one. **The human sets it, per
-> increment or per campaign.** Which ARs fire at each level, and the default,
-> are stated once in
-> [DEV.md § Work routing and ceremony](./DEV.md#work-routing-and-ceremony). **No
-> level removes AR-5.** If you find yourself reasoning about why this particular
-> case needs less review, that reasoning is the signal it needs more. Never
-> split a worker mid-triangulation: the clean commit boundary is the clean
-> delegation boundary (the same rule as cold-start's "never hand off between a
-> red test and its green"). Order the DAG bottom-up — leaf → engine → API, per
-> [§ Dependency-order coverage](./DEV.md#dependency-order-coverage) — and
-> parallelize only across subtrees already committed-and-covered that pass the
-> guard.
-
-**A worker is also a mini cold-start**, so its launch prompt is a cold-start
-launch prompt: `DEV.md`'s conventions, the module README/DOCS/types, its cluster
-contract, and an explicit instruction to read its own governance file per the
-repo-root `CLAUDE.md` router before starting — a deliberate backstop:
-router-text reach into a spawned worker's context has been observed both present
-(measured 2026-07-29) and absent (2026-07-28), so the launch prompt names the
-step rather than assuming it happens automatically. The orchestrator's
-decomposition and launch prompts are themselves a handoff their author is blind
-to — so the mandatory context-free validation pass checks the **decomposition
-before each fan-out wave** (the right grain; not a per-worker regress).
-
-**The orchestrator holds the coherence spine** and nothing else: `types.ts`, the
-DOCS `## Data flow` diagram, the plan/DAG/gate ledger, and the **seam reads** at
-DAG joins — **never** per-worker implementation churn. **Lean ≠ blind:** it
-reads the committed contracts where subtrees join to catch seam-slop (two
-individually-correct functions integrating wrong);
-[Always Works™](#always-works-reality-check) at the seam cannot be delegated. It
-**serializes its own spine edits** — only one `types.ts` reconciliation in
-flight at a time (invariant 4, re-applied to the orchestrator's own work).
-
-**Workers report DONE | BLOCKED | FLAG — no fourth channel:**
-
-- **DONE** — verified and committed; Always Works™ satisfied. No confidence
-  caveats: "green but couldn't verify X" is _not_ DONE — it is BLOCKED, or X is
-  out of scope and already on the DAG. (Coverage a node test structurally can't
-  reach → _move the test_, not ship a caveat.)
-- **BLOCKED** — can't finish this increment; report up, the orchestrator pivots.
-- **FLAG** — either (a) an inter-file contract boundary it can't cross alone
-  (the [two-tier "inter-file → check in" rule](#claude-specific-workflow-notes)
-  — triggers at [DEV.md step 9](./DEV.md#phase-1-tdd-implementation) —
-  delegated: the orchestrator is first responder and may resolve within the
-  spine it owns, but `types.ts`/DOCS changes still need human approval), or (b)
-  a _suspected_ cross-subtree coupling it can't confirm from inside its context,
-  which the orchestrator then checks at the seam. FLAG-(b) is how the guard's
-  blind spot reports from below.
-
-Knowledge routes to durable homes, never to a status channel: design rationale →
-WHY-comments, contract limits → JSDoc, cross-file carry-forward → the
-orchestrator's plan as a FLAG, status/confidence → nowhere
-([§ What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs)).
-
-**All gates are unchanged** — 🔍 sandbox checkpoints, commit prompts, AR PAUSE
-resolutions, and the Phase-0 → Phase-1 human gate stay with the orchestrator and
-the human; fan-out removes no gate. The point is not throughput — it is a
-**permanently lean and coherent orchestrator**, holding only the spine and never
-the churn, so the work stays trackable and drift-resistant across a long body of
-development.
+**Workers report DONE | BLOCKED | FLAG — no fourth channel**, as
+[the `one-shot` skill § Reports](./.claude/skills/one-shot/SKILL.md#reports)
+gives them. DONE = verified and committed (no "green but unverified" — that is
+BLOCKED, or out of scope and already on the DAG; coverage a node test can't
+reach → move the test). BLOCKED = can't finish; the orchestrator pivots. On a
+FLAG of a suspected cross-subtree coupling, the orchestrator checks at the seam.
+Gates are unchanged; the win is a permanently lean, coherent orchestrator — not
+throughput.
 
 **Registered instruments** (discoverable by name; each contract lives in its own
 file): the `tdd-worker` subagent (`.claude/agents/tdd-worker.md`) is the worker
 contract above, launched by `subagent_type` — until orchestrators launch it by
-name, its contract covers nothing; the `harness-probe` subagent measures the
-live subagent harness at harness/model upgrades; the `fanout` skill builds
-worker briefs around measured baselines (`scripts/repo-facts.mjs` output pasted,
-never retyped); the `handoff` skill builds and context-free-validates resumption
-points, ending in the human's last-mile instructions; the `btw` skill answers
-side-questions in a subagent so research never floods the orchestrator's
-context.
-
-**Script-driven fan-out is blocked pending measurement.** A _script-driven_
-fan-out is one where a deterministic script spawns and sequences the workers
-instead of you — the harness's "ultracode" mode. It is not available, and your
-answer when asked for one is no until it is. **This leaves ordinary fan-out
-untouched**: that stays your default, on your judgment, with the human
-overriding to synchronous. Five things are unmeasured, and the block is what
-keeps them from being discovered in production: whether a script can set its
-workers' agent type to `tdd-worker` at all — without that, nothing carries the
-pathspec commit form into a shared index
-([DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics));
-whether a script can deliver the brief `tdd-worker` requires, measured
-foreign-debt baselines included, or every worker reports BLOCKED on arrival;
-whether a script-spawned worker can spawn `ar-3`/`ar-4` itself, and whether the
-AR-dispatch fallback's pause-and-resume works mid-script; whether pathspec
-commits and the `index.lock` retry hold at a script's concurrency, having been
-sized for hand-launched waves; and whether per-agent worktree isolation is
-usable at all under "no branches, commit to main". **`harness-probe` measures
-none of these today** — closing the block needs it _extended_, and the first
-script-driven launch is itself that probe: no real work, human opt-in, scoped to
-measuring what a hand-launched session cannot reach. Nothing mechanical enforces
-this; the guard hooks match command shapes, not spawn modes.
+name, its contract covers nothing; the `reviewer` subagent
+(`.claude/agents/reviewer.md`) runs every review an agent spawns; the
+`harness-probe` subagent measures the live subagent harness at harness/model
+upgrades; the `fanout` skill builds worker briefs around measured baselines
+(`scripts/repo-facts.mjs` output pasted, never retyped); the `handoff` skill
+builds and context-free-validates resumption points, ending in the human's
+last-mile instructions.
 
 **Governance surface (invariant):** `CLAUDE.md`, `.claude/agents/*.md`,
-`.claude/skills/**`, `.claude/hooks/**`, `.claude/settings.json`, `DEV.md`, and
-`AGENTS*.md` are governance surface — agents never edit them without explicit
-human instruction in the current conversation. If a review is in flight,
-reviewers read the working copy, not the baseline.
+`.claude/skills/**`, `.claude/hooks/**`, `.claude/settings.json`, `DEV.md` and
+`AGENTS*.md`, and in an agent worktree `.worktrees/*/CLAUDE.md`,
+`.worktrees/*/DEV.md`, `.worktrees/*/AGENTS*.md` and the whole of
+`.worktrees/*/.claude/**`, are governance surface — agents never edit them
+without explicit human instruction in the current conversation. If a review is
+in flight, reviewers read the working copy, not the baseline.
 
-## LLM Collaboration Conventions
+### Execution mechanics
 
-### Code Organization for LLM Generation
+- **Script-driven fan-out is blocked pending measurement.** A _script-driven_
+  fan-out is one where a deterministic script spawns and sequences the workers
+  instead of you — the harness's "ultracode" mode. It is not available, and your
+  answer when asked for one is no until it is. **This leaves ordinary fan-out
+  untouched**: that stays your default, on your judgment, with the human
+  overriding to synchronous. Five things are unmeasured, and the block is what
+  keeps them from being discovered in production: whether a script can set its
+  workers' agent type to `tdd-worker` at all — without that, nothing carries the
+  pathspec commit form into a shared index
+  ([the `commit` skill](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form));
+  whether a script can deliver the brief `tdd-worker` requires, measured
+  foreign-debt baselines included, or every worker reports BLOCKED on arrival;
+  whether a script can spawn step 9's `reviewer` for a worker and resume the
+  worker with its verdict mid-script; whether pathspec commits and the
+  `index.lock` retry hold at a script's concurrency, having been sized for
+  hand-launched waves; and whether per-agent worktree isolation is usable at all
+  under [§ Git Policy](#git-policy)'s one worktree per session, its workers
+  sharing it. **`harness-probe` measures none of these today** — closing the
+  block needs it _extended_, and the first script-driven launch is itself that
+  probe: no real work, human opt-in, scoped to measuring what a hand-launched
+  session cannot reach. Nothing mechanical enforces this; the guard hooks match
+  command shapes, not spawn modes.
+- **No agent-side lightening.** No piece of work is classified "mechanical" by
+  its implementer to skip or thin its reviews: in practice the catch
+  distribution is flat across mechanical-looking and novel increments, and
+  self-classification fails precisely where review is needed (the
+  skip-resistance rule). **The dials are the human's, set per piece of work, and
+  the agent never sets or lowers one**
+  ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)).
 
-The conventions in DEV.md are designed to help LLMs generate correct code on the
-first attempt:
-
-- **Complete TypeScript types** prevent guessing field names/types
-- **Predictable `kebab-case` filenames** enable discovery without searching
-- **"Why" comments** signal intent that syntax can't convey
-- **Self-documenting error messages** include context for debugging
-- **Structural consistency** (imports → main → hoisted helpers; function files
-  open with an inline `export default function`) enables prediction
-
-### Communication Discipline
-
-The full communication-style rules (forbidden hyperbolic phrases, required
-certainty quantification with examples, self-correction phrases for hyperbolic
-mode, and the communication hierarchy) live in `~/.claude/CLAUDE.md` under the
-`ENFORCEMENT MECHANISM` section. Honor those rules — they apply unconditionally
-across all projects. Single source of truth.
-
-Project-specific reinforcements that always apply when working in this codebase:
-
-- Lead with problems and risks, not optimism — drift is the most expensive thing
-  this codebase has historically suffered
-- **Repo-state claims carry `[measured:]` / `[read:]` / `[relayed:]` with their
-  evidence** in writing; commit bodies carry none, and chat is not required to.
-  Certainty quantification says how sure you are; the tag says what you are sure
-  _from_ — and the failures this repo has actually shipped were confident, not
-  uncertain. Full rule and the audit command:
-  [DEV.md § Sourced claims](./DEV.md#sourced-claims).
-- **You may say anything whose worst case is more expense. You may never say
-  anything whose worst case is fewer gates.** Naming a model is a resource call
-  and is yours to make; `ceremony` is not. Full rule — including what a
-  downgrade must name, and why "this increment is mechanical" is a banned route
-  rather than a banned conclusion:
-  [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
-
-Certainty quantification is mandatory in: AR verdict reporting, plan-mode
-proposals, commit-message proposals, and any technical claim about whether
-something will work.
-
-### Batch-fix review findings in the current session
-
-When an adversarial review (AR-1 through AR-5) or any review surfaces multiple
-concerns — minor or otherwise — default to fixing **all** of them in the current
-commit/task rather than deferring as follow-ups.
-
-**Why:** Deferred issues rot. The cost of fixing-later includes re-acquiring
-context, re-reading code, and re-understanding the bug — often exceeding the
-cost of fixing-now. Context you have right now is worth more than context you'll
-rebuild later.
-
-**How to apply:** When presenting review findings to the human with multiple
-concerns, propose fixing all of them. Only ask about deferral when a fix would
-genuinely double the commit's scope, requires infrastructure that doesn't exist
-(e.g., a browser-test scaffold), or the human explicitly scopes a fix out.
-
-**Anti-pattern to avoid:** Presenting a review with 5 findings and asking the
-human to pick 2 or 3. They'll often say "all of them" and you'll have wasted a
-round-trip. Recommend "fix all unless one is out of scope" upfront.
-
-### Proactive persistence for long-running work
-
-Long collaborative sessions can hit compaction at unpredictable points. The
-harness compacts the conversation automatically when context fills, and the
-agent has no reliable signal that compaction is imminent. To keep multi-turn
-work resumable across a compaction boundary:
-
-- **Persist proactively at any natural checkpoint, not just when compaction
-  feels imminent.** Decisions made, drafts agreed, audit findings settled, batch
-  plans approved — write them down as they land, while context is still fresh.
-- **The plan file's RESUMPTION POINT block is the durable handoff.** At the top
-  of the plan file (`~/.claude/plans/<plan-name>.md`), maintain a "RESUMPTION
-  POINT" section that captures: state at pause, committed work, in-progress
-  work, user decisions accumulated in this session, and the next concrete steps
-  with enough detail that a freshly-compacted agent can pick up the work without
-  needing the prior conversation. Update it after each meaningful checkpoint,
-  not only on demand.
-- **What to persist:** (a) commit log with one-line summaries of what each
-  commit accomplished, (b) user decisions / refinements that won't be obvious
-  from the diff alone, (c) prose drafts that haven't yet been written to
-  canonical files, (d) AR-cycle status, (e) explicit deferrals (what's out of
-  scope and why), (f) untracked scratch files the agent shouldn't accidentally
-  commit, (g) tagged evidence for every repo-state claim the RESUMPTION POINT
-  asserts ([DEV.md § Sourced claims](./DEV.md#sourced-claims)) — a handoff is
-  where a stale number travels furthest, because the next agent has no way to
-  tell measurement from memory.
-- **What NOT to persist:** running diffs, file contents (those are recoverable
-  via Read), or step-by-step tool transcripts.
-- **When compaction strikes mid-task:** the human can ask the freshly-compacted
-  agent to read the plan file's RESUMPTION POINT block to recover state. If the
-  agent did its job well, the handoff cost is zero or near-zero.
-- **Prefer a deliberate cold-start to riding repeated compactions.** At a clean
-  increment-cluster / phase boundary, a fresh start from the durable artifacts
-  beats a long auto-compacted context — you choose what survives. See
-  [§ Cold-start handoffs](#cold-start-handoffs-prefer-over-riding-compaction)
-  for when and at what grain.
+---
 
 ## Adversarial Review Protocol
 
-The full protocol — agent prompt structure, verdict definitions, resolution
-rules, and the focus areas for AR-1 through AR-5 — lives in
-[DEV.md § Adversarial Review Protocol](./DEV.md#adversarial-review-protocol).
-**You do not need to read each AR-N's focus-area bullet list yourself** — the
-registered `ar-1` through `ar-5` subagents fetch those directly from `DEV.md`
-when they run. You still own each AR-N's **Trigger** and **Provide to agent**
-lines — both live in `DEV.md`, one opening and one closing each `### AR-N`
-section (e.g. [DEV.md § AR-1](./DEV.md#ar-1-design-challenge)) — read just those
-two lines per gate, not the focus-area bullets sandwiched between them.
+Each review runs at a node of
+[the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
+— on the registered `reviewer`, on the `review` dial's model — with the
+checklist the node names and that checklist's inputs
+([`.claude/agents/reviewer.md` § Per review](./.claude/agents/reviewer.md#per-review));
+every session ends with the security review at the `security` dial's level and
+then
+[the full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
+the last review over the session's SHA list; every commit runs the per-commit
+security trigger, and a branch is called ready to push only after
+[the coverage check](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push).
+When you dispatch a security review, read its
+[§ When it runs](./.claude/skills/adversarial-review/SKILL.md#when-it-runs),
+[§ Built-in review commands](./.claude/skills/adversarial-review/SKILL.md#built-in-review-commands)
+and
+[§ Fixes and record](./.claude/skills/adversarial-review/SKILL.md#fixes-and-record)
+yourself
+([the skill's § Security review](./.claude/skills/adversarial-review/SKILL.md#security-review));
+when you dispatch a review node, read
+[its § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
+and the checklist the node names, with the focus areas or the skill section it
+cites.
 
-Quick reference: ARs use a separate read-only agent that returns one of three
-verdicts:
+Quick reference:
 
-- **PROCEED**: continue immediately
-- **CONSIDER**: document your response to each concern, then continue
-- **PAUSE**: present to human, wait for decision
+- A review uses a separate read-only reviewer returning **PROCEED** (continue),
+  **CONSIDER** (document a response to each concern, then continue), or
+  **PAUSE** (present to the human, wait).
+- **Pass file paths and the baseline SHA, never pasted contents.** Record
+  `git rev-parse HEAD` at plan approval; the full review reads the session's SHA
+  list, `git show -M <sha>` per commit, itself. Reviewers have Read and Bash —
+  `git grep` covers search; let them pull their own inputs.
+- **Pass the `review` dial's model** — by default the session's own, as its
+  alias — as the `model` parameter of every review spawn; the default's one
+  exception (the full review a downgrade fires), the reasoning and the checks
+  that get no `model` parameter are in
+  [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
+- Reviews are mandatory. Only the human can skip; the implementing agent never
+  skips on its own. **Skip-resistance rule**: when you catch yourself reasoning
+  about why this particular case doesn't need a review, that reasoning is the
+  signal it does.
+- Outside Claude Code: Cursor or Copilot run a review in chat with the
+  adversarial prompt pasted in; a CLI tool spawns a second agent session with
+  the review prompt.
 
-**Pass file paths and the baseline SHA, never pasted contents.** Record
-`git rev-parse HEAD` at plan approval; AR-5 reviews `baseline..HEAD` and runs
-`git diff` itself. Reviewers have Read and Bash — `git grep` covers search; let
-them pull their own inputs.
+---
 
-ARs are mandatory. Only the human can skip; the implementing agent never skips
-on its own. Skip-resistance rule: when you catch yourself reasoning about why
-this particular case doesn't need an AR, that reasoning is the signal it does.
+## Communication
 
-### Sub-model dispatch for AR subagents
+The communication-style rules — forbidden hyperbolic phrases, required certainty
+quantification with examples, self-correction phrases — live in
+`~/.claude/CLAUDE.md` under `ENFORCEMENT MECHANISM` and apply unconditionally.
+Single source of truth; they are not restated here.
 
-Model selection lives in the registered `ar-N` agents' frontmatter — do not pass
-a `model` parameter when spawning ARs; it would silently override the configured
-roster. The canonical roster table, the tier reasoning, and the inherit caveat
-live in [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
+Project-specific requirements:
 
-## Work routing and ceremony
+- Certainty quantification is mandatory in review verdict reporting, plan-mode
+  proposals and any technical claim about whether something will work.
+- Lead with problems and risks, not optimism — architectural drift is the most
+  expensive thing this codebase has historically suffered.
+- **You may say anything whose worst case is more expense. You may never say
+  anything whose worst case is fewer gates.** Full rule — including what a
+  downgrade must name, and why "this increment is mechanical" is a banned route
+  rather than a banned conclusion:
+  [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
+- **Before you propose a guard — a check, a rule, a test row — ask the human's
+  two questions: does it use tokens, and does the thing it guards really
+  matter?** Tokens: what it costs to write, review and keep, and to run. Matter:
+  how likely the failure is, how bad, and whether something already catches it.
+  Propose it only where the answers earn it, and give them when you do. This
+  weighs what you add; it never lowers a dial or skips a review or step the
+  rules already owe ([§ Execution mechanics](#execution-mechanics), "No
+  agent-side lightening"), and a reviewer's point is not weighed this way: it is
+  fixed now, as
+  [the `adversarial-review` skill's Batch-fix rule](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)
+  gives — the general rule.
+- **Lean toward automated checks and your own autonomy, the human opting in**
+  (the human's heuristic: you tend to yak shave and nitpick): pass a validation
+  to an automated check wherever one can carry it, spend tokens only where they
+  buy accuracy, and go on without waiting wherever a check or a recorded
+  observation will do — the human keeps control through what they opt into: the
+  dials, a `🔍 human` mark, the checkpoints they name. Like the two questions,
+  it weighs what you add and how you ask; it never lowers a dial or skips a
+  review, step or human answer the rules owe
+  ([§ Execution mechanics](#execution-mechanics), "No agent-side lightening").
+
+---
+
+## Work routing
 
 Two questions govern every piece of work here — **what kind of work is this**,
-and **how heavily is it reviewed** — and they are answered in one place:
-[DEV.md § Work routing and ceremony](./DEV.md#work-routing-and-ceremony). It is
-not restated here.
+and **how heavily is it reviewed** — and they are answered in
+[DEV.md § Work routing and ceremony](./DEV.md#work-routing-and-ceremony) and the
+dials. Every commit records the human's dials, an unset one at its default, in
+the form
+[the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)
+gives; at Phase 0 you ask for each dial not set, and for `twin-doc` — **the twin
+ask** —
+([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot),
+[§ 0.2](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)).
+**Outside Phase 0 no dial is asked**, and there is no twin ask: the commit
+carries the module's standing `twin-doc` value, and `none` where none was ever
+established — the human's rule.
 
-What you need before reading it:
-
-- The default is **software work · `twin-doc: none` · `ceremony: medium` ·
-  `prospective`**. Unnamed paths are software work. The default is a declared
-  position, not a lapse — and the declaration is what makes it one.
-- **You state two of the four answers — the kind of work (derived from the path)
-  and prospective/retrospective. You never state `ceremony`. You _ask_ for
-  `twin-doc`, and record `none` if no answer comes** (human ruling 2026-08-11).
-  `ceremony` is the human's; `twin-doc` is a third category, asked of the human
-  at Phase 0 step 0.2 — **the twin ask**, which is a different question from
-  `ceremony`'s and resolves its silence the other way — and recorded by you.
-  **Outside Phase 0 nothing is asked**: the commit carries the module's standing
-  value, and `none` where none was ever established (human ruling 2026-08-13).
-- Record the answers in the **commit body**. A plan file is not a record.
-
-```text
-work: software · twin-doc: none · ceremony: full (AR-3 n/a) · prospective
-```
-
-## Vibetoading and Frogramming — house terms
-
-Two house terms appear throughout this org's documentation (defined inline below
-— the inline definitions are the contract):
-
-- **Frogramming** (🔬) — development grounded in the notional machine. The
-  practitioner predicts what the machine will do, evaluates output against that
-  prediction, and applies craft practices intentionally to mitigate specific
-  risks their NM-awareness makes visible.
-- **Vibetoading** (🎨) — development grounded in user-visible behavior. The
-  notional machine underneath is a black box; iteration is on outcomes (does the
-  button work? does the test pass?).
-
-These are terms the **curriculum teaches**. They are **not** governance labels,
-and reaching for one as a routing label is the error this section exists to
-catch. What kind of work a unit is, and how heavily it is reviewed, are answered
-by [DEV.md § Work routing and ceremony](./DEV.md#work-routing-and-ceremony) —
-which deliberately uses neither word. Frogramming and Vibetoading name a
-practitioner's **stance**, defined by which twin they hold; no file path, no
-declared value, and no ceremony level asserts that anyone holds a twin.
-
-They are a spectrum, not a binary, and **neither is the default governance
-mode** (human ruling 2026-08-04). The default is stated in one place — the
-default cell in § Work routing and ceremony. Deliberate vibetoading is supported
-but explicit: the human declares it; it never arises from the agent skipping
-ceremony on its own assessment.
+---
 
 ## References
 
-- See DEV.md for architecture and code conventions
-- See `src/` directory READMEs for module-specific context
-- API contracts live as JSDoc/TSDoc in source; no generated-docs pipeline is
-  currently wired
+- `.claude/skills/` — the `adversarial-review`, `aran-weaving`, `brainstorm`,
+  `commit`, `conventions`, `fanout`, `handoff`, `lossless-editing`, `one-shot`
+  and `phase-0` skills
+- `.claude/agents/` — the `reviewer`, `tdd-worker` and `harness-probe` subagents

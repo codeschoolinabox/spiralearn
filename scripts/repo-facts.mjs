@@ -6,16 +6,45 @@
  * pure functions live in lib/repo-facts/. Exits nonzero only on the
  * oracle's own operational failure — never because a measured number is
  * bad.
+ *
+ * The worktree lines' wiring, exactly:
+ *
+ * - **One function** returns the two worktree measurements, spread into the
+ *   measurement list right after `measureForeignDirt()`'s; one timestamp,
+ *   taken before its first git call, is both measurements' timestamp.
+ * - **The four calls**, through `runCommand`, plain, as the oracle's other git
+ *   calls run, in this order, each into its `WorktreeRuns` field
+ *   (lib/repo-facts/types.mjs) as `runCommand`'s `status`, `stdout` and
+ *   `stderr`, as returned — its `status` is already `null` on a spawn failure
+ *   or a signal: `topLevel` `['git', 'rev-parse', '--show-toplevel']`; `head`
+ *   `['git', 'symbolic-ref', '-q', 'HEAD']`; `list`
+ *   `['git', 'worktree', 'list', '--porcelain', '-z']`; `merged`
+ *   `['git', 'branch', '--merged', 'HEAD', '--format=%(refname)']`.
+ * - **The values** — `renderWorktreeLines(runs)`
+ *   (lib/repo-facts/render-worktree-lines.mjs), whose two values become the two
+ *   measurements, in this order: label `agent worktrees (under .worktrees/)`,
+ *   command `git worktree list --porcelain -z`, value `worktrees`; label
+ *   `merged branches no worktree holds`, command
+ *   `git branch --merged HEAD --format=%(refname)`, value `mergedBranches`.
+ *
+ * No example tests: the oracle's tests never shell out (scripts/README.md
+ * § Measured-facts oracle).
+ *
+ * @remarks No property tests: I/O glue.
+ * @remarks No Stryker: I/O glue.
  */
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import compareToEngineRange from './lib/repo-facts/compare-to-engine-range.mjs';
 import condenseForeignDirt from './lib/repo-facts/condense-foreign-dirt.mjs';
 import formatFacts from './lib/repo-facts/format-facts.mjs';
 import parseTscOutput from './lib/repo-facts/parse-tsc-output.mjs';
+import renderWorktreeLines from './lib/repo-facts/render-worktree-lines.mjs';
 import isStale from './lib/repo-facts/staleness.mjs';
 
 /** @typedef {import('./lib/repo-facts/types.mjs').Measurement} Measurement */
+/** @typedef {import('./lib/repo-facts/types.mjs').GitRun} GitRun */
 /** @typedef {import('./lib/repo-facts/types.mjs').CacheRecord} CacheRecord */
 
 const CACHE_DIR = '.claude/cache';
@@ -26,10 +55,12 @@ try {
 	const refresh = process.argv.includes('--refresh');
 	const measurements = [
 		measureNodeVersion(),
+		measureNpmVersion(),
 		measureTsc(),
 		measureMarkdownlint(refresh),
 		measureHead(),
 		measureForeignDirt(),
+		...measureWorktrees(),
 	];
 	console.log(formatFacts(measurements, new Date().toISOString()));
 	process.exit(0);
@@ -43,17 +74,31 @@ try {
  */
 function measureNodeVersion() {
 	const timestamp = new Date().toISOString();
-	/** @type {{engines?: {node?: string}}} */
-	const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
-	const engines = packageJson.engines?.node ?? 'unset';
-	const runningMajor = Number(process.version.slice(1).split('.')[0]);
-	const requiredMajor = Number(/\d+/.exec(engines)?.[0] ?? '0');
-	const inequality =
-		runningMajor < requiredMajor ? ' — BELOW the engines minimum' : '';
+	const engines = readEngines().node;
 	return {
 		label: 'node version vs engines',
 		command: 'node --version',
-		value: `${process.version} vs engines "${engines}"${inequality}`,
+		value: describeFit(process.version, engines),
+		timestamp,
+	};
+}
+
+/**
+ * @returns {Measurement}
+ */
+function measureNpmVersion() {
+	const timestamp = new Date().toISOString();
+	const label = 'npm version vs engines';
+	const command = 'npm --version';
+	const run = runCommand(['npm', '--version']);
+	if (run.spawnFailed || run.stdout.trim() === '') {
+		return failedMeasurement(label, command, run, timestamp);
+	}
+	const engines = readEngines().npm;
+	return {
+		label,
+		command,
+		value: describeFit(run.stdout.trim(), engines),
 		timestamp,
 	};
 }
@@ -140,6 +185,82 @@ function measureForeignDirt() {
 		value: lines.length === 0 ? 'clean' : lines.join('\n'),
 		timestamp,
 	};
+}
+
+/**
+ * The two worktree measurements, from four git calls; one timestamp, taken
+ * before the first call, is both measurements' timestamp.
+ *
+ * @returns {Measurement[]}
+ */
+function measureWorktrees() {
+	const timestamp = new Date().toISOString();
+	const values = renderWorktreeLines({
+		topLevel: runGit(['git', 'rev-parse', '--show-toplevel']),
+		head: runGit(['git', 'symbolic-ref', '-q', 'HEAD']),
+		list: runGit(['git', 'worktree', 'list', '--porcelain', '-z']),
+		merged: runGit([
+			'git',
+			'branch',
+			'--merged',
+			'HEAD',
+			'--format=%(refname)',
+		]),
+	});
+	return [
+		{
+			label: 'agent worktrees (under .worktrees/)',
+			command: 'git worktree list --porcelain -z',
+			value: values.worktrees,
+			timestamp,
+		},
+		{
+			label: 'merged branches no worktree holds',
+			command: 'git branch --merged HEAD --format=%(refname)',
+			value: values.mergedBranches,
+			timestamp,
+		},
+	];
+}
+
+/**
+ * @param {string[]} argv
+ * @returns {GitRun}
+ */
+function runGit(argv) {
+	const { status, stdout, stderr } = runCommand(argv);
+	return { status, stdout, stderr };
+}
+
+/**
+ * package.json is a boundary: an engines value that is not a string reads as
+ * unset rather than crashing the whole report.
+ *
+ * @returns {{ node: string, npm: string }}
+ */
+function readEngines() {
+	/** @type {{engines?: {node?: unknown, npm?: unknown}}} */
+	const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
+	const { node, npm } = packageJson.engines ?? {};
+	return {
+		node: typeof node === 'string' ? node : 'unset',
+		npm: typeof npm === 'string' ? npm : 'unset',
+	};
+}
+
+/**
+ * @param {string} version
+ * @param {string} engines
+ * @returns {string}
+ */
+function describeFit(version, engines) {
+	const placement = compareToEngineRange(version, engines);
+	const suffix = {
+		within: '',
+		outside: ' — OUTSIDE the engines range',
+		unparsed: ' — not compared (version or range form not read)',
+	}[placement];
+	return `${version} vs engines "${engines}"${suffix}`;
 }
 
 /**

@@ -6,7 +6,7 @@ What this module carries forward from the prototype bench, and what did not
 survive. Every omission, re-home and reword is a row with its reason: **silent
 loss is a defect of the same severity as a failing test, and "cleaner" is not a
 reason**
-([DEV.md § Documentation migration discipline](../../../../../../DEV.md)).
+([the `lossless-editing` skill](../../../../../../../.claude/skills/lossless-editing/SKILL.md)).
 
 **Source.** A byte-frozen copy of the bench at
 [`.planning-handoffs/scheme-lens-migration/bench/`](../../../../../../.planning-handoffs/scheme-lens-migration/bench/README.md),
@@ -66,17 +66,16 @@ reproducible blanking and shuffling.
 | `structuralToElements` | `structural-to-elements.ts` | TRANSPORT                                                                                                                                                                                                                                                                                                                                                     |
 | `makeRandom`           | `seeded-random.ts`          | TRANSPORT — from the **second** contract file                                                                                                                                                                                                                                                                                                                 |
 | `SPECIAL_FORMS`        | `special-forms.ts`          | TRANSPORT — an editorial list, unchanged                                                                                                                                                                                                                                                                                                                      |
-| `ABBREVIATION_NAMES`   | `abbreviation-names.ts`     | TRANSPORT                                                                                                                                                                                                                                                                                                                                                     |
+| `ABBREVIATION_NAMES`   | `abbreviation-names.ts`     | TRANSPORT, then corrected (2026-10-26): now a frozen null-prototype record, as `SPECIAL_FORMS` is, so a leaf spelled `constructor` is a miss rather than an inherited member — the bench's plain object leaked one through `displayLeaf`                                                                                                                      |
 
 **Eighteen files, one export each, against the bench's two.** RE-AUTHOR of the
-file layout, not of any behaviour.
-[DEV.md § Directory Structure](../../../../../../DEV.md) requires one concept
-per file named after its default export, and named exports are banned outside
-the package entry point. The handoff proposed ten grouped modules; three of them
-(`paths` · `cons` · `translate-path`) would have carried three or four co-equal
-named exports each, which this repo's lint configuration rejects outright. The
-cohesion argument the grouping was defending is preserved by the **directory**,
-and said so in the README.
+file layout, not of any behaviour. DEV.md § Directory Structure (as it read
+then) requires one concept per file named after its default export, and named
+exports are banned outside the package entry point. The handoff proposed ten
+grouped modules; three of them (`paths` · `cons` · `translate-path`) would have
+carried three or four co-equal named exports each, which this repo's lint
+configuration rejects outright. The cohesion argument the grouping was defending
+is preserved by the **directory**, and said so in the README.
 
 ## The types
 
@@ -105,7 +104,7 @@ contradicts.
 | _"eleven lenses"_                                                                                                                                    | **nine**                       | the roster was set by (human ruling 2026-09-18). `view-zoo` and `skim-dump` are bench infrastructure with no pedagogical claim. The **measurement** of 7,416 vs 4,617 lines stands as taken — it was measured across eleven protos and says so                                                                                                                                              |
 | `difficulty`, one number 0–100                                                                                                                       | **named configuration fields** | six protos independently proved one number cannot order their space: two axes that cannot be ordered, a dead four-band step function, half a slider inert, a catalogue with no difficulty at all, and one needing two knobs crammed into one whose top band changes _kind_ rather than degree. RE-AUTHOR deferred to increment 3, where the field names are settled in that lens's glossary |
 | the handoff's `decoys` · `partingDepth` · `helpTier`                                                                                                 | **unsettled**                  | `FINDINGS.md § 1` names `distractors` · `foldDepth` for the same two knobs. Two source documents, two spellings, neither authoritative. **Open** — do not let a name slip in by being typed first                                                                                                                                                                                           |
-| the handoff's `retrospective` settings line                                                                                                          | **`prospective`**              | [DEV.md](../../../../../../DEV.md) blocks `retrospective` outright: under it Phase 0's first two steps and half the third defer, so the design gate has no inputs at all                                                                                                                                                                                                                    |
+| the handoff's `retrospective` settings line                                                                                                          | **`prospective`**              | [DEV.md](../../../../../../../DEV.md) blocks `retrospective` outright: under it Phase 0's first two steps and half the third defer, so the design gate has no inputs at all                                                                                                                                                                                                                 |
 
 ## Measurements that must not be lost
 

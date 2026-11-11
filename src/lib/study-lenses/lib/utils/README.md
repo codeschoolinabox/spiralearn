@@ -129,6 +129,22 @@ refresh('b'); // only the 'b' call survives
 refresh.cancel(); // drop a pending invocation
 ```
 
+### seeded-random
+
+The nth value of a reproducible pseudo-random series in `[0, 1)`, from a seed —
+mulberry32 written as a pure function of `(seed, index)`, so any value can be
+asked for without producing the ones before it. Two callers handed the same seed
+draw the same series, which is what lets a lens re-roll an exercise on purpose
+and reproduce a failing one from its seed alone. It knows no language and no
+lens, so every lens reaches it here.
+
+```typescript
+import seededRandom from './seeded-random.js';
+
+const series = (index: number) => seededRandom(42, index);
+series(4); // the fifth value, without the first four
+```
+
 ## Design Principles
 
 - **Pure functions**: No side effects, same input always produces same output.

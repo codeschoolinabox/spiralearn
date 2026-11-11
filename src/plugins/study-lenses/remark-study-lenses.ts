@@ -24,7 +24,6 @@ import type { VFile } from 'vfile';
 import deepMerge from '../../lib/utils/deep-merge.js';
 
 import codeBlockToJsx from './code-block-to-jsx.js';
-import type { StudyLensesJsxNode } from './code-block-to-jsx.js';
 import discoverSiblings from './discover-siblings.js';
 import prettifyDirName from './prettify-dir-name.js';
 import resolveCascade from './resolve-cascade.js';
@@ -78,7 +77,7 @@ export default function createRemarkStudyLenses(
 		// 3. Transform — rewrite fences whose language is configured.
 		for (let childIndex = 0; childIndex < tree.children.length; childIndex++) {
 			const node = tree.children[childIndex];
-			if (node === undefined || node.type !== 'code') continue;
+			if (node?.type !== 'code') continue;
 			const jsx = transformFence(node, config, frontmatterDefaultLens);
 			if (jsx !== undefined)
 				(tree.children as Array<unknown>)[childIndex] = jsx;
@@ -171,8 +170,8 @@ function groupSiblings(
 		const slashIndex = s.label.indexOf('/');
 		const key = slashIndex === -1 ? '' : s.label.slice(0, slashIndex);
 		const members = map.get(key);
-		if (members !== undefined) members.push(s);
-		else map.set(key, [s]);
+		if (members === undefined) map.set(key, [s]);
+		else members.push(s);
 	}
 	const groups: Array<{ groupKey: string; members: ReadonlyArray<Sibling> }> =
 		[];
@@ -184,7 +183,7 @@ function groupSiblings(
 	// Subdirectory groups in alphabetical order by key.
 	const sortedKeys = Array.from(map.keys())
 		.filter((k) => k !== '')
-		.sort((a, b) => a.localeCompare(b));
+		.toSorted((a, b) => a.localeCompare(b));
 	for (const key of sortedKeys) {
 		const members = map.get(key)!;
 		if (members.length > 0) groups.push({ groupKey: key, members });
@@ -242,47 +241,9 @@ function appendTabsEmbed(
 	groupKey: string,
 	config: ResolvedConfig,
 ): void {
-	const tabItems = siblings.map((sibling) => {
-		// Within a group, labels are relative to the group — strip the
-		// `groupKey/` prefix so tabs read `01-declare`, not
-		// `sl-01-variables/01-declare`.
-		const tabLabel =
-			groupKey === ''
-				? sibling.label
-				: sibling.label.slice(groupKey.length + 1);
-		const inner: Code = {
-			type: 'code',
-			lang: sibling.lang,
-			value: sibling.code,
-			meta: null,
-		};
-		const configs = mergeOverrideIntoCascade(
-			config,
-			sibling.lens,
-			sibling.lensConfig,
-		);
-		const innerJsx = codeBlockToJsx(inner, {
-			lens: sibling.lens,
-			configs,
-		});
-		return {
-			type: 'mdxJsxFlowElement' as const,
-			name: 'TabItem',
-			attributes: [
-				{
-					type: 'mdxJsxAttribute' as const,
-					name: 'value',
-					value: tabLabel,
-				},
-				{
-					type: 'mdxJsxAttribute' as const,
-					name: 'label',
-					value: tabLabel,
-				},
-			],
-			children: [innerJsx],
-		};
-	});
+	const tabItems = siblings.map((sibling) =>
+		siblingToTabItem(sibling, groupKey, config),
+	);
 
 	const tabs = {
 		type: 'mdxJsxFlowElement' as const,
@@ -295,6 +256,53 @@ function appendTabsEmbed(
 	// (the MDX MDAST extension). Docusaurus's processor allows these via
 	// `rehype-raw`'s passThrough list in .md mode and natively in .mdx mode.
 	(tree.children as Array<unknown>).push(tabs);
+}
+
+/**
+ * One sibling as a `<TabItem>` holding its `<StudyLenses>` embed.
+ */
+function siblingToTabItem(
+	sibling: Sibling,
+	groupKey: string,
+	config: ResolvedConfig,
+) {
+	// Within a group, labels are relative to the group — strip the
+	// `groupKey/` prefix so tabs read `01-declare`, not
+	// `sl-01-variables/01-declare`.
+	const tabLabel =
+		groupKey === '' ? sibling.label : sibling.label.slice(groupKey.length + 1);
+	const inner: Code = {
+		type: 'code',
+		lang: sibling.lang,
+		value: sibling.code,
+		meta: null,
+	};
+	const configs = mergeOverrideIntoCascade(
+		config,
+		sibling.lens,
+		sibling.lensConfig,
+	);
+	const innerJsx = codeBlockToJsx(inner, {
+		lens: sibling.lens,
+		configs,
+	});
+	return {
+		type: 'mdxJsxFlowElement' as const,
+		name: 'TabItem',
+		attributes: [
+			{
+				type: 'mdxJsxAttribute' as const,
+				name: 'value',
+				value: tabLabel,
+			},
+			{
+				type: 'mdxJsxAttribute' as const,
+				name: 'label',
+				value: tabLabel,
+			},
+		],
+		children: [innerJsx],
+	};
 }
 
 /**
@@ -379,7 +387,7 @@ function transformFence(
 	node: Code,
 	config: ReturnType<typeof resolveCascade>,
 	frontmatterDefaultLens: string | undefined,
-): StudyLensesJsxNode | undefined {
+): ReturnType<typeof codeBlockToJsx> | undefined {
 	const info = node.lang;
 	if (info === null || info === undefined) return;
 
@@ -403,16 +411,12 @@ function transformFence(
 		const lensName = queryIndex === -1 ? suffix : suffix.slice(0, queryIndex);
 		if (lensName === '') return; // malformed: empty lens name
 		suffixLens = lensName;
-		if (queryIndex !== -1) {
-			const queryString = suffix.slice(queryIndex + 1);
-			if (queryString !== '') {
-				const parsed = parseFenceQuery(queryString);
-				// Skip vacuous queries (e.g. `?&` or `?&&`) so
-				// `configs.lenses[lens]` isn't overlaid with an empty
-				// merge (which would be a no-op but produces noise).
-				if (Object.keys(parsed).length > 0) parsedQuery = parsed;
-			}
-		}
+		const queryString = queryIndex === -1 ? '' : suffix.slice(queryIndex + 1);
+		const parsed = queryString === '' ? {} : parseFenceQuery(queryString);
+		// Skip vacuous queries (e.g. `?&` or `?&&`) so
+		// `configs.lenses[lens]` isn't overlaid with an empty
+		// merge (which would be a no-op but produces noise).
+		if (Object.keys(parsed).length > 0) parsedQuery = parsed;
 	}
 
 	const lens = resolveLensForFence(

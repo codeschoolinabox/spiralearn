@@ -29,6 +29,7 @@ describe('freezeInPlace — Zero', () => {
 	});
 
 	it('returns undefined as-is', () => {
+		// eslint-disable-next-line unicorn/no-useless-undefined -- undefined is the input under test
 		expect(freezeInPlace(undefined)).toBe(undefined);
 	});
 
@@ -192,6 +193,7 @@ describe('cloneAndFreeze — Zero', () => {
 	});
 
 	it('returns undefined as-is', () => {
+		// eslint-disable-next-line unicorn/no-useless-undefined -- undefined is the input under test
 		expect(cloneAndFreeze(undefined)).toBe(undefined);
 	});
 

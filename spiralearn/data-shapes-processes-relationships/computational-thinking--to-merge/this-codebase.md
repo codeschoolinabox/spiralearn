@@ -85,11 +85,12 @@ gives.
 
 ## The governance already names the theory-holder
 
-`AGENTS.principal.md` reached Naur's conclusion without him:
+`AGENTS.md` reached Naur's conclusion without him:
 
 > "The orchestrator holds the spine — `types.ts`, the DOCS `## Data flow`
-> diagram, the plan/gate ledger — and reads committed contracts at DAG joins to
-> catch seam-slop (**Always Works™ at the seam can't be delegated**)."
+> diagram where one is owed, the plan/gate ledger — and reads committed
+> contracts at DAG joins to catch seam-slop (**Always Works™ at the seam can't
+> be delegated**)."
 
 That last clause is the Theory Building View in five words. The fan-out's shape
 follows from it: workers are handed units chosen not to require the theory, the
@@ -145,11 +146,11 @@ settle, but it is the question to ask of the practice.
 ## What review can and cannot reach
 
 Naur's decay mechanism implies a review question the protocol did not previously
-ask, and now does. AR-4 checked conformance to the DOCS.md sketch; `DEV.md`
-gained a **twin-doc conformance** focus area in `6c34c970`, on explicit human
-instruction — does a change conform to the identities, ownership, lifetimes and
-predictions the twin records, and where it does not, does the reviewer **flag
-the divergence rather than deciding it**?
+ask, and now does. The implementation audit (checklist 4) checked conformance to
+the DOCS.md sketch; `DEV.md` gained a **twin-doc conformance** focus area in
+`6c34c970`, on explicit human instruction — does a change conform to the
+identities, ownership, lifetimes and predictions the twin records, and where it
+does not, does the reviewer **flag the divergence rather than deciding it**?
 
 Phrasing it as conformance is deliberate. It converts an irreducible judgement
 into a checkable one, which is the only form a reviewer without the theory can
@@ -228,4 +229,4 @@ direction that works.
 - [programming-as-theory-building.md](./programming-as-theory-building.md) — the
   essay. Naur's text is lines 14–598; everything after line 599 is by another,
   unattributed author and must not be quoted under his name
-- `DEV.md`, `AGENTS.principal.md` — the conventions this file reads
+- `DEV.md`, `AGENTS.md` — the conventions this file reads

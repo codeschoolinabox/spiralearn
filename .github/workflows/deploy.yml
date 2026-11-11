@@ -13,10 +13,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# Each job is granted only what it needs, and the build restores no npm cache
+# (human rulings 2026-10-01, "In: units 1, 3, 4"; "optional: ok").
+permissions: {}
 
 env:
   # The commit CI checked; under a manual dispatch, the dispatched commit.
@@ -30,17 +29,22 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ env.BUILT_SHA }}
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
-          cache: 'npm'
+      # package.json's engines need npm >= 11.17 (allowScripts); node 22's
+      # bundled npm is older. ci.yml's step names the same version.
+      - run: npm install -g npm@11.20.0
       - run: npm ci
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: build
 
@@ -50,6 +54,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     # Job-level, not workflow-level: every CI completion on main starts this
     # workflow, and a run whose jobs are all skipped would otherwise take the
     # group's one pending slot and cancel a real deploy waiting in it.
@@ -78,7 +86,7 @@ jobs:
             echo "current=false" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.tip.outputs.current == 'true'
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
       - id: deployment
         if: steps.tip.outputs.current == 'true'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

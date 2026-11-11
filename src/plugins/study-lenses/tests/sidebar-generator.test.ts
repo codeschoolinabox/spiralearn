@@ -37,7 +37,7 @@ async function runGenerator(
 ): Promise<ReadonlyArray<unknown>> {
 	const generator = createStudySidebarGenerator({ resolvedConfig: config });
 	return generator({
-		defaultSidebarItemsGenerator: async () => items,
+		defaultSidebarItemsGenerator: () => Promise.resolve(items),
 	});
 }
 

@@ -8,15 +8,13 @@ import { describe, expect, it } from 'vitest';
 
 import config, { STUDY_LENSES_REGIONS } from '../../eslint.config.mjs';
 
-// The permanent test of Zone 2c, the study-lenses boundary zones
-// (.planning-handoffs/language-agnostic-study-lenses/ledgers/embody.md rows
-// 137 and 194). It lints in-memory importers against the live zone object
-// with an UNTYPED parser: under the repo's typed parser an eslint run for a
-// known filename lints the file on disk, not the text given (2f952636's
-// body). The zones resolve every import, and eslint-plugin-import skips one
-// it cannot resolve, so every fixture's target must exist on disk — or a
-// wrong path passes vacuously. Plain JavaScript in a .ts file, as in
-// study-lenses-shelves.test.ts.
+// The permanent test of Zone 2c, the study-lenses boundary zones. It lints
+// in-memory importers against the live zone object with an UNTYPED parser:
+// under the repo's typed parser an eslint run for a known filename lints the
+// file on disk, not the text given (2f952636's body). The zones resolve every
+// import, and eslint-plugin-import skips one it cannot resolve, so every
+// fixture's target must exist on disk — or a wrong path passes vacuously.
+// Plain JavaScript in a .ts file, as in study-lenses-shelves.test.ts.
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const PACKAGE = 'src/lib/study-lenses';
@@ -50,7 +48,7 @@ const lintConfig = [
 const FIRES = [
 	['orchestrate', 'languages/js/lib/scoping/derive-scope-usage.ts'],
 	['orchestrate', 'languages/js/lib/screening/parse-settings.ts'],
-	['orchestrate', 'lenses/lib/seeded-random.ts'],
+	['orchestrate', 'lenses/lib/js-keywords.ts'],
 	['contracts/levels', 'languages/js/lib/engine/evaluate.ts'],
 	['languages/scm', 'languages/js/embodiments/js/types.ts'],
 	['languages/scm', 'languages/js/lib/scoping/types.ts'],
@@ -59,7 +57,7 @@ const FIRES = [
 	['lenses', 'languages/js/lib/distilling/types.ts'],
 	['lib', 'languages/js/lib/scoping/types.ts'],
 	['lib', 'languages/js/lib/distilling/types.ts'],
-	['languages/js/lenses', 'lenses/lib/seeded-random.ts'],
+	['languages/js/lenses', 'lenses/lib/js-keywords.ts'],
 	['orchestrate', 'languages/js/evaluators/lib/execution-handle/types.ts'],
 	['lenses', 'orchestrate/editor/lib/create-editor.ts'],
 	['languages/js', 'lenses/writeme/lib/code-lines.ts'],
@@ -104,8 +102,8 @@ describe('Zone 2c — reaches the zones allow', () => {
 });
 
 // No package-level components/ has a member yet, so no import can target
-// one; its zones are held by shape until the first member exists (the
-// human, 2026-09-23: "Check the zones' shape for now").
+// one; its zones are held by shape until the first member exists (the human's
+// call).
 describe("Zone 2c — the package's components/", () => {
 	it('is a region', () => {
 		expect(STUDY_LENSES_REGIONS).toContain('components');

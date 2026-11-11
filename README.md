@@ -8,8 +8,16 @@ Educational content for learning to program, powered by
 ## Getting Started
 
 1. Clone this repository
-2. Run `npm install`
-3. Run `npm start` to launch the dev server
+2. Use node 22.18+ or 24.11+ (not 23, nor 24.0–24.10) and npm 11.17 or later
+   (`nvm use`, then `npm install -g npm@11.20.0` if your npm is older); any
+   other refuses to install (human rulings 2026-10-01: "N-b: upgrade npm now";
+   "Raise floor to 22.18 (Recommended)", the floor 15 Babel 8 packages already
+   declare)
+3. Run `npm install`. A dependency's install script runs only if
+   `package.json`'s `allowScripts` approves it: a new dependency with one fails
+   the install until you run `npm install-scripts approve <pkg>` or
+   `npm install-scripts deny <pkg>`
+4. Run `npm start` to launch the dev server
 
 ## Available Scripts
 
@@ -47,9 +55,8 @@ Repo-level tooling lives in `scripts/` (lint orchestration, the governance
 checker, and the measured-facts oracle — see `scripts/README.md`) and
 `eslint-rules/` (local ESLint rules with their tests). Internal conventions,
 module boundaries, and the development workflow live in [DEV.md](./DEV.md);
-agent governance lives in [AGENTS.md](./AGENTS.md) and
-[AGENTS.principal.md](./AGENTS.principal.md), routed by
-[CLAUDE.md](./CLAUDE.md).
+agent governance lives in [AGENTS.md](./AGENTS.md), which
+[CLAUDE.md](./CLAUDE.md) imports.
 
 ## Content Structure
 

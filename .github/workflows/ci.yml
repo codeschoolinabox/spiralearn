@@ -7,15 +7,26 @@ on:
   push:
     branches: [main]
 
+# The jobs only read the repository.
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
           cache: 'npm'
+      # package.json's engines need npm >= 11.17 (allowScripts); node 22's
+      # bundled npm is older. scripts/lib/pre-push/hook-settings.mjs excludes
+      # this command word for word, and gauge-node-20 runs it too: change all
+      # three (deploy.yml's build job names the same version).
+      - run: npm install -g npm@11.20.0
       - run: npm ci
       - run: npm run typecheck
       - run: npm run format:check
@@ -28,4 +39,36 @@ jobs:
       # a required step once `npm run lint` is green.
       - run: npm run lint
         continue-on-error: true
+      # npm audit signatures is left out: on a fresh install it asks the registry
+      # for react-loadable@6.0.0, which exists only as Docusaurus's alias
+      # @docusaurus/react-loadable.
+      - run: npm run check:governance
+      - run: npm run test:hooks
       - run: npm run build
+
+  # The context gauge's tests on the node its hook runs on: the harness runs the
+  # first `node` on its PATH, v20.11.0 on the machine measured. The install
+  # runs on node 22 first, since .npmrc's engine-strict refuses 20.11 and an npm
+  # without allowScripts would run every install script; the tests then run by
+  # `node` on vitest's own file, never npx, which would fetch a vitest from the
+  # registry rather than fail if the installed one were missing. check:merge,
+  # the CI dry run and the pre-push fallback read the validate job only, so none
+  # runs this job.
+  gauge-node-20:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm install -g npm@11.20.0
+      - run: npm ci
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '20.11.0'
+      - run:
+          node node_modules/vitest/vitest.mjs run --project unit
+          scripts/tests/context-gauge.test.ts scripts/lib/context-gauge/

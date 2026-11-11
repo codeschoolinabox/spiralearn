@@ -18,7 +18,7 @@
  * no-mutable-closures rule — the bus's `dispatch` / `subscribe` /
  * `unsubscribe` methods close over a mutable listener store. The exception
  * is the same one that covers low-level library-interfacing code (per
- * [`../../../../../DEV.md`](../../../../../DEV.md) § No Mutable Closures).
+ * [`conventions` § 8](../../../../.claude/skills/conventions/codebase-conventions.md#8-no-mutable-closures)).
  *
  * **Freeze scope**: the bus's own method properties are frozen in place
  * (stable references for the lifetime of the holding `useRef`). The

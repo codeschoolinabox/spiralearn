@@ -30,5 +30,10 @@ describe('ABBREVIATION_NAMES', () => {
 		it('is frozen — a consumer cannot teach it a new abbreviation', () => {
 			expect(Object.isFrozen(ABBREVIATION_NAMES)).toBe(true);
 		});
+
+		it('an unknown symbol misses rather than inheriting from the prototype', () => {
+			expect(ABBREVIATION_NAMES['constructor']).toBeUndefined();
+			expect(Object.getPrototypeOf(ABBREVIATION_NAMES)).toBeNull();
+		});
 	});
 });

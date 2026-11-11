@@ -85,11 +85,11 @@ export default function parseStudyLensDirective(
 	const isLeading = leadingMatch !== undefined;
 
 	const stripped = stripFormMarkers(lines, winner);
-	const tagMatch = stripped.match(/@study-lens\s+(\S+)([\s\S]*)$/);
+	const tagMatch = /@study-lens\s+(\S+)/.exec(stripped);
 	if (tagMatch === null) return null;
 
-	const lens = tagMatch[1]!;
-	const rest = tagMatch[2]!.trim();
+	const lens = tagMatch[1];
+	const rest = stripped.slice(tagMatch.index + tagMatch[0].length).trim();
 
 	let directive: StudyLensDirective;
 	if (rest === '') {
@@ -98,8 +98,8 @@ export default function parseStudyLensDirective(
 		try {
 			const lensConfig = JSON.parse(rest) as Record<string, unknown>;
 			directive = { lens, lensConfig };
-		} catch (cause) {
-			const message = cause instanceof Error ? cause.message : String(cause);
+		} catch (error) {
+			const message = error instanceof Error ? error.message : String(error);
 			throw new Error(
 				`Malformed @study-lens config JSON in ${absPath}: ${message}`,
 			);
@@ -114,8 +114,8 @@ export default function parseStudyLensDirective(
 function classifyLines(lines: ReadonlyArray<string>): ReadonlyArray<LineKind> {
 	const kinds: LineKind[] = [];
 	let inBlockComment = false;
-	for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
-		const trimmed = lines[lineIndex]!.trim();
+	for (const [lineIndex, line] of lines.entries()) {
+		const trimmed = line.trim();
 		if (inBlockComment) {
 			if (trimmed.includes('*/')) {
 				inBlockComment = false;
@@ -160,16 +160,9 @@ function indexOfKind(
 	kind: LineKind,
 	direction: 'forward' | 'backward',
 ): number {
-	if (direction === 'forward') {
-		for (let index = 0; index < kinds.length; index++) {
-			if (kinds[index] === kind) return index;
-		}
-		return -1;
-	}
-	for (let index = kinds.length - 1; index >= 0; index--) {
-		if (kinds[index] === kind) return index;
-	}
-	return -1;
+	return direction === 'forward'
+		? kinds.indexOf(kind)
+		: kinds.lastIndexOf(kind);
 }
 
 /**
@@ -186,7 +179,7 @@ function enumerateForms(
 	let lineRunStart = -1;
 	let lineIndex = start;
 	while (lineIndex < end) {
-		const k = kinds[lineIndex]!;
+		const k = kinds[lineIndex];
 		if (k === 'line-comment') {
 			if (lineRunStart < 0) lineRunStart = lineIndex;
 			lineIndex++;
@@ -278,23 +271,23 @@ function stripFormFromLines(
 		let firstContentIndex = 0;
 		while (
 			firstContentIndex < after.length &&
-			after[firstContentIndex]!.trim() === ''
+			after[firstContentIndex].trim() === ''
 		)
 			firstContentIndex++;
 		return [...before, ...after.slice(firstContentIndex)];
 	}
 	let lastContentIndex = before.length - 1;
-	while (lastContentIndex >= 0 && before[lastContentIndex]!.trim() === '')
+	while (lastContentIndex >= 0 && before[lastContentIndex].trim() === '')
 		lastContentIndex--;
 	return [...before.slice(0, lastContentIndex + 1), ...after];
 }
 
-export type StudyLensDirective = Readonly<{
+type StudyLensDirective = Readonly<{
 	lens: string;
 	lensConfig?: Readonly<Record<string, unknown>>;
 }>;
 
-export type StudyLensDirectiveMatch = Readonly<{
+type StudyLensDirectiveMatch = Readonly<{
 	directive: StudyLensDirective;
 	strippedCode: string;
 }>;

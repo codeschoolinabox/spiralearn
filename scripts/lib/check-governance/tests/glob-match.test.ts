@@ -7,7 +7,7 @@ describe('globMatch', () => {
 	});
 
 	it('matches a single-star within one segment', () => {
-		expect(globMatch('.claude/agents/*.md', '.claude/agents/ar-1.md')).toBe(
+		expect(globMatch('.claude/agents/*.md', '.claude/agents/critic.md')).toBe(
 			true,
 		);
 	});
@@ -35,7 +35,7 @@ describe('globMatch', () => {
 	});
 
 	it('matches a deep file under a bare trailing double star', () => {
-		expect(globMatch('.claude/**', '.claude/agents/ar-1.md')).toBe(true);
+		expect(globMatch('.claude/**', '.claude/agents/critic.md')).toBe(true);
 	});
 
 	it('keeps a bare trailing double star inside its own directory', () => {
@@ -47,11 +47,11 @@ describe('globMatch', () => {
 	});
 
 	it('matches one character with a question mark', () => {
-		expect(globMatch('ar-?.md', 'ar-1.md')).toBe(true);
+		expect(globMatch('v-?.md', 'v-1.md')).toBe(true);
 	});
 
 	it('rejects a question mark spanning two characters', () => {
-		expect(globMatch('ar-?.md', 'ar-10.md')).toBe(false);
+		expect(globMatch('v-?.md', 'v-10.md')).toBe(false);
 	});
 
 	it('escapes regex metacharacters in literals', () => {

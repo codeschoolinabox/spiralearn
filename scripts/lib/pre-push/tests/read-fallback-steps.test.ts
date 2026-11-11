@@ -71,6 +71,150 @@ describe('readFallbackSteps', () => {
 			).toEqual([{ command: ['npm', 'run', 'build'], blocking: true }]);
 		});
 
+		it.skip('a column-0 comment is read past', () => {
+			expect(
+				readFallbackSteps(
+					['# a note', workflow(['      - run: npm run build'])].join('\n'),
+					'validate',
+					NONE,
+				),
+			).toEqual([{ command: ['npm', 'run', 'build'], blocking: true }]);
+		});
+
+		it.skip('name, on and runs-on around the steps are read past', () => {
+			expect(
+				readFallbackSteps(
+					[
+						'name: CI',
+						'on:',
+						'  push:',
+						'    branches: [main] # a note',
+						'jobs:',
+						'  validate:',
+						'    runs-on: ubuntu-latest',
+						'    steps:',
+						'      - run: npm run build',
+						'',
+					].join('\n'),
+					'validate',
+					NONE,
+				),
+			).toEqual([{ command: ['npm', 'run', 'build'], blocking: true }]);
+		});
+
+		it.skip('a workflow-level permissions block is read past', () => {
+			expect(
+				readFallbackSteps(
+					[
+						'permissions:',
+						'  contents: read',
+						workflow(['      - run: npm run build']),
+					].join('\n'),
+					'validate',
+					NONE,
+				),
+			).toEqual([{ command: ['npm', 'run', 'build'], blocking: true }]);
+		});
+
+		it.skip('a job-level permissions block is read past', () => {
+			expect(
+				readFallbackSteps(
+					[
+						'jobs:',
+						'  validate:',
+						'    permissions:',
+						'      contents: read',
+						'    steps:',
+						'      - run: npm run build',
+						'',
+					].join('\n'),
+					'validate',
+					NONE,
+				),
+			).toEqual([{ command: ['npm', 'run', 'build'], blocking: true }]);
+		});
+
+		it.skip('a comment at the end of a read-past key is read past', () => {
+			expect(
+				readFallbackSteps(
+					[
+						'jobs:',
+						'  validate:',
+						'    runs-on: ubuntu-latest # a note',
+						'    steps:',
+						'      - run: npm run build',
+						'',
+					].join('\n'),
+					'validate',
+					NONE,
+				),
+			).toEqual([{ command: ['npm', 'run', 'build'], blocking: true }]);
+		});
+
+		it.skip('an unlisted job-level key is read past', () => {
+			expect(
+				readFallbackSteps(
+					[
+						'jobs:',
+						'  validate:',
+						'    timeout-minutes: 10',
+						'    steps:',
+						'      - run: npm run build',
+						'',
+					].join('\n'),
+					'validate',
+					NONE,
+				),
+			).toEqual([{ command: ['npm', 'run', 'build'], blocking: true }]);
+		});
+
+		it.skip('an indented comment between job keys is read past', () => {
+			expect(
+				readFallbackSteps(
+					[
+						'jobs:',
+						'  validate:',
+						'    runs-on: ubuntu-latest',
+						'    # a note',
+						'    steps:',
+						'      - run: npm run build',
+						'',
+					].join('\n'),
+					'validate',
+					NONE,
+				),
+			).toEqual([{ command: ['npm', 'run', 'build'], blocking: true }]);
+		});
+
+		it.skip('a comment line between a run step and its key is read past', () => {
+			expect(
+				readFallbackSteps(
+					workflow([
+						'      - run: npm run lint',
+						'        # lint debt burns down',
+						'        continue-on-error: true',
+					]),
+					'validate',
+					NONE,
+				),
+			).toEqual([{ command: ['npm', 'run', 'lint'], blocking: false }]);
+		});
+
+		it.skip('a comment at the end of a uses line is read past', () => {
+			expect(
+				readFallbackSteps(
+					workflow([
+						'      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0',
+						'        with:',
+						'          persist-credentials: false # a note',
+						'      - run: npm run build',
+					]),
+					'validate',
+					NONE,
+				),
+			).toEqual([{ command: ['npm', 'run', 'build'], blocking: true }]);
+		});
+
 		it.skip('an excluded command is left out', () => {
 			expect(
 				readFallbackSteps(
@@ -117,6 +261,45 @@ describe('readFallbackSteps', () => {
 			expect(() =>
 				readFallbackSteps(
 					workflow(['      - run: npm test && npm run build']),
+					'validate',
+					NONE,
+				),
+			).toThrow();
+		});
+
+		it.skip('a comment at the end of a key under a run step throws', () => {
+			expect(() =>
+				readFallbackSteps(
+					workflow([
+						'      - run: npm run lint',
+						'        continue-on-error: true # lint debt',
+					]),
+					'validate',
+					NONE,
+				),
+			).toThrow();
+		});
+
+		it.skip('a comment at the end of steps: throws', () => {
+			expect(() =>
+				readFallbackSteps(
+					[
+						'jobs:',
+						'  validate:',
+						'    steps: # a note',
+						'      - run: npm run build',
+						'',
+					].join('\n'),
+					'validate',
+					NONE,
+				),
+			).toThrow();
+		});
+
+		it.skip('a comment at the end of a run line throws', () => {
+			expect(() =>
+				readFallbackSteps(
+					workflow(['      - run: npm run build # a note']),
 					'validate',
 					NONE,
 				),
@@ -300,6 +483,27 @@ describe('readFallbackSteps', () => {
 						'    steps:',
 						'      - run: npm test',
 						'  other:',
+						'    steps:',
+						'      - run: npm run deploy',
+						'',
+					].join('\n'),
+					'validate',
+					NONE,
+				),
+			).toEqual([{ command: ['npm', 'test'], blocking: true }]);
+		});
+
+		it.skip('a denied key in another job is not read', () => {
+			expect(
+				readFallbackSteps(
+					[
+						'jobs:',
+						'  validate:',
+						'    steps:',
+						'      - run: npm test',
+						'  other:',
+						'    env:',
+						'      A: b',
 						'    steps:',
 						'      - run: npm run deploy',
 						'',

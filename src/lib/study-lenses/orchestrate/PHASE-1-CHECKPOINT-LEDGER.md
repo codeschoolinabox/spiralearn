@@ -224,7 +224,7 @@ verify a page with a real browser, never a status code.
 > is what stays operable); W4-T3's "clicking another lens replaces it" now
 > replaces the EDITOR too; GATE's "never the editor" masking claim reads "never
 > the editor while mounted".
-
+>
 > **Editor-first flip (2026-07-21, maintainer ruling).** The harness no longer
 > names a focus lens: the page now demonstrates the editor-first DEFAULT (the
 > public contract — editor unless `lens=` names one). The swap-era rows above

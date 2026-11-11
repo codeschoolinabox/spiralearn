@@ -13,11 +13,16 @@
 		"typecheck:scripts": "tsc --noEmit -p tsconfig.scripts.json",
 		"check:governance": "node scripts/check-governance.mjs",
 		"check:staged-format": "node scripts/check-staged-format.mjs",
-		"check:commit-message": "node scripts/check-commit-message.mjs",
+		"check:security-trigger": "node scripts/security-trigger.mjs",
+		"check:merge": "node scripts/check-merge.mjs",
+		"worktree:make": "node scripts/make-worktree.mjs",
+		"worktree:remove": "node scripts/remove-worktree.mjs",
+		"check:push-coverage": "node scripts/pre-push-coverage.mjs",
 		"ci:act": "node scripts/ci-act.mjs",
 		"ci:act:tree": "node scripts/ci-act.mjs --tree",
 		"hook:pre-push": "node scripts/pre-push.mjs",
 		"repo:facts": "node scripts/repo-facts.mjs",
+		"context:gauge": "node scripts/context-gauge.mjs",
 		"lint:js": "eslint \"**/*.{js,mjs,jsx,ts,tsx}\"",
 		"lint:md": "markdownlint-cli2 \"**/*.md\" \"#node_modules\"",
 		"lint:mdx": "eslint \"**/*.mdx\"",
@@ -113,15 +118,25 @@
 		"typescript": "^5.9.3",
 		"typescript-eslint": "^8.57.1",
 		"unist-util-visit": "^5.1.0",
-		"vitest": "^2.1.9"
+		"vitest": "^2.1.9",
+		"yaml": "2.8.3"
 	},
 	"engines": {
-		"node": ">=22.13.0"
+		"node": "^22.18.0 || >=24.11.0",
+		"npm": ">=11.17.0"
 	},
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/codeschoolinabox/spiralearn"
 	},
 	"author": "@codeschoolinabox",
-	"license": "MIT"
+	"license": "MIT",
+	"allowScripts": {
+		"core-js": false,
+		"core-js-pure": false,
+		"esbuild": false,
+		"msw": false,
+		"unrs-resolver": false,
+		"fsevents": false
+	}
 }

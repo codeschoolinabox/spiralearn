@@ -106,9 +106,7 @@ describe('checkClaims', () => {
 		]);
 	});
 
-	// PINNED(Wave-6 ruling 2026-07-30: a machine-generated target — gitignored,
-	// absent until produced — is an advisory, never an error)
-	it('downgrades a missing gitignored target to advisory', () => {
+	it('downgrades a missing gitignored target, absent until produced, to advisory', () => {
 		const docs = parsed(
 			'A.md',
 			'the cache at `.claude/cache/repo-facts.json` is machine-generated\n',
@@ -239,7 +237,7 @@ describe('checkClaims', () => {
 
 	it('resolves the utils alias against its real target', () => {
 		const docs = parsed(
-			'.claude/agents/ar-4.md',
+			'.claude/agents/critic.md',
 			'check the `@utils/` import alias and `@utils/freeze.js`\n',
 		);
 		const snap = snapshot({
@@ -369,7 +367,7 @@ describe('checkClaims', () => {
 		expect(checkClaims(parsed('AGENTS.md', content), snapshot())).toEqual([]);
 	});
 
-	it('enforces git verbs in AGENTS.principal.md too', () => {
+	it('enforces git verbs in every root AGENTS*.md, not only AGENTS.md', () => {
 		const content = [
 			'**Allowed** (read-only and additive):',
 			'',
@@ -383,14 +381,14 @@ describe('checkClaims', () => {
 			'',
 			'run `git cherry-pick` maybe\n',
 		].join('\n');
-		expect(
-			checkClaims(parsed('AGENTS.principal.md', content), snapshot()),
-		).toEqual([
-			expect.objectContaining({
-				severity: 'error',
-				message: expect.stringContaining('cherry-pick'),
-			}),
-		]);
+		expect(checkClaims(parsed('AGENTS.extra.md', content), snapshot())).toEqual(
+			[
+				expect.objectContaining({
+					severity: 'error',
+					message: expect.stringContaining('cherry-pick'),
+				}),
+			],
+		);
 	});
 
 	it('skips square-bracket placeholders like angle ones', () => {

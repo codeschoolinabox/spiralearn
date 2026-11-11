@@ -1,48 +1,47 @@
 # .claude/hooks — project tool hooks
 
-> Written Phase 0, before implementation: the roster below is the contract the
-> implementation is built to, and the test command lands with the first rule.
+> The roster below is the contract the implementation is built to.
 
 Python tool hooks registered in [../settings.json](../settings.json), part of
 the tracked configuration inventoried in [../README.md](../README.md). One
 design principle: **mechanise intent-independent command shape; leave intent to
 the reviewers.** Architecture and constraints: [DOCS.md](./DOCS.md).
 
-Current occupants: **the governance-guard and the governance-advisory**. The
-pinned-guard (an ask-only PreToolUse Edit|Write hook) was retired 2026-09-28:
-pinned expectations are defended by the commit-msg hook's pin check
-([scripts/README.md § Commit-message checker](../../scripts/README.md#commit-message-checker)).
-Later tool hooks add their glossary and protocol deltas to this README — and
-their sketch amendments to DOCS.md — at their own gates, under their own
-reviews.
+Current occupants: **the governance-guard and the governance-advisory**. Later
+tool hooks add their glossary and protocol deltas to this README — and their
+sketch amendments to DOCS.md — at their own gates, under their own reviews.
 
 ## Ubiquitous language
 
 - **tool hook** — a PreToolUse/PostToolUse script registered in settings.
   Distinct from the git hooks (husky;
-  [scripts/README.md § Staged-format checker](../../scripts/README.md#staged-format-checker)
-  and
-  [§ Commit-message checker](../../scripts/README.md#commit-message-checker)),
+  [scripts/README.md § Staged-format checker](../../scripts/README.md#staged-format-checker)),
   of which _the_ pre-commit hook is what existing governance prose calls "the
   hook".
 - **matcher** — the tool-name pattern a registration binds a tool hook to (the
   governance-guard's matcher is `Bash`).
 - **registration** — the settings entry that makes a tool hook live. An
-  unregistered hook is inert, and a registration binds a session only at session
-  start, and only a session whose project directory is this repository's root
-  (the registration lives in this repository's project settings, which a session
-  rooted elsewhere does not load — measured 2026-09-29): a session rooted
-  anywhere else, even with this repository as an additional working directory,
-  runs unguarded. That is why every hook lands with a restart-then-live-fire
-  gate, fired from a session rooted here.
+  unregistered hook is inert, and a registration binds only a session whose
+  project directory is this repository's root (the registration lives in this
+  repository's project settings, which a session rooted elsewhere does not load
+  — measured 2026-09-29): a session rooted anywhere else, even with this
+  repository as an additional working directory, runs unguarded. A registration
+  once bound only at session start (measured 2026-07-29); one added mid-session
+  has since loaded without a restart (PostToolUse and UserPromptSubmit, measured
+  2026-11-03; UserPromptSubmit, 2026-11-04, VS Code, Claude Code 2.1.314). That
+  is why every hook lands with a live-fire gate — after a restart where it does
+  not load — fired from a session rooted here.
 - **payload** — the JSON object the harness writes to a tool hook's stdin. A
   `Bash`-matched payload carries a **command**; file-tool payloads differ and
   their hooks define their own terms in their amendments.
 - **command** — the raw Bash command string carried by the payload.
 - **segment** — a run of tokens between shell-operator tokens (`&&`, `||`, `;`,
-  `|`, `&`, `(`, `)`, newline), obtained from one whole-command lex. When the
-  whole command cannot be lexed, a raw-string split on those operators is the
-  fallback, and its pieces are judged only by the coarse fallback.
+  `|`, `&`, `(`, `)`, `{`, `}`, newline), obtained from one whole-command lex —
+  where adjacent `;()<>|&` characters fuse into one token, and a run that is not
+  exactly one of these splits nothing (`|&`, an unspaced `;(`; a known
+  limitation, pinned in the tests). When the whole command cannot be lexed, a
+  raw-string split on those operators is the fallback, and its pieces are judged
+  only by the coarse fallback.
 - **token** — one shlex-parsed word of the command.
 - **invocation** — the tool a segment invokes, matched by **basename** after
   skipping shell keywords (`if`, `for`, `time`, `!`, …), the runner prefixes
@@ -63,32 +62,65 @@ reviews.
   a deliberate, scoped inversion of the house fail-fast default: guards fail
   open because the human's workflow outranks guard coverage; `src/` code keeps
   failing loud.
-- **pin** — elsewhere in this repo "pin" means a _model pin_ (DEV.md § Sub-model
-  dispatch). The test-expectation `PINNED` marker is a different concept,
-  defended at commit time by the commit-msg hook's pin check, not by a tool
-  hook.
+- **invisible character** — a code point that changes how text displays, or
+  takes no space, without being seen: the bidi controls U+061C, U+200E, U+200F,
+  U+202A–U+202E and U+2066–U+2069; the zero-width U+200B–U+200D, U+2060 and
+  U+FEFF; the separators U+2028 and U+2029. A U+200D inside an emoji ZWJ
+  sequence (🧑‍💻) is part of the emoji and is not one; the exact rule is in
+  `invisible_characters.py`'s `find_invisible`. The set and that rule have one
+  owner, `invisible_characters.py`, which both hooks import.
+- **decoded escape** — how invisible characters reach a file or a command: a
+  backslash, `u` and four hex digits typed in a tool call's content arrives as
+  the character those digits name. Of the forms probed (measured 2026-10-21, in
+  Write content and in a Bash command) it is the only one that decodes:
+  backslash-`U` with eight hex digits, backslash-`u` with braces, backslash-`N`
+  with a name, backslash-`x` with hex or braces arrive as typed, and a doubled
+  backslash arrives as two backslashes.
+- **surviving form** — a way to write an invisible character that reaches the
+  file or command as typed and is turned into the character later, by the
+  language: bash `$'\xe2\x80\xae'` (the character's UTF-8 bytes); perl
+  `\x{202E}` (with `-CS` or a UTF-8 `binmode`); JavaScript and TypeScript
+  `String.fromCodePoint(0x202E)` or `'\u{202E}'`; Python `chr(0x202E)`,
+  `'\U0000202E'` or `'\N{RIGHT-TO-LEFT OVERRIDE}'`; in prose and commit
+  messages, its name, `U+202E`. The line both hooks print, one form per
+  language, is built once, by `invisible_characters.py`'s `surviving_forms`,
+  which states its exact form.
+- **position** — where an invisible character sits in a file or a command: line
+  (counted at line feeds only) and column (in characters), with its code point.
+- **pin** — elsewhere in this repo "pin" means a _model pin_, the `model:` key
+  of an agent definition
+  ([the `reviewer`'s § Report](../agents/reviewer.md#report): "This review
+  carries no model pin"); in this layer's tests, a row pinned as a known
+  limitation or a settled call records today's behavior, whether wanted or
+  accepted.
 
 **Collision criterion** (applies to every future glossary in this layer):
-governance-context collisions are renamed or disambiguated (`reason`, not the AR
-protocol's "verdict"; "tool hook" vs "the hook"; "pin" ×2); far-context homonyms
+governance-context collisions are renamed or disambiguated (`reason`, not a
+review's "verdict"; "tool hook" vs "the hook"; "pin" ×2); far-context homonyms
 inside `src/**` (embody's token/segment/payload) are tolerated and scoped by
 directory.
 
 ## Roster — the governance-guard
 
 `governance-guard.py` (PreToolUse, matcher `Bash`). Named rules, in registration
-order; **every rule that matches contributes its reason to the one decision** —
-a command tripping two rules teaches both corrections in one round-trip:
+order but for the declarative rows (items 2, 4, 5, 6 and `hook-bypass`'s merge
+row), which run together in one step after `commit-pathspec`; **every rule that
+matches contributes its reason to the one decision** — a command tripping two
+rules teaches both corrections in one round-trip:
 
 1. **`commit-pathspec`** — denies a `git commit` that has no message flag
    (`-m`/`--message`/`-F`/`--file`, glued, `=`, or space-separated values all
    recognized); or no bare `--` pathspec (or nothing after it); or `-a`/`--all`
    (including bundled short flags — note `-ma` is `-m` with the glued value `a`,
-   per git's own semantics); or a whole-tree sweep (`-- .`, `-- ./`, `-- :/`,
-   `-- :/*`, `-- *`, `-- :(top)`); or `--amend` — history rewrites are forbidden
-   by governance, and covering them here keeps a fresh checkout guarded (the
-   user-global destructive-git sibling also denies them where it exists;
-   overlapping denies are harmless).
+   per git's own semantics); or `-i`/`--include` (in a short cluster before a
+   value-taking short, so `-mi` is `-m "i"`, and the abbreviations git accepts,
+   `--inc` and longer; `--no-include`, the negation, passes), which commits
+   everything already staged as well as the named paths, a peer's staged files
+   with them; or a whole-tree sweep (`-- .`, `-- ./`, `-- :/`, `-- :/*`, `-- *`,
+   `-- :(top)`); or `--amend` — history rewrites are forbidden by governance,
+   and covering them here keeps a fresh checkout guarded (the user-global
+   destructive-git sibling also denies them where it exists; overlapping denies
+   are harmless).
 2. **`eslint-autofix`** — denies any eslint invocation carrying any
    `--fix`-prefixed flag (`--fix`, `--fix-dry-run`, `--fix-type`, …), at any
    token position, across runner families (`npx` — version pins included —
@@ -105,34 +137,74 @@ a command tripping two rules teaches both corrections in one round-trip:
    real flags, and `-O<orderfile>` reorders, it does not write) and `--fix` on
    markdownlint-cli2, at any token position (the settings denies are
    leading-position belts only).
-5. **`git-stash`** — denies `git stash`, every subcommand (`list` included): a
+5. **`merge-no-commit`** — denies `git merge --no-commit` and the abbreviations
+   git accepts (`--no-com`, `--no-comm`, `--no-commi`), at any token position
+   (`--no-ff --no-commit` included; subcommand-scoped through git's global
+   options; matched exact-or-`=`): it stops before the merge commit and leaves
+   the merge in the index, where a pathspec commit is refused until the merge is
+   finished or aborted, and finishing it skips the merge gate's checks. A merge
+   here is one `git merge --no-ff` that commits
+   ([the `commit` skill § Shared-worktree commit form](../skills/commit/SKILL.md#shared-worktree-commit-form)).
+6. **`worktree-remove`** — denies `git worktree remove` in every form (`--force`
+   and `git -C … worktree remove` included): the token `remove` anywhere after
+   the `worktree` subcommand. An agent removes its worktree only through
+   `npm run worktree:remove -- <branch>`, which removes a clean, merged one and
+   never forces; it passes by construction, its own command line carrying no
+   `git worktree` invocation.
+7. **`git-stash`** — denies `git stash`, every subcommand (`list` included): a
    stash works on the index and worktree every concurrent session shares. The
    human runs it.
-6. **`index-sweep`** — denies a `git add` that stages the whole tree: `-A` or
+8. **`index-sweep`** — denies a `git add` that stages the whole tree: `-A` or
    `-u` in any short cluster, `--all`/`--update` and the abbreviations git
    accepts (`--a`, `--u`), `--no-ignore-removal`, or a whole-tree pathspec (`.`,
    `./`, `:/`, `:/*`, `*`, `:(top)` — the set `commit-pathspec` also uses;
    membership is exact, so `.gitignore` is a named file). `-n` (dry-run) is not
    itself a sweep: `git add -n src/` passes, `git add -n .` still denies.
-7. **`hook-bypass`** — denies skipping the git hooks: `git commit --no-verify`
+9. **`hook-bypass`** — denies skipping the git hooks: `git commit --no-verify`
    (and `--no-veri`/`--no-verif`), `-n` in a cluster before a value-taking short
-   (`-nm x` denies, `-mn` is `-m "n"`); setting `HUSKY` or
+   (`-nm x` denies, `-mn` is `-m "n"`); `git merge --no-verify`, exactly, which
+   skips pre-merge-commit — a declarative row of its own under this rule's name,
+   its reason teaching the same merge without the flag (git rejects the prefixes
+   `--no-veri`/`--no-verif` for merge as ambiguous, and `--no-verify-signatures`
+   passes, as does merge's `-n`, `--no-stat`); setting `HUSKY` or
    `SKIP_GOVERNANCE_HOOKS` as a command prefix, after `env`, bare, or through
    `export`/`declare`/`typeset` (naming or reading them passes);
    `git -c core.hooksPath=…` and `--config-env`; and `git config` writing or
    unsetting `core.hooksPath` (reads pass, a trailing `2>/dev/null` included).
    Keys match case-insensitively, as git's do.
+10. **`invisible-character`** — denies a command holding an invisible character
+    anywhere in it: a heredoc, a commit message, a quoted string, a comment. Its
+    reasons name each distinct code point once — its U+ name, how many times it
+    occurs and on which lines of the command, the first ten and how many more —
+    say that a decoded escape put it there, and teach its surviving forms. It is
+    the one rule that reads the raw command, before segmentation (DOCS.md §
+    Structural constraints), so a command that cannot be lexed is judged too; it
+    runs first, outside the registration order, and its reasons lead the
+    decision. Characters a command builds when it runs (`$'\xe2\x80\xae'`,
+    `chr(0x202E)`) pass.
 
 ## Roster — the governance-advisory
 
 `governance-advisory.py` (PostToolUse, matcher `Edit|Write`). Non-blocking by
-construction: it emits only `context` and `silence` — NEVER a deny. On an edit
-to a governance-corpus document it runs the governance checker and relays only
-the edited document's findings back to the agent via
-`hookSpecificOutput.additionalContext`; on everything else — non-corpus paths,
-checker failures (no report produced; the checker's exit code is never consulted
-— exit 1 with a report is its normal error-findings state), malformed payloads —
-silence, exit 0. Sketch:
+construction: it emits only `context` and `silence` — NEVER a deny. Two
+independent relays share one `hookSpecificOutput.additionalContext`:
+
+1. **Invisible characters**, after every Edit or Write, whatever the path — in
+   this repository or outside it, plan and memory files included: it reads the
+   written file from disk and lists the position of each invisible character in
+   it, with the surviving forms to write instead. It reads only a regular file
+   of at most 1 MiB that decodes as UTF-8 and holds no NUL byte; anything else
+   is silence. It reports positions, never the file's text, and it reports
+   characters that were in the file before the write too.
+2. **Governance findings**, on an edit to a governance-corpus document: it runs
+   the governance checker and relays only the edited document's findings. A
+   finding that quotes the document can carry an invisible character back; relay
+   1 has already named its position.
+
+On everything else — no invisible character, non-corpus paths, checker failures
+(no report produced; the checker's exit code is never consulted — exit 1 with a
+report is its normal error-findings state), malformed payloads — silence, exit
+0; a failure in one relay never silences the other. Sketch:
 [DOCS.md § Sketch amendment — the governance-advisory pipeline](./DOCS.md#sketch-amendment--the-governance-advisory-pipeline-posttooluse).
 Tests: `tests/test-governance-advisory.py` (the same case-list harness; the
 checker command is injected via `GOVERNANCE_ADVISORY_CMD` so no test shells to
@@ -157,20 +229,21 @@ outside this repo): payload on stdin; a deny printed as the
 on any exception. The test layout deliberately differs — suites live in `tests/`
 per this repo's test-organization convention. Precedence semantics live in
 [../README.md § How settings compose](../README.md#how-settings-compose);
-measured this campaign: repo-settings denies and user-global hook denies both
-fire (2026-07-29 probe ledger).
+measured 2026-07-29: repo-settings denies and user-global hook denies both fire.
 
 ## Threat model
 
 The adversary is the agent itself running a forbidden shape by accident or
-momentum — not a malicious actor. Determined bypass (shell wrappers like
-`bash -c`, `xargs`, aliasing, encoding, backticks, a QUOTED `"$(…)"`, git's
-`GIT_CONFIG_*` environment, and `git merge --no-verify` — merging is the
-human's) is out of scope, as in the precedent; closing it would be an unwinnable
-arms race inside a fail-open guard. An UNQUOTED `$(…)` is covered: the lexer
-splits it into its own segment, judged like any other. The `hook-bypass` rule
-targets typed habits only — the forms an agent reaches for out of momentum, not
-every way git can be told to skip a hook.
+momentum — not a malicious actor; for invisible characters it is the decoded
+escape, which no agent intends. Text no tool hook sees carries decoded escapes
+too and is not covered: SendMessage, Agent prompts and subagent hand-backs, and
+NotebookEdit, which the `Edit|Write` matcher does not match. Determined bypass
+(shell wrappers like `bash -c`, `xargs`, aliasing, encoding, backticks, a QUOTED
+`"$(…)"`, and git's `GIT_CONFIG_*` environment) is out of scope, as in the
+precedent; closing it would be an unwinnable arms race inside a fail-open guard.
+An UNQUOTED `$(…)` is covered: the lexer splits it into its own segment, judged
+like any other. The `hook-bypass` rule targets typed habits only — the forms an
+agent reaches for out of momentum, not every way git can be told to skip a hook.
 
 ## Tests
 

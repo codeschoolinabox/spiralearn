@@ -60,7 +60,7 @@ function generateLoopGuard(id: number, max: number): LoopGuardComponents {
  * be visually separated from the learner's original code for readability.
  */
 function insertBlankLinesAfterGuards(code: string): string {
-	return code.replace(
+	return code.replaceAll(
 		/(throw new RangeError\("Loop \d+ exceeded \d+ iterations\."\);)/g,
 		'$1\n',
 	);
@@ -130,7 +130,9 @@ function guardLoops(evalCode: CodeInput, maxIterations: number): CodeOutput {
 
 	return typeof evalCode === 'object'
 		? deepFreeze(ast as Node)
-		: insertBlankLinesAfterGuards(recast.print(ast as any).code);
+		: insertBlankLinesAfterGuards(
+				recast.print(ast as Parameters<typeof recast.print>[0]).code,
+			);
 }
 
 export default guardLoops;

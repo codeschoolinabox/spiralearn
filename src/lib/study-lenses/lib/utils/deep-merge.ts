@@ -49,7 +49,6 @@ export default function deepMerge<T>(base: T, user: unknown): T {
 	}
 
 	// If base is not an object, user value wins
-	// eslint-disable-next-line sonarjs/different-types-comparison -- T is generic, can be primitive
 	if (base === null || base === undefined || typeof base !== 'object') {
 		return user as T;
 	}

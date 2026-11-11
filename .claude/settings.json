@@ -1,6 +1,9 @@
 {
 	"$schema": "https://json.schemastore.org/claude-code-settings.json",
 	"outputStyle": "Concise",
+	"env": {
+		"ENABLE_CODE_SECURITY_REVIEW": "0"
+	},
 	"permissions": {
 		"allow": [
 			"Bash(git status:*)",
@@ -21,6 +24,19 @@
 			"Bash(git log --output:*)",
 			"Bash(git show --output:*)",
 			"Bash(npx markdownlint-cli2 --no-globs --fix:*)"
+		],
+		"ask": [
+			"Edit(/CLAUDE.md)",
+			"Edit(/.claude/agents/*.md)",
+			"Edit(/.claude/skills/**)",
+			"Edit(/.claude/hooks/**)",
+			"Edit(/.claude/settings.json)",
+			"Edit(/DEV.md)",
+			"Edit(/AGENTS*.md)",
+			"Edit(/.worktrees/*/AGENTS*.md)",
+			"Edit(/.worktrees/*/CLAUDE.md)",
+			"Edit(/.worktrees/*/DEV.md)",
+			"Edit(/.worktrees/*/.claude/**)"
 		]
 	},
 	"hooks": {
@@ -52,6 +68,26 @@
 					{
 						"type": "command",
 						"command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/repo-facts.mjs --session-start"
+					}
+				]
+			},
+			{
+				"matcher": "compact",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "echo 'After this compaction: read your plan § RESUMPTION POINT before acting (handoff skill § Cold-start handoffs).'"
+					}
+				]
+			}
+		],
+		"UserPromptSubmit": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/context-gauge.mjs",
+						"timeout": 5
 					}
 				]
 			}

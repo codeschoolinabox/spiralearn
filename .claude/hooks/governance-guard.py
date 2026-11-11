@@ -3,8 +3,8 @@
 
 Denies the command shapes this repo's governance forbids but agents
 demonstrably still type. Protocol, ubiquitous language, rule roster, and
-threat model: README.md beside this file. Architecture: DOCS.md — six phases
-(Ingest, Normalize, Lex, Segment, Judge, Decide), declarative rules, every
+threat model: README.md beside this file. Architecture: DOCS.md — seven phases
+(Ingest, Scan, Normalize, Lex, Segment, Judge, Decide), declarative rules, every
 matching rule contributes its reason to one decision.
 
 Fail-open: any internal error ends in silence (exit 0, no output) — the
@@ -42,8 +42,14 @@ COMMIT_VALUE_LONGS = {"--message", "--file"}  # detached-value long forms
 SWEEP_PATHSPECS = {".", "./", ":/", ":/*", "*", ":(top)"}
 # long options as typed -> the shortest abbreviation git accepts for each
 # (git takes any unambiguous prefix; `--no-ver` is ambiguous with
-# `--no-verbose` and git itself rejects it)
-ABBREVIATED_LONGS = {"--all": "--a", "--update": "--u", "--no-verify": "--no-veri"}
+# `--no-verbose` and git itself rejects it, as it does `--i` and `--in`,
+# ambiguous with `--interactive`)
+ABBREVIATED_LONGS = {
+    "--all": "--a",
+    "--update": "--u",
+    "--no-verify": "--no-veri",
+    "--include": "--inc",
+}
 ADD_SWEEP_SHORTS = {"A", "u"}  # git add has no value-taking short option
 BYPASS_VARIABLES = {"SKIP_GOVERNANCE_HOOKS", "HUSKY"}
 EXPORT_WORDS = {"export", "declare", "typeset"}
@@ -63,7 +69,12 @@ CORRECTED_FORM = (
 
 def normalize(command):
     """Join backslash-newline continuations, then turn every UNQUOTED newline
-    into a `;` separator so the lexer sees one line. A quote-state scan keeps
+    into a ` ; ` separator so the lexer sees one line. The spaces keep it its
+    own token: the lexer joins adjacent punctuation, so a bare `;` beside
+    another operator character — a line ending in `&&`, `|`, `;` or `)`, a
+    blank line, or a next line opening with `(` — would lex as one unknown
+    token (`&&;`, `;;`, `;(`), and the line would join its neighbour's
+    segment. A quote-state scan keeps
     newlines inside quoted strings intact — the quoted multi-line message
     stays one token. Textual, quoted content included for the continuation
     join — accepted lossiness (DOCS.md)."""
@@ -82,7 +93,7 @@ def normalize(command):
             if char in ("'", '"'):
                 state = char
             elif char == "\n":
-                char = ";"
+                char = " ; "
         elif state == '"':
             if char == "\\" and i + 1 < len(joined):
                 out.append(char)
@@ -255,7 +266,19 @@ def git_invocation(tokens):
 
 
 def judge_commit_pathspec(tokens):
-    """The commit-pathspec rule (README roster item 1). Returns reasons."""
+    """The commit-pathspec rule (README roster item 1). Returns reasons.
+
+    Read among the flags before `--`: no message flag, `-a`/`--all` (an `a`
+    in commit_short_flags), `--amend`, and `-i`/`--include` — an `i` in
+    commit_short_flags, or a flag that `abbreviates` `--include` (git takes
+    `--inc` and longer; `--i` and `--in` it rejects as ambiguous with
+    `--interactive`; `--no-include`, the negation, passes;
+    ABBREVIATED_LONGS holds `--include` → `--inc`) — each add a
+    reason; so does a missing or empty pathspec, or one holding a
+    SWEEP_PATHSPECS member. The `-i` reason names `-i/--include`, says the
+    commit takes everything already staged, a peer's files with it, and that
+    a conflicted merge concludes as AGENTS.md § Git Policy gives, never by
+    `-i`, then the corrected form."""
     invocation = git_invocation(tokens)
     if invocation is None or invocation[0] != "commit":
         return []
@@ -270,6 +293,9 @@ def judge_commit_pathspec(tokens):
     shorts = commit_short_flags(flags)
     has_amend = "--amend" in flags
     has_all = "--all" in flags or "a" in shorts
+    has_include = "i" in shorts or any(
+        abbreviates(flag, "--include") for flag in flags
+    )
     has_message = "m" in shorts or "F" in shorts or any(
         flag in ("--message", "--file")
         or flag.startswith("--message=")
@@ -289,6 +315,13 @@ def judge_commit_pathspec(tokens):
             "[commit-pathspec] -a/--all sweeps every tracked change in a "
             "worktree shared by concurrent sessions — a peer's staged work "
             "rides your commit. " + CORRECTED_FORM
+        )
+    if has_include:
+        reasons.append(
+            "[commit-pathspec] -i/--include commits everything already "
+            "staged as well as the named paths — a peer's staged files ride "
+            "your commit. A conflicted merge concludes as AGENTS.md § Git "
+            "Policy gives, never by `-i`. " + CORRECTED_FORM
         )
     if not has_message:
         reasons.append(
@@ -313,7 +346,18 @@ def judge_commit_pathspec(tokens):
 # forbidden flags, reason; one judge shared by every row). `subcommands`
 # scopes a git row to specific subcommands; `prefix` picks the match mode —
 # True for a flag FAMILY (--fix, --fix-type, ...), False for exact-or-`=`
-# (--output vs the unrelated --output-indicator-* flags).
+# (--output vs the unrelated --output-indicator-* flags). A row's flags may
+# also hold a token that is not a flag, matched the same way after the
+# subcommand. Three rows guard git's merge and worktree shapes, each
+# exact-or-`=` and scoped to its subcommand: `merge-no-commit` — `merge` with
+# `--no-commit` or an abbreviation git accepts (`--no-com`, `--no-comm`,
+# `--no-commi`; `--no-c` and `--no-co` it rejects as ambiguous), its reason
+# naming the merge gate's one `git merge --no-ff` that commits;
+# `worktree-remove` — `worktree` with the token `remove`, its reason naming
+# `npm run worktree:remove -- <branch>`; and a row named `hook-bypass` —
+# `merge` with `--no-verify` (git rejects `--no-veri` and `--no-verif` as
+# ambiguous with `--no-verify-signatures`, which passes), its reason naming
+# pre-merge-commit and the same merge without the flag.
 FLAG_ROWS = [
     {
         "name": "eslint-autofix",
@@ -351,6 +395,48 @@ FLAG_ROWS = [
             "markdownlint-cli2 --fix mutates files from a checkpoint "
             "command — checkpoints are read-only. Full sweep: "
             "`npm run lint:md`; fixes by hand."
+        ),
+    },
+    {
+        "name": "merge-no-commit",
+        "invocations": {"git"},
+        "subcommands": {"merge"},
+        "flags": ("--no-commit", "--no-commi", "--no-comm", "--no-com"),
+        "prefix": False,
+        "reason": (
+            "git merge --no-commit stops before the merge commit and leaves "
+            "the merge in the index, where a pathspec commit is refused until "
+            "the merge is finished or aborted — and finishing it skips the "
+            "merge gate's checks. A merge here is one `git merge --no-ff` "
+            "that commits (the commit skill § Shared-worktree commit form)."
+        ),
+    },
+    {
+        "name": "worktree-remove",
+        "invocations": {"git"},
+        "subcommands": {"worktree"},
+        "flags": ("remove",),
+        "prefix": False,
+        "reason": (
+            "git worktree remove deletes a worktree's directory, its ignored "
+            "files with it, and with --force a dirty one's uncommitted work "
+            "too; nothing in the command tells your merged worktree from a "
+            "peer's. Remove your own merged, clean worktree through `npm run "
+            "worktree:remove -- <branch>`, which never forces; another "
+            "session's worktree is never yours to remove."
+        ),
+    },
+    {
+        "name": "hook-bypass",
+        "invocations": {"git"},
+        "subcommands": {"merge"},
+        "flags": ("--no-verify",),
+        "prefix": False,
+        "reason": (
+            "git merge --no-verify skips the pre-merge-commit hook, the "
+            "checks a merge commits behind. Run the same merge without the "
+            "flag, through the hooks (the commit skill § Shared-worktree "
+            "commit form)."
         ),
     },
 ]
@@ -561,14 +647,60 @@ def judge_hook_bypass(tokens):
     return [
         "[hook-bypass] "
         + ", ".join(found)
-        + " skips the git hooks — pre-commit's format check and commit-msg's "
-        "settings-line and pin checks. They judge only your commit's own "
-        "blobs and message and write nothing, so a peer's staged work is safe: commit "
-        "through them and fix what they report. SKIP_GOVERNANCE_HOOKS=1 is "
+        + " skips the git hooks — pre-commit's format check. It judges only "
+        "your commit's own blobs and writes nothing, so a peer's staged work is safe: commit "
+        "through it and fix what it reports. SKIP_GOVERNANCE_HOOKS=1 is "
         "the human's bypass — blocked on something you cannot fix in your "
         "own files, stop and report. Run the same commit without the "
         "bypass. " + CORRECTED_FORM
     ]
+
+
+def judge_invisible(command):
+    """The invisible-character rule's reasons for the raw `command`.
+
+    One reason per distinct invisible code point that `find_invisible` finds,
+    in order of first occurrence, reading:
+
+        [invisible-character] the command holds <U+XXXX NAME> <n> time(s), on
+        command line(s) <lines> — a typed backslash-u escape arrives as the
+        raw character. Write it instead as: <forms>.
+
+    <U+XXXX NAME> and <forms> are `surviving_forms(code_point)` split at its
+    " — "; <n> is the code point's count, written "1 time" or "<n> times";
+    <lines> are the distinct line numbers holding it, ascending, joined by
+    ", " — the first ten, then " and <k> more" — after "line " for one line
+    and "lines " for more. It scans the command as typed, before Normalize
+    joins any continuation. Wired as decide()'s first step inside its own
+    try, which also holds the import of invisible_characters, so a missing
+    module or an exception gives no reasons; decide() then returns the
+    scan's reasons alone for a command `str.strip()` empties, and main()
+    leaves early only for a command that is not a string or is "".
+    """
+    import invisible_characters  # inside the scan's boundary, by design
+
+    counts = {}
+    lines = {}
+    for line, _column, code_point in invisible_characters.find_invisible(command):
+        counts[code_point] = counts.get(code_point, 0) + 1
+        lines.setdefault(code_point, set()).add(line)
+    reasons = []
+    for code_point, count in counts.items():
+        head, forms = invisible_characters.surviving_forms(code_point).split(" — ", 1)
+        times = "1 time" if count == 1 else f"{count} times"
+        reasons.append(
+            f"[invisible-character] the command holds {head} {times}, on "
+            f"command {listed_lines(sorted(lines[code_point]))} — a typed "
+            "backslash-u escape arrives as the raw character. Write it "
+            f"instead as: {forms}."
+        )
+    return reasons
+
+
+def listed_lines(numbers):
+    shown = ", ".join(str(number) for number in numbers[:10])
+    more = f" and {len(numbers) - 10} more" if len(numbers) > 10 else ""
+    return f"{'line' if len(numbers) == 1 else 'lines'} {shown}{more}"
 
 
 COARSE_COMMIT = re.compile(
@@ -603,9 +735,15 @@ def decide(command):
     """Judge every segment with every rule; aggregate all reasons. On a
     whole-command lex failure, each raw piece is RE-LEXED individually so
     one malformed segment never demotes its well-formed neighbours to the
-    coarse fallback (segment-local judgment, DOCS.md)."""
+    coarse fallback (segment-local judgment, DOCS.md). The Scan runs first,
+    in its own boundary, on the command as typed."""
+    try:
+        reasons = judge_invisible(command)
+    except Exception:
+        reasons = []  # fail-open for the scan alone: the other rules still run
+    if not command.strip():
+        return reasons
     normalized = normalize(command)
-    reasons = []
     try:
         segments = lex_segments(normalized)
     except ValueError:
@@ -627,7 +765,7 @@ def main():
     try:
         payload = json.load(sys.stdin)
         command = payload.get("tool_input", {}).get("command", "")
-        if not isinstance(command, str) or not command.strip():
+        if not isinstance(command, str) or not command:
             sys.exit(0)
         reasons = decide(command)
         if reasons:

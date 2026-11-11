@@ -128,7 +128,7 @@ export default function BlanksPreview(): React.JSX.Element {
 				<div style={{ marginBottom: 8 }}>
 					<button
 						type="button"
-						onClick={() => {
+						onClick={function loadMinimalSnippet() {
 							setCode(SAMPLE);
 						}}
 						style={{ marginRight: 8 }}
@@ -137,7 +137,7 @@ export default function BlanksPreview(): React.JSX.Element {
 					</button>
 					<button
 						type="button"
-						onClick={() => {
+						onClick={function loadComprehensiveSnippet() {
 							setCode(COMPREHENSIVE_SAMPLE);
 						}}
 					>

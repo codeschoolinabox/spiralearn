@@ -110,16 +110,16 @@ function walk(
 		const code = match?.strippedCode ?? rawContent;
 		const lens = match?.directive.lens ?? cascadeLens;
 		const sibling: Sibling =
-			match?.directive.lensConfig !== undefined
-				? {
+			match?.directive.lensConfig === undefined
+				? { absPath, label, code, lang, lens }
+				: {
 						absPath,
 						label,
 						code,
 						lang,
 						lens,
 						lensConfig: match.directive.lensConfig,
-					}
-				: { absPath, label, code, lang, lens };
+					};
 		out.push(sibling);
 	}
 }

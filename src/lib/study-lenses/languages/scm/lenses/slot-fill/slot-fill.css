@@ -1,0 +1,56 @@
+[data-lens='slot-fill'] [data-region='source'],
+[data-lens='slot-fill'] [data-region='program'] {
+	font-family: ui-monospace, monospace;
+}
+
+[data-lens='slot-fill'] [data-region='source'] {
+	margin: 0 0 1rem;
+	white-space: pre-wrap;
+}
+
+[data-lens='slot-fill'] [data-region='program'] {
+	line-height: 2.2;
+	margin-bottom: 1rem;
+}
+
+[data-lens='slot-fill'] [data-item='break'] {
+	display: block;
+}
+
+[data-lens='slot-fill'] [data-item='slot'],
+[data-lens='slot-fill'] [data-item='chip'] {
+	font-family: inherit;
+	font-size: inherit;
+	color: inherit;
+	background: transparent;
+	border: 1px dashed currentColor;
+	border-radius: 0.25rem;
+	padding: 0 0.4rem;
+	cursor: pointer;
+}
+
+[data-lens='slot-fill'] [data-item='chip'] {
+	border-style: solid;
+}
+
+[data-lens='slot-fill'] [data-region='bank'] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-bottom: 1rem;
+	font-family: ui-monospace, monospace;
+}
+
+[data-lens='slot-fill'] button[aria-pressed='true'] {
+	outline: 3px solid currentColor;
+	outline-offset: 2px;
+	font-weight: 700;
+	text-decoration: underline;
+}
+
+[data-lens='slot-fill'] [data-region='controls'] {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem 1.5rem;
+}

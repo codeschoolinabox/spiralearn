@@ -325,10 +325,9 @@ worktree work: make's notice that the shared tree's
 which removes what it made (`npm run worktree:remove -- <branch>`, then
 `git branch -d <branch>`) and goes to the human
 ([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees));
-and a file-tool edit to a governance file under `<wt>` asks the human through
-the `ask` rules' `.worktrees/*/` forms, while the governance-advisory's checker
-findings do not reach `.worktrees/` — an agent edits one only on the human's
-instruction in the current conversation, as anywhere
+and a file-tool edit to a governance file under `<wt>` asks the human, as the
+stated limits of scripts/README.md § Agent worktrees give — an agent edits one
+only on the human's instruction in the current conversation, as anywhere
 ([§ Orchestrated delegation](#orchestrated-delegation), the governance surface).
 A handoff written mid-branch names `<wt>`, the branch, the base and the base tip
 make printed; its successor runs no make and inherits the merge and the cleanup.
@@ -381,13 +380,10 @@ make printed; its successor runs no make and inherits the merge and the cleanup.
 - Cleanup of one's own merged branch: `npm run worktree:remove -- <branch>`
   (never a bare `git worktree remove`) and `git branch -d <branch>`
 
-> **Every worktree is shared, and the commit form is enforced by a hook.** The
-> shared tree's index is shared with peer sessions and hosts every merge into
-> the base; an agent worktree's index is shared with the session's own workers.
-> A commit with no explicit pathspec after `--` is DENIED at `PreToolUse`,
-> because an unscoped commit takes whatever is staged — including a peer's
-> files. The canonical rules — the stage-and-commit sequence and the
-> `index.lock` retry in
+> **Every worktree is shared, and the commit form is enforced by a hook.** A
+> commit with no explicit pathspec after `--` is DENIED at `PreToolUse`, because
+> an unscoped commit takes whatever is staged — including a peer's files. The
+> canonical rules — the stage-and-commit sequence and the `index.lock` retry in
 > [the `commit` skill](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form),
 > the foreign-debt baselines your quality gates are measured against in
 > [DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics).
@@ -453,23 +449,21 @@ describe what's about to happen in plain language before running it.
 
 ### Git checkpoints
 
-Commits are autonomous and announced; pushing is prompted:
+Commits are autonomous and announced
+([§ Non-Negotiable Invariants](#non-negotiable-invariants), invariant 5);
+pushing is prompted:
 
 - After Phase 0: commit
-  `docs: establish [module] domain model and architectural sketch`, announce the
-  SHA, and stop at the human gate where the path has one
-  ([the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)).
+  `docs: establish [module] domain model and architectural sketch`.
 - After each passing TDD cycle of a code change outside Phase 0, and once for
-  each function with a Phase 0 suite
-  ([the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)):
-  commit `add: [behavior this commit implements]` and announce the SHA.
+  each function with a Phase 0 suite: commit
+  `add: [behavior this commit implements]`.
 - After the last increment: the branch merged and cleaned up as **Merging and
   cleanup** gives, then "Sprint complete — ready to push `<base>`" — the push
   itself stays with the human.
 
 **Commit messages and bodies** follow the contract in the `commit` skill
-(`.claude/skills/commit/SKILL.md`): a subject and the settings line, nothing
-else, unchecked (the human's rule), and the pathspec commit form.
+(`.claude/skills/commit/SKILL.md`).
 
 ---
 

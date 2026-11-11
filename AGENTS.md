@@ -6,45 +6,24 @@ spawns, Cursor, Copilot and other CLI agents alike. It states each rule once and
 points at the skill or the `DEV.md` section that carries the rest: the
 [rule-to-skill index](#where-each-rule-lives) below. `CLAUDE.md` imports this
 file through an `@` import, so it loads at a session's launch, and it reaches a
-session's `reviewer` and `tdd-worker` spawns too: measured 2026-10-20 from a
-fresh session, this file's text was in a `reviewer`'s and a `tdd-worker`'s
-context before any read, and again with the `tdd-worker` on Sonnet. A spawn
-carries the `CLAUDE.md` and `AGENTS.md` text its session held at launch,
-refreshed by the human's `/compact` — measured the same day: spawns of a session
-that had changed `CLAUDE.md`, or only `AGENTS.md`, still held the old text, and
-after a `/compact` an `AGENTS.md`-only edit reached them (measured once; that a
-`/compact` carries a `CLAUDE.md` change too is a reading) — so a governance
-change reaches the spawns of a fresh session, and an `AGENTS.md` change also a
-session's spawns after its next `/compact`. A brief or a review prompt therefore
-does not tell a registered spawn (a `reviewer`, a `tdd-worker`) to read this
-file — except in a session that changed `CLAUDE.md` since it launched, or
-`AGENTS.md` since it launched or the human's last `/compact`, whose spawns hold
-the older text: there the brief or prompt names the working-tree `AGENTS.md` to
-read, the human runs `/compact` before the next spawn (an `AGENTS.md` change
-only, the session's plan updated first and its SHA list marked
-`/compact after <sha>`), or the work moves to a fresh session — the human's
-rule. In a session working in its own agent worktree `<wt>`
-([§ Git Policy](#git-policy)), the working-tree `AGENTS.md` is `<wt>/AGENTS.md`,
-and only the first remedy carries the branch's own edit: the session holds the
-shared tree's text as it launched, and its spawns the shared tree's, not the
-branch's (measured once, 2026-11-08, a reviewer spawn), and neither a `/compact`
-nor a fresh session launched in the shared tree reads the branch
-([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees), its
-stated limits) — so the brief or prompt names `<wt>/AGENTS.md`, or `<wt>/<file>`
-for a governance file the branch changed — a skill, an agent definition,
-`DEV.md` — read at that path as
-[DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics)'s
-translation rule gives every path a spawn reads, and says that the named text
-binds over the shared tree's copy, loaded at launch or read there. The
-dispatcher decides it, from the `fanout` skill § 6's status check or its own
-commits — the session's SHA list, kept in its plan or handoff:
-`git log --no-walk --oneline <its SHAs> -- CLAUDE.md` over the whole list, and
-`git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md` (the
-whole list if there is no mark). A peer session's governance commit is not on
-that list; that gap stays open. [`DEV.md`](./DEV.md) is the canonical reference
-for Fake It, sub-model dispatch and linting, read by section on demand.
-`HUMANS.md` is the human collaborator's manual; it contains no agent
-instructions.
+session's `reviewer` and `tdd-worker` spawns too. A spawn carries the
+`CLAUDE.md` and `AGENTS.md` text its session held at launch, refreshed by the
+human's `/compact` for an `AGENTS.md` change. A brief or a review prompt
+therefore does not tell a registered spawn (a `reviewer`, a `tdd-worker`) to
+read this file — except in a session that changed `CLAUDE.md` since it launched,
+or `AGENTS.md` since it launched or the human's last `/compact`, whose spawns
+hold the older text: there the brief or prompt names the working-tree
+`AGENTS.md` to read; in a session working in its own agent worktree `<wt>`
+([§ Git Policy](#git-policy)), it names `<wt>/AGENTS.md`, or `<wt>/<file>` for a
+governance file the branch changed — a skill, an agent definition, `DEV.md` —
+and says that the named text binds over the shared tree's copy, loaded at launch
+or read there. The other remedies (the human's `/compact`, a fresh session), why
+only naming the file carries a branch's own edit, and how the dispatcher knows
+whether the session changed either file are in
+[the `fanout` skill § 3](./.claude/skills/fanout/SKILL.md#3-every-brief-is-a-cold-start).
+[`DEV.md`](./DEV.md) is the canonical reference for Fake It, sub-model dispatch
+and linting, read by section on demand. `HUMANS.md` is the human collaborator's
+manual; it contains no agent instructions.
 
 "Orchestrator" here is a _session role_: whichever session is currently fanning
 work out to worker subagents, which any agent can occupy for a small fan-out,
@@ -81,12 +60,10 @@ encouragement. They cannot be overridden by momentum.
    at `ddd: off`, which writes no README, DOCS or twins — before any Phase 1
    code
    ([the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)).
-   At `twin-doc: none`, the near-universal case, step 0.2 produces no file and
-   its discharge is the recorded answer — the human's rule. The pull to skip
-   this under time pressure is real for every agent generation. Do not skip it.
-   **What binds unconditionally is the artifact order**, even where a step's
-   deliverable is a recorded answer rather than a file; which reviews fire is
-   set by the path's review nodes
+   The pull to skip this under time pressure is real for every agent generation.
+   Do not skip it. **What binds unconditionally is the artifact order**, even
+   where a step's deliverable is a recorded answer rather than a file; which
+   reviews fire is set by the path's review nodes
    ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
    Reading a missing review — or a step that produced no file — as license to
    reorder or drop an artifact inverts this invariant.
@@ -109,8 +86,7 @@ encouragement. They cannot be overridden by momentum.
    checkpoint is droppable. Pushing remains human-gated
    ([§ Git Policy](#git-policy)). The Phase-0 human review gate fires as
    [the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)
-   says: always on path A, on path B when its step 6 says, and never on the lite
-   path. Under orchestrated fan-out
+   says. Under orchestrated fan-out
    ([§ Orchestrated delegation](#orchestrated-delegation)) each worker's commits
    are still announced individually for audit (full SHA + message); the
    orchestrator only orders the ledger per-subtree — presentation, not
@@ -192,8 +168,8 @@ Before writing any code:
       building the wrong thing
 - [ ] **Enter plan mode** — unless trivial or the user said "skip plan mode"
 
-(This file reaches a session and its spawns through `CLAUDE.md`'s import —
-measured, see the opening paragraph; re-reading it mid-session is not required.)
+(This file reaches a session and its spawns through `CLAUDE.md`'s import;
+re-reading it mid-session is not required.)
 
 ---
 

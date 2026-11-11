@@ -85,8 +85,8 @@ defect on two.
 2. Any design notes the implementing agent provides.
 3. Existing codebase patterns the implementer says this design should align
    with.
-4. On a reshape, the floors and their baseline commands, the word-diff account
-   and both cold-reader reports
+4. On a reshape, the floor and word-diff commands with their output, the list of
+   what was dropped and both cold-reader reports
    ([the `lossless-editing` skill § Pivot, not summary](../skills/lossless-editing/SKILL.md#pivot-not-summary)).
 
 Your primary lens: are the bounded context boundaries correct — is this module
@@ -165,9 +165,8 @@ and none of the Review node inputs below but item 1, the checklist.
 1. The commit's staged diff (`git diff --staged --no-ext-diff --no-textconv`),
    and its parent SHA.
 2. The plan file's list of what the commit dropped, and its readings.
-3. Where the commit removes a whole sentence, the floors and their baseline
-   commands, the word-diff account, both cold-reader reports and the questions
-   they answered
+3. Where the commit removes a whole sentence, the floor and word-diff commands
+   with their output, both cold-reader reports and the questions they answered
    ([the `lossless-editing` skill § Pivot, not summary](../skills/lossless-editing/SKILL.md#pivot-not-summary)).
 4. A batch the human named: each commit's diff as a patch, in order, the first
    over the parent SHA and each later one over the one before, in your sandbox;

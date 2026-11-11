@@ -409,10 +409,10 @@ areas below.
   the result, and missing from the lists of what was dropped — BEFORE judging
   style
   ([§ Large-task discipline](../lossless-editing/SKILL.md#large-task-discipline)).
-  For a rewrite of an existing document, also the floors and their baseline
-  commands, the word-diff account, the filler count, both cold-reader reports
-  and the questions they were asked, the blind seam test, and one sentence
-  picked at random read against its baseline neighbour
+  For a rewrite of an existing document, also the floor and word-diff commands
+  with their output, the filler count, both cold-reader reports and the
+  questions they were asked, the blind seam test, and one sentence picked at
+  random read against its baseline neighbour
   ([`lossless-editing` § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary)).
 - Type contract integrity: are the types still the single source of truth, each
   where

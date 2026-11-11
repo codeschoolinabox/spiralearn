@@ -471,8 +471,8 @@ command)? Is the diff only what was specified?
 the safe revert unit is the subtree, and reverting is yours. Spot-check one seam
 where two subtrees meet.
 
-**After a rewrite of a document:** ask for the drop list, the word-diff account
-and the two cold-reader reports
+**After a rewrite of a document:** ask for the drop list and the two cold-reader
+reports
 ([the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary)).
 A rewrite that reads cleaner and shorter is the tell: that is what loss looks
 like.
@@ -695,8 +695,11 @@ every sentence of the result can still be true, so
 and a rewrite is, in your words,
 ["pivoted, not summarized! if anything, they should be more human-approachable than before your rewrite"](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary);
 a drop may rest on the wording having no value to "a lean agent getting a narrow
-job done", never on "cleaner". Yours: ask for the drop list, the task inventory,
-and whether a move's old mentions were re-pointed.
+job done", never on "cleaner". The checks behind the list — the floors and the
+word-diff — are run and their output handed to the reviewer, never written up in
+the plan, since "git history can implicitly log what was done": S4b-R553 "ok".
+Yours: ask for the drop list, the task inventory, and whether a move's old
+mentions were re-pointed.
 
 ### adversarial-review
 

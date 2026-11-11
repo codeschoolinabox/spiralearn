@@ -35,12 +35,12 @@ to git — is listed once per file, as a class: the rule requiring it and the
 file, and for an entry's rulings and history also the commits that put them
 there; the diff is the item list. The class covers only the removed runs that
 rule requires; any other removed run in that file is listed by itself. Merges
-and rewords are accounted in the plan's word-diff account and handed to the
-reviewer ([§ Pivot, not summary](#pivot-not-summary), mechanism 3). Silent loss
-(content present at baseline, absent in the result, unlisted) is a defect of the
-same severity as a failing test. The corollary covers updates: an edit that
-removes content from a `README.md`, `DOCS.md`, or `types.ts` follows the same
-listing.
+and rewords are sorted into that list from the word-diff, whose output is handed
+to the reviewer ([§ Pivot, not summary](#pivot-not-summary), mechanism 3).
+Silent loss (content present at baseline, absent in the result, unlisted) is a
+defect of the same severity as a failing test. The corollary covers updates: an
+edit that removes content from a `README.md`, `DOCS.md`, or `types.ts` follows
+the same listing.
 
 The list is built from the baseline diff by hand: diff the source at baseline
 against the destination set and account for every heading, term, constraint,
@@ -119,17 +119,17 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
 1. **Edit in place; never regenerate.** Start from the committed text
    (`git show <baseline>:<file>`) and change it by word-level edits. A section
    re-drafted from a blank buffer is a transport of the old section under the
-   rule above and owes a line — in the dropped list or the word-diff account —
-   for every sentence it did not keep. A diagram keeps every node and edge
-   label, a table every cell, a list every item — unless a line says which one
-   went, and why. If the old text is wrong, correct the wrong clause and say so
-   in the word-diff account: a correction is a pivot too.
+   rule above and owes a line in the list of what was dropped for every sentence
+   it did not keep. A diagram keeps every node and edge label, a table every
+   cell, a list every item — unless a line says which one went, and why. If the
+   old text is wrong, correct the wrong clause and say so in that list: a
+   correction is a pivot too.
 2. **Measure floors at the baseline and hold them.** Before the first edit, for
    every passage that will change: words (`wc -w` over the section), links
    (`grep -o '\](' | wc -l`), distinct terms (bold and backticked tokens) and
    `human ruling` citations. After the rewrite each count is at or above its
-   baseline; a decrease is a line in the plan quoting the dropped words and the
-   reason — except a removal a standing rule requires
+   baseline; a decrease is a line in the list of what was dropped, quoting the
+   dropped words and the reason — except a removal a standing rule requires
    ([§ Large-task discipline](#large-task-discipline) names them): there the
    removed runs leave the floors, one class line per file lists them, and what
    must survive is the reason each carried. A floor is not a goal — growth is a
@@ -141,9 +141,11 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
 3. **Account for every removed word-run.**
    `git diff --word-diff=porcelain <baseline> -- <file>`; each removed run is
    classified moved (to where), reworded (its line, quoting both runs and naming
-   the fact that changed) or dropped (its line, with the reason). The counts and
-   the lines go in the plan and the review's inputs, and the plan lists what was
-   dropped; the account is
+   the fact that changed) or dropped (its line, with the reason), each line in
+   the list of what was dropped. The commands of mechanisms 2 and 3 and their
+   output go in the inputs of each review that reads the rewrite — re-run from
+   the commits for checklist 8 — never written up in the plan: the commit and
+   its diff are the record of what was done; the sort is
    [the pre-merge review's](../adversarial-review/SKILL.md#pre-merge-review)
    loss lens, run by the author before the first review that reads the rewrite
    and again by the reviews that read those focus areas — checklist 6 where its

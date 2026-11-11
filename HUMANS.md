@@ -521,7 +521,7 @@ source; in the browser, you saw what the agent said you would.
   other handoff tests still bind. The agent reads its context from its session
   transcript; where the context gauge is registered (a UserPromptSubmit hook,
   [scripts/README.md § Context gauge](./scripts/README.md#context-gauge)), a
-  notice usually reaches it on each prompt from 400k, and its silence proves
+  notice usually reaches it on each prompt from 600k, and its silence proves
   nothing. It asks you for `/context` only where it cannot read it; trust the
   statusline over its self-report.
 - **A handoff is the plan's RESUMPTION POINT**, checked by a context-free

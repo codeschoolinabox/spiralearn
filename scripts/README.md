@@ -23,7 +23,7 @@ repo. Nothing here ships with the Docusaurus site build.
 | `make-worktree.mjs`         | Agent worktrees: makes `.worktrees/<branch>` from the shared tree's branch, with a folder of links for `node_modules/`                                                   | `npm run worktree:make -- <branch>`                                           |
 | `remove-worktree.mjs`       | Agent worktrees: removes a clean, merged agent worktree, never `--force`; the branch stays                                                                               | `npm run worktree:remove -- <branch>`                                         |
 | `pre-push-coverage.mjs`     | Push coverage check: lists each commit a push would carry that the human must see: unreadable settings lines, merges, trigger hits at `off`, every `diff` or `trace` one | `npm run check:push-coverage`                                                 |
-| `context-gauge.mjs`         | Context gauge: a UserPromptSubmit hook's command that prints the handoff notice once the session's context size reaches its bound, 400,000 tokens                        | `npm run context:gauge` (by hand; the hook's registration runs `node`)        |
+| `context-gauge.mjs`         | Context gauge: a UserPromptSubmit hook's command that prints the handoff notice once the session's context size reaches its bound, 600,000 tokens                        | `npm run context:gauge` (by hand; the hook's registration runs `node`)        |
 
 **Standing rule:** new checks get their own npm script — never added to
 `lint-all.mjs`, and never a blocking CI step while repo-wide lint debt burns
@@ -1807,14 +1807,14 @@ runs the entry as a child process in throwaway repositories made by
 
 ## Context gauge
 
-The soft zone of
+The 600k hand-off of
 [the `handoff` skill § Handoff agency](../.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call),
 as a command the harness runs each time a prompt reaches the main session — the
 human's, and a task notification's or an agent message's. It reads the session's
 transcript and, once the session's context size is at or past the bound, prints
 one line, the handoff notice, which the harness adds to the model's context from
 that turn on; below the bound it prints nothing. It never blocks a prompt and
-never decides the handoff: what the agent does in the zone, and when it hands
+never decides the handoff: what the agent does past the bound, and when it hands
 off, is that section's. It runs only where registered as a UserPromptSubmit
 command hook in `.claude/settings.json` (§ Running, below); unregistered, it is
 inert. Its pure functions live in `lib/context-gauge/`. Sketch:
@@ -1849,7 +1849,7 @@ inert. Its pure functions live in `lib/context-gauge/`. Sketch:
   it measures the last reply of the turn before, without the prompt now being
   submitted. The exact reading is `lib/context-gauge/read-context-size.mjs`'s
   JSDoc.
-- **bound** — 400,000 tokens, where the `handoff` skill's soft zone starts, in
+- **bound** — 600,000 tokens, the `handoff` skill's hand-off point, in
   `lib/context-gauge/gauge-settings.mjs`.
 - **handoff notice** — the one line the gauge prints at or past the bound,
   holding the context size and the bound and pointing at the `handoff` skill §
@@ -1922,7 +1922,7 @@ runs the first `node` on its `PATH` — v20.11.0 on the machine measured, outsid
 - One turn behind: the prompt being submitted, and what it attaches, are not
   counted.
 - The bound is for the 1M window these sessions run on: on a smaller window the
-  context compacts before 400,000 and the notice never prints. A session can
+  context compacts before 600,000 and the notice never prints. A session can
   also auto-compact early (measured at 202,153 and 423,069 in one session — on a
   1M window by reading, since the transcript names no window size; both
   boundaries are the corpus's only `precomputed: true` ones): below the bound it
@@ -1953,8 +1953,8 @@ runs the first `node` on its `PATH` — v20.11.0 on the machine measured, outsid
   UserPromptSubmit (a reading of an earlier probe, not measured directly).
 - The non-zero exit and time-out behaviour above was measured headless only
   (`claude -p`, Claude Code 2.1.285). In the VS Code extension (Claude Code
-  2.1.314) § Running's registration printed the notice past the bound (measured
-  2026-11-04, at 403,368).
+  2.1.314) § Running's registration printed the notice past the bound, then
+  400,000 (measured 2026-11-04, at 403,368).
 
 ### Tests
 

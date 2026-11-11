@@ -1,6 +1,6 @@
 /**
  * What the context gauge pins (scripts/README.md § Context gauge): the bound,
- * where the handoff skill's soft zone starts, and the tail's size — 2 MiB,
+ * the handoff skill's hand-off point, and the tail's size — 2 MiB,
  * about twice the longest gap measured between a transcript's qualifying
  * lines.
  *
@@ -12,7 +12,7 @@
 
 /** @type {Readonly<GaugeSettings>} */
 const GAUGE_SETTINGS = Object.freeze({
-	bound: 400_000,
+	bound: 600_000,
 	tailBytes: 2 * 1024 * 1024,
 });
 

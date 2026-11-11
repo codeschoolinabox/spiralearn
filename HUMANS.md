@@ -722,12 +722,15 @@ S4b-R499 "Ask in the batch, no lists (Recommended)". Checklist 6's rule
 amendment alone in its commit gives way where the plan you approved groups
 several rulings from one ask batch: S4b-R507 "Plan approval ruled it
 (Recommended)". The override phrase names a checklist or the full review:
-S4b-R549 "All as recommended (Recommended)". Yours: a PAUSE; the `review`,
-`security` and `batch-review` dials. The rest stands as written — the trigger's
-lists of paths, keys, sinks and sources, and the gaps it leaves; the fix-round
-and fix-only boundaries; the review line's and the `signal:` line's forms; the
-sweep's other items beyond the five ruled; a split review's merge order:
-S4b-R517 "Rule all as written (Recommended)".
+S4b-R549 "All as recommended (Recommended)". No trial log of rounds and escaped
+defects is kept: the review lines with their rounds, in the session plan's
+ledger, the orchestrator's ledger of routed points and the SHA list are the
+record, since "git history can implicitly log what was done": S4b-R553 "ok".
+Yours: a PAUSE; the `review`, `security` and `batch-review` dials. The rest
+stands as written — the trigger's lists of paths, keys, sinks and sources, and
+the gaps it leaves; the fix-round and fix-only boundaries; the review line's and
+the `signal:` line's forms; the sweep's other items beyond the five ruled; a
+split review's merge order: S4b-R517 "Rule all as written (Recommended)".
 
 ### reviewer
 

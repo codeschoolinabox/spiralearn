@@ -90,22 +90,30 @@ human runs `/compact` before the next spawn (an `AGENTS.md` change only; the
 plan's RESUMPTION POINT updated first, and the SHA list marked
 `/compact after <sha>`), or the work moves to a fresh session — the human's
 rule; in a session working in its own worktree `<wt>`, only the first remedy
-carries the branch's own edit: the brief or prompt names `<wt>/AGENTS.md`, or
-`<wt>/<file>` for a governance file the branch changed — a skill, an agent
-definition, `DEV.md`, a preloaded SKILL.md included, read again from there, as
+carries the branch's own edit: the session holds the shared tree's text as it
+launched, and its spawns the shared tree's, not the branch's (measured once,
+2026-11-08, a reviewer spawn), and neither a `/compact` nor a fresh session
+launched in the shared tree reads the branch
+([scripts/README.md § Agent worktrees](../../../scripts/README.md#agent-worktrees),
+its stated limits) — so the brief or prompt names `<wt>/<file>` for every
+governance file the branch changed, `AGENTS.md` or not — a skill, an agent
+definition, `DEV.md`, a preloaded SKILL.md included, even where `CLAUDE.md` and
+`AGENTS.md` are unchanged — read again from there, as
 [DEV.md § Shared-worktree git mechanics](../../../DEV.md#shared-worktree-git-mechanics)'s
 translation rule gives every path a spawn reads — and says that the named text
-binds over the shared tree's copy, loaded at launch or read there (`AGENTS.md`'s
-opening paragraph); [§ 6](#6-the-orchestrators-duties-through-the-wave)'s status
-check, which sees uncommitted changes only, and the orchestrator's own commits —
-the session's SHA list, `git log --no-walk --oneline <its SHAs> -- CLAUDE.md`
-over the whole list and
-`git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md` (the
-whole list if there is no mark) — are how it knows; a peer session's governance
-commit is not on that list. Spawn workers as `subagent_type: tdd-worker`, with
-no `model` parameter — its definition pins Sonnet, and a parameter would
-override that — the registered contract covers the cluster, the commit form, and
-DONE/BLOCKED/FLAG reporting.
+binds over the shared tree's copy, loaded at launch or read there;
+[§ 6](#6-the-orchestrators-duties-through-the-wave)'s status check, which sees
+uncommitted changes only, and the orchestrator's own commits — the session's SHA
+list, `git log --no-walk --oneline <its SHAs> -- CLAUDE.md` over the whole list
+and `git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md`
+(the whole list if there is no mark) — are how it knows, and in a worktree
+`git -C '<wt>' diff --name-only <base tip> -- .claude CLAUDE.md 'AGENTS*.md' DEV.md`
+— `<base tip>` the one make printed — lists every governance file the branch
+changed, committed, staged or modified (a new file not yet added is not listed);
+a peer session's governance commit is not on that list. Spawn workers as
+`subagent_type: tdd-worker`, with no `model` parameter — its definition pins
+Sonnet, and a parameter would override that — the registered contract covers the
+cluster, the commit form, and DONE/BLOCKED/FLAG reporting.
 
 A wave batch's brief carries the approved template's shared sections once and
 each function's own sections in a block of its own — its paths, its empty

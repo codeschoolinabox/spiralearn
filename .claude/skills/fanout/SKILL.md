@@ -290,9 +290,9 @@ orchestrator's duties are these:
   sensor — a lint rule or a test first, a guide line last — and the human
   decides.
 - **Continuity at every wave boundary, and proactively before context fills:**
-  update the in-repo ledgers (strongest durability), the campaign memory, and
-  the plan file's RESUMPTION POINT. Session interruptions are survivable exactly
-  to the extent these artifacts are current.
+  update the campaign memory and the plan file's RESUMPTION POINT. Session
+  interruptions are survivable exactly to the extent these artifacts are
+  current.
 - **Usage-window awareness.** No live usage meter is visible, and sibling
   sessions draw invisibly from the same window — limit management is
   risk-shifting, never control. Track the burn you can see (completed subagents

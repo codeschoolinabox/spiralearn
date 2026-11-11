@@ -505,18 +505,18 @@ source; in the browser, you saw what the agent said you would.
 - **One Phase 0 per session**, then a fresh session for its slices and workers;
   the agent reminds you, and pushing through is your call.
 - **A soft zone from 400k context, a hand-off past 600k** — from 400k, or at a
-  plan's own budget guard, the agent starts new work only after a weighing it
-  writes in its ledger: only where rebuilding its context in a fresh session
-  would cost more and the work would be no worse here; otherwise it finishes the
-  work in flight that gains from its context, writes the rest into its handoff
-  and hands off; past 600k it hands off at the next clean boundary — a wave's
-  close, a gate, a contract-changing round — well before the 1M window fills and
-  compaction starts. You can override both for a session where running long
-  without intervention matters more than context-awareness — say "run long, no
-  handoff, my call" ([§ Override grammar](#override-grammar)); it then runs
-  through compaction without stopping to check with you, its RESUMPTION POINT
-  kept current, and the other handoff tests still bind. The agent reads its
-  context from its session transcript; where the context gauge is registered (a
+  plan's own budget guard, the agent starts new work only after a weighing: only
+  where rebuilding its context in a fresh session would cost more and the work
+  would be no worse here; otherwise it finishes the work in flight that gains
+  from its context, writes the rest into its handoff and hands off; past 600k it
+  hands off at the next clean boundary — a wave's close, a gate, a
+  contract-changing round — well before the 1M window fills and compaction
+  starts. You can override both for a session where running long without
+  intervention matters more than context-awareness — say "run long, no handoff,
+  my call" ([§ Override grammar](#override-grammar)); it then runs through
+  compaction without stopping to check with you, its RESUMPTION POINT kept
+  current, and the other handoff tests still bind. The agent reads its context
+  from its session transcript; where the context gauge is registered (a
   UserPromptSubmit hook,
   [scripts/README.md § Context gauge](./scripts/README.md#context-gauge)), a
   notice usually reaches it on each prompt from 400k, and its silence proves
@@ -945,21 +945,24 @@ more important than context-awareness" — and with them the check with you afte
 a summarization — S4b-R407 "Lift it too". Handoffs and plan files move forward
 and drop what is closed, because a block that transports its predecessor's whole
 list costs every next session its reading — S4b-R466 "handoffs and plan files
-can move forward and leanify with progress". The swap message also carries the
-readings that came after the batched ask, as asks: S4b-R499 "Ask in the batch,
-no lists (Recommended)"; one you leave unanswered stays an open item of the
-RESUMPTION POINT and is asked again in the next batched ask: S4b-R506 "Carry +
-touch-area (Recommended)". Yours: the swap — `/clear` or a fresh session, the
-model, and that override; answering those asks. The rest stands as written — the
-rule read as reaching only what a block carries forward; a closed item named by
-its ruling id, SHA or own label; a done block moved below the RESUMPTION POINT;
-a new plan file started when its done blocks outweigh what is still open; the
-old file still read by the checks that read the plans' ledgers and SHA lists;
-the handoff check reading the swap message too; the override read as lifting the
-two numbers and the check after a summarization only — never the other tests —
-by your words for one session; continuing read as needing both cheaper and no
-worse; a plan's own budget guard read as a weighing point: S4b-R517 "Rule all as
-written (Recommended)".
+can move forward and leanify with progress". The weighing is made, not written
+into a ledger, and continuity lives in the RESUMPTION POINT and the campaign
+memory rather than in-repo ledgers, since "git history can implicitly log what
+was done": S4b-R553 "ok". The swap message also carries the readings that came
+after the batched ask, as asks: S4b-R499 "Ask in the batch, no lists
+(Recommended)"; one you leave unanswered stays an open item of the RESUMPTION
+POINT and is asked again in the next batched ask: S4b-R506 "Carry + touch-area
+(Recommended)". Yours: the swap — `/clear` or a fresh session, the model, and
+that override; answering those asks. The rest stands as written — the rule read
+as reaching only what a block carries forward; a closed item named by its ruling
+id, SHA or own label; a done block moved below the RESUMPTION POINT; a new plan
+file started when its done blocks outweigh what is still open; the old file
+still read by the checks that read the plans' ledgers and SHA lists; the handoff
+check reading the swap message too; the override read as lifting the two numbers
+and the check after a summarization only — never the other tests — by your words
+for one session; continuing read as needing both cheaper and no worse; a plan's
+own budget guard read as a weighing point: S4b-R517 "Rule all as written
+(Recommended)".
 
 ### DEV.md and AGENTS.md
 

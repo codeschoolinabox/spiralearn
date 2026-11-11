@@ -62,7 +62,7 @@ orchestrator to gate: it defines a sub-language, never a different language. So
 a module under a language directory without its own `notional-machine.md`
 inherits the language's canon, and one that carries its own is specifying
 otherwise — re-interpretive, subtractive, never a second language.
-[DEV.md § Directory Documentation Convention](../../../../DEV.md#directory-documentation-convention)
+[The `phase-0` skill's twins.md § The machine twin](../../../../.claude/skills/phase-0/twins.md#the-machine-twin)
 carries the inheritance clause; this paragraph restates it for the axis. Until a
 language's canon is written, a module without its own document has nothing to
 inherit — an open question — and the JavaScript canon is authored on its own,

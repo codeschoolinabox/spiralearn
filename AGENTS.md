@@ -188,14 +188,51 @@ it.
 **The workflow** — for each piece of work, the section read first, the automated
 checks it runs and the review it gets:
 
-| When you…                                                     | Read first                                                                                                                                                                                                                                                 | Automated checks                                                                                                                                                                                                                                                                                                                                                                     | Review                                                                                                                                                                                                                                                                             |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| write new code, or establish a module, contract or region     | [the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite) — path A, or the lite path at `ddd: off` — then, for each function, [the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster) | [the static gate](./.claude/skills/phase-0/SKILL.md#the-static-gate) and the unit project against the baseline; the cluster's steps 3 to 8; `check:security-trigger` on every commit                                                                                                                                                                                                 | the Phase-0 node ([`phase-0` § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)), each slice's on paths A and B, and the cluster's step 9                                                                                   |
-| change existing code, or reshape a module, contract or region | the same — path B, or the lite path at `ddd: off`                                                                                                                                                                                                          | the same                                                                                                                                                                                                                                                                                                                                                                             | the same                                                                                                                                                                                                                                                                           |
-| make a trivial fix or a correction                            | [DEV.md § Phase 1: TDD Implementation](./DEV.md#phase-1-tdd-implementation), with its [§ Sandbox Checkpoints](./DEV.md#sandbox-checkpoints--user-observable-features) for a user-observable change                                                         | the static gate and the unit project; `check:security-trigger`                                                                                                                                                                                                                                                                                                                       | [checklist 6](./.claude/skills/adversarial-review/checklists.md#6-docs-and-governance), fresh, with the checklists its change owes ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)); a config-only commit gets this review alone |
-| edit docs, governance or prose                                | [the `lossless-editing` skill § Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary)                                                                                                                                          | prettier, markdownlint and `check:governance -- --packet` (the pre-review sweep, [`adversarial-review` § Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns)), and `test:hooks` and `typecheck:scripts` where they apply ([checklist 6](./.claude/skills/adversarial-review/checklists.md#6-docs-and-governance)); `check:security-trigger` | checklist 6, fresh, with the checklists its change owes                                                                                                                                                                                                                            |
-| move, split or rename                                         | [the `lossless-editing` skill § Large-task discipline](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline)                                                                                                                                   | the same, the unit run, and the `--migration` lister                                                                                                                                                                                                                                                                                                                                 | [checklist 7](./.claude/skills/adversarial-review/checklists.md#7-transport), fresh — for a governance document, checklist 6, fresh, with checklist 7's items ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes))                   |
-| end the session                                               | [§ Git Policy](#git-policy)'s merging and cleanup, [`adversarial-review` § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review), [the `handoff` skill](./.claude/skills/handoff/SKILL.md)                                        | `check:merge` and `check:push-coverage`, where they apply                                                                                                                                                                                                                                                                                                                            | the [security review](./.claude/skills/adversarial-review/SKILL.md#security-review) at its dial, then the full review; a handoff's [checklist 5](./.claude/skills/adversarial-review/checklists.md#5-handoff)                                                                      |
+- **Write new code, or establish a module, contract or region.** Read first:
+  [the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)
+  — path A, or the lite path at `ddd: off` — then, for each function,
+  [the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster).
+  Checks: [the static gate](./.claude/skills/phase-0/SKILL.md#the-static-gate)
+  and the unit project against the baseline, and the pre-review sweep
+  ([`adversarial-review` § Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns))
+  — for a function's code, the cluster's steps 3 to 8; `check:security-trigger`
+  on every commit. Review: the Phase-0 node
+  ([`phase-0` § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)),
+  each slice's on paths A and B, and the cluster's step 9.
+- **Change existing code, or reshape a module, contract or region.** The same —
+  path B, or the lite path at `ddd: off`.
+- **Make a trivial fix or a correction.** Read first:
+  [DEV.md § Phase 1: TDD Implementation](./DEV.md#phase-1-tdd-implementation),
+  with its
+  [§ Sandbox Checkpoints](./DEV.md#sandbox-checkpoints--user-observable-features)
+  for a user-observable change. Checks: the static gate and the unit project,
+  and the pre-review sweep; `check:security-trigger`. Review:
+  [checklist 6](./.claude/skills/adversarial-review/checklists.md#6-docs-and-governance),
+  fresh, with the checklists its change owes
+  ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
+  a config-only commit gets this review alone.
+- **Edit docs, governance or prose.** Read first:
+  [the `lossless-editing` skill § Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary).
+  Checks: prettier, markdownlint and `check:governance -- --packet` (the
+  pre-review sweep), and `test:hooks` and `typecheck:scripts` where they apply
+  ([checklist 6](./.claude/skills/adversarial-review/checklists.md#6-docs-and-governance));
+  `check:security-trigger`. Review: checklist 6, fresh, with the checklists its
+  change owes.
+- **Move, split or rename.** Read first:
+  [the `lossless-editing` skill § Large-task discipline](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline).
+  Checks: the docs item's, the unit run, and the `--migration` lister. Review:
+  [checklist 7](./.claude/skills/adversarial-review/checklists.md#7-transport),
+  fresh — for a governance document, checklist 6, fresh, with checklist 7's
+  items
+  ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
+- **End the session.** Read first: [§ Git Policy](#git-policy)'s merging and
+  cleanup,
+  [`adversarial-review` § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
+  [the `handoff` skill](./.claude/skills/handoff/SKILL.md). Checks:
+  `check:merge` and `check:push-coverage`, where they apply. Review: the
+  [security review](./.claude/skills/adversarial-review/SKILL.md#security-review)
+  at its dial, then the full review; a handoff's
+  [checklist 5](./.claude/skills/adversarial-review/checklists.md#5-handoff).
 
 **Every other rule:**
 

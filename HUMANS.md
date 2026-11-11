@@ -966,12 +966,8 @@ item named by its ruling id, SHA or own label; a done block moved below the
 RESUMPTION POINT; a new plan file started when its done blocks outweigh what is
 still open; the old file still read by the checks that read the plans' ledgers
 and SHA lists; the handoff check reading the swap message too; the override read
-as lifting the two numbers and the check after a summarization only — never the
-other tests — by your words for one session; continuing read as needing both
-cheaper and no worse; a plan's own budget guard read as a weighing point:
-S4b-R517 "Rule all as written (Recommended)" (its two numbers, the plan guard's
-weighing point and "both cheaper and no worse" superseded by S4b-R562, R563 and
-R564).
+as lifting the check after a summarization — never the other tests — by your
+words for one session: S4b-R517 "Rule all as written (Recommended)".
 
 ### DEV.md and AGENTS.md
 

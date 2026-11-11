@@ -1057,14 +1057,16 @@ words for one session: S4b-R517 "Rule all as written (Recommended)".
   S4b-R463 "One per session (Recommended)", S4b-R464 "At once, with stops
   (Recommended)", S4b-R465 "Resolve-or-abort (Recommended)", S4b-R469 "You
   measure it (Recommended)", S4b-R470 "Reviewer subshell cd, Branch file text
-  binds, Real scratch reviewer, Shared-tree merge --abort", S4b-R471 "Keep
-  narrowed (Recommended)", S4b-R473 "Its own SHAs (Recommended)", and for the
-  committed `.worktrees/*/` ask rules S4b-R486 "commit F5's asks as soon as
-  they're ready" and S4b-R488 "The whole file (Recommended)"; the
-  governance-surface sentence names the `.worktrees/*/` paths, its `.claude/**`
-  rule wider than the root's four `.claude/` rules: S4b-R498 "Rule all as
-  written (Recommended)". The governance-guard denies the commit, merge and
-  worktree shapes it can tell by their words
+  binds, Real scratch reviewer, Shared-tree merge --abort", and in a worktree
+  every governance file the branch changed is named, `AGENTS.md` or not,
+  S4b-R566 "Widen the trigger (Recommended)", S4b-R471 "Keep narrowed
+  (Recommended)", S4b-R473 "Its own SHAs (Recommended)", and for the committed
+  `.worktrees/*/` ask rules S4b-R486 "commit F5's asks as soon as they're ready"
+  and S4b-R488 "The whole file (Recommended)"; the governance-surface sentence
+  names the `.worktrees/*/` paths, its `.claude/**` rule wider than the root's
+  four `.claude/` rules: S4b-R498 "Rule all as written (Recommended)". The
+  governance-guard denies the commit, merge and worktree shapes it can tell by
+  their words
   ([.claude/hooks/README.md § Roster — the governance-guard](./.claude/hooks/README.md#roster--the-governance-guard),
   `npm run test:hooks`) — `git commit -i`/`--include`, `git merge --no-commit`
   and `--no-verify`, `git worktree remove` — so a slip is caught before it runs:

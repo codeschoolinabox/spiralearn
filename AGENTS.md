@@ -13,13 +13,15 @@ therefore does not tell a registered spawn (a `reviewer`, a `tdd-worker`) to
 read this file — except in a session that changed `CLAUDE.md` since it launched,
 or `AGENTS.md` since it launched or the human's last `/compact`, whose spawns
 hold the older text: there the brief or prompt names the working-tree
-`AGENTS.md` to read; in a session working in its own agent worktree `<wt>`
-([§ Git Policy](#git-policy)), it names `<wt>/AGENTS.md`, or `<wt>/<file>` for a
-governance file the branch changed — a skill, an agent definition, `DEV.md` —
-and says that the named text binds over the shared tree's copy, loaded at launch
-or read there. The other remedies (the human's `/compact`, a fresh session), why
-only naming the file carries a branch's own edit, and how the dispatcher knows
-whether the session changed either file are in
+`AGENTS.md` to read. In a session working in its own agent worktree `<wt>`
+([§ Git Policy](#git-policy)), whose spawns load the shared tree's copies, the
+trigger is any governance file the branch changed — `AGENTS.md`, a skill, an
+agent definition, `DEV.md` — even where `CLAUDE.md` and `AGENTS.md` are
+unchanged: the brief or prompt names each at `<wt>/<file>` and says that the
+named text binds over the shared tree's copy, loaded at launch or read there.
+The other remedies (the human's `/compact`, a fresh session), why only naming
+the file carries a branch's own edit, and how the dispatcher knows which files
+the branch changed are in
 [the `fanout` skill § 3](./.claude/skills/fanout/SKILL.md#3-every-brief-is-a-cold-start).
 [`DEV.md`](./DEV.md) is the canonical reference for Fake It, sub-model dispatch
 and linting, read by section on demand. `HUMANS.md` is the human collaborator's

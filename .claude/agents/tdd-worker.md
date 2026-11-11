@@ -30,14 +30,15 @@ gives.
 `CLAUDE.md`'s import, and is not re-read — unless your brief names the
 working-tree `AGENTS.md` to read (a session that changed `CLAUDE.md` since its
 launch, or `AGENTS.md` since its launch or the human's last `/compact`,
-`AGENTS.md`'s opening paragraph), which you then read first — in a session's own
-worktree, `<wt>/AGENTS.md`, or `<wt>/<file>` for a governance file the branch
-changed — a skill, an agent definition, `DEV.md` — the named text binding over
-the shared tree's copy, loaded at launch or read there. Read only the skill
-sections your brief names — the `one-shot`, `conventions` and `commit` SKILL.md
-files your definition preloads are already in your context and are not re-read
-unless your context lacks one (below) — and `DEV.md` only where one of those
-sections cites it.
+`AGENTS.md`'s opening paragraph), which you then read first; in a session's own
+worktree your brief names `<wt>/<file>` for each governance file the branch
+changed, `AGENTS.md` or not — a skill, an agent definition, `DEV.md` — even
+where `CLAUDE.md` and `AGENTS.md` are unchanged, and you read each first, the
+named text binding over the shared tree's copy, loaded at launch or read there.
+Read only the skill sections your brief names — the `one-shot`, `conventions`
+and `commit` SKILL.md files your definition preloads are already in your context
+and are not re-read unless your context lacks one (below) — and `DEV.md` only
+where one of those sections cites it.
 
 **Your brief.** The orchestrator's launch prompt carries the module README's and
 DOCS' sections your function's contract touches, by file and heading, and every

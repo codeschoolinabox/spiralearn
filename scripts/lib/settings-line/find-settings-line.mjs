@@ -50,7 +50,7 @@ const TWIN_DOC = /twin-doc:(.*)(?:pro|retro)spective/s;
 
 // The separator before the key is what makes it whole: `pre-review:` and
 // `(review:` hold no separator before the dial word, so they end nothing.
-const DIAL_KEY = /[·,;\s](?:ceremony|ddd|tests|review|security):/;
+const DIAL_KEY = /[·,;\s](?:ddd|tests|review|security):/;
 
 // The separators trimmed from both ends, so `<…> ·` reads as wrapped; the
 // `s` flag as in TWIN_DOC.

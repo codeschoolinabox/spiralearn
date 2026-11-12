@@ -166,7 +166,7 @@ describe('findSettingsLine', () => {
 			expect(findSettingsLine([line])).toBeNull();
 		});
 
-		it.skip('a separator alone before a ceremony key is recognized: ceremony is no dial key, so its text is the twin-doc value', () => {
+		it('a separator alone before a ceremony key is recognized: ceremony is no dial key, so its text is the twin-doc value', () => {
 			expect(
 				findSettingsLine([
 					'work: software · twin-doc: · ceremony: full · prospective',
@@ -224,6 +224,14 @@ describe('findSettingsLine', () => {
 					'work: software · twin-doc: pre-review: done · prospective',
 				]),
 			).toBe('work: software · twin-doc: pre-review: done · prospective');
+		});
+
+		it('a placeholder followed by a ceremony key is recognized: ceremony ends no twin-doc value, so the value is not wrapped', () => {
+			expect(
+				findSettingsLine([
+					'work: software · twin-doc: <x> · ceremony: full · prospective',
+				]),
+			).toBe('work: software · twin-doc: <x> · ceremony: full · prospective');
 		});
 
 		it('a value opening with <…> but not wrapped in it is a value', () => {

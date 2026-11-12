@@ -112,7 +112,7 @@ describe('renderCoverageReport', () => {
 	});
 
 	describe('many', () => {
-		it.skip('listed groups in the fixed order, then owed, then the result', () => {
+		it('listed groups in the fixed order, then owed, then the result', () => {
 			const kinds = [
 				{ kind: 'trigger-failed', cause: 'x' },
 				{ kind: 'fired', reasons: [reason('p')] },
@@ -171,7 +171,7 @@ describe('renderCoverageReport', () => {
 			]);
 		});
 
-		it.skip('commits of one group keep the result order', () => {
+		it('commits of one group keep the result order', () => {
 			expect(
 				lines(
 					result([

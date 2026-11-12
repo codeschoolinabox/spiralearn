@@ -68,7 +68,6 @@ const LISTED_GROUPS = [
 	{ kind: 'merge', label: 'merge commits, which the trigger refuses' },
 	{ kind: 'no-settings-line', label: 'no settings line' },
 	{ kind: 'several', label: 'more than one settings line' },
-	{ kind: 'retired', label: 'a retired ceremony key' },
 	{ kind: 'no-level', label: 'no readable security level' },
 	{ kind: 'fired', label: 'at off, the security trigger fires' },
 	{

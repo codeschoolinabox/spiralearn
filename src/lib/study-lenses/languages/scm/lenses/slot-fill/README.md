@@ -153,10 +153,11 @@ learner's working state; every word the board says.
 
 - **Drawing, in the core.** The core's files import no React and touch no DOM;
   the lens draws. The shared drawings and their shell
-  ([`../lib/drawings/`](../lib/README.md)) have no code yet [measured: `git
-  ls-files src/lib/study-lenses/languages/scm/lenses/lib/` lists only `.md`
-  files], so the lens draws its own text board. A chip's text is learner-typed
-  source and the lens renders it as text, never as markup.
+  ([`../components/drawings/`](../components/drawings/README.md)) have no code
+  yet [measured: `git ls-files
+  src/lib/study-lenses/languages/scm/lenses/components/drawings/` lists only
+  `.md` files], so the lens draws its own text board. A chip's text is
+  learner-typed source and the lens renders it as text, never as markup.
 - **The source.** The core reads the tree alone — never the source text, never
   the spans, never the failures. A slot's text is its leaf, verbatim.
 - **Show source.** A display control; nothing here changes with it.

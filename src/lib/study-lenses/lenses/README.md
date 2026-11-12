@@ -112,8 +112,8 @@ This directory holds neither every lens nor the lens contract. The five machine
 lenses that read the JavaScript embodiment (scanme, spellme, quiz, socratize,
 debug-props) live under [`../languages/js/lenses/`](../languages/js/README.md)
 because they read that embodiment; the Scheme drawings under
-[`../languages/scm/lenses/lib/drawings/`](../languages/scm/README.md) because
-Scheme's lenses share them; the contract under
+[`../languages/scm/lenses/components/drawings/`](../languages/scm/lenses/components/drawings/README.md)
+because Scheme's lenses share them; the contract under
 [`../contracts/lenses/`](../contracts/lenses/README.md) beside the other three
 kinds. What stays is what reads text. `lib/`'s README was written for the shared
 helpers when the Scheme members sat here, and it still names them.

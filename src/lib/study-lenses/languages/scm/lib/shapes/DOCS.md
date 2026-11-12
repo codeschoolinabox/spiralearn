@@ -161,7 +161,7 @@ that applying them uncovered. The measurements are in the frozen bench's
 ## Out of scope
 
 - **Rendering.** No React, no DOM, no geometry in pixels. The drawings live in
-  `../../lenses/lib/drawings/`.
+  `../../lenses/components/drawings/`.
 - **Parsing.** The reader upstream owns it, in two shapes, and this region
   consumes both.
 - **Pedagogy.** Difficulty, scoring and question selection belong to a lens, as

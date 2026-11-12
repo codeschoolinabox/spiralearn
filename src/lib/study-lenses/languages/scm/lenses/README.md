@@ -5,8 +5,8 @@ The Scheme language's machine lenses. One lens is here so far,
 and its lens with a text board, mounted by a demo page rather than an
 orchestrator's roster. The rest of what this directory holds today is the shared
 drawing library those lenses will seat their pictures in,
-[`lib/drawings/`](./lib/README.md). The lenses are written against the lens
-contract's generic form in
+[`components/drawings/`](./components/drawings/README.md). The lenses are
+written against the lens contract's generic form in
 [`../../../contracts/lenses/`](../../../contracts/lenses/README.md), over the
 Scheme embodiment module, [`../embodiments/scm/`](../embodiments/scm/README.md),
 whose facts they open through its guard (the skim lens and the cons drawings are

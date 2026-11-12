@@ -24,8 +24,8 @@
  * Structure: DOCS.md § Execution phases, Settle.
  */
 
-import scan from '../lexing/scan.js';
-import type { SourceFailure, SourceSpan } from '../lexing/types.js';
+import scan from '../lib/lexing/scan.js';
+import type { SourceFailure, SourceSpan } from '../lib/lexing/types.js';
 
 import build from './build.js';
 import type {

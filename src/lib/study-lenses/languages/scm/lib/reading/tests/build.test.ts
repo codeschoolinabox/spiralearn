@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import scan from '../../lexing/scan.js';
+import scan from '../../lib/lexing/scan.js';
 import build from '../build.js';
 import type { Atom, Pair } from '../types.js';
 

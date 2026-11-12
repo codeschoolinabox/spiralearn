@@ -45,7 +45,7 @@
  * typed must not lose the picture on the keystroke that opens a parenthesis.
  */
 
-import type { SourceFailure, SourceSpan } from '../lexing/types.js';
+import type { SourceFailure, SourceSpan } from '../lib/lexing/types.js';
 
 // ─── The sexp (element shape) ─────────────────────────────────────────────────
 

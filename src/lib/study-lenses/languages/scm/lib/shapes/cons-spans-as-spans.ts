@@ -1,5 +1,5 @@
 import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
-import type { SourceSpan } from '../lexing/types.js';
+import type { SourceSpan } from '../lib/lexing/types.js';
 import type { ConsSpansByPath, SpansByPath } from '../skimming/types.js';
 
 /**

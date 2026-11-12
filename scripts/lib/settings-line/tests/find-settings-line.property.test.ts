@@ -6,7 +6,7 @@ describe('findSettingsLine — properties', () => {
 	it('an empty twin-doc: followed by any dial after any separator is never recognized', () => {
 		fc.assert(
 			fc.property(
-				fc.constantFrom('ceremony', 'ddd', 'tests', 'review', 'security'),
+				fc.constantFrom('ddd', 'tests', 'review', 'security'),
 				fc.constantFrom(' · ', ' , ', ' ; ', ' ', '\t'),
 				fc.stringMatching(/^[a-z]{1,8}$/),
 				(key, separator, value) => {

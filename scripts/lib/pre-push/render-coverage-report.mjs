@@ -24,10 +24,9 @@
  *    `trigger-failed` by ` — the trigger could not finish: <cut cause>`.
  *    Groups and labels: `merge` — `merge commits, which the trigger
  *    refuses`; `no-settings-line` — `no settings line`; `several` — `more than
- *    one settings line`; `retired` — `a retired ceremony key`; `no-level` —
- *    `no readable security level`; `fired` — `at off, the security trigger
- *    fires`; `trigger-failed` — `at off, the security trigger could not
- *    finish`.
+ *    one settings line`; `no-level` — `no readable security level`; `fired` —
+ *    `at off, the security trigger fires`; `trigger-failed` — `at off, the
+ *    security trigger could not finish`.
  * 4. When any commit is owed: `push coverage: owed a security review (<count>):`
  *    and then, for each in result order,
  *    `push coverage:   <sha> <cut subject> — at <level>`.

@@ -80,7 +80,6 @@ describe('judgeCoverage', () => {
 				{ dials: { kind: 'several' } },
 				{ kind: 'several' },
 			],
-			['a retired key', { dials: { kind: 'retired' } }, { kind: 'retired' }],
 			['no level', { dials: { kind: 'no-level' } }, { kind: 'no-level' }],
 		])('%s → listed, why %j', (_name, overrides, why) => {
 			expect(

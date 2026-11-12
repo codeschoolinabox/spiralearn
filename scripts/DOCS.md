@@ -1396,16 +1396,16 @@ The diagram draws the data path only.
   into object names once, so a tag or local branch spelled like the base never
   stands in for it.
 - A settings line is found by importing
-  `lib/settings-line/find-settings-line.mjs`; the count of settings lines, the
-  retired key and the level are read by `lib/pre-push/read-commit-dials.mjs`.
+  `lib/settings-line/find-settings-line.mjs`; the count of settings lines and
+  the level are read by `lib/pre-push/read-commit-dials.mjs`.
 - The trigger runs in process for each commit at `off` that is not a merge —
   which the trigger refuses — so the judgement stays one pure step; a root
   commit is read against the empty tree.
 - The statuses follow the skill's rule with its readings: a merge commit, no
-  settings line, more than one, a retired key or no level is listed; at `off`
-  the trigger decides; at `diff` or `trace` a commit is owed, since its security
-  review is recorded outside the repository — or, for a commit made before
-  `9487853f`, in its own body, read by hand.
+  settings line, more than one or no level is listed; at `off` the trigger
+  decides; at `diff` or `trace` a commit is owed, since its security review is
+  recorded outside the repository — or, for a commit made before `9487853f`, in
+  its own body, read by hand.
 - Untrusted text — subjects and reasons — reaches only the printed lines: each
   escaped, a subject cut to its first line and 200 characters, a fired commit's
   reasons cut to five, and every line opened with the check's own words.

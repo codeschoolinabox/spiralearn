@@ -569,15 +569,13 @@ Before the human is told a branch is ready to push, the author takes the base �
 `git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}'`, or
 `origin/main` where the branch has none — checks that
 `git rev-parse --verify --quiet <base>` exits 0, and lists
-`git log --format='%h %s' <base>..HEAD`. Each SHA whose settings line carries no
-`ceremony:` key — every commit since `ceremony` retired — or that a session run
-under the dials names in its SHA list, the list its full review reads, kept in
-the session's plan or handoff, is checked against the security review lines in
-the session plans' ledgers — or, for a commit before `9487853f`, in its body —
-and a security review runs over every one no line covers, at the level its own
-body records, `diff` or `trace`. A SHA at `off`, the default, which a body
-recording no level is read as, is listed for the human instead where the
-per-commit trigger fires on it —
+`git log --format='%h %s' <base>..HEAD`. Each SHA with a settings line — an
+older line's `ceremony:` key included, which sets no level, the human's rule —
+is checked against the security review lines in the session plans' ledgers — or,
+for a commit before `9487853f`, in its body — and a security review runs over
+every one no line covers, at the level its own body records, `diff` or `trace`.
+A SHA at `off`, the default, which a body recording no level is read as, is
+listed for the human instead where the per-commit trigger fires on it —
 `npm run check:security-trigger -- --sha <its full sha>` (an abbreviated SHA is
 refused; `git rev-parse` gives the full one), as
 [the `fanout` skill § 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)
@@ -585,7 +583,7 @@ gives — and passes unlisted where it does not. A line at a level below the one
 SHA's body records does not cover it, unless the human changed the level for
 that work, a ruling cited where
 [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance) puts it. Every
-other SHA — a `ceremony:` key on its settings line, or no settings line — is
+other SHA — one with no settings line, or none whose level can be read — is
 listed for the human. The coverage check's verdict, and the lines of the reviews
 it runs, go in the message that tells the human the branch is ready and in the
 session plan's ledger. `npm run check:push-coverage` lists what this coverage

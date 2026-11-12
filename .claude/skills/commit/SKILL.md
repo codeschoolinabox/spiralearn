@@ -149,10 +149,9 @@ work: software · twin-doc: none · ddd: on · tests: full · review: opus · se
 
 The keys a settings line can carry, in this order, separated by `·` (a line
 without `batch` or `batch-review`, as every line before them, reads `function`;
-the push coverage check's reader ends a `twin-doc` value only at `ceremony:`,
-`ddd:`, `tests:`, `review:` or `security:`, so either new key written straight
-after an empty `twin-doc:` would be read as its value — this order never puts
-one there):
+the push coverage check's reader ends a `twin-doc` value only at `ddd:`,
+`tests:`, `review:` or `security:`, so either new key written straight after an
+empty `twin-doc:` would be read as its value — this order never puts one there):
 
 | Key            | Values (default first)                                                      | Whose                                                                         | What it means                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | -------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

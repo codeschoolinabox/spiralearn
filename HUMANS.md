@@ -714,7 +714,10 @@ figures, tagged with their sources, at `git show 01357198:HUMANS.md`)
 is `off` by default, your rule, since automated reviews were "burning a lot of
 tokens+time for little benefit", while the per-commit trigger runs on every
 commit; a commit before `9487853f` keeps its body's security lines as its
-record, read by hand: S4b-R339 "Old bodies stay the record (Recommended)".
+record, read by hand: S4b-R339 "Old bodies stay the record (Recommended)". A
+commit whose older settings line carries a `ceremony:` key is read before a push
+at its level, `off` where its body records none, like any other: S4b-R572 "Read
+as off (Recommended)".
 [Checklist 6](./.claude/skills/adversarial-review/checklists.md#6-docs-and-governance)
 holds [the map](#the-workflow-as-a-map) true, so a docs or governance commit
 that changes a step fixes the map with it — a map nobody checks drifts: S4b-R330

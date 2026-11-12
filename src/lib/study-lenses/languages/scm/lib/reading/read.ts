@@ -104,11 +104,11 @@ function guardSource(source: string): void {
  * nothing needs to.
  *
  * NO SOURCE CAN REACH THAT CLAUSE, as far as anyone has been able to construct
- * [reasoned, not measured]: a structural failure's span is
- * copied from a token that lexing successfully produced, and a lexical
- * failure covers a range that produced no token, so one range cannot carry
- * both. The clause is contract rather than reachable behaviour — do not delete
- * it as dead code, and do not expect a test to cover it.
+ * [reasoned, not measured]: a structural failure's span is copied from a token
+ * that lexing successfully produced, and a lexical failure covers a range that
+ * produced no token, so one range cannot carry both. The clause is contract
+ * rather than reachable behaviour — do not delete it as dead code, and do not
+ * expect a test to cover it.
  */
 function mergeFailures(
 	lexical: readonly SourceFailure[],

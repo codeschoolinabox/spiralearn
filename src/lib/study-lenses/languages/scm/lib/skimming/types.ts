@@ -11,13 +11,12 @@
  * text it was written with, sliced from the source verbatim. Nothing here turns
  * `'42'` into the number 42, and nothing here knows that `define` is special.
  *
- * TWO SHAPES, ONE POSTURE. `./skim.ts` publishes
- * ELEMENT ARRAYS — `(1 2 3)` is `['1','2','3']`, one array, which is what draws
- * a TREE. `./skim-cons.ts` publishes CONS CELLS — `(1 2 3)` is
- * `['1',['2',['3',null]]]`, three pairs, which is what Scheme's own data model
- * says a list IS and what draws a BOX-AND-POINTER diagram. Neither is the better
- * answer; they are two pictures of one source and a consumer picks the one its
- * drawing needs.
+ * TWO SHAPES, ONE POSTURE. `./skim.ts` publishes ELEMENT ARRAYS — `(1 2 3)` is
+ * `['1','2','3']`, one array, which is what draws a TREE. `./skim-cons.ts`
+ * publishes CONS CELLS — `(1 2 3)` is `['1',['2',['3',null]]]`, three pairs,
+ * which is what Scheme's own data model says a list IS and what draws a
+ * BOX-AND-POINTER diagram. Neither is the better answer; they are two pictures
+ * of one source and a consumer picks the one its drawing needs.
  *
  * WHY BOTH LIVE HERE AND NOT IN `reading/`. The posture is what this module is,
  * and the posture was never the element array: READING QUICKLY — verbatim
@@ -411,7 +410,7 @@ type ConsSpansByPath = Readonly<Record<ConsPath, SourceSpan | undefined>>;
  * [measured 2026-09-18: bundled with esbuild, `performance.now()` around one
  * call].
  *
- * The first is INHERENT to the cons path grammar and `../reading/` will inherit
+ * The first is INHERENT to the cons path grammar and `../reading/` inherits
  * it. Element `i` of a list is reached by `i` cdrs, so its key is `O(i)`
  * characters and one list of `n` elements costs `O(n²)` in key text: a
  * 500-element list takes 7 ms and holds 0.5 M key characters, 2000 takes 47 ms
@@ -488,10 +487,9 @@ type SkimConsResult = {
  * string.
  *
  * A `{ cons: boolean }` OPTION ON `skim` WAS CONSIDERED AND DECLINED. The two
- * surfaces differ in their failure vocabulary, their
- * path grammar, and whether a `.` has a span, so one function would owe three
- * paragraphs that fork on an argument's value where two functions each state a
- * flat truth.
+ * surfaces differ in their failure vocabulary, their path grammar, and whether
+ * a `.` has a span, so one function would owe three paragraphs that fork on an
+ * argument's value where two functions each state a flat truth.
  */
 type SkimCons = (source: string) => SkimConsResult;
 

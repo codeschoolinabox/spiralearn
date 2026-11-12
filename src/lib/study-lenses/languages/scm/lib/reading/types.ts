@@ -205,20 +205,20 @@ type DatumPath = string;
  *
  * @remarks
  * A WRITTEN datum has text of its own — an atom, a literal `()`, a list's head
- * pair, and both halves of an abbreviation. A STRUCTURAL datum does not:
- * `(1 2 3)` is three pairs and only the first is written, since `$.0.1`
- * stands for `(2 3)`, which appears nowhere. A structural pair spans what it
- * contains; a SYNTHESIZED terminating empty list is zero-width AT THE END OF
- * ITS SIBLING `car`, immediately after the last element. Not at the closing
- * delimiter, which would place it outside its
- * own parent whenever anything separates the last element from the close, and
- * which an abbreviation has none of. Not at the end of its PARENT'S span
- * either: the two coincide for every list of two or more elements, but a
- * one-element list's terminator has the written head pair for a parent, so
- * `(1)` would place it at 3 — past the close — instead of at 2. All three
- * clauses concern the terminator a CLOSE DELIMITER SYNTHESIZES; a literally
- * written `()` in tail position, as in `(1 . ())`, is a written datum, keeps
- * its own two characters, and enters the offset index like any other.
+ * pair, and both halves of an abbreviation. A STRUCTURAL datum does not: `(1 2
+ * 3)` is three pairs and only the first is written, since `$.0.1` stands for
+ * `(2 3)`, which appears nowhere. A structural pair spans what it contains; a
+ * SYNTHESIZED terminating empty list is zero-width AT THE END OF ITS SIBLING
+ * `car`, immediately after the last element. Not at the closing delimiter,
+ * which would place it outside its own parent whenever anything separates the
+ * last element from the close, and which an abbreviation has none of. Not at
+ * the end of its PARENT'S span either: the two coincide for every list of two
+ * or more elements, but a one-element list's terminator has the written head
+ * pair for a parent, so `(1)` would place it at 3 — past the close — instead of
+ * at 2. All three clauses concern the terminator a CLOSE DELIMITER SYNTHESIZES;
+ * a literally written `()` in tail position, as in `(1 . ())`, is a written
+ * datum, keeps its own two characters, and enters the offset index like any
+ * other.
  *
  * A lookup yields `SourceSpan | undefined` because the key is a caller-suppliable
  * string and `noUncheckedIndexedAccess` is off in this repo's `tsconfig.json` —

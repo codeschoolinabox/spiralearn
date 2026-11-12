@@ -72,13 +72,13 @@ type DrawingMode = 'full' | 'skeleton';
  * - `'dropped'` — it lies INSIDE a branch's span, so a branch owns it, and the
  *   reader kept nothing of it: an inner comment, a prefix with no datum.
  *
- * **Whitespace inherits its surroundings**: it is
- * discarded only when what stands on BOTH sides of it was discarded. A blank
- * separating two kept sexps is accounted for; the blanks inside a comment are
- * not. That is what makes a comment ONE run rather than a run with holes punched
- * through it, and it is why nine lenses do not each have to merge runs
- * themselves. Measured: `(a ; kept nothing\n b)` is **14 dropped and 0 inert** —
- * the comment entire, and neither blank flanking it. `(a b)` is **0 dropped**.
+ * **Whitespace inherits its surroundings**: it is discarded only when what
+ * stands on BOTH sides of it was discarded. A blank separating two kept sexps
+ * is accounted for; the blanks inside a comment are not. That is what makes a
+ * comment ONE run rather than a run with holes punched through it, and it is
+ * why nine lenses do not each have to merge runs themselves. Measured: `(a ;
+ * kept nothing\n b)` is **14 dropped and 0 inert** — the comment entire, and
+ * neither blank flanking it. `(a b)` is **0 dropped**.
  *
  * ⚠ **`'dropped'` is not the complement of owned, and the three are not
  * disjoint sets of owners:** a dropped character's owner is the enclosing

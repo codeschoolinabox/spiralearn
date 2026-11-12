@@ -100,11 +100,10 @@
  * @typedef {'off' | 'diff' | 'trace'} SecurityLevel
  *
  * @typedef {{ kind: 'no-settings-line' } | { kind: 'several' } | { kind:
- *   'retired' } | { kind: 'no-level' } | { kind: 'level', level: SecurityLevel
- *   }} DialReading What a body's settings lines say of the commit's security
- *   review: no settings line; more than one; a retired key; a `security:`
- *   value with no level; or its level, `off` where the line has no `security:`
- *   key.
+ *   'no-level' } | { kind: 'level', level: SecurityLevel }} DialReading What a
+ *   body's settings lines say of the commit's security review: no settings
+ *   line; more than one; a `security:` value with no level, or the key twice;
+ *   or its level, `off` where the line has no `security:` key.
  *
  * @typedef {{ result: import('../security-trigger/types.mjs').TriggerResult }
  *   | { cause: string }} TriggerReading The trigger's judgement of a commit's
@@ -120,10 +119,10 @@
  *   asked: a commit not at `off`, or a merge.
  *
  * @typedef {{ kind: 'merge' } | { kind: 'no-settings-line' } | { kind:
- *   'several' } | { kind: 'retired' } | { kind: 'no-level' } | { kind: 'fired',
- *   reasons: readonly import('../security-trigger/types.mjs').TriggerReason[]
- *   } | { kind: 'trigger-failed', cause: string }} ListedWhy Why a commit is
- *   listed for the human.
+ *   'several' } | { kind: 'no-level' } | { kind: 'fired', reasons: readonly
+ *   import('../security-trigger/types.mjs').TriggerReason[] } | { kind:
+ *   'trigger-failed', cause: string }} ListedWhy Why a commit is listed for the
+ *   human.
  *
  * @typedef {{ status: 'unlisted' } | { status: 'listed', why: ListedWhy } | {
  *   status: 'owed', level: 'diff' | 'trace' }} CoverageStatus A commit's

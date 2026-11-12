@@ -112,10 +112,6 @@ describe('readCommitDials', () => {
 			{ kind: 'level', level: 'diff' },
 		],
 		[
-			['work: software · twin-doc: none · ceremony: full · prospective'],
-			{ kind: 'retired' },
-		],
-		[
 			[
 				'work: software · twin-doc: none · security: off · security: trace · prospective',
 			],

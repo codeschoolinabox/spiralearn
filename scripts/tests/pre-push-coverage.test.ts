@@ -286,7 +286,7 @@ describe('the push coverage check against throwaway repositories', () => {
 		);
 
 		it(
-			'a commit with the retired ceremony key → listed, exit 3',
+			'a commit with a ceremony key and no security key the trigger leaves alone → read at off, unlisted, exit 0',
 			() => {
 				const repo = trackedRepo();
 				commit(
@@ -296,9 +296,9 @@ describe('the push coverage check against throwaway repositories', () => {
 					'docs: old',
 				);
 				expect(coverage(repo)).toMatchObject({
-					status: 3,
+					status: 0,
 					stdout: expect.stringContaining(
-						'push coverage: listed — a retired ceremony key (1):',
+						'push coverage: 1 unlisted, 0 listed, 0 owed',
 					),
 				});
 			},

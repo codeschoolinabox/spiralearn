@@ -1703,11 +1703,10 @@ trigger result and fires — mean the same here.
   `work:` and then a `twin-doc:` value. Its shape is read, never its truth, so
   an example line in a body counts as one, and a squash merge's message, which
   quotes the squashed commits' lines, holds several. How the lines are counted,
-  and the retired key and the level read, is
-  `lib/pre-push/read-commit-dials.mjs`'s JSDoc.
-- **separator** — `·`, `,`, `;` or whitespace. **Dial key** — `ceremony:`,
-  `ddd:`, `tests:`, `review:` or `security:`, matched whole after a separator,
-  so `pre-review:` and `nosecurity:` are none; `ceremony:` is the retired one.
+  and the level read, is `lib/pre-push/read-commit-dials.mjs`'s JSDoc.
+- **separator** — `·`, `,`, `;` or whitespace. **Dial key** — `ddd:`, `tests:`,
+  `review:` or `security:`, matched whole after a separator, so `pre-review:`
+  and `nosecurity:` are none.
 
 - **isolated git environment** — the environment every git call runs in, the
   trigger's included: the caller's, less the variables
@@ -1723,21 +1722,22 @@ trigger result and fires — mean the same here.
 - **range** — the commits from the base's commit to HEAD's commit, each read
   once to its object name: those a push of HEAD carries beyond the base, merge
   commits included.
-- **retired key** — a `ceremony:` key on a settings line: the commit was made
-  before the dials, and its review is read from its session's record, not here.
 - **level** — the settings line's `security:` value, `off`, `diff` or `trace`; a
-  line with no `security:` key is at `off`, the default. A value the check
-  cannot read — another word, an empty one, or a second `security:` key — has no
-  level. A body that holds more than one settings line has no level either.
+  line with no `security:` key is at `off`, the default. A `ceremony:` key — the
+  key a commit made before the dials carried, naming the reviews its session
+  recorded — sets no level here: its line's level is read like any other line's.
+  A value the check cannot read — another word, an empty one, or a second
+  `security:` key — has no level. A body that holds more than one settings line
+  has no level either.
 - **commit facts** — what the check reads of one commit of the range: its full
   object name, its subject, its parents, what its settings line says, and the
   trigger's judgement where it was asked.
 - **status** — what the check makes of each commit of the range, and why:
   - **unlisted** — at `off`, and the trigger does not fire;
   - **listed** — put to the human: a merge commit, whatever its body holds (two
-    or more parents: the trigger refuses it); a commit with no settings line,
-    with a retired key, or with no level; at `off`, a commit the trigger fires
-    on, with its reasons, or cannot finish reading, with its cause;
+    or more parents: the trigger refuses it); a commit with no settings line, or
+    with no level; at `off`, a commit the trigger fires on, with its reasons, or
+    cannot finish reading, with its cause;
   - **owed** — at `diff` or `trace`: a security review at its level runs over it
     before the push, unless its session's plan records one that did. A commit
     made before `9487853f`, whose own body may hold its security review line,
@@ -1758,8 +1758,8 @@ trigger result and fires — mean the same here.
 - Reads a body's settings line only, never another line of the body. What lives
   outside the repository — a session's plan, with its ledger of security reviews
   and its SHA list — is never read: every commit at `diff` or `trace` is owed
-  here, and a commit with a retired key, or none, is listed, whatever a plan
-  says of it.
+  here, and a commit with no settings line is listed, whatever a plan says of
+  it.
 - A settings line is taken as written: the check never verifies its values, and
   never reads a ruling that changed a commit's level.
 - Not covered: a graft in `.git/info/grafts`, which `--no-replace-objects` does

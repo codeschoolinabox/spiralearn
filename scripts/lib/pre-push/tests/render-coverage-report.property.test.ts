@@ -68,7 +68,6 @@ function statusArbitrary() {
 						'merge',
 						'no-settings-line',
 						'several',
-						'retired',
 						'no-level',
 					),
 				}),

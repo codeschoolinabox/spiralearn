@@ -24,7 +24,6 @@ function commitsArbitrary() {
 							fc.constantFrom(
 								{ kind: 'no-settings-line' },
 								{ kind: 'several' },
-								{ kind: 'retired' },
 								{ kind: 'no-level' },
 							),
 							fc.record({

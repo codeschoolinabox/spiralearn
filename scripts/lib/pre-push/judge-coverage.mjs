@@ -5,8 +5,8 @@
  *
  * - **Status**, for each commit, the first that applies:
  *   1. two or more parents → `listed`, why `merge`;
- *   2. dials `no-settings-line`, `several`, `retired` or `no-level` → `listed`,
- *      why the same kind;
+ *   2. dials of any kind other than `level` — `no-settings-line`, `several` or
+ *      `no-level` → `listed`, why the same kind;
  *   3. at `off`: its trigger reading `{ cause }` → `listed`, why
  *      `{ kind: 'trigger-failed', cause }`; `{ result }` with reasons →
  *      `listed`, why `{ kind: 'fired', reasons }`, every reason, in its order;

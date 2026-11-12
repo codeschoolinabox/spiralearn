@@ -4,20 +4,19 @@
  * commit's security review. Each `work:` line is judged with only the lines
  * up to the next `work:` line, so one that ends before its direction word
  * does not borrow the next one's, and two complete lines in one paragraph
- * count twice. A stated limit: the count and the retired key read the
- * counted line, but the level reads `findSettingsLine` over the whole body,
- * which may be another extent — an uncounted first `work:` line's
- * `security:` value can set the level. Pure. The first that applies:
+ * count twice. A stated limit: the count reads the counted line, but the
+ * level reads `findSettingsLine` over the whole body, which may be another
+ * extent — an uncounted first `work:` line's `security:` value can set the
+ * level. A `ceremony:` key, which a line made before the dials carries, is
+ * read as no key: such a line is read by its level like any other. Pure. The
+ * first that applies:
  *
  * 1. `no-settings-line` — no settings line is recognized.
  * 2. `several` — more than one. Counted so: each start line — a body line
  *    whose first non-blank text is `work:` — is handed to `findSettingsLine`
  *    (imported) with only the lines from it up to the next start line; each
  *    result that is not `null` is one recognized line.
- * 3. `retired` — the one recognized line, as that count found it, holds the
- *    whole `ceremony:` key after a separator (`·`, `,`, `;` or whitespace), so
- *    `preceremony:` is no key.
- * 4. `no-level` or `{ kind: 'level', level }` — the level read from
+ * 3. `no-level` or `{ kind: 'level', level }` — the level read from
  *    `findSettingsLine(body)` over the whole body: the `security:` key matched
  *    whole after a separator, so `nosecurity:` is no key; no key → `off`;
  *    the key more than once → `no-level`, whatever the values; once → its
@@ -41,7 +40,6 @@ export default function readCommitDials(body) {
 
 	if (settingsLines.length === 0) return { kind: 'no-settings-line' };
 	if (settingsLines.length > 1) return { kind: 'several' };
-	if (CEREMONY_KEY.test(settingsLines[0])) return { kind: 'retired' };
 
 	// A line was counted, so the whole body's first recognized line exists too.
 	return readLevel(/** @type {string} */ (findSettingsLine(lines)));
@@ -49,10 +47,9 @@ export default function readCommitDials(body) {
 
 const START_KEY = 'work:';
 
-// The separator before the key is what makes it whole, so `preceremony:` and
-// `nosecurity:` are no keys; the lookbehind keeps the separator out of the
-// match, so the value is read from just after the colon.
-const CEREMONY_KEY = /[·,;\s]ceremony:/;
+// The separator before the key is what makes it whole, so `nosecurity:` is no
+// key; the lookbehind keeps the separator out of the match, so the value is
+// read from just after the colon.
 const SECURITY_KEY = /(?<=[·,;\s])security:/g;
 
 // A value ends at the next separator or whitespace.

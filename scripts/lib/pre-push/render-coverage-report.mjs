@@ -24,10 +24,9 @@
  *    `trigger-failed` by ` — the trigger could not finish: <cut cause>`.
  *    Groups and labels: `merge` — `merge commits, which the trigger
  *    refuses`; `no-settings-line` — `no settings line`; `several` — `more than
- *    one settings line`; `retired` — `a retired ceremony key`; `no-level` —
- *    `no readable security level`; `fired` — `at off, the security trigger
- *    fires`; `trigger-failed` — `at off, the security trigger could not
- *    finish`.
+ *    one settings line`; `no-level` — `no readable security level`; `fired` —
+ *    `at off, the security trigger fires`; `trigger-failed` — `at off, the
+ *    security trigger could not finish`.
  * 4. When any commit is owed: `push coverage: owed a security review (<count>):`
  *    and then, for each in result order,
  *    `push coverage:   <sha> <cut subject> — at <level>`.
@@ -69,7 +68,6 @@ const LISTED_GROUPS = [
 	{ kind: 'merge', label: 'merge commits, which the trigger refuses' },
 	{ kind: 'no-settings-line', label: 'no settings line' },
 	{ kind: 'several', label: 'more than one settings line' },
-	{ kind: 'retired', label: 'a retired ceremony key' },
 	{ kind: 'no-level', label: 'no readable security level' },
 	{ kind: 'fired', label: 'at off, the security trigger fires' },
 	{

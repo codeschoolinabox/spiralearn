@@ -285,7 +285,7 @@ describe('the push coverage check against throwaway repositories', () => {
 			TIMEOUT,
 		);
 
-		it.skip(
+		it(
 			'a commit with a ceremony key and no security key the trigger leaves alone → read at off, unlisted, exit 0',
 			() => {
 				const repo = trackedRepo();

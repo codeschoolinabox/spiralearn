@@ -40,7 +40,6 @@ export default function readCommitDials(body) {
 
 	if (settingsLines.length === 0) return { kind: 'no-settings-line' };
 	if (settingsLines.length > 1) return { kind: 'several' };
-	if (CEREMONY_KEY.test(settingsLines[0])) return { kind: 'retired' };
 
 	// A line was counted, so the whole body's first recognized line exists too.
 	return readLevel(/** @type {string} */ (findSettingsLine(lines)));
@@ -48,10 +47,9 @@ export default function readCommitDials(body) {
 
 const START_KEY = 'work:';
 
-// The separator before the key is what makes it whole, so `preceremony:` and
-// `nosecurity:` are no keys; the lookbehind keeps the separator out of the
-// match, so the value is read from just after the colon.
-const CEREMONY_KEY = /[·,;\s]ceremony:/;
+// The separator before the key is what makes it whole, so `nosecurity:` is no
+// key; the lookbehind keeps the separator out of the match, so the value is
+// read from just after the colon.
 const SECURITY_KEY = /(?<=[·,;\s])security:/g;
 
 // A value ends at the next separator or whitespace.

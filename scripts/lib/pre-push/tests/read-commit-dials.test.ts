@@ -117,7 +117,7 @@ describe('readCommitDials', () => {
 	});
 
 	describe('boundaries', () => {
-		it.skip('a ceremony key and no security key → level off', () => {
+		it('a ceremony key and no security key → level off', () => {
 			expect(
 				readCommitDials([
 					'work: software · twin-doc: none · ceremony: full · prospective',
@@ -125,12 +125,20 @@ describe('readCommitDials', () => {
 			).toEqual({ kind: 'level', level: 'off' });
 		});
 
-		it.skip('a ceremony key with a security key → that level', () => {
+		it('a ceremony key with a security key → that level', () => {
 			expect(
 				readCommitDials([
 					'work: software · twin-doc: none · ceremony: full · security: trace · prospective',
 				]),
 			).toEqual({ kind: 'level', level: 'trace' });
+		});
+
+		it('an unfilled placeholder before a ceremony key → level off', () => {
+			expect(
+				readCommitDials([
+					'work: software · twin-doc: <x> · ceremony: full · prospective',
+				]),
+			).toEqual({ kind: 'level', level: 'off' });
 		});
 
 		it('nosecurity: is no key → off', () => {

@@ -24,8 +24,8 @@
  * Structure: DOCS.md § Execution phases, Settle.
  */
 
-import scan from '../lexing/scan.js';
-import type { SourceFailure, SourceSpan } from '../lexing/types.js';
+import scan from '../lib/lexing/scan.js';
+import type { SourceFailure, SourceSpan } from '../lib/lexing/types.js';
 
 import build from './build.js';
 import type {
@@ -104,11 +104,11 @@ function guardSource(source: string): void {
  * nothing needs to.
  *
  * NO SOURCE CAN REACH THAT CLAUSE, as far as anyone has been able to construct
- * [AR-3, increment 25, reasoned not measured]: a structural failure's span is
- * copied from a token that lexing successfully produced, and a lexical
- * failure covers a range that produced no token, so one range cannot carry
- * both. The clause is contract rather than reachable behaviour — do not delete
- * it as dead code, and do not expect a test to cover it.
+ * [reasoned, not measured]: a structural failure's span is copied from a token
+ * that lexing successfully produced, and a lexical failure covers a range that
+ * produced no token, so one range cannot carry both. The clause is contract
+ * rather than reachable behaviour — do not delete it as dead code, and do not
+ * expect a test to cover it.
  */
 function mergeFailures(
 	lexical: readonly SourceFailure[],
@@ -148,12 +148,11 @@ function refuse(
  * fix.
  *
  * THE CONTAINERS ARE THE STRUCTURAL STAGE'S OWN, PASSED THROUGH RATHER THAN
- * REBUILT. `byPath` is built on a null prototype there [read: `build.ts`
- * § spansByPath; `../README.md` § Structural constraints, human ruling
- * 2026-09-17], and copying it into a fresh object literal here would silently
- * give it `Object.prototype` back — at which point a consumer holding an
- * arbitrary path string reads `byPath['toString']` as a `SourceSpan` and
- * crashes a frame later on `.start`.
+ * REBUILT. `byPath` is built on a null prototype there [read: `build.ts` §
+ * spansByPath; `../README.md` § Structural constraints], and copying it into a
+ * fresh object literal here would silently give it `Object.prototype` back — at
+ * which point a consumer holding an arbitrary path string reads
+ * `byPath['toString']` as a `SourceSpan` and crashes a frame later on `.start`.
  *
  * The spans need freezing here because nothing else has frozen them: the
  * lexical stage freezes nothing at all, and the structural stage freezes cells,
@@ -198,11 +197,11 @@ function freezeFailure(failure: SourceFailure): void {
  * somebody's parentheses.
  *
  * SO WHY NOT CALL THE UTILITY HERE, WHERE IT WOULD BE CORRECT? It would: on a
- * span it produces byte-for-byte this function's result [measured, AR-4 at
- * increment 25], and `scan.ts`'s header already scopes DEV.md § 13 rather than
- * overriding it — *"correct at a depth the type fixes and forbidden over a
- * consumer's graph"*. The reason is that the utility's bound lives in its
- * ARGUMENT and this one's lives in its SIGNATURE. `freezeInPlace` walks
+ * span it produces byte-for-byte this function's result [measured: both run on
+ * one span and compared], and `scan.ts`'s header already scopes DEV.md § 13
+ * rather than overriding it — *"correct at a depth the type fixes and forbidden
+ * over a consumer's graph"*. The reason is that the utility's bound lives in
+ * its ARGUMENT and this one's lives in its SIGNATURE. `freezeInPlace` walks
  * whatever it is handed, so its safety here is a standing promise about every
  * future call site in a file that also holds the datum graph; hand it a located
  * record or a datum by mistake and deep input overflows the stack. Hand

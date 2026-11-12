@@ -3,14 +3,15 @@
  *
  * This module owns the STRUCTURAL half of the contract and imports the LEXICAL
  * half from `../lib/lexing/types.js` — the seam it shares with `skimming/`.
- * Consumers still import these types and re-map them into their own vocabulary,
- * and the arrow still never points up; what changed on 2026-09-17 is that it now
- * also points DOWN, one tier, into machinery two members share.
+ * Consumers import these types and re-map them into their own vocabulary, and
+ * the arrow never points up; it also points DOWN, one tier, into machinery two
+ * members share.
  *
  * NOTHING HERE IS RE-EXPORTED. A consumer wanting a span or a failure imports
  * `../lib/lexing/types.js` by path, exactly as this module does: there are no
  * barrel files here, and a re-export would give the region two names for one
- * type — the cost the whole-union ruling was made to avoid.
+ * type — what keeping the failure vocabulary one union in
+ * `../lib/lexing/types.js` exists to avoid.
  *
  * Reading produces STRUCTURE AND CLASSIFICATION, NOT VALUES. A datum is plain
  * nested data: a pair is a two-element array `[car, cdr]`, the empty list is
@@ -38,7 +39,7 @@
  * README.md § Edge cases; identity, ownership and lifetime in data-model.md.
  */
 
-import type { SourceFailure, SourceSpan } from '../lexing/types.js';
+import type { SourceFailure, SourceSpan } from '../lib/lexing/types.js';
 
 // ─── The datum ────────────────────────────────────────────────────────────────
 
@@ -75,7 +76,7 @@ type AtomKind = 'symbol' | 'integer' | 'decimal' | 'string' | 'boolean';
  * the highest-multiplicity object in the graph and the only one written by hand
  * in every test literal, so both names are paid for once per element in wire
  * size and in assertion width; the full words are the README glossary's, under
- * **Atom kind** and **Lexeme** (human ruling 2026-09-17).
+ * **Atom kind** and **Lexeme**.
  *
  * `l` follows the lexeme contract: verbatim source text for a symbol, integer,
  * decimal or boolean; DECODED content for a string, because escape processing is
@@ -112,20 +113,20 @@ type EmptyList = null;
  * leaves no second way to write one datum: `(1 . (2 3))` IS `(1 2 3)` here
  * structurally, with no normalization rule to enforce it.
  *
- * WHY AN ARRAY RATHER THAN `{ car, cdr }` (human ruling 2026-09-16, re-priced
- * 2026-09-17). The model is unchanged — these are cons cells either way, and
- * every property the object spelling bought survives, including the
- * no-second-encoding one above. Two of its three purchases stand: a pair
- * crossing `postMessage` carries no repeated keys, and a {@link DatumPath} is a
- * literal access path into the structure rather than a domain address needing
- * translation. The third — cheapness on the page — is DIMINISHED, not spent:
- * held at one variable the array spine costs 192 characters against the key
- * spine's 288 under tagged atoms, where it was 72 against 168 under bare ones.
- * README.md § Testing posture carries what the absolute cost changed.
+ * WHY AN ARRAY RATHER THAN `{ car, cdr }`. The model is unchanged — these are
+ * cons cells either way, and every property the object spelling bought
+ * survives, including the no-second-encoding one above. Two of its three
+ * purchases stand: a pair crossing `postMessage` carries no repeated keys, and
+ * a {@link DatumPath} is a literal access path into the structure rather than a
+ * domain address needing translation. The third — cheapness on the page — is
+ * DIMINISHED, not spent: held at one variable the array spine costs 192
+ * characters against the key spine's 288 under tagged atoms, where it was 72
+ * against 168 under bare ones. README.md § Testing posture carries what the
+ * absolute cost changed.
  *
- * An earlier ruling rejected "arrays for proper lists and a second shape for
- * improper ones" — a DIFFERENT proposal, which needed a normalization rule.
- * This one does not, because it does not flatten anything.
+ * "Arrays for proper lists and a second shape for improper ones" is a DIFFERENT
+ * proposal, rejected because it needs a normalization rule. This one does not,
+ * because it does not flatten anything.
  */
 type Pair = readonly [car: Datum, cdr: Datum];
 
@@ -137,7 +138,7 @@ type Pair = readonly [car: Datum, cdr: Datum];
  * {@link Pair}. What distinguishes a variable reference from a string literal —
  * the difference between code and data, and the one thing no consumer can work
  * without — is the atom's `k`, carried on every atom uniformly rather than by a
- * box on the one member that needed telling apart (human ruling 2026-09-17).
+ * box on the one member that needed telling apart.
  *
  * NARROWING THIS UNION NEEDS THE PUBLISHED GUARDS. `Array.isArray` does not
  * narrow a readonly tuple: its true branch is `Datum & any[]`, so `car` and
@@ -185,11 +186,10 @@ type DatumSequence = readonly Datum[];
  * and the lookup's `SourceSpan | undefined` result is where a miss is handled
  * (data-model.md § Lifetime).
  *
- * A STALE PATH MISSES LOUDLY, which it did not under the retired spelling
- * (human ruling 2026-09-17). An atom is a record, so a path descending into one
- * reads `undefined`; under a bare-string symbol it answered numeric indexing
- * with a character — a well-formed one-character symbol, and the wrong answer
- * dressed as a right one.
+ * A STALE PATH MISSES LOUDLY. An atom is a record, so a path descending into
+ * one reads `undefined`; were a symbol a bare string, numeric indexing would
+ * answer with a character — a well-formed one-character symbol, and the wrong
+ * answer dressed as a right one.
  *
  * A path names exactly one datum, AND ONE DATUM HAS EXACTLY ONE PATH. Every
  * atom is allocated fresh, so two occurrences of `foo` are two records that
@@ -205,20 +205,20 @@ type DatumPath = string;
  *
  * @remarks
  * A WRITTEN datum has text of its own — an atom, a literal `()`, a list's head
- * pair, and both halves of an abbreviation. A STRUCTURAL datum does not:
- * `(1 2 3)` is three pairs and only the first is written, since `$.0.1`
- * stands for `(2 3)`, which appears nowhere. A structural pair spans what it
- * contains; a SYNTHESIZED terminating empty list is zero-width AT THE END OF
- * ITS SIBLING `car`, immediately after the last element (human ruling
- * 2026-09-16). Not at the closing delimiter, which would place it outside its
- * own parent whenever anything separates the last element from the close, and
- * which an abbreviation has none of. Not at the end of its PARENT'S span
- * either: the two coincide for every list of two or more elements, but a
- * one-element list's terminator has the written head pair for a parent, so
- * `(1)` would place it at 3 — past the close — instead of at 2. All three
- * clauses concern the terminator a CLOSE DELIMITER SYNTHESIZES; a literally
- * written `()` in tail position, as in `(1 . ())`, is a written datum, keeps
- * its own two characters, and enters the offset index like any other.
+ * pair, and both halves of an abbreviation. A STRUCTURAL datum does not: `(1 2
+ * 3)` is three pairs and only the first is written, since `$.0.1` stands for
+ * `(2 3)`, which appears nowhere. A structural pair spans what it contains; a
+ * SYNTHESIZED terminating empty list is zero-width AT THE END OF ITS SIBLING
+ * `car`, immediately after the last element. Not at the closing delimiter,
+ * which would place it outside its own parent whenever anything separates the
+ * last element from the close, and which an abbreviation has none of. Not at
+ * the end of its PARENT'S span either: the two coincide for every list of two
+ * or more elements, but a one-element list's terminator has the written head
+ * pair for a parent, so `(1)` would place it at 3 — past the close — instead of
+ * at 2. All three clauses concern the terminator a CLOSE DELIMITER SYNTHESIZES;
+ * a literally written `()` in tail position, as in `(1 . ())`, is a written
+ * datum, keeps its own two characters, and enters the offset index like any
+ * other.
  *
  * A lookup yields `SourceSpan | undefined` because the key is a caller-suppliable
  * string and `noUncheckedIndexedAccess` is off in this repo's `tsconfig.json` —
@@ -249,10 +249,10 @@ type SpansByPath = Readonly<Record<DatumPath, SourceSpan | undefined>>;
 type PathsByOffset = readonly (DatumPath | undefined)[];
 
 /*
- * THE FAILURE VOCABULARY IS NOT DECLARED HERE ANY MORE. `SourceFailureCause`
+ * THE FAILURE VOCABULARY IS NOT DECLARED HERE. `SourceFailureCause`
  * and `SourceFailure` live in `../lib/lexing/types.js`, because `skimming/`
  * reports eight of the nine causes and `reading/` reports all nine — a
- * vocabulary split two ways would be two vocabularies (human ruling 2026-09-17).
+ * vocabulary split two ways would be two vocabularies.
  * What is this module's is which FIVE of the nine it constructs:
  * `'unclosed-list'`, `'unexpected-close'`, `'delimiter-mismatch'`,
  * `'dangling-prefix'` and `'misplaced-dot'` — see README.md § Owns.

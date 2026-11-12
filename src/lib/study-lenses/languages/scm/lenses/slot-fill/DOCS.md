@@ -259,8 +259,9 @@ flowchart TD
 - **Registration on an orchestrator's roster.** The live orchestrator mounts the
   lens contract's JavaScript form only; until one mounts the generic form, the
   demo page `src/pages/slot-fill-preview.tsx` is the lens's host.
-- **The shared drawings and shell** ([`../lib/drawings/`](../lib/README.md)) —
-  the lens draws its own text board until they exist.
+- **The shared drawings and shell**
+  ([`../components/drawings/`](../components/drawings/README.md)) — the lens
+  draws its own text board until they exist.
 - **Progress across puzzles**, persistence, hints and mastery — in the core and
   in the lens. A new puzzle starts from the empty progress.
 - **Decoding or classifying a leaf.** A leaf is source text; no decoy is

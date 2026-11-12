@@ -24,8 +24,8 @@
  * Structure: DOCS.md § Data flow.
  */
 
-import scan from '../lexing/scan.js';
-import type { SourceFailure, SourceSpan, Token } from '../lexing/types.js';
+import scan from '../lib/lexing/scan.js';
+import type { SourceFailure, SourceSpan, Token } from '../lib/lexing/types.js';
 
 import type { Sexp, SkimResult, SpansByPath } from './types.js';
 

@@ -13,18 +13,18 @@ still to come. The contracts its members satisfy are in
 ```text
 scm/
   README.md              this file
-  lib/                   the Scheme shelf: reading, skimming, expanding, shapes and lexing
+  lib/                   the Scheme shelf: reading, skimming, expanding, shapes, and the lexical sub-tier
     README.md            the shelf's own document — a place for Scheme's helpers
     reading/             the reader — a source string into the datums it contains, or typed failures
     skimming/            a projection of the same stage — a flat n-ary array, or cons cells
     expanding/           a skim expanded by hand — derived forms into kernel forms, in skimming's shape
     shapes/              the shared Scheme shapes the drawings and lenses read
-    lexing/              the lexical seam reading and skimming share
-    lib/README.md        the former sub-tier's document, from before lexing moved up
+    lib/lexing/          the lexical seam reading and skimming share (the shelf's sub-tier)
+    lib/README.md        the sub-tier's own document
   sandbox/               a live bench over reading, rebuilt by its dev server
   lenses/                the language's machine lenses — slot-fill so far; the shared drawings sit beneath
   lenses/slot-fill/      the slot-fill exercise — hide a skim's leaves, keep the brackets, put them back
-  lenses/lib/README.md   the lens shelf's document — empty since the drawings moved to components/; its member sentence predates the move
+  lenses/lib/README.md   the lens shelf's document — empty since the drawings moved to components/
   lenses/components/drawings/  the shared Scheme drawings and their shell — eight drawings, one shell
   embodiments/scm/       the Scheme embodiment module — a program's skim behind the module's mark; no phase after source yet
   levels/                ○ six nested levels, six evaluators — none written yet
@@ -38,10 +38,10 @@ scm/
   array for a tree view or into cons cells for a box-and-pointer one;
   [`expanding/`](./lib/expanding/README.md) rewrites a skim's derived forms into
   the kernel forms they stand for, in the skim's own shape;
-  [`shapes/`](./lib/shapes/README.md) holds the shared shapes; and
-  [`lexing/`](./lib/lexing/README.md) holds the lexical seam they share, beside
-  them since it moved up from the inner `lib/` — its own documents still
-  describe it as the sub-tier, not a member.
+  [`shapes/`](./lib/shapes/README.md) holds the shared shapes; beneath them
+  [`lib/lexing/`](./lib/lib/lexing/README.md) holds the lexical seam they share
+  — the shelf's sub-tier, kept as an inner `lib/` so the language's top level
+  stays tidy; the doubled name is deliberate.
 - [`sandbox/`](./sandbox/README.md) — a live bench over reading, bundled by its
   own dev server.
 - [`embodiments/scm/`](./embodiments/scm/README.md) — the Scheme embodiment
@@ -88,18 +88,10 @@ To run what is here:
 The shelf, the shapes and the drawings moved here path-only, and some of their
 own documents and code comments still name their former places — `lib/scheming/`
 for the shelf, `lenses/lib/scheme/` for the shapes,
-`lenses/lib/scheme-drawings/` and then `lenses/lib/drawings/` for the drawings,
-`lib/lib/lexing/` for the lexer: titles, tree drawings, prose, a quoted rule and
-code comments. They are listed by
-`git grep -n -E "lib/scheming|lenses/lib/scheme/|scheme-drawings|lenses/lib/drawings|lib/lib/lexing" -- src/lib/study-lenses/languages/scm`.
-The lexer's and the drawings' moves also left relative links that name their
-former places, many of them now broken, which that grep does not find:
-`../lib/lexing/` under `lib/`
-(`git grep -n "\.\./lib/lexing" -- src/lib/study-lenses/languages/scm/lib`),
-`../../reading/` and `../../skimming/` under `lib/lexing/`
-(`git grep -n -E "\.\./\.\./(reading|skimming)/" -- src/lib/study-lenses/languages/scm/lib/lexing`),
-and `lib/drawings/` under `lenses/`
-(`git grep -n "lib/drawings/" -- src/lib/study-lenses/languages/scm/lenses`).
+`lenses/lib/scheme-drawings/` and then `lenses/lib/drawings/` for the drawings:
+titles, tree drawings, prose, a quoted rule and code comments. They are listed
+by
+`git grep -n -E "lib/scheming|lenses/lib/scheme/|scheme-drawings|lib/drawings" -- src/lib/study-lenses/languages/scm`.
 
 ## Navigation
 

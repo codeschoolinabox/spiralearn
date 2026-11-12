@@ -23,21 +23,20 @@
  * recorded and the fold continues, so a caller sees every independent problem
  * rather than one at a time, and keeps the tree built around them.
  *
- * ITS FOLD IS A SECOND COPY of `./skim.ts`'s, not a shared one (human ruling
- * 2026-09-18, velocity). The two differ at five points — the cursor formula, the
- * abbreviation wrapper's shape, what a frame close produces, the dot, and where
- * structural spans are minted — so a shared fold would branch at every
- * interesting site inside the subtlest code in the module. Keeping them apart
- * also means `skim.ts` is not opened at all, and its suite stays an untouched
- * proof that the working surface did not move. This is recorded duplication, not
- * a claim that it is free: a change to frame, prefix or marker semantics must be
- * made in both files.
+ * ITS FOLD IS A SECOND COPY of `./skim.ts`'s, not a shared one. The two differ
+ * at five points — the cursor formula, the abbreviation wrapper's shape, what a
+ * frame close produces, the dot, and where structural spans are minted — so a
+ * shared fold would branch at every interesting site inside the subtlest code
+ * in the module. Keeping them apart also means `skim.ts` is not opened at all,
+ * and its suite stays an untouched proof that the working surface did not move.
+ * This is recorded duplication, not a claim that it is free: a change to frame,
+ * prefix or marker semantics must be made in both files.
  *
  * Structure: DOCS.md § Data flow.
  */
 
-import scan from '../lexing/scan.js';
-import type { SourceFailure, SourceSpan, Token } from '../lexing/types.js';
+import scan from '../lib/lexing/scan.js';
+import type { SourceFailure, SourceSpan, Token } from '../lib/lexing/types.js';
 
 import type { ConsSexp, ConsSpansByPath, SkimConsResult } from './types.js';
 
@@ -350,12 +349,11 @@ function fold(
 	 * is a `.` where a dotted tail cannot go, which is what `'misplaced-dot'`
 	 * means, and the frame folds PROPER. That is uniform across all four, so the
 	 * dot is never a node and never has a span, well placed or not, and a
-	 * refusal never shifts a sibling's address. `../reading/` NOW APPLIES THE SAME
-	 * PREDICATE, which it did not when this comment was written: it let
-	 * `(a . b c)` migrate the dot to `(a b . c)` silently, and could afford to,
-	 * because it discards its datums whenever a failure was recorded while this
-	 * module publishes its tree beside them. It refuses instead as of human ruling
-	 * 2026-09-18 — one rule across the region was judged worth more than the saved
+	 * refusal never shifts a sibling's address. `../reading/` APPLIES THE SAME
+	 * PREDICATE. It could afford to let `(a . b c)` migrate the dot to
+	 * `(a b . c)` silently, because it discards its datums whenever a failure is
+	 * recorded while this module publishes its tree beside them; it refuses
+	 * instead, since one rule across the region is worth more than the saved
 	 * branch. The two folds agree here; only their reasons for caring do not
 	 * transfer, and this one's is the stronger.
 	 */

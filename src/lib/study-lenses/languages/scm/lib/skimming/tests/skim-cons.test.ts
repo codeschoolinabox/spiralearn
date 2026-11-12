@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { SourceSpan } from '../../lexing/types.js';
+import type { SourceSpan } from '../../lib/lexing/types.js';
 import skimCons from '../skim-cons.js';
 
 /**

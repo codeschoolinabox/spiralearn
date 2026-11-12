@@ -26,7 +26,7 @@
  * (architecture and data flow).
  */
 
-import type { TokenKind } from '../lexing/types.js';
+import type { TokenKind } from '../lib/lexing/types.js';
 import type {
 	ConsSequence,
 	ConsSpansByPath,
@@ -72,21 +72,20 @@ type DrawingMode = 'full' | 'skeleton';
  * - `'dropped'` — it lies INSIDE a branch's span, so a branch owns it, and the
  *   reader kept nothing of it: an inner comment, a prefix with no datum.
  *
- * **Whitespace inherits its surroundings** (human ruling 2026-09-18): it is
- * discarded only when what stands on BOTH sides of it was discarded. A blank
- * separating two kept sexps is accounted for; the blanks inside a comment are
- * not. That is what makes a comment ONE run rather than a run with holes punched
- * through it, and it is why nine lenses do not each have to merge runs
- * themselves. Measured: `(a ; kept nothing\n b)` is **14 dropped and 0 inert** —
- * the comment entire, and neither blank flanking it. `(a b)` is **0 dropped**.
+ * **Whitespace inherits its surroundings**: it is discarded only when what
+ * stands on BOTH sides of it was discarded. A blank separating two kept sexps
+ * is accounted for; the blanks inside a comment are not. That is what makes a
+ * comment ONE run rather than a run with holes punched through it, and it is
+ * why nine lenses do not each have to merge runs themselves. Measured: `(a ;
+ * kept nothing\n b)` is **14 dropped and 0 inert** — the comment entire, and
+ * neither blank flanking it. `(a b)` is **0 dropped**.
  *
- * ⚠ **`'dropped'` is not the complement of owned, and an earlier draft of this
- * module claimed the three were disjoint sets of owners.** They are not: a
- * dropped character's owner is the enclosing branch, exactly as a bracket's is.
- * `"(a ')"` gives index 3 to `$.0` and it is still dropped. Ownership answers
- * *whose span covers this?*; residue answers *did the reader keep it?* Two
- * questions, two channels — which is why this one exists rather than being read
- * off the other.
+ * ⚠ **`'dropped'` is not the complement of owned, and the three are not
+ * disjoint sets of owners:** a dropped character's owner is the enclosing
+ * branch, exactly as a bracket's is. `"(a ')"` gives index 3 to `$.0` and it is
+ * still dropped. Ownership answers *whose span covers this?*; residue answers
+ * *did the reader keep it?* Two questions, two channels — which is why this one
+ * exists rather than being read off the other.
  *
  * It exists because four drawings made over the text each computed it for
  * themselves, which is the duplication this module is for. An inner comment was
@@ -112,7 +111,7 @@ type Residue = 'sexp' | 'inert' | 'dropped';
  * In `(display '(1 2 (3 4)))` the paren after the quote is depth 3, not 2. It
  * hits every depth-driven drawing identically, so if it is to be smoothed it
  * wants ONE ruling for the family rather than a fudge per drawing. **Unresolved
- * on purpose** — carried over from the bench, which marked it the same way.
+ * on purpose.**
  */
 type SourceIndex = {
 	/** Innermost sexp owning each source character; `null` where nothing does. */
@@ -160,10 +159,10 @@ type SourceSegment = {
  * different authorities.
  *
  * @remarks
- * ⚠ **An earlier draft fused these into one flat union and lost information:** a
- * leaf reported as a special form no longer said that it was also a symbol, so a
- * drawing colouring by lexical class while separately marking special forms
- * could not do both. Splitting them is free now and a nine-lens change later.
+ * ⚠ **Fused into one flat union, these lose information:** a leaf reported as a
+ * special form no longer says that it is also a symbol, so a drawing colouring
+ * by lexical class while separately marking special forms cannot do both.
+ * Splitting them is free now and a nine-lens change later.
  *
  * - `lexical` is the lexer's own answer, passed through unchanged and untyped
  *   down. Authoritative; cannot drift.
@@ -223,10 +222,10 @@ type WeightMetric = 'sexps' | 'leaves' | 'chars';
  * projection of `read`, in two shapes: flat n-ary arrays, and cons cells"* — so
  * the projection is the member, and this is the shape.
  *
- * Getting the axis wrong cost a wave: box-and-pointer was shipped as one drawing
- * among twelve, when cons is not a way of DRAWING — it is a second answer to the
- * same text. The reader folds one token stream into two shapes, and every
- * generic tree renderer can draw either.
+ * Getting the axis wrong is costly: box-and-pointer treated as one drawing
+ * among twelve misses that cons is not a way of DRAWING — it is a second answer
+ * to the same text. The reader folds one token stream into two shapes, and
+ * every generic tree renderer can draw either.
  *
  * What that buys, and it is the point: `(1 2 3)` as a flat three-child node
  * beside the same source as a right-leaning chain of pairs, IN THE SAME DRAWING
@@ -262,8 +261,8 @@ type Shape = 'elements' | 'cons';
  * 1. A cons path steps by CONS SLOT (0 = car, 1 = cdr); a sexp path steps by
  *    element index. Same syntax, different meaning — but `ConsPath` is BRANDED,
  *    so the compiler refuses the mix-up that `skimming/types.ts` warns neither
- *    path can detect at runtime. **The structural crossings carry the brand**
- *    (human ruling 2026-09-18): one mints a `ConsPath`, the other accepts only
+ *    path can detect at runtime. **The structural crossings carry the brand**:
+ *    one mints a `ConsPath`, the other accepts only
  *    one, so a crossing's output cannot reach an element-grammar consumer by
  *    accident. ⚠ It guards one direction only — upstream measured that
  *    `sexpSpans[consPath]` compiles clean — and it does not reach the

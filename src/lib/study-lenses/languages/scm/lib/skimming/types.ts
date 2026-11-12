@@ -11,13 +11,12 @@
  * text it was written with, sliced from the source verbatim. Nothing here turns
  * `'42'` into the number 42, and nothing here knows that `define` is special.
  *
- * TWO SHAPES, ONE POSTURE (human ruling 2026-09-18). `./skim.ts` publishes
- * ELEMENT ARRAYS — `(1 2 3)` is `['1','2','3']`, one array, which is what draws
- * a TREE. `./skim-cons.ts` publishes CONS CELLS — `(1 2 3)` is
- * `['1',['2',['3',null]]]`, three pairs, which is what Scheme's own data model
- * says a list IS and what draws a BOX-AND-POINTER diagram. Neither is the better
- * answer; they are two pictures of one source and a consumer picks the one its
- * drawing needs.
+ * TWO SHAPES, ONE POSTURE. `./skim.ts` publishes ELEMENT ARRAYS — `(1 2 3)` is
+ * `['1','2','3']`, one array, which is what draws a TREE. `./skim-cons.ts`
+ * publishes CONS CELLS — `(1 2 3)` is `['1',['2',['3',null]]]`, three pairs,
+ * which is what Scheme's own data model says a list IS and what draws a
+ * BOX-AND-POINTER diagram. Neither is the better answer; they are two pictures
+ * of one source and a consumer picks the one its drawing needs.
  *
  * WHY BOTH LIVE HERE AND NOT IN `reading/`. The posture is what this module is,
  * and the posture was never the element array: READING QUICKLY — verbatim
@@ -45,7 +44,7 @@
  * typed must not lose the picture on the keystroke that opens a parenthesis.
  */
 
-import type { SourceFailure, SourceSpan } from '../lexing/types.js';
+import type { SourceFailure, SourceSpan } from '../lib/lexing/types.js';
 
 // ─── The sexp (element shape) ─────────────────────────────────────────────────
 
@@ -71,7 +70,7 @@ type Leaf = string;
  *
  * @remarks
  * `[1 2]` and `(1 2)` produce the same branch. Which delimiter was written is
- * not recorded, matching `reading/`'s ruling that the two are one datum.
+ * not recorded, matching `reading/`, where the two are one datum.
  */
 type Branch = readonly Sexp[];
 
@@ -117,14 +116,13 @@ type SexpSequence = readonly Sexp[];
  * The consumer this matters for draws BOTH pictures of one source, so the
  * unprotected direction is not the unlikely one.
  *
- * BRANDING THIS TYPE TOO WAS TRIED AND REVERTED (2026-09-18). It closes the
- * direction, at one line and the same runtime cost of none — but it is a
- * BREAKING change to the element surface, which this work was to leave alone: a
+ * BRANDING THIS TYPE TOO would close the direction, at one line and the same
+ * runtime cost of none — but it is a BREAKING change to the element surface: a
  * consumer indexing `spans['$.0']` with a literal stops compiling, and
- * `tests/skim.test.ts` took 17 `TS7053` errors, in the one file whose being
- * untouched is what proves the working surface did not move. It is worth doing
- * on its own, with the element surface's consumers in scope; it was not worth
- * smuggling into a change about cons cells.
+ * `tests/skim.test.ts` takes 17 `TS7053` errors [measured 2026-09-18: the brand
+ * applied and `tsc` run], in the one file whose being untouched is what proves
+ * the working surface did not move. It is a change of its own, with the element
+ * surface's consumers in scope.
  *
  * NOT INTERCHANGEABLE with `reading/`'s `DatumPath`, which shares this syntax
  * and means something else — there a step is `0` for a car and `1` for a cdr,
@@ -202,8 +200,7 @@ type Skim = (source: string) => SkimResult;
 // ─── The cons projection ──────────────────────────────────────────────────────
 
 /*
- * A SECOND SHAPE UNDER THE SAME POSTURE, published by `./skim-cons.ts` (human
- * ruling 2026-09-18).
+ * A SECOND SHAPE UNDER THE SAME POSTURE, published by `./skim-cons.ts`.
  *
  * Skimming is READING QUICKLY — verbatim slices, nothing classified, lenient,
  * no reverse index — and THAT POSTURE, not the element array, is what separates
@@ -358,10 +355,9 @@ type ConsPath = string & { readonly [consPathBrand]: 'cons' };
  * EVERY node has an entry: leaves, the empty list, written head pairs, and the
  * STRUCTURAL pairs and SYNTHESIZED terminators that appear nowhere in the source.
  *
- * Three rules, adopted VERBATIM from `../reading/types.ts` § SpansByPath (human
- * rulings 2026-09-16 and 2026-09-17), which stated them and has not yet built
- * them. THIS MODULE IMPLEMENTS THEM FIRST and `reading/`'s eventual `byPath`
- * must agree with what lands here:
+ * Three rules, adopted VERBATIM from `../reading/types.ts` § SpansByPath, which
+ * states them; `reading/` builds them too, and its `byPath` must agree with
+ * this module's `spans`:
  *
  * 1. A WRITTEN node spans its own text — a leaf, a literal `()`, a list's head
  *    pair from its open delimiter through its close, and both halves of an
@@ -414,7 +410,7 @@ type ConsSpansByPath = Readonly<Record<ConsPath, SourceSpan | undefined>>;
  * [measured 2026-09-18: bundled with esbuild, `performance.now()` around one
  * call].
  *
- * The first is INHERENT to the cons path grammar and `../reading/` will inherit
+ * The first is INHERENT to the cons path grammar and `../reading/` inherits
  * it. Element `i` of a list is reached by `i` cdrs, so its key is `O(i)`
  * characters and one list of `n` elements costs `O(n²)` in key text: a
  * 500-element list takes 7 ms and holds 0.5 M key characters, 2000 takes 47 ms
@@ -430,7 +426,8 @@ type ConsSpansByPath = Readonly<Record<ConsPath, SourceSpan | undefined>>;
  * the log — measured 25 366 ms against 10 007 ms at depth 800, identical output
  * over 20 000 differentially fuzzed sources. Fixing it means minting the tail's
  * address correctly the first time and moving only on the malformed path, which
- * is a real change to the fold and is not made under a velocity ruling.
+ * is a real change to the fold and is not made: neither cost is reachable by a
+ * hand-typed program (below).
  *
  * A consumer redrawing on every keystroke should size its debounce from the
  * first cost and know the second exists. Neither is reachable by a program a
@@ -458,15 +455,14 @@ type SkimConsResult = {
 	 *
 	 * The third is not in the lexical tier's own examples and is refused anyway,
 	 * because the cause's DEFINITION — a `.` where a dotted tail cannot go —
-	 * covers it. `../reading/build.ts` USED TO take `elements.at(-1)` as the tail
-	 * and read `(a . b c)` as `(a b . c)`, migrating the dot silently; it could
-	 * afford to, because it discards every datum whenever a failure was recorded,
-	 * so that tree reached nobody. IT REFUSES TOO as of human ruling 2026-09-18,
-	 * and the five conditions above are now the region's, not this surface's
-	 * alone. The argument does not transfer even though the answer does: this
-	 * surface publishes its tree BESIDE its failures, where a silent migration
-	 * would draw a structure the learner did not write, and that is a reason
-	 * `reading/` never had.
+	 * covers it. `../reading/build.ts` could afford to take `elements.at(-1)` as
+	 * the tail and read `(a . b c)` as `(a b . c)`, migrating the dot silently,
+	 * because it discards every datum whenever a failure is recorded, so that
+	 * tree would reach nobody. IT REFUSES TOO, and the five conditions above are
+	 * the region's, not this surface's alone. The argument does not transfer even
+	 * though the answer does: this surface publishes its tree BESIDE its
+	 * failures, where a silent migration would draw a structure the learner did
+	 * not write, and that is a reason `reading/` never had.
 	 *
 	 * AT MOST ONE PER FRAME. A second dot spoils the frame and is reported; the
 	 * first dot's own condition is then not re-reported, for the same reason a
@@ -490,11 +486,10 @@ type SkimConsResult = {
  * configure and no code to inject, so the only throw is a source that is not a
  * string.
  *
- * A `{ cons: boolean }` OPTION ON `skim` WAS CONSIDERED AND DECLINED (human
- * ruling 2026-09-18). The two surfaces differ in their failure vocabulary, their
- * path grammar, and whether a `.` has a span, so one function would owe three
- * paragraphs that fork on an argument's value where two functions each state a
- * flat truth.
+ * A `{ cons: boolean }` OPTION ON `skim` WAS CONSIDERED AND DECLINED. The two
+ * surfaces differ in their failure vocabulary, their path grammar, and whether
+ * a `.` has a span, so one function would owe three paragraphs that fork on an
+ * argument's value where two functions each state a flat truth.
  */
 type SkimCons = (source: string) => SkimConsResult;
 

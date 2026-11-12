@@ -107,10 +107,10 @@ anything; the drawings read these shapes and are documented next door.
   reader discarded — is _owned_ by the enclosing branch exactly as a bracket is,
   and is still not part of any sexp. **Whitespace inherits its surroundings**:
   it is discarded only when both sides of it were, so a comment reads as one run
-  rather than as runs with holes where its blanks fall. An earlier draft claimed
-  the three residue states were disjoint sets of owners; they are not, and four
-  drawings each had to compute the distinction themselves for want of a channel
-  that said so. **Decline rather than guess**
+  rather than as runs with holes where its blanks fall. The three residue states
+  are not disjoint sets of owners, and four drawings would each have to compute
+  the distinction themselves for want of a channel that said so. **Decline
+  rather than guess**
 
 - **The crossing drops what it cannot translate.** A mistranslated mark puts a
   learner's target on the wrong cell _silently_, which is worse than an absent
@@ -151,17 +151,17 @@ Three were put to the human and ruled on; the fourth is a standing obligation
 that applying them uncovered. The measurements are in the frozen bench's
 `FINDINGS.md`.
 
-| decision                                                  | ruling                              | why it is not arbitrary                                                                                                                                                                                                                                                                                          |
-| --------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sugar** — is a quoted form a shape or a spelling?       | Drawings **may** expand it by name  | `'()` and `(quote ())` fold to the _same_ two-element form, so this is a one-lexeme head substitution, not a structural invention. It also settled the depth question: a quoted form genuinely _is_ a level, and now the level has a name                                                                        |
-| **Leaf colour** — where does a kind come from?            | From the lexer, **never** a regex   | The lexer already publishes the real classification for the same characters. A hand-rolled one implies a lexical judgement the reader deliberately refuses to publish                                                                                                                                            |
-| **Weight** — what makes a form big?                       | Node count by default               | Under character count, renaming one variable moved **29 of 29** rectangles in a test drawing; under node count, **0 of 29**                                                                                                                                                                                      |
-| **Blank width** — may a slot be as wide as what it hides? | **Unruled.** Reported, not enforced | Neutrality and alignment genuinely conflict: a neutral-width slot moves every following character, which breaks the premise of every drawing made on the text. The bench measured it as a note rather than a gate for exactly this reason, and this region inherits that posture rather than inventing an answer |
+| decision                                                  | ruling                              | why it is not arbitrary                                                                                                                                                                                                                                                                         |
+| --------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sugar** — is a quoted form a shape or a spelling?       | Drawings **may** expand it by name  | `'()` and `(quote ())` fold to the _same_ two-element form, so this is a one-lexeme head substitution, not a structural invention. It also settled the depth question: a quoted form genuinely _is_ a level, and now the level has a name                                                       |
+| **Leaf colour** — where does a kind come from?            | From the lexer, **never** a regex   | The lexer already publishes the real classification for the same characters. A hand-rolled one implies a lexical judgement the reader deliberately refuses to publish                                                                                                                           |
+| **Weight** — what makes a form big?                       | Node count by default               | Under character count, renaming one variable moved **29 of 29** rectangles in a test drawing; under node count, **0 of 29**                                                                                                                                                                     |
+| **Blank width** — may a slot be as wide as what it hides? | **Unruled.** Reported, not enforced | Neutrality and alignment genuinely conflict: a neutral-width slot moves every following character, which breaks the premise of every drawing made on the text. For exactly this reason it is measured as a note rather than a gate, a posture this region holds rather than inventing an answer |
 
 ## Out of scope
 
 - **Rendering.** No React, no DOM, no geometry in pixels. The drawings live in
-  `../../lenses/lib/drawings/`.
+  `../../lenses/components/drawings/`.
 - **Parsing.** The reader upstream owns it, in two shapes, and this region
   consumes both.
 - **Pedagogy.** Difficulty, scoring and question selection belong to a lens, as

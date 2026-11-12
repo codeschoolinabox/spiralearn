@@ -29,8 +29,9 @@ import type { LeafClass, LeavesByPath } from './types.js';
  * surface, this function becomes a lookup and the pass disappears.
  *
  * ⚠ It reaches into `lib/scheming/lib/lexing/`, a sub-tier that documents itself
- * as closed to outsiders and that no linter protects. It does so under a
- * recorded human ruling — see that directory's README.
+ * as closed to outsiders and that no linter protects. It does so under the
+ * human's exemption, recorded in the sub-tier's README with its reason and its
+ * cost.
  *
  * TWO CHANNELS, not one union. The lexer's kind passes through untouched;
  * `special` is a separate, position-sensitive editorial flag, so a leaf can be

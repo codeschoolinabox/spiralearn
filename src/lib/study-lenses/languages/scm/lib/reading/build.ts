@@ -51,17 +51,16 @@ import type {
  *   discards them whenever `failures` is non-empty.
  *
  * @remarks
- * THE FOLD'S CURRENCY IS A {@link Located}, NOT A {@link Datum} (human ruling
- * 2026-09-18, deferred at the increment that built the fold and taken here).
+ * THE FOLD'S CURRENCY IS A {@link Located}, NOT A {@link Datum}.
  * `DOCS.md` § Execution phases names a path-and-span record carrying each
  * datum's written-or-structural mark as Index's input, and nothing on a datum
  * can carry it: the empty list is `null`, so it cannot key a `WeakMap` — the
  * call throws outright — and every `null` in a graph is the same value, while
  * `(1)`'s SYNTHESIZED terminator and `(1 . ())`'s WRITTEN `()` sit at the same
  * path `$.0.1` with different spans and different marks. Two occurrences of
- * `foo` being distinct objects does not rescue it, and the aliasing argument an
- * earlier draft gave is false anyway: `data-model.md` § Identity was reversed on
- * 2026-09-17 and a path now names exactly one datum in both directions.
+ * `foo` being distinct objects does not rescue it, and an aliasing argument is
+ * false anyway: by `data-model.md` § Identity a path names exactly one datum
+ * in both directions.
  *
  * The record CARRIES its datum rather than sitting beside one. A shadow tree
  * threaded in parallel would be two objects to keep in step at every placement
@@ -122,16 +121,15 @@ import type {
  * `Array.from({ length: sourceLength })` in {@link indexByOffset}. Two
  * properties, not one: a literal `[]` would be the wrong length, and
  * `new Array(n)` the wrong density, since `map` and `forEach` skip its holes.
- * THE DENSITY IS FORCED BY NO TEST IN THE CLUSTERS THAT BROUGHT THIS INDEX LIVE
- * — `1 in byOffset` lives in `invariants the stages enforce`, and a sparse
- * rewrite scores full marks against by-path and by-offset together [measured:
- * ar-3 at increment 22, which built one]. The named local takes an explicit
- * annotation because `Array.from({ length: n })` infers `unknown[]` without a
+ * NO TEST IN `by-path` OR `by-offset` FORCES THE DENSITY — `1 in byOffset`
+ * lives in `invariants the stages enforce`, and a sparse rewrite scores full
+ * marks against by-path and by-offset together [measured: a sparse rewrite,
+ * built and run against both]. The named local takes an explicit annotation
+ * because `Array.from({ length: n })` infers `unknown[]` without a
  * contextual type.
  *
- * EACH CELL AND EACH ATOM IS FROZEN WHERE IT IS PLACED, and no test in the
- * cluster that introduced the fold asserts it. The freeze is the published
- * contract's, not the tests' — DOCS.md § Execution phases, Build.
+ * EACH CELL AND EACH ATOM IS FROZEN WHERE IT IS PLACED. The freeze is the
+ * published contract's, not the tests' — DOCS.md § Execution phases, Build.
  *
  * ITS ORACLE IS THREE TESTS IN `atoms — kind and lexeme`, NOT ONE, and the
  * third of them is the point: `an atom is frozen where it was placed` reaches
@@ -159,10 +157,9 @@ import type {
  * keeps its own span, which is the whole of the seam between the two span
  * rules. ONE FOLD SERVES BOTH, deliberately: a separate dotted helper can
  * satisfy every test in the `dotted pairs` cluster by dispatching on element
- * count and still drop the tail at four elements, which is the shape of defect
- * this campaign has now found three times in three increments. The same loop
- * for both forecloses it, and gives the dotted path the per-placement freeze
- * for free rather than as a second thing to remember.
+ * count and still drop the tail at four elements, a shape of defect that
+ * recurs. The same loop for both forecloses it, and gives the dotted path the
+ * per-placement freeze for free rather than as a second thing to remember.
  *
  * `dotted` is read once, at close, and is PER FRAME. `(1 . (2 . 3))` has two
  * frames open at once and each needs its own answer, so a single flag on the
@@ -176,14 +173,14 @@ import type {
  *
  * THE BY-PATH INDEX IS BUILT ON A NULL PROTOTYPE, `Object.create(null)`, and
  * only its emptiness is asserted. The region requires it of every published
- * path-keyed index (`../README.md` § Structural constraints, human ruling
- * 2026-09-17): the keys are machine-minted, but a consumer may hold an
- * arbitrary path string — one read out of a DOM attribute, say — and a `Record`
- * lookup is the only published place this module can hand back something it
- * never put there. On a plain object literal `spans['toString']` returns a
- * FUNCTION typed as a {@link SourceSpan}, and the crash lands a frame later on
- * `.start`. The cast is the narrowest available: `Object.create` is typed `any`
- * and there is no other way to give a null-prototype object a `Record` type.
+ * path-keyed index (`../README.md` § Structural constraints): the keys are
+ * machine-minted, but a consumer may hold an arbitrary path string — one read
+ * out of a DOM attribute, say — and a `Record` lookup is the only published
+ * place this module can hand back something it never put there. On a plain
+ * object literal `spans['toString']` returns a FUNCTION typed as a
+ * {@link SourceSpan}, and the crash lands a frame later on `.start`. The cast is
+ * the narrowest available: `Object.create` is typed `any` and there is no other
+ * way to give a null-prototype object a `Record` type.
  *
  * The atom copy narrows BY EXHAUSTION over the ten token kinds rather than by a
  * membership test or a table: the five structural kinds are handled or deferred
@@ -351,12 +348,11 @@ function markDotted(
  * condition rather than for quote, so a dangling `,@` is not reported as a
  * dangling quote and a dangling `#;` is reported at all.
  *
- * Called at each frame close as well as when the tokens run out, because `(a ')`
- * is a prefix with nothing after it just as surely as a lone `'` is (human
- * ruling 2026-09-18, after the silent drop was measured). `'(a` is NOT caught by
- * this: that prefix was ADOPTED by the frame when it opened and left the pending
- * stack, so it waits inside a frame whose own `unclosed-list` is the true
- * report.
+ * Called at each frame close as well as when the tokens run out, because
+ * `(a ')` is a prefix with nothing after it just as surely as a lone `'` is;
+ * dropping it there would be silent. `'(a` is NOT caught by this: that prefix
+ * was ADOPTED by the frame when it opened and left the pending stack, so it
+ * waits inside a frame whose own `unclosed-list` is the true report.
  */
 function refuseDangling(pending: Pending[], failures: SourceFailure[]): void {
 	for (const prefix of pending) {
@@ -680,11 +676,10 @@ function orderFailures(
  * "THE DEFINITION GOVERNS, NOT THE LIST"], and the peer applies the same
  * predicate for the same reason (`skimming/skim-cons.ts` § closeCells).
  *
- * `(a . b c)` REFUSING is a human ruling of 2026-09-18. Reading used to migrate
- * the dot to `(a b . c)` silently — no document said so, no test saw it, and the
- * peer's prose asserted this module could afford it because it discards its
- * datums whenever a failure was recorded. It can, but a uniform rule is not
- * worth trading for a saved branch.
+ * `(a . b c)` REFUSES rather than migrating the dot to `(a b . c)`, which would
+ * silently publish a structure the learner did not write. This module could
+ * afford the migration, since it discards its datums whenever a failure is
+ * recorded, but a uniform rule is not worth trading for a saved branch.
  *
  * A REFUSED FRAME FOLDS PROPER, uniformly across all five sources. The dot is
  * never a node and never has a span, well placed or not, so a refusal never

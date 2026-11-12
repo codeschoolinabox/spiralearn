@@ -5,7 +5,7 @@
  * The page runs the ACTUAL compiled `reading/` module, never a re-implementation.
  * That is the whole point of bundling rather than hand-porting: a second copy of
  * the scanner would drift from the first, and drift between two statements of
- * the same thing is the defect this campaign has paid for repeatedly.
+ * the same thing is a defect that recurs.
  *
  * Run it with `node src/lib/study-lenses/languages/scm/sandbox/dev-server.mjs`
  * from the repo root, then open the URL it prints. Edit anything under

@@ -18,12 +18,11 @@ describe('build', () => {
 			expect(build([], 0).byOffset).toStrictEqual([]);
 		});
 
-		// WHY: the one container this cluster was not pinning. `.datums`,
-		// `.failures` and `.byOffset` each had a zero-case assertion and
-		// `byPath` had none anywhere in the module, so `undefined` — or a plain
-		// `{}`, which violates the null-prototype constraint the region requires
-		// of every published path-keyed index — passed the whole suite on empty
-		// input (human ruling 2026-09-18, on an AR-3 finding).
+		// WHY: `.datums`, `.failures` and `.byOffset` each have a zero-case
+		// assertion, and without this one `byPath` has none anywhere in the
+		// module, so `undefined` — or a plain `{}`, which violates the
+		// null-prototype constraint the region requires of every published
+		// path-keyed index — would pass the whole suite on empty input.
 		it('no tokens → an empty by-path index', () => {
 			expect(Object.keys(build([], 0).byPath)).toStrictEqual([]);
 		});
@@ -79,7 +78,7 @@ describe('build', () => {
 		// leaves the outer cell frozen and the nested one not, so an assertion on
 		// `datums[0]` passes against exactly the mutation DOCS.md § Structural
 		// constraints forbids. A single-cell list cannot tell the two apart, which
-		// is why this test belongs to this cluster and not an earlier one.
+		// is why this test sits in `many`, not in `one`.
 		it('a cell is frozen where it was placed', () => {
 			expect(
 				Object.isFrozen((build(scan('(1 2)').tokens, 5).datums[0] as Pair)[1]),
@@ -147,7 +146,7 @@ describe('build', () => {
 		// WHY: the dotted fold is a second path through cell construction, and a
 		// one-element dotted pair cannot tell a per-placement freeze from a freeze
 		// applied once at the end — the same blind spot the proper-list freeze
-		// test was first written into. This asserts the INTERIOR cell.
+		// test guards. This asserts the INTERIOR cell.
 		it('a dotted cell is frozen where it was placed', () => {
 			expect(
 				Object.isFrozen(
@@ -260,7 +259,7 @@ describe('build', () => {
 		// WHY: the marker is INSIDE a frame, and every other `#;` in this suite
 		// sits at offset 0. A discard that only fires when a datum reaches the top
 		// level swallows the whole list here rather than the one element marked.
-		// Its sibling mechanism needed this exact test one cluster ago — see
+		// Its sibling mechanism needs this exact test too — see
 		// `an abbreviation inside a list expands in place`.
 		it('a marker inside a list discards only its own element, in place', () => {
 			expect(build(scan('(1 #;2 3)').tokens, 9).datums).toStrictEqual([
@@ -272,7 +271,7 @@ describe('build', () => {
 		// prefix lost at a frame boundary. A frame adopts the prefixes pending when
 		// it opens; when one of them discards, the cascade stops and the rest are
 		// still waiting. An implementation that lets the frame consume them all
-		// keeps `(b)` here. Found by probing past the cluster, not by a test.
+		// keeps `(b)` here.
 		it('chained markers over lists discard two whole lists', () => {
 			expect(build(scan('#;#;(a)(b) c').tokens, 12).datums).toStrictEqual([
 				{ k: 'symbol', l: 'c' },
@@ -380,13 +379,13 @@ describe('build', () => {
 		// WHY: the SAME rule as the test above, against a source that shares no
 		// token signature with any other test in this module — different kinds
 		// and different lexeme lengths, so every offset differs. A fixed lookup
-		// table with no fold behind it satisfies all eighteen of this
-		// increment's other assertions [measured: AR-3 built one and scored it
-		// 18/18], because a table over a closed set always survives that set.
-		// Only an unseen source makes the fold's absence visible, and it misses
-		// SILENTLY — lexing emits no whitespace token, so `(1 2)` and
-		// `(1 2 )` carry the same signature and a table hands back the stale
-		// answer rather than failing (human ruling 2026-09-18).
+		// table with no fold behind it satisfies every index assertion on a
+		// source it has seen [measured: a lookup table, built and scored 18/18],
+		// because a table over a closed set always survives that set. Only an
+		// unseen source makes the fold's absence visible, and it misses SILENTLY
+		// — lexing emits no whitespace token, so `(1 2)` and `(1 2 )` carry the
+		// same signature and a table hands back the stale answer rather than
+		// failing.
 		it('the suffix rule holds on a source the module has not seen', () => {
 			const outcome = build(scan('(aa bb cc)').tokens, 10);
 			expect([
@@ -428,7 +427,7 @@ describe('build', () => {
 		// is structural like any other and spans its own car alone, starting at
 		// 1 rather than at the prefix. An implementation reading "both halves"
 		// as "every pair under the prefix" gives it start 0, and nothing else in
-		// the module notices (human ruling 2026-09-18).
+		// the module notices.
 		it("an abbreviation's inner suffix pair starts at its operand", () => {
 			expect(build(scan("'(1 2)").tokens, 6).byPath['$.0.1']?.start).toBe(1);
 		});
@@ -467,13 +466,12 @@ describe('build', () => {
 			expect(build(scan('a ; note').tokens, 8).byOffset).toHaveLength(8);
 		});
 
-		// WHY: no abbreviation source reached this cluster at all, so the
-		// written/structural split was unverified on the one shape that has two
+		// WHY: without this test no abbreviation source reaches `by-offset`, so
+		// the written/structural split is unverified on the one shape that has two
 		// pairs and no closing delimiter of its own. Offset 1 is the operand's
 		// open paren: the operand $.0.1.0 is written and covers it, while the
 		// suffix $.0.1 is structural and must never be painted. An
-		// implementation that indexes structural datums answers '$.0.1' here
-		// (human ruling 2026-09-18).
+		// implementation that indexes structural datums answers '$.0.1' here.
 		it("an abbreviation's structural suffix stays out of the index", () => {
 			expect(build(scan("'(1 2)").tokens, 6).byOffset[1]).toBe('$.0.1.0');
 		});

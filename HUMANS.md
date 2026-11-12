@@ -972,6 +972,19 @@ and SHA lists; the handoff check reading the swap message too; the override read
 as lifting the check after a summarization — never the other tests — by your
 words for one session: S4b-R517 "Rule all as written (Recommended)".
 
+### governance-audit
+
+The `governance-audit` skill's report may put dropping or lightening a step to
+you, but only as an ask you rule on, each naming the step's measured catches
+beside its cost, never recommended on cost alone, and nothing changed before
+your ruling — your exemption to
+[AGENTS.md § Communication](./AGENTS.md#communication)'s "You may never say
+anything whose worst case is fewer gates", for the audit's report only, since
+the audit exists to find, in your words, "where there's too much ceremony":
+S4b-R579 "Yes, as rulable asks (Recommended)";
+[DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch) points at it too:
+S4b-R587 "Yes, one clause (Recommended)". Yours: ruling each ask.
+
 ### DEV.md and AGENTS.md
 
 - [DEV.md § Ruling provenance](./DEV.md#ruling-provenance): a governance rule's

@@ -40,7 +40,9 @@
  * @property {string | null} worktreeBranchRef The branch that worktree has
  *   checked out, as its full ref; `null` when none is registered or it is
  *   detached.
- * @property {boolean} isLocked Whether git has that worktree locked.
+ * @property {string | null} lockReason The reason git has that worktree
+ *   locked with — the text after `locked ` in the listing, `''` for a bare
+ *   `locked`; `null` when it is not locked or none is registered.
  * @property {boolean} folderExists Whether `.worktrees/<branch>` is a folder,
  *   read from the file system.
  * @property {readonly string[]} uncleanPaths Each path that worktree holds
@@ -50,7 +52,7 @@
  *   tip or one of its ancestors; `null` when either is missing.
  *
  * @typedef {Pick<RemoveFacts, 'isRegistered' | 'worktreeBranchRef' |
- *   'isLocked'>} RegisteredWorktree What git's listing says of the worktree
+ *   'lockReason'>} RegisteredWorktree What git's listing says of the worktree
  *   registered at `.worktrees/<branch>`.
  *
  * @typedef {'invocation' | 'bad-name' | 'nested' | 'detached' | 'not-ignored'

@@ -385,7 +385,9 @@ make printed; its successor runs no make and inherits the merge and the cleanup.
   `git branch <own> <sha>`, and paste
   `git -C '<wt>' --no-optional-locks status --porcelain --untracked-files=all`,
   whose paths, with the worktree's ignored files, the removal deletes beyond
-  recovery; then, from the shared tree,
+  recovery; then, from the shared tree, where make locked it
+  ([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees)),
+  `git worktree unlock .worktrees/<own>`, then
   `git worktree remove [--force] .worktrees/<own>` and `git branch -D <own>`.
   **One's own** worktree and branch are the ones make printed for this session,
   or its handoff names — never one found, or one with a similar name
@@ -424,12 +426,14 @@ make printed; its successor runs no make and inherits the merge and the cleanup.
   `--force`/`-f`) and `git branch -d` on any branch but one's own as the Allowed
   list gives, and `-r` on any (a remote branch: policy only, the hooks pass
   `-r`), `git worktree remove` of any worktree but one's own as the Allowed list
-  gives — a merged, clean one only through the remove command — `git tag -d`,
-  `git fetch --prune` (deletes local remote-tracking refs); another session's
-  worktree or branch is never touched. Two exceptions. First, a reroll's new
-  worker — a `tdd-worker` whose brief carries a non-empty attempt digest —
-  resets the function's own paths its brief names to the last commit by writing
-  each file's `git show HEAD:<path>` content back with its edit tool, as
+  gives — a merged, clean one only through the remove command —
+  `git worktree unlock` of any but one's own make lock (policy only, the hooks
+  pass it), `git tag -d`, `git fetch --prune` (deletes local remote-tracking
+  refs); another session's worktree or branch is never touched. Two exceptions.
+  First, a reroll's new worker — a `tdd-worker` whose brief carries a non-empty
+  attempt digest — resets the function's own paths its brief names to the last
+  commit by writing each file's `git show HEAD:<path>` content back with its
+  edit tool, as
   [the `one-shot` skill § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)
   gives, never by a git command or a shell redirect; the attempt it discards is
   uncommitted by design, and the cases of its added tests survive in the digest.

@@ -593,7 +593,7 @@ DENY_ROWS = [
     ("git merge --no-ff -m --no-commit topic", "merge-no-commit"),
     # worktree remove: anything but exactly one agent worktree, forced at most
     # once (twice overrides a lock); the reason teaches both sanctioned forms
-    ("git worktree remove /x", ("worktree-remove", "npm run worktree:remove", ".worktrees/<own>")),
+    ("git worktree remove /x", ("worktree-remove", "npm run worktree:remove", ".worktrees/<own>", "git worktree unlock .worktrees/<own>")),
     ("git worktree remove -f /x", "worktree-remove"),
     ("git -C /r worktree remove --force /x", "worktree-remove"),
     ("git worktree remove .", "worktree-remove"),

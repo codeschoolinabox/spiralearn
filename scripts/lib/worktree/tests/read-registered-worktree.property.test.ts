@@ -112,7 +112,7 @@ describe('readRegisteredWorktree', () => {
 				).toEqual({
 					isRegistered: true,
 					worktreeBranchRef: target?.ref ?? null,
-					isLocked: target?.lockReason !== null,
+					lockReason: target?.lockReason ?? null,
 				});
 			}),
 		);
@@ -127,7 +127,7 @@ describe('readRegisteredWorktree', () => {
 				).toEqual({
 					isRegistered: false,
 					worktreeBranchRef: null,
-					isLocked: false,
+					lockReason: null,
 				});
 			}),
 		);

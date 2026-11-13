@@ -141,10 +141,13 @@ flowchart TD
   preview page — would otherwise throw on a program deeper than the expander's
   recursion reaches, though the skimmer and the reader handle it; catching the
   overflow keeps the build total for them, at the cost of an expansion phase
-  that shows nothing for such a program. The overflow is caught in both the
-  engines' forms — V8's and JavaScriptCore's `RangeError`, SpiderMonkey's
-  `InternalError`, which is not a `RangeError` — and nothing else, so a defect
-  in the expander still throws.
+  that shows nothing for such a program. Errors of the two classes the engines
+  give an overflow are caught — V8's and JavaScriptCore's `RangeError`,
+  SpiderMonkey's `InternalError`, which is not a `RangeError` — and no other
+  class, so a defect of any other class in the expander still throws. The two
+  classes are caught whole: an error of either class that is not an overflow
+  would be caught as one too. What the expander allocates is bounded by the
+  program, and README § Stated limits gives the bounds.
 - **The module's id as the mark, rather than the language or a shape test.** A
   second Scheme module would share the language; it cannot share the id on a
   roster. Testing the facts' shape instead would accept any value that happened

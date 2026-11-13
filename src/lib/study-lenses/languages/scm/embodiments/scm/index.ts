@@ -84,9 +84,10 @@ function isSchemeSnippet(snippet: Snippet): boolean {
  * - `tokens` is `scan(source)`, called first; `read` is `read(source)`; `skim`
  *   is `skim(source)`; `expansion` is `expand(skim)` when `read.ok`, and
  *   `null` when the read refused — the expander never runs then — or when
- *   the expander overflowed the stack: a `RangeError`, or an error whose
- *   `name` is `'InternalError'` (the engines' two forms of a stack overflow),
- *   is caught here; any other throw from the expander is not caught. A `null`
+ *   the expander throws a `RangeError`, or an error whose `name` is
+ *   `'InternalError'`: the forms the engines give a stack overflow, caught by
+ *   class, so another error of either class also gives `null` (README §
+ *   Stated limits). Any other throw from the expander is not caught. A `null`
  *   expansion sets no edge.
  * - `read`, `skim` and `expansion` are their modules' results handed on
  *   unchanged: nothing here walks, copies or re-freezes them, so the spans keep
@@ -144,9 +145,9 @@ function buildSchemeEmbodiment(
 }
 
 /**
- * The expansion of a skim, or `null` when the expander overflowed the stack: a
- * `RangeError`, or an error named `'InternalError'` (SpiderMonkey's form). Any
- * other throw is not caught.
+ * The expansion of a skim, or `null` when the expander throws a `RangeError`,
+ * or an error named `'InternalError'` — the forms a stack overflow takes, the
+ * second SpiderMonkey's. Any other throw is not caught.
  */
 function expandOrNull(
 	skimmed: ReturnType<typeof skim>,

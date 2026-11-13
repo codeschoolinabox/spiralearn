@@ -168,11 +168,27 @@ recognising its facts.
   `InternalError` ("too much recursion"), which is not a `RangeError` [relayed:
   a reviewer's probe in headless Firefox 109 and JavaScriptCore]. The build
   catches either — a `RangeError`, or an error whose `name` is `InternalError` —
-  and nothing else the expander throws, and publishes no expansion for such a
+  and no other class the expander throws, and publishes no expansion for such a
   program, with no edge and the other stages as ever, so a consumer that builds
-  through this module never meets the expander's ceiling. The skimmer's and the
-  reader's limits the build lets happen; lifting them is theirs, and lifting the
-  expander's is the expander's.
+  through this module never meets the expander's ceiling. The catch is by class,
+  not by cause: an error of either class that is not an overflow would be caught
+  as one too — among others, V8's and JavaScriptCore's `RangeError` for an
+  invalid array length or a `Set` past 16,777,216 entries [measured: `node -e
+  'const s=new Set();try{for(let
+  i=0;;i++)s.add(i)}catch(e){console.log(e.constructor.name,e.message,s.size)}'`,
+  node v22.18.0 — "RangeError Set maximum size exceeded 16777216"], and
+  SpiderMonkey's `InternalError` for an allocation-size overflow. What the
+  expander allocates is bounded by the program: one array of computed length,
+  the rule's count of fresh names plus the names in the form being rewritten and
+  the avoided ones [read: `lib/expanding/pick-fresh-names.ts` — "`wanted +
+  Object.keys(avoid).length + Object.keys(written).length`"], and the `Set` that
+  `freezeInPlace` keeps while freezing, one entry per object it freezes [read:
+  `lib/utils/freeze-in-place.ts` — "`visited = new Set<object>()`"]. The `Set`
+  limit needs more than sixteen million objects in one expansion, a program of
+  many megabytes; that no such program reaches the expander is reasoned from
+  these bounds, not measured. The skimmer's and the reader's limits the build
+  lets happen; lifting them is theirs, and lifting the expander's is the
+  expander's.
 
 ## What lives here
 

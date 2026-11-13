@@ -40,7 +40,7 @@ function always() {
 	return true;
 }
 
-describe.skip('readChildScripts', () => {
+describe('readChildScripts', () => {
 	describe('zero', () => {
 		it('a missing folder → []', () => {
 			expect(readChildScripts(path.join(folder, 'absent'), always)).toEqual([]);

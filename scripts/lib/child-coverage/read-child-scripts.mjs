@@ -1,3 +1,7 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import selectChildScripts from './select-child-scripts.mjs';
+
 /**
  * The Read phase's I/O (scripts/DOCS.md § Child-process coverage): the child
  * scripts of every child dump in the child-dump folder.
@@ -20,11 +24,68 @@
  *   entries inside `result` are not checked: node writes them.
  *
  * @remarks No property tests: I/O glue.
- * @param {string} _directory The child-dump folder.
- * @param {(path: string) => boolean} _isIncluded Whether the run's include and
+ * @param {string} directory The child-dump folder.
+ * @param {(path: string) => boolean} isIncluded Whether the run's include and
  *   exclude admit a file path.
  * @returns {readonly import('./types.mjs').ScriptCoverage[]}
  */
-export default function readChildScripts(_directory, _isIncluded) {
-	throw new Error('readChildScripts: not implemented');
+export default function readChildScripts(directory, isIncluded) {
+	const dumpPaths = listDumpNames(directory).map(toDumpPath);
+	return Object.freeze(dumpPaths.flatMap(readDumpScripts));
+
+	/** @param {string} name */
+	function toDumpPath(name) {
+		return path.join(directory, name);
+	}
+
+	/** @param {string} dumpPath */
+	function readDumpScripts(dumpPath) {
+		return selectChildScripts([parseDump(dumpPath)], isIncluded);
+	}
+}
+
+/**
+ * @param {string} directory
+ * @returns {string[]} empty for a missing folder
+ */
+function listDumpNames(directory) {
+	try {
+		return readdirSync(directory).filter(isDumpName).sort();
+	} catch (error) {
+		if (/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT') {
+			return [];
+		}
+		throw error;
+	}
+}
+
+/** @param {string} name */
+function isDumpName(name) {
+	return name.startsWith('coverage-') && name.endsWith('.json');
+}
+
+/**
+ * @param {string} dumpPath
+ * @returns {import('./types.mjs').ProcessCoverage}
+ */
+function parseDump(dumpPath) {
+	const text = readFileSync(dumpPath, 'utf8');
+	const parsed = parseJson(text, dumpPath);
+	if (!Array.isArray(parsed?.result)) {
+		throw new Error(`${dumpPath} holds no result list`);
+	}
+	return /** @type {import('./types.mjs').ProcessCoverage} */ (parsed);
+}
+
+/**
+ * @param {string} text
+ * @param {string} dumpPath
+ * @returns {{ result?: unknown } | null}
+ */
+function parseJson(text, dumpPath) {
+	try {
+		return JSON.parse(text);
+	} catch (error) {
+		throw new Error(`${dumpPath} is not JSON: ${String(error)}`);
+	}
 }

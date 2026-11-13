@@ -117,10 +117,14 @@ flowchart TD
 - A part whose stub still throws shows "not implemented" with its message until
   its slice lands — a gathering that throws, in the direct panel alone.
 - A program the skimmer cannot read whole is still skimmed, failures and all, as
-  the drawings expect; past the skimmer's stated limit the skim throws, and each
-  panel that skims says so in its own place. A program the Scheme module or
-  slot-fill refuses says which refused, and a build that does not answer at once
-  says so, in slot-fill's panel only.
+  the drawings expect. Past the reader's and the skimmer's stated limits
+  ([the Scheme module's README § Stated limits](../../embodiments/scm/README.md#stated-limits)),
+  a run of `#;` before a form overflows the stack: a throw, which each panel
+  that skims or builds catches and shows in its own place. A run of `'` before a
+  form exhausts the heap instead, which ends the page: nothing throws, and no
+  panel can say so. A program the Scheme module or slot-fill refuses says which
+  refused, and a build that does not answer at once says so, in slot-fill's
+  panel only.
 - Kept text from an older bench, or cleared storage, gives the initial state.
 
 ## Out of scope

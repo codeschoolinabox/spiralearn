@@ -173,6 +173,11 @@ anywhere.
 - **A new level directory** is picked up by watching the corpus root; only
   programs edited, added, or moved between existing level directories were
   measured to rebuild without a restart.
+- **Some programs end the page.** A long run of `'` before a form exhausts the
+  reader's or the skimmer's heap rather than throwing, so no panel can catch it;
+  a long run of `#;` overflows the stack, a throw each panel shows in its own
+  place. The numbers are the Scheme module's,
+  [its README § Stated limits](../../embodiments/scm/README.md#stated-limits).
 - **A probe's own tests render outside `act`.** Inside `act`, React rethrows a
   child root's error instead of reporting it to the root's error callback, so a
   probe tested inside `act` would never show its message.

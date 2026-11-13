@@ -77,12 +77,25 @@ const STAND_IN_DRAWINGS: ReadonlyArray<Drawing> = [
 
 export default STAND_IN_DRAWINGS;
 
-/** A stand-in's picture: what it was handed, printed, not drawn. */
+/**
+ * A stand-in's picture: what it was handed, printed, not drawn.
+ *
+ * @remarks
+ * A `<pre>` holding, as indented JSON, the handed `shape`, `mode`, `source`
+ * (null where none), the number of top-level forms in `tree`, `focus`,
+ * `hovered`, `selected` and `annotations`. It reports no hover or selection.
+ */
 function StandIn(_properties: DrawingProperties): ReactElement {
 	throw new Error('not implemented — its slice writes the rules and the tests');
 }
 
-/** A stand-in's legend: that it is a stand-in, and which rule it shows. */
+/**
+ * A stand-in's legend: that it is a stand-in, and which rule it shows.
+ *
+ * @remarks
+ * One paragraph, the same for all four (a legend is handed nothing):
+ * `stand-in — not a real drawing; its label names the picker rule it shows.`
+ */
 function StandInLegend(): ReactElement {
 	throw new Error('not implemented — its slice writes the rules and the tests');
 }

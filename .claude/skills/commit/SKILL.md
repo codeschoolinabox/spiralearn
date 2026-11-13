@@ -24,9 +24,10 @@ paths relative to `<wt>`.
 - **Concurrent commits share one worktree — commit with a pathspec.** Stage and
   commit in ONE shell invocation, so a peer's `git add` cannot land between your
   add and your commit: `git add <explicit paths>` →
-  `git diff --staged --name-only` → `git commit -m "…" -- <your paths>`. First
-  in that invocation, before its `git add`, the opener runs — your paths staged
-  before it, as their reviews read them:
+  `git diff --staged --name-only` → `git commit -m "…" -- <your paths>`; a path
+  `git rm` removed is named after `--` only, never to `git add` or prettier.
+  First in that invocation, before its `git add`, the opener runs — your paths
+  staged before it, as their reviews read them:
   `git --no-optional-locks diff --quiet --no-ext-diff -- <your paths> && test -z "$(git ls-files --others --exclude-standard -- <your paths>)"`.
   `git ls-files` prints an untracked file and still exits 0, so its output's
   emptiness is what is tested. The opener proves the working tree equals the

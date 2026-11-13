@@ -148,7 +148,7 @@ describe('readRegisteredWorktree', () => {
 			});
 		});
 
-		// S1 slice (make lock): edge pins, live — the delta already implements them
+		// the lock attribute read: the first of two, and one followed by a bare space
 		it('two lock attributes → the first one’s reason', () => {
 			expect(
 				readRegisteredWorktree(

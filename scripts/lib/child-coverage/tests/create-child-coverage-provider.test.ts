@@ -130,11 +130,11 @@ describe('createChildCoverageProvider', () => {
 			},
 		);
 
-		it.skip('its name is custom', () => {
+		it('its name is custom', () => {
 			expect(createChildCoverageProvider().name).toBe('custom');
 		});
 
-		it.skip('after initialize, the options it hands vitest name the custom provider', () => {
+		it('after initialize, the options it hands vitest name the custom provider', () => {
 			const provider = createChildCoverageProvider();
 			provider.initialize(context());
 			expect(provider.resolveOptions().provider).toBe('custom');

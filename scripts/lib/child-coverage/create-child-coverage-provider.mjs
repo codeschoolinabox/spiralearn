@@ -67,7 +67,7 @@ export default function createChildCoverageProvider() {
 	// Library boundary: vitest's instance and istanbul's map are not ours and
 	// stay unfrozen and mutable; our own code holds no `this`, class or `let`.
 	const provider = new V8CoverageProvider();
-	Object.assign(provider, { initialize, generateCoverage });
+	Object.assign(provider, { name: 'custom', initialize, generateCoverage });
 	return provider;
 
 	/** @param {Parameters<V8CoverageProvider['initialize']>[0]} ctx */

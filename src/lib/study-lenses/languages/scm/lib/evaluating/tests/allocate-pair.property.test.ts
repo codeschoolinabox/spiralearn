@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import allocatePair from '../allocate-pair.js';
 import type Heap from '../types/heap.js';
 
-describe.skip('allocatePair — properties', () => {
+describe('allocatePair — properties', () => {
 	it('the ref is the heap length before the call', () => {
 		fc.assert(
 			fc.property(fc.nat({ max: 50 }), (size) => {

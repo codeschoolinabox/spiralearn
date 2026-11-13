@@ -23,9 +23,12 @@ import type Value from './types/value.js';
  *   `eq?` to each other.
  */
 export default function allocatePair<TProcedure>(
-	_heap: Heap<TProcedure>,
-	_car: Value<TProcedure>,
-	_cdr: Value<TProcedure>,
+	heap: Heap<TProcedure>,
+	car: Value<TProcedure>,
+	cdr: Value<TProcedure>,
 ): PairReference {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	const id = heap.length;
+	// eslint-disable-next-line functional/immutable-data -- allocation appends to the run's heap, the shelf's one mutable thing (DOCS.md § Structural constraints)
+	heap.push({ car, cdr });
+	return { type: 'pair', id };
 }

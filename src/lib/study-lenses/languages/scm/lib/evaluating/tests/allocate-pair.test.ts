@@ -4,7 +4,7 @@ import allocatePair from '../allocate-pair.js';
 import type Heap from '../types/heap.js';
 
 describe('allocatePair', () => {
-	describe.skip('zero — the first pair of a run', () => {
+	describe('zero — the first pair of a run', () => {
 		it('an empty heap → ref 0', () => {
 			expect(
 				allocatePair([], { type: 'empty-list' }, { type: 'empty-list' }),
@@ -18,7 +18,7 @@ describe('allocatePair', () => {
 		});
 	});
 
-	describe.skip('one — the cell holds what was given', () => {
+	describe('one — the cell holds what was given', () => {
 		it('the cell at the ref holds car and cdr', () => {
 			const heap: Heap = [];
 			const reference = allocatePair(
@@ -47,7 +47,7 @@ describe('allocatePair', () => {
 		});
 	});
 
-	describe.skip('many — ids follow the heap', () => {
+	describe('many — ids follow the heap', () => {
 		it('a heap of three → ref 3', () => {
 			const heap: Heap = [
 				{ car: { type: 'empty-list' }, cdr: { type: 'empty-list' } },
@@ -97,7 +97,7 @@ describe('allocatePair', () => {
 		});
 	});
 
-	describe.skip('interfaces — only the heap is written', () => {
+	describe('interfaces — only the heap is written', () => {
 		it('an existing cell is the same object after', () => {
 			const cell = {
 				car: { type: 'boolean', value: true },

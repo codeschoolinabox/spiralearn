@@ -34,7 +34,7 @@ function factsArbitrary() {
 					branchRef: fc.option(
 						fc.constantFrom('same', 'refs/heads/other', 'refs/tags/x'),
 					),
-					isLocked: fc.boolean(),
+					lockReason: fc.option(fc.string({ maxLength: 6 })),
 				}),
 			),
 			folderExists: fc.boolean(),
@@ -53,7 +53,7 @@ function factsArbitrary() {
 				registration?.branchRef === 'same'
 					? `refs/heads/${rest.branch}`
 					: (registration?.branchRef ?? null),
-			isLocked: registration?.isLocked ?? false,
+			lockReason: registration?.lockReason ?? null,
 			folderExists: rest.folderExists,
 			uncleanPaths:
 				registration !== null && rest.folderExists ? rest.uncleanPaths : [],
@@ -67,7 +67,7 @@ function applies(facts: {
 	topLevel: string;
 	baseRef: string | null;
 	worktreeBranchRef: string | null;
-	isLocked: boolean;
+	lockReason: string | null;
 	uncleanPaths: readonly string[];
 	isMerged: boolean | null;
 }) {
@@ -76,7 +76,7 @@ function applies(facts: {
 		nested: facts.topLevel.includes('/.worktrees/'),
 		detached: facts.baseRef === null,
 		'not-a-worktree': facts.worktreeBranchRef !== `refs/heads/${facts.branch}`,
-		locked: facts.isLocked,
+		locked: facts.lockReason !== null,
 		unclean: facts.uncleanPaths.length > 0,
 		'not-merged': facts.isMerged !== true,
 	};

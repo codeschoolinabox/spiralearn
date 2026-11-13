@@ -61,7 +61,7 @@ describe('judgeRemoveFacts', () => {
 				{ worktreeBranchRef: 'refs/heads/other' },
 				'not-a-worktree',
 			],
-			['locked → locked', { isLocked: true }, 'locked'],
+			['locked → locked', { lockReason: '' }, 'locked'],
 			['an untracked path → unclean', { uncleanPaths: ['new.txt'] }, 'unclean'],
 			[
 				'commits the base lacks → not-merged',
@@ -94,7 +94,7 @@ describe('judgeRemoveFacts', () => {
 							topLevel: '/a/.worktrees/b',
 							baseRef: null,
 							worktreeBranchRef: 'refs/heads/other',
-							isLocked: true,
+							lockReason: '',
 							uncleanPaths: ['a'],
 							isMerged: null,
 						}),
@@ -120,7 +120,7 @@ describe('judgeRemoveFacts', () => {
 
 		it('locked and unclean → both, locked first', () => {
 			expect(
-				kinds(judgeRemoveFacts(facts({ isLocked: true, uncleanPaths: ['x'] }))),
+				kinds(judgeRemoveFacts(facts({ lockReason: '', uncleanPaths: ['x'] }))),
 			).toEqual(['locked', 'unclean']);
 		});
 	});
@@ -258,7 +258,7 @@ describe('judgeRemoveFacts', () => {
 
 		it('locked names the path in its fix', () => {
 			expect(
-				first(judgeRemoveFacts(facts({ branch: 'L-1', isLocked: true }))),
+				first(judgeRemoveFacts(facts({ branch: 'L-1', lockReason: '' }))),
 			).toEqual({
 				kind: 'locked',
 				failure: 'git has the worktree at .worktrees/L-1 locked',
@@ -313,7 +313,7 @@ describe('judgeRemoveFacts', () => {
 
 	describe('interfaces — inputs', () => {
 		it('leaves its argument unchanged', () => {
-			const input = facts({ uncleanPaths: ['a'], isLocked: true });
+			const input = facts({ uncleanPaths: ['a'], lockReason: '' });
 			const before = structuredClone(input);
 			judgeRemoveFacts(input);
 			expect(input).toEqual(before);
@@ -353,7 +353,7 @@ function facts(overrides: Record<string, unknown>) {
 		baseRef: 'refs/heads/main',
 		isRegistered: true,
 		worktreeBranchRef: `refs/heads/${branch}`,
-		isLocked: false,
+		lockReason: null,
 		folderExists: true,
 		uncleanPaths: [],
 		isMerged: true,

@@ -5,7 +5,7 @@ const TOP = '/Users/h/repo';
 const SHA = '1111111111111111111111111111111111111111';
 const NUL = '\u0000';
 
-const NONE = { isRegistered: false, worktreeBranchRef: null, isLocked: false };
+const NONE = { isRegistered: false, worktreeBranchRef: null, lockReason: null };
 
 const MAIN = [`worktree ${TOP}`, `HEAD ${SHA}`, 'branch refs/heads/main'];
 const AGENT_X = [
@@ -48,7 +48,7 @@ describe('readRegisteredWorktree', () => {
 			expect(readRegisteredWorktree(listing(MAIN, AGENT_X), TOP, 'x')).toEqual({
 				isRegistered: true,
 				worktreeBranchRef: 'refs/heads/x',
-				isLocked: false,
+				lockReason: null,
 			});
 		});
 	});
@@ -66,7 +66,7 @@ describe('readRegisteredWorktree', () => {
 			).toEqual({
 				isRegistered: true,
 				worktreeBranchRef: 'refs/heads/x',
-				isLocked: false,
+				lockReason: null,
 			});
 		});
 
@@ -95,7 +95,7 @@ describe('readRegisteredWorktree', () => {
 			).toEqual({
 				isRegistered: true,
 				worktreeBranchRef: 'refs/heads/x',
-				isLocked: false,
+				lockReason: null,
 			});
 		});
 	});
@@ -110,7 +110,7 @@ describe('readRegisteredWorktree', () => {
 			expect(readRegisteredWorktree(listing(detached), TOP, 'x')).toEqual({
 				isRegistered: true,
 				worktreeBranchRef: null,
-				isLocked: false,
+				lockReason: null,
 			});
 		});
 
@@ -120,7 +120,7 @@ describe('readRegisteredWorktree', () => {
 			).toEqual({
 				isRegistered: true,
 				worktreeBranchRef: 'refs/heads/x',
-				isLocked: true,
+				lockReason: '',
 			});
 		});
 
@@ -134,7 +134,7 @@ describe('readRegisteredWorktree', () => {
 			).toEqual({
 				isRegistered: true,
 				worktreeBranchRef: 'refs/heads/x',
-				isLocked: true,
+				lockReason: 'held\nby test',
 			});
 		});
 
@@ -144,7 +144,7 @@ describe('readRegisteredWorktree', () => {
 			).toEqual({
 				isRegistered: true,
 				worktreeBranchRef: 'refs/heads/x',
-				isLocked: false,
+				lockReason: null,
 			});
 		});
 
@@ -161,7 +161,7 @@ describe('readRegisteredWorktree', () => {
 			).toEqual({
 				isRegistered: true,
 				worktreeBranchRef: 'refs/heads/x',
-				isLocked: false,
+				lockReason: null,
 			});
 		});
 
@@ -175,7 +175,7 @@ describe('readRegisteredWorktree', () => {
 			expect(readRegisteredWorktree(listing(record), top, 'x')).toEqual({
 				isRegistered: true,
 				worktreeBranchRef: 'refs/heads/x',
-				isLocked: false,
+				lockReason: null,
 			});
 		});
 
@@ -202,7 +202,7 @@ describe('readRegisteredWorktree', () => {
 			expect(readRegisteredWorktree(unterminated, TOP, 'x')).toEqual({
 				isRegistered: true,
 				worktreeBranchRef: null,
-				isLocked: true,
+				lockReason: '',
 			});
 		});
 
@@ -211,7 +211,7 @@ describe('readRegisteredWorktree', () => {
 			expect(readRegisteredWorktree(unterminated, TOP, 'x')).toEqual({
 				isRegistered: true,
 				worktreeBranchRef: 'refs/heads/x',
-				isLocked: false,
+				lockReason: null,
 			});
 		});
 
@@ -229,7 +229,7 @@ describe('readRegisteredWorktree', () => {
 			).toEqual({
 				isRegistered: true,
 				worktreeBranchRef: 'refs/heads/x\r',
-				isLocked: false,
+				lockReason: null,
 			});
 		});
 	});
@@ -241,16 +241,16 @@ describe('readRegisteredWorktree', () => {
 				{
 					isRegistered: true,
 					worktreeBranchRef: 'refs/heads/a',
-					isLocked: false,
+					lockReason: null,
 				},
 			],
-			['d', { isRegistered: true, worktreeBranchRef: null, isLocked: false }],
+			['d', { isRegistered: true, worktreeBranchRef: null, lockReason: null }],
 			[
 				'l',
 				{
 					isRegistered: true,
 					worktreeBranchRef: 'refs/heads/l',
-					isLocked: true,
+					lockReason: 'held\nby test',
 				},
 			],
 			[
@@ -258,7 +258,7 @@ describe('readRegisteredWorktree', () => {
 				{
 					isRegistered: true,
 					worktreeBranchRef: 'refs/heads/other',
-					isLocked: false,
+					lockReason: null,
 				},
 			],
 			[
@@ -266,7 +266,7 @@ describe('readRegisteredWorktree', () => {
 				{
 					isRegistered: true,
 					worktreeBranchRef: 'refs/heads/p',
-					isLocked: false,
+					lockReason: null,
 				},
 			],
 			['q', NONE],
@@ -286,7 +286,7 @@ describe('readRegisteredWorktree', () => {
 			).toEqual({
 				isRegistered: true,
 				worktreeBranchRef: 'refs/heads/x',
-				isLocked: false,
+				lockReason: null,
 			});
 		});
 	});
@@ -299,7 +299,7 @@ describe('readRegisteredWorktree', () => {
 			).toEqual({
 				isRegistered: true,
 				worktreeBranchRef: 'refs/heads/x',
-				isLocked: false,
+				lockReason: null,
 			});
 		});
 
@@ -316,7 +316,7 @@ describe('readRegisteredWorktree', () => {
 				'detached',
 			];
 			expect(readRegisteredWorktree(listing(detached, next), TOP, 'x')).toEqual(
-				{ isRegistered: true, worktreeBranchRef: null, isLocked: false },
+				{ isRegistered: true, worktreeBranchRef: null, lockReason: null },
 			);
 		});
 	});

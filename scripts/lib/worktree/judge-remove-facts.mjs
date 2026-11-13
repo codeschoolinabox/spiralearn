@@ -52,6 +52,8 @@
  * @typedef {import('./types.mjs').WorktreeRefusal} WorktreeRefusal
  */
 
+import MAKE_LOCK_REASON from './make-lock-reason.mjs';
+
 /**
  * @param {RemoveFacts} facts
  * @returns {WorktreeJudgement}
@@ -91,7 +93,7 @@ export default function judgeRemoveFacts(facts) {
 			fix: "name the agent worktree by the branch the make command printed; the oracle's worktree line lists them",
 		});
 	}
-	if (facts.lockReason !== null) {
+	if (facts.lockReason !== null && facts.lockReason !== MAKE_LOCK_REASON) {
 		refusals.push({
 			kind: 'locked',
 			failure: `git has the worktree at ${path} locked`,

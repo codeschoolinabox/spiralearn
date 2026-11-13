@@ -89,9 +89,7 @@ function applies(facts: {
 }
 
 describe('judgeRemoveFacts', () => {
-	// S2 slice (make lock): `applies` now exempts the make lock — the worker
-	// unskips these two
-	it.skip('lists each refusal exactly when its condition holds, in the fixed order', () => {
+	it('lists each refusal exactly when its condition holds, in the fixed order', () => {
 		fc.assert(
 			fc.property(factsArbitrary(), (facts) => {
 				const conditions = applies(facts);
@@ -108,7 +106,7 @@ describe('judgeRemoveFacts', () => {
 		);
 	});
 
-	it.skip('is ready, with no notices, exactly when no condition holds', () => {
+	it('is ready, with no notices, exactly when no condition holds', () => {
 		fc.assert(
 			fc.property(factsArbitrary(), (facts) => {
 				const none = !Object.values(applies(facts)).includes(true);

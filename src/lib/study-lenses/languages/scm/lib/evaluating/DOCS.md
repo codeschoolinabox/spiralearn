@@ -11,7 +11,8 @@ through it.
 1. **Denote a quotation** (sync, allocates) — a datum the program quotes becomes
    the value it denotes. Input: a reader datum and the run's heap. Output: a
    value; each pair in the datum is a new cell on the heap, in the order a walk
-   from the car reaches them; numbers are parsed from their atoms.
+   from the car finishes them — a pair's cell after its car's cells and its
+   cdr's; numbers are parsed from their atoms.
 2. **Apply a primitive** (sync, may allocate or write the heap) — a primitive's
    name and its argument values become its value or a failure. Input: the name,
    the values, the heap. Output: a value, or a failure as data, never a throw.

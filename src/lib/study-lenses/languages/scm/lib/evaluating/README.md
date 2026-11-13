@@ -59,6 +59,10 @@ The procedures the language supplies to every program, by family:
 - predicates: `null? pair? number? symbol? eq?`
 - mutation: `set-car! set-cdr!`
 
+How each one answers — its arity, the types it takes, exact and inexact
+arithmetic, the failures — is [`apply-primitive.ts`](./apply-primitive.ts)'s
+rule.
+
 `abs` is not among them, as the language's levels have it: a program that uses
 `abs` defines it. A program may define a procedure of the same name as a
 primitive, and then its own is the one it calls. Every name a corpus program
@@ -66,23 +70,32 @@ uses without defining it is one of these, or a form, or `apply` or `force`.
 
 ## The printer
 
-`write` prints a value the way MIT Scheme 12.1 prints it, because the corpus's
-value lines are checked against MIT Scheme: exact integers in decimal; `#t` and
-`#f`; a symbol by its name as written; a string in double quotes, with `"`, `\`
-and a tab escaped as `\"`, `\\` and `\t`; lists in parentheses, an improper tail
-after a dot; the unspecified value as `#!unspecific`; and inexact reals as MIT
-writes them — no leading or trailing zero (`3.`, `.1`, `-.5`, `100.`),
-`.0000001` for `1e-7`, `1e21` for `1e21`. A compound procedure is written in
-MIT's form, `#[compound-procedure <id> <name>]` with the machine's own id; a
-primitive as `#[compiled-procedure <name>]`, which is not MIT's text: MIT's
-names an address.
+`write` prints a value the way MIT Scheme 12.1 prints it, within the stated
+limits below, because the corpus's value lines are checked against MIT Scheme.
+The exact rules — numbers, strings and their escapes, lists and their tails —
+are [`write-value.ts`](./write-value.ts)'s. A compound procedure is written as
+its machine describes it: the shelf knows no machine, and the form of the
+description is the machine's.
 
 ## Stated limits
 
 - No rationals, characters or vectors: the reader refuses their syntax, and the
   shelf has no values for them.
-- `eq?` on two numbers or two strings is not modelled on any implementation's
-  answer; it is exact on symbols, booleans, the empty list and pairs.
+- `eq?` is exact on symbols, booleans, the empty list, the unspecified value,
+  pairs and primitives. Two exact integers of one value are `eq?` here; MIT
+  answers so only for small ones. Two reals or strings are `eq?` only as one
+  value object, as MIT tells them apart by allocation.
+- Where a call holds two errors, its failure's kind can differ from MIT's; where
+  `*` meets an exact 0 before a non-number the outcome differs (`(* 0 'a)` is
+  `0` in MIT, `wrong-type` here); `remainder` by zero is `division-by-zero`,
+  where MIT reports a range error.
+- A primitive is written `#[compiled-procedure <name>]`; MIT's text names an
+  address.
+- An inexact real is written with JavaScript's shortest digits, where MIT's
+  differ for about one double in 280 and for subnormals; NaN is written
+  `+nan.0`, whatever its sign.
+- MIT escapes some non-printing characters in a string that the printer writes
+  as they are: unassigned, private-use and format characters.
 - The printer does not detect a circular structure.
 - MIT folds a symbol to lower case under `--eval` (`'Foo` is written `foo`); the
   printer writes the reader's text. No corpus program quotes a mixed-case
@@ -97,7 +110,8 @@ names an address.
 - **primitive** — a procedure the shelf supplies, named by its binding.
 - **failure** — why a primitive could not answer: wrong arity, a wrong type, a
   division by zero, or an exact rational.
-- **write** — the printed form of a value, as MIT Scheme's `write` gives it.
+- **write** — the printed form of a value, as MIT Scheme's `write` gives it,
+  within the stated limits.
 
 ## Navigation
 

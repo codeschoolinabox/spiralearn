@@ -57,13 +57,21 @@ A program is a sequence of top-level forms, run in order. Each one becomes the
   time it is reached; a name a top-level `define` bound; a primitive the
   language supplies. The special-form keywords — `define`, `lambda`, `if`,
   `cond`, `else`, `and`, `or`, `let`, `begin`, `quote`, `set!`, `delay`,
-  `cons-stream` — are reserved and cannot be rebound.
+  `cons-stream` — are reserved and cannot be rebound. The keywords of the forms
+  it has no rule for (below) are ordinary names, except at the head of a list
+  where an expression is expected ([`to-term.ts`](./to-term.ts)'s **Keywords.**
+  paragraph).
+- **Shapes are checked when a form is taken up** ([`to-term.ts`](./to-term.ts)):
+  a misshapen form is a `syntax` failure when it is taken up, before any of its
+  own steps, and a `define` is allowed only at top level and directly in a body.
 - **`apply`** becomes the combination it describes: `(apply f (list 1 2))`
   becomes `(f 1 2)`, its operator the procedure value.
 - **A special form it has no rule for** — `let*`, a named `let`, `case`, `do`,
-  `when`, `unless`, `letrec`, quasiquotation and the rest of R7RS's derived
-  forms — is not run: the evaluator does not offer itself for a program that
-  uses one.
+  `when`, `unless`, `letrec`, quasiquotation and the rest of the list
+  [`find-unsupported-form.ts`](./find-unsupported-form.ts) gives — is not run:
+  the evaluator does not offer itself for a program that uses one, and a list
+  headed by one where an expression is expected is a `syntax` failure naming it
+  when taken up, so a bench that steps the machine directly meets it too.
 
 ## Where the model breaks
 
@@ -80,6 +88,21 @@ environment model's (§3.2.4), so it breaks there too. `set!`, `delay` and
 `set-car!` and `set-cdr!` when the primitive is applied, however the operator
 was spelled; `force` when it is applied and the program has not defined it. A
 program defining its own `force` calls its own, and nothing breaks.
+
+## Stated limits
+
+- Some valid Scheme the machine has no rule for is refused when taken up, as a
+  `syntax` failure whose message says what the machine lacks: rest parameters
+  (`(lambda args …)`, `(lambda (x . rest) …)`), a `cond` clause with `=>`, a
+  `define` inside `begin`, `(define x)` with no value, `()` as an expression and
+  `(begin)`. MIT accepts each.
+- Keywords are matched case-exact; MIT folds identifier case, so `(WHEN #t 1)`
+  runs under MIT and fails here.
+- A name a body uses before that body's own `define` of it is not substituted:
+  the body's definitions scope over all of it. The name is looked up when the
+  step reaches it — the global of that name, or an `unbound-name` error that
+  ends the run before the `define` would break it. MIT's answer differs by
+  program.
 
 ## Glossary
 

@@ -49,7 +49,11 @@ substituted away by the time it is reached; a name a top-level `define` bound; a
 primitive the language supplies. The special-form keywords — `define`, `lambda`,
 `if`, `cond`, `else`, `and`, `or`, `let`, `begin`, `quote`, `set!`, `delay`,
 `cons-stream` — are reserved: a program cannot rebind them, so a form headed by
-one is always that form.
+one is always that form. The keywords of the forms the machine has no rule for
+(`when`, `case`, `let*` …) are ordinary names, except at the head of a list
+where an expression is expected
+([`../../lib/substituting/to-term.ts`](../../lib/substituting/to-term.ts)'s
+**Keywords.** paragraph).
 
 What the state does not hold is as much a part of the model: no environment, and
 no binding that can change.
@@ -120,23 +124,24 @@ A quotation becomes the value it denotes: `'(1 2)` → the list `(1 2)`.
 #### `rewrite.if`
 
 An `if` whose predicate is a value becomes its consequent, or its alternative
-when the predicate is `#f`.
+when the predicate is `#f` — the unspecified value when it has none.
 
 #### `rewrite.cond`
 
 A `cond` whose first clause's test is a value becomes that clause's body when
-the test is true, or the `cond` of the remaining clauses when it is `#f`; an
-`else` clause becomes its body.
+the test is true — the test's value when the clause has no body — or the `cond`
+of the remaining clauses when it is `#f`; an `else` clause becomes its body; a
+`cond` with no clause left becomes the unspecified value.
 
 #### `rewrite.and`
 
 An `and` whose first operand is a value becomes `#f` when it is `#f`, or the
-`and` of the rest; an `and` of one operand becomes it.
+`and` of the rest; an `and` of one operand becomes it, and `(and)` becomes `#t`.
 
 #### `rewrite.or`
 
 An `or` whose first operand is a value becomes it when it is not `#f`, or the
-`or` of the rest; an `or` of one operand becomes it.
+`or` of the rest; an `or` of one operand becomes it, and `(or)` becomes `#f`.
 
 #### `rewrite.let`
 
@@ -182,8 +187,10 @@ error: the program may be correct Scheme, and the environment model runs it.
 
 The program cannot go on: a name with no binding, a value applied that is not a
 procedure, the wrong number of arguments, a primitive given the wrong type, a
-division by zero, an exact division that does not come out even, a form that is
-not an expression. Carries the failure and where it happened.
+division by zero, an exact division that does not come out even, or a top-level
+form whose shape the machine refuses when it is taken up — one that is not an
+expression, or valid Scheme it has no rule for, its message saying which.
+Carries the failure and where it happened.
 
 ## What the machine never does
 

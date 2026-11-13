@@ -155,7 +155,7 @@ describe('findUnsupportedForm', () => {
 		});
 	});
 
-	describe('interfaces — keywords are reserved', () => {
+	describe('interfaces — a list headed by a keyword counts even where the program binds it (stated limit)', () => {
 		it('a program defining when still uses it', () => {
 			expect(
 				findUnsupportedForm(datumsOf('(define (when p x) x) (when #t 1)')),

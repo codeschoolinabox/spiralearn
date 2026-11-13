@@ -18,7 +18,11 @@ type LambdaProcedure = {
 
 	readonly parameters: readonly string[];
 
-	/** The parameter a dotted lambda list collects the remaining arguments in. */
+	/**
+	 * The parameter a dotted lambda list would collect the remaining arguments
+	 * in. Always `null`: rest parameters are refused when a form is taken up
+	 * (`../to-term.ts`).
+	 */
 	readonly rest: string | null;
 
 	/** One term or more, evaluated in order; the last one's value is the call's. */

@@ -13,7 +13,8 @@ One machine step, from a state to a step outcome and the next state:
    top-level datum is taken. Input: the state. Output: the program's end; or a
    form whose expression is now current; or, for a procedure definition, its
    binding at once; or a model break, for a second definition of a global name;
-   or a failure, for a datum that is not an expression.
+   or a failure, for a datum that is not an expression or a shape the machine
+   has no rule for.
 2. **Find the redex** (sync, pure) — the current expression is searched in
    applicative order for the next sub-term to rewrite. Input: the expression.
    Output: the redex's path, or none when the expression is a value.
@@ -34,7 +35,7 @@ flowchart TD
   S -->|take the next form · pure| E["current expression"]
   S -->|a procedure definition · bound at once| B["binding"]
   B --> S
-  S -->|a datum that is not an expression| F
+  S -->|a datum that is not an expression, or a shape with no rule| F
   S -->|a second define of a global name| MB
   S -->|no form left| DONE["program done"]
   E -->|find the redex · applicative order| R{"redex found?"}

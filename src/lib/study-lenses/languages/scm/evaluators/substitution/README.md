@@ -37,7 +37,11 @@ its own forms — `define`, `lambda`, `if`, `cond`, `and`, `or`, `let`, `begin`,
 `quote` — and the forms where the model breaks. `applicability` is false for a
 program using any other — `let*`, a named `let`, `case`, `do`, `when`, `unless`,
 `letrec`, quasiquotation — because the machine has no rule for it, and running
-it would blame the learner for what the machine lacks.
+it would blame the learner for what the machine lacks. A few shapes of valid
+Scheme the machine also has no rule for — rest parameters, a `=>` clause, a
+`define` inside `begin`, `(define x)`, `()` unquoted and `(begin)` — are refused
+when taken up, as an `error` whose message says what the machine lacks
+([`../../lib/substituting/README.md` § Stated limits](../../lib/substituting/README.md#stated-limits)).
 
 A program using a form the model cannot describe is applicable: the model can
 describe it up to that form, and a run shows how far that is. A program that
@@ -86,6 +90,10 @@ about it. The gates are the machine twin's moments, one for one.
 - Each step costs time in the size of the current expression.
 - Exact rationals are not modelled: an exact division that does not come out
   even ends the run with an error saying so.
+- `applicability` over-refuses: a list headed by the keyword of a form the
+  machine has no rule for counts as a use wherever it sits, even as a binding or
+  a parameter list the machine could run, such as `(let ((do 1)) do)`
+  ([`../../lib/substituting/find-unsupported-form.ts`](../../lib/substituting/find-unsupported-form.ts)).
 - The result holds every emitted event: a run near the default step cap with
   every gate on holds about a million events.
 

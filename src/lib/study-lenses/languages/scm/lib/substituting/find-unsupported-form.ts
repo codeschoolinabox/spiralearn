@@ -22,9 +22,10 @@ import type { Datum, DatumSequence } from '../reading/types.js';
  *   `(when)` is not a list here.
  * - **A use** is a list headed by one of the keywords — its first element the
  *   keyword's symbol — wherever it sits outside a quotation: a parameter list,
- *   a `define` header, a binding list and a `cond` clause count too. Keywords
- *   are reserved ([`README.md` § How it runs a program](./README.md#how-it-runs-a-program)),
- *   so a program that defines `when` still uses a form the machine cannot run.
+ *   a `define` header, a binding list and a `cond` clause count too, even where
+ *   the program binds that name. Stated limit: these keywords are ordinary names
+ *   elsewhere ([`to-term.ts`](./to-term.ts) § Keywords), so the evaluator
+ *   declines some programs the machine could run, such as `(let ((do 1)) do)`.
  *   A keyword that is not a list's head — `(f when)` — is a name, not a use.
  * - **A quotation is data**: the elements after the head of a list headed by
  *   `quote` (and so inside `'d`, which the reader reads as `(quote d)`) are not

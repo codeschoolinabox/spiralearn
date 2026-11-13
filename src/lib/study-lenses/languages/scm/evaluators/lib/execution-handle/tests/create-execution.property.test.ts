@@ -29,7 +29,7 @@ function countingSource(): ResultOnlySource<string> & {
 	};
 }
 
-describe.skip('createExecution — properties', () => {
+describe('createExecution — properties', () => {
 	it('any number of cancels before a touch never starts the source', () => {
 		fc.assert(
 			fc.property(fc.integer({ min: 1, max: 10 }), (cancels) => {

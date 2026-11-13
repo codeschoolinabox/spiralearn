@@ -84,7 +84,7 @@ function createResultOnlySource(
 	};
 }
 
-describe.skip('batch consumption (await)', () => {
+describe('batch consumption (await)', () => {
 	it('resolves to the source result', async () => {
 		const result = { ok: true, events: ['a', 'b'] };
 		const execution = createExecution(
@@ -118,7 +118,7 @@ describe.skip('batch consumption (await)', () => {
 	});
 });
 
-describe.skip('step-through (for await)', () => {
+describe('step-through (for await)', () => {
 	it('yields all events from the source', async () => {
 		const execution = createExecution(
 			createStreamingSource(['a', 'b', 'c'], { ok: true, events: [] }),
@@ -171,7 +171,7 @@ describe.skip('step-through (for await)', () => {
 	});
 });
 
-describe.skip('PromiseLike (.then)', () => {
+describe('PromiseLike (.then)', () => {
 	it('.then() resolves to the same value as await', async () => {
 		const result = { ok: true, events: ['a'] };
 		const execution = createExecution(createStreamingSource(['a'], result));
@@ -199,7 +199,7 @@ describe.skip('PromiseLike (.then)', () => {
 	});
 });
 
-describe.skip('.result property', () => {
+describe('.result property', () => {
 	it('.result is a Promise', () => {
 		const execution = createExecution(
 			createStreamingSource([], { ok: true, events: [] }),
@@ -256,7 +256,7 @@ describe.skip('.result property', () => {
 	});
 });
 
-describe.skip('cancel', () => {
+describe('cancel', () => {
 	it('.cancel() is idempotent', () => {
 		const execution = createExecution(
 			createStreamingSource(['a'], { ok: true, events: ['a'] }),
@@ -365,7 +365,7 @@ describe.skip('cancel', () => {
 	});
 });
 
-describe.skip('edge cases', () => {
+describe('edge cases', () => {
 	it('an immediate-end stream resolves correctly', async () => {
 		const execution = createExecution(
 			createStreamingSource([], { ok: true, events: [] }),
@@ -388,7 +388,7 @@ describe.skip('edge cases', () => {
 	});
 });
 
-describe.skip('the mode latch', () => {
+describe('the mode latch', () => {
 	it('Symbol.asyncIterator answers the same iterator for the handle’s life', () => {
 		const execution = createExecution(
 			createStreamingSource(['a'], { ok: true, events: ['a'] }),
@@ -505,7 +505,7 @@ describe.skip('the mode latch', () => {
 	});
 });
 
-describe.skip('the laws the quarry never had', () => {
+describe('the laws the quarry never had', () => {
 	it('construction calls nothing on the source', () => {
 		const source = createStreamingSource(['a'], { ok: true, events: ['a'] });
 
@@ -1240,7 +1240,100 @@ describe.skip('the laws the quarry never had', () => {
 	});
 });
 
-describe.skip('compile probes (live)', () => {
+describe('settle idempotence and disposal', () => {
+	it('the first settle wins: a start throw beats a later fulfilled result', async () => {
+		let disposals = 0;
+		const source = createStreamingSource([], { ok: true, events: [] });
+		const throwingStart = {
+			...source,
+			result: Promise.resolve({ ok: true, events: ['late'] }),
+			start(): void {
+				throw new Error('start broke');
+			},
+			events: {
+				next: () => Promise.resolve({ value: undefined, done: true as const }),
+				return(): Promise<IteratorResult<string>> {
+					disposals += 1;
+					return Promise.resolve({ value: undefined, done: true });
+				},
+			},
+		};
+		const execution = createExecution(throwingStart);
+
+		expect(await execution.result).toBe(DEFECT);
+		await Promise.resolve();
+		expect(disposals).toBe(1);
+	});
+
+	it('a synchronously throwing events.return never reaches the settle', async () => {
+		const source = createStreamingSource([], { ok: true, events: [] });
+		const throwingReturn = {
+			...source,
+			result: Promise.resolve({ ok: true, events: ['fine'] }),
+			events: {
+				next: () => Promise.resolve({ value: undefined, done: true as const }),
+				return(): Promise<IteratorResult<string>> {
+					throw new Error('return broke');
+				},
+			},
+		};
+		const execution = createExecution(throwingReturn);
+
+		expect(await execution.result).toEqual({ ok: true, events: ['fine'] });
+	});
+});
+
+describe('installed members', () => {
+	it('a streaming handle installs a non-enumerable asyncIterator', () => {
+		const source = createStreamingSource([], { ok: true, events: [] });
+
+		const execution = createExecution(source);
+
+		expect(
+			Object.getOwnPropertyDescriptor(execution, Symbol.asyncIterator),
+		).toMatchObject({ enumerable: false });
+	});
+
+	it('a result-only handle installs no asyncIterator', () => {
+		const execution = createExecution(
+			createResultOnlySource({ ok: true, events: [] }),
+		);
+
+		expect(Symbol.asyncIterator in execution).toBe(false);
+	});
+
+	it('result is an enumerable getter member', () => {
+		const execution = createExecution(
+			createResultOnlySource({ ok: true, events: [] }),
+		);
+
+		expect(Object.getOwnPropertyDescriptor(execution, 'result')).toMatchObject({
+			enumerable: true,
+			get: expect.any(Function),
+		});
+	});
+
+	it('the iterator return answers a done step with an undefined value', async () => {
+		const source = createStreamingSource(['a'], { ok: true, events: [] });
+		const execution = createExecution(source);
+
+		const step = await execution[Symbol.asyncIterator]().return?.();
+
+		expect(step).toStrictEqual({ value: undefined, done: true });
+	});
+
+	it('a second cancel before ignition never calls stop on the source', () => {
+		const source = createStreamingSource([], { ok: true, events: [] });
+		const execution = createExecution(source);
+
+		execution.cancel();
+		execution.cancel();
+
+		expect(source.stopCalls()).toBe(0);
+	});
+});
+
+describe('compile probes (live)', () => {
 	it('rejects a colliding result extra', () => {
 		const source = createStreamingSource([], { ok: true, events: [] });
 		function collides(): void {

@@ -1,7 +1,11 @@
 ;; Square roots by Newton's method — SICP §1.1.7
-;; verbatim from SICP §1.1.7, with square from §1.1.4; its value is a float, so it
-;; carries no value line
+;; verbatim from SICP §1.1.7, with square from §1.1.4 and abs from §1.1.6; its value
+;; is a float, so it carries no value line
 (define (square x) (* x x))
+(define (abs x)
+  (cond ((> x 0) x)
+        ((= x 0) 0)
+        ((< x 0) (- x))))
 (define (sqrt-iter guess x)
   (if (good-enough? guess x)
       guess

@@ -17,9 +17,9 @@ stage by stage, and each one names the section it follows.
 scheming/
   README.md           this file
   l0-arithmetic/      numbers, + - * /, comparison, nested combinations (SICP §1.1.1–1.1.3)
-  l1-procedures/      define, lambda, if, cond, and/or, let, recursion (§1.1.4–1.3)
+  l1-procedures/      define, lambda, if, cond, and/or, let, recursion, internal define (§1.1.4–1.3)
   l2-data/            cons/car/cdr, quote, symbols, null?/pair?/eq?, list operations (ch. 2)
-  l3-state/           set!, set-car!/set-cdr!, begin, internal define (§3.1–3.3)
+  l3-state/           set!, set-car!/set-cdr!, begin, a body of several expressions (§3.1–3.3)
   l4-streams/         delay/force, cons-stream, stream operations (§3.5)
   l5-metacircular/    eval and apply as procedures, programs as data (§4.1)
 ```
@@ -27,15 +27,15 @@ scheming/
 **A program's directory is its level**: the lowest level whose forms the program
 needs, the levels being cumulative. The directory is the only tag — no header
 repeats it — so a program that moves level is moved, not edited. The six levels
-and their forms above are a draft ladder; where the settled ladder differs, the
-programs move with it.
+and their forms above follow the settled ladder.
 
 ## The rules every program keeps
 
 - **Only forms its level admits**, its own and every level's below it. The rows
-  above name forms, not every primitive procedure: programs at L1 and above also
-  use `abs`, `not`, `remainder`, `cadr` and the like, and the settled ladder
-  says which level admits each.
+  above name forms, not every primitive procedure; the ladder places `not`, `>=`
+  and `remainder` at L1, and the `cadr` family and `list` at L2. `abs` is not a
+  primitive: a program that uses it defines it. A body of several expressions is
+  an L3 form, like `begin`; internal defines followed by one expression are not.
 - **What lifts a program to L4 or L5.** An L4 program uses `delay` and `force`,
   or `cons-stream`. An L5 program calls `apply` (or `eval`) — a call a level can
   see in the source; the forms of a small metacircular evaluator are otherwise

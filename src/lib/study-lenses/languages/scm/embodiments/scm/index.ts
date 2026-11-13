@@ -68,22 +68,51 @@ function isSchemeSnippet(snippet: Snippet): boolean {
 }
 
 /**
- * The program's embodiment: its skim, frozen, with no barring edge.
+ * The program's embodiment: its tokens, read, skim and expansion, frozen, with
+ * the one barring edge their failures set.
  *
  * @remarks
- * Returns, directly — never a promise —
- * `{ barringEdge: null, facts: { module: 'scm', skim } }`, where `skim` is the
- * skimmer's result for the snippet's source exactly as written, handed on
- * unchanged: nothing here walks, copies or re-freezes it, so its spans keep
- * their missing prototype and a program of any depth the skimmer reads
- * builds. The envelope and the facts are each frozen here, shallowly; the skim
- * arrives frozen to the bottom. It reads the source alone — never `lang`,
- * never `goal`, whether present or not — and neither freezes nor changes the
- * snippet, so the same source builds an equal embodiment. A source the skimmer
- * cannot read whole still builds: its failures are in the skim. It never
- * throws on a string source within the skimmer's limits (README § Stated
- * limits); a source that is not a string is outside the type, and the
- * skimmer's `TypeError` for it is not caught.
+ * Returns, directly — never a promise — `{ barringEdge, facts }`, where
+ * `facts` is `{ module: 'scm', tokens, read, skim, expansion }`, each stage
+ * over the snippet's source exactly as written:
+ *
+ * - `tokens` is `scan(source)`, called first; `read` is `read(source)`; `skim`
+ *   is `skim(source)`; `expansion` is `expand(skim)` when `read.ok`, and
+ *   `null` when the read refused — the expander never runs then.
+ * - `read`, `skim` and `expansion` are their modules' results handed on
+ *   unchanged: nothing here walks, copies or re-freezes them, so the spans keep
+ *   their missing prototype. Each equals what its module returns for the same
+ *   source.
+ * - `tokens` is frozen here, to the depth its type fixes and no deeper: the
+ *   result, its `tokens` and `failures` arrays, every token and failure, each
+ *   one's span, and the span's two positions. The token sequence is as long
+ *   as the source makes it; the depth is not.
+ *
+ * The barring edge, read off the stages, at most one, the earliest that
+ * applies:
+ *
+ * - the scan recorded a failure → `{ from: 'read', cause }`, the cause built
+ *   from the scan's first failure, `stage: 'scan'`, framing
+ *   `'something here is not a word Scheme knows'`;
+ * - otherwise the read refused → `{ from: 'expansion', cause }`, the cause
+ *   built from the read's first failure (`read.failures[0]`, in the read's
+ *   own order: span start, then span end, lexing's before building's),
+ *   `stage: 'read'`, framing `'the pieces do not fit together here'`;
+ * - otherwise → `null`, whatever the expansion holds: its flags and any
+ *   refusal render in the expansion phase, the last, and bar nothing.
+ *
+ * A cause is `{ stage, framing, message, offset, position }`: `message` is the
+ * failure's `cause` id verbatim, `offset` its span's `start` in UTF-16 code
+ * units, and `position` a fresh `{ line, column }` copied from the span's
+ * `startPosition` — never that object itself. The edge, its cause and the
+ * position are frozen here, as are the facts and the envelope.
+ *
+ * It reads the source alone — never `lang`, never `goal`, whether present or
+ * not — and neither freezes nor changes the snippet, so the same source builds
+ * an equal embodiment. It never throws on a string source within the
+ * skimmer's and the expander's stack limits (README § Stated limits); a source
+ * that is not a string is outside the type, and the scanner's `TypeError` for
+ * it is not caught.
  */
 function buildSchemeEmbodiment(
 	snippet: ResolvedSnippet,

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import hasMachineVocabulary from '../../../../../orchestrate/has-machine-vocabulary.js';
+import expand from '../../../lib/expanding/expand.js';
+import scan from '../../../lib/lib/lexing/scan.js';
+import read from '../../../lib/reading/read.js';
 import samples from '../../../lib/shapes/samples.js';
 import skim from '../../../lib/skimming/skim.js';
 import schemeModule from '../index.js';
@@ -17,8 +21,7 @@ describe('schemeModule', () => {
 			expect(schemeModule.label).toBe('Scheme');
 		});
 
-		// Skipped: a test the delta changed, brought live with the build slice.
-		it.skip('publishes three phases, in dependency order', () => {
+		it('publishes three phases, in dependency order', () => {
 			expect(schemeModule.phases).toEqual([
 				{ name: 'tokens', label: 'Tokens · the words', shortLabel: 'Tokens' },
 				{ name: 'read', label: 'Pairs · the structure', shortLabel: 'Pairs' },
@@ -96,13 +99,18 @@ describe('schemeModule', () => {
 	});
 
 	describe('build', () => {
-		it.each(samples.map(({ label, source }) => [label, source]))(
-			'%s: the facts hold the skim of the source',
+		// Skipped: rewritten by the build slice; the worker brings it live.
+		it.skip.each(samples.map(({ label, source }) => [label, source]))(
+			'%s: the facts hold each stage of the source',
 			async (_label, source) => {
-				const embodiment = await schemeModule.build(resolved(source));
-				expect(embodiment).toEqual({
-					barringEdge: null,
-					facts: { module: 'scm', skim: skim(source) },
+				const { facts } = await schemeModule.build(resolved(source));
+				const reading = read(source);
+				expect(facts).toEqual({
+					module: 'scm',
+					tokens: scan(source),
+					read: reading,
+					skim: skim(source),
+					expansion: reading.ok ? expand(skim(source)) : null,
 				});
 			},
 		);
@@ -119,9 +127,19 @@ describe('schemeModule', () => {
 			expect(facts.skim.ok).toBe(false);
 		});
 
-		it('carries no barring edge, even for a broken source', async () => {
+		// Skipped: rewritten by the build slice; the worker brings it live.
+		it.skip('bars from expansion for a source the read refuses', async () => {
 			const { barringEdge } = await schemeModule.build(resolved(')))'));
-			expect(barringEdge).toBe(null);
+			expect(barringEdge).toEqual({
+				from: 'expansion',
+				cause: {
+					stage: 'read',
+					framing: 'the pieces do not fit together here',
+					message: 'unexpected-close',
+					offset: 0,
+					position: { line: 1, column: 0 },
+				},
+			});
 		});
 
 		it('freezes the envelope', async () => {
@@ -168,14 +186,16 @@ describe('schemeModule', () => {
 			).toBe(true);
 		});
 
-		it('does not catch the skimmer’s throw for a source that is not a string', () => {
-			expect(() =>
+		// Skipped: rewritten by the build slice; the worker brings it live.
+		it.skip('does not catch the scanner’s throw for a source that is not a string', () => {
+			const build = () =>
 				schemeModule.build({
 					source: 42 as unknown as string,
 					lang: 'scm',
 					goal: undefined,
-				}),
-			).toThrow(TypeError);
+				});
+			expect(build).toThrow(TypeError);
+			expect(build).toThrow(/^scan: /);
 		});
 
 		it('hands on the spans frozen', async () => {
@@ -225,6 +245,235 @@ describe('schemeModule', () => {
 				goal: 'module',
 			});
 			expect(other).toEqual(await schemeModule.build(resolved('(a)')));
+		});
+	});
+
+	// Skipped: the build slice's rules; the worker brings them live.
+	describe.skip('build — the stages and the barring edge', () => {
+		const SCAN_FRAMING = 'something here is not a word Scheme knows';
+		const READ_FRAMING = 'the pieces do not fit together here';
+
+		it.each([['(a)'], [''], ['(let)'], ['(define (square x) (* x x))']])(
+			'%j: no barring edge',
+			async (source) => {
+				const { barringEdge } = await schemeModule.build(resolved(source));
+				expect(barringEdge).toBe(null);
+			},
+		);
+
+		it.each([
+			['"a', 'unterminated-string', 0],
+			[String.raw`"a\q"`, 'invalid-escape', 2],
+			['#| x', 'unterminated-block-comment', 0],
+			['1/3', 'unreadable-token', 0],
+			[String.raw`#\a`, 'unreadable-token', 0],
+		])(
+			'%j: a scan failure bars from read, cause %s at %d',
+			async (source, message, offset) => {
+				const { barringEdge } = await schemeModule.build(resolved(source));
+				expect(barringEdge).toEqual({
+					from: 'read',
+					cause: {
+						stage: 'scan',
+						framing: SCAN_FRAMING,
+						message,
+						offset,
+						position: { line: 1, column: offset },
+					},
+				});
+			},
+		);
+
+		it.each([
+			['(', 'unclosed-list', 0],
+			[')', 'unexpected-close', 0],
+			['(]', 'delimiter-mismatch', 1],
+			["'", 'dangling-prefix', 0],
+			['#;', 'dangling-prefix', 0],
+			['(a . b c)', 'misplaced-dot', 3],
+		])(
+			'%j: a read refusal bars from expansion, cause %s at %d',
+			async (source, message, offset) => {
+				const { barringEdge } = await schemeModule.build(resolved(source));
+				expect(barringEdge).toEqual({
+					from: 'expansion',
+					cause: {
+						stage: 'read',
+						framing: READ_FRAMING,
+						message,
+						offset,
+						position: { line: 1, column: offset },
+					},
+				});
+			},
+		);
+
+		it('takes the scan failure over the read refusal it also causes', async () => {
+			const { barringEdge, facts } = await schemeModule.build(
+				resolved('(a "x'),
+			);
+			expect(barringEdge?.from).toBe('read');
+			expect(barringEdge?.cause.message).toBe('unterminated-string');
+			expect(barringEdge?.cause.offset).toBe(3);
+			expect(facts.read?.ok).toBe(false);
+		});
+
+		it('places the cause on the failure’s own line', async () => {
+			const { barringEdge } = await schemeModule.build(resolved('a\n)'));
+			expect(barringEdge?.cause.position).toEqual({ line: 2, column: 0 });
+		});
+
+		it('places a scan failure on its own line', async () => {
+			const { barringEdge } = await schemeModule.build(resolved('a\n"b'));
+			expect(barringEdge).toEqual({
+				from: 'read',
+				cause: {
+					stage: 'scan',
+					framing: SCAN_FRAMING,
+					message: 'unterminated-string',
+					offset: 2,
+					position: { line: 2, column: 0 },
+				},
+			});
+		});
+
+		it('counts the offset in UTF-16 code units', async () => {
+			const { barringEdge } = await schemeModule.build(resolved('😀 )'));
+			expect(barringEdge?.cause.offset).toBe(3);
+			expect(barringEdge?.cause.position).toEqual({ line: 1, column: 3 });
+		});
+
+		it('copies a scan failure’s position rather than handing on the span’s own', async () => {
+			const { barringEdge, facts } = await schemeModule.build(resolved('"a'));
+			expect(barringEdge?.cause.position).toEqual({ line: 1, column: 0 });
+			expect(barringEdge?.cause.position).not.toBe(
+				facts.tokens?.failures[0]?.span.startPosition,
+			);
+		});
+
+		it('copies the position rather than handing on the span’s own', async () => {
+			const { barringEdge, facts } = await schemeModule.build(resolved(')'));
+			expect(barringEdge?.cause.position).not.toBe(
+				facts.read?.ok === false
+					? facts.read.failures[0].span.startPosition
+					: undefined,
+			);
+		});
+
+		it('names only a published phase as the edge', async () => {
+			const names = schemeModule.phases.map((phase) => phase.name);
+			for (const source of ['(', '"a', ')', '1/3']) {
+				const { barringEdge } = await schemeModule.build(resolved(source));
+				expect(names).toContain(barringEdge?.from);
+			}
+		});
+
+		it('expands only a program the read accepts', async () => {
+			const refused = await schemeModule.build(resolved('(a . b c)'));
+			const accepted = await schemeModule.build(resolved('(let ((x 1)) x)'));
+			expect(refused.facts.expansion).toBe(null);
+			expect(accepted.facts.expansion).toEqual(expand(skim('(let ((x 1)) x)')));
+		});
+
+		it('sets no edge for an expansion that flags a form', async () => {
+			const { barringEdge, facts } = await schemeModule.build(
+				resolved('(let)'),
+			);
+			const flags = facts.expansion?.ok === true ? facts.expansion.flags : [];
+			expect(flags).toHaveLength(1);
+			expect(barringEdge).toBe(null);
+		});
+
+		it('builds a balanced nest a thousand deep with its expansion', async () => {
+			const source = '('.repeat(1000) + ')'.repeat(1000);
+			const { facts } = await schemeModule.build(resolved(source));
+			expect(facts.expansion?.ok).toBe(true);
+		});
+
+		it('freezes the tokens to the depth their type fixes', async () => {
+			const { facts } = await schemeModule.build(resolved('(a "x'));
+			const { tokens } = facts;
+			expect(tokens).toBeDefined();
+			if (tokens === undefined) return;
+			const [token] = tokens.tokens;
+			const [failure] = tokens.failures;
+			expect(
+				[
+					tokens,
+					tokens.tokens,
+					tokens.failures,
+					token,
+					token?.span,
+					token?.span.startPosition,
+					token?.span.endPosition,
+					failure,
+					failure?.span,
+					failure?.span.startPosition,
+					failure?.span.endPosition,
+				].every((value) => Object.isFrozen(value)),
+			).toBe(true);
+		});
+
+		it('freezes the edge, its cause and its position', async () => {
+			const { barringEdge } = await schemeModule.build(resolved(')'));
+			expect(barringEdge).not.toBe(null);
+			expect(
+				[barringEdge, barringEdge?.cause, barringEdge?.cause.position].every(
+					(value) => Object.isFrozen(value),
+				),
+			).toBe(true);
+		});
+
+		it('hands on the read, the skim and the expansion frozen', async () => {
+			const { facts } = await schemeModule.build(resolved('(a (b))'));
+			expect(facts.read).toBeDefined();
+			expect(facts.expansion).toBeDefined();
+			expect(
+				[facts.read, facts.skim, facts.expansion].every((value) =>
+					Object.isFrozen(value),
+				),
+			).toBe(true);
+		});
+
+		it('keeps the read’s spans without a prototype', async () => {
+			const { facts } = await schemeModule.build(resolved('(a b)'));
+			expect(facts.read?.ok).toBe(true);
+			expect(
+				facts.read?.ok === true && Object.getPrototypeOf(facts.read.byPath),
+			).toBe(null);
+		});
+
+		it('reaches no Map or Set', async () => {
+			const refused = await schemeModule.build(resolved('(a "x'));
+			const accepted = await schemeModule.build(resolved('(let ((x 1)) x)'));
+			const seen: unknown[] = [];
+			const walk = (value: unknown, depth: number): void => {
+				if (depth > 12 || typeof value !== 'object' || value === null) return;
+				seen.push(value);
+				for (const child of Object.values(value)) walk(child, depth + 1);
+			};
+			walk({ refused, accepted }, 0);
+			expect(
+				seen.some((value) => value instanceof Map || value instanceof Set),
+			).toBe(false);
+		});
+
+		it('frames each stage in learner copy', async () => {
+			const framings = await Promise.all(
+				['"a', ')'].map(async (source) => {
+					const { barringEdge } = await schemeModule.build(resolved(source));
+					return barringEdge?.cause.framing ?? '';
+				}),
+			);
+			expect(framings).toEqual([SCAN_FRAMING, READ_FRAMING]);
+			const copy = [
+				...framings,
+				...schemeModule.phases.flatMap((phase) => [
+					phase.label,
+					phase.shortLabel,
+				]),
+			];
+			expect(copy.some((text) => hasMachineVocabulary(text))).toBe(false);
 		});
 	});
 

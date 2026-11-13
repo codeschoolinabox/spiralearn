@@ -21,6 +21,20 @@ describe('isCorpusPath', () => {
 		expect(isCorpusPath(path)).toBe(true);
 	});
 
+	it.each([
+		'.claude/worktrees/x/AGENTS.md',
+		'.claude/worktrees/x/.claude/skills/a/SKILL.md',
+	])('rejects markdown inside an excluded tree: %s', (path) => {
+		expect(isCorpusPath(path)).toBe(false);
+	});
+
+	it.each(['.claude/skills/worktrees/x.md', '.claude/worktreesfoo.md'])(
+		'accepts dot-claude markdown that only names worktrees: %s',
+		(path) => {
+			expect(isCorpusPath(path)).toBe(true);
+		},
+	);
+
 	it.each(['scripts/README.md', 'scripts/DOCS.md'])(
 		'accepts scripts markdown: %s',
 		(path) => {

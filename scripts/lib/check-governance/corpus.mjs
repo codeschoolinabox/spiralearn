@@ -1,16 +1,19 @@
+import isExcludedTree from './excluded-tree.mjs';
 import globMatch from './glob-match.mjs';
 
 /**
  * The corpus classifier (scripts/README.md § Ubiquitous language): every
  * root `*.md` plus the infrastructure globs, MINUS a deny-list in which
- * every entry carries its reason. Pure classification only — the thin entry
- * owns the filesystem walk and the fail-closed checks.
+ * every entry carries its reason and MINUS the excluded trees
+ * (excluded-tree.mjs). Pure classification only — the thin entry owns the
+ * filesystem walk and the fail-closed checks.
  *
  * @param {string} path Repo-relative path.
  * @returns {boolean}
  */
 export default function isCorpusPath(path) {
 	if (DENY_LIST.some((denied) => denied.path === path)) return false;
+	if (isExcludedTree(path)) return false;
 	if (!path.endsWith('.md')) return false;
 	if (!path.includes('/')) return true;
 	return CORPUS_GLOBS.some((glob) => globMatch(glob, path));

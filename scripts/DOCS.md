@@ -1584,6 +1584,14 @@ The diagram draws the data path only.
   of its shape — an untyped library boundary.
 - A child dump is parsed and filtered one at a time, so memory holds the child
   scripts, not the dumps.
+- The provider names itself `custom`: after `initialize`, vitest rebuilds the
+  run's `coverage.provider` from the provider's `name` and sends that to the
+  test workers, which load the stock v8 module for `v8` and this context's
+  module only for `custom` (read in vitest 2.1.9's
+  `BaseCoverageProvider._initialize` and `Vitest.initCoverageProvider`; measured
+  on a single-config run, where the stock name kept the workers from ever
+  forwarding the carrier — the workspace's own per-project config had hidden it
+  here).
 - The module the workers load stays small, and loads the provider's factory
   lazily: every coverage run executes its top level, so lines there count as
   covered whether or not a test checks them.

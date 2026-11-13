@@ -27,7 +27,11 @@ import readChildScripts from './read-child-scripts.mjs';
  * - **The instance** — a `V8CoverageProvider` (`instanceof` holds), its own
  *   `initialize` and `generateCoverage` replacing the prototype's; every other
  *   method is the stock one, and the stock `generateCoverage` calls them on
- *   the instance as before.
+ *   the instance as before. Its own `name` is `'custom'`, set before
+ *   `initialize`: vitest rebuilds the run's `coverage.provider` from the
+ *   provider's `name` after `initialize` (`resolveOptions`) and sends that to
+ *   the test workers, which load the stock module for `'v8'` and this
+ *   context's module only for `'custom'`.
  * - **`initialize(ctx)`** — runs the stock `initialize` with `ctx`, then sets
  *   the carrier (`child-coverage-carrier.mjs`) in `process.env` to the
  *   child-dump folder: `child-v8` inside the instance's

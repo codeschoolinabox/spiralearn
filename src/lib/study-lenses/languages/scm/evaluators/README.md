@@ -42,7 +42,8 @@ channels for what went wrong. It is declared here rather than imported because
 that contract's spec carries JavaScript's embodiment facts, and a language never
 imports another. What it drops is everything that belongs to JavaScript: the
 execution axis (`'function' | 'module'`), the worker boundary, the posed source
-and its positions, the creation phase of an error.
+and its positions, the creation phase of an error, and the `'fail'` outcome — no
+Scheme handle offers a mid-stream `fail()`.
 
 An evaluator is an object of three readonly function properties:
 

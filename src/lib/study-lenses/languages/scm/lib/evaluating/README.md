@@ -52,16 +52,17 @@ a machine to run what they are given. Nothing here evaluates an expression.
 
 The procedures the language supplies to every program, by family:
 
-- arithmetic: `+ - * / remainder abs`
+- arithmetic: `+ - * / remainder`
 - comparison: `= < > <= >=`
 - logic: `not`
 - pairs and lists: `cons car cdr cadr caddr cadddr list`
 - predicates: `null? pair? number? symbol? eq?`
 - mutation: `set-car! set-cdr!`
 
-A program may define a procedure of the same name, and then its own is the one
-it calls. Every name a corpus program uses without defining it is one of these,
-or a form, or `apply` or `force`.
+`abs` is not among them, as the language's levels have it: a program that uses
+`abs` defines it. A program may define a procedure of the same name as a
+primitive, and then its own is the one it calls. Every name a corpus program
+uses without defining it is one of these, or a form, or `apply` or `force`.
 
 ## The printer
 

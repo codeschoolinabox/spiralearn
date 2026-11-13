@@ -1,5 +1,7 @@
-import type { SourceSpan } from '../../lib/lib/lexing/types.js';
-import type { DatumPath } from '../../lib/reading/types.js';
+import type { DatumPath, SpansByPath } from '../../lib/reading/types.js';
+
+/** A datum's span, as the reader publishes it — the reader's own lookup, a hit. */
+type DatumSpan = Exclude<SpansByPath[DatumPath], undefined>;
 
 /**
  * The fields every event of every Scheme evaluator carries, whatever its
@@ -22,7 +24,7 @@ type EventStamp<TEvent extends string> = {
 	readonly datumPath: DatumPath | null;
 
 	/** That datum's span in the source, or `null` exactly when the path is. */
-	readonly span: SourceSpan | null;
+	readonly span: DatumSpan | null;
 };
 
 export default EventStamp;

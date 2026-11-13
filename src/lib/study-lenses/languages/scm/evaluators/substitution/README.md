@@ -39,22 +39,26 @@ program using any other — `let*`, a named `let`, `case`, `do`, `when`, `unless
 `letrec`, quasiquotation — because the machine has no rule for it, and running
 it would blame the learner for what the machine lacks.
 
-A program that needs state is applicable: the model can describe it up to the
-first form that needs state, and a run shows how far that is. A program that
+A program using a form the model cannot describe is applicable: the model can
+describe it up to that form, and a run shows how far that is. A program that
 never reaches such a form runs to its value; one that does ends there, with
-outcome `'model-break'` and a `modelBreak` event naming the form — `set!`,
-`set-car!`, `set-cdr!`, a second `define` of one global name, a `define` inside
-a body, `delay`, `cons-stream`, `force`. That is the moment SICP §3.1.3
-describes, when the substitution model stops being able to describe a program. A
-model break is the model's boundary, not the learner's error: the program may be
-correct Scheme, and a lens must not show it as the learner's failure.
+outcome `'model-break'` and a `modelBreak` event naming the form. Most of them
+need state — `set!`, `set-car!`, `set-cdr!`, a second `define` of one global
+name, `delay`, `cons-stream`, `force` — the moment SICP §3.1.3 describes, when
+assignment arrives and the substitution model stops being able to describe a
+program. One does not: a `define` inside a body — SICP §1.1.8's block structure
+— needs no state, but substitution has no rule for a body's own definitions;
+their meaning is the environment model's (§3.2.4), and the environment evaluator
+runs them. A model break is the model's boundary, not the learner's error: the
+program may be correct Scheme, and a lens must not show it as the learner's
+failure.
 
 ## How a run ends
 
 | outcome           | when                                            | `ok`  |
 | ----------------- | ----------------------------------------------- | ----- |
 | `complete`        | every top-level form was evaluated              | true  |
-| `model-break`     | a form needing state was reached                | false |
+| `model-break`     | a form the model cannot describe was reached    | false |
 | `error`           | the learner's error, or a defect of the machine | false |
 | `iteration-limit` | the step cap was reached                        | false |
 | `timeout`         | the wall-clock budget ran out                   | false |

@@ -5,6 +5,10 @@
 
 ## Execution phases
 
+0. **Offer** (sync, pure, at `applicability`) — the program's datums are walked
+   for a special form the machine has no rule for. Input: the spec. Output:
+   whether the evaluator may be offered — false exactly when such a form is
+   found.
 1. **Pose** (sync, at `main`) — the spec is checked and its options resolved.
    Input: the spec. Output: a refusal, for unknown options or a bound that is
    not a positive number; otherwise the resolved options and both bounds,

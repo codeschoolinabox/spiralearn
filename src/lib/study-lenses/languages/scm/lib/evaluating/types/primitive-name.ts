@@ -5,7 +5,6 @@ type PrimitiveName =
 	| '*'
 	| '/'
 	| 'remainder'
-	| 'abs'
 	| '='
 	| '<'
 	| '>'

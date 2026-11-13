@@ -7,11 +7,14 @@ evaluator re-implements them.
 It is a port of JavaScript's
 [`languages/js/evaluators/lib/execution-handle/`](../../../../js/evaluators/lib/execution-handle/README.md),
 member for member and law for law; that README states the laws, the source seam
-and the widening mechanism, and this module keeps every one of them. The port
-changes exactly one thing: the handle shapes it returns are Scheme's own, from
-[`../../types/`](../../types/), not the package contract's, whose spec carries
-JavaScript's facts. A language never imports another, so the two copies stand
-apart until the factory moves to a shelf both languages reach.
+and the widening mechanism, its
+[`DOCS.md`](../../../../js/evaluators/lib/execution-handle/DOCS.md) the phases,
+structural constraints and decisions the code is held against, and this module
+keeps every one of them. The port changes exactly one thing: the handle shapes
+it returns are Scheme's own, from [`../../types/`](../../types/), not the
+package contract's, whose spec carries JavaScript's facts. A language never
+imports another, so the two copies stand apart until the factory moves to a
+shelf both languages reach.
 
 ## What lives here
 

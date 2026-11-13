@@ -162,12 +162,15 @@ that has no forms, has none.
 
 ### `modelBreak`
 
-The machine reached a form that needs state, and stops. Carries which:
+The machine reached a form it cannot describe, and stops. Carries which:
 
 - `set!`, `delay`, `cons-stream` — when the form is reached, before any of its
   operands is rewritten;
 - a second `define` of one global name — when the form is taken up, before its
-  expression is rewritten; a `define` inside a body — when it is reached;
+  expression is rewritten; a `define` inside a body — when it is reached. Every
+  cause but this last needs state; a body's own definitions need none, but
+  substitution has no rule for them — their meaning is the environment model's
+  (§3.2.4);
 - `set-car!`, `set-cdr!` — when the primitive is applied, however its operator
   was spelled: `(define f set-car!)` then `(f p 1)` breaks too;
 - `force` — when the name is applied and the program has not defined it.

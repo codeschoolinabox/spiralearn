@@ -12,7 +12,8 @@ One machine step, from a state to a step outcome and the next state:
 1. **Between forms** (sync, pure) — with no current expression, the next
    top-level datum is taken. Input: the state. Output: the program's end; or a
    form whose expression is now current; or, for a procedure definition, its
-   binding at once; or a failure, for a datum that is not an expression.
+   binding at once; or a model break, for a second definition of a global name;
+   or a failure, for a datum that is not an expression.
 2. **Find the redex** (sync, pure) — the current expression is searched in
    applicative order for the next sub-term to rewrite. Input: the expression.
    Output: the redex's path, or none when the expression is a value.
@@ -34,6 +35,7 @@ flowchart TD
   S -->|a procedure definition · bound at once| B["binding"]
   B --> S
   S -->|a datum that is not an expression| F
+  S -->|a second define of a global name| MB
   S -->|no form left| DONE["program done"]
   E -->|find the redex · applicative order| R{"redex found?"}
   R -->|no · the expression is a value| V["form's value, or a binding"]
@@ -42,7 +44,7 @@ flowchart TD
   X -->|rewrite by its rule · may allocate| O{"outcome"}
   O -->|replacement| N["next expression"]
   N --> E
-  O -->|needs state| MB["model break"]
+  O -->|a form the model cannot describe| MB["model break"]
   O -->|learner's error| F["failure"]
 ```
 
@@ -65,4 +67,5 @@ flowchart TD
 - Events, gating and bounds — the evaluator's.
 - Normal order, which SICP's §1.1.5 also describes: this machine is applicative
   order only.
-- State of any kind: every form that needs it is a model break.
+- State of any kind, and a body's own definitions: every form that needs them is
+  a model break.

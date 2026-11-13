@@ -67,12 +67,15 @@ A program is a sequence of top-level forms, run in order. Each one becomes the
 
 ## Where the model breaks
 
-Substitution has no state: a name means one value for the whole run. When the
-machine reaches a form that needs state, it stops and says so — a **model
-break**: `set!`, `set-car!`, `set-cdr!`, a second `define` of one global name, a
-`define` inside a body, `delay`, `cons-stream`, `force`. SICP §3.1.3 makes the
-point that once assignment arrives the substitution model can no longer describe
-a program; the machine shows where, by running up to it. `set!`, `delay` and
+When the machine reaches a form it cannot describe, it stops and says so — a
+**model break**. Most such forms need state, and substitution has none: a name
+means one value for the whole run. They are `set!`, `set-car!`, `set-cdr!`, a
+second `define` of one global name, `delay`, `cons-stream`, `force`; SICP §3.1.3
+makes the point that once assignment arrives the substitution model can no
+longer describe a program, and the machine shows where, by running up to it. A
+`define` inside a body — §1.1.8's block structure — needs no state, but the
+machine has no rule for a body's own definitions, whose meaning is the
+environment model's (§3.2.4), so it breaks there too. `set!`, `delay` and
 `cons-stream` break when the form is reached, before its operands are rewritten;
 `set-car!` and `set-cdr!` when the primitive is applied, however the operator
 was spelled; `force` when it is applied and the program has not defined it. A

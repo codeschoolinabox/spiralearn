@@ -849,7 +849,7 @@ def check_guard_without_module():
 
 # Slice 3's rows are written before the rule: True until the commit that
 # implements it, which sets it False in the same change.
-MAIN_COMMIT_PENDING = True
+MAIN_COMMIT_PENDING = False
 
 MESSAGE = "-m x -- a.md"
 
@@ -1043,6 +1043,10 @@ def main_commit_cases(p, root):
         (f"git --git-dir {wt}/.git {bare}", s, False),
         (f"git --work-tree {wt} {bare}", s, False),
         (f"git --work-tree={wt} {bare}", s, False),
+        # step-9 review: an empty cd argument is unknown; a keyword-like word
+        # in argument position is no keyword
+        (f'cd "" && {commit}', s, False),
+        (f"echo if && cd {s} && {commit}", plain, True),
         # a whole-command lex failure: every commit unknown, even where its
         # piece re-lexes
         (f"{commit} && echo 'unterminated", s, False),
@@ -1103,6 +1107,12 @@ def check_main_commit():
             (f"cd $HOME && cd shared && git commit {MESSAGE}", True),
             (f"cd ${{HOME}}/shared && git commit {MESSAGE}", False),
             (f"cd ~nobody/shared && git commit {MESSAGE}", False),
+            # README item 11: a -C value holding any `$` is unknown; `~` expands
+            # (step-9 review: contract divergence, and the untested choices)
+            (f"git -C ~/shared commit {MESSAGE}", True),
+            (f"git -C $HOME/shared commit {MESSAGE}", False),
+            (f"git -C ${{HOME}}/shared commit {MESSAGE}", False),
+            (f"git -C ~nobody/shared commit {MESSAGE}", False),
         ):
             code, decision, reason = run_copy(p["hook"], command, p["plain"], env=home)
             if (code != 0 or ("[main-commit]" in reason) != denied

@@ -377,8 +377,30 @@ make printed; its successor runs no make and inherits the merge and the cleanup.
 - Branch creation: through `npm run worktree:make -- <branch>`; otherwise
   `git branch <new-name>`, `git checkout -b <new-name>` — only when the user has
   explicitly instructed a branch in the current conversation
-- Cleanup of one's own merged branch: `npm run worktree:remove -- <branch>`
-  (never a bare `git worktree remove`) and `git branch -d <branch>`
+- Cleanup of one's own merged branch: `npm run worktree:remove -- <branch>` and
+  `git branch -d <branch>`
+- Abandoning one's own worktree and branch, unmerged or dirty — the session's,
+  never a spawn's, with no spawn running: first report the tip,
+  `git rev-parse 'refs/heads/<own>'`, so the human can restore it with
+  `git branch <own> <sha>`, and paste
+  `git -C '<wt>' --no-optional-locks status --porcelain --untracked-files=all`,
+  whose paths the removal deletes beyond recovery; then, from the shared tree,
+  `git worktree remove [--force] .worktrees/<own>` and `git branch -D <own>`.
+  **One's own** worktree and branch are the ones make printed for this session,
+  or its handoff names — never one found, or one with a similar name
+- Deleting one's own work — files the session's own unit created or is working
+  on, a worker's within the paths its brief names: a committed file whose
+  working copy matches HEAD with `git rm <explicit file paths>` — never
+  `-f`/`--force`, a glob or a whole-tree pathspec, a modified one committed
+  first — and the commit naming the removed paths after `--` but leaving them
+  out of `git add` and prettier; an untracked file under its own agent worktree
+  with `python3 ~/.claude/bin/clean-artifacts.py <paths>`, which moves it to the
+  Trash; a newly staged one unstaged with `git rm --cached <path>`, then as an
+  untracked one. Never a peer's file, a file a reroll left (the human's, as
+  [the `one-shot` skill § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)
+  gives), an untracked or newly staged file in the shared tree (the human's), or
+  history. "Own" is policy: no hook tells a session's file, worktree or branch
+  from a peer's
 
 > **Every worktree is shared, and the commit form is enforced by a hook.** A
 > commit with no explicit pathspec after `--` is DENIED at `PreToolUse`, because
@@ -397,15 +419,16 @@ make printed; its successor runs no make and inherits the merge and the cleanup.
 - Publishing: `git push` (any form, including `--force`, `--force-with-lease`,
   `--tags`, `--delete`)
 - Destroying work: `git checkout [<commit>] [--] <path>` / `git restore <file>`,
-  `git clean -f`, `git branch -D`, `git branch -d` on any branch but one's own
-  merged one, and with `--force`/`-f` or `-r` on any (a remote branch: policy
-  only, the hooks pass `-r`), `git worktree remove` other than through the
-  remove command, and `--force` on it, `git tag -d`, `git fetch --prune`
-  (deletes local remote-tracking refs); another session's worktree or branch is
-  never touched. Two exceptions. First, a reroll's new worker — a `tdd-worker`
-  whose brief carries a non-empty attempt digest — resets the function's own
-  paths its brief names to the last commit by writing each file's
-  `git show HEAD:<path>` content back with its edit tool, as
+  `git clean -f`, `git rm -f`/`--force`, `git branch -D` (or `-d` with
+  `--force`/`-f`) and `git branch -d` on any branch but one's own as the Allowed
+  list gives, and `-r` on any (a remote branch: policy only, the hooks pass
+  `-r`), `git worktree remove` of any worktree but one's own as the Allowed list
+  gives — a merged, clean one only through the remove command — `git tag -d`,
+  `git fetch --prune` (deletes local remote-tracking refs); another session's
+  worktree or branch is never touched. Two exceptions. First, a reroll's new
+  worker — a `tdd-worker` whose brief carries a non-empty attempt digest —
+  resets the function's own paths its brief names to the last commit by writing
+  each file's `git show HEAD:<path>` content back with its edit tool, as
   [the `one-shot` skill § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)
   gives, never by a git command or a shell redirect; the attempt it discards is
   uncommitted by design, and the cases of its added tests survive in the digest.
@@ -416,10 +439,11 @@ make printed; its successor runs no make and inherits the merge and the cleanup.
   or any whole copy written back, never a git command, a shell redirect or
   another shell command, and never a hunk a subagent, a peer or an earlier
   session wrote, or one something it read names as its own. A hunk whose text it
-  no longer finds and a file it created go to the human, a hunk it staged is
-  edited back the same way and its path staged again, and a `tdd-worker` reverts
-  its own edits only inside a FIX — trying a different approach is a REROLL, its
-  attempt left in place
+  no longer finds goes to the human; a file it created it deletes as the Allowed
+  list's "Deleting one's own work" gives, and beyond that the human does; a hunk
+  it staged is edited back the same way and its path staged again; and a
+  `tdd-worker` reverts its own edits, and deletes a file it created, only inside
+  a FIX — trying a different approach is a REROLL, its attempt left in place
   ([the `one-shot` skill § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)).
   This is the human's accepted risk that a peer's hunks in the same file go with
   them, since in a shared tree its own edits cannot be told from a peer's file
@@ -439,9 +463,10 @@ make printed; its successor runs no make and inherits the merge and the cleanup.
 - `--no-gpg-sign` unless the user explicitly requests it
 
 **Rule of thumb**: if undoing the command would require a force-push or a reflog
-rescue, it is destructive — never run it. If it only adds new commits the human
-can drop later without losing unrelated work, it is additive — the agent may run
-it.
+rescue, it is destructive — never run it, but for abandoning one's own worktree
+and branch, its tip and uncommitted paths reported first, as the Allowed list
+gives. If it only adds new commits the human can drop later without losing
+unrelated work, it is additive — the agent may run it.
 
 For forbidden actions, prompt: "Ready to [action] — would you like me to run
 `git [command]`, or would you prefer to do it yourself?" For allowed actions,

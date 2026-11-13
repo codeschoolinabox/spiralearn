@@ -60,7 +60,7 @@ const datumOf = (value: Value, heap: Heap): Datum => {
 	throw new Error(`unexpected value ${value.type}`);
 };
 
-describe.skip('quoteDatum — properties', () => {
+describe('quoteDatum — properties', () => {
 	it('the value denotes the datum: writing it back gives the datum', () => {
 		fc.assert(
 			fc.property(datum, fc.nat({ max: 5 }), (d, size) => {

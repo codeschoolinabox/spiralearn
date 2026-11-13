@@ -33,7 +33,7 @@ const elementsOf = (value: Value, heap: Heap): Value[] => {
 };
 
 describe('quoteDatum', () => {
-	describe.skip('zero — the empty list', () => {
+	describe('zero — the empty list', () => {
 		it('() → the empty-list value', () => {
 			expect(quoteDatum(datumOf('()'), [])).toStrictEqual({
 				type: 'empty-list',
@@ -47,7 +47,7 @@ describe('quoteDatum', () => {
 		});
 	});
 
-	describe.skip('one — each kind of atom', () => {
+	describe('one — each kind of atom', () => {
 		it.each([
 			['42', { type: 'exact-integer', value: 42n }],
 			['-7', { type: 'exact-integer', value: -7n }],
@@ -79,7 +79,7 @@ describe('quoteDatum', () => {
 		});
 	});
 
-	describe.skip('many — lists, nesting and tails', () => {
+	describe('many — lists, nesting and tails', () => {
 		it('(1 2 3) → a proper list of 1, 2, 3 in three cells', () => {
 			const heap: Heap = [];
 			const value = quoteDatum(datumOf('(1 2 3)'), heap);
@@ -180,7 +180,7 @@ describe('quoteDatum', () => {
 		});
 	});
 
-	describe.skip('boundaries — size and depth', () => {
+	describe('boundaries — size and depth', () => {
 		it('a list of ten thousand elements is quoted', () => {
 			const heap: Heap = [];
 			const source = `(${Array.from({ length: 10_000 }, () => '1').join(' ')})`;
@@ -201,7 +201,7 @@ describe('quoteDatum', () => {
 		});
 	});
 
-	describe.skip('interface — what the call leaves alone', () => {
+	describe('interface — what the call leaves alone', () => {
 		it('existing cells are not written', () => {
 			const existing = {
 				car: { type: 'empty-list' },
@@ -237,6 +237,31 @@ describe('quoteDatum', () => {
 			const before = structuredClone(datum);
 			quoteDatum(datum, []);
 			expect(datum).toStrictEqual(before);
+		});
+	});
+
+	describe('a datum shape the reader does not produce', () => {
+		it.each([
+			['an atom of an unknown kind', { k: 'rational', l: '1/2' }],
+			['a record that is no atom', { type: 'symbol' }],
+			['a number', 7],
+			['a pair whose cdr is undefined', [{ k: 'symbol', l: 'a' }, undefined]],
+			['an empty array', []],
+			['a one-element array', [{ k: 'symbol', l: 'a' }]],
+			[
+				'a well-sized pair holding a one-element array',
+				[[{ k: 'symbol', l: 'a' }], undefined],
+			],
+			[
+				'a three-element array',
+				[
+					{ k: 'symbol', l: 'a' },
+					{ k: 'symbol', l: 'b' },
+					{ k: 'symbol', l: 'c' },
+				],
+			],
+		])('%s throws', (_name, shape) => {
+			expect(() => quoteDatum(shape as unknown as Datum, [])).toThrow(Error);
 		});
 	});
 });

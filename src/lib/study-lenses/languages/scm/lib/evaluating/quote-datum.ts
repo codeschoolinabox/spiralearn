@@ -1,5 +1,8 @@
-import type { Datum } from '../reading/types.js';
+import isPair from '../reading/is-pair.js';
+import type { Atom, Datum } from '../reading/types.js';
 
+import allocatePair from './allocate-pair.js';
+import parseNumber from './parse-number.js';
 import type Heap from './types/heap.js';
 import type Value from './types/value.js';
 
@@ -42,8 +45,42 @@ import type Value from './types/value.js';
  * nested ten thousand deep, is quoted without growing the JavaScript stack.
  */
 export default function quoteDatum<TProcedure>(
-	_datum: Datum,
-	_heap: Heap<TProcedure>,
+	datum: Datum,
+	heap: Heap<TProcedure>,
 ): Value<TProcedure> {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	// WHY two stacks: a recursive walk would grow the JavaScript stack with the
+	// datum's depth; a pair's cell is made once both its slots' values exist.
+	const tasks: (Datum | typeof COMBINE)[] = [datum];
+	const values: Value<TProcedure>[] = [];
+	/* eslint-disable functional/immutable-data -- the walk's own two stacks, local to the call */
+	while (tasks.length > 0) {
+		const task = tasks.pop();
+		if (task === COMBINE) {
+			const [car, cdr] = values.splice(-2);
+			values.push(allocatePair(heap, car, cdr));
+		} else if (task === undefined) {
+			throw new Error(MALFORMED);
+		} else if (isPair(task)) {
+			if (task.length !== 2) {
+				throw new Error(MALFORMED);
+			}
+			tasks.push(COMBINE, task[1], task[0]);
+		} else {
+			values.push(quoteLeaf<TProcedure>(task));
+		}
+	}
+	/* eslint-enable functional/immutable-data -- the stacks are done with */
+	return values[0];
+}
+
+const COMBINE = Symbol('combine');
+const MALFORMED = 'quoteDatum: a datum shape the reader does not produce';
+
+function quoteLeaf<TProcedure>(leaf: Atom | null): Value<TProcedure> {
+	if (leaf === null) return { type: 'empty-list' };
+	if (leaf.k === 'integer' || leaf.k === 'decimal') return parseNumber(leaf);
+	if (leaf.k === 'string') return { type: 'string', value: leaf.l };
+	if (leaf.k === 'boolean') return { type: 'boolean', value: leaf.l === '#t' };
+	if (leaf.k === 'symbol') return { type: 'symbol', name: leaf.l };
+	throw new Error(MALFORMED);
 }

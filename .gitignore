@@ -61,3 +61,8 @@ src/lib/study-lenses/languages/scm/sandbox/reader.bundle.js
 # agents' own git worktrees, one per branch at .worktrees/<branch>, each removed
 # by the agent that made it once its branch merges
 /.worktrees/
+
+# the Claude desktop app's repo copies (work in progress, each checked in its
+# own tree): ignored here, not only by .git/info/exclude, so the repo-wide
+# checks that read .gitignore — markdownlint, ESLint, prettier — skip them
+/.claude/worktrees/

@@ -53,6 +53,7 @@ import parseCheckerArgs from './lib/check-governance/checker-args.mjs';
 import listClaimInbound from './lib/check-governance/claim-inbound.mjs';
 import checkClaims from './lib/check-governance/claims.mjs';
 import isCorpusPath from './lib/check-governance/corpus.mjs';
+import isExcludedTree from './lib/check-governance/excluded-tree.mjs';
 import extractPublishedCommands from './lib/check-governance/extract-published-commands.mjs';
 import findBareCitations from './lib/check-governance/find-bare-citations.mjs';
 import checkFrontmatter from './lib/check-governance/frontmatter.mjs';
@@ -225,15 +226,21 @@ function walkCorpus(directory) {
 
 /**
  * @param {string} directory
- * @returns {string[]}
+ * @returns {string[]} Every *.md below it, never descending into an
+ *   excluded tree.
  */
 function walkMarkdown(directory) {
 	/** @type {string[]} */
 	const found = [];
 	for (const entry of readdirSync(directory, { withFileTypes: true })) {
 		const path = `${directory}/${entry.name}`;
-		if (entry.isDirectory()) found.push(...walkMarkdown(path));
-		else if (entry.name.endsWith('.md')) found.push(path);
+		if (entry.isDirectory()) {
+			// WHY the walk prunes as well as the classifier rejects: an excluded
+			// tree is a whole repo copy, node_modules installed or not — entering
+			// it costs thousands of reads, and an unreadable folder inside it would
+			// fail the run closed over files that are never corpus.
+			if (!isExcludedTree(path)) found.push(...walkMarkdown(path));
+		} else if (entry.name.endsWith('.md')) found.push(path);
 	}
 	return found;
 }

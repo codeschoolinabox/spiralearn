@@ -10,9 +10,13 @@ and MALFORMED, also asserts exit == 0: fail-open is part of the contract.
 """
 
 import json
+import os
 import pathlib
+import shutil
 import subprocess
 import sys
+import tempfile
+import time
 
 HOOK = str(pathlib.Path(__file__).resolve().parent.parent / "governance-guard.py")
 
@@ -832,6 +836,329 @@ def check_guard_without_module():
     return found
 
 
+# --- main-commit rule -------------------------------------------------------
+#
+# WHY a copy of the hook inside a throwaway repository: the rule denies only
+# in the repository the hook file itself lives in, so each case runs the copy
+# beside the fixture's own `.claude/hooks/`, never the real repository. WHY the
+# temp root as made, not resolved: on macOS it sits under a symbolic link
+# (`/var` → `/private/var`), so the payload's paths are not the real paths
+# `git rev-parse --path-format=absolute` prints (measured 2026-11-13, git
+# 2.50.1: it prints `/private/var/…` from either form); the rows pin that the
+# rule compares the real paths, whichever side resolves them.
+
+# Slice 3's rows are written before the rule: True until the commit that
+# implements it, which sets it False in the same change.
+MAIN_COMMIT_PENDING = True
+
+MESSAGE = "-m x -- a.md"
+
+
+def _git_env():
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
+def _git(cwd, *args):
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t",
+         "-c", "commit.gpgsign=false", *args],
+        cwd=cwd, env=_git_env(), check=True, capture_output=True, text=True,
+    )
+
+
+def _hook_into(folder):
+    hooks = os.path.join(folder, ".claude", "hooks")
+    os.makedirs(hooks)
+    shutil.copy(HOOK, hooks)
+    shutil.copy(pathlib.Path(HOOK).parent / "invisible_characters.py", hooks)
+    return os.path.join(hooks, "governance-guard.py")
+
+
+def _repo(path):
+    os.makedirs(path)
+    _git(path, "init", "--quiet", "-b", "main")
+    with open(os.path.join(path, "a.md"), "w") as handle:
+        handle.write("a\n")
+    _git(path, "add", "a.md")
+    _git(path, "commit", "--quiet", "-m", "base")
+
+
+def main_commit_fixture(root):
+    """shared: this repository, on main, the hook inside; wt: its worktree on
+    topic/main, a copy of the hook inside too; inner: its worktree under
+    shared/.worktrees/, on branch inner; det: its worktree, detached; other:
+    another repository on main; plain: a folder that is no repository; sub: a
+    folder inside shared."""
+    paths = {name: os.path.join(root, name) for name in
+             ("shared", "wt", "det", "other", "plain")}
+    _repo(paths["shared"])
+    paths["hook"] = _hook_into(paths["shared"])
+    _git(paths["shared"], "worktree", "add", "--quiet", "-b", "topic/main",
+         paths["wt"])
+    paths["wt_hook"] = _hook_into(paths["wt"])
+    paths["inner"] = os.path.join(paths["shared"], ".worktrees", "inner")
+    _git(paths["shared"], "worktree", "add", "--quiet", "-b", "inner",
+         paths["inner"])
+    _git(paths["shared"], "worktree", "add", "--quiet", "--detach", paths["det"])
+    _repo(paths["other"])
+    os.makedirs(paths["plain"])
+    paths["nested"] = os.path.join(paths["shared"], "nested")
+    _repo(paths["nested"])
+    paths["sub"] = os.path.join(paths["shared"], "sub")
+    os.makedirs(paths["sub"])
+    return paths
+
+
+def run_copy(hook, command, cwd, env=None, process_cwd=None):
+    """The copied hook on one payload; `cwd` is the payload's, `...` none.
+    Returns (exit code, decision, reason)."""
+    payload = {"tool_name": "Bash", "tool_input": {"command": command}}
+    if cwd is not ...:
+        payload["cwd"] = cwd
+    proc = subprocess.run(
+        [sys.executable, hook], input=json.dumps(payload), capture_output=True,
+        text=True, check=False, env=env, cwd=process_cwd,
+    )
+    decision, reason = None, ""
+    if proc.stdout.strip():
+        out = json.loads(proc.stdout)["hookSpecificOutput"]
+        decision = out.get("permissionDecision")
+        reason = out.get("permissionDecisionReason", "")
+    return proc.returncode, decision, reason
+
+
+# Each shape that leaves the directory unknown, written with `{d}` where it
+# names a directory: run once moving to the shared tree from a folder that is
+# no repository, once moving to the topic worktree from the shared tree — both
+# silent. The first catches a rule that counts the move; the second one that
+# ignores it but keeps the payload's cwd as known.
+UNKNOWN_SHAPES = [
+    'cd "$X" && cd {d} && {c}',
+    "cd {d}`true` && {c}",
+    "(cd {d}; true); {c}",
+    "(cd {d} && {c})",
+    "cd {d} || exit 1; {c}",
+    "cd {d} && true; {c}",
+    "true; cd {d} && {c}",
+    "cd {d} | cat; {c}",
+    "cd {d} & {c}",
+    "{{ cd {d}; }}; {c}",
+    "if true; then cd {d}; fi; {c}",
+    "if true; then cd {d}; else true; fi; {c}",
+    "while false; do true; done; cd {d}; {c}",
+    "for f in a; do cd {d}; done; {c}",
+    "case x in x) cd {d};; esac; {c}",
+    "pushd {d}; {c}",
+    "cd -P {d} && {c}",
+    "cd -L {d} && {c}",
+    "cd -- {d} && {c}",
+    "cd {d} {d} && {c}",
+    "env --chdir={d} {c}",
+    "env -C{d} {c}",
+    "env -C {d} {c}",
+]
+
+
+def main_commit_cases(p, root):
+    """(command, payload cwd, expect main-commit?) — `...` for no cwd."""
+    s, wt, plain, other = p["shared"], p["wt"], p["plain"], p["other"]
+    commit = f"git commit {MESSAGE}"
+    bare = commit[4:]  # "commit -m x -- a.md", after a git option
+    rows = [
+        # denied: this repository on main, however the directory is reached
+        (commit, s, True),
+        (commit, os.path.realpath(s), True),
+        (commit, p["sub"], True),
+        (f"cd {s} && {commit}", plain, True),
+        (f"cd '{s}' && {commit}", plain, True),
+        (f"cd {s}; {commit}", wt, True),
+        (f"cd {s}\n{commit}", plain, True),
+        (f"cd {root} && cd shared && {commit}", plain, True),
+        (f"cd shared && {commit}", root, True),
+        (f"git -C {s} {bare}", plain, True),
+        (f"git -C '{s}' {bare}", plain, True),
+        (f"git -C {s} {bare}", wt, True),
+        (f"git -C shared {bare}", root, True),
+        (f"git -C {root} -C shared {bare}", plain, True),
+        (f"cd {root} && git -C shared {bare}", plain, True),
+        (f"git -c user.name=x {bare}", s, True),
+        (f"time {commit}", s, True),
+        ("git commit --amend --no-edit", s, True),
+        # an operator after the commit moves nothing: it runs where typed
+        (f"{commit} &", s, True),
+        (f"{commit} || echo failed", s, True),
+        (f"{commit} | cat", s, True),
+        (f"{commit} && true", s, True),
+        (f"{commit} && cd {wt}", s, True),
+        # every commit is judged: the second one lands on main
+        (f"cd {wt} && {commit} && cd {s} && {commit}", plain, True),
+        # allowed: another branch, another repository, no commit
+        (commit, wt, False),
+        (commit, p["inner"], False),
+        (commit, p["det"], False),
+        (commit, other, False),
+        (commit, plain, False),
+        (f"git -C {wt} {bare}", s, False),
+        (f"cd {wt} && {commit}", s, False),
+        ("git merge --no-ff 'refs/heads/topic/main'", s, False),
+        ("git merge --continue", s, False),
+        ("git status", s, False),
+        (f"echo {commit}", s, False),
+        # silent: no cwd, or one the rule cannot use
+        (commit, ..., False),
+        (commit, 123, False),
+        (commit, None, False),
+        (commit, "", False),
+        # relative: resolved against the hook process's directory (shared),
+        # "sub" and "." would both land on main — the rule must not resolve
+        (commit, "sub", False),
+        (commit, ".", False),
+        # a separate repository on main nested inside the shared tree: a
+        # path-prefix reading of "this repository" would deny it
+        (commit, p["nested"], False),
+        (commit, os.path.join(root, "nope"), False),
+        # silent: a directory the typed text does not settle — the shapes that
+        # move it are UNKNOWN_SHAPES, run both ways below
+        (f'git -C "$X" {bare}', s, False),
+        (f"git -C `pwd` {bare}", s, False),
+        (f"cd && {commit}", s, False),
+        (f"cd - && {commit}", s, False),
+        (f"cd ~nobody && {commit}", s, False),
+        (f"popd; {commit}", s, False),
+        (f"! {commit}", s, False),
+        (f"if true; then {commit}; fi", s, False),
+        (f"sudo {commit}", s, False),
+        (f"nice -n 10 {commit}", s, False),
+        (f"nohup {commit}", s, False),
+        (f"npx {commit}", s, False),
+        (f"export GIT_DIR={wt}/.git; {commit}", s, False),
+        (f"export GIT_DIR; {commit}", s, False),
+        (f"declare GIT_DIR={wt}/.git; {commit}", s, False),
+        (f"typeset GIT_WORK_TREE={wt}; {commit}", s, False),
+        (f"export GIT_WORK_TREE={wt}; {commit}", s, False),
+        (f"GIT_DIR={wt}/.git; {commit}", s, False),
+        (f"GIT_DIR={wt}/.git {commit}", s, False),
+        (f"GIT_WORK_TREE={wt} {commit}", s, False),
+        (f"git --git-dir={wt}/.git {bare}", s, False),
+        (f"git --git-dir {wt}/.git {bare}", s, False),
+        (f"git --work-tree {wt} {bare}", s, False),
+        (f"git --work-tree={wt} {bare}", s, False),
+        # a whole-command lex failure: every commit unknown, even where its
+        # piece re-lexes
+        (f"{commit} && echo 'unterminated", s, False),
+        ("git commit -m 'x -- a.md", s, False),
+    ]
+    for shape in UNKNOWN_SHAPES:
+        rows.append((shape.format(d=s, c=commit), plain, False))
+        rows.append((shape.format(d=wt, c=commit), s, False))
+    return rows
+
+
+def _slow_git(root, name, pattern):
+    """A git that sleeps when its directory or arguments hold `pattern`,
+    logging that it did, and runs the real git otherwise."""
+    folder = os.path.join(root, name)
+    os.makedirs(folder)
+    marker = os.path.join(root, f"{name}.hit")
+    with open(os.path.join(folder, "git"), "w") as handle:
+        handle.write(
+            "#!/bin/sh\n"
+            f'case "$(pwd -P) $*" in *{pattern}*) echo hit >> "{marker}"; '
+            "sleep 10;; esac\n"
+            f'exec "{shutil.which("git")}" "$@"\n')
+    os.chmod(os.path.join(folder, "git"), 0o755)
+    return folder, marker
+
+
+def check_main_commit():
+    """Every main-commit case, a worktree's own hook, the HOME expansion,
+    the inherited git environment, ordering and the time bound."""
+    found = []
+    root = tempfile.mkdtemp(prefix="guard-main-")
+    try:
+        p = main_commit_fixture(root)
+        for command, cwd, denied in main_commit_cases(p, root):
+            # the hook process runs in the shared tree: a rule that fell back
+            # to its own directory would deny the no-cwd and relative rows
+            code, decision, reason = run_copy(
+                p["hook"], command, cwd, process_cwd=p["shared"])
+            if code != 0:
+                found.append(f"main-commit exit!=0 ({code}): {command!r} @ {cwd!r}")
+            if ("[main-commit]" in reason) != denied:
+                found.append(
+                    f"main-commit {'missing' if denied else 'wrong'}: "
+                    f"{command!r} @ {cwd!r} -> {reason!r}")
+            if denied and decision != "deny":
+                found.append(f"main-commit decision {decision!r}: {command!r}")
+        # any of its worktrees: the topic worktree's own copy of the hook
+        # denies a commit on main in the shared tree
+        _, decision, reason = run_copy(p["wt_hook"], f"git commit {MESSAGE}", p["shared"])
+        if "[main-commit]" not in reason or decision != "deny":
+            found.append(f"main-commit from a worktree's hook: {reason!r}")
+        home = {**os.environ, "HOME": root}
+        for command, denied in (
+            (f"cd ~/shared && git commit {MESSAGE}", True),
+            (f"cd $HOME/shared && git commit {MESSAGE}", True),
+            (f"cd ~ && cd shared && git commit {MESSAGE}", True),
+            (f"cd $HOME && cd shared && git commit {MESSAGE}", True),
+            (f"cd ${{HOME}}/shared && git commit {MESSAGE}", False),
+            (f"cd ~nobody/shared && git commit {MESSAGE}", False),
+        ):
+            code, decision, reason = run_copy(p["hook"], command, p["plain"], env=home)
+            if (code != 0 or ("[main-commit]" in reason) != denied
+                    or (denied and decision != "deny")):
+                found.append(f"main-commit HOME expansion: {command!r} -> {reason!r}")
+        # an inherited GIT_DIR never reaches the probe: the shared tree's
+        # commit is still judged as main
+        inherited = {**os.environ,
+                     "GIT_DIR": os.path.join(p["shared"], ".git", "worktrees", "wt")}
+        _, decision, reason = run_copy(p["hook"], f"git commit {MESSAGE}",
+                                       p["shared"], env=inherited)
+        if "[main-commit]" not in reason or decision != "deny":
+            found.append(f"main-commit with an inherited GIT_DIR: {reason!r}")
+        # the reason teaches the worktree and the gate, and comes last
+        _, _, reason = run_copy(p["hook"], f"git commit {MESSAGE}", p["shared"])
+        for taught in ("worktree:make", "git merge --no-ff", "AGENTS.md"):
+            if taught not in reason:
+                found.append(f"main-commit reason lacks {taught!r}: {reason!r}")
+        _, _, reason = run_copy(p["hook"], "git commit --amend --no-edit", p["shared"])
+        if not 0 <= reason.rfind("[commit-pathspec]") < reason.find("[main-commit]"):
+            found.append(f"main-commit reason not last: {reason!r}")
+        # a git that hangs, on the hook's own call or on the target's: silent
+        # within the bound, and another rule's reason survives
+        for name, pattern in (("slow-own", "/.claude/hooks"),
+                              ("slow-target", "/shared/sub")):
+            folder, marker = _slow_git(root, name, pattern)
+            started = time.monotonic()
+            code, _, reason = run_copy(
+                p["hook"], "git commit -m x", p["sub"],
+                env={**os.environ, "PATH": f"{folder}:{os.environ.get('PATH', '')}"})
+            elapsed = time.monotonic() - started
+            if (code != 0 or "[main-commit]" in reason
+                    or "[commit-pathspec]" not in reason or elapsed > 6
+                    or not os.path.exists(marker)):
+                found.append(
+                    f"main-commit {name}: exit {code}, {elapsed:.1f}s, "
+                    f"ran={os.path.exists(marker)}, {reason!r}")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    return found
+
+
+def check_main_commit_pending():
+    """While the rows are pending the rule must not exist yet: a hook that
+    already denies means the flag was left set."""
+    root = tempfile.mkdtemp(prefix="guard-main-")
+    try:
+        p = main_commit_fixture(root)
+        _, _, reason = run_copy(p["hook"], f"git commit {MESSAGE}", p["shared"])
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    if "[main-commit]" in reason:
+        return ["the main-commit rule denies: set MAIN_COMMIT_PENDING = False"]
+    return []
+
+
 DENY += DENY_INVISIBLE
 ALLOW += ALLOW_INVISIBLE
 
@@ -913,6 +1240,11 @@ for command in ALLOW:
 
 failures.extend(check_exact_invisible())
 failures.extend(check_guard_without_module())
+if MAIN_COMMIT_PENDING:
+    print("main-commit cases: pending (slice 3, before the rule)")
+    failures.extend(check_main_commit_pending())
+else:
+    failures.extend(check_main_commit())
 
 for payload_text in MALFORMED:
     code, decision, _ = run(payload_text)

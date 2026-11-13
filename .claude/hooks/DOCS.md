@@ -11,7 +11,7 @@
 
 1. **Ingest** (fail-open boundary) — the payload is read and its command
    extracted, with the payload's `cwd`; anything unreadable or absent ends in
-   silence, but for a `cwd` that is absent or not a non-empty string, which
+   silence, but for a `cwd` that is absent or not an absolute path, which
    silences `main-commit` alone. Input: raw stdin bytes. Output: a command
    string and a `cwd` or none, or an early silent exit.
 

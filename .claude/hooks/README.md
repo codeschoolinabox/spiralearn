@@ -204,25 +204,27 @@ rules teaches both corrections in one round-trip:
       joined to the directory before it; `~`, `~/…`, `$HOME` and `$HOME/…`
       expand from the hook's own `HOME`. A `cd` counts only where it is sure to
       have run when the commit runs: every operator from the command's start to
-      the commit is `&&`, or every one is `;` (a line break is a `;`).
+      the commit is `&&`, or every one is `;` (a line break is a `;`). An
+      operator after the commit moves nothing: the commit still runs where it
+      was typed. Every commit in the command is judged this way.
     - **It is unknown, and the rule silent**, where: the payload has no `cwd`,
-      or one that is not a non-empty string; any other operator comes before the
-      commit (`||`, `|`, `&`, `(`, `)`, `{`, `}` — a subshell's or a pipeline's
-      `cd` does not outlive it, and a skipped one leaves the directory where it
-      was); a `cd` before it has no argument, more than one, an option (`-`,
-      `-P`, `--` included), a `~user`, or any other `$` or a backtick; a `-C`
-      value holds a `$` or a backtick; `pushd` or `popd` comes before it; git's
-      `--git-dir` or `--work-tree` is given, either form; a `GIT_DIR=` or
-      `GIT_WORK_TREE=` assignment or an `export`, `declare` or `typeset` naming
-      either comes before it or prefixes it; a runner word (`env`, `sudo`,
-      `npx`, `nice`, `nohup`, …) or an option of one comes before the commit's
-      `git` — `env -C <dir>`, `env --chdir=<dir>` move the directory; a shell
-      keyword (`if`, `then`, `else`, `elif`, `fi`, `while`, `until`, `for`,
-      `do`, `done`, `case`, `esac`, `select`, `function`, `!`) comes before the
-      commit, whose branches may skip a `cd` — a heredoc's body line read as a
-      command is the stated limit the guard has for every rule (DOCS.md §
-      Structural constraints); or the whole command cannot be lexed, even where
-      its pieces re-lex.
+      or one that is not an absolute path; `&&` and `;` are mixed before the
+      commit; any other operator comes before the commit (`||`, `|`, `&`, `(`,
+      `)`, `{`, `}` — a subshell's or a pipeline's `cd` does not outlive it, and
+      a skipped one leaves the directory where it was); a `cd` before it has no
+      argument, more than one, an option (`-`, `-P`, `--` included), a `~user`,
+      or any other `$` or a backtick; a `-C` value holds a `$` or a backtick;
+      `pushd` or `popd` comes before it; git's `--git-dir` or `--work-tree` is
+      given, either form; a `GIT_DIR=` or `GIT_WORK_TREE=` assignment or an
+      `export`, `declare` or `typeset` naming either comes before it or prefixes
+      it; a runner word (`env`, `sudo`, `npx`, `nice`, `nohup`, …) or an option
+      of one comes before the commit's `git` — `env -C <dir>`,
+      `env --chdir=<dir>` move the directory; a shell keyword (`if`, `then`,
+      `else`, `elif`, `fi`, `while`, `until`, `for`, `do`, `done`, `case`,
+      `esac`, `select`, `function`, `!`) comes before the commit, whose branches
+      may skip a `cd` — a heredoc's body line read as a command is the stated
+      limit the guard has for every rule (DOCS.md § Structural constraints); or
+      the whole command cannot be lexed, even where its pieces re-lex.
     - **What is read**: in a known directory,
       `git rev-parse --path-format=absolute --git-common-dir`, which, resolved
       to its real path (`os.path.realpath`, so `/tmp` and `/private/tmp` or a

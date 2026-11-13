@@ -65,6 +65,25 @@ export function isExceptedEdge(importer, target, regions, exceptions) {
 }
 
 /**
+ * Whether a down-reach is the one edge a listed shelf-edge exception names
+ * (`STUDY_LENSES_SHELF_EDGE_EXCEPTIONS`): the importer inside the listed
+ * module directory — its files, its tests, its own nested shelves — and the
+ * target exactly the listed file. Directories compare by whole segments, so
+ * `embodiments/scm-x/` is not inside `embodiments/scm/`; the target compares
+ * as written, so `types.js` beside a listed `scan.js` is not listed.
+ *
+ * @remarks No property tests: lookup table.
+ *
+ * @param {string} importer the importing file, package-relative
+ * @param {string} target the imported path, package-relative, resolved
+ * @param {{ readonly importer: string, readonly target: string }} listed
+ * @returns {boolean}
+ */
+export function isListedEdge(importer, target, listed) {
+	return importer.startsWith(`${listed.importer}/`) && target === listed.target;
+}
+
+/**
  * The relative module specifiers a source text imports or re-exports — static
  * imports, `export … from`, dynamic `import()` and `require()` — read as
  * syntax, so a string literal that merely looks like a path is not one.

@@ -1,6 +1,8 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
+import scan from '../../../lib/lib/lexing/scan.js';
+import read from '../../../lib/reading/read.js';
 import skim from '../../../lib/skimming/skim.js';
 import schemeModule from '../index.js';
 
@@ -25,6 +27,13 @@ const sources = () =>
 			)
 			.map((parts) => parts.join('')),
 	);
+
+// The phase a source's failures bar from: the scan's first, then the read's.
+const expectedEdge = (source: string) => {
+	if (scan(source).failures.length > 0) return 'read';
+	if (!read(source).ok) return 'expansion';
+	return null;
+};
 
 describe('schemeModule — properties', () => {
 	it('refuses every listed language but scm', () => {
@@ -93,6 +102,45 @@ describe('schemeModule — properties', () => {
 				expect(await schemeModule.build(snippet)).toEqual(
 					await schemeModule.build(snippet),
 				);
+			}),
+		);
+	});
+
+	it('the tokens are the scan of the source as written', async () => {
+		await fc.assert(
+			fc.asyncProperty(sources(), async (source) => {
+				const { facts } = await schemeModule.build({
+					source,
+					lang: 'scm',
+					goal: undefined,
+				});
+				expect(facts.tokens).toEqual(scan(source));
+			}),
+		);
+	});
+
+	it('the edge falls exactly where the scan and the read say', async () => {
+		await fc.assert(
+			fc.asyncProperty(sources(), async (source) => {
+				const { barringEdge } = await schemeModule.build({
+					source,
+					lang: 'scm',
+					goal: undefined,
+				});
+				expect(barringEdge?.from ?? null).toBe(expectedEdge(source));
+			}),
+		);
+	});
+
+	it("expands exactly the programs the read accepts, within the expander's depth", async () => {
+		await fc.assert(
+			fc.asyncProperty(sources(), async (source) => {
+				const { facts } = await schemeModule.build({
+					source,
+					lang: 'scm',
+					goal: undefined,
+				});
+				expect(facts.expansion === null).toBe(!read(source).ok);
 			}),
 		);
 	});

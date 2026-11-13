@@ -19,11 +19,15 @@ theoretical. This region takes the nested one, on three grounds:
   `eslint.config.mjs:461-474`]. "Members import down, nothing outside imports
   in" is the established reading of the name, not an invention of this document.
   **The rule's zones are generated over six named subsystems** — `embody`,
-  `evaluators`, `language-levels`, `lenses`, `orchestrate`, `translations`
-  [read: `eslint.config.mjs:15-22`] — **and `lib` is not among them**, nor is
-  `scheming/`. So the name carries the meaning and the linter carries it for six
-  directories that are not this one: **nothing mechanical protects this
-  directory**, and § The hoist trigger below says so again where it matters.
+  `evaluators`, `language-levels`, `lenses`, `orchestrate`, `translations` (the
+  zones of that time, read then at `eslint.config.mjs:15-22`) — **and `lib` was
+  not among them**, nor was `scheming/`. That was true when this directory was
+  made; the package's shelf rule has since been checked
+  (`eslint-rules/study-lenses-shelves.mjs` and its test,
+  `eslint-rules/tests/study-lenses-shelves.test.ts`), and the test fails on any
+  relative import in the package's tracked files, from outside
+  `languages/scm/lib/`, that reaches down into this nested shelf — the one edge
+  it lets through is the exception § One consumer outside this region names.
 - **It is a house pattern with live instances.** `orchestrate/lib/`,
   `evaluators/lib/` and `lenses/lib/` are all nested `lib/` directories under a
   region, each with a README and no DOCS.md. This directory follows that shape.
@@ -147,35 +151,57 @@ as "naming the type is fine, importing the seam is not" would be unstatable.
   that does not know the idiom will reach for the import and look like a
   trigger.
 
-Nothing enforces the privacy mechanically. `import/no-restricted-paths` runs at
-`error` over six named subsystems and `lib` is not one of them [read:
-`eslint.config.mjs:15-22`, `:461-474`], so this is a rule people keep, not one a
-linter keeps for them — and a violation of it will not turn a build red.
+The privacy is enforced from outside `languages/scm/lib/`: the shelf test fails
+on any relative import in the package's tracked files from there that reaches
+into this directory, the one listed exception aside. The trigger above can
+therefore no longer pass silently: an outside import turns the test red, and the
+remedy is a ruling — a listed edge, as § One consumer outside this region names
+— or the hoist. For the embodiment the human chose the listed edge: it imports
+members as well, and the hoist would move a seam two members share for one
+consumer's sake. Between members of `languages/scm/lib/` nothing enforces it —
+they may import down into here, which is the point of the directory.
 
 ## One consumer outside this region, by ruling
 
-**`lenses/lib/scheme/` may import `lexing/scan.js`** (human ruling 2026-09-18).
-It is the only such consumer, and the exemption is to **this one import**, not
-to the directory generally.
+**`../../embodiments/scm/` may import `lexing/scan.js`** (human ruling
+2026-11-13). It is the only consumer outside `languages/scm/lib/`, and the
+exemption is to **this one import**, not to the directory generally: the module
+takes `scan.js` alone, and the type of what it publishes is derived from
+`scan`'s return type, so `lexing/types.js` is not imported. The module publishes
+tokens, never `scan` itself.
 
-Why it was granted rather than refused. The Scheme study lenses must classify
-leaves — and the one thing they may never do is invent a classification: a
-prototype was retired for colouring leaves with a hand-rolled regex, which
-implies a lexical judgement `skimming/` deliberately refuses to publish. `scan`
-already publishes the real answer for the same characters. Refusing the import
-does not remove the need; it moves it into nine hand-rolled classifiers, which
-is the outcome both this rule and that retirement exist to prevent.
+Why it was granted rather than refused. The embodiment module publishes the
+program's tokens as a phase of their own — what a learner studies before
+anything is built from them — and `scan` is the only producer of tokens:
+`reading/` and `skimming/` each scan and keep no token in their results.
+Refusing the import does not remove the need; it moves it into a second lexer,
+or into a change to `reading/`'s published result, which other modules type
+against.
 
-What it costs, stated so nobody rediscovers it. `skim` already calls `scan` and
-discards the kinds by posture, so the consumer performs **a second full lexical
-pass** over every source. If this region ever publishes kinds on its public
-surface, that consumer becomes a lookup and this exemption can be withdrawn —
-which is the preferred resolution, deferred only because an active campaign owns
-this region.
+What it costs, stated so nobody rediscovers it. The embodiment also reads and
+skims the same source, and each of those calls `scan` itself, so a build
+performs **three full lexical passes**. If a member of this region ever
+publishes tokens on its public surface, the embodiment becomes a lookup and this
+exemption can be withdrawn — the preferred resolution.
 
-⚠ Nothing mechanical enforces any of this, as § Why a nested `lib/` says of this
-directory generally. A second outside consumer is a signal to revisit the
-posture, not a precedent to follow.
+**The earlier exemption, and where it went.** `lenses/lib/scheme/` was granted
+the same import (human ruling 2026-09-18), so that the Scheme study lenses could
+classify leaves without inventing a classification: a prototype was retired for
+colouring leaves with a hand-rolled regex, which implies a lexical judgement
+`skimming/` deliberately refuses to publish, and `scan` already publishes the
+real answer for the same characters. That consumer now lives at
+[`../shapes/`](../shapes/README.md) (`classify-leaves.ts`), a member of
+`languages/scm/lib/`, which imports down into here like any member and needs no
+exemption. Its cost stands: `skim` already calls `scan` and discards the kinds,
+so it performs a second full lexical pass over every source it classifies —
+until a member publishes kinds on its surface, when that consumer becomes a
+lookup.
+
+The exemption is mechanical: the edge is listed, as an exact importer directory
+and target file, in `STUDY_LENSES_SHELF_EDGE_EXCEPTIONS` in `eslint.config.mjs`,
+and the shelf test lets that edge through and no other. A further outside
+consumer is a signal to revisit the posture — tokens published by a member — not
+a precedent to follow.
 
 ## What lives here
 

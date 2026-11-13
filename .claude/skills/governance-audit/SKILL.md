@@ -29,17 +29,15 @@ what sessions already leave behind, writes one report, and changes nothing else.
 - A run writes only its report, outside the repository, so it owes no plan mode,
   Plan-agent pass, worktree or review — the report is the human's to read and
   rule, the human's rule. It edits no governance, sets or lowers no dial, skips
-  no review, deletes nothing, and never overwrites an earlier report. A change
-  outside governance that the human rules is applied after the report is
-  written, with the gates that change owes, or by a later session.
+  no review, deletes nothing, and never overwrites an earlier report; a change
+  the human rules is made afterwards, with the gates it owes.
 
 ## The window
 
 - By default, since the report in `~/.claude/plans/audits/` with the latest
-  window end: from the end its `Window:` line records, to the second, which is
-  `FROM` ([measures § 2](./measures.md#2-sessions-in-the-window) keeps every
-  session still running at or after it). With no report there, ask the human for
-  one.
+  window end: from its `Window:` end, to the second, as `FROM`
+  ([measures § 2](./measures.md#2-sessions-in-the-window)). With no report
+  there, ask the human for one.
 - Or the human's: sessions by name or id, dates, or a SHA range, whose commits'
   dates give the sessions that ran then.
 - Find the sessions with [measures § 2](./measures.md#2-sessions-in-the-window),
@@ -87,10 +85,7 @@ Four kinds. Each finding gives its evidence — `[measured: <recipe or command>]
 or `[read: <file> § <heading> — "<words>"]` — what it costs, and a change the
 human may rule on, or none. A proposed change is about a rule that sets a step,
 "never a dial's value, a per-review opt-out or `wave`"
-([AGENTS.md § Communication](../../../AGENTS.md#communication)), which stand as
-[DEV.md § The dials](../../../DEV.md#the-dials) and
-[the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)
-give them.
+([AGENTS.md § Communication](../../../AGENTS.md#communication)).
 
 - **Bottlenecks** — where wall-clock or tokens pile up: waits on a human gate
   ([measures § 6](./measures.md#6-human-gate-waits)), the longest gaps
@@ -129,9 +124,8 @@ The one place an agent may propose fewer gates, the human's exemption
 - nothing changes before the human rules, and a change the human rules is a
   later session's work.
 
-Such an ask, like every proposed change ([§ Findings](#findings)), is about a
-rule that sets a step. It stays in its report: one left unanswered is never
-carried into a RESUMPTION POINT or another session's batched ask.
+Such an ask stays in its report: one left unanswered is never carried into a
+RESUMPTION POINT or another session's batched ask.
 
 ## The report
 

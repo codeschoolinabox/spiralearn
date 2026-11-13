@@ -34,7 +34,7 @@ const KEYWORDS = [
 	'cond-expand',
 ] as const;
 
-describe.skip('findUnsupportedForm — properties', () => {
+describe('findUnsupportedForm — properties', () => {
 	it('a keyword heading a list at any depth is found', () => {
 		fc.assert(
 			fc.property(

@@ -1,4 +1,6 @@
-import type { DatumSequence } from '../reading/types.js';
+import isAtom from '../reading/is-atom.js';
+import isPair from '../reading/is-pair.js';
+import type { Datum, DatumSequence } from '../reading/types.js';
 
 /**
  * The first special form the program uses that the substitution machine has no
@@ -38,7 +40,91 @@ import type { DatumSequence } from '../reading/types.js';
  *   searched like one three deep.
  */
 export default function findUnsupportedForm(
-	_program: DatumSequence,
+	program: DatumSequence,
 ): string | null {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	for (const form of program) {
+		const used = searchForm(form);
+		if (used !== null) {
+			return used;
+		}
+	}
+	return null;
+}
+
+const KEYWORDS: ReadonlySet<string> = new Set([
+	'let*',
+	'letrec',
+	'letrec*',
+	'case',
+	'do',
+	'when',
+	'unless',
+	'quasiquote',
+	'unquote',
+	'unquote-splicing',
+	'define-syntax',
+	'let-syntax',
+	'letrec-syntax',
+	'delay-force',
+	'parameterize',
+	'guard',
+	'case-lambda',
+	'define-record-type',
+	'let-values',
+	'let*-values',
+	'define-values',
+	'cond-expand',
+]);
+
+type Frame = {
+	readonly datum: Datum;
+	readonly isElement: boolean;
+	readonly next: Frame | null;
+};
+
+// WHY a linked stack: a datum may be ten thousand lists deep, past recursion,
+// and a frame is a new value, so nothing is mutated.
+function searchForm(root: Datum): string | null {
+	let stack: Frame | null = { datum: root, isElement: true, next: null };
+	while (stack !== null) {
+		const frame: Frame = stack;
+		const { datum, isElement, next } = frame;
+		if (!isPair(datum)) {
+			stack = next;
+		} else if (isElement && symbolOf(datum[0]) === 'quote') {
+			stack = next;
+		} else {
+			const used = isElement ? useOf(datum) : null;
+			if (used !== null) {
+				return used;
+			}
+			// WHY the cars, then the cdr as a spine: a list's tail is not a list,
+			// so `(f when)` hides none.
+			stack = {
+				datum: datum[0],
+				isElement: true,
+				next: { datum: datum[1], isElement: false, next },
+			};
+		}
+	}
+	return null;
+}
+
+function symbolOf(datum: Datum): string | null {
+	return isAtom(datum) && datum.k === 'symbol' ? datum.l : null;
+}
+
+function useOf(list: readonly [Datum, Datum]): string | null {
+	const head = symbolOf(list[0]);
+	if (head === null) {
+		return null;
+	}
+	if (KEYWORDS.has(head)) {
+		return head;
+	}
+	return head === 'let' && isNamedLet(list[1]) ? 'named let' : null;
+}
+
+function isNamedLet(tail: Datum): boolean {
+	return isPair(tail) && symbolOf(tail[0]) !== null;
 }

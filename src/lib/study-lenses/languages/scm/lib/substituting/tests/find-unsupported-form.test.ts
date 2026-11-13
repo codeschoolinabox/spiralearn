@@ -10,7 +10,7 @@ const datumsOf = (source: string): DatumSequence =>
 	(read(source) as ReadSuccess).datums;
 
 describe('findUnsupportedForm', () => {
-	describe.skip('zero — nothing to find', () => {
+	describe('zero — nothing to find', () => {
 		it('the empty program → null', () => {
 			expect(findUnsupportedForm([])).toBeNull();
 		});
@@ -20,7 +20,7 @@ describe('findUnsupportedForm', () => {
 		});
 	});
 
-	describe.skip('one — a supported program and an unsupported one', () => {
+	describe('one — a supported program and an unsupported one', () => {
 		it('a substitution program → null', () => {
 			expect(
 				findUnsupportedForm(
@@ -34,7 +34,7 @@ describe('findUnsupportedForm', () => {
 		});
 	});
 
-	describe.skip('many — every keyword in the list', () => {
+	describe('many — every keyword in the list', () => {
 		it.each([
 			['(let* ((a 1)) a)', 'let*'],
 			['(letrec ((f (lambda () 1))) (f))', 'letrec'],
@@ -87,7 +87,7 @@ describe('findUnsupportedForm', () => {
 		});
 	});
 
-	describe.skip('boundaries — what is not a use', () => {
+	describe('boundaries — what is not a use', () => {
 		it.each([
 			['(set! x 1)'],
 			['(delay 1)'],
@@ -97,6 +97,28 @@ describe('findUnsupportedForm', () => {
 			['(cond (else 1))'],
 		])('%s, a model break or a supported form → null', (source) => {
 			expect(findUnsupportedForm(datumsOf(source))).toBeNull();
+		});
+
+		it.each([['(let)'], ['(let "x" 1)'], ['(let () 1)'], ['(let 5 1)']])(
+			'%s, a let with no symbol second → null',
+			(source) => {
+				expect(findUnsupportedForm(datumsOf(source))).toBeNull();
+			},
+		);
+
+		it.each([['("when" 1)'], ['(() 1)']])(
+			'%s, a head that is no keyword symbol → null',
+			(source) => {
+				expect(findUnsupportedForm(datumsOf(source))).toBeNull();
+			},
+		);
+
+		it('a string "quote" at a head hides nothing', () => {
+			expect(findUnsupportedForm(datumsOf('("quote" (when 1))'))).toBe('when');
+		});
+
+		it('a later form is searched when an earlier one has none', () => {
+			expect(findUnsupportedForm(datumsOf('(f 1) (when 1 2)'))).toBe('when');
 		});
 
 		it('a quoted when is data → null', () => {
@@ -133,7 +155,7 @@ describe('findUnsupportedForm', () => {
 		});
 	});
 
-	describe.skip('interfaces — keywords are reserved', () => {
+	describe('interfaces — keywords are reserved', () => {
 		it('a program defining when still uses it', () => {
 			expect(
 				findUnsupportedForm(datumsOf('(define (when p x) x) (when #t 1)')),

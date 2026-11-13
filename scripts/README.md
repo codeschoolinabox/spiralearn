@@ -499,7 +499,8 @@ until proven"), and the worktree lines. Sketch:
 - **worktree lines** — two measurements from git: each worktree registered under
   this checkout's `.worktrees/` — the agent worktrees of
   [§ Agent worktrees](#agent-worktrees) — with its branch, one git marks
-  prunable included (its folder gone), from `git worktree list --porcelain -z`;
+  prunable included (its folder gone) — git never marks a locked one, as a
+  worktree holding the make lock is — from `git worktree list --porcelain -z`;
   and each local branch merged into HEAD's branch, HEAD's own branch and any
   branch a worktree has checked out left out, from
   `git branch --merged HEAD --format=%(refname)` (`git branch -d` also checks an
@@ -1546,17 +1547,25 @@ each agent session makes and removes its own worktree under that policy. Sketch:
   - **no install** — the shared tree has no `node_modules/`. Make only.
   - **not a worktree** — no worktree is registered at `.worktrees/<branch>`, or
     the one there is not on that branch. Remove only.
-  - **locked** — git has the agent worktree locked; the fix names
-    `git worktree unlock`. Remove only.
+  - **locked** — git has the agent worktree locked with a reason other than the
+    make lock's; the fix names `git worktree unlock`. Remove only.
   - **unclean** — each path the agent worktree holds uncommitted, named. Remove
     only; skipped where its folder is gone.
   - **not merged** — the branch adds commits the base lacks. Remove only.
 - **made** — `git worktree add` of the new branch at `.worktrees/<branch>`, from
-  the base's tip, with no upstream; then the folder of links, by the link plan.
-- **removed** — `git worktree remove .worktrees/<branch>`, never `--force`: git
-  deletes the folder of links without following a link, and deletes the agent
-  worktree's ignored files, unasked [measured 2026-11-05, git 2.50.1]. The
-  branch stays.
+  the base's tip, with no upstream, locked with the make lock; then the folder
+  of links, by the link plan.
+- **make lock** — git's lock on an agent worktree whose reason is exactly
+  `lib/worktree/make-lock-reason.mjs`'s text: git then refuses a single
+  `git worktree remove --force` on it [measured 2026-11-13, git 2.50.1], so an
+  agent abandoning its own worktree runs `git worktree unlock` first
+  ([AGENTS.md § Git Policy](../AGENTS.md#git-policy)). Worktrees made before it
+  carry none.
+- **removed** — where the agent worktree holds the make lock,
+  `git worktree unlock .worktrees/<branch>` first; then
+  `git worktree remove .worktrees/<branch>`, never `--force`: git deletes the
+  folder of links without following a link, and deletes the agent worktree's
+  ignored files, unasked [measured 2026-11-05, git 2.50.1]. The branch stays.
 
 ### Boundary
 
@@ -1567,11 +1576,12 @@ each agent session makes and removes its own worktree under that policy. Sketch:
   Reads the shared install's listing and, for a notice only, the shared tree's
   `.claude/settings.local.json`.
 - Writes only the new branch's ref, git's worktree record in the common git
-  directory, and `.worktrees/<branch>/` — git's checkout and the folder of links
-  — with `.worktrees/` itself where git makes it; removes only through git.
-  Never `--force`, never a `git branch` subcommand, never a delete of its own,
-  never an install: the global hooks see only `npm run`, so each of these is a
-  test (§ Tests).
+  directory — the make lock in it included — and `.worktrees/<branch>/` — git's
+  checkout and the folder of links — with `.worktrees/` itself where git makes
+  it; removes only through git, and lifts no lock but the make lock. Never
+  `--force`, never a `git branch` subcommand, never a delete of its own, never
+  an install: the global hooks see only `npm run`, so each of these is a test (§
+  Tests).
 - Make prints a notice where the governance exclude is missing.
 
 ### Output
@@ -1586,7 +1596,9 @@ its tip, and any notice; or, removed, the path and the branch left in place.
 - `0` — made, or removed.
 - `2` — the command could not run, or stopped part-way: a git call failed, a
   link could not be made, or an error it did not expect (it catches every one).
-  A worktree left half-made is removed with the remove command.
+  A worktree left half-made is removed with the remove command. A removal git
+  refuses after the make lock was lifted leaves the worktree registered and
+  unlocked.
 - `3` — refused, before anything was written.
 
 ### Running
@@ -1645,8 +1657,23 @@ check).
   `package.json` needs its own install, which these commands never run; what
   `npm install` does inside a folder of links — whether it writes through the
   links into the shared install — is unmeasured.
-- No signal handlers, lock or time limit: a change between Inspect and git's
-  removal ends at git's own refusal, exit 2.
+- No signal handlers, no lock of its own around a run, no time limit: a change
+  between Inspect and git's removal ends at git's own refusal, exit 2 — after
+  the make lock was lifted, the worktree stays unlocked. Between Inspect and the
+  unlock, only the human's unlock and relock could slip through: git refuses to
+  lock a locked worktree [measured 2026-11-13, git 2.50.1].
+- The make lock is read by its reason alone: a lock the human sets with that
+  exact text is lifted as make's. Git trims a reason's surrounding whitespace —
+  spaces, tabs, a trailing line break — and keeps a line break inside it
+  [measured 2026-11-13, git 2.50.1]; any other reason, none included, refuses.
+- The make lock stops a single `--force` removal, not an agent that unlocks the
+  wrong worktree first: nothing checks whose worktree an unlock names, and no
+  hook judges `git worktree unlock`.
+- With the make lock, a removal and its unlock work with the folder already
+  gone, and git neither marks the worktree prunable nor prunes it with its
+  folder gone (`git worktree prune`) [measured 2026-11-13, git 2.50.1]. A make
+  whose `post-checkout` hook fails leaves the worktree registered and locked,
+  exit 2; the remove command lifts the lock.
 - Make's `worktree add` call runs the `post-checkout` hook git's configuration
   names in the new agent worktree, before its folder of links exists, as git
   does [measured 2026-11-06, git 2.50.1]: what the hook writes is the hook's,
@@ -1665,7 +1692,10 @@ its functions in `lib/worktree/`. A process test file per entry in
 `scripts/tests/temp-repo.ts`: a folder of links, its `.bin` a link too, whose
 targets are a decoy folder, outlives a removal with the decoy intact; no git
 call the entries make carries `--force` or a `branch` subcommand; no install
-runs; no file is deleted except by git's removal; every refusal leaves the
+runs; no file is deleted except by git's removal; a worktree make made holds the
+make lock; the remove command unlocks before it removes, and only a make lock —
+another reason is refused and its lock left in place; a removal git refuses
+after the unlock leaves the worktree unlocked; every refusal leaves the
 repository's refs, worktrees and files as they were. Run with
 `npm run test:unit scripts/`; `npm run typecheck:scripts` enforces the typedefs.
 

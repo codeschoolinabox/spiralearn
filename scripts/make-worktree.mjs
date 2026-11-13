@@ -68,14 +68,17 @@
  *   git that could not be started, the error's message).
  * - **Judge** — `judgeMakeFacts(facts)`; refused → every refusal printed,
  *   exit 3.
- * - **Make** — `git worktree add --quiet --no-track -b <branch>
- *   .worktrees/<branch> <baseSha>`: git makes `.worktrees/` where it is
+ * - **Make** — `git worktree add --quiet --no-track --lock
+ *   --reason=<MAKE_LOCK_REASON> -b <branch> .worktrees/<branch> <baseSha>`,
+ *   the reason one argument, the default export of
+ *   `lib/worktree/make-lock-reason.mjs`: git makes `.worktrees/` where it is
  *   absent, checks the new branch out at `<path>` from the tip read at
- *   Inspect, with no upstream, and runs the `post-checkout` hook git's
- *   configuration names in it, as git does (scripts/README.md § Agent
- *   worktrees › Stated limits).
+ *   Inspect, with no upstream, locked with the make lock, and runs the
+ *   `post-checkout` hook git's configuration names in it, as git does
+ *   (scripts/README.md § Agent worktrees › Stated limits).
  *   git failing — the hook's non-zero exit included — is a failed call as
- *   above, exit 2, the worktree left as git left it. Then
+ *   above, exit 2, the worktree left as git left it — after a failed
+ *   `post-checkout` hook, registered and locked. Then
  *   `planModuleLinks(baseModuleEntries)` (its `TypeError` is an error it did
  *   not expect: a directory listing never yields one) and the folder of
  *   links, `<path>/node_modules`, made as a folder:
@@ -120,6 +123,7 @@ import path from 'node:path';
 import process from 'node:process';
 import isolateGitEnvironment from './lib/ci-act/isolate-git-environment.mjs';
 import judgeMakeFacts from './lib/worktree/judge-make-facts.mjs';
+import MAKE_LOCK_REASON from './lib/worktree/make-lock-reason.mjs';
 import parseWorktreeArguments from './lib/worktree/parse-worktree-arguments.mjs';
 import planModuleLinks from './lib/worktree/plan-module-links.mjs';
 import escapeText from './lib/shared/escape-text.mjs';
@@ -391,6 +395,8 @@ function makeWorktree(facts, worktreePath, context) {
 			'add',
 			'--quiet',
 			'--no-track',
+			'--lock',
+			`--reason=${MAKE_LOCK_REASON}`,
 			'-b',
 			branch,
 			`.worktrees/${branch}`,

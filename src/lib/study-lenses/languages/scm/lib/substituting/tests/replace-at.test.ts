@@ -10,14 +10,14 @@ const one: Term = {
 };
 
 describe('replaceAt', () => {
-	describe.skip('zero — the empty path', () => {
+	describe('zero — the empty path', () => {
 		it('[] → the replacement itself', () => {
 			const expression: Term = { kind: 'name', name: 'x', origin: '$.0' };
 			expect(replaceAt(expression, [], one)).toBe(one);
 		});
 	});
 
-	describe.skip('one — an item of a form', () => {
+	describe('one — an item of a form', () => {
 		it('[1] → that item replaced', () => {
 			const expression: Term = {
 				kind: 'form',
@@ -57,7 +57,7 @@ describe('replaceAt', () => {
 		});
 	});
 
-	describe.skip('many — a nested path', () => {
+	describe('many — a nested path', () => {
 		it('[1, 2] → the item two levels down replaced', () => {
 			const expression: Term = {
 				kind: 'form',
@@ -118,7 +118,7 @@ describe('replaceAt', () => {
 		});
 	});
 
-	describe.skip('boundaries — what is kept and left alone', () => {
+	describe('boundaries — what is kept and left alone', () => {
 		it('each rebuilt form keeps its origin', () => {
 			const expression: Term = {
 				kind: 'form',
@@ -171,7 +171,7 @@ describe('replaceAt', () => {
 		});
 	});
 
-	describe.skip('exceptions — a path that leads nowhere', () => {
+	describe('exceptions — a path that leads nowhere', () => {
 		it.each([
 			['one past the end', [2]],
 			['negative', [-1]],
@@ -186,6 +186,26 @@ describe('replaceAt', () => {
 				origin: null,
 			};
 			expect(() => replaceAt(expression, path, one)).toThrow(RangeError);
+		});
+
+		it('an index one past the end two levels down → RangeError', () => {
+			const expression: Term = {
+				kind: 'form',
+				items: [
+					{ kind: 'name', name: 'g', origin: null },
+					{
+						kind: 'form',
+						items: [
+							{ kind: 'name', name: '+', origin: null },
+							{ kind: 'name', name: 'a', origin: null },
+							{ kind: 'name', name: 'b', origin: null },
+						],
+						origin: null,
+					},
+				],
+				origin: null,
+			};
+			expect(() => replaceAt(expression, [1, 3], one)).toThrow(RangeError);
 		});
 
 		it('a step into a name → RangeError', () => {

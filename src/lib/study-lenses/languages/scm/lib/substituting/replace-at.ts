@@ -1,3 +1,4 @@
+import type FormTerm from './types/form-term.js';
 import type TermPath from './types/term-path.js';
 import type Term from './types/term.js';
 
@@ -21,9 +22,45 @@ import type Term from './types/term.js';
  *   thousand indices long is replaced like one of three.
  */
 export default function replaceAt(
-	_expression: Term,
-	_path: TermPath,
-	_replacement: Term,
+	expression: Term,
+	path: TermPath,
+	replacement: Term,
 ): Term {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	// WHY a linked list, not an array: the walk's own stack, deepest form
+	// first — the order the rebuild below wants — and `.push` on an array
+	// trips `functional/immutable-data`.
+	let trail: Trail | null = null;
+	let current: Term = expression;
+	for (const index of path) {
+		if (
+			current.kind !== 'form' ||
+			!Number.isInteger(index) ||
+			index < 0 ||
+			index >= current.items.length
+		) {
+			throw new RangeError(
+				`replaceAt: the path [${path.join(', ')}] does not lead to a sub-term`,
+			);
+		}
+		trail = { form: current, index, outer: trail };
+		current = current.items[index];
+	}
+
+	let rebuilt: Term = replacement;
+	for (let step = trail; step !== null; step = step.outer) {
+		const { form, index } = step;
+		const child = rebuilt;
+		rebuilt = {
+			kind: 'form',
+			items: form.items.map((item, at) => (at === index ? child : item)),
+			origin: form.origin,
+		};
+	}
+	return rebuilt;
 }
+
+type Trail = {
+	readonly form: FormTerm;
+	readonly index: number;
+	readonly outer: Trail | null;
+};

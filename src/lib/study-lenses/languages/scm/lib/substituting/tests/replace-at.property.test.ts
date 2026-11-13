@@ -31,7 +31,7 @@ const chainOfDepth = (depth: number, bottom: Term): Term =>
 		`${'{"kind":"form","origin":null,"items":['.repeat(depth)}${JSON.stringify(bottom)}${']}'.repeat(depth)}`,
 	) as Term;
 
-describe.skip('replaceAt — properties', () => {
+describe('replaceAt — properties', () => {
 	it('the item at the index is the replacement', () => {
 		fc.assert(
 			fc.property(flatForm(), ([expression, index]) => {

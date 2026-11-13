@@ -1,0 +1,53 @@
+;; A small metacircular evaluator — SICP §4.1.1–4.1.4
+;; own, on the sections' idea
+;; It reads numbers, variables, quote, if, lambda and application; environments
+;; are lists of frames, each frame a list of (name . value) pairs; primitive
+;; procedures are applied with the host's apply.
+(define (m-eval exp env)
+  (cond ((number? exp) exp)
+        ((symbol? exp) (lookup exp env))
+        ((eq? (car exp) 'quote) (cadr exp))
+        ((eq? (car exp) 'if)
+         (if (true? (m-eval (cadr exp) env))
+             (m-eval (caddr exp) env)
+             (m-eval (cadddr exp) env)))
+        ((eq? (car exp) 'lambda)
+         (list 'procedure (cadr exp) (caddr exp) env))
+        (else
+         (m-apply (m-eval (car exp) env)
+                  (eval-list (cdr exp) env)))))
+(define (eval-list exps env)
+  (if (null? exps)
+      '()
+      (cons (m-eval (car exps) env)
+            (eval-list (cdr exps) env))))
+(define (true? x) (not (eq? x #f)))
+(define (m-apply proc args)
+  (if (eq? (car proc) 'primitive)
+      (apply (cadr proc) args)
+      (m-eval (caddr proc)
+              (extend (cadr proc) args (cadddr proc)))))
+(define (extend names values env)
+  (cons (make-frame names values) env))
+(define (make-frame names values)
+  (if (null? names)
+      '()
+      (cons (cons (car names) (car values))
+            (make-frame (cdr names) (cdr values)))))
+(define (lookup name env)
+  (if (null? env)
+      'unbound-variable
+      (lookup-in-frame name (car env) env)))
+(define (lookup-in-frame name frame env)
+  (cond ((null? frame) (lookup name (cdr env)))
+        ((eq? name (car (car frame))) (cdr (car frame)))
+        (else (lookup-in-frame name (cdr frame) env))))
+(define global-env
+  (list (list (cons '+ (list 'primitive +))
+              (cons '* (list 'primitive *))
+              (cons '- (list 'primitive -))
+              (cons '= (list 'primitive =)))))
+(m-eval '((lambda (square) (square (+ 3 4)))
+          (lambda (x) (* x x)))
+        global-env)
+;; value: 49

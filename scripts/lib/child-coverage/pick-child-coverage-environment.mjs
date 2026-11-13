@@ -1,3 +1,5 @@
+import CHILD_COVERAGE_CARRIER from './child-coverage-carrier.mjs';
+
 /**
  * The Forward phase's reading (scripts/DOCS.md § Child-process coverage): the
  * variables a worker sets so that its children write child dumps.
@@ -10,9 +12,13 @@
  *   provider. Every other variable is ignored.
  * - **Never throws**, and never writes the environment it is given.
  *
- * @param {NodeJS.ProcessEnv} _environment The worker's environment.
+ * @param {NodeJS.ProcessEnv} environment The worker's environment.
  * @returns {Readonly<Record<string, string>>}
  */
-export default function pickChildCoverageEnvironment(_environment) {
-	throw new Error('pickChildCoverageEnvironment: not implemented');
+export default function pickChildCoverageEnvironment(environment) {
+	const folder = environment[CHILD_COVERAGE_CARRIER];
+	if (typeof folder !== 'string' || folder === '') {
+		return Object.freeze({});
+	}
+	return Object.freeze({ NODE_V8_COVERAGE: folder });
 }

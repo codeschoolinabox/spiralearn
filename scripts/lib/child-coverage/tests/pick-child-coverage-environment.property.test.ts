@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import CHILD_COVERAGE_CARRIER from '../child-coverage-carrier.mjs';
 import pickChildCoverageEnvironment from '../pick-child-coverage-environment.mjs';
 
-describe.skip('pickChildCoverageEnvironment', () => {
+describe('pickChildCoverageEnvironment', () => {
 	it('any environment without the carrier → {}', () => {
 		fc.assert(
 			fc.property(

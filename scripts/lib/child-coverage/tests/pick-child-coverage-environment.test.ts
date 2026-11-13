@@ -4,7 +4,7 @@ import pickChildCoverageEnvironment from '../pick-child-coverage-environment.mjs
 
 const FOLDER = '/repo/coverage/scripts/x/.tmp/child-v8';
 
-describe.skip('pickChildCoverageEnvironment', () => {
+describe('pickChildCoverageEnvironment', () => {
 	describe('zero', () => {
 		it('an empty environment → {}', () => {
 			expect(pickChildCoverageEnvironment({})).toEqual({});
@@ -26,6 +26,14 @@ describe.skip('pickChildCoverageEnvironment', () => {
 			expect(
 				pickChildCoverageEnvironment({ [CHILD_COVERAGE_CARRIER]: undefined }),
 			).toEqual({});
+		});
+
+		it('a carrier that is undefined → no NODE_V8_COVERAGE key at all', () => {
+			expect(
+				Object.keys(
+					pickChildCoverageEnvironment({ [CHILD_COVERAGE_CARRIER]: undefined }),
+				),
+			).toEqual([]);
 		});
 
 		it('a NODE_V8_COVERAGE but no carrier → {}', () => {

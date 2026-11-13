@@ -19,8 +19,10 @@ async function settle(): Promise<void> {
 	}
 }
 
-afterEach(() => {
+afterEach(async () => {
 	document.body.innerHTML = '';
+	sessionStorage.clear();
+	await settle();
 });
 
 describe.skip('mountSandbox', () => {

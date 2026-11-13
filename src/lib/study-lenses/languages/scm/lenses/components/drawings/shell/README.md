@@ -48,22 +48,23 @@ controls / help is generic exercise chrome, and `types.ts` publishes an
 module whose README says _"nothing here is a lens"_. Only `drawing-picker.tsx`
 and `path-trail.tsx` are Scheme-specific.
 
-This matters beyond tidiness. The JSX exemption is scoped to this subtree and
-justified by _"6,680 lines of shared React **drawings** serve nine Scheme
-lenses"_ — and the generic third is not drawings, and does not serve nine
-**Scheme** lenses specifically. It would serve every lens in the repo, and it is
-now parked behind a Scheme-specific name and a Scheme-scoped ruling. The first
-non-Scheme lens wanting a collapsible control strip must either import from this
-`lenses/components/drawings/` — absurd — or write the 22nd idiom, which is the
-exact thing this wave existed to stop.
+This matters beyond tidiness. Shared React sits on this shelf because 6,680
+lines of shared React **drawings** serve nine Scheme lenses
+([`../README.md`](../README.md) § Where this sits) — and the generic third is
+not drawings, and does not serve nine **Scheme** lenses specifically. It would
+serve every lens in the repo, and it is now parked behind a Scheme-specific name
+on a Scheme-only shelf. The first non-Scheme lens wanting a collapsible control
+strip must either import from this `lenses/components/drawings/` — absurd — or
+write the 22nd idiom, which is the exact thing this wave existed to stop.
 
-**It is homed here anyway, and deliberately:** re-scoping the ruling costs a
-human decision this increment has not asked for, and a shell nobody can use yet
-is worse than one in an imperfect place. **The condition under which it moves**
-is the first non-Scheme lens that wants it — at which point these three files
-and their half of `types.ts` go up to a language-agnostic lens library — ⚠ **not
-this shelf's `lenses/lib/`, which is Scheme-only** — the JSX exemption is
-re-scoped to cover them, and what stays here is the picker and the trail.
+**It is homed here anyway, and deliberately:** moving it costs a human decision
+this increment has not asked for, and a shell nobody can use yet is worse than
+one in an imperfect place. **The condition under which it moves** is the first
+non-Scheme lens that wants it — at which point these three files and their half
+of `types.ts` go up to the package's own `components/` shelf — the home for
+React that more than one language's lenses, or the orchestrator, share (the
+package README's glossary, _shelf_) — and what stays here is the picker and the
+trail.
 
 Recorded rather than left implicit, because a boundary that is wrong silently is
 how it becomes permanent.

@@ -12,55 +12,41 @@ here knows what question a learner is being asked; that belongs to a lens.
 
 ## Where this sits
 
-`languages/scm/lenses/lib/drawings/` — the one member of the Scheme lens shelf's
-shared-helper tier. Its parent is [`../README.md`](../README.md); the pure shape
-helpers it stands on are at
-[`../../../lib/shapes/`](../../../lib/shapes/README.md), **one tier up and
-across**, not beside it.
+`languages/scm/lenses/components/drawings/` — a member of the Scheme lenses'
+`components/` shelf, [`../README.md`](../README.md). The pure shape helpers it
+stands on are at [`../../../lib/shapes/`](../../../lib/shapes/README.md), on the
+language's own `lib/` shelf.
 
 ⚠ **This module was established under a different layout and moved here by a
-path-only transport**, which re-pointed every reference and deliberately changed
-no prose. The name `drawings/` is the human's choice between two proposals.
+path-only transport**, which re-pointed every reference and changed no prose.
+The name `drawings/` is the human's choice between two proposals.
 
 **What the move changed, and it is more than a path.** This module used to sit
-in `lenses/lib/`, a region whose standing rule was **React-free**, and it held
-the region's one scoped exemption from that rule. It is no longer in that
-region, and **the new parent chain states no React-free rule at all** — the
-shelf README above instead describes this directory as _"the shared React"_ in
-so many words.
+in the generic `lenses/lib/`, a `lib/` shelf whose rule is **React-free**, and
+it held that shelf's one scoped exemption. It now sits on a `components/` shelf,
+which holds React more than one importer uses, each member's core logic in plain
+TypeScript tested apart from its React view (the package README's glossary,
+_shelf_; [`../README.md`](../README.md)). So the exemption is **moot**: there is
+no rule here to be excepted from. It was removed from the generic
+`lenses/lib/README.md` as moot (the human's answer, 2026-11-13). The rule's
+reason is kept below, because it is measured.
 
-**So the exemption is moot rather than satisfied: there is no longer a rule here
-to be excepted from.** That is not a licence to forget why it existed, which is
-why the measurement is kept below rather than left behind in a region this
-module no longer belongs to.
-
-⚠ **Two things remain open and are the human's, not this module's.** They are
-recorded rather than resolved:
-
-- **Where the exemption is homed.** It is still written in the original
-  `src/lib/study-lenses/lenses/lib/README.md`, which no longer contains this
-  subtree. [DEV.md § Ruling provenance](../../../../../../../../DEV.md) says a
-  rule lives _in the document it governs_, so its home is now wrong — but moving
-  it is a decision, not a transcription.
-- **Whether a React-free rule should reach here at all.** Its absence on this
-  chain is a consequence of the move, not a decision anyone made.
-
-⚠ **There are now two directories spelled `lenses/lib/`** — the original generic
-one, which holds `js-keywords` and `snippet-free-autocomplete`, and this
-shelf's, which holds only this module. A reference to "lenses/lib" is ambiguous
-without its prefix.
+⚠ **Two directories are spelled `lenses/lib/`** — the generic one, which holds
+`js-keywords` and `snippet-free-autocomplete`, and the Scheme lenses' own
+[`../../lib/`](../../lib/README.md), which holds nothing yet. A reference to
+"lenses/lib" is ambiguous without its prefix.
 
 **The reason the exemption recorded, kept because it is measured** (it was
-scoped to one subtree, the directory now called `drawings/`): **6,680 lines of
-shared React serve nine Scheme lenses, and the alternative is nine copies.** The
-prototype bench measured what that costs — **7,416 lines of per-lens chrome
-against 4,617 lines of actual pictures, and 22+ independently invented idioms
-for the same five widgets.**
+scoped to this one subtree): **6,680 lines of shared React serve nine Scheme
+lenses, and the alternative is nine copies.** The prototype bench measured what
+that costs — **7,416 lines of per-lens chrome against 4,617 lines of actual
+pictures, and 22+ independently invented idioms for the same five widgets.**
 
 **What the move did NOT change:**
 
 - **Cross-lens** — satisfied **prospectively**. Nine Scheme lenses will consume
-  this, against a roster of nine; none exists yet.
+  this, against a roster of nine; none does yet (the one Scheme lens so far,
+  slot-fill, draws no drawing).
 - **The shape helpers stay React-free.**
   [`../../../lib/shapes/`](../../../lib/shapes/README.md) imports no React, not
   even `ComponentType` as a type, and nothing here relaxes that.
@@ -316,8 +302,8 @@ the two-level picker.
 on a label. It lives here rather than next door because that is a presentation
 decision, not a fact about Scheme.
 
-Each module has its test beside it, per the parent region's rule that a helper's
-test follows the code it covers.
+Each module has its test beside it, so the test follows the code it covers — the
+rule this module was established under in the generic `lenses/lib/`, kept here.
 
 ## What every drawing owes
 
@@ -414,10 +400,8 @@ orchestrator's lens list.
 
 ## Navigation
 
-Parent rules: ⚠ **none on this module's own chain** — see § Where this sits. The
-rules it was established under are in
-[the original `lenses/lib/README.md`](../../../../../lenses/lib/README.md),
-which no longer contains this directory. The architecture and its data flow:
+Parent rules: the `components/` shelf's, in [`../README.md`](../README.md) and
+the package README's glossary (_shelf_). The architecture and its data flow:
 [`DOCS.md`](./DOCS.md). The interface this module owes an account of:
 [`ux/`](./ux/wireframes.md). What did and did not survive transport, and what
 remains open:

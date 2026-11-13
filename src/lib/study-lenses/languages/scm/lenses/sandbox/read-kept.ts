@@ -12,7 +12,7 @@ import type HarnessState from './types/harness-state.js';
  * `needs.sourceShown` and `needs.shapeOnlySkeleton` booleans; `shape` and each
  * of `needs.shapes` `'elements'` or `'cons'`; `mode` `'full'` or `'skeleton'`;
  * `weightMetric` `'sexps'`, `'leaves'` or `'chars'`; each of `needs.channels`
- * `'blank'`, `'mark'` or `'ghost'`; `drawingId` a string; `knobs` an object
+ * `'blank'`, `'mark'` or `'ghost'`; `drawingId` a string; `knobs` a plain object (not an array)
  * whose every value is a number, a boolean or a string; `feedback` null or an
  * object with `tone` one of `'right'`, `'wrong'`, `'neutral'`, `'progress'`, a
  * string `message` and a `detail` that is a string or null; and `handed` with
@@ -22,7 +22,7 @@ import type HarnessState from './types/harness-state.js';
  * one of `'target'`, `'right'`, `'wrong'`, `'dim'` with an `at` or `before`
  * target; an `at` target is `{ kind: 'at', path }`, a `before` target
  * `{ kind: 'before', parent, index }` with `parent` a path and `index` an
- * integer of 0 or more. Fields beyond these are dropped.
+ * integer of 0 or more. Fields beyond these are dropped, at every level.
  *
  * One field is repaired rather than refused: a `drawingId` that names none of
  * `BENCH_DRAWINGS` becomes `'tree'`, the rest kept. Whether `pick` still names a

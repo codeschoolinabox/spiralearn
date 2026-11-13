@@ -16,9 +16,10 @@ import type HarnessState from './types/harness-state.js';
  *   the shape and back restores every mark.
  * - `hover`, `select`, `focus` — `handed.hovered`, `handed.selected` or
  *   `handed.focus` set to the event's path, which may be null.
- * - `annotate` — the annotation appended to `handed.annotations`, replacing
- *   any already there with the same target (same `kind` and `path`, or same
- *   `kind`, `parent` and `index`), so one target holds one annotation.
+ * - `annotate` — any annotation already there with the same target (same
+ *   `kind` and `path`, or same `kind`, `parent` and `index`) removed, then the
+ *   annotation appended to `handed.annotations`, so one target holds one
+ *   annotation, the newest last.
  * - `clear` — `handed` becomes empty; nothing else changes.
  * - `knob` — `knobs[name]` set to the value, the other knobs kept.
  * - `feedback` — `feedback` set to the event's, which may be null.

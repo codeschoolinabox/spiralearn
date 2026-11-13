@@ -6,6 +6,10 @@ character, at the same monospace advance as the text above it.
 Drawn **on the source**, so it is unavailable when a lens hides the text.
 Declares the **elements** shape only.
 
+**Not built yet.** No code: this README and its `ux/` are its account until a
+lens needs it. Its `Drawing` entry, its code and the `DOCS.md` owed beside them
+arrive with its build.
+
 ## The flaw it was promoted with, and the fix
 
 It graduated from a depth ribbon inside one exercise, where it was one row of
@@ -52,11 +56,11 @@ blanks; **not ghosts**) · `hovered` · `selected` · `focus`.
 
 ⚠ **It does not carry the ghost channel.** A bar is drawn per character that was
 typed; a position where a form _should_ have been occupies no characters and so
-has no bars. `draws.channels` says so, and a lens that offers this drawing to a
-ghost-based exercise gets an **announcement** rather than silence.
+has no bars. `draws.channels` says so, the picker leaves this drawing out for a
+lens whose declared needs include ghosts, and a lens that declared too little
+and uses ghosts anyway gets an **announcement** rather than silence.
 
 ## Navigation
 
-[`../README.md`](../README.md) · [`DOCS.md`](./DOCS.md) ·
-[`ux/wireframes.md`](./ux/wireframes.md) · the contract in
-[`../types.ts`](../types.ts)
+[`../README.md`](../README.md) · [`ux/wireframes.md`](./ux/wireframes.md) · the
+contract in [`../types/`](../types/drawing.ts)

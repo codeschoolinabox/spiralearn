@@ -92,6 +92,7 @@
 		"@testing-library/user-event": "^14.6.1",
 		"@types/mdast": "^4.0.4",
 		"@types/node": "^25.5.0",
+		"@types/react-dom": "~19.2.3",
 		"@types/unist": "^3.0.3",
 		"@typescript-eslint/rule-tester": "^8.57.1",
 		"@vitest/browser": "^2.1.9",

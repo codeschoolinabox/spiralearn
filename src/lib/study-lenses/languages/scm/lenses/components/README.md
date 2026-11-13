@@ -29,7 +29,7 @@ the shelf is chosen by who imports, not by who wrote it.
   rule it used to hold a scoped exemption from does not reach this directory, so
   the exemption is **moot** rather than carried
   ([`drawings/README.md`](./drawings/README.md) § Where this sits records what
-  that cost and what stays open).
+  that cost, and the measured reason the exemption existed).
 
 ## Navigation
 

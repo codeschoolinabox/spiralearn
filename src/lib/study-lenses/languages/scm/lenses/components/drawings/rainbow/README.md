@@ -7,6 +7,10 @@ and colour carries the whole structure.
 Drawn **on the source**. Declares the **elements** shape only. It is the
 cheapest drawing that still teaches, which is the reason to keep it.
 
+**Not built yet.** No code: this README and its `ux/` are its account until a
+lens needs it. Its `Drawing` entry, its code and the `DOCS.md` owed beside them
+arrive with its build.
+
 ## Three channels, three different sources of truth
 
 The kill question put to this drawing was _"is it one CSS rule wide?"_ — depth
@@ -53,11 +57,10 @@ width. See
 
 ## What it reads
 
-`tree` · `spans` · `source` · `failures` · `mode` · `blanks` · `marked` ·
-`ghosts` · `hovered` · `selected` · `focus` · `kinds`.
+`tree` · `spans` · `source` · `failures` · `mode` · `annotations` · `hovered` ·
+`selected` · `focus` · `kinds`.
 
 ## Navigation
 
-[`../README.md`](../README.md) · [`DOCS.md`](./DOCS.md) ·
-[`ux/wireframes.md`](./ux/wireframes.md) · the contract in
-[`../types.ts`](../types.ts)
+[`../README.md`](../README.md) · [`ux/wireframes.md`](./ux/wireframes.md) · the
+contract in [`../types/`](../types/drawing.ts)

@@ -75,7 +75,8 @@ disappear**, so the row does not reflow under their hand.
    **994px** on `(define (fact n) …)`; the picture runs off screen.
 2. They can see the left end of the chain and nothing else. **Nothing tells them
    the rest exists.**
-3. They click a car cell. The lens sets a **focus**.
+3. They click a car cell. The shell crosses the click back to the path the lens
+   knows, and the lens sets a **focus**.
 4. The stage redraws showing **only that subtree**, and a **trail** appears
    above it: `whole source › form 1 › head`.
 5. They read the subtree. They click **whole source**. They are back.
@@ -101,9 +102,12 @@ The journey that exists because of one rule.
 2. The learner, exploring, presses **cons**.
 3. The cons grammar consumes the dot as **syntax** and gives it no node. The
    mark has nowhere to go.
-4. **The shell says so**, in the feedback strip: _the target was a dot, which
-   box and pointer has no cell for._
-5. The learner presses **elements**. The target is back.
+4. **The shell says so**, in the feedback strip, naming the drawing and the
+   shape: _the target was a dot, which boxes, in the cons shape, has no cell
+   for._
+5. The learner presses **elements**. The target is back — the lens never lost
+   it: it kept the mark in the elements grammar it wrote, and the shell crosses
+   it afresh for whichever shape is on screen.
 
 **Step 4 is an obligation, not a courtesy.** Measured: **111 paths translate
 (98.2%), 2 are declined, 0 are wrong**. A declined mark is **dropped, never
@@ -127,7 +131,8 @@ time.
    feedback object — and the six regions appear.
 4. They declare two knobs. The shell draws them. They never write a control.
 5. They hand down some marked paths. **They do not think about the shape axis at
-   all** — the shell re-keys everything they passed.
+   all** — the shell re-keys everything they passed, and crosses every click
+   back before it reaches them.
 
 **Step 5 is where this module earns its existence.** The author owns an
 exercise, not a grammar. Nine authors each re-keying paths by hand is nine
@@ -135,11 +140,13 @@ chances to light the wrong cell, and the measurement that prompted the shell —
 22+ idioms for the same five widgets — is what nine hand-rolled versions of
 anything looks like.
 
-⚠ **The one thing this journey cannot shield them from.** Two constraints they
-must simply be told, because no type catches them: **`icicle` must not be
+⚠ **The one thing this journey cannot shield them from.** Two constraints used
+to be ones they must simply be told. One is now enforced: **`icicle` must not be
 offered for a shape-matching exercise** (its geometry comes from spans, so the
-real tree is spottable by its gutters), and **a dot target has no cell under
-cons**. Both are in the READMEs. Neither is enforced.
+real tree is spottable by its gutters), and the author declares that the lens
+needs a skeleton from the tree alone, so the picker never offers it. The other
+cannot be: **a dot target has no cell under cons**. It is in the READMEs, and it
+is announced when it happens rather than prevented.
 
 ## What this document is asking of the design review
 
@@ -151,7 +158,7 @@ Three things, in order of how much they would cost to get wrong:
 2. **Is Journey 4's sentence enough?** It is the module's only direct address to
    a learner. If a sentence in the feedback strip is not enough to stop the
    self-doubt, the mark needs a visible residue on the stage — a ghost of its
-   own — and that is a `types.ts` change, not a copy change.
+   own — and that is a change to the contract's types, not a copy change.
 3. **Journey 5 step 3 is a convention, not a mechanism.** Nothing stops a lens
    author from rendering their own frame. If the review thinks the convention
    will not hold across nine lenses, the shell needs a mechanism, and it does

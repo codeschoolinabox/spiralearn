@@ -54,20 +54,44 @@ Per the governance rule "Validate every handoff with a context-free agent"
 by number): spawn a fresh agent with NO session context, hand it ONLY the
 RESUMPTION POINT plus the launch prompt, and have it report whether it could
 orient and execute the next step and exactly where it would stumble, guess, or
-block. Apply its must-fix findings before the handoff is final. The author holds
-all the context the next agent lacks and is structurally blind to their own gaps
-— this step is the one that catches them, and it is the one most often skipped
-because writing the handoff feels like finishing. Only the human waives it. The
-check is the handoff's review node
+block. The check is one round, the human's rule: its must-fix findings are
+applied before the handoff is final, its MINORs are recorded in the plan file,
+and nothing is re-validated. The author holds all the context the next agent
+lacks and is structurally blind to their own gaps — this step is the one that
+catches them, and it is the one most often skipped because writing the handoff
+feels like finishing. Only the human waives it. The check is the handoff's
+review node
 ([the `adversarial-review` skill's checklist 5](../adversarial-review/checklists.md#5-handoff)):
 a context-free agent, as above, on the `review` dial's model.
 
 ## 4. Hand the swap to the human — an agent never hands itself off
 
 An agent never clears its own session, chooses the next session's model, or
-launches it — whatever the harness allows, the handoff's last mile is ALWAYS the
-human's. The skill's final deliverable is therefore a chat message that makes
-the swap two keystrokes. That message MUST contain all four of:
+launches it on its own — whatever the harness allows, the handoff's last mile is
+ALWAYS the human's. The skill's final deliverable is therefore a chat message
+that makes the swap two keystrokes.
+
+**The launch prompt points at the RESUMPTION POINT and never restates it** — the
+human's rule: one line, "Read `<plan file path>` § RESUMPTION POINT and do its
+next step", with only what the RESUMPTION POINT cannot say (the session's role,
+`<wt>` where it works in one); [§ 3](#3-validate-context-free-mandatory)
+validates it together with the RESUMPTION POINT. **Where the app's
+`start_session` (or `hand_off_to_session`) is available, the successor may be
+started with it** — the human's rule — and the prompt is then that session's
+brief, not text the human pastes: `context: "fresh"`, the `background` the goal,
+the plan file's path and heading and, in a session working in `<wt>`, `<wt>`
+itself; no `model` parameter — the agent never chooses one, the human checks the
+started session's model, and where the next phase wants another the `/clear`
+route below stays; and, in a session working in `<wt>`, `use_worktree: false`,
+so the app makes no second worktree — the brief names `<wt>`, and the successor
+works there under the translation rule
+([AGENTS.md § Git Policy](../../../AGENTS.md#git-policy)). The human still
+starts it — from the card a proposal (`initiation: "own_initiative"`) shows, or
+with `initiation: "user_asked"` only where the human's own message in the
+current conversation asked for it. Item 1's model and gates then go on the card,
+in the message beside it.
+
+The message MUST contain all four of:
 
 1. **Exactly what to do next, including the model.** Open a fresh session (or
    `/clear`), select the NAMED model — design phases track the strongest
@@ -88,14 +112,16 @@ the swap two keystrokes. That message MUST contain all four of:
 2. **The validated launch prompt, printed verbatim in a fenced markdown block in
    the chat**, ready to copy-paste as the new session's first message. Print the
    POST-validation version — the one the context-free agent's must-fix findings
-   were applied to — never the draft, and never only a pointer to a file the
-   human would have to open.
+   were applied to — never the draft, and never a "see the file" in place of the
+   prompt itself. Where the successor is started with `start_session`, the
+   proposal's card stands in for the block.
 3. **Whether and when this session can be closed.** Either "this session can be
-   closed as soon as the prompt block above is copied — nothing of value lives
-   only here", or name exactly what must finish first (an in-flight background
-   agent, an uncommitted file, an unwritten ledger entry). If anything important
-   still exists ONLY in this session's context, it is not yet a handoff — write
-   it into the plan file first, then say so.
+   closed as soon as the prompt block above is copied (or the successor's card
+   is started) — nothing of value lives only here", or name exactly what must
+   finish first (an in-flight background agent, an uncommitted file, an
+   unwritten ledger entry). If anything important still exists ONLY in this
+   session's context, it is not yet a handoff — write it into the plan file
+   first, then say so.
 4. **The readings still unasked.** Each reading of the agent's own that came
    after its batched ask — a review's included — put to the human as an ask with
    its recommended answer, or "none"; never left only in a list

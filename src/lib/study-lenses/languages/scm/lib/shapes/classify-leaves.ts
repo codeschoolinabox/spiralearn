@@ -9,7 +9,8 @@ import type {
 } from '../skimming/types.js';
 
 import SPECIAL_FORMS from './special-forms.js';
-import type { LeafClass, LeavesByPath } from './types.js';
+import type LeafClass from './types/leaf-class.js';
+import type LeavesByPath from './types/leaves-by-path.js';
 
 /**
  * Say what each leaf IS, by asking the real lexer.

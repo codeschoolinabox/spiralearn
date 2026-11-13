@@ -75,9 +75,10 @@ package, and `evaluators-deprecated/`'s imports of `lib/engine` and
 Two of the four kinds have a second language's member, built or to come: the
 Scheme embodiment module,
 [`../languages/scm/embodiments/scm/`](../languages/scm/embodiments/scm/README.md),
-minimal — no phase after `source`, the skim as its facts — and the Scheme
-levels, still to come; the join contract in
-[`embodiments/`](./embodiments/README.md) is the bar both are held to.
+publishing three phases after `source` — the tokens, the read and the expansion
+— with the skim beside them in its facts, and the Scheme levels, still to come;
+the join contract in [`embodiments/`](./embodiments/README.md) is the bar both
+are held to.
 
 ## Entwinement — one concept, no type
 

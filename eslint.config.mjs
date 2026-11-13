@@ -56,6 +56,20 @@ const STUDY_LENSES_LIB_EXCEPTIONS = {
 		screening: ['contracts'],
 	},
 };
+// Reaches down into a shelf inside one region that the human has ruled, each
+// an exact edge: the importing module's directory — its files and its tests —
+// and the one file it may take. The zones see only reaches between regions;
+// the shelf test (eslint-rules/tests/study-lenses-shelves.test.ts) reads this
+// list, lets each edge through, and fails on a listed edge no import uses. The
+// Scheme embodiment publishes the program's tokens, and scan.js is their only
+// producer (human ruling 2026-11-13; languages/scm/lib/lib/README.md § One
+// consumer outside this region, by ruling).
+const STUDY_LENSES_SHELF_EDGE_EXCEPTIONS = [
+	{
+		importer: 'languages/scm/embodiments/scm',
+		target: 'languages/scm/lib/lib/lexing/scan.js',
+	},
+];
 // The zones' paths are anchored to this file's directory, not to the cwd
 // eslint happens to be run from (an editor, CI).
 const STUDY_LENSES_BASE = path.dirname(fileURLToPath(import.meta.url));
@@ -71,7 +85,11 @@ const studyLensesShelfGlobs = (region) =>
 	);
 // The shelf test (eslint-rules/tests/study-lenses-shelves.test.ts) reads the
 // same region list and exceptions the zones below are generated from.
-export { STUDY_LENSES_LIB_EXCEPTIONS, STUDY_LENSES_REGIONS };
+export {
+	STUDY_LENSES_LIB_EXCEPTIONS,
+	STUDY_LENSES_REGIONS,
+	STUDY_LENSES_SHELF_EDGE_EXCEPTIONS,
+};
 
 export default tseslint.config(
 	// =========================================================================

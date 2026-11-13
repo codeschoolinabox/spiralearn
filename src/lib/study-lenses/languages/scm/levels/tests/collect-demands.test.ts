@@ -13,7 +13,7 @@ function facts(source: string): ReadSuccess {
 }
 
 describe('collectDemands', () => {
-	describe.skip('zero — nothing to demand', () => {
+	describe('zero — nothing to demand', () => {
 		it.each([[''], ['()'], ['42 "s" #t 4.2']])('%j → no demands', (source) => {
 			expect(collectDemands(facts(source))).toStrictEqual([]);
 		});
@@ -23,7 +23,7 @@ describe('collectDemands', () => {
 		});
 	});
 
-	describe.skip('one — a single symbol or form', () => {
+	describe('one — a single symbol or form', () => {
 		it('+ → a demand for + at its own path, admitted at l0-arithmetic', () => {
 			expect(collectDemands(facts('+'))).toStrictEqual([
 				{ feature: '+', path: '$.0', admittingLevel: 'l0-arithmetic' },
@@ -49,7 +49,7 @@ describe('collectDemands', () => {
 		});
 	});
 
-	describe.skip('many — every occurrence, in source order', () => {
+	describe('many — every occurrence, in source order', () => {
 		it('(+ (+ 1 2) 3) → two demands for +', () => {
 			expect(collectDemands(facts('(+ (+ 1 2) 3)'))).toStrictEqual([
 				{ feature: '+', path: '$.0.0', admittingLevel: 'l0-arithmetic' },
@@ -81,7 +81,7 @@ describe('collectDemands', () => {
 		});
 	});
 
-	describe.skip('boundaries — which parts of a form are walked', () => {
+	describe('boundaries — which parts of a form are walked', () => {
 		it("an if's operands are walked → car inside its test", () => {
 			expect(collectDemands(facts('(if (car 1) 2 3)'))).toStrictEqual([
 				{ feature: 'if', path: '$.0.0', admittingLevel: 'l1-procedures' },
@@ -111,7 +111,7 @@ describe('collectDemands', () => {
 		});
 	});
 
-	describe.skip('boundaries — how far an own name reaches', () => {
+	describe('boundaries — how far an own name reaches', () => {
 		it('a parameter does not reach past its body → x is a demand at top level', () => {
 			expect(collectDemands(facts('(define (f x) x) x'))).toStrictEqual([
 				{ feature: 'define', path: '$.0.0', admittingLevel: 'l1-procedures' },
@@ -201,7 +201,7 @@ describe('collectDemands', () => {
 		});
 	});
 
-	describe.skip('boundaries — structures', () => {
+	describe('boundaries — structures', () => {
 		it('a lambda body of two expressions → the structure, anchored at the rest of the body', () => {
 			expect(collectDemands(facts('(lambda () 1 2)'))).toStrictEqual([
 				{ feature: 'lambda', path: '$.0.0', admittingLevel: 'l1-procedures' },
@@ -303,7 +303,59 @@ describe('collectDemands', () => {
 		});
 	});
 
-	describe.skip('interfaces — frozen results, datums untouched', () => {
+	describe('boundaries — where a body starts its sequence', () => {
+		it('leading definitions, then two expressions → the structure, anchored at the first expression', () => {
+			expect(
+				collectDemands(facts('(lambda () (define y 1) y y)')),
+			).toStrictEqual([
+				{ feature: 'lambda', path: '$.0.0', admittingLevel: 'l1-procedures' },
+				{
+					feature: 'define',
+					path: '$.0.1.1.0.0',
+					admittingLevel: 'l1-procedures',
+				},
+				{
+					feature: 'a body of several expressions',
+					path: '$.0.1.1.1',
+					admittingLevel: 'l3-state',
+				},
+			]);
+		});
+
+		it('two calls are two expressions, not definitions → the structure', () => {
+			expect(
+				collectDemands(facts('(lambda () (car 1) (car 2))')),
+			).toStrictEqual([
+				{ feature: 'lambda', path: '$.0.0', admittingLevel: 'l1-procedures' },
+				{
+					feature: 'a body of several expressions',
+					path: '$.0.1.1',
+					admittingLevel: 'l3-state',
+				},
+				{ feature: 'car', path: '$.0.1.1.0.0', admittingLevel: 'l2-data' },
+				{ feature: 'car', path: '$.0.1.1.1.0.0', admittingLevel: 'l2-data' },
+			]);
+		});
+
+		it('the empty list is an expression → the structure', () => {
+			expect(collectDemands(facts('(lambda () 1 ())'))).toStrictEqual([
+				{ feature: 'lambda', path: '$.0.0', admittingLevel: 'l1-procedures' },
+				{
+					feature: 'a body of several expressions',
+					path: '$.0.1.1',
+					admittingLevel: 'l3-state',
+				},
+			]);
+		});
+
+		it('a variable definition with two later parts is no body → define alone', () => {
+			expect(collectDemands(facts('(define x 1 2)'))).toStrictEqual([
+				{ feature: 'define', path: '$.0.0', admittingLevel: 'l1-procedures' },
+			]);
+		});
+	});
+
+	describe('interfaces — frozen results, datums untouched', () => {
 		it('the list is frozen', () => {
 			expect(Object.isFrozen(collectDemands(facts('(+ 1 2)')))).toBe(true);
 		});
@@ -334,7 +386,7 @@ describe('collectDemands', () => {
 		});
 	});
 
-	describe.skip('exceptions — a malformed form is walked as far as its shape allows', () => {
+	describe('exceptions — a malformed form is walked as far as its shape allows', () => {
 		it.each([
 			['(define)', 'define'],
 			['(define 5 1)', 'define'],
@@ -351,5 +403,18 @@ describe('collectDemands', () => {
 				collectDemands(facts(source)).map((demand) => demand.feature),
 			).toStrictEqual([head]);
 		});
+
+		it.each([
+			['(let)', ['let']],
+			['(cond ())', ['cond']],
+			['(let loop)', ['let', 'named let']],
+		])(
+			'%s → the parts that are there, without throwing',
+			(source, features) => {
+				expect(
+					collectDemands(facts(source)).map((demand) => demand.feature),
+				).toStrictEqual(features);
+			},
+		);
 	});
 });

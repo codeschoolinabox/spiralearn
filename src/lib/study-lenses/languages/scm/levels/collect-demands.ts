@@ -1,3 +1,9 @@
+import freezeInPlace from '../../../lib/utils/freeze-in-place.js';
+import isAtom from '../lib/reading/is-atom.js';
+import isPair from '../lib/reading/is-pair.js';
+import type { Datum, DatumPath, Pair } from '../lib/reading/types.js';
+
+import LADDER from './ladder.js';
 import type Demand from './types/demand.js';
 import type LevelFacts from './types/level-facts.js';
 
@@ -92,7 +98,251 @@ import type LevelFacts from './types/level-facts.js';
  * successful read.
  */
 export default function collectDemands(
-	_facts: Pick<LevelFacts, 'datums'>,
+	facts: Pick<LevelFacts, 'datums'>,
 ): readonly Demand[] {
-	throw new Error('not implemented');
+	const scope = extend(
+		new Set(),
+		symbolNames(facts.datums.map((datum) => definedBinder(datum))),
+	);
+	return freezeInPlace(
+		facts.datums.flatMap((datum, index) =>
+			walkCode(datum, `$.${index}`, scope),
+		),
+	);
+}
+
+/** The own names in scope. */
+type Scope = ReadonlySet<string>;
+
+/** One part of a list: its datum, its own path, and the path of its pair. */
+type Part = {
+	readonly datum: Datum;
+	readonly path: DatumPath;
+	readonly pairPath: DatumPath;
+};
+
+function walkCode(datum: Datum, path: DatumPath, scope: Scope): Demand[] {
+	if (isAtom(datum)) {
+		return datum.k === 'symbol' && !isOwnName(datum.l, scope)
+			? [demand(datum.l, path)]
+			: [];
+	}
+	return isPair(datum) ? walkForm(datum, path, scope) : [];
+}
+
+function walkForm(form: Pair, path: DatumPath, scope: Scope): Demand[] {
+	const head = symbolName(form[0]);
+	if (head !== undefined && LADDER[head]?.kind === 'keyword') {
+		return [
+			demand(head, `${path}.0`),
+			...walkKeywordForm(head, form, path, scope),
+		];
+	}
+	return [
+		...walkCode(form[0], `${path}.0`, scope),
+		...walkAll(spineOf(form[1], `${path}.1`), scope),
+	];
+}
+
+function walkKeywordForm(
+	head: string,
+	form: Pair,
+	path: DatumPath,
+	scope: Scope,
+): Demand[] {
+	if (head === 'quote') {
+		return [];
+	}
+	const parts = spineOf(form[1], `${path}.1`);
+	if (head === 'define') {
+		return walkDefine(parts, scope);
+	}
+	if (head === 'lambda') {
+		return walkLambda(parts, scope);
+	}
+	if (head === 'let') {
+		return walkLet(parts, scope);
+	}
+	if (head === 'cond') {
+		return parts.flatMap((clause) => walkClause(clause, scope));
+	}
+	if (head === 'set!') {
+		return walkAll(parts.slice(1), scope);
+	}
+	return walkAll(parts, scope);
+}
+
+function walkDefine(parts: readonly Part[], scope: Scope): Demand[] {
+	const [target, ...later] = parts;
+	if (target === undefined) {
+		return [];
+	}
+	if (isPair(target.datum)) {
+		return walkProcedure(target.datum[1], `${target.path}.1`, later, scope);
+	}
+	return walkAll(later, scope);
+}
+
+function walkLambda(parts: readonly Part[], scope: Scope): Demand[] {
+	const [parameters, ...body] = parts;
+	if (parameters === undefined) {
+		return [];
+	}
+	return walkProcedure(parameters.datum, parameters.path, body, scope);
+}
+
+function walkProcedure(
+	parameters: Datum,
+	parametersPath: DatumPath,
+	body: readonly Part[],
+	scope: Scope,
+): Demand[] {
+	const end = spineEnd(parameters);
+	const names = symbolNames([
+		...spineOf(parameters, parametersPath).map((part) => part.datum),
+		end,
+	]);
+	return [
+		...(symbolName(end) === undefined
+			? []
+			: [demand('dotted-tail parameters', parametersPath)]),
+		...walkBody(body, extend(scope, names)),
+	];
+}
+
+function walkLet(parts: readonly Part[], scope: Scope): Demand[] {
+	const [first, ...afterFirst] = parts;
+	if (first === undefined) {
+		return [];
+	}
+	const name = symbolName(first.datum);
+	if (name === undefined) {
+		return walkLetBindings(first, afterFirst, scope, scope);
+	}
+	const [bindings, ...body] = afterFirst;
+	return [
+		demand('named let', first.path),
+		...walkLetBindings(bindings, body, scope, extend(scope, [name])),
+	];
+}
+
+/** The bindings' values are walked in `outer`; the body in `inner` plus the names. */
+function walkLetBindings(
+	bindings: Part | undefined,
+	body: readonly Part[],
+	outer: Scope,
+	inner: Scope,
+): Demand[] {
+	if (bindings === undefined) {
+		return walkBody(body, inner);
+	}
+	const each = spineOf(bindings.datum, bindings.path);
+	const names = symbolNames(
+		each.map((binding) => (isPair(binding.datum) ? binding.datum[0] : null)),
+	);
+	const values = each.flatMap((binding) =>
+		isPair(binding.datum)
+			? walkAll(spineOf(binding.datum[1], `${binding.path}.1`), outer)
+			: [],
+	);
+	return [...values, ...walkBody(body, extend(inner, names))];
+}
+
+function walkClause(clause: Part, scope: Scope): Demand[] {
+	if (!isPair(clause.datum)) {
+		return [];
+	}
+	const tailPath = `${clause.path}.1`;
+	const expressions = spineOf(clause.datum[1], tailPath);
+	return [
+		...walkCode(clause.datum[0], `${clause.path}.0`, scope),
+		...sequenceDemand(expressions),
+		...walkAll(expressions, scope),
+	];
+}
+
+function walkBody(parts: readonly Part[], scope: Scope): Demand[] {
+	const inner = extend(
+		scope,
+		symbolNames(parts.map((part) => definedBinder(part.datum))),
+	);
+	const firstExpression = parts.findIndex((part) => !isDefineForm(part.datum));
+	const split = firstExpression === -1 ? parts.length : firstExpression;
+	const expressions = parts.slice(split);
+	return [
+		...walkAll(parts.slice(0, split), inner),
+		...sequenceDemand(expressions),
+		...walkAll(expressions, inner),
+	];
+}
+
+/** One demand, anchored at the pair of the first expression, when there are several. */
+function sequenceDemand(expressions: readonly Part[]): Demand[] {
+	return expressions.length > 1
+		? expressions
+				.slice(0, 1)
+				.map((first) => demand('a body of several expressions', first.pairPath))
+		: [];
+}
+
+function walkAll(parts: readonly Part[], scope: Scope): Demand[] {
+	return parts.flatMap((part) => walkCode(part.datum, part.path, scope));
+}
+
+/** What a `define` form binds: its name, or the name's header; else `()`. */
+function definedBinder(datum: Datum): Datum {
+	if (!isDefineForm(datum)) {
+		return null;
+	}
+	const target = isPair(datum[1]) ? datum[1][0] : null;
+	return isPair(target) ? target[0] : target;
+}
+
+function symbolNames(datums: readonly Datum[]): string[] {
+	return datums
+		.map((datum) => symbolName(datum))
+		.filter((name): name is string => name !== undefined);
+}
+
+function extend(scope: Scope, names: readonly string[]): Scope {
+	return new Set([...Array.from(scope), ...names]);
+}
+
+function isDefineForm(datum: Datum): datum is Pair {
+	return isPair(datum) && symbolName(datum[0]) === 'define';
+}
+
+function isOwnName(name: string, scope: Scope): boolean {
+	return scope.has(name) && LADDER[name]?.kind !== 'keyword';
+}
+
+function symbolName(datum: Datum): string | undefined {
+	return isAtom(datum) && datum.k === 'symbol' ? datum.l : undefined;
+}
+
+function demand(feature: string, path: DatumPath): Demand {
+	return { feature, path, admittingLevel: LADDER[feature]?.level ?? null };
+}
+
+/** The parts of a list's proper spine, an improper tail left out. */
+function spineOf(list: Datum, listPath: DatumPath): readonly Part[] {
+	const parts: Part[] = [];
+	let cell = list;
+	let cellPath = listPath;
+	while (isPair(cell)) {
+		/* eslint-disable-next-line functional/immutable-data -- local accumulator, never escapes until returned */
+		parts.push({ datum: cell[0], path: `${cellPath}.0`, pairPath: cellPath });
+		cell = cell[1];
+		cellPath = `${cellPath}.1`;
+	}
+	return parts;
+}
+
+/** What a list's spine ends in: `null` for a proper list. */
+function spineEnd(list: Datum): Datum {
+	let cell = list;
+	while (isPair(cell)) {
+		cell = cell[1];
+	}
+	return cell;
 }

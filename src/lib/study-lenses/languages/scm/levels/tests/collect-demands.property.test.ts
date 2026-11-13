@@ -14,7 +14,7 @@ function facts(source: string): ReadSuccess {
 	return result;
 }
 
-describe.skip('collectDemands — properties', () => {
+describe('collectDemands — properties', () => {
 	it('never throws, and anchors every demand at a datum the read has a span for', () => {
 		const { program } = fc.letrec((tie) => ({
 			program: fc

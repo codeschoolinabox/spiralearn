@@ -39,7 +39,7 @@ function group(name: string): BoundFunctions<typeof queries> {
 	return within(screen.getByRole('group', { name }));
 }
 
-describe.skip('HarnessControls', () => {
+describe('HarnessControls', () => {
 	it('dispatches the shape and the mode', () => {
 		const dispatch = mount();
 		fireEvent.click(group('shape').getByLabelText('cons'));
@@ -120,7 +120,7 @@ describe.skip('HarnessControls', () => {
 		const focusBox = paths.getAllByRole('textbox')[0];
 		if (focusBox === undefined) throw new Error('no focus box');
 		fireEvent.change(focusBox, { target: { value: '0.1' } });
-		expect((setFocus as HTMLButtonElement).disabled).toBe(true);
+		expect(setFocus).toHaveProperty('disabled', true);
 		fireEvent.change(focusBox, { target: { value: '$.0.1' } });
 		fireEvent.click(setFocus);
 		expect(dispatch).toHaveBeenLastCalledWith({ kind: 'focus', path: '$.0.1' });
@@ -141,5 +141,112 @@ describe.skip('HarnessControls', () => {
 			{ kind: 'clear' },
 			{ kind: 'reset' },
 		]);
+	});
+
+	it('adds an annotation at a path, blank offered', () => {
+		const dispatch = mount();
+		const paths = group('paths');
+		const add = paths.getByRole('button', { name: 'add' });
+		expect(add).toHaveProperty('disabled', true);
+		fireEvent.change(paths.getByLabelText('path'), {
+			target: { value: '$.1' },
+		});
+		fireEvent.change(paths.getByLabelText('as'), {
+			target: { value: 'blank' },
+		});
+		fireEvent.click(add);
+		expect(dispatch).toHaveBeenLastCalledWith({
+			kind: 'annotate',
+			annotation: { as: 'blank', target: { kind: 'at', path: '$.1' } },
+		});
+	});
+
+	it('adds a before annotation, a chosen blank becoming target', () => {
+		const dispatch = mount();
+		const paths = group('paths');
+		fireEvent.change(paths.getByLabelText('as'), {
+			target: { value: 'blank' },
+		});
+		fireEvent.change(paths.getByLabelText('target kind'), {
+			target: { value: 'before' },
+		});
+		expect(
+			within(paths.getByLabelText('as'))
+				.getAllByRole('option')
+				.map((option) => option.textContent),
+		).not.toContain('blank');
+		fireEvent.change(paths.getByLabelText('parent path'), {
+			target: { value: '$' },
+		});
+		const add = paths.getByRole('button', { name: 'add' });
+		fireEvent.change(paths.getByLabelText('index'), {
+			target: { value: '1.5' },
+		});
+		expect(add).toHaveProperty('disabled', true);
+		fireEvent.change(paths.getByLabelText('index'), { target: { value: '2' } });
+		fireEvent.click(add);
+		expect(dispatch).toHaveBeenLastCalledWith({
+			kind: 'annotate',
+			annotation: {
+				as: 'target',
+				target: { kind: 'before', parent: '$', index: 2 },
+			},
+		});
+	});
+
+	it('says with the chosen tone and dispatches the display expand setting', () => {
+		const dispatch = mount();
+		fireEvent.change(group('feedback').getByLabelText('tone'), {
+			target: { value: 'wrong' },
+		});
+		fireEvent.click(group('feedback').getByRole('button', { name: 'say' }));
+		expect(dispatch).toHaveBeenLastCalledWith({
+			kind: 'feedback',
+			feedback: { tone: 'wrong', message: '', detail: null },
+		});
+		fireEvent.click(group('display').getByLabelText('expand abbreviations'));
+		expect(dispatch).toHaveBeenLastCalledWith({
+			kind: 'display',
+			expandAbbreviations: true,
+			weightMetric: 'sexps',
+		});
+	});
+
+	it('keeps the current weight when the select reports no known value', () => {
+		const dispatch = mount();
+		fireEvent.change(group('display').getByLabelText('weight'), {
+			target: { value: 'nope' },
+		});
+		expect(dispatch).toHaveBeenLastCalledWith({
+			kind: 'display',
+			expandAbbreviations: false,
+			weightMetric: 'sexps',
+		});
+	});
+
+	it('keeps the tone and the mark when a select reports no known value, and switches back to at', () => {
+		const dispatch = mount();
+		const paths = group('paths');
+		fireEvent.change(group('feedback').getByLabelText('tone'), {
+			target: { value: 'nope' },
+		});
+		fireEvent.click(group('feedback').getByRole('button', { name: 'say' }));
+		expect(dispatch).toHaveBeenLastCalledWith({
+			kind: 'feedback',
+			feedback: { tone: 'neutral', message: '', detail: null },
+		});
+		fireEvent.change(paths.getByLabelText('target kind'), {
+			target: { value: 'before' },
+		});
+		fireEvent.change(paths.getByLabelText('target kind'), {
+			target: { value: 'at' },
+		});
+		fireEvent.change(paths.getByLabelText('as'), { target: { value: 'nope' } });
+		fireEvent.change(paths.getByLabelText('path'), { target: { value: '$' } });
+		fireEvent.click(paths.getByRole('button', { name: 'add' }));
+		expect(dispatch).toHaveBeenLastCalledWith({
+			kind: 'annotate',
+			annotation: { as: 'target', target: { kind: 'at', path: '$' } },
+		});
 	});
 });

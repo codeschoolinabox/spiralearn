@@ -27,7 +27,7 @@ const EMPTY_HANDED = {
 	annotations: [],
 };
 
-describe.skip('stepHarness', () => {
+describe('stepHarness', () => {
 	it('a program change takes the text and the pick, and drops every handed path', () => {
 		const next = stepHarness(MARKED, {
 			kind: 'program',
@@ -93,6 +93,33 @@ describe.skip('stepHarness', () => {
 			ghost,
 			{ as: 'blank', target: { kind: 'at', path: '$.0.2' } },
 		]);
+	});
+
+	it('an annotation on the same before target replaces it, another index or kind does not', () => {
+		const first: Annotation = {
+			as: 'dim',
+			target: { kind: 'before', parent: '$.0', index: 1 },
+		};
+		const again: Annotation = {
+			as: 'target',
+			target: { kind: 'before', parent: '$.0', index: 1 },
+		};
+		const otherIndex: Annotation = {
+			as: 'dim',
+			target: { kind: 'before', parent: '$.0', index: 2 },
+		};
+		const at: Annotation = {
+			as: 'target',
+			target: { kind: 'at', path: '$.0' },
+		};
+		const start = {
+			...MARKED,
+			handed: { ...MARKED.handed, annotations: [first, otherIndex, at] },
+		};
+		expect(
+			stepHarness(start, { kind: 'annotate', annotation: again }).handed
+				.annotations,
+		).toEqual([otherIndex, at, again]);
 	});
 
 	it('clear drops every handed path and nothing else', () => {

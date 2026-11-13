@@ -1,3 +1,7 @@
+import cloneAndFreeze from '../../../../../utils/clone-and-freeze.js';
+import type Annotation from '../components/drawings/types/annotation.js';
+
+import INITIAL_HARNESS from './initial-harness.js';
 import type HarnessEvent from './types/harness-event.js';
 import type HarnessState from './types/harness-state.js';
 
@@ -27,8 +31,81 @@ import type HarnessState from './types/harness-state.js';
  * - `reset` — the initial state, `INITIAL_HARNESS`.
  */
 export default function stepHarness(
-	_state: HarnessState,
-	_event: HarnessEvent,
+	state: HarnessState,
+	event: HarnessEvent,
 ): HarnessState {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	return cloneAndFreeze(nextState(state, event));
+}
+
+const EMPTY_HANDED = {
+	hovered: null,
+	selected: null,
+	focus: null,
+	annotations: [],
+} as const;
+
+function nextState(state: HarnessState, event: HarnessEvent): HarnessState {
+	if (event.kind === 'program') {
+		return {
+			...state,
+			source: event.source,
+			pick: event.pick,
+			handed: EMPTY_HANDED,
+		};
+	}
+	if (event.kind === 'synthetic') {
+		return { ...state, synthetic: event.synthetic };
+	}
+	if (event.kind === 'shape') return { ...state, shape: event.shape };
+	if (event.kind === 'mode') return { ...state, mode: event.mode };
+	if (event.kind === 'drawing') return { ...state, drawingId: event.drawingId };
+	if (event.kind === 'needs') return { ...state, needs: event.needs };
+	if (event.kind === 'hover') {
+		return { ...state, handed: { ...state.handed, hovered: event.path } };
+	}
+	if (event.kind === 'select') {
+		return { ...state, handed: { ...state.handed, selected: event.path } };
+	}
+	if (event.kind === 'focus') {
+		return { ...state, handed: { ...state.handed, focus: event.path } };
+	}
+	if (event.kind === 'annotate') {
+		return {
+			...state,
+			handed: {
+				...state.handed,
+				annotations: [
+					...state.handed.annotations.filter(
+						(kept) => !isSameTarget(kept, event.annotation),
+					),
+					event.annotation,
+				],
+			},
+		};
+	}
+	if (event.kind === 'clear') return { ...state, handed: EMPTY_HANDED };
+	if (event.kind === 'knob') {
+		return { ...state, knobs: { ...state.knobs, [event.name]: event.value } };
+	}
+	if (event.kind === 'feedback') return { ...state, feedback: event.feedback };
+	if (event.kind === 'display') {
+		return {
+			...state,
+			expandAbbreviations: event.expandAbbreviations,
+			weightMetric: event.weightMetric,
+		};
+	}
+	return INITIAL_HARNESS;
+}
+
+function isSameTarget(a: Annotation, b: Annotation): boolean {
+	if (a.target.kind === 'at' && b.target.kind === 'at') {
+		return a.target.path === b.target.path;
+	}
+	if (a.target.kind === 'before' && b.target.kind === 'before') {
+		return (
+			a.target.parent === b.target.parent && a.target.index === b.target.index
+		);
+	}
+	return false;
 }

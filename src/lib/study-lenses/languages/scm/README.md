@@ -4,8 +4,8 @@
 
 Scheme: the package's second language, named by its id, `scm` — never `scheme`
 or `sicp`. Today it holds the language's reading machinery, its shapes and
-drawings, a sandbox, its embodiment module and one machine lens; its levels are
-still to come. The contracts its members satisfy are in
+drawings, a sandbox, its embodiment module and one machine lens; its levels and
+its evaluators are still to come. The contracts its members satisfy are in
 [`../../contracts/`](../../contracts/README.md).
 
 ## What lives here
@@ -27,7 +27,8 @@ scm/
   lenses/lib/README.md   the lens shelf's document — empty since the drawings moved to components/
   lenses/components/drawings/  the shared Scheme drawings and their shell — eight drawings, one shell
   embodiments/scm/       the Scheme embodiment module — a program's skim behind the module's mark; no phase after source yet
-  levels/                ○ six nested levels, six evaluators — none written yet
+  levels/                ○ static levels, one per stage of SICP, each a filter on the learner's source — none written yet
+  evaluators/            ○ one evaluator per semantic model — substitution, environment — none written yet
 ```
 
 - [`lib/`](./lib/README.md) — the shelf: a place for Scheme's helpers. Its
@@ -55,30 +56,50 @@ scm/
   shared React that keeps nine lenses from each painting their own picture: the
   shell and the eight drawings (arcs, boxes, icicle, pairs, rainbow, skyline,
   stack-scrub, tree).
+- `levels/` — ○ the language's static levels, one per stage of SICP, nested so
+  each admits every form the one below it does. A level is a filter on the code
+  the learner wrote: it checks the reader's datums before any expansion and, for
+  a form it refuses, names the level that admits it, where one does. A level
+  carries no events and no machine.
+- `evaluators/` — ○ one evaluator per semantic model — SICP's substitution model
+  and its environment model — each level-blind: it runs whatever a level admits.
+  Levels and evaluators are two axes and map many to many: a level says what a
+  program may be written with, an evaluator how it runs, and neither is defined
+  by the other.
+- [`spiralearn/scheming/`](../../../../../spiralearn/scheming/README.md) —
+  outside this directory, a corpus of Scheme programs, one directory per level,
+  that the levels, the evaluators and the lenses are tested against.
 
 ## The line, applied to Scheme
 
 The skim lens and the cons drawings are two pictures of one reading: the
 reader's first move is nesting parentheses into combinations (SICP 1.1.1),
 datums come after, so the skim lens is a **machine lens** — subtractive and
-re-interpretive on the `scm` canon. The skim is language machinery — the skimmer
-on the language's shelf, its result carried in the embodiment module's facts, an
-internal reading of the source and not a phase — never re-implemented inside a
-lens: two lenses must not disagree about one program. The text/machine line is
-defined in the lens contract,
+re-interpretive on the reader's machine
+([`lib/reading/notional-machine.md`](./lib/reading/notional-machine.md)). The
+skim is language machinery — the skimmer on the language's shelf, its result
+carried in the embodiment module's facts, an internal reading of the source and
+not a phase — never re-implemented inside a lens: two lenses must not disagree
+about one program. The text/machine line is defined in the lens contract,
 [`../../contracts/lenses/`](../../contracts/lenses/README.md), and its
 operational test is in [`../../lenses/README.md`](../../lenses/README.md).
 
 ## Notional machines under this directory
 
-The `scm` canon — `languages/scm/notional-machine.md` — is unwritten, and every
-lens on it above is a lens on a canon to come. One notional machine exists here
+Scheme has no single canon — no `languages/scm/notional-machine.md` — and is not
+meant to have one: a Scheme program runs under more than one semantic model, and
+each model is its own machine. Each evaluator's `notional-machine.md` is defined
+by its events — the vocabulary of what that machine does as a program runs — and
+lenses choose how to show those events, so two lenses drawing one evaluator draw
+from the same events: a lens may show fewer, never others. Levels carry no
+machine: they filter source and never run it. One notional machine exists here
 today, the reader's
-([`lib/reading/notional-machine.md`](./lib/reading/notional-machine.md)), which
-by the inheritance rule in [`../README.md`](../README.md) is a module specifying
-its own — re-interpretive on the canon once the canon is written. The Scheme
-embodiment module carries no execution model yet; it will carry the language's
-or inherit it.
+([`lib/reading/notional-machine.md`](./lib/reading/notional-machine.md)), a
+module specifying its own. This is where Scheme departs from the inheritance
+rule in [`../README.md`](../README.md), which gives each language one canon:
+Scheme's programs run under more than one model, so it has none. The Scheme
+embodiment module carries no execution model yet: the events belong to the
+evaluators, which consume the embodiment it builds.
 
 To run what is here:
 `npx vitest run --project unit src/lib/study-lenses/languages/scm`.

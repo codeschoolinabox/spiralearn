@@ -75,7 +75,7 @@ source-phase keyed! they just take an embodiment instead."
 and its cons drawings are two pictures of one reading — the reader's first move
 is nesting parentheses into combinations (SICP 1.1.1), datums come after — so
 the skim lens is a machine lens that is subtractive and re-interpretive on the
-`scm` canon, the same relation as a level's notional machine to its language's.
+reader's machine.
 
 **One truth:** the skimmer is language machinery the `scm` module owns — an
 internal reading of the source and its cons structure, not a phase — never

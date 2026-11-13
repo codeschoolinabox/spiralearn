@@ -52,8 +52,8 @@ type HarnessControlsProperties = {
  *   with the text; then an annotation adder: a target kind (`at` a path, or
  *   `before` a parent path and an index), and `as` — `blank` offered only for
  *   `at`; a chosen `blank` becomes `target` when the kind switches to
- *   `before` — and `add`, which dispatches `annotate`. A button that would dispatch a path
- *   is disabled while its text does not match `^\$(\.\d+)*$`, and `add`
+ *   `before` — and `add`, which dispatches `annotate`. A button that would
+ *   dispatch a path is disabled while its text does not match `^\$(\.\d+)*$`, and `add`
  *   while a `before` index is not a whole number of 0 or more.
  * - **clear** dispatches `clear`; **reset** dispatches `reset`.
  *
@@ -94,7 +94,10 @@ export default function HarnessControls({
 	function changeKind(value: string): void {
 		const next = value === 'before' ? 'before' : 'at';
 		setKind(next);
-		if (next === 'before') setBlank(false);
+		if (next === 'before' && blank) {
+			setBlank(false);
+			setMark('target');
+		}
 	}
 
 	return (

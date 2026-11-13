@@ -194,6 +194,32 @@ describe('HarnessControls', () => {
 		});
 	});
 
+	it('turns a blank chosen after another mark into target when the kind becomes before', () => {
+		const dispatch = mount();
+		const paths = group('paths');
+		fireEvent.change(paths.getByLabelText('as'), {
+			target: { value: 'right' },
+		});
+		fireEvent.change(paths.getByLabelText('as'), {
+			target: { value: 'blank' },
+		});
+		fireEvent.change(paths.getByLabelText('target kind'), {
+			target: { value: 'before' },
+		});
+		fireEvent.change(paths.getByLabelText('parent path'), {
+			target: { value: '$' },
+		});
+		fireEvent.change(paths.getByLabelText('index'), { target: { value: '0' } });
+		fireEvent.click(paths.getByRole('button', { name: 'add' }));
+		expect(dispatch).toHaveBeenLastCalledWith({
+			kind: 'annotate',
+			annotation: {
+				as: 'target',
+				target: { kind: 'before', parent: '$', index: 0 },
+			},
+		});
+	});
+
 	it('says with the chosen tone and dispatches the display expand setting', () => {
 		const dispatch = mount();
 		fireEvent.change(group('feedback').getByLabelText('tone'), {

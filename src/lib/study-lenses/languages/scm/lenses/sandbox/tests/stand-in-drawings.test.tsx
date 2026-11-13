@@ -24,17 +24,21 @@ function firstStandIn(): Drawing {
 }
 
 describe('the stand-in drawings', () => {
-	it('are four, each labelled a stand-in and differing from tree in one capability', () => {
-		expect(STAND_IN_DRAWINGS).toHaveLength(4);
-		for (const drawing of STAND_IN_DRAWINGS) {
-			expect(drawing.label.startsWith('stand-in:')).toBe(true);
-			const differing = Object.keys(tree.draws).filter(
+	it('are four, each labelled a stand-in and differing from tree in its one capability', () => {
+		const differingByLabel = STAND_IN_DRAWINGS.map((drawing) => [
+			drawing.label,
+			Object.keys(tree.draws).filter(
 				(key) =>
 					JSON.stringify(drawing.draws[key as keyof typeof tree.draws]) !==
 					JSON.stringify(tree.draws[key as keyof typeof tree.draws]),
-			);
-			expect(differing).toHaveLength(1);
-		}
+			),
+		]);
+		expect(differingByLabel).toEqual([
+			['stand-in: on source', ['needsSource']],
+			['stand-in: elements only', ['shapes']],
+			['stand-in: skeleton reads spans', ['skeletonIsShapeOnly']],
+			['stand-in: no ghost', ['channels']],
+		]);
 	});
 
 	it('print what they were handed', () => {

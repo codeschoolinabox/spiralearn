@@ -1,7 +1,7 @@
 /**
  * @file Dev server for the Scheme lenses' bench: bundles the real lenses, the
  * real drawings and the bench's harness, bundles the corpus beside them,
- * serves the page, and reloads the browser on every save.
+ * serves the page, and reloads the browser whenever the bundle changes.
  *
  * The page runs the ACTUAL modules, never a re-implementation: what a panel
  * shows is what they do.
@@ -9,7 +9,7 @@
  * Run it with `node src/lib/study-lenses/languages/scm/lenses/sandbox/dev-server.mjs`
  * from the repo root, then open the URL it prints. Save a file the bundle
  * imports, or edit, add or move a program under `spiralearn/scheming/`, and
- * the browser reloads.
+ * the browser reloads once the bundle changes.
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
@@ -128,5 +128,5 @@ const { host, port } = await context.serve({
 
 console.log(`\n  The Scheme lenses' bench → http://${host}:${port}/\n`);
 console.log(
-	'  Watching what the bundle imports and spiralearn/scheming/ — save one and the page reloads.\n',
+	'  Watching what the bundle imports and spiralearn/scheming/ — the page reloads whenever the bundle changes.\n',
 );

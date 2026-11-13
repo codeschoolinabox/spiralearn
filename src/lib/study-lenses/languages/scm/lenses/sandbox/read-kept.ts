@@ -1,4 +1,6 @@
 import cloneAndFreeze from '../../../../../utils/clone-and-freeze.js';
+import type Annotation from '../components/drawings/types/annotation.js';
+import type Target from '../components/drawings/types/target.js';
 
 import BENCH_DRAWINGS from './bench-drawings.js';
 import INITIAL_HARNESS from './initial-harness.js';
@@ -16,8 +18,8 @@ import type HarnessState from './types/harness-state.js';
  * `needs.sourceShown` and `needs.shapeOnlySkeleton` booleans; `shape` and each
  * of `needs.shapes` `'elements'` or `'cons'`; `mode` `'full'` or `'skeleton'`;
  * `weightMetric` `'sexps'`, `'leaves'` or `'chars'`; each of `needs.channels`
- * `'blank'`, `'mark'` or `'ghost'`; `drawingId` a string; `knobs` a plain object (not an array)
- * whose every value is a number, a boolean or a string; `feedback` null or an
+ * `'blank'`, `'mark'` or `'ghost'`; `drawingId` a string; `knobs` a plain
+ * object (not an array) whose every value is a number, a boolean or a string; `feedback` null or an
  * object with `tone` one of `'right'`, `'wrong'`, `'neutral'`, `'progress'`, a
  * string `message` and a `detail` that is a string or null; and `handed` with
  * `hovered`, `selected` and `focus` each null or a path, and `annotations` an
@@ -67,21 +69,20 @@ function isNullOr(value: unknown, check: (v: unknown) => boolean): boolean {
 	return value === null || check(value);
 }
 
-function isTarget(value: unknown): boolean {
+function isTarget(value: unknown): value is Target {
 	if (!isBag(value)) return false;
 	if (value.kind === 'at') return isPath(value.path);
 	return (
 		value.kind === 'before' &&
 		isPath(value.parent) &&
 		Number.isInteger(value.index) &&
-		(value.index as number) >= 0
+		Number(value.index) >= 0
 	);
 }
 
-function isAnnotation(value: unknown): boolean {
+function isAnnotation(value: unknown): value is Annotation {
 	if (!isBag(value) || !isTarget(value.target)) return false;
-	const target = value.target as Bag;
-	if (value.as === 'blank') return target.kind === 'at';
+	if (value.as === 'blank') return value.target.kind === 'at';
 	return isOneOf(value.as, ['target', 'right', 'wrong', 'dim']);
 }
 
@@ -126,7 +127,7 @@ function isFeedback(value: unknown): boolean {
 	return toneOk && isString(value.message) && isNullOr(value.detail, isString);
 }
 
-function isWholeState(value: Bag): boolean {
+function isWholeState(value: Bag): value is Bag & HarnessState {
 	const textsOk =
 		typeof value.source === 'string' && typeof value.drawingId === 'string';
 	const flagsOk =
@@ -147,54 +148,64 @@ function isWholeState(value: Bag): boolean {
 function toState(value: unknown): HarnessState | null {
 	if (!isBag(value)) return null;
 	if (!isWholeState(value)) return null;
-	const known = BENCH_DRAWINGS.some(
-		(drawing) => drawing.id === value.drawingId,
-	);
-	const needs = value.needs as Bag;
-	const handed = value.handed as Bag;
-	const feedback = value.feedback as Bag | null;
+	const {
+		source,
+		pick,
+		synthetic,
+		shape,
+		mode,
+		drawingId,
+		needs,
+		handed,
+		knobs,
+		feedback,
+		expandAbbreviations,
+		weightMetric,
+	} = value;
+	const known = BENCH_DRAWINGS.some((drawing) => drawing.id === drawingId);
 	return {
-		source: value.source as string,
-		pick: value.pick as string | null,
-		synthetic: value.synthetic as boolean,
-		shape: value.shape as HarnessState['shape'],
-		mode: value.mode as HarnessState['mode'],
-		drawingId: known ? (value.drawingId as string) : 'tree',
+		source,
+		pick,
+		synthetic,
+		shape,
+		mode,
+		drawingId: known ? drawingId : 'tree',
 		needs: {
-			shapes: needs.shapes as HarnessState['needs']['shapes'],
-			sourceShown: needs.sourceShown as boolean,
-			shapeOnlySkeleton: needs.shapeOnlySkeleton as boolean,
-			channels: needs.channels as HarnessState['needs']['channels'],
+			shapes: needs.shapes,
+			sourceShown: needs.sourceShown,
+			shapeOnlySkeleton: needs.shapeOnlySkeleton,
+			channels: needs.channels,
 		},
 		handed: {
-			hovered: handed.hovered as string | null,
-			selected: handed.selected as string | null,
-			focus: handed.focus as string | null,
-			annotations: (handed.annotations as ReadonlyArray<Bag>).map((item) =>
-				pickAnnotation(item),
-			) as unknown as HarnessState['handed']['annotations'],
+			hovered: handed.hovered,
+			selected: handed.selected,
+			focus: handed.focus,
+			annotations: handed.annotations.map((item) => pickAnnotation(item)),
 		},
-		knobs: value.knobs as HarnessState['knobs'],
+		knobs,
 		feedback:
 			feedback === null
 				? null
-				: ({
+				: {
 						tone: feedback.tone,
 						message: feedback.message,
 						detail: feedback.detail,
-					} as HarnessState['feedback']),
-		expandAbbreviations: value.expandAbbreviations as boolean,
-		weightMetric: value.weightMetric as HarnessState['weightMetric'],
+					},
+		expandAbbreviations,
+		weightMetric,
 	};
 }
 
-function pickAnnotation(annotation: Bag): unknown {
-	const target = annotation.target as Bag;
-	return {
-		as: annotation.as,
-		target:
-			target.kind === 'at'
-				? { kind: 'at', path: target.path }
-				: { kind: 'before', parent: target.parent, index: target.index },
-	};
+function pickAnnotation(annotation: Annotation): Annotation {
+	const { as, target } = annotation;
+	if (as === 'blank') {
+		return { as, target: { kind: 'at', path: target.path } };
+	}
+	return { as, target: pickTarget(target) };
+}
+
+function pickTarget(target: Target): Target {
+	return target.kind === 'at'
+		? { kind: 'at', path: target.path }
+		: { kind: 'before', parent: target.parent, index: target.index };
 }

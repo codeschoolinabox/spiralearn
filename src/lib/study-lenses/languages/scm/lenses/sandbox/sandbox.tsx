@@ -44,8 +44,8 @@ type SandboxProperties = {
  * **Page.** Every panel is a `<section>` labelled by an `<h2>` holding its
  * title — the two below, then each probe's. In order:
  *
- * 1. A `program` panel: a `<textarea>` holding `state.source` — typing dispatches
- *    `program` with the text and a null pick — and a select `corpus program`,
+ * 1. A `program` panel: a `<textarea>` holding `state.source` — typing
+ *    dispatches `program` with the text and a null pick — and a select `corpus program`,
  *    one option per corpus program labelled `level/file`, plus `(typed)` for
  *    no pick; choosing one dispatches `program` with its source and its name,
  *    and choosing `(typed)` dispatches `program` with the current text and a
@@ -58,9 +58,9 @@ type SandboxProperties = {
  *    the chosen drawing's `legend`; `path trail` — `PathTrail` over the
  *    program's skimmed tree, `path` the handed focus, `onFocus` dispatching
  *    `focus`; `drawing picker` — `DrawingPicker` over `BENCH_DRAWINGS`,
- *    `state.needs`, `hasSource` = `state.needs.sourceShown` and not
- *    `state.synthetic`, `state.shape`, `state.drawingId`, its callbacks
- *    dispatching `shape` and `drawing`; `direct drawing` — `DirectDrawing`,
+ *    `state.needs`, `hasSource` = not `state.synthetic` (whether the tree has a
+ *    source, as the exercise's origin has it), `state.shape`,
+ *    `state.drawingId`, its callbacks dispatching `shape` and `drawing`; `direct drawing` — `DirectDrawing`,
  *    keyed by shape, `synthetic` and source; `exercise` — the shell's
  *    `Exercise` with `makeExerciseProperties(state, skim(state.source),
  *    dispatch)`; `slot-fill` — `openLens(slotFillLens, schemeModule,
@@ -179,7 +179,7 @@ export default function Sandbox({ corpus }: SandboxProperties): ReactElement {
 					<DrawingPicker
 						drawings={BENCH_DRAWINGS}
 						needs={state.needs}
-						hasSource={state.needs.sourceShown && !state.synthetic}
+						hasSource={!state.synthetic}
 						shape={state.shape}
 						drawingId={state.drawingId}
 						onShape={(shape) => dispatch({ kind: 'shape', shape })}

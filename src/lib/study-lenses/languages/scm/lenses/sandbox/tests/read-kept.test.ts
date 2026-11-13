@@ -22,6 +22,7 @@ const KEPT: HarnessState = {
 		annotations: [
 			{ as: 'blank', target: { kind: 'at', path: '$.0.1' } },
 			{ as: 'wrong', target: { kind: 'before', parent: '$.0', index: 0 } },
+			{ as: 'right', target: { kind: 'at', path: '$.0.0' } },
 		],
 	},
 	knobs: { depth: 3, hints: false, order: 'by size' },
@@ -150,6 +151,7 @@ describe('readKept', () => {
 						as: 'wrong',
 						target: { kind: 'before', parent: '$.0', index: 0, x: 1 },
 					},
+					{ as: 'right', target: { kind: 'at', path: '$.0.0', x: 1 } },
 				],
 			},
 			feedback: { tone: 'progress', message: 'half way', detail: null, x: 1 },

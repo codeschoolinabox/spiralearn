@@ -47,8 +47,7 @@ export default function makeFixtureKnobs(
 			kind: 'choice',
 			name: 'order',
 			label: 'order',
-			value:
-				order === 'as written' || order === 'by size' ? order : 'as written',
+			value: order === AS_WRITTEN || order === BY_SIZE ? order : AS_WRITTEN,
 			options: [
 				{ value: AS_WRITTEN, label: AS_WRITTEN },
 				{ value: BY_SIZE, label: BY_SIZE },

@@ -1507,3 +1507,97 @@ The diagram draws the data path only.
 - Snapshots before a compaction and their restore after it — neither is built: a
   SessionStart `compact` echo, registered in `.claude/settings.json`, re-points
   the agent at its plan's RESUMPTION POINT.
+
+## Child-process coverage
+
+Bounded context: the coverage of code that spawned `node` children run, added to
+a coverage run of the unit project — never the in-process coverage, the reports'
+format or which tests run. Ubiquitous language, boundary and stated limits live
+in [README.md § Child-process coverage](./README.md#child-process-coverage);
+typedefs live in `lib/child-coverage/types.mjs`, and the carrier's name in
+`lib/child-coverage/child-coverage-carrier.mjs`. It imports
+`@vitest/coverage-v8` and nothing from another context, and nothing in
+`scripts/` imports it.
+
+### Phases
+
+1. **Carry** — vitest's main process: the provider's `initialize` runs the stock
+   one, then sets the carrier to `<coverageFilesDirectory>/child-v8`
+   (`lib/child-coverage/create-child-coverage-provider.mjs`).
+2. **Forward** — each test worker, as its coverage starts
+   (`lib/child-coverage/child-coverage-module.mjs`): the carrier's folder copied
+   into `NODE_V8_COVERAGE`, read off the environment by
+   `lib/child-coverage/pick-child-coverage-environment.mjs` (pure).
+3. **Dump** — node itself: each child exits and writes its dump; node makes the
+   folder where it is missing.
+4. **Read** — the report, after the tests:
+   `lib/child-coverage/read-child-scripts.mjs` parses each `coverage-*.json` in
+   the folder in turn and keeps its child scripts through
+   `lib/child-coverage/select-child-scripts.mjs` (pure), so only the child
+   scripts are held, never every dump at once.
+5. **Convert** — the stock `convertCoverage`, given a project with no
+   transforms, so it reads each file from disk: the raw conversion. It filters
+   by the run's include and exclude again; the Read phase's own filter is the
+   one that matters, keeping out `node:` URLs, which the stock filter cannot
+   take, and holding less.
+6. **Fill** — the stock report, unchanged; then each child-only file's entry —
+   absent, or the all-zero one vitest writes for a file no test loaded —
+   replaced by the child coverage map's.
+
+### Data flow
+
+```mermaid
+flowchart TD
+    I[initialize, main process] -->|carrier set before workers start| E[worker environment]
+    E -->|startCoverage: pick-child-coverage-environment, pure| N[NODE_V8_COVERAGE in the worker's process.env]
+    N -->|spawnSync, git hook shim| C[node child running an entry]
+    C -->|exit| D[child dumps in .tmp/child-v8]
+    D -->|read-child-scripts, one dump at a time; select-child-scripts with the run's include and exclude, pure| S[child scripts]
+    D -.->|a dump that is not JSON, or holds no result list| X[the report fails, the dump named]
+    S -->|stock convertCoverage, no transforms| M[child coverage map]
+    W[worker in-process coverage] -->|stock report, unchanged| R[stock coverage map]
+    R -->|entries a test ran| F[report map]
+    M -->|child-only files: absent from R, or all zero there| F
+    F -->|vitest reporters| L[lcov.info and text]
+```
+
+The diagram draws the data path only.
+
+### Constraints
+
+- Coverage runs only: without `--coverage` vitest never loads the module, so
+  `npm test` and `npm run test:unit` run as before.
+- The worker writes no dump of its own: the carrier is copied into
+  `NODE_V8_COVERAGE` after the worker started, and node reads that variable at
+  start-up only. A worker's own dump would hold vite's transformed offsets under
+  the files' own URLs.
+- In-process coverage wins: a file any test ran in-process keeps the numbers it
+  had before; only child-only files change, from all zero to what the children
+  ran.
+- The provider is a factory over the stock `V8CoverageProvider` instance — no
+  class of its own: it replaces `initialize` and `generateCoverage` on that
+  instance with named functions, each calling the stock method through
+  `V8CoverageProvider.prototype`. The stock `generateCoverage` calls its other
+  methods on the instance, as before.
+- `convertCoverage` is private in the package's types, though a plain method at
+  run time: the provider reaches it by bracket access, typed by a local typedef
+  of its shape — an untyped library boundary.
+- A child dump is parsed and filtered one at a time, so memory holds the child
+  scripts, not the dumps.
+- The module the workers load stays small, and loads the provider's factory
+  lazily: every coverage run executes its top level, so lines there count as
+  covered whether or not a test checks them.
+- The pure steps take plain values and return frozen ones.
+- Coverage runs only, again: Stryker's vitest runner sets
+  `coverage: { enabled: false }`, so a mutation run never loads the module.
+
+### Out of scope
+
+- Mutation testing of spawned entries: whether Stryker sees the code children
+  run is not measured here.
+- The browser project's coverage, watch mode, and Windows.
+- A child run under `--permission`, which writes no dump
+  ([README.md § Child-process coverage](./README.md#child-process-coverage), its
+  stated limits).
+- A child run outside the worker's environment — one spawned with an environment
+  that drops `NODE_V8_COVERAGE` — whose coverage is lost.

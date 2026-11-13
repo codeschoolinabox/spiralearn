@@ -95,7 +95,9 @@ import type LevelFacts from './types/level-facts.js';
  * handed are neither frozen nor mutated.
  *
  * A read program is always walked: nothing here throws on the datums of a
- * successful read.
+ * successful read nested within the call stack. A list's spine is walked by a
+ * loop, so its length never deepens the call stack; each form of code inside
+ * another deepens it by a few frames.
  */
 export default function collectDemands(
 	facts: Pick<LevelFacts, 'datums'>,

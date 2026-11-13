@@ -9,12 +9,13 @@ The architecture of the Scheme levels described in [README.md](./README.md).
 
 ## Execution phases
 
-1. **Collect the demands** (sync, pure, never throws on a read program) — one
-   walk over the program's datums, each top-level form in turn, telling code
-   from quoted data and binders, carrying the program's own names inward, and
-   looking every other feature up in the ladder — a keyword whatever the program
-   binds, a primitive only where no own name shadows it. Input: the datums of a
-   successful read. Output: the program's demands, in source order, frozen.
+1. **Collect the demands** (sync, pure, never throws on a read program nested
+   within the call stack) — one walk over the program's datums, each top-level
+   form in turn, telling code from quoted data and binders, carrying the
+   program's own names inward, and looking every other feature up in the ladder
+   — a keyword whatever the program binds, a primitive only where no own name
+   shadows it. Input: the datums of a successful read. Output: the program's
+   demands, in source order, frozen.
 
 2. **Judge at one level** (sync, pure) — keep the demands whose admitting level
    ranks above the level's own, or that no level admits, and give each its span
@@ -58,7 +59,8 @@ flowchart TD
   expands a form or runs one, and no type reaches the embodiment, skimming,
   expanding or the reader's lexical tier.
 - **A read program is always judged.** A malformed form is walked as far as its
-  shape allows; collecting the demands of any read program never throws.
+  shape allows; collecting the demands of any read program nested within the
+  call stack never throws (README § Stated limits).
 - **Frozen, plain results.** Demands and violations are frozen arrays of plain
   records; the ladder is a frozen null-prototype record, so no symbol finds an
   inherited row.

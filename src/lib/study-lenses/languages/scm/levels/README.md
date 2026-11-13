@@ -97,6 +97,13 @@ program needs, and [`level-keys.ts`](./level-keys.ts) and
   `display`, `newline`, `random`, `nil`, `the-empty-stream`, `stream-null?` — is
   admitted at no level, so SICP code that uses one is refused at every level
   until the program defines it.
+- A list's length never deepens the walk, but each form of code written inside
+  another does, by a few calls. A program nested deeper than the JavaScript call
+  stack allows — some hundreds of forms, each inside the last (about 500 nested
+  `lambda`s on Node's default stack) — makes collecting its demands, and so a
+  level's validate and the lowest level, throw a `RangeError`. Quoted data is
+  never walked, so its depth never deepens the walk. A learner's program nests a
+  few levels deep.
 
 ## Navigation
 

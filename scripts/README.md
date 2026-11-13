@@ -103,13 +103,15 @@ the author's own check; with `--packet` it lists the review packet as well.
 
 - **corpus** — every root `*.md`, plus `.claude/**/*.md` and `scripts/**/*.md`,
   MINUS a deny-list in which every entry carries its reason (currently:
-  `research-framing.md` — curriculum research orientation, not governance).
-  Fail-closed: a corpus path that cannot be read, or a corpus glob that matches
-  nothing, is an error — never a silent skip. Content trees (`src/`,
-  `spiralearn/`) are permanently out: they carry hundreds of dead references by
-  design, and as a gate that noise is worthless. (Far-context homonym note:
-  `src/**` uses "corpus" for JeJ/eval example sets — tolerated, scoped by
-  directory.)
+  `research-framing.md` — curriculum research orientation, not governance), and
+  MINUS the excluded trees, which the walk never enters, each with its reason
+  (`lib/check-governance/excluded-tree.mjs`; currently: `.claude/worktrees/` —
+  the desktop app's repo copies, work in progress). Fail-closed: a corpus path
+  that cannot be read, or a corpus glob that matches nothing, is an error —
+  never a silent skip. Content trees (`src/`, `spiralearn/`) are permanently
+  out: they carry hundreds of dead references by design, and as a gate that
+  noise is worthless. (Far-context homonym note: `src/**` uses "corpus" for
+  JeJ/eval example sets — tolerated, scoped by directory.)
 - **document** — one corpus file as `{path, content}`.
 - **parsed document** — a document reduced to checkable regions: fence-blanked
   lines (indices match disk), headings, links, backticked tokens, extracted

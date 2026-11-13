@@ -7,6 +7,10 @@ head lexeme and where it opened.
 
 Drawn **on the source**. Declares the **elements** shape only.
 
+**Not built yet.** No code: this README and its `ux/` are its account until a
+lens needs it. Its `Drawing` entry, its code and the `DOCS.md` owed beside them
+arrive with its build.
+
 ## Why it exists
 
 That is the **left-to-right reading model** for Lisp, and it is the mental
@@ -43,11 +47,10 @@ measurement, not a gate, pending the source-drawn ruling.
 
 ## What it reads
 
-`tree` · `spans` · `source` · `failures` · `mode` · `blanks` · `marked` ·
-`ghosts` · `hovered` · `selected` · `focus` · `kinds` · `expandAbbreviations`.
+`tree` · `spans` · `source` · `failures` · `mode` · `annotations` · `hovered` ·
+`selected` · `focus` · `kinds` · `expandAbbreviations`.
 
 ## Navigation
 
-[`../README.md`](../README.md) · [`DOCS.md`](./DOCS.md) ·
-[`ux/wireframes.md`](./ux/wireframes.md) · the contract in
-[`../types.ts`](../types.ts)
+[`../README.md`](../README.md) · [`ux/wireframes.md`](./ux/wireframes.md) · the
+contract in [`../types/`](../types/drawing.ts)

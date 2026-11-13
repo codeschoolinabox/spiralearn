@@ -33,15 +33,20 @@ Every frame is drawn from the frozen bench at
 │      the drawing, and nothing beside it                      │
 │                                                              │
 ├──────────────────────────────────────────────────────────────┤
+│                                                              │  feedback,
+│                                                              │  empty
+├──────────────────────────────────────────────────────────────┤
 │  ▸ controls                                                  │  collapsed
 │  ▸ how to read this                                          │  collapsed
 └──────────────────────────────────────────────────────────────┘
 ```
 
-**Six regions, always this order, whether or not each has content.** A lens that
-supplies no status still leaves the region in place; the point of a fixed
-anatomy is that the eye does not re-learn where to look between lenses, and a
-region that appears and disappears defeats that more than an empty one does.
+**Six regions, always this order, whether or not each has content.** The
+feedback band is drawn empty on arrival: no message yet, and its place already
+held. A lens that supplies no status still leaves the region in place; the point
+of a fixed anatomy is that the eye does not re-learn where to look between
+lenses, and a region that appears and disappears defeats that more than an empty
+one does.
 
 **The task is one imperative sentence and is always visible.** Not a title, not
 a description of what the lens is — what to **do**. A lens that cannot say it in
@@ -134,12 +139,15 @@ the picture cannot act on the reason.
 
 ```text
 ├──────────────────────────────────────────────────────────────┤
-│  whole source › form 1 › head › element 2                    │  trail
-├──────────────────────────────────────────────────────────────┤
-│                                                              │
-│      only the focused subtree is drawn                       │  stage
+│  whole source › form 1 › head › element 2                    │  stage:
+│                                                              │  the trail
+│      only the focused subtree is drawn                       │  heads it
 │                                                              │
 ```
+
+**The trail heads the stage; it is not a seventh region.** The shell renders it
+there itself, above the drawing, only while there is a focus — so the anatomy
+stays six bands, and a lens passes no trail of its own.
 
 **The trail is the only thing that makes `focus` safe to offer.** Drawing one
 subtree is information hiding; drawing one subtree with no way back is a learner
@@ -164,14 +172,16 @@ address and not navigation.
 **The four source-drawn drawings are removed, and the removal is explained in
 place.** A learner who has seen `rainbow` in one lens and not in another should
 not have to wonder whether it broke. **The lens never filters this list itself**
-— a hardcoded roster was how a prototype shipped a blank stage.
+— a hardcoded roster was how a prototype shipped a blank stage. It declares its
+needs — whether it shows the source, among them — and the picker leaves out what
+it cannot use.
 
 ## A shape change that strands a mark
 
 ```text
 ├──────────────────────────────────────────────────────────────┤
-│  ⚠ the target was a dot, which box and pointer has no cell   │  feedback
-│    for. Switch back to elements to see it.                   │
+│  ⚠ the target was a dot, which boxes, in the cons shape,     │  feedback
+│    has no cell for. Switch back to elements to see it.       │
 ├──────────────────────────────────────────────────────────────┤
 ```
 
@@ -184,7 +194,13 @@ wrong cell silently, which is worse than an absent one.
 
 **But a silently absent one is the same failure in a different coat.** The
 learner cannot tell _the drawing cannot show this_ from _I did something wrong_,
-and the first persona defaults to the second. So the shell says which.
+and the first persona defaults to the second. So the shell says which, naming
+the drawing and the shape.
+
+**One message at a time, the latest wins.** The lens's own feedback and the
+shell's announcements share the band; whichever came last is the one shown. A
+click on a pair no element answers is announced here too. A hover is not: it is
+transient, and a message per hover would bury everything else.
 
 ## What has no wireframe, deliberately
 
@@ -192,10 +208,11 @@ and the first persona defaults to the second. So the shell says which.
 beside it, because what sits beside what **inside** a picture is that drawing's
 question and not the shell's.
 
-**Error and empty states of the stage.** There are none. The reader is lenient
-and always returns a tree, so a drawing renders something for all fourteen
-fixtures **including the six malformed ones** — a drawing that blanks on `(a b`
-has failed, and that is a test rather than a frame.
+**Error states of the stage.** There are none. The reader is lenient and always
+returns a tree, so a drawing renders something for all fourteen fixtures
+**including the six malformed ones** — a drawing that blanks on `(a b` has
+failed, and that is a test rather than a frame. The one empty state is a source
+with no forms at all, which a drawing shows as _no forms_ in its own frames.
 
 **Anything about a lens's own controls beyond the knob row.** A lens declares
 knobs and the shell draws them; a lens that renders its own control has defeated

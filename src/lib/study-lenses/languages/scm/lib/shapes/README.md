@@ -12,35 +12,34 @@ anything; it is the layer under the drawings.
 
 ## Where this sits
 
-A subdirectory of [`lenses/lib/`](../../../../lenses/lib/README.md), so that
-region's three standing rules bind.
+`languages/scm/lib/shapes/` — a member of the Scheme language's helper shelf,
+[`../README.md`](../README.md), which states no rules of its own and leaves each
+member to state its contract. This one holds three:
 
 - **Cross-lens** — satisfied **prospectively**. Nine Scheme lenses will consume
-  it, against a roster of nine; while none of them exists yet, the parent's
-  contents list names this directory and says the same.
+  it, against a roster of nine. One exists so far: its tests use these helpers
+  and its source does not yet.
 - **React-free** — holds in full. No JSX, no hooks, no `ComponentType`, not even
-  as a type. The drawings live next door in `scheme-drawings/`, which holds JSX
-  under a scoped exemption **recorded in the parent README**. That exemption is
-  to that subtree and does not reach here.
-- **Leaf-level** — holds. The parent's wording is _"nothing here may import from
-  embody, the orchestrator, or any lens"_, which governs **import direction**: a
-  leaf in the dependency graph. Every module here imports downward and sideways
-  into nothing. A directory occupies that position exactly as well as a file
-  does, and nesting is the house pattern — `orchestrate/lib/`, `evaluators/lib/`
-  and `lenses/lib/` are all nested `lib/` directories under a region. ⚠
-  **"Leaf-level" is not _flat files rather than a directory_**: that reading
-  does not survive the sentence, which governs import direction, so a grouping
-  directory needs no exception.
+  as a type: a `lib/` holds plain TypeScript and no React (the package README's
+  glossary, _shelf_). The drawings, which are React, live in the lenses' own
+  shelf,
+  [`../../lenses/components/drawings/`](../../lenses/components/drawings/README.md),
+  and import from this one.
+- **Leaf-level** — holds. Nothing here imports from an embodiment, the
+  orchestrator, or any lens. It imports only its sibling
+  [`../skimming/`](../skimming/README.md), the shared lexer in
+  [`../lib/lexing/`](../lib/README.md), and the package's own
+  `../../../../lib/utils/`. ⚠ **"Leaf-level" governs import direction, not _flat
+  files rather than a directory_**, so a grouping directory needs no exception.
 
 Reproducible blanking and shuffling is **not** here: it knows no language and no
 lens, so it sits on the package's own shelf as
 [`../../../../lib/utils/seeded-random.ts`](../../../../lib/utils/seeded-random.ts).
 
-Consumes [`lib/scheming/skimming/`](../skimming/README.md) for both shapes of a
-source, and `lib/scheming/lib/lexing/` for `scan`. That second import crosses
-into a sub-tier which documents itself as closed to outsiders and which no
-linter protects; it is made **under an exception recorded there**, with its
-reason and its cost.
+Consumes [`../skimming/`](../skimming/README.md) for both shapes of a source,
+and `../lib/lexing/` for `scan` — the machinery the Scheme helpers share, which
+admits their imports. Nothing mechanical enforces that direction: no lint zone
+covers this shelf, as [`../lib/README.md`](../lib/README.md) says.
 
 ## Why this exists, and why it is a directory
 
@@ -62,8 +61,8 @@ specifically.)
 The bench is frozen at
 [`bench/`](../../../../../../../.planning-handoffs/scheme-lens-migration/bench/README.md).
 
-**Why a directory rather than loose files in `lenses/lib/`:** these modules are
-one contract. The ownership index decides what the segmentation encodes, and the
+**Why a directory rather than loose files on the shelf:** these modules are one
+contract. The ownership index decides what the segmentation encodes, and the
 crossing's honesty depends on what the cons re-shaping guarantees. Splitting
 them across the flat namespace would hide that they stand or fall together. The
 repo's one-concept-per-file rule sets **granularity**; the directory is the
@@ -74,10 +73,10 @@ repo's one-concept-per-file rule sets **granularity**; the directory is the
 The naming contract. Functions, types, variables and docs use these words, and
 no synonyms for them.
 
-⚠ **Aligned to `lib/scheming/` upstream wherever a word is already taken.** A
-term this module named differently from the region it consumes would be a
-defect; _projection_, _shape_ and _refusal_ are the three words it has had to
-realign.
+⚠ **Aligned to the reader and skimmer beside it wherever a word is already
+taken.** A term this module named differently from the region it consumes would
+be a defect; _projection_, _shape_ and _refusal_ are the three words it has had
+to realign.
 
 | term               | means                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -92,8 +91,10 @@ realign.
 | **residue**        | what the reader made of a character: **sexp** (accounted for — a leaf's text, a branch's delimiters, or a blank that separates what was kept) · **inert** (outside every form) · **dropped** (inside a branch's span, so a branch owns it, and the reader kept nothing of it — an inner comment, a prefix with no datum). ⚠ **Dropped characters are owned**, and ownership is a different question from keeping. Whitespace **inherits its surroundings**: discarded only when both sides of it were, so a comment is one run rather than a run with holes |
 | **shape**          | one of **two** answers about the same source: **elements** (n-ary arrays) or **cons** (pairs). Upstream's word — a _projection_ there is a whole member directory, and `skimming/` is one, _"in two shapes"_                                                                                                                                                                                                                                                                                                                                                |
 | **crossing**       | translating a path from one shape's grammar into the other's                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| **decline**        | a crossing that returns nothing rather than a wrong node. A result, not a fault. ⚠ **Not called a refusal:** upstream states _"failure and refusal are one concept, not two"_, and the lens region uses _refusal_ for a lens's applicability gate                                                                                                                                                                                                                                                                                                           |
-| **drawing**        | one picture of one tree. This module's word for what the bench called a _view_ and what will live in `scheme-drawings/`. ⚠ The lens region uses **view** for what a whole lens renders, so that word is avoided here. The sibling directory was renamed from `scheme-views/` to `scheme-drawings/` for that reason, and its types are `Drawing`/`DrawingProperties` — so the word means one thing across the whole region                                                                                                                                   |
+| **decline**        | a crossing that returns no node rather than a wrong one. A result, not a fault. ⚠ **Not called a refusal:** upstream states _"failure and refusal are one concept, not two"_, and the lens region uses _refusal_ for a lens's applicability gate                                                                                                                                                                                                                                                                                                            |
+| **decline reason** | why a crossing declined, tested in this order: **absent** (no sexp at the path — stale) · **unanchored** (a sexp with no span — a tree nobody typed) · **dot** (consumed as syntax, no cons node) · **unwritten** (a node nobody wrote: a structural pair, or a synthesized terminator) — exhaustive. The exact rules are `cross-path.ts`'s                                                                                                                                                                                                                 |
+| **node class**     | what the crossing matches besides the span: **leaf**, **branch** or **empty list**. The empty list is its own class because it is a branch `[]` in one shape and a leaf `'()'` in the other. ⚠ Not a **kind**, which is a leaf's classification                                                                                                                                                                                                                                                                                                             |
+| **drawing**        | one picture of one tree. This module's word for what the bench called a _view_, and what lives in `../../lenses/components/drawings/`. ⚠ The lens region uses **view** for what a whole lens renders, so that word is avoided here. The drawings' types are `Drawing`/`DrawingProperties`, so the word means one thing across both modules                                                                                                                                                                                                                  |
 | **skeleton**       | a drawing derived from the **tree alone** — no spans, no source, not for text and not for geometry or weight                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | **synthetic tree** | a tree nobody typed: one an exercise generated, or a learner half-built. It has no source and no spans, so it cannot be lexed and cannot be weighed by characters. Anything derived from real source is a **tell** it cannot have                                                                                                                                                                                                                                                                                                                           |
 | **blank**          | a slot standing in for a hidden sexp. Its **width is an answer**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -114,10 +115,12 @@ this module's is `DrawingMode`.
 
 ## What is here
 
-Eighteen files. Each exports one thing, named after its file; `types.ts` is the
-exception the convention allows, publishing the vocabulary as a type block.
+Eighteen files, each exporting one thing named after its file, and the
+vocabulary beside them.
 
-**The vocabulary** — `types.ts`
+**The vocabulary** — `types/`, one type per file, each plain JSON-carryable
+data: no classes, no cycles, no `Map` or `Set`, so a published shape survives
+`JSON.stringify` into a worker.
 
 **The source↔tree index** — which sexp owns each character, and what the reader
 kept
@@ -156,11 +159,12 @@ kept
 
 **The crossing** — honest about its gaps
 
-| file                        | answers                                       |
-| --------------------------- | --------------------------------------------- |
-| `translate-path.ts`         | cross by span and kind, where a source exists |
-| `structural-to-cons.ts`     | cross down, where it does not                 |
-| `structural-to-elements.ts` | cross back, declining structural cells        |
+| file                        | answers                                                                     |
+| --------------------------- | --------------------------------------------------------------------------- |
+| `cross-path.ts`             | cross by span and node class, where a source exists, saying why it declines |
+| `translate-path.ts`         | the same crossing's bare form: the path, or nothing                         |
+| `structural-to-cons.ts`     | cross down, where it does not                                               |
+| `structural-to-elements.ts` | cross back, declining structural cells                                      |
 
 **The fixtures** — `samples.ts`, the fourteen snippets every test is judged
 against, six of them malformed on purpose.
@@ -197,11 +201,13 @@ versions with their measurements are in the frozen `FINDINGS.md`.
 
 4. **The crossing between shapes drops what it cannot translate.** It never
    guesses. A mistranslated mark puts a learner's target on the wrong cell
-   _silently_, which is worse than an absent one.
+   _silently_, which is worse than an absent one — and a silently absent one is
+   the same failure, so `cross-path.ts` says why it declined.
 
 ## What it does not do
 
-**No drawing.** No React, no DOM, no geometry. That is `scheme-drawings/`.
+**No drawing.** No React, no DOM, no geometry. That is
+[`../../lenses/components/drawings/`](../../lenses/components/drawings/README.md).
 
 **No parsing — but it does re-lex.** It consumes the reader's output and never
 re-derives the tree. It does run `scan` a second time, because the reader
@@ -218,8 +224,8 @@ rather than fork the list** — whether it should become injectable is open.
 
 ## Navigation
 
-Parent rules: [`lenses/lib/README.md`](../../../../lenses/lib/README.md). The
-architecture and its data flow: [`DOCS.md`](./DOCS.md). What did and did not
-survive transport, and what remains open: [`LOSS-LEDGER.md`](./LOSS-LEDGER.md).
-Upstream: [`lib/scheming/`](../README.md). The drawings are next door in
-[`scheme-drawings/`](../../lenses/components/drawings/README.md).
+The shelf this sits on: [`../README.md`](../README.md). The architecture and its
+data flow: [`DOCS.md`](./DOCS.md). What did and did not survive transport, and
+what remains open: [`LOSS-LEDGER.md`](./LOSS-LEDGER.md). The drawings that
+consume it:
+[`../../lenses/components/drawings/`](../../lenses/components/drawings/README.md).

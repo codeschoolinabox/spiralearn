@@ -21,7 +21,7 @@ scm/
     shapes/              the shared Scheme shapes the drawings and lenses read
     lib/lexing/          the lexical seam reading and skimming share (the shelf's sub-tier)
     lib/README.md        the sub-tier's own document
-  sandbox/               a live bench over reading, rebuilt by its dev server
+  sandbox/               a live bench over reading, skimming, expanding and the embodiment, with the corpus to load
   lenses/                the language's machine lenses — slot-fill so far; the shared drawings sit beneath
   lenses/slot-fill/      the slot-fill exercise — hide a skim's leaves, keep the brackets, put them back
   lenses/lib/README.md   the lens shelf's document — empty since the drawings moved to components/
@@ -43,8 +43,9 @@ scm/
   [`lib/lexing/`](./lib/lib/lexing/README.md) holds the lexical seam they share
   — the shelf's sub-tier, kept as an inner `lib/` so the language's top level
   stays tidy; the doubled name is deliberate.
-- [`sandbox/`](./sandbox/README.md) — a live bench over reading, bundled by its
-  own dev server.
+- [`sandbox/`](./sandbox/README.md) — a live bench over the reader, the skimmer,
+  the expander and the embodiment module, bundled by its own dev server, which
+  also loads the programs of `spiralearn/scheming/`.
 - [`embodiments/scm/`](./embodiments/scm/README.md) — the Scheme embodiment
   module: it opts in for a snippet that lists Scheme, builds the program's skim
   as its facts behind the module's own mark, and publishes no phase after

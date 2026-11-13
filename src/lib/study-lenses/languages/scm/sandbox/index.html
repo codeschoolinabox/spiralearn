@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>The Reading Machine — local</title>
+		<title>The Scheme Bench — local</title>
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
 			rel="stylesheet"
@@ -503,6 +503,46 @@
 				max-height: 300px;
 			}
 
+			select {
+				font-family: var(--mono);
+				font-size: 12px;
+				color: var(--ink);
+				background: var(--surface);
+				border: 1px solid var(--rule);
+				border-radius: 3px;
+				padding: 4px 8px;
+				max-width: 100%;
+			}
+
+			details.member {
+				border: 1px solid var(--rule);
+				border-radius: 3px;
+				background: var(--surface);
+				padding: 8px 12px;
+			}
+
+			details.member summary {
+				cursor: pointer;
+				color: var(--accent);
+			}
+
+			details.member pre {
+				margin: 8px 0 0;
+				font-size: 12px;
+				overflow-x: auto;
+				max-height: 360px;
+			}
+
+			.barred {
+				color: var(--refuse);
+				font-weight: 500;
+			}
+
+			.open {
+				color: var(--live);
+				font-weight: 500;
+			}
+
 			footer {
 				margin-top: 36px;
 				padding-top: 16px;
@@ -523,12 +563,12 @@
 
 	<body>
 		<header>
-			<h1>The Reading Machine</h1>
+			<h1>The Scheme Bench</h1>
 			<p class="standfirst">
-				A live bench over <code>scm/lib/reading/</code>, bundled from the
-				TypeScript on disk — not a re-implementation, so it cannot drift from
-				the module. Save any file the bundle imports and this page reloads with
-				the new behaviour.
+				A live bench over the Scheme reader, skimmer, expander and embodiment
+				module, bundled from the TypeScript on disk — not a re-implementation,
+				so it cannot drift from the modules. Save any file the bundle imports
+				and this page reloads with the new behaviour.
 			</p>
 		</header>
 
@@ -547,6 +587,10 @@
 						aria-label="Scheme source"
 					></textarea>
 					<div class="samples" id="samples"></div>
+					<label class="tally" for="corpus"
+						>corpus · spiralearn/scheming/</label
+					>
+					<select id="corpus"></select>
 				</section>
 
 				<section>
@@ -602,6 +646,61 @@
 					<div id="failPane"></div>
 				</section>
 			</div>
+
+			<div class="pair-up">
+				<section>
+					<div class="section-head">
+						<h2>Skim</h2>
+						<span class="tally" id="skimTally"></span>
+					</div>
+					<pre class="shape" id="skimTree"></pre>
+					<div id="skimFailPane"></div>
+				</section>
+
+				<section>
+					<div class="section-head">
+						<h2>Skim by-path</h2>
+						<span class="tally" id="skimPathTally"></span>
+					</div>
+					<div id="skimPathPane"></div>
+				</section>
+			</div>
+
+			<section>
+				<div class="section-head">
+					<h2>Expansion</h2>
+					<span class="tally" id="expandTally"></span>
+				</div>
+				<pre class="shape" id="expandTree"></pre>
+			</section>
+
+			<div class="pair-up">
+				<section>
+					<div class="section-head">
+						<h2>Provenance</h2>
+						<span class="tally" id="provenanceTally"></span>
+					</div>
+					<div id="provenancePane"></div>
+				</section>
+
+				<section>
+					<div class="section-head">
+						<h2>Flags</h2>
+						<span class="tally" id="flagTally"></span>
+					</div>
+					<div id="flagPane"></div>
+				</section>
+			</div>
+
+			<section>
+				<div class="section-head">
+					<h2>Embodiment</h2>
+					<span class="tally" id="embodimentTally"></span>
+				</div>
+				<div id="phasePane"></div>
+				<pre class="shape" id="edge"></pre>
+				<div id="factsPane"></div>
+			</section>
 		</div>
 
 		<footer>
@@ -622,7 +721,16 @@
 		</footer>
 
 		<script type="module">
-			import { build, read, scan } from './reader.bundle.js';
+			import {
+				ABBREVIATION_NAMES,
+				build,
+				corpus,
+				expand,
+				read,
+				scan,
+				schemeModule,
+				skim,
+			} from './reader.bundle.js';
 
 			if (typeof EventSource === 'function') {
 				new EventSource('/esbuild').addEventListener('change', () => {
@@ -645,7 +753,7 @@
 			];
 
 			// Transcribed from README.md § Design commitments, not invented, so the
-			// renderer can be judged before `build` lands.
+			// renderer can be judged when `read` gives it no real output to draw.
 			const SAMPLE_DATUMS = [
 				[
 					{ k: 'integer', l: '1' },
@@ -683,6 +791,22 @@
 				tokenTally: $('tokenTally'),
 				failPane: $('failPane'),
 				failTally: $('failTally'),
+				corpus: $('corpus'),
+				skimTally: $('skimTally'),
+				skimTree: $('skimTree'),
+				skimFailPane: $('skimFailPane'),
+				skimPathPane: $('skimPathPane'),
+				skimPathTally: $('skimPathTally'),
+				expandTally: $('expandTally'),
+				expandTree: $('expandTree'),
+				provenancePane: $('provenancePane'),
+				provenanceTally: $('provenanceTally'),
+				flagPane: $('flagPane'),
+				flagTally: $('flagTally'),
+				embodimentTally: $('embodimentTally'),
+				phasePane: $('phasePane'),
+				edge: $('edge'),
+				factsPane: $('factsPane'),
 			};
 
 			const make = (tag, className, text) => {
@@ -713,6 +837,11 @@
 					probe('scan', 'characters to tokens', () => scan('')),
 					probe('build', 'tokens to datums', () => build([], 0)),
 					probe('read', 'source to a read result', () => read('')),
+					probe('skim', 'source to a lenient tree', () => skim('')),
+					probe('expand', 'a skim to its kernel forms', () => expand(skim(''))),
+					probe('embodiment', 'the module builds a snippet', () =>
+						schemeModule.build({ source: '', lang: 'scm', goal: undefined }),
+					),
 				];
 
 				elements.stages.replaceChildren(
@@ -827,15 +956,15 @@
 				return chain;
 			}
 
-			function paintDatums(result, live) {
+			function paintDatums(result, sampleReason) {
 				elements.datumNotice.replaceChildren();
 
-				if (!live) {
+				if (sampleReason !== null) {
 					const notice = make('div', 'notice');
 					notice.append(
 						make('strong', undefined, 'Renderer preview. '),
 						document.createTextNode(
-							'`read` is not implemented yet, so these four datums are transcribed from README.md § Design commitments rather than produced by the module. They show what the diagram will look like; the moment `build` and `read` land, real output replaces them automatically.',
+							`${sampleReason} So these four datums are transcribed from README.md § Design commitments rather than produced by the module. Real output replaces them as soon as \`read\` runs again.`,
 						),
 					);
 					elements.datumNotice.append(notice);
@@ -1010,6 +1139,243 @@
 				pane.replaceChildren(scroller);
 			}
 
+			// ── skim and expansion ──────────────────────────────────
+
+			// A skim is strings and arrays, one array where a bracket would be;
+			// printed back as brackets so it reads like the source it came from.
+			// An abbreviation keeps the character typed — `'x` is ["'", "x"] —
+			// so it prints back as typed, not as a two-element list.
+			// The abbreviations come from the bundled `lib/shapes/` record, never a
+			// copy here. The string test comes first: `in` would turn an array
+			// key into a string.
+			const isAbbreviation = (head) =>
+				typeof head === 'string' && head in ABBREVIATION_NAMES;
+
+			function printSexp(sexp) {
+				if (!Array.isArray(sexp)) return sexp;
+				if (sexp.length === 2 && isAbbreviation(sexp[0])) {
+					return `${sexp[0]}${printSexp(sexp[1])}`;
+				}
+				return `(${sexp.map(printSexp).join(' ')})`;
+			}
+
+			function printForms(tree) {
+				try {
+					return tree.map(printSexp).join('\n');
+				} catch (error) {
+					return `could not print: ${error.message}`;
+				}
+			}
+
+			const spanText = (span) =>
+				span === undefined ? '—' : `[${span.start},${span.end})`;
+
+			// Every pane a painter owns, so a branch that stops early clears the
+			// rest rather than leaving the previous source's content beside it.
+			const SKIM_PANES = [
+				'skimTally',
+				'skimTree',
+				'skimFailPane',
+				'skimPathPane',
+				'skimPathTally',
+			];
+			const EXPANSION_PANES = [
+				'expandTally',
+				'expandTree',
+				'provenancePane',
+				'provenanceTally',
+				'flagPane',
+				'flagTally',
+			];
+			const EMBODIMENT_PANES = [
+				'embodimentTally',
+				'phasePane',
+				'edge',
+				'factsPane',
+			];
+
+			function clearPanes(names) {
+				for (const name of names) elements[name].replaceChildren();
+			}
+
+			// One painter's throw is shown in its own first pane and stops no
+			// other painter.
+			function paintSafely(label, names, painter) {
+				try {
+					painter();
+				} catch (error) {
+					clearPanes(names);
+					elements[names[0]].textContent =
+						`${label} threw: ${error.name}: ${error.message}`;
+				}
+			}
+
+			function paintSkimAndExpansion(source) {
+				clearPanes([...SKIM_PANES, ...EXPANSION_PANES]);
+				let skimmed;
+				try {
+					skimmed = skim(source);
+				} catch (error) {
+					elements.skimTally.textContent = 'threw';
+					elements.skimTree.textContent = `skim threw: ${error.message}`;
+					return;
+				}
+
+				elements.skimTally.textContent = `${skimmed.tree.length} forms · ${skimmed.ok ? 'ok' : 'with failures'}`;
+				elements.skimTree.textContent = printForms(skimmed.tree);
+				paintRows(
+					elements.skimFailPane,
+					make('span'),
+					skimmed.failures.map((failure) => [
+						[failure.cause, 'cause'],
+						[spanText(failure.span), 'span'],
+					]),
+					['skim failure', 'span'],
+					'The skim recorded no failure.',
+				);
+				paintRows(
+					elements.skimPathPane,
+					elements.skimPathTally,
+					Object.entries(skimmed.spans).map(([path, span]) => [
+						[path, 'path'],
+						[spanText(span), 'span'],
+					]),
+					['path', 'span'],
+					'No nodes.',
+				);
+
+				let expanded;
+				try {
+					expanded = expand(skimmed);
+				} catch (error) {
+					elements.expandTally.textContent = 'threw';
+					elements.expandTree.textContent = `expand threw: ${error.name}: ${error.message}`;
+					return;
+				}
+
+				if (!expanded.ok) {
+					elements.expandTally.textContent = 'refused';
+					elements.expandTree.textContent = `Refused — the skim has failures: ${expanded.failures.map((failure) => failure.cause).join(', ')}`;
+					return;
+				}
+
+				elements.expandTally.textContent = `${expanded.tree.length} forms`;
+				elements.expandTree.textContent = printForms(expanded.tree);
+				paintRows(
+					elements.provenancePane,
+					elements.provenanceTally,
+					Object.entries(expanded.provenance).map(([path, origin]) => [
+						[path, 'path'],
+						[origin?.from ?? '—', 'path'],
+						[origin?.rule ?? 'copied', 'kind'],
+					]),
+					['output path', 'from', 'rule'],
+					'No nodes.',
+				);
+				paintRows(
+					elements.flagPane,
+					elements.flagTally,
+					expanded.flags.map((flag) => [
+						[flag.reason, 'cause'],
+						[flag.head ?? '(no head)', 'lexeme'],
+						[flag.path, 'path'],
+					]),
+					['reason', 'head', 'path'],
+					'Every form expanded.',
+				);
+			}
+
+			// ── the embodiment ──────────────────────────────────────
+
+			// Drawn by shape, not by member name, so whatever the module comes to
+			// publish shows here without this page changing.
+			function summarise(value) {
+				if (value === null) return 'null';
+				if (Array.isArray(value)) return `array · ${value.length}`;
+				if (typeof value === 'object') {
+					const keys = Object.keys(value);
+					const ok = 'ok' in value ? ` · ok: ${value.ok}` : '';
+					return `{ ${keys.slice(0, 6).join(', ')}${keys.length > 6 ? ', …' : ''} }${ok}`;
+				}
+				return JSON.stringify(value);
+			}
+
+			function shown(value) {
+				let text;
+				try {
+					text = JSON.stringify(value, null, 1) ?? String(value);
+				} catch (error) {
+					return `could not serialise: ${error.name}: ${error.message}`;
+				}
+				return text.length > 20000
+					? `${text.slice(0, 20000)}\n… (${text.length} characters, cut)`
+					: text;
+			}
+
+			function paintEmbodiment(source) {
+				clearPanes(EMBODIMENT_PANES);
+				const phases = schemeModule.phases;
+				let embodiment;
+				try {
+					embodiment = schemeModule.build({
+						source,
+						lang: 'scm',
+						goal: undefined,
+					});
+				} catch (error) {
+					elements.embodimentTally.textContent = 'build threw';
+					elements.edge.textContent = `build threw: ${error.message}`;
+					return;
+				}
+
+				// The contract lets a build return a promise; this module's says it
+				// never does, so a promise here is shown rather than awaited.
+				if (typeof embodiment?.then === 'function') {
+					elements.embodimentTally.textContent = 'build returned a promise';
+					elements.edge.textContent =
+						'build returned a promise — this bench draws only a direct embodiment';
+					return;
+				}
+
+				const edge = embodiment.barringEdge;
+				const barredFrom =
+					edge === null
+						? phases.length
+						: phases.findIndex((phase) => phase.name === edge.from);
+
+				const unknownEdge = edge !== null && barredFrom === -1;
+				elements.embodimentTally.textContent = `${schemeModule.id} · ${schemeModule.label} · ${phases.length} phases after source${unknownEdge ? ' · the edge names no published phase' : ''}`;
+				paintRows(
+					elements.phasePane,
+					make('span'),
+					phases.map((phase, index) => [
+						[phase.name, 'kind'],
+						[phase.label, 'lexeme'],
+						[phase.shortLabel, 'lexeme'],
+						barredFrom === -1 || index < barredFrom
+							? ['open', 'open']
+							: ['barred', 'barred'],
+					]),
+					['phase', 'label', 'short label', 'state'],
+					'No phase after source.',
+				);
+				elements.edge.textContent =
+					edge === null
+						? 'barringEdge: null — every phase open'
+						: `barringEdge: ${shown(edge)}${unknownEdge ? `\n⚠ from: ${JSON.stringify(edge.from)} names no published phase, so no phase is drawn barred` : ''}`;
+
+				elements.factsPane.replaceChildren(
+					...Object.entries(embodiment.facts).map(([name, value]) => {
+						const member = make('details', 'member');
+						member.append(
+							make('summary', undefined, `facts.${name} — ${summarise(value)}`),
+							make('pre', undefined, shown(value)),
+						);
+						return member;
+					}),
+				);
+			}
+
 			// ── paint ───────────────────────────────────────────────
 
 			let readIsLive = false;
@@ -1018,7 +1384,35 @@
 				const source = elements.source.value;
 				elements.sourceTally.textContent = `${source.length} characters`;
 
-				let outcome = { tokens: [], failures: [] };
+				paintSafely(
+					'scan',
+					['tokenPane', 'tokenTally', 'failPane', 'failTally'],
+					() => paintScan(source),
+				);
+				paintSafely(
+					'read',
+					[
+						'datumNotice',
+						'datumTally',
+						'diagram',
+						'shape',
+						'pathPane',
+						'pathTally',
+					],
+					() => paintRead(source),
+				);
+				paintSafely(
+					'the skim and expansion painter',
+					[...SKIM_PANES, ...EXPANSION_PANES],
+					() => paintSkimAndExpansion(source),
+				);
+				paintSafely('the embodiment painter', EMBODIMENT_PANES, () =>
+					paintEmbodiment(source),
+				);
+			}
+
+			function paintScan(source) {
+				let outcome;
 
 				try {
 					outcome = scan(source);
@@ -1029,6 +1423,7 @@
 						make('div', 'notice', `scan threw: ${error.message}`),
 					);
 					elements.failPane.replaceChildren();
+					elements.failTally.textContent = '';
 					return;
 				}
 
@@ -1064,25 +1459,32 @@
 					['cause', 'span', 'line:col'],
 					'Nothing refused.',
 				);
+			}
 
-				let result = null;
-
-				if (readIsLive) {
-					try {
-						result = read(source);
-					} catch (error) {
-						result = null;
-						elements.datumNotice.replaceChildren(
-							make('div', 'notice', `read threw: ${error.message}`),
-						);
-					}
+			function paintRead(source) {
+				if (!readIsLive) {
+					paintDatums(
+						{ ok: false, failures: [] },
+						'`read` threw on the empty source when the page loaded.',
+					);
+					paintPaths({ ok: false }, false);
+					return;
 				}
 
-				paintDatums(
-					result ?? { ok: false, failures: [] },
-					readIsLive && result !== null,
-				);
-				paintPaths(result ?? { ok: false }, readIsLive && result !== null);
+				let result;
+				try {
+					result = read(source);
+				} catch (error) {
+					paintDatums(
+						{ ok: false, failures: [] },
+						`\`read\` threw on this source: ${error.message}.`,
+					);
+					paintPaths({ ok: false }, false);
+					return;
+				}
+
+				paintDatums(result, null);
+				paintPaths(result, true);
 			}
 
 			elements.samples.replaceChildren(
@@ -1096,6 +1498,37 @@
 					return chip;
 				}),
 			);
+
+			// The corpus is embedded by the dev server at start-up, grouped here by
+			// its level directory — the only place a program's level is recorded.
+			const placeholder = make(
+				'option',
+				undefined,
+				`${corpus.length} programs …`,
+			);
+			placeholder.value = '';
+			elements.corpus.append(placeholder);
+			for (const [level, programs] of Map.groupBy(
+				corpus,
+				(program) => program.path.split('/')[0],
+			)) {
+				const group = document.createElement('optgroup');
+				group.label = level;
+				for (const program of programs) {
+					const option = make('option', undefined, program.path.split('/')[1]);
+					option.value = program.path;
+					group.append(option);
+				}
+				elements.corpus.append(group);
+			}
+			elements.corpus.addEventListener('change', () => {
+				const program = corpus.find(
+					(entry) => entry.path === elements.corpus.value,
+				);
+				if (program === undefined) return;
+				elements.source.value = program.text;
+				paint();
+			});
 
 			elements.source.addEventListener('input', paint);
 

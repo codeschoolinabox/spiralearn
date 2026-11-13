@@ -15,8 +15,10 @@ import type HarnessState from './types/harness-state.js';
  * program. The one rule the exercise and the direct panel share.
  */
 export default function makeOrigin(
-	_state: HarnessState,
-	_skimmed: SkimResult,
+	state: HarnessState,
+	skimmed: SkimResult,
 ): Origin {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	return state.synthetic
+		? { source: null, tree: skimmed.tree }
+		: { source: state.source, skim: skimmed };
 }

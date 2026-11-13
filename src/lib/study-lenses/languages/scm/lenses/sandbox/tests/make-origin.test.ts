@@ -9,7 +9,7 @@ import skim from '../../../lib/skimming/skim.js';
 import INITIAL_HARNESS from '../initial-harness.js';
 import makeOrigin from '../make-origin.js';
 
-describe.skip('makeOrigin', () => {
+describe('makeOrigin', () => {
 	it('hands the source and its skim', () => {
 		const skimmed = skim(INITIAL_HARNESS.source);
 		expect(makeOrigin(INITIAL_HARNESS, skimmed)).toEqual({

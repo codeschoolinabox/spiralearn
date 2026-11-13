@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>The Scheme Levels — local</title>
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap"
+		/>
+		<style>
+			:root {
+				--ground: #f2f3f5;
+				--surface: #fbfbfc;
+				--sunk: #e8eaee;
+				--ink: #1a1d23;
+				--muted: #69707e;
+				--faint: #9aa1ad;
+				--rule: #d6d9df;
+				--accent: #996515;
+				--refuse: #a13d2d;
+				--refuse-soft: #f4dcd7;
+				--live: #3d6b4f;
+				--live-soft: #dcebe1;
+
+				--mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+				--serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+			}
+
+			@media (prefers-color-scheme: dark) {
+				:root:not([data-theme='light']) {
+					--ground: #171a1f;
+					--surface: #1e222a;
+					--sunk: #14171c;
+					--ink: #e4e6ea;
+					--muted: #98a0af;
+					--faint: #6b7381;
+					--rule: #2f343e;
+					--accent: #d9a441;
+					--refuse: #e08b78;
+					--refuse-soft: #3d241e;
+					--live: #7fb894;
+					--live-soft: #1f3327;
+				}
+			}
+
+			:root[data-theme='dark'] {
+				--ground: #171a1f;
+				--surface: #1e222a;
+				--sunk: #14171c;
+				--ink: #e4e6ea;
+				--muted: #98a0af;
+				--faint: #6b7381;
+				--rule: #2f343e;
+				--accent: #d9a441;
+				--refuse: #e08b78;
+				--refuse-soft: #3d241e;
+				--live: #7fb894;
+				--live-soft: #1f3327;
+			}
+
+			* {
+				box-sizing: border-box;
+			}
+
+			body {
+				background: var(--ground);
+				color: var(--ink);
+				font-family: var(--mono);
+				font-size: 14px;
+				line-height: 1.55;
+				margin: 0 auto;
+				max-width: 1240px;
+				padding: 26px 16px 60px;
+			}
+
+			h1 {
+				font-family: var(--serif);
+				font-weight: 500;
+				font-size: clamp(28px, 5vw, 40px);
+				line-height: 1.1;
+				margin: 0 0 6px;
+			}
+
+			h2 {
+				font-family: var(--serif);
+				font-size: 17px;
+				font-weight: 600;
+				margin: 0;
+			}
+
+			.standfirst {
+				color: var(--muted);
+				max-width: 70ch;
+				margin: 0;
+				font-size: 13px;
+			}
+
+			code {
+				color: var(--ink);
+			}
+
+			section {
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+				min-width: 0;
+			}
+
+			.stack {
+				display: flex;
+				flex-direction: column;
+				gap: 26px;
+				margin-top: 22px;
+			}
+
+			.section-head {
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 12px;
+				flex-wrap: wrap;
+			}
+
+			.tally {
+				font-size: 11px;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: var(--faint);
+			}
+
+			.notice {
+				border: 1px dashed var(--rule);
+				border-radius: 3px;
+				padding: 11px 13px;
+				font-size: 12px;
+				color: var(--muted);
+			}
+
+			/* ── stages ─────────────────────────────────────────── */
+
+			.stages {
+				display: flex;
+				flex-wrap: wrap;
+				border: 1px solid var(--rule);
+				border-radius: 3px;
+				overflow: hidden;
+				background: var(--surface);
+				margin-top: 20px;
+			}
+
+			.stage {
+				flex: 1 1 170px;
+				padding: 10px 14px;
+				border-right: 1px solid var(--rule);
+				display: flex;
+				flex-direction: column;
+				gap: 2px;
+			}
+
+			.stage:last-child {
+				border-right: 0;
+			}
+
+			.stage-name {
+				font-size: 11px;
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+				color: var(--faint);
+			}
+
+			.stage-state {
+				font-size: 13px;
+				font-weight: 500;
+			}
+
+			.stage.is-live .stage-state {
+				color: var(--live);
+			}
+
+			.stage.is-pending .stage-state {
+				color: var(--faint);
+			}
+
+			.stage-note {
+				font-size: 11px;
+				color: var(--muted);
+				overflow-wrap: anywhere;
+			}
+
+			/* ── input ──────────────────────────────────────────── */
+
+			.picker {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+				align-items: center;
+			}
+
+			select,
+			button.sample {
+				font-family: var(--mono);
+				font-size: 12px;
+				color: var(--ink);
+				background: var(--surface);
+				border: 1px solid var(--rule);
+				border-radius: 3px;
+				padding: 4px 8px;
+				max-width: 100%;
+			}
+
+			button.sample {
+				border-radius: 999px;
+				color: var(--muted);
+				cursor: pointer;
+			}
+
+			button.sample:hover {
+				color: var(--ink);
+				border-color: var(--accent);
+			}
+
+			textarea {
+				font-family: var(--mono);
+				font-size: 14px;
+				line-height: 1.6;
+				color: var(--ink);
+				background: var(--surface);
+				border: 1px solid var(--rule);
+				border-radius: 3px;
+				padding: 12px 14px;
+				width: 100%;
+				min-height: 200px;
+				resize: vertical;
+				tab-size: 2;
+			}
+
+			textarea:focus-visible,
+			select:focus-visible,
+			button:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 1px;
+			}
+
+			/* ── verdicts ───────────────────────────────────────── */
+
+			.lowest {
+				font-size: 15px;
+				padding: 12px 14px;
+				border: 1px solid var(--rule);
+				border-radius: 3px;
+				background: var(--surface);
+			}
+
+			.lowest .match {
+				color: var(--live);
+			}
+
+			.lowest .mismatch {
+				color: var(--refuse);
+			}
+
+			.levels {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+				gap: 12px;
+			}
+
+			.level {
+				border: 1px solid var(--rule);
+				border-radius: 3px;
+				background: var(--surface);
+				padding: 10px 12px;
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+				min-width: 0;
+			}
+
+			.level.admits {
+				border-color: var(--live);
+				background: var(--live-soft);
+			}
+
+			.level.refuses {
+				border-color: var(--refuse);
+				background: var(--refuse-soft);
+			}
+
+			.level-head {
+				display: flex;
+				justify-content: space-between;
+				gap: 8px;
+				font-weight: 600;
+			}
+
+			.level-state {
+				font-weight: 500;
+				font-size: 12px;
+				color: var(--muted);
+			}
+
+			.level ul {
+				margin: 0;
+				padding-left: 18px;
+				font-size: 12px;
+			}
+
+			.level li {
+				overflow-wrap: anywhere;
+			}
+
+			.at {
+				color: var(--muted);
+			}
+
+			/* ── tables ─────────────────────────────────────────── */
+
+			.scroller {
+				overflow-x: auto;
+				border: 1px solid var(--rule);
+				border-radius: 3px;
+				max-height: 360px;
+			}
+
+			table {
+				border-collapse: collapse;
+				width: 100%;
+				font-size: 12.5px;
+				background: var(--surface);
+			}
+
+			th {
+				text-align: left;
+				font-weight: 500;
+				font-size: 10.5px;
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+				color: var(--faint);
+				padding: 8px 10px;
+				border-bottom: 1px solid var(--rule);
+				position: sticky;
+				top: 0;
+				background: var(--surface);
+			}
+
+			td {
+				padding: 6px 10px;
+				border-bottom: 1px solid var(--rule);
+				vertical-align: top;
+			}
+
+			tbody tr:last-child td {
+				border-bottom: 0;
+			}
+
+			footer {
+				margin-top: 36px;
+				padding-top: 16px;
+				border-top: 1px solid var(--rule);
+				color: var(--faint);
+				font-size: 11.5px;
+				max-width: 78ch;
+			}
+		</style>
+	</head>
+
+	<body>
+		<header>
+			<h1>The Scheme Levels</h1>
+			<p class="standfirst">
+				A live bench over <code>scm/levels/</code>, bundled from the TypeScript
+				on disk with the reader and the corpus in
+				<code>spiralearn/scheming/</code>. Save a file the bundle imports, or a
+				corpus program, and this page reloads.
+			</p>
+		</header>
+
+		<div class="stages" id="stages"></div>
+
+		<div class="stack">
+			<section>
+				<div class="section-head">
+					<h2>Source</h2>
+					<span class="tally" id="corpusTally"></span>
+				</div>
+				<div class="picker">
+					<label for="corpus">corpus</label>
+					<select id="corpus"></select>
+					<span id="samples" class="picker"></span>
+				</div>
+				<textarea
+					id="source"
+					spellcheck="false"
+					aria-label="Scheme source"
+				></textarea>
+			</section>
+
+			<section>
+				<div class="section-head">
+					<h2>Lowest level</h2>
+				</div>
+				<div class="lowest" id="lowest"></div>
+			</section>
+
+			<section>
+				<div class="section-head">
+					<h2>Each level</h2>
+					<span class="tally">green · admits &nbsp; red · refuses</span>
+				</div>
+				<div class="levels" id="levels"></div>
+			</section>
+
+			<section>
+				<div class="section-head">
+					<h2>Demands</h2>
+					<span class="tally" id="demandTally"></span>
+				</div>
+				<div id="demands"></div>
+			</section>
+		</div>
+
+		<footer>
+			A level reads the datums of a successful read and refuses each feature it
+			does not admit, naming the level that does, where one does. The corpus
+			picker lists every
+			<code>*.scm</code> under <code>spiralearn/scheming/</code> by its
+			directory, which is the level it is written for: its lowest level should
+			be that directory. A stage that still throws shows as "not implemented".
+			This bench is for looking: the module's test suites, once written, are
+			what say whether it is correct.
+		</footer>
+
+		<script type="module">
+			import {
+				LEVEL_KEYS,
+				collectDemands,
+				corpus,
+				findLowestLevel,
+				makeLevel,
+				read,
+			} from './levels.bundle.js';
+
+			if (typeof EventSource === 'function') {
+				new EventSource('/esbuild').addEventListener('change', () => {
+					location.reload();
+				});
+			}
+
+			const SAMPLES = [
+				['blank', ''],
+				['(display 1) — no level', '(display 1)'],
+				['(set! x 1)', '(define x 0)\n(set! x 1)'],
+				['unreadable', '(+ 1 2'],
+			];
+
+			const $ = (id) => document.getElementById(id);
+
+			const elements = {
+				stages: $('stages'),
+				corpus: $('corpus'),
+				corpusTally: $('corpusTally'),
+				samples: $('samples'),
+				source: $('source'),
+				lowest: $('lowest'),
+				levels: $('levels'),
+				demands: $('demands'),
+				demandTally: $('demandTally'),
+			};
+
+			// A thrown value may be anything a stub mid-fix throws, `undefined` included.
+			const describe = (thrown) => String(thrown?.message ?? thrown);
+
+			const make = (tag, className, text) => {
+				const node = document.createElement(tag);
+				if (className) node.className = className;
+				if (text !== undefined) node.textContent = text;
+				return node;
+			};
+
+			// ── stages ──────────────────────────────────────────────
+
+			function probe(name, note, run) {
+				try {
+					run();
+					return { name, note, live: true };
+				} catch (error) {
+					return { name, note: describe(error), live: false };
+				}
+			}
+
+			const EMPTY_FACTS = { datums: [], byPath: {} };
+
+			const stages = [
+				probe('read', 'source to datums', () => read('')),
+				probe('collectDemands', 'datums to demands', () =>
+					collectDemands(EMPTY_FACTS),
+				),
+				probe('makeLevel', 'a key to its level', () =>
+					makeLevel(LEVEL_KEYS[0]),
+				),
+				probe('findLowestLevel', 'datums to the lowest level', () =>
+					findLowestLevel(EMPTY_FACTS),
+				),
+			];
+
+			const live = Object.fromEntries(
+				stages.map((stage) => [stage.name, stage.live]),
+			);
+
+			elements.stages.replaceChildren(
+				...stages.map((stage) => {
+					const box = make(
+						'div',
+						`stage ${stage.live ? 'is-live' : 'is-pending'}`,
+					);
+					box.append(
+						make('span', 'stage-name', stage.name),
+						make(
+							'span',
+							'stage-state',
+							stage.live ? 'implemented' : 'not implemented',
+						),
+						make('span', 'stage-note', stage.note),
+					);
+					return box;
+				}),
+			);
+
+			// Each level built once; a key whose build throws keeps its error.
+			const levels = LEVEL_KEYS.map((key) => {
+				try {
+					return { key, level: makeLevel(key) };
+				} catch (error) {
+					return { key, error: describe(error) };
+				}
+			});
+
+			// ── input ───────────────────────────────────────────────
+
+			const byLevel = new Map();
+			for (const program of corpus) {
+				if (!byLevel.has(program.level)) byLevel.set(program.level, []);
+				byLevel.get(program.level).push(program);
+			}
+
+			elements.corpusTally.textContent = `${corpus.length} programs · ${byLevel.size} directories`;
+
+			elements.corpus.replaceChildren(
+				make('option', undefined, '— pick a program —'),
+				...[...byLevel].map(([level, programs]) => {
+					const group = document.createElement('optgroup');
+					group.label = level;
+					group.append(
+						...programs.map((program) => {
+							const option = make('option', undefined, program.file);
+							option.value = `${program.level}/${program.file}`;
+							return option;
+						}),
+					);
+					return group;
+				}),
+			);
+			elements.corpus.firstChild.value = '';
+
+			let expected = null;
+
+			elements.corpus.addEventListener('change', () => {
+				const picked = corpus.find(
+					(program) =>
+						`${program.level}/${program.file}` === elements.corpus.value,
+				);
+				expected = picked ? picked.level : null;
+				if (picked) elements.source.value = picked.source;
+				paint();
+			});
+
+			elements.samples.replaceChildren(
+				...SAMPLES.map(([label, text]) => {
+					const chip = make('button', 'sample', label);
+					chip.type = 'button';
+					chip.addEventListener('click', () => {
+						elements.source.value = text;
+						elements.corpus.value = '';
+						expected = null;
+						paint();
+					});
+					return chip;
+				}),
+			);
+
+			elements.source.addEventListener('input', () => {
+				elements.corpus.value = '';
+				expected = null;
+				paint();
+			});
+
+			// ── keep the pick across a reload ───────────────────────
+			// Every save reloads the page; the source and the pick survive it in
+			// sessionStorage, which may be unavailable, so each access is guarded.
+
+			const STORE_KEY = 'scm-levels-sandbox';
+
+			function remember() {
+				try {
+					sessionStorage.setItem(
+						STORE_KEY,
+						JSON.stringify({
+							source: elements.source.value,
+							pick: elements.corpus.value,
+						}),
+					);
+				} catch {
+					// Nothing to keep it in: the page starts blank after a reload.
+				}
+			}
+
+			function recall() {
+				try {
+					const stored = JSON.parse(
+						sessionStorage.getItem(STORE_KEY) ?? 'null',
+					);
+					if (stored === null) return;
+					const picked = corpus.find(
+						(program) => `${program.level}/${program.file}` === stored.pick,
+					);
+					// A pick is the program as it is on disk now — typing clears the
+					// pick — so an edited program shows its new text.
+					elements.source.value = picked
+						? picked.source
+						: String(stored.source ?? '');
+					if (picked) {
+						elements.corpus.value = stored.pick;
+						expected = picked.level;
+					}
+				} catch {
+					// A missing or unreadable store: the page starts blank.
+				}
+			}
+
+			// ── paint ───────────────────────────────────────────────
+
+			const at = (span) =>
+				span ? `${span.startPosition.line}:${span.startPosition.column}` : '?';
+
+			function paintLowest(result) {
+				elements.lowest.replaceChildren();
+
+				if (!result.ok) {
+					elements.lowest.append(
+						make(
+							'span',
+							'mismatch',
+							`unreadable — ${result.failures
+								.map((failure) => `${failure.cause} at ${at(failure.span)}`)
+								.join('; ')}. No level is consulted.`,
+						),
+					);
+					return;
+				}
+
+				if (!live.findLowestLevel) {
+					elements.lowest.append(
+						make('span', 'at', 'findLowestLevel: not implemented'),
+					);
+				} else {
+					let lowest;
+					try {
+						lowest = findLowestLevel(result);
+					} catch (error) {
+						elements.lowest.append(
+							make(
+								'span',
+								'mismatch',
+								`findLowestLevel threw: ${describe(error)}`,
+							),
+						);
+						return;
+					}
+					const shown = lowest ?? 'none — some feature is admitted at no level';
+					elements.lowest.append(make('span', undefined, `lowest: ${shown}`));
+					if (expected !== null) {
+						const matches = lowest === expected;
+						elements.lowest.append(
+							make(
+								'span',
+								matches ? 'match' : 'mismatch',
+								` · directory ${expected} ${matches ? '✓' : '✗'}`,
+							),
+						);
+					}
+				}
+			}
+
+			function paintLevels(result) {
+				elements.levels.replaceChildren(
+					...levels.map(({ key, level, error }) => {
+						const card = make('div', 'level');
+						const head = make('div', 'level-head');
+						const state = make('span', 'level-state');
+						head.append(
+							make('span', undefined, level ? level.label : key),
+							state,
+						);
+						card.append(head);
+
+						if (!level) {
+							state.textContent = 'not implemented';
+							card.append(make('span', 'at', error));
+							return card;
+						}
+
+						if (!result.ok) {
+							state.textContent = 'not consulted';
+							return card;
+						}
+
+						let violations;
+						try {
+							violations = [...level.validate(result)];
+						} catch (thrown) {
+							state.textContent = 'threw';
+							card.append(make('span', 'at', describe(thrown)));
+							return card;
+						}
+
+						if (violations.length === 0) {
+							card.classList.add('admits');
+							state.textContent = 'admits';
+							return card;
+						}
+
+						card.classList.add('refuses');
+						state.textContent = `refuses ${violations.length}`;
+						const list = document.createElement('ul');
+						list.append(
+							...violations.map((violation) => {
+								const item = make('li', undefined, `${violation.message} `);
+								item.append(make('span', 'at', `@ ${at(violation.span)}`));
+								return item;
+							}),
+						);
+						card.append(list);
+						return card;
+					}),
+				);
+			}
+
+			function paintDemands(result) {
+				if (!result.ok) {
+					elements.demandTally.textContent = '—';
+					elements.demands.replaceChildren(
+						make('div', 'notice', 'No datums: the source did not read.'),
+					);
+					return;
+				}
+
+				if (!live.collectDemands) {
+					elements.demandTally.textContent = 'pending';
+					elements.demands.replaceChildren(
+						make('div', 'notice', 'collectDemands: not implemented.'),
+					);
+					return;
+				}
+
+				let demands;
+				try {
+					demands = [...collectDemands(result)];
+				} catch (error) {
+					elements.demandTally.textContent = 'threw';
+					elements.demands.replaceChildren(
+						make('div', 'notice', `collectDemands threw: ${describe(error)}`),
+					);
+					return;
+				}
+
+				elements.demandTally.textContent = `${demands.length}`;
+				if (demands.length === 0) {
+					elements.demands.replaceChildren(
+						make('div', 'notice', 'No demands: every level admits this.'),
+					);
+					return;
+				}
+
+				const table = document.createElement('table');
+				const headRow = document.createElement('tr');
+				for (const label of [
+					'feature',
+					'admitting level',
+					'path',
+					'line:col',
+				]) {
+					headRow.append(make('th', undefined, label));
+				}
+				const head = document.createElement('thead');
+				head.append(headRow);
+				const body = document.createElement('tbody');
+				for (const demand of demands) {
+					const row = document.createElement('tr');
+					for (const text of [
+						demand.feature,
+						demand.admittingLevel ?? 'none',
+						demand.path,
+						at(result.byPath[demand.path]),
+					]) {
+						row.append(make('td', undefined, text));
+					}
+					body.append(row);
+				}
+				table.append(head, body);
+				const scroller = make('div', 'scroller');
+				scroller.append(table);
+				elements.demands.replaceChildren(scroller);
+			}
+
+			function paint() {
+				remember();
+				let result;
+				try {
+					result = read(elements.source.value);
+				} catch (error) {
+					elements.lowest.replaceChildren(
+						make('span', 'mismatch', `read threw: ${describe(error)}`),
+					);
+					return;
+				}
+				paintLowest(result);
+				paintLevels(result);
+				paintDemands(result);
+			}
+
+			recall();
+			paint();
+		</script>
+	</body>
+</html>

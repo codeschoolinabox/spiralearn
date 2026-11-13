@@ -101,6 +101,8 @@ program needs, and [`level-keys.ts`](./level-keys.ts) and
 ## Navigation
 
 - [`DOCS.md`](./DOCS.md) — the architectural sketch and its data flow.
+- [`sandbox/`](./sandbox/README.md) — a live bench over the levels and the
+  corpus.
 - [`../README.md`](../README.md) — the language.
 - [`../lib/reading/`](../lib/reading/README.md) — the reader whose datums a
   level judges.

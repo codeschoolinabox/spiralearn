@@ -25,5 +25,27 @@
  * @returns {string | null} The first tooling path, or `null` when there is none.
  */
 export default function findToolingPath(changedPaths) {
-	throw new Error(`findToolingPath: not implemented (${changedPaths.length})`);
+	return changedPaths.find(isToolingPath) ?? null;
+}
+
+const TOOLING_ROOTS = new Set([
+	'scripts',
+	'.claude',
+	'eslint-rules',
+	'.github',
+	'.husky',
+	'vitest-stubs',
+	'patches',
+]);
+
+/**
+ * @param {string} changedPath
+ * @returns {boolean}
+ */
+function isToolingPath(changedPath) {
+	const slash = changedPath.indexOf('/');
+	if (slash === -1) {
+		return true;
+	}
+	return TOOLING_ROOTS.has(changedPath.slice(0, slash).toLowerCase());
 }

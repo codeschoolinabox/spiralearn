@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import findToolingPath from '../find-tooling-path.mjs';
 
-describe.skip('findToolingPath', () => {
+describe('findToolingPath', () => {
 	describe('none', () => {
 		it('no paths → null', () => {
 			expect(findToolingPath([])).toBe(null);

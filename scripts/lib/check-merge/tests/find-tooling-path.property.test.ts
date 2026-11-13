@@ -53,7 +53,7 @@ function toolingPathArbitrary() {
 	);
 }
 
-describe.skip('findToolingPath, properties', () => {
+describe('findToolingPath, properties', () => {
 	it('content paths alone → null', () => {
 		fc.assert(
 			fc.property(fc.array(contentPathArbitrary()), (paths) => {

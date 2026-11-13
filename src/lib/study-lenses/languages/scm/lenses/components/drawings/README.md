@@ -237,9 +237,10 @@ mark whose target is `before`. That is what makes the collapse of three bags
 into one a simplification rather than a rename.
 
 `SexpPath` comes from `../../../lib/skimming/types.js`, **not** from
-`scheme/types.ts` — that module publishes `DrawingMode`, `Residue`,
+`../../../lib/shapes/types.ts` — that module publishes `DrawingMode`, `Residue`,
 `SourceIndex`, `SourceSegment`, `LeafClass`, `LeavesByPath`, `WeightMetric`,
-`Shape` and `ConsShape`, and nothing else.
+`Shape`, `ConsShape`, `CrossingSide`, `DeclineReason` and `Crossing`, and
+nothing else.
 
 **`at` names a node. `before` names a position between siblings.** One
 annotation list carries both, so a blank, a mark and a ghost are one vocabulary
@@ -420,8 +421,8 @@ which no longer contains this directory. The architecture and its data flow:
 [`DOCS.md`](./DOCS.md). The interface this module owes an account of:
 [`ux/`](./ux/wireframes.md). What did and did not survive transport, and what
 remains open:
-[`../../../lib/shapes/LOSS-LEDGER.md`](../../../lib/shapes/LOSS-LEDGER.md). ⚠
-That ledger's own scope line names only the shape helpers; it covers this module
-too rather than a second ledger being opened, so that an open item has one home
-and cannot be closed twice or never. The shape helpers underneath:
+[`../../../lib/shapes/LOSS-LEDGER.md`](../../../lib/shapes/LOSS-LEDGER.md),
+whose scope line names this module beside the shape helpers: one ledger rather
+than two, so that an open item has one home and cannot be closed twice or never.
+The shape helpers underneath:
 [`../../../lib/shapes/README.md`](../../../lib/shapes/README.md).

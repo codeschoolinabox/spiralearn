@@ -9,9 +9,9 @@
  * arrive as a record rather than a map.
  *
  * The DRAWING contract is not here: it names a React component, so it belongs to
- * `../scheme-drawings/types.ts`.
+ * the drawings, `../../lenses/components/drawings/types.ts`.
  *
- * VOCABULARY, aligned with the region upstream. `lib/scheming/` calls
+ * VOCABULARY, aligned with the reader and skimmer beside it. `../README.md` calls
  * `skimming/` *"a projection of `read`, in two shapes"* — so a **projection** is
  * a whole member directory, and the elements-versus-cons axis is a **shape**.
  * This file uses the upstream words. It does NOT use `refusal`: upstream states
@@ -20,7 +20,7 @@
  * instead.
  *
  * Declared file-locally and exported once at the bottom, matching
- * `lib/scheming/skimming/types.ts`.
+ * `../skimming/types.ts`.
  *
  * Region docs: ./README.md (what this is, and its glossary) · ./DOCS.md
  * (architecture and data flow).
@@ -31,6 +31,8 @@ import type {
 	ConsSequence,
 	ConsSpansByPath,
 	SexpPath,
+	SexpSequence,
+	SpansByPath,
 } from '../skimming/types.js';
 
 /**
@@ -76,8 +78,8 @@ type DrawingMode = 'full' | 'skeleton';
  * stands on BOTH sides of it was discarded. A blank separating two kept sexps
  * is accounted for; the blanks inside a comment are not. That is what makes a
  * comment ONE run rather than a run with holes punched through it, and it is
- * why nine lenses do not each have to merge runs themselves. Measured: `(a ;
- * kept nothing\n b)` is **14 dropped and 0 inert** — the comment entire, and
+ * why nine lenses do not each have to merge runs themselves. Measured:
+ * `(a ; kept nothing\n b)` is **14 dropped and 0 inert** — the comment entire, and
  * neither blank flanking it. `(a b)` is **0 dropped**.
  *
  * ⚠ **`'dropped'` is not the complement of owned, and the three are not
@@ -218,7 +220,7 @@ type WeightMetric = 'sexps' | 'leaves' | 'chars';
  * WHICH SHAPE of the same source is on screen — the axis above drawings.
  *
  * @remarks
- * Upstream's word, deliberately. `lib/scheming/` publishes `skimming/` as *"a
+ * Upstream's word, deliberately. `../README.md` publishes `skimming/` as *"a
  * projection of `read`, in two shapes: flat n-ary arrays, and cons cells"* — so
  * the projection is the member, and this is the shape.
  *
@@ -279,6 +281,60 @@ type ConsShape = {
 	readonly ok: boolean;
 };
 
+/**
+ * One side of a crossing: a tree in one shape, with each sexp's span.
+ *
+ * @remarks
+ * Named so the two crossings cannot drift apart in what they accept. The cons
+ * side is the cons tree re-shaped for a generic drawing, in element terms.
+ */
+type CrossingSide = {
+	readonly tree: SexpSequence;
+	readonly spans: SpansByPath;
+};
+
+/**
+ * Why a crossing found no node in the other shape, named for what a learner
+ * is told.
+ *
+ * @remarks
+ * A decline is a result, not a fault — but a result of nothing cannot be
+ * announced: a learner shown *"that target cannot be drawn here"* with no
+ * reason cannot tell *this drawing has no cell for it* from *I did something
+ * wrong*. Four reasons, **tested in this order**, so no two overlap:
+ *
+ * 1. `'absent'` — no sexp stands at the path on the side it crosses from: the
+ *    path is stale.
+ * 2. `'unanchored'` — a sexp is there and has no span: a tree nobody typed.
+ *    The structural crossings serve it instead.
+ * 3. `'dot'` — the sexp is the dot of an improper list, which the cons grammar
+ *    consumes as syntax and gives no node.
+ * 4. `'unwritten'` — the sexp is a node nobody wrote, so no element node spans
+ *    it: a structural pair standing for a sublist (an abbreviation's tail
+ *    among them), or the terminator a close delimiter synthesizes, whose span
+ *    is zero-width.
+ *
+ * The four are exhaustive: a crossing that declines returns exactly one.
+ *
+ * The empty list is NOT a decline: it is a branch under one shape and a leaf
+ * under the other, and the crossing matches it as its own node class. The
+ * exact rules are the crossing's own (`./cross-path.ts`).
+ */
+type DeclineReason = 'absent' | 'unanchored' | 'dot' | 'unwritten';
+
+/**
+ * What a crossing returns: the path in the other shape, or a decline with its
+ * reason.
+ *
+ * @remarks
+ * Never a guess. A mistranslated mark puts a learner's target on the wrong cell
+ * silently, which is worse than an absent one; an absent one with no reason is
+ * the same failure in a different coat, which is why a decline carries one.
+ */
+type Crossing =
+	| { readonly kind: 'crossed'; readonly path: SexpPath }
+	| { readonly kind: 'declined'; readonly reason: DeclineReason };
+
 export type {
 	DrawingMode,
 	Residue,
@@ -289,4 +345,7 @@ export type {
 	WeightMetric,
 	Shape,
 	ConsShape,
+	CrossingSide,
+	DeclineReason,
+	Crossing,
 };

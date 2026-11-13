@@ -19,28 +19,24 @@ import type { SkimResult } from '../../../lib/skimming/types.js';
  *
  * `read` is the reader's whole result, `skim` the skimmer's and `expansion`
  * the expander's over that skim, each frozen to the bottom by its own module.
- * `expansion` is `null` exactly when the read refused: the expander does not
- * run over a program the reader could not read. Its refused arm stays in the
- * type — the expander refuses a skim with failures, and no source has been
- * found whose read succeeds and whose skim fails [measured: the corpus and
- * 20,000 random sources, recorded in the session plan] — and is not expected
- * to be reached through this module.
+ * `expansion` is `null` when the read refused — the expander does not run over
+ * a program the reader could not read — or when the expander overflowed the
+ * stack on a program too deep for it (a `RangeError`, or an error named
+ * `InternalError`; nothing else it throws is caught). The expansion's refused
+ * arm stays in the type — the expander refuses a skim with failures, and no
+ * source has been found whose read succeeds and whose skim fails [measured:
+ * the corpus and 20,000 random sources, recorded in the session plan] — and is
+ * not expected to be reached through this module.
  *
  * Failures here are facts. The one stage cause the embodiment publishes is on
  * its barring edge.
- *
- * `tokens`, `read` and `expansion` are optional only until the build derives
- * them: the build that predates them still returns the mark and the skim, and
- * its consumers stay live meanwhile. The commit that implements them makes all
- * three required — the shape this type states is the one the module publishes
- * then.
  */
 type SchemeFacts = {
 	readonly module: 'scm';
-	readonly tokens?: ReturnType<typeof scan>;
-	readonly read?: ReadResult;
+	readonly tokens: ReturnType<typeof scan>;
+	readonly read: ReadResult;
 	readonly skim: SkimResult;
-	readonly expansion?: ExpandResult | null;
+	readonly expansion: ExpandResult | null;
 };
 
 export default SchemeFacts;

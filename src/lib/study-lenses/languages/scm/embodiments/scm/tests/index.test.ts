@@ -99,8 +99,7 @@ describe('schemeModule', () => {
 	});
 
 	describe('build', () => {
-		// Skipped: rewritten by the build slice; the worker brings it live.
-		it.skip.each(samples.map(({ label, source }) => [label, source]))(
+		it.each(samples.map(({ label, source }) => [label, source]))(
 			'%s: the facts hold each stage of the source',
 			async (_label, source) => {
 				const { facts } = await schemeModule.build(resolved(source));
@@ -127,8 +126,7 @@ describe('schemeModule', () => {
 			expect(facts.skim.ok).toBe(false);
 		});
 
-		// Skipped: rewritten by the build slice; the worker brings it live.
-		it.skip('bars from expansion for a source the read refuses', async () => {
+		it('bars from expansion for a source the read refuses', async () => {
 			const { barringEdge } = await schemeModule.build(resolved(')))'));
 			expect(barringEdge).toEqual({
 				from: 'expansion',
@@ -186,8 +184,7 @@ describe('schemeModule', () => {
 			).toBe(true);
 		});
 
-		// Skipped: rewritten by the build slice; the worker brings it live.
-		it.skip('does not catch the scanner’s throw for a source that is not a string', () => {
+		it('does not catch the scanner’s throw for a source that is not a string', () => {
 			const build = () =>
 				schemeModule.build({
 					source: 42 as unknown as string,
@@ -248,8 +245,7 @@ describe('schemeModule', () => {
 		});
 	});
 
-	// Skipped: the build slice's rules; the worker brings them live.
-	describe.skip('build — the stages and the barring edge', () => {
+	describe('build — the stages and the barring edge', () => {
 		const SCAN_FRAMING = 'something here is not a word Scheme knows';
 		const READ_FRAMING = 'the pieces do not fit together here';
 
@@ -315,7 +311,7 @@ describe('schemeModule', () => {
 			expect(barringEdge?.from).toBe('read');
 			expect(barringEdge?.cause.message).toBe('unterminated-string');
 			expect(barringEdge?.cause.offset).toBe(3);
-			expect(facts.read?.ok).toBe(false);
+			expect(facts.read.ok).toBe(false);
 		});
 
 		it('places the cause on the failure’s own line', async () => {
@@ -347,14 +343,14 @@ describe('schemeModule', () => {
 			const { barringEdge, facts } = await schemeModule.build(resolved('"a'));
 			expect(barringEdge?.cause.position).toEqual({ line: 1, column: 0 });
 			expect(barringEdge?.cause.position).not.toBe(
-				facts.tokens?.failures[0]?.span.startPosition,
+				facts.tokens.failures[0]?.span.startPosition,
 			);
 		});
 
 		it('copies the position rather than handing on the span’s own', async () => {
 			const { barringEdge, facts } = await schemeModule.build(resolved(')'));
 			expect(barringEdge?.cause.position).not.toBe(
-				facts.read?.ok === false
+				facts.read.ok === false
 					? facts.read.failures[0].span.startPosition
 					: undefined,
 			);
@@ -384,6 +380,18 @@ describe('schemeModule', () => {
 			expect(barringEdge).toBe(null);
 		});
 
+		// Depth 10,000 overflows the expander and not the reader or the skimmer on
+		// vitest 2.1.9's default `forks` pool (the unit project sets none): a
+		// child process on node's main-thread stack. Another pool's stack differs.
+		it('publishes no expansion and no edge for a program too deep for the expander', async () => {
+			const source = '('.repeat(10_000) + ')'.repeat(10_000);
+			const { barringEdge, facts } = await schemeModule.build(resolved(source));
+			expect(facts.read.ok).toBe(true);
+			expect(facts.skim.ok).toBe(true);
+			expect(facts.expansion).toBe(null);
+			expect(barringEdge).toBe(null);
+		});
+
 		it('builds a balanced nest a thousand deep with its expansion', async () => {
 			const source = '('.repeat(1000) + ')'.repeat(1000);
 			const { facts } = await schemeModule.build(resolved(source));
@@ -393,8 +401,6 @@ describe('schemeModule', () => {
 		it('freezes the tokens to the depth their type fixes', async () => {
 			const { facts } = await schemeModule.build(resolved('(a "x'));
 			const { tokens } = facts;
-			expect(tokens).toBeDefined();
-			if (tokens === undefined) return;
 			const [token] = tokens.tokens;
 			const [failure] = tokens.failures;
 			expect(
@@ -437,9 +443,9 @@ describe('schemeModule', () => {
 
 		it('keeps the read’s spans without a prototype', async () => {
 			const { facts } = await schemeModule.build(resolved('(a b)'));
-			expect(facts.read?.ok).toBe(true);
+			expect(facts.read.ok).toBe(true);
 			expect(
-				facts.read?.ok === true && Object.getPrototypeOf(facts.read.byPath),
+				facts.read.ok === true && Object.getPrototypeOf(facts.read.byPath),
 			).toBe(null);
 		});
 

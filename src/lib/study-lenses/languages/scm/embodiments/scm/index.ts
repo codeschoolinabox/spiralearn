@@ -1,10 +1,15 @@
 import type {
+	BarringEdge,
 	Embodiment,
 	EmbodimentModule,
 	PhaseSpec,
 	ResolvedSnippet,
 	Snippet,
+	StageCause,
 } from '../../../../contracts/embodiments/types.js';
+import expand from '../../lib/expanding/expand.js';
+import scan from '../../lib/lib/lexing/scan.js';
+import read from '../../lib/reading/read.js';
 import skim from '../../lib/skimming/skim.js';
 
 import type SchemeFacts from './types/scheme-facts.js';
@@ -78,7 +83,11 @@ function isSchemeSnippet(snippet: Snippet): boolean {
  *
  * - `tokens` is `scan(source)`, called first; `read` is `read(source)`; `skim`
  *   is `skim(source)`; `expansion` is `expand(skim)` when `read.ok`, and
- *   `null` when the read refused — the expander never runs then.
+ *   `null` when the read refused — the expander never runs then — or when
+ *   the expander overflowed the stack: a `RangeError`, or an error whose
+ *   `name` is `'InternalError'` (the engines' two forms of a stack overflow),
+ *   is caught here; any other throw from the expander is not caught. A `null`
+ *   expansion sets no edge.
  * - `read`, `skim` and `expansion` are their modules' results handed on
  *   unchanged: nothing here walks, copies or re-freezes them, so the spans keep
  *   their missing prototype. Each equals what its module returns for the same
@@ -110,18 +119,116 @@ function isSchemeSnippet(snippet: Snippet): boolean {
  * It reads the source alone — never `lang`, never `goal`, whether present or
  * not — and neither freezes nor changes the snippet, so the same source builds
  * an equal embodiment. It never throws on a string source within the
- * skimmer's and the expander's stack limits (README § Stated limits); a source
- * that is not a string is outside the type, and the scanner's `TypeError` for
- * it is not caught.
+ * reader's and the skimmer's limits (README § Stated limits) — the
+ * expander's overflow is caught as above; a source that is not a string is
+ * outside the type, and the scanner's `TypeError` for it is not caught.
  */
 function buildSchemeEmbodiment(
 	snippet: ResolvedSnippet,
 ): Embodiment<SchemeFacts> {
+	const { source } = snippet;
+	const tokens = freezeTokens(scan(source));
+	const reading = read(source);
+	const skimmed = skim(source);
 	const facts: SchemeFacts = Object.freeze({
 		module: 'scm',
-		skim: skim(snippet.source),
+		tokens,
+		read: reading,
+		skim: skimmed,
+		expansion: reading.ok ? expandOrNull(skimmed) : null,
 	});
-	return Object.freeze({ barringEdge: null, facts });
+	return Object.freeze({
+		barringEdge: pickBarringEdge(tokens, reading),
+		facts,
+	});
+}
+
+/**
+ * The expansion of a skim, or `null` when the expander overflowed the stack: a
+ * `RangeError`, or an error named `'InternalError'` (SpiderMonkey's form). Any
+ * other throw is not caught.
+ */
+function expandOrNull(
+	skimmed: ReturnType<typeof skim>,
+): ReturnType<typeof expand> | null {
+	try {
+		return expand(skimmed);
+	} catch (error) {
+		if (
+			error instanceof RangeError ||
+			(error instanceof Error && error.name === 'InternalError')
+		) {
+			return null;
+		}
+		throw error;
+	}
+}
+
+/**
+ * Freezes the scan's result to the depth its type fixes: the result, its two
+ * arrays, each token and failure, each one's span and the span's two positions.
+ * Never a recursive walk — the depth is the type's, not the source's.
+ */
+function freezeTokens(
+	outcome: ReturnType<typeof scan>,
+): ReturnType<typeof scan> {
+	for (const item of [...outcome.tokens, ...outcome.failures]) {
+		Object.freeze(item.span.startPosition);
+		Object.freeze(item.span.endPosition);
+		Object.freeze(item.span);
+		Object.freeze(item);
+	}
+	Object.freeze(outcome.tokens);
+	Object.freeze(outcome.failures);
+	return Object.freeze(outcome);
+}
+
+/**
+ * The earliest barring edge the stages set: a scan failure bars from `read`, a
+ * refused read bars from `expansion`, otherwise none.
+ */
+function pickBarringEdge(
+	tokens: ReturnType<typeof scan>,
+	reading: ReturnType<typeof read>,
+): BarringEdge | null {
+	const [scanFailure] = tokens.failures;
+	if (scanFailure !== undefined) {
+		return Object.freeze({
+			from: 'read',
+			cause: buildCause(
+				'scan',
+				'something here is not a word Scheme knows',
+				scanFailure,
+			),
+		});
+	}
+	if (!reading.ok) {
+		return Object.freeze({
+			from: 'expansion',
+			cause: buildCause(
+				'read',
+				'the pieces do not fit together here',
+				reading.failures[0],
+			),
+		});
+	}
+	return null;
+}
+
+/** A stage cause from a failure: its id, its span's start, a fresh position. */
+function buildCause(
+	stage: StageCause['stage'],
+	framing: string,
+	failure: ReturnType<typeof scan>['failures'][number],
+): StageCause {
+	const { line, column } = failure.span.startPosition;
+	return Object.freeze({
+		stage,
+		framing,
+		message: failure.cause,
+		offset: failure.span.start,
+		position: Object.freeze({ line, column }),
+	});
 }
 
 /**

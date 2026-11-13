@@ -106,8 +106,7 @@ describe('schemeModule — properties', () => {
 		);
 	});
 
-	// Skipped: the build slice's rules; the worker brings them live.
-	it.skip('the tokens are the scan of the source as written', async () => {
+	it('the tokens are the scan of the source as written', async () => {
 		await fc.assert(
 			fc.asyncProperty(sources(), async (source) => {
 				const { facts } = await schemeModule.build({
@@ -120,8 +119,7 @@ describe('schemeModule — properties', () => {
 		);
 	});
 
-	// Skipped: the build slice's rules; the worker brings them live.
-	it.skip('the edge falls exactly where the scan and the read say', async () => {
+	it('the edge falls exactly where the scan and the read say', async () => {
 		await fc.assert(
 			fc.asyncProperty(sources(), async (source) => {
 				const { barringEdge } = await schemeModule.build({
@@ -134,8 +132,7 @@ describe('schemeModule — properties', () => {
 		);
 	});
 
-	// Skipped: the build slice's rules; the worker brings them live.
-	it.skip('expands exactly the programs the read accepts', async () => {
+	it("expands exactly the programs the read accepts, within the expander's depth", async () => {
 		await fc.assert(
 			fc.asyncProperty(sources(), async (source) => {
 				const { facts } = await schemeModule.build({

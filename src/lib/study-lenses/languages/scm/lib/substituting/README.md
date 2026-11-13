@@ -1,0 +1,107 @@
+<!-- cspell:ignore datums redex redexes -->
+
+# scm/lib/substituting
+
+The substitution model's machine: SICP §1.1.5's account of how a program runs,
+as a machine that rewrites one expression a step at a time. To apply a compound
+procedure, substitute each argument for the matching parameter in the body, and
+evaluate the body; to apply a primitive, compute. Each step replaces one
+sub-expression — the **redex** — by what it rewrites to, so the expression
+itself is the whole picture of the run at every moment: `(square (+ 2 3))`, then
+`(square 5)`, then `(* 5 5)`, then `25`.
+
+The machine is stepped by the substitution evaluator,
+[`../../evaluators/substitution/`](../../evaluators/substitution/README.md),
+which turns its steps into events. It computes with the values on
+[`../evaluating/`](../evaluating/README.md).
+
+## What lives here
+
+```text
+substituting/
+  README.md        this file
+  DOCS.md          the architectural sketch
+  types/           terms, lambdas, rewrites, the machine state, what a step gives
+  load-program.ts  a program's datums into the machine's first state
+  step.ts          one step: the next form, one rewrite, a binding, a value
+  to-term.ts       a datum read as an expression
+  find-redex.ts    which sub-term applicative order rewrites next
+  rewrite-redex.ts one redex rewritten by its rule
+  substitute.ts    arguments substituted for parameters in a body
+  replace-at.ts    a sub-term replaced inside an expression
+  write-term.ts    an expression as text
+  find-unsupported-form.ts  the first special form the machine has no rule for
+```
+
+The machine sits on the shelf, beside the data it computes with, because the
+language puts each evaluator's machine there: the evaluator wraps it in the
+kind, and a bench or a lens may step it directly.
+
+## How it runs a program
+
+A program is a sequence of top-level forms, run in order. Each one becomes the
+**current expression** and is rewritten until it is a value.
+
+- **Applicative order.** A combination's operator and operands are each
+  rewritten to values, left to right, before the combination is applied. Scheme
+  leaves the order of operands unspecified; this machine takes the leftmost, so
+  a step's place is predictable.
+- **A special form** takes its own steps: `if` evaluates its predicate and
+  becomes one of its branches; `cond` its clauses' tests in turn; `and` and `or`
+  their operands until the answer is known; `let` its initial values, then
+  becomes its body with the names substituted; `begin` its forms, keeping the
+  last; `lambda` becomes a procedure; `quote` becomes the value it denotes.
+- **A top-level `define`** binds a global name: `(define (f x) …)` at once, to a
+  procedure; `(define x e)` once `e` is a value.
+- **A name** means, in this order: a parameter — already substituted away by the
+  time it is reached; a name a top-level `define` bound; a primitive the
+  language supplies. The special-form keywords — `define`, `lambda`, `if`,
+  `cond`, `else`, `and`, `or`, `let`, `begin`, `quote`, `set!`, `delay`,
+  `cons-stream` — are reserved and cannot be rebound.
+- **`apply`** becomes the combination it describes: `(apply f (list 1 2))`
+  becomes `(f 1 2)`, its operator the procedure value.
+- **A special form it has no rule for** — `let*`, a named `let`, `case`, `do`,
+  `when`, `unless`, `letrec`, quasiquotation and the rest of R7RS's derived
+  forms — is not run: the evaluator does not offer itself for a program that
+  uses one.
+
+## Where the model breaks
+
+Substitution has no state: a name means one value for the whole run. When the
+machine reaches a form that needs state, it stops and says so — a **model
+break**: `set!`, `set-car!`, `set-cdr!`, a second `define` of one global name, a
+`define` inside a body, `delay`, `cons-stream`, `force`. SICP §3.1.3 makes the
+point that once assignment arrives the substitution model can no longer describe
+a program; the machine shows where, by running up to it. `set!`, `delay` and
+`cons-stream` break when the form is reached, before its operands are rewritten;
+`set-car!` and `set-cdr!` when the primitive is applied, however the operator
+was spelled; `force` when it is applied and the program has not defined it. A
+program defining its own `force` calls its own, and nothing breaks.
+
+## Glossary
+
+- **term** — one expression as the machine rewrites it: a value, a name, a
+  quotation, or a form of items.
+- **current expression** — the top-level form being rewritten.
+- **redex** — the sub-term the next step rewrites.
+- **rewrite** — one step: the redex, its path, what it became, and the rule.
+- **rule** — which rewrite applied: `primitive`, `compound`, `apply`, `name`,
+  `lambda`, `quote`, `if`, `cond`, `and`, `or`, `let`, `begin`.
+- **path** — where a sub-term sits in the current expression, as item indices
+  from the root.
+- **depth** — how many combinations enclose the redex: §1.2.1's deferred
+  operations, each waiting for its value. Special-form positions on the path are
+  not counted.
+- **lambda** — the substitution model's compound procedure: parameters and a
+  body, and no environment.
+- **model break** — reaching a form the model cannot describe; the run ends
+  there.
+- **origin** — the reader's path of the datum a term was written as, or of the
+  redex it was computed from.
+
+## Navigation
+
+- Up: [`../README.md`](../README.md) — the Scheme shelf.
+- The sketch: [`DOCS.md`](./DOCS.md).
+- The evaluator that steps it:
+  [`../../evaluators/substitution/`](../../evaluators/substitution/README.md).

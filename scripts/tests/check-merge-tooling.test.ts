@@ -7,6 +7,7 @@ import {
 	commitFile,
 	pathWithGit,
 	ranStep,
+	readMarker,
 	readyRepo,
 	repos,
 	TIMEOUT,
@@ -44,7 +45,7 @@ function seen(repo: TempRepo, name: string): string {
 	);
 }
 
-describe.skip('the merge check against throwaway repositories', () => {
+describe('the merge check against throwaway repositories', () => {
 	describe('the tooling tests', () => {
 		// WHY this one also pins the empty field: git ends every name with a NUL,
 		// and an empty last field read as a top-level file would make every branch
@@ -74,6 +75,16 @@ describe.skip('the merge check against throwaway repositories', () => {
 				const repo = toolingRepo('src/feature.md');
 				check(repo, ['main']);
 				expect(seen(repo, 'build')).toBe('skip');
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a branch changing only src/ → a step still sees CI=true',
+			() => {
+				const repo = toolingRepo('src/feature.md');
+				check(repo, ['main']);
+				expect(readMarker(repo, 'typecheck')).toBe('true');
 			},
 			TIMEOUT,
 		);

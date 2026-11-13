@@ -345,8 +345,7 @@ describe('judgeRemoveFacts', () => {
 	});
 });
 
-// S2 slice (make lock): the worker unskips this block
-describe.skip('judgeRemoveFacts — the make lock', () => {
+describe('judgeRemoveFacts — the make lock', () => {
 	it('the make lock → ready: the remove entry lifts it', () => {
 		expect(judgeRemoveFacts(facts({ lockReason: MAKE_LOCK_REASON }))).toEqual({
 			kind: 'ready',

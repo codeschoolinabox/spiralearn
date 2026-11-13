@@ -610,6 +610,7 @@ replace a review.
 **Agent worktrees:** agents make and remove their own under
 [AGENTS.md § Git Policy](./AGENTS.md#git-policy) (`npm run worktree:make`,
 `npm run worktree:remove`), and abandon their own, unmerged or dirty, with
+`git worktree unlock .worktrees/<own>` where make locked it,
 `git worktree remove [--force] .worktrees/<own>` and `git branch -D`, the tip
 reported first. "Own" is policy only: no hook tells a session's file, worktree
 or branch from a peer's, and the user-global hooks pass `git rm` without force
@@ -1150,7 +1151,11 @@ suggestions to adjust and optimize goverenance et al". Yours:
   untracked file under its own agent worktree through `clean-artifacts.py`:
   DEL-R2 "Inside .worktrees/ (Recommended)"; abandoning its own unmerged
   worktree and branch with `--force` and `git branch -D`, the guard and both
-  user-global hooks passing them: DEL-R3 "Abandon own, with force".
+  user-global hooks passing them: DEL-R3 "Abandon own, with force"; the make
+  lock on every worktree make makes, a single `--force` on it refused by git:
+  DEL-R6 "Yes, add the lock", built on path B: DEL-R4 "ddd: on, path B
+  (Recommended)"; the remove command lifting the make lock alone, any other lock
+  still refused: DEL-R5 "Unlock make's own lock (Recommended)".
 
 ---
 

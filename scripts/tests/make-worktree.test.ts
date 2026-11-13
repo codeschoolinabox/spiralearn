@@ -13,6 +13,8 @@ import {
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import MAKE_LOCK_REASON from '../lib/worktree/make-lock-reason.mjs';
+
 import {
 	removeTempRepo,
 	runGit,
@@ -106,8 +108,10 @@ describe('the make command against throwaway repositories', () => {
 			TIMEOUT,
 		);
 
-		it(
-			"git makes it: one call, worktree add --quiet --no-track -b x .worktrees/x <the base's tip>",
+		// S3 slice (make lock): the worker unskips the four `it.skip` rows of
+		// this file and the make-lock block below
+		it.skip(
+			"git makes it: one call, worktree add --quiet --no-track --lock --reason=<the make lock's> -b x .worktrees/x <the base's tip>",
 			() => {
 				const repo = sharedTree();
 				const tip = revParse(repo, 'refs/heads/main');
@@ -124,6 +128,8 @@ describe('the make command against throwaway repositories', () => {
 						'add',
 						'--quiet',
 						'--no-track',
+						'--lock',
+						`--reason=${MAKE_LOCK_REASON}`,
 						'-b',
 						'x',
 						'.worktrees/x',
@@ -517,7 +523,7 @@ describe('the make command against throwaway repositories', () => {
 			TIMEOUT,
 		);
 
-		it(
+		it.skip(
 			'a post-checkout hook that exits 1 silently → exit 2, the failed call named, the worktree left registered with no folder of links',
 			() => {
 				const repo = sharedTree();
@@ -527,7 +533,7 @@ describe('the make command against throwaway repositories', () => {
 				expect(result.status).toBe(2);
 				expect(result.stdout).toBe('');
 				expect(result.stderr).toBe(
-					`make-worktree: could not run: git worktree add --quiet --no-track -b x .worktrees/x ${tip} failed: exit status 1\n`,
+					`make-worktree: could not run: git worktree add --quiet --no-track --lock --reason=${MAKE_LOCK_REASON} -b x .worktrees/x ${tip} failed: exit status 1\n`,
 				);
 				expect(listing(repo)).toContain(
 					`worktree ${topLevelOf(repo)}/.worktrees/x\0`,
@@ -537,6 +543,7 @@ describe('the make command against throwaway repositories', () => {
 						path.join(repo.worktree, '.worktrees', 'x', 'node_modules'),
 					),
 				).toBe(false);
+				expect(listing(repo)).toContain(`\0locked ${MAKE_LOCK_REASON}\0`);
 			},
 			TIMEOUT,
 		);
@@ -561,7 +568,7 @@ describe('the make command against throwaway repositories', () => {
 			TIMEOUT,
 		);
 
-		it(
+		it.skip(
 			'a post-checkout hook writing two lines to stderr, one holding a right-to-left override → its first line as the cause, escaped',
 			() => {
 				const repo = sharedTree();
@@ -572,20 +579,20 @@ describe('the make command against throwaway repositories', () => {
 					"printf 'hook \\342\\200\\256said no\\nsecond\\n' >&2; exit 1",
 				);
 				expect(make(repo, ['x']).stderr).toBe(
-					`make-worktree: could not run: git worktree add --quiet --no-track -b x .worktrees/x ${tip} failed: hook \\u{202e}said no\n`,
+					`make-worktree: could not run: git worktree add --quiet --no-track --lock --reason=${MAKE_LOCK_REASON} -b x .worktrees/x ${tip} failed: hook \\u{202e}said no\n`,
 				);
 			},
 			TIMEOUT,
 		);
 
-		it(
+		it.skip(
 			'a post-checkout hook writing an empty line, then text, to stderr and exiting 1 → the cause names the exit status, not the text',
 			() => {
 				const repo = sharedTree();
 				const tip = revParse(repo, 'refs/heads/main');
 				writeHook(repo, 'post-checkout', "printf '\\nsecond\\n' >&2; exit 1");
 				expect(make(repo, ['x']).stderr).toBe(
-					`make-worktree: could not run: git worktree add --quiet --no-track -b x .worktrees/x ${tip} failed: exit status 1\n`,
+					`make-worktree: could not run: git worktree add --quiet --no-track --lock --reason=${MAKE_LOCK_REASON} -b x .worktrees/x ${tip} failed: exit status 1\n`,
 				);
 			},
 			TIMEOUT,
@@ -733,6 +740,42 @@ describe('the make command against throwaway repositories', () => {
 				const result = make(repo, ['x']);
 				expect(result.status).toBe(0);
 				expect(result.stdout).not.toContain('notice:');
+			},
+			TIMEOUT,
+		);
+	});
+
+	describe.skip('the make lock', () => {
+		it(
+			'the made worktree holds the make lock: its listing record says locked with the make reason',
+			() => {
+				const repo = sharedTree();
+				expect(make(repo, ['x']).status).toBe(0);
+				const record = listing(repo)
+					.split('\0\0')
+					.find((entry) =>
+						entry.startsWith(`worktree ${topLevelOf(repo)}/.worktrees/x\0`),
+					);
+				expect(record?.split('\0')).toContain(`locked ${MAKE_LOCK_REASON}`);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'git refuses a single --force removal of the made worktree, which stays',
+			() => {
+				const repo = sharedTree();
+				expect(make(repo, ['x']).status).toBe(0);
+				const refused = runGit(repo, [
+					'worktree',
+					'remove',
+					'--force',
+					'.worktrees/x',
+				]);
+				expect(refused.status).not.toBe(0);
+				expect(existsSync(path.join(repo.worktree, '.worktrees', 'x'))).toBe(
+					true,
+				);
 			},
 			TIMEOUT,
 		);

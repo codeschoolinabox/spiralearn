@@ -8,6 +8,8 @@ import {
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import MAKE_LOCK_REASON from '../lib/worktree/make-lock-reason.mjs';
+
 import {
 	removeTempRepo,
 	runGit,
@@ -487,6 +489,164 @@ describe('the remove command against throwaway repositories', () => {
 		);
 	});
 
+	describe('the make lock', () => {
+		it(
+			'a merged, clean worktree holding the make lock → exit 0, removed, its branch kept',
+			() => {
+				const repo = sharedTree();
+				const worktree = addAgentWorktree(repo, 'x');
+				makeLock(repo, 'x');
+				const tip = revParse(repo, 'refs/heads/x');
+				const result = remove(repo, ['x']);
+				expect(result.status).toBe(0);
+				expect(result.stdout).toBe(
+					`remove-worktree: removed '${topLevelOf(repo)}/.worktrees/x'\n` +
+						'remove-worktree: branch x left in place\n',
+				);
+				expect(result.stderr).toBe('');
+				expect(listing(repo)).not.toContain(`${topLevelOf(repo)}/.worktrees/x`);
+				expect(existsSync(worktree)).toBe(false);
+				expect(revParse(repo, 'refs/heads/x')).toBe(tip);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'unlock, then remove: two worktree calls, in that order, neither forced',
+			() => {
+				const repo = sharedTree();
+				addAgentWorktree(repo, 'x');
+				makeLock(repo, 'x');
+				remove(repo, ['x']);
+				const writes = gitCalls(repo)
+					.filter((call) => subcommandOf(call.argv) === 'worktree')
+					.map((call) => call.argv.slice(-3))
+					.filter(([, verb]) => verb === 'unlock' || verb === 'remove');
+				expect(writes).toEqual([
+					['worktree', 'unlock', '.worktrees/x'],
+					['worktree', 'remove', '.worktrees/x'],
+				]);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'an unlocked worktree → no unlock call',
+			() => {
+				const repo = sharedTree();
+				addAgentWorktree(repo, 'x');
+				remove(repo, ['x']);
+				expect(
+					gitCalls(repo).filter((call) => call.argv.includes('unlock')),
+				).toEqual([]);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'the make lock with its folder gone → removed and unregistered',
+			() => {
+				const repo = sharedTree();
+				const worktree = addAgentWorktree(repo, 'x');
+				makeLock(repo, 'x');
+				renameSync(worktree, path.join(repo.root, 'aside'));
+				expect(remove(repo, ['x']).status).toBe(0);
+				expect(listing(repo)).not.toContain(`${topLevelOf(repo)}/.worktrees/x`);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'git refuses the unlock → exit 2, the cause named, still locked with the make lock',
+			() => {
+				const repo = sharedTree();
+				const worktree = addAgentWorktree(repo, 'x');
+				makeLock(repo, 'x');
+				const result = remove(
+					repo,
+					['x'],
+					repo.worktree,
+					gitShim(repo, `case " $* " in *" worktree unlock "*) exit 1 ;; esac`),
+				);
+				expect(result.status).toBe(2);
+				expect(result.stdout).toBe('');
+				expect(result.stderr).toBe(
+					'remove-worktree: could not run: git worktree unlock .worktrees/x failed: exit status 1\n',
+				);
+				expect(existsSync(worktree)).toBe(true);
+				expect(listing(repo)).toContain(`locked ${MAKE_LOCK_REASON}`);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'git refuses the removal after the unlock → exit 2, the worktree kept and left unlocked',
+			() => {
+				const repo = sharedTree();
+				const worktree = addAgentWorktree(repo, 'x');
+				makeLock(repo, 'x');
+				const result = remove(
+					repo,
+					['x'],
+					repo.worktree,
+					gitShim(repo, `case " $* " in *" worktree remove "*) exit 1 ;; esac`),
+				);
+				expect(result.status).toBe(2);
+				expect(result.stdout).toBe('');
+				expect(result.stderr).toBe(
+					'remove-worktree: could not run: git worktree remove .worktrees/x failed: exit status 1\n',
+				);
+				expect(existsSync(worktree)).toBe(true);
+				expect(listing(repo)).toContain(`${topLevelOf(repo)}/.worktrees/x`);
+				expect(listing(repo)).not.toContain('\u0000locked');
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'never on the make-lock path: no --force or -f, no branch subcommand, no npm call, nothing outside .worktrees/x',
+			() => {
+				const repo = sharedTree();
+				addAgentWorktree(repo, 'x');
+				makeLock(repo, 'x');
+				const before = outsideTheWorktree(repo);
+				expect(remove(repo, ['x']).status).toBe(0);
+				expect(
+					gitCalls(repo).filter((call) =>
+						call.argv.some((arg) => arg === '-f' || arg.startsWith('--force')),
+					),
+				).toEqual([]);
+				expect(subcommands(repo)).not.toContain('branch');
+				expect(
+					readCalls(repo).filter((call) => call.command !== 'git'),
+				).toEqual([]);
+				expect(outsideTheWorktree(repo)).toEqual(before);
+			},
+			TIMEOUT,
+		);
+
+		it(
+			'a lock with any other reason → refused (locked), the lock left in place',
+			() => {
+				const repo = sharedTree();
+				addAgentWorktree(repo, 'x');
+				runGit(repo, [
+					'worktree',
+					'lock',
+					'--reason',
+					`${MAKE_LOCK_REASON}-x`,
+					'.worktrees/x',
+				]);
+				expectRefused(repo, ['x'], ['locked']);
+				expect(listing(repo)).toContain(`locked ${MAKE_LOCK_REASON}-x`);
+				expect(
+					gitCalls(repo).filter((call) => call.argv.includes('unlock')),
+				).toEqual([]);
+			},
+			TIMEOUT,
+		);
+	});
+
 	describe('never', () => {
 		it(
 			'across a removal and a refusal, no git call carries --force or -f, or the branch subcommand',
@@ -694,6 +854,17 @@ function refusalKinds(stdout: string): string[] {
 	return [
 		...stdout.matchAll(/^remove-worktree: refused \(([a-z-]+)\): /gm),
 	].map((match) => match[1]);
+}
+
+/** Locks the agent worktree `branch` with the make lock's reason. */
+function makeLock(repo: TempRepo, branch: string): void {
+	runGit(repo, [
+		'worktree',
+		'lock',
+		'--reason',
+		MAKE_LOCK_REASON,
+		`.worktrees/${branch}`,
+	]);
 }
 
 function gitCalls(repo: TempRepo) {

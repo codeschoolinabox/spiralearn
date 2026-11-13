@@ -868,6 +868,7 @@ hooks, the merge gate, and the copies, none kept in step — is in
   in the shared tree, never under `-C '<wt>'`: `npm run worktree:make` and
   `npm run worktree:remove`, the merge gate and the merge into the base,
   `git branch -d`, an abandoned worktree's
+  `git worktree unlock .worktrees/<own>`,
   `git worktree remove [--force] .worktrees/<own>` and `git branch -D <own>`,
   `npm run check:push-coverage`, the measured-facts oracle
   (`node scripts/repo-facts.mjs` — run from `<wt>` it lists no agent worktree),

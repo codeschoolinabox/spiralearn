@@ -59,9 +59,15 @@
  *   git that could not be started, the error's message).
  * - **Judge** — `judgeRemoveFacts(facts)`; refused → every refusal printed,
  *   exit 3.
- * - **Remove** — `git worktree remove .worktrees/<branch>`, never `--force`;
- *   git refusing it is a failed call as above, exit 2 (the same fail-closed
- *   call; a git found by `PATH` that refuses the removal pins it).
+ * - **Remove** — where the facts' `lockReason` is not `null` (the judgement
+ *   being ready, it is the make lock: the judge refused any other), first
+ *   `git worktree unlock .worktrees/<branch>`; then `git worktree remove
+ *   .worktrees/<branch>`, never `--force`. Git refusing either is a failed call
+ *   as above, exit 2 (the same fail-closed call; a git found by `PATH` that
+ *   refuses the removal, or the unlock, pins each): a refused unlock leaves
+ *   the worktree locked, a removal refused after the unlock leaves it
+ *   unlocked — neither is undone. No unlock call is made for an unlocked
+ *   worktree.
  * - **Report** — on stdout, `remove-worktree: removed <quoted path>`, the
  *   path quoted for a POSIX shell: wrapped in `'`, each `'` inside it written
  *   `'\''`; then `remove-worktree: branch <branch> left in place`; exit 0.
@@ -136,11 +142,17 @@ function run() {
 	);
 	const session = { cwd: topLevel, environment };
 
-	const judgement = judgeRemoveFacts(inspect(branch, topLevel, session));
+	const facts = inspect(branch, topLevel, session);
+	const judgement = judgeRemoveFacts(facts);
 	if (judgement.kind === 'refused') {
 		return refuse(judgement.refusals);
 	}
 
+	// WHY: any lock a ready judgement leaves is the make lock, which git's removal
+	// refuses without `--force`; the unlock is the one step before it.
+	if (facts.lockReason !== null) {
+		runGit(['worktree', 'unlock', `.worktrees/${branch}`], session);
+	}
 	runGit(['worktree', 'remove', `.worktrees/${branch}`], session);
 
 	process.stdout.write(

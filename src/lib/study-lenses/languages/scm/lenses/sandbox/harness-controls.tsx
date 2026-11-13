@@ -53,8 +53,9 @@ type HarnessControlsProperties = {
  *   `before` a parent path and an index), and `as` — `blank` offered only for
  *   `at`; a chosen `blank` becomes `target` when the kind switches to
  *   `before` — and `add`, which dispatches `annotate`. A button that would
- *   dispatch a path is disabled while its text does not match `^\$(\.\d+)*$`, and `add`
- *   while a `before` index is not a whole number of 0 or more.
+ *   dispatch a path is disabled while its text does not match
+ *   `^\$(\.\d+)*$`, and `add` while a `before` index is not a whole number
+ *   of 0 or more.
  * - **clear** dispatches `clear`; **reset** dispatches `reset`.
  *
  * It calls into no other module: `drawings` is the fixed bench list.

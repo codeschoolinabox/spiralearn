@@ -45,11 +45,11 @@ type SandboxProperties = {
  * title — the two below, then each probe's. In order:
  *
  * 1. A `program` panel: a `<textarea>` holding `state.source` — typing
- *    dispatches `program` with the text and a null pick — and a select `corpus program`,
- *    one option per corpus program labelled `level/file`, plus `(typed)` for
- *    no pick; choosing one dispatches `program` with its source and its name,
- *    and choosing `(typed)` dispatches `program` with the current text and a
- *    null pick.
+ *    dispatches `program` with the text and a null pick — and a select
+ *    `corpus program`, one option per corpus program labelled `level/file`,
+ *    plus `(typed)` for no pick; choosing one dispatches `program` with its
+ *    source and its name, and choosing `(typed)` dispatches `program` with the
+ *    current text and a null pick.
  * 2. A `harness` panel: `HarnessControls` over `BENCH_DRAWINGS`.
  * 3. One `Probe` each, titled and rendering, all inside its `render` thunk:
  *    `disclosure` — the shell's `Disclosure` (id `sandbox-disclosure`, summary
@@ -60,15 +60,15 @@ type SandboxProperties = {
  *    `focus`; `drawing picker` — `DrawingPicker` over `BENCH_DRAWINGS`,
  *    `state.needs`, `hasSource` = not `state.synthetic` (whether the tree has a
  *    source, as the exercise's origin has it), `state.shape`,
- *    `state.drawingId`, its callbacks dispatching `shape` and `drawing`; `direct drawing` — `DirectDrawing`,
- *    keyed by shape, `synthetic` and source; `exercise` — the shell's
- *    `Exercise` with `makeExerciseProperties(state, skim(state.source),
- *    dispatch)`; `slot-fill` — `openLens(slotFillLens, schemeModule,
- *    state.source)`: open → the lens's `main`, keyed by the source, with the
- *    properties; refused by the module → `The Scheme module does not serve
- *    this program.`; by the lens → `slot-fill does not open this program.`;
- *    async → `The Scheme module answered with a promise; the bench does not
- *    wait for one.`
+ *    `state.drawingId`, its callbacks dispatching `shape` and `drawing`;
+ *    `direct drawing` — `DirectDrawing`, keyed by shape, `synthetic` and
+ *    source; `exercise` — the shell's `Exercise` with
+ *    `makeExerciseProperties(state, skim(state.source), dispatch)`; `slot-fill`
+ *    — `openLens(slotFillLens, schemeModule, state.source)`: open → the lens's
+ *    `main`, keyed by the source, with the properties; refused by the module →
+ *    `The Scheme module does not serve this program.`; by the lens →
+ *    `slot-fill does not open this program.`; async →
+ *    `The Scheme module answered with a promise; the bench does not wait for one.`
  *
  * The chosen drawing is `BENCH_DRAWINGS`' entry with `state.drawingId`, else
  * `tree`.

@@ -16,10 +16,10 @@ type DirectDrawingProperties = {
 };
 
 /**
- * The direct panel: the chosen drawing, gathered and handed without the
- * shell, with a pointer of its own. Mounted afresh — keyed — for each shape
- * on screen and each program, so its pointer starts empty after either changes: a path it held in one grammar or
- * one program never reaches a drawing in another.
+ * The direct panel: the chosen drawing, gathered and handed without the shell,
+ * with a pointer of its own. Mounted afresh — keyed — for each shape on screen
+ * and each program, so its pointer starts empty after either changes: a path it
+ * held in one grammar or one program never reaches a drawing in another.
  *
  * Its own state is a `Pointer`, empty at mount; the bench keys it by
  * `state.shape`, `state.synthetic` and `state.source`. Each render: where

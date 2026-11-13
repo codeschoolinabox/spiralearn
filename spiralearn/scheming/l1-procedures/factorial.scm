@@ -1,6 +1,6 @@
 ;; Linear recursion and iteration — SICP §1.2.1
 ;; after SICP §1.2.1: the iterative version renamed factorial-iter so both stand
-;; together, and a line comparing them
+;; together, and a form comparing them
 (define (factorial n)
   (if (= n 1)
       1
@@ -13,5 +13,7 @@
       (fact-iter (* counter product)
                  (+ counter 1)
                  max-count)))
-(list (= (factorial 6) (factorial-iter 6)) (factorial 6))
-;; value: (#t 720)
+(if (= (factorial 6) (factorial-iter 6))
+    (factorial 6)
+    0)
+;; value: 720

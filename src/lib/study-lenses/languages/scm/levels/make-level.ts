@@ -1,5 +1,13 @@
-import type LEVEL_KEYS from './level-keys.js';
+import collectDemands from './collect-demands.js';
+import LADDER from './ladder.js';
+import LEVEL_KEYS from './level-keys.js';
+import type Demand from './types/demand.js';
+import type LevelFacts from './types/level-facts.js';
+import type LevelViolation from './types/level-violation.js';
 import type SchemeLevel from './types/scheme-level.js';
+
+type LevelKey = (typeof LEVEL_KEYS)[number];
+type Rung = NonNullable<(typeof LADDER)[string]>;
 
 /**
  * Build the level a key names: its label, its validate over the program's
@@ -54,8 +62,94 @@ import type SchemeLevel from './types/scheme-level.js';
  * level, L5 metacircular, the violations are exactly the demands no level
  * admits.
  */
-export default function makeLevel(
-	_key: (typeof LEVEL_KEYS)[number],
-): SchemeLevel {
-	throw new Error('not implemented');
+export default function makeLevel(key: LevelKey): SchemeLevel {
+	const rank = rankOf(key);
+	const label = labelOf(key);
+
+	function validate(facts: LevelFacts): readonly LevelViolation[] {
+		const violations = collectDemands(facts)
+			.filter((demand) => isRefusedAt(demand, rank))
+			.map((demand) => toViolation(demand, label, facts));
+		return Object.freeze(violations);
+	}
+
+	return Object.freeze({
+		key,
+		label,
+		validate,
+		docs: Object.freeze({ reference: referenceOf(rank) }),
+	});
+}
+
+const KINDS = [
+	['keyword', 'keywords'],
+	['primitive', 'primitives'],
+	['structure', 'structures'],
+] as const;
+
+function rankOf(key: LevelKey): number {
+	return LEVEL_KEYS.indexOf(key);
+}
+
+function labelOf(key: LevelKey): string {
+	return `L${rankOf(key)} ${key.slice(key.indexOf('-') + 1)}`;
+}
+
+function isRefusedAt(demand: Demand, rank: number): boolean {
+	return demand.admittingLevel === null || rankOf(demand.admittingLevel) > rank;
+}
+
+function writeFeature(feature: string): string {
+	return feature.includes(' ') ? feature : `\`${feature}\``;
+}
+
+function toViolation(
+	demand: Demand,
+	label: string,
+	facts: LevelFacts,
+): LevelViolation {
+	const span = facts.byPath[demand.path];
+	if (span === undefined) {
+		throw new Error(
+			`no span for ${demand.path}: the facts did not come from one read`,
+		);
+	}
+	const feature = writeFeature(demand.feature);
+	const message =
+		demand.admittingLevel === null
+			? `${feature} is admitted at no level.`
+			: `${feature} is not admitted at ${label}; it is admitted from ${labelOf(demand.admittingLevel)}.`;
+	// the span is the read's, already frozen to the bottom; freezing deeper would reach into the caller's facts
+	return Object.freeze({
+		feature: demand.feature,
+		message,
+		path: demand.path,
+		span,
+		admittingLevel: demand.admittingLevel,
+	});
+}
+
+function referenceOf(rank: number): string {
+	const key = LEVEL_KEYS[rank];
+	const admits =
+		rank === 0
+			? 'Admits:'
+			: `Admits what ${labelOf(LEVEL_KEYS[rank - 1])} admits, and:`;
+	// every row is a rung; the record's `| undefined` is for lookups by an arbitrary symbol
+	const rows = (Object.entries(LADDER) as [string, Rung][]).filter(
+		([, rung]) => rung.level === key,
+	);
+	const lines = KINDS.flatMap(([kind, plural]) => kindLine(rows, kind, plural));
+	return [`## ${labelOf(key)}`, '', admits, '', ...lines].join('\n');
+}
+
+function kindLine(
+	rows: readonly (readonly [string, Rung])[],
+	kind: Rung['kind'],
+	plural: string,
+): string[] {
+	const features = rows
+		.filter(([, rung]) => rung.kind === kind)
+		.map(([feature]) => writeFeature(feature));
+	return features.length === 0 ? [] : [`- ${plural}: ${features.join(', ')}`];
 }

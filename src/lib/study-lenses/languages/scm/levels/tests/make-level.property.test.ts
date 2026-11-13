@@ -39,7 +39,7 @@ function programs(): fc.Arbitrary<string> {
 	return program.map(String);
 }
 
-describe.skip('makeLevel — properties', () => {
+describe('makeLevel — properties', () => {
 	it('the levels nest: every violation one level up is also a violation at the level below', () => {
 		fc.assert(
 			fc.property(

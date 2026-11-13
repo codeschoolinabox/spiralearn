@@ -13,7 +13,7 @@ function facts(source: string): ReadSuccess {
 }
 
 describe('makeLevel', () => {
-	describe.skip('zero — nothing to refuse', () => {
+	describe('zero — nothing to refuse', () => {
 		it('an empty program → no violations', () => {
 			expect(makeLevel('l0-arithmetic').validate(facts(''))).toStrictEqual([]);
 		});
@@ -30,7 +30,7 @@ describe('makeLevel', () => {
 		});
 	});
 
-	describe.skip('one — identity and a single refusal', () => {
+	describe('one — identity and a single refusal', () => {
 		it.each([
 			['l0-arithmetic', 'L0 arithmetic'],
 			['l1-procedures', 'L1 procedures'],
@@ -100,7 +100,7 @@ describe('makeLevel', () => {
 		});
 	});
 
-	describe.skip('many — every refused demand, in order', () => {
+	describe('many — every refused demand, in order', () => {
 		it('L0 refuses define and car in (define (f x) (car x))', () => {
 			expect(
 				makeLevel('l0-arithmetic')
@@ -121,7 +121,7 @@ describe('makeLevel', () => {
 		});
 	});
 
-	describe.skip('boundaries — a feature at exactly the level', () => {
+	describe('boundaries — a feature at exactly the level', () => {
 		it('L2 admits car', () => {
 			expect(makeLevel('l2-data').validate(facts('(car 1)'))).toStrictEqual([]);
 		});
@@ -158,7 +158,7 @@ describe('makeLevel', () => {
 		});
 	});
 
-	describe.skip('interfaces — frozen results and the reference', () => {
+	describe('interfaces — frozen results and the reference', () => {
 		it('the level is frozen', () => {
 			expect(Object.isFrozen(makeLevel('l0-arithmetic'))).toBe(true);
 		});
@@ -264,7 +264,7 @@ describe('makeLevel', () => {
 		});
 	});
 
-	describe.skip('exceptions — facts that did not come from one read', () => {
+	describe('exceptions — facts that did not come from one read', () => {
 		it('a refused demand whose path has no span → throws naming the path', () => {
 			expect(() =>
 				makeLevel('l1-procedures').validate({

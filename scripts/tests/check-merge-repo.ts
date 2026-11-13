@@ -48,6 +48,9 @@ type RepoOptions = {
 	missing?: string;
 	branch?: string;
 	extra?: Record<string, string>;
+	// The one path the branch's commit adds; `feature.md` is a top-level file,
+	// so a tooling path — `src/feature.md` makes a branch with none.
+	feature?: string;
 };
 
 // A base `main` two commits long (so `main~1` names a commit) and a branch one
@@ -63,7 +66,7 @@ export function readyRepo(options: RepoOptions = {}): TempRepo {
 	runGit(repo, ['commit', '--quiet', '-m', 'base']);
 	commitFile(repo, 'second.md', 's\n');
 	runGit(repo, ['checkout', '--quiet', '-b', options.branch ?? 'feat']);
-	commitFile(repo, 'feature.md', 'f\n');
+	commitFile(repo, options.feature ?? 'feature.md', 'f\n');
 	return repo;
 }
 

@@ -79,18 +79,17 @@ The module object: `id` `scm`, `label` `Scheme`, three `phases`, no `goals`.
 | `read`      | "Pairs · the structure"     | "Pairs"     | the read      | the scan recorded a failure         |
 | `expansion` | "Expanded · the core forms" | "Expanded"  | the expansion | the scan failed or the read refused |
 
-The labels are learner copy, and drafts until the human words them. A barring
-edge's cause names the stage that failed — `scan` or `read` — and takes that
-stage's first failure in its own source order: the cause id as its message, the
-span's start as its offset and the span's start position as its position, and a
-framing a learner reads. A read that succeeds sets no edge, whatever its
-expansion holds. The framings below are drafts, and each must fit every cause of
-its stage — the scanner's four and the reader's five:
+The labels are learner copy. A barring edge's cause names the stage that failed
+— `scan` or `read` — and takes that stage's first failure in its own source
+order: the cause id as its message, the span's start as its offset and the
+span's start position as its position, and a framing a learner reads. A read
+that succeeds sets no edge, whatever its expansion holds. Each framing below
+fits every cause of its stage — the scanner's four and the reader's five:
 
-| stage  | framing (draft)                             |
+| stage  | framing                                     |
 | ------ | ------------------------------------------- |
-| `scan` | "a word or a string could not be read here" |
-| `read` | "the brackets do not fit together here"     |
+| `scan` | "something here is not a word Scheme knows" |
+| `read` | "the pieces do not fit together here"       |
 
 ## Owns vs. excludes
 
@@ -156,11 +155,11 @@ recognising its facts.
   throw point lies between about 1,350 and 3,000 levels; a `cond` of 500 clauses
   returns and one of 1,000 throws; 2,000 quotes before a form return and 3,000
   throw [measured: `expand` over `skim`, bundled with esbuild, node v22.18.0, in
-  three runs this session — the bare nest threw at 1,600 in one and returned at
-  2,000 in another]. A consumer that builds through this module inherits the
-  expander's ceiling, though it never reads the expansion. The ceiling is the
-  engine's stack, and a browser's differs. The build lets each happen; lifting
-  them is the skimmer's and the expander's.
+  three runs this session — the throw point moved between runs and shapes, from
+  1,600 to 2,000]. A consumer that builds through this module inherits the
+  expander's ceiling, even one that never reads the expansion. The ceiling is
+  the engine's stack, and a browser's differs. The build lets each happen;
+  lifting them is the skimmer's and the expander's.
 
 ## What lives here
 

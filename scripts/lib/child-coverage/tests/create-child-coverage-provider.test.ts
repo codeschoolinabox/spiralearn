@@ -117,7 +117,7 @@ function stubStock(counts: Record<string, Record<string, number>>) {
 		.mockResolvedValue(stockMapOf(counts));
 }
 
-describe.skip('createChildCoverageProvider', () => {
+describe('createChildCoverageProvider', () => {
 	describe('the instance', () => {
 		it('is a V8CoverageProvider', () => {
 			expect(createChildCoverageProvider()).toBeInstanceOf(V8CoverageProvider);
@@ -282,6 +282,19 @@ describe.skip('createChildCoverageProvider', () => {
 				runChild(fixture, '2');
 				const map = await provider.generateCoverage(OPTIONS);
 				expect(map.fileCoverageFor(fixture).getLineCoverage()[3]).toBe(1);
+			});
+
+			it('the stock all-zero entry for the fixture → removed, not merged with the child’s', async () => {
+				const alone = initialized();
+				runChild(fixture, '2');
+				const expected = (
+					await alone.generateCoverage(OPTIONS)
+				).fileCoverageFor(fixture).statementMap;
+				stubStock({ [fixture]: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 } });
+				const provider = initialized();
+				runChild(fixture, '2');
+				const map = await provider.generateCoverage(OPTIONS);
+				expect(map.fileCoverageFor(fixture).statementMap).toEqual(expected);
 			});
 		});
 

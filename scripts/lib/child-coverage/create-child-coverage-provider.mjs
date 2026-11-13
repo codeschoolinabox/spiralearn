@@ -1,3 +1,17 @@
+import path from 'node:path';
+import { V8CoverageProvider } from '@vitest/coverage-v8/dist/provider.js';
+import CHILD_COVERAGE_CARRIER from './child-coverage-carrier.mjs';
+import readChildScripts from './read-child-scripts.mjs';
+
+/**
+ * @typedef {object} ChildConversion The private `convertCoverage`'s shape, as
+ *   far as this context calls it.
+ * @property {(
+ *   coverage: { result: readonly import('./types.mjs').ScriptCoverage[] },
+ *   project: object,
+ * ) => Promise<import('istanbul-lib-coverage').CoverageMap>} convertCoverage
+ */
+
 /**
  * The provider (scripts/DOCS.md § Child-process coverage, Carry, Convert and
  * Fill): a stock v8 coverage provider whose `initialize` and
@@ -46,5 +60,73 @@
  * @returns {import('@vitest/coverage-v8/dist/provider.js').V8CoverageProvider}
  */
 export default function createChildCoverageProvider() {
-	throw new Error('createChildCoverageProvider: not implemented');
+	// Library boundary: vitest's instance and istanbul's map are not ours and
+	// stay unfrozen and mutable; our own code holds no `this`, class or `let`.
+	const provider = new V8CoverageProvider();
+	Object.assign(provider, { initialize, generateCoverage });
+	return provider;
+
+	/** @param {Parameters<V8CoverageProvider['initialize']>[0]} ctx */
+	function initialize(ctx) {
+		stock().initialize.call(provider, ctx);
+		process.env[CHILD_COVERAGE_CARRIER] = childFolder();
+	}
+
+	/** @param {Parameters<V8CoverageProvider['generateCoverage']>[0]} options */
+	async function generateCoverage(options) {
+		const scripts = readChildScripts(childFolder(), isIncluded);
+		const converter = /** @type {ChildConversion} */ (
+			/** @type {unknown} */ (stock())
+		);
+		const childMap = await converter.convertCoverage.call(
+			provider,
+			{ result: scripts },
+			RAW_PROJECT,
+		);
+		const map = await stock().generateCoverage.call(provider, options);
+		const childOnly = childMap.files().filter((file) => isChildOnly(map, file));
+		map.filter((file) => !childOnly.includes(file));
+		for (const file of childOnly) {
+			map.addFileCoverage(childMap.fileCoverageFor(file));
+		}
+		return map;
+	}
+
+	// Read at each call, so a spy on the prototype is the method called.
+	function stock() {
+		return V8CoverageProvider.prototype;
+	}
+
+	function childFolder() {
+		return path.join(provider.coverageFilesDirectory, 'child-v8');
+	}
+
+	/** @param {string} file */
+	function isIncluded(file) {
+		return provider.testExclude.shouldInstrument(file);
+	}
+}
+
+// No `transformCoverage`, no source maps: child files are raw, read from disk.
+// `transformRequest` resolves to nothing: `convertCoverage`'s `onTransform` is
+// async, so any result lands in `getSources`' `.catch`. The Map's entries
+// cannot be frozen; the Map itself is empty and only read.
+const RAW_PROJECT = Object.freeze({
+	vitenode: Object.freeze({
+		fetchCache: new Map(),
+		transformRequest() {
+			return Promise.resolve(undefined);
+		},
+	}),
+});
+
+/**
+ * @param {import('istanbul-lib-coverage').CoverageMap} map
+ * @param {string} file
+ */
+function isChildOnly(map, file) {
+	return (
+		!map.files().includes(file) ||
+		Object.values(map.fileCoverageFor(file).s).every((count) => count === 0)
+	);
 }

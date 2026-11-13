@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import React, { type ReactElement } from 'react';
 
 import type DrawingProperties from '../components/drawings/types/drawing-properties.js';
 import type Drawing from '../components/drawings/types/drawing.js';
@@ -85,8 +85,18 @@ export default STAND_IN_DRAWINGS;
  * (null where none), the number of top-level forms in `tree`, `focus`,
  * `hovered`, `selected` and `annotations`. It reports no hover or selection.
  */
-function StandIn(_properties: DrawingProperties): ReactElement {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+function StandIn(properties: DrawingProperties): ReactElement {
+	const printed = {
+		shape: properties.shape,
+		mode: properties.mode,
+		source: properties.source,
+		forms: properties.tree.length,
+		focus: properties.focus,
+		hovered: properties.hovered,
+		selected: properties.selected,
+		annotations: properties.annotations,
+	};
+	return <pre>{JSON.stringify(printed, null, 2)}</pre>;
 }
 
 /**
@@ -97,5 +107,9 @@ function StandIn(_properties: DrawingProperties): ReactElement {
  * `stand-in — not a real drawing; its label names the picker rule it shows.`
  */
 function StandInLegend(): ReactElement {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	return (
+		<p>
+			stand-in — not a real drawing; its label names the picker rule it shows.
+		</p>
+	);
 }

@@ -23,7 +23,7 @@ function firstStandIn(): Drawing {
 	return drawing;
 }
 
-describe.skip('the stand-in drawings', () => {
+describe('the stand-in drawings', () => {
 	it('are four, each labelled a stand-in and differing from tree in one capability', () => {
 		expect(STAND_IN_DRAWINGS).toHaveLength(4);
 		for (const drawing of STAND_IN_DRAWINGS) {

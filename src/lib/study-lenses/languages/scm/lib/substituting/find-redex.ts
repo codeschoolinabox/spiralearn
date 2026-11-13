@@ -55,6 +55,128 @@ import type Term from './types/term.js';
  * Pure, and the walk keeps its own stack: an expression ten thousand forms deep
  * is searched like one three deep.
  */
-export default function findRedex(_expression: Term): TermPath | null {
-	throw new Error('not implemented — its slice writes the rules and tests');
+export default function findRedex(expression: Term): TermPath | null {
+	if (expression.kind === 'value') return null;
+	const path: number[] = [];
+	let term: Term = expression;
+	let down = descent(term);
+	while (down !== null) {
+		// eslint-disable-next-line functional/immutable-data -- one local array, filled once per level: copying the path at each level would make the search quadratic in depth
+		path.push(...down.steps);
+		term = down.into;
+		down = descent(term);
+	}
+	return path;
+}
+
+/** Where the search goes on from a term: the sub-term and the indices to it, or `null` when the term is itself the redex. */
+type Descent = { readonly steps: readonly number[]; readonly into: Term };
+
+// WHY a closed list in this file: a file of the module exports a default only,
+// so `find-unsupported-form.ts`'s keywords are copied here.
+const KEYWORDS: ReadonlySet<string> = new Set([
+	'define',
+	'lambda',
+	'if',
+	'cond',
+	'else',
+	'and',
+	'or',
+	'let',
+	'begin',
+	'quote',
+	'set!',
+	'delay',
+	'cons-stream',
+	'let*',
+	'letrec',
+	'letrec*',
+	'case',
+	'do',
+	'when',
+	'unless',
+	'quasiquote',
+	'unquote',
+	'unquote-splicing',
+	'define-syntax',
+	'let-syntax',
+	'letrec-syntax',
+	'delay-force',
+	'parameterize',
+	'guard',
+	'case-lambda',
+	'define-record-type',
+	'let-values',
+	'let*-values',
+	'define-values',
+	'cond-expand',
+]);
+
+function descent(term: Term): Descent | null {
+	if (term.kind !== 'form') return null;
+	const [head] = term.items;
+	if (head === undefined) return null;
+	if (head.kind === 'name' && KEYWORDS.has(head.name)) {
+		return specialDescent(head.name, term.items);
+	}
+	return combinationDescent(term.items);
+}
+
+function isValue(term: Term): boolean {
+	return term.kind === 'value';
+}
+
+function specialDescent(
+	keyword: string,
+	items: readonly Term[],
+): Descent | null {
+	if (keyword === 'if') return firstIfNotValue(items, 2);
+	if (keyword === 'and' || keyword === 'or' || keyword === 'begin') {
+		return firstIfNotValue(items, 3);
+	}
+	if (keyword === 'cond') return condDescent(items);
+	if (keyword === 'let') return letDescent(items);
+	return null;
+}
+
+/** Inside the item at index 1 when it is not a value and the form has at least `length` items. */
+function firstIfNotValue(
+	items: readonly Term[],
+	length: number,
+): Descent | null {
+	const first = items[1];
+	if (items.length < length || isValue(first)) {
+		return null;
+	}
+	return { steps: [1], into: first };
+}
+
+function condDescent(items: readonly Term[]): Descent | null {
+	const clause = items[1];
+	if (clause?.kind !== 'form') return null;
+	const test = clause.items[0];
+	if (test === undefined || isValue(test)) return null;
+	if (test.kind === 'name' && test.name === 'else') return null;
+	return { steps: [1, 0], into: test };
+}
+
+function letDescent(items: readonly Term[]): Descent | null {
+	const bindings = items[1];
+	if (bindings?.kind !== 'form') return null;
+	const pairs = bindings.items.flatMap((binding) =>
+		binding.kind === 'form' && binding.items.length === 2 ? [binding] : [],
+	);
+	if (pairs.length !== bindings.items.length) return null;
+	const position = pairs.findIndex((pair) => !isValue(pair.items[1]));
+	const into = pairs[position]?.items[1];
+	return into === undefined ? null : { steps: [1, position, 1], into };
+}
+
+function combinationDescent(items: readonly Term[]): Descent | null {
+	for (const [index, item] of items.entries()) {
+		const skipped =
+			index === 0 ? item.kind === 'name' || isValue(item) : isValue(item);
+		if (!skipped) return { steps: [index], into: item };
+	}
+	return null;
 }

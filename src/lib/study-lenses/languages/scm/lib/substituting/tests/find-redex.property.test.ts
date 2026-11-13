@@ -20,7 +20,7 @@ const operandName = () =>
 
 const operator: Term = { kind: 'name', name: 'f', origin: null };
 
-describe.skip('findRedex — properties', () => {
+describe('findRedex — properties', () => {
 	it('a value at the root is never a redex', () => {
 		fc.assert(
 			fc.property(valueTerm(), (term) => {

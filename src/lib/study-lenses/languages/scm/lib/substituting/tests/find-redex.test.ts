@@ -23,13 +23,13 @@ const form = (...items: Term[]): Term => ({
 });
 
 describe('findRedex', () => {
-	describe.skip('zero — a value', () => {
+	describe('zero — a value', () => {
 		it('a value at the root → null', () => {
 			expect(findRedex(number(5n))).toBeNull();
 		});
 	});
 
-	describe.skip('one — a term that is its own redex', () => {
+	describe('one — a term that is its own redex', () => {
 		it('a name at the root → []', () => {
 			expect(findRedex(name('x'))).toStrictEqual([]);
 		});
@@ -47,7 +47,7 @@ describe('findRedex', () => {
 		});
 	});
 
-	describe.skip('many — applicative order, left to right', () => {
+	describe('many — applicative order, left to right', () => {
 		it('the operator name is never the redex: the first operand is', () => {
 			expect(
 				findRedex(form(name('+'), form(name('*'), number(2n), number(3n)))),
@@ -109,7 +109,7 @@ describe('findRedex', () => {
 		});
 	});
 
-	describe.skip('many — the special forms', () => {
+	describe('many — the special forms', () => {
 		it('if: a predicate to rewrite → inside it', () => {
 			expect(
 				findRedex(form(name('if'), name('p'), name('a'), name('b'))),
@@ -275,7 +275,7 @@ describe('findRedex', () => {
 		});
 	});
 
-	describe.skip('boundaries — empty and misshapen forms', () => {
+	describe('boundaries — empty and misshapen forms', () => {
 		it('the empty form → []', () => {
 			expect(findRedex(form())).toStrictEqual([]);
 		});
@@ -310,6 +310,34 @@ describe('findRedex', () => {
 			).toStrictEqual([]);
 		});
 
+		it('a let with no binding list → []', () => {
+			expect(findRedex(form(name('let')))).toStrictEqual([]);
+		});
+
+		it('a let whose binding has three items → itself, nothing searched', () => {
+			expect(
+				findRedex(
+					form(
+						name('let'),
+						form(form(name('a'), form(name('f'), name('x')), number(1n))),
+						name('a'),
+					),
+				),
+			).toStrictEqual([]);
+		});
+
+		it('a lambda whose parameter list looks like bindings → itself, its items not searched', () => {
+			expect(
+				findRedex(
+					form(
+						name('lambda'),
+						form(form(name('a'), form(name('f'), name('x')))),
+						name('a'),
+					),
+				),
+			).toStrictEqual([]);
+		});
+
 		it('a form ten thousand deep is searched to its bottom', () => {
 			expect(
 				findRedex(
@@ -321,7 +349,7 @@ describe('findRedex', () => {
 		});
 	});
 
-	describe.skip('interfaces — a keyword only counts as the first item', () => {
+	describe('interfaces — a keyword only counts as the first item', () => {
 		it('a keyword name as an operand is its own redex', () => {
 			expect(findRedex(form(name('f'), name('if')))).toStrictEqual([1]);
 		});

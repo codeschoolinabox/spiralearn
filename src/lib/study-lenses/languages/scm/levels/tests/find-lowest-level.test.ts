@@ -7,6 +7,7 @@ import type { ReadSuccess } from '../../lib/reading/types.js';
 import findLowestLevel from '../find-lowest-level.js';
 import LADDER from '../ladder.js';
 import LEVEL_KEYS from '../level-keys.js';
+import makeLevel from '../make-level.js';
 
 function facts(source: string): ReadSuccess {
 	const result = read(source);
@@ -32,6 +33,20 @@ const PROGRAMS = DIRECTORIES.flatMap((directory) =>
 		.filter((file) => file.endsWith('.scm'))
 		.toSorted((left, right) => left.localeCompare(right))
 		.map((file) => [directory, file] as const),
+);
+
+// The corpus again, by level, for the join's check that each level's validate
+// agrees with the lowest level: a program is admitted at its own level and,
+// above L0, refused at the one below.
+const AT_OWN_LEVEL = LEVEL_KEYS.flatMap((key) =>
+	PROGRAMS.filter(([directory]) => directory === key).map(
+		([, file]) => [key, file] as const,
+	),
+);
+const AT_LEVEL_BELOW = LEVEL_KEYS.slice(1).flatMap((key, index) =>
+	PROGRAMS.filter(([directory]) => directory === key).map(
+		([, file]) => [key, file, LEVEL_KEYS[index]] as const,
+	),
 );
 
 // Every named row of the ladder, as a one-demand program: a primitive read
@@ -130,5 +145,30 @@ describe('findLowestLevel', () => {
 				),
 			).toBe(directory);
 		});
+	});
+
+	describe("the corpus — each program is admitted at its directory's level and refused at the one below", () => {
+		it.each(AT_OWN_LEVEL)('%s/%s → admitted at its own level', (key, file) => {
+			expect(
+				makeLevel(key).validate(
+					facts(readFileSync(new URL(`${key}/${file}`, CORPUS), 'utf8')),
+				),
+			).toStrictEqual([]);
+		});
+
+		it.each(AT_LEVEL_BELOW)(
+			'%s/%s → refused at %s, only for what its own level admits',
+			(key, file, below) => {
+				expect(
+					new Set(
+						makeLevel(below)
+							.validate(
+								facts(readFileSync(new URL(`${key}/${file}`, CORPUS), 'utf8')),
+							)
+							.map((violation) => violation.admittingLevel),
+					),
+				).toStrictEqual(new Set([key]));
+			},
+		);
 	});
 });

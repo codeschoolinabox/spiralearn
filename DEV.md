@@ -1457,17 +1457,19 @@ named. Every reviewer opens its report with the tier it ran as, so the drop is
 visible even when no one announced it.
 
 **The line under all of it: you may state anything whose worst case is more
-expense, and never anything whose worst case is fewer gates.** That is why a
-session's model is yours to name and a dial is not — a wrong tier costs money, a
-wrong dial can cost a gate that never fired. Naming a model is therefore a
-resource call, required at a handoff (`.claude/skills/handoff/SKILL.md` step 4)
-and permitted any time. What stays forbidden is the route, not the destination:
-**you never reason from _"this increment is mechanical"_ to a cheaper
-anything**, because that classification is the move
-[AGENTS.md § Execution mechanics](./AGENTS.md#execution-mechanics) forbids,
-whatever it is then used to justify. Reasoning effort is the human's too, and is
-deliberately not covered by any of this — it is not modeled here, and
-[HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules) says why.
+expense, and never anything whose worst case is fewer gates** — but for the
+human's exemption [AGENTS.md § Communication](./AGENTS.md#communication) states.
+That is why a session's model is yours to name and a dial is not — a wrong tier
+costs money, a wrong dial can cost a gate that never fired. Naming a model is
+therefore a resource call, required at a handoff
+(`.claude/skills/handoff/SKILL.md` step 4) and permitted any time. What stays
+forbidden is the route, not the destination: **you never reason from _"this
+increment is mechanical"_ to a cheaper anything**, because that classification
+is the move [AGENTS.md § Execution mechanics](./AGENTS.md#execution-mechanics)
+forbids, whatever it is then used to justify. Reasoning effort is the human's
+too, and is deliberately not covered by any of this — it is not modeled here,
+and [HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules) says
+why.
 
 ## Linting Conventions
 

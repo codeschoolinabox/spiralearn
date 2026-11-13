@@ -773,7 +773,12 @@ Project-specific requirements:
   anything whose worst case is fewer gates.** Full rule — including what a
   downgrade must name, and why "this increment is mechanical" is a banned route
   rather than a banned conclusion:
-  [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
+  [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch). One exemption, the
+  human's: the `governance-audit` skill's report may put dropping or lightening
+  a step's rule to the human as an ask — never a dial's value, a per-review
+  opt-out or `wave` — naming the step's measured catches beside its cost, never
+  recommended on cost alone, nothing changed before the human rules, since the
+  audit exists to find where ceremony costs more than it catches.
 - **Before you propose a guard — a check, a rule, a test row — ask the human's
   two questions: does it use tokens, and does the thing it guards really
   matter?** Tokens: what it costs to write, review and keep, and to run. Matter:
@@ -818,6 +823,6 @@ established — the human's rule.
 ## References
 
 - `.claude/skills/` — the `adversarial-review`, `aran-weaving`, `brainstorm`,
-  `commit`, `conventions`, `fanout`, `handoff`, `lossless-editing`, `one-shot`
-  and `phase-0` skills
+  `commit`, `conventions`, `fanout`, `governance-audit`, `handoff`,
+  `lossless-editing`, `one-shot` and `phase-0` skills
 - `.claude/agents/` — the `reviewer`, `tdd-worker` and `harness-probe` subagents

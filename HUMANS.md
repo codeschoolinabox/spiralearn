@@ -570,8 +570,10 @@ End-state docs keep process out entirely
 **Only you can fire** `/code-review ultra` (a cloud review, billed — whether a
 changeset is worth it is your call) and `/btw` (a side question kept out of the
 context). **You can also run** `/schedule` (cloud agents on committed state),
-`/fewer-permission-prompts` and `/update-config`, and ask the agent for
-`statusline-setup`, an agent type rather than a command. `/security-review`
+`/fewer-permission-prompts`, `/update-config` and `/governance-audit` (an audit
+of how the governance and the harness worked since its last report, or over a
+window you name — [› governance-audit](#governance-audit)), and ask the agent
+for `statusline-setup`, an agent type rather than a command. `/security-review`
 reviews every unpushed commit against `origin/HEAD` — set once with
 `git remote set-head origin main`, which the agent may run, since it writes only
 a local ref — so it adds to a session's security review only when those commits
@@ -864,13 +866,13 @@ does not name as curriculum work, stay with no learner in their path: S4b-R487
 "out of reach is ok for now". An offer's answer is recorded in the session
 plan's ask/answer table and its ruling row
 ([`phase-0` § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)):
-S4b-R498 "Rule all as written (Recommended)". Yours: take the offer or not. Not
-yet ruled: "a learner in its path" tied to that section; its being the one skill
-with no row in `AGENTS.md`'s index (the `phase-0` bullet reaches it, and every
+S4b-R498 "Rule all as written (Recommended)". Yours: take the offer or not. The
+rest stands as written — "a learner in its path" tied to that section; its
+having no row in `AGENTS.md`'s index (the `phase-0` bullet reaches it, and every
 session and spawn would pay for a row); the "After a Phase 0" check that you
 were offered it; the map's two labels; the offer's window closing with the
 asks', when the one-shot starts; whether a taken offer that changes the path
-opens the asks again.
+opens the asks again: S4b-R591 "Rule all as written (Recommended)".
 
 ### one-shot
 
@@ -971,6 +973,36 @@ still open; the old file still read by the checks that read the plans' ledgers
 and SHA lists; the handoff check reading the swap message too; the override read
 as lifting the check after a summarization — never the other tests — by your
 words for one session: S4b-R517 "Rule all as written (Recommended)".
+
+### governance-audit
+
+[The `governance-audit` skill](./.claude/skills/governance-audit/SKILL.md) is
+your audit, run when you ask, of how the governance and the harness actually
+work, because you asked for one: "make a new skill that monitors and reports of
+governance/harness so I can audit from time to time. it should be looking for
+workflow bottlenecks, where there's too much ceremony, where tokens are wasted,
+what kinds of mistakes make it through governance+checks" — built in a session
+of its own: S4b-R577 "Own session after S11m (Recommended)". It reads only what
+sessions already leave — transcripts, plans, git history — and writes a dated
+markdown report under `~/.claude/plans/audits/`, no session logging anything for
+it: S4b-R578 "Human-invoked, markdown file". Its parsing is fixed `jq` recipes,
+reviewed at checklist 6 and each run as written, so two reports measure alike:
+S4b-R588 "Checklist 6, recipes run (Recommended)". A run changes nothing in the
+repository, so it owes no plan mode, Plan-agent pass, worktree or review:
+S4b-R589 "None beyond the skill (Recommended)"; its report stands as the run's
+session plan, your answers in its asks table: S4b-R590 "Report = run's plan
+(Recommended)". Its report may put dropping or lightening a step's rule to you,
+never a dial's value, a per-review opt-out or `wave` — any dial value, its
+default included: S4b-R596 "Never any dial value (Recommended)" — but only as an
+ask you rule on, each naming the step's measured catches beside its cost, never
+recommended on cost alone, and nothing changed before your ruling — your
+exemption to [AGENTS.md § Communication](./AGENTS.md#communication)'s "You may
+never say anything whose worst case is fewer gates", for the audit's report
+only, since the audit exists to find, in your words, "where there's too much
+ceremony": S4b-R579 "Yes, as rulable asks (Recommended)";
+[DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch) points at it too:
+S4b-R587 "Yes, one clause (Recommended)". Yours: running it —
+`/governance-audit`, with a window or none — and ruling each ask.
 
 ### DEV.md and AGENTS.md
 

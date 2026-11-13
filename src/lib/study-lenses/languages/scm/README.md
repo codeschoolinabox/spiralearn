@@ -29,7 +29,7 @@ scm/
   lenses/lib/README.md   the lens shelf's document — empty since the drawings moved to components/
   lenses/components/drawings/  the shared Scheme drawings and their shell — eight drawings, one shell
   embodiments/scm/       the Scheme embodiment module — a program's skim behind the module's mark; no phase after source yet
-  levels/                ○ static levels, one per stage of SICP, each a filter on the learner's source — none written yet
+  levels/                six static levels, one per stage of SICP, each a filter on the learner's source
   evaluators/            ○ one evaluator per semantic model — substitution specified, environment to come; none runs yet
 ```
 
@@ -58,11 +58,13 @@ scm/
   shared React that keeps nine lenses from each painting their own picture: the
   shell and the eight drawings (arcs, boxes, icicle, pairs, rainbow, skyline,
   stack-scrub, tree).
-- `levels/` — ○ the language's static levels, one per stage of SICP, nested so
-  each admits every form the one below it does. A level is a filter on the code
-  the learner wrote: it checks the reader's datums before any expansion and, for
-  a form it refuses, names the level that admits it, where one does. A level
-  carries no events and no machine.
+- [`levels/`](./levels/README.md) — the language's six static levels, one per
+  stage of SICP, nested so each admits every form the one below it does. A level
+  is a filter on the code the learner wrote: it checks the reader's datums
+  before any expansion and, for a form it refuses, names the level that admits
+  it, where one does. A level carries no events and no machine. Every corpus
+  program is checked to be admitted at its directory's level and refused at the
+  one below.
 - [`evaluators/`](./evaluators/README.md) — ○ one evaluator per semantic model —
   SICP's substitution model and its environment model — each running the
   programs its model can describe, whichever level admits them, and each its own

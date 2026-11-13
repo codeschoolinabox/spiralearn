@@ -123,6 +123,7 @@ import path from 'node:path';
 import process from 'node:process';
 import isolateGitEnvironment from './lib/ci-act/isolate-git-environment.mjs';
 import judgeMakeFacts from './lib/worktree/judge-make-facts.mjs';
+import MAKE_LOCK_REASON from './lib/worktree/make-lock-reason.mjs';
 import parseWorktreeArguments from './lib/worktree/parse-worktree-arguments.mjs';
 import planModuleLinks from './lib/worktree/plan-module-links.mjs';
 import escapeText from './lib/shared/escape-text.mjs';
@@ -394,6 +395,8 @@ function makeWorktree(facts, worktreePath, context) {
 			'add',
 			'--quiet',
 			'--no-track',
+			'--lock',
+			`--reason=${MAKE_LOCK_REASON}`,
 			'-b',
 			branch,
 			`.worktrees/${branch}`,

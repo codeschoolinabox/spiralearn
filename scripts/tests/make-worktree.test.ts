@@ -108,9 +108,7 @@ describe('the make command against throwaway repositories', () => {
 			TIMEOUT,
 		);
 
-		// S3 slice (make lock): the worker unskips the four `it.skip` rows of
-		// this file and the make-lock block below
-		it.skip(
+		it(
 			"git makes it: one call, worktree add --quiet --no-track --lock --reason=<the make lock's> -b x .worktrees/x <the base's tip>",
 			() => {
 				const repo = sharedTree();
@@ -523,8 +521,8 @@ describe('the make command against throwaway repositories', () => {
 			TIMEOUT,
 		);
 
-		it.skip(
-			'a post-checkout hook that exits 1 silently → exit 2, the failed call named, the worktree left registered with no folder of links',
+		it(
+			'a post-checkout hook that exits 1 silently → exit 2, the failed call named, the worktree left registered and locked, with no folder of links',
 			() => {
 				const repo = sharedTree();
 				const tip = revParse(repo, 'refs/heads/main');
@@ -568,7 +566,7 @@ describe('the make command against throwaway repositories', () => {
 			TIMEOUT,
 		);
 
-		it.skip(
+		it(
 			'a post-checkout hook writing two lines to stderr, one holding a right-to-left override → its first line as the cause, escaped',
 			() => {
 				const repo = sharedTree();
@@ -585,7 +583,7 @@ describe('the make command against throwaway repositories', () => {
 			TIMEOUT,
 		);
 
-		it.skip(
+		it(
 			'a post-checkout hook writing an empty line, then text, to stderr and exiting 1 → the cause names the exit status, not the text',
 			() => {
 				const repo = sharedTree();
@@ -745,7 +743,7 @@ describe('the make command against throwaway repositories', () => {
 		);
 	});
 
-	describe.skip('the make lock', () => {
+	describe('the make lock', () => {
 		it(
 			'the made worktree holds the make lock: its listing record says locked with the make reason',
 			() => {

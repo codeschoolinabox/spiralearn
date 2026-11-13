@@ -66,7 +66,7 @@ const MARKED: HarnessState = {
 	},
 };
 
-describe.skip('DirectDrawing', () => {
+describe('DirectDrawing', () => {
 	it('draws the chosen drawing with the harness annotations in elements', () => {
 		render(<DirectDrawing state={MARKED} drawing={SPY} />);
 		expect(screen.getByText('shape elements')).toBeTruthy();

@@ -1,8 +1,14 @@
+import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 
+import skim from '../../lib/skimming/skim.js';
+import gatherSourceFacts from '../components/drawings/gather-source-facts.js';
 import type Drawing from '../components/drawings/types/drawing.js';
 
+import makeDrawingProperties from './make-drawing-properties.js';
+import makeOrigin from './make-origin.js';
 import type HarnessState from './types/harness-state.js';
+import type Pointer from './types/pointer.js';
 
 type DirectDrawingProperties = {
 	readonly state: HarnessState;
@@ -32,8 +38,28 @@ type DirectDrawingProperties = {
  * probe itself: the bench renders it inside a probe, so a throw from the skim, the gathering or the drawing shows
  * in this panel alone.
  */
-export default function DirectDrawing(
-	_properties: DirectDrawingProperties,
-): ReactElement {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+export default function DirectDrawing({
+	state,
+	drawing,
+}: DirectDrawingProperties): ReactElement {
+	const [pointer, setPointer] = useState<Pointer>(EMPTY_POINTER);
+	if (!drawing.draws.shapes.includes(state.shape)) {
+		return <p>{`${drawing.label} does not draw the ${state.shape} shape.`}</p>;
+	}
+	if (drawing.draws.needsSource && state.synthetic) {
+		return (
+			<p>{`${drawing.label} needs the source, and the tree is handed without it.`}</p>
+		);
+	}
+	const facts = gatherSourceFacts(
+		makeOrigin(state, skim(state.source)),
+		state.shape,
+		state.mode,
+	);
+	const Render = drawing.render;
+	return (
+		<Render {...makeDrawingProperties(state, facts, pointer, setPointer)} />
+	);
 }
+
+const EMPTY_POINTER: Pointer = { hovered: null, selected: null };

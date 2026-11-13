@@ -1249,20 +1249,22 @@ Each entry catches every error it did not expect and exits 2.
    exist, the shared install's entry names, and whether
    `.claude/settings.local.json` lists the governance exclude — the make facts.
    Remove adds the worktree registered at `.worktrees/<branch>`, read from
-   `git worktree list --porcelain -z` — its branch and whether git has it locked
-   (`lib/worktree/read-registered-worktree.mjs`, pure); whether its folder
-   exists, from the file system; its uncommitted paths, by `git status` run in
-   it where it is registered and its folder exists; and whether the branch is
-   merged into the base — the remove facts. A git call that fails fails closed,
-   exit 2.
+   `git worktree list --porcelain -z` — its branch and the reason git has it
+   locked with, if any (`lib/worktree/read-registered-worktree.mjs`, pure);
+   whether its folder exists, from the file system; its uncommitted paths, by
+   `git status` run in it where it is registered and its folder exists; and
+   whether the branch is merged into the base — the remove facts. A git call
+   that fails fails closed, exit 2.
 3. **Judge** — pure: the facts become every refusal that applies, exit 3, or
    ready with its notices (`lib/worktree/judge-make-facts.mjs`,
    `lib/worktree/judge-remove-facts.mjs`).
 4. **Make** — `git worktree add` of the new branch from the tip read at Inspect,
-   with no upstream; then the link plan, pure
+   with no upstream, locked with the make lock's reason
+   (`lib/worktree/make-lock-reason.mjs`, one way); then the link plan, pure
    (`lib/worktree/plan-module-links.mjs`), and the folder of links it gives.
-   **Remove** — `git worktree remove` of the path, without `--force`. A failure
-   part-way is exit 2.
+   **Remove** — where the worktree holds the make lock (the judge refused any
+   other), `git worktree unlock` of the path; then `git worktree remove` of the
+   path, without `--force`. A failure part-way is exit 2.
 5. **Report** — made, with the path, the branch, the base, its tip and any
    notice; or removed, with the path and the branch left; exit 0.
 
@@ -1276,13 +1278,17 @@ flowchart TD
     F -->|a git call failed| X2[could not run, exit 2]
     F -->|judge, pure| J{judgement}
     J -->|refusals| X3
-    J -->|make: ready; git worktree add from the tip| W[agent worktree, no links]
+    J -->|make: ready; git worktree add from the tip, make lock| W[locked agent worktree, no links]
     W -->|the shared install's names, plan, pure| P[link plan: linked, copied, left out]
     P -->|links made| L[agent worktree with its folder of links]
-    J -->|remove: ready; git worktree remove, no --force| G[registration and folder gone, branch left]
+    J -->|remove: ready, make lock; git worktree unlock| U[unlocked agent worktree]
+    J -->|remove: ready, unlocked; git worktree remove, no --force| G[registration and folder gone, branch left]
+    U -->|git worktree remove, no --force| G
     J -.->|git worktree add failed| X2
     P -.->|a link failed| X2
     J -.->|git refused the removal| X2
+    J -.->|git refused the unlock: still locked| X2
+    U -.->|git refused the removal: left unlocked| X2
     L -->|report| Y[made: path, branch, base, tip, notices, exit 0]
     G -->|report| Z[removed: path, branch left, exit 0]
 ```
@@ -1310,7 +1316,10 @@ path only.
   lines: escaped as every line is, and the path single-quoted for a POSIX shell.
 - Exit codes keep the house split: 2 could not run or stopped part-way, 3
   refused; set, never forced, so output drains.
-- Synchronous; no signal handlers, lock or time limit — stated limits.
+- Synchronous; no signal handlers, no lock of its own around a run, no time
+  limit — stated limits.
+- The only lock either entry writes or lifts is the make lock, its reason one
+  constant shared by make and the remove judge.
 
 ### Out of scope
 

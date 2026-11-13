@@ -31,7 +31,7 @@
  *     message, which git may translate, is never read).
  *   - `baseRef` — `git symbolic-ref -q HEAD`: exit 0 → its first line; exit 1
  *     → `null` (detached).
- *   - `isRegistered`, `worktreeBranchRef`, `isLocked` —
+ *   - `isRegistered`, `worktreeBranchRef`, `lockReason` —
  *     `readRegisteredWorktree(<stdout>, topLevel, branch)` of
  *     `git worktree list --porcelain -z`.
  *   - `folderExists` — the file system's own entry at `<path>`, read without

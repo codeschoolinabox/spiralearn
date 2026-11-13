@@ -4,7 +4,7 @@
  * argument and changes nothing.
  *
  * The facts co-vary as Inspect reads them: where `isRegistered` is `false`,
- * `worktreeBranchRef` is `null`, `isLocked` is `false` and `uncleanPaths` is
+ * `worktreeBranchRef` is `null`, `lockReason` is `null` and `uncleanPaths` is
  * empty; where `folderExists` is `false`, `uncleanPaths` is empty (`git
  * status` runs only where a worktree is registered and its folder exists);
  * where `baseRef` is `null`, `isMerged` is `null` too.
@@ -18,7 +18,7 @@
  * 4. `not-a-worktree` — `worktreeBranchRef` is not exactly
  *    `refs/heads/<branch>`: none is registered at `.worktrees/<branch>`, or
  *    the one there is detached or on another branch.
- * 5. `locked` — `isLocked` is `true`.
+ * 5. `locked` — `lockReason` is not `null`: git has the worktree locked.
  * 6. `unclean` — `uncleanPaths` is not empty.
  * 7. `not-merged` — `isMerged` is not `true`: `false`, the branch adds commits
  *    the base lacks; `null`, it could not be read — and is never taken for
@@ -86,7 +86,7 @@ export default function judgeRemoveFacts(facts) {
 			fix: "name the agent worktree by the branch the make command printed; the oracle's worktree line lists them",
 		});
 	}
-	if (facts.isLocked) {
+	if (facts.lockReason !== null) {
 		refusals.push({
 			kind: 'locked',
 			failure: `git has the worktree at ${path} locked`,

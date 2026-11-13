@@ -977,32 +977,26 @@ words for one session: S4b-R517 "Rule all as written (Recommended)".
 ### governance-audit
 
 [The `governance-audit` skill](./.claude/skills/governance-audit/SKILL.md) is
-your audit, run when you ask, of how the governance and the harness actually
-work, because you asked for one: "make a new skill that monitors and reports of
-governance/harness so I can audit from time to time. it should be looking for
-workflow bottlenecks, where there's too much ceremony, where tokens are wasted,
-what kinds of mistakes make it through governance+checks" — built in a session
-of its own: S4b-R577 "Own session after S11m (Recommended)". It reads only what
-sessions already leave — transcripts, plans, git history — and writes a dated
-markdown report under `~/.claude/plans/audits/`, no session logging anything for
-it: S4b-R578 "Human-invoked, markdown file". Its parsing is fixed `jq` recipes,
-reviewed at checklist 6 and each run as written, so two reports measure alike:
-S4b-R588 "Checklist 6, recipes run (Recommended)". A run changes nothing in the
-repository, so it owes no plan mode, Plan-agent pass, worktree or review:
-S4b-R589 "None beyond the skill (Recommended)"; its report stands as the run's
-session plan, your answers in its asks table: S4b-R590 "Report = run's plan
-(Recommended)". Its report may put dropping or lightening a step's rule to you,
-never a dial's value, a per-review opt-out or `wave` — any dial value, its
-default included: S4b-R596 "Never any dial value (Recommended)" — but only as an
-ask you rule on, each naming the step's measured catches beside its cost, never
-recommended on cost alone, and nothing changed before your ruling — your
-exemption to [AGENTS.md § Communication](./AGENTS.md#communication)'s "You may
-never say anything whose worst case is fewer gates", for the audit's report
-only, since the audit exists to find, in your words, "where there's too much
+your audit of how the governance and the harness actually work, run only when
+you ask — in your words, "make a new skill that monitors and reports of
+governance/harness so I can audit from time to time" — built in a session of its
+own: S4b-R577 "Own session after S11m (Recommended)". It reads what sessions
+already leave and writes a dated report under `~/.claude/plans/audits/`, nothing
+logged for it: S4b-R578 "Human-invoked, markdown file"; its fixed `jq` recipes
+are reviewed at checklist 6, each run as written: S4b-R588 "Checklist 6, recipes
+run (Recommended)"; a run owes no plan mode, Plan-agent pass, worktree or
+review: S4b-R589 "None beyond the skill (Recommended)"; the report is the run's
+session plan, your answers in it: S4b-R590 "Report = run's plan (Recommended)".
+It may ask you to drop or lighten a step's rule — never a dial's value, its
+default included (S4b-R596 "Never any dial value (Recommended)"), a per-review
+opt-out or `wave` — naming the step's measured catches beside its cost, never on
+cost alone: your exemption to
+[AGENTS.md § Communication](./AGENTS.md#communication), for the report only,
+since the audit exists to find, in your words, "where there's too much
 ceremony": S4b-R579 "Yes, as rulable asks (Recommended)";
-[DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch) points at it too:
-S4b-R587 "Yes, one clause (Recommended)". Yours: running it —
-`/governance-audit`, with a window or none — and ruling each ask.
+[DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch) points at it:
+S4b-R587 "Yes, one clause (Recommended)". Yours: `/governance-audit`, with a
+window or none, and ruling its asks.
 
 ### DEV.md and AGENTS.md
 

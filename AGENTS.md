@@ -384,7 +384,8 @@ make printed; its successor runs no make and inherits the merge and the cleanup.
   `git rev-parse 'refs/heads/<own>'`, so the human can restore it with
   `git branch <own> <sha>`, and paste
   `git -C '<wt>' --no-optional-locks status --porcelain --untracked-files=all`,
-  whose paths the removal deletes beyond recovery; then, from the shared tree,
+  whose paths, with the worktree's ignored files, the removal deletes beyond
+  recovery; then, from the shared tree,
   `git worktree remove [--force] .worktrees/<own>` and `git branch -D <own>`.
   **One's own** worktree and branch are the ones make printed for this session,
   or its handoff names — never one found, or one with a similar name

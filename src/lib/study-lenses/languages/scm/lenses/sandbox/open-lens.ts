@@ -1,4 +1,7 @@
-import type { EmbodimentModule } from '../../../../contracts/embodiments/types.js';
+import type {
+	EmbodimentModule,
+	ResolvedSnippet,
+} from '../../../../contracts/embodiments/types.js';
 import type { GenericLens } from '../../../../contracts/lenses/types.js';
 
 import type LensOpening from './types/lens-opening.js';
@@ -29,9 +32,35 @@ import type LensOpening from './types/lens-opening.js';
  * receives facts with no expansion.
  */
 export default function openLens(
-	_lens: GenericLens,
-	_embodimentModule: EmbodimentModule,
-	_source: string,
+	lens: GenericLens,
+	embodimentModule: EmbodimentModule,
+	source: string,
 ): LensOpening {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	const snippet: ResolvedSnippet = Object.freeze({
+		source,
+		lang: 'scm',
+		goal: undefined,
+	});
+	if (!embodimentModule.applicability(snippet)) {
+		return { kind: 'refused', reason: 'module' };
+	}
+	const built = embodimentModule.build(snippet);
+	if (isPromiseLike(built)) {
+		return { kind: 'async' };
+	}
+	if (!lens.applicability(snippet, built)) {
+		return { kind: 'refused', reason: 'lens' };
+	}
+	return {
+		kind: 'open',
+		properties: { snippet, embodiment: built, config: lens.config?.() ?? {} },
+	};
+}
+
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		typeof (value as { readonly then?: unknown }).then === 'function'
+	);
 }

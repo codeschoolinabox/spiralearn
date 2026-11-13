@@ -40,7 +40,7 @@ function fakeLens(overrides: Partial<GenericLens> = {}): GenericLens {
 	};
 }
 
-describe.skip('openLens', () => {
+describe('openLens', () => {
 	it('refuses for the module, building nothing, where the module does not serve the program', () => {
 		const build = vi.fn(() => EMBODIMENT);
 		const opening = openLens(

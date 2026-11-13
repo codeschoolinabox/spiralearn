@@ -132,17 +132,19 @@ encouragement. They cannot be overridden by momentum.
     cold-start), spawn a fresh subagent with NO session context, give it the
     RESUMPTION POINT plus the launch/handoff prompt, and have it report whether
     it could orient and execute the next step and exactly where it would
-    stumble. Apply its must-fix findings before the handoff is final. The author
-    holds all the context the next agent lacks and is therefore structurally
-    blind to their own gaps — this is the same bias-correction the reviews apply
-    to code. **This step is routinely skipped — writing the handoff feels like
-    finishing, so the validation never runs. Do not skip it.** Only the human
-    waives it. (Full protocol:
+    stumble. It is one round, the human's rule: apply its must-fix findings
+    before the handoff is final, record its MINORs in the plan, and re-validate
+    nothing. The author holds all the context the next agent lacks and is
+    therefore structurally blind to their own gaps — this is the same
+    bias-correction the reviews apply to code. **This step is routinely skipped
+    — writing the handoff feels like finishing, so the validation never runs. Do
+    not skip it.** Only the human waives it. (Full protocol:
     [the `handoff` skill § 3](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory).)
-13. **Every repo-state claim in writing carries its source, except in commit
-    bodies and chat** — a statement about what a file says, what a command
-    outputs, what was ruled, or what a subagent found is never made bare. It
-    carries `[measured: <command run this session>]`,
+13. **Every repo-state claim in a plan, a handoff or a review report carries its
+    source** — the human's scope; a module's docs, the governance documents, a
+    commit body and chat owe no tags — a statement about what a file says, what
+    a command outputs, what was ruled, or what a subagent found is never made
+    bare. It carries `[measured: <command run this session>]`,
     `[read: <file> § <heading> — "<quoted words>"]`, or
     `[relayed: <who said it>]`. **This fires regardless of felt certainty** — it
     exists for the confident repetition of something read once, relayed, or
@@ -213,10 +215,15 @@ checks it runs and the review it gets:
   fresh, with the checklists its change owes
   ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
   a config-only commit gets this review alone.
-- **Edit docs, governance or prose.** Read first:
-  [the `lossless-editing` skill § Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary).
-  Checks: prettier, markdownlint and `check:governance -- --packet` (the
-  pre-review sweep), and `test:hooks` and `typecheck:scripts` where they apply
+- **Edit docs, governance or prose.** Keep the document current and true; read
+  first
+  [the `lossless-editing` skill § Scope](./.claude/skills/lossless-editing/SKILL.md#scope),
+  and
+  [its § Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary)
+  only where the change is in its scope — a section re-drafted rather than
+  edited sentence by sentence. Checks: prettier, markdownlint and
+  `check:governance -- --packet` (the pre-review sweep), and `test:hooks` and
+  `typecheck:scripts` where they apply
   ([checklist 6](./.claude/skills/adversarial-review/checklists.md#6-docs-and-governance));
   `check:security-trigger`. Review: checklist 6, fresh, with the checklists its
   change owes.
@@ -330,7 +337,10 @@ stated limits of scripts/README.md § Agent worktrees give — an agent edits on
 only on the human's instruction in the current conversation, as anywhere
 ([§ Orchestrated delegation](#orchestrated-delegation), the governance surface).
 A handoff written mid-branch names `<wt>`, the branch, the base and the base tip
-make printed; its successor runs no make and inherits the merge and the cleanup.
+make printed; its successor runs no make and inherits the merge and the cleanup
+— one started with the app's `start_session` gets `use_worktree: false`, so the
+app makes no second worktree, and a brief naming `<wt>`
+([the `handoff` skill § 4](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)).
 
 **Merging and cleanup** — the session's, for its own branch, in this order:
 

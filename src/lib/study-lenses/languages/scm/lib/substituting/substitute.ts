@@ -1,3 +1,4 @@
+import type FormTerm from './types/form-term.js';
 import type SubstitutionValue from './types/substitution-value.js';
 import type Term from './types/term.js';
 
@@ -34,8 +35,8 @@ import type Term from './types/term.js';
  *     enclosing body's defined names); `(define name e)`: the name is left as
  *     it is and `e` substituted as the body's other forms are.
  *   - a `lambda`, `let` or `define` too short or misshapen for its rule — a
- *     named `let`, or any form only structural conversion makes — is
- *     substituted as any other form.
+ *     hand-built form to-term never makes (a named `let`, a form headed by
+ *     `when`) — is substituted as any other form.
  *   - a form of no items is unchanged.
  *   - any other form — a combination, `if`, `cond`, `and`, `or`, `begin`,
  *     `set!`, `delay`, `cons-stream`, and a form the machine has no rule for —
@@ -54,12 +55,218 @@ import type Term from './types/term.js';
  * object; a form in which something is is a new form with the same `origin`,
  * its unchanged items the same objects. The terms given are never changed.
  *
- * The walk keeps its own stack: a body nested ten thousand forms deep is
- * substituted without growing the JavaScript stack.
+ * The new terms and arrays it builds are frozen (shallowly: the terms and
+ * values given are shared, never frozen). The walk keeps its own stack: a body
+ * nested ten thousand forms deep is substituted without growing the JavaScript
+ * stack.
  */
 export default function substitute(
-	_body: readonly Term[],
-	_bindings: Readonly<Record<string, SubstitutionValue>>,
+	body: readonly Term[],
+	bindings: Readonly<Record<string, SubstitutionValue>>,
 ): readonly Term[] {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	// How many enclosing binders currently shadow each name; entered and left
+	// with the frame that adds them, so the walk is linear in the body's size.
+	const shadowed = new Map<string, number>();
+	const rootAdd = definedNames(body);
+	/* eslint-disable functional/immutable-data -- the walk's own stack, result lists and shadow counts, each filled once: copying them per step would make it quadratic */
+	enter(shadowed, rootAdd);
+	const rootJobs = body.map((term) => sub(term));
+	const stack: Frame[] = [
+		{ form: null, jobs: rootJobs, results: [], added: rootAdd },
+	];
+	for (;;) {
+		const frame = stack.at(-1) as Frame;
+		const job = frame.jobs[frame.results.length];
+		if (job === undefined) {
+			stack.pop();
+			leave(shadowed, frame.added);
+			if (frame.form === null) return Object.freeze(frame.results);
+			const rebuilt = rebuild(frame.form, frame.results);
+			(stack.at(-1) as Frame).results.push(rebuilt);
+		} else if (job.keep === true) {
+			frame.results.push(job.term);
+		} else if (job.term.kind === 'form') {
+			enter(shadowed, job.add);
+			stack.push({
+				form: job.term,
+				jobs: plan(job.term, job.mode),
+				results: [],
+				added: job.add,
+			});
+		} else {
+			enter(shadowed, job.add);
+			frame.results.push(leaf(job.term));
+			leave(shadowed, job.add);
+		}
+	}
+	/* eslint-enable functional/immutable-data -- the mutation exemption ends with the walk */
+
+	function leaf(term: Term): Term {
+		if (term.kind !== 'name') return term;
+		const { name, origin } = term;
+		if (
+			(shadowed.get(name) ?? 0) > 0 ||
+			KEYWORDS.has(name) ||
+			!Object.hasOwn(bindings, name)
+		) {
+			return term;
+		}
+		return Object.freeze({ kind: 'value', value: bindings[name], origin });
+	}
+}
+
+// WHY a copy of the reserved list in to-term.ts § Keywords: a program cannot
+// bind one, so this matters only for hand-built bindings; importing it would
+// couple the two functions' files.
+const KEYWORDS: ReadonlySet<string> = new Set([
+	'define',
+	'lambda',
+	'if',
+	'cond',
+	'else',
+	'and',
+	'or',
+	'let',
+	'begin',
+	'quote',
+	'set!',
+	'delay',
+	'cons-stream',
+]);
+
+/** How a form's children are treated: by its rules (no mode), as a `let`'s binding list, or as one binding. */
+type Mode = 'bindings' | 'binding' | undefined;
+
+/** A child to substitute with `add` shadowing it, or, with `keep`, to keep. */
+type Job = {
+	readonly term: Term;
+	readonly keep?: boolean;
+	readonly add?: readonly string[] | undefined;
+	readonly mode?: Mode;
+};
+
+type Frame = {
+	readonly form: FormTerm | null;
+	readonly jobs: readonly Job[];
+	readonly results: Term[];
+	readonly added?: readonly string[] | undefined;
+};
+
+function keep(term: Term): Job {
+	return { term, keep: true };
+}
+
+function sub(term: Term, add?: readonly string[], mode?: Mode): Job {
+	return { term, add, mode };
+}
+
+/** Counts each of `names` as shadowed. */
+function enter(shadowed: Map<string, number>, names?: readonly string[]): void {
+	for (const name of names ?? [])
+		// eslint-disable-next-line functional/immutable-data -- the walk's own count map, written once per binder entered
+		shadowed.set(name, (shadowed.get(name) ?? 0) + 1);
+}
+
+/** Stops counting `names` as shadowed. */
+function leave(shadowed: Map<string, number>, names?: readonly string[]): void {
+	for (const name of names ?? [])
+		// eslint-disable-next-line functional/immutable-data -- the walk's own count map, written once per binder left
+		shadowed.set(name, (shadowed.get(name) as number) - 1);
+}
+
+function nameOf(term: Term | undefined): string | null {
+	return term?.kind === 'name' ? term.name : null;
+}
+
+function isHead(form: FormTerm, keyword: string): boolean {
+	return nameOf(form.items[0]) === keyword;
+}
+
+/** The name a body's `define` defines, or null when the term is not a well-shaped one. */
+function defineName(term: Term): string | null {
+	if (term.kind !== 'form' || !isHead(term, 'define') || term.items.length < 3)
+		return null;
+	const target = term.items[1];
+	if (target.kind === 'name') return target.name;
+	return target.kind === 'form' ? nameOf(target.items[0]) : null;
+}
+
+function definedNames(body: readonly Term[]): string[] {
+	return body.flatMap((term) => defineName(term) ?? []);
+}
+
+function parameterNames(items: readonly Term[]): string[] {
+	return items.flatMap((item) => nameOf(item) ?? []);
+}
+
+/** The names a `let`'s binding list binds, or null when any binding is not a form of a name and one expression. */
+function bindingNames(pairs: readonly Term[]): string[] | null {
+	const names = pairs.flatMap((pair) =>
+		pair.kind === 'form' && pair.items.length === 2
+			? parameterNames(pair.items.slice(0, 1))
+			: [],
+	);
+	return names.length === pairs.length ? names : null;
+}
+
+/** What a body's children are shadowed by: the binder's names and the body's own definitions. */
+function bodyAdd(names: readonly string[], body: readonly Term[]): string[] {
+	return [...names, ...definedNames(body)];
+}
+
+/** The children of a form, and what each is substituted with. */
+function plan(form: FormTerm, mode?: Mode): readonly Job[] {
+	const { items } = form;
+	if (mode === 'binding')
+		return items.map((item, index) => (index === 0 ? keep(item) : sub(item)));
+	if (mode === 'bindings')
+		return items.map((item) => sub(item, undefined, 'binding'));
+
+	const header = items[1];
+	const head = nameOf(items[0]);
+	if (head === 'lambda' && items.length >= 3 && header.kind === 'form') {
+		const rest = items.slice(2);
+		const add = bodyAdd(parameterNames(header.items), rest);
+		return [
+			keep(items[0]),
+			keep(header),
+			...rest.map((item) => sub(item, add)),
+		];
+	}
+	const names =
+		items.length >= 3 && header.kind === 'form'
+			? bindingNames(header.items)
+			: null;
+	if (head === 'let' && names !== null) {
+		const add = bodyAdd(names, items.slice(2));
+		return [
+			keep(items[0]),
+			sub(header, undefined, 'bindings'),
+			...items.slice(2).map((item) => sub(item, add)),
+		];
+	}
+	if (defineName(form) !== null) {
+		const rest = items.slice(2);
+		if (header.kind === 'form') {
+			const add = bodyAdd(parameterNames(header.items.slice(1)), rest);
+			return [
+				keep(items[0]),
+				keep(header),
+				...rest.map((item) => sub(item, add)),
+			];
+		}
+		return [keep(items[0]), keep(header), ...rest.map((item) => sub(item))];
+	}
+	return items.map((item) => sub(item));
+}
+
+/** The form itself when no child changed, else a new frozen form with the same origin. */
+function rebuild(form: FormTerm, results: Term[]): Term {
+	return results.every((result, index) => result === form.items[index])
+		? form
+		: Object.freeze({
+				kind: 'form',
+				items: Object.freeze(results),
+				origin: form.origin,
+			});
 }

@@ -48,7 +48,7 @@ const namesIn = (terms: readonly Term[]): string[] => {
 	return found;
 };
 
-describe.skip('substitute — properties', () => {
+describe('substitute — properties', () => {
 	it('a lambda whose parameters are every bound name comes back as the same object', () => {
 		fc.assert(
 			fc.property(combination, bindings, (inner, bound) => {

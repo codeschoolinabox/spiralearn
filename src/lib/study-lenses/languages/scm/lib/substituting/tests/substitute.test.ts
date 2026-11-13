@@ -33,7 +33,7 @@ const bind = (
 	);
 
 describe('substitute', () => {
-	describe.skip('zero — nothing to replace', () => {
+	describe('zero — nothing to replace', () => {
 		it('an empty body → an empty body', () => {
 			expect(substitute([], bind({ x: ex(1) }))).toStrictEqual([]);
 		});
@@ -52,7 +52,7 @@ describe('substitute', () => {
 		});
 	});
 
-	describe.skip('one — a bound name', () => {
+	describe('one — a bound name', () => {
 		it("x → a value term holding the bound value, at the name's origin", () => {
 			const five = ex(5);
 			const [result] = substitute([nm('x', '$.0.1.1.0')], bind({ x: five }));
@@ -99,13 +99,46 @@ describe('substitute', () => {
 		});
 	});
 
-	describe.skip('many — binders and scope', () => {
+	describe('many — binders and scope', () => {
 		it("a lambda's parameters are left, its body substituted without them", () => {
 			// (lambda (x) (+ x y)) with x=1, y=2 → (lambda (x) (+ x 2))
 			const body = [f(nm('lambda'), f(nm('x')), f(nm('+'), nm('x'), nm('y')))];
 			const [result] = substitute(body, bind({ x: ex(1), y: ex(2) }));
 			expect(result).toStrictEqual(
 				f(nm('lambda'), f(nm('x')), f(nm('+'), nm('x'), valueTerm(ex(2)))),
+			);
+		});
+
+		it('leaving an inner binder of a name keeps the outer one in force', () => {
+			// (lambda (x) ((lambda (x) x) x)) with x bound: nothing replaced
+			const body = [
+				f(
+					nm('lambda'),
+					f(nm('x')),
+					f(f(nm('lambda'), f(nm('x')), nm('x')), nm('x')),
+				),
+			];
+			expect(substitute(body, bind({ x: ex(1) }))[0]).toBe(body[0]);
+		});
+
+		it("a procedure define's own name is not one of its parameters", () => {
+			// (if c (define (g) (g)) 1), not a body define: the inner (g) is replaced
+			const body = [
+				f(
+					nm('if'),
+					nm('c'),
+					f(nm('define'), f(nm('g')), f(nm('g'))),
+					valueTerm(ex(1)),
+				),
+			];
+			const [result] = substitute(body, bind({ g: ex(7) }));
+			expect(result).toStrictEqual(
+				f(
+					nm('if'),
+					nm('c'),
+					f(nm('define'), f(nm('g')), f(valueTerm(ex(7)))),
+					valueTerm(ex(1)),
+				),
 			);
 		});
 
@@ -237,6 +270,63 @@ describe('substitute', () => {
 			]);
 		});
 
+		it('a define whose target is neither a name nor a header is substituted as any other form', () => {
+			const body = [f(nm('define'), valueTerm(ex(5)), nm('x'))];
+			expect(substitute(body, bind({ x: ex(1) }))).toStrictEqual([
+				f(nm('define'), valueTerm(ex(5)), valueTerm(ex(1))),
+			]);
+		});
+
+		it('a lambda or let with no body is substituted as any other form', () => {
+			const body = [
+				f(nm('lambda'), f(nm('x'))),
+				f(nm('let'), f(f(nm('x'), nm('x')))),
+			];
+			const one = valueTerm(ex(1));
+			expect(substitute(body, bind({ x: ex(1) }))).toStrictEqual([
+				f(nm('lambda'), f(one)),
+				f(nm('let'), f(f(one, one))),
+			]);
+		});
+
+		it('a bare (lambda), (let) or (define) does not throw and is unchanged', () => {
+			const body = [f(nm('lambda')), f(nm('let')), f(nm('define'))];
+			const result = substitute(body, bind({ x: ex(1) }));
+			expect(result[0]).toBe(body[0]);
+			expect(result[1]).toBe(body[1]);
+			expect(result[2]).toBe(body[2]);
+		});
+
+		it.each([
+			['a binding of one item', f(f(nm('x')))],
+			['a binding of three items', f(f(nm('x'), nm('x'), nm('x')))],
+			['a binding led by a form', f(f(f(nm('x')), nm('x')))],
+			['a binding that is not a form', f(nm('x'))],
+			['one good binding and one bad', f(f(nm('x'), nm('x')), nm('x'))],
+		])('a let with %s is substituted as any other form', (_label, bindings) => {
+			const body = [f(nm('let'), bindings, nm('x'))];
+			const [result] = substitute(body, bind({ x: ex(1) }));
+			expect(result?.kind === 'form' && result.items[2]).toStrictEqual(
+				valueTerm(ex(1)),
+			);
+		});
+
+		it('a let binding led by a form is substituted whole, its first item included', () => {
+			const body = [f(nm('let'), f(f(f(nm('x')), nm('x'))), nm('x'))];
+			const one = valueTerm(ex(1));
+			expect(substitute(body, bind({ x: ex(1) }))).toStrictEqual([
+				f(nm('let'), f(f(f(one), one)), one),
+			]);
+		});
+
+		it('a combination shaped like a let is substituted whole', () => {
+			const body = [f(nm('g'), f(f(nm('x'), nm('x'))), nm('x'))];
+			const one = valueTerm(ex(1));
+			expect(substitute(body, bind({ x: ex(1) }))).toStrictEqual([
+				f(nm('g'), f(f(one, one)), one),
+			]);
+		});
+
 		it('a form of no items is unchanged', () => {
 			const empty = f();
 			expect(substitute([empty], bind({ x: ex(1) }))[0]).toBe(empty);
@@ -308,6 +398,54 @@ describe('substitute', () => {
 			expect(substitute([term], bind({ x: ex(1) }))[0]).toBe(term);
 		});
 
+		it('every reserved keyword is never replaced, even if bound', () => {
+			const keywords = [
+				'define',
+				'lambda',
+				'if',
+				'cond',
+				'else',
+				'and',
+				'or',
+				'let',
+				'begin',
+				'quote',
+				'set!',
+				'delay',
+				'cons-stream',
+			];
+			const body = keywords.map((name) => nm(name));
+			const bound = bind(
+				Object.fromEntries(keywords.map((name) => [name, ex(9)])),
+			);
+			const result = substitute(body, bound);
+			for (const [index, term] of body.entries())
+				expect(result[index]).toBe(term);
+		});
+
+		it('only name terms are replaced, a value or quotation untouched whatever the bindings hold', () => {
+			const quotation: Term = {
+				kind: 'quotation',
+				datum: { k: 'symbol', l: 'undefined' },
+				origin: null,
+			};
+			const value = valueTerm(ex(0));
+			const body = [
+				quotation,
+				value,
+				f(nm('lambda'), f(valueTerm(ex(0))), nm('undefined')),
+			];
+			const [first, second, third] = substitute(
+				body,
+				bind({ undefined: ex(1) }),
+			);
+			expect(first).toBe(quotation);
+			expect(second).toBe(value);
+			expect(third).toStrictEqual(
+				f(nm('lambda'), f(valueTerm(ex(0))), valueTerm(ex(1))),
+			);
+		});
+
 		it('a keyword is never replaced, even if bound', () => {
 			const body = [f(nm('if'), nm('x'), valueTerm(ex(1)), valueTerm(ex(2)))];
 			const [result] = substitute(body, bind({ if: ex(9), x: ex(1) }));
@@ -317,7 +455,7 @@ describe('substitute', () => {
 		});
 	});
 
-	describe.skip('boundaries — depth and size', () => {
+	describe('boundaries — depth and size', () => {
 		it('a body nested ten thousand forms deep is substituted', () => {
 			let term: Term = nm('x');
 			for (let depth = 0; depth < 10_000; depth += 1) term = f(nm('f'), term);
@@ -350,6 +488,20 @@ describe('substitute', () => {
 			expect(result).toStrictEqual(valueTerm(ex(1)));
 		});
 
+		it('ten thousand nested lambdas binding distinct names are substituted in linear time', () => {
+			// WHY 1000 ms: measured at 10k, 12 ms linear against 2746 ms when the scope was copied per binder
+			let term: Term = nm('x');
+			for (let depth = 0; depth < 10_000; depth += 1) {
+				term = f(nm('lambda'), f(nm(`p${depth}`)), term);
+			}
+			let [result] = substitute([term], bind({ x: ex(1) }));
+			for (let depth = 0; depth < 10_000; depth += 1) {
+				if (result?.kind !== 'form') throw new Error(`depth ${depth}`);
+				result = result.items[2];
+			}
+			expect(result).toStrictEqual(valueTerm(ex(1)));
+		}, 1000);
+
 		it('a form of ten thousand items is substituted', () => {
 			const body = [
 				f(nm('f'), ...Array.from({ length: 10_000 }, () => nm('x'))),
@@ -361,7 +513,26 @@ describe('substitute', () => {
 		});
 	});
 
-	describe.skip('interface — sharing and purity', () => {
+	describe('interface — sharing and purity', () => {
+		it('the terms and arrays it builds are frozen, the terms given are not', () => {
+			const unchanged = f(nm('g'));
+			const name = nm('x');
+			const form = f(nm('h'), unchanged, name);
+			const result = substitute([form], bind({ x: ex(1) }));
+			const [changed] = result;
+			expect(Object.isFrozen(result)).toBe(true);
+			expect(Object.isFrozen(changed)).toBe(true);
+			expect(changed?.kind === 'form' && Object.isFrozen(changed.items)).toBe(
+				true,
+			);
+			expect(
+				changed?.kind === 'form' && Object.isFrozen(changed.items[2]),
+			).toBe(true);
+			expect(Object.isFrozen(form)).toBe(false);
+			expect(Object.isFrozen(unchanged)).toBe(false);
+			expect(Object.isFrozen(name)).toBe(false);
+		});
+
 		it('a changed form keeps its origin and shares its unchanged items', () => {
 			const unchanged = f(nm('g'), nm('y'));
 			const form: Term = {

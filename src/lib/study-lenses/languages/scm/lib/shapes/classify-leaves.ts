@@ -29,10 +29,10 @@ import type LeavesByPath from './types/leaves-by-path.js';
  * this module may not do. If the reader ever publishes kinds on its public
  * surface, this function becomes a lookup and the pass disappears.
  *
- * ⚠ It reaches into `lib/scheming/lib/lexing/`, a sub-tier that documents itself
- * as closed to outsiders and that no linter protects. It does so under the
- * human's exemption, recorded in the sub-tier's README with its reason and its
- * cost.
+ * It imports `../lib/lexing/scan.js` as a member of `languages/scm/lib/`
+ * importing down into the shelf's sub-tier, which needs no exemption; the
+ * sub-tier's README records why the import was first granted and what it
+ * costs.
  *
  * TWO CHANNELS, not one union. The lexer's kind passes through untouched;
  * `special` is a separate, position-sensitive editorial flag, so a leaf can be

@@ -502,13 +502,16 @@ would be adding a rule rather than restoring one.
 ## Design commitments
 
 - **`scan` freezes nothing, and that is a published obligation.** No token
-  record reaches any consumer's result — but the objects `scan` returns do:
-  every span it measured and every failure it recorded travel **by reference**
-  into a consumer's projections. Every span and failure `scan` returns is
-  **owned and frozen by the caller that made that call**. Correspondingly,
-  **nothing here may pool a span or a position, or adjust either after measuring
-  it** — a consumer may build new span objects around these position objects, so
-  a pooled position survives a correct span rule.
+  record reaches any member's result, but one consumer outside the shelf
+  publishes them: the embodiment module carries `scan`'s tokens in its facts
+  ([`../README.md`](../README.md) § One consumer outside this region, by
+  ruling), and freezes them itself. And the objects `scan` returns do reach
+  every consumer: every span it measured and every failure it recorded travel
+  **by reference** into a consumer's projections. Every span and failure `scan`
+  returns is **owned and frozen by the caller that made that call**.
+  Correspondingly, **nothing here may pool a span or a position, or adjust
+  either after measuring it** — a consumer may build new span objects around
+  these position objects, so a pooled position survives a correct span rule.
 
   **Stated per call, not as a shared object.** `read` and `skim` each take a
   `string` and each call `scan` themselves, so two calls produce two disjoint

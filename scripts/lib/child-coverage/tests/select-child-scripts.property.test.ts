@@ -46,7 +46,7 @@ function dumpsArbitrary() {
 	);
 }
 
-describe.skip('selectChildScripts', () => {
+describe('selectChildScripts', () => {
 	it('every kept entry is one of the entries given', () => {
 		fc.assert(
 			fc.property(

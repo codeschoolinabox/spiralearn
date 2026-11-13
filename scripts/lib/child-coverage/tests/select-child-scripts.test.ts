@@ -49,7 +49,7 @@ function never() {
 	return false;
 }
 
-describe.skip('selectChildScripts', () => {
+describe('selectChildScripts', () => {
 	describe('zero', () => {
 		it('no dumps → []', () => {
 			expect(selectChildScripts([], always)).toEqual([]);
@@ -151,6 +151,7 @@ describe.skip('selectChildScripts', () => {
 			['a file url naming localhost', 'file://localhost/r/a.mjs'],
 			['a file url with an encoded slash', 'file:///r/a%2Fb.mjs'],
 			['a file url with a malformed escape', 'file:///r/%E9.mjs'],
+			['a file url that is a lone %', 'file:///%'],
 		])('isIncluded is never asked about %s', (_label, url) => {
 			const isIncluded = vi.fn(always);
 			selectChildScripts([{ result: [script(url)] }], isIncluded);

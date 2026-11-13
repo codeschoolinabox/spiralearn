@@ -932,8 +932,8 @@ For quick reference:
 1. Work on your session's own branch, in its own agent worktree — atomic commits
    per increment, the branch merged into its base behind the merge gate (agents
    create branches only through the worktree command or on the human's explicit
-   instruction, and the human's launch prompt can keep a session directly on the
-   shared tree's branch; see [AGENTS.md § Git Policy](./AGENTS.md#git-policy))
+   instruction, and no session commits on `main`, which the governance guard
+   denies; see [AGENTS.md § Git Policy](./AGENTS.md#git-policy))
 2. Follow Phase 0, by its path
    ([the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite))
    → Phase 1 — each function with a Phase 0 suite implemented whole by
@@ -1315,9 +1315,9 @@ function with a Phase 0 suite is committed once, whole
 - One behavior or milestone per commit
 - Descriptive message: `add: createConfig expands boolean shorthand`
 - Commits go to the session's own branch, in its worktree, and reach the base
-  through the merge gate — or directly to the shared tree's branch where the
-  human's launch prompt says so; any other branch only when the human explicitly
-  instructs ([AGENTS.md § Git Policy](./AGENTS.md#git-policy))
+  through the merge gate — never directly to the shared tree's branch (on `main`
+  the governance guard denies it); any other branch only when the human
+  explicitly instructs ([AGENTS.md § Git Policy](./AGENTS.md#git-policy))
 - **A rule amendment ships as its own commit**, but for the human's exemption
   the `commit` skill gives — see
   [the `commit` skill](./.claude/skills/commit/SKILL.md#messages-and-bodies).

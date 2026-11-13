@@ -1,3 +1,7 @@
+import React, { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+
+import Sandbox from './sandbox.jsx';
 import type CorpusProgram from './types/corpus-program.js';
 
 /**
@@ -9,8 +13,12 @@ import type CorpusProgram from './types/corpus-program.js';
  * `<StrictMode>`. The dev server's page calls it once, on load.
  */
 export default function mountSandbox(
-	_host: Element,
-	_corpus: ReadonlyArray<CorpusProgram>,
+	host: Element,
+	corpus: ReadonlyArray<CorpusProgram>,
 ): void {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	createRoot(host).render(
+		<StrictMode>
+			<Sandbox corpus={corpus} />
+		</StrictMode>,
+	);
 }

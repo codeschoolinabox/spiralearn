@@ -25,7 +25,7 @@ afterEach(async () => {
 	await settle();
 });
 
-describe.skip('mountSandbox', () => {
+describe('mountSandbox', () => {
 	it('renders the bench into its host', async () => {
 		globals.IS_REACT_ACT_ENVIRONMENT = false;
 		const host = document.createElement('div');

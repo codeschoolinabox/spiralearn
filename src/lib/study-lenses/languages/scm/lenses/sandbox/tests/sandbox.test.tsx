@@ -13,11 +13,25 @@
 
 import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import INITIAL_HARNESS from '../initial-harness.js';
 import Sandbox from '../sandbox.jsx';
 import type CorpusProgram from '../types/corpus-program.js';
+
+const opening = vi.hoisted(() => ({
+	override: null as null | (() => unknown),
+}));
+
+vi.mock('../open-lens.js', async (importActual) => {
+	const actual = await importActual<typeof import('../open-lens.js')>();
+	return {
+		default: (...parameters: Parameters<typeof actual.default>) =>
+			opening.override === null
+				? actual.default(...parameters)
+				: opening.override(),
+	};
+});
 
 const globals = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
 
@@ -74,12 +88,14 @@ let root: Root;
 beforeEach(() => {
 	globals.IS_REACT_ACT_ENVIRONMENT = false;
 	sessionStorage.clear();
+	opening.override = null;
 	host = document.createElement('div');
 	document.body.append(host);
 	root = createRoot(host);
 });
 
 afterEach(async () => {
+	vi.restoreAllMocks();
 	root.unmount();
 	host.remove();
 	await settle();
@@ -91,7 +107,7 @@ function headings(): string[] {
 	);
 }
 
-describe.skip('Sandbox', () => {
+describe('Sandbox', () => {
 	it('shows every panel, in order, each with content or a message', async () => {
 		root.render(<Sandbox corpus={CORPUS} />);
 		await settle();
@@ -173,5 +189,59 @@ describe.skip('Sandbox', () => {
 		expect((host.querySelector('textarea') as HTMLTextAreaElement).value).toBe(
 			INITIAL_HARNESS.source,
 		);
+	});
+
+	it.each([
+		[
+			{ kind: 'refused', reason: 'module' },
+			'The Scheme module does not serve this program.',
+		],
+		[
+			{ kind: 'refused', reason: 'lens' },
+			'slot-fill does not open this program.',
+		],
+		[
+			{ kind: 'async' },
+			'The Scheme module answered with a promise; the bench does not wait for one.',
+		],
+	])('shows the slot-fill message for %j', async (answer, message) => {
+		opening.override = () => answer;
+		root.render(<Sandbox corpus={CORPUS} />);
+		await settle();
+		const section = Array.from(host.querySelectorAll('section')).find(
+			(each) => each.querySelector('h2')?.textContent === 'slot-fill',
+		);
+		expect(section?.textContent).toContain(message);
+	});
+
+	it('still renders and ignores the write where the storage throws', async () => {
+		vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+			throw new Error('no storage');
+		});
+		vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+			throw new Error('no storage');
+		});
+		root.render(<Sandbox corpus={CORPUS} />);
+		await settle();
+		expect((host.querySelector('textarea') as HTMLTextAreaElement).value).toBe(
+			INITIAL_HARNESS.source,
+		);
+		expect(headings()).toEqual(PANELS);
+	});
+
+	it('keeps the text and drops the pick when (typed) is chosen', async () => {
+		sessionStorage.setItem(
+			KEY,
+			JSON.stringify({
+				...INITIAL_HARNESS,
+				source: '(+ 1 2)',
+				pick: 'l0-arithmetic/sum.scm',
+			}),
+		);
+		root.render(<Sandbox corpus={CORPUS} />);
+		await settle();
+		pickProgram(host.querySelector('select') as HTMLSelectElement, '');
+		await settle();
+		expect(kept()).toMatchObject({ source: '(+ 1 2)', pick: null });
 	});
 });

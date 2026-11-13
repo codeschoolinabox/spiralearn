@@ -1,6 +1,27 @@
-import type { ReactElement } from 'react';
+import React, { useEffect, useId, useReducer, type ReactElement } from 'react';
 
+import schemeModule from '../../embodiments/scm/index.js';
+import skim from '../../lib/skimming/skim.js';
+import Disclosure from '../components/drawings/shell/disclosure.jsx';
+import DrawingPicker from '../components/drawings/shell/drawing-picker.jsx';
+import Exercise from '../components/drawings/shell/exercise.jsx';
+import Knobs from '../components/drawings/shell/knobs.jsx';
+import PathTrail from '../components/drawings/shell/path-trail.jsx';
+import tree from '../components/drawings/tree/index.js';
+import slotFillLens from '../slot-fill/index.jsx';
+
+import BENCH_DRAWINGS from './bench-drawings.js';
+import DirectDrawing from './direct-drawing.jsx';
+import HarnessControls from './harness-controls.jsx';
+import makeExerciseProperties from './make-exercise-properties.js';
+import makeFixtureKnobs from './make-fixture-knobs.js';
+import openLens from './open-lens.js';
+import Probe from './probe.jsx';
+import readKept from './read-kept.js';
+import stepHarness from './step-harness.js';
 import type CorpusProgram from './types/corpus-program.js';
+import type HarnessEvent from './types/harness-event.js';
+import type HarnessState from './types/harness-state.js';
 
 type SandboxProperties = {
 	readonly corpus: ReadonlyArray<CorpusProgram>;
@@ -52,6 +73,192 @@ type SandboxProperties = {
  * The chosen drawing is `BENCH_DRAWINGS`' entry with `state.drawingId`, else
  * `tree`.
  */
-export default function Sandbox(_properties: SandboxProperties): ReactElement {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+export default function Sandbox({ corpus }: SandboxProperties): ReactElement {
+	const [state, dispatch] = useReducer(stepHarness, corpus, firstState);
+	const programId = useId();
+	const corpusId = useId();
+	const headingId = useId();
+	useEffect(keepState, [state]);
+
+	const drawing =
+		BENCH_DRAWINGS.find((each) => each.id === state.drawingId) ?? tree;
+	const Legend = drawing.legend;
+
+	function keepState(): void {
+		try {
+			sessionStorage.setItem(KEY, JSON.stringify(state));
+		} catch {
+			// a storage that throws keeps nothing
+		}
+	}
+
+	function renderSlotFill(): ReactElement {
+		const opening = openLens(slotFillLens, schemeModule, state.source);
+		if (opening.kind === 'refused' && opening.reason === 'module') {
+			return <p>The Scheme module does not serve this program.</p>;
+		}
+		if (opening.kind === 'refused') {
+			return <p>slot-fill does not open this program.</p>;
+		}
+		if (opening.kind === 'async') {
+			return (
+				<p>
+					The Scheme module answered with a promise; the bench does not wait for
+					one.
+				</p>
+			);
+		}
+		const Main = slotFillLens.main;
+		return <Main key={state.source} {...opening.properties} />;
+	}
+
+	return (
+		<>
+			<section aria-labelledby={headingId}>
+				<h2 id={headingId}>program</h2>
+				<label htmlFor={programId}>source</label>
+				<textarea
+					id={programId}
+					value={state.source}
+					onChange={(event) =>
+						dispatch({
+							kind: 'program',
+							source: event.target.value,
+							pick: null,
+						})
+					}
+				/>
+				<label htmlFor={corpusId}>corpus program</label>
+				<select
+					id={corpusId}
+					value={state.pick ?? ''}
+					onChange={(event) =>
+						dispatch(pickEvent(corpus, event.target.value, state.source))
+					}
+				>
+					<option value="">(typed)</option>
+					{corpus.map((program) => (
+						<option key={nameOf(program)} value={nameOf(program)}>
+							{nameOf(program)}
+						</option>
+					))}
+				</select>
+			</section>
+			<HarnessPanel state={state} dispatch={dispatch} />
+			<Probe
+				title="disclosure"
+				render={() => (
+					<Disclosure id="sandbox-disclosure" summary="a disclosure">
+						<p>This sentence sits inside the disclosure.</p>
+					</Disclosure>
+				)}
+			/>
+			<Probe
+				title="knobs"
+				render={() => (
+					<Knobs
+						knobs={makeFixtureKnobs(state.knobs)}
+						onKnob={(name, value) => dispatch({ kind: 'knob', name, value })}
+					/>
+				)}
+			/>
+			<Probe title="legend" render={() => <Legend />} />
+			<Probe
+				title="path trail"
+				render={() => (
+					<PathTrail
+						tree={skim(state.source).tree}
+						path={state.handed.focus}
+						onFocus={(path) => dispatch({ kind: 'focus', path })}
+					/>
+				)}
+			/>
+			<Probe
+				title="drawing picker"
+				render={() => (
+					<DrawingPicker
+						drawings={BENCH_DRAWINGS}
+						needs={state.needs}
+						hasSource={state.needs.sourceShown && !state.synthetic}
+						shape={state.shape}
+						drawingId={state.drawingId}
+						onShape={(shape) => dispatch({ kind: 'shape', shape })}
+						onDrawing={(id) => dispatch({ kind: 'drawing', drawingId: id })}
+					/>
+				)}
+			/>
+			<Probe
+				title="direct drawing"
+				render={() => (
+					<DirectDrawing
+						key={`${state.shape}|${state.synthetic}|${state.source}`}
+						state={state}
+						drawing={drawing}
+					/>
+				)}
+			/>
+			<Probe
+				title="exercise"
+				render={() => (
+					<Exercise
+						{...makeExerciseProperties(state, skim(state.source), dispatch)}
+					/>
+				)}
+			/>
+			<Probe title="slot-fill" render={renderSlotFill} />
+		</>
+	);
+}
+
+const KEY = 'scm-lenses-sandbox';
+
+function nameOf(program: CorpusProgram): string {
+	return `${program.level}/${program.file}`;
+}
+
+function readStorage(): string | null {
+	try {
+		return sessionStorage.getItem(KEY);
+	} catch {
+		return null;
+	}
+}
+
+function firstState(corpus: ReadonlyArray<CorpusProgram>): HarnessState {
+	const kept = readKept(readStorage());
+	const known = corpus.some((program) => nameOf(program) === kept.pick);
+	return known || kept.pick === null ? kept : { ...kept, pick: null };
+}
+
+function pickEvent(
+	corpus: ReadonlyArray<CorpusProgram>,
+	value: string,
+	text: string,
+): HarnessEvent {
+	const program = corpus.find((each) => nameOf(each) === value);
+	if (program === undefined)
+		return { kind: 'program', source: text, pick: null };
+	return { kind: 'program', source: program.source, pick: value };
+}
+
+type HarnessPanelProperties = {
+	readonly state: HarnessState;
+	readonly dispatch: (event: HarnessEvent) => void;
+};
+
+function HarnessPanel({
+	state,
+	dispatch,
+}: HarnessPanelProperties): ReactElement {
+	const headingId = useId();
+	return (
+		<section aria-labelledby={headingId}>
+			<h2 id={headingId}>harness</h2>
+			<HarnessControls
+				state={state}
+				drawings={BENCH_DRAWINGS}
+				dispatch={dispatch}
+			/>
+		</section>
+	);
 }

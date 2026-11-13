@@ -992,8 +992,9 @@ repository, so it owes no plan mode, Plan-agent pass, worktree or review:
 S4b-R589 "None beyond the skill (Recommended)"; its report stands as the run's
 session plan, your answers in its asks table: S4b-R590 "Report = run's plan
 (Recommended)". Its report may put dropping or lightening a step's rule to you,
-never a dial's value, a per-review opt-out or `wave`, but only as an ask you
-rule on, each naming the step's measured catches beside its cost, never
+never a dial's value, a per-review opt-out or `wave` — any dial value, its
+default included: S4b-R596 "Never any dial value (Recommended)" — but only as an
+ask you rule on, each naming the step's measured catches beside its cost, never
 recommended on cost alone, and nothing changed before your ruling — your
 exemption to [AGENTS.md § Communication](./AGENTS.md#communication)'s "You may
 never say anything whose worst case is fewer gates", for the audit's report

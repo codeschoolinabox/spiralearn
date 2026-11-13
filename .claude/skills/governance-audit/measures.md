@@ -134,7 +134,7 @@ reads included), peak context, output, first and last request (UTC), agent id,
 description:
 
 ```sh
-for m in "$D"/subagents/*.meta.json; do a="${m%.meta.json}"; /usr/bin/jq -s -r --slurpfile meta "$m" --arg id "${a##*agent-}" '[.[] | select(.type=="assistant")] | group_by(.message.id) | map(.[0]) | sort_by(.timestamp) | (map(.message.usage | .input_tokens + .cache_creation_input_tokens + .cache_read_input_tokens)) as $c | [$meta[0].agentType, ($meta[0].model // "-"), length, ($c|add), ($c|max), (map(.message.usage.output_tokens)|add), .[0].timestamp[11:19], .[-1].timestamp[11:19], $id, $meta[0].description] | @tsv' "$a.jsonl"; done | sort -t"$(printf '\t')" -k4,4 -rn
+for m in "$D"/subagents/*.meta.json; do [ -e "$m" ] || continue; a="${m%.meta.json}"; /usr/bin/jq -s -r --slurpfile meta "$m" --arg id "${a##*agent-}" '[.[] | select(.type=="assistant")] | group_by(.message.id) | map(.[0]) | sort_by(.timestamp) | (map(.message.usage | .input_tokens + .cache_creation_input_tokens + .cache_read_input_tokens)) as $c | [$meta[0].agentType, ($meta[0].model // "-"), length, ($c|add), ($c|max), (map(.message.usage.output_tokens)|add), .[0].timestamp[11:19], .[-1].timestamp[11:19], $id, $meta[0].description] | @tsv' "$a.jsonl"; done | sort -t"$(printf '\t')" -k4,4 -rn
 ```
 
 ### 9. Rounds and brief sizes

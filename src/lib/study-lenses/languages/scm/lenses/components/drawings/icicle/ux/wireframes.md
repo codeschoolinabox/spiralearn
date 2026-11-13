@@ -110,8 +110,8 @@ depth becomes row 0.
 rename test its default picture _does_ change, because _how much source does
 this form take_ is the whole premise of the idiom. Honouring a node-count metric
 here would mean drawing a **different chart**, not tuning this one.
-[`../../scheme/types.ts`](../../../../../lib/shapes/types.ts) licenses exactly
-this and asks the drawing to say so; this is the saying so.
+[`../../../../../lib/shapes/types/weight-metric.ts`](../../../../../lib/shapes/types/weight-metric.ts)
+licenses exactly this and asks the drawing to say so; this is the saying so.
 
 ## Navigation
 

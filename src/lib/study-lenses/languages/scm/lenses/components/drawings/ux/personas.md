@@ -104,9 +104,11 @@ they wrote it in, and the re-keying is the shell's job precisely because nine
 authors doing it nine times is nine chances to light the wrong cell.
 
 **The one thing they cannot be shielded from:** a drawing that declines to carry
-their mark. They must be told, at the type level where possible and in the
-README where not, that `icicle` is not offered for shape-matching and that a dot
-target has no cell under cons.
+their mark. They are told at the type level where possible and in the README
+where not: `icicle` is not offered for shape-matching — they declare that the
+lens needs a skeleton from the tree alone, and the picker leaves it out — and a
+dot target has no cell under cons, which the shell announces rather than
+prevents.
 
 ## What this document does not decide
 

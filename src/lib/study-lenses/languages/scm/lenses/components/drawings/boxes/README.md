@@ -7,11 +7,14 @@ Drawn **from the tree**. Declares **both shapes**. At the smallest size of the
 eight, it is **the reference implementation**: the smallest drawing that
 satisfies the whole contract, and the one a new drawing is read against.
 
+**Not built yet.** No code: this README and its `ux/` are its account until a
+lens needs it. Its `Drawing` entry, its code and the `DOCS.md` owed beside them
+arrive with its build.
+
 ## What it reads
 
-`tree` · `mode` · `blanks` · `marked` · `ghosts` · `hovered` · `selected` ·
-`focus` · `kinds` · `expandAbbreviations` · `shape`. Never `spans`, never
-`source`.
+`tree` · `mode` · `annotations` · `hovered` · `selected` · `focus` · `kinds` ·
+`expandAbbreviations` · `shape`. Never `spans`, never `source`.
 
 ## Two deliberate choices
 
@@ -44,6 +47,5 @@ three marks to three boxes nested inside each other.
 
 ## Navigation
 
-[`../README.md`](../README.md) · [`DOCS.md`](./DOCS.md) ·
-[`ux/wireframes.md`](./ux/wireframes.md) · the contract in
-[`../types.ts`](../types.ts)
+[`../README.md`](../README.md) · [`ux/wireframes.md`](./ux/wireframes.md) · the
+contract in [`../types/`](../types/drawing.ts)

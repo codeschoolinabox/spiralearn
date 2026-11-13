@@ -9,6 +9,10 @@ Drawn **from the tree** (it needs no source), and declares **`['cons']` alone**:
 box-and-pointer _is_ the cons shape drawn, and there is no element-array reading
 of it.
 
+**Not built yet.** No code: this README and its `ux/` are its account until a
+lens needs it. Its `Drawing` entry, its code and the `DOCS.md` owed beside them
+arrive with its build.
+
 ## Why it needs its own shape
 
 Every other drawing draws the element tree, where `(1 2 . 3)` is
@@ -35,8 +39,8 @@ at.
 
 ## The highlight channel, which is the hard part
 
-`hovered` · `selected` · `blanks` · `marked` are keyed on a **sexp path**, an
-element index. A cons cell has no element index, and the cons path is
+`hovered` · `selected` and every `annotations` target are keyed on a **sexp
+path**, an element index. A cons cell has no element index, and the cons path is
 **branded** precisely so the compiler refuses the cast.
 
 So this drawing links the two grammars **by span AND kind together** — two nodes
@@ -56,9 +60,9 @@ synthetic trees, since an element array cannot express a dotted tail.
 ⚠ **No `isConsPair`.** The bench narrowed cons cells with a guard function built
 on `Array.isArray`. Upstream is explicit that _"narrowing is three positive
 tests and no guard function… `Array.isArray` is never needed and must not be
-used"_, and that guard was **retired at AR-1 during increment 1**. Narrow with
-`typeof cell === 'string'` for the leaf and `cell === null` for the empty list;
-what remains is the pair.
+used"_, and that guard was **retired when the shape helpers were established**.
+Narrow with `typeof cell === 'string'` for the leaf and `cell === null` for the
+empty list; what remains is the pair.
 
 ## Known weakness, measured
 
@@ -74,6 +78,5 @@ and the 5.7% it misses is that one thing. **Unruled** — see the open items in
 
 ## Navigation
 
-[`../README.md`](../README.md) · [`DOCS.md`](./DOCS.md) ·
-[`ux/wireframes.md`](./ux/wireframes.md) · the contract in
-[`../types.ts`](../types.ts)
+[`../README.md`](../README.md) · [`ux/wireframes.md`](./ux/wireframes.md) · the
+contract in [`../types/`](../types/drawing.ts)

@@ -1,7 +1,8 @@
 import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import type { SourceFailure } from '../lib/lexing/types.js';
 
-import type { SourceIndex, SourceSegment } from './types.js';
+import type SourceIndex from './types/source-index.js';
+import type SourceSegment from './types/source-segment.js';
 
 /**
  * Cut the source into the fewest runs a document can render — the span→DOM seam.

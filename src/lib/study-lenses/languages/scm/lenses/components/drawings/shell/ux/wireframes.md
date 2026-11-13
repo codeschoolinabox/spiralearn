@@ -85,12 +85,13 @@ number does not.
               ( arcs ) ( skyline ) ( rainbow ) ( scrub )
 ```
 
-| state         | drawn as         | means                                               |
-| ------------- | ---------------- | --------------------------------------------------- |
-| **selected**  | `[ … ]`, pressed | on the stage now                                    |
-| **available** | `( … )`          | press to switch                                     |
-| **disabled**  | greyed, in place | **this drawing has no reading of the chosen shape** |
-| **absent**    | not rendered     | **this exercise does not offer it at all**          |
+| state                  | drawn as         | means                                                                                                                                  |
+| ---------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **selected**           | `[ … ]`, pressed | on the stage now                                                                                                                       |
+| **available**          | `( … )`          | press to switch                                                                                                                        |
+| **disabled**           | greyed, in place | **this drawing has no reading of the chosen shape**                                                                                    |
+| **absent**             | not rendered     | **this exercise cannot use it at all**                                                                                                 |
+| **selected, disabled** | `[ … ]`, greyed  | **chosen, but it cannot draw this shape**: the stage says so in place of a picture, until another drawing or the other shape is picked |
 
 **Disabled and absent must not be conflated**, and the distinction is the reason
 a disabled entry stays in place rather than disappearing:
@@ -100,12 +101,16 @@ a disabled entry stays in place rather than disappearing:
   picture has no cons reading_ rather than _that picture is gone_.
 - When a lens **hides the source**, those same four **leave the row entirely**,
   with a sentence saying why.
+- When a lens needs a skeleton from the tree alone, `icicle` leaves the row;
+  when it uses ghosts, `arcs` and `skyline` do. Each is read from the lens's
+  declared needs against the drawing's capabilities.
 
 Conflating them would teach a learner that the shape toggle removed a picture it
 did not remove.
 
 ⚠ **The lens never filters this list itself.** A hardcoded roster is how a
-prototype shipped a blank stage.
+prototype shipped a blank stage. It declares its needs, and the picker reads
+them.
 
 ## The exercise frame
 
@@ -114,8 +119,8 @@ prototype shipped a blank stage.
    │  task            ALWAYS VISIBLE  │
    │  status                          │
    │  ┌────────────────────────────┐  │
-   │  │  stage                     │  │  ← the only region that grows,
-   │  │                            │  │    and the only one with no
+   │  │  trail, under a focus      │  │  ← the only region that grows,
+   │  │  the drawing               │  │    and the only one with no
    │  └────────────────────────────┘  │    border of its own
    │  feedback        one at a time   │
    │  ▸ controls      shut            │
@@ -127,7 +132,12 @@ prototype shipped a blank stage.
 is that the eye does not re-learn where to look between lenses, and a region
 that appears and disappears defeats that more than an empty one does.
 
-**Feedback is one at a time and never stacked.** Detail goes into its own
+**The shell fills the stage itself.** The trail heads it under a focus and the
+chosen drawing fills it; a lens passes neither, so no lens can seat a picture in
+a frame of its own.
+
+**Feedback is one at a time and never stacked.** The lens's message and the
+shell's announcements share it, and the latest wins. Detail goes into its own
 disclosure rather than being dumped — one exercise produced cards with up to
 fourteen simultaneous findings and its author called that _"honest and
 useless"_.
@@ -142,8 +152,10 @@ reason they were asked.
 scoring. The shell is a frame and a set of controls, and it has no opinion about
 pedagogy.
 
-**Its own state.** Every control is driven by a prop and reports through a
-callback; the shell holds only the open/shut of its two disclosures.
+**Its own state, beyond two things.** Every control is driven by a prop and
+reports through a callback; the shell holds only the open/shut of its two
+disclosures and which message has the one feedback slot, since the latest of the
+lens's and its own wins.
 
 ## Navigation
 

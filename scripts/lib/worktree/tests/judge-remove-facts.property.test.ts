@@ -1,6 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import judgeRemoveFacts from '../judge-remove-facts.mjs';
+import MAKE_LOCK_REASON from '../make-lock-reason.mjs';
 
 const ORDER = [
 	'bad-name',
@@ -34,7 +35,12 @@ function factsArbitrary() {
 					branchRef: fc.option(
 						fc.constantFrom('same', 'refs/heads/other', 'refs/tags/x'),
 					),
-					lockReason: fc.option(fc.string({ maxLength: 6 })),
+					lockReason: fc.option(
+						fc.oneof(
+							fc.constant(MAKE_LOCK_REASON),
+							fc.string({ maxLength: 6 }),
+						),
+					),
 				}),
 			),
 			folderExists: fc.boolean(),
@@ -76,7 +82,7 @@ function applies(facts: {
 		nested: facts.topLevel.includes('/.worktrees/'),
 		detached: facts.baseRef === null,
 		'not-a-worktree': facts.worktreeBranchRef !== `refs/heads/${facts.branch}`,
-		locked: facts.lockReason !== null,
+		locked: facts.lockReason !== null && facts.lockReason !== MAKE_LOCK_REASON,
 		unclean: facts.uncleanPaths.length > 0,
 		'not-merged': facts.isMerged !== true,
 	};

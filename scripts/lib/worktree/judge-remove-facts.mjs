@@ -18,7 +18,12 @@
  * 4. `not-a-worktree` — `worktreeBranchRef` is not exactly
  *    `refs/heads/<branch>`: none is registered at `.worktrees/<branch>`, or
  *    the one there is detached or on another branch.
- * 5. `locked` — `lockReason` is not `null`: git has the worktree locked.
+ * 5. `locked` — `lockReason` is neither `null` nor exactly
+ *    `MAKE_LOCK_REASON` (`make-lock-reason.mjs`), compared as strings, case
+ *    for case: git has the worktree locked with a reason other than the make
+ *    lock's — none, a line break or a space beyond it, a prefix of it or a
+ *    case change included. A make lock refuses nothing: the remove entry lifts
+ *    it before its removal (scripts/DOCS.md § Agent worktrees › Phases).
  * 6. `unclean` — `uncleanPaths` is not empty.
  * 7. `not-merged` — `isMerged` is not `true`: `false`, the branch adds commits
  *    the base lacks; `null`, it could not be read — and is never taken for
@@ -46,6 +51,8 @@
  * @typedef {import('./types.mjs').WorktreeJudgement} WorktreeJudgement
  * @typedef {import('./types.mjs').WorktreeRefusal} WorktreeRefusal
  */
+
+import MAKE_LOCK_REASON from './make-lock-reason.mjs';
 
 /**
  * @param {RemoveFacts} facts
@@ -86,7 +93,7 @@ export default function judgeRemoveFacts(facts) {
 			fix: "name the agent worktree by the branch the make command printed; the oracle's worktree line lists them",
 		});
 	}
-	if (facts.lockReason !== null) {
+	if (facts.lockReason !== null && facts.lockReason !== MAKE_LOCK_REASON) {
 		refusals.push({
 			kind: 'locked',
 			failure: `git has the worktree at ${path} locked`,

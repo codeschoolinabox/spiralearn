@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import judgeRemoveFacts from '../judge-remove-facts.mjs';
+import MAKE_LOCK_REASON from '../make-lock-reason.mjs';
 
 const TOP = '/Users/h/work/repo';
 
@@ -341,6 +342,45 @@ describe('judgeRemoveFacts', () => {
 				],
 			});
 		});
+	});
+});
+
+describe('judgeRemoveFacts — the make lock', () => {
+	it('the make lock → ready: the remove entry lifts it', () => {
+		expect(judgeRemoveFacts(facts({ lockReason: MAKE_LOCK_REASON }))).toEqual({
+			kind: 'ready',
+			notices: [],
+		});
+	});
+
+	it('the make lock, its folder gone → ready', () => {
+		expect(
+			judgeRemoveFacts(
+				facts({ lockReason: MAKE_LOCK_REASON, folderExists: false }),
+			),
+		).toEqual({ kind: 'ready', notices: [] });
+	});
+
+	it('the make lock beside an unclean path → unclean alone', () => {
+		expect(
+			kinds(
+				judgeRemoveFacts(
+					facts({ lockReason: MAKE_LOCK_REASON, uncleanPaths: ['x'] }),
+				),
+			),
+		).toEqual(['unclean']);
+	});
+
+	it.each([
+		['no reason', ''],
+		['a line break and more after it', `${MAKE_LOCK_REASON}\nheld`],
+		['a space after it', `${MAKE_LOCK_REASON} `],
+		['a prefix of it', MAKE_LOCK_REASON.slice(0, -1)],
+		['it with more after it', `${MAKE_LOCK_REASON}-x`],
+		['a case change', MAKE_LOCK_REASON.toUpperCase()],
+		['the human’s own reason', 'held by the human'],
+	])('%s → locked', (_label, lockReason) => {
+		expect(kinds(judgeRemoveFacts(facts({ lockReason })))).toEqual(['locked']);
 	});
 });
 

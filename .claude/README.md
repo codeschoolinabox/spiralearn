@@ -78,6 +78,11 @@ creating a branch other than through the worktree command
 permission grants). The repo's `.gitignore` ignores it, as does the global
 excludes file on the human's machine, and it is never committed.
 
+`.claude/worktrees/` holds the Claude desktop app's repo copies, work in
+progress. The repo's `.gitignore` ignores it, so the repo-wide checks that read
+`.gitignore` skip it, and the governance checker does not walk it
+(`scripts/lib/check-governance/excluded-tree.mjs`).
+
 ## How settings compose
 
 Settings files merge across levels (user-global, project, project-local). Hooks

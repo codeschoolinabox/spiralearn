@@ -44,13 +44,13 @@ const NAMED_ROWS = Object.entries(LADDER).flatMap(([name, rung]) =>
 );
 
 describe('findLowestLevel', () => {
-	describe.skip('zero — no demands', () => {
+	describe('zero — no demands', () => {
 		it.each([[''], ['42 "s" #t']])('%j → the lowest level of all', (source) => {
 			expect(findLowestLevel(facts(source))).toBe('l0-arithmetic');
 		});
 	});
 
-	describe.skip('one — a single demand', () => {
+	describe('one — a single demand', () => {
 		it("'(set! x) → l2-data: quote alone, its datum unwalked", () => {
 			expect(findLowestLevel(facts("'(set! x)"))).toBe('l2-data');
 		});
@@ -76,7 +76,7 @@ describe('findLowestLevel', () => {
 		});
 	});
 
-	describe.skip('many — the highest-ranked admitting level wins', () => {
+	describe('many — the highest-ranked admitting level wins', () => {
 		it('(define x (car 1)) (set! x 2) → l3-state', () => {
 			expect(findLowestLevel(facts('(define x (car 1)) (set! x 2)'))).toBe(
 				'l3-state',
@@ -92,7 +92,7 @@ describe('findLowestLevel', () => {
 		});
 	});
 
-	describe.skip('boundaries — structures count like names', () => {
+	describe('boundaries — structures count like names', () => {
 		it('(delay 1) → l4-streams', () => {
 			expect(findLowestLevel(facts('(delay 1)'))).toBe('l4-streams');
 		});
@@ -106,7 +106,7 @@ describe('findLowestLevel', () => {
 		});
 	});
 
-	describe.skip('interfaces — the spans are not consulted', () => {
+	describe('interfaces — the spans are not consulted', () => {
 		it('the same answer with no spans', () => {
 			expect(
 				findLowestLevel({ datums: facts('(set! x 1)').datums, byPath: {} }),
@@ -114,7 +114,7 @@ describe('findLowestLevel', () => {
 		});
 	});
 
-	describe.skip('the corpus — each program is lowest at its own directory', () => {
+	describe('the corpus — each program is lowest at its own directory', () => {
 		it('lists at least one program', () => {
 			expect(PROGRAMS.length).toBeGreaterThan(0);
 		});

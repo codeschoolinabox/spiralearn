@@ -1,4 +1,5 @@
-import type LEVEL_KEYS from './level-keys.js';
+import collectDemands from './collect-demands.js';
+import LEVEL_KEYS from './level-keys.js';
 import type LevelFacts from './types/level-facts.js';
 
 /**
@@ -20,7 +21,16 @@ import type LevelFacts from './types/level-facts.js';
  * is `null`.
  */
 export default function findLowestLevel(
-	_facts: LevelFacts,
+	facts: LevelFacts,
 ): (typeof LEVEL_KEYS)[number] | null {
-	throw new Error('not implemented');
+	let lowest: (typeof LEVEL_KEYS)[number] = LEVEL_KEYS[0];
+	for (const { admittingLevel } of collectDemands(facts)) {
+		if (admittingLevel === null) {
+			return null;
+		}
+		if (LEVEL_KEYS.indexOf(admittingLevel) > LEVEL_KEYS.indexOf(lowest)) {
+			lowest = admittingLevel;
+		}
+	}
+	return lowest;
 }

@@ -58,7 +58,7 @@ function binderFreePrograms(): fc.Arbitrary<string> {
 	return program.map(String);
 }
 
-describe.skip('findLowestLevel — properties', () => {
+describe('findLowestLevel — properties', () => {
 	it('two binder-free programs read together → the higher of their lowest levels', () => {
 		fc.assert(
 			fc.property(binderFreePrograms(), binderFreePrograms(), (left, right) => {

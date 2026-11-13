@@ -26,7 +26,7 @@ const STATE: HarnessState = {
 
 const POINTER = { hovered: '$.0.0', selected: null };
 
-describe.skip('makeDrawingProperties', () => {
+describe('makeDrawingProperties', () => {
 	it('hands every fact, the display settings and the panel pointer', () => {
 		const facts = sourceFactsFixture('(1 2 . 3)', 'elements');
 		const properties = makeDrawingProperties(STATE, facts, POINTER, vi.fn());

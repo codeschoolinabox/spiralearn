@@ -45,7 +45,7 @@ const failureOf = (
 };
 
 describe('applyPrimitive', () => {
-	describe.skip('zero — the identities and empty calls', () => {
+	describe('zero — the identities and empty calls', () => {
 		it.each([
 			['+', ex(0)],
 			['*', ex(1)],
@@ -62,7 +62,7 @@ describe('applyPrimitive', () => {
 		});
 	});
 
-	describe.skip('one — arithmetic on exact and inexact numbers', () => {
+	describe('one — arithmetic on exact and inexact numbers', () => {
 		it.each([
 			['+', [ex(2), ex(3)], ex(5)],
 			['+', [ex(1), inx(2)], inx(3)],
@@ -142,7 +142,7 @@ describe('applyPrimitive', () => {
 		});
 	});
 
-	describe.skip('one — comparisons', () => {
+	describe('one — comparisons', () => {
 		it.each([
 			['=', [ex(1)], true],
 			['=', [ex(1), ex(1)], true],
@@ -175,7 +175,7 @@ describe('applyPrimitive', () => {
 		});
 	});
 
-	describe.skip('one — logic, predicates and eq?', () => {
+	describe('one — logic, predicates and eq?', () => {
 		it.each([
 			['not', [bool(false)], true],
 			['not', [bool(true)], false],
@@ -244,9 +244,16 @@ describe('applyPrimitive', () => {
 			const sum = applyPrimitive('+', [procedure], heap);
 			expect(sum.ok ? null : sum.failure.kind).toBe('wrong-type');
 		});
+
+		it("a machine's procedure carrying a numeric value is no integer for remainder", () => {
+			const procedure = { type: 'compound', value: 7 } as const;
+			const heap: Heap<typeof procedure> = [];
+			const outcome = applyPrimitive('remainder', [procedure, ex(2)], heap);
+			expect(outcome.ok ? null : outcome.failure.kind).toBe('wrong-type');
+		});
 	});
 
-	describe.skip('many — pairs and lists on the heap', () => {
+	describe('many — pairs and lists on the heap', () => {
 		it('cons → a new cell holding the two', () => {
 			const heap: Heap = [];
 			const outcome = applyPrimitive('cons', [ex(1), nil], heap);
@@ -352,7 +359,7 @@ describe('applyPrimitive', () => {
 		});
 	});
 
-	describe.skip('boundaries — arity', () => {
+	describe('boundaries — arity', () => {
 		it.each([
 			['remainder', [ex(1)]],
 			['remainder', [ex(1), ex(2), ex(3)]],
@@ -374,7 +381,7 @@ describe('applyPrimitive', () => {
 		});
 	});
 
-	describe.skip('interface — what a call leaves alone', () => {
+	describe('interface — what a call leaves alone', () => {
 		it('a primitive that neither allocates nor writes leaves the heap as it was', () => {
 			const heap: Heap = [];
 			const list = listOf(heap, ex(1), ex(2));
@@ -405,7 +412,7 @@ describe('applyPrimitive', () => {
 			expect(operands).toStrictEqual(before);
 		});
 	});
-	describe.skip('exceptions — failures as data', () => {
+	describe('exceptions — failures as data', () => {
 		it.each([
 			['+', [ex(1), sym('a')], 'wrong-type'],
 			['*', [text('2'), ex(1)], 'wrong-type'],
@@ -477,6 +484,58 @@ describe('applyPrimitive', () => {
 			expect(failureOf(name, ...operands).message.startsWith(`${name}: `)).toBe(
 				true,
 			);
+		});
+	});
+
+	describe('arithmetic with the inexact operand first', () => {
+		it.each([
+			['+', [inx(1.5), ex(2)], inx(3.5)],
+			['-', [inx(5.5), ex(2)], inx(3.5)],
+		] as const)('(%s %o) → %o', (name, operands, expected) => {
+			expect(answerOf(name, ...operands)).toStrictEqual(expected);
+		});
+	});
+
+	describe('comparisons across inexact operands', () => {
+		it.each([
+			['<', [inx(1), inx(2)], true],
+			['<', [inx(2), inx(1)], false],
+			['>', [inx(2), inx(1)], true],
+			['=', [inx(1.5), inx(1.5)], true],
+			['>', [inx(2.5), ex(2)], true],
+			['<', [inx(2.5), ex(2)], false],
+			['<=', [inx(2), ex(2)], true],
+			['>=', [ex(3), ex(2)], true],
+			['=', [inx(Number.NaN), ex(1)], false],
+			['<=', [inx(Number.NaN), ex(1)], false],
+		] as const)('(%s %o) → %s', (name, operands, expected) => {
+			expect(answerOf(name, ...operands)).toStrictEqual(bool(expected));
+		});
+	});
+
+	describe('eq? on separately built values of one kind', () => {
+		it.each([
+			['two empty lists', { type: 'empty-list' }, { type: 'empty-list' }, true],
+			[
+				'two unspecified',
+				{ type: 'unspecified' },
+				{ type: 'unspecified' },
+				true,
+			],
+			[
+				'an empty list and an unspecified',
+				{ type: 'empty-list' },
+				{ type: 'unspecified' },
+				false,
+			],
+			[
+				'an unspecified and an empty list',
+				{ type: 'unspecified' },
+				{ type: 'empty-list' },
+				false,
+			],
+		] as const)('%s → %s', (_label, first, second, expected) => {
+			expect(answerOf('eq?', first, second)).toStrictEqual(bool(expected));
 		});
 	});
 });

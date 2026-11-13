@@ -68,7 +68,7 @@ const answer = (name: PrimitiveName, operands: readonly Value[]): Value => {
 	return outcome.value;
 };
 
-describe.skip('applyPrimitive — properties', () => {
+describe('applyPrimitive — properties', () => {
 	it('no primitive throws, whatever its arguments', () => {
 		fc.assert(
 			fc.property(

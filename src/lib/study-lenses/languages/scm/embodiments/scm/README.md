@@ -41,21 +41,21 @@ its guard.
 
 ## Ubiquitous language
 
-| term                     | means                                                                                                                                                                                                                                                                                                                                  |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Scheme facts**         | what this module knows about a program: its tokens, its read, its skim, its expansion, and the module's mark                                                                                                                                                                                                                           |
-| **the tokens**           | the scanner's whole result for the snippet's source — every token and every lexical failure, both lists complete; a failure never cuts the tokens short                                                                                                                                                                                |
-| **the read**             | the reader's whole result — the datums with their spans by path and by offset, or a refusal listing every failure, lexical and structural, and no datums                                                                                                                                                                               |
-| **the skim**             | the skimmer's whole result for the snippet's source — the tree, its spans by path, and the failures; lenient, so a broken program still has one; its failures are facts, not stage causes                                                                                                                                              |
-| **the expansion**        | the expander's whole result over the skim — its tree, in the skim's shape, with every derived form it admits rewritten into kernel forms and the `'` and `.` kept as leaves; its **provenance**, where each node came from; and its **flags**, the forms it passed through unexpanded — or nothing, where the read refused             |
-| **the mark**             | the facts' `module` member, holding the module's own `id`, `scm`. A roster refuses a second module of the same id [read: `../../../../contracts/embodiments/README.md` § An embodiment module, the `id` row — "the roster refuses a collision loudly"], so no other module on it can carry this mark as its own id; the guard reads it |
-| **host**                 | the page or component that mounts the study for a snippet. The orchestrator asks the modules, resolves the goal and mounts the lenses; until it routes a generic embodiment, a page standing in for it does those itself                                                                                                               |
-| **specification stages** | the stages a Scheme program passes through as the language's specification describes it — tokens, cons cells, macro expansion, evaluation; each is published as a phase once the module derives it, and the first three now are                                                                                                        |
-| **lexical failure**      | a failure the scanner records — an unterminated string or block comment, an invalid escape, an unreadable token; it leaves the tokens complete around it                                                                                                                                                                               |
-| **structural failure**   | a failure the reader's building records over complete tokens — an unclosed, unexpected or mismatched bracket, a dangling prefix, a misplaced dot                                                                                                                                                                                       |
-| **kernel forms**         | the forms every expansion ends in — an application, `quote`, `lambda`, `if`, `define` of a variable, `set!`, `begin` ([`../../lib/expanding/README.md`](../../lib/expanding/README.md) § Ubiquitous language)                                                                                                                          |
-| **read** (three senses)  | the reader's stage, the facts member holding its result, and the phase that studies it — one word on purpose; the context says which                                                                                                                                                                                                   |
-| **the phases**           | `tokens`, `read`, `expansion`, in that order — where a learner studies the tokens, the cons cells the reader builds, and the kernel forms the expansion leaves                                                                                                                                                                         |
+| term                     | means                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Scheme facts**         | what this module knows about a program: its tokens, its read, its skim, its expansion, and the module's mark                                                                                                                                                                                                                                                           |
+| **the tokens**           | the scanner's whole result for the snippet's source — every token and every lexical failure, both lists complete; a failure never cuts the tokens short                                                                                                                                                                                                                |
+| **the read**             | the reader's whole result — the datums with their spans by path and by offset, or a refusal listing every failure, lexical and structural, and no datums                                                                                                                                                                                                               |
+| **the skim**             | the skimmer's whole result for the snippet's source — the tree, its spans by path, and the failures; lenient, so a broken program still has one; its failures are facts, not stage causes                                                                                                                                                                              |
+| **the expansion**        | the expander's whole result over the skim — its tree, in the skim's shape, with every derived form it admits rewritten into kernel forms and the `'` and `.` kept as leaves; its **provenance**, where each node came from; and its **flags**, the forms it passed through unexpanded — or nothing, where the read refused or the program is too deep for the expander |
+| **the mark**             | the facts' `module` member, holding the module's own `id`, `scm`. A roster refuses a second module of the same id [read: `../../../../contracts/embodiments/README.md` § An embodiment module, the `id` row — "the roster refuses a collision loudly"], so no other module on it can carry this mark as its own id; the guard reads it                                 |
+| **host**                 | the page or component that mounts the study for a snippet. The orchestrator asks the modules, resolves the goal and mounts the lenses; until it routes a generic embodiment, a page standing in for it does those itself                                                                                                                                               |
+| **specification stages** | the stages a Scheme program passes through as the language's specification describes it — tokens, cons cells, macro expansion, evaluation; each is published as a phase once the module derives it, and the first three now are                                                                                                                                        |
+| **lexical failure**      | a failure the scanner records — an unterminated string or block comment, an invalid escape, an unreadable token; it leaves the tokens complete around it                                                                                                                                                                                                               |
+| **structural failure**   | a failure the reader's building records over complete tokens — an unclosed, unexpected or mismatched bracket, a dangling prefix, a misplaced dot                                                                                                                                                                                                                       |
+| **kernel forms**         | the forms every expansion ends in — an application, `quote`, `lambda`, `if`, `define` of a variable, `set!`, `begin` ([`../../lib/expanding/README.md`](../../lib/expanding/README.md) § Ubiquitous language)                                                                                                                                                          |
+| **read** (three senses)  | the reader's stage, the facts member holding its result, and the phase that studies it — one word on purpose; the context says which                                                                                                                                                                                                                                   |
+| **the phases**           | `tokens`, `read`, `expansion`, in that order — where a learner studies the tokens, the cons cells the reader builds, and the kernel forms the expansion leaves                                                                                                                                                                                                         |
 
 ## What crosses the boundary
 
@@ -65,11 +65,12 @@ language does not opt it in, because nothing short of a parse tells Scheme
 source from JavaScript source. **Build** — a resolved snippet in; out, directly,
 the embodiment: the barring edge, or none, and the Scheme facts. A source that
 cannot be read whole still builds — its failures are in the facts and its edge
-bars the phases that needed what failed. Until the build derives the tokens, the
-read and the expansion, it returns the mark and the skim alone with no edge, and
-those three members are optional in the facts' type (DOCS.md § Decisions).
-**Guard** — any value in; whether it carries this module's mark. Each rule is
-written into its function's JSDoc with its tests.
+bars the phases that needed what failed. A program too deep for the expander
+builds too: its expansion is `null` and it sets no edge, the other stages as
+ever. A consumer tells it from a refused read by `read.ok` — `true` for the
+program too deep, `false` for the refusal — and the expansion phase, open, has
+no expansion to show for it. **Guard** — any value in; whether it carries this
+module's mark. Each rule is written into its function's JSDoc with its tests.
 
 The module object: `id` `scm`, `label` `Scheme`, three `phases`, no `goals`.
 
@@ -142,24 +143,36 @@ recognising its facts.
   and holds no `Map` or `Set`; clause 8 — the labels and framings carry no
   machine vocabulary, by the orchestrator's `has-machine-vocabulary` predicate.
   Clause 9 is the consumers'.
-- **The modules' own limits are the build's.** A source that is not a string is
-  outside the snippet's type, and the scanner's throw for it is not caught. The
-  skimmer overflows node's default stack at about 100,000 datum comments (`#;`)
-  before a form [measured: `skim` bundled with esbuild, node v22.18.0 —
-  `'#;'.repeat(120000) + '(a)'` throws `RangeError`, `'#;'.repeat(100000) +
-  '(a)'` returns], and about 200,000 quotes (`'`) before a form exhaust the heap
-  instead, which ends the page rather than throwing [relayed: a probe on node
-  v22.18.0, not re-measured here]. The expander's walk is recursive and its
-  ceiling is far lower, and it moves with the form's shape and the engine's
-  state: on a source the reader accepts, a nest about 1,000 deep returns and the
-  throw point lies between about 1,350 and 3,000 levels; a `cond` of 500 clauses
-  returns and one of 1,000 throws; 2,000 quotes before a form return and 3,000
-  throw [measured: `expand` over `skim`, bundled with esbuild, node v22.18.0, in
-  three runs this session — the throw point moved between runs and shapes, from
-  1,600 to 2,000]. A consumer that builds through this module inherits the
-  expander's ceiling, even one that never reads the expansion. The ceiling is
-  the engine's stack, and a browser's differs. The build lets each happen;
-  lifting them is the skimmer's and the expander's.
+- **The skimmer's and the reader's limits are the build's; the expander's it
+  catches.** A source that is not a string is outside the snippet's type, and
+  the scanner's throw for it is not caught. The reader and the skimmer each
+  overflow node's default stack between 100,000 and 120,000 datum comments
+  (`#;`) before a form — the reader first, in the build's order. Quotes (`'`)
+  before a form exhaust the heap instead, which ends the page rather than
+  throwing: the reader's between 20,000 and 25,000, the skimmer's between 40,000
+  and 50,000. The reader also exhausts it on a balanced nest 50,000 deep, where
+  one 40,000 deep returns; an unclosed nest 50,000 deep returns [measured:
+  `scan`, `read` and `skim` bundled with esbuild, node v22.18.0, default heap,
+  each source in its own process — `'#;'.repeat(n) + '(a)'` returns at 100,000
+  and throws `RangeError` in both at 120,000; `"'".repeat(n) + '(a)'` returns in
+  both at 20,000, `read` runs out of heap at 25,000, `skim` returns at 40,000
+  and runs out at 50,000]. The expander's walk is recursive and its ceiling is
+  far lower, and it moves with the form's shape and the engine's state: on a
+  source the reader accepts, a nest about 1,000 deep returns and the throw point
+  lies between about 1,350 and 3,000 levels; a `cond` of 500 clauses returns and
+  one of 1,000 throws; 2,000 quotes before a form return and 3,000 throw
+  [measured: `expand` over `skim`, bundled with esbuild, node v22.18.0, in three
+  runs this session — the throw point moved between runs and shapes, from 1,600
+  to 2,000]. The ceiling is the engine's stack, and a browser's differs, as does
+  the error: V8 and JavaScriptCore throw a `RangeError`, SpiderMonkey an
+  `InternalError` ("too much recursion"), which is not a `RangeError` [relayed:
+  a reviewer's probe in headless Firefox 109 and JavaScriptCore]. The build
+  catches either — a `RangeError`, or an error whose `name` is `InternalError` —
+  and nothing else the expander throws, and publishes no expansion for such a
+  program, with no edge and the other stages as ever, so a consumer that builds
+  through this module never meets the expander's ceiling. The skimmer's and the
+  reader's limits the build lets happen; lifting them is theirs, and lifting the
+  expander's is the expander's.
 
 ## What lives here
 

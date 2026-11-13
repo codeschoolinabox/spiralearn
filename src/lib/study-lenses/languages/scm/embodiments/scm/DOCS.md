@@ -27,7 +27,10 @@ stands alone.
       arrives frozen.
    4. **expand** — the skim's derived forms into kernel forms, run only when the
       read succeeded; it arrives frozen. When the read refused, there is no
-      expansion.
+      expansion; when the expander overflows the stack — a `RangeError`, or an
+      error named `InternalError` — that throw is caught here, and there is no
+      expansion either, and no edge. Anything else the expander throws is not
+      caught.
 
    Then the **barring edge**, read off the stages: a lexical failure bars from
    the `read` phase; a read refused with no lexical failure bars from the
@@ -49,6 +52,7 @@ flowchart TD
     D --> RD{"read succeeded?"}
     RD -->|"no"| X0[("no expansion")]
     RD -->|"yes: expand the skim, pure"| X[("the expansion<br/>tree · provenance · flags")]
+    RD -->|"yes, but the expander overflows the stack: caught"| X0
     K -.->|"the expander's input"| X
     T & D & K & X & X0 -->|"mark with the module's id"| F[("the facts")]
     T -->|"a lexical failure → from read"| B{"barring edge"}
@@ -79,8 +83,10 @@ flowchart TD
   position as the position, and a framing authored per stage — learner copy,
   with no machine vocabulary.
 - **The build never throws on a string source** within the skimmer's and the
-  expander's own stack limits (README § Stated limits). A source that cannot be
-  read whole is facts with failures and an edge, never a throw.
+  reader's limits (README § Stated limits); the expander's stack overflow — a
+  `RangeError`, or an error named `InternalError` — is caught and publishes no
+  expansion, and nothing else the expander throws is caught. A source that
+  cannot be read whole is facts with failures and an edge, never a throw.
 - **Frozen plain data.** The embodiment, the facts and the tokens are frozen
   here; the tokens to the depth their type fixes — the lists, each token or
   failure, its span, the span's two positions — never by a walk whose depth the
@@ -126,11 +132,19 @@ flowchart TD
 - **Three lexical passes.** The scan, the read and the skim each lex the source
   themselves: no module publishes tokens beside its result, and each pass is
   linear.
-- **The new facts members are optional until the build derives them.** The
-  slot-fill lens and its preview page build through this module, so the build
-  stays live while its rules and tests are written: `tokens`, `read` and
-  `expansion` are optional in the type until the commit that implements them
-  makes all three required.
+- **The facts members are all required.** `tokens`, `read` and `expansion` were
+  optional only while the build that derives them was written, so that the
+  slot-fill lens and its preview page, which build through this module, stayed
+  live.
+- **The expander's overflow is caught, not passed on.** A consumer that builds
+  through this module and never reads the expansion — the slot-fill lens, its
+  preview page — would otherwise throw on a program deeper than the expander's
+  recursion reaches, though the skimmer and the reader handle it; catching the
+  overflow keeps the build total for them, at the cost of an expansion phase
+  that shows nothing for such a program. The overflow is caught in both the
+  engines' forms — V8's and JavaScriptCore's `RangeError`, SpiderMonkey's
+  `InternalError`, which is not a `RangeError` — and nothing else, so a defect
+  in the expander still throws.
 - **The module's id as the mark, rather than the language or a shape test.** A
   second Scheme module would share the language; it cannot share the id on a
   roster. Testing the facts' shape instead would accept any value that happened
@@ -145,8 +159,8 @@ flowchart TD
 - **A roster and the choice among modules** — the orchestrator's, or a host's
   standing in for it.
 - **A conformance suite** — the spine's, not yet written.
-- **Lifting the skimmer's and the expander's ceilings** — the stack and the heap
-  — theirs.
+- **Lifting the skimmer's, the reader's and the expander's ceilings** — the
+  stack and the heap — theirs.
 - **Expanding the reader's datums** — the expander takes a skim.
 
 ## Related

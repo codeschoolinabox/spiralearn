@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import parseNumber from '../parse-number.js';
 
 describe('parseNumber', () => {
-	describe.skip('zero — the degenerate numbers', () => {
+	describe('zero — the degenerate numbers', () => {
 		it("'0' → exact 0", () => {
 			expect(parseNumber({ k: 'integer', l: '0' })).toStrictEqual({
 				type: 'exact-integer',
@@ -19,7 +19,7 @@ describe('parseNumber', () => {
 		});
 	});
 
-	describe.skip('one — a number of each kind', () => {
+	describe('one — a number of each kind', () => {
 		it("'42' → exact 42", () => {
 			expect(parseNumber({ k: 'integer', l: '42' })).toStrictEqual({
 				type: 'exact-integer',
@@ -35,7 +35,7 @@ describe('parseNumber', () => {
 		});
 	});
 
-	describe.skip('many — the lexeme decides the value', () => {
+	describe('many — the lexeme decides the value', () => {
 		it.each([
 			['7', 7n],
 			['-13', -13n],
@@ -64,7 +64,7 @@ describe('parseNumber', () => {
 		});
 	});
 
-	describe.skip('boundaries — magnitude', () => {
+	describe('boundaries — magnitude', () => {
 		it('an integer past 2^53 stays exact', () => {
 			expect(
 				parseNumber({ k: 'integer', l: '123456789012345678901234567890' }),
@@ -105,7 +105,7 @@ describe('parseNumber', () => {
 		});
 	});
 
-	describe.skip('exceptions — an atom that is not a number', () => {
+	describe('exceptions — an atom that is not a number', () => {
 		it.each([
 			['symbol', 'x'],
 			['string', '42'],

@@ -25,6 +25,12 @@ import type NumberValue from './types/number-value.js';
  * (`../lib/lexing/scan.ts`'s integer and decimal patterns): no other lexeme is
  * checked.
  */
-export default function parseNumber(_atom: Atom): NumberValue {
-	throw new Error('not implemented — its slice writes the rules and tests');
+export default function parseNumber(atom: Atom): NumberValue {
+	if (atom.k === 'integer') {
+		return { type: 'exact-integer', value: BigInt(atom.l) };
+	}
+	if (atom.k === 'decimal') {
+		return { type: 'inexact-real', value: Number(atom.l) };
+	}
+	throw new TypeError(`parseNumber: a ${atom.k} atom is not a number`);
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import parseNumber from '../parse-number.js';
 
-describe.skip('parseNumber — properties', () => {
+describe('parseNumber — properties', () => {
 	it('an integer lexeme round-trips to its bigint', () => {
 		fc.assert(
 			fc.property(fc.bigInt(), (n) => {

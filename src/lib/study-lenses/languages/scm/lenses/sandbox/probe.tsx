@@ -1,4 +1,12 @@
-import type { ReactElement, ReactNode } from 'react';
+import React, {
+	useId,
+	useLayoutEffect,
+	useRef,
+	useState,
+	type ReactElement,
+	type ReactNode,
+} from 'react';
+import { createRoot, type Root } from 'react-dom/client';
 
 type ProbeProperties = {
 	readonly title: string;
@@ -41,6 +49,60 @@ type ProbeProperties = {
  * Testing Library, which sets it true), renders with `createRoot` directly, not
  * Testing Library's `render`, and waits a tick before it asserts.
  */
-export default function Probe(_properties: ProbeProperties): ReactElement {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+export default function Probe({
+	title,
+	render,
+}: ProbeProperties): ReactElement {
+	const headingId = useId();
+	const sectionReference = useRef<HTMLElement>(null);
+	const rootReference = useRef<Root | null>(null);
+	const [message, setMessage] = useState<string | null>(null);
+
+	useLayoutEffect(mountRoot, []);
+	useLayoutEffect(renderChild);
+
+	function mountRoot(): () => void {
+		const element = document.createElement('div');
+		(sectionReference.current as HTMLElement).append(element);
+		const root = createRoot(element, { onUncaughtError: showError });
+		rootReference.current = root;
+		return function unmountRoot(): void {
+			queueMicrotask(function removeRoot(): void {
+				root.unmount();
+				element.remove();
+			});
+		};
+	}
+
+	function renderChild(): void {
+		(rootReference.current as Root).render(
+			<Child render={render} onSuccess={clearError} />,
+		);
+	}
+
+	function showError(error: unknown): void {
+		setMessage(error instanceof Error ? error.message : String(error));
+	}
+
+	function clearError(): void {
+		setMessage(null);
+	}
+
+	return (
+		<section ref={sectionReference} aria-labelledby={headingId}>
+			<h2 id={headingId}>{title}</h2>
+			{message === null ? null : <p role="alert">{message}</p>}
+		</section>
+	);
+}
+
+type ChildProperties = {
+	readonly render: () => ReactNode;
+	readonly onSuccess: () => void;
+};
+
+function Child({ render, onSuccess }: ChildProperties): ReactNode {
+	const content = render();
+	useLayoutEffect(onSuccess);
+	return content;
 }

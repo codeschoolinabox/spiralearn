@@ -53,7 +53,7 @@ function alertIn(title: string): string | null {
 	return section?.querySelector('[role="alert"]')?.textContent ?? null;
 }
 
-describe.skip('Probe', () => {
+describe('Probe', () => {
 	it('shows its title and what render gives', async () => {
 		root.render(<Probe title="one" render={() => <b>hello</b>} />);
 		await settle();
@@ -119,5 +119,15 @@ describe.skip('Probe', () => {
 		root.render(<></>);
 		await settle();
 		expect(host.innerHTML).toBe('');
+	});
+
+	it('shows String(error) for a thrown non-error', async () => {
+		function throwsText(): React.ReactNode {
+			// eslint-disable-next-line @typescript-eslint/only-throw-error -- the case under test is a thrown non-error
+			throw 'plain text';
+		}
+		root.render(<Probe title="text" render={throwsText} />);
+		await settle();
+		expect(alertIn('text')).toBe('plain text');
 	});
 });

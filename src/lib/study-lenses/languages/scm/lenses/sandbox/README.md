@@ -20,12 +20,12 @@ It prints a URL: `http://127.0.0.1:5182/`, this machine only. Port 5182 is this
 bench's; the sibling Scheme benches take their own. Nothing is written to disk:
 the bundle is built in memory and served from there. Save any file the bundle
 imports, or edit a corpus program, add one, or move one between level
-directories, and the bundle rebuilds; the page reloads on each rebuild, as the
-sibling benches' pages do.
+directories, and the bundle rebuilds; the page reloads on each rebuild whose
+bundle changed, as the sibling benches' pages do — a save that changes nothing
+the bundle holds, such as a comment, rebuilds without a reload.
 
-**Specified so far:** the types and each function's stub. The dev server and its
-page arrive with the slice that mounts the bench; until then the command above
-has nothing to run.
+**Built so far:** the bench itself — its harness, its controls, its probes and
+slot-fill. The drawings' parts show "not implemented" until each lands.
 
 ## Where this sits
 

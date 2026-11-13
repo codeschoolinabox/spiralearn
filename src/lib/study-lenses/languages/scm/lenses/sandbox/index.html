@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>The Scheme lenses' bench — local</title>
+		<link rel="stylesheet" href="./sandbox.bundle.css" />
+		<style>
+			body {
+				margin: 0 auto;
+				padding: 1rem;
+				max-width: 72rem;
+				font-family: ui-sans-serif, system-ui, sans-serif;
+				background: #f2f3f5;
+				color: #1a1d23;
+			}
+			section {
+				margin: 0 0 1rem;
+				padding: 0.75rem 1rem;
+				border: 1px solid #d6d9df;
+				border-radius: 6px;
+				background: #fbfbfc;
+			}
+			h2 {
+				margin: 0 0 0.5rem;
+				font-size: 0.85rem;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+				color: #69707e;
+			}
+			[role='alert'] {
+				color: #a13d2d;
+				font-family: ui-monospace, Menlo, monospace;
+			}
+			textarea {
+				width: 100%;
+				font-family: ui-monospace, Menlo, monospace;
+			}
+			fieldset {
+				display: inline-block;
+				margin: 0 0.5rem 0.5rem 0;
+				vertical-align: top;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>The Scheme lenses' bench</h1>
+		<p>
+			A live bench over <code>scm/lenses/</code>: slot-fill, the drawings' shell
+			and the chosen drawing, mounted over a typed program or one from
+			<code>spiralearn/scheming/</code>. Not a test, and published nowhere.
+		</p>
+		<div id="root"></div>
+		<script type="module" src="./sandbox.bundle.js"></script>
+		<script>
+			if (typeof EventSource === 'function') {
+				new EventSource('/esbuild').addEventListener('change', () => {
+					location.reload();
+				});
+			}
+		</script>
+	</body>
+</html>

@@ -90,7 +90,7 @@ const UNSUPPORTED = [
 ];
 
 describe('toTerm', () => {
-	describe.skip('zero — the atoms', () => {
+	describe('zero — the atoms', () => {
 		it('an integer → a value term at the path', () => {
 			expect(convert('42')).toStrictEqual(integer(42, R));
 		});
@@ -138,7 +138,7 @@ describe('toTerm', () => {
 		);
 	});
 
-	describe.skip('one — combinations and quotations', () => {
+	describe('one — combinations and quotations', () => {
 		it('(+ 1 2) → a form of its items, each at its item path', () => {
 			expect(convert('(+ 1 2)')).toStrictEqual(
 				form(
@@ -187,7 +187,7 @@ describe('toTerm', () => {
 		);
 	});
 
-	describe.skip('many — the special forms accepted', () => {
+	describe('many — the special forms accepted', () => {
 		it('(if p c a) → a form of if and its three operands', () => {
 			expect(convert('(if #t 1 2)')).toStrictEqual(
 				form(
@@ -384,7 +384,7 @@ describe('toTerm', () => {
 		});
 	});
 
-	describe.skip('boundaries — size and depth', () => {
+	describe('boundaries — size and depth', () => {
 		it('a combination nested ten thousand deep is converted', () => {
 			let term = convert(`${'(f '.repeat(10_000)}1${')'.repeat(10_000)}`);
 			for (let depth = 0; depth < 10_000; depth += 1) {
@@ -431,7 +431,7 @@ describe('toTerm', () => {
 		});
 	});
 
-	describe.skip('interface — the failure, the order, purity', () => {
+	describe('interface — the failure, the order, purity', () => {
 		it('a failure carries the syntax kind, a message and the origin', () => {
 			const failure = failureOf('(if)');
 			expect(failure).toMatchObject({ kind: 'syntax', origin: R });
@@ -495,7 +495,7 @@ describe('toTerm', () => {
 		});
 	});
 
-	describe.skip('exceptions — shapes refused as syntax', () => {
+	describe('exceptions — shapes refused as syntax', () => {
 		it.each([
 			['()', R],
 			['(f ())', item(R, 1)],
@@ -561,6 +561,17 @@ describe('toTerm', () => {
 			expect(failureAt(source)).toStrictEqual({ kind: 'syntax', origin });
 		});
 
+		it.each(['(lambda 5 1)', '(lambda "s" 1)', '(lambda #t 1)'])(
+			'%s: a parameter list that is not a list or a symbol is no rest parameter',
+			(source) => {
+				expect(failureAt(source)).toStrictEqual({
+					kind: 'syntax',
+					origin: item(R, 1),
+				});
+				expect(failureOf(source).message).not.toMatch(/rest parameters/);
+			},
+		);
+
 		it.each(RESERVED)(
 			'the reserved keyword %s as an expression → syntax at it',
 			(keyword) => {
@@ -602,6 +613,125 @@ describe('toTerm', () => {
 					kind: 'syntax',
 					origin: R,
 				});
+			},
+		);
+
+		it.each([
+			'()',
+			'if',
+			'(+ 1 . 2)',
+			'(else x 1)',
+			'(quote)',
+			'(begin)',
+			'(if)',
+			'(set! x)',
+			'(set! 1 2)',
+			'(let ((x 1) (x 2)) x)',
+			'(cond 1)',
+			'(cond (else 1) (#t 2))',
+			'(cond (else))',
+			'(let)',
+			'(let 5 1)',
+			'(let (x) x)',
+			'(lambda)',
+			'(lambda 5 1)',
+			'(+ 1 (define x 2))',
+			'(define)',
+			'(define x 1 2)',
+		])('%s: the failure carries a message saying what is wrong', (source) => {
+			expect(failureOf(source).message.length).toBeGreaterThan(0);
+		});
+
+		it.each([
+			'((define x 1) 2)',
+			'(set! x (define y 1))',
+			'(cond ((define x 1) 2))',
+			'(cond (#t (define x 1)))',
+			'(cond (else (define x 1)))',
+			'(let ((x (define y 1))) x)',
+			'(define x (define y 1))',
+			'(and (define x 1))',
+			'(or 1 (define x 1))',
+		])('a definition in %s is not an expression → syntax', (source) => {
+			expect(failureOf(source).message).toMatch(/not an expression/);
+		});
+
+		it('an else form with operands is syntax at the form, not a set!', () => {
+			expect(failureAt('(else x 1)')).toStrictEqual({
+				kind: 'syntax',
+				origin: R,
+			});
+		});
+
+		it.each(['(f (set! x 1))', '(begin (set! x 1))', '(if #t (set! x 1) 2)'])(
+			'%s: a set! is an expression wherever one stands',
+			(source) => {
+				expect(convert(source).kind).toBe('form');
+			},
+		);
+
+		it.each([
+			'(quote)',
+			'(begin)',
+			'(if)',
+			'(set! x)',
+			'(let)',
+			'(lambda)',
+			'(define)',
+			'(define x 1 2)',
+		])('%s: a wrong count says what the form takes', (source) => {
+			// WHY: a wording guard for learner-facing count messages, no rule states it.
+			expect(failureOf(source).message).toMatch(/takes \S/);
+		});
+
+		it('every term built is frozen, its items and value too', () => {
+			const frozen = (term: Term): boolean => {
+				if (term.kind === 'value') {
+					return Object.isFrozen(term) && Object.isFrozen(term.value);
+				}
+				if (term.kind !== 'form') return Object.isFrozen(term);
+				return (
+					Object.isFrozen(term) &&
+					Object.isFrozen(term.items) &&
+					term.items.every((child) => frozen(child))
+				);
+			};
+			for (const source of [
+				'42',
+				'x',
+				"'(1 2)",
+				'(f 1 "s")',
+				'(if #t 1 2)',
+				'(let ((x 1)) x)',
+				'(define (f x) x)',
+			]) {
+				expect(frozen(convert(source) as Term), source).toBe(true);
+			}
+		});
+
+		it.each([
+			['(delay)', /exactly 1 operand$/],
+			['(delay 1 2)', /exactly 1 operand$/],
+			['(cons-stream 1)', /exactly 2 operands$/],
+			['(if)', /2 to 3 operands$/],
+		])('%s: the count message says %s', (source, pattern) => {
+			expect(failureOf(source).message).toMatch(pattern);
+		});
+
+		it('the failure returned is frozen', () => {
+			expect(Object.isFrozen(failureOf('(if)'))).toBe(true);
+		});
+
+		it('a cond clause with => says the machine has no rule for =>', () => {
+			expect(failureOf('(cond (1 => f))').message).toMatch(/no rule.*=>/);
+		});
+
+		it.each(UNSUPPORTED)(
+			'a form headed by %s says the machine has no rule for it',
+			(keyword) => {
+				expect(failureOf(`(${keyword} 1)`).message).toContain(
+					`no rule for ${keyword}`,
+				);
 			},
 		);
 	});

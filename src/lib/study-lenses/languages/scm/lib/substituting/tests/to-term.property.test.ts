@@ -91,7 +91,7 @@ const termsIn = (term: Term): Term[] => {
 	return found;
 };
 
-describe.skip('toTerm — properties', () => {
+describe('toTerm — properties', () => {
 	it('a combination of plain atoms converts without failure', () => {
 		fc.assert(
 			fc.property(expression, (datum) => {

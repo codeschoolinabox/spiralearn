@@ -19,7 +19,7 @@ const ALL_RULES_ON = {
 } as const;
 
 describe('resolveOptions', () => {
-	describe.skip('zero — no options', () => {
+	describe('zero — no options', () => {
 		it('undefined → every gate on', () => {
 			// eslint-disable-next-line unicorn/no-useless-undefined -- the parameter is not optional; undefined is the case under test
 			expect(resolveOptions(undefined)).toStrictEqual({
@@ -44,7 +44,7 @@ describe('resolveOptions', () => {
 		});
 	});
 
-	describe.skip('one — a single gate turned off', () => {
+	describe('one — a single gate turned off', () => {
 		it('form: false → form off', () => {
 			expect(resolveOptions({ form: false })).toHaveProperty('form', false);
 		});
@@ -68,7 +68,7 @@ describe('resolveOptions', () => {
 		});
 	});
 
-	describe.skip('many — several gates together', () => {
+	describe('many — several gates together', () => {
 		it('every top-level gate set → each as given', () => {
 			expect(
 				resolveOptions({
@@ -112,6 +112,15 @@ describe('resolveOptions', () => {
 			);
 		});
 
+		it.each(Object.keys(ALL_RULES_ON))(
+			'rewrite: { %s: false } → that rule off, the other eleven on',
+			(rule) => {
+				expect(
+					resolveOptions({ rewrite: { [rule]: false } } as SubstitutionOptions),
+				).toHaveProperty('rewrite', { ...ALL_RULES_ON, [rule]: false });
+			},
+		);
+
 		it('two rules off → only those two off', () => {
 			expect(
 				resolveOptions({ rewrite: { name: false, let: false } }),
@@ -119,7 +128,7 @@ describe('resolveOptions', () => {
 		});
 	});
 
-	describe.skip('boundaries — undefined values and the result', () => {
+	describe('boundaries — undefined values and the result', () => {
 		it('form: undefined → form on', () => {
 			expect(
 				resolveOptions({ form: undefined } as unknown as SubstitutionOptions),
@@ -185,7 +194,7 @@ describe('resolveOptions', () => {
 		});
 	});
 
-	describe.skip('interfaces — inherited names are unknown', () => {
+	describe('interfaces — inherited names are unknown', () => {
 		it('an own toString key → refused', () => {
 			expect(
 				resolveOptions({ toString: false } as unknown as SubstitutionOptions),
@@ -209,7 +218,7 @@ describe('resolveOptions', () => {
 		});
 	});
 
-	describe.skip('exceptions — refusals as strings', () => {
+	describe('exceptions — refusals as strings', () => {
 		it.each([
 			['null', null],
 			['an array', []],
@@ -226,6 +235,32 @@ describe('resolveOptions', () => {
 			expect(
 				resolveOptions({ frame: false } as unknown as SubstitutionOptions),
 			).toBe('unknown option "frame"');
+		});
+
+		it('an unknown key holding a throwing getter → refused, never thrown', () => {
+			const options = {};
+			Object.defineProperty(options, 'frame', {
+				enumerable: true,
+				get() {
+					throw new Error('read');
+				},
+			});
+			expect(resolveOptions(options as SubstitutionOptions)).toBe(
+				'unknown option "frame"',
+			);
+		});
+
+		it('an unknown rewrite rule holding a throwing getter → refused, never thrown', () => {
+			const rewrite = {};
+			Object.defineProperty(rewrite, 'delay', {
+				enumerable: true,
+				get() {
+					throw new Error('read');
+				},
+			});
+			expect(resolveOptions({ rewrite } as SubstitutionOptions)).toBe(
+				'unknown rewrite rule "delay"',
+			);
 		});
 
 		it('an unknown rewrite rule → names it', () => {

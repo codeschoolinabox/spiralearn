@@ -1,3 +1,5 @@
+import type RewriteRule from '../../lib/substituting/types/rewrite-rule.js';
+
 import type ResolvedSubstitutionOptions from './types/resolved-substitution-options.js';
 import type SubstitutionOptions from './types/substitution-options.js';
 
@@ -46,7 +48,154 @@ import type SubstitutionOptions from './types/substitution-options.js';
  * spec is posed (`index.ts`).
  */
 export default function resolveOptions(
-	_options: SubstitutionOptions | undefined,
+	input: SubstitutionOptions | undefined,
 ): ResolvedSubstitutionOptions | string {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	// The options arrive from a consumer, typed or not: read them as unknown.
+	const options: unknown = input;
+	if (options === undefined) {
+		return freezeResolved(allGatesOn(), rulesAll(true));
+	}
+	if (!isObject(options)) {
+		return 'options must be an object';
+	}
+	// Local accumulators, never shared: filled while the keys are read.
+	const gates = allGatesOn();
+	let rewrite = rulesAll(true);
+	for (const key of Object.keys(options)) {
+		if (key === 'rewrite') {
+			const resolved = resolveRewrite(options[key]);
+			if (typeof resolved === 'string') {
+				return resolved;
+			}
+			rewrite = resolved;
+		} else {
+			const refusal = readGate(gates, key, options);
+			if (refusal !== undefined) {
+				return refusal;
+			}
+		}
+	}
+	return freezeResolved(gates, rewrite);
+}
+
+type Gate = 'form' | 'define' | 'value' | 'modelBreak' | 'error';
+
+const GATES: readonly Gate[] = [
+	'form',
+	'define',
+	'value',
+	'modelBreak',
+	'error',
+];
+
+const RULES: readonly RewriteRule[] = [
+	'primitive',
+	'compound',
+	'apply',
+	'name',
+	'lambda',
+	'quote',
+	'if',
+	'cond',
+	'and',
+	'or',
+	'let',
+	'begin',
+];
+
+/** Sets one top-level gate in `gates`; the refusal, or undefined. */
+function readGate(
+	gates: Record<Gate, boolean>,
+	key: string,
+	options: Record<string, unknown>,
+): string | undefined {
+	if (!isGate(key)) {
+		return `unknown option "${key}"`;
+	}
+	const value = options[key];
+	if (value === undefined) {
+		return undefined;
+	}
+	if (typeof value !== 'boolean') {
+		return `option "${key}" must be a boolean`;
+	}
+	// eslint-disable-next-line functional/immutable-data -- a fresh local object
+	gates[key] = value;
+	return undefined;
+}
+
+function isGate(key: string): key is Gate {
+	return (GATES as readonly string[]).includes(key);
+}
+
+function isRule(key: string): key is RewriteRule {
+	return (RULES as readonly string[]).includes(key);
+}
+
+function allGatesOn(): Record<Gate, boolean> {
+	return {
+		form: true,
+		define: true,
+		value: true,
+		modelBreak: true,
+		error: true,
+	};
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function rulesAll(on: boolean): Record<RewriteRule, boolean> {
+	return {
+		primitive: on,
+		compound: on,
+		apply: on,
+		name: on,
+		lambda: on,
+		quote: on,
+		if: on,
+		cond: on,
+		and: on,
+		or: on,
+		let: on,
+		begin: on,
+	};
+}
+
+function resolveRewrite(value: unknown): Record<RewriteRule, boolean> | string {
+	if (value === undefined) {
+		return rulesAll(true);
+	}
+	if (typeof value === 'boolean') {
+		return rulesAll(value);
+	}
+	if (!isObject(value)) {
+		return 'option "rewrite" must be a boolean or an object of rule gates';
+	}
+	const rules = rulesAll(true);
+	for (const key of Object.keys(value)) {
+		if (!isRule(key)) {
+			return `unknown rewrite rule "${key}"`;
+		}
+		const gate = value[key];
+		if (gate !== undefined) {
+			if (typeof gate !== 'boolean') {
+				return `option "rewrite.${key}" must be a boolean`;
+			}
+			// eslint-disable-next-line functional/immutable-data -- a fresh local object
+			rules[key] = gate;
+		}
+	}
+	return rules;
+}
+
+function freezeResolved(
+	gates: Record<Gate, boolean>,
+	rewrite: Record<RewriteRule, boolean>,
+): ResolvedSubstitutionOptions {
+	return Object.freeze({
+		...gates,
+		rewrite: Object.freeze(rewrite),
+	});
 }

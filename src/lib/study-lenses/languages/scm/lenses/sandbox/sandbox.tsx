@@ -16,16 +16,19 @@ type SandboxProperties = {
  * **State.** `useReducer(stepHarness, …)`, its first state read lazily:
  * `readKept` over `sessionStorage`'s `scm-lenses-sandbox` item (a storage that
  * throws reads as none), then a `pick` that is no corpus program's
- * `level/file` becomes null, the text kept. Each new state is written back to
- * that item as JSON; a write that throws is ignored.
+ * `level/file` becomes null, the text kept. The state — from the first render
+ * on, that first state included — is written back to that item as JSON; a
+ * write that throws is ignored.
  *
  * **Page.** Every panel is a `<section>` labelled by an `<h2>` holding its
  * title — the two below, then each probe's. In order:
  *
- * 1. A `program` panel: a text box holding `state.source` — typing dispatches
+ * 1. A `program` panel: a `<textarea>` holding `state.source` — typing dispatches
  *    `program` with the text and a null pick — and a select `corpus program`,
  *    one option per corpus program labelled `level/file`, plus `(typed)` for
- *    no pick; choosing one dispatches `program` with its source and its name.
+ *    no pick; choosing one dispatches `program` with its source and its name,
+ *    and choosing `(typed)` dispatches `program` with the current text and a
+ *    null pick.
  * 2. A `harness` panel: `HarnessControls` over `BENCH_DRAWINGS`.
  * 3. One `Probe` each, titled and rendering, all inside its `render` thunk:
  *    `disclosure` — the shell's `Disclosure` (id `sandbox-disclosure`, summary

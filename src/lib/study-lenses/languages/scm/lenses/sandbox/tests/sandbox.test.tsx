@@ -133,8 +133,17 @@ describe.skip('Sandbox', () => {
 	});
 
 	it('drops the pick when the program is typed', async () => {
+		sessionStorage.setItem(
+			KEY,
+			JSON.stringify({
+				...INITIAL_HARNESS,
+				source: '(+ 1 2)',
+				pick: 'l0-arithmetic/sum.scm',
+			}),
+		);
 		root.render(<Sandbox corpus={CORPUS} />);
 		await settle();
+		expect(kept()).toMatchObject({ pick: 'l0-arithmetic/sum.scm' });
 		type(host.querySelector('textarea') as HTMLTextAreaElement, '(f)');
 		await settle();
 		expect(kept()).toMatchObject({ source: '(f)', pick: null });

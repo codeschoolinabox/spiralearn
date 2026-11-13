@@ -6,7 +6,8 @@ import type {
 	SpansByPath,
 } from '../skimming/types.js';
 
-import type { Residue, SourceIndex } from './types.js';
+import type Residue from './types/residue.js';
+import type SourceIndex from './types/source-index.js';
 
 /**
  * Decide which sexp owns each character of the source, and how deep it sits.
@@ -28,7 +29,7 @@ import type { Residue, SourceIndex } from './types.js';
  * ⚠ So **ownership does not answer what the reader kept**, and an earlier draft
  * of this module conflated the two. A dropped character has an owner exactly as
  * a bracket does. The residue channel answers the second question separately —
- * see `Residue` in `./types.js`.
+ * see `Residue` in `./types/residue.js`.
  *
  * Highlighting from this index is by **offset containment, not path prefix**.
  * Prefix happens to work for inner whitespace; containment is the honest rule.

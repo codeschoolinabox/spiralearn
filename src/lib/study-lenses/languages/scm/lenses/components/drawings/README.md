@@ -165,8 +165,8 @@ to remember them, and nothing caught it when two drawings claimed a channel in a
 README and drew nothing for it in their wire-frames. The module's own precedent
 is explicit that this is worth a field: splitting a channel is _"free now and a
 nine-lens change later"_ [read:
-[`../../../lib/shapes/types.ts`](../../../lib/shapes/types.ts), the `LeafClass`
-remarks].
+[`../../../lib/shapes/types/leaf-class.ts`](../../../lib/shapes/types/leaf-class.ts),
+the `LeafClass` remarks].
 
 | `draws.`              | is                                                                                                                      | and the drawing it exists for                                                                         |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -223,7 +223,7 @@ mark whose target is `before`. That is what makes the collapse of three bags
 into one a simplification rather than a rename.
 
 `SexpPath` comes from `../../../lib/skimming/types.js`, **not** from
-`../../../lib/shapes/types.ts` — that module publishes `DrawingMode`, `Residue`,
+`../../../lib/shapes/types/` — that module publishes `DrawingMode`, `Residue`,
 `SourceIndex`, `SourceSegment`, `LeafClass`, `LeavesByPath`, `WeightMetric`,
 `Shape`, `ConsShape`, `CrossingSide`, `DeclineReason` and `Crossing`, and
 nothing else.
@@ -320,9 +320,9 @@ shipped, and each is a rule here rather than a note.
 
    ⚠ **This is not this module's rule to bend.** It is stated on a committed
    type one directory away [read:
-   [`../../../lib/shapes/types.ts`](../../../lib/shapes/types.ts), the
-   `DrawingMode` remarks — _"a drawing in skeleton mode may not read spans or
-   source"_]. `icicle` does not meet it, which is why the exception is
+   [`../../../lib/shapes/types/drawing-mode.ts`](../../../lib/shapes/types/drawing-mode.ts),
+   the `DrawingMode` remarks — _"a drawing in skeleton mode may not read spans
+   or source"_]. `icicle` does not meet it, which is why the exception is
    **declared in data** as `draws.skeletonIsShapeOnly` rather than left as a
    sentence a lens author must remember.
 

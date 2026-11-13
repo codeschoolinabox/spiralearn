@@ -115,10 +115,12 @@ this module's is `DrawingMode`.
 
 ## What is here
 
-Nineteen files. Each exports one thing, named after its file; `types.ts` is the
-exception the convention allows, publishing the vocabulary as a type block.
+Eighteen files, each exporting one thing named after its file, and the
+vocabulary beside them.
 
-**The vocabulary** — `types.ts`
+**The vocabulary** — `types/`, one type per file, each plain JSON-carryable
+data: no classes, no cycles, no `Map` or `Set`, so a published shape survives
+`JSON.stringify` into a worker.
 
 **The source↔tree index** — which sexp owns each character, and what the reader
 kept

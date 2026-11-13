@@ -51,10 +51,11 @@ spottable by its gutters alone.
 ⚠ **2. It is weight-bearing and ignores `weightMetric`.** Under the rename test,
 its default picture _does_ change, because measuring how much source a form
 takes is the whole premise of the idiom.
-[`../scheme/types.ts`](../../../../lib/shapes/types.ts) licenses exactly this —
-_"a drawing whose whole premise is that question should ignore the metric and
-say so"_ — and this is the saying so. Whether the exclusion in 1 should instead
-be enforced by the contract rather than by convention is **unruled**.
+[`../../../../lib/shapes/types/weight-metric.ts`](../../../../lib/shapes/types/weight-metric.ts)
+licenses exactly this — _"a drawing whose whole premise is that question should
+ignore the metric and say so"_ — and this is the saying so. Whether the
+exclusion in 1 should instead be enforced by the contract rather than by
+convention is **unruled**.
 
 ## Navigation
 

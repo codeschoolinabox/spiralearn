@@ -1,6 +1,7 @@
 import type { SexpPath } from '../skimming/types.js';
 
-import type { Crossing, CrossingSide } from './types.js';
+import type CrossingSide from './types/crossing-side.js';
+import type Crossing from './types/crossing.js';
 
 /**
  * Cross a path from one shape's grammar into the other's by span and node

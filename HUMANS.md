@@ -1001,8 +1001,16 @@ cost alone: your exemption to
 since the audit exists to find, in your words, "where there's too much
 ceremony": S4b-R579 "Yes, as rulable asks (Recommended)";
 [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch) points at it:
-S4b-R587 "Yes, one clause (Recommended)". Yours: `/governance-audit`, with a
-window or none, and ruling its asks.
+S4b-R587 "Yes, one clause (Recommended)". It judges each session's effort, owed
+or chosen, against the session's goal and the next agent who reads its work, and
+suggests how to adjust the governance — a drop or lightening still under the
+exemption: SCM-R25 "audit should also weigh decisions, not just reactions. like,
+was it worth deciding to spend hours yak shaving our wordsmithing?", SCM-R26 "so
+now the agent puts some real thought into what it's auditing? it should think
+about the goal of the sessino, how later agents will use/read the code, etc. and
+decide if the ceremony and governance are productive or distracting, and prepare
+suggestions to adjust and optimize goverenance et al". Yours:
+`/governance-audit`, with a window or none, and ruling its asks.
 
 ### DEV.md and AGENTS.md
 

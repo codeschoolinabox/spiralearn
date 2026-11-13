@@ -522,7 +522,7 @@ describe('the make command against throwaway repositories', () => {
 		);
 
 		it(
-			'a post-checkout hook that exits 1 silently → exit 2, the failed call named, the worktree left registered with no folder of links',
+			'a post-checkout hook that exits 1 silently → exit 2, the failed call named, the worktree left registered and locked, with no folder of links',
 			() => {
 				const repo = sharedTree();
 				const tip = revParse(repo, 'refs/heads/main');

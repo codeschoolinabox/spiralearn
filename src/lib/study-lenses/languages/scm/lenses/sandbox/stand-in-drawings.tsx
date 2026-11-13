@@ -1,0 +1,88 @@
+import type { ReactElement } from 'react';
+
+import type DrawingProperties from '../components/drawings/types/drawing-properties.js';
+import type Drawing from '../components/drawings/types/drawing.js';
+
+/**
+ * Four labelled fake drawings, each differing from `tree`'s capabilities in
+ * exactly one field, so the picker's rules can be watched before a second real
+ * drawing exists.
+ */
+const STAND_IN_DRAWINGS: ReadonlyArray<Drawing> = [
+	{
+		id: 'stand-in-on-source',
+		label: 'stand-in: on source',
+		blurb:
+			'Not a drawing — made on the source: the picker leaves it out where the source is hidden or absent.',
+		draws: {
+			shapes: ['elements', 'cons'],
+			needsSource: true,
+			skeletonIsShapeOnly: true,
+			blankWidthIsNeutral: true,
+			honoursFocus: 'root',
+			channels: ['blank', 'mark', 'ghost'],
+		},
+		render: StandIn,
+		legend: StandInLegend,
+	},
+	{
+		id: 'stand-in-elements-only',
+		label: 'stand-in: elements only',
+		blurb:
+			'Not a drawing — draws only the elements shape: the picker disables it under cons.',
+		draws: {
+			shapes: ['elements'],
+			needsSource: false,
+			skeletonIsShapeOnly: true,
+			blankWidthIsNeutral: true,
+			honoursFocus: 'root',
+			channels: ['blank', 'mark', 'ghost'],
+		},
+		render: StandIn,
+		legend: StandInLegend,
+	},
+	{
+		id: 'stand-in-skeleton',
+		label: 'stand-in: skeleton reads spans',
+		blurb:
+			'Not a drawing — its skeleton is not shape-only: the picker leaves it out where a lens needs one.',
+		draws: {
+			shapes: ['elements', 'cons'],
+			needsSource: false,
+			skeletonIsShapeOnly: false,
+			blankWidthIsNeutral: true,
+			honoursFocus: 'root',
+			channels: ['blank', 'mark', 'ghost'],
+		},
+		render: StandIn,
+		legend: StandInLegend,
+	},
+	{
+		id: 'stand-in-no-ghost',
+		label: 'stand-in: no ghost',
+		blurb:
+			'Not a drawing — draws no ghost: the picker leaves it out where a lens uses ghosts.',
+		draws: {
+			shapes: ['elements', 'cons'],
+			needsSource: false,
+			skeletonIsShapeOnly: true,
+			blankWidthIsNeutral: true,
+			honoursFocus: 'root',
+			channels: ['blank', 'mark'],
+		},
+		render: StandIn,
+		legend: StandInLegend,
+	},
+];
+
+export default STAND_IN_DRAWINGS;
+
+/** A stand-in's picture: what it was handed, printed, not drawn. */
+function StandIn(_properties: DrawingProperties): ReactElement {
+	throw new Error('not implemented — its slice writes the rules and the tests');
+}
+
+/** A stand-in's legend: that it is a stand-in, and which rule it shows. */
+function StandInLegend(): ReactElement {
+	throw new Error('not implemented — its slice writes the rules and the tests');
+}

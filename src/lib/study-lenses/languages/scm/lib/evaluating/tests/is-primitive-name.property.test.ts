@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import isPrimitiveName from '../is-primitive-name.js';
 
-describe.skip('isPrimitiveName — properties', () => {
+describe('isPrimitiveName — properties', () => {
 	it('a name holding a character no primitive has is never primitive', () => {
 		fc.assert(
 			fc.property(

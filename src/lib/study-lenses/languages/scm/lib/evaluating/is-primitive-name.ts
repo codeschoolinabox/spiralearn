@@ -26,6 +26,34 @@ import type PrimitiveName from './types/primitive-name.js';
  *   key of `Object.prototype`.
  * - Pure: it reads only its argument and the table.
  */
-export default function isPrimitiveName(_name: string): _name is PrimitiveName {
-	throw new Error('not implemented — its slice writes the rules and tests');
+export default function isPrimitiveName(name: string): name is PrimitiveName {
+	return Object.hasOwn(PRIMITIVE_NAMES, name);
 }
+
+const PRIMITIVE_NAMES: Record<PrimitiveName, null> = {
+	'+': null,
+	'-': null,
+	'*': null,
+	'/': null,
+	remainder: null,
+	'=': null,
+	'<': null,
+	'>': null,
+	'<=': null,
+	'>=': null,
+	not: null,
+	cons: null,
+	car: null,
+	cdr: null,
+	cadr: null,
+	caddr: null,
+	cadddr: null,
+	list: null,
+	'null?': null,
+	'pair?': null,
+	'number?': null,
+	'symbol?': null,
+	'eq?': null,
+	'set-car!': null,
+	'set-cdr!': null,
+};

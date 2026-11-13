@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import isPrimitiveName from '../is-primitive-name.js';
 
 describe('isPrimitiveName', () => {
-	describe.skip('zero — the empty name', () => {
+	describe('zero — the empty name', () => {
 		it("'' → false", () => {
 			expect(isPrimitiveName('')).toBe(false);
 		});
 	});
 
-	describe.skip('one — a primitive and a non-primitive', () => {
+	describe('one — a primitive and a non-primitive', () => {
 		it("'car' → true", () => {
 			expect(isPrimitiveName('car')).toBe(true);
 		});
@@ -19,7 +19,7 @@ describe('isPrimitiveName', () => {
 		});
 	});
 
-	describe.skip('many — every family the shelf supplies', () => {
+	describe('many — every family the shelf supplies', () => {
 		it.each([
 			'+',
 			'-',
@@ -51,7 +51,7 @@ describe('isPrimitiveName', () => {
 		});
 	});
 
-	describe.skip('boundaries — names the shelf does not supply', () => {
+	describe('boundaries — names the shelf does not supply', () => {
 		it.each([
 			'abs',
 			'apply',
@@ -85,7 +85,7 @@ describe('isPrimitiveName', () => {
 		);
 	});
 
-	describe.skip("interfaces — the learner's name is not a prototype key", () => {
+	describe("interfaces — the learner's name is not a prototype key", () => {
 		it.each(Object.getOwnPropertyNames(Object.prototype))(
 			'%s → false',
 			(name) => {

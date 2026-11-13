@@ -27,7 +27,7 @@ const listOf = (heap: Heap, ...values: Value[]): Value => {
 };
 
 describe('writeValue', () => {
-	describe.skip('zero — the empty and unspecified values', () => {
+	describe('zero — the empty and unspecified values', () => {
 		it('() → "()"', () => {
 			expect(write(nil)).toBe('()');
 		});
@@ -46,7 +46,7 @@ describe('writeValue', () => {
 		});
 	});
 
-	describe.skip('one — each kind of atom', () => {
+	describe('one — each kind of atom', () => {
 		it.each([
 			[ex(55), '55'],
 			[ex(-7), '-7'],
@@ -89,7 +89,7 @@ describe('writeValue', () => {
 		});
 	});
 
-	describe.skip('one — inexact reals as MIT writes them', () => {
+	describe('one — inexact reals as MIT writes them', () => {
 		it.each([
 			[3, '3.'],
 			[100, '100.'],
@@ -154,7 +154,15 @@ describe('writeValue', () => {
 		});
 	});
 
-	describe.skip('many — lists', () => {
+	describe('one — inexact reals just above the exponent switch of String', () => {
+		it('1.2345678901234567e-6 has 17 digits and a point at -5, so is scientific', () => {
+			expect(write(inx(Number('1.2345678901234567e-6')))).toBe(
+				'1.2345678901234567e-6',
+			);
+		});
+	});
+
+	describe('many — lists', () => {
 		it('(1 (2 x) "s") is written as it reads', () => {
 			const heap: Heap = [];
 			const inner = listOf(heap, ex(2), { type: 'symbol', name: 'x' });
@@ -221,7 +229,7 @@ describe('writeValue', () => {
 		});
 	});
 
-	describe.skip('boundaries — size and depth', () => {
+	describe('boundaries — size and depth', () => {
 		it('a list of ten thousand elements is written', () => {
 			const heap: Heap = [];
 			const list = listOf(heap, ...Array.from({ length: 10_000 }, () => ex(1)));
@@ -250,7 +258,7 @@ describe('writeValue', () => {
 		});
 	});
 
-	describe.skip("interface — a machine's procedure", () => {
+	describe("interface — a machine's procedure", () => {
 		type Compound = { readonly type: 'compound'; readonly id: number };
 
 		it('is written exactly as the describer gives it', () => {

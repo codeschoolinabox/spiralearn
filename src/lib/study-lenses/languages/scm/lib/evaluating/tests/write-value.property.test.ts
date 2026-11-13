@@ -14,7 +14,7 @@ const noProcedure = (): string => {
 const readBack = (text: string): number =>
 	Number(text.replace(/^(-?)\./, (_match, sign: string) => `${sign}0.`));
 
-describe.skip('writeValue — properties', () => {
+describe('writeValue — properties', () => {
 	it('a finite inexact real reads back as the same double', () => {
 		fc.assert(
 			fc.property(fc.double({ noNaN: true, noDefaultInfinity: true }), (x) => {

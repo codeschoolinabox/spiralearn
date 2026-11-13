@@ -1,4 +1,5 @@
 import type Heap from './types/heap.js';
+import type PairReference from './types/pair-reference.js';
 import type Value from './types/value.js';
 
 /**
@@ -66,9 +67,173 @@ import type Value from './types/value.js';
  * detected — the caller must not pass one.
  */
 export default function writeValue<TProcedure>(
-	_value: Value<TProcedure>,
-	_heap: Heap<TProcedure>,
-	_describeProcedure: (_procedure: TProcedure) => string,
+	value: Value<TProcedure>,
+	heap: Heap<TProcedure>,
+	describeProcedure: (procedure: TProcedure) => string,
 ): string {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	let out = '';
+	let stack: Stack<TProcedure> = {
+		task: { tail: false, value },
+		next: undefined,
+	};
+	while (stack !== undefined) {
+		const { task, rest }: Popped<TProcedure> = pop(stack);
+		stack = rest;
+		if (typeof task === 'string') {
+			out += task;
+			continue;
+		}
+		const { tail, value: current } = task;
+		if (isPair(current)) {
+			const cell = heap[current.id];
+			out += tail ? ' ' : '(';
+			stack = push(push(rest, { tail: true, value: cell.cdr }), {
+				tail: false,
+				value: cell.car,
+			});
+		} else if (tail && isEmptyList(current)) {
+			out += ')';
+		} else if (tail) {
+			out += ' . ';
+			stack = push(push(rest, ')'), { tail: false, value: current });
+		} else {
+			out += isAtom(current) ? writeAtom(current) : describeProcedure(current);
+		}
+	}
+	return out;
+}
+
+/** One pending piece of output: text, or a value still to write. */
+type Task<TProcedure> =
+	| string
+	| { readonly tail: boolean; readonly value: Value<TProcedure> };
+
+/** A shelf value that is neither a pair nor a machine's procedure. */
+type ShelfAtom = Exclude<Value<never>, PairReference>;
+
+/** The top task of a stack, and the stack under it. */
+type Popped<TProcedure> = {
+	readonly task: Task<TProcedure>;
+	readonly rest: Stack<TProcedure>;
+};
+
+/** The walk's own stack, a linked list so no array is written. */
+type Stack<TProcedure> =
+	| { readonly task: Task<TProcedure>; readonly next: Stack<TProcedure> }
+	| undefined;
+
+const emptyListType = 'empty-list';
+
+const shelfTypes = new Set([
+	'exact-integer',
+	'inexact-real',
+	'boolean',
+	'string',
+	'symbol',
+	emptyListType,
+	'pair',
+	'primitive',
+	'unspecified',
+]);
+
+const stringEscapes: Readonly<Record<string, string>> = {
+	'"': String.raw`\"`,
+	'\\': String.raw`\\`,
+	'\u0007': String.raw`\a`,
+	'\b': String.raw`\b`,
+	'\t': String.raw`\t`,
+	'\n': String.raw`\n`,
+	'\r': String.raw`\r`,
+};
+
+function pop<TProcedure>(
+	stack: NonNullable<Stack<TProcedure>>,
+): Popped<TProcedure> {
+	return { task: stack.task, rest: stack.next };
+}
+
+function push<TProcedure>(
+	next: Stack<TProcedure>,
+	task: Task<TProcedure>,
+): Stack<TProcedure> {
+	return { task, next };
+}
+
+function isPair<TProcedure>(value: Value<TProcedure>): value is PairReference {
+	return isShelfValue(value) && value.type === 'pair';
+}
+
+function isEmptyList<TProcedure>(value: Value<TProcedure>): boolean {
+	return isShelfValue(value) && value.type === emptyListType;
+}
+
+function isAtom<TProcedure>(value: Value<TProcedure>): value is ShelfAtom {
+	return isShelfValue(value) && value.type !== 'pair';
+}
+
+/** Whether the value is one of the shelf's own kinds, not a machine's procedure. */
+function isShelfValue<TProcedure>(
+	value: Value<TProcedure>,
+): value is Value<never> {
+	const { type } = value as { readonly type?: unknown };
+	return typeof type === 'string' && shelfTypes.has(type);
+}
+
+function writeAtom(value: ShelfAtom): string {
+	if (value.type === 'exact-integer') return value.value.toString();
+	if (value.type === 'inexact-real') return writeReal(value.value);
+	if (value.type === 'boolean') return value.value ? '#t' : '#f';
+	if (value.type === 'string') return writeString(value.value);
+	if (value.type === 'symbol') return value.name;
+	if (value.type === emptyListType) return '()';
+	if (value.type === 'unspecified') return '#!unspecific';
+	return `#[compiled-procedure ${value.name}]`;
+}
+
+function writeString(text: string): string {
+	const escaped = text.replaceAll(
+		/["\\\u0000-\u001F\u007F-\u009F]/g,
+		(character) =>
+			stringEscapes[character] ??
+			String.raw`\x${Number(character.codePointAt(0)).toString(16)};`,
+	);
+	return `"${escaped}"`;
+}
+
+function writeReal(x: number): string {
+	if (Number.isNaN(x)) return '+nan.0';
+	if (x === Infinity) return '+inf.0';
+	if (x === -Infinity) return '-inf.0';
+	if (x === 0) return Object.is(x, -0) ? '-0.' : '0.';
+	const sign = x < 0 ? '-' : '';
+	const { digits, point } = digitsOf(Math.abs(x));
+	const { length } = digits;
+	const positionalLength =
+		point <= 0 ? length - point + 1 : Math.max(point, length);
+	if (positionalLength > 18) {
+		const rest = length > 1 ? `.${digits.slice(1)}` : '';
+		return `${sign}${digits[0]}${rest}e${point - 1}`;
+	}
+	if (point <= 0) return `${sign}.${'0'.repeat(-point)}${digits}`;
+	const padded = digits.padEnd(point, '0');
+	return `${sign}${padded.slice(0, point)}.${padded.slice(point)}`;
+}
+
+/**
+ * The shortest digits and point position of a positive finite double, read
+ * from `String(x)`: `0.digits × 10^point`.
+ */
+function digitsOf(x: number): {
+	readonly digits: string;
+	readonly point: number;
+} {
+	const [mantissa, exponent = '0'] = String(x).split('e');
+	const [whole, fraction = ''] = mantissa.split('.');
+	const all = `${whole}${fraction}`;
+	const significant = all.replace(/^0+/, '');
+	const leadingZeros = all.length - significant.length;
+	let end = significant.length;
+	while (significant[end - 1] === '0') end -= 1;
+	const digits = significant.slice(0, end);
+	return { digits, point: whole.length - leadingZeros + Number(exponent) };
 }

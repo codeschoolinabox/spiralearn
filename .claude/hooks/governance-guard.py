@@ -346,15 +346,12 @@ def judge_commit_pathspec(tokens):
 # forbidden flags, reason; one judge shared by every row). `subcommands`
 # scopes a git row to specific subcommands; `prefix` picks the match mode —
 # True for a flag FAMILY (--fix, --fix-type, ...), False for exact-or-`=`
-# (--output vs the unrelated --output-indicator-* flags). A row's flags may
-# also hold a token that is not a flag, matched the same way after the
-# subcommand. Three rows guard git's merge and worktree shapes, each
-# exact-or-`=` and scoped to its subcommand: `merge-no-commit` — `merge` with
-# `--no-commit` or an abbreviation git accepts (`--no-com`, `--no-comm`,
-# `--no-commi`; `--no-c` and `--no-co` it rejects as ambiguous), its reason
-# naming the merge gate's one `git merge --no-ff` that commits;
-# `worktree-remove` — `worktree` with the token `remove`, its reason naming
-# `npm run worktree:remove -- <branch>`; and a row named `hook-bypass` —
+# (--output vs the unrelated --output-indicator-* flags). Two rows guard
+# git's merge shapes, each exact-or-`=` and scoped to its subcommand:
+# `merge-no-commit` — `merge` with `--no-commit` or an abbreviation git
+# accepts (`--no-com`, `--no-comm`, `--no-commi`; `--no-c` and `--no-co` it
+# rejects as ambiguous), its reason naming the merge gate's
+# one `git merge --no-ff` that commits; and a row named `hook-bypass` —
 # `merge` with `--no-verify` (git rejects `--no-veri` and `--no-verif` as
 # ambiguous with `--no-verify-signatures`, which passes), its reason naming
 # pre-merge-commit and the same merge without the flag.
@@ -409,21 +406,6 @@ FLAG_ROWS = [
             "the merge is finished or aborted — and finishing it skips the "
             "merge gate's checks. A merge here is one `git merge --no-ff` "
             "that commits (the commit skill § Shared-worktree commit form)."
-        ),
-    },
-    {
-        "name": "worktree-remove",
-        "invocations": {"git"},
-        "subcommands": {"worktree"},
-        "flags": ("remove",),
-        "prefix": False,
-        "reason": (
-            "git worktree remove deletes a worktree's directory, its ignored "
-            "files with it, and with --force a dirty one's uncommitted work "
-            "too; nothing in the command tells your merged worktree from a "
-            "peer's. Remove your own merged, clean worktree through `npm run "
-            "worktree:remove -- <branch>`, which never forces; another "
-            "session's worktree is never yours to remove."
         ),
     },
     {
@@ -512,6 +494,52 @@ def judge_markdownlint_globs(tokens):
     return []
 
 
+# an agent worktree, relative or absolute: `.worktrees/<branch name>` — the
+# same pattern the user-global destructive-FS hook holds for `--force`
+AGENT_WORKTREE = re.compile(r"(?:^|/)\.worktrees/[A-Za-z0-9_][A-Za-z0-9._-]*/?$")
+
+
+def judge_worktree_remove(tokens):
+    """The worktree-remove rule (bespoke: a target and a force count).
+    `remove` is the first non-option after `worktree`; the command passes
+    with exactly one target matching AGENT_WORKTREE and force (`-f` in a
+    cluster, `--force` or an abbreviation down to `--f`) given at most once,
+    at any position after `remove`. Everything after `--` is a target;
+    arguments end at a redirection (before_redirection)."""
+    invocation = git_invocation(tokens)
+    if invocation is None or invocation[0] != "worktree":
+        return []
+    rest = before_redirection(invocation[1])
+    words = [arg for arg in rest if not arg.startswith("-")]
+    if not words or words[0] != "remove":
+        return []
+    force = 0
+    targets = []
+    options_done = False
+    for arg in rest[rest.index("remove") + 1 :]:
+        if options_done or not arg.startswith("-"):
+            targets.append(arg)
+        elif arg == "--":
+            options_done = True
+        elif arg.startswith("--"):
+            name = arg.split("=", 1)[0]
+            force += 1 if "--force".startswith(name) and name.startswith("--f") else 0
+        else:
+            force += arg[1:].count("f")
+    if force <= 1 and len(targets) == 1 and AGENT_WORKTREE.search(targets[0]):
+        return []
+    return [
+        "[worktree-remove] git worktree remove here takes exactly one agent "
+        "worktree, `.worktrees/<name>`, and force at most once — forced twice "
+        "overrides a lock. Your own merged, clean worktree: `npm run "
+        "worktree:remove -- <branch>`; your own abandoned one, its tip "
+        "reported first: `git worktree unlock .worktrees/<own>` where make "
+        "locked it, then `git worktree remove [--force] .worktrees/<own>` "
+        "(AGENTS.md § Git Policy). Another session's worktree, or one outside "
+        "`.worktrees/`, is the human's."
+    ]
+
+
 def judge_git_stash(tokens):
     """The git-stash rule (bespoke: a subcommand with no flag to match).
     Every subcommand, `list` included — no form is special-cased."""
@@ -597,17 +625,21 @@ def overrides_hooks_path(global_options):
     return False
 
 
+def before_redirection(args):
+    """A git segment's arguments up to its first redirection (`2>/dev/null`
+    lexes as `2`, `>`, `/dev/null` — the `2` is a file descriptor, not an
+    argument, so it goes too)."""
+    for index, arg in enumerate(args):
+        if arg and set(arg) <= set("<>&"):
+            kept = args[:index]
+            return kept[:-1] if kept and kept[-1].isdigit() else kept
+    return args
+
+
 def writes_hooks_path(config_args):
     """`git config` writing or removing core.hooksPath; every read passes.
-    Arguments end at the first redirection (`2>/dev/null` lexes as `2`,
-    `>`, `/dev/null` — the `2` is a file descriptor, not a value)."""
-    args = config_args
-    for index, arg in enumerate(config_args):
-        if arg and set(arg) <= set("<>&"):
-            args = config_args[:index]
-            if args and args[-1].isdigit():
-                args = args[:-1]
-            break
+    Arguments end at the first redirection (before_redirection)."""
+    args = before_redirection(config_args)
     lowered = [arg.lower() for arg in args]
     if HOOKS_PATH_KEY not in lowered:
         return False
@@ -725,6 +757,7 @@ RULES = [
     judge_commit_pathspec,
     judge_flag_rows,
     judge_markdownlint_globs,
+    judge_worktree_remove,
     judge_git_stash,
     judge_index_sweep,
     judge_hook_bypass,

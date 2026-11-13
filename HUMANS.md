@@ -379,10 +379,12 @@ flowchart TD
   result.
 - **Only you:** push and rewrite history
   ([AGENTS.md § Git Policy](./AGENTS.md#git-policy)) — an agent merges its own
-  branch behind the gate there, and removes its own merged worktree and branch —
-  and run every other deletion, a worktree outside `.worktrees/<branch>` among
-  them (a harness-made one): the remove command reaches only
-  `.worktrees/<branch>`; waive a review, the Plan-agent pass, a handoff's
+  branch behind the gate there, removes its own merged worktree and branch,
+  abandons its own unmerged one with its tip reported first, and deletes its own
+  files as § Git Policy gives — and run every other deletion (a worktree outside
+  `.worktrees/<branch>`, a harness-made one; a file a reroll left; an untracked
+  or newly staged file in the shared tree), the remove command reaching only a
+  merged `.worktrees/<branch>`; waive a review, the Plan-agent pass, a handoff's
   context-free check or plan mode; and instruct any edit to governance surface —
   `CLAUDE.md`, `AGENTS*.md`, `DEV.md`, `.claude/agents`, `.claude/skills`,
   `.claude/hooks`, `.claude/settings.json`
@@ -594,10 +596,10 @@ replace a review.
   hot-reloads has varied: probe it, or restart at the next clean boundary.
 - `.claude/hooks/` — the governance-guard denies bad command shapes (unscoped
   commits and `commit -i`, autofix, stash, index sweeps, hook bypasses,
-  `git merge --no-commit`, `git worktree remove` outside
-  `npm run worktree:remove`); the governance-advisory relays the checker's
-  findings after an edit. It binds only a session rooted at this repository.
-  After any hook edit: `npm run test:hooks`.
+  `git merge --no-commit`, `git worktree remove` of anything but one
+  `.worktrees/<name>`, or with force given twice); the governance-advisory
+  relays the checker's findings after an edit. It binds only a session rooted at
+  this repository. After any hook edit: `npm run test:hooks`.
 - `.husky/` — pre-commit and pre-merge-commit refuse a commit recording a file
   prettier would reformat or cannot parse; no hook checks the commit message or
   re-runs the security trigger, your rule (S4b-R335, under [› commit](#commit)).
@@ -607,10 +609,19 @@ replace a review.
 
 **Agent worktrees:** agents make and remove their own under
 [AGENTS.md § Git Policy](./AGENTS.md#git-policy) (`npm run worktree:make`,
-`npm run worktree:remove`). The `ask` rules reach an agent worktree's governance
-files through their `.worktrees/*/` forms, so an agent's edit there asks you as
-at the root; the governance-advisory's checker findings do not reach
-`.worktrees/`
+`npm run worktree:remove`), and abandon their own, unmerged or dirty, with
+`git worktree unlock .worktrees/<own>` where make locked it,
+`git worktree remove [--force] .worktrees/<own>` and `git branch -D`, the tip
+reported first. "Own" is policy only: no hook tells a session's file, worktree
+or branch from a peer's, and the user-global hooks pass `git rm` without force
+or a whole-tree pathspec, `git branch -D` and
+`git worktree remove --force .worktrees/<name>` in every project [measured
+2026-11-13, piped through both global hooks and the guard]. The merged-and-clean
+rule, through the remove command, is policy only too, the guard passing a bare
+`git worktree remove .worktrees/<name>`. The `ask` rules reach an agent
+worktree's governance files through their `.worktrees/*/` forms, so an agent's
+edit there asks you as at the root; the governance-advisory's checker findings
+do not reach `.worktrees/`
 ([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees)).
 One guardrail gap: two forms are denied by policy only, the hooks passing them
 [measured 2026-11-09, piped through both global hooks and the guard]:
@@ -995,8 +1006,16 @@ cost alone: your exemption to
 since the audit exists to find, in your words, "where there's too much
 ceremony": S4b-R579 "Yes, as rulable asks (Recommended)";
 [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch) points at it:
-S4b-R587 "Yes, one clause (Recommended)". Yours: `/governance-audit`, with a
-window or none, and ruling its asks.
+S4b-R587 "Yes, one clause (Recommended)". It judges each session's effort, owed
+or chosen, against the session's goal and the next agent who reads its work, and
+suggests how to adjust the governance — a drop or lightening still under the
+exemption: SCM-R25 "audit should also weigh decisions, not just reactions. like,
+was it worth deciding to spend hours yak shaving our wordsmithing?", SCM-R26 "so
+now the agent puts some real thought into what it's auditing? it should think
+about the goal of the sessino, how later agents will use/read the code, etc. and
+decide if the ceremony and governance are productive or distracting, and prepare
+suggestions to adjust and optimize goverenance et al". Yours:
+`/governance-audit`, with a window or none, and ruling its asks.
 
 ### DEV.md and AGENTS.md
 
@@ -1098,12 +1117,13 @@ window or none, and ruling its asks.
   their words
   ([.claude/hooks/README.md § Roster — the governance-guard](./.claude/hooks/README.md#roster--the-governance-guard),
   `npm run test:hooks`) — `git commit -i`/`--include`, `git merge --no-commit`
-  and `--no-verify`, `git worktree remove` — so a slip is caught before it runs:
-  S4b-R519 "Rider 1, the guard denials: YES, scoped.", S4b-R529 "Add
-  worktree-remove row (Recommended)"; the `commit` skill naming the commit and
-  merge forms beside the older denials and a worktree outside
-  `.worktrees/<branch>` left yours ([§ What is yours](#what-is-yours)): S4b-R536
-  "All as recommended (Recommended)"; the bounds on an agent's own revert, under
+  and `--no-verify`, `git worktree remove` outside `.worktrees/<name>` — so a
+  slip is caught before it runs: S4b-R519 "Rider 1, the guard denials: YES,
+  scoped.", S4b-R529 "Add worktree-remove row (Recommended)", narrowed by DEL-R3
+  below; the `commit` skill naming the commit and merge forms beside the older
+  denials and a worktree outside `.worktrees/<branch>` left yours
+  ([§ What is yours](#what-is-yours)): S4b-R536 "All as recommended
+  (Recommended)"; the bounds on an agent's own revert, under
   [§ Tools and guardrails](#tools-and-guardrails): S4b-R530 "All as recommended
   (Recommended)". Yours: the governance exclude line before the first session in
   a real agent worktree; the hook change that passes `git merge --continue`; the
@@ -1114,16 +1134,28 @@ window or none, and ruling its asks.
   agent definitions and preloaded skills, so a branch's own edit reaches them
   only by name, the named text binding (S4b-R470 above); the governance-files
   check run in both trees; the shared-tree class of commands; every repository
-  path a tool reads or writes, a spawn's included, at `<wt>/<path>`; worktree
-  removal only through the remove command; the exclude stop removing what make
-  made; `git merge-base --is-ancestor` among the read-only commands;
+  path a tool reads or writes, a spawn's included, at `<wt>/<path>`; a merged
+  worktree's removal through the remove command; the exclude stop removing what
+  make made; `git merge-base --is-ancestor` among the read-only commands;
   `git symbolic-ref HEAD` as the read form only; both merge commits carrying
   git's message and no settings line; the merged-state review's inputs beyond
   S4b-R462's three — the `--first-parent` listing, `--remerge-diff`, `--stat`
   and the paths both ranges touch, `git show -M` of the absorbed commits
   touching them, the tips pasted as SHAs, never refs, and the ledger's lower
   bound; a mid-branch handoff naming `<wt>`, the branch, the base and make's
-  base tip: S4b-R517 "Rule all as written (Recommended)".
+  base tip: S4b-R517 "Rule all as written (Recommended)". A session deletes its
+  own work and manages its own worktrees, because you said so: DEL-R0 "you can
+  update governance so: \* sessions can delete their own code they're working
+  on \* can manage and delet their worktrees"; `git rm` without force passed by
+  the user-global hook, every project: DEL-R1 "Global hook (Recommended)"; an
+  untracked file under its own agent worktree through `clean-artifacts.py`:
+  DEL-R2 "Inside .worktrees/ (Recommended)"; abandoning its own unmerged
+  worktree and branch with `--force` and `git branch -D`, the guard and both
+  user-global hooks passing them: DEL-R3 "Abandon own, with force"; the make
+  lock on every worktree make makes, a single `--force` on it refused by git:
+  DEL-R6 "Yes, add the lock", built on path B: DEL-R4 "ddd: on, path B
+  (Recommended)"; the remove command lifting the make lock alone, any other lock
+  still refused: DEL-R5 "Unlock make's own lock (Recommended)".
 
 ---
 

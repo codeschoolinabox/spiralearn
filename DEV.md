@@ -867,7 +867,10 @@ hooks, the merge gate, and the copies, none kept in step — is in
   their `HEAD` and are read through this rule. **The shared-tree class** stays
   in the shared tree, never under `-C '<wt>'`: `npm run worktree:make` and
   `npm run worktree:remove`, the merge gate and the merge into the base,
-  `git branch -d`, `npm run check:push-coverage`, the measured-facts oracle
+  `git branch -d`, an abandoned worktree's
+  `git worktree unlock .worktrees/<own>`,
+  `git worktree remove [--force] .worktrees/<own>` and `git branch -D <own>`,
+  `npm run check:push-coverage`, the measured-facts oracle
   (`node scripts/repo-facts.mjs` — run from `<wt>` it lists no agent worktree),
   and the shared half of the governance-files check before each spawn
   ([the `fanout` skill § 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)).

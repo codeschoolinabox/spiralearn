@@ -24,9 +24,10 @@ import {
 } from './temp-repo.js';
 
 // WHY markers: each merge step's script only records that it ran, and what CI
-// it saw, in an ignored folder, and prints `step output: <name>` — no real
-// typecheck, test run or build starts, a step that ran is told from one that
-// did not, and its own output is told from npm's `> script` line, which a
+// it saw, in an ignored folder, and prints `step output: <name>`, a string
+// joined at run time so npm's `> script` line, which echoes the command, never
+// holds it — no real typecheck, test run or build starts, a step that ran is
+// told from one that did not, and its own output from npm's line, which a
 // silent npm leaves out.
 const STEP_NAMES = [
 	'typecheck',
@@ -683,9 +684,12 @@ describe('the merge check against throwaway repositories', () => {
 			TIMEOUT,
 		);
 
-		// WHY: a check run under `npm run -s` (or `--silent`) hands every npm it
-		// starts `npm_config_loglevel=silent`, and npm then prints no `> script`
-		// line of its own; the step's own output must still stream through.
+		// WHY: a silent npm — `npm run -s`, `--silent` — exports
+		// `npm_config_loglevel=silent` to everything under it: to the check's
+		// steps when the check runs under it, and, through the harness's
+		// inherited environment, to this file's checks when the unit run does
+		// (the check's own test:unit step, run silently). npm then prints no
+		// `> script` line; the step's own output must still stream through.
 		it(
 			'run by a silent npm → the merge steps’ own output still streams through',
 			() => {
@@ -909,7 +913,7 @@ function packageJson(options: RepoOptions): string {
 }
 
 function markerScript(name: string): string {
-	return `node -e "require('fs').mkdirSync('markers',{recursive:true});require('fs').writeFileSync('markers/${markerFile(name)}',String(process.env.CI));console.log('step output: ${name}')"`;
+	return `node -e "require('fs').mkdirSync('markers',{recursive:true});require('fs').writeFileSync('markers/${markerFile(name)}',String(process.env.CI));console.log(['step','output:','${name}'].join(' '))"`;
 }
 
 function failingScript(name: string): string {

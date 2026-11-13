@@ -612,16 +612,20 @@ replace a review.
 `npm run worktree:remove`), and abandon their own, unmerged or dirty, with
 `git worktree unlock .worktrees/<own>` where make locked it,
 `git worktree remove [--force] .worktrees/<own>` and `git branch -D`, the tip
-reported first. "Own" is policy only: no hook tells a session's file, worktree
-or branch from a peer's, and the user-global hooks pass `git rm` without force
-or a whole-tree pathspec, `git branch -D` and
-`git worktree remove --force .worktrees/<name>` in every project [measured
-2026-11-13, piped through both global hooks and the guard]. The merged-and-clean
-rule, through the remove command, is policy only too, the guard passing a bare
-`git worktree remove .worktrees/<name>`. The `ask` rules reach an agent
-worktree's governance files through their `.worktrees/*/` forms, so an agent's
-edit there asks you as at the root; the governance-advisory's checker findings
-do not reach `.worktrees/`
+reported first. Make locks each agent worktree it makes (the make lock), so git
+refuses a single `--force` on it; the remove command lifts that lock, and only
+that one, before its removal [measured 2026-11-13, a scratch repository]. The
+lock stops a stray `--force`, not an agent that unlocks the wrong worktree
+first; worktrees made before make locked them carry none. "Own" is policy only:
+no hook tells a session's file, worktree or branch from a peer's, and the
+user-global hooks pass `git rm` without force or a whole-tree pathspec,
+`git branch -D` and `git worktree remove --force .worktrees/<name>` in every
+project [measured 2026-11-13, piped through both global hooks and the guard].
+The merged-and-clean rule, through the remove command, is policy only too, the
+guard passing a bare `git worktree remove .worktrees/<name>`. The `ask` rules
+reach an agent worktree's governance files through their `.worktrees/*/` forms,
+so an agent's edit there asks you as at the root; the governance-advisory's
+checker findings do not reach `.worktrees/`
 ([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees)).
 One guardrail gap: two forms are denied by policy only, the hooks passing them
 [measured 2026-11-09, piped through both global hooks and the guard]:

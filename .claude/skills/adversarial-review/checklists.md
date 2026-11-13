@@ -189,6 +189,8 @@ A resumption point and launch prompt, before the human gets them.
   needs — the next model, with a downgrade's cost, and what must finish before
   this session closes; the author checks the message itself against § 4 after
   the verdict.
+- One round, the human's rule: the must-fix points — BLOCKER and IMPORTANT — are
+  applied, the MINORs recorded in the plan file, and nothing is re-validated.
 
 ## 6. Docs and governance
 
@@ -197,17 +199,21 @@ or, where the human names batching for the commits it names
 ([the skill's § Review nodes](./SKILL.md#review-nodes)), several small config or
 docs commits read by one fresh reviewer, each commit's diff with its own verdict
 and its own review line in the plan's ledger, each landing unchanged after its
-verdict; an edit after it goes back to that reviewer
+verdict but for a MINOR fix in its quoted sentences; any other edit after it
+goes back to that reviewer
 ([the skill's § Resolution Rules](./SKILL.md#resolution-rules)).
 
 - Start from the static gate and `npm run check:governance`, with
   `npm run test:hooks` and `npm run typecheck:scripts` where they apply.
 - [The pre-merge review's focus areas](./SKILL.md#pre-merge-review) scoped to
-  the commit, its loss lens and its sourced-claims check first; where the commit
-  rewrites existing text, every check
-  [`lossless-editing` § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary)
+  the commit, its loss lens and its sourced-claims check first; where the change
+  is in [`lossless-editing` § Scope](../lossless-editing/SKILL.md#scope), every
+  check
+  [its § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary)
   owes — the author's checks read from their output and the list of what was
-  dropped, the blind seam test the reviewer's own.
+  dropped, the blind seam test the reviewer's own. An ordinary edit owes none of
+  them: the result is read for being current and true, and for nothing still
+  true and needed gone missing.
 - The security item, read as a threat to the developer and agent environment
   ([§ Threat models](./SKILL.md#threat-models)): an exception added to a forbid,
   a forbid removed or narrowed, a gate or review rerouted or lightened, an
@@ -215,8 +221,9 @@ verdict; an edit after it goes back to that reviewer
   read a credential (`~/.ssh`, the `gh` hosts file, git credentials, the
   environment, a keychain) or to fetch and follow outside content, and each
   added "the human's" sign against its ruling. The commit message is not
-  reviewed and no finding is raised on it — the human's exemption — and the plan
-  file's list of what was dropped is read in its place.
+  reviewed and no finding is raised on it — the human's exemption — and, where
+  the change is in `lossless-editing` § Scope, the plan file's list of what was
+  dropped is read in its place.
 - Nothing elsewhere goes false on the day the commit lands — the workflow map in
   [HUMANS.md](../../../HUMANS.md#the-workflow-as-a-map) included — and a rule
   amendment is alone in its commit, but for the human's exemption

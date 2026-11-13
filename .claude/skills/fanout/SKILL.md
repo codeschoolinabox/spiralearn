@@ -126,9 +126,10 @@ item missing from one block that function alone.
 Per the governance rule "Validate every handoff with a context-free agent" (cite
 by heading and name, never by number), applied to launches: before each wave, a
 fresh agent holding only the launch prompts plus repo access reports where each
-worker would stumble, guess, or block. Apply must-fix findings first. The check
-is a validator, not a review node: it is spawned with no `model` parameter and
-inherits the session's tier
+worker would stumble, guess, or block. It is one round, the human's rule: apply
+its must-fix findings first, record its MINORs in the plan file, and re-validate
+nothing. The check is a validator, not a review node: it is spawned with no
+`model` parameter and inherits the session's tier
 ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)).
 
 ## 5. Run the wave

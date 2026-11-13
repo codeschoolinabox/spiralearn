@@ -109,6 +109,19 @@ gives, not a score of the work.
   name the specific confusion, and re-implement once the human confirms. This
   sets the default proposal only — it changes nothing about "present concerns to
   human, wait for decision"; the human can still choose to patch instead.
+- **Severity sets what a point owes** — the human's rule. A BLOCKER or IMPORTANT
+  point is fixed and re-verified by the reviewer instance that raised it (the
+  fix rounds below). A MINOR point is logged in the plan file, or fixed with no
+  re-verify, the fix kept inside the sentences or lines the reviewer quoted —
+  wider, and the change grows (below); a re-verify never re-reviews a MINOR fix,
+  and the diff it is handed names each one as such. After the commit a review
+  read — the full review's points included — a MINOR point is logged, not fixed.
+  Security review findings keep their own path
+  ([§ Fixes and record](#fixes-and-record)). A context-free check — the
+  handoff's ([checklist 5](./checklists.md#5-handoff)) and
+  [`fanout` § 4](../fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)'s
+  — is one round, the human's rule: its must-fix points, BLOCKER and IMPORTANT,
+  are applied, its MINORs logged in the plan file, and nothing is re-validated.
 - **Fix rounds re-verify just the quoted sentences and their paragraph**. When
   fixes are re-reviewed, a fix round edits only the sentences the reviewer
   quoted, plus their paragraph, and the same reviewer re-verifies just those. A
@@ -130,16 +143,18 @@ gives, not a score of the work.
 - **An edit to the rule text after a reviewer's verdict goes back to that
   reviewer before the commit**; a commit message, which no reviewer reviews,
   needs no re-verify — the human's exemption. A discard-and-retry after such a
-  PAUSE stays a full round. Any other edit that answers a finding is a fix round
-  whenever it is made (the bullet above), and is re-verified before the commit
-  that carries it. Any other change made after a reviewer's last verdict and
-  before the commit that carries it — a reflow, a wording of the author's own,
-  however small — is re-verified by the instance whose verdict it follows,
+  PAUSE stays a full round. Any other edit that answers a BLOCKER or IMPORTANT
+  finding is a fix round whenever it is made (the bullet above), and is
+  re-verified before the commit that carries it; a MINOR fix is not (the
+  severity bullet above). Any other change made after a reviewer's last verdict
+  and before the commit that carries it — a reflow, a wording of the author's
+  own, however small — is re-verified by the instance whose verdict it follows,
   handed its own diff against the text that instance last read (so keep a copy
   at each verdict), with the fix round's fresh-instance fallback; where it
   touches anything outside what that instance has reviewed, the change grows and
   a full round runs (the bullet above). Either way every line the commit changes
-  is one a reviewer has read.
+  is one a reviewer has read, or — a MINOR fix's — one the session's full review
+  reads with the rest of the SHA list.
 - **A fix-only commit is re-verified, not reviewed again** — the human's rule. A
   commit whose every change answers findings of a review already recorded — the
   full review's, or a review whose verdict an earlier commit carries — gets no
@@ -163,29 +178,30 @@ gives, not a score of the work.
 - **Rounds are bounded in a review of documentation, governance or prose** — the
   human's rule. A point about the prose is taken only where it changes what an
   agent does or corrects a fact an agent or the human relies on, and any other
-  is declined in a word, in the plan file; after one fix round, a re-verify that
-  raises only MINOR points about the prose ends the review, and what it raised
-  goes to the plan file. A finding about code, a test, or a source and a sink is
-  never a point about the prose: it is taken — its rounds bounded by the bullet
-  below — or goes to the human.
+  is declined in a word, in the plan file; a re-verify that raises only MINOR
+  points about the prose ends the review, and what it raised is logged in the
+  plan file or fixed with no re-verify. A finding about code, a test, or a
+  source and a sink is never a point about the prose: it is taken — its rounds
+  bounded by the bullet below — or goes to the human.
 - **Rounds are bounded in a review of code and tests too** — the human's rule,
-  on trial. After one fix round, a re-verify's MINOR point about code or a test
-  is not fixed in another round: at Phase 0 it goes into the brief of the worker
-  that implements the function, to be added red-first and cited in its cluster
+  on trial. A MINOR point about code or a test gets no re-verify: it is fixed
+  under the node's deterministic checks, or logged — at Phase 0 in the brief of
+  the worker that implements the function, to be added red-first and cited in
+  its cluster
   ([the `one-shot` skill § Updating tests](../one-shot/SKILL.md#updating-tests));
   at a function's own review, step 9 of
-  [the `one-shot` cluster](../one-shot/SKILL.md#the-cluster), it goes into the
-  worker's DONE report and the orchestrator's ledger, which the full review
-  reads. A MINOR security point with no realistic source becomes a one-line
-  stated limit in the artifact it concerns. Only an IMPORTANT or BLOCKER point
-  is fixed and re-verified again.
+  [the `one-shot` cluster](../one-shot/SKILL.md#the-cluster), in the worker's
+  DONE report and the orchestrator's ledger, which the full review reads. A
+  MINOR security point with no realistic source becomes a one-line stated limit
+  in the artifact it concerns. Only an IMPORTANT or BLOCKER point is fixed and
+  re-verified again.
 - **Batch-fix review findings now.** When a review surfaces multiple concerns,
   default to fixing all of them in the current commit — recommend "fix all
   unless one is out of scope" rather than asking the human to pick. Deferred
   issues cost more than fixed ones: the context you hold now is worth more than
   the context you'd rebuild later. Each verdict still gets one fix round, and
-  rounds are bounded — except where the bullets above decline a point or end the
-  rounds.
+  rounds are bounded — except where the bullets above decline a point, log a
+  MINOR one, or end the rounds.
 - Never skip a PAUSE verdict — it exists to protect the codebase
 - **Cite the ruling you are resolving against.** A resolution that appeals to
   what the human, a review, or a prior decision settled produces the record —
@@ -339,10 +355,13 @@ areas below.
 - Are there existing utilities being ignored (check the `@utils/` import alias —
   tsconfig maps it to the shared utilities package)?
 - **Loss lens (doc changes)**: diff every touched `README.md`/`DOCS.md` against
-  the baseline; anything present at baseline, absent in the result, and missing
-  from the change's list of what was dropped is a finding — enumerate it BEFORE
-  judging style
-  ([§ Large-task discipline](../lossless-editing/SKILL.md#large-task-discipline)).
+  the baseline; where the change is in
+  [`lossless-editing` § Scope](../lossless-editing/SKILL.md#scope), anything
+  present at baseline, absent in the result, and missing from the change's list
+  of what was dropped is a finding — enumerate it BEFORE judging style
+  ([§ Large-task discipline](../lossless-editing/SKILL.md#large-task-discipline));
+  in an ordinary edit, which owes no list, anything still true and needed that
+  went missing is.
 - Does it follow the codebase's functional conventions (no this, no mutable
   closures)?
 - Are there subtle bugs (off-by-one, null handling, async footguns)?
@@ -402,14 +421,16 @@ areas below.
   increment N? Watch for naming drift, abstraction leakage, and inconsistencies
   that accumulate past increment-level review.
 - **Loss lens (doc changes)**: across the whole changeset, diff every touched
-  doc against the baseline and enumerate anything present at baseline, absent in
-  the result, and missing from the lists of what was dropped — BEFORE judging
-  style
-  ([§ Large-task discipline](../lossless-editing/SKILL.md#large-task-discipline)).
-  For a rewrite of an existing document, also the floor and word-diff commands
-  with their output, the filler count, both cold-reader reports and the
-  questions they were asked, the blind seam test, and one sentence picked at
-  random read against its baseline neighbour
+  doc against the baseline and enumerate, for a change in
+  [`lossless-editing` § Scope](../lossless-editing/SKILL.md#scope), anything
+  present at baseline, absent in the result, and missing from the lists of what
+  was dropped — BEFORE judging style
+  ([§ Large-task discipline](../lossless-editing/SKILL.md#large-task-discipline))
+  — and, for an ordinary edit, which owes no list, anything still true and
+  needed that went missing. For a section re-drafted in scope, also the floor
+  and word-diff commands with their output, the filler count, both cold-reader
+  reports and the questions they were asked, the blind seam test, and one
+  sentence picked at random read against its baseline neighbour
   ([`lossless-editing` § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary)).
 - Type contract integrity: are the types still the single source of truth, each
   where
@@ -423,9 +444,8 @@ areas below.
   changeset — no-op for pure content, thorough where code touches untrusted
   input or a trust boundary.
 - **Sourced claims**: across the whole changeset, every repo-state claim in the
-  changeset's prose, plans and handoffs carries
-  `[measured:]`/`[read:]`/`[relayed:]` with its evidence
-  ([§ Sourced claims](../../../DEV.md#sourced-claims)). Run
+  changeset's plans and handoffs carries `[measured:]`/`[read:]`/`[relayed:]`
+  with its evidence ([§ Sourced claims](../../../DEV.md#sourced-claims)). Run
   `npm run check:governance` yourself rather than accepting a reported count.
 - Non-Negotiable Invariants: confirm every invariant in
   [§ Non-Negotiable Invariants](../../../AGENTS.md#non-negotiable-invariants)
@@ -902,9 +922,9 @@ adds the pass's line.
 Where more than one reviewer reads one change — a large context split by
 function group, a large move of a governance document split by file group, a
 full review split by range — the dispatcher merges duplicate points before the
-fix round, each point taken is re-verified by one of the reviewers that raised
-it, and after that round a further re-verify goes only to a reviewer with an
-open IMPORTANT-or-above point.
+fix round, each BLOCKER or IMPORTANT point taken is re-verified by one of the
+reviewers that raised it, and after that round a further re-verify goes only to
+a reviewer with an open IMPORTANT-or-above point.
 
 ## Before a review spawns
 
@@ -994,17 +1014,19 @@ reaches:
   change contradicts or makes false;
 - every reading of its own is put to the human as an ask
   ([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance));
-- the loss lens — the removed runs of
+- where the change is in
+  [`lossless-editing` § Scope](../lossless-editing/SKILL.md#scope), the loss
+  lens — the removed runs of
   `git diff --word-diff=porcelain --end-of-options <parent> -- "<file>"`
-  ([`lossless-editing` § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary),
+  ([its § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary),
   mechanism 3) — runs on every fix diff, not only on the first edit.
 
 **One round per verdict.** Every point the author takes from a verdict is
 applied before the re-verify, so each verdict gets one fix round, and rounds are
 bounded ([§ Resolution Rules](#resolution-rules)). A finding that names a source
-and a sink is never a point about the prose. The re-verify itself stays: an edit
-after a verdict goes back to that reviewer
-([§ Resolution Rules](#resolution-rules)).
+and a sink is never a point about the prose. The re-verify itself stays for
+BLOCKER and IMPORTANT points: an edit after a verdict but a MINOR fix goes back
+to that reviewer ([§ Resolution Rules](#resolution-rules)).
 
 **The reviewer's sandbox.** A reviewer writes only under the root its prompt
 names, `<the session's scratchpad>/sandbox/<label>/`, the label the dispatcher's

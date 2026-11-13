@@ -1,18 +1,43 @@
 ---
 name: lossless-editing
 description:
-  Move, split, rewrite or update existing docs, code or tests without silent
-  loss — transport by default, list every drop with its reason, keep a task
-  inventory, and pivot rather than summarize.
+  Move, split or rename existing docs, code or tests, or re-draft a section of a
+  document, without silent loss — transport by default, list every drop with its
+  reason, keep a task inventory, and pivot rather than summarize. Not for an
+  ordinary docs edit made sentence by sentence (§ Scope).
 ---
 
 # lossless-editing
 
+## Scope
+
+**This skill is for the changes that can lose content without anyone deciding it
+should, and only for those** — the human's rule. A change is in its scope where
+it:
+
+- moves, splits or renames a document, a section, code or tests
+  ([§ Large-task discipline](#large-task-discipline));
+- re-drafts a section of a document rather than editing it sentence by sentence
+  — a governance document (`AGENTS*.md`, `DEV.md`, `HUMANS.md`,
+  `.claude/skills/**`, `.claude/agents/*.md`) or a module's `README.md`,
+  `DOCS.md`, twin, `types.ts` or doc comment
+  ([§ Pivot, not summary](#pivot-not-summary)).
+
+Every other docs edit is an ordinary one, and nothing in this skill applies to
+it: a correction, a re-point, a reword, a sentence or paragraph added or
+removed, a stale line fixed or deleted, a rule amended — each made sentence by
+sentence. An ordinary edit keeps the document current and true and gets one
+[checklist 6](../adversarial-review/checklists.md#6-docs-and-governance) review
+of the result — no floors, word-diffs, list of what was dropped, filler counts
+or cold-reader pairs. A document says what is true now, not how it got there:
+git keeps the history. Other governance text names this section with the phrase
+"where the change is in `lossless-editing` § Scope".
+
 ## Large-task discipline
 
 **A large task is where content goes missing without anyone deciding it
-should**. This section governs work on existing documentation, code or tests — a
-migration, refactor, rewrite or update — that is large enough to have those
+should**. This section governs a move, split or rename of existing
+documentation, code or tests ([§ Scope](#scope)) — large enough to have those
 gaps, and large is measured against the unit being changed. It has two tools:
 [§ Pivot, not summary](#pivot-not-summary) for what happens inside one artifact
 that is rewritten, and the **task inventory** below for what happens across the
@@ -38,9 +63,7 @@ rule requires; any other removed run in that file is listed by itself. Merges
 and rewords are sorted into that list from the word-diff, whose output is handed
 to the reviewer ([§ Pivot, not summary](#pivot-not-summary), mechanism 3).
 Silent loss (content present at baseline, absent in the result, unlisted) is a
-defect of the same severity as a failing test. The corollary covers updates: an
-edit that removes content from a `README.md`, `DOCS.md`, or `types.ts` follows
-the same listing.
+defect of the same severity as a failing test.
 
 The list is built from the baseline diff by hand: diff the source at baseline
 against the destination set and account for every heading, term, constraint,
@@ -50,10 +73,13 @@ but cannot see prose-level loss — plain constraint sentences, table cells,
 code-fence bodies, link targets, or semantic weakening ("must" → "should") — so
 **an empty mechanical listing never discharges the list**.
 
-Stale content is not an exception: "fix it or delete it if it goes stale"
+Stale content in a transport is not an exception: "fix it or delete it if it
+goes stale"
 ([§ Directory Documentation Convention](../../../DEV.md#directory-documentation-convention))
 licenses the fix-or-delete _decision_, not a silent deletion — a staleness
-deletion is listed as dropped like any other removal.
+deletion in a transport is listed as dropped like any other removal. In an
+ordinary edit ([§ Scope](#scope)) a stale line is fixed or deleted, and no list
+is owed.
 
 **The task inventory**. A large task keeps one:
 
@@ -90,9 +116,11 @@ Citation form — how to cite a path or a section — is in
 
 ## Pivot, not summary
 
-**Scope.** This rule governs every edit that changes what an existing
-`README.md`, `DOCS.md`, twin, container README or doc comment says — a reshape
-at Phase 0, a re-point after a move, a correction, a glossary reword.
+**Scope.** This rule governs a section re-drafted rather than edited sentence by
+sentence ([§ Scope](#scope)) — in a governance document, or in an existing
+`README.md`, `DOCS.md`, twin, container README or doc comment, a reshape at
+Phase 0 that re-drafts a section included. A re-point, a correction or a
+glossary reword made sentence by sentence is an ordinary edit, outside it.
 [§ Large-task discipline](#large-task-discipline) says what a transport owes —
 verbatim by default, every loss listed — and assumes the author tried to keep
 the text. This section is for the case where the author is asked to change the

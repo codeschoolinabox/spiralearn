@@ -74,7 +74,6 @@ flowchart TD
         A6 -->|changes asked| A1
         A6 -->|approved| A7[handoff skill]
         A7 --> A8{{"REVIEW of the handoff · checklist 5, fresh"}}
-        A8 -->|fail| A7
     end
 
     subgraph B["B · DELTA PHASE 0"]
@@ -93,7 +92,7 @@ flowchart TD
         B5 -->|changes asked| B0
     end
 
-    A8 -->|"pass · fresh session"| SLC
+    A8 -->|"pass, or must-fix applied once · MINORs to the plan · not re-validated · fresh session"| SLC
     B4 -->|no| SLC
     B5 -->|approved| SLC
     L4 --> P1
@@ -144,7 +143,7 @@ flowchart TD
     J -->|seam broken| UT
 
     subgraph C["C · DOCS / GOVERNANCE · ⇉ one agent per file"]
-        C1["EDIT IN PLACE · lossless-editing skill · every drop listed with its reason<br/>governance surface only on the human's instruction"] --> C2["STATIC GATE + check:governance · test:hooks · typecheck:scripts where they apply"]
+        C1["EDIT IN PLACE · keep it current and true · lossless-editing only for a re-drafted section, every drop listed<br/>governance surface only on the human's instruction"] --> C2["STATIC GATE + check:governance · test:hooks · typecheck:scripts where they apply"]
         C2 -->|pass| C3{{"REVIEW · checklist 6, fresh, with its security item"}}
         C3 -->|pass| C4["COMMIT · per-commit security trigger"]
         C2 & C3 -->|fail| CF{"fix or reroll? · the author decides"}
@@ -205,7 +204,7 @@ flowchart TD
     SV --> DC
 
     SOK --> FR{{"FULL REVIEW · checklist 8, fresh, over the session's SHA list · split by range only for a large list"}}
-    FR -->|findings| FX[fix commits through the same path's gates] --> FV{{"re-verified by the reviewer that raised them"}}
+    FR -->|"BLOCKER · IMPORTANT findings (a MINOR one logged)"| FX[fix commits through the same path's gates] --> FV{{"re-verified by the reviewer that raised them"}}
     FV --> DC
     FR -->|pass| HO["handoff · checklist 5, fresh"]
     HO --> PUSH["the merge gate (this session's, or that of the successor its handoff names): check:merge ready + its full review → git merge --no-ff, worktree:remove, git branch -d<br/>npm run check:push-coverage, by hand → owed reviews run, listed SHAs to the human<br/>'ready to push' → the human pushes · no pre-push hook is built yet"]
@@ -265,8 +264,8 @@ flowchart TD
   and after it —
   [`one-shot` § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster),
   [§ After the last DONE](./.claude/skills/one-shot/SKILL.md#after-the-last-done);
-  docs and transport —
-  [the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md);
+  transport and re-drafted sections —
+  [the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#scope);
   security, the full review and the coverage check —
   [`adversarial-review` § A pass per commit and a coverage check before a push](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push),
   [§ Security review](./.claude/skills/adversarial-review/SKILL.md#security-review),
@@ -320,7 +319,8 @@ flowchart TD
 - **Settings line** — the one line of a commit message after its subject; it
   records every dial.
 - **Session plan, ledger** — the plan file under `~/.claude/plans/`; its ledger
-  records SHAs, verdicts, trigger lines and what was dropped.
+  records SHAs, verdicts, trigger lines and, for a move or a re-drafted section,
+  what was dropped.
 - **Seam** — where one function's output feeds another's.
 - **Property tests, Stryker** — tests over generated inputs of a stated
   property; mutation testing, which checks the tests fail when the code is
@@ -473,8 +473,8 @@ command)? Is the diff only what was specified?
 the safe revert unit is the subtree, and reverting is yours. Spot-check one seam
 where two subtrees meet.
 
-**After a rewrite of a document:** ask for the drop list and the two cold-reader
-reports
+**After a re-drafted section of a document:** ask for the drop list and the two
+cold-reader reports; an ordinary edit, made sentence by sentence, has neither
 ([the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary)).
 A rewrite that reads cleaner and shorter is the tell: that is what loss looks
 like.
@@ -717,8 +717,17 @@ a drop may rest on the wording having no value to "a lean agent getting a narrow
 job done", never on "cleaner". The checks behind the list — the floors and the
 word-diff — are run and their output handed to the reviewer, never written up in
 the plan, since "git history can implicitly log what was done": S4b-R553 "ok".
-Yours: ask for the drop list, the task inventory, and whether a move's old
-mentions were re-pointed.
+[Its scope](./.claude/skills/lossless-editing/SKILL.md#scope) is moves, splits,
+renames and re-drafted sections alone, and an ordinary docs edit keeps the
+document current and true under one checklist-6 review, because agents reached
+for the skill on small edits: SCM-R30 "lossless-editing is way overkill here.
+how can we scope that skill? define it's use case so agents don't reach for it
+so smally? and if the current governance calls for it here we should get rid of
+that", by narrower scopes, not a new dial: SCM-R32 "I think we can address these
+without adding knobs?". Sourced-claim tags with it narrow to plans, handoffs and
+review reports ([DEV.md § Sourced claims](./DEV.md#sourced-claims)). Yours: ask
+for the drop list, the task inventory, and whether a move's old mentions were
+re-pointed.
 
 ### adversarial-review
 
@@ -747,12 +756,18 @@ several rulings from one ask batch: S4b-R507 "Plan approval ruled it
 S4b-R549 "All as recommended (Recommended)". No trial log of rounds and escaped
 defects is kept: the review lines with their rounds, in the session plan's
 ledger, the orchestrator's ledger of routed points and the SHA list are the
-record, since "git history can implicitly log what was done": S4b-R553 "ok".
-Yours: a PAUSE; the `review`, `security` and `batch-review` dials. The rest
-stands as written — the trigger's lists of paths, keys, sinks and sources, and
-the gaps it leaves; the fix-round and fix-only boundaries; the review line's and
-the `signal:` line's forms; the sweep's other items beyond the five ruled; a
-split review's merge order: S4b-R517 "Rule all as written (Recommended)".
+record, since "git history can implicitly log what was done": S4b-R553 "ok". A
+point's severity sets what it owes — a BLOCKER or IMPORTANT point fixed and
+re-verified by its reviewer, a MINOR one logged in the plan or fixed with no
+re-verify, never re-reviewed — so a re-verify spends its tokens where a point
+can block
+([§ Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)):
+SCM-R31 "ok". Yours: a PAUSE; the `review`, `security` and `batch-review` dials.
+The rest stands as written — the trigger's lists of paths, keys, sinks and
+sources, and the gaps it leaves; the fix-round and fix-only boundaries; the
+review line's and the `signal:` line's forms; the sweep's other items beyond the
+five ruled; a split review's merge order: S4b-R517 "Rule all as written
+(Recommended)".
 
 ### reviewer
 
@@ -979,15 +994,23 @@ history can implicitly log what was done": S4b-R553 "ok". The swap message also
 carries the readings that came after the batched ask, as asks: S4b-R499 "Ask in
 the batch, no lists (Recommended)"; one you leave unanswered stays an open item
 of the RESUMPTION POINT and is asked again in the next batched ask: S4b-R506
-"Carry + touch-area (Recommended)". Yours: the swap — `/clear` or a fresh
-session, the model, and that override; answering those asks. The rest stands as
-written — the rule read as reaching only what a block carries forward; a closed
-item named by its ruling id, SHA or own label; a done block moved below the
-RESUMPTION POINT; a new plan file started when its done blocks outweigh what is
-still open; the old file still read by the checks that read the plans' ledgers
-and SHA lists; the handoff check reading the swap message too; the override read
-as lifting the check after a summarization — never the other tests — by your
-words for one session: S4b-R517 "Rule all as written (Recommended)".
+"Carry + touch-area (Recommended)". A launch prompt is one line pointing at the
+RESUMPTION POINT, never a restatement of it, and the successor may be started
+with the app's `start_session`, its brief standing in for a pasted block — on
+the session's own model, in its worktree, started from its card or on your
+words; the context-free check is one round, its MINORs recorded and nothing
+re-validated
+([the `handoff` skill § 4](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)):
+SCM-R29 "both options?" — yes to both. Yours: the swap — `/clear` or a fresh
+session, the model, or starting the successor's card; and that override;
+answering those asks. The rest stands as written — the rule read as reaching
+only what a block carries forward; a closed item named by its ruling id, SHA or
+own label; a done block moved below the RESUMPTION POINT; a new plan file
+started when its done blocks outweigh what is still open; the old file still
+read by the checks that read the plans' ledgers and SHA lists; the handoff check
+reading the swap message too; the override read as lifting the check after a
+summarization — never the other tests — by your words for one session: S4b-R517
+"Rule all as written (Recommended)".
 
 ### governance-audit
 

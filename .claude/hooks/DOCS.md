@@ -10,8 +10,10 @@
 ### Execution phases
 
 1. **Ingest** (fail-open boundary) — the payload is read and its command
-   extracted; anything unreadable or absent ends in silence. Input: raw stdin
-   bytes. Output: a command string, or an early silent exit.
+   extracted, with the payload's `cwd`; anything unreadable or absent ends in
+   silence, but for a `cwd` that is absent or not a non-empty string, which
+   silences `main-commit` alone. Input: raw stdin bytes. Output: a command
+   string and a `cwd` or none, or an early silent exit.
 
 2. **Scan** (pure) — the raw command, before any other phase, is scanned for
    invisible characters by `invisible_characters.py`'s `find_invisible`, the one
@@ -53,10 +55,30 @@
    **Every rule that matches contributes its reason**; nothing short-circuits.
    Output: the segment's reasons (possibly none).
 
-7. **Decide** (single output) — the scan's reasons first, then all reasons from
-   all segments, segments in command order and rules in registration order,
-   aggregate into one decision: a deny carrying every self-teaching reason and
-   corrected command, or silence. Exit 0 on every path.
+7. **Locate** (pure but for `HOME`, read from the hook's environment) — the one
+   phase that reads across segments and the operators between them: over the
+   normalized command's tokens, operators kept, for each `git commit`, the
+   directory it runs in — the payload's `cwd`, moved by each `cd` before it that
+   always runs and always reaches it, then by its own `-C` options. A directory
+   the typed text does not settle is unknown; README roster item 11 lists the
+   shapes. A whole-command lex failure leaves every commit unknown, even where
+   its piece re-lexes. Input: the `cwd`, the normalized command, `HOME`. Output:
+   each commit's directory, or unknown.
+
+8. **Probe** (I/O, its own fail-open boundary) — for each known directory, at
+   most 2 s each, without the inherited `GIT_*` variables:
+   `git rev-parse --path-format=absolute --git-common-dir` there, equal, both
+   resolved to real paths, to the one read beside the hook itself — this
+   repository, any of its worktrees — and `git symbolic-ref -q HEAD` there,
+   `refs/heads/main`, give the `main-commit` reason. No `cwd`, an unknown
+   directory, another repository, a failed or slow call, a detached HEAD → no
+   reason. Input: directories and the hook's own path. Output: the `main-commit`
+   reasons (possibly none).
+
+9. **Decide** (single output) — the scan's reasons first, then all reasons from
+   all segments, segments in command order and rules in registration order, then
+   the Probe's reasons, aggregate into one decision: a deny carrying every
+   self-teaching reason and corrected command, or silence. Exit 0 on every path.
 
 ### Data flow
 
@@ -65,6 +87,7 @@ flowchart TD
     A[raw stdin payload] -->|ingest| B{command extracted?}
     B -->|no, or any error| I[silence, exit zero]
     B -->|yes| K[raw command]
+    A -->|ingest| W[the payload's cwd, or none]
     K -->|scan for invisible characters| L[the scan's reasons]
     L -->|first| H
     K -->|whitespace only| H
@@ -75,6 +98,13 @@ flowchart TD
     E -->|rules in registration order| G[reasons per segment]
     F -->|coarse fallback, segment-start anchored| G
     G -->|aggregate, command order| H{any reason?}
+    C -->|tokens with operators| M[each commit's directory, or unknown]
+    W --> M
+    D -->|lex failure: every commit unknown| M
+    M -->|unknown, or no cwd: no reason| H
+    M -->|known: common dir and HEAD read there, own fail-open| N{this repository, HEAD refs/heads/main?}
+    N -->|no, or a failed or slow call: no reason| H
+    N -->|yes: main-commit reason, last| H
     H -->|yes| J[deny decision JSON on stdout]
     H -->|no| I
 ```
@@ -163,14 +193,15 @@ flowchart TD
   match mode — prefix for a flag FAMILY, exact-or-`=` where an unrelated real
   flag shares the prefix — and reason) sharing one judging implementation.
   Subcommand scoping is meaningful only for git rows; the suite statically
-  asserts that constraint. Seven rules are bespoke logic by necessity, each a
+  asserts that constraint. Eight rules are bespoke logic by necessity, each a
   shape rows cannot express: `commit-pathspec` (multi-condition),
   `markdownlint-globs` (conditional on flag ABSENCE), `git-stash` (a subcommand
   with no flag), `index-sweep` (short clusters, git's abbreviations, positional
   pathspecs), `worktree-remove` (a target pattern and a force count),
   `hook-bypass` (variable assignments, commit clusters, config keys — its
-  `git merge --no-verify` form is a row under the same name) and
-  `invisible-character` (characters, in no token shape at all). Shared helpers
+  `git merge --no-verify` form is a row under the same name),
+  `invisible-character` (characters, in no token shape at all) and `main-commit`
+  (segment order and the repository's state: Locate and Probe). Shared helpers
   keep one reading of each git shape: `git_subcommand` (global options),
   `commit_short_flags` (clusters up to the first value-taking short) and
   `SWEEP_PATHSPECS` (commit and add). Adding a flag-shaped rule is a data edit,
@@ -210,7 +241,16 @@ flowchart TD
   point); neither hook carries its own copy, and each imports the module inside
   its own fail-open boundary.
 - **Segment-local judgment**: no state across segments, no state across
-  invocations, no stored baselines — nothing to rot.
+  invocations, no stored baselines — nothing to rot. One exception, the
+  `main-commit` rule: Locate reads the tokens and operators in order (a `cd`
+  before the commit moves it) and Probe reads the repository and its HEAD once
+  per known directory — live state, never stored. A directory the typed text
+  does not settle, in the shapes README roster item 11 lists, is unknown and
+  silent, never guessed: the rule may miss a commit on `main`, and is built not
+  to deny one elsewhere — a directory-moving shape the list does not name is the
+  limit of that claim. Without a `cwd` in the payload it is silent, never
+  falling back to the hook's own directory — the suite's payloads carry none,
+  and the suite runs on `main` in CI.
 - **Self-teaching reasons**: every reason prints the corrected command; the
   `commit-pathspec` reason also carries the working-tree-vs-staged caveat (a
   pathspec commit takes working-tree content — check `git status --short` on
@@ -248,10 +288,13 @@ flowchart TD
   user-global destructive-git sibling, which is machine-local; this hook covers
   the commit shapes (including `--amend` and `-i`), `git merge --no-commit` and
   `--no-verify`, `git worktree remove` outside one `.worktrees/<name>` or forced
-  twice, `git stash` and index sweeps, so the repo's own guarantee is
-  self-contained on a fresh checkout. `git branch -d -r` and
-  `git symbolic-ref HEAD <ref>` are outside this hook: no row expresses either
-  without denying a read (`git branch -r`, `git symbolic-ref HEAD`), and a rule
-  of their own would be new machinery; the sibling passes them today.
+  twice, `git stash`, index sweeps and a `git commit` on this repository's
+  `main`, so the repo's own guarantee is self-contained on a fresh checkout.
+  `git cherry-pick` and `git revert` also make commits on the branch checked
+  out, and are on the git policy's Forbidden list; `git am` and `git pull` are
+  on neither of its lists. All four are outside both hooks. `git branch -d -r`
+  and `git symbolic-ref HEAD <ref>` are outside this hook: no row expresses
+  either without denying a read (`git branch -r`, `git symbolic-ref HEAD`), and
+  a rule of their own would be new machinery; the sibling passes them today.
   `git pull --no-commit` and `--no-verify` are outside both hooks;
   `git merge --squash` is the sibling's.

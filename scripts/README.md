@@ -462,10 +462,13 @@ its own lines print escaped, that quote-orphaned reads a source lost since
 `HEAD`, that `--packet` adds the packet and an unknown argument is refused, that
 a replace ref changes nothing the baseline or the changed lines read, and that a
 link to an existing file whose name holds a character outside the path charset
-(`a+b.md`) is not dead — are pinned in `scripts/tests/check-governance.test.ts`
-in throwaway repositories (`scripts/tests/temp-repo.ts`) with no global
-excludes, as a fresh checkout or CI runner has; their environment drops any `CI`
-the test run inherited. The typedefs are load-bearing, not decorative:
+(`a+b.md`) is not dead — are pinned in
+`scripts/tests/check-governance-tokens-and-lines.test.ts`,
+`scripts/tests/check-governance-first-commit.test.ts` and
+`scripts/tests/check-governance-stale-pointers.test.ts` in throwaway
+repositories (`scripts/tests/temp-repo.ts`) with no global excludes, as a fresh
+checkout or CI runner has; their environment drops any `CI` the test run
+inherited. The typedefs are load-bearing, not decorative:
 `npm run typecheck:scripts` (a `checkJs` pass over `scripts/**`) enforces them;
 it runs standalone and is deliberately not part of `npm run validate` or
 `lint-all.mjs`.
@@ -1383,7 +1386,37 @@ check uses.
   `npm run lint`, which ci.yml marks `continue-on-error: true` and so never
   blocks CI. Each runs on the worktree with `CI=true`; the first that fails
   stops the rest. A test pins the list against `validate`'s steps and the
-  excluded commands.
+  excluded commands. Where the branch changes no tooling path,
+  `npm run test:unit` runs without the tooling tests.
+- **changed paths** — every path the merge brings into the base: the paths that
+  differ between the base's tip and HEAD's commit, a rename read as a deletion
+  and an addition, so both its old and its new path count, and a submodule's
+  moved commit as its path, whatever the repository's configuration says to
+  ignore. Since the base is inside the branch, these are exactly the branch's
+  own changes. git ends each name with a NUL, so the last field of its output is
+  empty; empty fields are no paths and are dropped.
+- **tooling path** — a changed path whose first segment, compared without regard
+  to case, is `scripts`, `.claude`, `eslint-rules`, `.github`, `.husky`,
+  `vitest-stubs` or `patches`, or that has no `/` at all: a top-level file —
+  `package.json`, the lockfile, every tool's configuration, `AGENTS.md`. These
+  are the paths the tooling tests are built from or read: the scripts they test,
+  the hooks and settings, the workflow two of them pin, the unit project's setup
+  file and the patched packages. The exact rule:
+  [find-tooling-path.mjs](./lib/check-merge/find-tooling-path.mjs)'s JSDoc.
+- **tooling tests** — the unit project's test files under `scripts/`: most of
+  the unit run's time, and none of them reads a path outside the tooling paths
+  (measured 2026-11-13 by grepping those files for `__dirname`, `process.cwd()`,
+  `readFileSync` and imports from `src/`: they read only `scripts/`, ci.yml, the
+  top-level files and `.claude/settings.json`). The Python suites under
+  `.claude/hooks/tests/` are the `test:hooks` step's, which always runs. Where
+  the branch has no tooling path, the check prints that it skips them and runs
+  every step with `CHECK_MERGE_TOOLING_TESTS=skip`, which `vitest.workspace.ts`
+  reads to leave `scripts/**` out of the unit project; otherwise it prints the
+  first tooling path and runs every step without that variable, an inherited one
+  included. CI never sets it and always runs them. `vitest.workspace.ts` reads
+  the variable in every unit run, not only the check's: a shell that exports it
+  skips the tooling tests in its own `npm run test:unit` and in the pre-push
+  hook's fallback too — a stated limit.
 - **re-inspection** — after the steps, the check reads the merge facts again and
   judges them against the expected tips: the steps take minutes, and a step or a
   peer can move HEAD or the base, switch the branch, or leave a file behind, in
@@ -1400,11 +1433,11 @@ check uses.
 ### Boundary
 
 - Reads git only, read-only, through plumbing — HEAD's branch and commit, the
-  base's tip, the two ancestry questions — and `git status` without its optional
-  lock. Every git call runs with the file-system monitor off and replace refs
-  ignored, and every git call and every merge step runs without the variables
-  `git rev-parse --local-env-vars` lists as repository-local, as the pre-push
-  hook's do.
+  base's tip, the two ancestry questions, the changed paths by `git diff-tree` —
+  and `git status` without its optional lock. Every git call runs with the
+  file-system monitor off and replace refs ignored, and every git call and every
+  merge step runs without the variables `git rev-parse --local-env-vars` lists
+  as repository-local, as the pre-push hook's do.
 - Never merges, commits, stages, fetches, or writes a ref or the index. What it
   writes is what the merge steps write: `build/` and `.docusaurus/`, the caches
   under the worktree's `node_modules/`, a test bundle under `src/` that the unit
@@ -1418,6 +1451,9 @@ check uses.
   its merge steps' list, the judgement it takes from the pre-push hook and the
   scripts `package.json` names are all the branch's own, so a branch that
   changes any of them changes its own check.
+- Skipping the tooling tests trusts the tooling paths: a change outside them
+  that breaks a tooling test through a coupling the list does not name passes
+  the check and fails CI, which runs every test — a stated limit.
 - The merge steps run on the worktree's tree plus its ignored files, with the
   packages its `node_modules/` holds — under a folder of links, the base
   worktree's install — never an install of the branch's `package-lock.json`: a
@@ -1439,10 +1475,11 @@ check uses.
 
 On stdout, and the cause on stderr, every line passes through the escape step of
 [§ Shared leaves](#shared-leaves): a banner naming the merging branch and the
-base with their commits; each refusal with its fix; one line per merge step,
-from the fallback outcome's summary; then the verdict — ready, with the expected
-tips and the merge command, or not ready. The merge steps' own output streams
-through unchanged.
+base with their commits; each refusal with its fix; whether the tooling tests
+run, with the first tooling path, or are skipped; one line per merge step, from
+the fallback outcome's summary; then the verdict — ready, with the expected tips
+and the merge command, or not ready. The merge steps' own output streams through
+unchanged.
 
 ### Exit
 
@@ -1468,14 +1505,17 @@ the background. npm passes the check's exit status through: read it (§ Exit).
 
 ### Tests
 
-The pure layer — the arguments, the worktree's status and the judgement of the
-merge facts — is tested with injected values in a `tests/` folder beside its
-functions in `lib/check-merge/`; the step outcomes' judgement is the pre-push
-hook's, tested in `lib/pre-push/tests/`. A process test file of its own in
-`scripts/tests/` runs the entry as a child process in throwaway repositories
-made by `scripts/tests/temp-repo.ts`, whose `package.json` gives each merge step
-a script that only prints a marker, so no real typecheck, test run or build
-starts; it merges only inside those repositories. A second test file there reads
+The pure layer — the arguments, the worktree's status, the judgement of the
+merge facts and the tooling-path rule — is tested with injected values in a
+`tests/` folder beside its functions in `lib/check-merge/`; the step outcomes'
+judgement is the pre-push hook's, tested in `lib/pre-push/tests/`. Process test
+files of their own, `scripts/tests/check-merge-*.test.ts` but the pin test below
+— split so the unit run runs them in parallel, their builders shared from
+`scripts/tests/check-merge-repo.ts` — run the entry as a child process in
+throwaway repositories made by `scripts/tests/temp-repo.ts`, whose
+`package.json` gives each merge step a script that only prints a marker, so no
+real typecheck, test run or build starts; it merges only inside those
+repositories. The pin test, `scripts/tests/check-merge-steps.test.ts`, reads
 this repository's ci.yml's `validate` job and the pre-push hook's excluded
 commands against the merge steps' list, so a step added to or removed from
 `validate` fails the tests before a merge goes unchecked. Run with
@@ -1687,16 +1727,18 @@ check).
 
 The pure layer — the arguments, the two judgements, the link plan and the
 listing's reader — is tested with injected values in a `tests/` folder beside
-its functions in `lib/worktree/`. A process test file per entry in
-`scripts/tests/` runs it as a child process in throwaway repositories made by
-`scripts/tests/temp-repo.ts`: a folder of links, its `.bin` a link too, whose
-targets are a decoy folder, outlives a removal with the decoy intact; no git
-call the entries make carries `--force` or a `branch` subcommand; no install
-runs; no file is deleted except by git's removal; a worktree make made holds the
-make lock; the remove command unlocks before it removes, and only a make lock —
-another reason is refused and its lock left in place; a removal git refuses
-after the unlock leaves the worktree unlocked; every refusal leaves the
-repository's refs, worktrees and files as they were. Run with
+its functions in `lib/worktree/`. Process test files per entry in
+`scripts/tests/` — `make-worktree-*.test.ts` and `remove-worktree-*.test.ts`,
+split so the unit run runs them in parallel, each entry's builders shared from
+its `*-repo.ts` beside them — run it as a child process in throwaway
+repositories made by `scripts/tests/temp-repo.ts`: a folder of links, its `.bin`
+a link too, whose targets are a decoy folder, outlives a removal with the decoy
+intact; no git call the entries make carries `--force` or a `branch` subcommand;
+no install runs; no file is deleted except by git's removal; a worktree make
+made holds the make lock; the remove command unlocks before it removes, and only
+a make lock — another reason is refused and its lock left in place; a removal
+git refuses after the unlock leaves the worktree unlocked; every refusal leaves
+the repository's refs, worktrees and files as they were. Run with
 `npm run test:unit scripts/`; `npm run typecheck:scripts` enforces the typedefs.
 
 ## Push coverage check
@@ -1830,10 +1872,15 @@ exit status through: a listing is a result, so read the status (§ Exit).
 The pure layer — reading a commit object, a body's settings lines and level, the
 judgement and the report — is tested with injected strings in
 `lib/pre-push/tests/`, and the message cleaning and the settings-line finder in
-`lib/settings-line/tests/`. A process test file of its own in `scripts/tests/`
-runs the entry as a child process in throwaway repositories made by
-`scripts/tests/temp-repo.ts`. Run with `npm run test:unit scripts/`;
-`npm run typecheck:scripts` enforces the typedefs.
+`lib/settings-line/tests/`. Process test files of their own,
+`scripts/tests/pre-push-coverage-base.test.ts`,
+`scripts/tests/pre-push-coverage-range.test.ts`,
+`scripts/tests/pre-push-coverage-contract.test.ts` and
+`scripts/tests/pre-push-coverage-pinned.test.ts` — split so the unit run runs
+them in parallel, their builders shared from
+`scripts/tests/pre-push-coverage-repo.ts` — run the entry as a child process in
+throwaway repositories made by `scripts/tests/temp-repo.ts`. Run with
+`npm run test:unit scripts/`; `npm run typecheck:scripts` enforces the typedefs.
 
 ## Context gauge
 

@@ -28,8 +28,8 @@ type DirectDrawingProperties = {
  * skims `state.source`, gathers the source facts
  * (`gatherSourceFacts(makeOrigin(state, skimmed), state.shape, state.mode)`)
  * and renders `drawing.render` with
- * `makeDrawingProperties(state, facts, pointer, setPointer)`. It is rendered
- * inside a probe, so a throw from the skim, the gathering or the drawing shows
+ * `makeDrawingProperties(state, facts, pointer, setPointer)`. It renders no
+ * probe itself: the bench renders it inside a probe, so a throw from the skim, the gathering or the drawing shows
  * in this panel alone.
  */
 export default function DirectDrawing(

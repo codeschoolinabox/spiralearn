@@ -180,15 +180,15 @@ recognising its facts.
   SpiderMonkey's `InternalError` for an allocation-size overflow. What the
   expander allocates is bounded by the program: one array of computed length,
   the rule's count of fresh names plus the names in the form being rewritten and
-  the avoided ones [read: `lib/expanding/pick-fresh-names.ts` — "`wanted +
+  the avoided ones [read: `../../lib/expanding/pick-fresh-names.ts` — "`wanted +
   Object.keys(avoid).length + Object.keys(written).length`"], and the `Set` that
   `freezeInPlace` keeps while freezing, one entry per object it freezes [read:
-  `lib/utils/freeze-in-place.ts` — "`visited = new Set<object>()`"]. The `Set`
-  limit needs more than sixteen million objects in one expansion, a program of
-  many megabytes; that no such program reaches the expander is reasoned from
-  these bounds, not measured. The skimmer's and the reader's limits the build
-  lets happen; lifting them is theirs, and lifting the expander's is the
-  expander's.
+  `../../../../lib/utils/freeze-in-place.ts` — "`visited = new Set<object>()`"].
+  The `Set` limit needs more than sixteen million objects in one expansion, a
+  program of many megabytes; that no such program reaches the expander is
+  reasoned from these bounds, not measured. The skimmer's and the reader's
+  limits the build lets happen; lifting them is theirs, and lifting the
+  expander's is the expander's.
 
 ## What lives here
 

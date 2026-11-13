@@ -95,23 +95,26 @@ upstream bans the word by name, and it is one of the three terms the shape
 helpers had already realigned. The check is row by row, and its output is this
 table.
 
-| term                    | means                                                                                                                                                                                                                                                                                                                                                                                         |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **drawing**             | one picture of one tree — inherited. ⚠ **This module also uses it for the record** carrying an id, a label, a blurb, a capability block, a renderer and a legend. Where both are in play the record is **the drawing's entry** and the picture is **the picture**. Never called a _view_: the lens region uses that word for what a whole lens renders, and the directory was renamed over it |
-| **shell**               | the fixed anatomy every lens renders inside: **task · status · stage · feedback · controls · help**, always in that order, so a learner's eye lands in the same place in every lens. A lens passes content and never chrome                                                                                                                                                                   |
-| **region**              | one of the shell's six named bands. A region with no content still occupies its place                                                                                                                                                                                                                                                                                                         |
-| **stage**               | the region a drawing occupies. The only one that grows, and the only one with no border of its own                                                                                                                                                                                                                                                                                            |
-| **feedback**            | the region a transient message lands in — one at a time, never stacked, detail disclosed rather than dumped. It is also a published type, which is why it has a row and the other regions do not                                                                                                                                                                                              |
-| **target**              | what an annotation points at. **Two kinds, and they are genuinely two:** `at` a path, for a node that is there; `before` a parent and an index, for a position **between** siblings. See § The contract                                                                                                                                                                                       |
-| **ghost**               | an annotation on a `before` target — something a learner should notice is **missing**. ⚠ Distinct from a **blank**, which hides something that IS there. A blank asks _what goes here?_; a ghost says _something should have_                                                                                                                                                                 |
-| **mark**                | the four emphases an annotation can carry: `target` · `right` · `wrong` · `dim`. The exercise owns their meaning; this module only draws them                                                                                                                                                                                                                                                 |
-| **knob**                | a named control a lens declares and the shell draws. Replaces a single difficulty number. **Every range knob carries a `describe`** — the number was never the problem, the unexplained number was                                                                                                                                                                                            |
-| **legend**              | how to read one picture, in a few lines. It belongs to the **drawing**, not to nine lenses: switch the drawing and the legend switches with it                                                                                                                                                                                                                                                |
-| **trail**               | the breadcrumb a **focus** makes load-bearing rather than decorative — the way a learner gets back out of a subtree                                                                                                                                                                                                                                                                           |
-| **failure**             | what the reader reports about source it could not read: an unclosed list, an unexpected close, an unterminated run. ⚠ **Not called a _fault_.** Four drawings read them and one is built entirely on them                                                                                                                                                                                     |
-| **drawn from the tree** | a drawing needing no source: `tree` · `icicle` · `boxes` · `pairs`. Works on a synthetic tree                                                                                                                                                                                                                                                                                                 |
-| **drawn on the source** | a drawing made over the text itself: `arcs` · `skyline` · `rainbow` · `stack-scrub`. **Unavailable when a lens hides the source**                                                                                                                                                                                                                                                             |
-| **announce**            | what the shell does when an annotation cannot cross a shape change, or a drawing does not carry its channel: it **says so**. A target that silently vanishes is the same failure as one silently moved                                                                                                                                                                                        |
+| term                    | means                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **drawing**             | one picture of one tree — inherited. ⚠ **This module also uses it for the record** carrying an id, a label, a blurb, a capability block, a renderer and a legend. Where both are in play the record is **the drawing's entry** and the picture is **the picture**. Never called a _view_: the lens region uses that word for what a whole lens renders, and the directory was renamed over it                                                                                 |
+| **shell**               | the fixed anatomy every lens renders inside: **task · status · stage · feedback · controls · help**, always in that order, so a learner's eye lands in the same place in every lens. A lens passes content and never chrome                                                                                                                                                                                                                                                   |
+| **region**              | one of the shell's six named bands. A region with no content still occupies its place                                                                                                                                                                                                                                                                                                                                                                                         |
+| **stage**               | the region a drawing occupies. The only one that grows, and the only one with no border of its own. The shell renders the drawing there, with the trail heading it under a focus; a lens passes no stage content of its own                                                                                                                                                                                                                                                   |
+| **feedback**            | the region a transient message lands in — one at a time, never stacked, detail disclosed rather than dumped. The lens's own message and the shell's announcements share it, and the latest wins. It is also a published type, which is why it has a row and the other regions do not                                                                                                                                                                                          |
+| **target**              | what an annotation points at. **Two kinds, and they are genuinely two:** `at` a path, for a node that is there; `before` a parent and an index, for a position **between** siblings. See § The contract                                                                                                                                                                                                                                                                       |
+| **ghost**               | an annotation on a `before` target — something a learner should notice is **missing**. ⚠ Distinct from a **blank**, which hides something that IS there. A blank asks _what goes here?_; a ghost says _something should have_                                                                                                                                                                                                                                                 |
+| **mark**                | the four emphases an annotation can carry: `target` · `right` · `wrong` · `dim`. The exercise owns their meaning; this module only draws them                                                                                                                                                                                                                                                                                                                                 |
+| **knob**                | a named control a lens declares and the shell draws. Replaces a single difficulty number. **Every range knob carries a `describe`** — the number was never the problem, the unexplained number was                                                                                                                                                                                                                                                                            |
+| **legend**              | how to read one picture, in a few lines. It belongs to the **drawing**, not to nine lenses: switch the drawing and the legend switches with it                                                                                                                                                                                                                                                                                                                                |
+| **trail**               | the breadcrumb a **focus** makes load-bearing rather than decorative — the way a learner gets back out of a subtree. The shell renders it at the head of the stage; it is not a seventh region                                                                                                                                                                                                                                                                                |
+| **failure**             | what the reader reports about source it could not read: an unclosed list, an unexpected close, an unterminated run. ⚠ **Not called a _fault_.** Four drawings read them and one is built entirely on them                                                                                                                                                                                                                                                                     |
+| **drawn from the tree** | a drawing needing no source: `tree` · `icicle` · `boxes` · `pairs`. Works on a synthetic tree                                                                                                                                                                                                                                                                                                                                                                                 |
+| **drawn on the source** | a drawing made over the text itself: `arcs` · `skyline` · `rainbow` · `stack-scrub`. **Unavailable when a lens hides the source**, or when the tree has none                                                                                                                                                                                                                                                                                                                  |
+| **source facts**        | what one skim of a source decides for a drawing: the tree in the chosen shape, the shape it is in, its spans, the source, the failures, the leaf classes, and the cons shape with its spans. For a synthetic tree, empty of source, spans and classes — but never of the cons shape, which is then derived from the tree, so a drawing from the tree works on a synthetic tree in both shapes, `pairs` included                                                               |
+| **announce**            | what the shell does when an annotation cannot cross a shape change, or a drawing does not carry its channel: it **says so**. A target that silently vanishes is the same failure as one silently moved. What it says is an **announcement**: which target did not reach the picture, and why. A selection, a focus and a click that cannot cross are announced too; a hover never is                                                                                          |
+| **channel**             | ⚠ **several senses, each named in full where it is used.** An **annotation channel** — `blank` · `mark` · `ghost`, what a drawing declares it draws. The two **pointer channels**, `hovered` and `selected`. A **visual channel** — hue, underline, fill — one property a drawing paints one fact on. And inherited ones: `focus` is the **information-hiding** channel, the **reveal channel** is still open, and the feedback region is the channel announcements arrive on |
+| **needs**               | what a lens declares it needs of a drawing — the shapes it offers, whether it shows the source, whether it needs a skeleton from the tree alone, and the annotation channels it uses — so the picker, not the lens, leaves out the drawings it cannot use                                                                                                                                                                                                                     |
 
 ### Three inherited rows this module amends
 
@@ -134,20 +137,23 @@ Declared as `draws.honoursFocus: 'root' | 'emphasis'`.
 **`drawing`** — see the table's first row: the word names both a picture and the
 record describing one.
 
-### Four homonyms, resolved here rather than in review
+### Five homonyms, resolved here rather than in review
 
-| word       | this module's sense                                                                                                                                                  | the other sense already in play                                                                                                                            |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **mode**   | `DrawingMode` — `full` or `skeleton`                                                                                                                                 | not the shell's open/shut state                                                                                                                            |
-| **label**  | a drawing's human name in the picker                                                                                                                                 | a lens's own `label`, governed by [`../../../../../contracts/lenses/types.ts`](../../../../../contracts/lenses/types.ts), written for a different audience |
-| **kind**   | ⚠ **two of them.** A **leaf kind** is the lexer's classification, inherited. A **node kind** is the pair↔branch, leaf↔leaf, empty↔empty agreement the crossing tests | the crossing's sense is the load-bearing one and shares a word with a property every drawing reads                                                         |
-| **weight** | ⚠ **two of them.** A **weight metric** sizes a form, inherited. **Typographic weight** is a glyph's boldness                                                         | `tree` forbids substituting typographic weight for an underline; that sentence is not about the metric                                                     |
+| word       | this module's sense                                                                                                                                                                                                                                                                                                                                                    | the other sense already in play                                                                                                                                                            |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **mode**   | `DrawingMode` — `full` or `skeleton`                                                                                                                                                                                                                                                                                                                                   | not the shell's open/shut state                                                                                                                                                            |
+| **label**  | a drawing's human name in the picker                                                                                                                                                                                                                                                                                                                                   | a lens's own `label`, governed by [`../../../../../contracts/lenses/types.ts`](../../../../../contracts/lenses/types.ts), written for a different audience                                 |
+| **kind**   | ⚠ **two of them.** A **leaf kind** is the lexer's classification, inherited. The pair↔branch, leaf↔leaf, empty↔empty agreement the crossing tests is called the **node class** here, so _kind_ alone means the leaf's. A **leaf class** (`LeafClass`: the lexical kind and whether it is a special form) is what `kinds` holds — a different class from the node class | the crossing's sense is the load-bearing one and shared a word with a property every drawing reads, which is why it is renamed rather than qualified                                       |
+| **weight** | ⚠ **two of them.** A **weight metric** sizes a form, inherited. **Typographic weight** is a glyph's boldness                                                                                                                                                                                                                                                           | `tree` forbids substituting typographic weight for an underline; that sentence is not about the metric                                                                                     |
+| **target** | what an annotation points at — a `Target`, `at` a node or `before` a position                                                                                                                                                                                                                                                                                          | the **mark** `'target'`, one of the four emphases: _look here_. A ghost can carry the mark `'target'` on a `before` target, and the two words then mean different things in one annotation |
 
 ## The contract
 
 Two types, enumerated here **whole**, because a contract nine lenses import
 cannot be challenged if it is only reconstructible by reading nine files.
-`types.ts` is the source of truth; this table is the map.
+`types/` is the source of truth, one type per file — nine files: these two,
+`DrawingCapabilities`, `SourceFacts`, `Origin`, `Target`, `Mark`, `Annotation`
+and `AnnotationChannel`, which they are built from; this table is the map.
 
 ### `Drawing` — what a drawing declares about itself
 
@@ -160,7 +166,7 @@ cannot be challenged if it is only reconstructible by reading nine files.
 | `render` | the component. One of two React touchpoints in this module   |
 | `legend` | how to read this picture. The other React touchpoint         |
 
-**The capability block exists because five rules were prose.** A lens author had
+**The capability block exists because six rules were prose.** A lens author had
 to remember them, and nothing caught it when two drawings claimed a channel in a
 README and drew nothing for it in their wire-frames. The module's own precedent
 is explicit that this is worth a field: splitting a channel is _"free now and a
@@ -168,33 +174,40 @@ nine-lens change later"_ [read:
 [`../../../lib/shapes/types/leaf-class.ts`](../../../lib/shapes/types/leaf-class.ts),
 the `LeafClass` remarks].
 
-| `draws.`              | is                                                                                                                      | and the drawing it exists for                                                                         |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `shapes`              | which shapes it can draw. Default `['elements']`                                                                        | `pairs` is `['cons']` alone                                                                           |
-| `needsSource`         | true for the on-the-source family                                                                                       | the picker drops them when a lens hides the text                                                      |
-| `skeletonIsShapeOnly` | whether `skeleton` mode reads **nothing** from spans or source                                                          | **false for `icicle`** — a shape-matching lens filters on this instead of remembering a README        |
-| `blankWidthIsNeutral` | whether a blank hides its lexeme's length                                                                               | **false for `icicle`, `rainbow`, `stack-scrub`**                                                      |
-| `honoursFocus`        | `'root'` — the focused sexp becomes the root — or `'emphasis'` — the whole picture is drawn and the focus is emphasised | `'emphasis'` for all four on-the-source drawings, which cannot remove text without breaking alignment |
-| `channels`            | which annotation kinds it draws: `'blank'` · `'mark'` · `'ghost'`                                                       | `arcs` and `skyline` draw no ghost                                                                    |
+| `draws.`              | is                                                                                                                      | and the drawing it exists for                                                                                               |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `shapes`              | which shapes it can draw. Required, like every field: there is no default                                               | `pairs` is `['cons']` alone                                                                                                 |
+| `needsSource`         | true for the on-the-source family                                                                                       | the picker drops them when a lens hides the text                                                                            |
+| `skeletonIsShapeOnly` | whether `skeleton` mode reads **nothing** from spans or source                                                          | **false for `icicle`** — the picker reads it against a lens's **needs**, so a shape-matching lens is never offered `icicle` |
+| `blankWidthIsNeutral` | whether a blank hides its lexeme's length                                                                               | **false for `icicle`, `rainbow`, `stack-scrub`**                                                                            |
+| `honoursFocus`        | `'root'` — the focused sexp becomes the root — or `'emphasis'` — the whole picture is drawn and the focus is emphasised | `'emphasis'` for all four on-the-source drawings, which cannot remove text without breaking alignment                       |
+| `channels`            | which annotation channels it draws: `'blank'` · `'mark'` · `'ghost'`                                                    | `arcs` and `skyline` draw no ghost, so the picker does not offer them to a lens that uses ghosts                            |
 
 ### `DrawingProperties` — what a drawing is handed
 
-| field                  | is                                                                                                                                                 |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tree`                 | what to draw. **Not necessarily the lens's own tree** — it may be a generated skeleton nobody typed                                                |
-| `spans`                | where each sexp's text is, or nothing when this tree has no source                                                                                 |
-| `source`               | the text `tree` came from, or nothing for a synthetic tree                                                                                         |
-| `failures`             | what the reader could not read                                                                                                                     |
-| `mode`                 | `full` or `skeleton`                                                                                                                               |
-| `annotations`          | every blank, mark and ghost, over an explicit target — see below                                                                                   |
-| `hovered` · `selected` | the two pointer channels, by path                                                                                                                  |
-| `onHover` · `onSelect` | how a drawing reports back. ⚠ **The return path is not symmetric** — see below                                                                     |
-| `expandAbbreviations`  | render sugar heads by name                                                                                                                         |
-| `kinds`                | leaf classes by path, from the lexer. **A record, not a map** — it replaced the bench's `Map<SexpPath, LeafKind>`, and `LeafKind` no longer exists |
-| `weightMetric`         | how a weight-bearing drawing sizes a form                                                                                                          |
-| `shape`                | which shape `tree` is in. ⚠ Renamed from the bench's `projection`, which upstream reserves for a whole member directory                            |
-| `focus`                | draw only this subtree, or emphasise it — per `draws.honoursFocus`                                                                                 |
-| `cons`                 | the same source as pairs, or nothing where there is no source                                                                                      |
+Eight of its fields are the **source facts** — `tree`, `spans`, `source`,
+`failures`, `kinds`, `shape`, `cons` and `consSpans` — decided by one skim, or
+by a synthetic tree; the rest is the lens's state. **Every path in it is already
+in the grammar of `shape`**: a lens hands the shell its state in the elements
+grammar, and the shell re-keys it before a drawing sees it.
+
+| field                  | is                                                                                                                                                                                                                                                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tree`                 | what to draw. **Not necessarily the lens's own tree** — it may be a generated skeleton nobody typed                                                                                                                                                                                                             |
+| `spans`                | where each sexp's text is, or nothing when this tree has no source                                                                                                                                                                                                                                              |
+| `source`               | the text `tree` came from, or nothing for a synthetic tree                                                                                                                                                                                                                                                      |
+| `failures`             | what the reader could not read                                                                                                                                                                                                                                                                                  |
+| `mode`                 | `full` or `skeleton`                                                                                                                                                                                                                                                                                            |
+| `annotations`          | every blank, mark and ghost, over an explicit target — see below                                                                                                                                                                                                                                                |
+| `hovered` · `selected` | the two pointer channels, by path                                                                                                                                                                                                                                                                               |
+| `onHover` · `onSelect` | how a drawing reports back, in the grammar of `shape`; the shell crosses it back to the lens's. ⚠ **The return path is not symmetric** — see below                                                                                                                                                              |
+| `expandAbbreviations`  | render sugar heads by name                                                                                                                                                                                                                                                                                      |
+| `kinds`                | leaf classes by path, from the lexer. **A record, not a map** — it replaced the bench's `Map<SexpPath, LeafKind>`, and `LeafKind` no longer exists. Empty in `skeleton` mode and for a synthetic tree; under cons, classified in the elements grammar and keyed across, a leaf with no element answer unclassed |
+| `weightMetric`         | how a weight-bearing drawing sizes a form                                                                                                                                                                                                                                                                       |
+| `shape`                | which shape `tree` is in. ⚠ Renamed from the bench's `projection`, which upstream reserves for a whole member directory                                                                                                                                                                                         |
+| `focus`                | draw only this subtree, or emphasise it — per `draws.honoursFocus`                                                                                                                                                                                                                                              |
+| `cons`                 | the same source as pairs — read from the source, or derived from the tree where there is no source or the mode is `skeleton`. Never nothing                                                                                                                                                                     |
+| `consSpans`            | where each pair's text is, or nothing where `cons` was derived                                                                                                                                                                                                                                                  |
 
 ### The target union, and why absence needs one
 
@@ -253,7 +266,7 @@ _between_ its children and a pair does not. A `before` target therefore
 cannot cross.
 
 ⚠ **A blank on a `before` target is not meaningful** — nothing is there to hide.
-`types.ts` rejects it rather than drawing nothing.
+The type rejects it rather than drawing nothing.
 
 ### Where the announcement lives, since it is not a field here
 
@@ -270,16 +283,24 @@ the shell hands **down**, measured at **111 of 113 (98.2%)**. A learner clicking
 a cell reports back **up**, and the ledger measures that direction at **166 of
 254 (65.4%)** — the intermediate pairs of a list chain stand for sublists nobody
 wrote and no element node spans. So roughly a third of clicks in `pairs` have no
-element-grammar answer. They are **announced, never guessed**, on the same
-channel.
+element-grammar answer. A click on one is **announced, never guessed**, in the
+same feedback region; a hover over one reaches the lens as nothing, silently —
+announcing every hover would flood the one slot.
 
 ## What is here
 
-**The contract** — `types.ts`, publishing `Drawing` and `DrawingProperties`. The
-only React in this module's vocabulary is `Drawing`'s `render` and `legend`.
+**The contract** — `types/`, one type per file: `Drawing`, its capability block
+`DrawingCapabilities`, `DrawingProperties`, `Target`, `Mark`, `Annotation`,
+`AnnotationChannel`, `SourceFacts` and `Origin`. The only React in this module's
+vocabulary is `Drawing`'s `render` and `legend`.
 
-**The shell** — [`shell/`](./shell/README.md). One anatomy, five components, and
-the two-level picker.
+**Specified so far:** the shell and `tree` — their contract, sketches and stubs,
+built slice by slice after this — the drawings the first lens over them needs.
+The other seven are their READMEs and `ux/` only, each saying so.
+
+**The shell** — [`shell/`](./shell/README.md). One anatomy, five components —
+the two-level picker one of them — and the stage, which re-keys a lens's state
+for the drawing on screen and crosses the learner's pointer back.
 
 **The eight drawings**, one directory each, each default-exporting its
 `Drawing`:
@@ -298,12 +319,23 @@ the two-level picker.
 | [`rainbow/`](./rainbow/README.md)         | the source exactly as typed: hue is depth, weight is lexical class, and text the tree does not contain is struck through |
 | [`stack-scrub/`](./stack-scrub/README.md) | drag a caret through the source and watch the column of forms you are inside                                             |
 
-**Label shortening** — `abbreviate-leaf.ts`, how many characters of a leaf fit
-on a label. It lives here rather than next door because that is a presentation
-decision, not a fact about Scheme.
+**Label shortening** — `shorten-label.ts`, how many characters of a lexeme fit
+on a label, its control whitespace shown as glyphs. It lives here rather than
+next door because that is a presentation decision, not a fact about Scheme. Not
+called _abbreviating_: an **abbreviation** is the quote sugar the shape helpers
+name, and a label is shortened.
 
-Each module has its test beside it, so the test follows the code it covers — the
-rule this module was established under in the generic `lenses/lib/`, kept here.
+**Source facts** — `gather-source-facts.ts`, the part of a drawing's properties
+one skim of a source decides — the tree in the chosen shape, its spans, the
+source, the reader's failures, the leaf classes and the cons shape with its
+spans — so no lens derives them itself: a lens hands the shell its tree's
+origin, and the shell gathers. From a synthetic tree it gathers the same, the
+cons shape derived from the tree; in `skeleton` mode the cons shape is derived
+from the tree even where a source exists, and the leaf classes are empty.
+
+Each module's tests sit in a `tests/` directory beside it, one file per kind of
+test (the `conventions` skill's testing rules), so a test follows the code it
+covers rather than living under a consuming lens.
 
 ## What every drawing owes
 
@@ -312,11 +344,12 @@ shipped, and each is a rule here rather than a note.
 
 1. **A skeleton is derivable from the tree alone.** In `skeleton` mode a drawing
    reads neither spans nor source — not for text, and not for geometry or weight
-   either. An exercise that hides one real tree among synthetic ones is given
-   away by anything derived from the real source. Measured before the rule was
-   enforced: the same shape from real spans drew `22.22/37.04/22.22/3.70` where
-   the synthetic one drew `16.67/33.33/16.67/16.67` — the answer, readable off
-   the gutters without looking at the shape.
+   either — and is handed no leaf classes, which are derived from the source. An
+   exercise that hides one real tree among synthetic ones is given away by
+   anything derived from the real source. Measured before the rule was enforced:
+   the same shape from real spans drew `22.22/37.04/22.22/3.70` where the
+   synthetic one drew `16.67/33.33/16.67/16.67` — the answer, readable off the
+   gutters without looking at the shape.
 
    ⚠ **This is not this module's rule to bend.** It is stated on a committed
    type one directory away [read:
@@ -354,9 +387,12 @@ shipped, and each is a rule here rather than a note.
    target was a dot, which box and pointer has no cell for"_ from nothing. So
    the crossing's result is widened to carry its reason — a change to the
    already-committed [`../../../lib/shapes/`](../../../lib/shapes/README.md),
-   enumerated in that module's ledger. This obligation covers three cases, not
+   enumerated in that module's ledger. This obligation covers four cases, not
    one: an annotation stranded by a **shape change**, a `before` target under
-   **cons**, and a channel a drawing's `draws.channels` does not carry.
+   **cons**, a channel a drawing's `draws.channels` does not carry, and a
+   **click** with no element answer. A hover with none is the one thing dropped
+   without a word: it is transient, and announcing it would flood the one
+   feedback slot.
 
 ## Open, and carried rather than closed
 
@@ -366,7 +402,7 @@ path. The first is closed by the `before` target above. **The second stays
 open**, to be settled by the exemplar lens that will be its first real consumer.
 
 It is recorded here rather than left out, because left out it would appear in
-none of this module's documents and would reach `types.ts` as a silent omission.
+none of this module's documents and would reach `types/` as a silent omission.
 
 **Why `focus` does not already answer it**, which is the claim the prototype
 bench made and this module does not adopt: **focus and reveal are opposite

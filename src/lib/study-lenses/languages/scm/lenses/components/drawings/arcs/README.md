@@ -11,6 +11,10 @@ Height is set by depth, outermost highest, so the arcs nest exactly the way the
 brackets do and never cross. That is the whole claim: **balanced source draws a
 set of arches that all land.**
 
+**Not built yet.** No code: this README and its `ux/` are its account until a
+lens needs it. Its `Drawing` entry, its code and the `DOCS.md` owed beside them
+arrive with its build.
+
 ## Why it is the drawing for a bracket-balancing exercise
 
 The reader is lenient, and its leniency hands this drawing the picture for free:
@@ -47,12 +51,12 @@ blanks; **not ghosts**) · `hovered` · `selected` · `focus` ·
 
 ⚠ **It does not carry the ghost channel.** An arch is drawn between two brackets
 that were typed; a position where a form _should_ have been has no pair of
-brackets to span. `draws.channels` says so, a ghost-based exercise filters this
-drawing out on that field rather than on a README, and a lens that offers it
-anyway gets an **announcement** rather than silence.
+brackets to span. `draws.channels` says so, the picker leaves this drawing out
+for a lens whose declared needs include ghosts — on that field rather than on a
+README, and never by the lens's own filter — and a lens that declared too little
+and uses ghosts anyway gets an **announcement** rather than silence.
 
 ## Navigation
 
-[`../README.md`](../README.md) · [`DOCS.md`](./DOCS.md) ·
-[`ux/wireframes.md`](./ux/wireframes.md) · the contract in
-[`../types.ts`](../types.ts)
+[`../README.md`](../README.md) · [`ux/wireframes.md`](./ux/wireframes.md) · the
+contract in [`../types/`](../types/drawing.ts)

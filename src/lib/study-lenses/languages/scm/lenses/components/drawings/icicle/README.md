@@ -5,6 +5,10 @@ is the width of its text and its left edge is where that text starts.
 
 Drawn **from the tree**, so it works without a source. Declares **both shapes**.
 
+**Not built yet.** No code: this README and its `ux/` are its account until a
+lens needs it. Its `Drawing` entry, its code and the `DOCS.md` owed beside them
+arrive with its build.
+
 ## What it keeps that a node-link tree throws away
 
 **Source order** — left to right is the order you typed. **Source length** — a
@@ -18,12 +22,11 @@ free.
 
 ## What it reads
 
-`tree` · `spans` · `mode` · `blanks` · `marked` · `ghosts` · `hovered` ·
-`selected` · `focus` · `kinds` · `shape`. With `spans` it measures the real
-text; without them it falls back to subtree **leaf count**, so a synthetic tree
-still gets a proportionally honest picture. **The fallback is per-node, not
-per-tree:** a node whose span is missing borrows the count rule while its
-siblings keep theirs.
+`tree` · `spans` · `mode` · `annotations` · `hovered` · `selected` · `focus` ·
+`kinds` · `shape`. With `spans` it measures the real text; without them it falls
+back to subtree **leaf count**, so a synthetic tree still gets a proportionally
+honest picture. **The fallback is per-node, not per-tree:** a node whose span is
+missing borrows the count rule while its siblings keep theirs.
 
 ## The three channels
 
@@ -59,6 +62,5 @@ convention is **unruled**.
 
 ## Navigation
 
-[`../README.md`](../README.md) · [`DOCS.md`](./DOCS.md) ·
-[`ux/wireframes.md`](./ux/wireframes.md) · the contract in
-[`../types.ts`](../types.ts)
+[`../README.md`](../README.md) · [`ux/wireframes.md`](./ux/wireframes.md) · the
+contract in [`../types/`](../types/drawing.ts)

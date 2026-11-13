@@ -103,7 +103,7 @@ directory.
 ## Roster — the governance-guard
 
 `governance-guard.py` (PreToolUse, matcher `Bash`). Named rules, in registration
-order but for the declarative rows (items 2, 4, 5, 6 and `hook-bypass`'s merge
+order but for the declarative rows (items 2, 4, 5 and `hook-bypass`'s merge
 row), which run together in one step after `commit-pathspec`; **every rule that
 matches contributes its reason to the one decision** — a command tripping two
 rules teaches both corrections in one round-trip:
@@ -145,12 +145,19 @@ rules teaches both corrections in one round-trip:
    finished or aborted, and finishing it skips the merge gate's checks. A merge
    here is one `git merge --no-ff` that commits
    ([the `commit` skill § Shared-worktree commit form](../skills/commit/SKILL.md#shared-worktree-commit-form)).
-6. **`worktree-remove`** — denies `git worktree remove` in every form (`--force`
-   and `git -C … worktree remove` included): the token `remove` anywhere after
-   the `worktree` subcommand. An agent removes its worktree only through
-   `npm run worktree:remove -- <branch>`, which removes a clean, merged one and
-   never forces; it passes by construction, its own command line carrying no
-   `git worktree` invocation.
+6. **`worktree-remove`** — denies a `git worktree remove` (`remove` the first
+   non-option after `worktree`; `git -C …` included) unless it names exactly one
+   target matching `.worktrees/<name>` — relative, `./`-led or absolute,
+   `<name>` one segment of the branch-name charset, a trailing `/` allowed — and
+   forces at most once: `-f` in any cluster, `--force` and its abbreviations
+   down to `--f`, counted at every position after `remove`; twice overrides
+   git's lock. An agent removes its own merged, clean worktree through
+   `npm run worktree:remove -- <branch>`, which passes by construction, and
+   abandons its own unmerged or dirty one with
+   `git worktree remove [--force] .worktrees/<own>`
+   ([AGENTS.md § Git Policy](../../AGENTS.md#git-policy)); whose worktree it is
+   no hook can tell. The user-global destructive-FS hook holds the same target
+   pattern for `--force`.
 7. **`git-stash`** — denies `git stash`, every subcommand (`list` included): a
    stash works on the index and worktree every concurrent session shares. The
    human runs it.

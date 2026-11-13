@@ -489,8 +489,7 @@ describe('the remove command against throwaway repositories', () => {
 		);
 	});
 
-	// S4 slice (make lock): the worker unskips this block
-	describe.skip('the make lock', () => {
+	describe('the make lock', () => {
 		it(
 			'a merged, clean worktree holding the make lock → exit 0, removed, its branch kept',
 			() => {

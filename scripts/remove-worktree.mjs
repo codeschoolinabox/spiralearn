@@ -142,11 +142,17 @@ function run() {
 	);
 	const session = { cwd: topLevel, environment };
 
-	const judgement = judgeRemoveFacts(inspect(branch, topLevel, session));
+	const facts = inspect(branch, topLevel, session);
+	const judgement = judgeRemoveFacts(facts);
 	if (judgement.kind === 'refused') {
 		return refuse(judgement.refusals);
 	}
 
+	// WHY: any lock a ready judgement leaves is the make lock, which git's removal
+	// refuses without `--force`; the unlock is the one step before it.
+	if (facts.lockReason !== null) {
+		runGit(['worktree', 'unlock', `.worktrees/${branch}`], session);
+	}
 	runGit(['worktree', 'remove', `.worktrees/${branch}`], session);
 
 	process.stdout.write(

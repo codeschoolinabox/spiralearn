@@ -24,8 +24,10 @@ import {
 } from './temp-repo.js';
 
 // WHY markers: each merge step's script only records that it ran, and what CI
-// it saw, in an ignored folder — no real typecheck, test run or build starts,
-// and a step that ran is told from one that did not.
+// it saw, in an ignored folder, and prints `step output: <name>` — no real
+// typecheck, test run or build starts, a step that ran is told from one that
+// did not, and its own output is told from npm's `> script` line, which a
+// silent npm leaves out.
 const STEP_NAMES = [
 	'typecheck',
 	'format:check',
@@ -132,7 +134,7 @@ describe('the merge check against throwaway repositories', () => {
 				const banner = stdout.indexOf('check-merge: refs/heads/feat at ');
 				expect([
 					banner >= 0,
-					banner < stdout.indexOf('markers/typecheck'),
+					banner < stdout.indexOf('step output: typecheck'),
 				]).toEqual([true, true]);
 			},
 			TIMEOUT,
@@ -674,7 +676,23 @@ describe('the merge check against throwaway repositories', () => {
 			'the merge steps’ own output streams through',
 			() => {
 				const repo = readyRepo();
-				expect(check(repo, ['main']).stdout).toContain('markers/typecheck');
+				expect(check(repo, ['main']).stdout).toContain(
+					'step output: typecheck',
+				);
+			},
+			TIMEOUT,
+		);
+
+		// WHY: a check run under `npm run -s` (or `--silent`) hands every npm it
+		// starts `npm_config_loglevel=silent`, and npm then prints no `> script`
+		// line of its own; the step's own output must still stream through.
+		it(
+			'run by a silent npm → the merge steps’ own output still streams through',
+			() => {
+				const repo = readyRepo();
+				expect(
+					check(repo, ['main'], { npm_config_loglevel: 'silent' }).stdout,
+				).toContain('step output: typecheck');
 			},
 			TIMEOUT,
 		);
@@ -891,7 +909,7 @@ function packageJson(options: RepoOptions): string {
 }
 
 function markerScript(name: string): string {
-	return `node -e "require('fs').mkdirSync('markers',{recursive:true});require('fs').writeFileSync('markers/${markerFile(name)}',String(process.env.CI))"`;
+	return `node -e "require('fs').mkdirSync('markers',{recursive:true});require('fs').writeFileSync('markers/${markerFile(name)}',String(process.env.CI));console.log('step output: ${name}')"`;
 }
 
 function failingScript(name: string): string {

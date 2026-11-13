@@ -1,4 +1,4 @@
-<!-- cspell:ignore scheming datums servedir -->
+<!-- cspell:ignore datums servedir -->
 
 # sandbox
 
@@ -12,8 +12,8 @@ node src/lib/study-lenses/languages/scm/sandbox/dev-server.mjs
 Nothing is written to disk: the bundle is built in memory and served from there,
 so no machine output lands in the tree.
 
-It prints a URL. Edit anything under `reading/` and the page reloads with the
-new behaviour.
+It prints a URL. Edit any file the bundle imports — `scan.ts`, `build.ts` or
+`read.ts` — and the page reloads with the new behaviour.
 
 ## What it is, and the one thing it is not
 
@@ -22,22 +22,22 @@ implementation files — `scan.ts`, `build.ts` and `read.ts` — with esbuild an
 serves the result; the page imports that bundle. It contains no second copy of
 the reader.
 
-**`scan.ts` moves out of `reading/` and into `../lib/lib/lexing/`**, and this
-harness is the one place that move is invisible to every automatic check: the
-entry is a **string** resolved against a directory constant inside an `.mjs`
+**`scan.ts` lives apart from the reader, in `../lib/lib/lexing/`**, and this
+harness is the one place a move of either is invisible to every automatic check:
+the entry is a **string** resolved against a directory constant inside an `.mjs`
 file, so `tsc` does not see it, eslint's import resolver does not see it, and no
-test runs the server. Only the `scan` entry line needed repointing — to
-`'../lib/lib/lexing/scan.js'`, resolved against the **unchanged**
-`READING_DIRECTORY`, since a relative path out of `reading/` reaches the new
-home. (An earlier draft of this paragraph predicted the constant would move too;
-it did not.) The check is to run the server and watch for an esbuild resolve
-error, or to drive esbuild with that entry and `resolveDir` directly.
+test runs the server. The constant, `READING_DIRECTORY`, names
+`../lib/reading/`, and the `scan` entry line reaches the scanner as
+`'../lib/lexing/scan.js'` — the same relative path `read.ts` imports it by, so
+where the two disagree, the harness is the one that is wrong. The check is to
+run the server and watch for an esbuild resolve error, or to drive esbuild with
+that entry and `resolveDir` directly.
 
 That is the whole reason it is built this way. A hand-written JavaScript port
 would be a second statement of the same behaviour, free to drift from the first
 — and a claim landing in one place while its twin elsewhere keeps the old text
-is the defect this module's campaign has paid for more than once. A bundle
-cannot drift, because there is nothing to drift from.
+is the defect this module has paid for more than once. A bundle cannot drift,
+because there is nothing to drift from.
 
 **It is not a test.** Nothing here gates anything, nothing runs in CI, and no
 assertion lives in this directory. The suites under
@@ -77,8 +77,8 @@ feed it. Real datums replace them automatically once those stages land.
 
 ## Files
 
-| file               | what                                                              |
-| ------------------ | ----------------------------------------------------------------- |
-| `dev-server.mjs`   | bundles `../lib/reading/`, serves this directory, reloads on save |
-| `index.html`       | the page: source, spans, datum diagram, tokens, refusals          |
-| `reader.bundle.js` | not a file — the dev server serves it from memory                 |
+| file               | what                                                                                                      |
+| ------------------ | --------------------------------------------------------------------------------------------------------- |
+| `dev-server.mjs`   | bundles `../lib/reading/` and its scanner in `../lib/lib/lexing/`, serves this directory, reloads on save |
+| `index.html`       | the page: source, spans, datum diagram, tokens, refusals                                                  |
+| `reader.bundle.js` | not a file — the dev server serves it from memory                                                         |

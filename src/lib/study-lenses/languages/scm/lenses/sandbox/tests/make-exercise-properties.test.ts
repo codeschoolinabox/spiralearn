@@ -25,7 +25,7 @@ const STATE: HarnessState = {
 	},
 };
 
-describe.skip('makeExerciseProperties', () => {
+describe('makeExerciseProperties', () => {
 	it('hands the state, the bench drawings, the fixture knobs and the origin', () => {
 		const skimmed = skim(STATE.source);
 		const properties = makeExerciseProperties(STATE, skimmed, vi.fn());

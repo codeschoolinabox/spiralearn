@@ -399,8 +399,7 @@ describe("the package's tree", () => {
 		).toEqual([]);
 	});
 
-	// Skipped until the Scheme embodiment imports scan.js, the one listed edge.
-	it.skip('uses every shelf edge it lists', () => {
+	it('uses every shelf edge it lists', () => {
 		expect(
 			STUDY_LENSES_SHELF_EDGE_EXCEPTIONS.filter(
 				(listed) =>

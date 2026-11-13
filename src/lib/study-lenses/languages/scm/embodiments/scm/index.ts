@@ -1,6 +1,7 @@
 import type {
 	Embodiment,
 	EmbodimentModule,
+	PhaseSpec,
 	ResolvedSnippet,
 	Snippet,
 } from '../../../../contracts/embodiments/types.js';
@@ -9,17 +10,44 @@ import skim from '../../lib/skimming/skim.js';
 import type SchemeFacts from './types/scheme-facts.js';
 
 /**
- * The Scheme embodiment module: it opts in on a snippet that lists Scheme,
- * builds the program's skim, and recognises its own facts.
+ * The three phases after `source`, in dependency order: the tokens, the cons
+ * cells the reader builds from them, and the kernel forms the expansion leaves.
  *
  * @remarks
- * No phase after `source` yet and no goal axis, so its embodiment carries no
- * barring edge yet. The module's public surface is this object.
+ * Static — the same for every snippet. The labels are learner copy and carry
+ * no machine vocabulary; each short label is authored, never a truncation.
+ */
+const SCHEME_PHASES: ReadonlyArray<PhaseSpec> = Object.freeze([
+	Object.freeze({
+		name: 'tokens',
+		label: 'Tokens · the words',
+		shortLabel: 'Tokens',
+	}),
+	Object.freeze({
+		name: 'read',
+		label: 'Pairs · the structure',
+		shortLabel: 'Pairs',
+	}),
+	Object.freeze({
+		name: 'expansion',
+		label: 'Expanded · the core forms',
+		shortLabel: 'Expanded',
+	}),
+]);
+
+/**
+ * The Scheme embodiment module: it opts in on a snippet that lists Scheme,
+ * builds the program's tokens, read, skim and expansion with the one barring
+ * edge their failures set, and recognises its own facts.
+ *
+ * @remarks
+ * Three phases after `source` and no goal axis. The module's public surface is
+ * this object and its `types/`.
  */
 const schemeModule: EmbodimentModule<SchemeFacts> = Object.freeze({
 	id: 'scm',
 	label: 'Scheme',
-	phases: Object.freeze([]),
+	phases: SCHEME_PHASES,
 	applicability: isSchemeSnippet,
 	build: buildSchemeEmbodiment,
 	guard: isSchemeFacts,

@@ -60,8 +60,7 @@ const STUDY_LENSES_LIB_EXCEPTIONS = {
 // an exact edge: the importing module's directory — its files and its tests —
 // and the one file it may take. The zones see only reaches between regions;
 // the shelf test (eslint-rules/tests/study-lenses-shelves.test.ts) reads this
-// list and lets each edge through; its check that every listed edge is used
-// stays skipped until the embodiment's import lands with it. The
+// list, lets each edge through, and fails on a listed edge no import uses. The
 // Scheme embodiment publishes the program's tokens, and scan.js is their only
 // producer (human ruling 2026-11-13; languages/scm/lib/lib/README.md § One
 // consumer outside this region, by ruling).

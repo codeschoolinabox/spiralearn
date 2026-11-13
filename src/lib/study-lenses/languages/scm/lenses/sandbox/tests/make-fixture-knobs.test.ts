@@ -15,7 +15,7 @@ function byName(knobs: ReadonlyArray<Knob>, name: string): Knob {
 	return knob;
 }
 
-describe.skip('makeFixtureKnobs', () => {
+describe('makeFixtureKnobs', () => {
 	it('gives a range, a toggle and a choice, in that order, at the held values', () => {
 		const knobs = makeFixtureKnobs(INITIAL_HARNESS.knobs);
 		expect(knobs.map((knob) => [knob.kind, knob.name, knob.value])).toEqual([

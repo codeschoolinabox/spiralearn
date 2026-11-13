@@ -148,6 +148,31 @@ describe('readRegisteredWorktree', () => {
 			});
 		});
 
+		// S1 slice (make lock): edge pins, live — the delta already implements them
+		it('two lock attributes → the first one’s reason', () => {
+			expect(
+				readRegisteredWorktree(
+					listing([...AGENT_X, 'locked first', 'locked second']),
+					TOP,
+					'x',
+				),
+			).toEqual({
+				isRegistered: true,
+				worktreeBranchRef: 'refs/heads/x',
+				lockReason: 'first',
+			});
+		});
+
+		it('locked followed by one space → an empty reason', () => {
+			expect(
+				readRegisteredWorktree(listing([...AGENT_X, 'locked ']), TOP, 'x'),
+			).toEqual({
+				isRegistered: true,
+				worktreeBranchRef: 'refs/heads/x',
+				lockReason: '',
+			});
+		});
+
 		it('prunable, its folder gone → still registered, unlocked', () => {
 			expect(
 				readRegisteredWorktree(

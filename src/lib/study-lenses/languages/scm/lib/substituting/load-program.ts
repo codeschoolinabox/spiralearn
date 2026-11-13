@@ -1,6 +1,7 @@
 import type { DatumSequence } from '../reading/types.js';
 
 import type MachineState from './types/machine-state.js';
+import type SubstitutionValue from './types/substitution-value.js';
 
 /**
  * The machine's state before its first step over a program.
@@ -23,6 +24,16 @@ import type MachineState from './types/machine-state.js';
  * program, so the examples, run over several programs, already state all
  * there is.
  */
-export default function loadProgram(_program: DatumSequence): MachineState {
-	throw new Error('not implemented — its slice writes the rules and tests');
+export default function loadProgram(program: DatumSequence): MachineState {
+	return Object.freeze({
+		program,
+		formIndex: -1,
+		expression: null,
+		defining: null,
+		globals: Object.freeze(
+			Object.create(null) as Record<string, SubstitutionValue>,
+		),
+		heap: [],
+		nextProcedureId: 0,
+	} satisfies MachineState);
 }

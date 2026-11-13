@@ -4,7 +4,7 @@ import type { DatumSequence } from '../../reading/types.js';
 import loadProgram from '../load-program.js';
 
 describe('loadProgram', () => {
-	describe.skip('zero — the empty program', () => {
+	describe('zero — the empty program', () => {
 		it('[] → the state before any form', () => {
 			expect(loadProgram([])).toStrictEqual({
 				program: [],
@@ -18,7 +18,7 @@ describe('loadProgram', () => {
 		});
 	});
 
-	describe.skip('one — a program of one form', () => {
+	describe('one — a program of one form', () => {
 		it('the program is the sequence passed in', () => {
 			const program: DatumSequence = [{ k: 'integer', l: '1' }];
 			expect(loadProgram(program).program).toBe(program);
@@ -29,7 +29,7 @@ describe('loadProgram', () => {
 		});
 	});
 
-	describe.skip('many — every program starts alike', () => {
+	describe('many — every program starts alike', () => {
 		it.each([
 			[[]],
 			[[{ k: 'symbol', l: 'x' }]],
@@ -47,7 +47,7 @@ describe('loadProgram', () => {
 		});
 	});
 
-	describe.skip('interfaces — the globals and the freezing', () => {
+	describe('interfaces — the globals and the freezing', () => {
 		it('the globals have a null prototype', () => {
 			expect(Object.getPrototypeOf(loadProgram([]).globals)).toBeNull();
 		});

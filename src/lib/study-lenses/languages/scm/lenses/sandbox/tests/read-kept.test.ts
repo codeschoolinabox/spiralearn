@@ -32,7 +32,7 @@ function keep(value: unknown): string {
 	return JSON.stringify(value);
 }
 
-describe.skip('readKept', () => {
+describe('readKept', () => {
 	it('gives the initial state where nothing is kept', () => {
 		expect(readKept(null)).toEqual(INITIAL_HARNESS);
 	});
@@ -85,5 +85,94 @@ describe.skip('readKept', () => {
 
 	it('drops fields beyond the harness state', () => {
 		expect(readKept(keep({ ...KEPT, extra: true }))).toEqual(KEPT);
+	});
+
+	it('gives the initial state for each field of the wrong type', () => {
+		const wrong: ReadonlyArray<Record<string, unknown>> = [
+			{ source: 1 },
+			{ pick: 1 },
+			{ synthetic: 'yes' },
+			{ mode: 'half' },
+			{ drawingId: 1 },
+			{ expandAbbreviations: 0 },
+			{ weightMetric: 'words' },
+			{ knobs: [] },
+			{ knobs: null },
+			{ knobs: { depth: null } },
+			{ feedback: 'ok' },
+			{ feedback: { tone: 'loud', message: 'm', detail: null } },
+			{ feedback: { tone: 'right', message: 1, detail: null } },
+			{ feedback: { tone: 'right', message: 'm', detail: 1 } },
+			{ needs: null },
+			{ needs: { ...KEPT.needs, shapes: ['list'] } },
+			{ needs: { ...KEPT.needs, shapes: 'elements' } },
+			{ needs: { ...KEPT.needs, channels: ['paint'] } },
+			{ needs: { ...KEPT.needs, channels: 'blank' } },
+			{ needs: { ...KEPT.needs, sourceShown: 1 } },
+			{ needs: { ...KEPT.needs, shapeOnlySkeleton: 1 } },
+			{ handed: null },
+			{ handed: { ...KEPT.handed, annotations: 'none' } },
+			{ handed: { ...KEPT.handed, hovered: 'x' } },
+			{ handed: { ...KEPT.handed, selected: '$.a' } },
+		];
+		for (const change of wrong) {
+			expect(readKept(keep({ ...KEPT, ...change }))).toEqual(INITIAL_HARNESS);
+		}
+	});
+
+	it('gives the initial state for an annotation that is not one', () => {
+		const bad: ReadonlyArray<unknown> = [
+			null,
+			{ as: 'glow', target: { kind: 'at', path: '$' } },
+			{ as: 'wrong', target: null },
+			{ as: 'wrong', target: { kind: 'at', path: 'x' } },
+			{ as: 'wrong', target: { kind: 'after', path: '$' } },
+			{ as: 'wrong', target: { kind: 'before', parent: 'x', index: 0 } },
+			{ as: 'wrong', target: { kind: 'before', parent: '$', index: -1 } },
+			{ as: 'wrong', target: { kind: 'before', parent: '$', index: 0.5 } },
+		];
+		for (const annotation of bad) {
+			const handed = { ...KEPT.handed, annotations: [annotation] };
+			expect(readKept(keep({ ...KEPT, handed }))).toEqual(INITIAL_HARNESS);
+		}
+	});
+
+	it('drops fields beyond the harness state at every level', () => {
+		const noisy = {
+			...KEPT,
+			needs: { ...KEPT.needs, x: 1 },
+			handed: {
+				...KEPT.handed,
+				x: 1,
+				annotations: [
+					{ as: 'blank', x: 1, target: { kind: 'at', path: '$.0.1', x: 1 } },
+					{
+						as: 'wrong',
+						target: { kind: 'before', parent: '$.0', index: 0, x: 1 },
+					},
+				],
+			},
+			feedback: { tone: 'progress', message: 'half way', detail: null, x: 1 },
+		};
+		expect(readKept(keep(noisy))).toEqual(KEPT);
+	});
+
+	it('reads a null feedback and a string detail', () => {
+		const feedback = { tone: 'wrong', message: 'no', detail: 'because' };
+		expect(readKept(keep({ ...KEPT, feedback }))).toEqual({
+			...KEPT,
+			feedback,
+		});
+		expect(readKept(keep({ ...KEPT, feedback: null }))).toEqual({
+			...KEPT,
+			feedback: null,
+		});
+	});
+
+	it('does not share or freeze the initial state it gives', () => {
+		const first = readKept(null);
+		expect(first).not.toBe(INITIAL_HARNESS);
+		expect(Object.isFrozen(INITIAL_HARNESS)).toBe(false);
+		expect(Object.isFrozen(first)).toBe(true);
 	});
 });

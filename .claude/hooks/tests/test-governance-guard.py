@@ -563,7 +563,7 @@ ALLOW_BYPASS = [
 DENY += DENY_BYPASS
 ALLOW += ALLOW_BYPASS
 
-# --- merge-no-commit, worktree-remove and hook-bypass's merge row -----------
+# --- merge-no-commit, hook-bypass's merge row and worktree-remove -----------
 
 # the commit skill's merge gate, filled in: it must pass
 MERGE_GATE = """{ test "$(git symbolic-ref HEAD)" = 'refs/heads/main' || { echo 'gate: not on the base' >&2; false; }; } &&
@@ -591,14 +591,26 @@ DENY_ROWS = [
     # KNOWN LIMITATION, pinned (DOCS.md § Structural constraints,
     # flag-vs-value): a message value equal to the flag denies too
     ("git merge --no-ff -m --no-commit topic", "merge-no-commit"),
-    # the worktree verb, every form; the remove command is the way
-    ("git worktree remove .worktrees/b", ("worktree-remove", "npm run worktree:remove")),
-    ("git worktree remove --force .worktrees/b", "worktree-remove"),
+    # worktree remove: anything but exactly one agent worktree, forced at most
+    # once (twice overrides a lock); the reason teaches both sanctioned forms
+    ("git worktree remove /x", ("worktree-remove", "npm run worktree:remove", ".worktrees/<own>")),
     ("git worktree remove -f /x", "worktree-remove"),
     ("git -C /r worktree remove --force /x", "worktree-remove"),
-    # KNOWN LIMITATION, pinned (DOCS.md § Structural constraints): a branch
-    # or path named remove denies too
-    ("git worktree add -b remove /tmp/x", "worktree-remove"),
+    ("git worktree remove .", "worktree-remove"),
+    ("git worktree remove ..", "worktree-remove"),
+    ("git worktree remove .worktrees/..", "worktree-remove"),
+    ("git worktree remove .worktrees/../x", "worktree-remove"),
+    ("git worktree remove .worktrees", "worktree-remove"),
+    ("git worktree remove .worktrees/a/b", "worktree-remove"),
+    ("git worktree remove", "worktree-remove"),
+    ("git worktree remove .worktrees/a .worktrees/b", "worktree-remove"),
+    ("git worktree remove -f -f .worktrees/b", "worktree-remove"),
+    ("git worktree remove -ff .worktrees/b", "worktree-remove"),
+    ("git worktree remove --force --force .worktrees/b", "worktree-remove"),
+    ("git worktree remove -f --forc .worktrees/b", "worktree-remove"),
+    ("git worktree remove .worktrees/b -f -f", "worktree-remove"),
+    # a shell variable arrives unexpanded: it fails closed
+    ('git worktree remove "$wt"', "worktree-remove"),
     # merge --no-verify skips pre-merge-commit
     ("git merge --no-verify topic", ("hook-bypass", "pre-merge-commit")),
     ("git merge --no-ff --no-verify 'refs/heads/b'", "hook-bypass"),
@@ -624,6 +636,21 @@ ALLOW_ROWS = [
     "git merge --no-veri topic",
     "git merge --no-co topic",
     "git merge-base --is-ancestor a b",
+    # one agent worktree, forced at most once, any spelling and position
+    "git worktree remove .worktrees/b",
+    "git worktree remove --force .worktrees/b",
+    "git worktree remove -f ./.worktrees/scm-lens/",
+    "git worktree remove .worktrees/b --force",
+    "git worktree remove --f .worktrees/b",
+    "git worktree remove -- .worktrees/b",
+    "git -C /r worktree remove --force /r/.worktrees/b",
+    "git worktree remove '/Users/me/repo/.worktrees/scm-lens'",
+    # a redirection is not a target: the fd digit and the file go with it
+    "git worktree remove .worktrees/b 2>&1",
+    "git worktree remove --force .worktrees/b 2>/dev/null",
+    "git worktree remove --force .worktrees/b > /dev/null",
+    # `remove` must be the verb: a branch named remove is not one
+    "git worktree add -b remove /tmp/x",
     # the other worktree verbs, and the sanctioned remove command
     "git worktree list",
     "git worktree add .worktrees/b -b b",

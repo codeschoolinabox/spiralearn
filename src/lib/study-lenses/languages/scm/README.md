@@ -27,7 +27,7 @@ scm/
   lenses/lib/README.md   the lens shelf's document — empty since the drawings moved to components/
   lenses/components/drawings/  the shared Scheme drawings and their shell — eight drawings, one shell
   embodiments/scm/       the Scheme embodiment module — a program's skim behind the module's mark; no phase after source yet
-  levels/                six static levels, one per stage of SICP, each a filter on the learner's source — contract and ladder written, not implemented
+  levels/                six static levels, one per stage of SICP, each a filter on the learner's source
   evaluators/            ○ one evaluator per semantic model — substitution, environment — none written yet
 ```
 
@@ -60,8 +60,9 @@ scm/
   stage of SICP, nested so each admits every form the one below it does. A level
   is a filter on the code the learner wrote: it checks the reader's datums
   before any expansion and, for a form it refuses, names the level that admits
-  it, where one does. A level carries no events and no machine. Its contract and
-  its ladder are written; its functions are not yet.
+  it, where one does. A level carries no events and no machine. Every corpus
+  program is checked to be admitted at its directory's level and refused at the
+  one below.
 - `evaluators/` — ○ one evaluator per semantic model — SICP's substitution model
   and its environment model — each level-blind: it runs whatever a level admits.
   Levels and evaluators are two axes and map many to many: a level says what a

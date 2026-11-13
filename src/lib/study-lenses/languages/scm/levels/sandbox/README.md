@@ -36,8 +36,8 @@ level is that directory.
 watch for an esbuild resolve error or an `ENOENT`.
 
 **It is not a test.** Nothing here gates anything or runs in CI. The module's
-test suites, once written, are what say whether it is correct, and the corpus
-check among them what holds every program to its directory. This is for looking.
+test suites are what say whether it is correct, and the corpus check among them
+what holds every program to its directory. This is for looking.
 
 ## Stages
 

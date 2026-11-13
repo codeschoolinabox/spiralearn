@@ -280,12 +280,13 @@ Identical **in protocol** to the user-global
 outside this repo): payload on stdin; a deny printed as the
 `hookSpecificOutput.permissionDecision` JSON on stdout; always exit 0; fail open
 on any exception. The governance-guard reads the payload's `tool_input.command`
-and, for `main-commit` alone, its `cwd` — "the directory Claude is working in"
-when the hook runs, per the Claude Code hooks reference (§ Common input fields,
-read 2026-11-13); the rule reads it as where the command starts, whatever moved
-it there. The test layout deliberately differs — suites live in `tests/` per
-this repo's test-organization convention. Precedence semantics live in
-[../README.md § How settings compose](../README.md#how-settings-compose);
+and, for `main-commit` alone, its `cwd` — the hooks reference's common input
+field, the "Current working directory when the hook is invoked" (relayed from
+the Claude Code hooks reference, § Common input fields, 2026-11-13; not measured
+live before the rule's merge); the rule reads it as where the command starts,
+whatever moved it there. The test layout deliberately differs — suites live in
+`tests/` per this repo's test-organization convention. Precedence semantics live
+in [../README.md § How settings compose](../README.md#how-settings-compose);
 measured 2026-07-29: repo-settings denies and user-global hook denies both fire.
 
 ## Threat model

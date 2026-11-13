@@ -847,10 +847,6 @@ def check_guard_without_module():
 # 2.50.1: it prints `/private/var/…` from either form); the rows pin that the
 # rule compares the real paths, whichever side resolves them.
 
-# Slice 3's rows are written before the rule: True until the commit that
-# implements it, which sets it False in the same change.
-MAIN_COMMIT_PENDING = False
-
 MESSAGE = "-m x -- a.md"
 
 
@@ -1155,19 +1151,6 @@ def check_main_commit():
     return found
 
 
-def check_main_commit_pending():
-    """While the rows are pending the rule must not exist yet: a hook that
-    already denies means the flag was left set."""
-    root = tempfile.mkdtemp(prefix="guard-main-")
-    try:
-        p = main_commit_fixture(root)
-        _, _, reason = run_copy(p["hook"], f"git commit {MESSAGE}", p["shared"])
-    finally:
-        shutil.rmtree(root, ignore_errors=True)
-    if "[main-commit]" in reason:
-        return ["the main-commit rule denies: set MAIN_COMMIT_PENDING = False"]
-    return []
-
 
 DENY += DENY_INVISIBLE
 ALLOW += ALLOW_INVISIBLE
@@ -1250,11 +1233,7 @@ for command in ALLOW:
 
 failures.extend(check_exact_invisible())
 failures.extend(check_guard_without_module())
-if MAIN_COMMIT_PENDING:
-    print("main-commit cases: pending (slice 3, before the rule)")
-    failures.extend(check_main_commit_pending())
-else:
-    failures.extend(check_main_commit())
+failures.extend(check_main_commit())
 
 for payload_text in MALFORMED:
     code, decision, _ = run(payload_text)

@@ -154,6 +154,7 @@ rules teaches both corrections in one round-trip:
    git's lock. An agent removes its own merged, clean worktree through
    `npm run worktree:remove -- <branch>`, which passes by construction, and
    abandons its own unmerged or dirty one with
+   `git worktree unlock .worktrees/<own>` where make locked it, then
    `git worktree remove [--force] .worktrees/<own>`
    ([AGENTS.md § Git Policy](../../AGENTS.md#git-policy)); whose worktree it is
    no hook can tell. The user-global destructive-FS hook holds the same target

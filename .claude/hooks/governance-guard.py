@@ -533,7 +533,8 @@ def judge_worktree_remove(tokens):
         "worktree, `.worktrees/<name>`, and force at most once — forced twice "
         "overrides a lock. Your own merged, clean worktree: `npm run "
         "worktree:remove -- <branch>`; your own abandoned one, its tip "
-        "reported first: `git worktree remove [--force] .worktrees/<own>` "
+        "reported first: `git worktree unlock .worktrees/<own>` where make "
+        "locked it, then `git worktree remove [--force] .worktrees/<own>` "
         "(AGENTS.md § Git Policy). Another session's worktree, or one outside "
         "`.worktrees/`, is the human's."
     ]

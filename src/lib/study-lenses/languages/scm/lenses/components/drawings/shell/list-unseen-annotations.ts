@@ -1,16 +1,14 @@
-import type AnnotationChannel from '../types/annotation-channel.js';
 import type Annotation from '../types/annotation.js';
 import type DrawingCapabilities from '../types/drawing-capabilities.js';
 
+import channelOf from './channel-of.js';
 import type Announcement from './types/announcement.js';
 
 /**
  * Announce each annotation of a channel the drawing on screen does not draw.
  *
  * @remarks
- * An annotation's channel: `as: 'blank'` → `'blank'`; a mark (`'target'`,
- * `'right'`, `'wrong'`, `'dim'`) on an `at` target → `'mark'`; a mark on a
- * `before` target → `'ghost'`.
+ * An annotation's channel is the one `channelOf` gives it.
  *
  * One announcement per annotation whose channel is missing from
  * `draws.channels`, in the order of `annotations`: `{ carries: 'annotation',
@@ -37,11 +35,6 @@ export default function listUnseenAnnotations(
 			.filter((annotation) => !draws.channels.includes(channelOf(annotation)))
 			.map((annotation) => channelNotDrawn(annotation)),
 	);
-}
-
-function channelOf(annotation: Annotation): AnnotationChannel {
-	if (annotation.as === 'blank') return 'blank';
-	return annotation.target.kind === 'at' ? 'mark' : 'ghost';
 }
 
 function channelNotDrawn(annotation: Annotation): Announcement {

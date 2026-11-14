@@ -1,4 +1,5 @@
 import freezeInPlace from '../../../../../../lib/utils/freeze-in-place.js';
+import isMintedPath from '../../../../lib/shapes/is-minted-path.js';
 import sexpAt from '../../../../lib/shapes/sexp-at.js';
 import type { SexpPath, SexpSequence } from '../../../../lib/skimming/types.js';
 
@@ -38,7 +39,7 @@ export default function namePathSteps(
 	tree: SexpSequence,
 	path: SexpPath | null,
 ): ReadonlyArray<PathStep> {
-	if (path === null || !MINTED_PATH.test(path)) return freezeInPlace([]);
+	if (path === null || !isMintedPath(path)) return freezeInPlace([]);
 	if (sexpAt(tree, path) === undefined) return freezeInPlace([]);
 
 	const indices = path.split('.').slice(1);
@@ -48,8 +49,6 @@ export default function namePathSteps(
 	}));
 	return freezeInPlace(steps);
 }
-
-const MINTED_PATH = /^\$(?:\.(?:0|[1-9]\d*))+$/;
 
 function labelStep(
 	index: number,

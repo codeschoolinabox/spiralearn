@@ -1,5 +1,6 @@
 import freezeInPlace from '../../../../../../lib/utils/freeze-in-place.js';
 import crossPath from '../../../../lib/shapes/cross-path.js';
+import isMintedPath from '../../../../lib/shapes/is-minted-path.js';
 import sexpAt from '../../../../lib/shapes/sexp-at.js';
 import structuralToCons from '../../../../lib/shapes/structural-to-cons.js';
 import structuralToElements from '../../../../lib/shapes/structural-to-elements.js';
@@ -97,10 +98,6 @@ function structureUp(path: SexpPath, cons: SexpSequence): Crossing {
 // Present: a path `walkSexps` mints, and a sexp there.
 function isPresent(tree: SexpSequence, path: SexpPath): boolean {
 	return isMintedPath(path) && sexpAt(tree, path) !== undefined;
-}
-
-function isMintedPath(path: string): boolean {
-	return /^\$(\.(0|[1-9]\d*))+$/.test(path);
 }
 
 function crossed(path: SexpPath): Crossing {

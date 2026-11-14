@@ -2,6 +2,7 @@ import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import type { SourceSpan } from '../lib/lexing/types.js';
 import type { Sexp, SexpPath } from '../skimming/types.js';
 
+import isMintedPath from './is-minted-path.js';
 import sexpAt from './sexp-at.js';
 import type CrossingSide from './types/crossing-side.js';
 import type Crossing from './types/crossing.js';
@@ -78,11 +79,6 @@ type Node = { path: SexpPath; sexp: Sexp; span: SourceSpan };
 
 function declined(reason: DeclineReason): Crossing {
 	return freezeInPlace({ kind: 'declined', reason });
-}
-
-// The paths `walkSexps` mints: `$` and one or more steps, no leading zeros.
-function isMintedPath(path: string): boolean {
-	return /^\$(\.(0|[1-9]\d*))+$/.test(path);
 }
 
 function nodeClassOf(sexp: Sexp): 'empty' | 'leaf' | 'branch' {

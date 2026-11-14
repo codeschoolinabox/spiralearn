@@ -546,9 +546,9 @@ function unwindOpenFrames(
  * pre-order rather than merely depth-first.
  *
  * PRE-ORDER IS WHAT MAKES DEEPEST-WINS FREE downstream. A later record is never
- * an ancestor of an earlier one and siblings are disjoint, so the last write at
- * any offset is the deepest cover and {@link indexByOffset} needs no depth
- * comparison to know it.
+ * an ancestor of an earlier one and siblings are disjoint, so walked BACKWARDS
+ * the first record to reach an offset is its deepest cover, and
+ * {@link indexByOffset} needs no depth comparison to know it.
  */
 function assignPaths(roots: readonly Located[]): readonly PathEntry[] {
 	const walk: PathEntry[] = [];
@@ -601,6 +601,24 @@ function spansByPath(walk: readonly PathEntry[]): SpansByPath {
  * answering questions nobody asked — `(1 2 3)`'s closing paren would resolve to
  * the suffix `(3)` and the space between `2` and `3` to `(2 3)`, where a human
  * means the list both times.
+ *
+ * EACH SLOT IS PAINTED ONCE, which is what keeps the index linear in the
+ * source's length at any nesting depth. Painting every written span whole in
+ * pre-order — last write wins — gets the same answer, but a list's head pair
+ * spans everything inside it, so that costs depth × length: 1.8 s at 4000 deep
+ * around a million characters [measured 2026-11-13, before this change].
+ * Instead the walk runs BACKWARDS, deepest cover first, and a slot already
+ * painted is never painted again — first write wins, which in reverse
+ * pre-order is the same deepest cover.
+ *
+ * `skipTo` is what stops a record re-scanning what its descendants painted:
+ * once a record's span is full, `skipTo[start]` holds its end, and a later
+ * ancestor's scan landing there jumps straight past it. An entry is written
+ * only after every slot it skips is painted, so a jump never passes an empty
+ * slot; each slot is painted once and each record is jumped over at most once,
+ * by its nearest written ancestor. A `Uint32Array`, because 0 can mean unset —
+ * an end is never 0 for a span worth skipping — and it is internal: only
+ * `paths` is published, still dense.
  */
 function indexByOffset(
 	walk: readonly PathEntry[],
@@ -609,18 +627,37 @@ function indexByOffset(
 	const paths: (DatumPath | undefined)[] = Array.from({
 		length: sourceLength,
 	});
+	const skipTo = new Uint32Array(sourceLength);
 
-	for (const [path, located] of walk) {
+	for (const [path, located] of walk.toReversed()) {
 		if (!located.written) {
 			continue;
 		}
 
-		for (
-			let offset = located.span.start;
-			offset < located.span.end;
-			offset += 1
-		) {
-			paths[offset] = path;
+		const { start, end } = located.span;
+		let offset = start;
+
+		while (offset < end) {
+			const jump = skipTo[offset] ?? 0;
+
+			if (jump > offset) {
+				offset = jump;
+				continue;
+			}
+
+			// WHY: a backstop, never false while data-model.md's containment
+			// invariant holds — every slot a scan reaches without jumping is
+			// still empty then. It keeps first-write-wins true even on spans that
+			// overlap without nesting, which only hand-made tokens could give.
+			if (paths[offset] === undefined) {
+				paths[offset] = path;
+			}
+
+			offset += 1;
+		}
+
+		if (end > start) {
+			skipTo[start] = end;
 		}
 	}
 

@@ -475,6 +475,47 @@ describe('build', () => {
 		it("an abbreviation's structural suffix stays out of the index", () => {
 			expect(build(scan("'(1 2)").tokens, 6).byOffset[1]).toBe('$.0.1.0');
 		});
+
+		// WHY: `'a` already puts two WRITTEN datums at one start; this puts that
+		// same-start pair — the inner pair `$.0.1.0` and its minted symbol
+		// `$.0.1.0.0`, both at the second prefix — under a FURTHER written
+		// ancestor, whose scan must jump the pair by its overwritten skip entry
+		// and still leave the symbol, the deepest, at offset 1.
+		it("a doubled abbreviation's second prefix resolves to its innermost symbol", () => {
+			expect(build(scan("''a").tokens, 3).byOffset[1]).toBe('$.0.1.0.0');
+		});
+
+		it('whitespace deep inside a deep, wide nesting resolves to the innermost list', () => {
+			const source = `${'('.repeat(2000)}${' '.repeat(100_000)}x${')'.repeat(2000)}`;
+
+			expect(build(scan(source).tokens, source.length).byOffset[50_000]).toBe(
+				`$.0${'.0'.repeat(1999)}`,
+			);
+		});
+
+		// WHY: painting every written datum's whole span costs depth × length,
+		// which no correctness test can see — the index it builds is identical.
+		// A RATIO of the FASTEST of five builds at each depth, not a wall-clock
+		// bound, and a wide source so the index outweighs the depth² key text of
+		// by-path. Load still skews single samples — the minimum is what damps
+		// it. Fourteen copies at once on ten cores measured 0.90–2.02 here, and
+		// painting each span whole 5.51–9.90 [measured 2026-11-13], so 4 sits
+		// between them. The timeout covers the old cost, about 20 s under load.
+		it('the offset index costs about the same at eight times the depth', () => {
+			const fastestBuild = (depth: number): number => {
+				const source = `${'('.repeat(depth)}${' '.repeat(2_000_000)}x${')'.repeat(depth)}`;
+				const { tokens } = scan(source);
+				return Math.min(
+					...Array.from({ length: 5 }, () => {
+						const started = performance.now();
+						build(tokens, source.length);
+						return performance.now() - started;
+					}),
+				);
+			};
+
+			expect(fastestBuild(1000) / fastestBuild(125)).toBeLessThan(4);
+		}, 120_000);
 	});
 
 	describe('invariants the stages enforce', () => {

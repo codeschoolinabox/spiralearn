@@ -60,7 +60,7 @@ function unquoted(line: string): string {
 	return line.replace(`“${quotedIn(line)}”`, '');
 }
 
-describe.skip('describeNode — properties', () => {
+describe('describeNode — properties', () => {
 	it('with shape only on, the line quotes nothing', () => {
 		fc.assert(
 			fc.property(sourcesWithAPath(), ({ source, path }) => {

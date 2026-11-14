@@ -1,4 +1,6 @@
+import sexpAt from '../../lib/shapes/sexp-at.js';
 import type { SkimResult } from '../../lib/skimming/types.js';
+import shortenLabel from '../components/drawings/shorten-label.js';
 
 import type Pointing from './types/pointing.js';
 
@@ -38,9 +40,40 @@ import type Pointing from './types/pointing.js';
  * Pure: the skim and the pointing are only read.
  */
 export default function describeNode(
-	_skim: SkimResult,
-	_pointing: Pointing,
-	_skeleton: boolean,
+	skim: SkimResult,
+	pointing: Pointing,
+	skeleton: boolean,
 ): string {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	const lit = pointing.hovered ?? pointing.selected;
+	if (lit === null) return describeProgram(skim);
+	const node = sexpAt(skim.tree, lit);
+	if (node === undefined) return describeProgram(skim);
+
+	const where = describeStart(skim, lit);
+	if (typeof node === 'string') return `A leaf${where}`;
+	if (node.length === 0) return `An empty list${where}`;
+
+	const parts = `A form of ${node.length} ${node.length === 1 ? 'part' : 'parts'}`;
+	const head = node[0];
+	const named =
+		!skeleton && typeof head === 'string'
+			? `, headed by “${shortenLabel(head, HEAD_CAP)}”`
+			: '';
+	return `${parts}${named}${where}`;
+}
+
+// The tree face's head cap, held here so nothing imports the face.
+const HEAD_CAP = 14;
+
+function describeProgram(skim: SkimResult): string {
+	const count = skim.tree.length;
+	if (count === 0) return 'Nothing to draw: the program is empty';
+	return `The whole program: ${count} ${count === 1 ? 'part' : 'parts'}`;
+}
+
+function describeStart(skim: SkimResult, path: string): string {
+	const span = skim.spans[path];
+	return span === undefined
+		? ''
+		: `, starting on line ${span.startPosition.line}`;
 }

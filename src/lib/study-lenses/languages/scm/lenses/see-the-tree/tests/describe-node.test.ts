@@ -15,7 +15,7 @@ const selecting = (path: string): Pointing => ({
 	focus: path,
 });
 
-describe.skip('describeNode', () => {
+describe('describeNode', () => {
 	describe('Zero — nothing lit', () => {
 		it('says there is nothing to draw for an empty program', () => {
 			expect(describeNode(skim(''), NOTHING, false)).toBe(

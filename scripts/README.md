@@ -25,6 +25,11 @@ repo. Nothing here ships with the Docusaurus site build.
 | `pre-push-coverage.mjs`     | Push coverage check: lists each commit a push would carry that the human must see: unreadable settings lines, merges, trigger hits at `off`, every `diff` or `trace` one | `npm run check:push-coverage`                                                 |
 | `context-gauge.mjs`         | Context gauge: a UserPromptSubmit hook's command that prints the handoff notice once the session's context size reaches its bound, 600,000 tokens                        | `npm run context:gauge` (by hand; the hook's registration runs `node`)        |
 
+One more entry point has no npm script:
+`lib/child-coverage/child-coverage-module.mjs`, the unit project's coverage
+provider, which `vitest.config.ts` names
+([§ Child-process coverage](#child-process-coverage)).
+
 **Standing rule:** new checks get their own npm script — never added to
 `lint-all.mjs`, and never a blocking CI step while repo-wide lint debt burns
 down. A job that runs existing tests on another node, such as `gauge-node-20`,
@@ -2043,3 +2048,124 @@ shapes verbatim among them, beside property tests written with fast-check. A
 process test file of its own in `scripts/tests/` runs the entry as a child
 process on transcripts written to a temporary folder. Run with
 `npm run test:unit scripts/`; `npm run typecheck:scripts` enforces the typedefs.
+
+## Child-process coverage
+
+The unit project's coverage, extended to the code its tests run in spawned
+`node` children: an entry such as `remove-worktree.mjs`, which its process tests
+run only through `spawnSync(process.execPath, …)` or a git hook shim, and every
+`scripts/lib/` file the entry imports. vitest's own v8 provider reads coverage
+from inside each test worker only, so such an entry came out with every line
+uncovered and one phantom branch (`LH:0 BRF:1 BRH:0`, measured 2026-11-13 on
+`remove-worktree.mjs` and `make-worktree.mjs`). With this, the coverage gate of
+[the `one-shot` skill § The cluster](../.claude/skills/one-shot/SKILL.md#the-cluster),
+step 5, is met by the same step-4 command, unchanged. It is a custom coverage
+provider that `vitest.config.ts` names; nothing runs it by hand. Its files live
+in `lib/child-coverage/`. Sketch:
+[DOCS.md § Child-process coverage](./DOCS.md#child-process-coverage).
+
+### Ubiquitous language
+
+- **coverage run** — a vitest run of the unit project with `--coverage`: code
+  coverage, not the review coverage of commits that
+  [§ Push coverage check](#push-coverage-check) reads. vitest loads the provider
+  on coverage runs only — never on a run without `--coverage`, and never under
+  Stryker, whose vitest runner turns coverage off
+  (`coverage: { enabled: false }` in `@stryker-mutator/vitest-runner`'s test
+  runner).
+- **carrier** — the environment variable `CHILD_V8_COVERAGE_DIR`, which the
+  provider sets in vitest's main process before the test workers start, naming
+  the child-dump folder (`lib/child-coverage/child-coverage-carrier.mjs`).
+- **child-dump folder** — the folder named child-v8 inside the provider's own
+  temporary folder — `.tmp` in the reports directory, `.tmp-<i>-<n>` under
+  `--shard` — which vitest deletes after the run.
+- **child dump** — the JSON file node writes into the folder that
+  `NODE_V8_COVERAGE` names when a process exits,
+  `coverage-<pid>-<time>-<n>.json`: v8's precise coverage of every script the
+  process ran.
+- **forwarding** — in each test worker, as its coverage starts, the carrier's
+  folder copied into `NODE_V8_COVERAGE`. The worker read its own environment at
+  start-up, so it writes no dump itself; every child it spawns with the worker's
+  environment does, through the test helpers' isolated environment and through
+  git to a hook shim.
+- **child script** — one script entry of a child dump that the report keeps: a
+  `file:///` URL, outside `node_modules/`, a path the run's `--coverage.include`
+  and `--coverage.exclude` admit. Each dump is read and filtered in turn, so the
+  report holds the child scripts, never every dump at once.
+- **raw conversion** — a child script's offsets mapped onto its file as it is on
+  disk, with no wrapper and no source map: node ran the file itself, not vite's
+  transform of it.
+- **child-only file** — a file the child scripts cover that no test ran
+  in-process: absent from vitest's own report, or there only as the all-zero
+  entry vitest writes for a file no test loaded. A child-only file's entry is
+  replaced by its child coverage; a file a test imports runs its top level, so
+  its entry is never all zero, and it keeps its in-process numbers, unchanged.
+
+### Boundary
+
+- Reads only the child-dump folder and the files its child scripts name, as they
+  are on disk; writes nothing of its own beyond the carrier and
+  `NODE_V8_COVERAGE` in process environments; the reports are vitest's.
+- Changes nothing in a run without `--coverage`, and nothing in a test helper,
+  the workspace, or the step-4 command.
+- Never changes the numbers of a file a test ran in-process.
+
+### Output
+
+The run's reports, as vitest writes them, with each child-only file's lines,
+functions and branches counted from the child dumps. Measured with the spike's
+provider on 2026-11-13: `SF:scripts/remove-worktree.mjs` with `LH:387` of 387,
+`BRH:55` of 56.
+
+### Exit
+
+The run's own. A child dump that is not JSON — a dump cut short included — or
+that holds no `result` list fails the report, naming the dump.
+
+### Running
+
+By `vitest.config.ts`'s `test.coverage`:
+`{ provider: 'custom', customProviderModule: './scripts/lib/child-coverage/child-coverage-module.mjs' }`.
+Any coverage run of the unit project uses it, the step-4 command of
+[the `one-shot` skill § What runs today](../.claude/skills/one-shot/SKILL.md#what-runs-today)
+among them.
+
+### Stated limits
+
+- The unit project only: a coverage run of the browser project would load this
+  node-only provider in the browser, where vitest loaded the stock provider's
+  browser module before (not measured). No command here runs one: only the
+  `one-shot` skill's step 4 passes `--coverage`, with `--project unit`.
+- A child run under node's permission model (`--permission`) writes no dump,
+  even given `--allow-fs-write` on the folder (measured 2026-11-13, node
+  24.21.0): its lines count as not run. `scripts/tests/context-gauge.test.ts`
+  runs the gauge that way in one case, so what only that case reaches shows as
+  uncovered.
+- A child killed by a signal writes no dump: its lines count as not run, never
+  as run.
+- A file a test imports and a child also runs keeps its in-process numbers only;
+  its child-run lines are not added. Merging the two counts the same file twice
+  with two different maps (measured on `lib/worktree/judge-remove-facts.mjs`:
+  124 lines and 15 branches became 129 and 16).
+- Each node child writes a dump of every script it ran, node's own among them:
+  the 45 children of `remove-worktree.mjs`'s process tests wrote 7.3 MB
+  (measured 2026-11-13, when those tests were one file), and a child that loads
+  more modules writes more. A whole-project coverage run keeps them on disk
+  until vitest deletes its temporary folder; none was measured.
+- It reaches into the provider file of `@vitest/coverage-v8`'s dist folder,
+  which the package exports but does not document; the package's exact peer pin
+  on vitest 2.1.9 holds the two together, and an upgrade of either is
+  re-measured here.
+- The dumps are read in name order, but node's `readdirSync` already returns a
+  folder's names sorted (measured 2026-11-14 on macOS with node 22.18.0 and
+  24.21.0, where APFS itself lists them unsorted), so no test here tells
+  `lib/child-coverage/read-child-scripts.mjs`'s own sort from none: Stryker's
+  mutant that drops it survives, accepted as a limit (2026-11-14).
+- Watch mode and Windows are not measured.
+
+### Tests
+
+The pure steps are tested with injected values in a `tests/` folder beside them,
+beside property tests written with fast-check; the dump reading on a temporary
+folder; the provider in-process, with a fake vitest context and dumps a child
+`node` wrote. Run with `npm run test:unit scripts/lib/child-coverage/`.

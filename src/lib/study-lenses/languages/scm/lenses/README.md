@@ -15,9 +15,11 @@ two pictures of one reading; the line is written out in
 language's lenses share belong in a `components/` directory beside
 [`lib/`](./lib/README.md), each with its core logic in plain TypeScript, tested
 apart from its React view (a `lib/` holds no React, and a shelf is
-**up-or-across**); the drawings module is in Phase 0 — READMEs and their ux
-menus, no code yet — and where its React and its core sit is its owners' to
-settle.
+**up-or-across**); the drawings module holds its contract and the stubs of its
+shell and `tree`, built slice by slice. A bench beside the lenses,
+[`sandbox/`](./sandbox/README.md), mounts slot-fill, each part of the drawings
+as it lands, and the whole exercise driven by a stand-in lens, over a typed or
+corpus program.
 
 ## Navigation
 
@@ -25,3 +27,5 @@ settle.
 - [`slot-fill/`](./slot-fill/README.md) — the slot-fill exercise: its core and
   its lens.
 - [`lib/`](./lib/README.md) — the shelf under this directory.
+- [`sandbox/`](./sandbox/README.md) — the bench that mounts the lenses and the
+  drawings for looking.

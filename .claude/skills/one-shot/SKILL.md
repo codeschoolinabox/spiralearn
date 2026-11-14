@@ -115,15 +115,17 @@ any other value is the human's to set.
    and where it fires, that reviewer also reads the security item at the dial's
    level and gives the pass's line beside its own
    ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
-   Every report after a verdict goes back to that instance
+   Every re-verify goes back to that instance
    ([§ Resolution Rules](../adversarial-review/SKILL.md#resolution-rules)) —
    unless the fix grows (that section says when it does); a REROLL's new attempt
    gets a fresh one. It resumes the worker with each verdict's line: the
    verdict, its percentage and its concerns; once its last verdict is no PAUSE
-   and every point it raised is taken — a fix, re-verified by that instance —
-   declined with its reason, or, after one fix round, a MINOR point about code
-   or a test routed to the DONE report (§ Reports), the worker goes on to
-   step 10.
+   and every point it raised is resolved as
+   [§ Resolution Rules](../adversarial-review/SKILL.md#resolution-rules) gives —
+   its proposed fix applied as written, or a fix of its own, re-verified by that
+   instance where that section owes it; declined with its reason; or, a MINOR
+   point about code or a test, fixed under steps 3 to 8 with no re-verify or
+   routed to the DONE report (§ Reports) — the worker goes on to step 10.
 10. **Commit** ([the `commit` skill](../commit/SKILL.md)), the commit's shell
     invocation opening with the `commit` skill's opener
     ([§ Shared-worktree commit form](../commit/SKILL.md#shared-worktree-commit-form))
@@ -165,9 +167,9 @@ mutating while step 4 is green, each a FLAG (step 8), and an optional or MINOR
 point about wording, which is taken only where it changes what an agent does or
 corrects a fact an agent or the human relies on, and otherwise declined, named
 with its reason in the DONE report — a finding about code, a test, or a source
-and a sink is never one — and, after one fix round, a re-verify's MINOR point
-about code or a test, which goes to the DONE report and the orchestrator's
-ledger, read by the full review
+and a sink is never one — and a MINOR point about code or a test, which gets no
+re-verify: fixed under steps 3 to 8, or sent to the DONE report and the
+orchestrator's ledger, read by the full review
 ([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules)):
 
 - **FIX** — the failure can be named in one sentence: the same worker fixes it,
@@ -308,9 +310,9 @@ wave batch each function's line follows it.
 
 - **DONE** — verified and committed: the full SHA, the `signal:` lines the
   cluster closed, each added test with what it caught and the sentence it cites,
-  each point declined, with its reason, each routed point added or not, each
-  MINOR point about code or a test left after one fix round, and each callee's
-  test file it opened.
+  each point declined, with its reason, each proposed fix applied with no
+  re-verify, each routed point added or not, each MINOR point about code or a
+  test fixed with no re-verify or left, and each callee's test file it opened.
 - **BLOCKED** — the worker cannot go on by itself: a REVIEW waiting for its
   review, a REROLL, or anything else it cannot finish.
 - **FLAG** — an inter-file contract boundary, an uncited test, a suspected

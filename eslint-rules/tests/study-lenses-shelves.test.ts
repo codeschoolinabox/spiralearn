@@ -7,9 +7,11 @@ import { describe, expect, it } from 'vitest';
 import {
 	STUDY_LENSES_LIB_EXCEPTIONS,
 	STUDY_LENSES_REGIONS,
+	STUDY_LENSES_SHELF_EDGE_EXCEPTIONS,
 } from '../../eslint.config.mjs';
 import {
 	isExceptedEdge,
+	isListedEdge,
 	relativeSpecifiers,
 	violatedShelf,
 } from '../study-lenses-shelves.mjs';
@@ -234,6 +236,53 @@ describe('isExceptedEdge', () => {
 	});
 });
 
+describe('isListedEdge', () => {
+	const LISTED = {
+		importer: 'languages/scm/embodiments/scm',
+		target: 'languages/scm/lib/lib/lexing/scan.js',
+	};
+
+	it('lists the exact edge', () => {
+		expect(
+			isListedEdge(
+				'languages/scm/embodiments/scm/index.ts',
+				'languages/scm/lib/lib/lexing/scan.js',
+				LISTED,
+			),
+		).toBe(true);
+	});
+
+	it("lists the edge from the module's tests", () => {
+		expect(
+			isListedEdge(
+				'languages/scm/embodiments/scm/tests/index.test.ts',
+				'languages/scm/lib/lib/lexing/scan.js',
+				LISTED,
+			),
+		).toBe(true);
+	});
+
+	it('does not list a directory whose name only begins with the listed one', () => {
+		expect(
+			isListedEdge(
+				'languages/scm/embodiments/scm-x/index.ts',
+				'languages/scm/lib/lib/lexing/scan.js',
+				LISTED,
+			),
+		).toBe(false);
+	});
+
+	it('does not list another file beside the listed target', () => {
+		expect(
+			isListedEdge(
+				'languages/scm/embodiments/scm/index.ts',
+				'languages/scm/lib/lib/lexing/types.js',
+				LISTED,
+			),
+		).toBe(false);
+	});
+});
+
 describe('relativeSpecifiers', () => {
 	it('reads a static import', () => {
 		expect(relativeSpecifiers("import a from './a.js';")).toEqual(['./a.js']);
@@ -340,7 +389,24 @@ describe("the package's tree", () => {
 							STUDY_LENSES_LIB_EXCEPTIONS,
 						),
 				)
+				.filter(
+					(edge) =>
+						!STUDY_LENSES_SHELF_EDGE_EXCEPTIONS.some((listed) =>
+							isListedEdge(edge.importer, edge.target, listed),
+						),
+				)
 				.map((edge) => `${edge.importer} → ${edge.target}`),
+		).toEqual([]);
+	});
+
+	it('uses every shelf edge it lists', () => {
+		expect(
+			STUDY_LENSES_SHELF_EDGE_EXCEPTIONS.filter(
+				(listed) =>
+					!edges
+						.filter(reachesDown)
+						.some((edge) => isListedEdge(edge.importer, edge.target, listed)),
+			).map((listed) => `${listed.importer} → ${listed.target}`),
 		).toEqual([]);
 	});
 

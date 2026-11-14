@@ -52,7 +52,10 @@ plain JSON-carryable data.
 
 6. **Cross** (sync, pure, declines) — translate a path from one shape's grammar
    into the other's. _Input:_ a path, and both answers about the source.
-   _Output:_ the corresponding path, **or a decline**. Never a guess.
+   _Output:_ the corresponding path, **or a decline with its reason**, so a
+   drawing's shell can announce it rather than let a target vanish. Never a
+   guess. The bare form — the path, or nothing — is a projection of this one, so
+   there is one rule, not two that can drift.
 
 ## Data flow
 
@@ -83,8 +86,8 @@ flowchart TD
     tree --> cross
     cons --> cross
     cross{"can this path<br/>be translated?"}
-    cross -->|"spans and kind agree"| addr["the same place, in the other grammar"]
-    cross -->|"no counterpart exists"| declined["a decline"]
+    cross -->|"span and node class agree, and it crosses back"| addr["the same place, in the other grammar"]
+    cross -->|"stale, no span, the dot, or nobody wrote it"| declined["a decline, with its reason"]
 ```
 
 The lens is downstream of every leaf node here. Nothing in this diagram renders
@@ -114,11 +117,19 @@ anything; the drawings read these shapes and are documented next door.
 
 - **The crossing drops what it cannot translate.** A mistranslated mark puts a
   learner's target on the wrong cell _silently_, which is worse than an absent
-  one. A decline is a result, not a fault, and they are confined to one case:
-  the dot, which the cons grammar consumes as syntax and gives no node.
-- **The crossing matches on span AND kind, never span alone.** Where a quoted
-  atom is involved, a pair and a leaf can span the same characters, and without
-  the kind test the wrong node lights with nothing reporting a fault.
+  one. A decline is a result, not a fault, and it carries its reason: a stale
+  path, a tree with no spans, the dot (which the cons grammar consumes as syntax
+  and gives no node), or a node nobody wrote — a structural pair, or a
+  synthesized terminator.
+- **The crossing matches on span AND node class, and a match must cross back.**
+  A structural pair spans from its car through its last element, so it can share
+  both span and class with the written list it ends in — the cons `$.0.1` of
+  `(a (b c))` and the written `(b c)` — and only the round trip tells them
+  apart: a match whose own crossing comes back elsewhere is declined. **The
+  empty list is a class of its own**: a branch `[]` in one shape and a leaf
+  `'()'` in the other. The class also keeps apart what the two readers recover
+  around a stray dot — `( . )` is a branch holding the dot in one and `()` in
+  the other. The exact rules are `cross-path.ts`'s.
 
 **Fail at compile time**
 
@@ -151,12 +162,12 @@ Three were put to the human and ruled on; the fourth is a standing obligation
 that applying them uncovered. The measurements are in the frozen bench's
 `FINDINGS.md`.
 
-| decision                                                  | ruling                              | why it is not arbitrary                                                                                                                                                                                                                                                                         |
-| --------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sugar** — is a quoted form a shape or a spelling?       | Drawings **may** expand it by name  | `'()` and `(quote ())` fold to the _same_ two-element form, so this is a one-lexeme head substitution, not a structural invention. It also settled the depth question: a quoted form genuinely _is_ a level, and now the level has a name                                                       |
-| **Leaf colour** — where does a kind come from?            | From the lexer, **never** a regex   | The lexer already publishes the real classification for the same characters. A hand-rolled one implies a lexical judgement the reader deliberately refuses to publish                                                                                                                           |
-| **Weight** — what makes a form big?                       | Node count by default               | Under character count, renaming one variable moved **29 of 29** rectangles in a test drawing; under node count, **0 of 29**                                                                                                                                                                     |
-| **Blank width** — may a slot be as wide as what it hides? | **Unruled.** Reported, not enforced | Neutrality and alignment genuinely conflict: a neutral-width slot moves every following character, which breaks the premise of every drawing made on the text. For exactly this reason it is measured as a note rather than a gate, a posture this region holds rather than inventing an answer |
+| decision                                                  | ruling                              | why it is not arbitrary                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sugar** — is a quoted form a shape or a spelling?       | Drawings **may** expand it by name  | `'()` and `(quote ())` fold to the _same_ two-element form, so this is a one-lexeme head substitution, not a structural invention. It also settled the depth question: a quoted form genuinely _is_ a level, and now the level has a name                                                                   |
+| **Leaf colour** — where does a kind come from?            | From the lexer, **never** a regex   | The lexer already publishes the real classification for the same characters. A hand-rolled one implies a lexical judgement the reader deliberately refuses to publish                                                                                                                                       |
+| **Weight** — what makes a form big?                       | Node count by default               | Under character count, renaming one variable moved **29 of 29** rectangles in a test drawing; under node count, **0 of 29**                                                                                                                                                                                 |
+| **Blank width** — may a slot be as wide as what it hides? | **Unruled.** Reported, not enforced | Neutrality and alignment genuinely conflict: a neutral-width slot moves every following character, which breaks the premise of every drawing made on the text. For exactly this reason it is reported as a note rather than enforced as a gate, a posture this region holds rather than inventing an answer |
 
 ## Out of scope
 
@@ -173,6 +184,5 @@ that applying them uncovered. The measurements are in the frozen bench's
 ## Related
 
 - [`README.md`](./README.md) — what this is, and the ubiquitous language
-- [`../../../../lenses/lib/README.md`](../../../../lenses/lib/README.md) — the
-  parent region's three standing rules
-- [`../README.md`](../README.md) — the reader and the lexer this consumes
+- [`../README.md`](../README.md) — the Scheme helper shelf this sits on, with
+  the reader, the skimmer and the lexer it consumes

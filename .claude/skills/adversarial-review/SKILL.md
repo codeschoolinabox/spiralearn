@@ -58,7 +58,8 @@ human initiates the review by providing:
 3. Context about what was built/proposed and why
 
 The reviewer agent produces a structured report. The implementing agent or human
-then responds to each concern before proceeding.
+then resolves each concern as [§ Resolution Rules](#resolution-rules) gives
+before proceeding.
 
 Tool-specific examples:
 
@@ -82,16 +83,18 @@ Every adversarial review prompt follows this structure:
 3. **Focus areas**: Specific to each review type (see below)
 4. **Constraints**: Read-only, writing only in the sandbox the prompt names, if
    any; must produce structured output
-5. **Output format**: Concerns list (numbered, with severity),
-   counter-proposals, verdict with its percentage (§ Verdict Definitions)
+5. **Output format**: Concerns list (numbered, with severity, each with its
+   proposed fix), counter-proposals, verdict with its percentage (§ Verdict
+   Definitions)
 
 ### Verdict Definitions
 
 - **PROCEED**: No significant issues found. Note minor observations if any.
 - **CONSIDER**: Issues found that are worth thinking about but don't block
-  progress. List specific concerns with suggested alternatives.
+  progress. List specific concerns, each with its proposed fix.
 - **PAUSE**: Significant issues found that should be resolved before continuing.
-  List blocking concerns with rationale for why they block.
+  List blocking concerns with rationale for why they block, each with its
+  proposed fix.
 
 Each verdict carries a percentage: the reviewer's confidence in the verdict it
 gives, not a score of the work.
@@ -100,7 +103,8 @@ gives, not a score of the work.
 
 - Human always has final authority
 - PROCEED: continue immediately
-- CONSIDER: document your response to each concern, then continue
+- CONSIDER: apply or decline each proposed fix, then continue (the bullet "A
+  CONSIDER is a real consider" below)
 - PAUSE: present concerns to human, wait for decision before continuing
 - **PAUSE default for checklist 4 outside Phase 0, pre-commit**: when a review
   of a change outside Phase 0 returns PAUSE with a blocking concern from
@@ -109,6 +113,44 @@ gives, not a score of the work.
   name the specific confusion, and re-implement once the human confirms. This
   sets the default proposal only — it changes nothing about "present concerns to
   human, wait for decision"; the human can still choose to patch instead.
+- **Severity sets what a point owes** — the human's rule. A BLOCKER or IMPORTANT
+  point is resolved as the bullet below gives, and re-verified by the reviewer
+  instance that raised it only where that bullet owes it (the fix rounds below).
+  A MINOR point is logged in the plan file, or fixed with no re-verify, the fix
+  kept inside the sentences or lines the reviewer quoted — wider, and the change
+  grows (below); a re-verify never re-reviews a MINOR fix, and the diff it is
+  handed names each one as such. After the commit a review read — the full
+  review's points included — a MINOR point is logged, not fixed. Security review
+  findings keep their own path ([§ Fixes and record](#fixes-and-record)). A
+  context-free check — the handoff's ([checklist 5](./checklists.md#5-handoff))
+  and
+  [`fanout` § 4](../fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)'s
+  — is one round, the human's rule: its must-fix points, BLOCKER and IMPORTANT,
+  are applied, its MINORs logged in the plan file, and nothing is re-validated.
+- **A CONSIDER is a real consider** — the human's rule. At CONSIDER or PAUSE the
+  reviewer gives each point a proposed fix: the exact replacement text, quoting
+  the text it replaces, or a precise instruction
+  ([`.claude/agents/reviewer.md` § Report](../../agents/reviewer.md#report)).
+  The author applies each proposed fix as written — an instruction's edit kept
+  inside the sentences or lines the reviewer quoted; wider, and the change grows
+  (below) — or declines it in one line with its reason, in the plan file or the
+  DONE report, leaning to decline a point about wording or style. A false claim
+  — a document or a test that says what is not so — or a runtime defect is
+  always fixed. Of the proposed fixes applied as written, only one for a BLOCKER
+  or IMPORTANT point that changed a line of code or of a test that is not a
+  comment, which `git diff` decides, is re-verified; a fix applied as written
+  that changes no such line — documentation, or governance prose — gets none (a
+  hook's or script's code and tests count as code), and a verdict resolved by
+  declines and such fixes ends with no re-verify. A fix of the author's own in
+  place of the proposed one is an edit after the verdict (below). The re-verify
+  resumes the reviewer instance that raised the point (the fix rounds below),
+  never a fresh instance: where that instance cannot be resumed, the point and
+  its diff go to the human. A PAUSE stays the human's to decide; once the human
+  chooses to patch, each fix applied is re-verified, or not, by the same test;
+  declining a PAUSE's point is the human's. A fix that grows, and a REROLL,
+  still get a fresh full round. A security review's findings keep their own path
+  ([§ Fixes and record](#fixes-and-record)), and a context-free check's must-fix
+  points are applied (the severity bullet above).
 - **Fix rounds re-verify just the quoted sentences and their paragraph**. When
   fixes are re-reviewed, a fix round edits only the sentences the reviewer
   quoted, plus their paragraph, and the same reviewer re-verifies just those. A
@@ -120,72 +162,85 @@ gives, not a score of the work.
   one `git diff` decides it, not the agent's judgement. The re-verify resumes
   the reviewer instance that raised the findings (`SendMessage` to its agent id
   — a deferred tool, loaded with ToolSearch `select:SendMessage`), handed the
-  fix round's diff, so it re-reads with its own context; only where that
-  instance cannot be resumed — its agent id is lost, or the send fails — does a
-  fresh instance of the same agent run, handed the earlier instance's report and
-  the diff. A discard-and-retry after such a PAUSE (the bullet above) is not a
-  fix round; it gets a full round of its commit's review. A full round is always
-  a fresh instance.
+  fix round's diff, so it re-reads with its own context; where that instance
+  cannot be resumed — its agent id is lost, or the send fails — the point and
+  its diff go to the human, never to a fresh instance (the bullet above). A
+  discard-and-retry after such a PAUSE (the bullet above) is not a fix round; it
+  gets a full round of its commit's review. A full round is always a fresh
+  instance.
 
 - **An edit to the rule text after a reviewer's verdict goes back to that
-  reviewer before the commit**; a commit message, which no reviewer reviews,
-  needs no re-verify — the human's exemption. A discard-and-retry after such a
-  PAUSE stays a full round. Any other edit that answers a finding is a fix round
-  whenever it is made (the bullet above), and is re-verified before the commit
-  that carries it. Any other change made after a reviewer's last verdict and
-  before the commit that carries it — a reflow, a wording of the author's own,
-  however small — is re-verified by the instance whose verdict it follows,
-  handed its own diff against the text that instance last read (so keep a copy
-  at each verdict), with the fix round's fresh-instance fallback; where it
-  touches anything outside what that instance has reviewed, the change grows and
-  a full round runs (the bullet above). Either way every line the commit changes
-  is one a reviewer has read.
-- **A fix-only commit is re-verified, not reviewed again** — the human's rule. A
-  commit whose every change answers findings of a review already recorded — the
-  full review's, or a review whose verdict an earlier commit carries — gets no
-  review node of its own and none of the checklists
+  reviewer before the commit**, but for a proposed fix applied as written,
+  re-verified only where the CONSIDER bullet above owes it; a commit message,
+  which no reviewer reviews, needs no re-verify — the human's exemption. A
+  discard-and-retry after such a PAUSE stays a full round. Any other edit that
+  answers a BLOCKER or IMPORTANT finding is a fix round whenever it is made (the
+  bullet above), and is re-verified before the commit that carries it; a MINOR
+  fix is not (the severity bullet above). Any other change made after a
+  reviewer's last verdict and before the commit that carries it — a reflow, a
+  wording of the author's own, however small — is re-verified by the instance
+  whose verdict it follows, handed its own diff against the text that instance
+  last read (so keep a copy at each verdict), going to the human where that
+  instance cannot be resumed; where it touches anything outside what that
+  instance has reviewed, the change grows and a full round runs (the bullet
+  above). Either way every line the commit changes is one a reviewer has read or
+  proposed, or — a MINOR fix's — one the session's full review reads with the
+  rest of the SHA list.
+- **A fix-only commit is re-verified where owed, not reviewed again** — the
+  human's rule. A commit whose every change answers findings of a review already
+  recorded — the full review's, or a review whose verdict an earlier commit
+  carries — gets no review node of its own and none of the checklists
   [§ Review nodes](#review-nodes) adds outside Phase 0: the reviewer instance
   that raised the findings re-verifies it, as a fix round above, before it
   lands, and its review line is that re-verify's,
   `re-verify of checklist <its checklist>, fresh: <verdict> <n>%`, the checklist
   the raising review ran — `re-verify of checklist 8, fresh: …` for the full
+  review's. Where its every change is a proposed fix applied as written that
+  owes no re-verify (the CONSIDER bullet above), none runs, and its review line
+  is the raising review's own with `, proposals applied as written` added —
+  `checklist 8, fresh: CONSIDER 85%, proposals applied as written` for the full
   review's. On a commit that touches a governance document only a re-verify of
-  checklist 6 or 8, run fresh, stands in for `checklist 6, fresh`; a fix
+  checklist 6 or 8, run fresh, or the raising line of either with
+  `, proposals applied as written`, stands in for `checklist 6, fresh`; a fix
   answering another review's findings that touches one still owes checklist 6,
   fresh. A fix that answers a security review's findings keeps its own review,
   since a security review's re-verify has no line form; and at `diff` or `trace`
-  a fix-only commit that touches a governance document has its re-verify also
-  read checklist 6's security item over its diff, standing in for the checklist
-  6 review that carries it. A commit that changes anything a finding did not ask
-  for is not fix-only, and its node runs; a fix-only commit made before the
-  session's full review is read by it with the rest of the SHA list.
-  `full review, <SHAs>: …` or `full review: …` alone is no review line.
+  a fix-only commit that touches a governance document is re-verified, by
+  proposals applied as written too, and its re-verify also reads checklist 6's
+  security item over its diff, standing in for the checklist 6 review that
+  carries it. A commit that changes anything a finding did not ask for is not
+  fix-only, and its node runs; a fix-only commit made before the session's full
+  review is read by it with the rest of the SHA list. `full review, <SHAs>: …`
+  or `full review: …` alone is no review line.
 - **Rounds are bounded in a review of documentation, governance or prose** — the
   human's rule. A point about the prose is taken only where it changes what an
   agent does or corrects a fact an agent or the human relies on, and any other
-  is declined in a word, in the plan file; after one fix round, a re-verify that
-  raises only MINOR points about the prose ends the review, and what it raised
-  goes to the plan file. A finding about code, a test, or a source and a sink is
-  never a point about the prose: it is taken — its rounds bounded by the bullet
-  below — or goes to the human.
+  is declined in a word, in the plan file; a re-verify that raises only MINOR
+  points about the prose ends the review, and what it raised is logged in the
+  plan file or fixed with no re-verify. A finding about code, a test, or a
+  source and a sink is never a point about the prose: it is taken, or declined
+  in one line with its reason where the CONSIDER bullet above allows — its
+  rounds bounded by the bullet below — or goes to the human.
 - **Rounds are bounded in a review of code and tests too** — the human's rule,
-  on trial. After one fix round, a re-verify's MINOR point about code or a test
-  is not fixed in another round: at Phase 0 it goes into the brief of the worker
-  that implements the function, to be added red-first and cited in its cluster
+  on trial. A MINOR point about code or a test gets no re-verify: it is fixed
+  under the node's deterministic checks, or logged — at Phase 0 in the brief of
+  the worker that implements the function, to be added red-first and cited in
+  its cluster
   ([the `one-shot` skill § Updating tests](../one-shot/SKILL.md#updating-tests));
   at a function's own review, step 9 of
-  [the `one-shot` cluster](../one-shot/SKILL.md#the-cluster), it goes into the
-  worker's DONE report and the orchestrator's ledger, which the full review
-  reads. A MINOR security point with no realistic source becomes a one-line
-  stated limit in the artifact it concerns. Only an IMPORTANT or BLOCKER point
-  is fixed and re-verified again.
+  [the `one-shot` cluster](../one-shot/SKILL.md#the-cluster), in the worker's
+  DONE report and the orchestrator's ledger, which the full review reads. A
+  MINOR security point with no realistic source becomes a one-line stated limit
+  in the artifact it concerns. Only an IMPORTANT or BLOCKER point whose fix
+  changed code or a test is re-verified again (the CONSIDER bullet above).
 - **Batch-fix review findings now.** When a review surfaces multiple concerns,
-  default to fixing all of them in the current commit — recommend "fix all
-  unless one is out of scope" rather than asking the human to pick. Deferred
-  issues cost more than fixed ones: the context you hold now is worth more than
-  the context you'd rebuild later. Each verdict still gets one fix round, and
-  rounds are bounded — except where the bullets above decline a point or end the
-  rounds.
+  resolve all of them in the current commit — each fixed, or its proposed fix
+  applied or declined as the bullets above allow — rather than deferring one or
+  asking the human to pick, unless one is out of scope — that one goes to the
+  human. Deferred issues cost more than fixed ones: the context you hold now is
+  worth more than the context you'd rebuild later. Each verdict still gets one
+  fix round, and rounds are bounded — except where the bullets above decline a
+  point, log a MINOR one, or end the rounds.
 - Never skip a PAUSE verdict — it exists to protect the codebase
 - **Cite the ruling you are resolving against.** A resolution that appeals to
   what the human, a review, or a prior decision settled produces the record —
@@ -339,10 +394,13 @@ areas below.
 - Are there existing utilities being ignored (check the `@utils/` import alias —
   tsconfig maps it to the shared utilities package)?
 - **Loss lens (doc changes)**: diff every touched `README.md`/`DOCS.md` against
-  the baseline; anything present at baseline, absent in the result, and missing
-  from the change's list of what was dropped is a finding — enumerate it BEFORE
-  judging style
-  ([§ Large-task discipline](../lossless-editing/SKILL.md#large-task-discipline)).
+  the baseline; where the change is in
+  [`lossless-editing` § Scope](../lossless-editing/SKILL.md#scope), anything
+  present at baseline, absent in the result, and missing from the change's list
+  of what was dropped is a finding — enumerate it BEFORE judging style
+  ([§ Large-task discipline](../lossless-editing/SKILL.md#large-task-discipline));
+  in an ordinary edit, which owes no list, anything still true and needed that
+  went missing is.
 - Does it follow the codebase's functional conventions (no this, no mutable
   closures)?
 - Are there subtle bugs (off-by-one, null handling, async footguns)?
@@ -402,14 +460,16 @@ areas below.
   increment N? Watch for naming drift, abstraction leakage, and inconsistencies
   that accumulate past increment-level review.
 - **Loss lens (doc changes)**: across the whole changeset, diff every touched
-  doc against the baseline and enumerate anything present at baseline, absent in
-  the result, and missing from the lists of what was dropped — BEFORE judging
-  style
-  ([§ Large-task discipline](../lossless-editing/SKILL.md#large-task-discipline)).
-  For a rewrite of an existing document, also the floor and word-diff commands
-  with their output, the filler count, both cold-reader reports and the
-  questions they were asked, the blind seam test, and one sentence picked at
-  random read against its baseline neighbour
+  doc against the baseline and enumerate, for a change in
+  [`lossless-editing` § Scope](../lossless-editing/SKILL.md#scope), anything
+  present at baseline, absent in the result, and missing from the lists of what
+  was dropped — BEFORE judging style
+  ([§ Large-task discipline](../lossless-editing/SKILL.md#large-task-discipline))
+  — and, for an ordinary edit, which owes no list, anything still true and
+  needed that went missing. For a section re-drafted in scope, also the floor
+  and word-diff commands with their output, the filler count, both cold-reader
+  reports and the questions they were asked, the blind seam test, and one
+  sentence picked at random read against its baseline neighbour
   ([`lossless-editing` § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary)).
 - Type contract integrity: are the types still the single source of truth, each
   where
@@ -423,9 +483,8 @@ areas below.
   changeset — no-op for pure content, thorough where code touches untrusted
   input or a trust boundary.
 - **Sourced claims**: across the whole changeset, every repo-state claim in the
-  changeset's prose, plans and handoffs carries
-  `[measured:]`/`[read:]`/`[relayed:]` with its evidence
-  ([§ Sourced claims](../../../DEV.md#sourced-claims)). Run
+  changeset's plans and handoffs carries `[measured:]`/`[read:]`/`[relayed:]`
+  with its evidence ([§ Sourced claims](../../../DEV.md#sourced-claims)). Run
   `npm run check:governance` yourself rather than accepting a reported count.
 - Non-Negotiable Invariants: confirm every invariant in
   [§ Non-Negotiable Invariants](../../../AGENTS.md#non-negotiable-invariants)
@@ -768,7 +827,8 @@ that section adds outside Phase 0, its review run on the model the `review` dial
 names
 ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line))
 — and then, before the commit that carries the fix, the re-verify by the
-reviewer instance that raised the finding
+reviewer instance that raised the finding — a security finding's always, another
+review's where [§ Resolution Rules](#resolution-rules) owes it
 ([§ Resolution Rules](#resolution-rules)). A human gate its path owes after such
 a commit, as for a changed contract, still follows it, and the full review then
 reads these fix commits with the rest of the session's SHA list. The security
@@ -789,7 +849,8 @@ a commit of documentation, governance or prose; a move, split or rename; a
 commit no other node covers, a config-only one among them, whose review is
 [checklist 6](./checklists.md#6-docs-and-governance), fresh, so every commit has
 a review line in the plan's ledger; and [§ The full review](#the-full-review)
-below. A fix-only commit gets none of them: its review is its re-verify
+below. A fix-only commit gets none of them: its review is its re-verify, or the
+raising review's line where none is owed
 ([§ Resolution Rules](#resolution-rules)). Every node runs on the registered
 `reviewer`, and so does the full review. The security review stays beside them
 where the human sets a level, with its pass per commit, which the node's own
@@ -865,8 +926,8 @@ when it spawns
 fresh reviewer, checklist 4 named once, one block per function — its paths, its
 command block, its parent SHA, its `signal:` lines, its bundle and its trigger
 result — and one verdict per function judged on its own files, a point two of
-them share raised on each, no verdict for the wave batch. A fix goes back to
-that instance with that function's diff alone, a fix that grows runs a fresh
+them share raised on each, no verdict for the wave batch. A re-verify goes back
+to that instance with that function's diff alone, a fix that grows runs a fresh
 round for that function alone, Batch-fix's "current commit" is that function's,
 the security pass is per function, and each function's line is
 `checklist 4, fresh (wave batch <id>): PROCEED 90%`, `<id>` the one the plan
@@ -891,8 +952,8 @@ test name, a mutator — with its file and line,
 bundle to a path, the author writes one per new failure by hand, and the bundle
 — the commands the node ran with their summary lines, verbatim — is pasted in
 the prompt. Verdicts are resolved per [§ Resolution Rules](#resolution-rules) —
-fix rounds and residuals go back to the same instance, and a PAUSE goes to the
-human — and each run is one review line in the plan's ledger (at
+a re-verify, where one is owed, goes back to the same instance, and a PAUSE goes
+to the human — and each run is one review line in the plan's ledger (at
 `batch-review: wave`, one per function), naming the commit and its checklist and
 `fresh`; a run of several checklists names them as a range,
 `checklist 1–3, fresh: PROCEED 90%`, a commit outside Phase 0 its added
@@ -902,9 +963,12 @@ adds the pass's line.
 Where more than one reviewer reads one change — a large context split by
 function group, a large move of a governance document split by file group, a
 full review split by range — the dispatcher merges duplicate points before the
-fix round, each point taken is re-verified by one of the reviewers that raised
-it, and after that round a further re-verify goes only to a reviewer with an
-open IMPORTANT-or-above point.
+fix round — where two proposed fixes answer one point, one is applied and the
+other declined — and each BLOCKER or IMPORTANT point that owes a re-verify
+([§ Resolution Rules](#resolution-rules)) is re-verified by the reviewer whose
+proposed fix was applied, or else by one of the reviewers that raised it, and
+after that round a further re-verify goes only to a reviewer with an open
+IMPORTANT-or-above point.
 
 ## Before a review spawns
 
@@ -994,17 +1058,20 @@ reaches:
   change contradicts or makes false;
 - every reading of its own is put to the human as an ask
   ([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance));
-- the loss lens — the removed runs of
+- where the change is in
+  [`lossless-editing` § Scope](../lossless-editing/SKILL.md#scope), the loss
+  lens — the removed runs of
   `git diff --word-diff=porcelain --end-of-options <parent> -- "<file>"`
-  ([`lossless-editing` § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary),
+  ([its § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary),
   mechanism 3) — runs on every fix diff, not only on the first edit.
 
 **One round per verdict.** Every point the author takes from a verdict is
 applied before the re-verify, so each verdict gets one fix round, and rounds are
 bounded ([§ Resolution Rules](#resolution-rules)). A finding that names a source
-and a sink is never a point about the prose. The re-verify itself stays: an edit
-after a verdict goes back to that reviewer
-([§ Resolution Rules](#resolution-rules)).
+and a sink is never a point about the prose. The re-verify itself stays for
+BLOCKER and IMPORTANT points whose fix changed code or a test: an edit after a
+verdict but a MINOR fix or a proposed fix applied as written goes back to that
+reviewer ([§ Resolution Rules](#resolution-rules)).
 
 **The reviewer's sandbox.** A reviewer writes only under the root its prompt
 names, `<the session's scratchpad>/sandbox/<label>/`, the label the dispatcher's
@@ -1066,11 +1133,12 @@ naming its SHAs, and their points merged and re-verified as
 [§ Review nodes](#review-nodes) gives. Each of its fixes passes the gates
 [§ Fixes and record](#fixes-and-record)'s first sentence names — for a fix-only
 commit, the re-verify alone, its review line
-`re-verify of checklist 8, fresh: <verdict> <n>%` — the session's deterministic
+`re-verify of checklist 8, fresh: <verdict> <n>%`, or, where none is owed, the
+raising line with `, proposals applied as written` — the session's deterministic
 checks run again over the tree it makes, and the instance that raised the
-finding re-verifies it, all before it lands; the full review does not run again
-over its own fix commits unless the human asks or a fix grows
-([§ Resolution Rules](#resolution-rules)).
+finding re-verifies it where [§ Resolution Rules](#resolution-rules) owes it,
+all before it lands; the full review does not run again over its own fix commits
+unless the human asks or a fix grows ([§ Resolution Rules](#resolution-rules)).
 
 In the session that merges a branch into its base — its SHA list empty or not —
 the full review is also the review of the merged state
@@ -1095,10 +1163,11 @@ on `check:merge` alone; the paths both touch are
 Its prompt names each path a base merge resolved, with its one sentence. A base
 merge commit is read with `git show --remerge-diff <sha>`: empty for a clean
 merge, and for a resolved one each resolution against its conflict, which each
-path's sentence is checked against. Its fixes are re-verified, then
-`check:merge` runs again; a base that moves again means a new base merge,
-`check:merge`, and the same reviewer reading `git log --oneline` and
-`git diff --stat` over `<last reviewed base tip>..<new base tip>`, the new
+path's sentence is checked against. Its points are resolved as
+[§ Resolution Rules](#resolution-rules) gives, then `check:merge` runs again; a
+base that moves again means a new base merge, `check:merge`, and the same
+reviewer reading `git log --oneline` and `git diff --stat` over
+`<last reviewed base tip>..<new base tip>`, the new
 `<new base tip>..<new branch tip>` diff and the new merge commit's
 `--remerge-diff` — each reviewed base tip recorded in the plan's ledger as the
 next pass's lower bound. Its final verdict is a line —

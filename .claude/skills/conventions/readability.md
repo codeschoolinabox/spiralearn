@@ -8,8 +8,8 @@ up front.
 ## Guard-first, happy-path-last
 
 Screen out bad/edge cases with early returns at the top. The happy path stays
-visible and uncluttered at the bottom. This also works with the linter: deep
-nesting triggers a `cognitive-complexity` violation, early returns avoid it.
+visible and uncluttered at the bottom. It also keeps nesting shallow, which a
+reader follows more easily.
 
 ```typescript
 // ✅ — guards up top, happy path at the end
@@ -69,9 +69,9 @@ branches produce a parsed AST.
 
 - **Within a file**: extract helpers freely — no use-count limit — whenever it
   makes the file and its export read better. The caller says WHAT without
-  explaining HOW inline. Single use is fine. Helpers are defined below main
-  (newspaper order). Trivial wrappers that name nothing (`const x = getX(o)`)
-  still get inlined — they fail the readability test, not a use-count test.
+  explaining HOW inline. Single use is fine. Trivial wrappers that name nothing
+  (`const x = getX(o)`) still get inlined — they fail the readability test, not
+  a use-count test.
 - **Separate file**: only when the logic is used in 2+ places — and extraction
   to a new domain-related file is an inter-file trigger under two-tier autonomy
   (check in with the user). A function grown into a folder of its own is the
@@ -193,19 +193,16 @@ Some patterns are partially enforced; others are code-review only. These rules
 bind `src/**/*.ts(x)`; the one map of what lint enforces, and where, is
 [SKILL.md § What lint enforces, and where](./SKILL.md#what-lint-enforces-and-where).
 
-- **Guard-first** — `sonarjs/cognitive-complexity` (warn) penalizes deep
-  nesting; early returns keep the score down. `sonarjs/nested-control-flow`
-  (error) flags nested loops and conditions directly.
+- **Guard-first** — code-review only: no lint rule scores nesting (the human's
+  ruling of 2026-11-14 dropped the complexity and nesting rules).
 - **Named intermediates** — `prefer-const` (error) ensures named values stay
   immutable; the discipline of naming is manual but the linter enforces the
   `const`.
 - **Ternary** — `arrow-body-style: never` (error) requires implicit returns in
   arrow callbacks, which signals "pure value calculation" — same intent as the
   ternary rule.
-- **Within-file helpers** — `sonarjs/cognitive-complexity` flags functions whose
-  nesting and branching score too high (extract to reduce);
-  `sonarjs/no-identical-functions` (error) catches duplicate logic across call
-  sites.
+- **Within-file helpers** — `sonarjs/no-identical-functions` (error) catches
+  duplicate logic across call sites; when to extract is a code-review concern.
 - **WHY comments** — `spaced-comment` (error) enforces comment formatting;
   comment _content_ quality is a code-review concern only.
 - **Blank lines** — Prettier handles structural whitespace; semantic phase

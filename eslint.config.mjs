@@ -12,8 +12,111 @@ import tseslint from 'typescript-eslint';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import newspaperOrder from './eslint-rules/newspaper-order.mjs';
 import noIterableSpread from './eslint-rules/no-iterable-spread.mjs';
+
+// Lint keeps the bug-catchers and drops pure-shape rules, the human's ruling of
+// 2026-11-14: a shape rule stays only where its fixer is safe and agents follow
+// it unprompted, and eslint.fix.config.mjs fixes it in the static gate. Cold-
+// start agents paid a fix round trip on correct code for every other shape
+// rule. From the unicorn and sonarjs recommended sets, a rule survives if its
+// plugin types it `problem`, or it is on the list below: the `suggestion`-typed
+// rules that still catch a defect (a dead store, a fallthrough, a swallowed
+// exception, a skipped test).
+const BUG_CATCHING_SUGGESTIONS = new Set([
+	'sonarjs/argument-type',
+	'sonarjs/arguments-order',
+	'sonarjs/assertions-in-tests',
+	'sonarjs/block-scoped-var',
+	'sonarjs/chai-determinate-assertion',
+	'sonarjs/deprecation',
+	'sonarjs/duplicates-in-character-class',
+	'sonarjs/function-inside-loop',
+	'sonarjs/future-reserved-words',
+	'sonarjs/index-of-compare-to-positive-number',
+	'sonarjs/inverted-assertion-arguments',
+	'sonarjs/label-position',
+	'sonarjs/misplaced-loop-counter',
+	'sonarjs/no-array-delete',
+	'sonarjs/no-associative-arrays',
+	'sonarjs/no-async-constructor',
+	'sonarjs/no-case-label-in-switch',
+	'sonarjs/no-code-after-done',
+	'sonarjs/no-dead-store',
+	'sonarjs/no-duplicated-branches',
+	'sonarjs/no-empty-after-reluctant',
+	'sonarjs/no-empty-group',
+	'sonarjs/no-empty-test-file',
+	'sonarjs/no-equals-in-for-termination',
+	'sonarjs/no-fallthrough',
+	'sonarjs/no-global-this',
+	'sonarjs/no-gratuitous-expressions',
+	'sonarjs/no-identical-functions',
+	'sonarjs/no-ignored-exceptions',
+	'sonarjs/no-implicit-global',
+	'sonarjs/no-in-misuse',
+	'sonarjs/no-incomplete-assertions',
+	'sonarjs/no-internal-api-use',
+	'sonarjs/no-invariant-returns',
+	'sonarjs/no-misleading-array-reverse',
+	'sonarjs/no-nested-assignment',
+	'sonarjs/no-primitive-wrappers',
+	'sonarjs/no-redundant-assignments',
+	'sonarjs/no-same-line-conditional',
+	'sonarjs/no-skipped-tests',
+	'sonarjs/no-table-as-layout',
+	'sonarjs/no-unenclosed-multiline-block',
+	'sonarjs/no-uniq-key',
+	'sonarjs/no-unused-collection',
+	'sonarjs/no-useless-catch',
+	'sonarjs/object-alt-content',
+	'sonarjs/stable-tests',
+	'sonarjs/test-check-exception',
+	'sonarjs/unused-import',
+	'sonarjs/unused-named-groups',
+	'sonarjs/updated-loop-counter',
+	'sonarjs/void-use',
+	'unicorn/no-abusive-eslint-disable',
+	'unicorn/no-array-method-this-argument',
+	'unicorn/no-await-in-promise-methods',
+	'unicorn/no-empty-file',
+	'unicorn/no-process-exit',
+	'unicorn/no-single-promise-in-promise-methods',
+	'unicorn/no-static-only-class',
+	'unicorn/no-this-assignment',
+	'unicorn/no-unnecessary-await',
+	'unicorn/no-useless-spread',
+	'unicorn/prefer-type-error',
+	'unicorn/require-array-join-separator',
+	'unicorn/throw-new-error',
+]);
+// Typed `problem`, but seen firing on correct code in the S-eval wave of
+// 2026-11-14: a point-free `.map(fn)` call, and a deliberate `_x` discard
+// (`@typescript-eslint/no-unused-vars` already reads its `^_` pattern).
+const FIRES_ON_CORRECT_CODE = new Set([
+	'unicorn/no-array-callback-reference',
+	'sonarjs/no-unused-vars',
+]);
+// Shape rules kept anyway, because eslint-disable comments in the tree name
+// them (scm test files among them). Dropping one would turn its comments into
+// unused-directive errors (Zone 2d). They can go once those comments are gone.
+const SHAPE_KEPT_FOR_IN_TREE_DISABLES = new Set([
+	'unicorn/no-useless-undefined',
+	'unicorn/prefer-structured-clone',
+	'unicorn/relative-url-style',
+	'sonarjs/no-duplicate-string',
+]);
+const keepsBugCatchers = (plugin, prefix, recommended) =>
+	Object.fromEntries(
+		Object.entries(recommended).filter(([id]) => {
+			const rule = plugin.rules[id.slice(prefix.length + 1)];
+			return (
+				!FIRES_ON_CORRECT_CODE.has(id) &&
+				(rule?.meta?.type === 'problem' ||
+					BUG_CATCHING_SUGGESTIONS.has(id) ||
+					SHAPE_KEPT_FOR_IN_TREE_DISABLES.has(id))
+			);
+		}),
+	);
 
 // The study-lenses package's regions (DEV.md § Module Boundaries). Tier 1 of
 // the boundary rule: a region may depend on a sibling's public surface
@@ -56,6 +159,20 @@ const STUDY_LENSES_LIB_EXCEPTIONS = {
 		screening: ['contracts'],
 	},
 };
+// Reaches down into a shelf inside one region that the human has ruled, each
+// an exact edge: the importing module's directory — its files and its tests —
+// and the one file it may take. The zones see only reaches between regions;
+// the shelf test (eslint-rules/tests/study-lenses-shelves.test.ts) reads this
+// list, lets each edge through, and fails on a listed edge no import uses. The
+// Scheme embodiment publishes the program's tokens, and scan.js is their only
+// producer (human ruling 2026-11-13; languages/scm/lib/lib/README.md § One
+// consumer outside this region, by ruling).
+const STUDY_LENSES_SHELF_EDGE_EXCEPTIONS = [
+	{
+		importer: 'languages/scm/embodiments/scm',
+		target: 'languages/scm/lib/lib/lexing/scan.js',
+	},
+];
 // The zones' paths are anchored to this file's directory, not to the cwd
 // eslint happens to be run from (an editor, CI).
 const STUDY_LENSES_BASE = path.dirname(fileURLToPath(import.meta.url));
@@ -71,7 +188,11 @@ const studyLensesShelfGlobs = (region) =>
 	);
 // The shelf test (eslint-rules/tests/study-lenses-shelves.test.ts) reads the
 // same region list and exceptions the zones below are generated from.
-export { STUDY_LENSES_LIB_EXCEPTIONS, STUDY_LENSES_REGIONS };
+export {
+	STUDY_LENSES_LIB_EXCEPTIONS,
+	STUDY_LENSES_REGIONS,
+	STUDY_LENSES_SHELF_EDGE_EXCEPTIONS,
+};
 
 export default tseslint.config(
 	// =========================================================================
@@ -217,13 +338,9 @@ export default tseslint.config(
 			security: eslintPluginSecurity,
 			// `local` is defined here, for all of src/, because
 			// `no-iterable-spread` guards the whole bundled tree — utils/,
-			// embody/ and plugins/ included, not just study-lenses/. A flat
-			// config may define a plugin name only once per file, so the
-			// study-lenses block below enables `local/newspaper-order` from
-			// this same definition rather than declaring its own.
+			// embody/ and plugins/ included, not just study-lenses/.
 			local: {
 				rules: {
-					'newspaper-order': newspaperOrder,
 					'no-iterable-spread': noIterableSpread,
 				},
 			},
@@ -253,11 +370,9 @@ export default tseslint.config(
 			'@typescript-eslint/no-unsafe-call': 'warn',
 			'@typescript-eslint/no-unsafe-member-access': 'warn',
 			'@typescript-eslint/no-unsafe-return': 'warn',
-			'@typescript-eslint/prefer-readonly': 'error',
 			'@typescript-eslint/prefer-readonly-parameter-types': 'off',
 			'@typescript-eslint/restrict-template-expressions': 'warn',
 			'@typescript-eslint/prefer-nullish-coalescing': 'off',
-			'@typescript-eslint/prefer-optional-chain': 'error',
 			'@typescript-eslint/no-non-null-assertion': 'warn',
 			'@typescript-eslint/consistent-type-definitions': ['error', 'type'],
 			'@typescript-eslint/no-shadow': 'error',
@@ -304,8 +419,7 @@ export default tseslint.config(
 			'functional/no-loop-statements': 'off',
 			'functional/no-mixed-types': 'off',
 
-			// --- Naming and style ---
-			'func-names': ['error', 'always'],
+			// --- Naming ---
 			'unicorn/filename-case': ['error', { case: 'kebabCase' }],
 
 			// --- General rules ---
@@ -317,16 +431,17 @@ export default tseslint.config(
 			'prefer-template': 'error',
 			'no-param-reassign': 'error',
 			'no-shadow': 'off',
-			'prefer-destructuring': ['error', { array: false, object: true }],
 			'no-invalid-this': 'error',
+			// A convention more than a shape: the fixer rewrites only a block
+			// holding one `return`; a longer body is a named function by hand.
 			'arrow-body-style': ['error', 'never'],
 
-			// --- Unicorn ---
-			...eslintPluginUnicorn.configs.recommended.rules,
-			'unicorn/consistent-destructuring': 'error',
-			'unicorn/prefer-switch': 'off',
-			'unicorn/switch-case-braces': 'off',
-			'unicorn/prefer-ternary': 'off',
+			// --- Unicorn (bug-catchers only, see BUG_CATCHING_SUGGESTIONS) ---
+			...keepsBugCatchers(
+				eslintPluginUnicorn,
+				'unicorn',
+				eslintPluginUnicorn.configs.recommended.rules,
+			),
 			// The hazard `local/no-iterable-spread` exists to catch, from the
 			// detection side. `prefer-spread` is its mirror image: it fires
 			// ONLY on `Array.from(x)`, never on a raw `[...x]`, so it reported
@@ -351,92 +466,31 @@ export default tseslint.config(
 			// tokenizer never ran and so never threw. Turning it off is what
 			// stops a third.
 			'unicorn/prefer-spread': 'off',
-			// `prevent-abbreviations`: keep ON but allowList the Node/React
-			// conventions this codebase legitimately uses (fs APIs: dir/ext;
-			// React: props; docs/refs/etc).
-			'unicorn/prevent-abbreviations': [
-				'error',
-				{
-					allowList: {
-						// fs conventions (mkdir/readdir/__dirname) — *Dir
-						// suffix is the project's universal convention for
-						// directory-typed locals.
-						dir: true,
-						dirs: true,
-						dirname: true,
-						dirName: true,
-						pageDir: true,
-						currentDir: true,
-						absDir: true,
-						normalizedAbsDir: true,
-						isSiblingBearingPageDir: true,
-						tmpDir: true,
-						childDir: true,
-						chapterDir: true,
-						prettifyDirName: true,
-						// file-extension abbreviations
-						ext: true,
-						// React/JSX
-						props: true,
-						// documentation
-						doc: true,
-						docs: true,
-						Doc: true,
-						Docs: true,
-						DocTable: true,
-						assembleDocTable: true,
-						notInDocs: true,
-						// debug-properties pair name
-						debugPropsLens: true,
-						// general short identifiers used as locals
-						rel: true,
-						prev: true,
-					},
-				},
-			],
 			'unicorn/no-null': 'off',
 
-			// --- SonarJS ---
-			...eslintPluginSonarJS.configs.recommended.rules,
+			// --- SonarJS (bug-catchers only, see BUG_CATCHING_SUGGESTIONS) ---
+			...keepsBugCatchers(
+				eslintPluginSonarJS,
+				'sonarjs',
+				eslintPluginSonarJS.configs.recommended.rules,
+			),
 			// Downgraded: metadata-heavy modules (socratizing analyzers,
 			// CodeQuestion configs) intentionally repeat tag literals
 			// ('micro-decision', category names, feature names) inline
 			// for self-documenting data definitions. Extracting to
 			// constants scatters what should read as a single record.
 			'sonarjs/no-duplicate-string': 'warn',
-			'sonarjs/no-identical-functions': 'error',
-			'sonarjs/cognitive-complexity': ['warn', 15],
-			'sonarjs/prefer-object-literal': 'error',
-			'sonarjs/prefer-immediate-return': 'off',
-			'sonarjs/max-switch-cases': 'off',
-			'sonarjs/no-small-switch': 'off',
-			'sonarjs/prefer-single-boolean-return': 'off',
-			'sonarjs/enforce-trailing-comma': 'off',
-			'sonarjs/bool-param-default': 'error',
-			'sonarjs/destructuring-assignment-syntax': 'error',
+			// Outside the recommended set: catch a defect, so enabled by name.
 			'sonarjs/values-not-convertible-to-numbers': 'error',
 			'sonarjs/useless-string-operation': 'error',
 			'sonarjs/strings-comparison': 'error',
 			'sonarjs/non-number-in-arithmetic-expression': 'error',
 			'sonarjs/no-unused-function-argument': 'error',
-			'sonarjs/no-nested-incdec': 'error',
 			'sonarjs/no-incorrect-string-concat': 'error',
 			'sonarjs/no-inconsistent-returns': 'error',
 			'sonarjs/no-function-declaration-in-block': 'error',
 			'sonarjs/no-for-in-iterable': 'error',
-			'sonarjs/no-collapsible-if': 'error',
 			'sonarjs/no-built-in-override': 'error',
-			'sonarjs/nested-control-flow': 'error',
-			'sonarjs/expression-complexity': 'error',
-			'sonarjs/no-inverted-boolean-check': 'error',
-			// TODOs are legitimate task markers in this codebase (handoff
-			// docs, planned work, deferred review items). Downgrade from error
-			// to warn so they don't gate validation.
-			'sonarjs/todo-tag': 'warn',
-			// Domain-named string aliases (NodePath, LensName, LangName)
-			// convey meaning that bare `string` doesn't. Per DEV.md, types
-			// live with their domain meaning. Downgrade from error to off.
-			'sonarjs/redundant-type-aliases': 'off',
 			// Validators legitimately return 'true | Violation' (predicate
 			// pattern: true means valid, Violation object means invalid
 			// with details). The rule forbids this and would require
@@ -447,12 +501,6 @@ export default tseslint.config(
 			// sonarjs flags it as a 'different types comparison' but the
 			// runtime check is exactly the point of optional typing.
 			'sonarjs/different-types-comparison': 'off',
-
-			// --- Naming conventions ---
-			camelcase: [
-				'error',
-				{ properties: 'never', ignoreDestructuring: true, ignoreImports: true },
-			],
 
 			// --- Banned syntax patterns ---
 			'no-restricted-syntax': [
@@ -474,20 +522,11 @@ export default tseslint.config(
 			'security/detect-non-literal-require': 'warn',
 			'security/detect-eval-with-expression': 'warn',
 
-			// --- LLM Guardrails ---
+			// --- Comments (autofixed by eslint.fix.config.mjs) ---
 			'spaced-comment': [
 				'error',
 				'always',
 				{ exceptions: ['-', '=', '*', '/'] },
-			],
-			'max-len': [
-				'error',
-				{
-					code: 100,
-					comments: Infinity,
-					ignoreUrls: true,
-					ignoreStrings: true,
-				},
 			],
 		},
 	},
@@ -584,14 +623,13 @@ export default tseslint.config(
 	},
 
 	// =========================================================================
-	// Zone 2d: study-lenses type-safety gate + newspaper-order convention
+	// Zone 2d: study-lenses type-safety gate
 	// =========================================================================
 	// The type-safety rules are `warn` globally in Zone 2b so the trees outside
 	// study-lenses/ stay visible but non-blocking. The study-lenses/ tree is held
 	// to all of them, so `error` here makes them a blocking gate for it — the
 	// same scoping principle as Zone 2c. A tree that moves into study-lenses/
-	// inherits the gate. `newspaper-order` (local rule) mechanically enforces the
-	// DEV.md file anatomy: imports → main → consts → helpers.
+	// inherits the gate.
 	{
 		files: ['src/lib/study-lenses/**/*.ts', 'src/lib/study-lenses/**/*.tsx'],
 		plugins: {
@@ -615,7 +653,6 @@ export default tseslint.config(
 			'@typescript-eslint/no-unsafe-return': 'error',
 			'@typescript-eslint/restrict-template-expressions': 'error',
 			'@typescript-eslint/no-non-null-assertion': 'error',
-			'local/newspaper-order': 'error',
 		},
 	},
 
@@ -683,11 +720,6 @@ export default tseslint.config(
 			'functional/immutable-data': 'off',
 			'arrow-body-style': 'off',
 			'sonarjs/no-duplicate-string': 'off',
-			'unicorn/consistent-function-scoping': 'off',
-			// Tests naturally access different facets of a fixture across
-			// many it() blocks; forcing one upfront destructure hurts
-			// readability and isn't idiomatic.
-			'unicorn/consistent-destructuring': 'off',
 			// Tests use 'const v = list.find((v) => ...)' patterns where the
 			// outer var and inner callback param share a name (throwaway
 			// short locals). Production code keeps the rule on.

@@ -1,6 +1,6 @@
 import type { Sexp, SexpPath, SpansByPath } from '../skimming/types.js';
 
-import type { WeightMetric } from './types.js';
+import type WeightMetric from './types/weight-metric.js';
 
 /**
  * How big is this form, under the chosen metric.

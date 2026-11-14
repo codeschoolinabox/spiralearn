@@ -113,9 +113,9 @@ Each heading below forwards to its section there.
 
 [`conventions` § Callbacks Longer Than a Quick Expression](./.claude/skills/conventions/codebase-conventions.md#callbacks-longer-than-a-quick-expression).
 
-#### File Anatomy: Newspaper Order
+#### Module Load: Nothing Executes
 
-[`conventions` § File Anatomy: Newspaper Order](./.claude/skills/conventions/codebase-conventions.md#file-anatomy-newspaper-order).
+[`conventions` § Module Load: Nothing Executes](./.claude/skills/conventions/codebase-conventions.md#module-load-nothing-executes).
 
 ### 7. No `this` Keyword
 
@@ -392,10 +392,11 @@ fastest-rotting form there is: during one campaign `DEV.md`'s numbering drifted
 
 ### Sourced claims
 
-**Every repo-state claim in writing carries its source, except in commit bodies
-and chat.** A statement about what a file says, what a command outputs, what was
-ruled, or what a subagent found is never made bare. It carries one of three
-tags, and the tag carries its evidence:
+**Every repo-state claim in a plan, a handoff or a review report carries its
+source** — the human's scope: a module's docs, the governance documents, a
+commit body and chat owe no tags. A statement about what a file says, what a
+command outputs, what was ruled, or what a subagent found is never made bare. It
+carries one of three tags, and the tag carries its evidence:
 
 | tag                                      | carries                                                                   | example                                                                       |
 | ---------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -460,10 +461,11 @@ pattern has one, and a search still misses. `tr '\n' ' ' | tr -s ' '` is the
 form. Measured on one phrase in this file, the three instruments returned 5, 7
 and 8; only the last is right.
 
-The four written surfaces where this is auditable are **plan files, review
-reports, handoffs, and the repository's documents**. A commit body carries no
-tags, and chat is not required to carry them — the human's exemptions; chat is
-not auditable and never will be.
+The three written surfaces where this is auditable are **plan files, review
+reports and handoffs**. The repository's documents owe no tags — they say what
+is true now, and a number they publish carries its command under the two rules
+above; a commit body owes none either, and chat is not required to carry them —
+the human's exemptions; chat is not auditable and never will be.
 
 ### Ruling provenance
 
@@ -534,8 +536,10 @@ Three cases, and **no new file**:
   on carries the same sign. The sign is written only with its ruling found — the
   citation the shed removes, or the ruling's id and label in the rule's
   HUMANS.md entry; an older rule without one is not thereby an agent's, and is
-  never signed on an agent's reading. The plan file lists the removals once per
-  file, as a class — the rule requiring them and the file — as
+  never signed on an agent's reading. Where the change is in
+  [`lossless-editing` § Scope](./.claude/skills/lossless-editing/SKILL.md#scope),
+  the plan file lists the removals once per file, as a class — the rule
+  requiring them and the file — as
   [§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)
   gives it for a module's docs.
 
@@ -608,13 +612,15 @@ not a touch. Each reason a reference carried stays, in the present tense and in
 its own words where they stand alone; the who, the when and the task go. Whose
 decision a thing is — "the human's", "an agent never …" — is a standing rule,
 not history, and stays. A file nobody touches keeps its references until someone
-does — the human's accepted risk. The plan file lists the removals once per
-file, as a class — the rule requiring them and the file — and the diff is the
-item list
-([the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline));
-the `-G` lookup in [§ Ruling provenance](#ruling-provenance) finds the commits
-behind a line, and `git log --follow -p -S 'human ruling' -- <file>` lists every
-commit that added or removed a citation in the file.
+does — the human's accepted risk. Where the change is in
+[`lossless-editing` § Scope](./.claude/skills/lossless-editing/SKILL.md#scope),
+the plan file lists the removals once per file, as a class — the rule requiring
+them and the file — and the diff is the item list
+([its § Large-task discipline](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline));
+an ordinary edit lists nothing; the `-G` lookup in
+[§ Ruling provenance](#ruling-provenance) finds the commits behind a line, and
+`git log --follow -p -S 'human ruling' -- <file>` lists every commit that added
+or removed a citation in the file.
 
 Governance documents are outside this rule: this file, `CLAUDE.md`, `AGENTS.md`,
 `HUMANS.md`, `CONTRIBUTING.md`, `CODE-OF-CONDUCT.md`, `.claude/README.md`, and
@@ -932,8 +938,8 @@ For quick reference:
 1. Work on your session's own branch, in its own agent worktree — atomic commits
    per increment, the branch merged into its base behind the merge gate (agents
    create branches only through the worktree command or on the human's explicit
-   instruction, and the human's launch prompt can keep a session directly on the
-   shared tree's branch; see [AGENTS.md § Git Policy](./AGENTS.md#git-policy))
+   instruction, and no session commits on `main`, which the governance guard
+   denies; see [AGENTS.md § Git Policy](./AGENTS.md#git-policy))
 2. Follow Phase 0, by its path
    ([the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite))
    → Phase 1 — each function with a Phase 0 suite implemented whole by
@@ -1315,9 +1321,9 @@ function with a Phase 0 suite is committed once, whole
 - One behavior or milestone per commit
 - Descriptive message: `add: createConfig expands boolean shorthand`
 - Commits go to the session's own branch, in its worktree, and reach the base
-  through the merge gate — or directly to the shared tree's branch where the
-  human's launch prompt says so; any other branch only when the human explicitly
-  instructs ([AGENTS.md § Git Policy](./AGENTS.md#git-policy))
+  through the merge gate — never directly to the shared tree's branch (on `main`
+  the governance guard denies it); any other branch only when the human
+  explicitly instructs ([AGENTS.md § Git Policy](./AGENTS.md#git-policy))
 - **A rule amendment ships as its own commit**, but for the human's exemption
   the `commit` skill gives — see
   [the `commit` skill](./.claude/skills/commit/SKILL.md#messages-and-bodies).
@@ -1333,8 +1339,11 @@ function with a Phase 0 suite is committed once, whole
 - Each edit should do exactly one thing
 - **No full implementations in plans** — plans describe BEHAVIOR and INTENT, not
   code. Pseudocode is allowed when describing a proposed strategy.
-- **No regenerating a document you were asked to edit** — pivot it
-  ([`lossless-editing` § Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary)).
+- **No regenerating a document you were asked to edit** — edit it in place,
+  sentence by sentence; a section you re-draft is in
+  [`lossless-editing` § Scope](./.claude/skills/lossless-editing/SKILL.md#scope)
+  and is pivoted
+  ([its § Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary)).
 
 ## Adversarial Review Protocol
 
@@ -1568,15 +1577,12 @@ directory that has one ([Conventions Checklist](#3-conventions-checklist)).
 When linting errors occur, treat them as teaching opportunities — explain WHAT
 and WHY, not just how to fix.
 
-| Rule                             | Concept to Teach                                                                |
-| -------------------------------- | ------------------------------------------------------------------------------- |
-| `unicorn/no-array-for-each`      | Imperative vs functional: use `for-of` for side effects, methods for transforms |
-| `prefer-template`                | Keep `+` for math only. Template literals prevent type coercion bugs.           |
-| `arrow-body-style`               | Implicit returns signal "pure transform"; braces signal "does more."            |
-| `func-names`                     | Named functions improve stack traces and enable hoisting.                       |
-| `functional/no-this-expressions` | `this` binding changes based on call-site. Closures are explicit.               |
-| `sonarjs/cognitive-complexity`   | Too many nested conditions/loops. Break into smaller named functions.           |
-| `sonarjs/no-duplicate-string`    | Magic strings → named constants for searchability and refactoring.              |
+| Rule                             | Concept to Teach                                                      |
+| -------------------------------- | --------------------------------------------------------------------- |
+| `prefer-template`                | Keep `+` for math only. Template literals prevent type coercion bugs. |
+| `arrow-body-style`               | Implicit returns signal "pure transform"; braces signal "does more."  |
+| `functional/no-this-expressions` | `this` binding changes based on call-site. Closures are explicit.     |
+| `sonarjs/no-duplicate-string`    | Magic strings → named constants for searchability and refactoring.    |
 
 ## Module Boundaries
 

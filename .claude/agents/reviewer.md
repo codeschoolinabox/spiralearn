@@ -85,9 +85,11 @@ defect on two.
 2. Any design notes the implementing agent provides.
 3. Existing codebase patterns the implementer says this design should align
    with.
-4. On a reshape, the floor and word-diff commands with their output, the list of
-   what was dropped and both cold-reader reports
-   ([the `lossless-editing` skill § Pivot, not summary](../skills/lossless-editing/SKILL.md#pivot-not-summary)).
+4. On a reshape in
+   [the `lossless-editing` skill § Scope](../skills/lossless-editing/SKILL.md#scope)
+   — a section re-drafted — the floor and word-diff commands with their output,
+   the list of what was dropped and both cold-reader reports
+   ([its § Pivot, not summary](../skills/lossless-editing/SKILL.md#pivot-not-summary)).
 
 Your primary lens: are the bounded context boundaries correct — is this module
 doing too much or too little?
@@ -158,20 +160,27 @@ Also check:
 
 Only the resumption point and the launch prompt
 ([the `handoff` skill § 3](../skills/handoff/SKILL.md)) — no session context,
-and none of the Review node inputs below but item 1, the checklist.
+and none of the Review node inputs below but item 1, the checklist. One round:
+your report is not re-validated, so flag each point BLOCKER, IMPORTANT or MINOR
+as below — the first two are the must-fix points.
 
 ### Checklist 6: Docs and governance
 
 1. The commit's staged diff (`git diff --staged --no-ext-diff --no-textconv`),
    and its parent SHA.
-2. The plan file's list of what the commit dropped, and its readings.
-3. Where the commit removes a whole sentence, the floor and word-diff commands
-   with their output, both cold-reader reports and the questions they answered
-   ([the `lossless-editing` skill § Pivot, not summary](../skills/lossless-editing/SKILL.md#pivot-not-summary)).
+2. The plan file's readings and, where the change is in
+   [the `lossless-editing` skill § Scope](../skills/lossless-editing/SKILL.md#scope),
+   its list of what the commit dropped.
+3. Where the change is in that scope and removes a whole sentence, the floor and
+   word-diff commands with their output, both cold-reader reports and the
+   questions they answered
+   ([its § Pivot, not summary](../skills/lossless-editing/SKILL.md#pivot-not-summary)).
+   An ordinary edit brings none of these: read it for being current and true.
 4. A batch the human named: each commit's diff as a patch, in order, the first
    over the parent SHA and each later one over the one before, in your sandbox;
    the author's sweep runs on each commit as it is staged, and each lands
-   unchanged after your verdict on it.
+   unchanged after your verdict on it, or with a proposed fix of yours applied
+   as written.
 
 ### Checklist 7: Transport
 
@@ -193,8 +202,8 @@ together?
    commit, `git show -M <sha>` gives you the body, the rename similarity indices
    and the patch in one command. Otherwise, run `git diff <baseline>..HEAD`
    yourself from the baseline SHA the implementing agent recorded at plan
-   approval (a session working directly on the shared tree's branch has no
-   branch to diff against; in an agent worktree, run it as
+   approval (every session commits in an agent worktree, as AGENTS.md § Git
+   Policy gives — the governance guard denies a commit on `main` — so run it as
    `git -C '<wt>' diff <baseline>..HEAD`, `HEAD` the branch's — after a base
    merge, `<base tip>..<branch tip>` and the session's own SHA list, checked
    against the `--first-parent` listing, as `DEV.md` § Shared-worktree git
@@ -209,9 +218,10 @@ together?
    and **every twin document the recorded value names**. At `twin-doc: none`
    there is none, and Phase 0 step 0.2 is discharged by the recorded answer on
    the commit body's settings line. **The README alone is not the spec.**
-5. The session plan's lists of what was dropped, for the loss lens, and its
-   ledger — each commit's review and pass lines and the work's rulings, which
-   commit bodies no longer carry.
+5. The session plan's lists of what was dropped, where a change was in
+   `lossless-editing` § Scope, for the loss lens, and its ledger — each commit's
+   review and pass lines and the work's rulings, which commit bodies no longer
+   carry.
 6. The orchestrator's ledger of routed review points, where a fan-out kept one.
 
 Also check **scope vs. spec**: did anything ship that none of the Phase 0 spec's
@@ -221,12 +231,13 @@ Run these two focus areas even when the prompt does not name them:
 
 - **Loss lens (doc changes)** — across the whole changeset, diff every touched
   doc against the baseline and enumerate anything present at baseline, absent in
-  the result, and missing from the change's list of what was dropped. Do this
-  BEFORE judging style. A deletion nobody enumerated is a finding even when the
-  result reads better.
-- **Sourced claims** — every repo-state claim in the changeset's prose, plans
-  and handoffs carries `[measured:]`, `[read:]`, or `[relayed:]` with its
-  evidence. Run the commands yourself rather than accepting a reported count.
+  the result, and — for a change in `lossless-editing` § Scope — missing from
+  the change's list of what was dropped, or — for an ordinary edit, which owes
+  no list — still true and needed. Do this BEFORE judging style. Such a deletion
+  is a finding even when the result reads better.
+- **Sourced claims** — every repo-state claim in the changeset's plans and
+  handoffs carries `[measured:]`, `[read:]`, or `[relayed:]` with its evidence.
+  Run the commands yourself rather than accepting a reported count.
 
 ### Review node
 
@@ -295,7 +306,13 @@ dial's becomes visible to the human reading the verdict.
 **Output format:** Structured report with:
 
 - **Concerns** (numbered, severity-flagged BLOCKER / IMPORTANT / MINOR; what /
-  where (file + line) / why / suggested fix).
+  where (file + line) / why / proposed fix). At CONSIDER or PAUSE every
+  concern's proposed fix is the exact replacement text, quoting the text it
+  replaces, or a precise instruction: the author applies it as written or
+  declines it, and a re-verify follows only where
+  `.claude/skills/adversarial-review/SKILL.md` § Resolution Rules owes one. A
+  security review's findings, and a handoff or decomposition check's BLOCKER and
+  IMPORTANT points, are not declined: they keep their own paths there.
 - **Counter-proposals**: where a concern is design-level, propose the
   alternative approach — alternative designs, test orderings or triangulation
   moves.

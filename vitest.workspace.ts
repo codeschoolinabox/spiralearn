@@ -44,6 +44,13 @@ export default defineWorkspace([
 				// The deprecated trees are kept on disk for reference only;
 				// their suites are not a gate.
 				'src/lib/*--deprecated*/**',
+				// WHY env-gated: check:merge exports skip to its steps when the
+				// branch changes no tooling path, so the scripts/ tests (a third
+				// of the unit files) are not re-run for a branch they cannot
+				// affect; unset, they run as before.
+				...(process.env.CHECK_MERGE_TOOLING_TESTS === 'skip'
+					? ['scripts/**']
+					: []),
 			],
 			environment: 'node',
 			// WHY server.deps.inline for CM packages: CodeMirror 6 uses

@@ -120,20 +120,23 @@ describe.skip('DrawingPicker', () => {
 			expect(rows?.[1]?.querySelector('[role="group"]')).toBe(group('drawing'));
 		});
 
-		it('each group is named by the span before it', () => {
-			mount({ drawings: [TREE] });
-			for (const name of ['shape', 'drawing']) {
+		it.each(['shape', 'drawing'])(
+			'the %s group is named by its span',
+			(name) => {
+				mount({ drawings: [TREE] });
 				const id = group(name).getAttribute('aria-labelledby') ?? '';
 				expect(document.getElementById(id)?.tagName).toBe('SPAN');
 				expect(document.getElementById(id)?.textContent).toBe(name);
-			}
-		});
+			},
+		);
 
 		it('every button is of type button', () => {
 			mount();
-			for (const button of screen.getAllByRole('button')) {
-				expect(button.getAttribute('type')).toBe('button');
-			}
+			expect(
+				screen
+					.getAllByRole('button')
+					.filter((button) => button.getAttribute('type') !== 'button'),
+			).toEqual([]);
 		});
 
 		it('one drawing: one button, its label, pressed when chosen', () => {

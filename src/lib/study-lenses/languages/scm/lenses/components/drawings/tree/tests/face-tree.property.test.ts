@@ -98,6 +98,27 @@ function replacedAt(sequence: Sexp[], path: SexpPath, by: Sexp): Sexp[] {
 	);
 }
 
+/** A node's depth below a root at `$.<i>`, by its id's steps. */
+function depthOf(id: string): number {
+	return id.split('.').length - 2;
+}
+
+/** How a node with this id stands to the pointed path. */
+function relationOf(id: string, path: SexpPath): string | null {
+	if (id === path) return 'self';
+	if (path.startsWith(`${id}.`)) return 'ancestor';
+	if (id.startsWith(`${path}.`)) return 'descendant';
+	return null;
+}
+
+function frozenness(node: FacedTree[number]): boolean[] {
+	return [
+		Object.isFrozen(node),
+		Object.isFrozen(node.face),
+		Object.isFrozen(node.children),
+	];
+}
+
 describe.skip('faceTree', () => {
 	it('with no annotations, one node per sexp, in walk order, each id its path', () => {
 		fc.assert(
@@ -106,7 +127,9 @@ describe.skip('faceTree', () => {
 					(node) => node.id,
 				);
 				expect(ids).toEqual(pathsOf(sequence));
-				for (const id of ids) expect(sexpAt(sequence, id)).toBeDefined();
+				expect(ids.map((id) => sexpAt(sequence, id) !== undefined)).toEqual(
+					ids.map(() => true),
+				);
 			}),
 		);
 	});
@@ -114,10 +137,10 @@ describe.skip('faceTree', () => {
 	it('every wash is the depth below the root, capped at 5', () => {
 		fc.assert(
 			fc.property(sequences(), (sequence) => {
-				for (const node of flat(faceTree(roots(sequence), properties()))) {
-					const depth = node.id.split('.').length - 2;
-					expect(node.face.wash).toBe(Math.min(depth, 5));
-				}
+				const nodes = flat(faceTree(roots(sequence), properties()));
+				expect(nodes.map((node) => node.face.wash)).toEqual(
+					nodes.map((node) => Math.min(depthOf(node.id), 5)),
+				);
 			}),
 		);
 	});
@@ -136,10 +159,12 @@ describe.skip('faceTree', () => {
 					}),
 				);
 				expect(other).toEqual(given);
-				for (const node of flat(given)) {
-					expect(node.face.lexical).toBeNull();
-					expect(node.face.special).toBe(false);
-				}
+				expect(
+					flat(given).map(({ face: { lexical, special } }) => ({
+						lexical,
+						special,
+					})),
+				).toEqual(flat(given).map(() => ({ lexical: null, special: false })));
 			}),
 		);
 	});
@@ -188,10 +213,12 @@ describe.skip('faceTree', () => {
 					const real = new Set(
 						faced.filter((node) => node.face.role !== 'ghost').map((n) => n.id),
 					);
-					for (const node of ghosts) {
-						expect(real.has(node.id)).toBe(false);
-						expect(sexpAt(sequence, node.id)).toBeUndefined();
-					}
+					expect(
+						ghosts.map((node) => [
+							real.has(node.id),
+							sexpAt(sequence, node.id),
+						]),
+					).toEqual(ghosts.map(() => [false, undefined]));
 					expect(new Set(faced.map((node) => node.id)).size).toBe(faced.length);
 				},
 			),
@@ -201,20 +228,12 @@ describe.skip('faceTree', () => {
 	it('pointing at a node makes exactly it self, the way up ancestors and its subtree descendants', () => {
 		fc.assert(
 			fc.property(sequenceAndPath(), ({ sequence, path }) => {
-				for (const node of flat(
+				const nodes = flat(
 					faceTree(roots(sequence), properties({ hovered: path })),
-				)) {
-					const expected =
-						node.id === path
-							? 'self'
-							: path.startsWith(`${node.id}.`)
-								? 'ancestor'
-								: node.id.startsWith(`${path}.`)
-									? 'descendant'
-									: null;
-					expect(node.face.hovered).toBe(expected);
-					expect(node.face.selected).toBeNull();
-				}
+				);
+				expect(
+					nodes.map((node) => [node.face.hovered, node.face.selected]),
+				).toEqual(nodes.map((node) => [relationOf(node.id, path), null]));
 			}),
 		);
 	});
@@ -224,11 +243,9 @@ describe.skip('faceTree', () => {
 			fc.property(sequences(), (sequence) => {
 				const faced = faceTree(roots(sequence), properties());
 				expect(Object.isFrozen(faced)).toBe(true);
-				for (const node of flat(faced)) {
-					expect(Object.isFrozen(node)).toBe(true);
-					expect(Object.isFrozen(node.face)).toBe(true);
-					expect(Object.isFrozen(node.children)).toBe(true);
-				}
+				expect(flat(faced).map(frozenness)).toEqual(
+					flat(faced).map(() => [true, true, true]),
+				);
 			}),
 		);
 	});

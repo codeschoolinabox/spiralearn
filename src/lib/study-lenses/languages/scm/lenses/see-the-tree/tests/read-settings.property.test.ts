@@ -23,6 +23,20 @@ const overrides = () =>
 		)
 		.map((record) => record as Partial<LensConfig>);
 
+function skeletonFrom(given: Partial<LensConfig>): boolean {
+	const value: unknown = Object.hasOwn(given, 'skeleton')
+		? given.skeleton
+		: undefined;
+	return typeof value === 'boolean' ? value : false;
+}
+
+function shapeFrom(given: Partial<LensConfig>): string {
+	const value: unknown = Object.hasOwn(given, 'shape')
+		? given.shape
+		: undefined;
+	return value === 'cons' || value === 'elements' ? value : 'elements';
+}
+
 describe.skip('readSettings — properties', () => {
 	it('every skeleton it gives is a boolean', () => {
 		fc.assert(
@@ -40,19 +54,18 @@ describe.skip('readSettings — properties', () => {
 		);
 	});
 
-	it('a usable value is kept as given, an unusable one defaults', () => {
+	it('a usable skeleton is kept as given, an unusable one is false', () => {
 		fc.assert(
 			fc.property(overrides(), (given) => {
-				const { skeleton, shape } = readSettings(given);
-				const record = given as Record<string, unknown>;
-				expect(skeleton).toBe(
-					typeof record.skeleton === 'boolean' ? record.skeleton : false,
-				);
-				expect(shape).toBe(
-					record.shape === 'cons' || record.shape === 'elements'
-						? record.shape
-						: 'elements',
-				);
+				expect(readSettings(given).skeleton).toBe(skeletonFrom(given));
+			}),
+		);
+	});
+
+	it('a usable shape is kept as given, an unusable one is elements', () => {
+		fc.assert(
+			fc.property(overrides(), (given) => {
+				expect(readSettings(given).shape).toBe(shapeFrom(given));
 			}),
 		);
 	});

@@ -5,6 +5,7 @@ import sexpAt from '../../../lib/shapes/sexp-at.js';
 import walkSexps from '../../../lib/shapes/walk-sexps.js';
 import skim from '../../../lib/skimming/skim.js';
 import type { SkimResult } from '../../../lib/skimming/types.js';
+import type Annotation from '../../components/drawings/types/annotation.js';
 import markFailures from '../mark-failures.js';
 
 // Sources rich in brackets, quotes and bad tokens, so most of them fail.
@@ -47,19 +48,66 @@ function partsContaining(
 	return found;
 }
 
+// Programs that always read whole.
+const wholeSources = () =>
+	fc
+		.array(fc.constantFrom('a', 'b1', ' ', '(x)', '(f (g y))', "'z", '()'), {
+			maxLength: 8,
+		})
+		.map((pieces) => pieces.join(' '));
+
+function pathOf(mark: Annotation): string {
+	return mark.target.kind === 'at' ? mark.target.path : '';
+}
+
+// The oracle: each failure with width, its innermost part over it.
+function innermostParts(result: SkimResult): Set<string> {
+	return new Set(
+		result.failures
+			.filter((failure) => failure.span.end > failure.span.start)
+			.flatMap((failure) => {
+				const over = partsContaining(
+					result,
+					failure.span.start,
+					failure.span.end,
+				);
+				const deepest = Math.max(...over.map((part) => part.depth));
+				return over
+					.filter((part) => part.depth === deepest)
+					.slice(0, 1)
+					.map((part) => part.path);
+			}),
+	);
+}
+
 describe.skip('markFailures — properties', () => {
-	it('every mark is a wrong mark at a part of the tree, each part once', () => {
+	it('every mark is a wrong mark', () => {
+		fc.assert(
+			fc.property(sources(), (source) => {
+				expect(
+					markFailures(skim(source)).filter((mark) => mark.as !== 'wrong'),
+				).toEqual([]);
+			}),
+		);
+	});
+
+	it('every mark is at a part of the tree', () => {
 		fc.assert(
 			fc.property(sources(), (source) => {
 				const result = skim(source);
-				const marks = markFailures(result);
-				const paths = marks.map((mark) =>
-					mark.target.kind === 'at' ? mark.target.path : '',
-				);
-				expect(marks.every((mark) => mark.as === 'wrong')).toBe(true);
 				expect(
-					paths.every((path) => sexpAt(result.tree, path) !== undefined),
-				).toBe(true);
+					markFailures(result)
+						.map((mark) => sexpAt(result.tree, pathOf(mark)))
+						.includes(undefined),
+				).toBe(false);
+			}),
+		);
+	});
+
+	it('marks each part once', () => {
+		fc.assert(
+			fc.property(sources(), (source) => {
+				const paths = markFailures(skim(source)).map((mark) => pathOf(mark));
 				expect(new Set(paths).size).toBe(paths.length);
 			}),
 		);
@@ -67,34 +115,9 @@ describe.skip('markFailures — properties', () => {
 
 	it('a program read whole is marked nowhere', () => {
 		fc.assert(
-			fc.property(sources(), (source) => {
-				const result = skim(source);
-				if (result.ok) expect(markFailures(result)).toEqual([]);
-			}),
-		);
-	});
-
-	it('each failure with width and a part over it marks that part’s deepest', () => {
-		fc.assert(
-			fc.property(sources(), (source) => {
-				const result = skim(source);
-				const marked = new Set(
-					markFailures(result).map((mark) =>
-						mark.target.kind === 'at' ? mark.target.path : '',
-					),
-				);
-				for (const failure of result.failures) {
-					if (failure.span.end <= failure.span.start) continue;
-					const over = partsContaining(
-						result,
-						failure.span.start,
-						failure.span.end,
-					);
-					if (over.length === 0) continue;
-					const deepest = Math.max(...over.map((part) => part.depth));
-					const innermost = over.find((part) => part.depth === deepest);
-					expect(marked.has(innermost?.path ?? '')).toBe(true);
-				}
+			fc.property(wholeSources(), (source) => {
+				fc.pre(skim(source).ok);
+				expect(markFailures(skim(source))).toEqual([]);
 			}),
 		);
 	});
@@ -103,23 +126,9 @@ describe.skip('markFailures — properties', () => {
 		fc.assert(
 			fc.property(sources(), (source) => {
 				const result = skim(source);
-				const marked = markFailures(result).map((mark) =>
-					mark.target.kind === 'at' ? mark.target.path : '',
-				);
-				const expected = new Set<string>();
-				for (const failure of result.failures) {
-					if (failure.span.end <= failure.span.start) continue;
-					const over = partsContaining(
-						result,
-						failure.span.start,
-						failure.span.end,
-					);
-					if (over.length === 0) continue;
-					const deepest = Math.max(...over.map((part) => part.depth));
-					const innermost = over.find((part) => part.depth === deepest);
-					expected.add(innermost?.path ?? '');
-				}
-				expect(new Set(marked)).toEqual(expected);
+				expect(
+					new Set(markFailures(result).map((mark) => pathOf(mark))),
+				).toEqual(innermostParts(result));
 			}),
 		);
 	});

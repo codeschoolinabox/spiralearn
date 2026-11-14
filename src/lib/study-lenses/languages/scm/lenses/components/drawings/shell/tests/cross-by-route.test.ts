@@ -226,25 +226,35 @@ describe.skip('crossByRoute', () => {
 	});
 
 	describe('many', () => {
-		it('every element path of the tree crosses down and back to itself', () => {
-			for (const path of [
-				'$.0',
-				'$.0.0',
-				'$.0.1',
-				'$.0.2',
-				'$.0.2.0',
-				'$.0.2.1',
-				'$.1',
-			]) {
-				const down = crossByRoute(path, STRUCTURE, 'cons');
-				expect(down.kind).toBe('crossed');
-				if (down.kind !== 'crossed') continue;
-				expect(crossByRoute(down.path, STRUCTURE, 'elements')).toEqual({
+		const EVERY_PATH_DOWN = [
+			['$.0', '$.0'],
+			['$.0.0', '$.0.0'],
+			['$.0.1', '$.0.1.0'],
+			['$.0.2', '$.0.1.1.0'],
+			['$.0.2.0', '$.0.1.1.0.0'],
+			['$.0.2.1', '$.0.1.1.0.1.0'],
+			['$.1', '$.1'],
+		] as const;
+
+		it.each(EVERY_PATH_DOWN)(
+			'element path %s crosses down to %s',
+			(path, down) => {
+				expect(crossByRoute(path, STRUCTURE, 'cons')).toEqual({
+					kind: 'crossed',
+					path: down,
+				});
+			},
+		);
+
+		it.each(EVERY_PATH_DOWN)(
+			'element path %s comes back from %s to itself',
+			(path, down) => {
+				expect(crossByRoute(down, STRUCTURE, 'elements')).toEqual({
 					kind: 'crossed',
 					path,
 				});
-			}
-		});
+			},
+		);
 	});
 
 	describe('boundaries: presence is the minted form', () => {
@@ -293,24 +303,34 @@ describe.skip('crossByRoute', () => {
 	});
 
 	describe('exceptions: never throws', () => {
-		it.each([
+		const ROUTES = [
+			['same', SAME, 'elements'],
+			['structure', STRUCTURE, 'cons'],
+			['structure', STRUCTURE, 'elements'],
+		] as const;
+		const ODD_PATHS = [
 			'',
 			'constructor',
 			'__proto__',
 			'$.-1',
 			'$.0.__proto__',
 			'$.0.1.x',
-		])('%j declines absent on the same and structure routes', (path) => {
-			for (const [route, toward] of [
-				[SAME, 'elements'],
-				[STRUCTURE, 'cons'],
-				[STRUCTURE, 'elements'],
-			] as const) {
+		];
+
+		it.each(
+			ODD_PATHS.flatMap((path) =>
+				ROUTES.map(
+					([name, route, toward]) => [path, name, toward, route] as const,
+				),
+			),
+		)(
+			'%j declines absent on the %s route toward %s',
+			(path, _name, toward, route) => {
 				expect(crossByRoute(path, route, toward)).toEqual({
 					kind: 'declined',
 					reason: 'absent',
 				});
-			}
-		});
+			},
+		);
 	});
 });

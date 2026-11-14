@@ -801,11 +801,13 @@ describe.skip('faceTree', () => {
 				properties({ annotations: [ghost('target', '$.0', 1)] }),
 			);
 			expect(Object.isFrozen(faced)).toBe(true);
-			for (const node of flat(faced)) {
-				expect(Object.isFrozen(node)).toBe(true);
-				expect(Object.isFrozen(node.face)).toBe(true);
-				expect(Object.isFrozen(node.children)).toBe(true);
-			}
+			expect(
+				flat(faced).map((node) => [
+					Object.isFrozen(node),
+					Object.isFrozen(node.face),
+					Object.isFrozen(node.children),
+				]),
+			).toEqual(flat(faced).map(() => [true, true, true]));
 		});
 
 		it('the inputs are left as they were', () => {

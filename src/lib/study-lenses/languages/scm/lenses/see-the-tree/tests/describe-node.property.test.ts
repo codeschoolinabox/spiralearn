@@ -21,47 +21,75 @@ function pathsOf(source: string): string[] {
 	return paths;
 }
 
-// The text between the line's first “ and its last ”, if it quotes any.
-function quotedIn(line: string): string | undefined {
+// A source with one of its parts, or with no path where it has no part.
+const sourcesWithAPath = (): fc.Arbitrary<{
+	source: string;
+	path: string | null;
+}> =>
+	sources().chain((source) => {
+		const paths = pathsOf(source);
+		return paths.length === 0
+			? fc.constant<{ source: string; path: string | null }>({
+					source,
+					path: null,
+				})
+			: fc.constantFrom(...paths).map((path) => ({ source, path }));
+	});
+
+// A source with at least one part, and two of its parts.
+const sourcesWithTwoParts = () =>
+	sources()
+		.filter((source) => pathsOf(source).length > 0)
+		.chain((source) =>
+			fc
+				.tuple(
+					fc.constantFrom(...pathsOf(source)),
+					fc.constantFrom(...pathsOf(source)),
+				)
+				.map(([hovered, selected]) => ({ source, hovered, selected })),
+		);
+
+// The text between the line's first “ and its last ”, empty if it quotes none.
+function quotedIn(line: string): string {
 	const open = line.indexOf('“');
 	const close = line.lastIndexOf('”');
-	return open === -1 || close <= open ? undefined : line.slice(open + 1, close);
+	return open === -1 || close <= open ? '' : line.slice(open + 1, close);
+}
+
+function unquoted(line: string): string {
+	return line.replace(`“${quotedIn(line)}”`, '');
 }
 
 describe.skip('describeNode — properties', () => {
 	it('with shape only on, the line quotes nothing', () => {
 		fc.assert(
-			fc.property(sources(), fc.nat(), (source, pick) => {
-				const result = skim(source);
-				const paths = pathsOf(source);
-				const hovered = paths.length === 0 ? null : paths[pick % paths.length];
-				const line = describeNode(
-					result,
-					{ hovered: hovered ?? null, selected: null, focus: null },
-					true,
-				);
-				expect(line).not.toMatch(/[“”]/u);
+			fc.property(sourcesWithAPath(), ({ source, path }) => {
+				expect(
+					describeNode(
+						skim(source),
+						{ hovered: path, selected: null, focus: null },
+						true,
+					),
+				).not.toMatch(/[“”]/u);
 			}),
 		);
 	});
 
-	it('the line never holds a path', () => {
+	it('the line never holds a path outside a quoted head', () => {
 		fc.assert(
 			fc.property(
-				sources(),
-				fc.nat(),
+				sourcesWithAPath(),
 				fc.boolean(),
-				(source, pick, skeleton) => {
-					const paths = pathsOf(source);
-					const hovered =
-						paths.length === 0 ? null : (paths[pick % paths.length] ?? null);
-					const line = describeNode(
-						skim(source),
-						{ hovered, selected: null, focus: null },
-						skeleton,
-					);
-					const quoted = quotedIn(line) ?? '';
-					expect(line.replace(quoted, '')).not.toMatch(/\$/u);
+				({ source, path }, skeleton) => {
+					expect(
+						unquoted(
+							describeNode(
+								skim(source),
+								{ hovered: path, selected: null, focus: null },
+								skeleton,
+							),
+						),
+					).not.toMatch(/\$/u);
 				},
 			),
 		);
@@ -69,34 +97,35 @@ describe.skip('describeNode — properties', () => {
 
 	it('a quoted head is never longer than 14 characters', () => {
 		fc.assert(
-			fc.property(sources(), fc.nat(), (source, pick) => {
-				const paths = pathsOf(source);
-				const hovered =
-					paths.length === 0 ? null : (paths[pick % paths.length] ?? null);
-				const quoted = quotedIn(
-					describeNode(
-						skim(source),
-						{ hovered, selected: null, focus: null },
-						false,
-					),
-				);
-				if (quoted !== undefined) expect(quoted.length).toBeLessThanOrEqual(14);
+			fc.property(sourcesWithAPath(), ({ source, path }) => {
+				expect(
+					quotedIn(
+						describeNode(
+							skim(source),
+							{ hovered: path, selected: null, focus: null },
+							false,
+						),
+					).length,
+				).toBeLessThanOrEqual(14);
 			}),
 		);
 	});
 
 	it('the hover, when it names a part, decides the line whatever is selected', () => {
 		fc.assert(
-			fc.property(sources(), fc.nat(), fc.nat(), (source, a, b) => {
-				const paths = pathsOf(source);
-				if (paths.length === 0) return;
-				const hovered = paths[a % paths.length] ?? null;
-				const selected = paths[b % paths.length] ?? null;
-				const result = skim(source);
+			fc.property(sourcesWithTwoParts(), ({ source, hovered, selected }) => {
 				expect(
-					describeNode(result, { hovered, selected, focus: selected }, false),
+					describeNode(
+						skim(source),
+						{ hovered, selected, focus: selected },
+						false,
+					),
 				).toBe(
-					describeNode(result, { hovered, selected: null, focus: null }, false),
+					describeNode(
+						skim(source),
+						{ hovered, selected: null, focus: null },
+						false,
+					),
 				);
 			}),
 		);

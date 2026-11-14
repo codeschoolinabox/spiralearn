@@ -76,9 +76,11 @@ describe.skip('PathTrail', () => {
 
 		it('every crumb is a button of type button', () => {
 			mount('$.0');
-			for (const button of screen.getAllByRole('button')) {
-				expect(button.getAttribute('type')).toBe('button');
-			}
+			expect(
+				screen
+					.getAllByRole('button')
+					.filter((button) => button.getAttribute('type') !== 'button'),
+			).toEqual([]);
 		});
 	});
 
@@ -135,13 +137,19 @@ describe.skip('PathTrail', () => {
 			const items = Array.from(nav?.querySelectorAll('li') ?? []);
 			expect(items).toHaveLength(3);
 			expect(items[0]?.querySelector('span')).toBeNull();
-			for (const item of items.slice(1)) {
-				const first = item.firstElementChild;
-				expect(first?.tagName).toBe('SPAN');
-				expect(first?.getAttribute('aria-hidden')).toBe('true');
-				expect(first?.textContent).toBe('›');
-				expect(item.lastElementChild?.tagName).toBe('BUTTON');
-			}
+			expect(
+				items
+					.slice(1)
+					.map((item) => [
+						item.firstElementChild?.tagName,
+						item.firstElementChild?.getAttribute('aria-hidden'),
+						item.firstElementChild?.textContent,
+						item.lastElementChild?.tagName,
+					]),
+			).toEqual([
+				['SPAN', 'true', '›', 'BUTTON'],
+				['SPAN', 'true', '›', 'BUTTON'],
+			]);
 		});
 	});
 

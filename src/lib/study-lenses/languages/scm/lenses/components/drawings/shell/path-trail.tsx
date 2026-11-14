@@ -31,10 +31,9 @@ type PathTrailProperties = {
  * `whole source›form 1›head` — its spacing and layout are styling — and a
  * screen reader hears only the crumbs. The last crumb — the deepest step, or
  * the root crumb where there are no steps — carries `aria-current="location"`,
- * and no other crumb does. A click
- * on the current crumb still calls `onFocus`, as any other: the focus is the
- * lens's, reported, never kept here, and the trail shows `path` until the
- * lens hands a new one.
+ * and no other crumb does. A click on the current crumb still calls
+ * `onFocus`, as any other: the focus is the lens's, reported, never kept here,
+ * and the trail shows `path` until the lens hands a new one.
  *
  * It tolerates every kind of nothing (`./README.md` § The path trail says what
  * each step _is_): `path` null, `'$'`, a path not of the minted form, and a

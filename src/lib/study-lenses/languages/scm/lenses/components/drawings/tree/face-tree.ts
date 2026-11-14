@@ -63,15 +63,15 @@ import type TreeRoot from './types/tree-root.js';
  * the root count — in an empty program index 0 only, the ghost then the whole
  * faced tree; `Tree` draws it in place of its "no forms" state (`./DOCS.md` §
  * Structural constraints and the wireframe are amended at Tree's slice). One
- * ghost per position: where several name the same parent and index, the last in `annotations` gives its mark. Its `id` is the parent's id,
- * `~` and the index (`'$.0~1'`, `'$~0'`) — `~` is in no path, so a ghost id
- * never collides with a node's, and `sexpAt` resolves none. Its face: `role`
- * `'ghost'`, `label` `''`, `isHead` false, `arity` null, `wash` its parent's
- * depth + 1 capped (0 among the roots), `lexical` null, `special` false,
- * `hovered` and `selected` null, no children. A ghost whose parent is a leaf,
- * is blanked, is under a blanked branch or is no faced node, or whose index is
- * out of range, draws nothing, and nothing announces it yet: the same stated
- * limit.
+ * ghost per position: where several name the same parent and index, the last in
+ * `annotations` gives its mark. Its `id` is the parent's id, `~` and the index
+ * (`'$.0~1'`, `'$~0'`) — `~` is in no path, so a ghost id never collides with a
+ * node's, and `sexpAt` resolves none. Its face: `role` `'ghost'`, `label` `''`,
+ * `isHead` false, `arity` null, `wash` its parent's depth + 1 capped (0 among
+ * the roots), `lexical` null, `special` false, `hovered` and `selected` null,
+ * no children. A ghost whose parent is a leaf, is blanked, is under a blanked
+ * branch or is no faced node, or whose index is out of range, draws nothing,
+ * and nothing announces it yet: the same stated limit.
  *
  * **Pointing.** For `hovered`, and separately for `selected`: where the path
  * equals some faced non-ghost node's id, each such node's relation is `'self'`

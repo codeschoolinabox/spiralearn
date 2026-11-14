@@ -5,6 +5,8 @@ import consAsSexp from '../../../../../lib/shapes/cons-as-sexp.js';
 import consFromTree from '../../../../../lib/shapes/cons-from-tree.js';
 import consSpansAsSpans from '../../../../../lib/shapes/cons-spans-as-spans.js';
 import crossPath from '../../../../../lib/shapes/cross-path.js';
+import structuralToCons from '../../../../../lib/shapes/structural-to-cons.js';
+import type Crossing from '../../../../../lib/shapes/types/crossing.js';
 import walkSexps from '../../../../../lib/shapes/walk-sexps.js';
 import skimCons from '../../../../../lib/skimming/skim-cons.js';
 import skim from '../../../../../lib/skimming/skim.js';
@@ -77,18 +79,27 @@ function spansRoute(source: string): CrossingRoute & { by: 'spans' } {
 	};
 }
 
+// Each cons path of a structure route that crosses up, with where it lands.
+function crossedUp(
+	route: CrossingRoute & { by: 'structure' },
+): Array<{ path: SexpPath; up: SexpPath }> {
+	return pathsOf(route.cons).flatMap((path) => {
+		const up = crossByRoute(path, route, 'elements');
+		return up.kind === 'crossed' ? [{ path, up: up.path }] : [];
+	});
+}
+
 const SHAPES = ['elements', 'cons'] as const;
 
 describe.skip('crossByRoute — properties', () => {
 	it('the same route crosses every path of the tree to itself, either way', () => {
 		fc.assert(
 			fc.property(trees(), fc.constantFrom(...SHAPES), (tree, toward) => {
-				for (const path of pathsOf(tree)) {
-					expect(crossByRoute(path, { by: 'same', tree }, toward)).toEqual({
-						kind: 'crossed',
-						path,
-					});
-				}
+				expect(
+					pathsOf(tree).map((path) =>
+						crossByRoute(path, { by: 'same', tree }, toward),
+					),
+				).toEqual(pathsOf(tree).map((path) => ({ kind: 'crossed', path })));
 			}),
 		);
 	});
@@ -109,58 +120,96 @@ describe.skip('crossByRoute — properties', () => {
 		);
 	});
 
-	it('the structure route crosses every element path down, and back to itself', () => {
+	it('the structure route crosses every element path down, by position', () => {
 		fc.assert(
 			fc.property(trees(), (tree) => {
 				const route = structureRoute(tree);
-				for (const path of pathsOf(tree)) {
-					const down = crossByRoute(path, route, 'cons');
-					expect(down.kind).toBe('crossed');
-					if (down.kind !== 'crossed') continue;
-					expect(crossByRoute(down.path, route, 'elements')).toEqual({
+				expect(
+					pathsOf(tree).map((path) => crossByRoute(path, route, 'cons')),
+				).toEqual(
+					pathsOf(tree).map((path) => ({
 						kind: 'crossed',
-						path,
-					});
-				}
+						path: structuralToCons(path),
+					})),
+				);
 			}),
 		);
 	});
 
-	it('every cons path crosses up to an element path that crosses down to it, or declines unwritten', () => {
+	it('the structure route crosses every element path’s cons path back to it', () => {
+		fc.assert(
+			fc.property(trees(), (tree) => {
+				const route = structureRoute(tree);
+				expect(
+					pathsOf(tree).map((path) =>
+						crossByRoute(structuralToCons(path), route, 'elements'),
+					),
+				).toEqual(pathsOf(tree).map((path) => ({ kind: 'crossed', path })));
+			}),
+		);
+	});
+
+	it('a cons path that declines to cross up declines unwritten', () => {
+		fc.assert(
+			fc.property(trees(), (tree) => {
+				const route = structureRoute(tree);
+				const reasons = pathsOf(route.cons)
+					.map((path) => crossByRoute(path, route, 'elements'))
+					.filter(
+						(up): up is Extract<Crossing, { kind: 'declined' }> =>
+							up.kind === 'declined',
+					)
+					.map((up) => up.reason);
+				expect(reasons).toEqual(reasons.map(() => 'unwritten'));
+			}),
+		);
+	});
+
+	it('a cons path that crosses up lands on an element path of the tree', () => {
 		fc.assert(
 			fc.property(trees(), (tree) => {
 				const route = structureRoute(tree);
 				const elementPaths = pathsOf(tree);
-				for (const path of pathsOf(route.cons)) {
-					const up = crossByRoute(path, route, 'elements');
-					if (up.kind === 'declined') {
-						expect(up.reason).toBe('unwritten');
-						continue;
-					}
-					expect(elementPaths).toContain(up.path);
-					expect(crossByRoute(up.path, route, 'cons')).toEqual({
-						kind: 'crossed',
-						path,
-					});
-				}
+				const landed = crossedUp(route).map(({ up }) => up);
+				expect(landed.filter((up) => !elementPaths.includes(up))).toEqual([]);
 			}),
 		);
 	});
 
-	it('the spans route answers as the crossing does, from the side opposite `toward`', () => {
+	it('a cons path that crosses up crosses back down to itself', () => {
+		fc.assert(
+			fc.property(trees(), (tree) => {
+				const route = structureRoute(tree);
+				const pairs = crossedUp(route);
+				expect(pairs.map(({ up }) => crossByRoute(up, route, 'cons'))).toEqual(
+					pairs.map(({ path }) => ({ kind: 'crossed', path })),
+				);
+			}),
+		);
+	});
+
+	it('the spans route toward cons answers as the crossing from the elements side', () => {
 		fc.assert(
 			fc.property(sources(), (source) => {
 				const route = spansRoute(source);
-				for (const path of pathsOf(route.elements.tree)) {
-					expect(crossByRoute(path, route, 'cons')).toEqual(
-						crossPath(path, route.elements, route.cons),
-					);
-				}
-				for (const path of pathsOf(route.cons.tree)) {
-					expect(crossByRoute(path, route, 'elements')).toEqual(
-						crossPath(path, route.cons, route.elements),
-					);
-				}
+				const paths = pathsOf(route.elements.tree);
+				expect(paths.map((path) => crossByRoute(path, route, 'cons'))).toEqual(
+					paths.map((path) => crossPath(path, route.elements, route.cons)),
+				);
+			}),
+		);
+	});
+
+	it('the spans route toward elements answers as the crossing from the cons side', () => {
+		fc.assert(
+			fc.property(sources(), (source) => {
+				const route = spansRoute(source);
+				const paths = pathsOf(route.cons.tree);
+				expect(
+					paths.map((path) => crossByRoute(path, route, 'elements')),
+				).toEqual(
+					paths.map((path) => crossPath(path, route.cons, route.elements)),
+				);
 			}),
 		);
 	});
@@ -178,13 +227,27 @@ describe.skip('crossByRoute — properties', () => {
 						structureRoute(tree),
 						spansRoute(source),
 					];
-					for (const route of routes) {
-						expect(Object.isFrozen(crossByRoute(path, route, toward))).toBe(
-							true,
-						);
-					}
+					expect(
+						routes.map((route) =>
+							Object.isFrozen(crossByRoute(path, route, toward)),
+						),
+					).toEqual([true, true, true]);
 				},
 			),
+		);
+	});
+
+	it('every result over the trees’ own paths is frozen, the crossed ones included', () => {
+		fc.assert(
+			fc.property(trees(), fc.constantFrom(...SHAPES), (tree, toward) => {
+				const structure = structureRoute(tree);
+				const paths = [...pathsOf(tree), ...pathsOf(structure.cons)];
+				const frozen = paths.flatMap((path) => [
+					Object.isFrozen(crossByRoute(path, { by: 'same', tree }, toward)),
+					Object.isFrozen(crossByRoute(path, structure, toward)),
+				]);
+				expect(frozen).toEqual(frozen.map(() => true));
+			}),
 		);
 	});
 });

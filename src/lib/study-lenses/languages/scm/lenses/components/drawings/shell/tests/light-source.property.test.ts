@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import indexSource from '../../../../../lib/shapes/index-source.js';
 import segmentSource from '../../../../../lib/shapes/segment-source.js';
+import type SourceSegment from '../../../../../lib/shapes/types/source-segment.js';
 import walkSexps from '../../../../../lib/shapes/walk-sexps.js';
 import skim from '../../../../../lib/skimming/skim.js';
 import type { SexpPath } from '../../../../../lib/skimming/types.js';
@@ -71,15 +72,27 @@ function ownSpan(
 	return path !== null && Object.hasOwn(spans, path) ? spans[path] : undefined;
 }
 
+type Span = ReturnType<typeof ownSpan>;
+
+// The rules' containment, stated once for the oracles below.
+function liesInside(segment: SourceSegment, span: Span): boolean {
+	return (
+		span !== undefined && span.start <= segment.start && segment.end <= span.end
+	);
+}
+
+function liesOutside(segment: SourceSegment, span: Span): boolean {
+	return span !== undefined && !liesInside(segment, span);
+}
+
 describe.skip('lightSource — properties', () => {
 	it('one lit segment per segment, in order, its own fields unchanged', () => {
 		fc.assert(
 			fc.property(scenarios(), ({ facts, ...handed }) => {
 				const lit = lightSource(facts.segments, facts.spans, handed);
-				expect(lit).toHaveLength(facts.segments.length);
-				lit.forEach((litSegment, at) => {
-					expect(litSegment).toMatchObject({ ...facts.segments[at] });
-				});
+				expect(
+					lit.map(({ lit: _l, exact: _e, outside: _o, ...rest }) => rest),
+				).toEqual(facts.segments);
 			}),
 		);
 	});
@@ -90,11 +103,9 @@ describe.skip('lightSource — properties', () => {
 				const litPath = handed.hovered ?? handed.selected;
 				const span = ownSpan(facts.spans, litPath);
 				const lit = lightSource(facts.segments, facts.spans, handed);
-				lit.forEach((s) => {
-					const inside =
-						span !== undefined && span.start <= s.start && s.end <= span.end;
-					expect(s.lit).toBe(inside);
-				});
+				expect(lit.map((s) => s.lit)).toEqual(
+					facts.segments.map((s) => liesInside(s, span)),
+				);
 			}),
 		);
 	});
@@ -104,9 +115,9 @@ describe.skip('lightSource — properties', () => {
 			fc.property(scenarios(), ({ facts, ...handed }) => {
 				const litPath = handed.hovered ?? handed.selected;
 				const lit = lightSource(facts.segments, facts.spans, handed);
-				lit.forEach((s) => {
-					expect(s.exact).toBe(s.lit && s.path === litPath);
-				});
+				expect(lit.map((s) => s.exact)).toEqual(
+					lit.map((s) => s.lit && s.path === litPath),
+				);
 			}),
 		);
 	});
@@ -117,9 +128,8 @@ describe.skip('lightSource — properties', () => {
 				const litPath = handed.hovered ?? handed.selected;
 				fc.pre(ownSpan(facts.spans, litPath) !== undefined);
 				const lit = lightSource(facts.segments, facts.spans, handed);
-				lit
-					.filter((s) => s.path === litPath)
-					.forEach((s) => expect(s.exact).toBe(true));
+				const owned = lit.filter((s) => s.path === litPath);
+				expect(owned.map((s) => s.exact)).toEqual(owned.map(() => true));
 			}),
 		);
 	});
@@ -129,11 +139,9 @@ describe.skip('lightSource — properties', () => {
 			fc.property(scenarios(), ({ facts, ...handed }) => {
 				const span = ownSpan(facts.spans, handed.focus);
 				const lit = lightSource(facts.segments, facts.spans, handed);
-				lit.forEach((s) => {
-					const outside =
-						span !== undefined && !(span.start <= s.start && s.end <= span.end);
-					expect(s.outside).toBe(outside);
-				});
+				expect(lit.map((s) => s.outside)).toEqual(
+					facts.segments.map((s) => liesOutside(s, span)),
+				);
 			}),
 		);
 	});

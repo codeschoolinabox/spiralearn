@@ -28,44 +28,71 @@ const sources = () =>
 			.map((pieces) => pieces.join('')),
 	);
 
+const failingSources = () => sources().filter((source) => !skim(source).ok);
+
+// What a detail line says before its note: `line L, column C:`.
+function placeOf(line: string): string {
+	return line.slice(0, line.indexOf(': ') + 1);
+}
+
+function noteOf(line: string): string {
+	return line.slice(line.indexOf(': ') + 2);
+}
+
+function placesOf(count: number): string {
+	return `${count} ${count === 1 ? 'place' : 'places'}`;
+}
+
 describe.skip('describeFailures — properties', () => {
-	it('a message exactly when something failed, always neutral', () => {
+	it('a message exactly when something failed', () => {
 		fc.assert(
 			fc.property(sources(), (source) => {
 				const { failures } = skim(source);
-				const feedback = describeFailures(failures);
-				expect(feedback === null).toBe(failures.length === 0);
-				if (feedback !== null) expect(feedback.tone).toBe('neutral');
+				expect(describeFailures(failures) === null).toBe(failures.length === 0);
+			}),
+		);
+	});
+
+	it('every message is neutral', () => {
+		fc.assert(
+			fc.property(failingSources(), (source) => {
+				expect(describeFailures(skim(source).failures)?.tone).toBe('neutral');
 			}),
 		);
 	});
 
 	it('one detail line per failure, each naming its line and column', () => {
 		fc.assert(
-			fc.property(sources(), (source) => {
+			fc.property(failingSources(), (source) => {
 				const { failures } = skim(source);
 				const lines = describeFailures(failures)?.detail?.split('\n') ?? [];
-				expect(lines).toHaveLength(failures.length);
-				for (const [index, failure] of failures.entries()) {
-					const { line, column } = failure.span.startPosition;
-					expect(lines[index]).toMatch(
-						new RegExp(`^line ${line}, column ${column + 1}: \\S`, 'u'),
-					);
-				}
+				expect(lines.map((line) => placeOf(line))).toEqual(
+					failures.map(
+						({ span }) =>
+							`line ${span.startPosition.line}, column ${span.startPosition.column + 1}:`,
+					),
+				);
+			}),
+		);
+	});
+
+	it('every detail line carries a note after its place', () => {
+		fc.assert(
+			fc.property(failingSources(), (source) => {
+				const lines =
+					describeFailures(skim(source).failures)?.detail?.split('\n') ?? [];
+				expect(lines.filter((line) => !/^\S/u.test(noteOf(line)))).toEqual([]);
 			}),
 		);
 	});
 
 	it('the message counts the failures', () => {
 		fc.assert(
-			fc.property(sources(), (source) => {
+			fc.property(failingSources(), (source) => {
 				const { failures } = skim(source);
-				const message = describeFailures(failures)?.message ?? '';
-				if (failures.length > 0) {
-					expect(message).toContain(
-						`found a problem in ${failures.length} ${failures.length === 1 ? 'place' : 'places'}.`,
-					);
-				}
+				expect(describeFailures(failures)?.message).toContain(
+					`found a problem in ${placesOf(failures.length)}.`,
+				);
 			}),
 		);
 	});

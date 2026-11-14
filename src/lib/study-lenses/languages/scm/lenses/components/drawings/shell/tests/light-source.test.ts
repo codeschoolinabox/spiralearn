@@ -141,11 +141,9 @@ describe.skip('lightSource', () => {
 				selected: null,
 				focus: '$.0.2',
 			});
-			expect(lit).toHaveLength(SEGMENTS.length);
-			lit.forEach((litSegment, at) => {
-				const { lit: _l, exact: _e, outside: _o, ...rest } = litSegment;
-				expect(rest).toEqual(SEGMENTS[at]);
-			});
+			expect(
+				lit.map(({ lit: _l, exact: _e, outside: _o, ...rest }) => rest),
+			).toEqual(SEGMENTS);
 		});
 
 		it('the whole first form lit: every segment of it lit, only its brackets and spaces exact', () => {

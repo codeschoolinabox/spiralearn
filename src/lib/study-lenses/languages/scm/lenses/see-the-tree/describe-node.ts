@@ -14,7 +14,8 @@ import type Pointing from './types/pointing.js';
  * - no top-level form (an empty source, or only comments and space):
  *   `Nothing to draw: the program is empty`;
  * - otherwise `The whole program: N part` for one and `… N parts` for more,
- *   `N` the number of top-level parts, forms and leaves (`skim.tree.length`), as digits.
+ *   `N` the number of top-level parts, forms and leaves (`skim.tree.length`),
+ *   as digits.
  *
  * Otherwise the line names the lit node, then where it starts:
  *

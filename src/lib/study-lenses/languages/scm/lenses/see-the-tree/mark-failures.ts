@@ -1,3 +1,5 @@
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
+import walkSexps from '../../lib/shapes/walk-sexps.js';
 import type { SkimResult } from '../../lib/skimming/types.js';
 import type Annotation from '../components/drawings/types/annotation.js';
 
@@ -29,7 +31,45 @@ import type Annotation from '../components/drawings/types/annotation.js';
  * only read.
  */
 export default function markFailures(
-	_skim: SkimResult,
+	skim: SkimResult,
 ): ReadonlyArray<Annotation> {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	const parts = spannedParts(skim);
+	const paths = skim.failures
+		.filter((failure) => failure.span.end > failure.span.start)
+		.map((failure) => innermostPartOver(parts, failure.span))
+		.filter((path): path is string => path !== undefined)
+		.filter((path, index, all) => all.indexOf(path) === index);
+	return freezeInPlace(
+		paths.map(
+			(path): Annotation => ({ as: 'wrong', target: { kind: 'at', path } }),
+		),
+	);
+}
+
+type Part = { path: string; depth: number; span: Span };
+type Span = SkimResult['failures'][number]['span'];
+
+// Every sexp that has a span, in `walkSexps`' order.
+function spannedParts(skim: SkimResult): Part[] {
+	const parts: Part[] = [];
+	function collect(_sexp: unknown, path: string, depth: number): void {
+		const span = skim.spans[path];
+		// eslint-disable-next-line functional/immutable-data -- a local list filled by the walk's visitor
+		if (span !== undefined) parts.push({ path, depth, span });
+	}
+	walkSexps(skim.tree, collect);
+	return parts;
+}
+
+// The deepest part whose span holds the failure's; the first of equals.
+function innermostPartOver(
+	parts: readonly Part[],
+	failureSpan: Span,
+): string | undefined {
+	const over = parts.filter(
+		({ span }) =>
+			span.start <= failureSpan.start && failureSpan.end <= span.end,
+	);
+	const deepest = Math.max(...over.map(({ depth }) => depth));
+	return over.find(({ depth }) => depth === deepest)?.path;
 }

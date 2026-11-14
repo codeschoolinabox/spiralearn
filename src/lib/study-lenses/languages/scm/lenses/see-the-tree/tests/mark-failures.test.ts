@@ -18,7 +18,7 @@ const span = (start: number, end: number): SourceSpan => ({
 	endPosition: { line: 1, column: end },
 });
 
-describe.skip('markFailures', () => {
+describe('markFailures', () => {
 	describe('Zero — nothing failed', () => {
 		it('marks nothing for a program read whole', () => {
 			expect(markFailures(skim('(define (square x) (* x x))'))).toEqual([]);

@@ -80,7 +80,7 @@ function innermostParts(result: SkimResult): Set<string> {
 	);
 }
 
-describe.skip('markFailures — properties', () => {
+describe('markFailures — properties', () => {
 	it('every mark is a wrong mark', () => {
 		fc.assert(
 			fc.property(sources(), (source) => {

@@ -24,16 +24,36 @@
  * with an explicit work-stack, not call-stack recursion — freeze depth would
  * otherwise be linear in the graph's longest reference chain (a token stream
  * chained through `next` links tens of thousands of objects) and overflow.
- * Cycles are handled — an already-visited object is skipped. The input
- * reference is returned directly, so identity is preserved
+ * Cycles are handled — an object already met in this call is skipped. The
+ * input reference is returned directly, so identity is preserved
  * (`deepFreezeExcept(obj, s) === obj`).
  *
  * Skipped, never frozen and never walked into:
  * - any object in `except` — foreign objects the caller does not own;
+ * - any object in `record` — what an earlier call froze (below);
  * - functions — returned by identity (they are `typeof 'function'`, not
  *   `'object'`);
  * - `RegExp` instances — engine-stateful: a frozen `/g`/`/y` regex throws on
  *   use because matching writes `lastIndex`.
+ *
+ * `record` rules:
+ * - A call adds to `record` only once its walk ends without throwing, and only
+ *   when `except` is empty; it then adds every object it froze. A call that
+ *   throws, or has a non-empty `except`, adds nothing — but still skips what
+ *   `record` already holds.
+ * - So a recorded object is one whose whole reachable graph was frozen when it
+ *   was recorded, functions and `RegExp`s aside.
+ * - A recorded object, the root included, is returned unread and is not frozen
+ *   by this call. The record is trusted: nothing checks `Object.isFrozen`, and
+ *   an object frozen some other way but not recorded is still walked.
+ * - `record` and `except` are checked before anything reads the object (a
+ *   revoked Proxy throws on `instanceof`).
+ * - Stated limits: a skipped getter or Proxy is not re-read; each call reads
+ *   its graph as it is during that call.
+ * - Without a `record`, each call starts with an empty one of its own.
+ *
+ * `Object.freeze` throws on a non-empty typed array: the call then throws,
+ * leaving part of the graph frozen and `record` unchanged.
  *
  * Never use on caller-provided data — this mutates (freezes) in place.
  *

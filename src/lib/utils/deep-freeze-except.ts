@@ -73,17 +73,23 @@ export default function deepFreezeExcept<T>(
 		return value as Readonly<T>;
 	}
 
+	const seen = new Set<object>();
 	const remaining: object[] = [value as object];
 	while (remaining.length > 0) {
 		const current = remaining.pop();
-		if (current === undefined || except.has(current) || record.has(current)) {
+		if (
+			current === undefined ||
+			except.has(current) ||
+			record.has(current) ||
+			seen.has(current)
+		) {
 			continue;
 		}
 		if (current instanceof RegExp) {
 			continue;
 		}
 
-		record.add(current);
+		seen.add(current);
 		Object.freeze(current);
 
 		const propertyValues: ReadonlyArray<unknown> = Object.values(current);
@@ -91,6 +97,12 @@ export default function deepFreezeExcept<T>(
 			if (propertyValue !== null && typeof propertyValue === 'object') {
 				remaining.push(propertyValue);
 			}
+		}
+	}
+
+	if (except.size === 0) {
+		for (const object of seen) {
+			record.add(object);
 		}
 	}
 

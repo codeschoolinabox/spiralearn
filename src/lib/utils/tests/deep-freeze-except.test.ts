@@ -24,6 +24,14 @@ describe('deepFreezeExcept', () => {
 		});
 	});
 
+	describe('null property values', () => {
+		it('freezes the sibling of a null property', () => {
+			const object = { empty: null, inner: { value: 1 } };
+			deepFreezeExcept(object);
+			expect(Object.isFrozen(object.inner)).toBe(true);
+		});
+	});
+
 	describe('nested structures', () => {
 		it('freezes a nested object', () => {
 			const object = { inner: { value: 1 } };
@@ -154,7 +162,7 @@ describe('deepFreezeExcept', () => {
 		});
 	});
 
-	describe.skip('a shared record', () => {
+	describe('a shared record', () => {
 		it('records the root a completed call froze', () => {
 			const record = new WeakSet<object>();
 			const root = {};

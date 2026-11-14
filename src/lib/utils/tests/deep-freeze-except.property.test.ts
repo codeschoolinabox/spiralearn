@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import deepFreezeExcept from '../deep-freeze-except.js';
 
-describe.skip('deepFreezeExcept — properties', () => {
+describe('deepFreezeExcept — properties', () => {
 	it('returns the same reference for any value', () => {
 		fc.assert(
 			fc.property(fc.anything(), (value) => {

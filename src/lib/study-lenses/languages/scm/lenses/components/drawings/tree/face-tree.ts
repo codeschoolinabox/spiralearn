@@ -101,9 +101,9 @@ const WASH_CAP = 5;
  * every root's path is `$.<i>` at its own index i (no focus), `index` from 0
  * to the root count — in an empty program index 0 only, the ghost then the
  * whole faced tree; `Tree` draws it in place of its "no forms" state
- * (`./DOCS.md` § Structural constraints and the wireframe are amended at
- * Tree's slice). One ghost per position: where several name the same parent
- * and index, the last in `annotations` gives its mark. Its `id` is the
+ * (`./DOCS.md` § Structural constraints, the wireframe § No forms). One
+ * ghost per position: where several name the same parent and index, the
+ * last in `annotations` gives its mark. Its `id` is the
  * parent's id, `~` and the index (`'$.0~1'`, `'$~0'`) — `~` is in no path, so
  * a ghost id never collides with a node's, and `sexpAt` resolves none. Its
  * face: `role` `'ghost'`, `label` `''`, `isHead` false, `arity` null, `wash`

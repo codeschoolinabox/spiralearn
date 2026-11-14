@@ -1,6 +1,22 @@
+import applyPrimitive from '../evaluating/apply-primitive.js';
+import isPrimitiveName from '../evaluating/is-primitive-name.js';
+import quoteDatum from '../evaluating/quote-datum.js';
+import type Heap from '../evaluating/types/heap.js';
+import type PrimitiveName from '../evaluating/types/primitive-name.js';
+
+import substitute from './substitute.js';
+import type FormTerm from './types/form-term.js';
+import type LambdaProcedure from './types/lambda-procedure.js';
 import type MachineState from './types/machine-state.js';
+import type ModelBreakCause from './types/model-break-cause.js';
+import type NameTerm from './types/name-term.js';
+import type QuotationTerm from './types/quotation-term.js';
 import type RedexOutcome from './types/redex-outcome.js';
+import type RewriteRule from './types/rewrite-rule.js';
+import type SubstitutionFailure from './types/substitution-failure.js';
+import type SubstitutionValue from './types/substitution-value.js';
 import type Term from './types/term.js';
+import type ValueTerm from './types/value-term.js';
 
 /**
  * Rewrite one redex by the rule its shape calls for.
@@ -134,8 +150,462 @@ import type Term from './types/term.js';
  * heap is written, by allocation.
  */
 export default function rewriteRedex(
-	_redex: Term,
-	_state: MachineState,
+	redex: Term,
+	state: MachineState,
 ): RedexOutcome {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	if (redex.kind === 'name') return rewriteName(redex, state);
+	if (redex.kind === 'quotation') return rewriteQuotation(redex, state);
+	if (redex.kind === 'value') return defect();
+	return rewriteForm(redex, state);
+}
+
+type Rule = (redex: FormTerm, state: MachineState) => RedexOutcome;
+
+// WHY a Map, not an object: the names are the learner's, and a Map has no
+// prototype keys to answer for `toString`.
+const RULES: ReadonlyMap<string, Rule> = new Map([
+	['lambda', rewriteLambda],
+	['if', rewriteIf],
+	['cond', rewriteCond],
+	['and', rewriteAnd],
+	['or', rewriteOr],
+	['let', rewriteLet],
+	['begin', rewriteBegin],
+]);
+
+const BREAKS: ReadonlyMap<string, ModelBreakCause> = new Map([
+	['set!', 'set!'],
+	['delay', 'delay'],
+	['cons-stream', 'cons-stream'],
+	['define', 'internal-define'],
+]);
+
+// WHY a copy of the list in find-unsupported-form.ts, with `quote` and
+// `else`: importing it would couple the two functions' files; a form headed by
+// one of these is no redex.
+const NO_RULE: ReadonlySet<string> = new Set([
+	'quote',
+	'else',
+	'let*',
+	'letrec',
+	'letrec*',
+	'case',
+	'do',
+	'when',
+	'unless',
+	'quasiquote',
+	'unquote',
+	'unquote-splicing',
+	'define-syntax',
+	'let-syntax',
+	'letrec-syntax',
+	'delay-force',
+	'parameterize',
+	'guard',
+	'case-lambda',
+	'define-record-type',
+	'let-values',
+	'let*-values',
+	'define-values',
+	'cond-expand',
+]);
+
+/** The names that are rules of application, never values. */
+const OPERATOR_ONLY: ReadonlySet<string> = new Set(['apply', 'force']);
+
+const UNSPECIFIED: SubstitutionValue = Object.freeze({ type: 'unspecified' });
+const TRUE: SubstitutionValue = Object.freeze({ type: 'boolean', value: true });
+const FALSE: SubstitutionValue = Object.freeze({
+	type: 'boolean',
+	value: false,
+});
+
+/** What each value that is no procedure is called when someone applies it. */
+const KIND_OF: Readonly<
+	Record<Exclude<SubstitutionValue['type'], 'lambda' | 'primitive'>, string>
+> = {
+	'exact-integer': 'a number',
+	'inexact-real': 'a number',
+	string: 'a string',
+	boolean: 'a boolean',
+	symbol: 'a symbol',
+	pair: 'a list',
+	'empty-list': 'the empty list',
+	unspecified: 'the unspecified value',
+};
+
+function defect(): never {
+	throw new RangeError('rewriteRedex: a redex no program reaches');
+}
+
+function isFalse(value: SubstitutionValue): boolean {
+	return value.type === 'boolean' && !value.value;
+}
+
+/** The value a term holds; a term that is not one is a defect of the caller. */
+function valueIn(term: Term): SubstitutionValue {
+	if (term.kind !== 'value') return defect();
+	return term.value;
+}
+
+/** A value the redex computes, standing as a term at the redex's origin. */
+function made(value: SubstitutionValue, redex: Term): ValueTerm {
+	return Object.freeze({ kind: 'value', value, origin: redex.origin });
+}
+
+/** A new form at the redex's origin. */
+function formOf(redex: FormTerm, items: readonly Term[]): FormTerm {
+	return Object.freeze({
+		kind: 'form',
+		items: Object.freeze(items),
+		origin: redex.origin,
+	});
+}
+
+/** The redex's items but the one at `index`. */
+function without(redex: FormTerm, index: number): FormTerm {
+	return formOf(
+		redex,
+		redex.items.filter((_item, at) => at !== index),
+	);
+}
+
+/** One term as it is, or several as a `begin` of them. */
+function sequence(terms: readonly Term[], redex: FormTerm): Term {
+	const [first, ...others] = terms;
+	if (first === undefined) return defect();
+	if (others.length === 0) return first;
+	const head: Term = Object.freeze({
+		kind: 'name',
+		name: 'begin',
+		origin: null,
+	});
+	return formOf(redex, [head, ...terms]);
+}
+
+function record(
+	entries: readonly (readonly [string, SubstitutionValue])[],
+): Readonly<Record<string, SubstitutionValue>> {
+	return Object.assign(
+		Object.create(null) as Record<string, SubstitutionValue>,
+		Object.fromEntries(entries),
+	);
+}
+
+function rewritten(
+	rule: RewriteRule,
+	after: Term,
+	nextProcedureId: number,
+): RedexOutcome {
+	return Object.freeze({ kind: 'rewrite', rule, after, nextProcedureId });
+}
+
+function broken(cause: ModelBreakCause): RedexOutcome {
+	return Object.freeze({ kind: 'model-break', cause });
+}
+
+function failed(
+	kind: SubstitutionFailure['kind'],
+	message: string,
+	origin: Term['origin'],
+): RedexOutcome {
+	return Object.freeze({
+		kind: 'error',
+		failure: Object.freeze({ kind, message, origin }),
+	});
+}
+
+function resolve(name: string, state: MachineState): SubstitutionValue | null {
+	if (Object.hasOwn(state.globals, name)) return state.globals[name];
+	if (isPrimitiveName(name)) return Object.freeze({ type: 'primitive', name });
+	return null;
+}
+
+function unbound(name: NameTerm): RedexOutcome {
+	const suffix = OPERATOR_ONLY.has(name.name)
+		? ` (the machine knows ${name.name} only as an operator)`
+		: '';
+	return failed(
+		'unbound-name',
+		`Unbound variable: ${name.name}${suffix}`,
+		name.origin,
+	);
+}
+
+function rewriteName(redex: NameTerm, state: MachineState): RedexOutcome {
+	const value = resolve(redex.name, state);
+	if (value === null) return unbound(redex);
+	return rewritten('name', made(value, redex), state.nextProcedureId);
+}
+
+function rewriteQuotation(
+	redex: QuotationTerm,
+	state: MachineState,
+): RedexOutcome {
+	const value = quoteDatum<LambdaProcedure>(redex.datum, state.heap);
+	return rewritten('quote', made(value, redex), state.nextProcedureId);
+}
+
+function rewriteForm(redex: FormTerm, state: MachineState): RedexOutcome {
+	const head = redex.items.at(0);
+	if (head === undefined) return defect();
+	if (head.kind === 'name') {
+		const rule = RULES.get(head.name);
+		if (rule !== undefined) return rule(redex, state);
+		const cause = BREAKS.get(head.name);
+		if (cause !== undefined) return broken(cause);
+		if (NO_RULE.has(head.name)) return defect();
+	}
+	return rewriteCombination(redex, head, state);
+}
+
+function rewriteLambda(redex: FormTerm, state: MachineState): RedexOutcome {
+	if (redex.items.length < 3) return defect();
+	const header = redex.items[1];
+	if (header.kind !== 'form') return defect();
+	const parameters = header.items.map((item) =>
+		item.kind === 'name' ? item.name : defect(),
+	);
+	const [first, ...others] = redex.items.slice(2);
+	// WHY this origin: it is the third item of the top-level `(define name e)`
+	// being run, as to-term.ts gives origins to a list's items.
+	const isDefinitionValue = redex.origin === `$.${state.formIndex}.1.1.0`;
+	const body: LambdaProcedure['body'] = [first, ...others];
+	const procedure: LambdaProcedure = Object.freeze({
+		type: 'lambda',
+		id: state.nextProcedureId,
+		name: isDefinitionValue ? state.defining : null,
+		parameters: Object.freeze(parameters),
+		rest: null,
+		body: Object.freeze(body),
+		origin: redex.origin,
+	});
+	return rewritten('lambda', made(procedure, redex), state.nextProcedureId + 1);
+}
+
+function rewriteIf(redex: FormTerm, state: MachineState): RedexOutcome {
+	const { items } = redex;
+	if (items.length < 3 || items.length > 4) return defect();
+	const test = valueIn(items[1]);
+	const chosen = isFalse(test) ? items.at(3) : items.at(2);
+	return rewritten(
+		'if',
+		chosen ?? made(UNSPECIFIED, redex),
+		state.nextProcedureId,
+	);
+}
+
+function rewriteCond(redex: FormTerm, state: MachineState): RedexOutcome {
+	const clause = redex.items.at(1);
+	if (clause === undefined) {
+		return rewritten('cond', made(UNSPECIFIED, redex), state.nextProcedureId);
+	}
+	if (clause.kind !== 'form') return defect();
+	if (clause.items.length === 0) return defect();
+	const [test, ...body] = clause.items;
+	const isElse = test.kind === 'name' && test.name === 'else';
+	if (!isElse && isFalse(valueIn(test))) {
+		return rewritten('cond', without(redex, 1), state.nextProcedureId);
+	}
+	const taken = body.length === 0 && !isElse ? test : sequence(body, redex);
+	return rewritten('cond', taken, state.nextProcedureId);
+}
+
+function rewriteAnd(redex: FormTerm, state: MachineState): RedexOutcome {
+	return rewriteJunction(redex, state, 'and');
+}
+
+function rewriteOr(redex: FormTerm, state: MachineState): RedexOutcome {
+	return rewriteJunction(redex, state, 'or');
+}
+
+/** `and` stops at a false first operand, `or` at a true one. */
+function rewriteJunction(
+	redex: FormTerm,
+	state: MachineState,
+	rule: 'and' | 'or',
+): RedexOutcome {
+	const first = redex.items.at(1);
+	if (first === undefined) {
+		const unit = made(rule === 'and' ? TRUE : FALSE, redex);
+		return rewritten(rule, unit, state.nextProcedureId);
+	}
+	if (redex.items.length === 2) {
+		return rewritten(rule, first, state.nextProcedureId);
+	}
+	const stops = isFalse(valueIn(first)) === (rule === 'and');
+	return rewritten(
+		rule,
+		stops ? first : without(redex, 1),
+		state.nextProcedureId,
+	);
+}
+
+function rewriteLet(redex: FormTerm, state: MachineState): RedexOutcome {
+	if (redex.items.length < 3) return defect();
+	const list = redex.items[1];
+	if (list.kind !== 'form') return defect();
+	const entries = list.items.map((binding) => bindingEntry(binding));
+	const body = substitute(redex.items.slice(2), record(entries));
+	return rewritten('let', sequence(body, redex), state.nextProcedureId);
+}
+
+/** A binding `(name value)` as the name and the value. */
+function bindingEntry(binding: Term): readonly [string, SubstitutionValue] {
+	if (binding.kind !== 'form' || binding.items.length !== 2) {
+		return defect();
+	}
+	const [name, init] = binding.items;
+	if (name.kind !== 'name') return defect();
+	return [name.name, valueIn(init)];
+}
+
+function rewriteBegin(redex: FormTerm, state: MachineState): RedexOutcome {
+	if (redex.items.length < 2) return defect();
+	const first = redex.items[1];
+	if (redex.items.length === 2) {
+		return rewritten('begin', first, state.nextProcedureId);
+	}
+	valueIn(first);
+	return rewritten('begin', without(redex, 1), state.nextProcedureId);
+}
+
+function rewriteCombination(
+	redex: FormTerm,
+	head: Term,
+	state: MachineState,
+): RedexOutcome {
+	const operands = redex.items.slice(1).map((term) => valueIn(term));
+	if (head.kind === 'value') {
+		return applyValue(redex, head.value, operands, state);
+	}
+	if (head.kind !== 'name') return defect();
+	const operator = resolve(head.name, state);
+	if (operator === null) return rewriteUnbound(redex, head, operands, state);
+	return applyValue(redex, operator, operands, state);
+}
+
+function applyValue(
+	redex: FormTerm,
+	operator: SubstitutionValue,
+	operands: readonly SubstitutionValue[],
+	state: MachineState,
+): RedexOutcome {
+	if (operator.type === 'primitive') {
+		return applyShelf(redex, operator.name, operands, state);
+	}
+	if (operator.type === 'lambda') {
+		return applyLambda(redex, operator, operands, state);
+	}
+	return failed(
+		'not-a-procedure',
+		`Cannot apply ${KIND_OF[operator.type]}: it is not a procedure`,
+		redex.origin,
+	);
+}
+
+/** An unbound operator: `apply` and `force` are rules; any other is an error. */
+function rewriteUnbound(
+	redex: FormTerm,
+	head: NameTerm,
+	operands: readonly SubstitutionValue[],
+	state: MachineState,
+): RedexOutcome {
+	if (head.name === 'force') return broken('force');
+	if (head.name === 'apply') return rewriteApply(redex, operands, state);
+	return unbound(head);
+}
+
+function rewriteApply(
+	redex: FormTerm,
+	operands: readonly SubstitutionValue[],
+	state: MachineState,
+): RedexOutcome {
+	if (operands.length < 2) {
+		return failed(
+			'arity',
+			`apply: given ${plural(operands.length)} but needs at least 2`,
+			redex.origin,
+		);
+	}
+	// WHY the cast: there are two operands or more.
+	const elements = listElements(
+		operands.at(-1) as SubstitutionValue,
+		state.heap,
+	);
+	if (elements === null) {
+		return failed(
+			'wrong-type',
+			'apply: its last argument is not a list',
+			redex.origin,
+		);
+	}
+	const after = formOf(redex, [
+		...redex.items.slice(1, -1),
+		...elements.map((element) => made(element, redex)),
+	]);
+	return rewritten('apply', after, state.nextProcedureId);
+}
+
+/** A proper list's elements read along its cdrs, or `null` for any other value. */
+function listElements(
+	list: SubstitutionValue,
+	heap: Heap<LambdaProcedure>,
+): SubstitutionValue[] | null {
+	const elements: SubstitutionValue[] = [];
+	let rest = list;
+	while (rest.type === 'pair') {
+		// WHY the unchecked index: a pair reference is made by the heap's own allocation, so its cell exists.
+		const cell = heap[rest.id];
+		// eslint-disable-next-line functional/immutable-data -- the local list, filled once per element
+		elements.push(cell.car);
+		rest = cell.cdr;
+	}
+	return rest.type === 'empty-list' ? elements : null;
+}
+
+function applyShelf(
+	redex: FormTerm,
+	name: PrimitiveName,
+	operands: readonly SubstitutionValue[],
+	state: MachineState,
+): RedexOutcome {
+	if (name === 'set-car!' || name === 'set-cdr!') return broken(name);
+	const outcome = applyPrimitive(name, operands, state.heap);
+	if (!outcome.ok) {
+		const { kind, message } = outcome.failure;
+		return failed(kind, message, redex.origin);
+	}
+	return rewritten(
+		'primitive',
+		made(outcome.value, redex),
+		state.nextProcedureId,
+	);
+}
+
+function applyLambda(
+	redex: FormTerm,
+	procedure: LambdaProcedure,
+	operands: readonly SubstitutionValue[],
+	state: MachineState,
+): RedexOutcome {
+	const { parameters, name } = procedure;
+	if (operands.length !== parameters.length) {
+		const label =
+			name === null ? 'an anonymous procedure' : `procedure ${name}`;
+		return failed(
+			'arity',
+			`${label} was given ${plural(operands.length)} but takes ${plural(parameters.length)}`,
+			redex.origin,
+		);
+	}
+	const bindings = record(
+		parameters.map((parameter, at) => [parameter, operands[at]] as const),
+	);
+	const body = substitute(procedure.body, bindings);
+	return rewritten('compound', sequence(body, redex), state.nextProcedureId);
+}
+
+function plural(count: number): string {
+	return `${count} argument${count === 1 ? '' : 's'}`;
 }

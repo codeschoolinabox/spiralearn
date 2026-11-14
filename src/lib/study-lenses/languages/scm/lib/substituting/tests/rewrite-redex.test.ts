@@ -150,7 +150,7 @@ const causeOf = (source: string, overrides: Partial<MachineState> = {}) => {
 const square = lambdaOf('(lambda (x) (* x x))', 7, 'square');
 const plus = valueTerm({ type: 'primitive', name: '+' }, null);
 
-describe.skip('rewriteRedex', () => {
+describe('rewriteRedex', () => {
 	describe('zero — the empty special forms', () => {
 		it('(and) → #t', () => {
 			becomes('(and)', valueTerm(bool(true), null));
@@ -519,6 +519,48 @@ describe.skip('rewriteRedex', () => {
 			expect(failure.message).toMatch(/\b1\b/);
 		});
 
+		it('an anonymous lambda given the wrong number of operands → an arity error, calling it anonymous', () => {
+			const term: Term = {
+				kind: 'form',
+				items: [
+					valueTerm(lambdaOf('(lambda (x) x)', 1), null),
+					valueTerm(ex(1), null),
+					valueTerm(ex(2), null),
+				],
+				origin: '$.0',
+			};
+			const outcome = rewriteRedex(term, stateOf(term));
+			expect(outcome.kind === 'error' && outcome.failure.message).toMatch(
+				/anonymous/,
+			);
+		});
+
+		it('a named lambda given the wrong number of operands → an arity error naming it, with each count in its own words', () => {
+			const failure = failureOf('(square 1 2)', { globals: bind({ square }) });
+			expect(failure.message).toMatch(/square/);
+			expect(failure.message).toMatch(/\b2\b.*\b1\b/);
+			expect(failure.message).toMatch(/\b2 arguments\b/);
+			expect(failure.message).toMatch(/\b1 argument\b(?!s)/);
+		});
+
+		it('an unbound name → the message names it and says no more', () => {
+			const { message } = failureOf('zz');
+			expect(message).toMatch(/\bzz\b/);
+			expect(message).not.toMatch(/operator/);
+		});
+
+		it('an inexact number applied → not-a-procedure, naming a number', () => {
+			const term: Term = {
+				kind: 'form',
+				items: [valueTerm({ type: 'inexact-real', value: 1.5 }, null)],
+				origin: '$.0',
+			};
+			const outcome = rewriteRedex(term, stateOf(term));
+			expect(outcome.kind === 'error' && outcome.failure.message).toContain(
+				'number',
+			);
+		});
+
 		it.each([
 			['(5 1)', 'number'],
 			['("s" 1)', 'string'],
@@ -649,6 +691,21 @@ describe.skip('rewriteRedex', () => {
 			expect(outcome.kind === 'error' && outcome.failure.kind).toBe(kind);
 		});
 
+		it.each([
+			['(apply +)', [plus]],
+			['(apply + 5)', [plus, valueTerm(ex(5), null)]],
+		] as const)('%s → a failure that names apply', (_label, operands) => {
+			const term: Term = {
+				kind: 'form',
+				items: [{ kind: 'name', name: 'apply', origin: null }, ...operands],
+				origin: '$.0',
+			};
+			const outcome = rewriteRedex(term, stateOf(term));
+			expect(outcome.kind === 'error' && outcome.failure.message).toMatch(
+				/^apply:/,
+			);
+		});
+
 		it.each(['apply', 'force'])(
 			'%s standing as an operand is unbound, the message saying it is known only as an operator',
 			(name) => {
@@ -760,6 +817,118 @@ describe.skip('rewriteRedex', () => {
 				origin: null,
 			};
 			expect(() => rewriteRedex(redex, stateOf(redex))).toThrow(RangeError);
+		});
+
+		describe('a special form too short or misshapen for its rule', () => {
+			const name = (text: string): Term => ({
+				kind: 'name',
+				name: text,
+				origin: null,
+			});
+			const list = (...items: Term[]): Term => ({
+				kind: 'form',
+				items,
+				origin: null,
+			});
+			const one = valueTerm(ex(1), null);
+
+			it.each([
+				['(lambda): no items after the head', list(name('lambda'))],
+				['(let): no items after the head', list(name('let'))],
+				['(if #t 1 2 3): too many items', list(name('if'), one, one, one, one)],
+				['(begin): no forms', list(name('begin'))],
+			])('%s → RangeError', (_label, redex) => {
+				expect(() => rewriteRedex(redex, stateOf(redex))).toThrow(RangeError);
+			});
+
+			it.each([
+				'let*',
+				'letrec',
+				'letrec*',
+				'case',
+				'do',
+				'when',
+				'unless',
+				'quasiquote',
+				'unquote',
+				'unquote-splicing',
+				'define-syntax',
+				'let-syntax',
+				'letrec-syntax',
+				'delay-force',
+				'parameterize',
+				'guard',
+				'case-lambda',
+				'define-record-type',
+				'let-values',
+				'let*-values',
+				'define-values',
+				'cond-expand',
+			])(
+				'a form headed by %s, a keyword with no rule → RangeError',
+				(keyword) => {
+					const redex = list(name(keyword), one);
+					expect(() => rewriteRedex(redex, stateOf(redex))).toThrow(RangeError);
+				},
+			);
+
+			it('the error says it is a redex no program reaches', () => {
+				const redex = valueTerm(ex(1), null);
+				expect(() => rewriteRedex(redex, stateOf(redex))).toThrow(
+					/no program reaches/,
+				);
+			});
+
+			it.each([
+				['(lambda 1 1): no parameter list', list(name('lambda'), one, one)],
+				[
+					'(lambda (1) 1): a parameter that is no name',
+					list(name('lambda'), list(one), one),
+				],
+				['(lambda (x)): no body', list(name('lambda'), list(name('x')))],
+				['(cond 1): a clause that is no form', list(name('cond'), one)],
+				['(cond ()): an empty clause', list(name('cond'), list())],
+				[
+					'(cond (else)): an else clause with no expression',
+					list(name('cond'), list(name('else'))),
+				],
+				[
+					'(cond (x 1)): a test that is neither a value nor else',
+					list(name('cond'), list(name('x'), one)),
+				],
+				['(let 1 1): no binding list', list(name('let'), one, one)],
+				[
+					'(let ((x 1))): no body',
+					list(name('let'), list(list(name('x'), one))),
+				],
+				[
+					'(let (1) 1): a binding that is no form',
+					list(name('let'), list(one), one),
+				],
+				[
+					'(let ((x)) 1): a binding of one item',
+					list(name('let'), list(list(name('x'))), one),
+				],
+				[
+					'(let ((x 1 2)) 1): a binding of three items',
+					list(name('let'), list(list(name('x'), one, one)), one),
+				],
+				[
+					'(let ((1 1)) 1): a binding that names nothing',
+					list(name('let'), list(list(one, one)), one),
+				],
+				[
+					'(let ((x y)) 1): an initial value not yet a value',
+					list(name('let'), list(list(name('x'), name('y'))), one),
+				],
+				['((f) 1): an operator that is a form', list(list(name('f')), one)],
+				[
+					"('f 1): an operator that is a quotation",
+					list({ kind: 'quotation', datum: null, origin: null }, one),
+				],
+			])('%s → RangeError', (_label, redex) => {
+				expect(() => rewriteRedex(redex, stateOf(redex))).toThrow(RangeError);
+			});
 		});
 
 		it('a combination with an operand not yet a value → RangeError', () => {

@@ -109,7 +109,7 @@ const snapshot = (value: unknown): string =>
 		typeof field === 'bigint' ? `${field}n` : field,
 	);
 
-describe.skip('rewriteRedex — properties', () => {
+describe('rewriteRedex — properties', () => {
 	it('a lambda takes the next procedure id, and only a lambda moves it on', () => {
 		fc.assert(
 			fc.property(redexSource, fc.nat(1000), (source, id) => {

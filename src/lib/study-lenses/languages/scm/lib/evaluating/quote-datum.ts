@@ -37,7 +37,8 @@ import type Value from './types/value.js';
  * - Every call allocates: two calls on one datum make two structures, never
  *   sharing a cell.
  * - The datum is read as it is: neither changed nor frozen by the walk.
- * - Every value it returns or puts in a cell is frozen; the cells are not.
+ * - Every value it returns or puts in a cell is frozen, and so is every cell
+ *   ([`allocate-pair.ts`](./allocate-pair.ts)).
  *
  * Every datum the reader produces is quoted: there is no failure. A datum
  * shape the reader does not produce is a defect, and throws.

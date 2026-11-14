@@ -36,8 +36,9 @@ flowchart LR
 - A learner's error — the wrong number of arguments, the wrong type, a division
   by zero, an exact rational — is a failure returned as data. A throw from this
   shelf is a defect of the shelf.
-- The heap is the one mutable thing: allocation appends, `set-car!` and
-  `set-cdr!` write a cell, and nothing else does. A value never changes.
+- The heap array is the one mutable thing: allocation appends a frozen cell,
+  `set-car!` and `set-cdr!` put a new frozen cell at a pair's id, and nothing
+  else writes it. A value and a cell never change.
 - No walk recurses on the depth of a datum or a value: a list of ten thousand
   elements is quoted and written without growing the JavaScript stack.
 - No code here knows any machine: a compound procedure reaches the printer only

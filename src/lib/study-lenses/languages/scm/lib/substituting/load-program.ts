@@ -15,7 +15,8 @@ import type SubstitutionValue from './types/substitution-value.js';
  * - `globals` is a new, empty record with a `null` prototype, so no inherited
  *   name such as `toString` reads as bound; frozen.
  * - `heap` is a new, empty array — the run's own, appended to as it allocates,
- *   so never frozen.
+ *   so never frozen: the one mutable store ([`README.md`](./README.md)
+ *   § Stated limits).
  * - `nextProcedureId` is `0`.
  * - The state object itself is frozen; two loads of one program share no
  *   heap and no globals.

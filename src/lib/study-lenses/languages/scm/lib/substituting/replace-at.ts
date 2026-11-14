@@ -15,7 +15,8 @@ import type Term from './types/term.js';
  *   the path, which is replaced by the next level's result — and every term
  *   off the path is the same object as before. The expression passed in is
  *   not changed. Each rebuilt form and its items array are frozen; the
- *   replacement and the terms off the path are shared as given, never frozen.
+ *   replacement and the terms off the path are shared as given, never frozen
+ *   again, so the result is deep-frozen when they are.
  * - **A path that does not lead to a sub-term** — an index that is not an
  *   integer in `0 … items.length - 1`, or a step into a term that is not a
  *   form — is a defect of the caller, never a learner's error: a `RangeError`

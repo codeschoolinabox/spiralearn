@@ -34,7 +34,7 @@ function spansRoute(source: string): CrossingRoute & { by: 'spans' } {
 	};
 }
 
-describe.skip('crossByRoute', () => {
+describe('crossByRoute', () => {
 	describe('zero', () => {
 		it('an empty tree has no node: the same route declines absent', () => {
 			expect(crossByRoute('$.0', { by: 'same', tree: [] }, 'cons')).toEqual({
@@ -287,6 +287,24 @@ describe.skip('crossByRoute', () => {
 				});
 			},
 		);
+	});
+
+	describe('boundaries: the minted form, ends and wide indexes', () => {
+		const WIDE: SexpSequence = Array.from({ length: 12 }, () => 'a');
+
+		it('a two-digit index is minted: a path to the eleventh member crosses', () => {
+			expect(crossByRoute('$.10', { by: 'same', tree: WIDE }, 'cons')).toEqual({
+				kind: 'crossed',
+				path: '$.10',
+			});
+		});
+
+		it('a path with a prefix before `$` is not minted: absent though `sexpAt` reads it', () => {
+			expect(crossByRoute('x$.0', SAME, 'elements')).toEqual({
+				kind: 'declined',
+				reason: 'absent',
+			});
+		});
 	});
 
 	describe('interfaces', () => {

@@ -1,6 +1,16 @@
+import freezeInPlace from '../../../../../../lib/utils/freeze-in-place.js';
+import crossPath from '../../../../lib/shapes/cross-path.js';
+import sexpAt from '../../../../lib/shapes/sexp-at.js';
+import structuralToCons from '../../../../lib/shapes/structural-to-cons.js';
+import structuralToElements from '../../../../lib/shapes/structural-to-elements.js';
 import type Crossing from '../../../../lib/shapes/types/crossing.js';
+import type DeclineReason from '../../../../lib/shapes/types/decline-reason.js';
 import type Shape from '../../../../lib/shapes/types/shape.js';
-import type { SexpPath } from '../../../../lib/skimming/types.js';
+import type {
+	ConsPath,
+	SexpPath,
+	SexpSequence,
+} from '../../../../lib/skimming/types.js';
 
 import type CrossingRoute from './types/crossing-route.js';
 
@@ -54,9 +64,49 @@ import type CrossingRoute from './types/crossing-route.js';
  * record, frozen with `freezeInPlace`; under `'spans'` it is `crossPath`'s own.
  */
 export default function crossByRoute(
-	_path: SexpPath,
-	_route: CrossingRoute,
-	_toward: Shape,
+	path: SexpPath,
+	route: CrossingRoute,
+	toward: Shape,
 ): Crossing {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	if (route.by === 'same') {
+		return isPresent(route.tree, path) ? crossed(path) : declined('absent');
+	}
+	if (route.by === 'spans') {
+		return toward === 'cons'
+			? crossPath(path, route.elements, route.cons)
+			: crossPath(path, route.cons, route.elements);
+	}
+	return toward === 'cons'
+		? structureDown(path, route.elements)
+		: structureUp(path, route.cons);
+}
+
+function structureDown(path: SexpPath, elements: SexpSequence): Crossing {
+	if (!isPresent(elements, path)) return declined('absent');
+	return crossed(structuralToCons(path));
+}
+
+function structureUp(path: SexpPath, cons: SexpSequence): Crossing {
+	if (!isPresent(cons, path)) return declined('absent');
+	// The one cast: the on-screen path is a plain `SexpPath` over the cons tree
+	// re-shaped in element terms.
+	const element = structuralToElements(path as ConsPath);
+	return element === null ? declined('unwritten') : crossed(element);
+}
+
+// Present: a path `walkSexps` mints, and a sexp there.
+function isPresent(tree: SexpSequence, path: SexpPath): boolean {
+	return isMintedPath(path) && sexpAt(tree, path) !== undefined;
+}
+
+function isMintedPath(path: string): boolean {
+	return /^\$(\.(0|[1-9]\d*))+$/.test(path);
+}
+
+function crossed(path: SexpPath): Crossing {
+	return freezeInPlace({ kind: 'crossed', path });
+}
+
+function declined(reason: DeclineReason): Crossing {
+	return freezeInPlace({ kind: 'declined', reason });
 }

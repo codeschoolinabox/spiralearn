@@ -91,7 +91,7 @@ function crossedUp(
 
 const SHAPES = ['elements', 'cons'] as const;
 
-describe.skip('crossByRoute — properties', () => {
+describe('crossByRoute — properties', () => {
 	it('the same route crosses every path of the tree to itself, either way', () => {
 		fc.assert(
 			fc.property(trees(), fc.constantFrom(...SHAPES), (tree, toward) => {

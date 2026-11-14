@@ -82,11 +82,11 @@ honouring it would be a tell.
 ⚠ **Measured caveat on the cons shape:** a cons tree is far deeper. `(1 2 3)`
 goes from depth 1 to depth 3, and the picture grows one row per level, so cons
 drawings are tall and thin where element drawings are short and wide. The depth
-cap is 5, so the box wash stops carrying information sooner under cons.
-**Deliberately not tuned per shape** — raising the cap for one would make the
-two pictures differ in the _drawing_ as well as in the _data_, which is exactly
-the comparison the toggle exists to make clean. `focus` is the answer to the
-height.
+wash is capped ([`face-tree.ts`](./face-tree.ts) states the cap), so the box
+wash stops carrying information sooner under cons. **Deliberately not tuned per
+shape** — raising the cap for one would make the two pictures differ in the
+_drawing_ as well as in the _data_, which is exactly the comparison the toggle
+exists to make clean. `focus` is the answer to the height.
 
 ## Navigation
 

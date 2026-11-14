@@ -1,3 +1,9 @@
+import type DeclineReason from '../../../../lib/shapes/types/decline-reason.js';
+import type { SexpPath } from '../../../../lib/skimming/types.js';
+import type Annotation from '../types/annotation.js';
+
+import crossByRoute from './cross-by-route.js';
+import type Announcement from './types/announcement.js';
 import type CrossingRoute from './types/crossing-route.js';
 import type HandedPaths from './types/handed-paths.js';
 import type ShapeChange from './types/shape-change.js';
@@ -58,8 +64,106 @@ import type ShapeChange from './types/shape-change.js';
  * frozen here.
  */
 export default function crossShape(
-	_handed: HandedPaths,
-	_route: CrossingRoute,
+	handed: HandedPaths,
+	route: CrossingRoute,
 ): ShapeChange {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	const hovered = crossPointer(handed.hovered, route);
+	const selection = crossPointer(handed.selected, route);
+	const focus = crossPointer(handed.focus, route);
+	const annotations = handed.annotations.map((annotation) =>
+		crossAnnotation(annotation, route),
+	);
+	const kept = annotations.flatMap((one) => (one.kept ? [one.kept] : []));
+	const announcements = [
+		announceDeclined('selection', selection.declined),
+		announceDeclined('focus', focus.declined),
+		...annotations.map((one) => one.announcement),
+	].filter((one) => one !== null);
+	return Object.freeze({
+		handed: Object.freeze({
+			hovered: hovered.path,
+			selected: selection.path,
+			focus: focus.path,
+			annotations: Object.freeze(kept),
+		}),
+		announcements: Object.freeze(announcements),
+	});
+}
+
+// `declined` is the handed path and the reason it did not cross; `null` for a
+// path that crossed, and for none handed down.
+type Pointer = {
+	readonly path: SexpPath | null;
+	readonly declined: {
+		readonly from: SexpPath;
+		readonly reason: DeclineReason;
+	} | null;
+};
+
+type CrossedAnnotation = {
+	readonly kept: Annotation | null;
+	readonly announcement: Announcement | null;
+};
+
+function crossPointer(path: SexpPath | null, route: CrossingRoute): Pointer {
+	if (path === null) return { path: null, declined: null };
+	const crossing = crossByRoute(path, route, 'cons');
+	return crossing.kind === 'crossed'
+		? { path: crossing.path, declined: null }
+		: { path: null, declined: { from: path, reason: crossing.reason } };
+}
+
+function announceDeclined(
+	carries: 'selection' | 'focus',
+	declined: Pointer['declined'],
+): Announcement | null {
+	if (declined === null) return null;
+	return Object.freeze({
+		carries,
+		path: declined.from,
+		reason: declined.reason,
+	});
+}
+
+function crossAnnotation(
+	annotation: Annotation,
+	route: CrossingRoute,
+): CrossedAnnotation {
+	const { target } = annotation;
+	if (target.kind === 'before') {
+		// A ghost: kept as it is in the elements shape, dropped under cons.
+		return route.by === 'same'
+			? { kept: annotation, announcement: null }
+			: {
+					kept: null,
+					announcement: Object.freeze({
+						carries: 'annotation',
+						annotation,
+						reason: 'ghost-under-cons',
+					}),
+				};
+	}
+	const crossing = crossByRoute(target.path, route, 'cons');
+	if (crossing.kind === 'declined') {
+		return {
+			kept: null,
+			announcement: Object.freeze({
+				carries: 'annotation',
+				annotation,
+				reason: crossing.reason,
+			}),
+		};
+	}
+	return {
+		kept:
+			route.by === 'same' ? annotation : atPath(annotation.as, crossing.path),
+		announcement: null,
+	};
+}
+
+function atPath(as: Annotation['as'], path: SexpPath): Annotation {
+	return Object.freeze({
+		as,
+		target: Object.freeze({ kind: 'at', path }),
+	});
 }

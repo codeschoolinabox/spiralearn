@@ -153,7 +153,7 @@ function atPaths(annotations: ReadonlyArray<Annotation>): SexpPath[] {
 	);
 }
 
-describe.skip('crossShape — properties', () => {
+describe('crossShape — properties', () => {
 	it('never throws, whatever it is handed', () => {
 		fc.assert(
 			fc.property(cases(), ({ handed, route }) => {

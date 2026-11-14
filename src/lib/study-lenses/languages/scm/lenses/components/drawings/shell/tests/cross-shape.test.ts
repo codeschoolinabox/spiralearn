@@ -51,7 +51,7 @@ function handed(paths: Partial<HandedPaths>): HandedPaths {
 	};
 }
 
-describe.skip('crossShape', () => {
+describe('crossShape', () => {
 	describe('zero: nothing handed down', () => {
 		it.each([
 			['same', same],

@@ -1,8 +1,10 @@
+import React, { useId } from 'react';
 import type { ReactElement } from 'react';
 
 import type Shape from '../../../../lib/shapes/types/shape.js';
 import type Drawing from '../types/drawing.js';
 
+import offerDrawings from './offer-drawings.js';
 import type LensNeeds from './types/lens-needs.js';
 
 type DrawingPickerProperties = {
@@ -70,8 +72,80 @@ type DrawingPickerProperties = {
  *
  * @remarks No Stryker: UI component.
  */
-export default function DrawingPicker(
-	_properties: DrawingPickerProperties,
-): ReactElement {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+export default function DrawingPicker({
+	drawings,
+	needs,
+	hasSource,
+	shape,
+	drawingId,
+	onShape,
+	onDrawing,
+}: DrawingPickerProperties): ReactElement {
+	const baseId = useId();
+	const shapeLabelId = `${baseId}-shape`;
+	const drawingLabelId = `${baseId}-drawing`;
+	const saysId = `${baseId}-says`;
+	const offers = offerDrawings(drawings, shape, needs, hasSource);
+	const reason = whyShorter(drawings, needs, hasSource);
+
+	return (
+		<div className="drawing-picker">
+			<div className="picker-row">
+				<span id={shapeLabelId}>shape</span>
+				<div role="group" aria-labelledby={shapeLabelId}>
+					{needs.shapes.map((option) => (
+						<button
+							key={option}
+							type="button"
+							aria-pressed={option === shape}
+							onClick={() => onShape(option)}
+						>
+							{option}
+						</button>
+					))}
+				</div>
+			</div>
+			<div className="picker-row">
+				<span id={drawingLabelId}>drawing</span>
+				<div
+					role="group"
+					aria-labelledby={drawingLabelId}
+					aria-describedby={reason === null ? undefined : saysId}
+				>
+					{offers.map((offer) => (
+						<button
+							key={offer.drawing.id}
+							type="button"
+							aria-pressed={offer.drawing.id === drawingId}
+							disabled={!offer.enabled}
+							onClick={() => onDrawing(offer.drawing.id)}
+						>
+							{offer.drawing.label}
+						</button>
+					))}
+				</div>
+				{reason === null ? null : (
+					<p className="picker-says" id={saysId}>
+						{reason}
+					</p>
+				)}
+			</div>
+		</div>
+	);
+}
+
+function whyShorter(
+	drawings: ReadonlyArray<Drawing>,
+	needs: LensNeeds,
+	hasSource: boolean,
+): string | null {
+	const losesSomeDrawing =
+		drawings.some((drawing) => drawing.draws.needsSource) &&
+		!(needs.sourceShown && hasSource);
+	if (!losesSomeDrawing) {
+		return null;
+	}
+	return needs.sourceShown
+		? 'this tree was not typed, so the drawings made over the text are not offered'
+		: 'this exercise hides the source, so the drawings made over the text are not offered';
 }

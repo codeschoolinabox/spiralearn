@@ -98,7 +98,7 @@ function disabled(name: string): string[] {
 		.map((button) => button.textContent);
 }
 
-describe.skip('DrawingPicker', () => {
+describe('DrawingPicker', () => {
 	describe('zero', () => {
 		it('no drawings: the drawing group is empty', () => {
 			mount({ drawings: [] });

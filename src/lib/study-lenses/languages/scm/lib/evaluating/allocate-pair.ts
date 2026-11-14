@@ -21,8 +21,10 @@ import type Value from './types/value.js';
  *   values passed in are not touched.
  * - Every call allocates: two calls with equal arguments make two pairs, never
  *   `eq?` to each other.
- * - The ref returned is frozen; the cell is not, since `set-car!` and
- *   `set-cdr!` write it, and neither is the heap nor `car` and `cdr`.
+ * - The ref returned and the cell are frozen; the heap is not, and `car` and
+ *   `cdr` are shared as given, never frozen again. `set-car!` and `set-cdr!`
+ *   never write a cell: they put a new one at its id
+ *   ([`apply-primitive.ts`](./apply-primitive.ts)).
  */
 export default function allocatePair<TProcedure>(
 	heap: Heap<TProcedure>,

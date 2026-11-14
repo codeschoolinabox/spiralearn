@@ -116,9 +116,11 @@ import type ValueTerm from './types/value-term.js';
  * list of ten thousand items, is converted without growing the JavaScript
  * stack.
  *
- * What it returns is frozen one level deep: the answer, every term it builds,
- * each form's items, a value term's value and a failure; the datum given is
- * never frozen.
+ * What it builds is frozen as it is built: the answer, every term, each form's
+ * items, a value term's value and a failure; the datum given is never frozen,
+ * and a quotation holds it as it is — so the answer is deep-frozen when the
+ * datum is, as the reader's always are ([`README.md`](./README.md) § Stated
+ * limits).
  */
 export default function toTerm(
 	datum: Datum,

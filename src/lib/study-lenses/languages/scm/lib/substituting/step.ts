@@ -84,7 +84,9 @@ import type ValueTerm from './types/value-term.js';
  * the heap is the same array in every state of a run and only appended to,
  * when a quotation or a primitive allocates. What a step builds — the outcome,
  * the rewrite, the next state, a globals record, a lambda and its parameter
- * and body arrays — is frozen one level deep; what it was given is shared, never frozen.
+ * and body arrays — is frozen as it is built; what it was given is shared,
+ * never frozen again, so the outcome is deep-frozen when `state` is, but for
+ * the heap array ([`README.md`](./README.md) § Stated limits).
  * The walk to the redex keeps no JavaScript stack: an expression ten thousand
  * forms deep is stepped like one three deep.
  */

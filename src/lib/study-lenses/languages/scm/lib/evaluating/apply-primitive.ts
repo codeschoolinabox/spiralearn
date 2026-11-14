@@ -132,15 +132,19 @@ type Order = -1 | 0 | 1 | null;
  * allocation.
  *
  * **Mutation** — `set-car!`, `set-cdr!` (two): the first a pair, else
- * `wrong-type`; the cell's car or cdr is written with the second argument, and
- * the value is the unspecified value.
+ * `wrong-type`; the pair's cell is replaced, at its id, by a new frozen cell
+ * holding the second argument as its car or cdr and the other slot as it was —
+ * the old cell is not changed — and the value is the unspecified value. Every
+ * reference to the pair names it by id, so each sees the write.
  *
  * **The heap.** Only `cons` and `list` allocate, and only `set-car!` and
- * `set-cdr!` write a cell; no other primitive touches the heap, and a failure
+ * `set-cdr!` replace a cell; no other primitive touches the heap, and a failure
  * leaves it as it was. No argument value is changed.
  *
- * The outcome, its failure and every value it builds are frozen; a value it
- * was handed or read from a cell is returned as it is.
+ * The outcome, its failure and every value and cell it builds are frozen; a
+ * value it was handed or read from a cell is returned as it is, so the outcome
+ * is deep-frozen when its operands are ([`README.md`](./README.md) § Stated
+ * limits).
  */
 export default function applyPrimitive<TProcedure>(
 	name: PrimitiveName,

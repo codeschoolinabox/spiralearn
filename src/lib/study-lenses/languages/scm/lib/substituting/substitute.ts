@@ -55,8 +55,10 @@ import type Term from './types/term.js';
  * object; a form in which something is is a new form with the same `origin`,
  * its unchanged items the same objects. The terms given are never changed.
  *
- * The new terms and arrays it builds are frozen (shallowly: the terms and
- * values given are shared, never frozen). The walk keeps its own stack: a body
+ * The new terms and arrays it builds are frozen as they are built; the terms
+ * and values given are shared, never frozen again, so the result is
+ * deep-frozen when they are ([`README.md`](./README.md) § Stated limits). The
+ * walk keeps its own stack: a body
  * nested ten thousand forms deep is substituted without growing the JavaScript
  * stack.
  */

@@ -100,13 +100,28 @@ description is the machine's.
 - MIT folds a symbol to lower case under `--eval` (`'Foo` is written `foo`); the
   printer writes the reader's text. No corpus program quotes a mixed-case
   symbol.
-- What a function here builds is frozen one level deep — a value (a pair
-  reference too), a primitive's outcome and its failure — and what it was handed
-  is shared as it is, never frozen or copied, so a value keeps its identity and
-  `eq?` on it is unchanged. The heap and its cells are never frozen: they are a
-  run's one mutable thing. The package's default is a deep freeze, which would
-  freeze what a caller handed in or, cloning it first as it does for data a
-  function does not own, break its identity.
+- What a function here returns is deep-frozen whenever what it was handed is —
+  and every value the shelf makes is. A function freezes each object it builds
+  into what it returns — a value, a pair reference, a heap cell, a primitive's
+  outcome and its failure — one level, as it builds it, and all it embeds is one
+  of those or a value it was handed. So nothing is walked to freeze a result, at
+  any depth, and a handed value is shared as itself, never frozen again or
+  copied: it keeps its identity, and `eq?` on it is unchanged. The package
+  clones an object a caller owns before freezing it (`cloneAndFreeze`), which
+  would break that identity, so it is not used here; nor is its recursive
+  `freezeInPlace`, which recurses on a value's depth and walks again what is
+  already frozen. A machine's own procedure value is opaque to the shelf: it is
+  as frozen as that machine makes it. A value a caller builds by hand is the
+  caller's: no function freezes it.
+- The run's heap array is the one mutable thing. A pair is allocated by
+  appending a frozen cell, and `set-car!` and `set-cdr!` put a new frozen cell
+  at the pair's id; a value names a pair only by its id, so a write is seen
+  through every reference to the pair, and what goes in with `cons` comes out of
+  `car` as the same object.
+- The module's lookup tables are frozen. Its `Set` constants are not — a frozen
+  `Set` can still change — though the package's conventions (§ 13) keep a `Set`
+  to data used and discarded in one pass: they live as long as the module, but
+  no function returns one or lets a caller reach it.
 
 ## Glossary
 

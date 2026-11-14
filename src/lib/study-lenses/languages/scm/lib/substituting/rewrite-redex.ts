@@ -144,10 +144,11 @@ import type ValueTerm from './types/value-term.js';
  * `RangeError` is thrown. `to-term.ts` refuses each shape a program could
  * write, find-redex never names the last, and no rule above makes one.
  *
- * What it builds is frozen one level deep — the outcome, each term and
+ * What it builds is frozen as it is built — the outcome, each term and
  * items array, the lambda and its parameter and body arrays, a failure; the
- * terms, values and state it was given are shared, never frozen, and only the
- * heap is written, by allocation.
+ * terms, values and state it was given are shared, never frozen again, so the
+ * outcome is deep-frozen when they are ([`README.md`](./README.md) § Stated
+ * limits); only the heap is written, by allocation.
  */
 export default function rewriteRedex(
 	redex: Term,

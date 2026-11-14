@@ -1,6 +1,6 @@
 import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
 import walkSexps from '../../lib/shapes/walk-sexps.js';
-import type { SkimResult } from '../../lib/skimming/types.js';
+import type { Sexp, SexpPath, SkimResult } from '../../lib/skimming/types.js';
 import type Annotation from '../components/drawings/types/annotation.js';
 
 /**
@@ -46,13 +46,13 @@ export default function markFailures(
 	);
 }
 
-type Part = { path: string; depth: number; span: Span };
+type Part = { path: SexpPath; depth: number; span: Span };
 type Span = SkimResult['failures'][number]['span'];
 
 // Every sexp that has a span, in `walkSexps`' order.
 function spannedParts(skim: SkimResult): Part[] {
 	const parts: Part[] = [];
-	function collect(_sexp: unknown, path: string, depth: number): void {
+	function collect(_sexp: Sexp, path: SexpPath, depth: number): void {
 		const span = skim.spans[path];
 		// eslint-disable-next-line functional/immutable-data -- a local list filled by the walk's visitor
 		if (span !== undefined) parts.push({ path, depth, span });

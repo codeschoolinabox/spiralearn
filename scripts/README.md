@@ -2147,10 +2147,10 @@ among them.
   with two different maps (measured on `lib/worktree/judge-remove-facts.mjs`:
   124 lines and 15 branches became 129 and 16).
 - Each node child writes a dump of every script it ran, node's own among them:
-  the 45 children of `tests/remove-worktree.test.ts` wrote 7.3 MB (measured
-  2026-11-13), and a child that loads more modules writes more. A whole-project
-  coverage run keeps them on disk until vitest deletes its temporary folder;
-  none was measured.
+  the 45 children of `remove-worktree.mjs`'s process tests wrote 7.3 MB
+  (measured 2026-11-13, when those tests were one file), and a child that loads
+  more modules writes more. A whole-project coverage run keeps them on disk
+  until vitest deletes its temporary folder; none was measured.
 - It reaches into the provider file of `@vitest/coverage-v8`'s dist folder,
   which the package exports but does not document; the package's exact peer pin
   on vitest 2.1.9 holds the two together, and an upgrade of either is

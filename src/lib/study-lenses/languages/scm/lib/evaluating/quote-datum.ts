@@ -36,7 +36,8 @@ import type Value from './types/value.js';
  *   the order a walk from the car finishes them.
  * - Every call allocates: two calls on one datum make two structures, never
  *   sharing a cell.
- * - The datum is not changed.
+ * - The datum is read as it is: neither changed nor frozen by the walk.
+ * - Every value it returns or puts in a cell is frozen; the cells are not.
  *
  * Every datum the reader produces is quoted: there is no failure. A datum
  * shape the reader does not produce is a defect, and throws.
@@ -77,10 +78,16 @@ const COMBINE = Symbol('combine');
 const MALFORMED = 'quoteDatum: a datum shape the reader does not produce';
 
 function quoteLeaf<TProcedure>(leaf: Atom | null): Value<TProcedure> {
-	if (leaf === null) return { type: 'empty-list' };
+	if (leaf === null) return Object.freeze({ type: 'empty-list' });
 	if (leaf.k === 'integer' || leaf.k === 'decimal') return parseNumber(leaf);
-	if (leaf.k === 'string') return { type: 'string', value: leaf.l };
-	if (leaf.k === 'boolean') return { type: 'boolean', value: leaf.l === '#t' };
-	if (leaf.k === 'symbol') return { type: 'symbol', name: leaf.l };
+	if (leaf.k === 'string') {
+		return Object.freeze({ type: 'string', value: leaf.l });
+	}
+	if (leaf.k === 'boolean') {
+		return Object.freeze({ type: 'boolean', value: leaf.l === '#t' });
+	}
+	if (leaf.k === 'symbol') {
+		return Object.freeze({ type: 'symbol', name: leaf.l });
+	}
 	throw new Error(MALFORMED);
 }

@@ -122,4 +122,19 @@ describe('parseNumber', () => {
 			expect(() => parseNumber({ k: kind, l: lexeme })).toThrow(kind);
 		});
 	});
+
+	describe('interface — what it returns', () => {
+		it.each([
+			['integer', '42'],
+			['decimal', '4.5'],
+		] as const)('a %s atom → a frozen value', (kind, lexeme) => {
+			expect(Object.isFrozen(parseNumber({ k: kind, l: lexeme }))).toBe(true);
+		});
+
+		it('the atom given is not frozen by the call', () => {
+			const atom = { k: 'integer', l: '1' } as const;
+			parseNumber(atom);
+			expect(Object.isFrozen(atom)).toBe(false);
+		});
+	});
 });

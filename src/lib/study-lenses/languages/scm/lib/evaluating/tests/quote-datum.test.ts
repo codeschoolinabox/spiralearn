@@ -238,6 +238,31 @@ describe('quoteDatum', () => {
 			quoteDatum(datum, []);
 			expect(datum).toStrictEqual(before);
 		});
+
+		it.each(['()', '42', '4.5', '"s"', '#t', 'x'])(
+			'%s → a frozen value',
+			(source) => {
+				expect(Object.isFrozen(quoteDatum(datumOf(source), []))).toBe(true);
+			},
+		);
+
+		it('a list → its ref and every element frozen, its cells not', () => {
+			const heap: Heap = [];
+			const list = quoteDatum(datumOf('(1 "s" (x) #f)'), heap);
+			expect(Object.isFrozen(list)).toBe(true);
+			const elements = elementsOf(list, heap);
+			expect(elements.every((element) => Object.isFrozen(element))).toBe(true);
+			expect(heap.some((cell) => Object.isFrozen(cell))).toBe(false);
+		});
+
+		it('the datum given is not frozen by the call', () => {
+			// WHY by hand: the reader freezes its datums.
+			const atom = { k: 'symbol', l: 'x' } as const;
+			const datum: Datum = [atom, null];
+			quoteDatum(datum, []);
+			expect(Object.isFrozen(datum)).toBe(false);
+			expect(Object.isFrozen(atom)).toBe(false);
+		});
 	});
 
 	describe('a datum shape the reader does not produce', () => {

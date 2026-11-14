@@ -138,6 +138,9 @@ type Order = -1 | 0 | 1 | null;
  * **The heap.** Only `cons` and `list` allocate, and only `set-car!` and
  * `set-cdr!` write a cell; no other primitive touches the heap, and a failure
  * leaves it as it was. No argument value is changed.
+ *
+ * The outcome, its failure and every value it builds are frozen; a value it
+ * was handed or read from a cell is returned as it is.
  */
 export default function applyPrimitive<TProcedure>(
 	name: PrimitiveName,

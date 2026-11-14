@@ -24,13 +24,16 @@ import type NumberValue from './types/number-value.js';
  * The lexeme is trusted to be what the reader's lexer classified it as
  * (`../lib/lexing/scan.ts`'s integer and decimal patterns): no other lexeme is
  * checked.
+ *
+ * The value returned is frozen; the atom given is read as it is, never frozen
+ * by this function.
  */
 export default function parseNumber(atom: Atom): NumberValue {
 	if (atom.k === 'integer') {
-		return { type: 'exact-integer', value: BigInt(atom.l) };
+		return Object.freeze({ type: 'exact-integer', value: BigInt(atom.l) });
 	}
 	if (atom.k === 'decimal') {
-		return { type: 'inexact-real', value: Number(atom.l) };
+		return Object.freeze({ type: 'inexact-real', value: Number(atom.l) });
 	}
 	throw new TypeError(`parseNumber: a ${atom.k} atom is not a number`);
 }

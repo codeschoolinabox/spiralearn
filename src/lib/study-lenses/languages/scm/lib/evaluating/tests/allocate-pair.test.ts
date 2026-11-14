@@ -118,5 +118,29 @@ describe('allocatePair', () => {
 				cdr: { type: 'empty-list' },
 			});
 		});
+
+		it('the ref returned is frozen', () => {
+			const reference = allocatePair(
+				[],
+				{ type: 'empty-list' },
+				{ type: 'empty-list' },
+			);
+			expect(Object.isFrozen(reference)).toBe(true);
+		});
+
+		it('the new cell and the heap are not frozen: set-car! and set-cdr! write them', () => {
+			const heap: Heap = [];
+			allocatePair(heap, { type: 'empty-list' }, { type: 'empty-list' });
+			expect(Object.isFrozen(heap)).toBe(false);
+			expect(Object.isFrozen(heap[0])).toBe(false);
+		});
+
+		it('car and cdr are not frozen: the cell holds them as given', () => {
+			const car = { type: 'boolean', value: true } as const;
+			const cdr = { type: 'empty-list' } as const;
+			allocatePair([], car, cdr);
+			expect(Object.isFrozen(car)).toBe(false);
+			expect(Object.isFrozen(cdr)).toBe(false);
+		});
 	});
 });

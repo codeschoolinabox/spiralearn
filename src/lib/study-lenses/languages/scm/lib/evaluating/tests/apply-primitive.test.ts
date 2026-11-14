@@ -411,6 +411,22 @@ describe('applyPrimitive', () => {
 			applyPrimitive('list', operands, []);
 			expect(operands).toStrictEqual(before);
 		});
+
+		it('an answer → its outcome and value frozen', () => {
+			const outcome = apply('+', ex(1), ex(2));
+			expect(Object.isFrozen(outcome)).toBe(true);
+			expect(outcome.ok && Object.isFrozen(outcome.value)).toBe(true);
+		});
+
+		it('cons → a frozen ref', () => {
+			expect(Object.isFrozen(answerOf('cons', ex(1), nil))).toBe(true);
+		});
+
+		it('a failure → its outcome and failure frozen', () => {
+			const outcome = apply('car', ex(1));
+			expect(Object.isFrozen(outcome)).toBe(true);
+			expect(!outcome.ok && Object.isFrozen(outcome.failure)).toBe(true);
+		});
 	});
 	describe('exceptions — failures as data', () => {
 		it.each([

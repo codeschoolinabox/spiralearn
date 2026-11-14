@@ -85,7 +85,7 @@ function liesOutside(segment: SourceSegment, span: Span): boolean {
 	return span !== undefined && !liesInside(segment, span);
 }
 
-describe.skip('lightSource — properties', () => {
+describe('lightSource — properties', () => {
 	it('one lit segment per segment, in order, its own fields unchanged', () => {
 		fc.assert(
 			fc.property(scenarios(), ({ facts, ...handed }) => {

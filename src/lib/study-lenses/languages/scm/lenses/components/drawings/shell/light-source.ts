@@ -1,5 +1,6 @@
+import freezeInPlace from '../../../../../../lib/utils/freeze-in-place.js';
 import type SourceSegment from '../../../../lib/shapes/types/source-segment.js';
-import type { SpansByPath } from '../../../../lib/skimming/types.js';
+import type { SexpPath, SpansByPath } from '../../../../lib/skimming/types.js';
 
 import type HandedPaths from './types/handed-paths.js';
 import type LitSegment from './types/lit-segment.js';
@@ -37,9 +38,36 @@ import type LitSegment from './types/lit-segment.js';
  * `freezeInPlace`; the segments handed in are neither changed nor frozen.
  */
 export default function lightSource(
-	_segments: ReadonlyArray<SourceSegment>,
-	_spans: SpansByPath,
-	_handed: Pick<HandedPaths, 'hovered' | 'selected' | 'focus'>,
+	segments: ReadonlyArray<SourceSegment>,
+	spans: SpansByPath,
+	handed: Pick<HandedPaths, 'hovered' | 'selected' | 'focus'>,
 ): ReadonlyArray<LitSegment> {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	const litPath = handed.hovered ?? handed.selected;
+	const litSpan = spanNamedBy(spans, litPath);
+	const focusSpan = spanNamedBy(spans, handed.focus);
+
+	function lightOne(segment: SourceSegment): LitSegment {
+		const lit = litSpan !== undefined && liesInside(segment, litSpan);
+		return {
+			...segment,
+			lit,
+			exact: lit && segment.path === litPath,
+			outside: focusSpan !== undefined && !liesInside(segment, focusSpan),
+		};
+	}
+
+	return freezeInPlace(segments.map(lightOne));
+}
+
+type Span = NonNullable<SpansByPath[string]>;
+
+function spanNamedBy(
+	spans: SpansByPath,
+	path: SexpPath | null,
+): Span | undefined {
+	return path !== null && Object.hasOwn(spans, path) ? spans[path] : undefined;
+}
+
+function liesInside(segment: SourceSegment, span: Span): boolean {
+	return span.start <= segment.start && segment.end <= span.end;
 }

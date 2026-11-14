@@ -65,7 +65,7 @@ function span(start: number, end: number): NonNullable<SpansByPath[string]> {
 	};
 }
 
-describe.skip('lightSource', () => {
+describe('lightSource', () => {
 	describe('zero', () => {
 		it('no segments, none lit', () => {
 			expect(lightSource([], SPANS, { ...NONE, hovered: '$.0' })).toEqual([]);
@@ -242,6 +242,19 @@ describe.skip('lightSource', () => {
 					selected: null,
 					focus: 'constructor',
 				},
+			);
+			expect(lit[0]).toMatchObject({
+				lit: false,
+				exact: false,
+				outside: false,
+			});
+		});
+
+		it('nothing pointed at names no node, even beside a span keyed "null"', () => {
+			const lit = lightSource(
+				[segment(2, 5, null)],
+				{ null: span(2, 5) },
+				NONE,
 			);
 			expect(lit[0]).toMatchObject({
 				lit: false,

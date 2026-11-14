@@ -11,6 +11,17 @@
  */
 
 /**
+ * Freezes the object and every object or array reachable through `Object.values`
+ * in place, with no depth limit, skipping what an earlier completed call froze.
+ *
+ * @param value - The value to freeze in place
+ * @returns The same reference, now frozen
+ */
+export default function freezeInPlace<T>(value: T): Readonly<T> {
+	return freezeRecursive(value, new Set<object>());
+}
+
+/**
  * Freezes the object and all nested objects/arrays **in place**.
  *
  * Does NOT clone — the input reference is returned directly. This preserves
@@ -26,7 +37,7 @@
  * cause infinite recursion.
  *
  * @param value - The value to freeze in place
- * @param visited - Internal cycle guard; do not pass externally
+ * @param visited - The objects this call has already walked (the cycle guard)
  * @returns The same reference, now frozen
  *
  * @example
@@ -35,10 +46,7 @@
  * console.log(frozen === obj);       // true — same reference
  * frozen.nested.value = 2;           // TypeError in strict mode
  */
-export default function freezeInPlace<T>(
-	value: T,
-	visited = new Set<object>(),
-): Readonly<T> {
+function freezeRecursive<T>(value: T, visited: Set<object>): Readonly<T> {
 	if (value === null || typeof value !== 'object') {
 		return value;
 	}
@@ -52,7 +60,7 @@ export default function freezeInPlace<T>(
 
 	for (const propertyValue of Object.values(value)) {
 		if (propertyValue !== null && typeof propertyValue === 'object') {
-			freezeInPlace(propertyValue, visited);
+			freezeRecursive(propertyValue, visited);
 		}
 	}
 

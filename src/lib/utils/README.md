@@ -1,10 +1,11 @@
 # utils/
 
 Pure utility functions for deep object operations, plus a few small
-cross-cutting helpers. JavaScript's built-in object tools (`Object.assign`,
-spread, `Object.freeze`) are all shallow — most of these utilities fill that gap
-for immutable-style programming with nested data structures; `debounce` is the
-one stateful exception (see Design Principles).
+cross-cutting helpers. No DOCS.md: no data crosses this module's files.
+JavaScript's built-in object tools (`Object.assign`, spread, `Object.freeze`)
+are all shallow — most of these utilities fill that gap for immutable-style
+programming with nested data structures; `debounce` and `freezeInPlace` are the
+stateful exceptions (see Design Principles).
 
 ## Utilities
 
@@ -63,6 +64,50 @@ frozen.meta.preset = 'overview'; // TypeError in strict mode
 ```
 
 Contrast with `deepFreeze` which clones first (for objects you don't own).
+
+### freeze-in-place
+
+`freezeInPlace(value)` freezes an object and every object or array reachable
+through `Object.values` IN PLACE and returns the same reference — the freeze for
+objects you just built (`cloneAndFreeze` is the one for objects you don't own).
+It is safe on cycles, and returns primitives and `null` unchanged.
+
+- **No depth limit**: the walk keeps its own stack, so a chain nested 100,000
+  deep freezes without overflowing the stack.
+- **An exact skip**: every object a call walked is recorded once the call
+  returns, and a later call skips a recorded object and everything under it.
+  Freezing a new node that holds children an earlier call froze costs the new
+  node, not the children. An object frozen some other way (a shallow
+  `Object.freeze`) is not recorded, so it is still walked and its children still
+  frozen.
+
+Its stated limits:
+
+- An enumerable getter is read by the first call that freezes its object only; a
+  later call neither reads it again nor freezes what it now returns, so it no
+  longer throws where that read would. A Proxy is read the same way: a recorded
+  Proxy revoked since is skipped, not thrown on.
+- Non-enumerable properties, `Symbol` keys, function values and the contents of
+  a `Map` or `Set` are not walked, so they are not frozen.
+- A call that throws — `Object.freeze` throws on a non-empty typed array —
+  leaves an unspecified part of the graph frozen and records nothing.
+- Recording slows superlinearly past about a million live recorded objects.
+- Each copy of `freeze-in-place.ts` (in `src/lib/utils/` and
+  `src/lib/study-lenses/lib/utils/`) keeps its own record: a graph one copy
+  froze is walked again by the other — the same result, more work.
+- Beside `deepFreezeExcept`, it is the only freeze here without a depth limit:
+  `deepFreezeInPlace`, `deepFreeze` and the clone step of `cloneAndFreeze`
+  (`deepClone`) still recurse, so a deep enough chain overflows the stack, and
+  what they freeze is not recorded.
+
+```typescript
+import freezeInPlace from './freeze-in-place.js';
+
+const shared = freezeInPlace({ deep: { value: 1 } });
+const wrapper = freezeInPlace({ shared }); // walks wrapper, skips shared
+
+console.log(wrapper.shared === shared); // true — shared by identity
+```
 
 ### deep-merge
 
@@ -134,10 +179,17 @@ refresh.cancel(); // drop a pending invocation
 - **Pure functions**: No side effects, same input always produces same output.
   **Exceptions**: `deepFreezeInPlace` intentionally mutates its input —
   acceptable because it's only used on freshly-built objects we own, before any
-  reference escapes. `debounce` is stateful by nature: it holds the pending
-  timer in a mutable closure (the deliberate low-level exception in DEV.md §8)
-  and schedules a deferred side-effecting call
+  reference escapes; `freezeInPlace` freezes its input in place for the same
+  reason, and keeps one module-level `WeakSet` of the objects its completed
+  calls froze — hidden state shared by every caller, the only module-level state
+  here. The set changes how much a call walks, never the reference it returns
+  or, for data properties, what ends up frozen; a getter or Proxy it no longer
+  reads can no longer throw. It holds its entries weakly, so it keeps nothing
+  alive. `debounce` is stateful by nature: it holds the pending timer in a
+  mutable closure (the deliberate low-level exception in DEV.md §8) and
+  schedules a deferred side-effecting call
 - **Browser-compatible**: No `structuredClone` — works in all modern browsers
 - **Type-preserving**: Generics maintain TypeScript types through operations
 - **Circular reference safety**: `deepClone` detects cycles; `deepEqual` tracks
-  visited pairs to handle circular references in distinct objects
+  visited pairs to handle circular references in distinct objects;
+  `freezeInPlace` skips an object it has already walked in the same call

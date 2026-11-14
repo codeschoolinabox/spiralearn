@@ -19,7 +19,7 @@ function caps(): fc.Arbitrary<number> {
 	return fc.integer({ min: 1, max: 40 });
 }
 
-describe.skip('shortenLabel', () => {
+describe('shortenLabel', () => {
 	it('the label is never longer than the cap', () => {
 		fc.assert(
 			fc.property(texts(), caps(), (text, cap) => {

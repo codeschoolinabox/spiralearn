@@ -24,9 +24,15 @@
  * (`.planning-handoffs/scheme-lens-migration/bench/harness/views/tree/index.tsx`),
  * with rule 1 added.
  */
-export default function shortenLabel(
-	_text: string,
-	_maxLength: number,
-): string {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+export default function shortenLabel(text: string, maxLength: number): string {
+	if (!Number.isInteger(maxLength) || maxLength < 1) {
+		throw new RangeError(String(maxLength));
+	}
+	const glyphed = text
+		.replaceAll('\r', '')
+		.replaceAll('\n', '\u240A')
+		.replaceAll('\t', '\u2409');
+	return glyphed.length <= maxLength
+		? glyphed
+		: `${glyphed.slice(0, maxLength - 1)}\u2026`;
 }

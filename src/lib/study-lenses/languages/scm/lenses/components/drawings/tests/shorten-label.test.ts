@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import shortenLabel from '../shorten-label.js';
 
-describe.skip('shortenLabel', () => {
+describe('shortenLabel', () => {
 	describe('zero', () => {
 		it('the empty text is the empty label', () => {
 			expect(shortenLabel('', 5)).toBe('');

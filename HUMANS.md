@@ -239,7 +239,8 @@ flowchart TD
 
 - **STATIC GATE** (own files):
   [`phase-0` § The static gate](./.claude/skills/phase-0/SKILL.md#the-static-gate)
-  — `npx prettier --write` on own files → `npx tsc --noEmit` (and
+  — under `src/lib/study-lenses/**`, `npm run lint:fix:study-lenses -- <files>`
+  → `npx prettier --write` on own files → `npx tsc --noEmit` (and
   `npm run typecheck:scripts` for a file under `scripts/`) → `npx eslint` →
   `npx markdownlint-cli2 --no-globs` → `npm run lint:names` →
   `npx prettier --check`.

@@ -113,9 +113,9 @@ Each heading below forwards to its section there.
 
 [`conventions` § Callbacks Longer Than a Quick Expression](./.claude/skills/conventions/codebase-conventions.md#callbacks-longer-than-a-quick-expression).
 
-#### File Anatomy: Newspaper Order
+#### Module Load: Nothing Executes
 
-[`conventions` § File Anatomy: Newspaper Order](./.claude/skills/conventions/codebase-conventions.md#file-anatomy-newspaper-order).
+[`conventions` § Module Load: Nothing Executes](./.claude/skills/conventions/codebase-conventions.md#module-load-nothing-executes).
 
 ### 7. No `this` Keyword
 
@@ -1577,15 +1577,12 @@ directory that has one ([Conventions Checklist](#3-conventions-checklist)).
 When linting errors occur, treat them as teaching opportunities — explain WHAT
 and WHY, not just how to fix.
 
-| Rule                             | Concept to Teach                                                                |
-| -------------------------------- | ------------------------------------------------------------------------------- |
-| `unicorn/no-array-for-each`      | Imperative vs functional: use `for-of` for side effects, methods for transforms |
-| `prefer-template`                | Keep `+` for math only. Template literals prevent type coercion bugs.           |
-| `arrow-body-style`               | Implicit returns signal "pure transform"; braces signal "does more."            |
-| `func-names`                     | Named functions improve stack traces and enable hoisting.                       |
-| `functional/no-this-expressions` | `this` binding changes based on call-site. Closures are explicit.               |
-| `sonarjs/cognitive-complexity`   | Too many nested conditions/loops. Break into smaller named functions.           |
-| `sonarjs/no-duplicate-string`    | Magic strings → named constants for searchability and refactoring.              |
+| Rule                             | Concept to Teach                                                      |
+| -------------------------------- | --------------------------------------------------------------------- |
+| `prefer-template`                | Keep `+` for math only. Template literals prevent type coercion bugs. |
+| `arrow-body-style`               | Implicit returns signal "pure transform"; braces signal "does more."  |
+| `functional/no-this-expressions` | `this` binding changes based on call-site. Closures are explicit.     |
+| `sonarjs/no-duplicate-string`    | Magic strings → named constants for searchability and refactoring.    |
 
 ## Module Boundaries
 

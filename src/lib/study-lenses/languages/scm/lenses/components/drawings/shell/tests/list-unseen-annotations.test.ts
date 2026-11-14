@@ -25,7 +25,7 @@ const GHOST: Annotation = {
 	target: { kind: 'before', parent: '$.0', index: 1 },
 };
 
-describe.skip('listUnseenAnnotations', () => {
+describe('listUnseenAnnotations', () => {
 	describe('zero', () => {
 		it('no annotations, no announcements', () => {
 			expect(listUnseenAnnotations([], draws([]))).toEqual([]);

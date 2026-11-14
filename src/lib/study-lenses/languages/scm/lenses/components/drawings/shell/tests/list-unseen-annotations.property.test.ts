@@ -48,7 +48,7 @@ function draws(): fc.Arbitrary<DrawingCapabilities> {
 	}));
 }
 
-describe.skip('listUnseenAnnotations', () => {
+describe('listUnseenAnnotations', () => {
 	it('every announcement is channel-not-drawn', () => {
 		fc.assert(
 			fc.property(annotations(), draws(), (all, capabilities) => {

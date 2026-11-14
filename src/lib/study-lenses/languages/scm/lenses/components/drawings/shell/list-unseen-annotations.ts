@@ -1,3 +1,4 @@
+import type AnnotationChannel from '../types/annotation-channel.js';
 import type Annotation from '../types/annotation.js';
 import type DrawingCapabilities from '../types/drawing-capabilities.js';
 
@@ -28,8 +29,25 @@ import type Announcement from './types/announcement.js';
  * (`./DOCS.md` § Structural constraints, the feedback slot's "latest").
  */
 export default function listUnseenAnnotations(
-	_annotations: ReadonlyArray<Annotation>,
-	_draws: DrawingCapabilities,
+	annotations: ReadonlyArray<Annotation>,
+	draws: DrawingCapabilities,
 ): ReadonlyArray<Announcement> {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	return Object.freeze(
+		annotations
+			.filter((annotation) => !draws.channels.includes(channelOf(annotation)))
+			.map((annotation) => channelNotDrawn(annotation)),
+	);
+}
+
+function channelOf(annotation: Annotation): AnnotationChannel {
+	if (annotation.as === 'blank') return 'blank';
+	return annotation.target.kind === 'at' ? 'mark' : 'ghost';
+}
+
+function channelNotDrawn(annotation: Annotation): Announcement {
+	return Object.freeze({
+		carries: 'annotation',
+		annotation,
+		reason: 'channel-not-drawn',
+	});
 }

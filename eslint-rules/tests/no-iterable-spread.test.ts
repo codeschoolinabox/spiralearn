@@ -10,7 +10,7 @@ RuleTester.afterAll = afterAll;
 RuleTester.describe = describe;
 RuleTester.it = it;
 
-// Unlike `newspaper-order`, this rule reads the TypeScript checker: the hazard
+// This rule reads the TypeScript checker: the hazard
 // is a property of the operand's TYPE, not its syntax. So it is tested with
 // typescript-eslint's own tester, which parses every case as the program's
 // `file.ts` (fixtures/typed-program/) and keeps the parser out of its

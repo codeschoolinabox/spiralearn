@@ -181,7 +181,7 @@ it cannot use.
 ```text
 ├──────────────────────────────────────────────────────────────┤
 │  ⚠ the target was a dot, which boxes, in the cons shape,     │  feedback
-│    has no cell for. Switch back to elements to see it.       │
+│    has no cell for.                                          │
 ├──────────────────────────────────────────────────────────────┤
 ```
 

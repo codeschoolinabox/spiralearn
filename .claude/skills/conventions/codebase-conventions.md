@@ -53,10 +53,9 @@ Types live **with the code they describe**, not in a centralized location. Which
 kind of type it is decides where it lives:
 
 - **A type for something statically defined in TypeScript** — a function, a
-  constant, an exported object literal — lives in that code's file, unexported,
-  between the imports and main. A consumer derives it from the code rather than
-  importing it: `typeof value`, `Parameters<typeof fn>`,
-  `ReturnType<typeof fn>`.
+  constant, an exported object literal — lives in that code's file, unexported.
+  A consumer derives it from the code rather than importing it: `typeof value`,
+  `Parameters<typeof fn>`, `ReturnType<typeof fn>`.
 - **A type for dynamic data** — data the code consumes or creates at run time —
   lives in a `types/` folder, one type per file, the file named after the type
   in kebab-case. It is default-exported the way a constant file is:
@@ -240,39 +239,15 @@ function formatUserSummary(user) {
 }
 ```
 
-### File Anatomy: Newspaper Order
+### Module Load: Nothing Executes
 
-Files read top-down like a newspaper: **imports → types → main → consts →
-hoisted helpers**. A reader meets the shapes before the flow that moves them, so
-a file's own types
-([§ 2. Type Location Convention](#2-type-location-convention)) sit between the
-imports and main. The main function is the first thing after them — for function
-files it carries the inline `export default`, so the export marker and the main
-marker are the same line. Helpers are supporting details, defined below. This is
-safe because `function` declarations hoist (and arrows assigned to variables are
-banned, so there is nothing in the file that doesn't).
-
-Module-level constants live directly below `main`, above the helpers (imports →
-types → main → consts → helpers), and nothing executes at module load. This is
-safe because a `const` is read only inside a function body, which runs at call
-time, after the module has fully evaluated; `function` declarations hoist, so
-main and the helpers can read any const regardless of source position. Consts
-that reference each other must still be ordered among themselves.
-
-```javascript
-// ✅ — main flow reads top-down, then consts, then helpers below
-export default function processCode(config, code) {
-	const pipeline = buildPipeline(config);
-	const result = executePipeline(pipeline, code);
-	return formatOutput(result);
-}
-
-const DEFAULT_STAGES = ['parse', 'lint', 'emit'];
-
-function buildPipeline(config) { ... }
-function executePipeline(pipeline, code) { ... }
-function formatOutput(result) { ... }
-```
+Nothing executes at module load: a module-level `const` is read only inside a
+function body, which runs at call time, after the module has fully evaluated.
+`function` declarations hoist, so a function can read any const regardless of
+source position; consts that reference each other must still be ordered among
+themselves. The order of a file's imports, types, main, consts and helpers is
+otherwise the author's: no anatomy rule holds it (the human's ruling of
+2026-11-14 — revisit if a problem or a reason for a different rule appears).
 
 ## 7. No `this` Keyword
 

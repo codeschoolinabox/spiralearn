@@ -38,7 +38,10 @@ where nothing can measure text.
 4. **Paint** (render) — measure each label in the page, lay out with those
    widths, and draw: kin of a hovered or selected node emphasised and the edges
    between them lit, the rest dimmed. Hover and click on a real node report its
-   path up; a ghost reports nothing. _Input:_ the drawing's properties.
+   path up; a ghost reports nothing. It paints with `./tree.css`, the one sheet
+   the legend paints its samples with, keyed only on classes derived from each
+   node's face and each edge — the mapping in `./legend.tsx`'s JSDoc — so the
+   legend cannot drift from the picture. _Input:_ the drawing's properties.
    _Output:_ the SVG.
 
 ## Data flow

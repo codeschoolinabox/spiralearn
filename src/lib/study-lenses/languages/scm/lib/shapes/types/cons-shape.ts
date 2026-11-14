@@ -35,9 +35,10 @@ import type { ConsSequence, ConsSpansByPath } from '../../skimming/types.js';
  *    span-matching crossing, which works over a re-shaped cons tree in element
  *    terms on both sides by construction.
  * 2. Hover and selection are keyed on `SexpPath`, and a pair has no element
- *    index. The link is by span AND kind together: in `'x` the cons pair and the
- *    element leaf both span `[1,2)`, and without the kind test a cell would light
- *    the wrong node with nothing reporting a fault.
+ *    index. The link is `crossPath`'s (`../cross-path.ts`): span and node
+ *    class, and a match must cross back. In `'x` the cons pair and the element
+ *    leaf both span `[1,2)`; the round trip alone keeps the pair from lighting
+ *    the leaf (`../LOSS-LEDGER.md`, the quoted-atom row).
  */
 type ConsShape = {
 	readonly tree: ConsSequence;

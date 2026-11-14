@@ -1,4 +1,5 @@
 import type { Embodiment } from '../../../../contracts/embodiments/types.js';
+import schemeModule from '../../embodiments/scm/index.js';
 import type { SkimResult } from '../../lib/skimming/types.js';
 
 /**
@@ -15,7 +16,13 @@ import type { SkimResult } from '../../lib/skimming/types.js';
  * read from the Scheme module object.
  */
 export default function readSkim(
-	_embodiment: Embodiment | undefined,
+	embodiment: Embodiment | undefined,
 ): SkimResult {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	const facts: unknown = embodiment?.facts;
+	if (!schemeModule.guard(facts)) {
+		throw new TypeError(
+			'see-the-tree readSkim: no embodiment, or facts that are not the Scheme module’s; call behind applicability',
+		);
+	}
+	return facts.skim;
 }

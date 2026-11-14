@@ -20,7 +20,7 @@ const NOT_SCHEME: ReadonlyArray<readonly [string, unknown]> = [
 	],
 ];
 
-describe.skip('readSkim', () => {
+describe('readSkim', () => {
 	describe('One — a Scheme embodiment', () => {
 		it('returns the facts’ skim itself, not a copy', () => {
 			const embodiment = schemeEmbodiment('(define (square x) (* x x))');

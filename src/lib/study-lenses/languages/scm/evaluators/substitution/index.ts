@@ -18,6 +18,14 @@ export default substitution;
 
 /**
  * Whether the substitution evaluator may be offered for this program.
+ *
+ * @remarks
+ * True exactly when
+ * [`../../lib/substituting/find-unsupported-form.ts`](../../lib/substituting/find-unsupported-form.ts)
+ * finds no form the machine has no rule for in `spec.read.datums` — the empty
+ * program included. A program using a model-break form is applicable: the run
+ * shows how far the model goes. Pure; reads nothing but `spec.read.datums`,
+ * so the bounds and the options play no part.
  */
 function isApplicable(_spec: SubstitutionSpec): boolean {
 	throw new Error('not implemented — its slice writes the rules and tests');
@@ -25,6 +33,33 @@ function isApplicable(_spec: SubstitutionSpec): boolean {
 
 /**
  * The handle for a run of the program, or a refusal of the spec.
+ *
+ * @remarks
+ * The rules, checked in this order — the first that fails decides, and no
+ * handle is built:
+ *
+ * - **The options** are resolved by [`resolve-options.ts`](./resolve-options.ts);
+ *   a string it returns is the refusal's reason, word for word.
+ * - **`seconds`** — absent (or `undefined`): `DEFAULT_SECONDS`. Present: a
+ *   number, finite and greater than 0; anything else — `0`, a negative,
+ *   `NaN`, `Infinity`, a string — is refused with
+ *   `seconds must be a positive finite number`.
+ * - **`steps`** — absent (or `undefined`): `DEFAULT_STEPS`. Present: a whole
+ *   number greater than 0; anything else — `0`, a negative, `2.5`, `NaN`,
+ *   `Infinity`, a string — is refused with
+ *   `steps must be a positive whole number`.
+ *
+ * A refusal is `{ refused: true, reason }`, frozen, and `main` never throws.
+ * `main` does not check applicability: a program using a form the machine
+ * has no rule for is run, and ends at that form as the machine answers.
+ *
+ * Otherwise the answer is the handle
+ * [`../lib/execution-handle/create-execution.ts`](../lib/execution-handle/create-execution.ts)
+ * builds over [`create-source.ts`](./create-source.ts) — given the spec, the
+ * resolved options and both bounds — with four echoes installed: `source`
+ * (the spec's), `options` (the resolved options), `seconds` and `steps` (the
+ * bounds as resolved, defaults included). The handle is inert: nothing steps
+ * until it is first consumed. The spec is read, never changed.
  */
 function runProgram(
 	_spec: SubstitutionSpec,

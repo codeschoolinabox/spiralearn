@@ -27,8 +27,8 @@ substitution/
 In: the kind's spec — the source, the reader's success for it, `seconds` and
 `steps` — widened with `options`, which say which events to emit. Out: a
 streaming handle that echoes the source, the resolved options and both bounds;
-or a refusal, for options it does not know or a bound that is not a positive
-number.
+or a refusal, for options it cannot resolve, a `seconds` that is not a positive
+finite number, or a `steps` that is not a positive whole number.
 
 ## Which programs it runs
 

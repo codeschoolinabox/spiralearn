@@ -1,3 +1,4 @@
+import React from 'react';
 import type { ReactElement, ReactNode } from 'react';
 
 type DisclosureProperties = {
@@ -25,8 +26,15 @@ type DisclosureProperties = {
  *
  * @remarks No Stryker: UI component.
  */
-export default function Disclosure(
-	_properties: DisclosureProperties,
-): ReactElement {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+export default function Disclosure({
+	id,
+	summary,
+	children,
+}: DisclosureProperties): ReactElement {
+	return (
+		<details id={id}>
+			<summary>{summary}</summary>
+			{children}
+		</details>
+	);
 }

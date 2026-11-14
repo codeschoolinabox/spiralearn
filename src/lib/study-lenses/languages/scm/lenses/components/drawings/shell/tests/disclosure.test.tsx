@@ -17,7 +17,7 @@ function mount(): HTMLDetailsElement | null {
 	return document.querySelector<HTMLDetailsElement>('#help');
 }
 
-describe.skip('Disclosure', () => {
+describe('Disclosure', () => {
 	describe('one', () => {
 		it('renders a details element with the given id', () => {
 			expect(mount()?.tagName).toBe('DETAILS');

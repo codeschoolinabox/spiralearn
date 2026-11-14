@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
 import read from '../../reading/read.js';
@@ -447,4 +449,63 @@ describe('step', () => {
 			expect(rewrite.rewrite.path).toHaveLength(depth - 1);
 		});
 	});
+});
+
+// The corpus is globbed when the file loads, never named program by program, so
+// a program added or moved between its directories is checked with no edit here.
+const CORPUS = new URL(
+	'../../../../../../../../spiralearn/scheming/',
+	import.meta.url,
+);
+const PROGRAMS = readdirSync(CORPUS, { withFileTypes: true })
+	.filter((entry) => entry.isDirectory())
+	.flatMap((entry) =>
+		readdirSync(new URL(`${entry.name}/`, CORPUS))
+			.filter((file) => file.endsWith('.scm'))
+			.map((file) => `${entry.name}/${file}`),
+	)
+	.toSorted((left, right) => left.localeCompare(right));
+
+/**
+ * Whether every object reachable through `Object.values` is frozen, walked on
+ * its own stack. `seen` is shared across calls (a frozen object stays frozen);
+ * `skip` is passed over, not walked.
+ */
+const isDeepFrozen = (
+	root: unknown,
+	seen: Set<unknown>,
+	skip: unknown,
+): boolean => {
+	const stack: unknown[] = [root];
+	while (stack.length > 0) {
+		const next = stack.pop();
+		if (typeof next !== 'object' || next === null) continue;
+		if (next === skip || seen.has(next)) continue;
+		if (!Object.isFrozen(next)) return false;
+		seen.add(next);
+		for (const child of Object.values(next)) stack.push(child);
+	}
+	return true;
+};
+
+describe.skip('step — every corpus run deep-frozen', () => {
+	it('the corpus has programs', () => {
+		expect(PROGRAMS.length).toBeGreaterThan(0);
+	});
+
+	it.each(PROGRAMS)(
+		'%s: every outcome deep-frozen but for the heap array, whose cells are',
+		(program) => {
+			const outcomes = run(
+				readFileSync(new URL(program, CORPUS), 'utf8'),
+				10_000,
+			);
+			const seen = new Set<unknown>();
+			const { heap } = outcomes[0]?.state ?? { heap: [] };
+			for (const outcome of outcomes) {
+				expect(isDeepFrozen(outcome, seen, heap)).toBe(true);
+			}
+			expect(heap.every((cell) => isDeepFrozen(cell, seen, heap))).toBe(true);
+		},
+	);
 });

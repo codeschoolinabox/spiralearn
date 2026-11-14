@@ -11,6 +11,20 @@ import type Value from '../types/value.js';
 const datumOf = (source: string): Datum =>
 	(read(source) as ReadSuccess).datums[0];
 
+/** Whether every object reachable through `Object.values` is frozen, walked on its own stack. */
+const isDeepFrozen = (root: unknown): boolean => {
+	const seen = new Set<unknown>();
+	const stack: unknown[] = [root];
+	while (stack.length > 0) {
+		const next = stack.pop();
+		if (typeof next !== 'object' || next === null || seen.has(next)) continue;
+		if (!Object.isFrozen(next)) return false;
+		seen.add(next);
+		for (const child of Object.values(next)) stack.push(child);
+	}
+	return true;
+};
+
 /** The cell a pair value refers to; fails the test for any other value. */
 const cellOf = (value: Value, heap: Heap) => {
 	if (value.type !== 'pair') throw new Error(`not a pair: ${value.type}`);
@@ -246,13 +260,12 @@ describe('quoteDatum', () => {
 			},
 		);
 
-		it('a list → its ref and every element frozen, its cells not', () => {
+		it('a list → its ref and every element frozen', () => {
 			const heap: Heap = [];
 			const list = quoteDatum(datumOf('(1 "s" (x) #f)'), heap);
 			expect(Object.isFrozen(list)).toBe(true);
 			const elements = elementsOf(list, heap);
 			expect(elements.every((element) => Object.isFrozen(element))).toBe(true);
-			expect(heap.some((cell) => Object.isFrozen(cell))).toBe(false);
 		});
 
 		it('the datum given is not frozen by the call', () => {
@@ -262,6 +275,16 @@ describe('quoteDatum', () => {
 			quoteDatum(datum, []);
 			expect(Object.isFrozen(datum)).toBe(false);
 			expect(Object.isFrozen(atom)).toBe(false);
+		});
+	});
+
+	describe.skip('interfaces — a read list is quoted deep-frozen', () => {
+		it('a read list → the value and every cell deep-frozen', () => {
+			const heap: Heap = [];
+			const list = quoteDatum(datumOf('(1 "s" (x . y) #f 2.5)'), heap);
+			expect(isDeepFrozen(list)).toBe(true);
+			expect(heap.length).toBeGreaterThan(0);
+			expect(heap.every((cell) => isDeepFrozen(cell))).toBe(true);
 		});
 	});
 

@@ -119,7 +119,7 @@ function frozenness(node: FacedTree[number]): boolean[] {
 	];
 }
 
-describe.skip('faceTree', () => {
+describe('faceTree', () => {
 	it('with no annotations, one node per sexp, in walk order, each id its path', () => {
 		fc.assert(
 			fc.property(sequences(), (sequence) => {

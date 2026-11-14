@@ -81,7 +81,7 @@ function ids(faced: FacedTree): string[] {
 // (define (square x) (* x x))
 const SQUARE: Sexp = ['define', ['square', 'x'], ['*', 'x', 'x']];
 
-describe.skip('faceTree', () => {
+describe('faceTree', () => {
 	describe('zero', () => {
 		it('no roots face nothing', () => {
 			expect(faceTree([], properties())).toEqual([]);
@@ -310,6 +310,24 @@ describe.skip('faceTree', () => {
 			expect(at(named, '$.0.0')?.face.label).toBe('quote');
 			expect(at(named, '$.0.1')?.face.label).toBe('x');
 		});
+
+		it('a head child keeps its sugar as typed when no expansion is asked', () => {
+			expect(
+				at(faceTree(roots(["'", 'x']), properties()), '$.0.0')?.face.label,
+			).toBe("'");
+		});
+
+		it('a sugar leaf that is no head keeps its sugar as typed, expansion asked', () => {
+			expect(
+				at(
+					faceTree(
+						roots(['f', "'"]),
+						properties({ expandAbbreviations: true }),
+					),
+					'$.0.1',
+				)?.face.label,
+			).toBe("'");
+		});
 	});
 
 	describe('skeleton', () => {
@@ -463,6 +481,17 @@ describe.skip('faceTree', () => {
 			expect(
 				flat(faced).filter((node) => node.face.mark !== null),
 			).toHaveLength(1);
+		});
+
+		it('a mark changes only its own mark slot', () => {
+			const marked = faceTree(
+				roots(SQUARE),
+				properties({ annotations: [mark('wrong', '$.0.1')] }),
+			);
+			expect(at(marked, '$.0.1')?.face).toEqual({
+				...at(faceTree(roots(SQUARE), properties()), '$.0.1')?.face,
+				mark: 'wrong',
+			});
 		});
 
 		it('two marks on one node: the last in the list wins', () => {
@@ -693,6 +722,22 @@ describe.skip('faceTree', () => {
 			);
 		});
 
+		it('ghosts under different parents each stay with their own parent', () => {
+			const faced = faceTree(
+				roots(SQUARE),
+				properties({
+					annotations: [ghost('target', '$.0', 1), ghost('wrong', '$.0.2', 3)],
+				}),
+			);
+			expect([
+				at(faced, '$.0')?.children.map((child) => child.id),
+				at(faced, '$.0.2')?.children.map((child) => child.id),
+			]).toEqual([
+				['$.0.0', '$.0~1', '$.0.1', '$.0.2'],
+				['$.0.2.0', '$.0.2.1', '$.0.2.2', '$.0.2~3'],
+			]);
+		});
+
 		it('a ghost id names no node', () => {
 			const faced = faceTree(
 				roots(SQUARE),
@@ -791,6 +836,17 @@ describe.skip('faceTree', () => {
 			expect(flat(faced).every((node) => node.face.hovered === null)).toBe(
 				true,
 			);
+		});
+
+		it('pointing at a ghost id below the roots lights no ancestor', () => {
+			const faced = faceTree(
+				roots(SQUARE),
+				properties({
+					annotations: [ghost('target', '$.0.2', 1)],
+					hovered: '$.0.2~1',
+				}),
+			);
+			expect(at(faced, '$.0')?.face.hovered).toBeNull();
 		});
 	});
 

@@ -1,4 +1,7 @@
-import type { ReactElement } from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import React from 'react';
+
+import './tree.css';
 
 /**
  * Say how to read the tree drawing: boxes and the head edge, the arity pill,
@@ -63,5 +66,124 @@ import type { ReactElement } from 'react';
  * @remarks No Stryker: UI component.
  */
 export default function Legend(): ReactElement {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	return (
+		<ul className="scm-tree-legend" aria-label="how to read the tree">
+			<li>
+				<Sample width={52} height={24}>
+					<g className="node role-headed">
+						<rect className="box" x={1} y={1} width={50} height={22} rx={5} />
+						<text className="label" x={8} y={12}>
+							define
+						</text>
+					</g>
+				</Sample>
+				{"a box is a form; the word on it is the form's head"}
+			</li>
+			<li>
+				<Sample width={40} height={28}>
+					<circle className="pip" cx={20} cy={4} r={2} />
+					<path className="edge head" d="M20 6 L8 26" />
+					<path className="edge" d="M20 6 L32 26" />
+				</Sample>
+				{'an edge means "element of"; the thick one goes to the head'}
+			</li>
+			<li>
+				<Sample width={30} height={16}>
+					<rect className="arity" x={2} y={2} width={26} height={12} rx={6} />
+				</Sample>
+				{"the pill counts the form's elements"}
+			</li>
+			<li>
+				<Sample width={64} height={20}>
+					<g className="node role-leaf k-integer">
+						<text className="label" x={2} y={10}>
+							42
+						</text>
+					</g>
+					<g className="node role-leaf k-string">
+						<text className="label" x={30} y={10}>
+							{'"hi"'}
+						</text>
+					</g>
+				</Sample>
+				{"colour is the atom's kind"}
+			</li>
+			<li>
+				<Sample width={52} height={20}>
+					<g className="node role-leaf k-symbol special">
+						<text className="label" x={2} y={10}>
+							define
+						</text>
+					</g>
+				</Sample>
+				an <u>underline</u> is a special form
+			</li>
+			<li>
+				<Sample width={60} height={40}>
+					<g className="node role-headed">
+						<rect className="box" x={1} y={1} width={36} height={16} rx={4} />
+					</g>
+					<g className="node role-headed" style={DEEPER}>
+						<rect className="box" x={18} y={21} width={36} height={16} rx={4} />
+					</g>
+				</Sample>
+				a deeper box sits on a greyer wash
+			</li>
+			<li>
+				<Sample width={44} height={22}>
+					<g className="node role-blank">
+						<rect className="box" x={1} y={1} width={42} height={20} rx={4} />
+					</g>
+				</Sample>
+				a dashed box is a blank to fill
+			</li>
+			<li>
+				<Sample width={44} height={44}>
+					<path className="edge ghost" d="M22 2 L22 20" />
+					<g className="node role-ghost">
+						<rect className="box" x={1} y={22} width={42} height={20} rx={4} />
+					</g>
+				</Sample>
+				a dotted box on a dashed edge stands where something is missing
+			</li>
+			<li>
+				<Sample width={104} height={22}>
+					<g className="node mark-target">
+						<rect className="box" x={1} y={1} width={20} height={20} rx={4} />
+					</g>
+					<g className="node mark-right">
+						<rect className="box" x={27} y={1} width={20} height={20} rx={4} />
+					</g>
+					<g className="node mark-wrong">
+						<rect className="box" x={53} y={1} width={20} height={20} rx={4} />
+					</g>
+					<g className="node mark-dim">
+						<rect className="box" x={79} y={1} width={20} height={20} rx={4} />
+					</g>
+				</Sample>
+				a filled box is marked: the target, right or wrong; a faded one is
+				dimmed
+			</li>
+		</ul>
+	);
+}
+
+type Wash = CSSProperties & { readonly '--d': number };
+
+const DEEPER: Wash = { '--d': 3 };
+
+function Sample({
+	width,
+	height,
+	children,
+}: {
+	readonly width: number;
+	readonly height: number;
+	readonly children: ReactNode;
+}): ReactElement {
+	return (
+		<svg className="scm-tree" width={width} height={height} aria-hidden="true">
+			{children}
+		</svg>
+	);
 }

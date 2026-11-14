@@ -65,7 +65,7 @@ function selectorsOf(sheet: string): string[] {
 		.filter((selector) => selector !== '');
 }
 
-describe.skip('Legend', () => {
+describe('Legend', () => {
 	describe('one', () => {
 		it('is a list labelled how to read the tree, of the legend’s class', () => {
 			render(<Legend />);

@@ -1,0 +1,211 @@
+/*
+ * The tree drawing's paint, and its legend's: one sheet, keyed only on the
+ * classes a node's face and an edge derive. No label takes a weight or a slant;
+ * hue is the kind, an underline the special form, the box's fill the depth.
+ * Dark mode comes from the page's variables, each read with a fallback.
+ */
+
+.scm-tree {
+	--ramp-h: 265;
+	--ramp-step: 40;
+	--ramp-s: 58%;
+	--ink-l: 34%;
+	--depth-a: 0.035;
+	display: block;
+	overflow: visible;
+}
+
+.scm-tree text {
+	font:
+		12px/1 ui-monospace,
+		SFMono-Regular,
+		Menlo,
+		monospace;
+	dominant-baseline: central;
+	fill: currentColor;
+	pointer-events: none;
+	user-select: none;
+}
+
+.scm-tree .edge {
+	fill: none;
+	stroke: var(--line, #8884);
+	stroke-width: 1.4;
+}
+
+.scm-tree .edge.head {
+	stroke-width: 2.2;
+	stroke-linecap: round;
+}
+
+.scm-tree .edge.ghost {
+	stroke-dasharray: 4 3;
+}
+
+.scm-tree .pip {
+	fill: currentColor;
+}
+
+.scm-tree .node .box {
+	fill: transparent;
+	stroke: var(--line, #8884);
+	stroke-width: 1.2;
+}
+
+.scm-tree .node.role-headed .box,
+.scm-tree .node.role-headless .box {
+	fill: rgb(128 128 128 / calc(0.04 + var(--depth-a) * var(--d, 0)));
+	stroke-width: 1.6;
+}
+
+.scm-tree .arity {
+	fill: var(--line, #8884);
+}
+
+.scm-tree .node.role-empty .label {
+	opacity: 0.55;
+}
+
+.scm-tree .node.role-blank .box {
+	fill: none;
+	stroke-dasharray: 4 3;
+	stroke-width: 1.6;
+}
+
+.scm-tree .node.role-blank .label {
+	opacity: 0.6;
+}
+
+.scm-tree .node.role-ghost .box {
+	fill: none;
+	stroke-dasharray: 1.5 2.5;
+	stroke-linecap: round;
+	stroke-width: 1.6;
+}
+
+.scm-tree .node.k-symbol .label,
+.scm-tree .node.k-integer .label,
+.scm-tree .node.k-decimal .label,
+.scm-tree .node.k-string .label,
+.scm-tree .node.k-boolean .label,
+.scm-tree .node.k-abbreviation .label,
+.scm-tree .node.k-dot .label {
+	fill: hsl(
+		calc(var(--ramp-h) + var(--k, 0) * var(--ramp-step))
+			var(--k-s, var(--ramp-s)) var(--ink-l)
+	);
+}
+
+.scm-tree .node.k-symbol {
+	--k-s: 0%;
+}
+
+.scm-tree .node.k-integer {
+	--k: 1;
+}
+
+.scm-tree .node.k-decimal {
+	--k: 2;
+}
+
+.scm-tree .node.k-string {
+	--k: 3;
+}
+
+.scm-tree .node.k-boolean {
+	--k: 4;
+}
+
+.scm-tree .node.k-abbreviation {
+	--k: 5;
+}
+
+.scm-tree .node.k-dot {
+	--k: 6;
+}
+
+.scm-tree .node.special .label {
+	text-decoration: underline;
+}
+
+.scm-tree .node.mark-target .box {
+	fill: rgb(234 179 8 / 0.35);
+	stroke: currentColor;
+	stroke-width: 2.2;
+}
+
+.scm-tree .node.mark-right .box {
+	fill: rgb(34 170 136 / 0.33);
+	stroke: rgb(34 170 136);
+	stroke-width: 2.4;
+}
+
+.scm-tree .node.mark-wrong .box {
+	fill: rgb(209 52 75 / 0.33);
+	stroke: rgb(209 52 75);
+	stroke-width: 2.4;
+}
+
+.scm-tree .node.mark-dim {
+	opacity: 0.3;
+}
+
+.scm-tree.has-active .edge {
+	opacity: 0.3;
+}
+
+.scm-tree.has-active .edge.lit {
+	stroke: var(--lit-line, rgb(14 116 144 / 0.95));
+	stroke-width: 2.4;
+	opacity: 1;
+}
+
+.scm-tree.has-active .node {
+	opacity: 0.32;
+}
+
+.scm-tree.has-active .node.hovered-self,
+.scm-tree.has-active .node.hovered-ancestor,
+.scm-tree.has-active .node.hovered-descendant,
+.scm-tree.has-active .node.selected-self,
+.scm-tree.has-active .node.selected-ancestor,
+.scm-tree.has-active .node.selected-descendant {
+	opacity: 1;
+}
+
+.scm-tree .node.hovered-descendant .box,
+.scm-tree .node.selected-descendant .box {
+	stroke: var(--lit-line, rgb(14 116 144 / 0.95));
+}
+
+.scm-tree .node.hovered-ancestor .box,
+.scm-tree .node.selected-ancestor .box {
+	stroke: var(--lit-line, rgb(14 116 144 / 0.95));
+	stroke-width: 2;
+}
+
+.scm-tree .node.hovered-self .box,
+.scm-tree .node.selected-self .box {
+	stroke: var(--lit-line, rgb(14 116 144 / 0.95));
+	stroke-width: 2.6;
+	fill: var(--lit-bg, rgb(56 189 248 / 0.22));
+}
+
+.scm-tree-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem 0.9rem;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font:
+		11px/1.5 system-ui,
+		sans-serif;
+}
+
+.scm-tree-legend li {
+	display: inline-flex;
+	gap: 0.35rem;
+	align-items: center;
+}

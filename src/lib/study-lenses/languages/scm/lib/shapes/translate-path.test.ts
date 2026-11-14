@@ -117,7 +117,7 @@ describe('translatePath', () => {
 	});
 
 	// The two answers that changed when it became crossPath's projection.
-	describe.skip('the projection of crossPath', () => {
+	describe('the projection of crossPath', () => {
 		it('a structural pair sharing a span with the written list it ends in comes back as nothing', () => {
 			const { elements, cons } = sidesOf('(a (b c))');
 			expect(translatePath('$.0.1', cons, elements)).toBeNull();

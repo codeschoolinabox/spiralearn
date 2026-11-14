@@ -1,6 +1,6 @@
 import type { SexpPath, SexpSequence, SpansByPath } from '../skimming/types.js';
 
-import sexpAt from './sexp-at.js';
+import crossPath from './cross-path.js';
 
 /**
  * Cross a path from one shape's grammar into the other's, where a source
@@ -55,25 +55,6 @@ export default function translatePath(
 	from: { readonly tree: SexpSequence; readonly spans: SpansByPath },
 	to: { readonly tree: SexpSequence; readonly spans: SpansByPath },
 ): SexpPath | null {
-	const span = from.spans[path];
-	if (!span) return null;
-
-	const source = sexpAt(from.tree, path);
-	if (source === undefined) return null;
-	const wantBranch = typeof source !== 'string';
-
-	let best: SexpPath | null = null;
-	for (const [candidate, candidateSpan] of Object.entries(to.spans)) {
-		if (!candidateSpan) continue;
-		if (candidateSpan.start !== span.start) continue;
-		if (candidateSpan.end !== span.end) continue;
-		const target = sexpAt(to.tree, candidate);
-		if (target === undefined) continue;
-		if ((typeof target !== 'string') !== wantBranch) continue;
-		// Two nodes can share one span: a structural tail and the written pair it
-		// stands for. The LONGEST path wins — it is always the written node, since
-		// a structural cell is an ancestor of what it stands for.
-		if (best === null || candidate.length > best.length) best = candidate;
-	}
-	return best;
+	const crossing = crossPath(path, from, to);
+	return crossing.kind === 'crossed' ? crossing.path : null;
 }

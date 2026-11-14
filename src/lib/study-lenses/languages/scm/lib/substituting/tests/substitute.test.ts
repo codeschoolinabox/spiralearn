@@ -32,6 +32,15 @@ const bind = (
 		entries,
 	);
 
+/** `x` under `binders` nested lambdas, each binding its own distinct name. */
+const nestedLambdas = (binders: number): Term => {
+	let term: Term = nm('x');
+	for (let depth = 0; depth < binders; depth += 1) {
+		term = f(nm('lambda'), f(nm(`p${depth}`)), term);
+	}
+	return term;
+};
+
 describe('substitute', () => {
 	describe('zero — nothing to replace', () => {
 		it('an empty body → an empty body', () => {
@@ -488,19 +497,37 @@ describe('substitute', () => {
 			expect(result).toStrictEqual(valueTerm(ex(1)));
 		});
 
-		it('ten thousand nested lambdas binding distinct names are substituted in linear time', () => {
-			// WHY 1000 ms: measured at 10k, 12 ms linear against 2746 ms when the scope was copied per binder
-			let term: Term = nm('x');
-			for (let depth = 0; depth < 10_000; depth += 1) {
-				term = f(nm('lambda'), f(nm(`p${depth}`)), term);
-			}
-			let [result] = substitute([term], bind({ x: ex(1) }));
+		it('ten thousand nested lambdas binding distinct names are substituted', () => {
+			let [result] = substitute([nestedLambdas(10_000)], bind({ x: ex(1) }));
 			for (let depth = 0; depth < 10_000; depth += 1) {
 				if (result?.kind !== 'form') throw new Error(`depth ${depth}`);
 				result = result.items[2];
 			}
 			expect(result).toStrictEqual(valueTerm(ex(1)));
-		}, 1000);
+		});
+
+		// WHY: copying the shadow counts per binder costs binders², which no
+		// correctness test can see — the result is identical. A timeout would
+		// guard nothing, since a synchronous body blocks the event loop, so the
+		// call is timed: the fastest of three, which damps load. A wall-clock
+		// bound, not a ratio of two sizes as `../../reading/tests/build.test.ts`
+		// uses: this walk allocates per binder, and under load the linear
+		// version's 4× ratio reached 17.8, over the quadratic's 16. Measured
+		// 2026-11-13 on one machine: 6.5–8.6 ms alone, up to 38.7 ms with eight
+		// copies at once, and about 1700 ms with the counts copied per binder;
+		// the whole file ran in 176 ms under Stryker's instrumentation.
+		it('ten thousand distinct binders cost well under half a second', () => {
+			const term = nestedLambdas(10_000);
+			const fastest = Math.min(
+				...Array.from({ length: 3 }, () => {
+					const started = performance.now();
+					substitute([term], bind({ x: ex(1) }));
+					return performance.now() - started;
+				}),
+			);
+
+			expect(fastest).toBeLessThan(500);
+		});
 
 		it('a form of ten thousand items is substituted', () => {
 			const body = [

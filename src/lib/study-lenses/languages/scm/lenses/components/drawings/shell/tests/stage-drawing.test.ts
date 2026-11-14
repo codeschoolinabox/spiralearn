@@ -83,7 +83,7 @@ function ghost(parent: string, index: number): Annotation {
 	return { as: 'target', target: { kind: 'before', parent, index } };
 }
 
-describe.skip('stageDrawing', () => {
+describe('stageDrawing', () => {
 	describe('zero: nothing handed down', () => {
 		it('stages no paths and announces nothing under elements', () => {
 			const staged = stageDrawing(input(sourced('(f x)'), 'elements'), draws());
@@ -163,6 +163,24 @@ describe.skip('stageDrawing', () => {
 				expect(route.by === 'structure' && route[side]).toBe(facts.tree);
 			},
 		);
+
+		it('cons with no elements spans is the structure route', () => {
+			const read = input(sourced('(1 2 . 3)'), 'cons');
+			const given: StageInput = {
+				...read,
+				elements: { ...read.elements, spans: null },
+			};
+			expect(stageDrawing(given, draws()).route.by).toBe('structure');
+		});
+
+		it('cons with no on-screen spans is the structure route', () => {
+			const read = input(sourced('(1 2 . 3)'), 'cons');
+			const given: StageInput = {
+				...read,
+				onScreen: { ...read.onScreen, spans: null },
+			};
+			expect(stageDrawing(given, draws()).route.by).toBe('structure');
+		});
 
 		it('cons in skeleton mode over a source is the structure route', () => {
 			const given = input(sourced('(1 2 . 3)'), 'cons', 'skeleton');

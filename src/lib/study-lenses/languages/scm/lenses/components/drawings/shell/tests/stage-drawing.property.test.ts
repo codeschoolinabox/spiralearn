@@ -169,7 +169,7 @@ function announcedAnnotations(
 	);
 }
 
-describe.skip('stageDrawing — properties', () => {
+describe('stageDrawing — properties', () => {
 	it("stages crossShape's paths over the route it chose", () => {
 		fc.assert(
 			fc.property(inputs(), capabilities(), (given, draws) => {

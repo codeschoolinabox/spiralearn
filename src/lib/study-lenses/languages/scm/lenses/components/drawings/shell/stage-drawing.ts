@@ -1,5 +1,8 @@
 import type DrawingCapabilities from '../types/drawing-capabilities.js';
 
+import crossShape from './cross-shape.js';
+import listUnseenAnnotations from './list-unseen-annotations.js';
+import type CrossingRoute from './types/crossing-route.js';
 import type StageInput from './types/stage-input.js';
 import type StagedDrawing from './types/staged-drawing.js';
 
@@ -57,8 +60,53 @@ import type StagedDrawing from './types/staged-drawing.js';
  * it holds; those are neither cloned nor frozen here.
  */
 export default function stageDrawing(
-	_input: StageInput,
-	_draws: DrawingCapabilities,
+	input: StageInput,
+	draws: DrawingCapabilities,
 ): StagedDrawing {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	const route = chooseRoute(input);
+	const change = crossShape(input.handed, route);
+	const unseen = listUnseenAnnotations(change.handed.annotations, draws);
+	const { onScreen } = input;
+	return Object.freeze({
+		properties: Object.freeze({
+			tree: onScreen.tree,
+			spans: onScreen.spans,
+			source: onScreen.source,
+			failures: onScreen.failures,
+			kinds: onScreen.kinds,
+			cons: onScreen.cons,
+			consSpans: onScreen.consSpans,
+			shape: onScreen.shape,
+			mode: input.mode,
+			expandAbbreviations: input.expandAbbreviations,
+			weightMetric: input.weightMetric,
+			hovered: change.handed.hovered,
+			selected: change.handed.selected,
+			focus: change.handed.focus,
+			annotations: change.handed.annotations,
+		}),
+		route,
+		announcements: Object.freeze([...change.announcements, ...unseen]),
+	});
+}
+
+function chooseRoute(input: StageInput): CrossingRoute {
+	const { elements, onScreen } = input;
+	if (onScreen.shape === 'elements') {
+		return Object.freeze({ by: 'same', tree: onScreen.tree });
+	}
+	const elementSpans = elements.spans;
+	const consSpans = onScreen.spans;
+	if (elementSpans !== null && consSpans !== null) {
+		return Object.freeze({
+			by: 'spans',
+			elements: Object.freeze({ tree: elements.tree, spans: elementSpans }),
+			cons: Object.freeze({ tree: onScreen.tree, spans: consSpans }),
+		});
+	}
+	return Object.freeze({
+		by: 'structure',
+		elements: elements.tree,
+		cons: onScreen.tree,
+	});
 }

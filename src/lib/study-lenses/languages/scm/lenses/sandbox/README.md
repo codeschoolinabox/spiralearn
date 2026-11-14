@@ -25,8 +25,9 @@ bundle changed, as the sibling benches' pages do — a save that changes nothing
 the bundle holds, such as a comment, rebuilds without a reload.
 
 **Built so far:** the bench itself — its harness, its controls, its probes and
-slot-fill — and, of the drawings' parts, the disclosure, the knobs and `tree`'s
-legend. The rest show "not implemented" until each lands.
+slot-fill — and, of the drawings' parts, the disclosure, the knobs, `tree`'s
+legend, the path trail and the drawing picker. The rest show "not implemented"
+until each lands.
 
 ## Where this sits
 

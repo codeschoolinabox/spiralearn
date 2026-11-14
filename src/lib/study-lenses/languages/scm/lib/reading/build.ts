@@ -615,8 +615,11 @@ function spansByPath(walk: readonly PathEntry[]): SpansByPath {
  * once a record's span is full, `skipTo[start]` holds its end, and a later
  * ancestor's scan landing there jumps straight past it. An entry is written
  * only after every slot it skips is painted, so a jump never passes an empty
- * slot; each slot is painted once and each record is jumped over at most once,
- * by its nearest written ancestor. A `Uint32Array`, because 0 can mean unset —
+ * slot. And because written spans nest or are disjoint (`data-model.md` §
+ * Invariants, containment), every slot a scan reaches WITHOUT jumping is still
+ * empty, so the paint needs no emptiness check of its own: each slot is painted
+ * once and each record is jumped over at most once, by its nearest written
+ * ancestor. A `Uint32Array`, because 0 can mean unset —
  * an end is never 0 for a span worth skipping — and it is internal: only
  * `paths` is published, still dense.
  */
@@ -638,21 +641,14 @@ function indexByOffset(
 		let offset = start;
 
 		while (offset < end) {
-			const jump = skipTo[offset] ?? 0;
+			const jump = skipTo[offset];
 
 			if (jump > offset) {
 				offset = jump;
 				continue;
 			}
 
-			// WHY: a backstop, never false while data-model.md's containment
-			// invariant holds — every slot a scan reaches without jumping is
-			// still empty then. It keeps first-write-wins true even on spans that
-			// overlap without nesting, which only hand-made tokens could give.
-			if (paths[offset] === undefined) {
-				paths[offset] = path;
-			}
-
+			paths[offset] = path;
 			offset += 1;
 		}
 

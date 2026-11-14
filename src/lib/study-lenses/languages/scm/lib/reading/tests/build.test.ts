@@ -498,8 +498,9 @@ describe('build', () => {
 		// A RATIO of the FASTEST of five builds at each depth, not a wall-clock
 		// bound, and a wide source so the index outweighs the depth² key text of
 		// by-path. Load still skews single samples — the minimum is what damps
-		// it. Fourteen copies at once on ten cores measured 0.90–2.02 here, and
-		// painting each span whole 5.51–9.90 [measured 2026-11-13], so 4 sits
+		// it. Fourteen copies at once on ten cores measured 0.63–2.36 here across
+		// three such runs, and painting each span whole 5.51–9.90 [measured
+		// 2026-11-13], so 4 sits
 		// between them. The timeout covers the old cost, about 20 s under load.
 		it('the offset index costs about the same at eight times the depth', () => {
 			const fastestBuild = (depth: number): number => {

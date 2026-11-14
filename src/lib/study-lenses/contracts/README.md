@@ -80,8 +80,10 @@ publishing three phases after `source` — the tokens, the read and the expansio
 [`../languages/scm/lenses/slot-fill/`](../languages/scm/lenses/slot-fill/README.md),
 a lens in the contract's generic form. Scheme's levels,
 [`../languages/scm/levels/`](../languages/scm/levels/README.md), declare their
-own type, with the level contract's key, label, validate and docs and none of
-its snippet types, editor support or models; its evaluators,
+own type, with the level contract's key, label and validate — over the reader's
+datums, not the parse facts — and, of its docs, the reference alone: none of its
+snippet types, editor support, models or notional-machine documentation; its
+evaluators,
 [`../languages/scm/evaluators/`](../languages/scm/evaluators/README.md), mirror
 the evaluator contract in their own types. Neither imports its contract. The
 join contract in [`embodiments/`](./embodiments/README.md) is the bar a second

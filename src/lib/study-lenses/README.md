@@ -669,9 +669,10 @@ of them, and its one importer is the JavaScript evaluators' shelf; it sits on
 JavaScript-specific, and `languages/js/evaluators/lib/` would satisfy the rule
 as well; a leaf two languages import, under `lib/`, since a language never
 imports another; a component two Scheme lenses share, under
-`languages/scm/lenses/components/` (the drawings module sits there: a shell and
-eight drawings, some still stubs); a contract, under `contracts/` and nowhere
-else.
+`languages/scm/lenses/components/` (the drawings module sits there: the shell
+and the tree drawing in code, some of it still stubs, and the other seven
+drawings their READMEs and ux menus only); a contract, under `contracts/` and
+nowhere else.
 
 Each container directory — `contracts/`, `lenses/`, `languages/`, a language
 directory, the kind directories under it and every shelf whose entries are

@@ -8,7 +8,7 @@
  * eslint. It takes the files explicitly and refuses to run without them: a
  * whole-tree pass in a shared worktree would rewrite a peer's files. To sweep the tree on
  * purpose, pass the glob: `npm run lint:fix:study-lenses --
- * 'src/lib/study-lenses/**\/*.{ts,tsx}'`. It is NOT wired into the git hooks —
+ * src/lib/study-lenses`. It is NOT wired into the git hooks —
  * pre-commit stays a prettier check only. Review the diff before staging.
  */
 

@@ -11,17 +11,6 @@
  */
 
 /**
- * Freezes the object and every object or array reachable through `Object.values`
- * in place, with no depth limit, skipping what an earlier completed call froze.
- *
- * @param value - The value to freeze in place
- * @returns The same reference, now frozen
- */
-export default function freezeInPlace<T>(value: T): Readonly<T> {
-	return freezeRecursive(value, new Set<object>());
-}
-
-/**
  * Freezes the object and all nested objects/arrays **in place**.
  *
  * Does NOT clone — the input reference is returned directly. This preserves
@@ -32,12 +21,14 @@ export default function freezeInPlace<T>(value: T): Readonly<T> {
  *
  * Primitives and null are returned as-is (nothing to freeze).
  *
+ * Recursive: a chain nested some thousands deep (engine-dependent) overflows
+ * the stack.
+ *
  * Circular references are handled safely — already-visited objects are
  * skipped, so objects with back-references (e.g. ASTNode `.parent`) won't
  * cause infinite recursion.
  *
  * @param value - The value to freeze in place
- * @param visited - The objects this call has already walked (the cycle guard)
  * @returns The same reference, now frozen
  *
  * @example
@@ -45,6 +36,17 @@ export default function freezeInPlace<T>(value: T): Readonly<T> {
  * const frozen = freezeInPlace(obj);
  * console.log(frozen === obj);       // true — same reference
  * frozen.nested.value = 2;           // TypeError in strict mode
+ */
+export default function freezeInPlace<T>(value: T): Readonly<T> {
+	return freezeRecursive(value, new Set<object>());
+}
+
+/**
+ * The walk behind `freezeInPlace`.
+ *
+ * @param value - The value to freeze in place
+ * @param visited - The objects this call has already walked (the cycle guard)
+ * @returns The same reference, now frozen
  */
 function freezeRecursive<T>(value: T, visited: Set<object>): Readonly<T> {
 	if (value === null || typeof value !== 'object') {

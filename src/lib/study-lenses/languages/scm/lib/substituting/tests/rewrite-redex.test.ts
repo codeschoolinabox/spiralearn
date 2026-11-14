@@ -375,6 +375,24 @@ describe.skip('rewriteRedex', () => {
 			expect(after).toBe(term.kind === 'form' ? term.items[1] : undefined);
 		});
 
+		it('(and #f (f 1)) → the #f term itself', () => {
+			const term = termOf('(and #f (f 1))');
+			const after = afterOf(rewriteRedex(term, stateOf(term)));
+			expect(after).toBe(term.kind === 'form' ? term.items[1] : undefined);
+		});
+
+		it.each([
+			['(cond (#t (f 1)))', 1],
+			['(cond (5))', 0],
+		])('%s → the clause’s own term itself', (source, index) => {
+			const term = termOf(source);
+			const clause = term.kind === 'form' ? term.items[1] : undefined;
+			const after = afterOf(rewriteRedex(term, stateOf(term)));
+			expect(after).toBe(
+				clause?.kind === 'form' ? clause.items[index] : undefined,
+			);
+		});
+
 		it('a begin made of a body is headed by a new begin name of origin null', () => {
 			const after = afterOf(rewrite('(let () (f 1) 2)'));
 			expect(after.kind === 'form' && after.items[0]).toStrictEqual({
@@ -511,6 +529,42 @@ describe.skip('rewriteRedex', () => {
 			expect(failure.message).toContain(kind);
 		});
 
+		it.each([
+			[{ type: 'symbol', name: 'a' } as const, 'symbol'],
+			[{ type: 'empty-list' } as const, 'empty list'],
+			[{ type: 'pair', id: 0 } as const, 'list'],
+			[{ type: 'unspecified' } as const, 'unspecified'],
+		])(
+			'a %s value applied → not-a-procedure, naming its kind',
+			(value, kind) => {
+				const heap: Heap<LambdaProcedure> = [
+					{ car: ex(1), cdr: { type: 'empty-list' } },
+				];
+				const term: Term = {
+					kind: 'form',
+					items: [valueTerm(value, null), valueTerm(ex(1), null)],
+					origin: '$.0',
+				};
+				const outcome = rewriteRedex(term, stateOf(term, { heap }));
+				if (outcome.kind !== 'error') throw new Error(outcome.kind);
+				expect(outcome.failure.kind).toBe('not-a-procedure');
+				expect(outcome.failure.message).toContain(kind);
+			},
+		);
+
+		it('the empty list applied is named the empty list, not a list', () => {
+			const term: Term = {
+				kind: 'form',
+				items: [valueTerm({ type: 'empty-list' }, null)],
+				origin: '$.0',
+			};
+			const outcome = rewriteRedex(term, stateOf(term));
+			expect(
+				outcome.kind === 'error' &&
+					/\bempty list\b/.test(outcome.failure.message),
+			).toBe(true);
+		});
+
 		it('an unbound operator → unbound-name at the operator’s origin, naming it', () => {
 			const failure = failureOf('(zz 1)');
 			expect(failure).toMatchObject({ kind: 'unbound-name', origin: '$.0.0' });
@@ -578,13 +632,20 @@ describe.skip('rewriteRedex', () => {
 				[plus, valueTerm(ex(5), null)],
 				'wrong-type',
 			],
+			[
+				"(apply + '(1 . 2)) → a wrong-type error: an improper list",
+				[plus, valueTerm({ type: 'pair', id: 0 }, null)],
+				'wrong-type',
+			],
 		] as const)('%s', (_label, operands, kind) => {
 			const term: Term = {
 				kind: 'form',
 				items: [{ kind: 'name', name: 'apply', origin: null }, ...operands],
 				origin: '$.0',
 			};
-			const outcome = rewriteRedex(term, stateOf(term));
+			// WHY a heap: the improper list's one cell, (1 . 2), is pair 0.
+			const heap: Heap<LambdaProcedure> = [{ car: ex(1), cdr: ex(2) }];
+			const outcome = rewriteRedex(term, stateOf(term, { heap }));
 			expect(outcome.kind === 'error' && outcome.failure.kind).toBe(kind);
 		});
 

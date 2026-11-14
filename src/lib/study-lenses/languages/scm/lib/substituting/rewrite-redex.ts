@@ -14,11 +14,14 @@ import type Term from './types/term.js';
  * (`state.nextProcedureId`, unless a lambda was made) — or a `model-break`
  * naming its cause, or an `error` carrying a failure.
  *
- * **Origins.** A term a rule makes — a value it computes, a form it builds —
- * takes the redex's `origin`, but for the `begin` head below. A sub-term a
- * rule keeps — the branch an `if` becomes, the operand an `and` or `or`
- * returns, a body's one term as [`substitute.ts`](./substitute.ts) returns it,
- * a `begin`'s next forms — is that object, its own `origin` kept.
+ * **Origins.** A term the redex already holds is returned as that object, its
+ * own `origin` kept — the branch an `if` becomes, the operand an `and` or `or`
+ * returns (`#f` included), a `cond` clause's one expression or its test's
+ * value, a `begin`'s next forms — and so is a body's one term as
+ * [`substitute.ts`](./substitute.ts) returns it. A term no item of the redex
+ * holds — a value a rule computes, `(and)`'s `#t`, an `if`'s unspecified
+ * value, a form it builds — is made, and takes the redex's `origin`, but for
+ * the `begin` head below.
  *
  * **Truth.** Only the boolean `#f` is false; every other value is true.
  *

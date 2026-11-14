@@ -179,7 +179,8 @@ as below — the first two are the must-fix points.
 4. A batch the human named: each commit's diff as a patch, in order, the first
    over the parent SHA and each later one over the one before, in your sandbox;
    the author's sweep runs on each commit as it is staged, and each lands
-   unchanged after your verdict on it.
+   unchanged after your verdict on it, or with a proposed fix of yours applied
+   as written.
 
 ### Checklist 7: Transport
 
@@ -305,7 +306,13 @@ dial's becomes visible to the human reading the verdict.
 **Output format:** Structured report with:
 
 - **Concerns** (numbered, severity-flagged BLOCKER / IMPORTANT / MINOR; what /
-  where (file + line) / why / suggested fix).
+  where (file + line) / why / proposed fix). At CONSIDER or PAUSE every
+  concern's proposed fix is the exact replacement text, quoting the text it
+  replaces, or a precise instruction: the author applies it as written or
+  declines it, and a re-verify follows only where
+  `.claude/skills/adversarial-review/SKILL.md` § Resolution Rules owes one. A
+  security review's findings, and a handoff or decomposition check's BLOCKER and
+  IMPORTANT points, are not declined: they keep their own paths there.
 - **Counter-proposals**: where a concern is design-level, propose the
   alternative approach — alternative designs, test orderings or triangulation
   moves.

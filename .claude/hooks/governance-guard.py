@@ -3,9 +3,9 @@
 
 Denies the command shapes this repo's governance forbids but agents
 demonstrably still type. Protocol, ubiquitous language, rule roster, and
-threat model: README.md beside this file. Architecture: DOCS.md — seven phases
-(Ingest, Scan, Normalize, Lex, Segment, Judge, Decide), declarative rules, every
-matching rule contributes its reason to one decision.
+threat model: README.md beside this file. Architecture: DOCS.md — nine phases
+(Ingest, Scan, Normalize, Lex, Segment, Judge, Locate, Probe, Decide),
+declarative rules, every matching rule contributes its reason to one decision.
 
 Fail-open: any internal error ends in silence (exit 0, no output) — the
 human's workflow outranks guard coverage. A deny exists only as the
@@ -13,8 +13,10 @@ hookSpecificOutput JSON on stdout; the exit code is always 0.
 """
 
 import json
+import os
 import re
 import shlex
+import subprocess
 import sys
 
 SEGMENT_OPERATORS = {"&&", "||", ";", "|", "&", "(", ")", "{", "}"}
@@ -110,13 +112,19 @@ def normalize(command):
     return "".join(out)
 
 
+def new_lexer(command):
+    """The one shlex configuration every lex here uses."""
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    lexer.commenters = ""  # bash treats mid-word '#' as literal; so do we
+    return lexer
+
+
 def lex_segments(command):
     """One whole-command lex; segments are runs of tokens between operator
     tokens (unquoted newlines were normalized to `;` upstream). Raises
     ValueError on unlexable input — the caller falls back to raw pieces."""
-    lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
-    lexer.whitespace_split = True
-    lexer.commenters = ""  # bash treats mid-word '#' as literal; so do we
+    lexer = new_lexer(command)
     segments = []
     current = []
     while True:
@@ -735,6 +743,213 @@ def listed_lines(numbers):
     return f"{'line' if len(numbers) == 1 else 'lines'} {shown}{more}"
 
 
+# the main-commit rule (README roster item 11; DOCS.md phases 7 Locate and
+# 8 Probe). Bespoke: it reads the operators between segments and the
+# repository's state, which no per-segment rule sees.
+UNKNOWN_KEYWORDS = {
+    "if", "then", "else", "elif", "fi", "while", "until", "for", "do", "done",
+    "case", "esac", "select", "function", "!",
+}
+DIRECTORY_VARIABLES = {"GIT_DIR", "GIT_WORK_TREE"}
+CHAIN_OPERATORS = {"&&", ";"}
+PROBE_TIMEOUT_SECONDS = 2
+MAIN_REF = "refs/heads/main"
+
+MAIN_COMMIT_REASON = (
+    "[main-commit] a git commit on this repository's main moves the base "
+    "under every session's merge check, and commits on main are the human's, "
+    "by hand. Work in your own agent worktree: `npm run worktree:make -- "
+    "<branch>` from the shared tree's top level, commit there, and the "
+    "branch reaches main only through the merge gate's `git merge --no-ff "
+    "'refs/heads/<branch>'` (AGENTS.md § Git Policy)."
+)
+
+
+def lex_chain(command):
+    """(operators before, tokens) for each segment of the normalized command,
+    the operators in order from the command's start. Raises ValueError on
+    unlexable input."""
+    lexer = new_lexer(command)
+    chain = []
+    seen = []
+    before = []
+    current = []
+    while True:
+        token = lexer.get_token()
+        if token is None:
+            break
+        if token in SEGMENT_OPERATORS:
+            if current:
+                chain.append((before, current))
+                current = []
+            seen.append(token)
+            continue
+        if not current:
+            before = list(seen)
+        current.append(token)
+    if current:
+        chain.append((before, current))
+    return chain
+
+
+def expand_home(word, home):
+    """`word` with a leading `~`, `~/…`, `$HOME` or `$HOME/…` expanded from
+    `home`; None where the text does not settle it (`~user`, any other `$`,
+    a backtick)."""
+    prefix = None
+    if word == "~" or word.startswith("~/"):
+        prefix = "~"
+    elif word == "$HOME" or word.startswith("$HOME/"):
+        prefix = "$HOME"
+    elif word.startswith("~"):
+        return None
+    rest = word if prefix is None else word[len(prefix):]
+    if "$" in rest or "`" in rest:
+        return None
+    if prefix is None:
+        return word
+    return home + rest if home else None
+
+
+def cd_directory(directory, tokens, home):
+    """Where a `cd` segment leaves the shell, or None where it is unsettled."""
+    args = before_redirection(tokens[1:])
+    if len(args) != 1 or not args[0] or args[0].startswith("-"):
+        return None
+    target = expand_home(args[0], home)
+    return None if target is None else os.path.join(directory, target)
+
+
+def git_directory(directory, global_options, home):
+    """The directory after git's own `-C` options, or None where
+    `--git-dir`/`--work-tree` is given or a `-C` value is unsettled."""
+    i = 0
+    while i < len(global_options):
+        option = global_options[i]
+        if option in ("--git-dir", "--work-tree") or option.startswith(
+            ("--git-dir=", "--work-tree=")
+        ):
+            return None
+        if option == "-C":
+            if i + 1 >= len(global_options):
+                return None
+            value = global_options[i + 1]
+            # README item 11: any `$` or backtick in a -C value is unknown
+            target = None if "$" in value else expand_home(value, home)
+            if target is None:
+                return None
+            directory = os.path.join(directory, target)
+            i += 2
+            continue
+        i += 2 if option in GIT_VALUE_OPTIONS else 1
+    return directory
+
+
+def assigns_directory_variable(prefix):
+    return any(
+        "=" in token and token.split("=", 1)[0] in DIRECTORY_VARIABLES
+        for token in prefix
+    )
+
+
+def has_runner(prefix):
+    return any(
+        token in RUNNER_WORDS
+        or (
+            token in EXEC_RUNNERS
+            and index + 1 < len(prefix)
+            and prefix[index + 1] in ("exec", "dlx")
+        )
+        for index, token in enumerate(prefix)
+    )
+
+
+def commit_directory(chain, index, cwd, home):
+    """The directory the commit at chain[index] runs in, or None where the
+    typed text does not settle it (README roster item 11)."""
+    if not isinstance(cwd, str) or not os.path.isabs(cwd):
+        return None
+    operators, tokens = chain[index]
+    if len(set(operators)) > 1 or not set(operators) <= CHAIN_OPERATORS:
+        return None
+    directory = cwd
+    for earlier in [segment for _, segment in chain[:index]] + [tokens]:
+        stripped = strip_runners(earlier)
+        prefix = earlier[: len(earlier) - len(stripped)]
+        if any(token in UNKNOWN_KEYWORDS for token in prefix):
+            return None
+        if assigns_directory_variable(prefix):
+            return None
+        if earlier is tokens:
+            break
+        if not stripped:
+            continue
+        if stripped[0] in ("pushd", "popd"):
+            return None
+        if stripped[0] in EXPORT_WORDS and assigns_directory_variable(
+            [arg if "=" in arg else arg + "=" for arg in stripped[1:]]
+        ):
+            return None
+        if stripped[0] == "cd":
+            directory = cd_directory(directory, stripped, home)
+            if directory is None:
+                return None
+    if has_runner(prefix):
+        return None
+    return git_directory(directory, git_invocation(tokens)[2], home)
+
+
+def run_git(directory, *args):
+    """git's stdout in `directory`, or None on any failure or a slow call,
+    the inherited GIT_* variables out of its environment."""
+    environment = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    try:
+        proc = subprocess.run(
+            ["git", "-C", directory, *args],
+            timeout=PROBE_TIMEOUT_SECONDS,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return proc.stdout.strip() if proc.returncode == 0 else None
+
+
+def real_common_dir(directory):
+    printed = run_git(directory, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    return os.path.realpath(printed) if printed else None
+
+
+def judge_main_commit(normalized, cwd):
+    """The main-commit rule (README roster item 11). Locate: each `git
+    commit`'s directory, or unknown. Probe: that directory's repository is
+    this one — the hook file's own — and its HEAD is refs/heads/main. One
+    reason however many commits qualify."""
+    chain = lex_chain(normalized)
+    home = os.environ.get("HOME")
+    directories = []
+    for index, (_, tokens) in enumerate(chain):
+        invocation = git_invocation(tokens)
+        if invocation is None or invocation[0] != "commit":
+            continue
+        directory = commit_directory(chain, index, cwd, home)
+        if directory is not None and directory not in directories:
+            directories.append(directory)
+    if not directories:
+        return []
+    own = real_common_dir(os.path.dirname(os.path.abspath(__file__)))
+    if own is None:
+        return []
+    for directory in directories:
+        if (
+            real_common_dir(directory) == own
+            and run_git(directory, "symbolic-ref", "-q", "HEAD") == MAIN_REF
+        ):
+            return [MAIN_COMMIT_REASON]
+    return []
+
+
 COARSE_COMMIT = re.compile(
     r"^\s*(?:\w+=\S*\s+)*(?:(?:sudo|env|npx|nice|nohup)\s+)*"
     r"\S*git\s+(?:-\S+\s+)*commit\b"
@@ -764,8 +979,10 @@ RULES = [
 ]
 
 
-def decide(command):
-    """Judge every segment with every rule; aggregate all reasons. On a
+def decide(command, cwd=None):
+    """Judge every segment with every rule; aggregate all reasons, the
+    main-commit rule's last, in its own fail-open boundary and never on the
+    lex-failure path (every commit there is unknown). On a
     whole-command lex failure, each raw piece is RE-LEXED individually so
     one malformed segment never demotes its well-formed neighbours to the
     coarse fallback (segment-local judgment, DOCS.md). The Scan runs first,
@@ -791,6 +1008,10 @@ def decide(command):
     for segment in segments:
         for rule in RULES:
             reasons.extend(rule(segment))
+    try:
+        reasons.extend(judge_main_commit(normalized, cwd))
+    except Exception:
+        pass  # fail-open for the main-commit rule alone
     return reasons
 
 
@@ -800,7 +1021,7 @@ def main():
         command = payload.get("tool_input", {}).get("command", "")
         if not isinstance(command, str) or not command:
             sys.exit(0)
-        reasons = decide(command)
+        reasons = decide(command, payload.get("cwd"))
         if reasons:
             print(
                 json.dumps(

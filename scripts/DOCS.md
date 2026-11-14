@@ -1109,9 +1109,10 @@ from what git says of HEAD, the base and the worktree, and from the `validate`
 job's blocking steps run on the worktree — never the merge itself. Ubiquitous
 language and boundary live in
 [README.md § Merge check](./README.md#merge-check); typedefs live in
-`lib/check-merge/types.mjs`, and the merge steps, data, in
-`lib/check-merge/merge-steps.mjs`. The merge steps are typed as the pre-push
-hook's fallback steps, and their outcomes are judged by the hook's
+`lib/check-merge/types.mjs`, the merge steps, data, in
+`lib/check-merge/merge-steps.mjs`, and the tooling-path rule in
+`lib/check-merge/find-tooling-path.mjs`. The merge steps are typed as the
+pre-push hook's fallback steps, and their outcomes are judged by the hook's
 `lib/pre-push/judge-fallback.mjs`; the hook's excluded commands, which the merge
 steps leave out, are its `lib/pre-push/hook-settings.mjs`. Every line printed
 passes through the escape step, `lib/shared/escape-text.mjs`
@@ -1135,9 +1136,15 @@ The entry catches every error it did not expect and exits 2.
    call that fails fails closed, exit 2.
 3. **Judge** — pure: the merge facts become the merge judgement. Every refusal
    that applies is printed with its fix, exit 3.
-4. **Run steps** — the banner, then each merge step in order, on the worktree,
-   with `CI=true`, its output streaming through, stopping after the first that
-   fails. Nothing runs through a shell.
+4. **Run steps** — the banner; then the changed paths, read from git between the
+   base's tip and HEAD's commit (a failed call fails closed, exit 2), split on
+   NUL with the empty fields dropped — git ends each name with a NUL — become,
+   pure, the first tooling path or none, and the line saying whether the tooling
+   tests run is printed; then each merge step in order, on the worktree, with
+   `CI=true` and, where there is no tooling path,
+   `CHECK_MERGE_TOOLING_TESTS=skip` — removed from the environment otherwise —
+   its output streaming through, stopping after the first that fails. Nothing
+   runs through a shell.
 5. **Judge steps** — pure, by the pre-push hook's fallback judgement: the step
    outcomes become the fallback outcome, its summary printed; `1` exits 1.
 6. **Re-inspect** — the merge facts are read again, as in Inspect.
@@ -1160,7 +1167,11 @@ flowchart TD
     F -->|judge, pure| J{merge judgement}
     J -->|refusals| X3
     J -->|ready| E[expected tips]
-    E -->|run the merge steps in order on the worktree, CI=true; stop at the first failure| O[step outcomes]
+    E -->|git diff-tree between the base's tip and HEAD's commit| P[changed paths]
+    P -->|a git call failed| X2
+    P -->|find the first tooling path, pure| T{a tooling path?}
+    T -->|none: CHECK_MERGE_TOOLING_TESTS=skip; one: the variable removed; the line printed| S[the steps' environment]
+    S -->|run the merge steps in order on the worktree, CI=true; stop at the first failure| O[step outcomes]
     O -->|judge as the pre-push fallback's, pure| W{fallback outcome}
     W -->|1| X1[a merge step failed, exit 1]
     W -->|0: read the merge facts again| F2[merge facts, read again]
@@ -1192,6 +1203,14 @@ path only.
   their list holds the `validate` job's run steps less the hook's excluded
   commands and the one step it lets fail, and a test reads that job and the
   excluded commands so the three change together.
+- The merge steps' list never changes with the changed paths: the tooling tests
+  are left out by one environment variable the unit project's configuration
+  reads (`vitest.workspace.ts`), so every step's command, its summary line and
+  ci.yml's pin stay as they are; the check sets the variable or removes it on
+  every run, so an inherited value never decides. The changed paths are read by
+  `git diff-tree -r -z --name-only --no-renames --ignore-submodules=none`, the
+  porcelain's configuration (external diffs, textconv, rename detection, ignored
+  submodules) never consulted.
 - A branch name reaches only git's argv and the printed lines: escaped as every
   line is, and, in the merge command, single-quoted for a POSIX shell, since git
   accepts names that a shell would run.

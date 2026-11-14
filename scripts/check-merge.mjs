@@ -55,10 +55,23 @@
  * - **Run steps** — the banner (stdout), `check-merge: <branchRef> at
  *   <headSha> into refs/heads/<base> at <baseSha>`; then each of `MERGE_STEPS`
  *   in order, `spawnSync(command[0], command.slice(1))` with inherited stdio,
- *   the top level as its working directory and the isolated environment plus
- *   `CI=true`, stopping after the first blocking step that does not pass; each
- *   step not run gets a `null` outcome; a step's outcome is its `{ status,
+ *   the top level as its working directory and the step environment (§ Tooling
+ *   tests below), stopping after the first blocking step that does not pass;
+ *   each step not run gets a `null` outcome; a step's outcome is its `{ status,
  *   signal }` (a spawn error, such as a missing `npm`, gives status `null`).
+ * - **Tooling tests** — after the banner, one git call, `diff-tree -r -z
+ *   --name-only --no-renames --ignore-submodules=none <baseSha> <headSha>`
+ *   (both are object names git printed, never starting with `-`, so no
+ *   `--end-of-options`; a SHA-256 repository prints 64-hex; a failure fails
+ *   closed, exit 2), its output split on NUL with the empty fields dropped, into
+ *   `findToolingPath` (lib/check-merge/find-tooling-path.mjs); one line,
+ *   `tooling tests: run — the branch changes <path>` or `tooling tests:
+ *   skipped — the branch changes nothing under scripts/, .claude/,
+ *   eslint-rules/, .github/, .husky/, vitest-stubs/, patches/ or at the top
+ *   level`. Every merge step's environment is then the isolated environment
+ *   plus `CI=true`, plus `CHECK_MERGE_TOOLING_TESTS=skip` when skipped, and
+ *   with `CHECK_MERGE_TOOLING_TESTS` deleted when run: an inherited copy never
+ *   decides.
  * - **Judge steps** — `judgeFallback(outcomes)`: each summary line printed
  *   (stdout) as `check-merge: step <line>`; exit code 1 → exit 1.
  * - **Re-inspect and judge again** — the merge facts read again, as in
@@ -81,6 +94,7 @@
 import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 import judgeMergeState from './lib/check-merge/judge-merge-state.mjs';
+import findToolingPath from './lib/check-merge/find-tooling-path.mjs';
 import MERGE_STEPS from './lib/check-merge/merge-steps.mjs';
 import parseMergeArguments from './lib/check-merge/parse-merge-arguments.mjs';
 import parseStatusPaths from './lib/check-merge/parse-status-paths.mjs';
@@ -163,7 +177,8 @@ function runCheck(args) {
 	printLine(
 		`${tips.branchRef} at ${tips.headSha} into refs/heads/${base} at ${tips.baseSha}`,
 	);
-	const fallback = judgeFallback(runMergeSteps(context));
+	const stepEnvironment = readStepEnvironment(tips, context);
+	const fallback = judgeFallback(runMergeSteps(context, stepEnvironment));
 	fallback.summary.forEach(printStepSummary);
 	if (fallback.exitCode === 1) {
 		return printNotReady(1, []);
@@ -175,6 +190,45 @@ function runCheck(args) {
 	}
 	printReady(tips, base);
 	return 0;
+}
+
+/**
+ * Reads the branch's changed paths, prints whether the tooling tests run, and
+ * builds the environment every merge step gets.
+ *
+ * @param {ExpectedTips} tips
+ * @param {GitContext} context
+ * @returns {Record<string, string | undefined>}
+ */
+function readStepEnvironment(tips, context) {
+	const { stdout } = runGit(
+		[
+			'diff-tree',
+			'-r',
+			'-z',
+			'--name-only',
+			'--no-renames',
+			'--ignore-submodules=none',
+			tips.baseSha,
+			tips.headSha,
+		],
+		context,
+	);
+	const toolingPath = findToolingPath(
+		stdout.split('\0').filter((field) => field !== ''),
+	);
+	// WHY the variable is set or deleted, never passed through: an inherited
+	// copy must not decide whether the scripts/ tests run.
+	const rest = { ...context.environment };
+	delete rest.CHECK_MERGE_TOOLING_TESTS;
+	if (toolingPath === null) {
+		printLine(
+			'tooling tests: skipped — the branch changes nothing under scripts/, .claude/, eslint-rules/, .github/, .husky/, vitest-stubs/, patches/ or at the top level',
+		);
+		return { ...rest, CI: 'true', CHECK_MERGE_TOOLING_TESTS: 'skip' };
+	}
+	printLine(`tooling tests: run — the branch changes ${toolingPath}`);
+	return { ...rest, CI: 'true' };
 }
 
 /**
@@ -336,9 +390,10 @@ function describeFailure(result) {
 
 /**
  * @param {GitContext} context
+ * @param {Record<string, string | undefined>} stepEnvironment
  * @returns {StepOutcome[]}
  */
-function runMergeSteps(context) {
+function runMergeSteps(context, stepEnvironment) {
 	/** @type {StepOutcome[]} */
 	const outcomes = [];
 	let isStopped = false;
@@ -349,7 +404,7 @@ function runMergeSteps(context) {
 		}
 		const result = spawnSync(step.command[0], step.command.slice(1), {
 			cwd: context.cwd,
-			env: { ...context.environment, CI: 'true' },
+			env: stepEnvironment,
 			stdio: 'inherit',
 		});
 		const outcome = { status: result.status, signal: result.signal };

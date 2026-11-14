@@ -201,8 +201,8 @@ together?
    commit, `git show -M <sha>` gives you the body, the rename similarity indices
    and the patch in one command. Otherwise, run `git diff <baseline>..HEAD`
    yourself from the baseline SHA the implementing agent recorded at plan
-   approval (a session working directly on the shared tree's branch has no
-   branch to diff against; in an agent worktree, run it as
+   approval (every session commits in an agent worktree, as AGENTS.md § Git
+   Policy gives — the governance guard denies a commit on `main` — so run it as
    `git -C '<wt>' diff <baseline>..HEAD`, `HEAD` the branch's — after a base
    merge, `<base tip>..<branch tip>` and the session's own SHA list, checked
    against the `--first-parent` listing, as `DEV.md` § Shared-worktree git

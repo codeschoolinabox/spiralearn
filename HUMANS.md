@@ -597,9 +597,11 @@ replace a review.
 - `.claude/hooks/` — the governance-guard denies bad command shapes (unscoped
   commits and `commit -i`, autofix, stash, index sweeps, hook bypasses,
   `git merge --no-commit`, `git worktree remove` of anything but one
-  `.worktrees/<name>`, or with force given twice); the governance-advisory
-  relays the checker's findings after an edit. It binds only a session rooted at
-  this repository. After any hook edit: `npm run test:hooks`.
+  `.worktrees/<name>`, or with force given twice, and a `git commit` on this
+  repository's `main` — the one rule that reads state, the payload's `cwd` and
+  the repository's HEAD); the governance-advisory relays the checker's findings
+  after an edit. It binds only a session rooted at this repository. After any
+  hook edit: `npm run test:hooks`.
 - `.husky/` — pre-commit and pre-merge-commit refuse a commit recording a file
   prettier would reformat or cannot parse; no hook checks the commit message or
   re-runs the security trigger, your rule (S4b-R335, under [› commit](#commit)).
@@ -1155,15 +1157,18 @@ suggestions to adjust and optimize goverenance et al". Yours:
   (Recommended)". Yours: the governance exclude line before the first session in
   a real agent worktree; the hook change that passes `git merge --continue`; the
   user-global hooks' messages that still allow `git commit --no-verify` and
-  advise `git worktree remove`; your launch prompt's "directly on it"; the push.
-  The rest stands as written — a session that writes nothing in the repository
-  making no worktree; spawns loading the shared tree's `CLAUDE.md`, `AGENTS.md`,
-  agent definitions and preloaded skills, so a branch's own edit reaches them
-  only by name, the named text binding (S4b-R470 above); the governance-files
-  check run in both trees; the shared-tree class of commands; every repository
-  path a tool reads or writes, a spawn's included, at `<wt>/<path>`; a merged
-  worktree's removal through the remove command; the exclude stop removing what
-  make made; `git merge-base --is-ancestor` among the read-only commands;
+  advise `git worktree remove`; your launch prompt, which can place a session on
+  the shared tree to start, its worktree made before its first edit, but never
+  to commit on `main` (the governance guard's `main-commit`, roster item 11;
+  MGS-R2 "Own worktree, no exemption (Recommended)"); the push. The rest stands
+  as written — a session that writes nothing in the repository making no
+  worktree; spawns loading the shared tree's `CLAUDE.md`, `AGENTS.md`, agent
+  definitions and preloaded skills, so a branch's own edit reaches them only by
+  name, the named text binding (S4b-R470 above); the governance-files check run
+  in both trees; the shared-tree class of commands; every repository path a tool
+  reads or writes, a spawn's included, at `<wt>/<path>`; a merged worktree's
+  removal through the remove command; the exclude stop removing what make made;
+  `git merge-base --is-ancestor` among the read-only commands;
   `git symbolic-ref HEAD` as the read form only; both merge commits carrying
   git's message and no settings line; the merged-state review's inputs beyond
   S4b-R462's three — the `--first-parent` listing, `--remerge-diff`, `--stat`

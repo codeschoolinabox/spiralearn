@@ -231,7 +231,7 @@ orchestrator's duties are these:
   and, where it fires, the same reviewer also reads the security item and gives
   the pass's line
   ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
-  Every report after a verdict goes back to that instance
+  Every re-verify goes back to that instance
   ([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules))
   — unless the fix grows, as that section defines it, and a PAUSE goes to the
   human (§ 5).

@@ -366,8 +366,9 @@ app makes no second worktree, and a brief naming `<wt>`
 3. **The review of the merged state**: the merging session's full review, its
    SHA list empty or not, reading the merged state as
    [the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)
-   gives; its fixes re-verified, then step 2 again; a base that moved again,
-   step 1 again.
+   gives; its points resolved as
+   [that skill's § Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)
+   gives, then step 2 again; a base that moved again, step 1 again.
 4. **The merge gate**, in the shared tree, one invocation:
    `git merge --no-ff 'refs/heads/<branch>'` behind its checks, as
    [the `commit` skill § Shared-worktree commit form](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form)
@@ -780,8 +781,8 @@ cites.
 Quick reference:
 
 - A review uses a separate read-only reviewer returning **PROCEED** (continue),
-  **CONSIDER** (document a response to each concern, then continue), or
-  **PAUSE** (present to the human, wait).
+  **CONSIDER** (apply or decline each proposed fix, then continue), or **PAUSE**
+  (present to the human, wait).
 - **Pass file paths and the baseline SHA, never pasted contents.** Record
   `git rev-parse HEAD` at plan approval; the full review reads the session's SHA
   list, `git show -M <sha>` per commit, itself. Reviewers have Read and Bash —
@@ -830,9 +831,9 @@ Project-specific requirements:
   weighs what you add; it never lowers a dial or skips a review or step the
   rules already owe ([§ Execution mechanics](#execution-mechanics), "No
   agent-side lightening"), and a reviewer's point is not weighed this way: it is
-  fixed now, as
-  [the `adversarial-review` skill's Batch-fix rule](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)
-  gives — the general rule.
+  resolved now — fixed, or its proposed fix applied or declined — as
+  [the `adversarial-review` skill's Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)
+  give — the general rule.
 - **Lean toward automated checks and your own autonomy, the human opting in**
   (the human's heuristic: you tend to yak shave and nitpick): pass a validation
   to an automated check wherever one can carry it, spend tokens only where they

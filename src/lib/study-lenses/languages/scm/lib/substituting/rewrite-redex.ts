@@ -224,7 +224,9 @@ const FALSE: SubstitutionValue = Object.freeze({
 /** What each value that is no procedure is called when someone applies it. */
 const KIND_OF: Readonly<
 	Record<Exclude<SubstitutionValue['type'], 'lambda' | 'primitive'>, string>
-> = {
+> = Object.freeze<
+	Record<Exclude<SubstitutionValue['type'], 'lambda' | 'primitive'>, string>
+>({
 	'exact-integer': 'a number',
 	'inexact-real': 'a number',
 	string: 'a string',
@@ -233,7 +235,7 @@ const KIND_OF: Readonly<
 	pair: 'a list',
 	'empty-list': 'the empty list',
 	unspecified: 'the unspecified value',
-};
+});
 
 function defect(): never {
 	throw new RangeError('rewriteRedex: a redex no program reaches');

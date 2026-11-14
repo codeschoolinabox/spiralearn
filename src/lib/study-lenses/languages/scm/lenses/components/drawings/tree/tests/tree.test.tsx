@@ -123,7 +123,7 @@ function classesIn(root: ParentNode, selector: string): Set<string> {
 	);
 }
 
-describe.skip('Tree', () => {
+describe('Tree', () => {
 	describe('zero — no nodes', () => {
 		it('an empty program says no forms', () => {
 			const container = draw();

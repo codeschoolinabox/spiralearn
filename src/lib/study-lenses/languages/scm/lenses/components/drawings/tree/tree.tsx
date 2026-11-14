@@ -1,6 +1,15 @@
-import type { ReactElement } from 'react';
+import type { CSSProperties, KeyboardEvent, ReactElement } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 
+import type { SexpPath } from '../../../../lib/skimming/types.js';
 import type DrawingProperties from '../types/drawing-properties.js';
+
+import faceTree from './face-tree.js';
+import layOutTree from './lay-out-tree.js';
+import rootTree from './root-tree.js';
+import './tree.css';
+import type Measure from './types/measure.js';
+import type PlacedTree from './types/placed-tree.js';
 
 /**
  * Draw the program as a node-link tree in SVG, measuring its labels in the
@@ -90,6 +99,269 @@ import type DrawingProperties from '../types/drawing-properties.js';
  *
  * @remarks No Stryker: UI component.
  */
-export default function Tree(_properties: DrawingProperties): ReactElement {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+export default function Tree(properties: DrawingProperties): ReactElement {
+	const { onHover, onSelect } = properties;
+	const [widths, setWidths] = useState<ReadonlyMap<string, number>>(
+		() => new Map(),
+	);
+	const measuredProbes = useRef<string | null>(null);
+	const svg = useRef<SVGSVGElement>(null);
+
+	const placed = layOutTree(
+		faceTree(rootTree(properties.tree, properties.focus), {
+			mode: properties.mode,
+			annotations: properties.annotations,
+			kinds: properties.kinds,
+			expandAbbreviations: properties.expandAbbreviations,
+			hovered: properties.hovered,
+			selected: properties.selected,
+		}),
+		measureWith(widths),
+	);
+	const probeLabels = probeLabelsOf(placed);
+	const probeKey = JSON.stringify(probeLabels);
+
+	useLayoutEffect(measureProbes);
+
+	function measureProbes(): void {
+		if (measuredProbes.current === probeKey) {
+			return;
+		}
+		measuredProbes.current = probeKey;
+		const texts = Array.from(
+			svg.current?.querySelectorAll('g.probe > text.label') ?? [],
+		);
+		const found = texts
+			.map((text, index): [string, number] => [
+				probeLabels[index],
+				text.getBoundingClientRect().width,
+			])
+			.filter(
+				([label, width]) =>
+					width > 0 && Math.abs(width - (widths.get(label) ?? 0)) > 0.05,
+			);
+		if (found.length > 0) {
+			setWidths(new Map(Array.from(widths).concat(found)));
+		}
+	}
+
+	if (placed.nodes.length === 0) {
+		return <p className="scm-tree-empty">no forms</p>;
+	}
+	const byId = Object.fromEntries(placed.nodes.map((node) => [node.id, node]));
+	const hasChildren = new Set(placed.edges.map((edge) => edge.from));
+	const isActive = placed.nodes.some(
+		(node) => node.face.hovered !== null || node.face.selected !== null,
+	);
+
+	return (
+		<svg
+			ref={svg}
+			className={isActive ? 'scm-tree has-active' : 'scm-tree'}
+			width={placed.width}
+			height={placed.height}
+			viewBox={`0 0 ${placed.width} ${placed.height}`}
+			onMouseLeave={() => onHover(null)}
+		>
+			<g className="probe" visibility="hidden" aria-hidden="true">
+				{probeLabels.map((label) => (
+					<text key={label} className="label">
+						{label}
+					</text>
+				))}
+			</g>
+			<g className="edges">
+				{placed.nodes
+					.filter((node) => hasChildren.has(node.id))
+					.map((node) => (
+						<circle
+							key={node.id}
+							className="pip"
+							cx={node.x + node.width / 2}
+							cy={node.y + NODE_HEIGHT}
+							r={2}
+						/>
+					))}
+				{placed.edges.map((edge) => (
+					<EdgeLine key={`${edge.from}>${edge.to}`} edge={edge} byId={byId} />
+				))}
+			</g>
+			<g className="nodes">
+				{placed.nodes.map((node) => (
+					<NodeBox
+						key={node.id}
+						node={node}
+						onHover={onHover}
+						onSelect={onSelect}
+					/>
+				))}
+			</g>
+		</svg>
+	);
+}
+
+const NODE_HEIGHT = 24;
+const STAND_IN_WIDTH = 7.25;
+const PAD = 9;
+
+type Placed = PlacedTree['nodes'][number];
+type Face = Placed['face'];
+
+function measureWith(widths: ReadonlyMap<string, number>): Measure {
+	return function measure(label) {
+		const stored = widths.get(label) ?? 0;
+		return stored > 0 ? stored : STAND_IN_WIDTH * Array.from(label).length;
+	};
+}
+
+function probeLabelsOf(placed: PlacedTree): string[] {
+	const labels = placed.nodes.flatMap((node) => [
+		node.face.label,
+		node.face.arity === null ? '' : String(node.face.arity),
+	]);
+	return Array.from(new Set(labels.filter((label) => label !== '')));
+}
+
+function edgeClass(
+	edge: PlacedTree['edges'][number],
+	from: Face,
+	to: Face,
+): string {
+	const isLit =
+		(from.hovered !== null && to.hovered !== null) ||
+		(from.selected !== null && to.selected !== null);
+	return [
+		'edge',
+		edge.toHead ? 'head' : '',
+		edge.toGhost ? 'ghost' : '',
+		isLit ? 'lit' : '',
+	]
+		.filter((name) => name !== '')
+		.join(' ');
+}
+
+function edgePath(from: Placed, to: Placed): string {
+	const px = from.x + from.width / 2;
+	const py = from.y + NODE_HEIGHT;
+	const cx = to.x + to.width / 2;
+	const cy = to.y;
+	const my = (py + cy) / 2;
+	return `M ${px} ${py} C ${px} ${my}, ${cx} ${my}, ${cx} ${cy}`;
+}
+
+function nodeClass(face: Face): string {
+	return [
+		'node',
+		`role-${face.role}`,
+		face.lexical === null ? '' : `k-${face.lexical}`,
+		face.special ? 'special' : '',
+		face.mark === null ? '' : `mark-${face.mark}`,
+		face.hovered === null ? '' : `hovered-${face.hovered}`,
+		face.selected === null ? '' : `selected-${face.selected}`,
+	]
+		.filter((name) => name !== '')
+		.join(' ');
+}
+
+function selectOnKey(
+	event: KeyboardEvent<SVGGElement>,
+	id: SexpPath,
+	onSelect: DrawingProperties['onSelect'],
+): void {
+	if (event.key === 'Enter' || event.key === ' ') {
+		event.preventDefault();
+		onSelect(id);
+	}
+}
+
+function selectOnClick(
+	event: React.MouseEvent,
+	id: SexpPath,
+	onSelect: DrawingProperties['onSelect'],
+): void {
+	event.stopPropagation();
+	onSelect(id);
+}
+
+type EdgeLineProperties = {
+	readonly edge: PlacedTree['edges'][number];
+	readonly byId: Readonly<Record<string, Placed>>;
+};
+
+function EdgeLine({ edge, byId }: EdgeLineProperties): ReactElement {
+	const from = byId[edge.from];
+	const to = byId[edge.to];
+	return (
+		<path
+			className={edgeClass(edge, from.face, to.face)}
+			d={edgePath(from, to)}
+		/>
+	);
+}
+
+type NodeBoxProperties = {
+	readonly node: Placed;
+	readonly onHover: DrawingProperties['onHover'];
+	readonly onSelect: DrawingProperties['onSelect'];
+};
+
+function NodeBox({ node, onHover, onSelect }: NodeBoxProperties): ReactElement {
+	const { id, face, width, pillWidth } = node;
+	const wash = { '--d': String(face.wash) } as CSSProperties;
+	const pointing =
+		face.role === 'ghost'
+			? {}
+			: {
+					tabIndex: 0,
+					onMouseEnter: () => onHover(id),
+					onClick: (event: React.MouseEvent) =>
+						selectOnClick(event, id, onSelect),
+					onFocus: () => onHover(id),
+					onBlur: () => onHover(null),
+					onKeyDown: (event: KeyboardEvent<SVGGElement>) =>
+						selectOnKey(event, id, onSelect),
+				};
+	const pillX = width - PAD - pillWidth;
+	return (
+		<g
+			className={nodeClass(face)}
+			data-id={id}
+			transform={`translate(${node.x} ${node.y})`}
+			style={wash}
+			{...pointing}
+		>
+			<rect className="box" width={width} height={NODE_HEIGHT} rx={7} />
+			{face.arity === null ? (
+				face.label !== '' && (
+					<text className="label" x={width / 2} y={12} textAnchor="middle">
+						{face.label}
+					</text>
+				)
+			) : (
+				<>
+					{face.label !== '' && (
+						<text className="label" x={PAD} y={12}>
+							{face.label}
+						</text>
+					)}
+					<rect
+						className="arity"
+						x={pillX}
+						y={5}
+						width={pillWidth}
+						height={14}
+						rx={7}
+					/>
+					<text
+						className="arity-n"
+						x={pillX + pillWidth / 2}
+						y={12}
+						textAnchor="middle"
+					>
+						{face.arity}
+					</text>
+				</>
+			)}
+		</g>
+	);
 }

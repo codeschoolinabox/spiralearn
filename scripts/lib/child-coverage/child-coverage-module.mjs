@@ -1,11 +1,16 @@
+import v8 from '@vitest/coverage-v8';
+import pickChildCoverageEnvironment from './pick-child-coverage-environment.mjs';
+
 /**
  * The custom coverage provider module `vitest.config.ts` names
  * (scripts/DOCS.md § Child-process coverage, Forward): the stock v8 module,
  * its `startCoverage` forwarding the carrier first, its `getProvider` loading
- * `create-child-coverage-provider.mjs` lazily. Its tests replace the stock
- * module (`vi.mock('@vitest/coverage-v8')`): the stock `startCoverage`
- * connects a module-wide inspector session, which a coverage run of these
- * tests has already connected.
+ * `create-child-coverage-provider.mjs` lazily. Its tests spy on the stock
+ * default object and never `vi.mock` the package: once the workers load this
+ * module, a mocked package leaks into the worker's own coverage collection.
+ * The spy always replaces the stock `startCoverage`, which connects a
+ * module-wide inspector session that a coverage run of these tests has already
+ * connected.
  *
  * - **`startCoverage()`** — in the test worker: sets in `process.env` each
  *   variable `pick-child-coverage-environment.mjs` gives for `process.env`
@@ -22,19 +27,21 @@
  * @remarks No property tests: I/O glue.
  * @type {import('vitest/node').CoverageProviderModule}
  */
-const childCoverageModule = {
+const childCoverageModule = Object.freeze({
+	...v8,
 	startCoverage() {
-		throw new Error('childCoverageModule.startCoverage: not implemented');
+		for (const [name, value] of Object.entries(
+			pickChildCoverageEnvironment(process.env),
+		)) {
+			process.env[name] = value;
+		}
+		return v8.startCoverage();
 	},
-	takeCoverage() {
-		throw new Error('childCoverageModule.takeCoverage: not implemented');
+	async getProvider() {
+		const { default: createChildCoverageProvider } =
+			await import('./create-child-coverage-provider.mjs');
+		return createChildCoverageProvider();
 	},
-	stopCoverage() {
-		throw new Error('childCoverageModule.stopCoverage: not implemented');
-	},
-	getProvider() {
-		throw new Error('childCoverageModule.getProvider: not implemented');
-	},
-};
+});
 
 export default childCoverageModule;

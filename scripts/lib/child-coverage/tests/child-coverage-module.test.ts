@@ -119,7 +119,7 @@ function runCoverageOverSpawningFixture(root: string): string {
 	return readFileSync(path.join(root, 'coverage', 'lcov.info'), 'utf8');
 }
 
-describe.skip('childCoverageModule', () => {
+describe('childCoverageModule', () => {
 	describe('startCoverage', () => {
 		describe('zero', () => {
 			it('no carrier → NODE_V8_COVERAGE left as it was', () => {

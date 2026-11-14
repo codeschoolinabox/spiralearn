@@ -67,6 +67,24 @@ const DEEP: FacedTree = [
 	},
 ];
 
+// WIDE, then a form pushed right by it, its first child a form of its own: the
+// pushed form's children, and theirs, all move.
+const SHIFTED: FacedTree = [
+	WIDE[0],
+	{
+		...FORM[0],
+		id: '$.1',
+		children: [
+			{
+				id: '$.1.0',
+				face: face({ label: 'f', role: 'headed', arity: 1, isHead: true }),
+				children: [leaf('$.1.0.0', { label: 'f', isHead: true })],
+			},
+			leaf('$.1.1'),
+		],
+	},
+];
+
 function nodeOf(
 	placed: ReturnType<typeof layOutTree>,
 	id: string,
@@ -74,7 +92,7 @@ function nodeOf(
 	return placed.nodes.find((node) => node.id === id);
 }
 
-describe.skip('layOutTree', () => {
+describe('layOutTree', () => {
 	describe('zero', () => {
 		it('an empty faced tree has no nodes, no edges and no size', () => {
 			expect(layOutTree([], TEN)).toEqual({
@@ -222,6 +240,39 @@ describe.skip('layOutTree', () => {
 			expect([nodeOf(placed, '$.1')?.x, nodeOf(placed, '$.1.1')?.x]).toEqual([
 				176, 211,
 			]);
+		});
+
+		it('a parent pushed right shifts its children’s own children with them', () => {
+			expect(nodeOf(layOutTree(SHIFTED, TEN), '$.1.0.0')?.x).toBe(162);
+		});
+
+		it('a later subtree clears the right edge a shifted subtree moved to', () => {
+			// A wide child, so its parent needs no push of its own to clear the row above.
+			const later: FacedTree[number] = {
+				id: '$.2',
+				face: face({ label: 'f', role: 'headed' }),
+				children: [leaf('$.2.0', { label: 'abcdefghij' })],
+			};
+			expect(nodeOf(layOutTree([...SHIFTED, later], TEN), '$.2.0')?.x).toBe(
+				260,
+			);
+		});
+
+		it('a later subtree clears the right edge a shifted subtree moved to, at every depth under it', () => {
+			const later: FacedTree[number] = {
+				id: '$.2',
+				face: face({ label: 'f', role: 'headed' }),
+				children: [
+					{
+						id: '$.2.0',
+						face: face({ label: 'g', role: 'headed' }),
+						children: [leaf('$.2.0.0', { label: 'abcdefghijabcdefghij' })],
+					},
+				],
+			};
+			expect(nodeOf(layOutTree([...SHIFTED, later], TEN), '$.2.0.0')?.x).toBe(
+				204,
+			);
 		});
 
 		it('a parent wider than its children pushes them right so it stays centred', () => {

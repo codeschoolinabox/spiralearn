@@ -63,7 +63,7 @@ function measures(): fc.Arbitrary<(label: string) => number> {
 		.map((perCharacter) => (label: string) => label.length * perCharacter);
 }
 
-describe.skip('layOutTree', () => {
+describe('layOutTree', () => {
 	it('no two nodes at one depth come closer than the gap', () => {
 		fc.assert(
 			fc.property(facedTrees(), measures(), (faced, measure) => {

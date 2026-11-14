@@ -63,8 +63,157 @@ import type PlacedTree from './types/placed-tree.js';
  * reference.
  */
 export default function layOutTree(
-	_faced: FacedTree,
-	_measure: Measure,
+	faced: FacedTree,
+	measure: Measure,
 ): PlacedTree {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	const { trees } = placeAll(faced, 0, [], measure);
+	const nodes = trees
+		.flatMap((tree) => preOrder(tree))
+		.map((n) => freezeNode(n));
+	const edges = trees.flatMap((tree) => edgesOf(tree));
+	return Object.freeze({
+		nodes: Object.freeze(nodes),
+		edges: Object.freeze(edges),
+		width:
+			nodes.length === 0
+				? 0
+				: Math.max(...nodes.map((node) => node.x + node.width)) + MARGIN,
+		height:
+			nodes.length === 0
+				? 0
+				: Math.max(...nodes.map((node) => node.y + NODE_HEIGHT)) + MARGIN,
+	});
+}
+
+const ROW = 62;
+const NODE_HEIGHT = 24;
+const GAP = 14;
+const PAD = 9;
+const PILL_GAP = 6;
+const PILL_PAD = 12;
+const MARGIN = 16;
+
+type Placed = {
+	readonly source: FacedTree[number];
+	readonly depth: number;
+	readonly width: number;
+	readonly labelWidth: number;
+	readonly pillWidth: number;
+	readonly x: number;
+	readonly children: ReadonlyArray<Placed>;
+};
+
+// The first free place at each depth; a depth not yet reached is absent.
+type Free = ReadonlyArray<number | undefined>;
+
+// Places siblings in order, threading the free places through them.
+function placeAll(
+	siblings: FacedTree,
+	depth: number,
+	free: Free,
+	measure: Measure,
+): { trees: ReadonlyArray<Placed>; free: Free } {
+	let trees: ReadonlyArray<Placed> = [];
+	let current = free;
+	for (const node of siblings) {
+		const one = place(node, depth, current, measure);
+		trees = [...trees, one.tree];
+		current = one.free;
+	}
+	return { trees, free: current };
+}
+
+function place(
+	node: FacedTree[number],
+	depth: number,
+	free: Free,
+	measure: Measure,
+): { tree: Placed; free: Free } {
+	const under = placeAll(node.children, depth + 1, free, measure);
+	const labelWidth = measure(node.face.label);
+	const pillWidth =
+		typeof node.face.arity === 'number'
+			? measure(String(node.face.arity)) + PILL_PAD
+			: 0;
+	const gap = node.face.label === '' ? 0 : PILL_GAP;
+	const width =
+		pillWidth === 0
+			? Math.max(22, 2 * PAD + labelWidth)
+			: Math.max(30, 2 * PAD + labelWidth + gap + pillWidth);
+	const start = under.free[depth] ?? MARGIN;
+	const centres = under.trees.map((child) => child.x + child.width / 2);
+	const centred =
+		centres.length === 0
+			? start
+			: (Math.min(...centres) + Math.max(...centres)) / 2 - width / 2;
+	const x = Math.max(centred, start);
+	// Moving by zero, as a parent centred without help does, changes nothing;
+	// the copy this costs at every node is accepted at SICP-sized trees.
+	const children = under.trees.map((child) => shifted(child, x - centred));
+	const raised = raiseFor(under.free, children);
+	return {
+		tree: {
+			source: node,
+			depth,
+			width,
+			labelWidth,
+			pillWidth,
+			x,
+			children,
+		},
+		free: raiseTo(raised, depth, x + width + GAP),
+	};
+}
+
+function shifted(node: Placed, by: number): Placed {
+	return {
+		...node,
+		x: node.x + by,
+		children: node.children.map((child) => shifted(child, by)),
+	};
+}
+
+// Raises each depth's free place past a moved subtree.
+function raiseFor(free: Free, nodes: ReadonlyArray<Placed>): Free {
+	let current = free;
+	for (const node of nodes) {
+		current = raiseTo(current, node.depth, node.x + node.width + GAP);
+		current = raiseFor(current, node.children);
+	}
+	return current;
+}
+
+// The free place at a depth, raised to at least `value`.
+function raiseTo(free: Free, depth: number, value: number): Free {
+	return Array.from({ length: Math.max(free.length, depth + 1) }, (_, index) =>
+		index === depth ? Math.max(free[index] ?? 0, value) : free[index],
+	);
+}
+
+function preOrder(node: Placed): ReadonlyArray<Placed> {
+	return [node, ...node.children.flatMap((child) => preOrder(child))];
+}
+
+function edgesOf(node: Placed): PlacedTree['edges'][number][] {
+	return node.children.flatMap((child) => [
+		Object.freeze({
+			from: node.source.id,
+			to: child.source.id,
+			toHead: child.source.face.isHead,
+			toGhost: child.source.face.role === 'ghost',
+		}),
+		...edgesOf(child),
+	]);
+}
+
+function freezeNode(node: Placed): PlacedTree['nodes'][number] {
+	return Object.freeze({
+		id: node.source.id,
+		face: node.source.face,
+		x: node.x,
+		y: MARGIN + node.depth * ROW,
+		width: node.width,
+		labelWidth: node.labelWidth,
+		pillWidth: node.pillWidth,
+	});
 }

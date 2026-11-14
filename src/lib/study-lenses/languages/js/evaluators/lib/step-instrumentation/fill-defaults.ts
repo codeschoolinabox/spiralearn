@@ -8,7 +8,7 @@
  * gate value refuses at validation; the seam never reinterprets input).
  *
  * The ajv instance is built per call rather than at module scope — nothing
- * executes at module load (this repo's file-anatomy rule; the source's
+ * executes at module load (this repo's module-load rule; the source's
  * module-scope instance is its own region's shape, not transported).
  */
 

@@ -12,14 +12,17 @@
  * curated allowlist of deterministic, semantics-preserving fixers. `eslint --fix`
  * against this config can therefore touch nothing else.
  *
- * This is a MANUAL tool (see scripts/lint-fix-study-lenses.mjs). It is NOT wired
- * into the git hooks — pre-commit stays a prettier check only. Run it, then REVIEW
- * THE DIFF before staging.
+ * Its entry point is scripts/lint-fix-study-lenses.mjs. It is NOT wired into the
+ * git hooks — pre-commit stays a prettier check only. Review the diff before
+ * staging.
  *
- * Grow the allowlist one rule at a time, only after confirming clean diffs.
- * Deliberately excluded: all `unicorn/*` fixers; `functional/prefer-readonly-type`
- * (the cascade rule); `@typescript-eslint/prefer-optional-chain` (short-circuit
- * semantics — revisit later); `local/newspaper-order` (fixerless by design).
+ * The allowlist is the shape rules the main config keeps (the human's ruling of
+ * 2026-11-14: a shape rule stays only where this pass fixes it safely), plus
+ * `arrow-body-style`, which it fixes for single-`return` bodies only. The static
+ * gate runs it on a session's own files before prettier, tsc and eslint
+ * (`npm run lint:fix:study-lenses -- <files>`). Grow it one rule at a time, only
+ * after confirming clean diffs. Deliberately excluded: all `unicorn/*` fixers;
+ * `functional/prefer-readonly-type` (the cascade rule).
  */
 
 import eslintPluginBoundaries from 'eslint-plugin-boundaries';
@@ -31,11 +34,6 @@ import eslintPluginUnicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
 
 export default [
-	// Test files are exempt from arrow-body-style / object-shorthand / etc. in
-	// the main config (Zone "Test files"). Excluding them here keeps this fix
-	// pass aligned with what the real gate considers a violation — otherwise
-	// --fix would rewrite block-body arrows in tests that the gate allows.
-	{ ignores: ['**/*.test.{ts,tsx}', '**/tests/**'] },
 	{
 		files: ['src/lib/study-lenses/**/*.ts', 'src/lib/study-lenses/**/*.tsx'],
 		// CRITICAL: this minimal config does not enable the functional/unicorn/etc
@@ -88,6 +86,23 @@ export default [
 			'object-shorthand': 'error',
 			'prefer-template': 'error',
 			'arrow-body-style': ['error', 'never'],
+			'no-var': 'error',
+			// Mirrors Zone 2b's spaced-comment, exceptions included.
+			'spaced-comment': [
+				'error',
+				'always',
+				{ exceptions: ['-', '=', '*', '/'] },
+			],
+			'@typescript-eslint/consistent-type-definitions': ['error', 'type'],
 		},
+	},
+	// The main config lets test files keep block-body arrows (its "Test files"
+	// override), so this pass leaves them too; the other rules hold in tests.
+	{
+		files: [
+			'src/lib/study-lenses/**/*.test.{ts,tsx}',
+			'src/lib/study-lenses/**/tests/**',
+		],
+		rules: { 'arrow-body-style': 'off' },
 	},
 ];

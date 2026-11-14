@@ -2,7 +2,7 @@
 name: conventions
 description:
   The code and test conventions — exports, types and where each kind lives,
-  functions and file anatomy, folder signals and the index door, naming, imports
+  functions and module load, folder signals and the index door, naming, imports
   and comments, deep freeze and data shapes; how tests are organised (one file
   per kind of test), named and written — and which of them lint enforces, and
   where. Load before writing or reviewing code or tests.
@@ -84,26 +84,38 @@ file you write, and read the scope before trusting a clean run.
   (`@typescript-eslint/consistent-type-definitions`); no `this`
   (`functional/no-this-expressions`, `no-invalid-this`); no classes — use
   factory functions (`functional/no-classes` — off, with the `this` rules, in
-  `errors` folders and in `create-enforcement-error.ts`); named functions
-  (`func-names`); implicit-return arrows (`arrow-body-style`); `const`
-  (`prefer-const`); method shorthand (`object-shorthand`); no parameter
-  reassignment — create new bindings (`no-param-reassign`); template literals
-  over `+` (`prefer-template`); `for-of` over `.forEach` for side effects,
-  `.map()` and `.filter()` for transforms (`unicorn/no-array-for-each`); no
+  `errors` folders and in `create-enforcement-error.ts`); implicit-return arrows
+  (`arrow-body-style`); `const` (`prefer-const`, `no-var`); method shorthand
+  (`object-shorthand`); no parameter reassignment — create new bindings
+  (`no-param-reassign`); template literals over `+` (`prefer-template`); no
   `switch`, and no `.ts` extension on an import (`no-restricted-syntax`); import
-  order (`import/order`); kebab-case file names (`unicorn/filename-case`);
-  immutable data (`functional/immutable-data`, a warning, with `**.current` —
-  React refs and ref-likes — exempt); `any`
+  order (`import/order`); a space after `//` (`spaced-comment`); kebab-case file
+  names (`unicorn/filename-case`); immutable data (`functional/immutable-data`,
+  a warning, with `**.current` — React refs and ref-likes — exempt); `any`
   (`@typescript-eslint/no-explicit-any`, a warning). The rationale behind
-  `func-names`, `arrow-body-style` and the other rules is in
+  `arrow-body-style` and the other rules is in
   [DEV.md § Teaching Moments for Linting Errors](../../../DEV.md#teaching-moments-for-linting-errors).
+  Beside these, lint holds the bug-catchers: typescript-eslint's recommended
+  sets and the unicorn and sonarjs rules that catch a defect (the
+  `keepsBugCatchers` filter and its `BUG_CATCHING_SUGGESTIONS` list in
+  `eslint.config.mjs`); pure-shape rules — complexity, nesting, naming style,
+  modern-API preferences — are off, the human's ruling of 2026-11-14, but for
+  four kept while eslint-disable comments name them
+  (`SHAPE_KEPT_FOR_IN_TREE_DISABLES`).
+- Seven shape rules have safe fixers: `import/order`, `prefer-const`, `no-var`,
+  `object-shorthand`, `prefer-template`, `spaced-comment` and
+  `@typescript-eslint/consistent-type-definitions`, with `arrow-body-style` for
+  a body that is one `return`. Under `src/lib/study-lenses/**` the static gate
+  runs `npm run lint:fix:study-lenses -- <files>` on your own files, before
+  prettier, tsc and eslint
+  ([`phase-0` § The static gate](../phase-0/SKILL.md#the-static-gate)) — never
+  `eslint --fix`, which a hook denies.
 - In test files there (`*.test.ts`, `*.test.tsx`, `tests/**`), the same minus
   `arrow-body-style`, `functional/immutable-data`,
   `@typescript-eslint/no-explicit-any`, and `no-unsafe-assignment`,
   `no-unsafe-call`, `no-unsafe-member-access` and `no-unsafe-return`
   (`no-unsafe-argument` stays on).
-- `src/lib/study-lenses/**` adds newspaper order (`local/newspaper-order`), a
-  description on every `eslint-disable` comment
+- `src/lib/study-lenses/**` adds a description on every `eslint-disable` comment
   (`@eslint-community/eslint-comments/require-description`), and the type-safety
   rules — `no-explicit-any` and the `no-unsafe-*` family among them — as errors
   — in test files the five the test-file bullet names stay off.
@@ -123,10 +135,11 @@ file you write, and read the scope before trusting a clean run.
   on destructured parameters, verb-first names and `is`/`has`/`can`/`should`
   predicates, arrows assigned to variables, no mutable closures, object
   threading, error classes, deep freeze and plain-object data shapes, comments
-  that say why, and comments that name no task.
+  that say why, comments that name no task, named functions (stack traces,
+  hoisting), and `for-of` over `.forEach` for side effects (methods for
+  transforms).
 - No rule checks the type and folder rules either: one type per `types/` file,
-  plain shapes there, the index door, or types before main —
-  `local/newspaper-order` neither flags a type alias nor uses one to place main.
+  plain shapes there, or the index door.
 - No lint rule checks [testing.md](./testing.md): the eslint block for test
   files only turns rules off and declares vitest's globals (`describe`, `it`,
   `test`, `expect`, `vi` and the hooks), so lint passes a test that never

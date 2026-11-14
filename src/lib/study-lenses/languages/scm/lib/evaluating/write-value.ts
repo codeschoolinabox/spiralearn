@@ -175,6 +175,9 @@ function isAtom<TProcedure>(value: Value<TProcedure>): value is ShelfAtom {
 function isShelfValue<TProcedure>(
 	value: Value<TProcedure>,
 ): value is Value<never> {
+	// WHY the cast: a machine's procedure is opaque to the shelf — assumed an
+	// object (`TProcedure` is unconstrained) that may have no `type`; reading
+	// it as `unknown` lets the check below decide.
 	const { type } = value as { readonly type?: unknown };
 	return typeof type === 'string' && shelfTypes.has(type);
 }

@@ -244,6 +244,9 @@ function bool(truth: boolean): Value {
 // the shelf does not know, so a tag is read, never assumed.
 
 function tagOf(value: unknown): unknown {
+	// WHY the cast: every shelf value is an object, and a machine's procedure
+	// is assumed one (`TProcedure` is unconstrained) of unknown shape, so the
+	// tag is read as `unknown` and compared, never trusted.
 	return (value as { readonly type?: unknown }).type;
 }
 
@@ -576,6 +579,9 @@ function eq<TProcedure>(
 }
 
 function isSameValue(a: unknown, b: unknown): boolean {
+	// WHY the casts: a tag in BY_CONTENT names a shelf value that is a plain
+	// object of fields (a pair reference included); `type` is one of `a`'s
+	// fields, so a `b` of another kind fails on it.
 	return (
 		a === b ||
 		(BY_CONTENT.has(tagOf(a)) && sameFields(a as Fields, b as Fields))

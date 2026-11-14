@@ -35,8 +35,8 @@ import type Term from './types/term.js';
  *     enclosing body's defined names); `(define name e)`: the name is left as
  *     it is and `e` substituted as the body's other forms are.
  *   - a `lambda`, `let` or `define` too short or misshapen for its rule — a
- *     hand-built form to-term never makes (a named `let`, a form headed by
- *     `when`) — is substituted as any other form.
+ *     hand-built form to-term never makes (a named `let`, a `lambda` whose
+ *     parameter list is a lone name) — is substituted as any other form.
  *   - a form of no items is unchanged.
  *   - any other form — a combination, `if`, `cond`, `and`, `or`, `begin`,
  *     `set!`, `delay`, `cons-stream`, and a form the machine has no rule for —
@@ -75,6 +75,8 @@ export default function substitute(
 		{ form: null, jobs: rootJobs, results: [], added: rootAdd },
 	];
 	for (;;) {
+		// WHY the casts here and below: the root frame is popped only to return,
+		// so the stack is never empty while the loop reads its top.
 		const frame = stack.at(-1) as Frame;
 		const job = frame.jobs[frame.results.length];
 		if (job === undefined) {
@@ -170,6 +172,8 @@ function enter(shadowed: Map<string, number>, names?: readonly string[]): void {
 /** Stops counting `names` as shadowed. */
 function leave(shadowed: Map<string, number>, names?: readonly string[]): void {
 	for (const name of names ?? [])
+		// WHY the cast: a name is left only with the same `add` list that
+		// entered it, by its frame or its leaf job, so its count is set.
 		// eslint-disable-next-line functional/immutable-data -- the walk's own count map, written once per binder left
 		shadowed.set(name, (shadowed.get(name) as number) - 1);
 }

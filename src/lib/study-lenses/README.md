@@ -430,8 +430,10 @@ documents, and UI copy use them consistently.
   `components/` shelf every importer reaches (**up-or-across**) —
   `languages/<id>/lenses/components/` when one language's lenses share it, the
   package's own `components/` when the orchestrator or a second language imports
-  it too, top-level meaning relative to what needs it. None exists yet; the
-  first one creates its directory.
+  it too, top-level meaning relative to what needs it. The first such shelf is
+  `languages/scm/lenses/components/`, which holds the Scheme drawings; the
+  package's own `components/` does not exist yet, and its first shared component
+  creates it.
 - **shelf** — a `lib/` or `components/` directory: the shared machinery of the
   directory that holds it; its entries are its **members**. A `lib/` holds plain
   TypeScript and no React; a `components/` holds React more than one importer
@@ -611,13 +613,15 @@ study-lenses/
   its React view, and lives in a `components/` shelf every importer reaches —
   `languages/<id>/lenses/components/` for one language's lenses, the package's
   own `components/` when the orchestrator or a second language imports it too
-  (**up-or-across**, in the glossary). No `components/` directory exists yet:
-  the first shared component creates it. A `lib/` holds plain TypeScript and no
-  React. A language's `components/` reaches what its language's members reach,
-  up or across; the package's own `components/` is one of the eslint regions
-  before its first member exists, as a shelf every region but `contracts/` and
-  `lib/` may import and that itself imports only `lib/` and `contracts/`: those
-  edges are encoded in `eslint.config.mjs` and held by the zone test beside it
+  (**up-or-across**, in the glossary). The first such shelf is
+  `languages/scm/lenses/components/`, which holds the Scheme drawings; the
+  package's own `components/` does not exist yet, and its first shared component
+  creates it. A `lib/` holds plain TypeScript and no React. A language's
+  `components/` reaches what its language's members reach, up or across; the
+  package's own `components/` is one of the eslint regions before its first
+  member exists, as a shelf every region but `contracts/` and `lib/` may import
+  and that itself imports only `lib/` and `contracts/`: those edges are encoded
+  in `eslint.config.mjs` and held by the zone test beside it
   (`eslint-rules/tests/study-lenses-zones.test.ts`).
 - [`languages/`](./languages/README.md) is the axis: `languages/js/` and
   `languages/scm/`, each named by the id a snippet's `lang` carries, each
@@ -665,9 +669,9 @@ of them, and its one importer is the JavaScript evaluators' shelf; it sits on
 JavaScript-specific, and `languages/js/evaluators/lib/` would satisfy the rule
 as well; a leaf two languages import, under `lib/`, since a language never
 imports another; a component two Scheme lenses share, under
-`languages/scm/lenses/components/` (the drawings module sits there, in Phase 0 —
-READMEs and their ux menus, no code yet); a contract, under `contracts/` and
-nowhere else.
+`languages/scm/lenses/components/` (the drawings module sits there: a shell and
+eight drawings, some still stubs); a contract, under `contracts/` and nowhere
+else.
 
 Each container directory — `contracts/`, `lenses/`, `languages/`, a language
 directory, the kind directories under it and every shelf whose entries are

@@ -1171,8 +1171,9 @@ and the branch touch a common path,
 `comm -12 <(git diff --name-only <last reviewed base tip>..<new base tip> | sort) <(git diff --name-only <new base tip>..<new branch tip> | sort)`
 not empty: over `<last reviewed base tip>..<new base tip>` it reads what the
 first pass reads over its range — `git log --oneline`, `git diff --stat`, those
-common paths and `git show -M` of each absorbed commit touching one — with the
-new merge commit's `--remerge-diff`; where none is owed, the ledger carries
+common paths in the base range's diff, and `git show -M` of each absorbed commit
+touching one of them or a type or contract the branch's diff uses — with the new
+merge commit's `--remerge-diff`; where none is owed, the ledger carries
 `full review re-pass: none owed, no common path <last reviewed base tip>..<new base tip>`.
 Each reviewed base tip is recorded in the plan's ledger as the next pass's lower
 bound. Its final verdict is a line — `full review: PROCEED 92%` — in the session

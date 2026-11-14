@@ -444,7 +444,9 @@ it, and reading it does not.
    self-poisoning.** It will match its own documentation, and it fails silently
    and late — a count true when written turns false, or grows a false positive,
    once someone writes about it. Exclude the documenting commits, state the
-   claim structurally, or publish no number.
+   claim structurally, or publish no number. A commit's settings line wraps — a
+   long one is hard-wrapped in the body — so a single-line `grep` for its keys
+   counts too few.
 
 **Flattening a body to defeat the wrap needs its spaces squeezed.** `proseWrap`
 indents a continuation, so `tr '\n' ' '` alone leaves two spaces where the

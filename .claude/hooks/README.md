@@ -281,10 +281,10 @@ outside this repo): payload on stdin; a deny printed as the
 on any exception. The governance-guard reads the payload's `tool_input.command`
 and, for `main-commit` alone, its `cwd` — the hooks reference's common input
 field, the "Current working directory when the hook is invoked" (relayed from
-the Claude Code hooks reference, § Common input fields); the rule reads it as
-where the command starts, whatever moved it there. The test layout deliberately
-differs — suites live in `tests/` per this repo's test-organization convention.
-Precedence semantics live in
+the Claude Code hooks reference, § Common input fields; not measured live); the
+rule reads it as where the command starts, whatever moved it there. The test
+layout deliberately differs — suites live in `tests/` per this repo's
+test-organization convention. Precedence semantics live in
 [../README.md § How settings compose](../README.md#how-settings-compose);
 measured: repo-settings denies and user-global hook denies both fire.
 

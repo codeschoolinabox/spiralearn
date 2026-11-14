@@ -182,9 +182,9 @@ committed machine twin is the usable marker, measured against **committed**
 state, since the working tree may carry a peer's edits:
 `git ls-files | grep 'notional-machine.md' | while read f; do git show HEAD:$f | wc -l; done | sort -n | head -1`.
 A README section carrying a data model is worth reading before deciding:
-`git grep -n 'Ownership boundary'` finds one with holder-ownership, a shared
-coordinate system and a between-calls lifetime rule, carried in a README and
-reaching the review exactly as a twin would.
+`git grep -n '^## Ownership boundary' -- '*README.md'` finds one with
+holder-ownership, a shared coordinate system and a between-calls lifetime rule,
+carried in a README and reaching the review exactly as a twin would.
 
 **Where the machine twin ends and the data twin begins — the split matters more
 than any other boundary here, because the two documents sit side by side**. A
@@ -251,7 +251,8 @@ module documents itself. Revisit when a second module owes one, and record the
 ruling and its reason in
 [HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale). For
 the shape of this material as the repo writes it,
-`git grep -n 'State residency'` finds the closest thing there is.
+`git grep -n '^#* State residency' -- '*DOCS.md'` finds the closest thing there
+is.
 
 **`data`, not `state` — the synonym is dispatched here rather than left
 standing**. The axis value is `data`, because _state_ names a subset: what a

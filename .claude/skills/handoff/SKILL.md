@@ -135,9 +135,9 @@ The message MUST contain all four of:
 The harness summarizes the conversation automatically when context fills and
 work continues across the boundary — do not wrap up early on an estimate of your
 own (only the tests in
-[§ Handoff agency](#handoff-agency--the-agent-owns-the-call) call a handoff),
-and do not announce context estimates of your own. Durability comes from
-artifacts, not the transcript.
+[§ Handoff agency](#handoff-agency--the-agent-owns-the-call) and a context you
+judge unhelpfully cluttered call a handoff), and do not announce context
+estimates of your own. Durability comes from artifacts, not the transcript.
 
 **Persist proactively at natural checkpoints.** The plan file's **RESUMPTION
 POINT** block (top of `~/.claude/plans/<plan>.md`) is the durable handoff.
@@ -200,14 +200,14 @@ orchestrator's own lifetime.
   rulings accumulate linearly; reliability does not.
 - **A learned lesson repeats as an error → hand off at the next clean
   boundary.** Same-mistake-twice is the context-past-optimum tell.
-- Session-limit interruptions weigh the same direction.
 
 **No size bound: run on through compaction.** On trial, the human's rule: no
 context size, and no budget or boundary a plan sets, is by itself a reason to
-hand off — only the tests above are. A session runs on through compaction, keeps
-its RESUMPTION POINT current at every checkpoint so a summary loses nothing, and
-after a summarization resumes as [§ Cold-start handoffs](#cold-start-handoffs)
-gives; every other rule still binds —
+hand off — only the tests above, and a context you judge unhelpfully cluttered,
+are. A session runs on through compaction, keeps its RESUMPTION POINT current at
+every checkpoint so a summary loses nothing, and after a summarization resumes
+as [§ Cold-start handoffs](#cold-start-handoffs) gives, noting in its plan any
+slip it judges came from a compaction; every other rule still binds —
 [§ 3](#3-validate-context-free-mandatory)'s check at any handoff, every review
 node and gate. Where the context gauge is registered
 ([scripts/README.md § Context gauge](../../../scripts/README.md#context-gauge)),

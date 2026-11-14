@@ -2103,8 +2103,9 @@ in `lib/child-coverage/`. Sketch:
 
 ### Boundary
 
-- Reads only the child-dump folder; writes nothing of its own beyond the carrier
-  and `NODE_V8_COVERAGE` in process environments; the reports are vitest's.
+- Reads only the child-dump folder and the files its child scripts name, as they
+  are on disk; writes nothing of its own beyond the carrier and
+  `NODE_V8_COVERAGE` in process environments; the reports are vitest's.
 - Changes nothing in a run without `--coverage`, and nothing in a test helper,
   the workspace, or the step-4 command.
 - Never changes the numbers of a file a test ran in-process.

@@ -209,12 +209,14 @@ const UNSUPPORTED: ReadonlySet<string> = new Set([
 const REST = 'the machine does not model rest parameters';
 
 /** Why a `define` is refused where an expression stands, or `null` where it is allowed. */
-const DEFINE_REFUSAL: Readonly<Record<Context, string | null>> = {
+const DEFINE_REFUSAL: Readonly<Record<Context, string | null>> = Object.freeze<
+	Record<Context, string | null>
+>({
 	top: null,
 	body: null,
 	begin: 'the machine has no rule for a definition inside begin',
 	other: 'a definition is not an expression',
-};
+});
 
 /** Where an expression stands, which decides whether a `define` may. */
 type Context = 'top' | 'body' | 'begin' | 'other';

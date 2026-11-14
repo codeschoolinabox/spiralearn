@@ -1,4 +1,6 @@
 import type { LensConfig } from '../../../../contracts/lenses/types.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
+import type Shape from '../../lib/shapes/types/shape.js';
 
 import type Settings from './types/settings.js';
 
@@ -23,7 +25,35 @@ import type Settings from './types/settings.js';
  * frozen; the overrides are neither changed nor frozen.
  */
 export default function readSettings(
-	_overrides: Partial<LensConfig> = {},
+	overrides: Partial<LensConfig> = {},
 ): Settings {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	return freezeInPlace({
+		skeleton: readOwn(overrides, 'skeleton', isBoolean, DEFAULTS.skeleton),
+		shape: readOwn(overrides, 'shape', isShape, DEFAULTS.shape),
+	} satisfies Settings);
+}
+
+const DEFAULTS: Settings = freezeInPlace({
+	skeleton: false,
+	shape: 'elements',
+} satisfies Settings);
+
+// An own key only: an inherited one is not something the host gave.
+function readOwn<Value>(
+	overrides: Partial<LensConfig>,
+	key: keyof Settings,
+	isUsable: (value: unknown) => value is Value,
+	fallback: Value,
+): Value {
+	if (!Object.hasOwn(overrides, key)) return fallback;
+	const given: unknown = overrides[key];
+	return isUsable(given) ? given : fallback;
+}
+
+function isBoolean(value: unknown): value is boolean {
+	return typeof value === 'boolean';
+}
+
+function isShape(value: unknown): value is Shape {
+	return value === 'elements' || value === 'cons';
 }

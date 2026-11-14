@@ -37,7 +37,7 @@ function shapeFrom(given: Partial<LensConfig>): string {
 	return value === 'cons' || value === 'elements' ? value : 'elements';
 }
 
-describe.skip('readSettings — properties', () => {
+describe('readSettings — properties', () => {
 	it('every skeleton it gives is a boolean', () => {
 		fc.assert(
 			fc.property(overrides(), (given) => {

@@ -8,7 +8,7 @@ const DEFAULTS = { skeleton: false, shape: 'elements' };
 const read = (overrides: Record<string, unknown>) =>
 	readSettings(overrides as Partial<LensConfig>);
 
-describe.skip('readSettings', () => {
+describe('readSettings', () => {
 	describe('Zero — nothing given', () => {
 		it('gives every default with no overrides', () => {
 			expect(readSettings()).toEqual(DEFAULTS);

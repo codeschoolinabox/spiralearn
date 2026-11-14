@@ -33,6 +33,6 @@ export default function allocatePair<TProcedure>(
 ): PairReference {
 	const id = heap.length;
 	// eslint-disable-next-line functional/immutable-data -- allocation appends to the run's heap, the shelf's one mutable thing (DOCS.md § Structural constraints)
-	heap.push({ car, cdr });
+	heap.push(Object.freeze({ car, cdr }));
 	return Object.freeze({ type: 'pair', id } as const);
 }

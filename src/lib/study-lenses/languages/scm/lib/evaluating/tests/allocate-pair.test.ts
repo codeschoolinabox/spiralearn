@@ -143,7 +143,7 @@ describe('allocatePair', () => {
 		});
 	});
 
-	describe.skip('interfaces — the cell is frozen at birth', () => {
+	describe('interfaces — the cell is frozen at birth', () => {
 		it('the new cell is frozen', () => {
 			const heap: Heap = [];
 			allocatePair(heap, { type: 'empty-list' }, { type: 'empty-list' });

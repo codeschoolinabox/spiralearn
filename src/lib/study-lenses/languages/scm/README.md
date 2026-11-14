@@ -13,12 +13,14 @@ its evaluators are still to come. The contracts its members satisfy are in
 ```text
 scm/
   README.md              this file
-  lib/                   the Scheme shelf: reading, skimming, expanding, shapes, and the lexical sub-tier
+  lib/                   the Scheme shelf: reading, skimming, expanding, shapes, evaluating, substituting, and the lexical sub-tier
     README.md            the shelf's own document — a place for Scheme's helpers
     reading/             the reader — a source string into the datums it contains, or typed failures
     skimming/            a projection of the same stage — a flat n-ary array, or cons cells
     expanding/           a skim expanded by hand — derived forms into kernel forms, in skimming's shape
     shapes/              the shared Scheme shapes the drawings and lenses read
+    evaluating/          the data the evaluators compute with — values, the heap, the primitives, the printer
+    substituting/        the substitution model's machine — one expression rewritten a step at a time
     lib/lexing/          the lexical seam reading and skimming share (the shelf's sub-tier)
     lib/README.md        the sub-tier's own document
   sandbox/               a live bench over reading, skimming, expanding and the embodiment, with the corpus to load
@@ -28,7 +30,7 @@ scm/
   lenses/components/drawings/  the shared Scheme drawings and their shell — eight drawings, one shell
   embodiments/scm/       the Scheme embodiment module — a program's tokens, read, skim and expansion behind the module's mark; three phases
   levels/                six static levels, one per stage of SICP, each a filter on the learner's source
-  evaluators/            ○ one evaluator per semantic model — substitution, environment — none written yet
+  evaluators/            ○ one evaluator per semantic model — substitution specified, environment to come; none runs yet
 ```
 
 - [`lib/`](./lib/README.md) — the shelf: a place for Scheme's helpers. Its
@@ -65,11 +67,14 @@ scm/
   it, where one does. A level carries no events and no machine. Every corpus
   program is checked to be admitted at its directory's level and refused at the
   one below.
-- `evaluators/` — ○ one evaluator per semantic model — SICP's substitution model
-  and its environment model — each level-blind: it runs whatever a level admits.
-  Levels and evaluators are two axes and map many to many: a level says what a
-  program may be written with, an evaluator how it runs, and neither is defined
-  by the other.
+- [`evaluators/`](./evaluators/README.md) — ○ one evaluator per semantic model —
+  SICP's substitution model and its environment model — each running the
+  programs its model can describe, whichever level admits them, and each its own
+  machine on the shelf: [`lib/substituting/`](./lib/substituting/README.md) for
+  substitution, computing with the values on
+  [`lib/evaluating/`](./lib/evaluating/README.md). Levels and evaluators are two
+  axes and map many to many: a level says what a program may be written with, an
+  evaluator how it runs, and neither is defined by the other.
 - [`spiralearn/scheming/`](../../../../../spiralearn/scheming/README.md) —
   outside this directory, a corpus of Scheme programs, one directory per level,
   that the levels, the evaluators and the lenses are tested against.
@@ -96,14 +101,16 @@ each model is its own machine. Each evaluator's `notional-machine.md` is defined
 by its events — the vocabulary of what that machine does as a program runs — and
 lenses choose how to show those events, so two lenses drawing one evaluator draw
 from the same events: a lens may show fewer, never others. Levels carry no
-machine: they filter source and never run it. One notional machine exists here
-today, the reader's
+machine: they filter source and never run it. Two notional machines exist here
+today: the reader's
 ([`lib/reading/notional-machine.md`](./lib/reading/notional-machine.md)), a
-module specifying its own. This is where Scheme departs from the inheritance
-rule in [`../README.md`](../README.md), which gives each language one canon:
-Scheme's programs run under more than one model, so it has none. The Scheme
-embodiment module carries no execution model yet: the events belong to the
-evaluators, which consume the embodiment it builds.
+module specifying its own, and the substitution evaluator's
+([`evaluators/substitution/notional-machine.md`](./evaluators/substitution/notional-machine.md)),
+defined by its events. This is where Scheme departs from the inheritance rule in
+[`../README.md`](../README.md), which gives each language one canon: Scheme's
+programs run under more than one model, so it has none. The Scheme embodiment
+module carries no execution model yet: the events belong to the evaluators,
+which consume the embodiment it builds.
 
 To run what is here:
 `npx vitest run --project unit src/lib/study-lenses/languages/scm`.

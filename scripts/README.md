@@ -2040,7 +2040,7 @@ in `lib/child-coverage/`. Sketch:
   environment does, through the test helpers' isolated environment and through
   git to a hook shim.
 - **child script** — one script entry of a child dump that the report keeps: a
-  `file://` URL, outside `node_modules/`, a path the run's `--coverage.include`
+  `file:///` URL, outside `node_modules/`, a path the run's `--coverage.include`
   and `--coverage.exclude` admit. Each dump is read and filtered in turn, so the
   report holds the child scripts, never every dump at once.
 - **raw conversion** — a child script's offsets mapped onto its file as it is on
@@ -2106,6 +2106,11 @@ among them.
   which the package exports but does not document; the package's exact peer pin
   on vitest 2.1.9 holds the two together, and an upgrade of either is
   re-measured here.
+- The dumps are read in name order, but node's `readdirSync` already returns a
+  folder's names sorted (measured 2026-11-14 on macOS with node 22.18.0 and
+  24.21.0, where APFS itself lists them unsorted), so no test here tells
+  `lib/child-coverage/read-child-scripts.mjs`'s own sort from none: Stryker's
+  mutant that drops it survives, accepted as a limit (2026-11-14).
 - Watch mode and Windows are not measured.
 
 ### Tests

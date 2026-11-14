@@ -1595,7 +1595,9 @@ The diagram draws the data path only.
 - The module the workers load stays small, and loads the provider's factory
   lazily: every coverage run executes its top level, so lines there count as
   covered whether or not a test checks them.
-- The pure steps take plain values and return frozen ones.
+- The pure steps take plain values and return frozen ones. The provider instance
+  and the coverage map it returns are vitest's and istanbul's objects, mutated
+  by their own code and left unfrozen.
 - Coverage runs only, again: Stryker's vitest runner sets
   `coverage: { enabled: false }`, so a mutation run never loads the module.
 

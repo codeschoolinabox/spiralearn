@@ -20,7 +20,7 @@ const move = (
 	path,
 });
 
-describe.skip('updatePointing', () => {
+describe('updatePointing', () => {
 	describe('Zero — nothing pointed at, nothing moved to', () => {
 		it.each(['hover', 'select', 'focus'] as const)(
 			'a %s on nothing keeps nothing',

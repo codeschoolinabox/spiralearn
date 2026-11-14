@@ -21,7 +21,7 @@ const pointings = () =>
 
 const NOTHING: Pointing = { hovered: null, selected: null, focus: null };
 
-describe.skip('updatePointing — properties', () => {
+describe('updatePointing — properties', () => {
 	it('after any moves from nothing, the selection equals the focus', () => {
 		fc.assert(
 			fc.property(fc.array(moves(), { maxLength: 12 }), (sequence) => {

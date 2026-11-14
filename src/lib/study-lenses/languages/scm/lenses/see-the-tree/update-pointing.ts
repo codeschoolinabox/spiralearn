@@ -1,3 +1,5 @@
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
+
 import type PointingMove from './types/pointing-move.js';
 import type Pointing from './types/pointing.js';
 
@@ -28,8 +30,17 @@ import type Pointing from './types/pointing.js';
  * passed in is neither changed nor frozen.
  */
 export default function updatePointing(
-	_pointing: Pointing,
-	_move: PointingMove,
+	pointing: Pointing,
+	move: PointingMove,
 ): Pointing {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	const { hovered, selected, focus } = pointing;
+	const { kind, path } = move;
+	// Rule 2's "not null" needs no test: a null path gives null on either branch.
+	const into = kind === 'select' && path === selected ? null : path;
+
+	return freezeInPlace(
+		kind === 'hover'
+			? { hovered: path, selected, focus }
+			: { hovered, selected: into, focus: into },
+	);
 }

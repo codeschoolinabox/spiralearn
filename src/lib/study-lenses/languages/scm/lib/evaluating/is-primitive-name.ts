@@ -30,7 +30,9 @@ export default function isPrimitiveName(name: string): name is PrimitiveName {
 	return Object.hasOwn(PRIMITIVE_NAMES, name);
 }
 
-const PRIMITIVE_NAMES: Record<PrimitiveName, null> = {
+const PRIMITIVE_NAMES: Readonly<Record<PrimitiveName, null>> = Object.freeze<
+	Record<PrimitiveName, null>
+>({
 	'+': null,
 	'-': null,
 	'*': null,
@@ -56,4 +58,4 @@ const PRIMITIVE_NAMES: Record<PrimitiveName, null> = {
 	'eq?': null,
 	'set-car!': null,
 	'set-cdr!': null,
-};
+});

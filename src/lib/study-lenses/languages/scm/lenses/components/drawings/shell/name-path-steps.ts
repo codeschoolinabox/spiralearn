@@ -1,3 +1,5 @@
+import freezeInPlace from '../../../../../../../utils/freeze-in-place.js';
+import sexpAt from '../../../../lib/shapes/sexp-at.js';
 import type { SexpPath, SexpSequence } from '../../../../lib/skimming/types.js';
 
 import type PathStep from './types/path-step.js';
@@ -33,8 +35,32 @@ import type PathStep from './types/path-step.js';
  * Pure. The array and each step are fresh, frozen with `freezeInPlace`.
  */
 export default function namePathSteps(
-	_tree: SexpSequence,
-	_path: SexpPath | null,
+	tree: SexpSequence,
+	path: SexpPath | null,
 ): ReadonlyArray<PathStep> {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	if (path === null || !MINTED_PATH.test(path)) return freezeInPlace([]);
+	if (sexpAt(tree, path) === undefined) return freezeInPlace([]);
+
+	const indices = path.split('.').slice(1);
+	const steps = indices.map((index, depth) => ({
+		path: `$.${indices.slice(0, depth + 1).join('.')}`,
+		...labelStep(Number(index), depth, tree),
+	}));
+	return freezeInPlace(steps);
+}
+
+const MINTED_PATH = /^\$(?:\.(?:0|[1-9]\d*))+$/;
+
+function labelStep(
+	index: number,
+	depth: number,
+	tree: SexpSequence,
+): { label: string; isHead: boolean } {
+	if (depth > 0) {
+		return index === 0
+			? { label: 'head', isHead: true }
+			: { label: `element ${index}`, isHead: false };
+	}
+	const kind = typeof tree[index] === 'string' ? 'leaf' : 'form';
+	return { label: `${kind} ${index + 1}`, isHead: false };
 }

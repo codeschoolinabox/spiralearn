@@ -5,7 +5,7 @@ import namePathSteps from '../name-path-steps.js';
 
 const SQUARE = skim('(define (square x) (* x x))').tree;
 
-describe.skip('namePathSteps', () => {
+describe('namePathSteps', () => {
 	describe('zero', () => {
 		it('an absent path has no steps', () => {
 			expect(namePathSteps(SQUARE, null)).toEqual([]);
@@ -54,6 +54,13 @@ describe.skip('namePathSteps', () => {
 			]);
 		});
 
+		it('a multi-digit index is one step', () => {
+			const { tree } = skim('0 1 2 3 4 5 6 7 8 9 10 11');
+			expect(namePathSteps(tree, '$.10')).toEqual([
+				{ path: '$.10', label: 'leaf 11', isHead: false },
+			]);
+		});
+
 		it('a top-level leaf is a leaf, not a form', () => {
 			const { tree } = skim('1 2 3');
 			expect(namePathSteps(tree, '$.1')).toEqual([
@@ -89,6 +96,10 @@ describe.skip('namePathSteps', () => {
 
 		it('a path walkSexps would not mint has no steps, though sexpAt reads it', () => {
 			expect(namePathSteps(SQUARE, '$.00')).toEqual([]);
+		});
+
+		it('a path with text before the root has no steps, though sexpAt reads it', () => {
+			expect(namePathSteps(SQUARE, 'x$.0')).toEqual([]);
 		});
 
 		it('a string that is not a path has no steps', () => {

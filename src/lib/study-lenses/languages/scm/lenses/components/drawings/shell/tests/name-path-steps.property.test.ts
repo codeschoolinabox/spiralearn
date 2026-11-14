@@ -34,7 +34,7 @@ function treesWithPath(): fc.Arbitrary<{
 	});
 }
 
-describe.skip('namePathSteps', () => {
+describe('namePathSteps', () => {
 	it('a path that names a node has one step per index', () => {
 		fc.assert(
 			fc.property(treesWithPath(), ({ tree, path }) => {

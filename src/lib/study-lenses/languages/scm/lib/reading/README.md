@@ -882,10 +882,19 @@ which one you meant.
   implementation of `SpansByPath` can emit that in less than Θ(`d`²), so this is
   not a cost that can be optimized away; it can only be re-specified, and
   re-specifying it would cost every consumer the property that a path IS an
-  access path. A reasonable Scheme source nests under ten deep and pays nothing
-  measurable; 40 000 characters of nothing but open delimiters takes about a
-  second. **THERE IS STILL NO DEPTH AT WHICH BEHAVIOR CHANGES** — no cap, no
-  too-deep failure, no call-stack ceiling — which is the separate commitment
+  access path. It is the ONLY quadratic term: the offset index paints each slot
+  once, whatever the depth. A long list pays it exactly as deep nesting does,
+  because a list is as deep as it is long — a flat 20 000-item list carries the
+  same 0.80·10⁹ characters of key text as `(f …)` nested 10 000 deep, about 830
+  MB of heap and 0.6 s each, and `(if #t …)` nested 10 000 deep carries 1.8·10⁹,
+  about 1.8 GB. Nested 20 000 deep, `(if #t …)` exhausts a default node heap
+  (4.3 GB here), and the contract keeps it that way [measured 2026-11-13, node
+  22]. A reasonable Scheme source nests under ten deep and holds no list of more
+  than a few hundred elements, and pays nothing measurable — a flat 1000-item
+  list reads in milliseconds here; 40 000 characters of nothing but open
+  delimiters is read, and refused, in tens of milliseconds here. **THERE IS
+  STILL NO DEPTH AT WHICH BEHAVIOR CHANGES** — no cap, no too-deep failure, no
+  call-stack ceiling — which is the separate commitment
   [`DOCS.md` § Structural constraints](./DOCS.md#structural-constraints) makes
   and keeps.
 
@@ -927,7 +936,10 @@ would pass for as long as the seam holds and say nothing when it breaks.
 - [`build.ts`](./build.ts) composes nothing but consumes the lexical stage's
   real output shape. Its suite owns frames, dotted tails, abbreviation
   expansion, datum comments, the kind and lexeme each atom carries, the path and
-  span projections, and structural recovery.
+  span projections, and structural recovery — and the suite's one cost check: a
+  ratio of the fastest of five builds at two depths, which shows the offset
+  index's painting is not depth × length. It reads the clock while the module
+  reads none, and heavy machine load can still skew it.
 - [`read.ts`](./read.ts) is covered against the **real** stages, never mocks —
   `vi.mock` on the lexical module here would paper over the seam these tests
   exist to check, and it is now a cross-module seam, which is the kind most

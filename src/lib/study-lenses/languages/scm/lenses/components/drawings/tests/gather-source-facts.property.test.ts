@@ -62,7 +62,7 @@ function modes(): fc.Arbitrary<'full' | 'skeleton'> {
 	return fc.constantFrom('full' as const, 'skeleton' as const);
 }
 
-describe.skip('gatherSourceFacts properties', () => {
+describe('gatherSourceFacts properties', () => {
 	it('never throws on any string, in any shape and mode', () => {
 		fc.assert(
 			fc.property(

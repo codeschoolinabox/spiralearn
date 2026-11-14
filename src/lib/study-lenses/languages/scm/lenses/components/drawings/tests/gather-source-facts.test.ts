@@ -24,7 +24,7 @@ function synthetic(tree: SexpSequence): Origin {
 	return { source: null, tree };
 }
 
-describe.skip('gatherSourceFacts', () => {
+describe('gatherSourceFacts', () => {
 	describe('zero', () => {
 		it('an empty source gives an empty tree, no failures and no classes', () => {
 			const facts = gatherSourceFacts(fromSource(''), 'elements', 'full');
@@ -73,6 +73,15 @@ describe.skip('gatherSourceFacts', () => {
 		it('reads the cons shape from the source, with its spans', () => {
 			expect(facts().cons).toEqual(skimCons('(define x 1)').tree);
 			expect(facts().consSpans).toEqual(skimCons('(define x 1)').spans);
+		});
+	});
+
+	describe('one: a dotted source in elements, full', () => {
+		it('reads the cons shape as written, not derived from the elements tree', () => {
+			const origin = fromSource('(1 . 2)');
+			const facts = gatherSourceFacts(origin, 'elements', 'full');
+			expect(facts.cons).toEqual(skimCons('(1 . 2)').tree);
+			expect(facts.cons).not.toEqual(consFromTree(origin.skim.tree));
 		});
 	});
 
@@ -264,6 +273,12 @@ describe.skip('gatherSourceFacts', () => {
 			const before = JSON.stringify(origin);
 			gatherSourceFacts(origin, 'cons', 'full');
 			expect(JSON.stringify(origin)).toBe(before);
+		});
+
+		it('leaves an unfrozen synthetic tree unfrozen', () => {
+			const tree: SexpSequence = [['define', 'x', ['f', 'y']]];
+			gatherSourceFacts(synthetic(tree), 'elements', 'full');
+			expect(Object.isFrozen(tree)).toBe(false);
 		});
 	});
 });

@@ -1,5 +1,16 @@
+import freezeInPlace from '../../../../../lib/utils/freeze-in-place.js';
+import classifyLeaves from '../../../lib/shapes/classify-leaves.js';
+import consAsSexp from '../../../lib/shapes/cons-as-sexp.js';
+import consFromTree from '../../../lib/shapes/cons-from-tree.js';
+import consSpansAsSpans from '../../../lib/shapes/cons-spans-as-spans.js';
+import crossPath from '../../../lib/shapes/cross-path.js';
+import type CrossingSide from '../../../lib/shapes/types/crossing-side.js';
 import type DrawingMode from '../../../lib/shapes/types/drawing-mode.js';
+import type LeafClass from '../../../lib/shapes/types/leaf-class.js';
+import type LeavesByPath from '../../../lib/shapes/types/leaves-by-path.js';
 import type Shape from '../../../lib/shapes/types/shape.js';
+import skimCons from '../../../lib/skimming/skim-cons.js';
+import type { SexpPath, SkimResult } from '../../../lib/skimming/types.js';
 
 import type Origin from './types/origin.js';
 import type SourceFacts from './types/source-facts.js';
@@ -49,9 +60,11 @@ import type SourceFacts from './types/source-facts.js';
  * array for a synthetic tree), so a caller can memoize on them.
  *
  * Pure: the same arguments give equal results, and the origin is never
- * mutated. The result is a fresh record, frozen with `freezeInPlace`; an empty
- * `kinds` is a fresh frozen record on a null prototype, as `LeavesByPath`
- * requires, and so is a crossed one.
+ * mutated. The result is a fresh record, frozen with `Object.freeze`: every
+ * field in it is already frozen by its maker but a synthetic tree, which is the
+ * caller's and is handed back unfrozen if it came so; an empty `kinds` is a
+ * fresh frozen record on a null prototype, as `LeavesByPath` requires, and so
+ * is a crossed one.
  *
  * Skimming the source a second time (rule 1) is a real cost, paid in either
  * shape wherever there is a source and `mode` is `'full'`: the elements skim
@@ -61,9 +74,80 @@ import type SourceFacts from './types/source-facts.js';
  * § Execution phases).
  */
 export default function gatherSourceFacts(
-	_origin: Origin,
-	_shape: Shape,
-	_mode: DrawingMode,
+	origin: Origin,
+	shape: Shape,
+	mode: DrawingMode,
 ): SourceFacts {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	const { source } = origin;
+	const elementsTree = source === null ? origin.tree : origin.skim.tree;
+	const elementsSpans = source === null ? null : origin.skim.spans;
+
+	// Rules 1 and 2: the cons shape is read only where there is a source and
+	// the mode is full.
+	const read = source !== null && mode === 'full' ? skimCons(source) : null;
+	const cons = read === null ? consFromTree(elementsTree) : read.tree;
+	const consSpans = read === null ? null : read.spans;
+
+	// Rules 3 and 4: the drawn side, in the shape's own terms.
+	const consSide: CrossingSide | null =
+		shape === 'cons' && read !== null
+			? { tree: consAsSexp(read.tree), spans: consSpansAsSpans(read.spans) }
+			: null;
+	const tree =
+		shape === 'cons' ? (consSide?.tree ?? consAsSexp(cons)) : elementsTree;
+	const spans = shape === 'cons' ? (consSide?.spans ?? null) : elementsSpans;
+
+	return Object.freeze({
+		tree,
+		spans,
+		source,
+		failures: failuresOf(origin, shape === 'cons' ? read : null),
+		kinds: kindsOf(origin, mode, consSide),
+		cons,
+		consSpans,
+		shape,
+	} satisfies SourceFacts);
+}
+
+// Rule 6.
+function failuresOf(
+	origin: Origin,
+	read: ReturnType<typeof skimCons> | null,
+): SkimResult['failures'] {
+	if (origin.source === null) return freezeInPlace([]);
+	return read === null ? origin.skim.failures : read.failures;
+}
+
+// Rule 7. `consSide` is the drawn cons side, present exactly under cons where
+// the cons shape was read.
+function kindsOf(
+	origin: Origin,
+	mode: DrawingMode,
+	consSide: CrossingSide | null,
+): LeavesByPath {
+	if (origin.source === null || mode === 'skeleton') {
+		return freezeInPlace(emptyKinds());
+	}
+
+	const { tree, spans } = origin.skim;
+	const byElements = classifyLeaves(origin.source, tree, spans);
+	if (consSide === null) return byElements;
+	const side: CrossingSide = consSide;
+
+	function crossedEntry([path, leafClass]: readonly [
+		string,
+		LeafClass | undefined,
+	]): ReadonlyArray<readonly [string, LeafClass | undefined]> {
+		const crossing = crossPath(path, { tree, spans }, side);
+		return crossing.kind === 'crossed' ? [[crossing.path, leafClass]] : [];
+	}
+
+	const crossed = Object.entries(byElements).flatMap(crossedEntry);
+	return freezeInPlace(
+		Object.assign(emptyKinds(), Object.fromEntries(crossed)),
+	);
+}
+
+function emptyKinds(): Record<SexpPath, LeafClass | undefined> {
+	return Object.create(null) as Record<SexpPath, LeafClass | undefined>;
 }

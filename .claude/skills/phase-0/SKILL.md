@@ -409,7 +409,9 @@ fire. An ambiguity left unanswered is not guessed away: the one-shot uses the
 recommended answer, the plan file lists it as the agent's reading, and the human
 gate asks it again. On path B such a reading counts as a contract change at step
 6, so the gate fires; on the lite path, which has no human gate, the one-shot
-waits for the answer, and so does a slice ([§ Slices](#slices)).
+waits 15 minutes for the answer, then goes on with the recommended answer, and
+so does a slice ([§ Slices](#slices);
+[AGENTS.md § Two-Tier Autonomy](../../../AGENTS.md#two-tier-autonomy)).
 
 ### Spike
 
@@ -462,8 +464,10 @@ own, in the order of the DAG the human approves.
   one reviewer, checklists 2 and 3 together → a commit → its workers, by
   [the `one-shot` skill](../one-shot/SKILL.md), each brief filled from the
   template and the slice's commit.
-- **A slice has no human gate.** An ambiguity found in it waits for the human's
-  answer; a pointer the README gains to a stub's rule is no contract change.
+- **A slice has no human gate.** An ambiguity found in it waits 15 minutes for
+  the human's answer, then goes on with the recommended answer
+  ([AGENTS.md § Two-Tier Autonomy](../../../AGENTS.md#two-tier-autonomy)); a
+  pointer the README gains to a stub's rule is no contract change.
 - **What a slice teaches shapes the next.** Beyond a README pointer to a stub's
   rule, which the slice adds itself, a slice changes the README, the DOCS, the
   types or a stub's signature only through a path-B delta; one that changes the

@@ -358,11 +358,12 @@ flowchart TD
   user-visible change you marked `🔍 human`, or whose observation the agent
   cannot name, take, see or judge, or the plan never named, a test that adds to
   the contract, an inter-file contract change, a twin divergence; the tripwire;
-  an ambiguity a slice finds; a REROLL line whose failing signals are not
-  `signal:` lines or whose tests fall outside the function's test files; an
-  unproven or contested equivalent mutant; the 🔍 checkpoint when the build
-  after the last DONE changed a page; a file a reroll left that HEAD lacks, for
-  you to delete. The FLAGs' full list is
+  an ambiguity a slice finds, for 15 minutes
+  ([› DEV.md and AGENTS.md](#devmd-and-agentsmd)); a REROLL line whose failing
+  signals are not `signal:` lines or whose tests fall outside the function's
+  test files; an unproven or contested equivalent mutant; the 🔍 checkpoint when
+  the build after the last DONE changed a page; a file a reroll left that HEAD
+  lacks, for you to delete. The FLAGs' full list is
   [`one-shot` § Reports](./.claude/skills/one-shot/SKILL.md#reports); the
   REROLL-line check is
   [`fanout` § 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)'s,
@@ -428,11 +429,6 @@ reinterpretations do not ("let's just go" is not "skip plan mode").
 - **"script fan-out, my call"** — authorizes the probe run of a script-driven
   fan-out, which stays blocked until that probe measures its preconditions
   ([AGENTS.md § Execution mechanics](./AGENTS.md#execution-mechanics)).
-- **"run long, no handoff, my call"** — lifts the 600k number and the weighing's
-  hand-off, and the check with you after a summarization, for this session
-  ([the `handoff` skill § Handoff agency](./.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call));
-  the other handoff tests, reviews and gates still bind. Its wording stands as
-  written (S4b-R517, under [› DEV.md and AGENTS.md](#devmd-and-agentsmd)).
 
 **What the agent may ask:** the one batched ask before ExitPlanMode — at a Phase
 0, each dial you have not set, named at its default, the twin ask, the larger
@@ -507,26 +503,16 @@ source; in the browser, you saw what the agent said you would.
 
 - **One Phase 0 per session**, then a fresh session for its slices and workers;
   the agent reminds you, and pushing through is your call.
-- **A weighing below 600k context, a hand-off past it** — at each reassessment
-  moment the agent starts new work only after weighing cost, quality and speed:
-  only where rebuilding its context in a fresh session would cost more or take
-  longer and the work would be no worse here — read from the slips this session
-  has shown, such as its reviews' points on its own work, never from its size
-  alone; no context size below 600k, and no budget a plan sets, is a reason to
-  cut; otherwise it finishes the work in flight that gains from its context,
-  writes the rest into its handoff and hands off; past 600k it hands off at the
-  next clean boundary — a wave's close, a gate, a contract-changing round — well
-  before the 1M window fills and compaction starts. You can override both for a
-  session where running long without intervention matters more than
-  context-awareness — say "run long, no handoff, my call"
-  ([§ Override grammar](#override-grammar)); it then runs through compaction
-  without stopping to check with you, its RESUMPTION POINT kept current, and the
-  other handoff tests still bind. The agent reads its context from its session
-  transcript; where the context gauge is registered (a UserPromptSubmit hook,
-  [scripts/README.md § Context gauge](./scripts/README.md#context-gauge)), a
-  notice usually reaches it on each prompt from 600k, and its silence proves
-  nothing. It asks you for `/context` only where it cannot read it; trust the
-  statusline over its self-report.
+- **No size bound, on trial** — no context size is a reason to hand off: a
+  session runs on through compaction, its RESUMPTION POINT kept current, and
+  resumes after a summary without stopping to check with you; only the handoff
+  tests (design ahead, absorbed reconciliations, a repeated lesson) call a
+  handoff
+  ([the `handoff` skill § Handoff agency](./.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)).
+  The context gauge (a UserPromptSubmit hook,
+  [scripts/README.md § Context gauge](./scripts/README.md#context-gauge)) still
+  reports a size from its bound; it asks nothing. Trust the statusline over the
+  agent's self-report.
 - **A handoff is the plan's RESUMPTION POINT**, checked by a context-free
   reader; plan file plus git history is enough for routine increments.
 - **After a governance change**, start a fresh session before the next spawn —
@@ -765,7 +751,16 @@ its reviewer where the next sentence's rule owes it, a MINOR one logged in the
 plan or fixed with no re-verify, never re-reviewed — so a re-verify spends its
 tokens where a point can block
 ([§ Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)):
-SCM-R31 "ok".
+SCM-R31 "ok". On trial, a base that moves again before the merge is re-reviewed
+only where its new range and the branch share a path, reading what the first
+pass reads over that range, since git's moved-base check is the lock and
+`check:merge` re-runs over the merged tree; the risk you accept is a peer's
+change, with no common path, to a type or contract the branch uses that
+type-checks and passes the unit run but changes its meaning
+([§ The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)):
+SCM-R39 "great! write a prompt for the main session to start trialing these
+ASAP, even if it means rewriting governance", GV-R4 "First-pass shape
+(Recommended)".
 [A CONSIDER is a real consider](./.claude/skills/adversarial-review/SKILL.md#resolution-rules):
 the reviewer proposes each fix, the author applies it or declines it in a line —
 a false claim or a runtime defect always fixed — and of the fixes applied as
@@ -882,13 +877,16 @@ well without the README and DOCS as with them (its figures at
 [The static gate](./.claude/skills/phase-0/SKILL.md#the-static-gate) runs
 `npm run typecheck:scripts` for a file under `scripts/`, the root `tsc` checking
 `src/**` only (`tsconfig.json`'s `include`): S4b-R424 "ok to the static wroding
-change". Yours: the one batched ask; your gate. Not yet ruled: a module without
-its own machine-twin document inheriting nothing until a canon is written; a
-data twin kept as a README section counting as present, and the data twin's
-format, which a second `data-model.md` (`git ls-files | grep data-model.md`) has
-made yours to rule; the criterion for admitting a twin value; how curriculum
-work reaches the twin ask; an unanswered ambiguity proceeding on its recommended
-answer only where a gate follows.
+change". On trial, an ambiguity the lite path's one-shot or a slice finds goes
+on with its recommended answer after 15 minutes unanswered
+([§ Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)):
+SCM-R40 "great! write a prompt for the main session to start trialing these
+ASAP, even if it means rewriting governance". Yours: the one batched ask; your
+gate. Not yet ruled: a module without its own machine-twin document inheriting
+nothing until a canon is written; a data twin kept as a README section counting
+as present, and the data twin's format, which a second `data-model.md`
+(`git ls-files | grep data-model.md`) has made yours to rule; the criterion for
+admitting a twin value; how curriculum work reaches the twin ask.
 
 ### brainstorm
 
@@ -987,45 +985,38 @@ A handoff is checked by a reader with none of the author's context, because the
 author cannot see what lives only in its own, and the agent calls the boundary
 because orchestrators slipped more per turn as their context grew (the figures
 at `git show 01357198:HUMANS.md`)
-([the `handoff` skill](./.claude/skills/handoff/SKILL.md)); below 600k it is a
-weighing, not a cutoff — S4b-R387 "good plan. and good point about quality",
-S4b-R406 "the guard is when you consider if it's worth handing off or
-continuing" — and no context size or plan budget below 600k is a reason to cut,
-since a token count was proposed as the reason "instead of a cost/quality/speed
-consideration" — S4b-R562 "consider quality of work, not this arbirary 400k
-handoff point"; the 600k number is S4b-R388's "400k / 600k (Recommended)", its
-400k superseded by S4b-R562; and you can lift it for a long unattended run —
-S4b-R406 "a human override for when long-running without interveintion is more
-important than context-awareness" — and with it the weighing's hand-off —
-S4b-R564 "Lift it too (Recommended)" — and the check with you after a
-summarization — S4b-R407 "Lift it too"; continuing needs to be cheaper or
-sooner, and no worse — S4b-R563 "Cheaper or sooner (Recommended)". Handoffs and
-plan files move forward and drop what is closed, because a block that transports
-its predecessor's whole list costs every next session its reading — S4b-R466
-"handoffs and plan files can move forward and leanify with progress". The
-weighing is made, not written into a ledger, and continuity lives in the
-RESUMPTION POINT and the campaign memory rather than in-repo ledgers, since "git
-history can implicitly log what was done": S4b-R553 "ok". The swap message also
-carries the readings that came after the batched ask, as asks: S4b-R499 "Ask in
-the batch, no lists (Recommended)"; one you leave unanswered stays an open item
-of the RESUMPTION POINT and is asked again in the next batched ask: S4b-R506
-"Carry + touch-area (Recommended)". A launch prompt is one line pointing at the
-RESUMPTION POINT, never a restatement of it, and the successor may be started
-with the app's `start_session`, its brief standing in for a pasted block — on
-the session's own model, in its worktree, started from its card or on your
-words; the context-free check is one round, its MINORs recorded and nothing
-re-validated
+([the `handoff` skill](./.claude/skills/handoff/SKILL.md)). On trial, no context
+size is a reason to hand off: a session runs on through compaction, its
+RESUMPTION POINT current, and resumes after a summary without checking with you,
+since you judged the work's pace too slow for what the models can do: SCM-R38
+"great! write a prompt for the main session to start trialing these ASAP, even
+if it means rewriting governance"; each trial is a global rule change, reverted
+if it does not help: GV-R3 "no! none of your governance edits should name
+specific features, workstreams, branches, ... anything. all governance is
+overarching. you will trial it by changing it globally for now. we can revert it
+after it not helpful." Handoffs and plan files move forward and drop what is
+closed, because a block that transports its predecessor's whole list costs every
+next session its reading — S4b-R466 "handoffs and plan files can move forward
+and leanify with progress". Continuity lives in the RESUMPTION POINT and the
+campaign memory rather than in-repo ledgers, since "git history can implicitly
+log what was done": S4b-R553 "ok". The swap message also carries the readings
+that came after the batched ask, as asks: S4b-R499 "Ask in the batch, no lists
+(Recommended)"; one you leave unanswered stays an open item of the RESUMPTION
+POINT and is asked again in the next batched ask: S4b-R506 "Carry + touch-area
+(Recommended)". A launch prompt is one line pointing at the RESUMPTION POINT,
+never a restatement of it, and the successor may be started with the app's
+`start_session`, its brief standing in for a pasted block — on the session's own
+model, in its worktree, started from its card or on your words; the context-free
+check is one round, its MINORs recorded and nothing re-validated
 ([the `handoff` skill § 4](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)):
 SCM-R29 "both options?" — yes to both. Yours: the swap — `/clear` or a fresh
-session, the model, or starting the successor's card; and that override;
-answering those asks. The rest stands as written — the rule read as reaching
-only what a block carries forward; a closed item named by its ruling id, SHA or
-own label; a done block moved below the RESUMPTION POINT; a new plan file
-started when its done blocks outweigh what is still open; the old file still
-read by the checks that read the plans' ledgers and SHA lists; the handoff check
-reading the swap message too; the override read as lifting the check after a
-summarization — never the other tests — by your words for one session: S4b-R517
-"Rule all as written (Recommended)".
+session, the model, or starting the successor's card; answering those asks. The
+rest stands as written — the rule read as reaching only what a block carries
+forward; a closed item named by its ruling id, SHA or own label; a done block
+moved below the RESUMPTION POINT; a new plan file started when its done blocks
+outweigh what is still open; the old file still read by the checks that read the
+plans' ledgers and SHA lists; the handoff check reading the swap message too:
+S4b-R517 "Rule all as written (Recommended)".
 
 ### governance-audit
 
@@ -1202,6 +1193,16 @@ suggestions to adjust and optimize goverenance et al". Yours:
   DEL-R6 "Yes, add the lock", built on path B: DEL-R4 "ddd: on, path B
   (Recommended)"; the remove command lifting the make lock alone, any other lock
   still refused: DEL-R5 "Unlock make's own lock (Recommended)".
+- [AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy): on trial, a
+  reading or ambiguity of the agent's own that you leave unanswered for 15
+  minutes goes ahead on its recommendation, for the same pace: SCM-R40 "great!
+  write a prompt for the main session to start trialing these ASAP, even if it
+  means rewriting governance". Every gate, FLAG, PAUSE, check-in, confirmation
+  and escalation stays yours with no default: GV-R1 "All of those
+  (Recommended)". The ask is made without holding the turn, a 15-minute timer
+  behind it: GV-R2 "Non-blocking + timer (Recommended)"; a question sent to the
+  session that started it, for one digest, runs the same timer: GV-R5 "Yes, same
+  timer (Recommended)". Yours: answering within 15 minutes where it matters.
 
 ---
 

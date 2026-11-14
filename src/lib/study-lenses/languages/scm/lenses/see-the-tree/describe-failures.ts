@@ -1,6 +1,21 @@
 import type { SkimResult } from '../../lib/skimming/types.js';
 import type Feedback from '../components/drawings/shell/types/feedback.js';
 
+type SourceFailure = SkimResult['failures'][number];
+
+const NOTES: Readonly<Record<SourceFailure['cause'], string>> = {
+	'unclosed-list': 'a bracket opened here is never closed',
+	'unexpected-close': 'a closing bracket with no open one to close',
+	'delimiter-mismatch':
+		'opened with one kind of bracket and closed with another',
+	'unterminated-string': 'a " opens text that never closes',
+	'invalid-escape': 'a \\ in text starts an escape the reader does not know',
+	'unterminated-block-comment': 'a #| opens a comment that never reaches |#',
+	'dangling-prefix': "a mark like ' or #; has nothing after it",
+	'misplaced-dot': 'a dot stands where no pair can be built',
+	'unreadable-token': 'these characters spell nothing the reader knows',
+};
+
 /**
  * The feedback message for a program the reader could not read whole, or none.
  *
@@ -35,7 +50,20 @@ import type Feedback from '../components/drawings/shell/types/feedback.js';
  * Pure. Returns a fresh frozen record; the failures are only read.
  */
 export default function describeFailures(
-	_failures: SkimResult['failures'],
+	failures: SkimResult['failures'],
 ): Feedback | null {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	if (failures.length === 0) {
+		return null;
+	}
+	const places = failures.length === 1 ? 'place' : 'places';
+	return Object.freeze({
+		tone: 'neutral',
+		message: `This program could not be read whole — the reader found a problem in ${failures.length} ${places}. The picture shows what it could read.`,
+		detail: failures.map(lineOf).join('\n'),
+	});
+}
+
+function lineOf({ cause, span }: SourceFailure): string {
+	const { line, column } = span.startPosition;
+	return `line ${line}, column ${column + 1}: ${NOTES[cause]}`;
 }

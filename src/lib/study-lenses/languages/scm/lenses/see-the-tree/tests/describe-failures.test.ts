@@ -23,7 +23,7 @@ const failure = (
 const ONE =
 	'This program could not be read whole — the reader found a problem in 1 place. The picture shows what it could read.';
 
-describe.skip('describeFailures', () => {
+describe('describeFailures', () => {
 	describe('Zero — nothing failed', () => {
 		it('gives no message', () => {
 			expect(describeFailures([])).toBeNull();

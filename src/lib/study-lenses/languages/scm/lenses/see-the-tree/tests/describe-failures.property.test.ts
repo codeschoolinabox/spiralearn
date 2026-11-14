@@ -43,7 +43,7 @@ function placesOf(count: number): string {
 	return `${count} ${count === 1 ? 'place' : 'places'}`;
 }
 
-describe.skip('describeFailures — properties', () => {
+describe('describeFailures — properties', () => {
 	it('a message exactly when something failed', () => {
 		fc.assert(
 			fc.property(sources(), (source) => {

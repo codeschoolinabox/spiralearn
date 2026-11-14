@@ -1,3 +1,4 @@
+import React, { useId } from 'react';
 import type { ReactElement } from 'react';
 
 import type KnobValue from './types/knob-value.js';
@@ -57,6 +58,113 @@ type KnobsProperties = {
  *
  * @remarks No Stryker: UI component.
  */
-export default function Knobs(_properties: KnobsProperties): ReactElement {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+export default function Knobs({
+	knobs,
+	onKnob,
+}: KnobsProperties): ReactElement {
+	const base = useId();
+	return (
+		<div className="knobs">
+			{knobs.map((knob, index) => (
+				<div className="knob" key={`${base}-${String(index)}`}>
+					{drawRow(knob, `${base}-${String(index)}`, onKnob)}
+				</div>
+			))}
+		</div>
+	);
+}
+
+function drawRow(
+	knob: Knob,
+	id: string,
+	onKnob: KnobsProperties['onKnob'],
+): ReactElement {
+	const saysId = `${id}-says`;
+	if (knob.kind === 'range') {
+		const { name, label, min, max, step, value } = knob;
+		const percent =
+			max === min ? 100 : Math.round(((value - min) / (max - min)) * 100);
+		return (
+			<>
+				<label htmlFor={id}>{label}</label>
+				<button
+					type="button"
+					aria-label={`less ${label}`}
+					disabled={value <= min}
+					onClick={() => onKnob(name, Math.max(min, value - step))}
+				>
+					−
+				</button>
+				<input
+					id={id}
+					type="range"
+					min={min}
+					max={max}
+					step={step}
+					value={value}
+					aria-describedby={saysId}
+					onChange={(event) => onKnob(name, Number(event.currentTarget.value))}
+				/>
+				<button
+					type="button"
+					aria-label={`more ${label}`}
+					disabled={value >= max}
+					onClick={() => onKnob(name, Math.min(max, value + step))}
+				>
+					+
+				</button>
+				<output>{`${String(percent)}%`}</output>
+				<p className="knob-says" id={saysId}>
+					{knob.describe(value)}
+				</p>
+			</>
+		);
+	}
+	if (knob.kind === 'toggle') {
+		const { name, label, value, describe } = knob;
+		return (
+			<>
+				<label htmlFor={id}>{label}</label>
+				<input
+					id={id}
+					type="checkbox"
+					checked={value}
+					aria-describedby={describe === null ? undefined : saysId}
+					onChange={(event) => onKnob(name, event.currentTarget.checked)}
+				/>
+				{describe === null ? null : (
+					<p className="knob-says" id={saysId}>
+						{describe(value)}
+					</p>
+				)}
+			</>
+		);
+	}
+	const { name, label, value, options, describe } = knob;
+	return (
+		<>
+			<span id={id}>{label}</span>
+			<div
+				role="group"
+				aria-labelledby={id}
+				aria-describedby={describe === null ? undefined : saysId}
+			>
+				{options.map((option) => (
+					<button
+						type="button"
+						key={option.value}
+						aria-pressed={option.value === value ? 'true' : 'false'}
+						onClick={() => onKnob(name, option.value)}
+					>
+						{option.label}
+					</button>
+				))}
+			</div>
+			{describe === null ? null : (
+				<p className="knob-says" id={saysId}>
+					{describe(value)}
+				</p>
+			)}
+		</>
+	);
 }

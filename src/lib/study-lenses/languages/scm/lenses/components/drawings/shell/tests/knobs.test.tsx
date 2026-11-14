@@ -84,7 +84,7 @@ function describedBy(element: HTMLElement): string | null {
 				.join(' ');
 }
 
-describe.skip('Knobs', () => {
+describe('Knobs', () => {
 	describe('zero', () => {
 		it('no knobs, an empty container', () => {
 			mount([]);

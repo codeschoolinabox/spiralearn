@@ -86,7 +86,7 @@ flowchart TD
     tree --> cross
     cons --> cross
     cross{"can this path<br/>be translated?"}
-    cross -->|"span and node class agree"| addr["the same place, in the other grammar"]
+    cross -->|"span and node class agree, and it crosses back"| addr["the same place, in the other grammar"]
     cross -->|"stale, no span, the dot, or nobody wrote it"| declined["a decline, with its reason"]
 ```
 
@@ -121,12 +121,15 @@ anything; the drawings read these shapes and are documented next door.
   path, a tree with no spans, the dot (which the cons grammar consumes as syntax
   and gives no node), or a node nobody wrote — a structural pair, or a
   synthesized terminator.
-- **The crossing matches on span AND node class, never span alone.** Where a
-  quoted atom is involved, a pair and a leaf can span the same characters, and
-  without the class test the wrong node lights with nothing reporting a fault.
-  **The empty list is a class of its own**: a branch `[]` in one shape and a
-  leaf `'()'` in the other, so a leaf-or-branch test sends `(a ())`'s written
-  `()` to the structural pair beside it.
+- **The crossing matches on span AND node class, and a match must cross back.**
+  A structural pair spans from its car through its last element, so it can share
+  both span and class with the written list it ends in — the cons `$.0.1` of
+  `(a (b c))` and the written `(b c)` — and only the round trip tells them
+  apart: a match whose own crossing comes back elsewhere is declined. **The
+  empty list is a class of its own**: a branch `[]` in one shape and a leaf
+  `'()'` in the other. The class also keeps apart what the two readers recover
+  around a stray dot — `( . )` is a branch holding the dot in one and `()` in
+  the other. The exact rules are `cross-path.ts`'s.
 
 **Fail at compile time**
 

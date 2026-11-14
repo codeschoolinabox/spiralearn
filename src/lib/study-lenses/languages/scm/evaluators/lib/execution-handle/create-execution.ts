@@ -115,12 +115,12 @@ function ignite<TEvent, TResult>(
 	mode: ExecutionMode,
 ): Promise<TResult> {
 	if (state.settle === null) {
-		// eslint-disable-next-line functional/immutable-data -- the start latch is the handle's one mutable cell (engine RunState precedent; sanctioned in this cluster's ar-3 consultation)
+		// eslint-disable-next-line functional/immutable-data -- the start latch is the handle's one mutable cell (engine RunState precedent)
 		state.settle = new Promise<TResult>(function holdTheSettle(resolve) {
-			// eslint-disable-next-line functional/immutable-data -- the settle door's resolver rides the same sanctioned state record
+			// eslint-disable-next-line functional/immutable-data -- the settle door's resolver rides the same state record
 			state.settleWith = resolve;
 		});
-		// eslint-disable-next-line functional/immutable-data -- the mode latch rides the same state record (fixed at ignition, human ruling 2026-08-18)
+		// eslint-disable-next-line functional/immutable-data -- the mode latch rides the same state record (fixed at ignition)
 		state.mode = mode;
 		void state.source.result.then(
 			function settleFromSource(result: TResult) {

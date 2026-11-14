@@ -169,6 +169,42 @@ describe('replaceAt', () => {
 					.items[1],
 			).toBe(one);
 		});
+
+		it('every rebuilt form and its items are frozen', () => {
+			const inner: Term = {
+				kind: 'form',
+				items: [{ kind: 'name', name: 'x', origin: null }],
+				origin: null,
+			};
+			const expression: Term = {
+				kind: 'form',
+				items: [{ kind: 'name', name: 'f', origin: null }, inner],
+				origin: null,
+			};
+			const result = replaceAt(expression, [1, 0], one) as {
+				items: readonly Term[];
+			};
+			const rebuilt = result.items[1] as { items: readonly Term[] };
+			expect(Object.isFrozen(result)).toBe(true);
+			expect(Object.isFrozen(result.items)).toBe(true);
+			expect(Object.isFrozen(rebuilt)).toBe(true);
+			expect(Object.isFrozen(rebuilt.items)).toBe(true);
+		});
+
+		it('the replacement and the terms off the path are not frozen', () => {
+			const operator: Term = { kind: 'name', name: 'f', origin: null };
+			const replacement: Term = { kind: 'name', name: 'y', origin: null };
+			const expression: Term = {
+				kind: 'form',
+				items: [operator, { kind: 'name', name: 'x', origin: null }],
+				origin: null,
+			};
+			replaceAt(expression, [1], replacement);
+			expect(Object.isFrozen(operator)).toBe(false);
+			expect(Object.isFrozen(replacement)).toBe(false);
+			expect(Object.isFrozen(expression)).toBe(false);
+			expect(Object.isFrozen(expression.items)).toBe(false);
+		});
 	});
 
 	describe('exceptions — a path that leads nowhere', () => {

@@ -11,9 +11,11 @@ import type Term from './types/term.js';
  * - **`[]`** — the replacement itself, the same object.
  * - **A longer path** — each index takes one item of a form term, from the
  *   root down. Every form on the path is rebuilt as a new form term — its
- *   `origin` kept, its items copied, the item on the path replaced by the next
- *   level's result — and every term off the path is the same object as before.
- *   The expression passed in is not changed.
+ *   `origin` kept, a new items array holding the same items but the one on
+ *   the path, which is replaced by the next level's result — and every term
+ *   off the path is the same object as before. The expression passed in is
+ *   not changed. Each rebuilt form and its items array are frozen; the
+ *   replacement and the terms off the path are shared as given, never frozen.
  * - **A path that does not lead to a sub-term** — an index that is not an
  *   integer in `0 … items.length - 1`, or a step into a term that is not a
  *   form — is a defect of the caller, never a learner's error: a `RangeError`
@@ -50,11 +52,13 @@ export default function replaceAt(
 	for (let step = trail; step !== null; step = step.outer) {
 		const { form, index } = step;
 		const child = rebuilt;
-		rebuilt = {
+		rebuilt = Object.freeze({
 			kind: 'form',
-			items: form.items.map((item, at) => (at === index ? child : item)),
+			items: Object.freeze(
+				form.items.map((item, at) => (at === index ? child : item)),
+			),
 			origin: form.origin,
-		};
+		});
 	}
 	return rebuilt;
 }

@@ -53,7 +53,7 @@ import type Term from './types/term.js';
  *     its operator is a name or a value and every operand is a value.
  *
  * Pure, and the walk keeps its own stack: an expression ten thousand forms deep
- * is searched like one three deep.
+ * is searched like one three deep. The path returned is frozen.
  */
 export default function findRedex(expression: Term): TermPath | null {
 	if (expression.kind === 'value') return null;
@@ -66,7 +66,7 @@ export default function findRedex(expression: Term): TermPath | null {
 		term = down.into;
 		down = descent(term);
 	}
-	return path;
+	return Object.freeze(path);
 }
 
 /** Where the search goes on from a term: the sub-term and the indices to it, or `null` when the term is itself the redex. */

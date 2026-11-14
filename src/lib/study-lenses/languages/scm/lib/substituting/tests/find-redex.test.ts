@@ -354,4 +354,15 @@ describe('findRedex', () => {
 			expect(findRedex(form(name('f'), name('if')))).toStrictEqual([1]);
 		});
 	});
+
+	describe('interfaces — what it returns', () => {
+		it.each([
+			['the root', name('x'), []],
+			['a nested redex', form(name('f'), form(name('g'), name('x'))), [1, 1]],
+		])('%s → a frozen path', (_label, expression, expected) => {
+			const path = findRedex(expression);
+			expect(path).toStrictEqual(expected);
+			expect(Object.isFrozen(path)).toBe(true);
+		});
+	});
 });

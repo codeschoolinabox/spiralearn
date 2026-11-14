@@ -67,7 +67,7 @@ const penultimate = (source: string): StepOutcome => {
 	return outcome;
 };
 
-describe.skip('step', () => {
+describe('step', () => {
 	describe('zero — the empty program and the program end', () => {
 		it('a program of no forms is done at its first step', () => {
 			expect(kinds('')).toStrictEqual(['done']);
@@ -406,6 +406,23 @@ describe.skip('step', () => {
 			expect(Object.isFrozen(rewrite.rewrite)).toBe(true);
 			expect(Object.isFrozen(rewrite.state)).toBe(true);
 		});
+
+		it.each(['(if)', '(car 1)', '(define x 1) (define x 2)', '(set! x 1)'])(
+			'an error or model-break outcome, at take-up or from a rewrite, is frozen and carries the state it was given: %s',
+			(source) => {
+				let given = stateOf(source);
+				for (let count = 0; count < 100; count += 1) {
+					const outcome = step(given);
+					if (outcome.kind === 'error' || outcome.kind === 'model-break') {
+						expect(Object.isFrozen(outcome)).toBe(true);
+						expect(outcome.state).toBe(given);
+						return;
+					}
+					given = outcome.state;
+				}
+				throw new Error('the run did not end');
+			},
+		);
 
 		it('a procedure a definition makes is frozen, with its parameter and body arrays', () => {
 			const outcome = step(stateOf('(define (f x) x)'));

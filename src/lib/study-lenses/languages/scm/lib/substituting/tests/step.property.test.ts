@@ -84,7 +84,7 @@ const run = (source: string): Entry[] => {
 	throw new Error(`the run did not end within ${String(LIMIT)} steps`);
 };
 
-describe.skip('step — properties', () => {
+describe('step — properties', () => {
 	it('an arithmetic form runs to the value it denotes', () => {
 		fc.assert(
 			fc.property(sum, ({ source, value }) => {

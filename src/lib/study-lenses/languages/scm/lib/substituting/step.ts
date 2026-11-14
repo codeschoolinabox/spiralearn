@@ -1,5 +1,19 @@
+import type { DatumPath } from '../reading/types.js';
+
+import findRedex from './find-redex.js';
+import replaceAt from './replace-at.js';
+import rewriteRedex from './rewrite-redex.js';
+import toTerm from './to-term.js';
+import type FormTerm from './types/form-term.js';
+import type LambdaProcedure from './types/lambda-procedure.js';
 import type MachineState from './types/machine-state.js';
+import type ModelBreakCause from './types/model-break-cause.js';
+import type NameTerm from './types/name-term.js';
 import type StepOutcome from './types/step-outcome.js';
+import type SubstitutionValue from './types/substitution-value.js';
+import type TermPath from './types/term-path.js';
+import type Term from './types/term.js';
+import type ValueTerm from './types/value-term.js';
 
 /**
  * One step of the substitution machine.
@@ -74,6 +88,169 @@ import type StepOutcome from './types/step-outcome.js';
  * The walk to the redex keeps no JavaScript stack: an expression ten thousand
  * forms deep is stepped like one three deep.
  */
-export default function step(_state: MachineState): StepOutcome {
-	throw new Error('not implemented — its slice writes the rules and tests');
+export default function step(state: MachineState): StepOutcome {
+	if (state.expression === null) return takeUpForm(state);
+	return stepInsideForm(state, state.expression);
+}
+
+/** Between forms: the next datum is taken up, or the program is done. */
+function takeUpForm(state: MachineState): StepOutcome {
+	const index = state.formIndex + 1;
+	const datum = state.program[index];
+	if (datum === undefined) return Object.freeze({ kind: 'done', state });
+	const term = toTerm(datum, `$.${String(index)}`);
+	if ('message' in term) {
+		return Object.freeze({ kind: 'error', state, failure: term });
+	}
+	if (isDefine(term)) return takeUpDefine(state, term, index);
+	return formOutcome(state, term, index, null);
+}
+
+// WHY the casts in the helpers below: `to-term.ts` has already checked every
+// shape a top-level form can take — a `define` has its name slot, header and
+// body — so the items are there and of the kinds cast to.
+function isDefine(term: Term): term is FormTerm {
+	if (term.kind !== 'form') return false;
+	const [head] = term.items;
+	return head.kind === 'name' && head.name === 'define';
+}
+
+function takeUpDefine(
+	state: MachineState,
+	term: FormTerm,
+	index: number,
+): StepOutcome {
+	const target = term.items[1] as FormTerm | NameTerm;
+	const name =
+		target.kind === 'form' ? (target.items[0] as NameTerm).name : target.name;
+	if (Object.hasOwn(state.globals, name)) {
+		return modelBreak(state, 'redefinition', term.origin);
+	}
+	if (target.kind === 'form') {
+		return defineProcedure(state, term, target, name, index);
+	}
+	return formOutcome(state, term.items[2], index, name);
+}
+
+function defineProcedure(
+	state: MachineState,
+	term: FormTerm,
+	header: FormTerm,
+	name: string,
+	index: number,
+): StepOutcome {
+	const procedure = Object.freeze({
+		type: 'lambda',
+		id: state.nextProcedureId,
+		name,
+		parameters: Object.freeze(
+			header.items.slice(1).map((item) => (item as NameTerm).name),
+		),
+		rest: null,
+		body: Object.freeze(term.items.slice(2) as [Term, ...Term[]]),
+		origin: term.origin,
+	} satisfies LambdaProcedure);
+	const next = Object.freeze({
+		...state,
+		formIndex: index,
+		expression: null,
+		globals: bind(state.globals, name, procedure),
+		nextProcedureId: state.nextProcedureId + 1,
+	});
+	return Object.freeze({ kind: 'define', state: next, name, value: procedure });
+}
+
+function formOutcome(
+	state: MachineState,
+	expression: Term,
+	index: number,
+	defining: string | null,
+): StepOutcome {
+	const next = Object.freeze({
+		...state,
+		formIndex: index,
+		expression,
+		defining,
+	});
+	return Object.freeze({ kind: 'form', state: next, expression });
+}
+
+/** A new frozen globals record, a `null` prototype: the old bindings and one more. */
+function bind(
+	globals: MachineState['globals'],
+	name: string,
+	value: SubstitutionValue,
+): MachineState['globals'] {
+	// WHY the cast: `Object.create(null)` is typed `any`; the record is filled
+	// from the old one before anything else holds it.
+	return Object.freeze(
+		Object.assign(
+			Object.create(null) as Record<string, SubstitutionValue>,
+			globals,
+			{
+				[name]: value,
+			},
+		),
+	);
+}
+
+/** Inside a form: one rewrite, or the form settled. */
+function stepInsideForm(state: MachineState, expression: Term): StepOutcome {
+	const path = findRedex(expression);
+	// WHY the cast: the search names no redex only in a value.
+	if (path === null) return settle(state, expression as ValueTerm);
+	const before = termAt(expression, path);
+	const outcome = rewriteRedex(before, state);
+	if (outcome.kind === 'model-break') {
+		return modelBreak(state, outcome.cause, before.origin);
+	}
+	if (outcome.kind === 'error') {
+		return Object.freeze({ kind: 'error', state, failure: outcome.failure });
+	}
+	const { rule, after, nextProcedureId } = outcome;
+	const next = Object.freeze({
+		...state,
+		expression: replaceAt(expression, path, after),
+		nextProcedureId,
+	});
+	return Object.freeze({
+		kind: 'rewrite',
+		state: next,
+		rewrite: Object.freeze({ rule, path, before, after }),
+	});
+}
+
+/** The form's expression is a value: bound, for a definition, or its value. */
+function settle(state: MachineState, expression: ValueTerm): StepOutcome {
+	const { value } = expression;
+	const { defining, globals } = state;
+	if (defining === null) {
+		const next = Object.freeze({ ...state, expression: null });
+		return Object.freeze({ kind: 'value', state: next, value });
+	}
+	const next = Object.freeze({
+		...state,
+		expression: null,
+		defining: null,
+		globals: bind(globals, defining, value),
+	});
+	return Object.freeze({ kind: 'define', state: next, name: defining, value });
+}
+
+/** The sub-term at `path`, found by a walk with no recursion. */
+function termAt(expression: Term, path: TermPath): Term {
+	let term = expression;
+	for (const index of path) {
+		// WHY the cast: the path came from `findRedex` on this expression.
+		term = (term as FormTerm).items[index];
+	}
+	return term;
+}
+
+function modelBreak(
+	state: MachineState,
+	cause: ModelBreakCause,
+	origin: DatumPath | null,
+): StepOutcome {
+	return Object.freeze({ kind: 'model-break', state, cause, origin });
 }

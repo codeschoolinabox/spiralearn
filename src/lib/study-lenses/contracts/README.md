@@ -72,13 +72,22 @@ under `src/pages/` reaching the language's `lib/engine` from outside the
 package, and `evaluators-deprecated/`'s imports of `lib/engine` and
 `lib/loop-guard`, which that tree's planned deletion retires.
 
-Two of the four kinds have a second language's member, built or to come: the
-Scheme embodiment module,
+Two of the four kinds have a second language's member: the Scheme embodiment
+module,
 [`../languages/scm/embodiments/scm/`](../languages/scm/embodiments/scm/README.md),
 publishing three phases after `source` — the tokens, the read and the expansion
-— with the skim beside them in its facts, and the Scheme levels, still to come;
-the join contract in [`embodiments/`](./embodiments/README.md) is the bar both
-are held to.
+— with the skim beside them in its facts; and slot-fill,
+[`../languages/scm/lenses/slot-fill/`](../languages/scm/lenses/slot-fill/README.md),
+a lens in the contract's generic form. Scheme's levels,
+[`../languages/scm/levels/`](../languages/scm/levels/README.md), declare their
+own type, with the level contract's key, label and validate — over the reader's
+datums, not the parse facts — and, of its docs, the reference alone: none of its
+snippet types, editor support, models or notional-machine documentation; its
+evaluators,
+[`../languages/scm/evaluators/`](../languages/scm/evaluators/README.md), mirror
+the evaluator contract in their own types. Neither imports its contract. The
+join contract in [`embodiments/`](./embodiments/README.md) is the bar a second
+language's embodiment is held to.
 
 ## Entwinement — one concept, no type
 

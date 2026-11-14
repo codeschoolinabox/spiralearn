@@ -132,15 +132,19 @@ type Order = -1 | 0 | 1 | null;
  * allocation.
  *
  * **Mutation** — `set-car!`, `set-cdr!` (two): the first a pair, else
- * `wrong-type`; the cell's car or cdr is written with the second argument, and
- * the value is the unspecified value.
+ * `wrong-type`; the pair's cell is replaced, at its id, by a new frozen cell
+ * holding the second argument as its car or cdr and the other slot as it was —
+ * the old cell is not changed — and the value is the unspecified value. Every
+ * reference to the pair names it by id, so each sees the write.
  *
  * **The heap.** Only `cons` and `list` allocate, and only `set-car!` and
- * `set-cdr!` write a cell; no other primitive touches the heap, and a failure
+ * `set-cdr!` replace a cell; no other primitive touches the heap, and a failure
  * leaves it as it was. No argument value is changed.
  *
- * The outcome, its failure and every value it builds are frozen; a value it
- * was handed or read from a cell is returned as it is.
+ * The outcome, its failure and every value and cell it builds are frozen; a
+ * value it was handed or read from a cell is returned as it is, so the outcome
+ * is deep-frozen when its operands are ([`README.md`](./README.md) § Stated
+ * limits).
  */
 export default function applyPrimitive<TProcedure>(
 	name: PrimitiveName,
@@ -173,7 +177,9 @@ const FALSE = Object.freeze({ type: 'boolean', value: false } as const);
 const EMPTY_LIST = Object.freeze({ type: EMPTY_LIST_TAG } as const);
 const UNSPECIFIED = Object.freeze({ type: 'unspecified' } as const);
 
-const HANDLERS: Readonly<Record<PrimitiveName, Handler>> = {
+const HANDLERS: Readonly<Record<PrimitiveName, Handler>> = Object.freeze<
+	Record<PrimitiveName, Handler>
+>({
 	'+': arithmetic(plus),
 	'-': arithmetic(minus),
 	'*': arithmetic(times),
@@ -199,7 +205,7 @@ const HANDLERS: Readonly<Record<PrimitiveName, Handler>> = {
 	'eq?': binary(eq),
 	'set-car!': binary(setSlot('car')),
 	'set-cdr!': binary(setSlot('cdr')),
-};
+});
 
 // Outcomes and failures
 
@@ -665,8 +671,10 @@ function setSlot(slot: 'car' | 'cdr'): Binary {
 	): PrimitiveOutcome<TProcedure> {
 		const cell = cellOf(heap, target);
 		if (cell === undefined) return wrongType(name, 1, A_PAIR);
-		// eslint-disable-next-line functional/immutable-data -- set-car! and set-cdr! write a heap cell, the shelf's one mutable thing (DOCS.md § Structural constraints)
-		cell[slot] = value;
+		// WHY the cast: `cellOf` finds a cell only for a pair reference, so `target` is one.
+		const { id } = target as PairReference;
+		// eslint-disable-next-line functional/immutable-data -- set-car! and set-cdr! replace a heap cell, the shelf's one mutable thing (DOCS.md § Structural constraints)
+		heap[id] = Object.freeze({ ...cell, [slot]: value });
 		return ok(UNSPECIFIED);
 	};
 }

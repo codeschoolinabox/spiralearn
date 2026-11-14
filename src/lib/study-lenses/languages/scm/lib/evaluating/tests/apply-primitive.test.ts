@@ -26,6 +26,22 @@ const listOf = (heap: Heap, ...values: Value[]): Value => {
 	return list;
 };
 
+const frozenEx = (n: number): Value => Object.freeze(ex(n));
+
+/** Whether every object reachable through `Object.values` is frozen, walked on its own stack. */
+const isDeepFrozen = (root: unknown): boolean => {
+	const seen = new Set<unknown>();
+	const stack: unknown[] = [root];
+	while (stack.length > 0) {
+		const next = stack.pop();
+		if (typeof next !== 'object' || next === null || seen.has(next)) continue;
+		if (!Object.isFrozen(next)) return false;
+		seen.add(next);
+		for (const child of Object.values(next)) stack.push(child);
+	}
+	return true;
+};
+
 const apply = (name: PrimitiveName, ...operands: Value[]) =>
 	applyPrimitive(name, operands, []);
 
@@ -405,6 +421,30 @@ describe('applyPrimitive', () => {
 			expect(heap).toStrictEqual(before);
 		});
 
+		it.each(['cons', 'list', 'set-car!'] as const)(
+			'%s freezes no value it was handed: a hand-built operand stays unfrozen',
+			(name) => {
+				const heap: Heap = [];
+				const pair = allocatePair(heap, nil, nil);
+				const handed = ex(7);
+				applyPrimitive(
+					name,
+					name === 'set-car!' ? [pair, handed] : [handed, nil],
+					heap,
+				);
+				expect(Object.isFrozen(handed)).toBe(false);
+			},
+		);
+
+		it('car returns a hand-built car as itself, unfrozen', () => {
+			const heap: Heap = [];
+			const handed = ex(7);
+			const pair = allocatePair(heap, handed, nil);
+			const outcome = applyPrimitive('car', [pair], heap);
+			expect(outcome.ok && outcome.value).toBe(handed);
+			expect(Object.isFrozen(handed)).toBe(false);
+		});
+
 		it('the arguments are not changed', () => {
 			const operands: Value[] = [ex(1), inx(2), sym('a')];
 			const before = structuredClone(operands);
@@ -428,6 +468,57 @@ describe('applyPrimitive', () => {
 			expect(!outcome.ok && Object.isFrozen(outcome.failure)).toBe(true);
 		});
 	});
+
+	describe('interface — a write replaces the cell; outcomes deep-frozen', () => {
+		it.each([
+			['set-car!', { car: ex(9), cdr: ex(2) }],
+			['set-cdr!', { car: ex(1), cdr: ex(9) }],
+		] as const)(
+			'%s puts a new frozen cell at the id and leaves the old cell as it was',
+			(name, expected) => {
+				const heap: Heap = [];
+				const pair = allocatePair(heap, ex(1), ex(2));
+				const old = heap[0];
+				applyPrimitive(name, [pair, ex(9)], heap);
+				expect(heap[0]).not.toBe(old);
+				expect(Object.isFrozen(heap[0])).toBe(true);
+				expect(heap[0]).toStrictEqual(expected);
+				expect(old).toStrictEqual({ car: ex(1), cdr: ex(2) });
+			},
+		);
+
+		it.each([
+			['set-car!', 'cdr'],
+			['set-cdr!', 'car'],
+		] as const)('%s keeps the other slot as the same object', (name, slot) => {
+			const heap: Heap = [];
+			const kept = ex(2);
+			const pair = allocatePair(heap, kept, kept);
+			applyPrimitive(name, [pair, ex(9)], heap);
+			expect(heap[0]?.[slot]).toBe(kept);
+		});
+
+		it('car through the ref reads what set-car! put', () => {
+			const heap: Heap = [];
+			const pair = allocatePair(heap, ex(1), nil);
+			const written = ex(9);
+			applyPrimitive('set-car!', [pair, written], heap);
+			const outcome = applyPrimitive('car', [pair], heap);
+			expect(outcome.ok && outcome.value).toBe(written);
+		});
+
+		it.each(['cons', 'list'] as const)(
+			'%s of frozen operands → the outcome and every cell deep-frozen',
+			(name) => {
+				const heap: Heap = [];
+				const operands = [frozenEx(1), Object.freeze(text('s'))];
+				const outcome = applyPrimitive(name, operands, heap);
+				expect(isDeepFrozen(outcome)).toBe(true);
+				expect(heap.every((cell) => isDeepFrozen(cell))).toBe(true);
+			},
+		);
+	});
+
 	describe('exceptions — failures as data', () => {
 		it.each([
 			['+', [ex(1), sym('a')], 'wrong-type'],

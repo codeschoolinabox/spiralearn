@@ -103,13 +103,31 @@ program defining its own `force` calls its own, and nothing breaks.
   step reaches it — the global of that name, or an `unbound-name` error that
   ends the run before the `define` would break it. MIT's answer differs by
   program.
-- What a function here builds is frozen one level deep — a term, its items, a
-  path, a failure, a state — and the terms and values it was handed are shared
-  as they are, never frozen or copied: a sub-term no step touched stays the same
-  object, and a substituted argument is the value itself, so `eq?` on it is
-  unchanged. The heap is never frozen. The package's default is a deep freeze,
-  which would freeze what a caller handed in or, cloning it first as it does for
-  data a function does not own, break its identity.
+- What a function here returns is deep-frozen whenever what it was handed is —
+  and every term, value and datum a run makes is, the reader's datums included.
+  A function freezes each object it builds into what it returns — a term, its
+  items, a lambda and its parameter and body arrays, a path, a rewrite, a
+  failure, a globals record, a state, an outcome — one level, as it builds it,
+  and all it embeds is one of those or a term, value or datum it was handed. So
+  nothing is walked to freeze a result, at any depth, and what was handed is
+  shared as itself, never frozen again or copied: a sub-term no step touched
+  stays the same object, and a substituted argument is the value itself, so
+  `eq?` on it is unchanged. The package clones an object a caller owns before
+  freezing it (`cloneAndFreeze`), which would break that sharing, so it is not
+  used here; nor is its recursive `freezeInPlace`, which recurses on a term's
+  depth and walks again what is already frozen. A term or value a caller builds
+  by hand is the caller's: no function freezes it.
+- A state is deep-frozen but for two fields: `heap`, the run's one mutable
+  store, shared by every state of the run — so an earlier state sees the pairs
+  allocated after it — whose cells are frozen
+  ([`../evaluating/README.md`](../evaluating/README.md) § Stated limits); and
+  `program`, the sequence the caller loaded, which is frozen when it is the
+  reader's.
+- The module's lookup tables are frozen. Its `Set` and `Map` constants — the
+  keyword lists, the rules by keyword — are not, a frozen `Set` or `Map` being
+  still changeable, though the package's conventions (§ 13) keep them to data
+  used and discarded in one pass: they live as long as the module, but no
+  function returns one or lets a caller reach it.
 
 ## Glossary
 

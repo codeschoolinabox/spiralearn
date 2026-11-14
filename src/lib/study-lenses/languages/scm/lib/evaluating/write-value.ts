@@ -136,7 +136,7 @@ const shelfTypes = new Set([
 	'unspecified',
 ]);
 
-const stringEscapes: Readonly<Record<string, string>> = {
+const stringEscapes: Readonly<Record<string, string>> = Object.freeze({
 	'"': String.raw`\"`,
 	'\\': String.raw`\\`,
 	'\u0007': String.raw`\a`,
@@ -144,7 +144,7 @@ const stringEscapes: Readonly<Record<string, string>> = {
 	'\t': String.raw`\t`,
 	'\n': String.raw`\n`,
 	'\r': String.raw`\r`,
-};
+});
 
 function pop<TProcedure>(
 	stack: NonNullable<Stack<TProcedure>>,

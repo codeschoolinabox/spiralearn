@@ -128,11 +128,10 @@ describe('allocatePair', () => {
 			expect(Object.isFrozen(reference)).toBe(true);
 		});
 
-		it('the new cell and the heap are not frozen: set-car! and set-cdr! write them', () => {
+		it('the heap is not frozen: allocation appends to it', () => {
 			const heap: Heap = [];
 			allocatePair(heap, { type: 'empty-list' }, { type: 'empty-list' });
 			expect(Object.isFrozen(heap)).toBe(false);
-			expect(Object.isFrozen(heap[0])).toBe(false);
 		});
 
 		it('car and cdr are not frozen: the cell holds them as given', () => {
@@ -141,6 +140,14 @@ describe('allocatePair', () => {
 			allocatePair([], car, cdr);
 			expect(Object.isFrozen(car)).toBe(false);
 			expect(Object.isFrozen(cdr)).toBe(false);
+		});
+	});
+
+	describe('interfaces — the cell is frozen at birth', () => {
+		it('the new cell is frozen', () => {
+			const heap: Heap = [];
+			allocatePair(heap, { type: 'empty-list' }, { type: 'empty-list' });
+			expect(Object.isFrozen(heap[0])).toBe(true);
 		});
 	});
 });

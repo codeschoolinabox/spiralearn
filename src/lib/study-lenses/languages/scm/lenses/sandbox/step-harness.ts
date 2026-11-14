@@ -95,7 +95,11 @@ function nextState(state: HarnessState, event: HarnessEvent): HarnessState {
 			weightMetric: event.weightMetric,
 		};
 	}
-	return INITIAL_HARNESS;
+	// Every other kind has returned, so the compiler proves `reset` is all that
+	// is left: a new kind fails here. The kind, not the event — one arm's `kind`
+	// is itself a union, which narrows only as the property.
+	const last: 'reset' = event.kind;
+	return last === 'reset' ? INITIAL_HARNESS : state;
 }
 
 function isSameTarget(a: Annotation, b: Annotation): boolean {

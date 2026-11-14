@@ -1,7 +1,7 @@
 import tree from '../components/drawings/tree/index.js';
 import type Drawing from '../components/drawings/types/drawing.js';
 
-import STAND_IN_DRAWINGS from './stand-in-drawings.js';
+import STAND_IN_DRAWINGS from './stand-in-drawings.jsx';
 
 /**
  * Every drawing the bench offers: `tree`, the one real drawing, then the

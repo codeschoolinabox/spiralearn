@@ -1,4 +1,4 @@
-import freezeInPlace from '../../../../../../../utils/freeze-in-place.js';
+import freezeInPlace from '../../../../../../lib/utils/freeze-in-place.js';
 import sexpAt from '../../../../lib/shapes/sexp-at.js';
 import type { SexpPath, SexpSequence } from '../../../../lib/skimming/types.js';
 

@@ -128,24 +128,6 @@
 	text-decoration: underline;
 }
 
-.scm-tree .node.mark-target .box {
-	fill: rgb(234 179 8 / 0.35);
-	stroke: currentColor;
-	stroke-width: 2.2;
-}
-
-.scm-tree .node.mark-right .box {
-	fill: rgb(34 170 136 / 0.33);
-	stroke: rgb(34 170 136);
-	stroke-width: 2.4;
-}
-
-.scm-tree .node.mark-wrong .box {
-	fill: rgb(209 52 75 / 0.33);
-	stroke: rgb(209 52 75);
-	stroke-width: 2.4;
-}
-
 .scm-tree .node.mark-dim {
 	opacity: 0.3;
 }
@@ -189,6 +171,24 @@
 	stroke: var(--lit-line, rgb(14 116 144 / 0.95));
 	stroke-width: 2.6;
 	fill: var(--lit-bg, rgb(56 189 248 / 0.22));
+}
+
+.scm-tree .node.mark-target .box {
+	fill: rgb(234 179 8 / 0.35);
+	stroke: currentColor;
+	stroke-width: 2.2;
+}
+
+.scm-tree .node.mark-right .box {
+	fill: rgb(34 170 136 / 0.33);
+	stroke: rgb(34 170 136);
+	stroke-width: 2.4;
+}
+
+.scm-tree .node.mark-wrong .box {
+	fill: rgb(209 52 75 / 0.33);
+	stroke: rgb(209 52 75);
+	stroke-width: 2.4;
 }
 
 .scm-tree-legend {

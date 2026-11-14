@@ -1,4 +1,4 @@
-import freezeInPlace from '../../../../../../../utils/freeze-in-place.js';
+import freezeInPlace from '../../../../../../lib/utils/freeze-in-place.js';
 import type Shape from '../../../../lib/shapes/types/shape.js';
 import type AnnotationChannel from '../types/annotation-channel.js';
 import type Annotation from '../types/annotation.js';

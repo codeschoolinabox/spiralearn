@@ -130,7 +130,7 @@ function variablesOf(sheet: string): string[] {
 // (a b) c is cut as: ( a ␠ b ) ␠ c — owners $.0 $.0.0 $.0 $.0.1 $.0 none $.1.
 const SOURCE = '(a b) c';
 
-describe.skip('SourcePane', () => {
+describe('SourcePane', () => {
 	describe('zero', () => {
 		it('an empty source renders the pre with no span', () => {
 			render(pane(factsOf(''), handedWith({})));

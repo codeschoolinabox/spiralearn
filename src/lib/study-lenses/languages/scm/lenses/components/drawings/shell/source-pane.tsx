@@ -1,9 +1,14 @@
+import React, { useMemo } from 'react';
 import type { ReactElement } from 'react';
 
+import indexSource from '../../../../lib/shapes/index-source.js';
+import segmentSource from '../../../../lib/shapes/segment-source.js';
 import type { SexpPath, SpansByPath } from '../../../../lib/skimming/types.js';
 import type SourceFacts from '../types/source-facts.js';
 
+import lightSource from './light-source.js';
 import type HandedPaths from './types/handed-paths.js';
+import type LitSegment from './types/lit-segment.js';
 
 import './source-pane.css';
 
@@ -73,8 +78,50 @@ type SourcePaneProperties = {
  *
  * @remarks No Stryker: UI component.
  */
-export default function SourcePane(
-	_properties: SourcePaneProperties,
-): ReactElement {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+export default function SourcePane({
+	facts,
+	handed,
+	onHover,
+	onSelect,
+}: SourcePaneProperties): ReactElement {
+	const { source, tree, spans, failures } = facts;
+	const segments = useMemo(
+		() => segmentSource(source, indexSource(source, tree, spans), failures),
+		[source, tree, spans, failures],
+	);
+	const lit = lightSource(segments, spans, handed);
+
+	function renderSpan(segment: LitSegment): ReactElement {
+		return (
+			<span
+				key={segment.start}
+				className={classOf(segment)}
+				data-path={segment.path ?? undefined}
+				onMouseEnter={() => onHover(segment.path)}
+				onClick={() => onSelect(segment.path)}
+			>
+				{segment.text}
+			</span>
+		);
+	}
+
+	return (
+		<pre
+			className="source-pane"
+			aria-label="source"
+			onMouseLeave={() => onHover(null)}
+		>
+			{lit.map(renderSpan)}
+		</pre>
+	);
+}
+
+function classOf(segment: LitSegment): string | undefined {
+	const names = [
+		segment.lit ? 'lit' : '',
+		segment.exact ? 'exact' : '',
+		segment.outside ? 'outside' : '',
+		segment.broken ? 'broken' : '',
+	].filter((name) => name !== '');
+	return names.length === 0 ? undefined : names.join(' ');
 }

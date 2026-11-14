@@ -53,26 +53,40 @@ plain function first and only rendered by a component.
    route, and the announcements. _Input:_ the lens's state and both sets of
    source facts. _Output:_ a staged drawing.
 
-7. **Name** (sync, pure) — name each step of the focus through the elements
+7. **Light the source** (sync, pure) — where the source pane is seated — only
+   where the lens shows the source (`needs.sourceShown`), the tree has one, the
+   mode is `full`, the chosen drawing is not drawn on the source
+   (`draws.needsSource`), and the lens neither declares the `'blank'` channel
+   nor hands down a blank — light each segment of the elements source for the
+   lens's hovered or selected node and its focus, reading the handed paths
+   uncrossed: they are in the elements grammar already. _Input:_ the elements
+   source cut into segments by the shape helpers (`indexSource`, then
+   `segmentSource` with the failures), again only when the elements facts
+   change; their spans; the handed paths. _Output:_ the lit segments.
+
+8. **Name** (sync, pure) — name each step of the focus through the elements
    tree, outermost first, a head position named the head. _Input:_ the elements
    tree and the focus, possibly absent. _Output:_ named steps, none for an
    absent or empty path.
 
-8. **Cross back** (sync, pure, declines) — a path the drawing reports is crossed
+9. **Cross back** (sync, pure, declines) — a path the drawing reports is crossed
    back to the elements grammar by the route. A click that cannot cross becomes
    a click announcement and calls nothing, so the lens's selection stands; a
-   hover that cannot cross reports no hover, silently. _Input:_ a reported path,
-   the route. _Output:_ an elements path, or an announcement.
+   hover that cannot cross reports no hover, silently. A segment the source pane
+   reports needs no crossing: its owner, or nothing, goes to the lens as it is.
+   _Input:_ a reported path, the route. _Output:_ an elements path, or an
+   announcement.
 
-9. **Announce** (sync, pure) — turn the announcements into one feedback message
-   naming the drawing and the shape on screen, or none. _Input:_ announcements,
-   the drawing's label, the shape on screen. _Output:_ feedback.
+10. **Announce** (sync, pure) — turn the announcements into one feedback message
+    naming the drawing and the shape on screen, or none. _Input:_ announcements,
+    the drawing's label, the shape on screen. _Output:_ feedback.
 
-10. **Render** — the regions in their fixed order: task, status, the stage — the
-    trail heading it where there is a focus, the drawing filling it — feedback,
-    the collapsed controls with the picker and the knobs, the collapsed help
-    opening on the drawing's legend. _Input:_ the lens's content and the results
-    above. _Output:_ the page.
+11. **Render** — the regions in their fixed order: task, status, the stage — the
+    trail heading it where there is a focus, the drawing filling it, the source
+    pane beside it where it is seated — feedback, the collapsed controls with
+    the picker and the knobs, the collapsed help opening on the drawing's
+    legend. _Input:_ the lens's content and the results above. _Output:_ the
+    page.
 
 ## Data flow
 
@@ -93,6 +107,11 @@ flowchart TD
     back -->|"yes"| lens["an elements path to the lens"]
     back -->|"a click, no"| ann
     ann -->|"announce, pure"| fb["one feedback message"]
+    handed -->|"light the source, uncrossed, pure"| lit["lit segments"]
+    facts -->|"segment the elements source, again only on a change"| lit
+    lit -->|"render the source pane"| pointed["a segment the learner points at"]
+    pointed -->|"its owner or nothing, elements grammar"| lens
+    lit --> page
     handed -->|"name the focus's steps in the elements tree, pure"| steps["named steps"]
     facts -->|"the elements tree"| steps
     offers --> page["the six regions, rendered"]
@@ -116,9 +135,15 @@ flowchart TD
 - A hover is never announced; a selection, a focus, a click and an annotation
   are.
 - The trail tolerates an absent path as well as an empty one.
-- A lens never gathers, never builds its own picker filter, its own crossing or
-  its own trail: all four are here.
+- A lens never gathers, never builds its own picker filter, its own crossing,
+  its own trail or its own source link: all five are here.
 - Every range knob says what its value means now.
+- The source pane reads only the elements facts and the handed paths, never the
+  on-screen ones, and crosses nothing; it is seated only where the lens shows
+  the source (`needs.sourceShown`), the tree has one, the mode is `full`, the
+  chosen drawing is not drawn on the source (`draws.needsSource`), and the lens
+  neither declares the `'blank'` channel nor hands down a blank; it is never
+  seated in `skeleton` mode; every segment is text, never markup.
 
 ### Degrade gracefully
 

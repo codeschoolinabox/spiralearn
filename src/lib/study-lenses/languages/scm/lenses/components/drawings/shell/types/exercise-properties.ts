@@ -24,7 +24,10 @@ import type LensNeeds from './lens-needs.js';
  * stage itself: it gathers the source facts from `origin` for the elements
  * shape and for `shape`, in `mode`, again only when one of those three
  * changes; the trail heads the stage under a focus, the chosen drawing fills
- * it, and the picker sits in the controls. `id` is the lens's id, used to scope
+ * it, the source pane sits beside the drawing where it is seated (`LensNeeds`), and the
+ * picker sits in the controls. A segment the learner points at in the source
+ * pane reports its owner through `onHover` and `onSelect` as it is: the pane
+ * reads the elements facts, so nothing crosses. `id` is the lens's id, used to scope
  * the regions' element ids, and is never shown. `onHover`, `onSelect` and
  * `onFocus` report in the elements grammar: the shell has already crossed the
  * drawing's path back; a click that cannot cross is announced and calls

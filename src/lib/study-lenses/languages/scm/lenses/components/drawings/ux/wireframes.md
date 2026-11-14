@@ -30,7 +30,8 @@ Every frame is drawn from the frozen bench at
 │      │  ●  │  ╭────╮                                         │  stage
 │      ╰──┬──╯  │ ●● │                                         │
 │         │     ╰────╯                                         │
-│      the drawing, and nothing beside it                      │
+│      the drawing — the source beside it only where the lens  │
+│      shows the source (below)                                │
 │                                                              │
 ├──────────────────────────────────────────────────────────────┤
 │                                                              │  feedback,
@@ -158,6 +159,24 @@ because in Scheme position is meaning and element 0 of a form is the operator.
 Measured before the trail existed: **7 of 11** exercises dealt in paths and
 **not one showed them the same way**; most showed raw `$.0.2.1`, which is an
 address and not navigation.
+
+## Source shown — the text beside the picture
+
+```text
+├──────────────────────────────────────────────────────────────┤
+│   ╭────────────╮               │ (define (square x)          │  stage:
+│   │ define   ③ │               │   (* x x))                  │  the drawing,
+│   ╰──┬───┬───┬─╯               │   ░░░░░░░  ← lit            │  then the
+│      …  ▓* ③▓ ← hovered        │                             │  source pane
+├──────────────────────────────────────────────────────────────┤
+```
+
+**Where a lens shows the source, the shell seats it beside the drawing**, so the
+link between a node and its text is the shell's and not a panel each lens draws.
+Pointing at either lights the other; nothing about it is the lens's to build. It
+is still one picture on the stage: beside a drawing made on the source there is
+no pane, because that drawing is the text. Nor is it there for a tree nobody
+typed, in skeleton mode, or for a lens that uses blanks.
 
 ## Source hidden — the roster is shorter, and says so
 

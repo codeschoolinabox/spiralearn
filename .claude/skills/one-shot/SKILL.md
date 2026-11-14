@@ -406,19 +406,18 @@ step 4's coverage run deletes its reports directory before it writes — and
   The pair was measured around a branch in a probe outside the repo on vitest
   and `@vitest/coverage-v8` 2.1.9, not yet on a function here; around a callback
   it is read from the provider's source, which counts a function called when its
-  opening line is ignored, and not measured; until S5's `verify:unit` report
-  checks hint reasons, the review is the only check of them.
+  opening line is ignored, and not measured; until a check reads hint reasons,
+  the review is the only check of them.
 
 - **Step 8** — `MUTATE_TESTS=<dir>/tests/<name>.test.ts npm run test:mutate`. It
   mutates `<dir>/<name>.*` and runs only that test file, so the property tests
   do not count toward the score until Stryker accepts property test files there;
   given one, it stops with "has no source file … to mutate". For a function with
   a v8 ignore pair, Stryker also runs `<dir>/tests/<name>.browser.test.ts` on
-  the browser project; no command for that exists yet and none has been run here
-  — the trial run measures it, and these steps follow what it finds; until then
-  the worker reports a FLAG naming the pair's file and line. It exits 0 with
-  survivors, so read the `# survived` and `# no cov` columns and each
-  `[Survived]` or `[NoCoverage]` mutant it prints.
+  the browser project; no command for that exists yet and none has been run
+  here; until one is measured, the worker reports a FLAG naming the pair's file
+  and line. It exits 0 with survivors, so read the `# survived` and `# no cov`
+  columns and each `[Survived]` or `[NoCoverage]` mutant it prints.
 
 These commands were run on `src/lib/utils/is-plain-object.ts`, a flat function
 with an example test file; re-measure on it. A property test file and a grown

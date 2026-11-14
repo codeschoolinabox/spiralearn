@@ -184,10 +184,7 @@ is no finding — the human's rule:
   construct it explains (the mock, the guard, the `describe`), on a test file
   whose method or existence is not readable from its rows alone (a mock-forced
   defect suite, a source-form guard): it records why the file exists and the
-  limits it was accepted with. The criterion governs — the first instances,
-  under `src/lib/study-lenses/languages/js/embodiments/js/tests/`
-  (`derive-tokens-defect.test.ts`, `derive-ast-defect.test.ts`,
-  `derive-tokens-drain-guard.test.ts`), are ruled cases, not a whitelist.
+  limits it was accepted with. The criterion governs; no list of files does.
 - **A WHY comment, inline or module-scope** — the why-not-what rule
   ([§ 11. Imports, Types, Comments](./codebase-conventions.md#11-imports-types-comments)
   **Comments**) applies inside tests too: a constraint the assertion cannot
@@ -199,14 +196,12 @@ is no finding — the human's rule:
 
 ### Assertions that pass without asserting
 
-Two shapes measured in this repo look like coverage and are not. Both were found
-only because a reviewer re-ran the suite and read what it actually proved:
+Two shapes look like coverage and are not:
 
 - **`expect(act(…)).rejects…` is a silent false positive.** React's `act`
   returns a thenable that is not a rejected promise in the shape the matcher
-  expects, so the assertion resolves whatever the code under test does — three
-  tests passed vacuously before this was caught. Assert the rejection from the
-  awaited call itself, outside `act`.
+  expects, so the assertion resolves whatever the code under test does. Assert
+  the rejection from the awaited call itself, outside `act`.
 - **Read all three vitest summary lines, not the first.** `Test Files`, `Tests`,
   and `Errors` are independent: an unhandled error fails the FILE while every
   named test still reports passed, so a run can read green in the line most
@@ -217,17 +212,16 @@ only because a reviewer re-ran the suite and read what it actually proved:
 Where a test sits in the dependency graph changes what kind of test it should
 be. The rule for this codebase is **bottom-up**:
 
-1. **Leaves first**: pure helpers and protocol primitives (`worker-protocol`,
-   `create-worker-script`, `guard-loops`, etc.) get unit tests against real
-   inputs. No siblings involved.
-2. **Engines next**: modules that compose leaves into behavior
-   (`evaluating/run`, `evaluating/trace`) get integration tests against the
-   _real_ leaves already covered in step 1. Browser environment if the engine
-   requires `Worker` + `SharedArrayBuffer`.
+1. **Leaves first**: pure helpers and protocol primitives (a message protocol, a
+   worker-script factory, a loop guard) get unit tests against real inputs. No
+   siblings involved.
+2. **Engines next**: modules that compose leaves into behavior (a run or a trace
+   engine) get integration tests against the _real_ leaves already covered in
+   step 1. Browser environment if the engine requires `Worker` +
+   `SharedArrayBuffer`.
 3. **API layer last**: wrappers that layer validation / format / config
-   resolution over an engine (`api/run`, `api/trace`) get tests against the
-   _real_ engine already covered in step 2. Again, browser environment when the
-   engine requires it.
+   resolution over an engine get tests against the _real_ engine already covered
+   in step 2. Again, browser environment when the engine requires it.
 
 The practical consequence: `vi.mock('./sibling')` in a consumer's test is almost
 never correct. If step N's test needs step N−1 to be trustworthy, finish step

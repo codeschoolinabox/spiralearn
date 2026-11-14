@@ -246,8 +246,8 @@ function body, which runs at call time, after the module has fully evaluated.
 `function` declarations hoist, so a function can read any const regardless of
 source position; consts that reference each other must still be ordered among
 themselves. The order of a file's imports, types, main, consts and helpers is
-otherwise the author's: no anatomy rule holds it (the human's ruling of
-2026-11-14 — revisit if a problem or a reason for a different rule appears).
+otherwise the author's: no anatomy rule holds it (the human's choice — revisit
+if a problem or a reason for a different rule appears).
 
 ## 7. No `this` Keyword
 
@@ -347,9 +347,9 @@ import validateInput from '../helpers/validate-input.js';
 import type Config from './types/config.js';
 ```
 
-**DOCS-FLAG**: this example predates the `import/order` config, which orders
-`builtin → external → internal → parent → sibling → index`, alphabetized within
-each group with a blank line between groups; in `src/**/*.ts(x)` the rule
+**DOCS-FLAG**: this example does not follow the `import/order` config, which
+orders `builtin → external → internal → parent → sibling → index`, alphabetized
+within each group with a blank line between groups; in `src/**/*.ts(x)` the rule
 decides. The fix is to rewrite the example to the config's groups.
 
 **Types**: Prefer `type` over `interface`. Where each type lives:
@@ -452,9 +452,7 @@ foreign object whose own shape uses `Map`/`Set` (a parser's or analyzer's
 internal node), **project the fields you expose into your own plain objects**
 rather than holding the foreign object by reference — the projection is what
 your freeze can actually guarantee, and it keeps the library's private
-bookkeeping off your contract. (Canonical example: `embody`'s
-`Entwined`/`Environment` facts expose `byPath` / `byOffset` as frozen
-`Record`/array projections keyed by a node path — never the analyzer's `Map`s.)
+bookkeeping off your contract.
 
 `Map`/`Set` remain the right tool for **transient, internal computation** that
 is never frozen and never serialized — e.g. a build-time `Map<Node, string>`
@@ -515,9 +513,7 @@ return freezeInPlace({ phase, standing: 'bare', bogus: 1 });
 
 The annotation reaches **object literals only**. A spread of the same wrong
 shape — `{ ...source, standing }` — type-checks clean either way, so where a
-union arm is built by spreading, a runtime test is the only guard. Measured
-against three region derivers, which had three different idioms and no rule
-distinguishing them (`orchestrate ux`, 2026-09-09).
+union arm is built by spreading, a runtime test is the only guard.
 
 ## Folder signals and the index door
 

@@ -23,10 +23,10 @@ vitest's cache under `node_modules/.vite`, which a vitest run writes — never
 translation rule's subshell, `(cd '<wt>' || exit 1; …)`, for a check in an agent
 worktree (`DEV.md` § Shared-worktree git mechanics) — your Bash starts in the
 folder your session launched in, the shared tree, so a check over its files runs
-there with no `cd`, and over `<wt>`'s only in the subshell [measured 2026-11-07,
-the `cwd` of S10x's subagent transcripts and a spawn's `pwd`]; run git status
-only as `git [-C <path>] --no-optional-locks status`, the option before the
-subcommand. You write only under the sandbox root your prompt names,
+there with no `cd`, and over `<wt>`'s only in the subshell [measured: a spawn's
+`pwd`, and the `cwd` its transcript records]; run git status only as
+`git [-C <path>] --no-optional-locks status`, the option before the subcommand.
+You write only under the sandbox root your prompt names,
 `<the session's scratchpad>/sandbox/<label>/`: `git init` there, run git or node
 there by absolute path or with `-C`, and report every measurement `[measured:]`
 with its command, its output and the sandbox path. A prompt that names no root
@@ -196,7 +196,7 @@ together?
 
 1. The full diff of the changeset. **If the prompt names the changeset as a list
    of SHAs, that list is the changeset — use it and do not run a range.** In a
-   shared worktree, unrelated campaigns commit between a campaign's own commits,
+   shared worktree, unrelated sessions commit between a session's own commits,
    so `<baseline>..HEAD` is routinely mostly foreign; the dispatching agent
    overrides this instruction in the prompt rather than editing this file. Per
    commit, `git show -M <sha>` gives you the body, the rename similarity indices
@@ -220,7 +220,7 @@ together?
    the commit body's settings line. **The README alone is not the spec.**
 5. The session plan's lists of what was dropped, where a change was in
    `lossless-editing` § Scope, for the loss lens, and its ledger — each commit's
-   review and pass lines and the work's rulings, which commit bodies no longer
+   review and pass lines and the work's rulings, which commit bodies do not
    carry.
 6. The orchestrator's ledger of routed review points, where a fan-out kept one.
 

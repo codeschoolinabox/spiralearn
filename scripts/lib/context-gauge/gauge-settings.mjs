@@ -1,6 +1,7 @@
 /**
  * What the context gauge pins (scripts/README.md § Context gauge): the bound,
- * the handoff skill's hand-off point, and the tail's size — 2 MiB,
+ * the size at which the notice prints (the handoff skill hands off at no size),
+ * and the tail's size — 2 MiB,
  * about twice the longest gap measured between a transcript's qualifying
  * lines.
  *

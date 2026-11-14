@@ -291,6 +291,25 @@ actions. Edit boundaries and decision points are the two tiers of one autonomy
 rule: small and reversible → proceed and note; structural or irreversible →
 check in.
 
+**An unanswered reading goes ahead after 15 minutes** — on trial, the human's
+rule. Where a reading or an ambiguity of the agent's own — a wording, a
+grouping, a split, an ambiguity the lite path's one-shot or a slice finds
+([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot),
+[§ Slices](./.claude/skills/phase-0/SKILL.md#slices)) — is put to the human, the
+session puts it with its recommendation in its turn's message or wrap-up, never
+AskUserQuestion, which holds the turn until answered; arms a 15-minute
+background timer; and on waking reads for an answer first. Unanswered, it
+proceeds on the recommendation and logs it in its plan as accepted by default;
+the reading is asked again in the next batched ask, and a later answer that
+differs is a change to the work, made as its kind owes. A session started by
+another session sends a question that is not urgent, with its recommendation, to
+that session, which sends the human one digest at a time; the timer runs the
+same. Nothing else defaults: every gate, FLAG, PAUSE, check-in, confirmation and
+escalation a rule sends to the human — among them a Phase-0 human gate, a
+contract change, a new dependency, a change touching governance, a push, the
+emergency brake and whatever guards against lost work — waits for the human as
+its rule gives.
+
 ## Plan Constraints
 
 - Plans describe **behavior, not implementation** — no function bodies, no
@@ -702,8 +721,8 @@ throughput.
 
 **Registered instruments** (discoverable by name; each contract lives in its own
 file): the `tdd-worker` subagent (`.claude/agents/tdd-worker.md`) is the worker
-contract above, launched by `subagent_type` — until orchestrators launch it by
-name, its contract covers nothing; the `reviewer` subagent
+contract above, launched by `subagent_type` — its contract binds only when an
+orchestrator launches it by name; the `reviewer` subagent
 (`.claude/agents/reviewer.md`) runs every review an agent spawns; the
 `harness-probe` subagent measures the live subagent harness at harness/model
 upgrades; the `fanout` skill builds worker briefs around measured baselines
@@ -738,11 +757,11 @@ in flight, reviewers read the working copy, not the baseline.
   `index.lock` retry hold at a script's concurrency, having been sized for
   hand-launched waves; and whether per-agent worktree isolation is usable at all
   under [§ Git Policy](#git-policy)'s one worktree per session, its workers
-  sharing it. **`harness-probe` measures none of these today** — closing the
-  block needs it _extended_, and the first script-driven launch is itself that
-  probe: no real work, human opt-in, scoped to measuring what a hand-launched
-  session cannot reach. Nothing mechanical enforces this; the guard hooks match
-  command shapes, not spawn modes.
+  sharing it. **`harness-probe` measures none of these** — closing the block
+  needs it _extended_, and the first script-driven launch is itself that probe:
+  no real work, human opt-in, scoped to measuring what a hand-launched session
+  cannot reach. Nothing mechanical enforces this; the guard hooks match command
+  shapes, not spawn modes.
 - **No agent-side lightening.** No piece of work is classified "mechanical" by
   its implementer to skip or thin its reviews: in practice the catch
   distribution is flat across mechanical-looking and novel increments, and

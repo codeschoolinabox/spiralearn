@@ -12,23 +12,22 @@ creating a branch other than through the worktree command
   commands (git reads, `tsc --noEmit`, per-file markdownlint, the scoped
   unit-test runner) — prompting on the behavior we want more of taxes it. The
   denylist blocks the write flags that can ride otherwise-read-only commands:
-  `npx eslint --fix` (severity-blind autofix, crater `0e05c5ac`; the sanctioned
-  scoped path is `npm run lint:fix:study-lenses`), `git diff`/`log`/`show`
-  `--output=` (an arbitrary-path write primitive on read commands), and
+  `npx eslint --fix` (severity-blind autofix; the sanctioned scoped path is
+  `npm run lint:fix:study-lenses`), `git diff`/`log`/`show` `--output=` (an
+  arbitrary-path write primitive on read commands), and
   `markdownlint-cli2 --fix`. These denies are leading-position prefix belts —
   prefix matching cannot catch a flag in trailing position; the governance-guard
   hook covers any position. The `Bash(npx eslint:*)` allow rides in the same
   commit as that hook's registration: `--fix` at any position is guard-denied,
   and the wider eslint flag surface (`--rulesdir`, `--plugin`, custom parsers —
   all execute local JS) is accepted under the hooks' stated momentum-not-malice
-  threat model. Known gap, measured 2026-07-29: the vitest allow admits
-  `--update` and first-run snapshot writes; the unit project contains zero
-  snapshot tests today — re-evaluate the entry if snapshot tests ever land. The
-  ask list makes every file-tool edit (Edit, Write, NotebookEdit) to governance
-  surface — the list in AGENTS.md's "Governance surface (invariant)" — prompt
-  the human first — a foreground subagent's edit included (live-fired 2026-10-02
-  [relayed: the human]); `dontAsk` and headless runs deny it instead. Where its
-  paths anchor is unsettled — two readings of the docs disagree (the project
+  threat model. Known gap: the vitest allow admits `--update` and first-run
+  snapshot writes — re-evaluate the entry if the unit project gains snapshot
+  tests. The ask list makes every file-tool edit (Edit, Write, NotebookEdit) to
+  governance surface — the list in AGENTS.md's "Governance surface (invariant)"
+  — prompt the human first — a foreground subagent's edit included (observed
+  live [relayed: the human]); `dontAsk` and headless runs deny it instead. Where
+  its paths anchor is unsettled — two readings of the docs disagree (the project
   root, the launch directory) and a subdirectory launch is not yet measured — so
   launch from the repo root. Writes through Bash or a script are not covered
   (the momentum-not-malice threat model again).
@@ -38,10 +37,10 @@ creating a branch other than through the worktree command
   SubagentStop, per commit and per push) and keeps its non-model hooks, the
   regex edit warnings among them — the human's setting. It reached the plugin
   mid-session, without a restart [measured: `grep -n "LLM review disabled"
-  ~/.claude/security/log.txt` — the first SubagentStop after the change,
-  2026-10-02, logs "Stop hook: LLM review disabled or no API credentials" and no
-  `review_set=`; earlier fires that reached `review_set=` rule out missing
-  credentials]. The levelled security review in the
+  ~/.claude/security/log.txt` — the first SubagentStop after the change logs
+  "Stop hook: LLM review disabled or no API credentials" and no `review_set=`;
+  earlier fires that reached `review_set=` rule out missing credentials]. The
+  levelled security review in the
   [`adversarial-review` skill](./skills/adversarial-review/SKILL.md#security-review)
   takes their place, at the `security` dial's level: `off` where the human set
   none, and at `off` no model security review beyond the focus areas' security
@@ -65,13 +64,13 @@ creating a branch other than through the worktree command
   [`adversarial-review` skill](./skills/adversarial-review/SKILL.md); the
   harness-probe (measures the live subagent harness at harness/model upgrades);
   and the tdd-worker (the orchestrated fan-out's worker contract). An agent file
-  created, renamed or edited mid-session reached spawns only from a later turn:
-  in this repo's probes (2026-10-05, Claude Code 2.1.289), spawns in the turn
-  that made the change got "not found" or the old text, even four minutes on,
-  and an old name stayed listed; spawns after the next turn began got the new
-  one [relayed: S4c's probe spawns]. So spawn a new agent once the harness lists
-  it, probe an edited one — an edit is not listed — from a later turn before
-  relying on it, and restart the session where neither works.
+  created, renamed or edited mid-session reached spawns only from a later turn,
+  measured on Claude Code 2.1.289: spawns in the turn that made the change got
+  "not found" or the old text, even four minutes on, and an old name stayed
+  listed; spawns after the next turn began got the new one. So spawn a new agent
+  once the harness lists it, probe an edited one — an edit is not listed — from
+  a later turn before relying on it, and restart the session where neither
+  works.
 - **`skills/`** — repo skills, loadable from this repo root.
 
 `settings.local.json` is personal, per-machine state (session-accumulated
@@ -97,8 +96,8 @@ above.
 
 Propagation of `settings.json` changes is a harness property that has varied
 across observations: hooks and permissions were measured to bind at session
-start (2026-07-29, morning), while current Claude Code documentation states hook
-changes hot-reload via a file watcher. Treat propagation as version-dependent —
-after changing this file, VERIFY the change is live with a cheap probe rather
-than assuming either way; a restart at the next clean boundary remains the
-reliable fallback, for this session and for peers.
+start, while Claude Code documentation states hook changes hot-reload via a file
+watcher. Treat propagation as version-dependent — after changing this file,
+VERIFY the change is live with a cheap probe rather than assuming either way; a
+restart at the next clean boundary remains the reliable fallback, for this
+session and for peers.

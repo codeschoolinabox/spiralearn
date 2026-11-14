@@ -1,4 +1,7 @@
+import freezeInPlace from '../../../../../../../utils/freeze-in-place.js';
 import type Shape from '../../../../lib/shapes/types/shape.js';
+import type AnnotationChannel from '../types/annotation-channel.js';
+import type Annotation from '../types/annotation.js';
 
 import type Announcement from './types/announcement.js';
 import type Feedback from './types/feedback.js';
@@ -49,9 +52,70 @@ import type Feedback from './types/feedback.js';
  * Pure. The result is fresh, frozen with `freezeInPlace`.
  */
 export default function announce(
-	_announcements: ReadonlyArray<Announcement>,
-	_drawingLabel: string,
-	_shape: Shape,
+	announcements: ReadonlyArray<Announcement>,
+	drawingLabel: string,
+	shape: Shape,
 ): Feedback | null {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	const where = `${drawingLabel}, in the ${shape} shape`;
+	const sentences = announcements.map((one) => sentenceFor(one, where));
+
+	if (sentences.length === 0) return null;
+	if (sentences.length === 1) {
+		return freezeInPlace({
+			tone: 'neutral' as const,
+			message: sentences[0],
+			detail: null,
+		});
+	}
+	return freezeInPlace({
+		tone: 'neutral' as const,
+		message: `${sentences.length} things can't be shown in ${where}.`,
+		detail: sentences.join('\n'),
+	});
+}
+
+const ANNOTATION_SUBJECTS = {
+	blank: 'The blank',
+	target: 'The target',
+	right: 'The right answer',
+	wrong: 'The wrong answer',
+	dim: 'The dimmed part',
+} as const;
+
+const CARRIER_SUBJECTS = {
+	selection: 'The selection',
+	focus: 'The focus',
+	click: 'That click',
+} as const;
+
+function sentenceFor(one: Announcement, where: string): string {
+	if (one.carries === 'click' && one.reason === 'unwritten') {
+		return `That click, in ${where}, could not become a selection: it was on a part nobody wrote, which stands for the rest of a list.`;
+	}
+	const subject =
+		one.carries === 'annotation'
+			? ANNOTATION_SUBJECTS[one.annotation.as]
+			: CARRIER_SUBJECTS[one.carries];
+
+	if (one.reason === 'dot') {
+		return `${subject} was a dot, which ${where}, has no cell for.`;
+	}
+	if (one.reason === 'absent') {
+		return `${subject} points at nothing in this program, so ${where}, cannot show it.`;
+	}
+	if (one.reason === 'unanchored') {
+		return `${subject} is in a tree nobody typed, so ${where}, cannot place it.`;
+	}
+	if (one.reason === 'unwritten') {
+		return `${subject} was a part nobody wrote, which ${where}, has no cell for.`;
+	}
+	if (one.reason === 'channel-not-drawn') {
+		return `${subject} can't be drawn: ${where}, draws no ${channelOf(one.annotation)}s.`;
+	}
+	return `${subject} marks a place between two parts, which ${where}, has no place for.`;
+}
+
+function channelOf(annotation: Annotation): AnnotationChannel {
+	if (annotation.as === 'blank') return 'blank';
+	return annotation.target.kind === 'before' ? 'ghost' : 'mark';
 }

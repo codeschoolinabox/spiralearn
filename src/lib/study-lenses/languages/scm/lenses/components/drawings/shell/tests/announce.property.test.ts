@@ -58,7 +58,7 @@ function shapes(): fc.Arbitrary<Shape> {
 	return fc.constantFrom('elements' as const, 'cons' as const);
 }
 
-describe.skip('announce', () => {
+describe('announce', () => {
 	it('any announcement gives a message', () => {
 		fc.assert(
 			fc.property(announcements(), labels(), shapes(), (all, label, shape) => {

@@ -20,7 +20,7 @@ function about(
 	return { carries: 'annotation', annotation, reason };
 }
 
-describe.skip('announce', () => {
+describe('announce', () => {
 	describe('zero', () => {
 		it('no announcements, no message', () => {
 			expect(announce([], 'tree', 'cons')).toBeNull();

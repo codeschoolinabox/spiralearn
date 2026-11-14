@@ -80,8 +80,8 @@ describe('translatePath', () => {
 		});
 	});
 
-	describe('boundary — the kind test is load-bearing, not decorative', () => {
-		it('where a pair and a leaf share a span, kind decides which is meant', () => {
+	describe('boundary — a quoted atom: the leaf, not the pair sharing its span', () => {
+		it('the atom crosses to its car, and back', () => {
 			const { elements, cons } = sidesOf("'x");
 			const there = translatePath('$.0.1', elements, cons);
 			expect(there).not.toBeNull();
@@ -113,6 +113,24 @@ describe('translatePath', () => {
 		it('a malformed source still crosses what it can', () => {
 			const { elements, cons } = sidesOf('(a b');
 			expect(() => translatePath('$.0', elements, cons)).not.toThrow();
+		});
+	});
+
+	// The two answers that changed when it became crossPath's projection.
+	describe.skip('the projection of crossPath', () => {
+		it('a structural pair sharing a span with the written list it ends in comes back as nothing', () => {
+			const { elements, cons } = sidesOf('(a (b c))');
+			expect(translatePath('$.0.1', cons, elements)).toBeNull();
+		});
+
+		it('the empty list crosses to the () leaf, not the pair holding it', () => {
+			const { elements, cons } = sidesOf('(a ())');
+			expect(translatePath('$.0.1', elements, cons)).toBe('$.0.1.0');
+		});
+
+		it('an empty list the old rule declined now crosses: () alone', () => {
+			const { elements, cons } = sidesOf('()');
+			expect(translatePath('$.0', elements, cons)).toBe('$.0');
 		});
 	});
 });

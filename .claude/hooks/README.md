@@ -190,6 +190,51 @@ rules teaches both corrections in one round-trip:
     runs first, outside the registration order, and its reasons lead the
     decision. Characters a command builds when it runs (`$'\xe2\x80\xae'`,
     `chr(0x202E)`) pass.
+11. **`main-commit`** — denies a `git commit`, every form, run in **this
+    repository** — its shared tree or any of its worktrees — on `main`: a commit
+    there moves the base under every session's merge check
+    ([scripts/README.md § Merge check](../../scripts/README.md#merge-check)). A
+    session commits in its own agent worktree and reaches `main` only through
+    the merge gate's `git merge --no-ff`, which is no `commit` and passes, as
+    does `git merge --continue`; the human commits on `main` by hand, where no
+    tool hook runs ([AGENTS.md § Git Policy](../../AGENTS.md#git-policy)).
+    Another repository on `main` — a reviewer's sandbox, a spike — passes.
+    - **The directory a commit runs in** is the payload's `cwd`, moved by each
+      `cd <dir>` before it and then by its own `-C` options, each relative one
+      joined to the directory before it; `~`, `~/…`, `$HOME` and `$HOME/…`
+      expand from the hook's own `HOME`. A `cd` counts only where it is sure to
+      have run when the commit runs: every operator from the command's start to
+      the commit is `&&`, or every one is `;` (a line break is a `;`). An
+      operator after the commit moves nothing: the commit still runs where it
+      was typed. Every commit in the command is judged this way.
+    - **It is unknown, and the rule silent**, where: the payload has no `cwd`,
+      or one that is not an absolute path; `&&` and `;` are mixed before the
+      commit; any other operator comes before the commit (`||`, `|`, `&`, `(`,
+      `)`, `{`, `}` — a subshell's or a pipeline's `cd` does not outlive it, and
+      a skipped one leaves the directory where it was); a `cd` before it has no
+      argument, more than one, an option (`-`, `-P`, `--` included), a `~user`,
+      or any other `$` or a backtick; a `-C` value holds a `$` or a backtick;
+      `pushd` or `popd` comes before it; git's `--git-dir` or `--work-tree` is
+      given, either form; a `GIT_DIR=` or `GIT_WORK_TREE=` assignment or an
+      `export`, `declare` or `typeset` naming either comes before it or prefixes
+      it; a runner word (`env`, `sudo`, `npx`, `nice`, `nohup`, …) or an option
+      of one comes before the commit's `git` — `env -C <dir>`,
+      `env --chdir=<dir>` move the directory; a shell keyword (`if`, `then`,
+      `else`, `elif`, `fi`, `while`, `until`, `for`, `do`, `done`, `case`,
+      `esac`, `select`, `function`, `!`) comes before the commit, whose branches
+      may skip a `cd` — a heredoc's body line read as a command is the stated
+      limit the guard has for every rule (DOCS.md § Structural constraints); or
+      the whole command cannot be lexed, even where its pieces re-lex.
+    - **What is read**: in a known directory,
+      `git rev-parse --path-format=absolute --git-common-dir`, which, resolved
+      to its real path (`os.path.realpath`, so `/tmp` and `/private/tmp` or a
+      linked checkout compare equal), must equal the one read and resolved
+      beside the hook file itself, then `git symbolic-ref -q HEAD`, which must
+      print `refs/heads/main` — each without the inherited `GIT_*` variables,
+      bounded at 2 s. A failed or slow call, a folder that is no repository and
+      a detached HEAD are silent.
+
+    It runs after every other rule; its reasons come last.
 
 ## Roster — the governance-advisory
 
@@ -234,9 +279,14 @@ Identical **in protocol** to the user-global
 `~/.claude/hooks/block-destructive-git.py` precedent (on the human's machine,
 outside this repo): payload on stdin; a deny printed as the
 `hookSpecificOutput.permissionDecision` JSON on stdout; always exit 0; fail open
-on any exception. The test layout deliberately differs — suites live in `tests/`
-per this repo's test-organization convention. Precedence semantics live in
-[../README.md § How settings compose](../README.md#how-settings-compose);
+on any exception. The governance-guard reads the payload's `tool_input.command`
+and, for `main-commit` alone, its `cwd` — the hooks reference's common input
+field, the "Current working directory when the hook is invoked" (relayed from
+the Claude Code hooks reference, § Common input fields, 2026-11-13; not measured
+live before the rule's merge); the rule reads it as where the command starts,
+whatever moved it there. The test layout deliberately differs — suites live in
+`tests/` per this repo's test-organization convention. Precedence semantics live
+in [../README.md § How settings compose](../README.md#how-settings-compose);
 measured 2026-07-29: repo-settings denies and user-global hook denies both fire.
 
 ## Threat model
@@ -252,6 +302,13 @@ precedent; closing it would be an unwinnable arms race inside a fail-open guard.
 An UNQUOTED `$(…)` is covered: the lexer splits it into its own segment, judged
 like any other. The `hook-bypass` rule targets typed habits only — the forms an
 agent reaches for out of momentum, not every way git can be told to skip a hook.
+The `main-commit` rule is the one rule that reads state — the payload's `cwd`
+and the repository's HEAD — and it trades coverage for not denying a commit it
+cannot place: a directory the typed text does not settle, in the shapes item 11
+lists, is silent, so a commit on `main` reached through a variable, a subshell
+or git's directory options passes, by design. A shape that moves the directory
+and item 11 does not list could still place a commit wrongly; the threat is the
+agent's momentum, whose shapes the list names.
 
 ## Tests
 

@@ -324,10 +324,15 @@ translation rule: git through `git -C '<wt>'`, npm and node in
 spawns — workers, reviewers, validators — work in that same worktree, and never
 make, remove or merge a worktree or a branch, nor delete one; the session does.
 Agents create branches only through make, or where the human explicitly
-instructs a branch in the current conversation. The human's launch prompt can
-place a session elsewhere — "directly on it", the shared tree's own branch, as
-before — the human's rule, not an agent's exception. Two things stop or bound
-worktree work: make's notice that the shared tree's
+instructs a branch in the current conversation. No session commits on `main`, so
+an agent's commits reach `main` only through the merge gate's
+`git merge --no-ff`, the merge gate the session itself runs; the human's own
+commits and merges on `main` are by hand. The governance guard is the backstop:
+it denies a `git commit` in this repository on `main`
+([.claude/hooks/README.md § Roster — the governance-guard](./.claude/hooks/README.md#roster--the-governance-guard),
+item 11). A session the human's launch prompt places on the shared tree's branch
+is no exception: it makes its worktree before its first edit — the human's rule.
+Two things stop or bound worktree work: make's notice that the shared tree's
 `.claude/settings.local.json` lacks the governance exclude stops the session,
 which removes what it made (`npm run worktree:remove -- <branch>`, then
 `git branch -d <branch>`) and goes to the human

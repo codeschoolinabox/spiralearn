@@ -82,7 +82,7 @@ const isOn = (
 /** An event without its place among the emitted ones. */
 const unstamped = ({ step: _step, ...rest }: SubstitutionEvent) => rest;
 
-describe.skip('createSource — properties', () => {
+describe('createSource — properties', () => {
 	it('a gated run emits exactly the open run’s events its gates allow, in order', async () => {
 		await fc.assert(
 			fc.asyncProperty(

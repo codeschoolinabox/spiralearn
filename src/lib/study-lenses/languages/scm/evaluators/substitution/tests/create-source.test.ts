@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import read from '../../../lib/reading/read.js';
 import type { ReadSuccess } from '../../../lib/reading/types.js';
+import type MachineState from '../../../lib/substituting/types/machine-state.js';
+import type StepOutcome from '../../../lib/substituting/types/step-outcome.js';
 import type StreamingSource from '../../lib/execution-handle/types/streaming-source.js';
 import createSource from '../create-source.js';
 import resolveOptions from '../resolve-options.js';
@@ -82,7 +84,7 @@ const RECURSIVE = (n: number) =>
 const ITERATIVE = (n: number) =>
 	`(define (g p c n) (if (> c n) p (g (* c p) (+ c 1) n)))\n(g 1 1 ${String(n)})`;
 
-describe.skip('createSource', () => {
+describe('createSource', () => {
 	describe('zero — nothing to run', () => {
 		it('the empty program completes at its first step, with no events and no value', async () => {
 			const { events, result } = await run('');
@@ -234,6 +236,48 @@ describe.skip('createSource', () => {
 			expect(inLet).toMatchObject({ beforeText: '(+ 1 2)', depth: 1 });
 		});
 
+		it('and, or and begin are special forms: a redex inside one is under no combination of its own', async () => {
+			const programs = [
+				'(and (+ 1 2) 3)',
+				'(or (+ 1 2) 3)',
+				'(begin (+ 1 2) 3)',
+			];
+			const first = await Promise.all(
+				programs.map(
+					async (program) => rewritesOf((await run(program)).events)[0],
+				),
+			);
+			for (const rewrite of first) {
+				expect(rewrite).toMatchObject({ beforeText: '(+ 1 2)', depth: 0 });
+			}
+		});
+
+		it('a combination inside a cond clause or a let binding counts, the clause and the binding not', async () => {
+			const [inClause] = rewritesOf(
+				(await run('(cond ((= (+ 1 1) 2) 3))')).events,
+			);
+			expect(inClause).toMatchObject({ beforeText: '(+ 1 1)', depth: 1 });
+			const [inBinding] = rewritesOf(
+				(await run('(let ((x (* 2 (+ 1 2)))) x)')).events,
+			);
+			expect(inBinding).toMatchObject({ beforeText: '(+ 1 2)', depth: 1 });
+		});
+
+		it('each enclosing combination counts once: a redex under two combinations has depth 2', async () => {
+			const [rewrite] = rewritesOf((await run('(* 2 (+ 1 (+ 2 3)))')).events);
+			expect(rewrite).toMatchObject({ beforeText: '(+ 2 3)', depth: 2 });
+		});
+
+		it('a combination whose operator is itself a form counts, whether the redex is the operator or an operand', async () => {
+			const rewrites = rewritesOf(
+				(await run('((lambda (x) x) (+ 1 2))')).events,
+			);
+			expect(rewrites.slice(0, 2)).toMatchObject([
+				{ rule: 'lambda', depth: 1 },
+				{ beforeText: '(+ 1 2)', depth: 1 },
+			]);
+		});
+
 		it('a linear recursion deepens with n; an iterative process stays level', async () => {
 			expect(await maxDepth(RECURSIVE(6))).toBeGreaterThan(
 				await maxDepth(RECURSIVE(3)),
@@ -377,6 +421,35 @@ describe.skip('createSource', () => {
 			expect(result.stepsTaken).toBeLessThan(1e12);
 		});
 
+		it('the budget runs from ignition: a clock far from zero does not time a short run out', async () => {
+			const clock = vi.spyOn(performance, 'now').mockReturnValue(1e9);
+			try {
+				const { result } = await run('5', undefined, {
+					seconds: 30,
+					steps: 10_000,
+				});
+				expect(result.outcome).toBe('complete');
+			} finally {
+				clock.mockRestore();
+			}
+		});
+
+		it('a run whose elapsed time equals its budget exactly has timed out', async () => {
+			const clock = vi
+				.spyOn(performance, 'now')
+				.mockReturnValueOnce(1000)
+				.mockReturnValue(3000);
+			try {
+				const { result } = await run('5', undefined, {
+					seconds: 2,
+					steps: 10_000,
+				});
+				expect(result).toMatchObject({ outcome: 'timeout', stepsTaken: 1 });
+			} finally {
+				clock.mockRestore();
+			}
+		});
+
 		it('an ending step wins over the budget: the empty program completes on any budget', async () => {
 			const { result } = await run('', undefined, {
 				seconds: 1e-12,
@@ -442,6 +515,66 @@ describe.skip('createSource', () => {
 			const { result } = await drain(source);
 			expect(result.outcome).toBe('cancel');
 			expect(result.stepsTaken).toBeLessThan(50_000_000);
+			// WHY a multiple of 100: the stop lands during a turn, and a turn comes after every 100th step.
+			expect(result.stepsTaken % 100).toBe(0);
+		});
+
+		it('a stop made while the run gives the event loop a turn is seen at its next step, not at once', async () => {
+			const source = createSource(
+				specOf(LOOP),
+				optionsOf({ rewrite: false, form: false, define: false }),
+				{ seconds: 5, steps: 50_000_000 },
+			);
+			source.start('batch');
+			const seen: { settledAtStop: boolean | null } = { settledAtStop: null };
+			setTimeout(() => {
+				source.stop();
+				void Promise.race([
+					source.result.then(() => true),
+					Promise.resolve().then(() => false),
+				]).then((settled) => {
+					seen.settledAtStop = settled;
+				});
+			}, 0);
+			await drain(source);
+			expect(seen.settledAtStop).toBe(false);
+		});
+
+		it('stop() between pulls, after the run has given the event loop a turn, settles cancel at once', async () => {
+			const source = createSource(specOf(LOOP), optionsOf(), {
+				seconds: 30,
+				steps: 1_000_000,
+			});
+			source.start('iterate');
+			for (let pulled = 0; pulled < 150; pulled += 1) {
+				await source.events.next();
+			}
+			source.stop();
+			expect(await source.result).toMatchObject({
+				outcome: 'cancel',
+				stepsTaken: 150,
+			});
+		});
+
+		it('a stop made while the 100th step’s event waits: the next pull answers done without another turn', async () => {
+			const source = createSource(specOf(LOOP), optionsOf(), {
+				seconds: 30,
+				steps: 1_000_000,
+			});
+			source.start('iterate');
+			for (let pulled = 0; pulled < 100; pulled += 1) {
+				await source.events.next();
+			}
+			source.stop();
+			const seen = { answered: false };
+			void source.events.next().then(() => {
+				seen.answered = true;
+			});
+			// A turn on the event loop is a macrotask; twenty microtask ticks are far fewer than a turn takes.
+			for (let tick = 0; tick < 20; tick += 1) {
+				await Promise.resolve();
+			}
+			expect(seen.answered).toBe(true);
 		});
 
 		it('stop() after the run ended changes nothing', async () => {
@@ -516,6 +649,7 @@ describe.skip('createSource', () => {
 				error: { kind: 'defect' },
 				stepsTaken: 1,
 			});
+			expect(result.error?.message).toContain('$.0');
 		});
 	});
 
@@ -526,6 +660,36 @@ describe.skip('createSource', () => {
 			source.start('iterate');
 			const { events } = await drain(source);
 			expect(events[0]?.span).toBe(spec.read.byPath['$.0']);
+		});
+
+		it('an event about no written datum has its path and its span null together', async () => {
+			// WHY a stand-in machine: over the reader's datums no step has a null origin, so only a step that says so reaches the case.
+			vi.resetModules();
+			vi.doMock('../../../lib/substituting/step.js', () => ({
+				default: (state: MachineState): StepOutcome => ({
+					kind: 'model-break',
+					state,
+					cause: 'set!',
+					origin: null,
+				}),
+			}));
+			try {
+				const { default: createStandInSource } =
+					await import('../create-source.js');
+				const source = createStandInSource(specOf('5'), optionsOf(), BOUNDS);
+				source.start('iterate');
+				const { events, result } = await drain(source);
+				expect(events).toMatchObject([
+					{ event: 'modelBreak', cause: 'set!', datumPath: null, span: null },
+				]);
+				expect(result.modelBreak).toStrictEqual({
+					cause: 'set!',
+					datumPath: null,
+				});
+			} finally {
+				vi.doUnmock('../../../lib/substituting/step.js');
+				vi.resetModules();
+			}
 		});
 
 		it('a begin a compound rewrite made carries its call’s path and span', async () => {
@@ -605,6 +769,16 @@ describe.skip('createSource', () => {
 				events: [first.value],
 				stepsTaken: 1,
 			});
+		});
+
+		it('a defect result taken mid-run copies the events: the run goes on unchanged', async () => {
+			const source = createSource(specOf(SQUARE), optionsOf(), BOUNDS);
+			source.start('iterate');
+			await source.events.next();
+			const early = source.sourceDefectResult(new Error('boom'));
+			const { result } = await drain(source);
+			expect(early.events).toHaveLength(1);
+			expect(result.outcome).toBe('complete');
 		});
 
 		it('sourceDefectResult of a non-Error: its String', () => {

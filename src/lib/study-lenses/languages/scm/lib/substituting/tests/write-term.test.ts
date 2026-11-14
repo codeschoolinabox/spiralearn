@@ -37,7 +37,7 @@ const lambda = (id: number, name: string | null): LambdaProcedure => ({
 	origin: null,
 });
 
-describe.skip('writeTerm', () => {
+describe('writeTerm', () => {
 	describe('zero — the smallest terms', () => {
 		it('a form of no items → "()"', () => {
 			expect(writeTerm({ kind: 'form', items: [], origin: null }, [])).toBe(

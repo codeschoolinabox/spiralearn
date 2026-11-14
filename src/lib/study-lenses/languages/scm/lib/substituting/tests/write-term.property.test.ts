@@ -45,7 +45,7 @@ const canonical: fc.Arbitrary<string> = fc.letrec((tie) => ({
 	),
 })).expression as fc.Arbitrary<string>;
 
-describe.skip('writeTerm — properties', () => {
+describe('writeTerm — properties', () => {
 	it('an expression already written as write-term writes it is written back unchanged', () => {
 		fc.assert(
 			fc.property(canonical, (source) => {

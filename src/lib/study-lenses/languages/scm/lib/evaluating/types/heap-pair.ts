@@ -6,8 +6,8 @@ import type Value from './value.js';
  * this one.
  */
 type HeapPair<TProcedure = never> = {
-	car: Value<TProcedure>;
-	cdr: Value<TProcedure>;
+	readonly car: Value<TProcedure>;
+	readonly cdr: Value<TProcedure>;
 };
 
 export default HeapPair;

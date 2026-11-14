@@ -469,7 +469,7 @@ describe('applyPrimitive', () => {
 		});
 	});
 
-	describe.skip('interface — a write replaces the cell; outcomes deep-frozen', () => {
+	describe('interface — a write replaces the cell; outcomes deep-frozen', () => {
 		it.each([
 			['set-car!', { car: ex(9), cdr: ex(2) }],
 			['set-cdr!', { car: ex(1), cdr: ex(9) }],

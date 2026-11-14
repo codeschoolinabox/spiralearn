@@ -488,7 +488,7 @@ const isDeepFrozen = (
 	return true;
 };
 
-describe.skip('step — every corpus run deep-frozen', () => {
+describe('step — every corpus run deep-frozen', () => {
 	it('the corpus has programs', () => {
 		expect(PROGRAMS.length).toBeGreaterThan(0);
 	});

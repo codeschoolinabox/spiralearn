@@ -177,7 +177,9 @@ const FALSE = Object.freeze({ type: 'boolean', value: false } as const);
 const EMPTY_LIST = Object.freeze({ type: EMPTY_LIST_TAG } as const);
 const UNSPECIFIED = Object.freeze({ type: 'unspecified' } as const);
 
-const HANDLERS: Readonly<Record<PrimitiveName, Handler>> = {
+const HANDLERS: Readonly<Record<PrimitiveName, Handler>> = Object.freeze<
+	Record<PrimitiveName, Handler>
+>({
 	'+': arithmetic(plus),
 	'-': arithmetic(minus),
 	'*': arithmetic(times),
@@ -203,7 +205,7 @@ const HANDLERS: Readonly<Record<PrimitiveName, Handler>> = {
 	'eq?': binary(eq),
 	'set-car!': binary(setSlot('car')),
 	'set-cdr!': binary(setSlot('cdr')),
-};
+});
 
 // Outcomes and failures
 
@@ -669,8 +671,10 @@ function setSlot(slot: 'car' | 'cdr'): Binary {
 	): PrimitiveOutcome<TProcedure> {
 		const cell = cellOf(heap, target);
 		if (cell === undefined) return wrongType(name, 1, A_PAIR);
-		// eslint-disable-next-line functional/immutable-data -- set-car! and set-cdr! write a heap cell, the shelf's one mutable thing (DOCS.md § Structural constraints)
-		cell[slot] = value;
+		// WHY the cast: `cellOf` finds a cell only for a pair reference, so `target` is one.
+		const { id } = target as PairReference;
+		// eslint-disable-next-line functional/immutable-data -- set-car! and set-cdr! replace a heap cell, the shelf's one mutable thing (DOCS.md § Structural constraints)
+		heap[id] = Object.freeze({ ...cell, [slot]: value });
 		return ok(UNSPECIFIED);
 	};
 }

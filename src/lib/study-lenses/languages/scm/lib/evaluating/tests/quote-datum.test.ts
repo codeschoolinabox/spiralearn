@@ -278,7 +278,7 @@ describe('quoteDatum', () => {
 		});
 	});
 
-	describe.skip('interfaces — a read list is quoted deep-frozen', () => {
+	describe('interfaces — a read list is quoted deep-frozen', () => {
 		it('a read list → the value and every cell deep-frozen', () => {
 			const heap: Heap = [];
 			const list = quoteDatum(datumOf('(1 "s" (x . y) #f 2.5)'), heap);

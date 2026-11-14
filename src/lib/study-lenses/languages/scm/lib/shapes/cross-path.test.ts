@@ -41,27 +41,27 @@ function isCrossingTo(crossing: Crossing, path: SexpPath): boolean {
 // True unless `path` crosses and its crossing comes back somewhere else.
 function crossesBack(
 	path: SexpPath,
-	from: CrossingSide,
-	to: CrossingSide,
+	here: CrossingSide,
+	away: CrossingSide,
 ): boolean {
-	const there = crossPath(path, from, to);
+	const there = crossPath(path, here, away);
 	return (
 		there.kind !== 'crossed' ||
-		isCrossingTo(crossPath(there.path, to, from), path)
+		isCrossingTo(crossPath(there.path, away, here), path)
 	);
 }
 
 // True unless `path` crosses to a node whose span differs from its own.
 function landsOnSameSpan(
 	path: SexpPath,
-	from: CrossingSide,
-	to: CrossingSide,
+	here: CrossingSide,
+	away: CrossingSide,
 ): boolean {
-	const there = crossPath(path, from, to);
+	const there = crossPath(path, here, away);
 	return (
 		there.kind !== 'crossed' ||
-		(to.spans[there.path]?.start === from.spans[path]?.start &&
-			to.spans[there.path]?.end === from.spans[path]?.end)
+		(away.spans[there.path]?.start === here.spans[path]?.start &&
+			away.spans[there.path]?.end === here.spans[path]?.end)
 	);
 }
 
@@ -85,15 +85,15 @@ function isTerminator(side: CrossingSide, path: SexpPath): boolean {
 // A decline from cons that is not unwritten, or not of a node nobody wrote.
 function declinesUntruly(
 	path: SexpPath,
-	from: CrossingSide,
-	to: CrossingSide,
+	here: CrossingSide,
+	away: CrossingSide,
 ): boolean {
-	const crossing = crossPath(path, from, to);
+	const crossing = crossPath(path, here, away);
 	return (
 		crossing.kind === 'declined' &&
 		!(
 			crossing.reason === 'unwritten' &&
-			(isStructural(from, path) || isTerminator(from, path))
+			(isStructural(here, path) || isTerminator(here, path))
 		)
 	);
 }
@@ -117,7 +117,7 @@ const SOURCES: ReadonlyArray<string> = [
 	...FIXTURES,
 ];
 
-describe.skip('crossPath', () => {
+describe('crossPath', () => {
 	describe('zero', () => {
 		it('a path into an empty source is absent', () => {
 			const { elements, cons } = sidesOf('');
@@ -378,6 +378,114 @@ describe.skip('crossPath', () => {
 			expect(crossPath('$.0', elements, cons)).toEqual({
 				kind: 'declined',
 				reason: 'unwritten',
+			});
+		});
+	});
+
+	describe('boundary — hand-built sides, outside what the readers mint', () => {
+		// One leaf `x` at `$.0`, and a target holding that span at the given paths.
+		function tied(
+			keys: ReadonlyArray<string>,
+			tree: CrossingSide['tree'] = Array.from({ length: 11 }, () => 'x'),
+		): { from: CrossingSide; to: CrossingSide } {
+			const { elements } = sidesOf('x');
+			const span = elements.spans['$.0'];
+			return {
+				from: elements,
+				to: {
+					tree,
+					spans: Object.fromEntries(keys.map((key) => [key, span])),
+				},
+			};
+		}
+
+		it('a span entry that is undefined is no span at all', () => {
+			const { from, to } = tied(['$.0']);
+			const holed: CrossingSide = {
+				...to,
+				spans: { ...to.spans, '$.1': undefined },
+			};
+			expect(crossPath('$.0', from, holed)).toEqual({
+				kind: 'crossed',
+				path: '$.0',
+			});
+		});
+
+		it('a span for a path with no sexp is skipped', () => {
+			const { from, to } = tied(['$.5', '$.0']);
+			expect(crossPath('$.0', from, { ...to, tree: ['x'] })).toEqual({
+				kind: 'crossed',
+				path: '$.0',
+			});
+		});
+
+		it('a span with the same start and a different end is not the same span', () => {
+			const { from, to } = tied(['$.0']);
+			const span = to.spans['$.0'];
+			const longer: CrossingSide = {
+				...to,
+				spans: { '$.0': span && { ...span, end: span.end + 1 } },
+			};
+			expect(crossPath('$.0', from, longer)).toEqual({
+				kind: 'declined',
+				reason: 'unwritten',
+			});
+		});
+
+		it('a leaf and the leaf () are of different node classes', () => {
+			const { from, to } = tied(['$.0'], ['()']);
+			expect(crossPath('$.0', from, to)).toEqual({
+				kind: 'declined',
+				reason: 'unwritten',
+			});
+		});
+
+		it('of two paths with as many steps, the first in key order wins, a longer string or not', () => {
+			const { from, to } = tied(['$.1', '$.10']);
+			expect(crossPath('$.0', from, to)).toEqual({
+				kind: 'crossed',
+				path: '$.1',
+			});
+		});
+
+		it('of two paths of one length and one depth, the first in key order wins', () => {
+			const { from, to } = tied(['$.2', '$.1']);
+			expect(crossPath('$.0', from, to)).toEqual({
+				kind: 'crossed',
+				path: '$.2',
+			});
+		});
+
+		it('more steps win over a longer string', () => {
+			const tree = [['x', 'x'], ...Array.from({ length: 1000 }, () => 'x')];
+			const { from, to } = tied(['$.0.1', '$.1000'], tree);
+			expect(crossPath('$.0', from, to)).toEqual({
+				kind: 'crossed',
+				path: '$.0.1',
+			});
+		});
+
+		it('a candidate path walkSexps would not mint is no match, so every crossing comes back', () => {
+			const { from, to } = tied(['$.00'], ['x']);
+			expect(crossPath('$.0', from, to)).toEqual({
+				kind: 'declined',
+				reason: 'unwritten',
+			});
+		});
+
+		it('a path with no leading zero and several digits is a minted path', () => {
+			const { elements, cons } = sidesOf('a b c d e f g h i j k');
+			expect(crossPath('$.10', elements, cons)).toEqual({
+				kind: 'crossed',
+				path: '$.10',
+			});
+		});
+
+		it('a path with a prefix before its $ is absent', () => {
+			const { elements, cons } = sidesOf('(a)');
+			expect(crossPath('x$.0', elements, cons)).toEqual({
+				kind: 'declined',
+				reason: 'absent',
 			});
 		});
 	});

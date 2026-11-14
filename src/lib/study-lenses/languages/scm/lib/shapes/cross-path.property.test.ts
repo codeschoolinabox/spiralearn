@@ -72,13 +72,13 @@ function isCrossingTo(crossing: Crossing, path: SexpPath): boolean {
 // True unless `path` crosses and its crossing comes back somewhere else.
 function crossesBack(
 	path: SexpPath,
-	from: CrossingSide,
-	to: CrossingSide,
+	here: CrossingSide,
+	away: CrossingSide,
 ): boolean {
-	const there = crossPath(path, from, to);
+	const there = crossPath(path, here, away);
 	return (
 		there.kind !== 'crossed' ||
-		isCrossingTo(crossPath(there.path, to, from), path)
+		isCrossingTo(crossPath(there.path, away, here), path)
 	);
 }
 
@@ -98,20 +98,20 @@ function isTerminator(side: CrossingSide, path: SexpPath): boolean {
 // A decline from cons that is not unwritten, or not of a node nobody wrote.
 function declinesUntruly(
 	path: SexpPath,
-	from: CrossingSide,
-	to: CrossingSide,
+	here: CrossingSide,
+	away: CrossingSide,
 ): boolean {
-	const crossing = crossPath(path, from, to);
+	const crossing = crossPath(path, here, away);
 	return (
 		crossing.kind === 'declined' &&
 		!(
 			crossing.reason === 'unwritten' &&
-			(isStructural(from, path) || isTerminator(from, path))
+			(isStructural(here, path) || isTerminator(here, path))
 		)
 	);
 }
 
-describe.skip('crossPath', () => {
+describe('crossPath', () => {
 	it('every crossed path from elements crosses back to itself', () => {
 		fc.assert(
 			fc.property(sources(), (source) => {

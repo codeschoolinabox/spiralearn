@@ -1,7 +1,11 @@
-import type { SexpPath } from '../skimming/types.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
+import type { SourceSpan } from '../lib/lexing/types.js';
+import type { Sexp, SexpPath } from '../skimming/types.js';
 
+import sexpAt from './sexp-at.js';
 import type CrossingSide from './types/crossing-side.js';
 import type Crossing from './types/crossing.js';
+import type DeclineReason from './types/decline-reason.js';
 
 /**
  * Cross a path from one shape's grammar into the other's by span and node
@@ -54,9 +58,58 @@ import type Crossing from './types/crossing.js';
  * and a node the learner wrote can decline `'unwritten'`.
  */
 export default function crossPath(
-	_path: SexpPath,
-	_from: CrossingSide,
-	_to: CrossingSide,
+	path: SexpPath,
+	from: CrossingSide,
+	to: CrossingSide,
 ): Crossing {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	const sexp = isMintedPath(path) ? sexpAt(from.tree, path) : undefined;
+	if (sexp === undefined) return declined('absent');
+	const span = from.spans[path];
+	if (span === undefined) return declined('unanchored');
+	if (sexp === '.') return declined('dot');
+
+	const winner = matchIn({ path, sexp, span }, to);
+	if (winner === undefined) return declined('unwritten');
+	if (matchIn(winner, from)?.path !== path) return declined('unwritten');
+	return freezeInPlace({ kind: 'crossed', path: winner.path });
+}
+
+type Node = { path: SexpPath; sexp: Sexp; span: SourceSpan };
+
+function declined(reason: DeclineReason): Crossing {
+	return freezeInPlace({ kind: 'declined', reason });
+}
+
+// The paths `walkSexps` mints: `$` and one or more steps, no leading zeros.
+function isMintedPath(path: string): boolean {
+	return /^\$(\.(0|[1-9]\d*))+$/.test(path);
+}
+
+function nodeClassOf(sexp: Sexp): 'empty' | 'leaf' | 'branch' {
+	if (typeof sexp === 'string') return sexp === '()' ? 'empty' : 'leaf';
+	return sexp.length === 0 ? 'empty' : 'branch';
+}
+
+// Rule 4: the node in `target` with the same span and node class, most steps
+// first, and the first in key order of equals.
+function matchIn(node: Node, target: CrossingSide): Node | undefined {
+	const wanted = nodeClassOf(node.sexp);
+
+	let best: Node | undefined;
+	for (const [path, span] of Object.entries(target.spans)) {
+		if (span?.start !== node.span.start || span.end !== node.span.end) {
+			continue;
+		}
+		if (!isMintedPath(path)) continue;
+		const sexp = sexpAt(target.tree, path);
+		if (sexp === undefined || nodeClassOf(sexp) !== wanted) continue;
+		if (best === undefined || isDeeper(path, best.path)) {
+			best = { path, sexp, span };
+		}
+	}
+	return best;
+}
+
+function isDeeper(candidate: SexpPath, best: SexpPath): boolean {
+	return candidate.split('.').length > best.split('.').length;
 }

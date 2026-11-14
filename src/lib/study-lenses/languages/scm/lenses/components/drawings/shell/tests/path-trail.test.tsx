@@ -34,7 +34,7 @@ function current(): string[] {
 		.map((button) => button.textContent);
 }
 
-describe.skip('PathTrail', () => {
+describe('PathTrail', () => {
 	describe('zero — every kind of nothing gives the root crumb alone', () => {
 		it.each<[string, SexpPath | null]>([
 			['null', null],

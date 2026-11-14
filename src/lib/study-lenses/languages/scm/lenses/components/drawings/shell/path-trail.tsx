@@ -1,6 +1,9 @@
+import React from 'react';
 import type { ReactElement } from 'react';
 
 import type { SexpPath, SexpSequence } from '../../../../lib/skimming/types.js';
+
+import namePathSteps from './name-path-steps.js';
 
 type PathTrailProperties = {
 	readonly tree: SexpSequence;
@@ -46,8 +49,39 @@ type PathTrailProperties = {
  *
  * @remarks No Stryker: UI component.
  */
-export default function PathTrail(
-	_properties: PathTrailProperties,
-): ReactElement {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+export default function PathTrail({
+	tree,
+	path,
+	onFocus,
+}: PathTrailProperties): ReactElement {
+	const steps = namePathSteps(tree, path);
+	const lastIndex = steps.length - 1;
+
+	return (
+		<nav className="path-trail" aria-label="trail">
+			<ol>
+				<li>
+					<button
+						type="button"
+						aria-current={lastIndex < 0 ? 'location' : undefined}
+						onClick={() => onFocus(null)}
+					>
+						whole source
+					</button>
+				</li>
+				{steps.map((step, index) => (
+					<li key={step.path}>
+						<span aria-hidden="true">›</span>
+						<button
+							type="button"
+							aria-current={index === lastIndex ? 'location' : undefined}
+							onClick={() => onFocus(step.path)}
+						>
+							{step.label}
+						</button>
+					</li>
+				))}
+			</ol>
+		</nav>
+	);
 }

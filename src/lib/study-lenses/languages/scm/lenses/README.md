@@ -1,10 +1,12 @@
 # languages/scm/lenses
 
-The Scheme language's machine lenses. One lens is here so far,
+The Scheme language's machine lenses. Two are here so far:
 [`slot-fill/`](./slot-fill/README.md) — the slot-fill exercise: its pure core,
 and its lens with a text board, mounted by a demo page rather than an
-orchestrator's roster. The rest of what this directory holds today is the shared
-drawing library those lenses will seat their pictures in,
+orchestrator's roster — and [`see-the-tree/`](./see-the-tree/README.md), the
+program as its tree beside its text, the first lens seated in the shared
+drawings, specified and not yet built. The rest of what this directory holds
+today is the shared drawing library those lenses will seat their pictures in,
 [`components/drawings/`](./components/drawings/README.md). The lenses are
 written against the lens contract's generic form in
 [`../../../contracts/lenses/`](../../../contracts/lenses/README.md), over the
@@ -26,6 +28,8 @@ corpus program.
 - Parent: [`../README.md`](../README.md) — the Scheme language directory.
 - [`slot-fill/`](./slot-fill/README.md) — the slot-fill exercise: its core and
   its lens.
+- [`see-the-tree/`](./see-the-tree/README.md) — the tree beside its text, each
+  lighting the other.
 - [`lib/`](./lib/README.md) — the shelf under this directory.
 - [`sandbox/`](./sandbox/README.md) — the bench that mounts the lenses and the
   drawings for looking.

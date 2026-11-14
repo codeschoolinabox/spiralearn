@@ -199,8 +199,8 @@ or, where the human names batching for the commits it names
 ([the skill's § Review nodes](./SKILL.md#review-nodes)), several small config or
 docs commits read by one fresh reviewer, each commit's diff with its own verdict
 and its own review line in the plan's ledger, each landing unchanged after its
-verdict but for a MINOR fix in its quoted sentences; any other edit after it
-goes back to that reviewer
+verdict but for a MINOR fix in its quoted sentences or a proposed fix applied as
+written; any other edit after it goes back to that reviewer
 ([the skill's § Resolution Rules](./SKILL.md#resolution-rules)).
 
 - Start from the static gate and `npm run check:governance`, with
@@ -262,7 +262,8 @@ The session's SHA list
   pass line — at `off` none is owed
   ([the skill's § A pass per commit and a coverage check before a push](./SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push));
   a missing one is a finding.
-- A commit whose ledger review line is a re-verify line is fix-only
+- A commit whose ledger review line is a re-verify line, or a raising review's
+  line with `, proposals applied as written`, is fix-only
   ([the skill's § Resolution Rules](./SKILL.md#resolution-rules)): a change in
   it that no finding asked for is a finding, and so is a re-verify of a review
   that did not raise the findings it answers.

@@ -204,7 +204,7 @@ flowchart TD
     SV --> DC
 
     SOK --> FR{{"FULL REVIEW · checklist 8, fresh, over the session's SHA list · split by range only for a large list"}}
-    FR -->|"BLOCKER · IMPORTANT findings (a MINOR one logged)"| FX[fix commits through the same path's gates] --> FV{{"re-verified by the reviewer that raised them"}}
+    FR -->|"BLOCKER · IMPORTANT findings (a MINOR one logged)"| FX[fix commits through the same path's gates] --> FV{{"re-verified, where a fix changed code or a test, by the reviewer that raised them"}}
     FV --> DC
     FR -->|pass| HO["handoff · checklist 5, fresh"]
     HO --> PUSH["the merge gate (this session's, or that of the successor its handoff names): check:merge ready + its full review → git merge --no-ff, worktree:remove, git branch -d<br/>npm run check:push-coverage, by hand → owed reviews run, listed SHAs to the human<br/>'ready to push' → the human pushes · no pre-push hook is built yet"]
@@ -306,8 +306,8 @@ flowchart TD
   wave-batch worker's context hand-off not counted.
 - **DONE, BLOCKED, FLAG** — a worker's reports: verified and committed; cannot
   finish; needs your decision.
-- **PROCEED, CONSIDER, PAUSE** — a reviewer's verdicts: continue; answer each
-  concern, then continue; stop and bring it to you.
+- **PROCEED, CONSIDER, PAUSE** — a reviewer's verdicts: continue; apply or
+  decline each fix it proposes, then continue; stop and bring it to you.
 - **Review node, checklist, AR-1 to AR-5** — a review node is a point where a
   fresh reviewer reads one kind of artifact against its checklist (1 README and
   twins … 8 the full review); in older commits and handoffs, AR-1 to AR-4 name
@@ -373,10 +373,10 @@ flowchart TD
   mechanical checks that a levelled security review ran, so ask for its line in
   the ledger.
 - **Coaching:** insist on plan mode for non-trivial work, most of all when the
-  agent is confident; after a CONSIDER, check each concern was answered, not
-  just claimed; never let an agent override a PAUSE; when it says "ready for
-  review", ask whether it ran the code, triggered the feature and saw the
-  result.
+  agent is confident; after a CONSIDER, check each proposed fix was applied or
+  declined with a reason, not just claimed; never let an agent override a PAUSE;
+  when it says "ready for review", ask whether it ran the code, triggered the
+  feature and saw the result.
 - **Only you:** push and rewrite history
   ([AGENTS.md § Git Policy](./AGENTS.md#git-policy)) — an agent merges its own
   branch behind the gate there, removes its own merged worktree and branch,
@@ -759,17 +759,29 @@ S4b-R549 "All as recommended (Recommended)". No trial log of rounds and escaped
 defects is kept: the review lines with their rounds, in the session plan's
 ledger, the orchestrator's ledger of routed points and the SHA list are the
 record, since "git history can implicitly log what was done": S4b-R553 "ok". A
-point's severity sets what it owes — a BLOCKER or IMPORTANT point fixed and
-re-verified by its reviewer, a MINOR one logged in the plan or fixed with no
-re-verify, never re-reviewed — so a re-verify spends its tokens where a point
-can block
+point's severity sets what it owes — a BLOCKER or IMPORTANT point re-verified by
+its reviewer where the next sentence's rule owes it, a MINOR one logged in the
+plan or fixed with no re-verify, never re-reviewed — so a re-verify spends its
+tokens where a point can block
 ([§ Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)):
-SCM-R31 "ok". Yours: a PAUSE; the `review`, `security` and `batch-review` dials.
-The rest stands as written — the trigger's lists of paths, keys, sinks and
-sources, and the gaps it leaves; the fix-round and fix-only boundaries; the
-review line's and the `signal:` line's forms; the sweep's other items beyond the
-five ruled; a split review's merge order: S4b-R517 "Rule all as written
-(Recommended)".
+SCM-R31 "ok".
+[A CONSIDER is a real consider](./.claude/skills/adversarial-review/SKILL.md#resolution-rules):
+the reviewer proposes each fix, the author applies it or declines it in a line —
+a false claim or a runtime defect always fixed — and of the fixes applied as
+written only a BLOCKER or IMPORTANT one that changed code or a test is
+re-verified, by the same reviewer resumed, or by you where it cannot be, so a
+CONSIDER no longer costs a second review: SCM-R37 "Reviewer proposes", GC-R1
+"Code or test line (Recommended)", GC-R2 "Same as CONSIDER (Recommended)" for a
+PAUSE you patch, GC-R3 "To the human (Recommended)" and GC-R4 "Raising line +
+suffix (Recommended)" for a fix-only commit's line. An instruction counts as
+applied as written only inside the lines it quotes, a governance fix-only commit
+is still re-verified at `diff` or `trace`, and an unresumable security re-verify
+goes to you too: GC-R5, GC-R6 and GC-R7 "Keep as written (Recommended)". Yours:
+a PAUSE; the `review`, `security` and `batch-review` dials. The rest stands as
+written — the trigger's lists of paths, keys, sinks and sources, and the gaps it
+leaves; the fix-round and fix-only boundaries; the review line's and the
+`signal:` line's forms; the sweep's other items beyond the five ruled; a split
+review's merge order: S4b-R517 "Rule all as written (Recommended)".
 
 ### reviewer
 
@@ -1094,8 +1106,9 @@ suggestions to adjust and optimize goverenance et al". Yours:
   caught: S4b-R421 "do guards use tokens? and does the thing they guard really
   matter?", made canon by S4b-R423 "remember those two questions and their
   spirit as you make decisions. and you can make that canon". A reviewer's point
-  is not weighed so: it is fixed now under Batch-fix, made the general rule:
-  S4b-R427 "batch fix wins, and make that the general rule".
+  is not weighed so: it is resolved now under Batch-fix, made the general rule:
+  S4b-R427 "batch fix wins, and make that the general rule"; at a CONSIDER its
+  proposed fix is applied or declined: SCM-R37 "Reviewer proposes".
 - [DEV.md § 2. Making Changes](./DEV.md#2-making-changes),
   [§ Phase 1: TDD Implementation](./DEV.md#phase-1-tdd-implementation) and
   [§ Phase 2: Pre-Merge Review](./DEV.md#phase-2-pre-merge-review): their

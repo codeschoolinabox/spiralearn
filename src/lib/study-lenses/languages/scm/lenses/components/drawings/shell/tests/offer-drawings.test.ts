@@ -48,7 +48,7 @@ function ids(offers: ReturnType<typeof offerDrawings>): string[] {
 	return offers.map((offer) => offer.drawing.id);
 }
 
-describe.skip('offerDrawings', () => {
+describe('offerDrawings', () => {
 	describe('zero', () => {
 		it('no drawings, no offers', () => {
 			expect(offerDrawings([], 'elements', MODEST, true)).toEqual([]);

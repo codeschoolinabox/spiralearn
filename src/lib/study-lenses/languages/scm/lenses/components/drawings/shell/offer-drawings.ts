@@ -36,10 +36,42 @@ import type LensNeeds from './types/lens-needs.js';
  * clone, and is the caller's to freeze.
  */
 export default function offerDrawings(
-	_drawings: ReadonlyArray<Drawing>,
-	_shape: Shape,
-	_needs: LensNeeds,
-	_hasSource: boolean,
+	drawings: ReadonlyArray<Drawing>,
+	shape: Shape,
+	needs: LensNeeds,
+	hasSource: boolean,
 ): ReadonlyArray<DrawingOffer> {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	const offers = drawings
+		.filter((drawing) => isUsable(drawing, needs, hasSource))
+		.map((drawing) =>
+			Object.freeze({
+				drawing,
+				enabled: drawing.draws.shapes.includes(shape),
+			}),
+		);
+	return Object.freeze(offers);
+}
+
+function isUsable(
+	drawing: Drawing,
+	needs: LensNeeds,
+	hasSource: boolean,
+): boolean {
+	const { draws } = drawing;
+	const hasSourceItNeeds =
+		!draws.needsSource || (needs.sourceShown && hasSource);
+	const hasSkeletonItNeeds =
+		!needs.shapeOnlySkeleton || draws.skeletonIsShapeOnly;
+	const drawsItsChannels = needs.channels.every((channel) =>
+		draws.channels.includes(channel),
+	);
+	const drawsOneOfItsShapes = needs.shapes.some((wanted) =>
+		draws.shapes.includes(wanted),
+	);
+	return (
+		hasSourceItNeeds &&
+		hasSkeletonItNeeds &&
+		drawsItsChannels &&
+		drawsOneOfItsShapes
+	);
 }

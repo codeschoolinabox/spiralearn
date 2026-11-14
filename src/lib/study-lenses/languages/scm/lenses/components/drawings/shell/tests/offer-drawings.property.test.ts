@@ -49,7 +49,7 @@ function needs(): fc.Arbitrary<LensNeeds> {
 	});
 }
 
-describe.skip('offerDrawings', () => {
+describe('offerDrawings', () => {
 	it('which drawings are offered never depends on the shape on screen', () => {
 		fc.assert(
 			fc.property(drawings(), needs(), fc.boolean(), (all, lens, hasSource) => {

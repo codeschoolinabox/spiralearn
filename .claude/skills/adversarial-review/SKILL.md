@@ -138,16 +138,17 @@ gives, not a score of the work.
   — a document or a test that says what is not so — or a runtime defect is
   always fixed. Of the proposed fixes applied as written, only one for a BLOCKER
   or IMPORTANT point that changed a line of code or of a test that is not a
-  comment, which `git diff` decides, is re-verified; a fix to documentation or
-  governance applied as written gets none, and a verdict resolved by declines
-  and such fixes ends with no re-verify. A fix of the author's own in place of
-  the proposed one is an edit after the verdict (below). The re-verify resumes
-  the reviewer instance that raised the point (the fix rounds below), never a
-  fresh instance: where that instance cannot be resumed, the point and its diff
-  go to the human. A PAUSE stays the human's to decide; once the human chooses
-  to patch, each fix applied is re-verified, or not, by the same test; declining
-  a PAUSE's point is the human's. A fix that grows, and a REROLL, still get a
-  fresh full round. A security review's findings keep their own path
+  comment, which `git diff` decides, is re-verified; a fix applied as written
+  that changes no such line — documentation, or governance prose — gets none (a
+  hook's or script's code and tests count as code), and a verdict resolved by
+  declines and such fixes ends with no re-verify. A fix of the author's own in
+  place of the proposed one is an edit after the verdict (below). The re-verify
+  resumes the reviewer instance that raised the point (the fix rounds below),
+  never a fresh instance: where that instance cannot be resumed, the point and
+  its diff go to the human. A PAUSE stays the human's to decide; once the human
+  chooses to patch, each fix applied is re-verified, or not, by the same test;
+  declining a PAUSE's point is the human's. A fix that grows, and a REROLL,
+  still get a fresh full round. A security review's findings keep their own path
   ([§ Fixes and record](#fixes-and-record)), and a context-free check's must-fix
   points are applied (the severity bullet above).
 - **Fix rounds re-verify just the quoted sentences and their paragraph**. When
@@ -235,10 +236,11 @@ gives, not a score of the work.
 - **Batch-fix review findings now.** When a review surfaces multiple concerns,
   resolve all of them in the current commit — each fixed, or its proposed fix
   applied or declined as the bullets above allow — rather than deferring one or
-  asking the human to pick. Deferred issues cost more than fixed ones: the
-  context you hold now is worth more than the context you'd rebuild later. Each
-  verdict still gets one fix round, and rounds are bounded — except where the
-  bullets above decline a point, log a MINOR one, or end the rounds.
+  asking the human to pick, unless one is out of scope — that one goes to the
+  human. Deferred issues cost more than fixed ones: the context you hold now is
+  worth more than the context you'd rebuild later. Each verdict still gets one
+  fix round, and rounds are bounded — except where the bullets above decline a
+  point, log a MINOR one, or end the rounds.
 - Never skip a PAUSE verdict — it exists to protect the codebase
 - **Cite the ruling you are resolving against.** A resolution that appeals to
   what the human, a review, or a prior decision settled produces the record —
@@ -825,7 +827,8 @@ that section adds outside Phase 0, its review run on the model the `review` dial
 names
 ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line))
 — and then, before the commit that carries the fix, the re-verify by the
-reviewer instance that raised the finding
+reviewer instance that raised the finding — a security finding's always, another
+review's where [§ Resolution Rules](#resolution-rules) owes it
 ([§ Resolution Rules](#resolution-rules)). A human gate its path owes after such
 a commit, as for a changed contract, still follows it, and the full review then
 reads these fix commits with the rest of the session's SHA list. The security

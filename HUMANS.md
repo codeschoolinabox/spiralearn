@@ -764,10 +764,12 @@ its reviewer where the next sentence's rule owes it, a MINOR one logged in the
 plan or fixed with no re-verify, never re-reviewed — so a re-verify spends its
 tokens where a point can block
 ([§ Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)):
-SCM-R31 "ok". A CONSIDER is a real consider: the reviewer proposes each fix, the
-author applies it or declines it in a line — a false claim or a runtime defect
-always fixed — and only a BLOCKER or IMPORTANT fix that changed code or a test
-is re-verified, by the same reviewer resumed, or by you where it cannot be, so a
+SCM-R31 "ok".
+[A CONSIDER is a real consider](./.claude/skills/adversarial-review/SKILL.md#resolution-rules):
+the reviewer proposes each fix, the author applies it or declines it in a line —
+a false claim or a runtime defect always fixed — and of the fixes applied as
+written only a BLOCKER or IMPORTANT one that changed code or a test is
+re-verified, by the same reviewer resumed, or by you where it cannot be, so a
 CONSIDER no longer costs a second review: SCM-R37 "Reviewer proposes", GC-R1
 "Code or test line (Recommended)", GC-R2 "Same as CONSIDER (Recommended)" for a
 PAUSE you patch, GC-R3 "To the human (Recommended)" and GC-R4 "Raising line +

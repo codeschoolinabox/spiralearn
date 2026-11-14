@@ -188,10 +188,20 @@ typed, in skeleton mode, or for a lens that uses blanks.
 │               drawings made over the text are not offered    │
 ```
 
+```text
+│    shape      [ elements ]  ( cons )                         │
+│                                                              │
+│    drawing    [ tree ] ( icicle ) ( boxes ) ( pairs )        │
+│               this tree was not typed, so the drawings       │
+│               made over the text are not offered             │
+```
+
 **The four source-drawn drawings are removed, and the removal is explained in
-place.** A learner who has seen `rainbow` in one lens and not in another should
-not have to wonder whether it broke. **The lens never filters this list itself**
-— a hardcoded roster was how a prototype shipped a blank stage. It declares its
+place** — by the exercise's choice where it hides the source, which is said
+first when both hold, and by the tree's own lack where it was never typed. A
+learner who has seen `rainbow` in one lens and not in another should not have to
+wonder whether it broke. **The lens never filters this list itself** — a
+hardcoded roster was how a prototype shipped a blank stage. It declares its
 needs — whether it shows the source, among them — and the picker leaves out what
 it cannot use.
 

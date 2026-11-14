@@ -1,10 +1,11 @@
 # utils/
 
 Pure utility functions for deep object operations, plus a few small
-cross-cutting helpers. JavaScript's built-in object tools (`Object.assign`,
-spread, `Object.freeze`) are all shallow — most of these utilities fill that gap
-for immutable-style programming with nested data structures; `debounce` is the
-one stateful exception (see Design Principles).
+cross-cutting helpers. No DOCS.md: no data crosses this module's files.
+JavaScript's built-in object tools (`Object.assign`, spread, `Object.freeze`)
+are all shallow — most of these utilities fill that gap for immutable-style
+programming with nested data structures; `debounce` is the one stateful
+exception (see Design Principles).
 
 ## Utilities
 
@@ -63,6 +64,37 @@ frozen.meta.preset = 'overview'; // TypeError in strict mode
 ```
 
 Contrast with `deepFreeze` which clones first (for objects you don't own).
+
+### deep-freeze-except
+
+`deepFreezeExcept(value, except?, record?)` freezes an object and every object
+or array reachable through `Object.values` IN PLACE and returns the same
+reference, with no depth limit (an explicit work-stack, not recursion). It never
+freezes or walks into an object in `except`, a function or a `RegExp`.
+
+- **`except`**: foreign objects the graph reaches but does not own.
+- **`record`**: a `WeakSet` the caller keeps across calls to skip what earlier
+  calls froze. A call that ends without throwing and with an empty `except` adds
+  every object it froze; a call that throws, or has a non-empty `except`, adds
+  nothing. So a recorded object is one whose whole reachable graph was frozen
+  when it was recorded, functions and `RegExp`s aside, and a later call sharing
+  the record skips it unread. Stated limits: the record is trusted, and nothing
+  checks `Object.isFrozen`; a skipped getter or Proxy is not re-read; each call
+  reads its graph as it is during that call. The exact rules are in the JSDoc of
+  [`deep-freeze-except.ts`](./deep-freeze-except.ts).
+
+```typescript
+import deepFreezeExcept from './deep-freeze-except.js';
+
+const record = new WeakSet<object>();
+const shared = deepFreezeExcept({ deep: { value: 1 } }, undefined, record);
+const wrapper = deepFreezeExcept({ shared }, undefined, record); // skips shared
+
+console.log(record.has(wrapper)); // true — a completed call with no except records
+const foreign = {};
+const owner = deepFreezeExcept({ foreign }, new Set([foreign]), record);
+console.log(record.has(owner)); // false — a call with an except records nothing
+```
 
 ### deep-merge
 
@@ -150,9 +182,11 @@ series(4); // the fifth value, without the first four
 - **Pure functions**: No side effects, same input always produces same output.
   **Exceptions**: `deepFreezeInPlace` intentionally mutates its input —
   acceptable because it's only used on freshly-built objects we own, before any
-  reference escapes. `debounce` is stateful by nature: it holds the pending
-  timer in a mutable closure (the deliberate low-level exception in DEV.md §8)
-  and schedules a deferred side-effecting call
+  reference escapes. `deepFreezeExcept` mutates its input for the same reason,
+  and adds to the `record` its caller passes — state the caller holds, not this
+  module. `debounce` is stateful by nature: it holds the pending timer in a
+  mutable closure (the deliberate low-level exception in DEV.md §8) and
+  schedules a deferred side-effecting call
 - **Browser-compatible**: No `structuredClone` — works in all modern browsers
 - **Type-preserving**: Generics maintain TypeScript types through operations
 - **Circular reference safety**: `deepClone` detects cycles; `deepEqual` tracks
